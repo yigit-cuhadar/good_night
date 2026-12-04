@@ -1,0 +1,98 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../design/design.dart';
+import 'gn_tappable.dart';
+
+/// The four tabs on the deep ground with a hairline above: Tonight, Journal,
+/// Insights, Sounds. The current one is amber, the rest ink-subtle. 84 px,
+/// taller where the device's bottom inset is.
+class GnTabBar extends StatelessWidget {
+  const GnTabBar({super.key, required this.currentIndex, required this.onTap});
+
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+
+  static const _tabs = [
+    (GnIcons.moon, 'Tonight'),
+    (GnIcons.journal, 'Journal'),
+    (GnIcons.insights, 'Insights'),
+    (GnIcons.sounds, 'Sounds'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    final inset = MediaQuery.viewPaddingOf(context).bottom;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 84),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.groundDeep,
+          border: Border(top: BorderSide(color: c.line)),
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(8, 8, 8, math.max(24, inset)),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              for (var i = 0; i < _tabs.length; i++)
+                _Tab(
+                  icon: _tabs[i].$1,
+                  label: _tabs[i].$2,
+                  current: i == currentIndex,
+                  onTap: () => onTap(i),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Tab extends StatelessWidget {
+  const _Tab({
+    required this.icon,
+    required this.label,
+    required this.current,
+    required this.onTap,
+  });
+
+  final GnIconData icon;
+  final String label;
+  final bool current;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    final color = current ? c.accent : c.inkSubtle;
+    return GnTappable(
+      onTap: onTap,
+      selected: current,
+      child: SizedBox(
+        width: 76,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GnIcon(icon, size: 24, color: color),
+            const SizedBox(height: 3),
+            Text(
+              label,
+              style: GnType.label.copyWith(
+                fontSize: 11,
+                height: 14 / 11,
+                color: color,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
