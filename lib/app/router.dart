@@ -35,9 +35,14 @@ List<SocialProvider> get socialProviders => [
 /// All routes live here. The app always has a user, a guest at first;
 /// [Routes.startFailed] shows only when the guest could not be created.
 GoRouter buildRouter(AuthCubit auth) {
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: Routes.splash,
-    refreshListenable: _StreamListenable(auth.stream),
+    // Refresh only when the redirect can change. A refresh re-parses the
+    // current location; if it lands while a page pops itself on the same
+    // auth change (AuthPage.onSignedIn), it restores that page.
+    refreshListenable: _StreamListenable(
+      auth.stream.map((state) => state.runtimeType).distinct(),
+    ),
     redirect: (context, state) {
       final atGate =
           state.matchedLocation == Routes.startFailed ||
@@ -83,7 +88,10 @@ GoRouter buildRouter(AuthCubit auth) {
               onPrivacy: () {},
               providers: socialProviders,
               initialSignUp: state.uri.queryParameters['mode'] != 'sign-in',
-              onSignedIn: () => context.pop(),
+              // A sign-in to another account may have gone home already.
+              onSignedIn: () {
+                if (context.mounted && context.canPop()) context.pop();
+              },
             ),
           ),
           GoRoute(
@@ -100,6 +108,17 @@ GoRouter buildRouter(AuthCubit auth) {
       ),
     ],
   );
+  // A new user (signing out or deleting starts a new guest; signing in to
+  // an existing account replaces the guest) starts again at home. Not in
+  // the redirect: it sees only the base location, never the pushed pages.
+  var shownUid = auth.user?.id;
+  auth.stream.listen((_) {
+    final uid = auth.user?.id;
+    if (uid == null) return;
+    if (shownUid != null && uid != shownUid) router.go(Routes.home);
+    shownUid = uid;
+  });
+  return router;
 }
 
 class _StreamListenable extends ChangeNotifier {

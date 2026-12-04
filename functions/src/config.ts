@@ -24,15 +24,14 @@ const account: AccountData = {
  * Deletion first revokes the app's Sign in with Apple (App Store
  * 5.1.1(v)) with a client secret signed by the Sign in with Apple key,
  * whose .p8 is the `APPLE_SIGN_IN_KEY` secret. The client is the iOS
- * bundle id. FILL IN the team and key ids (workflow/build.md, Scaffold);
- * until then an Apple user's deletion is refused and nothing is deleted.
+ * bundle id.
  */
 export const deleteAccountConfig: DeleteAccountConfig = {
   region: REGION,
   account,
   apple: {
     teamId: "A8J42TV74R",
-    keyId: "FILL_IN_SIGN_IN_WITH_APPLE_KEY_ID",
+    keyId: "S5B922PN8D",
     clientId: "com.goodnightsleep.app",
     keySecret: "APPLE_SIGN_IN_KEY",
   },
