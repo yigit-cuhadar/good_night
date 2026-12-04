@@ -5,12 +5,13 @@ import 'gn_button.dart';
 import 'gn_icon_button.dart';
 
 /// The bar of a page without a scene: a bare back (or close) button, the
-/// title centred and an optional text action.
+/// title centred and an optional text action. A tab's root page has no
+/// [onLeading] and so no button.
 class GnTopBar extends StatelessWidget {
   const GnTopBar({
     super.key,
     required this.title,
-    required this.onLeading,
+    this.onLeading,
     this.close = false,
     this.actionLabel,
     this.onAction,
@@ -20,7 +21,7 @@ class GnTopBar extends StatelessWidget {
        );
 
   final String title;
-  final VoidCallback onLeading;
+  final VoidCallback? onLeading;
 
   /// Shows a close button instead of back, for a page that rises over another.
   final bool close;
@@ -36,15 +37,17 @@ class GnTopBar extends StatelessWidget {
         children: [
           SizedBox(
             width: 72,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: GnIconButton(
-                icon: close ? GnIcons.close : GnIcons.back,
-                semanticLabel: close ? 'Close' : 'Back',
-                onPressed: onLeading,
-                bare: true,
-              ),
-            ),
+            child: onLeading == null
+                ? null
+                : Align(
+                    alignment: Alignment.centerLeft,
+                    child: GnIconButton(
+                      icon: close ? GnIcons.close : GnIcons.back,
+                      semanticLabel: close ? 'Close' : 'Back',
+                      onPressed: onLeading,
+                      bare: true,
+                    ),
+                  ),
           ),
           const SizedBox(width: GnSpace.sm),
           Expanded(

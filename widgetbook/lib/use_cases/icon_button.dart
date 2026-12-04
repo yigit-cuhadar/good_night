@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:good_night/core/scene/night_scene.dart';
 import 'package:good_night/core/design/design.dart';
-import 'package:good_night/core/widgets/widgets_a.dart';
+import 'package:good_night/core/widgets/widgets.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 Widget _row(List<Widget> children) => Padding(
@@ -51,37 +52,35 @@ Widget toggledIconButtons(BuildContext context) => _row([
   ),
 ]);
 
-/// Stands in for the scene, which another component draws.
 @widgetbook.UseCase(name: 'On the scene', type: GnIconButton)
 Widget sceneIconButtons(BuildContext context) => Padding(
   padding: const EdgeInsets.all(GnSpace.md),
-  child: DecoratedBox(
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(16),
-      gradient: const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xFF2A2A72), Color(0xFF6A4C93)],
-      ),
-    ),
+  child: ClipRRect(
+    borderRadius: BorderRadius.circular(16),
     child: SizedBox(
       width: 180,
       height: 72,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 10,
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          GnIconButton(
-            icon: GnIcons.back,
-            semanticLabel: 'Back',
-            onScene: true,
-            onPressed: () {},
-          ),
-          GnIconButton(
-            icon: GnIcons.settings,
-            semanticLabel: 'Settings',
-            onScene: true,
-            onPressed: () {},
+          const NightScene(phase: ScenePhase.night),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 10,
+            children: [
+              GnIconButton(
+                icon: GnIcons.back,
+                semanticLabel: 'Back',
+                onScene: true,
+                onPressed: () {},
+              ),
+              GnIconButton(
+                icon: GnIcons.settings,
+                semanticLabel: 'Settings',
+                onScene: true,
+                onPressed: () {},
+              ),
+            ],
           ),
         ],
       ),

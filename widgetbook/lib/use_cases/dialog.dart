@@ -1,22 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:good_night/core/mascot/puff.dart';
 import 'package:good_night/core/design/design.dart';
-import 'package:good_night/core/widgets/widgets_a.dart';
+import 'package:good_night/core/widgets/widgets.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-/// Stands in for Puff, which screens put in the art slot.
-Widget _art(BuildContext context) => DecoratedBox(
-  decoration: BoxDecoration(
-    color: context.gn.accentSoft,
-    shape: BoxShape.circle,
-  ),
-  child: SizedBox.square(
-    dimension: 72,
-    child: Center(
-      child: GnIcon(GnIcons.moon, size: 32, color: context.gn.onAccentSoft),
-    ),
-  ),
-);
+const _art = Puff(state: PuffState.concerned, size: 88);
 
 Widget _over(BuildContext context, Widget dialog) => SizedBox(
   width: 390,
@@ -33,7 +22,7 @@ Widget _over(BuildContext context, Widget dialog) => SizedBox(
 Widget confirmDialog(BuildContext context) => _over(
   context,
   GnDialog(
-    art: _art(context),
+    art: _art,
     title: context.knobs.string(
       label: 'Title',
       initialValue: 'End the night now?',

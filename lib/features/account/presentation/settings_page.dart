@@ -1,52 +1,70 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_account/forge_account.dart';
 import 'package:forge_auth/forge_auth.dart';
-import 'package:forge_support/forge_support.dart';
-import 'package:forge_ui/forge_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/forge_theme.dart';
 import '../../../app/router.dart';
+import '../../../core/design/design.dart';
+import '../../../core/widgets/widgets.dart';
 import 'delete_account.dart';
 
-/// Settings: the account (linking a guest, or signing out), Help &
-/// feedback, the analytics consent switch and the privacy policy, then
-/// deleting the account. Needs `ConsentCubit` and `AuthCubit` above it.
+/// Settings (GoodNight Studio › Settings): the account (linking a guest, or
+/// signing out), Help and feedback, the analytics consent switch and the
+/// privacy policy, then deleting the account. Needs `ConsentCubit` and
+/// `AuthCubit` above it.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const ForgeAppBar(title: 'Settings'),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(Gap.md, Gap.xs, Gap.md, Gap.md),
-        children: [
-          SettingsColumn(
-            children: [
-              const _AccountCard(),
-              PrivacySection(
-                strings: const PrivacyStrings(),
-                leading: [
-                  ListRow(
-                    title: const FeedbackStrings().title,
-                    end: ListRowEnd.chevron,
-                    onTap: () => context.push(Routes.feedback),
-                  ),
-                ],
-                // Placeholder until the app has its privacy policy.
-                onPolicy: () {},
-              ),
-              ListRowCard(
+      body: SafeArea(
+        child: Column(
+          children: [
+            GnTopBar(title: 'Settings', onLeading: context.pop),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  18,
+                  GnSpace.xs,
+                  18,
+                  GnSpace.lg,
+                ),
                 children: [
-                  DeleteAccountRow(
-                    onTap: () => context.push(Routes.accountDelete),
+                  const GnSectionLabel('Account'),
+                  const SizedBox(height: GnSpace.sm),
+                  const _AccountCard(),
+                  const SizedBox(height: GnSpace.md),
+                  const GnSectionLabel('Help'),
+                  const SizedBox(height: GnSpace.sm),
+                  GnListCard(
+                    children: [
+                      GnListRow(
+                        icon: GnIcons.chat,
+                        title: 'Help and feedback',
+                        onTap: () => context.push(Routes.feedback),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: GnSpace.md),
+                  const GnSectionLabel('Data and privacy'),
+                  const SizedBox(height: GnSpace.sm),
+                  const _PrivacyCard(),
+                  const SizedBox(height: GnSpace.md),
+                  GnListCard(
+                    children: [
+                      DeleteAccountRow(
+                        onTap: () => context.push(Routes.accountDelete),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -63,32 +81,80 @@ class _AccountCard extends StatelessWidget {
     final user = context.select((AuthCubit auth) => auth.user);
     if (user == null) return const SizedBox.shrink();
     if (user.isAnonymous) {
-      return ListRowCard(
+      return GnListCard(
         children: [
-          ListRow(
-            title: 'Create an account',
-            end: ListRowEnd.chevron,
-            onTap: () => showLinkAccountSheet(
-              context,
-              title: 'Keep your nights',
-              message: 'An account keeps your nights if you change phones.',
-              onUseEmail: () => context.push(Routes.auth),
-              providers: socialProviders,
+          // The link sheet is the package's, in Forge's theme (feature 16).
+          ForgeThemed(
+            child: Builder(
+              builder: (forgeContext) => GnListRow(
+                icon: GnIcons.lock,
+                title: 'Create an account',
+                subtitle: 'Keep your nights if you change phones',
+                onTap: () => showLinkAccountSheet(
+                  forgeContext,
+                  title: 'Keep your nights',
+                  message: 'An account keeps your nights if you change phones.',
+                  onUseEmail: () => context.push(Routes.auth),
+                  providers: socialProviders,
+                ),
+              ),
             ),
           ),
-          ListRow(
+          GnListRow(
+            icon: GnIcons.mail,
             title: 'Sign in',
-            end: ListRowEnd.chevron,
             onTap: () => context.push(Routes.signIn),
           ),
         ],
       );
     }
-    return ListRowCard(
+    return GnListCard(
       children: [
-        ListRow(title: user.email ?? 'Signed in'),
-        ListRow(title: 'Sign out', onTap: context.read<AuthCubit>().signOut),
+        GnListRow(icon: GnIcons.mail, title: user.email ?? 'Signed in'),
+        GnListRow(
+          icon: GnIcons.back,
+          title: 'Sign out',
+          onTap: context.read<AuthCubit>().signOut,
+        ),
       ],
     );
   }
+}
+
+/// The analytics consent switch and the privacy policy. The switch waits for
+/// the stored answer; an answer not saved shows a snackbar.
+class _PrivacyCard extends StatelessWidget {
+  const _PrivacyCard();
+
+  static const _strings = PrivacyStrings();
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) => BlocConsumer<ConsentCubit, ConsentState>(
+    listenWhen: (previous, current) =>
+        current.failure != null && current.failure != previous.failure,
+    listener: (context, _) =>
+        showGnSnackbar(context, _strings.saveFailed, error: true),
+    builder: (context, state) {
+      final answer = state.loaded ? context.read<ConsentCubit>().answer : null;
+      return GnListCard(
+        children: [
+          GnListRow(
+            icon: GnIcons.insights,
+            title: 'Share usage analytics',
+            subtitle: 'Never a sleep value',
+            onTap: answer == null ? null : () => answer(!state.sharing),
+            trailing: GnSwitch(
+              value: state.sharing,
+              onChanged: answer,
+              semanticLabel: 'Share usage analytics',
+            ),
+          ),
+          // Placeholder until the app has its privacy policy.
+          GnListRow(icon: GnIcons.info, title: _strings.policy, onTap: () {}),
+        ],
+      );
+    },
+  );
 }

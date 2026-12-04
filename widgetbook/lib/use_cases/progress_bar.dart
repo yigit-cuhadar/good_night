@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:good_night/core/scene/night_scene.dart';
 import 'package:good_night/core/design/design.dart';
-import 'package:good_night/core/widgets/widgets_a.dart';
+import 'package:good_night/core/widgets/widgets.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -30,6 +31,26 @@ Widget steps(BuildContext context) => _padded(
       initialValue: 2,
       min: 0,
       max: 4,
+    ),
+  ),
+);
+
+@widgetbook.UseCase(name: 'Bar, on the scene', type: GnProgressBar)
+Widget sceneBar(BuildContext context) => _padded(
+  ClipRRect(
+    borderRadius: BorderRadius.circular(16),
+    child: const SizedBox(
+      height: 72,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          NightScene(phase: ScenePhase.night),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: GnSpace.md),
+            child: Center(child: GnProgressBar(value: .4, onScene: true)),
+          ),
+        ],
+      ),
     ),
   ),
 );

@@ -5,10 +5,13 @@ import '../design/design.dart';
 /// The amber fill on the sunken track, 6 px. [GnProgressBar.steps] is the
 /// segmented form of a short flow.
 class GnProgressBar extends StatelessWidget {
-  const GnProgressBar({super.key, required double this.value})
-    : assert(value >= 0 && value <= 1),
-      steps = null,
-      done = null;
+  const GnProgressBar({
+    super.key,
+    required double this.value,
+    this.onScene = false,
+  }) : assert(value >= 0 && value <= 1),
+       steps = null,
+       done = null;
 
   const GnProgressBar.steps({
     super.key,
@@ -16,7 +19,8 @@ class GnProgressBar extends StatelessWidget {
     required int this.done,
   }) : assert(steps > 0),
        assert(done >= 0 && done <= steps),
-       value = null;
+       value = null,
+       onScene = false;
 
   /// The filled fraction, 0 to 1.
   final double? value;
@@ -24,6 +28,9 @@ class GnProgressBar extends StatelessWidget {
   /// The number of segments, and how many are filled.
   final int? steps;
   final int? done;
+
+  /// Over the scene (SceneHeader's step form): a translucent white track.
+  final bool onScene;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +40,7 @@ class GnProgressBar extends StatelessWidget {
     if (value != null) {
       bar = DecoratedBox(
         decoration: BoxDecoration(
-          color: c.surfaceSunken,
+          color: onScene ? const Color(0x2EFFFFFF) : c.surfaceSunken,
           borderRadius: BorderRadius.circular(3),
         ),
         child: SizedBox(

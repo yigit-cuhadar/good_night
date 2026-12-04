@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:good_night/core/design/design.dart';
-import 'package:good_night/core/widgets/widgets_a.dart';
+import 'package:good_night/core/widgets/widgets.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -59,7 +59,6 @@ Widget destructiveRows(BuildContext context) => _padded(
   ),
 );
 
-/// Stands in for the Switch component, which another build provides.
 @widgetbook.UseCase(name: 'With a switch', type: GnListRow)
 Widget switchRow(BuildContext context) => _padded(
   GnListCard(
@@ -68,9 +67,10 @@ Widget switchRow(BuildContext context) => _padded(
         icon: GnIcons.bell,
         title: 'Bedtime reminder',
         subtitle: '30 min before bed',
-        trailing: Switch(
+        trailing: GnSwitch(
           value: context.knobs.boolean(label: 'On', initialValue: true),
           onChanged: (_) {},
+          semanticLabel: 'Bedtime reminder',
         ),
       ),
     ],

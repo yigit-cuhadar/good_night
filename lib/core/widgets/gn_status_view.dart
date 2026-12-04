@@ -4,17 +4,19 @@ import '../design/design.dart';
 import 'gn_button.dart';
 
 /// A page with nothing to show: a [art] slot at the top (Puff idle for empty,
-/// concerned for an error), a title, a line and one action. Empty uses a
-/// small primary button, error a small secondary one.
+/// concerned for an error), a title, a line and one action (an empty page
+/// may have none). Empty uses a small primary button, error a small
+/// secondary one.
 class GnStatusView extends StatelessWidget {
   const GnStatusView.empty({
     super.key,
     required this.title,
     required this.message,
-    required this.actionLabel,
-    required this.onAction,
+    this.actionLabel,
+    this.onAction,
     this.art,
-  }) : _error = false;
+  }) : assert((actionLabel == null) == (onAction == null)),
+       _error = false;
 
   const GnStatusView.error({
     super.key,
@@ -27,8 +29,8 @@ class GnStatusView extends StatelessWidget {
 
   final String title;
   final String message;
-  final String actionLabel;
-  final VoidCallback onAction;
+  final String? actionLabel;
+  final VoidCallback? onAction;
   final Widget? art;
   final bool _error;
 
@@ -59,13 +61,15 @@ class GnStatusView extends StatelessWidget {
             textAlign: TextAlign.center,
             style: GnType.bodySm.copyWith(color: c.inkMuted),
           ),
-          const SizedBox(height: GnSpace.sm),
-          GnButton(
-            label: actionLabel,
-            onPressed: onAction,
-            small: true,
-            kind: _error ? GnButtonKind.secondary : GnButtonKind.primary,
-          ),
+          if (actionLabel != null) ...[
+            const SizedBox(height: GnSpace.sm),
+            GnButton(
+              label: actionLabel!,
+              onPressed: onAction,
+              small: true,
+              kind: _error ? GnButtonKind.secondary : GnButtonKind.primary,
+            ),
+          ],
         ],
       ),
     );

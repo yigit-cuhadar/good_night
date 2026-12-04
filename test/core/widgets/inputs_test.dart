@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:good_night/core/widgets/widgets_b.dart';
+import 'package:good_night/core/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '_harness.dart';

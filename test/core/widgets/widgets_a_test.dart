@@ -2,7 +2,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:good_night/core/design/design.dart';
-import 'package:good_night/core/widgets/widgets_a.dart';
+import 'package:good_night/core/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _app(Widget child, {bool withScaffold = false}) => MaterialApp(
