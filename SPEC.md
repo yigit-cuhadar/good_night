@@ -7,7 +7,8 @@ Open, then only the sections they point to.
 
 Updated 2026-12-04. Keep this block and Open true with every change.
 
-- **State**: feature 1 is done (branch `feature/scaffold-services`). Both
+- **State**: feature 1 is done; in feature 2 the owner picked the
+  direction: Night Garden, with Puff the cloud sheep. Both
   Firebase projects run on Blaze in `europe-west1` with functions
   deployed. On the iOS simulator and the Android emulator, against
   `goodnight-dev`, a guest starts, links email, sends feedback and
@@ -15,13 +16,13 @@ Updated 2026-12-04. Keep this block and Open true with every change.
   their own accounts. Deleting an Apple account, which revokes Sign in
   with Apple, is not checked yet (Open › Waits on the owner).
 - **Next**:
-  1. Feature 2, the design direction, drawn for the owner (Feature notes ›
-     Design system).
+  1. Feature 2's studio: Puff's seven states and the base components in
+     the Night Garden look (Feature notes › Design system).
   2. Features 4 and 5, night capture and sleep analysis, beside feature 2:
      they need no screens (Feature notes › Night capture, Feature notes ›
      Sleep analysis).
 - **Waits on the owner**: deleting an Apple account (feature 1), the
-  design picks, recorded nights, an Android test phone and an
+  studio picks, recorded nights, an Android test phone and an
   ElevenLabs plan (Open › Waits on the owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
   outside).
@@ -185,7 +186,8 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Feature 2: the direction canvas (Feature notes › Design system).
+- Feature 2: the studio, with Puff's states and the base components
+  (Feature notes › Design system).
 - Features 4 and 5 in the forge (Feature notes › Night capture, Feature
   notes › Sleep analysis). Capture cannot be checked on the simulator: it
   runs on the owner's iPhone.
@@ -198,7 +200,7 @@ writing to the health store, older OS versions.
   dev account linked on 2026-12-04 is still there), an agent deletes it.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
-- The design picks: direction in feature 2, then each batch.
+- The design picks of each batch, from feature 2's studio on.
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5).
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
@@ -283,11 +285,12 @@ summary without epochs or clips.
 
 ## Design
 
-Not started: no studio yet. Rules the studio will not show:
+Direction picked: Night Garden with Puff, the cloud sheep
+(`design/decisions.md`). No studio yet. Rules the studio will not show:
 
-- The forge's `workflow/design.md` asks for muted colour. Night skies and
-  an illustrated mascot may need more; the direction canvas shows a muted
-  and a richer option, and a change to that rule is its own forge PR.
+- Colour is richer than the forge's muted default: a deep indigo night
+  ground, one warm amber accent, and colour in the scene and the mascot,
+  which carry the app's calm. Status colour stays as below.
 - Motion: scenes pause off screen, Sleep mode is nearly still to spare the
   battery, and the system's Reduce Motion setting gives still scenes.
 - Colour marks status only where a chart needs it (stages, score bands).
@@ -299,9 +302,10 @@ memory and were not tried on a device.
 
 ### Design system
 
-- Feature 2's canvas draws two or three directions, each with its mascot,
-  on Tonight in the evening and in the morning, on Night report and on one
-  onboarding step. The owner picks; the pick becomes the studio and theme.
+- Feature 2's canvas drew three directions, each with its mascot, on
+  Tonight in the evening and in the morning, on Night report and on one
+  onboarding step. The owner picked Night Garden with Puff; it becomes the
+  studio and the theme.
 - The mascot is one widget driven by a named state and blends between
   states: idle, sleepy, asleep, waking, happy, concerned, celebrating.
   Screens pass the state; none draws the mascot itself.
