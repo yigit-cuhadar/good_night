@@ -7,9 +7,8 @@ Open, then only the sections they point to.
 
 Updated 2026-12-04. Keep this block and Open true with every change.
 
-- **State**: feature 1 is done; in feature 2 the owner picked the
-  direction (Night Garden, with Puff the cloud sheep) and the studio is
-  drawn. Both
+- **State**: features 1 and 2 are done: the owner picked Night Garden
+  with Puff the cloud sheep and approved the studio. Both
   Firebase projects run on Blaze in `europe-west1` with functions
   deployed. On the iOS simulator and the Android emulator, against
   `goodnight-dev`, a guest starts, links email, sends feedback and
@@ -17,14 +16,13 @@ Updated 2026-12-04. Keep this block and Open true with every change.
   their own accounts. Deleting an Apple account, which revokes Sign in
   with Apple, is not checked yet (Open › Waits on the owner).
 - **Next**:
-  1. The owner looks over the studio; with it approved, feature 2 is
-     ticked and feature 3 builds it in code (Feature notes › Design
-     system).
-  2. Features 4 and 5, night capture and sleep analysis, beside feature 2:
+  1. Feature 3: the studio's theme, components, Puff and the scene in
+     code, with the four-tab shell (Feature notes › Design system).
+  2. Features 4 and 5, night capture and sleep analysis, beside feature 3:
      they need no screens (Feature notes › Night capture, Feature notes ›
      Sleep analysis).
 - **Waits on the owner**: deleting an Apple account (feature 1), the
-  studio picks, recorded nights, an Android test phone and an
+  design picks of later batches, recorded nights, an Android test phone and an
   ElevenLabs plan (Open › Waits on the owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
   outside).
@@ -122,7 +120,7 @@ after each group: foundation (1-3), the night (4-9), understanding
   and the Android emulator against the dev project; a guest starts, links
   email, Apple and Google, sends feedback and deletes the account; the
   minimum OS versions are set.
-- [ ] 2. Design direction — canvas, studio — the owner has picked the
+- [x] 2. Design direction — canvas, studio — the owner has picked the
   mascot, the living scene and the look from drawings of Tonight, Night
   report and one onboarding step; the studio holds the mascot's states and
   the base components.
@@ -189,8 +187,7 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Feature 3 once the owner approves the studio (Feature notes › Design
-  system).
+- Feature 3, the design system in code (Feature notes › Design system).
 - Features 4 and 5 in the forge (Feature notes › Night capture, Feature
   notes › Sleep analysis). Capture cannot be checked on the simulator: it
   runs on the owner's iPhone.
@@ -203,7 +200,7 @@ writing to the health store, older OS versions.
   dev account linked on 2026-12-04 is still there), an agent deletes it.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
-- Approving feature 2's studio, then the design picks of each batch.
+- The design picks of each later batch.
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5).
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
