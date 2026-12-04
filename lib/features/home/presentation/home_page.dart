@@ -21,10 +21,12 @@ class HomePage extends StatelessWidget {
             onPressed: () => context.push(Routes.settings),
             icon: const Icon(Icons.settings),
           ),
-          IconButton(onPressed: auth.signOut, icon: const Icon(Icons.logout)),
         ],
       ),
-      body: EmptyView(title: 'Signed in', message: auth.user?.email ?? ''),
+      body: EmptyView(
+        title: auth.user?.isAnonymous ?? true ? 'Guest' : 'Signed in',
+        message: auth.user?.email ?? '',
+      ),
     );
   }
 }

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>965970488800-udgf1jh7g3blpfspned288p9ajcu5q4h.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.965970488800-udgf1jh7g3blpfspned288p9ajcu5q4h</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>965970488800-1la1kfoajnmdbcsa9tbmio3livmgpkqv.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyBEq5OlftBSx0rnITydoIvjbbPNEjs07kM</string>
+	<key>GCM_SENDER_ID</key>
+	<string>965970488800</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.goodnightsleep.app</string>
+	<key>PROJECT_ID</key>
+	<string>goodnight-dev</string>
+	<key>STORAGE_BUCKET</key>
+	<string>goodnight-dev.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:965970488800:ios:f210f953238c68f52a8f85</string>
+</dict>
+</plist>

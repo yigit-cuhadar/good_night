@@ -7,20 +7,22 @@ Open, then only the sections they point to.
 
 Updated 2026-12-04. Keep this block and Open true with every change.
 
-- **State**: discovery is done and the owner approved this spec on
-  2026-12-04; the build phase starts with feature 1. The repo is
-  scaffolded from the template on forge `v0.87.0` for iOS and Android:
-  step 1 of the forge's `workflow/build.md` › Scaffold only. There are no
-  Firebase projects yet and nothing has run on a device. No feature is
-  ticked.
+- **State**: feature 1 is under way on branch `feature/scaffold-services`.
+  Both Firebase projects exist on Blaze with Firestore in `europe-west1`,
+  anonymous, email and Google sign-in, and the app starts a guest
+  (checked on the iOS simulator: the guest reached `goodnight-dev`).
+  Functions are not deployed and no flow beyond the guest start has
+  been checked. No feature is ticked.
 - **Next**:
-  1. Feature 1, the rest of the scaffold (Open › An agent can do now).
+  1. Feature 1: the Apple provider and key, deploying functions, then
+     linking, feedback and deletion checked on iOS and Android (Open ›
+     An agent can do now).
   2. Feature 2, the design direction, drawn for the owner (Feature notes ›
      Design system).
   3. Features 4 and 5, night capture and sleep analysis, beside feature 2:
      they need no screens (Feature notes › Night capture, Feature notes ›
      Sleep analysis).
-- **Waits on the owner**: the Firebase region, the Blaze plan, the design
+- **Waits on the owner**: the Apple sign-in provider and key, the design
   picks, recorded nights, an Android test phone and an ElevenLabs plan
   (Open › Waits on the owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
@@ -39,7 +41,8 @@ wake in a light phase, check in and read the report.
 ## Decisions
 
 - Name: GoodNight, the owner's choice; repo `good_night`, bundle id and
-  Android application id `com.goodnight.app`. The store name is not
+  Android application id `com.goodnightsleep.app`, as another team holds
+  `com.goodnight.app`. The store name is not
   settled (Open › Waits outside).
 - Platforms: iOS and Android, both in v1 and both stores. Each feature is
   built and checked on iOS first.
@@ -78,6 +81,7 @@ wake in a light phase, check in and read the report.
   started to use the app; there is no free tier. Prices and trial length
   are asked at feature 15.
 - Languages: English only in v1.
+- Region: `europe-west1` for Firestore and functions, as the other apps.
 - Cloud Functions: yes (Blaze plan), for account deletion and the nightly
   guest cleanup. No purchase webhook: nothing on the server depends on the
   entitlement.
@@ -183,11 +187,12 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Feature 1: steps 2-5 of the forge's `workflow/build.md` › Scaffold.
-  Project id base `goodnight` (the owner approved it with the name); ask
-  again if either id is taken. Auth providers: anonymous, email and Google
-  in `firebase.json`, Apple by hand. Then guest start, the minimum OS
-  versions and the checks in the feature's line.
+- Feature 1: once the owner has done the Apple steps below, set `keyId`
+  in `functions/src/config.ts`, store the key as `APPLE_SIGN_IN_KEY` and
+  deploy functions to both projects (the forge's `workflow/build.md` ›
+  Scaffold, step 3). Then check on the iOS simulator and the Android
+  emulator: a guest links email, Apple (iOS) and Google, sends feedback
+  and deletes the account.
 - Feature 2: the direction canvas (Feature notes › Design system).
 - Features 4 and 5 in the forge (Feature notes › Night capture, Feature
   notes › Sleep analysis). Capture cannot be checked on the simulator: it
@@ -196,10 +201,9 @@ writing to the health store, older OS versions.
 
 ### Waits on the owner
 
-- The Firestore and functions region; the other apps use `europe-west1`.
-- The Blaze plan on both Firebase projects once they exist (feature 1).
-- The Apple sign-in provider in both projects, and the Sign in with Apple
-  key for revocation (the forge's `workflow/build.md` › Scaffold, step 3).
+- The Apple sign-in provider in both projects, and a Sign in with Apple
+  key with `com.goodnightsleep.app` as its primary App ID, for revocation
+  (the forge's `workflow/build.md` › Scaffold, step 3).
 - The design picks: direction in feature 2, then each batch.
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5).
@@ -217,8 +221,6 @@ writing to the health store, older OS versions.
   several "Good Night" apps (US search, 2026-12-04). The display name
   needs a qualifier or a variant; trademarks and Google Play were not
   checked.
-- Bundle id: no published app uses `com.goodnight.app`, but another team
-  may hold the App ID; the first device build shows it.
 - Google Play: the developer account's verification, a closed test with
   12 testers for 14 days before production, the Health apps declaration
   and the microphone foreground service declaration.
@@ -230,9 +232,16 @@ Reference: read only what the work at hand needs.
 - Run and check commands are in `AGENTS.md`.
 - GitHub: `yigit-cuhadar/good_night`, public; `main` requires `check`,
   `functions` and `spec-note`; auto-merge is on.
-- Firebase: not created. Planned `goodnight-dev` (debug and profile) and
-  `goodnight-prod` (release).
-- Apple: bundle id `com.goodnight.app`, not registered yet. Team and
+- Firebase: `goodnight-dev` (debug and profile) and `goodnight-prod`
+  (release), on Blaze. `firebase.json` deploys anonymous and email
+  sign-in; Google was enabled once with `firebase deploy --only auth` from
+  a config outside the repo, as its support email is the owner's account
+  and the repo is public. The emulator's debug SHA-1 is on the dev
+  Android app; release and Play keys are added at release.
+- iOS simulator: only the iOS 27 runtime meets the minimum, and it runs
+  only the iPhone Duo device.
+- Apple: App ID `com.goodnightsleep.app` (`H75398M4WZ`) with Sign in
+  with Apple, registered through the App Store Connect API. Team and
   devices are in the forge's `LOCAL.md`.
 - Secrets (Keychain through `tools/secret.sh`): `ELEVENLABS_API_KEY`, not
   set yet.

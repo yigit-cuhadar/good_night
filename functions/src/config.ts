@@ -33,7 +33,7 @@ export const deleteAccountConfig: DeleteAccountConfig = {
   apple: {
     teamId: "A8J42TV74R",
     keyId: "FILL_IN_SIGN_IN_WITH_APPLE_KEY_ID",
-    clientId: "com.goodnight.app",
+    clientId: "com.goodnightsleep.app",
     keySecret: "APPLE_SIGN_IN_KEY",
   },
 };

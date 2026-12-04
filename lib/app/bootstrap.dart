@@ -23,7 +23,8 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     ..registerSingleton<AppEnv>(env)
     ..registerSingleton<Telemetry>(telemetry);
   registerModules(const [
-    AuthModule(),
+    // Everyone starts as a guest; linking is offered in Settings.
+    AuthModule(guestStart: true),
     DeviceModule(),
     AppAccountModule(),
     FeedbackModule(),

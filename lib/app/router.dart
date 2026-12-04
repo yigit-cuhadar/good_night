@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forge_account/forge_account.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_support/forge_support.dart';
+import 'package:forge_ui/forge_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/account/presentation/delete_account.dart';
@@ -14,25 +15,36 @@ import '../features/home/presentation/home_page.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
-  static const auth = '/auth';
+  static const startFailed = '/start-failed';
   static const home = '/';
   static const settings = '/settings';
+  static const auth = '$settings/auth';
+  static const signIn = '$auth?mode=sign-in';
   static const feedback = '$settings/feedback';
   static const accountDelete = '$settings/delete';
 }
 
-/// All routes live here. Signed-out users only ever see [Routes.auth].
+/// The sign-in providers beside email. Apple on Apple platforms only:
+/// elsewhere it would need a Services ID.
+List<SocialProvider> get socialProviders => [
+  if (defaultTargetPlatform case TargetPlatform.iOS || TargetPlatform.macOS)
+    SocialProvider.apple,
+  SocialProvider.google,
+];
+
+/// All routes live here. The app always has a user, a guest at first;
+/// [Routes.startFailed] shows only when the guest could not be created.
 GoRouter buildRouter(AuthCubit auth) {
   return GoRouter(
     initialLocation: Routes.splash,
     refreshListenable: _StreamListenable(auth.stream),
     redirect: (context, state) {
       final atGate =
-          state.matchedLocation == Routes.auth ||
+          state.matchedLocation == Routes.startFailed ||
           state.matchedLocation == Routes.splash;
       return switch (auth.state) {
         AuthUnknown() => Routes.splash,
-        Unauthenticated() => Routes.auth,
+        Unauthenticated() => Routes.startFailed,
         Authenticated() => atGate ? Routes.home : null,
       };
     },
@@ -44,21 +56,14 @@ GoRouter buildRouter(AuthCubit auth) {
         builder: (_, _) => const Scaffold(),
       ),
       GoRoute(
-        path: Routes.auth,
-        // Placeholders until the app has its mark, name and legal pages.
-        builder: (_, _) => AuthPage(
-          mark: const Icon(Icons.apps),
-          name: 'App',
-          tagline: '',
-          onTerms: () {},
-          onPrivacy: () {},
-          // Apple on Apple platforms only: elsewhere it would need a
-          // Services ID.
-          providers: [
-            if (defaultTargetPlatform
-                case TargetPlatform.iOS || TargetPlatform.macOS)
-              SocialProvider.apple,
-          ],
+        path: Routes.startFailed,
+        builder: (_, _) => Scaffold(
+          body: ErrorView(
+            title: 'Could not start',
+            message: 'Check your connection and try again.',
+            retryLabel: 'Try again',
+            onRetry: auth.retryGuestSignIn,
+          ),
         ),
       ),
       GoRoute(path: Routes.home, builder: (_, _) => const HomePage()),
@@ -66,6 +71,21 @@ GoRouter buildRouter(AuthCubit auth) {
         path: Routes.settings,
         builder: (_, _) => const SettingsPage(),
         routes: [
+          GoRoute(
+            path: 'auth',
+            // Email links the guest in create mode; sign-in replaces it.
+            // Placeholders until the app has its mark, name and legal pages.
+            builder: (context, state) => AuthPage(
+              mark: const Icon(Icons.bedtime),
+              name: 'GoodNight',
+              tagline: '',
+              onTerms: () {},
+              onPrivacy: () {},
+              providers: socialProviders,
+              initialSignUp: state.uri.queryParameters['mode'] != 'sign-in',
+              onSignedIn: () => context.pop(),
+            ),
+          ),
           GoRoute(
             path: 'feedback',
             builder: (_, _) =>
