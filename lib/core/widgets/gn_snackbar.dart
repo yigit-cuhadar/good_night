@@ -104,7 +104,12 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showGnSnackbar(
       backgroundColor: Colors.transparent,
       elevation: 0,
       padding: EdgeInsets.zero,
-      margin: const EdgeInsets.fromLTRB(18, 0, 18, GnSpace.sm),
+      margin: const EdgeInsets.fromLTRB(
+        GnSpace.gutter,
+        0,
+        GnSpace.gutter,
+        GnSpace.sm,
+      ),
       duration: const Duration(seconds: 4),
       content: GnSnackbar(
         message: message,

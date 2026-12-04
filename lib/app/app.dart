@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_account/forge_account.dart';
@@ -39,7 +40,12 @@ class _AppState extends State<App> {
         theme: gnTheme(),
         routerConfig: _router,
         // Behaviour only: it draws nothing.
-        builder: (context, child) => KeyboardDismissal(child: child!),
+        // Light status bar on the always-dark app, whatever the system's
+        // appearance.
+        builder: (context, child) => AnnotatedRegion(
+          value: SystemUiOverlayStyle.light,
+          child: KeyboardDismissal(child: child!),
+        ),
       ),
     );
   }

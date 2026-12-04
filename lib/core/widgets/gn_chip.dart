@@ -64,7 +64,7 @@ class GnChip extends StatelessWidget {
     return GnTappable(
       onTap: onTap,
       selected: _kind == _Kind.tag ? selected : null,
-      child: chip,
+      child: GnHitArea(child: chip),
     );
   }
 }

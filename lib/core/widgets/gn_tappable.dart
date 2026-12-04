@@ -59,3 +59,19 @@ class _GnTappableState extends State<GnTappable> {
     );
   }
 }
+
+/// Grows the area around a small control to the 44 pt Apple asks of a tap
+/// target, centring what is drawn. Goes inside the [GnTappable] or detector.
+class GnHitArea extends StatelessWidget {
+  const GnHitArea({super.key, required this.child});
+
+  static const size = 44.0;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minWidth: size, minHeight: size),
+    child: Align(widthFactor: 1, heightFactor: 1, child: child),
+  );
+}

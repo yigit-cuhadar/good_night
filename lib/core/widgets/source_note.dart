@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import 'gn_tappable.dart';
 
 /// One line: an icon, where the night came from, and a link that explains
 /// ([onLink]) with an amber underline. [interrupted] draws the line in the
@@ -40,15 +41,17 @@ class GnSourceNote extends StatelessWidget {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: onLink,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: gn.accent)),
-              ),
-              child: Text(
-                link,
-                style: GnType.bodySm.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: gn.ink,
+            child: GnHitArea(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: gn.accent)),
+                ),
+                child: Text(
+                  link,
+                  style: GnType.bodySm.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: gn.ink,
+                  ),
                 ),
               ),
             ),

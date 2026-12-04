@@ -36,6 +36,7 @@ class _NightSceneState extends State<NightScene> with TickerProviderStateMixin {
     _fade.addStatusListener((status) {
       if (status == AnimationStatus.completed && _from != _to) {
         setState(() => _from = _to);
+        _runAmbient();
       }
     });
   }
@@ -44,9 +45,15 @@ class _NightSceneState extends State<NightScene> with TickerProviderStateMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduced = GnMotion.reduced(context);
-    if (_reduced) {
+    if (_reduced) _settle();
+    _runAmbient();
+  }
+
+  /// Ticks only while stars or fireflies show and motion is allowed.
+  void _runAmbient() {
+    final alive = !_reduced && (sceneHasLife(_from) || sceneHasLife(_to));
+    if (!alive) {
       _ambient.stop();
-      _settle();
     } else if (!_ambient.isAnimating) {
       _ambient.repeat();
     }
@@ -63,6 +70,7 @@ class _NightSceneState extends State<NightScene> with TickerProviderStateMixin {
     } else {
       _fade.forward(from: 0);
     }
+    _runAmbient();
   }
 
   void _settle() {

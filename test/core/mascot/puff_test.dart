@@ -5,7 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 Widget _host(Widget child, {bool reduced = false, bool tickers = true}) =>
     MediaQuery(
-      data: MediaQueryData(disableAnimations: reduced),
+      // iOS's Reduce Motion; the scene's tests use `disableAnimations`.
+      data: MediaQueryData(reduceMotion: reduced),
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: TickerMode(

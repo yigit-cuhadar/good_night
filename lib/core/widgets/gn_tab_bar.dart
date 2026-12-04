@@ -32,18 +32,21 @@ class GnTabBar extends StatelessWidget {
           color: c.groundDeep,
           border: Border(top: BorderSide(color: c.line)),
         ),
+        // Each tab takes taps over its whole quarter of the bar.
         child: Padding(
-          padding: EdgeInsets.fromLTRB(8, 8, 8, math.max(24, inset)),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               for (var i = 0; i < _tabs.length; i++)
-                _Tab(
-                  icon: _tabs[i].$1,
-                  label: _tabs[i].$2,
-                  current: i == currentIndex,
-                  onTap: () => onTap(i),
+                Expanded(
+                  child: _Tab(
+                    icon: _tabs[i].$1,
+                    label: _tabs[i].$2,
+                    current: i == currentIndex,
+                    bottom: math.max(24, inset),
+                    onTap: () => onTap(i),
+                  ),
                 ),
             ],
           ),
@@ -58,12 +61,14 @@ class _Tab extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.current,
+    required this.bottom,
     required this.onTap,
   });
 
   final GnIconData icon;
   final String label;
   final bool current;
+  final double bottom;
   final VoidCallback onTap;
 
   @override
@@ -73,8 +78,8 @@ class _Tab extends StatelessWidget {
     return GnTappable(
       onTap: onTap,
       selected: current,
-      child: SizedBox(
-        width: 76,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(4, 8, 4, bottom),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

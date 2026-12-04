@@ -7,6 +7,9 @@ abstract final class GnSpace {
   static const double md = 16;
   static const double lg = 24;
   static const double xl = 32;
+
+  /// A page's side margin.
+  static const double gutter = 18;
 }
 
 /// Corner radii.
@@ -125,6 +128,9 @@ abstract final class GnMotion {
   /// Presses, toggles, a sheet rising.
   static const quick = Duration(milliseconds: 180);
 
+  /// iOS's Reduce Motion sets `reduceMotion`; Android's animation scale
+  /// and some platforms set `disableAnimations`.
   static bool reduced(BuildContext context) =>
-      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      (MediaQuery.maybeReduceMotionOf(context) ?? false) ||
+      (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
 }

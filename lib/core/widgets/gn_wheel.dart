@@ -176,11 +176,15 @@ class _GnWheelColumnState extends State<GnWheelColumn> {
     return false;
   }
 
-  void _step(int by) => _controller.animateToItem(
-    _controller.selectedItem + by,
-    duration: GnMotion.quick,
-    curve: Curves.easeOut,
-  );
+  void _step(int by) {
+    final to = _controller.selectedItem + by;
+    if (GnMotion.reduced(context)) return _controller.jumpToItem(to);
+    _controller.animateToItem(
+      to,
+      duration: GnMotion.quick,
+      curve: Curves.easeOut,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -134,16 +134,18 @@ class SceneHeader extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             SizedBox(
-              width: 40,
+              width: GnHitArea.size,
               child: progress != null && onSkip != null
                   ? GnTappable(
                       onTap: onSkip,
-                      child: Text(
-                        'Skip',
-                        textAlign: TextAlign.right,
-                        style: GnType.title.copyWith(
-                          fontSize: 15,
-                          color: white.withValues(alpha: .85),
+                      child: GnHitArea(
+                        child: Text(
+                          'Skip',
+                          textAlign: TextAlign.right,
+                          style: GnType.title.copyWith(
+                            fontSize: 15,
+                            color: white.withValues(alpha: .85),
+                          ),
                         ),
                       ),
                     )

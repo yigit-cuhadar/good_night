@@ -228,6 +228,10 @@ double _starWeight(ScenePhase phase, int i) => switch (phase) {
 
 double _fireflyWeight(ScenePhase phase) => phase == ScenePhase.night ? 1 : 0;
 
+/// Whether [phase] has stars or fireflies, so anything to animate.
+bool sceneHasLife(ScenePhase phase) =>
+    phase == ScenePhase.night || phase == ScenePhase.dusk;
+
 /// The twinkling stars and drifting fireflies, blended from [from] to [to]
 /// by [fade]. Light enough to repaint every frame.
 class SceneLifePainter extends CustomPainter {

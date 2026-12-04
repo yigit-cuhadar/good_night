@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
@@ -233,7 +234,7 @@ class _StagePainter extends CustomPainter {
   bool shouldRepaint(_StagePainter old) =>
       old.bars.length != bars.length ||
       !_sameBars(old.bars) ||
-      old.colors != colors;
+      !mapEquals(old.colors, colors);
 
   bool _sameBars(List<GnStageBar> other) {
     for (var i = 0; i < bars.length; i++) {

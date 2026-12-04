@@ -52,13 +52,21 @@ class _TonightPageState extends State<TonightPage> {
           puff: _moment.puff,
           onSettings: () => context.push(Routes.settings),
         ),
-        const Expanded(
-          child: Center(
-            child: Padding(
-              padding: EdgeInsets.all(GnSpace.md),
-              child: GnStatusView.empty(
-                title: 'No nights yet',
-                message: 'Start tonight and the first report is here in the morning.',
+        // Scrolls when large text leaves too little room under the scene.
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(GnSpace.md),
+                    child: GnStatusView.empty(
+                      title: 'No nights yet',
+                      message: 'Start tonight and the first report is here in the morning.',
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

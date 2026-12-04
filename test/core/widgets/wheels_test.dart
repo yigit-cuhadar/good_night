@@ -28,6 +28,20 @@ void main() {
       expect(chosen!.minute, 35);
     });
 
+    testWidgets('a minute between steps keeps its hour', (tester) async {
+      TimeOfDay? chosen;
+      await tester.pumpWidget(
+        gnHarness(
+          GnTimeWheel(
+            value: const TimeOfDay(hour: 21, minute: 58),
+            onChanged: (t) => chosen = t,
+          ),
+        ),
+      );
+      await _scrollRows(tester, 0, 1);
+      expect(chosen, const TimeOfDay(hour: 22, minute: 55));
+    });
+
     testWidgets('wraps past 23 to 00 and back', (tester) async {
       TimeOfDay? chosen;
       await tester.pumpWidget(

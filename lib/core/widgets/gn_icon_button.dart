@@ -45,11 +45,13 @@ class GnIconButton extends StatelessWidget {
         onTap: onPressed,
         semanticLabel: semanticLabel,
         selected: toggled ? true : null,
-        child: DecoratedBox(
-          decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
-          child: SizedBox.square(
-            dimension: 40,
-            child: Center(child: GnIcon(icon, size: 22, color: foreground)),
+        child: GnHitArea(
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
+            child: SizedBox.square(
+              dimension: 40,
+              child: Center(child: GnIcon(icon, size: 22, color: foreground)),
+            ),
           ),
         ),
       ),

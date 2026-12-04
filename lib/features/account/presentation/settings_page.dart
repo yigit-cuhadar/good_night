@@ -27,9 +27,9 @@ class SettingsPage extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
-                  18,
+                  GnSpace.gutter,
                   GnSpace.xs,
-                  18,
+                  GnSpace.gutter,
                   GnSpace.lg,
                 ),
                 children: [
@@ -111,11 +111,7 @@ class _AccountCard extends StatelessWidget {
     return GnListCard(
       children: [
         GnListRow(icon: GnIcons.mail, title: user.email ?? 'Signed in'),
-        GnListRow(
-          icon: GnIcons.back,
-          title: 'Sign out',
-          onTap: context.read<AuthCubit>().signOut,
-        ),
+        GnListRow(title: 'Sign out', onTap: context.read<AuthCubit>().signOut),
       ],
     );
   }

@@ -17,7 +17,8 @@ class GnTimeWheel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final use24h = gnUse24h(context);
-    final minuteIndex = (value.minute / _minuteStep).round() % _minuteCount;
+    // Floored, so the hour shown never needs a carry.
+    final minuteIndex = value.minute ~/ _minuteStep;
     final pm = value.period == DayPeriod.pm;
 
     TimeOfDay time({int? hour, int? minuteIdx, bool? afternoon}) {
