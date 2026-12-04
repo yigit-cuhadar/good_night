@@ -1,0 +1,64 @@
+// The studio's line icons (GoodNight Studio), one drawing each on a 24×24
+// grid with round caps and joins.
+// ignore_for_file: lines_longer_than_80_chars
+
+import 'gn_icon.dart';
+
+abstract final class GnIcons {
+  static const moon = GnIconData(
+    '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  );
+  static const journal = GnIconData(
+    '<path d="M5 5a2 2 0 0 1 2-2h11v15H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 1 2-2h11v3H7a2 2 0 0 1-2-1z"/>',
+  );
+  static const insights = GnIconData('<path d="M5 20V11M12 20V5M19 20v-6"/>');
+  static const sounds = GnIconData(
+    '<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/>',
+  );
+  static const settings = GnIconData(
+    '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  );
+  static const alarm = GnIconData(
+    '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.3 2M4.5 4.5 2.5 6.5M19.5 4.5l2 2"/>',
+  );
+  static const bed = GnIconData(
+    '<path d="M3 18V7M3 14h18v4M21 14v-2.5A3.5 3.5 0 0 0 17.5 8H11v6"/><circle cx="7" cy="11" r="1.8"/>',
+  );
+  static const back = GnIconData('<path d="M15 18l-6-6 6-6"/>');
+  static const check = GnIconData('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+  static const sun = GnIconData(
+    '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  );
+  static const loop = GnIconData(
+    '<path d="M7 7h9a4 4 0 0 1 0 8H8a4 4 0 0 1 0-8"/>',
+  );
+  static const tag = GnIconData(
+    '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.4"/>',
+  );
+  static const info = GnIconData(
+    '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  );
+  static const play = GnIconData('<path d="M8 5v14l11-7z"/>');
+  static const chevron = GnIconData('<path d="M9 6l6 6-6 6"/>');
+  static const close = GnIconData('<path d="M6 6l12 12M18 6L6 18"/>');
+  static const add = GnIconData('<path d="M12 5v14M5 12h14"/>');
+  static const bell = GnIconData(
+    '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  );
+  static const lock = GnIconData(
+    '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  );
+  static const mail = GnIconData(
+    '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/>',
+  );
+  static const trash = GnIconData(
+    '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+  );
+  static const chat = GnIconData('<path d="M4 5h16v11H9l-5 4z"/>');
+  static const mic = GnIconData(
+    '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+  );
+  static const heart = GnIconData(
+    '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  );
+}
