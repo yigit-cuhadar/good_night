@@ -7,11 +7,12 @@ Open, then only the sections they point to.
 
 Updated 2026-12-04. Keep this block and Open true with every change.
 
-- **State**: discovery is done and this spec waits for the owner's
-  approval. The repo is scaffolded from the template on forge `v0.87.0`
-  for iOS and Android: step 1 of the forge's `workflow/build.md` ›
-  Scaffold only. There are no Firebase projects yet and nothing has run on
-  a device. No feature is ticked.
+- **State**: discovery is done and the owner approved this spec on
+  2026-12-04; the build phase starts with feature 1. The repo is
+  scaffolded from the template on forge `v0.87.0` for iOS and Android:
+  step 1 of the forge's `workflow/build.md` › Scaffold only. There are no
+  Firebase projects yet and nothing has run on a device. No feature is
+  ticked.
 - **Next**:
   1. Feature 1, the rest of the scaffold (Open › An agent can do now).
   2. Feature 2, the design direction, drawn for the owner (Feature notes ›
@@ -19,9 +20,9 @@ Updated 2026-12-04. Keep this block and Open true with every change.
   3. Features 4 and 5, night capture and sleep analysis, beside feature 2:
      they need no screens (Feature notes › Night capture, Feature notes ›
      Sleep analysis).
-- **Waits on the owner**: approving this spec, the Firebase region, the
-  Blaze plan, the design picks, recorded nights, an Android test phone and
-  an ElevenLabs plan (Open › Waits on the owner).
+- **Waits on the owner**: the Firebase region, the Blaze plan, the design
+  picks, recorded nights, an Android test phone and an ElevenLabs plan
+  (Open › Waits on the owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
   outside).
 
@@ -195,7 +196,6 @@ writing to the health store, older OS versions.
 
 ### Waits on the owner
 
-- Approval of this spec.
 - The Firestore and functions region; the other apps use `europe-west1`.
 - The Blaze plan on both Firebase projects once they exist (feature 1).
 - The Apple sign-in provider in both projects, and the Sign in with Apple
