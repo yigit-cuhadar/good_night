@@ -1,0 +1,263 @@
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../design/design.dart';
+
+/// Height of a wheel, and of one row on it.
+const double gnWheelHeight = 200;
+const double gnWheelRow = 40;
+
+/// The look shared by the time and duration wheels: columns centred on a
+/// sunken band that marks the chosen row.
+class GnWheelFrame extends StatelessWidget {
+  const GnWheelFrame({super.key, required this.children});
+
+  /// Columns, [GnWheelColumn]s and [GnWheelText] separators.
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final gn = context.gn;
+    return SizedBox(
+      height: gnWheelHeight,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 78,
+            height: 44,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: gn.surfaceSunken,
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 6,
+            children: children,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A colon or a unit between and after columns, centred on the band.
+class GnWheelText extends StatelessWidget {
+  const GnWheelText(this.text, {super.key, this.unit = false});
+
+  final String text;
+
+  /// A unit ("h", "min") instead of the colon.
+  final bool unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final gn = context.gn;
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: unit ? 34 : null,
+        child: Text(
+          text,
+          style: unit
+              ? GnType.label.copyWith(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: gn.inkMuted,
+                )
+              : GnType.heading.copyWith(fontSize: 28, color: gn.ink),
+        ),
+      ),
+    );
+  }
+}
+
+/// How visible a row is at [distance] rows from the chosen one.
+double gnWheelOpacity(double distance) {
+  const stops = [1.0, .7, .35, .2];
+  final d = distance.abs();
+  if (d >= stops.length - 1) return stops.last;
+  final i = d.floor();
+  return stops[i] + (stops[i + 1] - stops[i]) * (d - i);
+}
+
+/// One scrolling column of [count] rows: the chosen row is large and ink, the
+/// others fade by distance. [selected] is the truth: when it changes and the
+/// user is not scrolling, the column moves to it, so a parent that clamps a
+/// value pulls the wheel back.
+class GnWheelColumn extends StatefulWidget {
+  const GnWheelColumn({
+    super.key,
+    required this.count,
+    required this.labelOf,
+    required this.selected,
+    required this.onSelected,
+    this.loop = true,
+    this.semanticLabel,
+  });
+
+  final int count;
+  final String Function(int index) labelOf;
+  final int selected;
+  final ValueChanged<int> onSelected;
+
+  /// Scrolls past the last row to the first.
+  final bool loop;
+  final String? semanticLabel;
+
+  @override
+  State<GnWheelColumn> createState() => _GnWheelColumnState();
+}
+
+class _GnWheelColumnState extends State<GnWheelColumn> {
+  late final FixedExtentScrollController _controller =
+      FixedExtentScrollController(initialItem: widget.selected);
+  bool _scrolling = false;
+  bool _moving = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(GnWheelColumn old) {
+    super.didUpdateWidget(old);
+    if (!_scrolling) _sync();
+  }
+
+  int _indexOf(int item) =>
+      widget.loop ? item % widget.count : item.clamp(0, widget.count - 1);
+
+  void _sync() {
+    if (!_controller.hasClients || _moving) return;
+    final current = _controller.selectedItem;
+    if (_indexOf(current) == widget.selected) return;
+    var diff = widget.selected - _indexOf(current);
+    if (widget.loop) {
+      diff %= widget.count;
+      if (diff > widget.count / 2) diff -= widget.count;
+    }
+    _moving = true;
+    final duration = GnMotion.reduced(context) ? Duration.zero : GnMotion.quick;
+    _controller
+        .animateToItem(
+          current + diff,
+          duration: duration,
+          curve: Curves.easeOut,
+        )
+        .whenComplete(() => _moving = false);
+  }
+
+  void _changed(int item) {
+    if (_moving) return;
+    final index = _indexOf(item);
+    if (index == widget.selected) return;
+    HapticFeedback.selectionClick();
+    widget.onSelected(index);
+  }
+
+  bool _onScroll(ScrollNotification n) {
+    if (n is ScrollStartNotification) {
+      _scrolling = true;
+    } else if (n is ScrollEndNotification) {
+      _scrolling = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _sync();
+      });
+    }
+    return false;
+  }
+
+  void _step(int by) => _controller.animateToItem(
+    _controller.selectedItem + by,
+    duration: GnMotion.quick,
+    curve: Curves.easeOut,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: widget.semanticLabel,
+      value: widget.labelOf(widget.selected),
+      increasedValue: widget.labelOf(_indexOf(widget.selected + 1)),
+      decreasedValue: widget.labelOf(_indexOf(widget.selected - 1)),
+      onIncrease: () => _step(1),
+      onDecrease: () => _step(-1),
+      child: ExcludeSemantics(
+        child: SizedBox(
+          width: 64,
+          height: gnWheelHeight,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _onScroll,
+            child: ListWheelScrollView.useDelegate(
+              controller: _controller,
+              itemExtent: gnWheelRow,
+              diameterRatio: 100,
+              perspective: .0001,
+              physics: const FixedExtentScrollPhysics(),
+              onSelectedItemChanged: _changed,
+              childDelegate: ListWheelChildBuilderDelegate(
+                childCount: widget.loop ? null : widget.count,
+                builder: (context, item) => _WheelRow(
+                  controller: _controller,
+                  item: item,
+                  label: widget.labelOf(_indexOf(item)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WheelRow extends StatelessWidget {
+  const _WheelRow({
+    required this.controller,
+    required this.item,
+    required this.label,
+  });
+
+  final FixedExtentScrollController controller;
+  final int item;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final gn = context.gn;
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final position = controller.hasClients
+            ? controller.offset / gnWheelRow
+            : controller.initialItem.toDouble();
+        final double distance = (item - position).abs().toDouble();
+        final double near = 1 - math.min(distance, 1.0);
+        return Opacity(
+          opacity: gnWheelOpacity(distance),
+          child: Center(
+            child: Text(
+              label,
+              maxLines: 1,
+              style: GnType.title.copyWith(
+                fontSize: 22 + 6 * near,
+                fontWeight: distance < .5 ? FontWeight.w800 : FontWeight.w700,
+                color: Color.lerp(gn.inkMuted, gn.ink, near),
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

@@ -1,0 +1,202 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:good_night/core/design/design.dart';
+import 'package:good_night/core/widgets/widgets_b.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '_harness.dart';
+
+void main() {
+  group('GnNightTimes', () {
+    testWidgets('formats per the clock and calls back on taps', (tester) async {
+      var bed = 0;
+      var wake = 0;
+      await tester.pumpWidget(
+        gnHarness(
+          GnNightTimes(
+            bed: const TimeOfDay(hour: 23, minute: 0),
+            wake: const TimeOfDay(hour: 7, minute: 0),
+            smartWakeFrom: const TimeOfDay(hour: 6, minute: 30),
+            onBedTap: () => bed++,
+            onWakeTap: () => wake++,
+          ),
+        ),
+      );
+      expect(find.text('23:00'), findsOneWidget);
+      expect(find.text('Smart, from 06:30'), findsOneWidget);
+      await tester.tap(find.text('23:00'));
+      await tester.tap(find.text('07:00'));
+      await tester.tap(find.text('07:00'));
+      expect((bed, wake), (1, 2));
+    });
+
+    testWidgets('12-hour clock and no smart window', (tester) async {
+      await tester.pumpWidget(
+        gnHarness(
+          use24h: false,
+          GnNightTimes(
+            bed: const TimeOfDay(hour: 23, minute: 0),
+            wake: const TimeOfDay(hour: 7, minute: 0),
+            onBedTap: () {},
+            onWakeTap: () {},
+          ),
+        ),
+      );
+      expect(find.text('11:00 PM'), findsOneWidget);
+      expect(find.textContaining('Smart'), findsNothing);
+    });
+  });
+
+  group('gnStageBars', () {
+    const segments = [
+      SleepSegment(SleepStage.awake, Duration(minutes: 10)),
+      SleepSegment(SleepStage.light, Duration(minutes: 30)),
+      SleepSegment(SleepStage.deep, Duration(minutes: 60)),
+    ];
+
+    test('widths are proportional to duration', () {
+      final bars = gnStageBars(segments, 100, gap: 0);
+      expect(bars.map((b) => b.left), [0, 10, 40]);
+      expect(bars.map((b) => b.width), [10, 30, 60]);
+      expect(bars.map((b) => b.stage), SleepStage.values);
+    });
+
+    test('each bar leaves a gap but never shrinks below a pixel', () {
+      final bars = gnStageBars([
+        const SleepSegment(SleepStage.awake, Duration(seconds: 1)),
+        const SleepSegment(SleepStage.deep, Duration(minutes: 100)),
+      ], 100);
+      expect(bars.first.width, 1);
+      expect(bars.last.width, closeTo(100 - 1.2, .1));
+    });
+
+    test('empty and zero-length input give no bars', () {
+      expect(gnStageBars(const [], 100), isEmpty);
+      expect(
+        gnStageBars(const [SleepSegment(SleepStage.light, Duration.zero)], 100),
+        isEmpty,
+      );
+    });
+  });
+
+  group('GnStageChart', () {
+    const segments = [
+      SleepSegment(SleepStage.awake, Duration(minutes: 49)),
+      SleepSegment(SleepStage.light, Duration(hours: 5, minutes: 5)),
+      SleepSegment(SleepStage.deep, Duration(hours: 1, minutes: 48)),
+    ];
+
+    testWidgets('full form has lane names, times and totals', (tester) async {
+      await tester.pumpWidget(
+        gnHarness(
+          const GnStageChart(
+            segments: segments,
+            start: TimeOfDay(hour: 23, minute: 10),
+          ),
+        ),
+      );
+      expect(find.text('Awake'), findsOneWidget);
+      expect(find.text('23:10'), findsOneWidget);
+      expect(find.text('Awake 49 min'), findsOneWidget);
+      expect(find.text('Light 5 h 5 min'), findsOneWidget);
+      expect(find.text('Deep 1 h 48 min'), findsOneWidget);
+    });
+
+    testWidgets('compact form is the bars alone', (tester) async {
+      await tester.pumpWidget(
+        gnHarness(
+          const GnStageChart(
+            segments: segments,
+            start: TimeOfDay(hour: 23, minute: 10),
+            compact: true,
+          ),
+        ),
+      );
+      expect(find.text('Awake'), findsNothing);
+      expect(find.textContaining('min'), findsNothing);
+    });
+  });
+
+  group('GnScoreRing', () {
+    testWidgets('shows the score and band word', (tester) async {
+      await tester.pumpWidget(
+        gnHarness(const GnScoreRing(score: 82, word: 'Good')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('82'), findsOneWidget);
+      expect(find.text('Good'), findsOneWidget);
+    });
+
+    testWidgets('small has no word; no score shows a dash and why', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        gnHarness(
+          const Column(
+            children: [
+              GnScoreRing(score: 64, word: 'Fair', size: GnScoreRingSize.small),
+              GnScoreRing(score: null, emptyReason: 'Not enough data'),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Fair'), findsNothing);
+      expect(find.text('–'), findsOneWidget);
+      expect(find.text('Not enough data'), findsOneWidget);
+    });
+  });
+
+  group('GnMetric', () {
+    testWidgets('colours the change by what the caller says', (tester) async {
+      await tester.pumpWidget(
+        gnHarness(
+          const Column(
+            children: [
+              GnMetric(label: 'Asleep', value: '7 h', change: '+24 min'),
+              GnMetric(
+                label: 'Fell asleep in',
+                value: '14 min',
+                change: '+6 min',
+                better: false,
+              ),
+            ],
+          ),
+        ),
+      );
+      Color colorOf(String text) =>
+          tester.widget<Text>(find.text(text)).style!.color!;
+      expect(colorOf('+24 min'), GnColors.night.success);
+      expect(colorOf('+6 min'), GnColors.night.danger);
+    });
+
+    testWidgets('a missing value shows a dash and why', (tester) async {
+      await tester.pumpWidget(
+        gnHarness(
+          const GnMetric(
+            label: 'Heart rate',
+            value: null,
+            missingReason: 'No wearable',
+          ),
+        ),
+      );
+      expect(find.text('–'), findsOneWidget);
+      expect(find.text('No wearable'), findsOneWidget);
+    });
+  });
+
+  testWidgets('GnSourceNote calls back on its link', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      gnHarness(
+        GnSourceNote(
+          icon: GnIcons.info,
+          text: 'Phone · stages estimated',
+          link: 'How we measure',
+          onLink: () => taps++,
+        ),
+      ),
+    );
+    await tester.tap(find.text('How we measure'));
+    expect(taps, 1);
+  });
+}

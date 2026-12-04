@@ -1,0 +1,67 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'gn_time_format.dart';
+import 'gn_wheel.dart';
+
+/// An hours wheel and a minutes wheel in steps of five, on the 24-hour or the
+/// 12-hour clock by the phone's setting (12-hour adds AM/PM). Wheels loop.
+class GnTimeWheel extends StatelessWidget {
+  const GnTimeWheel({super.key, required this.value, required this.onChanged});
+
+  final TimeOfDay value;
+  final ValueChanged<TimeOfDay> onChanged;
+
+  static const _minuteStep = 5;
+  static const _minuteCount = 60 ~/ _minuteStep;
+
+  @override
+  Widget build(BuildContext context) {
+    final use24h = gnUse24h(context);
+    final minuteIndex = (value.minute / _minuteStep).round() % _minuteCount;
+    final pm = value.period == DayPeriod.pm;
+
+    TimeOfDay time({int? hour, int? minuteIdx, bool? afternoon}) {
+      final minute = (minuteIdx ?? minuteIndex) * _minuteStep;
+      if (use24h) {
+        return TimeOfDay(hour: hour ?? value.hour, minute: minute);
+      }
+      final hourOfPeriod = hour ?? value.hourOfPeriod;
+      return TimeOfDay(
+        hour: hourOfPeriod + ((afternoon ?? pm) ? 12 : 0),
+        minute: minute,
+      );
+    }
+
+    return GnWheelFrame(
+      children: [
+        GnWheelColumn(
+          semanticLabel: 'Hours',
+          count: use24h ? 24 : 12,
+          // The 12-hour wheel reads 12, 1 … 11 like a clock face.
+          labelOf: (i) => use24h
+              ? i.toString().padLeft(2, '0')
+              : (i == 0 ? 12 : i).toString(),
+          selected: use24h ? value.hour : value.hourOfPeriod,
+          onSelected: (i) => onChanged(time(hour: i)),
+        ),
+        const GnWheelText(':'),
+        GnWheelColumn(
+          semanticLabel: 'Minutes',
+          count: _minuteCount,
+          labelOf: (i) => (i * _minuteStep).toString().padLeft(2, '0'),
+          selected: minuteIndex,
+          onSelected: (i) => onChanged(time(minuteIdx: i)),
+        ),
+        if (!use24h)
+          GnWheelColumn(
+            semanticLabel: 'AM or PM',
+            count: 2,
+            loop: false,
+            labelOf: (i) => i == 0 ? 'AM' : 'PM',
+            selected: pm ? 1 : 0,
+            onSelected: (i) => onChanged(time(afternoon: i == 1)),
+          ),
+      ],
+    );
+  }
+}

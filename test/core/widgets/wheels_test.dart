@@ -1,0 +1,122 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:good_night/core/widgets/widgets_b.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '_harness.dart';
+
+Future<void> _scrollRows(WidgetTester tester, int column, int rows) async {
+  final finder = find.byType(GnWheelColumn).at(column);
+  await tester.drag(finder, Offset(0, -40.0 * rows));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  group('GnTimeWheel', () {
+    testWidgets('reports the chosen time on a scroll', (tester) async {
+      TimeOfDay? chosen;
+      await tester.pumpWidget(
+        gnHarness(
+          GnTimeWheel(
+            value: const TimeOfDay(hour: 21, minute: 30),
+            onChanged: (t) => chosen = t,
+          ),
+        ),
+      );
+      await _scrollRows(tester, 0, 1);
+      expect(chosen, const TimeOfDay(hour: 22, minute: 30));
+      await _scrollRows(tester, 1, 1);
+      expect(chosen!.minute, 35);
+    });
+
+    testWidgets('wraps past 23 to 00 and back', (tester) async {
+      TimeOfDay? chosen;
+      await tester.pumpWidget(
+        gnHarness(
+          GnTimeWheel(
+            value: const TimeOfDay(hour: 23, minute: 0),
+            onChanged: (t) => chosen = t,
+          ),
+        ),
+      );
+      await _scrollRows(tester, 0, 1);
+      expect(chosen, const TimeOfDay(hour: 0, minute: 0));
+      chosen = null;
+      await _scrollRows(tester, 0, -1);
+      // The parent held 23:00, so the wheel went back to it and scrolling
+      // down from there reaches 22.
+      expect(chosen, const TimeOfDay(hour: 22, minute: 0));
+    });
+
+    testWidgets('12-hour adds an AM/PM wheel', (tester) async {
+      TimeOfDay? chosen;
+      await tester.pumpWidget(
+        gnHarness(
+          use24h: false,
+          GnTimeWheel(
+            value: const TimeOfDay(hour: 9, minute: 0),
+            onChanged: (t) => chosen = t,
+          ),
+        ),
+      );
+      expect(find.byType(GnWheelColumn), findsNWidgets(3));
+      await _scrollRows(tester, 2, 1);
+      expect(chosen, const TimeOfDay(hour: 21, minute: 0));
+    });
+  });
+
+  group('GnDurationWheel', () {
+    testWidgets('shows units and reports a change', (tester) async {
+      Duration? chosen;
+      await tester.pumpWidget(
+        gnHarness(
+          GnDurationWheel(
+            value: const Duration(hours: 8),
+            min: const Duration(hours: 4),
+            max: const Duration(hours: 12),
+            onChanged: (d) => chosen = d,
+          ),
+        ),
+      );
+      expect(find.text('h'), findsOneWidget);
+      expect(find.text('min'), findsOneWidget);
+      await _scrollRows(tester, 1, 2);
+      expect(chosen, const Duration(hours: 8, minutes: 10));
+    });
+
+    testWidgets('stays within its bounds', (tester) async {
+      final reported = <Duration>[];
+      await tester.pumpWidget(
+        gnHarness(
+          GnDurationWheel(
+            value: const Duration(hours: 12),
+            min: const Duration(hours: 4),
+            max: const Duration(hours: 12),
+            onChanged: reported.add,
+          ),
+        ),
+      );
+      // The hours wheel does not loop past 12, and minutes past it clamp.
+      await _scrollRows(tester, 0, 1);
+      await _scrollRows(tester, 1, 1);
+      expect(
+        reported.every(
+          (d) =>
+              d >= const Duration(hours: 4) && d <= const Duration(hours: 12),
+        ),
+        isTrue,
+      );
+      expect(
+        GnDurationWheel.clamp(Duration.zero, const Duration(hours: 9), 700),
+        const Duration(hours: 9),
+      );
+      expect(
+        GnDurationWheel.clamp(
+          const Duration(hours: 4),
+          const Duration(hours: 9),
+          30,
+        ),
+        const Duration(hours: 4),
+      );
+    });
+  });
+}
