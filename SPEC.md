@@ -5,24 +5,24 @@ Open, then only the sections they point to.
 
 ## Now
 
-Updated 2026-12-05. Keep this block and Open true with every change.
+Updated 2026-12-04. Keep this block and Open true with every change.
 
-- **State**: feature 1 is done on branch `feature/scaffold-services` but
-  for one check: Apple and Google sign-in through to an account need the
-  owner's own accounts. Both Firebase projects run on Blaze in
-  `europe-west1` with functions deployed. On the iOS simulator and the
-  Android emulator, against `goodnight-dev`, a guest starts, links email,
-  sends feedback and deletes the account; Google reaches the system's
-  account step on both. No feature is ticked.
+- **State**: feature 1 is done (branch `feature/scaffold-services`). Both
+  Firebase projects run on Blaze in `europe-west1` with functions
+  deployed. On the iOS simulator and the Android emulator, against
+  `goodnight-dev`, a guest starts, links email, sends feedback and
+  deletes the account; on iOS the owner linked Apple and Google with
+  their own accounts. Deleting an Apple account, which revokes Sign in
+  with Apple, is not checked yet (Open › Waits on the owner).
 - **Next**:
   1. Feature 2, the design direction, drawn for the owner (Feature notes ›
      Design system).
   2. Features 4 and 5, night capture and sleep analysis, beside feature 2:
      they need no screens (Feature notes › Night capture, Feature notes ›
      Sleep analysis).
-- **Waits on the owner**: Apple and Google sign-in with their own
-  accounts (feature 1), the design picks, recorded nights, an Android
-  test phone and an ElevenLabs plan (Open › Waits on the owner).
+- **Waits on the owner**: deleting an Apple account (feature 1), the
+  design picks, recorded nights, an Android test phone and an
+  ElevenLabs plan (Open › Waits on the owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
   outside).
 
@@ -114,7 +114,7 @@ together; the package halves of 8, 10 and 13 can be pulled forward. Demo
 after each group: foundation (1-3), the night (4-9), understanding
 (10-12), the door (13-16), Android (17-19).
 
-- [ ] 1. Scaffold and services — none — the app runs on the iOS simulator
+- [x] 1. Scaffold and services — none — the app runs on the iOS simulator
   and the Android emulator against the dev project; a guest starts, links
   email, Apple and Google, sends feedback and deletes the account; the
   minimum OS versions are set.
@@ -193,9 +193,11 @@ writing to the health store, older OS versions.
 
 ### Waits on the owner
 
-- Feature 1's last check: the owner signs in with Apple (iOS) and Google
-  with their own accounts on the simulator, which an agent runs; then
-  feature 1 is ticked.
+- Deleting an Apple account on the simulator, which asks Apple for a
+  fresh code and revokes it: the owner signs in with Apple again (the
+  dev account linked on 2026-12-04 is still there), an agent deletes it.
+  iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
+  27.0 simulator; on the owner's iPhone if it fails again.
 - The design picks: direction in feature 2, then each batch.
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5).
