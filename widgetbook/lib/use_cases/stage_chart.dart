@@ -1,0 +1,45 @@
+import 'package:good_night/core/widgets/widgets_b.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+
+import 'frame.dart';
+
+const _night = [
+  (SleepStage.awake, 14),
+  (SleepStage.light, 30),
+  (SleepStage.deep, 45),
+  (SleepStage.light, 40),
+  (SleepStage.awake, 4),
+  (SleepStage.light, 35),
+  (SleepStage.deep, 38),
+  (SleepStage.light, 50),
+  (SleepStage.awake, 6),
+  (SleepStage.light, 40),
+  (SleepStage.deep, 25),
+  (SleepStage.light, 60),
+  (SleepStage.awake, 5),
+  (SleepStage.light, 50),
+  (SleepStage.awake, 20),
+];
+
+final _segments = [
+  for (final (stage, minutes) in _night)
+    SleepSegment(stage, Duration(minutes: minutes)),
+];
+
+@widgetbook.UseCase(name: 'Full · Night report', type: GnStageChart)
+Widget stageChartFull(BuildContext context) => frame(
+  GnStageChart(
+    segments: _segments,
+    start: const TimeOfDay(hour: 23, minute: 10),
+  ),
+);
+
+@widgetbook.UseCase(name: 'Compact · Tonight', type: GnStageChart)
+Widget stageChartCompact(BuildContext context) => frame(
+  GnStageChart(
+    segments: _segments,
+    start: const TimeOfDay(hour: 23, minute: 10),
+    compact: true,
+  ),
+);
