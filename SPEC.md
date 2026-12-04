@@ -7,22 +7,22 @@ Open, then only the sections they point to.
 
 Updated 2026-12-04. Keep this block and Open true with every change.
 
-- **State**: discovery is done and the owner approved this spec on
-  2026-12-04; the build phase starts with feature 1. The repo is
-  scaffolded from the template on forge `v0.87.0` for iOS and Android:
-  step 1 of the forge's `workflow/build.md` › Scaffold only. There are no
-  Firebase projects yet and nothing has run on a device. No feature is
-  ticked.
+- **State**: feature 1 is done (branch `feature/scaffold-services`). Both
+  Firebase projects run on Blaze in `europe-west1` with functions
+  deployed. On the iOS simulator and the Android emulator, against
+  `goodnight-dev`, a guest starts, links email, sends feedback and
+  deletes the account; on iOS the owner linked Apple and Google with
+  their own accounts. Deleting an Apple account, which revokes Sign in
+  with Apple, is not checked yet (Open › Waits on the owner).
 - **Next**:
-  1. Feature 1, the rest of the scaffold (Open › An agent can do now).
-  2. Feature 2, the design direction, drawn for the owner (Feature notes ›
+  1. Feature 2, the design direction, drawn for the owner (Feature notes ›
      Design system).
-  3. Features 4 and 5, night capture and sleep analysis, beside feature 2:
+  2. Features 4 and 5, night capture and sleep analysis, beside feature 2:
      they need no screens (Feature notes › Night capture, Feature notes ›
      Sleep analysis).
-- **Waits on the owner**: the Firebase region, the Blaze plan, the design
-  picks, recorded nights, an Android test phone and an ElevenLabs plan
-  (Open › Waits on the owner).
+- **Waits on the owner**: deleting an Apple account (feature 1), the
+  design picks, recorded nights, an Android test phone and an
+  ElevenLabs plan (Open › Waits on the owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
   outside).
 
@@ -39,7 +39,8 @@ wake in a light phase, check in and read the report.
 ## Decisions
 
 - Name: GoodNight, the owner's choice; repo `good_night`, bundle id and
-  Android application id `com.goodnight.app`. The store name is not
+  Android application id `com.goodnightsleep.app`, as another team holds
+  `com.goodnight.app`. The store name is not
   settled (Open › Waits outside).
 - Platforms: iOS and Android, both in v1 and both stores. Each feature is
   built and checked on iOS first.
@@ -78,6 +79,7 @@ wake in a light phase, check in and read the report.
   started to use the app; there is no free tier. Prices and trial length
   are asked at feature 15.
 - Languages: English only in v1.
+- Region: `europe-west1` for Firestore and functions, as the other apps.
 - Cloud Functions: yes (Blaze plan), for account deletion and the nightly
   guest cleanup. No purchase webhook: nothing on the server depends on the
   entitlement.
@@ -112,7 +114,7 @@ together; the package halves of 8, 10 and 13 can be pulled forward. Demo
 after each group: foundation (1-3), the night (4-9), understanding
 (10-12), the door (13-16), Android (17-19).
 
-- [ ] 1. Scaffold and services — none — the app runs on the iOS simulator
+- [x] 1. Scaffold and services — none — the app runs on the iOS simulator
   and the Android emulator against the dev project; a guest starts, links
   email, Apple and Google, sends feedback and deletes the account; the
   minimum OS versions are set.
@@ -183,11 +185,6 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Feature 1: steps 2-5 of the forge's `workflow/build.md` › Scaffold.
-  Project id base `goodnight` (the owner approved it with the name); ask
-  again if either id is taken. Auth providers: anonymous, email and Google
-  in `firebase.json`, Apple by hand. Then guest start, the minimum OS
-  versions and the checks in the feature's line.
 - Feature 2: the direction canvas (Feature notes › Design system).
 - Features 4 and 5 in the forge (Feature notes › Night capture, Feature
   notes › Sleep analysis). Capture cannot be checked on the simulator: it
@@ -196,10 +193,11 @@ writing to the health store, older OS versions.
 
 ### Waits on the owner
 
-- The Firestore and functions region; the other apps use `europe-west1`.
-- The Blaze plan on both Firebase projects once they exist (feature 1).
-- The Apple sign-in provider in both projects, and the Sign in with Apple
-  key for revocation (the forge's `workflow/build.md` › Scaffold, step 3).
+- Deleting an Apple account on the simulator, which asks Apple for a
+  fresh code and revokes it: the owner signs in with Apple again (the
+  dev account linked on 2026-12-04 is still there), an agent deletes it.
+  iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
+  27.0 simulator; on the owner's iPhone if it fails again.
 - The design picks: direction in feature 2, then each batch.
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5).
@@ -217,8 +215,6 @@ writing to the health store, older OS versions.
   several "Good Night" apps (US search, 2026-12-04). The display name
   needs a qualifier or a variant; trademarks and Google Play were not
   checked.
-- Bundle id: no published app uses `com.goodnight.app`, but another team
-  may hold the App ID; the first device build shows it.
 - Google Play: the developer account's verification, a closed test with
   12 testers for 14 days before production, the Health apps declaration
   and the microphone foreground service declaration.
@@ -230,10 +226,19 @@ Reference: read only what the work at hand needs.
 - Run and check commands are in `AGENTS.md`.
 - GitHub: `yigit-cuhadar/good_night`, public; `main` requires `check`,
   `functions` and `spec-note`; auto-merge is on.
-- Firebase: not created. Planned `goodnight-dev` (debug and profile) and
-  `goodnight-prod` (release).
-- Apple: bundle id `com.goodnight.app`, not registered yet. Team and
-  devices are in the forge's `LOCAL.md`.
+- Firebase: `goodnight-dev` (debug and profile) and `goodnight-prod`
+  (release), on Blaze. `firebase.json` deploys anonymous and email
+  sign-in; Google was enabled once with `firebase deploy --only auth` from
+  a config outside the repo, as its support email is the owner's account
+  and the repo is public. The emulator's debug SHA-1 is on the dev
+  Android app; release and Play keys are added at release.
+- iOS simulator: an iPhone on the iOS 27.0 runtime (the forge's
+  `LOCAL.md`), never the iPhone Duo.
+- Apple: App ID `com.goodnightsleep.app` (`H75398M4WZ`) with Sign in
+  with Apple, registered through the App Store Connect API. Team and
+  devices are in the forge's `LOCAL.md`. The Sign in with Apple key
+  (`S5B922PN8D`) is kept only as the `APPLE_SIGN_IN_KEY` function secret
+  in both projects.
 - Secrets (Keychain through `tools/secret.sh`): `ELEVENLABS_API_KEY`, not
   set yet.
 - Device checks: capture, alarm and background sound need a real phone; a

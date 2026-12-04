@@ -12,7 +12,7 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.read<AuthCubit>();
+    final user = context.select((AuthCubit auth) => auth.user);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Home'),
@@ -21,10 +21,12 @@ class HomePage extends StatelessWidget {
             onPressed: () => context.push(Routes.settings),
             icon: const Icon(Icons.settings),
           ),
-          IconButton(onPressed: auth.signOut, icon: const Icon(Icons.logout)),
         ],
       ),
-      body: EmptyView(title: 'Signed in', message: auth.user?.email ?? ''),
+      body: EmptyView(
+        title: user?.isAnonymous ?? true ? 'Guest' : 'Signed in',
+        message: user?.email ?? '',
+      ),
     );
   }
 }

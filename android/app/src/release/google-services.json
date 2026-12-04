@@ -1,0 +1,82 @@
+{
+  "project_info": {
+    "project_number": "685096677992",
+    "project_id": "goodnight-prod",
+    "storage_bucket": "goodnight-prod.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:685096677992:android:e9dda4637b1494756301dd",
+        "android_client_info": {
+          "package_name": "com.goodnight.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "685096677992-6cf3pptv61sud3ivllb7814ctvaf4k65.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAzq2zZkODdq_yE1GV9ZdWgHUeGc9gtls0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "685096677992-6cf3pptv61sud3ivllb7814ctvaf4k65.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "685096677992-ckju9kvgcvga00mhn3qri37pkdcuer73.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.goodnightsleep.app"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:685096677992:android:78a8416c34e62afb6301dd",
+        "android_client_info": {
+          "package_name": "com.goodnightsleep.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "685096677992-6cf3pptv61sud3ivllb7814ctvaf4k65.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAzq2zZkODdq_yE1GV9ZdWgHUeGc9gtls0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "685096677992-6cf3pptv61sud3ivllb7814ctvaf4k65.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "685096677992-ckju9kvgcvga00mhn3qri37pkdcuer73.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.goodnightsleep.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
