@@ -5,26 +5,24 @@ Open, then only the sections they point to.
 
 ## Now
 
-Updated 2026-12-04. Keep this block and Open true with every change.
+Updated 2026-12-05. Keep this block and Open true with every change.
 
-- **State**: feature 1 is under way on branch `feature/scaffold-services`.
-  Both Firebase projects exist on Blaze with Firestore in `europe-west1`,
-  anonymous, email and Google sign-in, and the app starts a guest
-  (checked on the iOS simulator: the guest reached `goodnight-dev`).
-  Functions are not deployed and no flow beyond the guest start has
-  been checked. No feature is ticked.
+- **State**: feature 1 is done on branch `feature/scaffold-services` but
+  for one check: Apple and Google sign-in through to an account need the
+  owner's own accounts. Both Firebase projects run on Blaze in
+  `europe-west1` with functions deployed. On the iOS simulator and the
+  Android emulator, against `goodnight-dev`, a guest starts, links email,
+  sends feedback and deletes the account; Google reaches the system's
+  account step on both. No feature is ticked.
 - **Next**:
-  1. Feature 1: the Apple provider and key, deploying functions, then
-     linking, feedback and deletion checked on iOS and Android (Open ›
-     An agent can do now).
-  2. Feature 2, the design direction, drawn for the owner (Feature notes ›
+  1. Feature 2, the design direction, drawn for the owner (Feature notes ›
      Design system).
-  3. Features 4 and 5, night capture and sleep analysis, beside feature 2:
+  2. Features 4 and 5, night capture and sleep analysis, beside feature 2:
      they need no screens (Feature notes › Night capture, Feature notes ›
      Sleep analysis).
-- **Waits on the owner**: the Apple sign-in provider and key, the design
-  picks, recorded nights, an Android test phone and an ElevenLabs plan
-  (Open › Waits on the owner).
+- **Waits on the owner**: Apple and Google sign-in with their own
+  accounts (feature 1), the design picks, recorded nights, an Android
+  test phone and an ElevenLabs plan (Open › Waits on the owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
   outside).
 
@@ -187,12 +185,6 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Feature 1: once the owner has done the Apple steps below, set `keyId`
-  in `functions/src/config.ts`, store the key as `APPLE_SIGN_IN_KEY` and
-  deploy functions to both projects (the forge's `workflow/build.md` ›
-  Scaffold, step 3). Then check on the iOS simulator and the Android
-  emulator: a guest links email, Apple (iOS) and Google, sends feedback
-  and deletes the account.
 - Feature 2: the direction canvas (Feature notes › Design system).
 - Features 4 and 5 in the forge (Feature notes › Night capture, Feature
   notes › Sleep analysis). Capture cannot be checked on the simulator: it
@@ -201,9 +193,9 @@ writing to the health store, older OS versions.
 
 ### Waits on the owner
 
-- The Apple sign-in provider in both projects, and a Sign in with Apple
-  key with `com.goodnightsleep.app` as its primary App ID, for revocation
-  (the forge's `workflow/build.md` › Scaffold, step 3).
+- Feature 1's last check: the owner signs in with Apple (iOS) and Google
+  with their own accounts on the simulator, which an agent runs; then
+  feature 1 is ticked.
 - The design picks: direction in feature 2, then each batch.
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5).
@@ -242,7 +234,9 @@ Reference: read only what the work at hand needs.
   `LOCAL.md`), never the iPhone Duo.
 - Apple: App ID `com.goodnightsleep.app` (`H75398M4WZ`) with Sign in
   with Apple, registered through the App Store Connect API. Team and
-  devices are in the forge's `LOCAL.md`.
+  devices are in the forge's `LOCAL.md`. The Sign in with Apple key
+  (`S5B922PN8D`) is kept only as the `APPLE_SIGN_IN_KEY` function secret
+  in both projects.
 - Secrets (Keychain through `tools/secret.sh`): `ELEVENLABS_API_KEY`, not
   set yet.
 - Device checks: capture, alarm and background sound need a real phone; a
