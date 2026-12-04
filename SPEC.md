@@ -8,7 +8,8 @@ Open, then only the sections they point to.
 Updated 2026-12-04. Keep this block and Open true with every change.
 
 - **State**: feature 1 is done; in feature 2 the owner picked the
-  direction: Night Garden, with Puff the cloud sheep. Both
+  direction (Night Garden, with Puff the cloud sheep) and the studio is
+  drawn. Both
   Firebase projects run on Blaze in `europe-west1` with functions
   deployed. On the iOS simulator and the Android emulator, against
   `goodnight-dev`, a guest starts, links email, sends feedback and
@@ -16,8 +17,9 @@ Updated 2026-12-04. Keep this block and Open true with every change.
   their own accounts. Deleting an Apple account, which revokes Sign in
   with Apple, is not checked yet (Open › Waits on the owner).
 - **Next**:
-  1. Feature 2's studio: Puff's seven states and the base components in
-     the Night Garden look (Feature notes › Design system).
+  1. The owner looks over the studio; with it approved, feature 2 is
+     ticked and feature 3 builds it in code (Feature notes › Design
+     system).
   2. Features 4 and 5, night capture and sleep analysis, beside feature 2:
      they need no screens (Feature notes › Night capture, Feature notes ›
      Sleep analysis).
@@ -93,8 +95,9 @@ wake in a light phase, check in and read the report.
   drawings right after the scaffold and every screen is drawn in the
   studio before it is built, under the forge's `workflow/design.md`. The
   screens forge packages ship (sign-in, email verification, link account,
-  notification permission) are rebuilt in the app on those packages'
-  cubits.
+  notification permission, account deletion, feedback) are rebuilt in the
+  app on those packages' cubits. The studio lists no Forge components:
+  every component, buttons and sheets included, is GoodNight's own.
 - Mascot and scenes are drawn in code (painters and fragment shaders), not
   Rive or Lottie: an agent can make every state and nothing is bought. The
   mascot sits behind one widget with named states, so a Rive file could
@@ -186,8 +189,8 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Feature 2: the studio, with Puff's states and the base components
-  (Feature notes › Design system).
+- Feature 3 once the owner approves the studio (Feature notes › Design
+  system).
 - Features 4 and 5 in the forge (Feature notes › Night capture, Feature
   notes › Sleep analysis). Capture cannot be checked on the simulator: it
   runs on the owner's iPhone.
@@ -200,7 +203,7 @@ writing to the health store, older OS versions.
   dev account linked on 2026-12-04 is still there), an agent deletes it.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
-- The design picks of each batch, from feature 2's studio on.
+- Approving feature 2's studio, then the design picks of each batch.
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5).
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
@@ -285,8 +288,14 @@ summary without epochs or clips.
 
 ## Design
 
-Direction picked: Night Garden with Puff, the cloud sheep
-(`design/decisions.md`). No studio yet. Rules the studio will not show:
+Studio: `design/studio.html`, published at
+https://claude.ai/artifact/M6sAc5kS3da1skUpY4Vast. Direction: Night
+Garden with Puff, the cloud sheep (`design/decisions.md`). Rules the
+studio will not show:
+
+- One appearance: Night Garden is always dark and the app has no
+  Light/Dark setting; the scene, not the page colours, follows the time
+  of day.
 
 - Colour is richer than the forge's muted default: a deep indigo night
   ground, one warm amber accent, and colour in the scene and the mascot,
@@ -313,7 +322,9 @@ memory and were not tried on a device.
   score, and moves between dusk, night, dawn and day.
 - Base components come before any screen: buttons, cards, sheets, the tab
   bar, text styles, the score ring, the stage chart, pickers for time and
-  duration. Each has its studio card and Widgetbook use cases.
+  duration. Each has its studio card and Widgetbook use cases. The studio
+  draws 28 of them and five screens built from them (Tonight evening and
+  morning, the bedtime sheet, Night report, one onboarding step).
 - The template's Home and Settings use `forge_ui`; feature 3 replaces
   them, and the app's Widgetbook drops `forge_ui` with them.
 
