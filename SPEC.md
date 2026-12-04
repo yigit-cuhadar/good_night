@@ -15,9 +15,11 @@ Updated 2026-12-04. Keep this block and Open true with every change.
   deletes the account; on iOS the owner linked Apple and Google with
   their own accounts. Deleting an Apple account, which revokes Sign in
   with Apple, is not checked yet (Open › Waits on the owner).
+  Feature 3's design system and four-tab shell are built and checked on
+  the iOS simulator, Reduce Motion included.
 - **Next**:
-  1. Feature 3: the studio's theme, components, Puff and the scene in
-     code, with the four-tab shell (Feature notes › Design system).
+  1. Feature 3: the check on the owner's iPhone that Puff and the scene
+     run smoothly, then tick it (Feature notes › Design system).
   2. Features 4 and 5, night capture and sleep analysis, beside feature 3:
      they need no screens (Feature notes › Night capture, Feature notes ›
      Sleep analysis).
@@ -189,7 +191,8 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Feature 3, the design system in code (Feature notes › Design system).
+- Feature 3's check on the owner's iPhone (Feature notes › Design
+  system).
 - Features 4 and 5 in the forge (Feature notes › Night capture, Feature
   notes › Sleep analysis). Capture cannot be checked on the simulator: it
   runs on the owner's iPhone.
@@ -329,7 +332,7 @@ memory and were not tried on a device.
   `forge_ui`. The pages forge packages ship (sign-in, the link sheet,
   feedback, account deletion) stay in `forge_ui` under Forge's dark theme
   until feature 16 rebuilds them; the app keeps the dependency only for
-  them.
+  them and for `KeyboardDismissal`, which draws nothing.
 - Until feature 7, Tonight shows the scene and Puff for the time of day
   over an empty state, and Journal, Insights and Sounds show their empty
   states (studio › Kabuk). The scene takes the phase from the time and a
