@@ -1,44 +1,536 @@
-# good_night
+# GoodNight
 
 The app's state. Any agent, in any tool, resumes from here: read Now and
 Open, then only the sections they point to.
 
 ## Now
-<!-- 10-15 lines, kept true with every change: the date; where the app stands; the next three things to do, each pointing at its section; what waits on the owner; what waits outside. -->
+
+Updated 2026-12-04. Keep this block and Open true with every change.
+
+- **State**: discovery is done and this spec waits for the owner's
+  approval. The repo is scaffolded from the template on forge `v0.87.0`
+  for iOS and Android: step 1 of the forge's `workflow/build.md` ›
+  Scaffold only. There are no Firebase projects yet and nothing has run on
+  a device. No feature is ticked.
+- **Next**:
+  1. Feature 1, the rest of the scaffold (Open › An agent can do now).
+  2. Feature 2, the design direction, drawn for the owner (Feature notes ›
+     Design system).
+  3. Features 4 and 5, night capture and sleep analysis, beside feature 2:
+     they need no screens (Feature notes › Night capture, Feature notes ›
+     Sleep analysis).
+- **Waits on the owner**: approving this spec, the Firebase region, the
+  Blaze plan, the design picks, recorded nights, an Android test phone and
+  an ElevenLabs plan (Open › Waits on the owner).
+- **Waits outside**: the store name and Play's closed test (Open › Waits
+  outside).
 
 ## Product
-<!-- Purpose, audience, the core loop in 2-3 sentences. -->
+
+GoodNight measures a night's sleep, with the phone on the bed or from a
+wearable through Apple Health and Health Connect, and explains it in the
+morning: a score, stages, the sounds of the night and, over weeks, trends
+and what moves them. A drawn mascot and living scenes carry the app. For
+adults who want to understand and improve their sleep. Core loop: in the
+evening set the alarm and the sounds and start the night; in the morning
+wake in a light phase, check in and read the report.
 
 ## Decisions
-<!-- App-wide only, one line each with its reason: platforms, auth methods, monetization, languages, offline, Cloud Functions (yes/no + why). -->
-<!-- The template starts with: email sign-in, Sign in with Apple on iOS only (Android would need a Services ID); Settings with Help & feedback and analytics consent (opt-in). Keep, change or drop each line here. -->
-<!-- And with Cloud Functions (Blaze plan): Delete account through the deleteAccount callable; guests unused 90 days deleted nightly. -->
+
+- Name: GoodNight, the owner's choice; repo `good_night`, bundle id and
+  Android application id `com.goodnight.app`. The store name is not
+  settled (Open › Waits outside).
+- Platforms: iOS and Android, both in v1 and both stores. Each feature is
+  built and checked on iOS first.
+- Minimum OS: iOS 26, because AlarmKit is the only alarm an app can ring
+  through silent mode and Focus; Android 14, where Health Connect is part
+  of the system and the foreground service rules are the ones the test
+  phone has. One code path each; widen after v1.
+- Focus: measurement and analysis. Content for falling asleep is only the
+  layered sounds; stories, breathing and an AI coach come after v1.
+- Sources: the phone's own measurement (microphone and accelerometer) and
+  the health store. For one night the wearable's stages win and the
+  phone's sound events are kept, because the wearable measures with heart
+  rate and the phone estimates from movement.
+- Phone stages are an estimate: awake, light and deep, never REM. They are
+  labelled as estimated and "How we measure" explains the method (App
+  Review 1.4.1). No diagnosis: snoring is reported, apnea is never named.
+- Phone measurement needs the microphone on both platforms: recording is
+  what keeps the app alive all night on iOS, and one rule is simpler than
+  two.
+- Nothing is written to the health store in v1: estimated stages would
+  pollute it (App Review 5.1.3).
+- Local data: SQLite (drift) on the device is the source of truth; the
+  cloud copy is a backup layered over it.
+- Cloud: only the night summary goes to Firestore. Raw sensor data, audio
+  clips and the health store's values (heart rate, HRV, breathing, oxygen,
+  temperature) never leave the device. Clips and night logs are excluded
+  from the device's own cloud backup.
+- Consent: health data is a special category under KVKK and GDPR, so
+  onboarding asks for explicit consent before any measurement or import.
+  Analytics stay opt-in and never carry a sleep value.
+- Accounts: the app starts with a guest (`AuthModule(guestStart: true)`);
+  linking is offered later, with email and Google on both platforms and
+  Apple on iOS. The first night must not wait for a sign-up.
+- Monetization: subscription only, monthly and yearly through RevenueCat
+  (`forge_purchases`). Onboarding ends in the paywall and a trial must be
+  started to use the app; there is no free tier. Prices and trial length
+  are asked at feature 15.
+- Languages: English only in v1.
+- Cloud Functions: yes (Blaze plan), for account deletion and the nightly
+  guest cleanup. No purchase webhook: nothing on the server depends on the
+  entitlement.
+- Notifications: local only (the bedtime reminder). No remote push.
+- Sounds: generated once with ElevenLabs under a paid plan and shipped
+  inside the app, so they play offline and cost nothing per user.
+- UI: the app has its own design system from the start and no screen uses
+  `forge_ui` widgets, by the owner's choice; this departs from the forge's
+  "forge_ui before the design phase". The direction is picked from
+  drawings right after the scaffold and every screen is drawn in the
+  studio before it is built, under the forge's `workflow/design.md`. The
+  screens forge packages ship (sign-in, email verification, link account,
+  notification permission) are rebuilt in the app on those packages'
+  cubits.
+- Mascot and scenes are drawn in code (painters and fragment shaders), not
+  Rive or Lottie: an agent can make every state and nothing is bought. The
+  mascot sits behind one widget with named states, so a Rive file could
+  replace it later.
+- Navigation: four tabs, Tonight, Journal, Insights and Sounds; Settings
+  opens from Tonight.
+- Shared code, written in the forge: `forge_night_capture` (the overnight
+  session, native on both platforms), `forge_sleep` (stages, metrics and
+  score in pure Dart), `forge_alarm`, `forge_soundscape`, and sleep reads
+  added to `forge_health`. Drawing machinery that is not about GoodNight
+  (a particle field, a state-blending rig) also goes to a forge package;
+  what counts as generic is settled with the direction pick.
 
 ## Features
-<!-- Ordered. Tick when merged to main. Open ones: name — screens — acceptance in one line. A finished group shrinks to one line. -->
-- [ ] 
+
+Ordered by dependency. 2, 4 and 5 are independent of each other and start
+together; the package halves of 8, 10 and 13 can be pulled forward. Demo
+after each group: foundation (1-3), the night (4-9), understanding
+(10-12), the door (13-16), Android (17-19).
+
+- [ ] 1. Scaffold and services — none — the app runs on the iOS simulator
+  and the Android emulator against the dev project; a guest starts, links
+  email, Apple and Google, sends feedback and deletes the account; the
+  minimum OS versions are set.
+- [ ] 2. Design direction — canvas, studio — the owner has picked the
+  mascot, the living scene and the look from drawings of Tonight, Night
+  report and one onboarding step; the studio holds the mascot's states and
+  the base components.
+- [ ] 3. Design system in code — the four-tab shell — theme, base
+  components, the mascot with its states and the living scene are in
+  Widgetbook and run smoothly on the owner's iPhone; Reduce Motion gives
+  still scenes; Tonight shows the mascot in its scene.
+- [ ] 4. Night capture on iOS — a debug screen — a night started on the
+  owner's iPhone survives eight hours locked, writes its log every minute,
+  and the log can be exported.
+- [ ] 5. Sleep analysis — none — an exported night log yields stages,
+  metrics and a score; unit tests pin every formula; on five of the
+  owner's nights, sleep onset and final wake fall within 15 minutes of
+  what the owner noted.
+- [ ] 6. Night store and Journal — Journal, add night, edit night — nights
+  persist; a manual night can be added, edited and deleted; Journal shows
+  them by month.
+- [ ] 7. The tracked night — Tonight, Night setup, Sleep mode, Morning
+  check-in, Night report — a night is started from Tonight, ended in the
+  morning, checked in and reported with score, stages and metrics; an
+  interrupted session still gives a report that says so.
+- [ ] 8. Alarm — alarm in Night setup, the ringing alarm — a set alarm
+  rings with the phone locked and silenced; snooze and stop work; the
+  smart window rings early in light sleep and never later than the set
+  time.
+- [ ] 9. Sound events and clips — the sound part of Night report, clip
+  settings — snoring, coughing and talking sit on the night's timeline
+  with playable clips; clips past their retention are deleted.
+- [ ] 10. Health import — Health in Settings, source labels — a wearable's
+  night appears in the morning with stages and vitals; with a phone night
+  for the same day, stages come from the wearable and sounds from the
+  phone.
+- [ ] 11. Insights — Insights — week and month views show score, duration
+  against the goal, regularity, sleep debt and stage shares from three
+  nights on.
+- [ ] 12. Factors — tags in Night setup and Night report, factors in
+  Insights — tags are set per night; a factor with enough nights shows its
+  average difference.
+- [ ] 13. Soundscapes — Sounds, the mixer, sounds in Night setup and Sleep
+  mode — a theme plays with the phone locked; layers are added, removed
+  and balanced; thunder never repeats back to back; the timer fades out;
+  the v1 library is generated and loops without a seam.
+- [ ] 14. Onboarding — the onboarding flow — a new install goes through
+  tour, questions, consent and permissions to a plan summary; every
+  permission can be refused without breaking the app.
+- [ ] 15. Paywall and entitlement — paywall, Subscription in Settings —
+  without an entitlement only onboarding, sign-in and the paywall open; a
+  trial starts, restores and survives a reinstall.
+- [ ] 16. Account and backup — link account, Account and Data & privacy in
+  Settings — a guest links an account; summaries return on a second
+  install; export and delete-everything work; rules tests cover the model.
+- [ ] 17. Reminders — Notifications in Settings — the bedtime reminder
+  fires at the chosen lead time and stops when turned off.
+- [ ] 18. Night capture on Android — none new — the tracked night survives
+  eight hours with the screen off on the test phone.
+- [ ] 19. Android pass — every screen — every flow is checked on the
+  emulator, and capture, alarm and Health Connect on the phone.
+
+After v1: Turkish, sleep stories and breathing, an AI coach, dream
+journal, naps, widgets, a Live Activity for the night, a watch app,
+writing to the health store, older OS versions.
 
 ## Open
-<!-- Every open item exactly once, one to three lines, pointing at its Feature notes section. Remove when done. -->
 
 ### An agent can do now
 
+- Feature 1: steps 2-5 of the forge's `workflow/build.md` › Scaffold.
+  Project id base `goodnight` (the owner approved it with the name); ask
+  again if either id is taken. Auth providers: anonymous, email and Google
+  in `firebase.json`, Apple by hand. Then guest start, the minimum OS
+  versions and the checks in the feature's line.
+- Feature 2: the direction canvas (Feature notes › Design system).
+- Features 4 and 5 in the forge (Feature notes › Night capture, Feature
+  notes › Sleep analysis). Capture cannot be checked on the simulator: it
+  runs on the owner's iPhone.
+- Verify what is marked research before relying on it (Feature notes).
+
 ### Waits on the owner
 
+- Approval of this spec.
+- The Firestore and functions region; the other apps use `europe-west1`.
+- The Blaze plan on both Firebase projects once they exist (feature 1).
+- The Apple sign-in provider in both projects, and the Sign in with Apple
+  key for revocation (the forge's `workflow/build.md` › Scaffold, step 3).
+- The design picks: direction in feature 2, then each batch.
+- Nights: at least five with the phone on the bed, each with the bed and
+  wake time noted (feature 5).
+- An Android phone for testing, Android 14 or newer, preferably a Samsung
+  or Xiaomi (feature 18).
+- A paid ElevenLabs plan and its key, `tools/secret.sh set
+  ELEVENLABS_API_KEY` (feature 13).
+- Prices and trial length, and the store products (feature 15).
+- Where the privacy policy and terms pages are hosted: the paywall, both
+  stores and Health Connect need their URLs (feature 14).
+
 ### Waits outside
+
+- Store name: the App Store has "Goodnight: Dating & Voice Chat" and
+  several "Good Night" apps (US search, 2026-12-04). The display name
+  needs a qualifier or a variant; trademarks and Google Play were not
+  checked.
+- Bundle id: no published app uses `com.goodnight.app`, but another team
+  may hold the App ID; the first device build shows it.
+- Google Play: the developer account's verification, a closed test with
+  12 testers for 14 days before production, the Health apps declaration
+  and the microphone foreground service declaration.
 
 Reference: read only what the work at hand needs.
 
 ## Operations
-<!-- Run, check and deploy commands per target; the names of the secrets and where each lives; local prerequisites. Methods are in the forge's workflow/release.md. -->
+
+- Run and check commands are in `AGENTS.md`.
+- GitHub: `yigit-cuhadar/good_night`, public; `main` requires `check`,
+  `functions` and `spec-note`; auto-merge is on.
+- Firebase: not created. Planned `goodnight-dev` (debug and profile) and
+  `goodnight-prod` (release).
+- Apple: bundle id `com.goodnight.app`, not registered yet. Team and
+  devices are in the forge's `LOCAL.md`.
+- Secrets (Keychain through `tools/secret.sh`): `ELEVENLABS_API_KEY`, not
+  set yet.
+- Device checks: capture, alarm and background sound need a real phone; a
+  night's test is one of the owner's nights.
 
 ## Data model
-<!-- Firestore collections: path, fields, who can read/write. The template starts with:
-- `users/{uid}`: `settings.analyticsConsent` (bool); owner reads and writes.
-- `users/{uid}/feedback/{id}`: forge_support's message; owner creates only. -->
+
+SQLite on the device, the source of truth:
+
+- `nights`: one per `day`, the local date of the final wake. Start and end
+  with their UTC offsets, source (phone, health, merged, manual), minutes
+  asleep and awake, latency, awakenings, efficiency, minutes per stage,
+  the stage timeline, score with its parts and `scoreVersion`, alarm (set
+  time, window, rang at, snoozes), check-in mood (1-5), note, factor tags,
+  sound summary (snoring minutes, coughs, talking, mean noise), flags
+  (edited, interrupted, low signal), `updatedAt`, `deleted`.
+- `night_epochs`: per night, 30-second epochs of activity and sound level.
+  Device only.
+- `sound_events`: per night, time, kind (snoring, cough, speech, noise),
+  length, peak level, clip file, starred. Device only.
+- `night_vitals`: per night, what the health store gave (mean and lowest
+  heart rate, HRV, breathing rate, oxygen, wrist temperature). Device
+  only.
+- `settings`: sleep goal, target bed and wake time, alarm defaults,
+  capture and clip settings, saved sound mixes, onboarding answers.
+- Files, outside any backup: clips and night logs.
+
+Firestore, per user (read and write: owner only):
+
+- `users/{uid}`: `settings.analyticsConsent` (bool), `healthConsent`
+  (version and time), `profile` (sleep goal, target bed and wake time,
+  onboarding answers), `backup` (bool).
+- `users/{uid}/feedback/{id}`: forge_support's message; owner creates only.
+- `users/{uid}/nights/{day}`: the `nights` row as listed above, id
+  `yyyy-mm-dd`. No epochs, events, clips or vitals.
+
+Sync is last write wins per night by `updatedAt`; a deleted night keeps a
+tombstone. Every user syncs, guest or not, while `backup` is on; only a
+linked account gets its nights back on another install. Turning `backup`
+off deletes the cloud nights. A night restored from the cloud shows its
+summary without epochs or clips.
 
 ## Design
-<!-- The studio links and the rules the studio does not show. Each batch's picks go in design/decisions.md (workflow/design.md). Never how things look. -->
+
+Not started: no studio yet. Rules the studio will not show:
+
+- The forge's `workflow/design.md` asks for muted colour. Night skies and
+  an illustrated mascot may need more; the direction canvas shows a muted
+  and a richer option, and a change to that rule is its own forge PR.
+- Motion: scenes pause off screen, Sleep mode is nearly still to spare the
+  battery, and the system's Reduce Motion setting gives still scenes.
+- Colour marks status only where a chart needs it (stages, score bands).
 
 ## Feature notes
-<!-- How each feature behaves where the code does not make it obvious, one `###` area per feature group; keep it true when the feature changes. -->
+
+Facts marked "research" come from web searches on 2026-12-04 or from
+memory and were not tried on a device.
+
+### Design system
+
+- Feature 2's canvas draws two or three directions, each with its mascot,
+  on Tonight in the evening and in the morning, on Night report and on one
+  onboarding step. The owner picks; the pick becomes the studio and theme.
+- The mascot is one widget driven by a named state and blends between
+  states: idle, sleepy, asleep, waking, happy, concerned, celebrating.
+  Screens pass the state; none draws the mascot itself.
+- The living scene takes the time of day, and on Tonight last night's
+  score, and moves between dusk, night, dawn and day.
+- Base components come before any screen: buttons, cards, sheets, the tab
+  bar, text styles, the score ring, the stage chart, pickers for time and
+  duration. Each has its studio card and Widgetbook use cases.
+- The template's Home and Settings use `forge_ui`; feature 3 replaces
+  them, and the app's Widgetbook drops `forge_ui` with them.
+
+### Night capture
+
+`forge_night_capture` owns one session at a time and knows nothing about
+scores. Its output is the night log, the interface to `forge_sleep`.
+
+- The session is native and keeps running without the Flutter engine. iOS:
+  an audio session in play-and-record with the audio background mode, an
+  input tap for level and classification, the accelerometer while the
+  session lives. Android (feature 18): a microphone foreground service
+  with its notification, started from the visible app, holding a partial
+  wake lock.
+- Every 30 seconds an epoch: activity (the sum of high-passed acceleration
+  magnitude), movement count, mean and peak sound level. Epochs are
+  appended to the log file every minute, so a kill loses at most that.
+- Sound events come from an on-device classifier, run only while the level
+  is above the night's noise floor. Research: iOS's built-in classifier
+  (SoundAnalysis, about 300 labels) must be asked for its labels on a
+  device (`knownClassifications`); if snoring or cough is missing, a
+  Create ML classifier replaces it. Android would use a YAMNet model
+  through MediaPipe, unverified.
+- Clips: a rolling buffer keeps the last seconds; an event writes at most
+  15 seconds, mono, compressed, at most 30 a night. All other audio is
+  dropped as it is analysed. The package takes the folder from the app.
+- An interruption (a call, another app's audio) pauses the session and
+  marks a gap; it resumes after. A session ends itself after 14 hours. At
+  launch an unfinished log is recovered and flagged interrupted.
+- Swift and Kotlin compute epochs from the same recorded sample fixture
+  with the same expected output, so the two cannot drift.
+- Research: on Android the six-hour foreground service limit covers data
+  sync and media processing, not the microphone type; the service cannot
+  start from boot. Makers' battery savers may still kill it: that is what
+  the test phone is for.
+- Feature 4 records the battery used by an eight-hour night, plugged and
+  unplugged; Night setup asks for the charger either way.
+
+### Sleep analysis
+
+`forge_sleep` is pure Dart: the night log in, a night out. Constants live
+in one place and are tuned against the owner's exported nights, which
+become test fixtures.
+
+- Sleep or wake per minute: a weighted sum of activity over the
+  surrounding minutes, in the manner of Cole-Kripke, with activity
+  normalised to the night's own median and 95th percentile, because how
+  hard a mattress shakes a phone differs per bed.
+- Onset is the first ten minutes of unbroken sleep; latency runs from the
+  session's start to onset. Final wake is the last sleep minute.
+- Deep is a stretch of at least ten minutes below the night's 20th
+  percentile of activity and five minutes clear of any movement; the rest
+  of sleep is light. A wake under one minute is a movement, not an
+  awakening. Stages shorter than five minutes are merged away.
+- A night with almost no movement signal (the phone was not on the
+  mattress) is flagged low signal: only times and duration are reported.
+- Score, 0-100, one formula for every source so scores compare: duration
+  against the goal 40 (full at the goal, zero at half), efficiency 20
+  (full at 90%, zero at 60%), continuity 15 (full at 10 minutes awake
+  after onset, zero at 90), latency 10 (full at 20 minutes, zero at 60),
+  regularity 15 (mean distance of bed and wake time from the targets, full
+  at 15 minutes, zero at 120). A manual night scores on duration and
+  regularity alone, rescaled, and is marked partial. `scoreVersion` lets
+  stored scores be recomputed.
+- Sleep debt is the last 14 days' shortfall against the goal, never below
+  zero. Regularity in Insights is the spread of bed and wake times.
+- Smart wake is a pure function over the live epochs: inside the window,
+  ring when recent activity says light sleep or awake.
+
+### Night store
+
+- A night belongs to the local date of its final wake. One night per day;
+  a second sleep the same day is ignored in v1.
+- Editing a tracked night trims its start or end and recomputes it from
+  the kept epochs. The owner's edit wins over any later import.
+- Deleting a night deletes its epochs, events, clips and vitals.
+
+### Tracked night
+
+- Tonight changes with the hour: in the evening the plan for tonight and
+  Start sleep; in the morning last night's card. A wearable user sees no
+  Start sleep unless phone measurement is on.
+- Night setup holds the alarm, the sounds and today's tags, then starts
+  the session. It asks for the charger and shows where to put the phone:
+  on the mattress by the pillow, face down.
+- Sleep mode is dark and nearly still: clock, alarm time, sound controls,
+  hold to end. The phone may lock.
+- Ending the night (the alarm's stop, or hold to end) runs the analysis,
+  then Morning check-in, then Night report. A session under 20 minutes
+  offers to discard itself.
+- Night report names its source and marks phone stages as estimated, with
+  a way to "How we measure".
+
+### Alarm
+
+`forge_alarm` holds one alarm: a time, or a time with a wake window.
+
+- iOS uses AlarmKit. Research: it rings through silent mode and Focus and
+  with the app closed (the `alarm_kit` and `flutter_alarmkit` plugins'
+  claims); countdown and snooze may need a widget extension. Android uses
+  an alarm-clock alarm with a full-screen intent; which exact-alarm
+  permission Play accepts for this app is checked at release.
+- The system alarm at the set time is scheduled when the night starts and
+  is the fallback for everything. Smart wake only ever moves it earlier:
+  the app listens to the session's epochs and rings now. If the app is
+  gone, the fallback still rings. Research: rescheduling an AlarmKit alarm
+  to now from the background is untried.
+- Windows of 10, 20, 30 or 45 minutes, 30 by default. A wearable-only
+  night has no smart wake: the health store delivers stages after the
+  night.
+- Alarm tones ship with the app, made with the sounds (Soundscapes).
+
+### Sound events
+
+- Kinds shown: snoring, cough, speech, and loud noise without a kind.
+- Clips are kept seven days by default (three, seven, thirty, or until
+  deleted); a starred clip is kept. Turning clips off keeps the events.
+- While a soundscape plays, classification waits and movement goes on; it
+  starts when the sounds fade out. With sounds set to play all night,
+  Night setup says there will be no sound events.
+
+### Health import
+
+- `forge_health` gains sleep sessions with stages and the night's vitals,
+  with its fake. Research: its `health` plugin (14.x) has the sleep types
+  on both platforms; unverified here.
+- The night is the longest run of sleep between 18:00 the day before and
+  18:00 that day, joining pieces less than an hour apart. When several
+  sources wrote the same night, the one with the most staged minutes is
+  taken whole; sources are never added together.
+- Stages map to awake, light (Apple's core), deep and REM; unstaged sleep
+  stays "asleep".
+- Import runs when the app opens and before Morning check-in; there is no
+  background delivery in v1. A wearable's night that arrives after the
+  phone's upgrades that night and recomputes its score.
+- iOS never says whether read access was granted: read anyway, and an
+  empty answer means no data.
+
+### Insights and factors
+
+- Week and month views need three nights. Charts: score, duration against
+  the goal, bed and wake times as ranges, stage shares, sleep debt.
+- Tags: caffeine late, alcohol, late meal, exercise, stress, screen in
+  bed, nap, unwell. Steps and workouts come from `forge_health` as
+  automatic factors (an active day, a workout, a workout within three
+  hours of bed).
+- A factor is shown with at least five nights with it and five without in
+  the last 90 days, as the mean difference in score and minutes asleep,
+  worded as what happened on those nights, never as a cause.
+
+### Soundscapes
+
+`forge_soundscape` plays layers; the app gives it the files and the
+manifest.
+
+- A theme is a set of layers with volumes. The user adds or removes any
+  layer and balances it; the result is saved as a mix on the device.
+- A loop layer has two or three takes of about 30 seconds and crossfades
+  between them at random, so no cycle is heard. A scatter layer plays one
+  of many one-shots at random intervals, volumes and pans, never the same
+  one twice running.
+- Layers in v1: light rain, heavy rain, wind, thunder (scatter, at least
+  twelve), fireplace, ocean, stream, night forest, owl (scatter), fan, and
+  white, pink and brown noise. Themes: Rainy cabin, Storm, Fireside,
+  Forest night, Ocean, Noise. Each theme has its scene.
+- The timer (15, 30, 45, 60 minutes, or all night) ends in a 30-second
+  fade. Playback continues with the phone locked.
+- Research: `flutter_soloud` 5.x has gapless loops, many voices and mixing
+  busses; how it behaves beside a recording audio session on iOS is
+  untried and is the first thing feature 13 checks.
+- Loops are OGG or FLAC: MP3 and AAC pad their ends and break a gapless
+  loop.
+- The content is a batch with its own procedure, the app's
+  `workflow/sounds.md`, written with feature 13: prompts per layer,
+  generation with the loop option, loudness matched across layers,
+  trimming, the manifest. Research: ElevenLabs generates at most 30
+  seconds a call at 40 credits a second, and commercial use needs a paid
+  plan; whether the rights outlast the plan is read in its terms before
+  anything is generated.
+
+### Onboarding
+
+- Order: welcome with the mascot; what brings you here (falling asleep,
+  sleeping through, waking rested, understanding my sleep, snoring); usual
+  bed and wake time; sleep goal; whether a watch or band is worn to bed;
+  the tour (the night measured, smart wake, hearing the night, layered
+  sounds), woven between the questions; health-data consent and the
+  analytics choice; permissions one at a time with their reason (Health
+  when a wearable is worn, microphone, notifications, alarms); the plan
+  summary; the paywall.
+- Answers set the goal, the targets and the default source, and are kept
+  in `settings` and the user's `profile`.
+- A refused permission degrades one thing and is said so: no microphone
+  means no phone measurement, no alarms permission means no alarm.
+- The flow resumes where it stopped. "I already have an account" on the
+  first step leads to sign-in.
+- No account is asked for. Linking is offered in Settings and after the
+  first report.
+
+### Paywall
+
+- The paywall is the app's own screen over `forge_purchases`' cubits:
+  yearly with the trial and monthly, the price, the trial's length and
+  what renews, restore, terms and privacy (App Review 3.1.2).
+- Without an entitlement the app opens onboarding, sign-in and the
+  paywall, nothing else. Data on the device stays and is back with the
+  entitlement. A system alarm already set still rings.
+- The entitlement follows the Firebase uid. A guest keeps the uid when
+  linking. A reinstall is a new guest: Restore moves the subscription.
+- Until the store products exist the fake backend stands in. Deleting an
+  account tells the user the subscription is cancelled in the store.
+
+### Account and backup
+
+- Guest cleanup deletes guests unused for 90 days with their cloud nights;
+  the device keeps its own.
+- Export shares the nights as a file; delete-everything clears the device
+  and the cloud nights and keeps the account.
+- Security rules are tested in the emulator in CI (`rules_test`), as in
+  the forge's other apps.
+
+### Android
+
+- Feature 18 is the Kotlin half of capture, tested only on the phone.
+  Before the phone exists, every other feature is checked on the emulator.
+- Health Connect is read through `forge_health`; test data is written into
+  the emulator's Health Connect by hand.
+- Play asks for declarations for health data and for the microphone
+  foreground service, and for a review account that passes the paywall.
