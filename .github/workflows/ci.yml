@@ -1,0 +1,56 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # Pinned to the version used locally; upgrade deliberately.
+          flutter-version: 3.50.1
+          cache: true
+      - run: flutter pub get
+      # The check comes from the Forge commit the app pins.
+      - name: Docs match the repo
+        run: |
+          ref="$(sed -n '/forge_core:/,/path:/s/ *ref: *//p' pubspec.yaml)"
+          forge="https://raw.githubusercontent.com/yigit-cuhadar/MobileAppForge/$ref"
+          curl -fsSL "$forge/AGENTS.md" -o "$RUNNER_TEMP/AGENTS.md"
+          curl -fsSL "$forge/tools/docs_check.py" | python3 - . --rules "$RUNNER_TEMP/AGENTS.md"
+      - run: dart format --output=none --set-exit-if-changed lib $([ -d test ] && echo test)
+      - run: flutter analyze
+      - name: Test
+        run: |
+          if find test -name '*_test.dart' 2>/dev/null | grep -q .; then flutter test; fi
+      - name: Widgetbook generates, analyzes and builds
+        working-directory: widgetbook
+        run: |
+          flutter pub get
+          dart run build_runner build -d
+          dart format --output=none --set-exit-if-changed lib
+          flutter analyze
+          flutter build web
+  functions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: functions
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - run: npm ci
+      - run: npm test
