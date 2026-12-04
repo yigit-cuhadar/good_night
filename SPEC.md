@@ -238,8 +238,8 @@ Reference: read only what the work at hand needs.
   a config outside the repo, as its support email is the owner's account
   and the repo is public. The emulator's debug SHA-1 is on the dev
   Android app; release and Play keys are added at release.
-- iOS simulator: only the iOS 27 runtime meets the minimum, and it runs
-  only the iPhone Duo device.
+- iOS simulator: an iPhone on the iOS 27.0 runtime (the forge's
+  `LOCAL.md`), never the iPhone Duo.
 - Apple: App ID `com.goodnightsleep.app` (`H75398M4WZ`) with Sign in
   with Apple, registered through the App Store Connect API. Team and
   devices are in the forge's `LOCAL.md`.
