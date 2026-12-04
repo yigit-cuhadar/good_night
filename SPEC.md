@@ -105,9 +105,10 @@ wake in a light phase, check in and read the report.
 - Shared code, written in the forge: `forge_night_capture` (the overnight
   session, native on both platforms), `forge_sleep` (stages, metrics and
   score in pure Dart), `forge_alarm`, `forge_soundscape`, and sleep reads
-  added to `forge_health`. Drawing machinery that is not about GoodNight
-  (a particle field, a state-blending rig) also goes to a forge package;
-  what counts as generic is settled with the direction pick.
+  added to `forge_health`. Puff and the scene are GoodNight's own and live
+  in the app: their painters and blends are tied to these drawings, and no
+  part was generic enough for a package (settled at feature 3). Line icons
+  render through `flutter_svg`.
 
 ## Features
 
@@ -169,8 +170,9 @@ after each group: foundation (1-3), the night (4-9), understanding
 - [ ] 15. Paywall and entitlement — paywall, Subscription in Settings —
   without an entitlement only onboarding, sign-in and the paywall open; a
   trial starts, restores and survives a reinstall.
-- [ ] 16. Account and backup — link account, Account and Data & privacy in
-  Settings — a guest links an account; summaries return on a second
+- [ ] 16. Account and backup — link account, sign-in, feedback, account
+  deletion, Account and Data & privacy in Settings, all in the app's own
+  components — a guest links an account; summaries return on a second
   install; export and delete-everything work; rules tests cover the model.
 - [ ] 17. Reminders — Notifications in Settings — the bedtime reminder
   fires at the chosen lead time and stops when turned off.
@@ -322,8 +324,16 @@ memory and were not tried on a device.
   duration. Each has its studio card and Widgetbook use cases. The studio
   draws 28 of them and five screens built from them (Tonight evening and
   morning, the bedtime sheet, Night report, one onboarding step).
-- The template's Home and Settings use `forge_ui`; feature 3 replaces
-  them, and the app's Widgetbook drops `forge_ui` with them.
+- Feature 3 replaces the template's Home and Settings with Tonight and
+  Settings in the app's components, and the app's Widgetbook drops
+  `forge_ui`. The pages forge packages ship (sign-in, the link sheet,
+  feedback, account deletion) stay in `forge_ui` under Forge's dark theme
+  until feature 16 rebuilds them; the app keeps the dependency only for
+  them.
+- Until feature 7, Tonight shows the scene and Puff for the time of day
+  over an empty state, and Journal, Insights and Sounds show their empty
+  states (studio › Kabuk). The scene takes the phase from the time and a
+  23:00 bedtime and 07:00 wake until the plan exists.
 
 ### Night capture
 
