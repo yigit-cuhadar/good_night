@@ -1,0 +1,153 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../design/design.dart';
+import 'gn_button.dart';
+import 'gn_icon_button.dart';
+
+/// The face of a bottom sheet: grabber, title with an optional line, an
+/// optional close button, [child] and one full-width action. [showGnSheet]
+/// raises it over the scrim.
+class GnBottomSheet extends StatelessWidget {
+  const GnBottomSheet({
+    super.key,
+    required this.title,
+    required this.child,
+    required this.actionLabel,
+    required this.onAction,
+    this.message,
+    this.onClose,
+  });
+
+  final String title;
+  final String? message;
+  final Widget child;
+  final String actionLabel;
+  final VoidCallback onAction;
+
+  /// Shows the close button when set.
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    final inset = MediaQuery.viewPaddingOf(context).bottom;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: c.groundDeep,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(GnRadius.sheet),
+          ),
+          side: BorderSide(color: c.line),
+        ),
+      ),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 8, 20, math.max(28, inset)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: c.lineStrong,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+                child: const SizedBox(width: 40, height: 5),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          style: GnType.title.copyWith(
+                            fontSize: 20,
+                            height: 26 / 20,
+                            color: c.ink,
+                          ),
+                        ),
+                      ),
+                      if (message != null)
+                        Text(
+                          message!,
+                          style: GnType.bodySm.copyWith(color: c.inkMuted),
+                        ),
+                    ],
+                  ),
+                ),
+                if (onClose != null) ...[
+                  const SizedBox(width: 12),
+                  GnIconButton(
+                    icon: GnIcons.close,
+                    semanticLabel: 'Close',
+                    onPressed: onClose,
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 14),
+            child,
+            const SizedBox(height: 14),
+            GnButton(label: actionLabel, onPressed: onAction, fullWidth: true),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Raises a [GnBottomSheet] over the scrim. The action calls [onAction] and
+/// closes the sheet; the close button and a swipe or tap outside close it
+/// without. Resolves to true when the action closed it.
+Future<bool> showGnSheet(
+  BuildContext context, {
+  required String title,
+  required Widget child,
+  required String actionLabel,
+  required VoidCallback onAction,
+  String? message,
+  bool showClose = true,
+}) async {
+  final result = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    barrierColor: context.gn.scrim,
+    sheetAnimationStyle: GnMotion.reduced(context)
+        ? AnimationStyle.noAnimation
+        : const AnimationStyle(duration: GnMotion.quick),
+    builder: (sheetContext) => Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+      ),
+      child: SingleChildScrollView(
+        child: GnBottomSheet(
+          title: title,
+          message: message,
+          actionLabel: actionLabel,
+          onAction: () {
+            onAction();
+            Navigator.of(sheetContext).pop(true);
+          },
+          onClose: showClose
+              ? () => Navigator.of(sheetContext).pop(false)
+              : null,
+          child: child,
+        ),
+      ),
+    ),
+  );
+  return result ?? false;
+}
