@@ -16,7 +16,8 @@ class CaptureSession extends Equatable {
 
   final bool running;
 
-  /// Stopped and classifying the night's sounds; no new night starts.
+  /// A night's sounds are being classified (this one's after it stopped,
+  /// or a night recovery ends); no new night starts.
   final bool finishing;
   final DateTime? startedAt;
 

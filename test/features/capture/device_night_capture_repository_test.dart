@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -100,6 +101,48 @@ void main() {
     verify(() => capture.recover(folder.path)).called(1);
   });
 
+  group('while recover runs', () {
+    late Completer<List<String>> recovering;
+
+    setUp(() {
+      recovering = Completer();
+      when(() => capture.recover(any())).thenAnswer((_) => recovering.future);
+      when(() => capture.status())
+          .thenAnswer((_) async => const CaptureStatus(running: false));
+      when(() => capture.start(folder: any(named: 'folder')))
+          .thenAnswer((_) async => '${folder.path}/night-1.jsonl');
+    });
+
+    test('the session is finishing', () async {
+      final recovered = repository.recover();
+      expect((await repository.session()).valueOrNull!.finishing, isTrue);
+      recovering.complete([]);
+      await recovered;
+      expect((await repository.session()).valueOrNull!.finishing, isFalse);
+    });
+
+    test('start waits for it', () async {
+      final recovered = repository.recover();
+      var started = false;
+      final start = repository.start().then((_) => started = true);
+      await pumpEventQueue();
+      expect(started, isFalse);
+      verifyNever(() => capture.start(folder: any(named: 'folder')));
+      recovering.complete([]);
+      await recovered;
+      await start;
+      verify(() => capture.start(folder: folder.path)).called(1);
+    });
+
+    test('a failed recovery lets start go on', () async {
+      final recovered = repository.recover();
+      recovering.completeError(StateError('boom'));
+      expect((await recovered).failureOrNull, isA<UnknownFailure>());
+      expect((await repository.start()).isOk, isTrue);
+      expect((await repository.session()).valueOrNull!.finishing, isFalse);
+    });
+  });
+
   group('logs', () {
     Future<void> write(String name, String text) =>
         File('${folder.path}/$name').writeAsString(text);
@@ -111,7 +154,7 @@ void main() {
       await write('night-20261203-230000.jsonl', start + end('interrupted'));
       await write('night-20261202-230000.jsonl', start + end('limit'));
       await write('night-20261204-230000.jsonl', '$start{"type":"epo');
-      await write('night-20261204-230000-e001.m4a', 'audio');
+      await write('night-20261204-230000-s0001.m4a', 'audio');
       final logs = (await repository.logs()).valueOrNull!;
       expect(logs.map((log) => (log.name, log.end)), [
         ('night-20261204-230000.jsonl', NightLogEnd.open),

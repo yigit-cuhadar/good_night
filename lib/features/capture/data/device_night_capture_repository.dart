@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -10,7 +11,8 @@ import '../domain/night_capture_repository.dart';
 /// Opens the share sheet with one file.
 typedef ShareFile = Future<void> Function(String path);
 
-/// `forge_night_capture` over the folder [_folder] gives.
+/// `forge_night_capture` over the folder [_folder] gives. While [recover]
+/// runs, the session reports finishing and [start] waits for it.
 class DeviceNightCaptureRepository implements NightCaptureRepository {
   DeviceNightCaptureRepository(
     this._capture, {
@@ -21,6 +23,7 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   final NightCapture _capture;
   final Future<String> Function() _folder;
   final ShareFile _share;
+  Future<void>? _recovering;
 
   static Failure? _mapError(Object error) => error is NightCaptureException
       ? CaptureFailure(switch (error.code) {
@@ -45,8 +48,10 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
       _guard(_capture.requestMicrophone);
 
   @override
-  Future<Result<void>> start() =>
-      _guard(() async => _capture.start(folder: await _folder()));
+  Future<Result<void>> start() => _guard(() async {
+    await _recovering;
+    await _capture.start(folder: await _folder());
+  });
 
   @override
   Future<Result<void>> stop() => _guard(_capture.stop);
@@ -56,7 +61,7 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
     final status = await _capture.status();
     return CaptureSession(
       running: status.running,
-      finishing: status.finishing,
+      finishing: status.finishing || _recovering != null,
       startedAt: status.startedAt,
       epochs: status.epochs,
       lastWrite: status.lastWrite,
@@ -129,8 +134,16 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   }
 
   @override
-  Future<Result<List<String>>> recover() =>
-      _guard(() async => _capture.recover(await _folder()));
+  Future<Result<List<String>>> recover() async {
+    final done = Completer<void>();
+    _recovering = done.future;
+    try {
+      return await _guard(() async => _capture.recover(await _folder()));
+    } finally {
+      _recovering = null;
+      done.complete();
+    }
+  }
 
   @override
   Future<Result<void>> export(NightLogFile log) =>
