@@ -85,8 +85,10 @@ wake in a light phase, check in and read the report.
   goes to a training store in `europe-west1` (feature 21): its sound
   segments, epochs, events, the user's labels and, for a wearable night,
   the health store's stages and vitals, the ground truth for the phone's
-  estimates. Nothing else leaves the device; clips and night logs are
-  excluded from the device's own cloud backup.
+  estimates. The clips the user keeps are backed up with their events to
+  the user's own Cloud Storage while `backup` is on, so a new phone gets
+  them back (owner's call). Nothing else leaves the device; clips and
+  night logs are excluded from the device's own cloud backup.
 - Consent: health data is a special category under KVKK and GDPR. The
   owner chose one mandatory consent in onboarding that covers measurement,
   import and the training store; without it the app cannot be used. The
@@ -269,8 +271,8 @@ writing to the health store, older OS versions.
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
 - A legal review of the mandatory consent, the bundled analytics and the
-  training store by a KVKK lawyer, before release (Decisions, the consent
-  entry).
+  training store, including a deleted clip's training copy, by a KVKK
+  lawyer, before release (Decisions, the consent entry).
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi (feature 18).
 - A paid ElevenLabs plan and its key, `tools/secret.sh set
@@ -337,7 +339,7 @@ SQLite on the device, the source of truth:
   only.
 - `settings`: sleep goal, target bed and wake time, alarm defaults,
   capture and clip settings, saved sound mixes, onboarding answers.
-- Files, outside any backup: clips and night logs.
+- Files, outside the device's own backup: clips and night logs.
 
 Firestore, per user (read and write: owner only):
 
@@ -346,13 +348,19 @@ Firestore, per user (read and write: owner only):
   onboarding answers), `backup` (bool).
 - `users/{uid}/feedback/{id}`: forge_support's message; owner creates only.
 - `users/{uid}/nights/{day}`: the `nights` row as listed above, id
-  `yyyy-mm-dd`. No epochs, events, clips or vitals.
+  `yyyy-mm-dd`. No epochs or vitals.
+- `users/{uid}/nights/{day}/sounds/{id}`: a `sound_events` row whose
+  clip is kept, with `deleted`.
+
+Cloud Storage, per user (read and write: owner only):
+
+- `users/{uid}/clips/{day}/{id}`: the clip file of that sound.
 
 Sync is last write wins per night by `updatedAt`; a deleted night keeps a
 tombstone. Every user syncs, guest or not, while `backup` is on; only a
 linked account gets its nights back on another install. Turning `backup`
-off deletes the cloud nights. A night restored from the cloud shows its
-summary without epochs or clips.
+off deletes the cloud nights and clips. A night restored from the cloud
+shows its summary and its kept clips, without epochs.
 
 ## Design
 
@@ -578,13 +586,15 @@ become test fixtures.
   is no retention setting and no starring (owner's call). Settings' one
   "Save clips" switch stops new clips; the events are still noted and
   the clips already saved stay.
-- Deleting a clip is immediate, with Undo in a snackbar. A night whose
+- Deleting a clip is immediate, with Undo in a snackbar; it deletes the
+  phone's copy and the backup. The training store keeps its copy of that
+  segment (owner's call); deleting the account removes it. A night whose
   clips were deleted lists only the clips left, plus how many other
   sounds it had; its lane still shows every event.
 - Snoring is shown in minutes, never as a count of segments: one snore
   spans several.
-- A restored night (no epochs or clips) shows only the summary's counts,
-  with no lane and no explanation. A wearable-only night shows a card
+- A restored night (no epochs) shows the summary's counts and its kept
+  clips, with no lane and no explanation. A wearable-only night shows a card
   suggesting the phone, for its sounds.
 - While a soundscape plays, segment cutting waits and movement goes on; it
   starts when the sounds fade out. With sounds set to play all night,
@@ -741,10 +751,11 @@ manifest.
 
 ### Account and backup
 
-- Guest cleanup deletes guests unused for 90 days with their cloud nights;
-  the device keeps its own.
+- Guest cleanup and account deletion delete the user's cloud nights and
+  clips (Cloud Storage included); the device keeps its own after guest
+  cleanup.
 - Export shares the nights as a file; delete-everything clears the device
-  and the cloud nights and keeps the account.
+  and the cloud nights and clips and keeps the account.
 - Security rules are tested in the emulator in CI (`rules_test`), as in
   the forge's other apps.
 
