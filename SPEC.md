@@ -45,8 +45,8 @@ Updated 2026-12-05. Keep this block and Open true with every change.
      next, on a branch from `feat/alarm-app`.
   6. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
-     Onboarding's haptics are still to be drawn and picked (Open › An
-     agent can do now).
+     Onboarding's haptics are picked; their player, `forge_haptics`,
+     comes first (Open › An agent can do now).
   7. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
 - **Branches**: in the app, `feat/night-capture` ← `feat/tracked-night-code`
@@ -303,12 +303,8 @@ writing to the health store, older OS versions.
   (Feature notes › Sound events, Data model).
 - Feature 22's canvas: the location ask's vignette, the morning light
   line and day length in Insights (Feature notes › Sun times).
-- Onboarding's haptics, before feature 14 is built: a haptic map of the
-  flow drawn into `design/canvas/onboarding.html` and put to the owner
-  as a design pick (Feature notes › Onboarding). Today the app has only
-  `HapticFeedback.selectionClick` on wheels; patterns beyond Flutter's
-  presets (Core Haptics, Android's composed vibrations) are research,
-  and their player is a forge package.
+- `forge_haptics` over haptic_kit, before feature 14 is built
+  (Feature notes › Onboarding): the package and its device check.
 - The studio's published link (Design) belongs to an earlier Claude
   account: a session on another account publishes `design/studio.html`
   as its own artifact and replaces the link; canvases are published
@@ -837,6 +833,14 @@ manifest.
   waking in light sleep), a kind lighting up in the listening ring, an
   orb landing in the sounds ring, wheel ticks, the plan when it is built.
   Never on every tap; off with the system's haptics setting.
+  Picked in `design/decisions.md` (Onboarding haptics). Custom patterns
+  play through `forge_haptics`, a thin forge package over haptic_kit
+  that plays the moments an app names (the owner's call); it is checked
+  on both platforms first: the system haptics setting, timing, and the
+  fallback on a budget Android phone. Research: recording silences
+  haptics unless the audio session allows them, and a vibration may be
+  heard by the listening demo's microphone as noise; checked on the
+  phone before H4 is built.
 - The whole flow is an animated scene with a calm music bed that starts
   on its own, plays even with the silent switch on, and has a mute
   button on every step.
