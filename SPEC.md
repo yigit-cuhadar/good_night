@@ -701,8 +701,9 @@ become test fixtures.
 - Deleting a clip is immediate, with Undo in a snackbar; it deletes the
   phone's copy and the backup. The training store keeps its copy of that
   segment (owner's call); deleting the account removes it. A night whose
-  clips were deleted lists only the clips left, plus how many other
-  sounds it had; its lane still shows every event.
+  clips were deleted lists only the clips left, plus "N more sounds"
+  for all the others (with or without a clip, as S5x drew); its lane
+  still shows every event.
 - Snoring is shown in minutes, never as a count of segments: one snore
   spans several.
 - A restored night (no epochs) shows the summary's counts and its kept
@@ -712,11 +713,14 @@ become test fixtures.
   starts when the sounds fade out. With sounds set to play all night,
   Night setup says there will be no sound events.
 - Events are kept when the night is saved, before the night itself;
-  their ids are `e000` and up in log order, and a kind the app does not
-  know is a loud noise. With Save clips off the clip files are deleted at
-  once.
+  their ids are `e000` and up in log order (five digits allowed), and a
+  kind the app does not know is a loud noise. With Save clips off the
+  clip files are deleted at once; a night that is not saved (the day
+  has one already) loses its clip files whatever the switch says, until
+  feature 10 merges a phone night's sounds into a wearable's.
 - A deleted clip is purged (file, then backup) when its Undo snackbar
-  ends; on iOS, launch purges any left and retries pending backups once
+  ends; its backup is removed even if the upload was never recorded,
+  since a failed Firestore write can leave the file in Storage; on iOS, launch purges any left and retries pending backups once
   a user is signed in. A missing `backup` field counts as on (the
   owner's call).
 - The card's states: wearable (suggest the phone), quiet, heard (lane,
@@ -728,7 +732,8 @@ become test fixtures.
   second app needs clip playback (the owner's call).
 - Each project's default Storage bucket is in `europe-west1`
   (`<project>.firebasestorage.app`, created 2026-12-06); `storage.rules`
-  is deployed to dev, to prod with the release.
+  is deployed to dev, to prod with the release. `rules_test/` checks
+  both rules files on the emulator in CI.
 
 ### Sun times
 
