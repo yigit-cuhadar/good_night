@@ -145,6 +145,17 @@ void main() {
     expect((await GetNightStart(capture)()).valueOrNull, isNull);
   });
 
+  test('MuteNightSounds mutes and unmutes capture', () async {
+    when(() => capture.setSoundsMuted(any()))
+        .thenAnswer((_) async => const Ok(null));
+    expect((await MuteNightSounds(capture)(true)).isOk, isTrue);
+    await MuteNightSounds(capture)(false);
+    verifyInOrder([
+      () => capture.setSoundsMuted(true),
+      () => capture.setSoundsMuted(false),
+    ]);
+  });
+
   group('EndNight', () {
     EndNight endNight() =>
         EndNight(capture, nights, targets, alarm, now: () => now);

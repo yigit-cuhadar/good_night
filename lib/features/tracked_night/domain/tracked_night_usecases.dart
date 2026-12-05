@@ -53,6 +53,16 @@ class GetNightStart implements UseCase<DateTime?, NoParams> {
       (await _capture.session()).map((s) => s.running ? s.startedAt : null);
 }
 
+/// Mutes the night's sound cutting while its alarm rings, so the tone is
+/// not kept as a night sound; unmutes it once the alarm is snoozed.
+class MuteNightSounds implements UseCase<void, bool> {
+  const MuteNightSounds(this._capture);
+  final NightCaptureRepository _capture;
+
+  @override
+  Future<Result<void>> call(bool params) => _capture.setSoundsMuted(params);
+}
+
 /// Saves a tracked night unless its day holds a tracked or wearable night
 /// already; it replaces a manual one.
 Future<Result<EndedNight>> _keep(NightRepository nights, Night night) async {

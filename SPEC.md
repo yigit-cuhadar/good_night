@@ -645,6 +645,9 @@ become test fixtures.
   lets the notification through only as time-sensitive; the capture's
   measurement mode may quiet the speaker (if so, `mode: .default` in
   `forge_night_capture`). All untried.
+- While the alarm is alerting, capture cuts no sounds (Sleep mode mutes
+  `forge_night_capture`'s segmenting, unmuting on snooze; movement and
+  level go on), so its tone is not kept and classified as a night sound.
 - Smart wake only ever rings earlier than the set time: the app listens
   to the session's epochs and rings now; at the set time it rings
   regardless.

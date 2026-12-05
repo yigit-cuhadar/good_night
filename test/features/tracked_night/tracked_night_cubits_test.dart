@@ -44,6 +44,8 @@ class _MockSmartWake extends Mock implements SmartWake {}
 
 class _MockSnoozeAlarm extends Mock implements SnoozeAlarm {}
 
+class _MockMuteNightSounds extends Mock implements MuteNightSounds {}
+
 class _MockWatchNights extends Mock implements WatchNightsSince {}
 
 class _MockMarkReportSeen extends Mock implements MarkReportSeen {}
@@ -223,6 +225,7 @@ void main() {
     late _MockWatchAlarm watchAlarm;
     late _MockSmartWake smartWake;
     late _MockSnoozeAlarm snoozeAlarm;
+    late _MockMuteNightSounds muteNightSounds;
     late StreamController<AlarmInfo> alarm;
     final ending = Future.value(Ok<EndedNight>(EndedNight(night, saved: true)));
 
@@ -233,7 +236,10 @@ void main() {
       watchAlarm = _MockWatchAlarm();
       smartWake = _MockSmartWake();
       snoozeAlarm = _MockSnoozeAlarm();
+      muteNightSounds = _MockMuteNightSounds();
       alarm = StreamController<AlarmInfo>();
+      when(() => muteNightSounds(any()))
+          .thenAnswer((_) async => const Ok(null));
       when(() => endNight()).thenAnswer((_) => ending);
       when(() => watchAlarm()).thenAnswer((_) => alarm.stream);
       when(() => smartWake()).thenAnswer((_) async => const Ok(false));
@@ -247,6 +253,7 @@ void main() {
       watchAlarm,
       smartWake,
       snoozeAlarm,
+      muteNightSounds,
       now: () => now,
     );
 
@@ -398,6 +405,55 @@ void main() {
         SleepState(
           startedAt: now.subtract(const Duration(hours: 7)),
           alarm: set,
+        ),
+      ],
+    );
+
+    blocTest<SleepCubit, SleepState>(
+      'mutes capture sounds while the alarm rings, unmuted once snoozed',
+      setUp: () => startedAgo(const Duration(hours: 7)),
+      build: build,
+      act: (cubit) async {
+        await cubit.start();
+        for (final phase in [
+          AlarmPhase.scheduled,
+          AlarmPhase.alerting,
+          AlarmPhase.alerting,
+          AlarmPhase.snoozed,
+          AlarmPhase.alerting,
+        ]) {
+          alarm.add(AlarmInfo(phase: phase, at: set.at));
+          await pumpEventQueue();
+        }
+      },
+      verify: (_) {
+        verifyInOrder([
+          () => muteNightSounds(true),
+          () => muteNightSounds(false),
+          () => muteNightSounds(true),
+        ]);
+        verifyNoMoreInteractions(muteNightSounds);
+      },
+    );
+
+    blocTest<SleepCubit, SleepState>(
+      'a failed mute leaves the night as it is',
+      setUp: () {
+        startedAgo(const Duration(hours: 7));
+        when(() => muteNightSounds(any()))
+            .thenAnswer((_) async => const Err(UnknownFailure('x')));
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.start();
+        alarm.add(const AlarmInfo(phase: AlarmPhase.alerting));
+        await pumpEventQueue();
+      },
+      skip: 1,
+      expect: () => [
+        SleepState(
+          startedAt: now.subtract(const Duration(hours: 7)),
+          alarm: const AlarmInfo(phase: AlarmPhase.alerting),
         ),
       ],
     );

@@ -27,6 +27,7 @@ class TrackedNightModule implements FeatureModule {
       )
       ..registerFactory(() => StartNight(sl(), sl(), sl()))
       ..registerFactory(() => GetNightStart(sl()))
+      ..registerFactory(() => MuteNightSounds(sl()))
       ..registerFactory(() => EndNight(sl(), sl(), sl(), sl()))
       ..registerFactory(() => DiscardNight(sl(), sl()))
       ..registerFactory(() => SmartWake(sl(), sl()))

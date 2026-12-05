@@ -68,6 +68,12 @@ void main() {
     });
   });
 
+  test('muting sounds reaches the plugin', () async {
+    when(() => capture.setSoundsMuted(any())).thenAnswer((_) async {});
+    expect((await repository.setSoundsMuted(true)).isOk, isTrue);
+    verify(() => capture.setSoundsMuted(true)).called(1);
+  });
+
   test('the session maps the plugin status', () async {
     final at = DateTime(2026, 12, 5, 23);
     when(() => capture.status()).thenAnswer(

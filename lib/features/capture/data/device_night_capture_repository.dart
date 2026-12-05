@@ -58,6 +58,10 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   Future<Result<void>> stop() => _guard(_capture.stop);
 
   @override
+  Future<Result<void>> setSoundsMuted(bool muted) =>
+      _guard(() => _capture.setSoundsMuted(muted));
+
+  @override
   Future<Result<CaptureSession>> session() => _guard(() async {
     final status = await _capture.status();
     return CaptureSession(

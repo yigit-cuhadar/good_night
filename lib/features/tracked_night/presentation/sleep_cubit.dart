@@ -69,7 +69,7 @@ class SleepState extends Equatable {
 /// Sleep mode: the running night until it is ended (held to the end, its
 /// alarm stopped from its notification, or ended by itself), kept or
 /// discarded. Follows tonight's alarm, rings it early by smart wake and
-/// snoozes it.
+/// snoozes it; while it rings, capture cuts no sounds ([MuteNightSounds]).
 class SleepCubit extends Cubit<SleepState> {
   SleepCubit(
     this._getNightStart,
@@ -77,7 +77,8 @@ class SleepCubit extends Cubit<SleepState> {
     this._discardNight,
     this._watchAlarm,
     this._smartWake,
-    this._snoozeAlarm, {
+    this._snoozeAlarm,
+    this._muteNightSounds, {
     this._now = DateTime.now,
   }) : super(const SleepState());
 
@@ -87,8 +88,10 @@ class SleepCubit extends Cubit<SleepState> {
   final WatchAlarm _watchAlarm;
   final SmartWake _smartWake;
   final SnoozeAlarm _snoozeAlarm;
+  final MuteNightSounds _muteNightSounds;
   final DateTime Function() _now;
   StreamSubscription<AlarmInfo>? _alarm;
+  bool _soundsMuted = false;
 
   Future<void> start() async {
     _alarm ??= _watchAlarm().listen(_onAlarm, onError: (Object _) {});
@@ -133,10 +136,23 @@ class SleepCubit extends Cubit<SleepState> {
 
   /// The alarm stopped outside the app (its notification) ends the
   /// night as holding to the end does, without the short-night question.
+  /// Capture's sounds are muted exactly while it is alerting.
   void _onAlarm(AlarmInfo alarm) {
     emit(state.copyWith(alarm: alarm));
+    final ringing = alarm.phase == AlarmPhase.alerting;
+    if (ringing != _soundsMuted) {
+      _soundsMuted = ringing;
+      unawaited(_muteSounds(ringing));
+    }
     if (alarm.phase == AlarmPhase.stopped && state.phase == SleepPhase.asleep) {
       _end();
+    }
+  }
+
+  Future<void> _muteSounds(bool muted) async {
+    final result = await _muteNightSounds(muted);
+    if (result case Err(:final failure)) {
+      Log.d('tracked night', 'Sounds not muted ($muted): ${failure.message}');
     }
   }
 

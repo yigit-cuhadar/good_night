@@ -30,7 +30,8 @@ class SleepPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => SleepCubit(sl(), sl(), sl(), sl(), sl(), sl())..start(),
+    create: (_) =>
+        SleepCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl())..start(),
     child: const _Sleep(),
   );
 }
