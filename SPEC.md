@@ -17,9 +17,13 @@ Updated 2026-12-05. Keep this block and Open true with every change.
   with Apple, is not checked yet (Open › Waits on the owner).
   Feature 3's design system and four-tab shell run on the simulator and
   smoothly on the owner's iPhone, still under Reduce Motion.
+  Features 4 and 5, night capture and sleep analysis, wait on the
+  overnight check. Feature 6, the night store and the Journal, is
+  built and in review (Feature notes › Night store).
 - **Next**:
-  1. Features 4 and 5, night capture and sleep analysis, side by side
-     (Feature notes › Night capture, Feature notes › Sleep analysis).
+  1. Feature 6: review, then the simulator check of the Journal.
+  2. Features 4 and 5: the overnight check (Feature notes › Night
+     capture, Feature notes › Sleep analysis).
 - **Waits on the owner**: deleting an Apple account (feature 1), the
   design picks of later batches, recorded nights, an Android test phone and an
   ElevenLabs plan (Open › Waits on the owner).
