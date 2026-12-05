@@ -222,6 +222,64 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
   }
 }
 
+/// At launch, after the alarm was stopped from the lock screen while the
+/// app was not running: ends that night (the running session, or the log a
+/// killed app left open), keeps it with what its alarm did and gives the
+/// day of its night to check in on. Null when the alarm was not stopped or
+/// that night is checked in already. The alarm is cancelled once its night
+/// is kept, so the next launch does not route again.
+class CheckInAfterAlarm implements UseCase<DateTime?, NoParams> {
+  const CheckInAfterAlarm(
+    this._alarm,
+    this._capture,
+    this._nights,
+    this._endNight,
+    this._recover,
+  );
+
+  final AlarmRepository _alarm;
+  final NightCaptureRepository _capture;
+  final NightRepository _nights;
+  final EndNight _endNight;
+  final RecordRecoveredNights _recover;
+
+  @override
+  Future<Result<DateTime?>> call([NoParams params = const NoParams()]) async {
+    final status = await _alarm.status();
+    if (status case Err(:final failure)) return Err(failure);
+    final at = status.valueOrNull!.at;
+    if (status.valueOrNull!.phase != AlarmPhase.stopped || at == null) {
+      return const Ok(null);
+    }
+    final session = await _capture.session();
+    if (session case Err(:final failure)) return Err(failure);
+    final DateTime day;
+    if (session.valueOrNull!.running) {
+      final ended = await _endNight();
+      if (ended case Err(:final failure)) return Err(failure);
+      day = ended.valueOrNull!.night.day;
+    } else {
+      final recovered = await _recover();
+      if (recovered case Err(:final failure)) return Err(failure);
+      final kept = [...recovered.valueOrNull!.map((e) => e.night)]
+        ..sort((a, b) => b.end.compareTo(a.end));
+      final wake = at.toLocal();
+      day =
+          kept.firstOrNull?.day ??
+          DateTime.utc(wake.year, wake.month, wake.day);
+      final alarm = await _settleAlarm(_alarm);
+      final night = (await _nights.get(day)).valueOrNull;
+      if (night != null &&
+          night.source == NightSource.phone &&
+          night.alarm == null) {
+        await _nights.save(night.withAlarm(alarm));
+      }
+    }
+    final night = (await _nights.get(day)).valueOrNull;
+    return Ok(night != null && night.mood == null ? day : null);
+  }
+}
+
 /// Smart wake, checked about once a minute while the night runs: rings
 /// the night's alarm now when it has a window, [now] is inside it and the
 /// night's latest minutes are light sleep or awake (forge_sleep's

@@ -67,9 +67,19 @@ List<SocialProvider> get socialProviders => [
   SocialProvider.google,
 ];
 
+/// Where the app opens once it has a user: Morning check-in for the night
+/// of the day [checkIn] gives (an alarm stopped from the lock screen,
+/// `CheckInAfterAlarm`), else home.
+Future<String> launchLocation(Future<DateTime?> checkIn) async {
+  final day = await checkIn;
+  return day == null ? Routes.home : Routes.checkIn(day);
+}
+
 /// All routes live here. The app always has a user, a guest at first;
 /// [Routes.startFailed] shows only when the guest could not be created.
-GoRouter buildRouter(AuthCubit auth) {
+/// The first time past the gate goes to [launchLocation]; later ones home.
+GoRouter buildRouter(AuthCubit auth, {required Future<DateTime?> checkIn}) {
+  Future<DateTime?>? launch = checkIn;
   final router = GoRouter(
     initialLocation: Routes.splash,
     // Refresh only when the redirect can change. A refresh re-parses the
@@ -82,6 +92,11 @@ GoRouter buildRouter(AuthCubit auth) {
       final atGate =
           state.matchedLocation == Routes.startFailed ||
           state.matchedLocation == Routes.splash;
+      if (auth.state is Authenticated && atGate && launch != null) {
+        final pending = launch!;
+        launch = null;
+        return launchLocation(pending);
+      }
       return switch (auth.state) {
         AuthUnknown() => Routes.splash,
         Unauthenticated() => Routes.startFailed,
@@ -164,7 +179,9 @@ GoRouter buildRouter(AuthCubit auth) {
           final day = Routes.parseDay(state.pathParameters['day']!);
           return CheckInPage(
             day: day,
-            onBack: context.pop,
+            // Opened at launch, it has nothing beneath it.
+            onBack: () =>
+                context.canPop() ? context.pop() : context.go(Routes.home),
             onDone: (_) => state.uri.queryParameters['from'] == 'report'
                 ? context.pop()
                 : context.pushReplacement(Routes.report(day)),

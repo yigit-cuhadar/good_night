@@ -594,6 +594,14 @@ become test fixtures.
   from the lock screen opens the app on Morning check-in, through a stop
   App Intent in `forge_alarm`, untried on a device. Whether iOS's alert
   also shows over the open app is untried.
+- A cold launch after a lock-screen stop opens Morning check-in for that
+  night, not Tonight (the owner's call): with the alarm stopped, the
+  launch ends the running night or recovers the one a killed app left
+  open, keeps it with what its alarm did, cancels the alarm and routes to
+  check-in unless that night is checked in already
+  (`CheckInAfterAlarm`, the router's first redirect past splash). A night
+  the app ended in the background and then lost before it was opened
+  cancelled its alarm already, so it opens on Tonight.
 - Alarm tones ship with the app, made with the sounds (Soundscapes).
 - Night setup's time and switch hold for the night only: each night
   starts at the wake target, on, with Settings' window. With the window
