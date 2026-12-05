@@ -36,9 +36,10 @@ Updated 2026-12-05. Keep this block and Open true with every change.
   4. Feature 8, the alarm, is coded, reviewed and fixed on top of 7
      (`feat/alarm-app`, with `forge_alarm` and smart wake on the forge's
      `feat/forge-alarm`). On the simulator it builds (the Runner imports
-     `forge_alarm`) and Settings' Alarm section shows as drawn; the rest
-     of the check is open (Open › An agent can do now), then the
-     forge's tag and its PR.
+     `forge_alarm`), Settings' Alarm section shows as drawn, and a night
+     rings, snoozes, rings again and stops into check-in; the snooze
+     cap and the smart window are left (Open › An agent can do now),
+     then the forge's tag and its PR.
   5. Feature 9's sound picks are made and in the studio on
      `feat/alarm-app` (`design/decisions.md`, Sound events); its code is
      next, on a branch from `feat/alarm-app`.
@@ -288,15 +289,15 @@ writing to the health store, older OS versions.
   start, so the target bed time and the bedtime reminder move earlier by
   the window (Feature notes › Alarm); feature 8 left them as they are.
 - Verify what is marked research before relying on it (Feature notes).
-- Feature 8's simulator check, past Night setup: Sleep mode's alarm
-  line, the ringing screen (a night whose Wake up by is a few minutes
-  ahead), snooze to its cap, Hold to stop into check-in, against the
-  studio's boards. Checked on 2026-12-05: Night setup's alarm card, its
-  window chips (Off hides the line) and the time sheet as drawn, and
-  Start refused with "Allow alarms in Settings, or turn the alarm off
-  tonight" while alarms are denied. The iOS 27.0 simulator has
-  GoodNight's alarms denied: they are turned on in its Settings app
-  first.
+- Feature 8's simulator check, what is left: the snooze cap (Settings'
+  Snooze limit at 1: the second ring offers only Hold to stop) and the
+  smart window ringing inside its window. Checked on 2026-12-05: Night
+  setup's alarm card, chips and time sheet, Start refused while alarms
+  are denied, Sleep mode's alarm line, the ringing screen, Snooze into
+  "Rings again at", the ring after it, and Hold to stop into Morning
+  check-in. The iOS 27.0 simulator's time wheel moves two rows a flick;
+  a device is where its feel is judged. The Alarm (debug) page does not
+  read authorization again on resume.
 - Feature 9's code: the report's Sounds card, the sound list and clip
   sheet, Settings' Save clips, and the clip backup to Cloud Storage
   (Feature notes › Sound events, Data model).
@@ -656,8 +657,9 @@ become test fixtures.
   phone iOS shows AlarmKit's alert, titled "Good morning"; while snoozed
   the lock screen's Live Activity shows Puff and the countdown. Stopping
   from the lock screen opens the app on Morning check-in, through a stop
-  App Intent in `forge_alarm`, untried on a device. Whether iOS's alert
-  also shows over the open app is untried.
+  App Intent in `forge_alarm`, untried on a device. With the app open,
+  iOS also shows AlarmKit's banner (Snooze, Stop) over it; Hold to stop
+  closes the banner too.
 - A cold launch after a lock-screen stop opens Morning check-in for that
   night, not Tonight (the owner's call): with the alarm stopped, the
   launch ends the running night or recovers the one a killed app left
