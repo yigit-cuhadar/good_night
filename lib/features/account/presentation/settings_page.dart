@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_account/forge_account.dart';
 import 'package:forge_auth/forge_auth.dart';
@@ -48,6 +49,18 @@ class SettingsPage extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (!kReleaseMode) ...[
+                    const SizedBox(height: GnSpace.md),
+                    GnListCard(
+                      children: [
+                        GnListRow(
+                          icon: GnIcons.alarm,
+                          title: 'Alarm (debug)',
+                          onTap: () => context.push(Routes.alarmDebug),
+                        ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: GnSpace.md),
                   const GnSectionLabel('Data and privacy'),
                   const SizedBox(height: GnSpace.sm),
