@@ -27,8 +27,8 @@ Updated 2026-12-05. Keep this block and Open true with every change.
   2. Feature 7, the tracked night, on top of 4, 5 and 6: its screens
      are picked and in the studio (`design/decisions.md`), the code
      follows the overnight check.
-  3. Onboarding, sounds and trial are picked on their canvas; the
-     studio boards follow (Open › An agent can do now).
+  3. Onboarding, sounds and trial are picked and in the studio
+     (`design/decisions.md`); they are built with features 13 to 15.
 - **Waits on the owner**: deleting an Apple account (feature 1), the
   design picks of later batches, recorded nights, an Android test phone and an
   ElevenLabs plan (Open › Waits on the owner).
@@ -207,9 +207,6 @@ writing to the health store, older OS versions.
   notes › Sleep analysis). Capture cannot be checked on the simulator: it
   runs on the owner's iPhone.
 - Verify what is marked research before relying on it (Feature notes).
-- The onboarding, sounds and trial picks into the studio
-  (`design/decisions.md`, `design/canvas/onboarding.html`), before
-  features 13 to 15.
 
 ### Waits on the owner
 
