@@ -51,20 +51,29 @@ class SystemAlarmRepository implements AlarmRepository {
   Future<Result<void>> ringNow() => _guard(_alarm.ringNow);
 
   @override
+  Future<Result<void>> snooze() => _guard(_alarm.snooze);
+
+  @override
   Future<Result<void>> cancel() => _guard(_alarm.cancel);
 
   @override
+  Future<Result<AlarmInfo>> status() =>
+      _guard(() async => _info(await _alarm.status()));
+
+  @override
   Stream<AlarmInfo> watch() => _alarm.changes
-      .map(
-        (status) => AlarmInfo(
-          phase: AlarmPhase.values.byName(status.state.name),
-          at: status.at,
-          window: status.window,
-          rangAt: status.rangAt,
-          snoozes: status.snoozes,
-        ),
-      )
+      .map(_info)
       .handleError(
         (Object error) => throw _mapError(error) ?? UnknownFailure('$error'),
       );
+
+  static AlarmInfo _info(AlarmStatus status) => AlarmInfo(
+    phase: AlarmPhase.values.byName(status.state.name),
+    at: status.at,
+    window: status.window,
+    rangAt: status.rangAt,
+    snoozes: status.snoozes,
+    canSnooze: status.canSnooze,
+    ringsAgainAt: status.ringsAgainAt,
+  );
 }

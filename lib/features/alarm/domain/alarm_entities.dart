@@ -15,6 +15,8 @@ class AlarmInfo extends Equatable {
     this.window,
     this.rangAt,
     this.snoozes = 0,
+    this.canSnooze = false,
+    this.ringsAgainAt,
   });
 
   static const none = AlarmInfo(phase: AlarmPhase.none);
@@ -31,8 +33,26 @@ class AlarmInfo extends Equatable {
   final DateTime? rangAt;
   final int snoozes;
 
+  /// Ringing, and its alert still offers snooze (below the snooze limit).
+  final bool canSnooze;
+
+  /// When the snoozed alarm rings again; null unless snoozed.
+  final DateTime? ringsAgainAt;
+
+  /// Ringing or snoozed: woken, not yet stopped.
+  bool get sounding =>
+      phase == AlarmPhase.alerting || phase == AlarmPhase.snoozed;
+
   @override
-  List<Object?> get props => [phase, at, window, rangAt, snoozes];
+  List<Object?> get props => [
+    phase,
+    at,
+    window,
+    rangAt,
+    snoozes,
+    canSnooze,
+    ringsAgainAt,
+  ];
 }
 
 /// An alarm to set. After [snoozeLimit] snoozes (none when null) only Stop

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_alarm/forge_alarm.dart';
-import 'package:good_night/features/alarm_debug/alarm_debug_module.dart';
-import 'package:good_night/features/alarm_debug/data/system_alarm_repository.dart';
-import 'package:good_night/features/alarm_debug/domain/alarm_entities.dart';
+import 'package:good_night/features/alarm/alarm_module.dart';
+import 'package:good_night/features/alarm/data/system_alarm_repository.dart';
+import 'package:good_night/features/alarm/domain/alarm_entities.dart';
 
 import 'fake_system_alarm.dart';
 
@@ -13,7 +13,7 @@ void main() {
 
   setUp(() {
     alarm = FakeSystemAlarm();
-    repository = SystemAlarmRepository(alarm, AlarmDebugModule.look);
+    repository = SystemAlarmRepository(alarm, AlarmModule.look);
   });
 
   test('schedules with the app look', () async {
@@ -71,18 +71,55 @@ void main() {
     );
     alarm
       ..emit(
-        AlarmStatus(state: AlarmState.snoozed, at: at, rangAt: at, snoozes: 1),
+        AlarmStatus(
+          state: AlarmState.snoozed,
+          at: at,
+          rangAt: at,
+          snoozes: 1,
+          ringsAgainAt: at.add(const Duration(minutes: 5)),
+        ),
       )
       ..emitError(const AlarmException(AlarmError.failed, 'lost'));
     await pumpEventQueue();
     await subscription.cancel();
     expect(events, [
-      AlarmInfo(phase: AlarmPhase.snoozed, at: at, rangAt: at, snoozes: 1),
+      AlarmInfo(
+        phase: AlarmPhase.snoozed,
+        at: at,
+        rangAt: at,
+        snoozes: 1,
+        ringsAgainAt: at.add(const Duration(minutes: 5)),
+      ),
       isA<AlarmFailure>().having(
         (f) => f.reason,
         'reason',
         AlarmFailureReason.failed,
       ),
     ]);
+  });
+
+  test('status maps whether it may snooze', () async {
+    alarm.emit(
+      AlarmStatus(
+        state: AlarmState.alerting,
+        at: at,
+        rangAt: at,
+        canSnooze: true,
+      ),
+    );
+    expect(
+      (await repository.status()).valueOrNull,
+      AlarmInfo(
+        phase: AlarmPhase.alerting,
+        at: at,
+        rangAt: at,
+        canSnooze: true,
+      ),
+    );
+  });
+
+  test('snooze calls through', () async {
+    expect((await repository.snooze()).isOk, isTrue);
+    expect(alarm.snoozes, 1);
   });
 }

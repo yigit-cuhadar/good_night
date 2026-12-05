@@ -58,6 +58,12 @@ void main() {
       ),
       scoreVersion: 1,
       interrupted: true,
+      alarm: WakeAlarm(
+        at: DateTime.utc(2026, 12, 4, 4),
+        window: const Duration(minutes: 30),
+        rangAt: DateTime.utc(2026, 12, 4, 3, 41, 12),
+        snoozes: 2,
+      ),
       mood: 4,
       note: 'Coffee late',
       reportSeen: true,
@@ -71,6 +77,15 @@ void main() {
       read.valueOrNull!.localEnd,
       DateTime.utc(2026, 12, 4, 7, 15, 30, 250),
     );
+  });
+
+  test('an alarm without a window or a ring reads back', () async {
+    final night = manualNight(DateTime.utc(2026, 12, 4))
+        .withAlarm(WakeAlarm(at: DateTime.utc(2026, 12, 4, 7)));
+    await repository.save(night);
+    expect((await repository.get(night.day)).valueOrNull, night);
+    await repository.save(night.withAlarm(null));
+    expect((await repository.get(night.day)).valueOrNull?.alarm, isNull);
   });
 
   test('watchSince gives the nights from a day on, newest first', () async {

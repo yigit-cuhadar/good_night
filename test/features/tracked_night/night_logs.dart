@@ -9,11 +9,13 @@ import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 /// restless for the first half hour, then still with a turn every 20
 /// minutes. [still] makes every epoch motionless (a phone off the bed).
 /// [end] is the `end` line's reason, or null for none; [gap] adds a pause.
+/// From epoch [restlessFrom] on, every epoch moves (light sleep or awake).
 NightLog nightLog({
   int epochs = 960,
   String? end = 'stopped',
   bool still = false,
   bool gap = false,
+  int? restlessFrom,
 }) {
   final lines = <Object>[
     {
@@ -29,7 +31,8 @@ NightLog nightLog({
   ];
   for (var i = 0; i < epochs; i++) {
     if (gap && i >= 300 && i < 310) continue;
-    final restless = !still && i < 60;
+    final restless =
+        !still && i < 60 || restlessFrom != null && i >= restlessFrom;
     final turn = !still && i % 40 == 0;
     lines.add({
       'type': 'epoch',

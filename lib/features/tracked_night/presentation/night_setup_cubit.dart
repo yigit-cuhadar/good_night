@@ -3,6 +3,12 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
+import '../../alarm/domain/alarm_plan.dart';
+import '../../alarm/domain/alarm_settings.dart';
+import '../../alarm/domain/alarm_usecases.dart';
+import '../../night/domain/sleep_targets_repository.dart'
+    show defaultSleepTargets;
+import '../../night/domain/night_usecases.dart';
 import '../domain/tracked_night_usecases.dart';
 
 enum NightSetupStatus { ready, starting, started, failed }
@@ -11,11 +17,15 @@ class NightSetupState extends Equatable {
   const NightSetupState({
     this.status = NightSetupStatus.ready,
     this.charging = false,
+    this.alarm,
     this.failure,
   });
 
   final NightSetupStatus status;
   final bool charging;
+
+  /// Tonight's alarm; null until loaded.
+  final AlarmPlan? alarm;
 
   /// Why the night did not start, when [status] is failed.
   final Failure? failure;
@@ -23,24 +33,34 @@ class NightSetupState extends Equatable {
   NightSetupState copyWith({
     NightSetupStatus? status,
     bool? charging,
+    AlarmPlan? alarm,
     Failure? failure,
   }) => NightSetupState(
     status: status ?? this.status,
     charging: charging ?? this.charging,
+    alarm: alarm ?? this.alarm,
     failure: failure,
   );
 
   @override
-  List<Object?> get props => [status, charging, failure];
+  List<Object?> get props => [status, charging, alarm, failure];
 }
 
-/// Night setup: follows the charger and starts the night.
+/// Night setup: follows the charger, holds tonight's alarm and starts the
+/// night. The alarm starts at the wake target with Settings' default
+/// window; what is changed here holds for tonight only.
 class NightSetupCubit extends Cubit<NightSetupState> {
-  NightSetupCubit(this._watchCharging, this._startNight)
-    : super(const NightSetupState());
+  NightSetupCubit(
+    this._watchCharging,
+    this._startNight,
+    this._getTargets,
+    this._getAlarmSettings,
+  ) : super(const NightSetupState());
 
   final WatchCharging _watchCharging;
   final StartNight _startNight;
+  final GetSleepTargets _getTargets;
+  final GetAlarmSettings _getAlarmSettings;
   StreamSubscription<bool>? _charging;
 
   void watchCharger() {
@@ -51,10 +71,38 @@ class NightSetupCubit extends Cubit<NightSetupState> {
     );
   }
 
+  /// Unreadable targets or settings fall back to the defaults.
+  Future<void> loadAlarm() async {
+    final targets = (await _getTargets()).valueOrNull ?? defaultSleepTargets;
+    final settings =
+        (await _getAlarmSettings()).valueOrNull ?? const AlarmSettings();
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        alarm: AlarmPlan(wake: targets.wakeTime, window: settings.window),
+      ),
+    );
+  }
+
+  void setAlarmOn(bool on) => _change((a) => a.copyWith(on: on));
+
+  /// [wake] in minutes after local midnight.
+  void setWake(int wake) => _change((a) => a.copyWith(wake: wake));
+
+  /// Null is no smart wake.
+  void setWindow(Duration? window) =>
+      _change((a) => a.copyWith(window: () => window));
+
+  void _change(AlarmPlan Function(AlarmPlan) change) {
+    final alarm = state.alarm;
+    if (alarm != null) emit(state.copyWith(alarm: change(alarm)));
+  }
+
   Future<void> start() async {
-    if (state.status == NightSetupStatus.starting) return;
+    final alarm = state.alarm;
+    if (alarm == null || state.status == NightSetupStatus.starting) return;
     emit(state.copyWith(status: NightSetupStatus.starting));
-    final result = await _startNight();
+    final result = await _startNight(alarm);
     if (isClosed) return;
     emit(switch (result) {
       Ok() => state.copyWith(status: NightSetupStatus.started),

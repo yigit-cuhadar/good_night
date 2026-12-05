@@ -271,6 +271,50 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _alarmAtMeta = const VerificationMeta(
+    'alarmAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> alarmAt = GeneratedColumn<DateTime>(
+    'alarm_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _alarmWindowMeta = const VerificationMeta(
+    'alarmWindow',
+  );
+  @override
+  late final GeneratedColumn<int> alarmWindow = GeneratedColumn<int>(
+    'alarm_window',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _alarmRangAtMeta = const VerificationMeta(
+    'alarmRangAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> alarmRangAt = GeneratedColumn<DateTime>(
+    'alarm_rang_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _alarmSnoozesMeta = const VerificationMeta(
+    'alarmSnoozes',
+  );
+  @override
+  late final GeneratedColumn<int> alarmSnoozes = GeneratedColumn<int>(
+    'alarm_snoozes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _reportSeenMeta = const VerificationMeta(
     'reportSeen',
   );
@@ -338,6 +382,10 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     lowSignal,
     mood,
     note,
+    alarmAt,
+    alarmWindow,
+    alarmRangAt,
+    alarmSnoozes,
     reportSeen,
     updatedAt,
     deleted,
@@ -544,6 +592,39 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('alarm_at')) {
+      context.handle(
+        _alarmAtMeta,
+        alarmAt.isAcceptableOrUnknown(data['alarm_at']!, _alarmAtMeta),
+      );
+    }
+    if (data.containsKey('alarm_window')) {
+      context.handle(
+        _alarmWindowMeta,
+        alarmWindow.isAcceptableOrUnknown(
+          data['alarm_window']!,
+          _alarmWindowMeta,
+        ),
+      );
+    }
+    if (data.containsKey('alarm_rang_at')) {
+      context.handle(
+        _alarmRangAtMeta,
+        alarmRangAt.isAcceptableOrUnknown(
+          data['alarm_rang_at']!,
+          _alarmRangAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('alarm_snoozes')) {
+      context.handle(
+        _alarmSnoozesMeta,
+        alarmSnoozes.isAcceptableOrUnknown(
+          data['alarm_snoozes']!,
+          _alarmSnoozesMeta,
+        ),
+      );
+    }
     if (data.containsKey('report_seen')) {
       context.handle(
         _reportSeenMeta,
@@ -671,6 +752,22 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      alarmAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}alarm_at'],
+      ),
+      alarmWindow: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}alarm_window'],
+      ),
+      alarmRangAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}alarm_rang_at'],
+      ),
+      alarmSnoozes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}alarm_snoozes'],
+      ),
       reportSeen: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}report_seen'],
@@ -731,6 +828,14 @@ class NightRow extends DataClass implements Insertable<NightRow> {
   final int? mood;
   final String? note;
 
+  /// The alarm of a tracked night: its set time, smart window in minutes
+  /// (null for none), when it rang and how often it was snoozed. All null
+  /// without an alarm.
+  final DateTime? alarmAt;
+  final int? alarmWindow;
+  final DateTime? alarmRangAt;
+  final int? alarmSnoozes;
+
   /// Device only: the report replayed its night once.
   final bool reportSeen;
   final DateTime updatedAt;
@@ -760,6 +865,10 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     required this.lowSignal,
     this.mood,
     this.note,
+    this.alarmAt,
+    this.alarmWindow,
+    this.alarmRangAt,
+    this.alarmSnoozes,
     required this.reportSeen,
     required this.updatedAt,
     required this.deleted,
@@ -813,6 +922,18 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || alarmAt != null) {
+      map['alarm_at'] = Variable<DateTime>(alarmAt);
+    }
+    if (!nullToAbsent || alarmWindow != null) {
+      map['alarm_window'] = Variable<int>(alarmWindow);
+    }
+    if (!nullToAbsent || alarmRangAt != null) {
+      map['alarm_rang_at'] = Variable<DateTime>(alarmRangAt);
+    }
+    if (!nullToAbsent || alarmSnoozes != null) {
+      map['alarm_snoozes'] = Variable<int>(alarmSnoozes);
+    }
     map['report_seen'] = Variable<bool>(reportSeen);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     map['deleted'] = Variable<bool>(deleted);
@@ -859,6 +980,18 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       lowSignal: Value(lowSignal),
       mood: mood == null && nullToAbsent ? const Value.absent() : Value(mood),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      alarmAt: alarmAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(alarmAt),
+      alarmWindow: alarmWindow == null && nullToAbsent
+          ? const Value.absent()
+          : Value(alarmWindow),
+      alarmRangAt: alarmRangAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(alarmRangAt),
+      alarmSnoozes: alarmSnoozes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(alarmSnoozes),
       reportSeen: Value(reportSeen),
       updatedAt: Value(updatedAt),
       deleted: Value(deleted),
@@ -899,6 +1032,10 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       lowSignal: serializer.fromJson<bool>(json['lowSignal']),
       mood: serializer.fromJson<int?>(json['mood']),
       note: serializer.fromJson<String?>(json['note']),
+      alarmAt: serializer.fromJson<DateTime?>(json['alarmAt']),
+      alarmWindow: serializer.fromJson<int?>(json['alarmWindow']),
+      alarmRangAt: serializer.fromJson<DateTime?>(json['alarmRangAt']),
+      alarmSnoozes: serializer.fromJson<int?>(json['alarmSnoozes']),
       reportSeen: serializer.fromJson<bool>(json['reportSeen']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deleted: serializer.fromJson<bool>(json['deleted']),
@@ -934,6 +1071,10 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       'lowSignal': serializer.toJson<bool>(lowSignal),
       'mood': serializer.toJson<int?>(mood),
       'note': serializer.toJson<String?>(note),
+      'alarmAt': serializer.toJson<DateTime?>(alarmAt),
+      'alarmWindow': serializer.toJson<int?>(alarmWindow),
+      'alarmRangAt': serializer.toJson<DateTime?>(alarmRangAt),
+      'alarmSnoozes': serializer.toJson<int?>(alarmSnoozes),
       'reportSeen': serializer.toJson<bool>(reportSeen),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deleted': serializer.toJson<bool>(deleted),
@@ -965,6 +1106,10 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     bool? lowSignal,
     Value<int?> mood = const Value.absent(),
     Value<String?> note = const Value.absent(),
+    Value<DateTime?> alarmAt = const Value.absent(),
+    Value<int?> alarmWindow = const Value.absent(),
+    Value<DateTime?> alarmRangAt = const Value.absent(),
+    Value<int?> alarmSnoozes = const Value.absent(),
     bool? reportSeen,
     DateTime? updatedAt,
     bool? deleted,
@@ -995,6 +1140,10 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     lowSignal: lowSignal ?? this.lowSignal,
     mood: mood.present ? mood.value : this.mood,
     note: note.present ? note.value : this.note,
+    alarmAt: alarmAt.present ? alarmAt.value : this.alarmAt,
+    alarmWindow: alarmWindow.present ? alarmWindow.value : this.alarmWindow,
+    alarmRangAt: alarmRangAt.present ? alarmRangAt.value : this.alarmRangAt,
+    alarmSnoozes: alarmSnoozes.present ? alarmSnoozes.value : this.alarmSnoozes,
     reportSeen: reportSeen ?? this.reportSeen,
     updatedAt: updatedAt ?? this.updatedAt,
     deleted: deleted ?? this.deleted,
@@ -1049,6 +1198,16 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       lowSignal: data.lowSignal.present ? data.lowSignal.value : this.lowSignal,
       mood: data.mood.present ? data.mood.value : this.mood,
       note: data.note.present ? data.note.value : this.note,
+      alarmAt: data.alarmAt.present ? data.alarmAt.value : this.alarmAt,
+      alarmWindow: data.alarmWindow.present
+          ? data.alarmWindow.value
+          : this.alarmWindow,
+      alarmRangAt: data.alarmRangAt.present
+          ? data.alarmRangAt.value
+          : this.alarmRangAt,
+      alarmSnoozes: data.alarmSnoozes.present
+          ? data.alarmSnoozes.value
+          : this.alarmSnoozes,
       reportSeen: data.reportSeen.present
           ? data.reportSeen.value
           : this.reportSeen,
@@ -1084,6 +1243,10 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           ..write('lowSignal: $lowSignal, ')
           ..write('mood: $mood, ')
           ..write('note: $note, ')
+          ..write('alarmAt: $alarmAt, ')
+          ..write('alarmWindow: $alarmWindow, ')
+          ..write('alarmRangAt: $alarmRangAt, ')
+          ..write('alarmSnoozes: $alarmSnoozes, ')
           ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted')
@@ -1117,6 +1280,10 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     lowSignal,
     mood,
     note,
+    alarmAt,
+    alarmWindow,
+    alarmRangAt,
+    alarmSnoozes,
     reportSeen,
     updatedAt,
     deleted,
@@ -1149,6 +1316,10 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           other.lowSignal == this.lowSignal &&
           other.mood == this.mood &&
           other.note == this.note &&
+          other.alarmAt == this.alarmAt &&
+          other.alarmWindow == this.alarmWindow &&
+          other.alarmRangAt == this.alarmRangAt &&
+          other.alarmSnoozes == this.alarmSnoozes &&
           other.reportSeen == this.reportSeen &&
           other.updatedAt == this.updatedAt &&
           other.deleted == this.deleted);
@@ -1179,6 +1350,10 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
   final Value<bool> lowSignal;
   final Value<int?> mood;
   final Value<String?> note;
+  final Value<DateTime?> alarmAt;
+  final Value<int?> alarmWindow;
+  final Value<DateTime?> alarmRangAt;
+  final Value<int?> alarmSnoozes;
   final Value<bool> reportSeen;
   final Value<DateTime> updatedAt;
   final Value<bool> deleted;
@@ -1208,6 +1383,10 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     this.lowSignal = const Value.absent(),
     this.mood = const Value.absent(),
     this.note = const Value.absent(),
+    this.alarmAt = const Value.absent(),
+    this.alarmWindow = const Value.absent(),
+    this.alarmRangAt = const Value.absent(),
+    this.alarmSnoozes = const Value.absent(),
     this.reportSeen = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deleted = const Value.absent(),
@@ -1238,6 +1417,10 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     required bool lowSignal,
     this.mood = const Value.absent(),
     this.note = const Value.absent(),
+    this.alarmAt = const Value.absent(),
+    this.alarmWindow = const Value.absent(),
+    this.alarmRangAt = const Value.absent(),
+    this.alarmSnoozes = const Value.absent(),
     this.reportSeen = const Value.absent(),
     required DateTime updatedAt,
     this.deleted = const Value.absent(),
@@ -1283,6 +1466,10 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Expression<bool>? lowSignal,
     Expression<int>? mood,
     Expression<String>? note,
+    Expression<DateTime>? alarmAt,
+    Expression<int>? alarmWindow,
+    Expression<DateTime>? alarmRangAt,
+    Expression<int>? alarmSnoozes,
     Expression<bool>? reportSeen,
     Expression<DateTime>? updatedAt,
     Expression<bool>? deleted,
@@ -1314,6 +1501,10 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       if (lowSignal != null) 'low_signal': lowSignal,
       if (mood != null) 'mood': mood,
       if (note != null) 'note': note,
+      if (alarmAt != null) 'alarm_at': alarmAt,
+      if (alarmWindow != null) 'alarm_window': alarmWindow,
+      if (alarmRangAt != null) 'alarm_rang_at': alarmRangAt,
+      if (alarmSnoozes != null) 'alarm_snoozes': alarmSnoozes,
       if (reportSeen != null) 'report_seen': reportSeen,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deleted != null) 'deleted': deleted,
@@ -1346,6 +1537,10 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Value<bool>? lowSignal,
     Value<int?>? mood,
     Value<String?>? note,
+    Value<DateTime?>? alarmAt,
+    Value<int?>? alarmWindow,
+    Value<DateTime?>? alarmRangAt,
+    Value<int?>? alarmSnoozes,
     Value<bool>? reportSeen,
     Value<DateTime>? updatedAt,
     Value<bool>? deleted,
@@ -1377,6 +1572,10 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       lowSignal: lowSignal ?? this.lowSignal,
       mood: mood ?? this.mood,
       note: note ?? this.note,
+      alarmAt: alarmAt ?? this.alarmAt,
+      alarmWindow: alarmWindow ?? this.alarmWindow,
+      alarmRangAt: alarmRangAt ?? this.alarmRangAt,
+      alarmSnoozes: alarmSnoozes ?? this.alarmSnoozes,
       reportSeen: reportSeen ?? this.reportSeen,
       updatedAt: updatedAt ?? this.updatedAt,
       deleted: deleted ?? this.deleted,
@@ -1463,6 +1662,18 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (alarmAt.present) {
+      map['alarm_at'] = Variable<DateTime>(alarmAt.value);
+    }
+    if (alarmWindow.present) {
+      map['alarm_window'] = Variable<int>(alarmWindow.value);
+    }
+    if (alarmRangAt.present) {
+      map['alarm_rang_at'] = Variable<DateTime>(alarmRangAt.value);
+    }
+    if (alarmSnoozes.present) {
+      map['alarm_snoozes'] = Variable<int>(alarmSnoozes.value);
+    }
     if (reportSeen.present) {
       map['report_seen'] = Variable<bool>(reportSeen.value);
     }
@@ -1505,9 +1716,221 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
           ..write('lowSignal: $lowSignal, ')
           ..write('mood: $mood, ')
           ..write('note: $note, ')
+          ..write('alarmAt: $alarmAt, ')
+          ..write('alarmWindow: $alarmWindow, ')
+          ..write('alarmRangAt: $alarmRangAt, ')
+          ..write('alarmSnoozes: $alarmSnoozes, ')
           ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SettingsTable extends Settings
+    with TableInfo<$SettingsTable, SettingRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, value];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SettingRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  SettingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SettingRow(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+    );
+  }
+
+  @override
+  $SettingsTable createAlias(String alias) {
+    return $SettingsTable(attachedDatabase, alias);
+  }
+}
+
+class SettingRow extends DataClass implements Insertable<SettingRow> {
+  final String key;
+  final String value;
+  const SettingRow({required this.key, required this.value});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    return map;
+  }
+
+  SettingsCompanion toCompanion(bool nullToAbsent) {
+    return SettingsCompanion(key: Value(key), value: Value(value));
+  }
+
+  factory SettingRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SettingRow(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+    };
+  }
+
+  SettingRow copyWith({String? key, String? value}) =>
+      SettingRow(key: key ?? this.key, value: value ?? this.value);
+  SettingRow copyWithCompanion(SettingsCompanion data) {
+    return SettingRow(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingRow(')
+          ..write('key: $key, ')
+          ..write('value: $value')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SettingRow &&
+          other.key == this.key &&
+          other.value == this.value);
+}
+
+class SettingsCompanion extends UpdateCompanion<SettingRow> {
+  final Value<String> key;
+  final Value<String> value;
+  final Value<int> rowid;
+  const SettingsCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SettingsCompanion.insert({
+    required String key,
+    required String value,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       value = Value(value);
+  static Insertable<SettingRow> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SettingsCompanion copyWith({
+    Value<String>? key,
+    Value<String>? value,
+    Value<int>? rowid,
+  }) {
+    return SettingsCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1518,11 +1941,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $NightsTable nights = $NightsTable(this);
+  late final $SettingsTable settings = $SettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [nights];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [nights, settings];
   @override
   DriftDatabaseOptions get options =>
       const DriftDatabaseOptions(storeDateTimeAsText: true);
@@ -1553,6 +1977,10 @@ typedef $$NightsTableCreateCompanionBuilder = NightsCompanion Function({
   required bool lowSignal,
   Value<int?> mood,
   Value<String?> note,
+  Value<DateTime?> alarmAt,
+  Value<int?> alarmWindow,
+  Value<DateTime?> alarmRangAt,
+  Value<int?> alarmSnoozes,
   Value<bool> reportSeen,
   required DateTime updatedAt,
   Value<bool> deleted,
@@ -1583,6 +2011,10 @@ typedef $$NightsTableUpdateCompanionBuilder = NightsCompanion Function({
   Value<bool> lowSignal,
   Value<int?> mood,
   Value<String?> note,
+  Value<DateTime?> alarmAt,
+  Value<int?> alarmWindow,
+  Value<DateTime?> alarmRangAt,
+  Value<int?> alarmSnoozes,
   Value<bool> reportSeen,
   Value<DateTime> updatedAt,
   Value<bool> deleted,
@@ -1716,6 +2148,26 @@ class $$NightsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get alarmAt => $composableBuilder(
+    column: $table.alarmAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get alarmWindow => $composableBuilder(
+    column: $table.alarmWindow,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get alarmRangAt => $composableBuilder(
+    column: $table.alarmRangAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get alarmSnoozes => $composableBuilder(
+    column: $table.alarmSnoozes,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1864,6 +2316,26 @@ class $$NightsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get alarmAt => $composableBuilder(
+    column: $table.alarmAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get alarmWindow => $composableBuilder(
+    column: $table.alarmWindow,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get alarmRangAt => $composableBuilder(
+    column: $table.alarmRangAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get alarmSnoozes => $composableBuilder(
+    column: $table.alarmSnoozes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get reportSeen => $composableBuilder(
     column: $table.reportSeen,
     builder: (column) => ColumnOrderings(column),
@@ -1985,6 +2457,24 @@ class $$NightsTableAnnotationComposer
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 
+  GeneratedColumn<DateTime> get alarmAt =>
+      $composableBuilder(column: $table.alarmAt, builder: (column) => column);
+
+  GeneratedColumn<int> get alarmWindow => $composableBuilder(
+    column: $table.alarmWindow,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get alarmRangAt => $composableBuilder(
+    column: $table.alarmRangAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get alarmSnoozes => $composableBuilder(
+    column: $table.alarmSnoozes,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get reportSeen => $composableBuilder(
     column: $table.reportSeen,
     builder: (column) => column,
@@ -2049,6 +2539,10 @@ class $$NightsTableTableManager
                 Value<bool> lowSignal = const Value.absent(),
                 Value<int?> mood = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<DateTime?> alarmAt = const Value.absent(),
+                Value<int?> alarmWindow = const Value.absent(),
+                Value<DateTime?> alarmRangAt = const Value.absent(),
+                Value<int?> alarmSnoozes = const Value.absent(),
                 Value<bool> reportSeen = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
@@ -2078,6 +2572,10 @@ class $$NightsTableTableManager
                 lowSignal: lowSignal,
                 mood: mood,
                 note: note,
+                alarmAt: alarmAt,
+                alarmWindow: alarmWindow,
+                alarmRangAt: alarmRangAt,
+                alarmSnoozes: alarmSnoozes,
                 reportSeen: reportSeen,
                 updatedAt: updatedAt,
                 deleted: deleted,
@@ -2109,6 +2607,10 @@ class $$NightsTableTableManager
                 required bool lowSignal,
                 Value<int?> mood = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<DateTime?> alarmAt = const Value.absent(),
+                Value<int?> alarmWindow = const Value.absent(),
+                Value<DateTime?> alarmRangAt = const Value.absent(),
+                Value<int?> alarmSnoozes = const Value.absent(),
                 Value<bool> reportSeen = const Value.absent(),
                 required DateTime updatedAt,
                 Value<bool> deleted = const Value.absent(),
@@ -2138,6 +2640,10 @@ class $$NightsTableTableManager
                 lowSignal: lowSignal,
                 mood: mood,
                 note: note,
+                alarmAt: alarmAt,
+                alarmWindow: alarmWindow,
+                alarmRangAt: alarmRangAt,
+                alarmSnoozes: alarmSnoozes,
                 reportSeen: reportSeen,
                 updatedAt: updatedAt,
                 deleted: deleted,
@@ -2174,10 +2680,149 @@ typedef $$NightsTableProcessedTableManager =
       NightRow,
       PrefetchHooks Function()
     >;
+typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
+  required String key,
+  required String value,
+  Value<int> rowid,
+});
+typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({
+  Value<String> key,
+  Value<String> value,
+  Value<int> rowid,
+});
+
+class $$SettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $SettingsTable> {
+  $$SettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SettingsTable> {
+  $$SettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SettingsTable> {
+  $$SettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+}
+
+class $$SettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SettingsTable,
+          SettingRow,
+          $$SettingsTableFilterComposer,
+          $$SettingsTableOrderingComposer,
+          $$SettingsTableAnnotationComposer,
+          $$SettingsTableCreateCompanionBuilder,
+          $$SettingsTableUpdateCompanionBuilder,
+          (
+            SettingRow,
+            BaseReferences<_$AppDatabase, $SettingsTable, SettingRow>,
+          ),
+          SettingRow,
+          PrefetchHooks Function()
+        > {
+  $$SettingsTableTableManager(_$AppDatabase db, $SettingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> key = const Value.absent(),
+            Value<String> value = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => SettingsCompanion(key: key, value: value, rowid: rowid),
+          createCompanionCallback: ({
+            required String key,
+            required String value,
+            Value<int> rowid = const Value.absent(),
+          }) => SettingsCompanion.insert(key: key, value: value, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SettingsTable, SettingRow>(table),
+                  BaseReferences<_$AppDatabase, $SettingsTable, SettingRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SettingsTable,
+      SettingRow,
+      $$SettingsTableFilterComposer,
+      $$SettingsTableOrderingComposer,
+      $$SettingsTableAnnotationComposer,
+      $$SettingsTableCreateCompanionBuilder,
+      $$SettingsTableUpdateCompanionBuilder,
+      (SettingRow, BaseReferences<_$AppDatabase, $SettingsTable, SettingRow>),
+      SettingRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
   $$NightsTableTableManager get nights =>
       $$NightsTableTableManager(_db, _db.nights);
+  $$SettingsTableTableManager get settings =>
+      $$SettingsTableTableManager(_db, _db.settings);
 }

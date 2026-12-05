@@ -7,7 +7,8 @@ import 'gn_button.dart';
 import 'gn_icon_button.dart';
 
 /// The face of a bottom sheet: grabber, an optional [art] (Puff) beside the
-/// title with an optional line, an optional close button, [child] and one full-width action, disabled while
+/// title with an optional line, an optional close button, [child] and one
+/// full-width action (none without [actionLabel]), disabled while
 /// [onAction] is null, with an optional [secondaryAction] (a red text
 /// [GnButton]) under it. [showGnSheet] raises it over the scrim.
 class GnBottomSheet extends StatelessWidget {
@@ -15,8 +16,8 @@ class GnBottomSheet extends StatelessWidget {
     super.key,
     required this.title,
     required this.child,
-    required this.actionLabel,
-    required this.onAction,
+    this.actionLabel,
+    this.onAction,
     this.message,
     this.onClose,
     this.secondaryAction,
@@ -26,7 +27,9 @@ class GnBottomSheet extends StatelessWidget {
   final String title;
   final String? message;
   final Widget child;
-  final String actionLabel;
+
+  /// No action button when null: a sheet of choices picks on a tap.
+  final String? actionLabel;
   final VoidCallback? onAction;
 
   /// Shows the close button when set.
@@ -103,8 +106,10 @@ class GnBottomSheet extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             child,
-            const SizedBox(height: 14),
-            GnButton(label: actionLabel, onPressed: onAction, fullWidth: true),
+            if (actionLabel case final label?) ...[
+              const SizedBox(height: 14),
+              GnButton(label: label, onPressed: onAction, fullWidth: true),
+            ],
             if (secondaryAction != null) ...[
               const SizedBox(height: GnSpace.xs),
               Center(child: secondaryAction),

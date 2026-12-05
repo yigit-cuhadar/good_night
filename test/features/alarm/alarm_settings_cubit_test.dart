@@ -1,0 +1,100 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_core/forge_core.dart';
+import 'package:good_night/features/alarm/domain/alarm_settings.dart';
+import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
+import 'package:good_night/features/alarm/presentation/alarm_settings_cubit.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockGet extends Mock implements GetAlarmSettings {}
+
+class _MockSave extends Mock implements SaveAlarmSettings {}
+
+void main() {
+  late _MockGet get;
+  late _MockSave save;
+  const defaults = AlarmSettings();
+  const failure = UnknownFailure('disk');
+
+  setUpAll(() => registerFallbackValue(defaults));
+
+  setUp(() {
+    get = _MockGet();
+    save = _MockSave();
+    when(() => get()).thenAnswer((_) async => const Ok(defaults));
+    when(() => save(any())).thenAnswer((_) async => const Ok(null));
+  });
+
+  AlarmSettingsCubit build() => AlarmSettingsCubit(get, save);
+
+  blocTest<AlarmSettingsCubit, AlarmSettingsState>(
+    'loads the settings',
+    build: build,
+    act: (cubit) => cubit.load(),
+    expect: () => [const AlarmSettingsState(settings: defaults)],
+  );
+
+  blocTest<AlarmSettingsCubit, AlarmSettingsState>(
+    'each pick is saved at once',
+    build: build,
+    act: (cubit) async {
+      await cubit.load();
+      await cubit.setSnooze(const Duration(minutes: 10));
+      await cubit.setSnoozeLimit(3);
+      await cubit.setWindow(const Duration(minutes: 20));
+    },
+    skip: 1,
+    expect: () => [
+      const AlarmSettingsState(
+        settings: AlarmSettings(snooze: Duration(minutes: 10)),
+      ),
+      const AlarmSettingsState(
+        settings: AlarmSettings(snooze: Duration(minutes: 10), snoozeLimit: 3),
+      ),
+      const AlarmSettingsState(
+        settings: AlarmSettings(
+          snooze: Duration(minutes: 10),
+          snoozeLimit: 3,
+          window: Duration(minutes: 20),
+        ),
+      ),
+    ],
+    verify: (_) => verify(() => save(any())).called(3),
+  );
+
+  blocTest<AlarmSettingsCubit, AlarmSettingsState>(
+    'picking what is set saves nothing',
+    build: build,
+    act: (cubit) async {
+      await cubit.load();
+      await cubit.setWindow(defaults.window);
+    },
+    skip: 1,
+    expect: () => <AlarmSettingsState>[],
+    verify: (_) => verifyNever(() => save(any())),
+  );
+
+  blocTest<AlarmSettingsCubit, AlarmSettingsState>(
+    'a pick that fails to save is taken back',
+    setUp: () =>
+        when(() => save(any())).thenAnswer((_) async => const Err(failure)),
+    build: build,
+    act: (cubit) async {
+      await cubit.load();
+      await cubit.setSnoozeLimit(1);
+    },
+    skip: 1,
+    expect: () => [
+      const AlarmSettingsState(settings: AlarmSettings(snoozeLimit: 1)),
+      const AlarmSettingsState(settings: defaults, failure: failure),
+    ],
+  );
+
+  blocTest<AlarmSettingsCubit, AlarmSettingsState>(
+    'settings that cannot be read show the failure',
+    setUp: () => when(() => get()).thenAnswer((_) async => const Err(failure)),
+    build: build,
+    act: (cubit) => cubit.load(),
+    expect: () => [const AlarmSettingsState(failure: failure)],
+  );
+}

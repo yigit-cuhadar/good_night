@@ -93,3 +93,25 @@ Widget bottomSheetArt(BuildContext context) => _over(
     child: _content(context),
   ),
 );
+
+@widgetbook.UseCase(name: 'Choices, no action', type: GnBottomSheet)
+Widget bottomSheetChoices(BuildContext context) => _over(
+  context,
+  GnBottomSheet(
+    title: 'Snooze',
+    message: 'How long until it rings again.',
+    onClose: () {},
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 9,
+      children: [
+        for (final (label, picked) in [
+          ('5 min', true),
+          ('10 min', false),
+          ('15 min', false),
+        ])
+          GnChoice(label: label, picked: picked, onTap: () {}),
+      ],
+    ),
+  ),
+);

@@ -9,8 +9,8 @@ import 'data/battery_charging_repository.dart';
 import 'domain/charging_repository.dart';
 import 'domain/tracked_night_usecases.dart';
 
-/// Registers the tracked night over capture and the night store, which
-/// register first. On iOS, once at registration, keeps the nights whose
+/// Registers the tracked night over capture, the night store and the
+/// alarm, which register first. On iOS, once at registration, keeps the nights whose
 /// logs have no stored night ([RecordRecoveredNights]; `bootstrap` has the
 /// binding ready for path_provider).
 class TrackedNightModule implements FeatureModule {
@@ -22,10 +22,11 @@ class TrackedNightModule implements FeatureModule {
       ..registerLazySingleton<ChargingRepository>(
         () => BatteryChargingRepository(Battery()),
       )
-      ..registerFactory(() => StartNight(sl()))
+      ..registerFactory(() => StartNight(sl(), sl(), sl()))
       ..registerFactory(() => GetNightStart(sl()))
-      ..registerFactory(() => EndNight(sl(), sl(), sl()))
-      ..registerFactory(() => DiscardNight(sl()))
+      ..registerFactory(() => EndNight(sl(), sl(), sl(), sl()))
+      ..registerFactory(() => DiscardNight(sl(), sl()))
+      ..registerFactory(() => SmartWake(sl(), sl()))
       ..registerFactory(() => RecordRecoveredNights(sl(), sl(), sl()))
       ..registerFactory(() => CheckInNight(sl()))
       ..registerFactory(() => MarkReportSeen(sl()))

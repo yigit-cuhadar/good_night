@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
-import '../domain/alarm_entities.dart';
+import '../../alarm/domain/alarm_entities.dart';
 import 'alarm_debug_cubit.dart';
 
 /// A debug tool, not in the studio: checks the system alarm on a device

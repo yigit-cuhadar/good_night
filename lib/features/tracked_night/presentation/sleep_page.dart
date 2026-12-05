@@ -11,6 +11,7 @@ import '../../../core/design/design.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/night_scene.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../alarm/domain/alarm_entities.dart';
 import '../domain/ended_night.dart';
 import '../domain/tracked_night_usecases.dart';
 import 'check_in_cubit.dart';
@@ -18,16 +19,19 @@ import 'check_in_view.dart';
 import 'night_figures.dart';
 import 'sleep_cubit.dart';
 
-/// Sleep mode, dark and nearly still: the clock and the dim night scene
-/// over the pill that ends the night. Holding it sets the moon and raises
-/// the sun; full, the dawn fills the screen and Morning check-in opens on
-/// it while the night is analysed behind it.
+/// Sleep mode, dark and nearly still: the clock with tonight's alarm and
+/// the dim night scene over the pill that ends the night. Holding it sets
+/// the moon and raises the sun; full, the dawn fills the screen and
+/// Morning check-in opens on it while the night is analysed behind it.
+/// While the alarm rings or is snoozed, the dawn shows it with Snooze and
+/// Hold to stop, which ends the night the same way.
 class SleepPage extends StatelessWidget {
   const SleepPage({super.key});
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => SleepCubit(sl(), sl(), sl())..start(),
+    create: (_) =>
+        SleepCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl())..start(),
     child: const _Sleep(),
   );
 }
@@ -157,7 +161,17 @@ class _SleepState extends State<_Sleep>
                       start: state.startedAt,
                       end: state.endedAt!,
                     )
-                  : _night(context, c),
+                  : state.phase == SleepPhase.asleep &&
+                        (state.alarm?.sounding ?? false)
+                  ? _Ringing(
+                      alarm: state.alarm!,
+                      snooze: state.snooze,
+                      now: _now,
+                      hold: _hold,
+                      onSnooze: context.read<SleepCubit>().snooze,
+                      onStop: context.read<SleepCubit>().held,
+                    )
+                  : _night(context, c, state.alarm),
             ),
           ),
         ),
@@ -165,7 +179,7 @@ class _SleepState extends State<_Sleep>
     );
   }
 
-  Widget _night(BuildContext context, GnColors c) {
+  Widget _night(BuildContext context, GnColors c, AlarmInfo? alarm) {
     final cubit = context.read<SleepCubit>();
     return LayoutBuilder(
       builder: (context, box) {
@@ -203,16 +217,18 @@ class _SleepState extends State<_Sleep>
                   left: 0,
                   right: 0,
                   top: height * 170 / 844,
-                  child: Text(
-                    formatClock(context, _now),
-                    textAlign: TextAlign.center,
-                    style: GnType.score.copyWith(
-                      fontSize: 72,
-                      height: 1,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -1.4,
-                      color: c.ink.withValues(alpha: .34),
-                    ),
+                  child: Column(
+                    spacing: 12,
+                    children: [
+                      Text(
+                        formatClock(context, _now),
+                        textAlign: TextAlign.center,
+                        style: _clockStyle.copyWith(
+                          color: c.ink.withValues(alpha: .34),
+                        ),
+                      ),
+                      if (alarm != null) _AlarmLine(alarm: alarm),
+                    ],
                   ),
                 ),
                 Positioned(
@@ -224,6 +240,243 @@ class _SleepState extends State<_Sleep>
               ],
             );
           },
+        );
+      },
+    );
+  }
+}
+
+const _clockStyle = TextStyle(
+  fontFamily: GnType.family,
+  fontSize: 72,
+  height: 1,
+  fontWeight: FontWeight.w700,
+  letterSpacing: -1.4,
+  fontFeatures: [FontFeature.tabularFigures()],
+);
+
+/// Under Sleep mode's clock: "Wake up by 07:00" and "Smart from 06:30",
+/// or "No alarm".
+class _AlarmLine extends StatelessWidget {
+  const _AlarmLine({required this.alarm});
+
+  final AlarmInfo alarm;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.gn.inkMuted.withValues(alpha: .42);
+    final style = GnType.bodySm.copyWith(
+      fontSize: 14,
+      fontWeight: FontWeight.w700,
+      color: color,
+    );
+    final at = alarm.at;
+    final window = alarm.window;
+    if (at == null || alarm.phase == AlarmPhase.none) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 6,
+        children: [
+          GnIcon(GnIcons.alarm, size: 16, color: color),
+          Text('No alarm', style: style),
+        ],
+      );
+    }
+    final local = at.toLocal();
+    return Column(
+      spacing: 3,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 6,
+          children: [
+            GnIcon(GnIcons.alarm, size: 16, color: color),
+            Text('Wake up by ${formatClock(context, local)}', style: style),
+          ],
+        ),
+        if (window != null)
+          Opacity(
+            opacity: .85,
+            child: Text(
+              'Smart from ${formatClock(context, local.subtract(window))}',
+              style: style.copyWith(fontSize: 12),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The alarm ringing or snoozed with the app open (Studio › Alarm
+/// ringing): the dawn, the clock, "Good morning" and when it rang, Puff
+/// waking, the Snooze pill (gone at the snooze limit) and Hold to stop;
+/// snoozed, when it rings again.
+class _Ringing extends StatelessWidget {
+  const _Ringing({
+    required this.alarm,
+    required this.snooze,
+    required this.now,
+    required this.hold,
+    required this.onSnooze,
+    required this.onStop,
+  });
+
+  final AlarmInfo alarm;
+  final Duration snooze;
+  final DateTime now;
+  final AnimationController hold;
+  final VoidCallback onSnooze;
+  final VoidCallback onStop;
+
+  /// The dawn's glow over the sleep ground (Studio › Alarm ringing).
+  static const _glow = Color(0xFFF6BC90);
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    final snoozed = alarm.phase == AlarmPhase.snoozed;
+    final at = alarm.at?.toLocal();
+    final rangAt = alarm.rangAt?.toLocal();
+    final again = alarm.ringsAgainAt?.toLocal();
+    final line = snoozed
+        ? again == null
+              ? null
+              : 'Rings again at ${formatClock(context, again)}'
+        : [
+            if (at != null) 'Wake up by ${formatClock(context, at)}',
+            if (rangAt != null) 'rang at ${formatClock(context, rangAt)}',
+          ].join(' · ');
+    return LayoutBuilder(
+      builder: (context, box) {
+        final height = box.maxHeight;
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(.44, .76),
+                    radius: 1.1,
+                    colors: [
+                      _glow.withValues(alpha: snoozed ? .12 : .3),
+                      _glow.withValues(alpha: 0),
+                    ],
+                    stops: const [0, .72],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: height * 456 / 844,
+              child: Opacity(
+                opacity: snoozed ? .5 : .78,
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (rect) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x00000000), Color(0xFF000000)],
+                    stops: [0, .3],
+                  ).createShader(rect),
+                  child: const NightScene(phase: ScenePhase.dawn),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: height * 150 / 844,
+              child: Column(
+                children: [
+                  Text(
+                    formatClock(context, now),
+                    textAlign: TextAlign.center,
+                    style: _clockStyle.copyWith(
+                      color: c.ink.withValues(alpha: snoozed ? .6 : 1),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    snoozed ? 'Snoozed' : 'Good morning',
+                    style: GnType.heading.copyWith(
+                      fontSize: 26,
+                      height: 32 / 26,
+                      fontWeight: FontWeight.w800,
+                      color: c.ink,
+                    ),
+                  ),
+                  if (line != null && line.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: 6,
+                      children: [
+                        GnIcon(GnIcons.alarm, size: 16, color: c.inkMuted),
+                        Text(
+                          line,
+                          style: GnType.bodySm.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: c.inkMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: height * 548 / 844,
+              child: Center(
+                child: Puff(
+                  state: snoozed ? PuffState.sleepy : PuffState.waking,
+                  size: 120,
+                ),
+              ),
+            ),
+            Positioned(
+              left: 24,
+              right: 24,
+              bottom: 44 + MediaQuery.paddingOf(context).bottom / 2,
+              child: Column(
+                spacing: 14,
+                children: [
+                  if (!snoozed && alarm.canSnooze)
+                    GnButton(
+                      label: 'Snooze ${snooze.inMinutes} min',
+                      fullWidth: true,
+                      onPressed: onSnooze,
+                    )
+                  else if (!snoozed)
+                    SizedBox(
+                      height: 44,
+                      child: Center(
+                        child: Text(
+                          'No snoozes left',
+                          style: GnType.bodySm.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: c.inkMuted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  GnHoldButton(
+                    progress: hold,
+                    onComplete: onStop,
+                    label: 'Hold to stop',
+                    bright: true,
+                  ),
+                ],
+              ),
+            ),
+          ],
         );
       },
     );

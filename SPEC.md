@@ -32,7 +32,11 @@ Updated 2026-12-05. Keep this block and Open true with every change.
   3. Feature 7, the tracked night, is coded on top of 4's capture
      (`feat/tracked-night-code`): its screens wait for a device check
      against the studio, then its PR follows feature 4's.
-  4. Onboarding, sounds and trial are picked and in the studio
+  4. Feature 8, the alarm, is coded on top of 7 (`feat/alarm-app`, with
+     `forge_alarm` and smart wake on the forge's `feat/forge-alarm`): it
+     waits for a device check (Open › An agent can do now), then the
+     forge's tag and its PR.
+  5. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
 - **Waits on the owner**: the overnight check, recorded nights, a legal
   review of mandatory consent, deleting an Apple account (feature 1), the
@@ -247,6 +251,13 @@ writing to the health store, older OS versions.
 - Feature 4's review fixes and, after the owner's overnight check, its
   forge tag and app PR. The simulator runs capture without an
   accelerometer, so a real night is checked on the owner's iPhone.
+- Feature 8's device check on the owner's iPhone: a night with the alarm
+  set a few minutes ahead, the phone locked and silenced; it rings, snoozes
+  from the app and the lock screen (Live Activity), stops from the lock
+  screen into Morning check-in, and smart wake rings early in the window.
+  Untried: the stop App Intent, ringing now from the background, Runner
+  importing `forge_alarm` for `AppIntentsPackage`, the extension's Puff
+  asset (Feature notes › Alarm).
 - Verify what is marked research before relying on it (Feature notes).
 
 ### Waits on the owner
@@ -331,7 +342,8 @@ SQLite on the device, the source of truth:
   heart rate, HRV, breathing rate, oxygen, wrist temperature). Device
   only.
 - `settings`: sleep goal, target bed and wake time, alarm defaults,
-  capture and clip settings, saved sound mixes, onboarding answers.
+  capture and clip settings, saved sound mixes, onboarding answers. One
+  row per group, its value JSON (`alarm`: snooze, snooze limit, window).
 - Files, outside any backup: clips and night logs.
 
 Firestore, per user (read and write: owner only):
@@ -580,6 +592,23 @@ become test fixtures.
   App Intent in `forge_alarm`, untried on a device. Whether iOS's alert
   also shows over the open app is untried.
 - Alarm tones ship with the app, made with the sounds (Soundscapes).
+- Night setup's time and switch hold for the night only: each night
+  starts at the wake target, on, with Settings' window. With the window
+  Off the card shows no window line and Sleep mode no "Smart from".
+- Start sets the alarm before capture, asking for alarms the first time;
+  refused or unsupported, the night does not start and Night setup says
+  to allow alarms or turn the alarm off. A capture that fails to start
+  takes the alarm back.
+- Smart wake runs from Sleep mode's minute tick (and on resume): inside
+  the window it reads the open night log and rings now when
+  `smartWakeNow` says so. Holding to end the night, Hold to stop, and a
+  stop from the lock screen all end the night the same way: the alarm is
+  cancelled first (so it cannot ring later) and the night keeps its set
+  time, window, rang at and snoozes. Discarding a night cancels its
+  alarm.
+- Snoozed, the app's screen shows "Snoozed" and "Rings again at", with
+  Hold to stop only. Settings' rows open sheets of choices that pick on
+  a tap.
 
 ### Sound events
 

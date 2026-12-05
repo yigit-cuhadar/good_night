@@ -6,17 +6,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../alarm/domain/alarm_entities.dart';
 import '../../capture/domain/capture_entities.dart';
+import 'alarm_card.dart';
 import 'night_setup_cubit.dart';
 
 /// Before the night: where the phone goes, the charger (asked for, never
-/// required) and Start.
+/// required), tonight's alarm and Start.
 class NightSetupPage extends StatelessWidget {
   const NightSetupPage({super.key});
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => NightSetupCubit(sl(), sl())..watchCharger(),
+    create: (_) => NightSetupCubit(sl(), sl(), sl(), sl())
+      ..watchCharger()
+      ..loadAlarm(),
     child: BlocListener<NightSetupCubit, NightSetupState>(
       listenWhen: (before, now) => before.status != now.status,
       listener: (context, state) {
@@ -27,6 +31,10 @@ class NightSetupPage extends StatelessWidget {
             showGnSnackbar(context, switch (state.failure) {
               CaptureFailure(reason: CaptureFailureReason.microphoneDenied) =>
                 'Turn on the microphone in Settings to measure the night.',
+              AlarmFailure(reason: AlarmFailureReason.notAuthorized) =>
+                'Allow alarms in Settings, or turn the alarm off tonight.',
+              AlarmFailure(reason: AlarmFailureReason.unsupported) =>
+                'This phone cannot set the alarm. Turn it off tonight.',
               _ => 'Could not start the night. Try again.',
             }, error: true);
           case NightSetupStatus.ready || NightSetupStatus.starting:
@@ -44,6 +52,8 @@ class _NightSetup extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.gn;
     final state = context.watch<NightSetupCubit>().state;
+    final cubit = context.read<NightSetupCubit>();
+    final alarm = state.alarm;
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -113,12 +123,19 @@ class _NightSetup extends StatelessWidget {
                               message:
                                   'Measuring all night uses a lot of battery.',
                             ),
+                          if (alarm != null)
+                            AlarmCard(
+                              alarm: alarm,
+                              onOn: cubit.setAlarmOn,
+                              onWake: cubit.setWake,
+                              onWindow: cubit.setWindow,
+                            ),
                           const Spacer(),
                           GnButton(
                             label: 'Start',
                             fullWidth: true,
                             busy: state.status == NightSetupStatus.starting,
-                            onPressed: context.read<NightSetupCubit>().start,
+                            onPressed: alarm == null ? null : cubit.start,
                           ),
                         ],
                       ),

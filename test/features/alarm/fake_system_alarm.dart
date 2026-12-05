@@ -12,10 +12,17 @@ class FakeSystemAlarm implements SystemAlarm {
   final looks = <AlarmLook>[];
   final snoozeLimits = <int?>[];
   int ringNows = 0;
+  int snoozes = 0;
   int cancels = 0;
+
+  /// What [status] answers: the last status emitted.
+  AlarmStatus current = AlarmStatus.none;
   final _changes = StreamController<AlarmStatus>.broadcast();
 
-  void emit(AlarmStatus status) => _changes.add(status);
+  void emit(AlarmStatus status) {
+    current = status;
+    _changes.add(status);
+  }
 
   void emitError(Object error) => _changes.addError(error);
 
@@ -57,13 +64,22 @@ class FakeSystemAlarm implements SystemAlarm {
   }
 
   @override
+  Future<void> snooze() async {
+    _fail();
+    snoozes++;
+  }
+
+  @override
   Future<void> cancel() async {
     cancels++;
     emit(AlarmStatus.none);
   }
 
   @override
-  Future<AlarmStatus> status() async => AlarmStatus.none;
+  Future<AlarmStatus> status() async {
+    _fail();
+    return current;
+  }
 
   @override
   Stream<AlarmStatus> get changes => _changes.stream;

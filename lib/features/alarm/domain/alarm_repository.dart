@@ -15,7 +15,14 @@ abstract interface class AlarmRepository {
   /// Rings the set alarm now; on failure it stays set for its time.
   Future<Result<void>> ringNow();
 
+  /// Snoozes the ringing alarm; one not ringing or past its snooze limit
+  /// is left as it is.
+  Future<Result<void>> snooze();
+
+  /// Removes the alarm, ringing or not.
   Future<Result<void>> cancel();
+
+  Future<Result<AlarmInfo>> status();
 
   /// The alarm now, then on every change.
   Stream<AlarmInfo> watch();

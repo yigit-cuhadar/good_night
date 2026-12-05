@@ -1,6 +1,10 @@
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
 
+import '../../alarm/domain/alarm_entities.dart';
+import '../../alarm/domain/alarm_plan.dart';
+import '../../alarm/domain/alarm_repository.dart';
+import '../../alarm/domain/alarm_usecases.dart';
 import '../../capture/domain/capture_entities.dart';
 import '../../capture/domain/night_capture_repository.dart';
 import '../../night/domain/night.dart';
@@ -9,20 +13,28 @@ import '../../night/domain/sleep_targets_repository.dart';
 import 'charging_repository.dart';
 import 'ended_night.dart';
 
-/// Starts the night's capture, asking for the microphone first if it was
-/// never asked; [CaptureFailureReason.microphoneDenied] when refused.
-class StartNight implements UseCase<void, NoParams> {
-  const StartNight(this._capture);
+/// Starts the night: asks for the microphone first if it was never asked
+/// ([CaptureFailureReason.microphoneDenied] when refused), sets tonight's
+/// alarm ([SetNightAlarm]; the night does not start when that fails), then
+/// starts capture, taking the alarm back if capture fails.
+class StartNight implements UseCase<void, AlarmPlan> {
+  const StartNight(this._capture, this._setAlarm, this._alarm);
   final NightCaptureRepository _capture;
+  final SetNightAlarm _setAlarm;
+  final AlarmRepository _alarm;
 
   @override
-  Future<Result<void>> call([NoParams params = const NoParams()]) async {
+  Future<Result<void>> call(AlarmPlan params) async {
     final granted = await _capture.requestMicrophone();
     if (granted case Err(:final failure)) return Err(failure);
     if (granted.valueOrNull != true) {
       return const Err(CaptureFailure(CaptureFailureReason.microphoneDenied));
     }
-    return _capture.start();
+    final alarm = await _setAlarm(params);
+    if (alarm case Err(:final failure)) return Err(failure);
+    final started = await _capture.start();
+    if (!started.isOk && params.on) await _alarm.cancel();
+    return started;
   }
 }
 
@@ -65,19 +77,37 @@ Future<Result<Night>> _analyse(
   return Ok(trackedNight(night, analyseNight(night, goals.valueOrNull!), now));
 }
 
-/// Ends the night: stops capture (which waits for the night's sounds to be
-/// classified), analyses its log and keeps the night.
+/// Cancels tonight's alarm, ringing or not, so it cannot ring after the
+/// night; what it did, or null when none was set or its status is unknown.
+Future<WakeAlarm?> _settleAlarm(AlarmRepository alarm) async {
+  final info = (await alarm.status()).valueOrNull;
+  await alarm.cancel();
+  final at = info?.at;
+  if (info == null || info.phase == AlarmPhase.none || at == null) return null;
+  return WakeAlarm(
+    at: at.toUtc(),
+    window: info.window,
+    rangAt: info.rangAt?.toUtc(),
+    snoozes: info.snoozes,
+  );
+}
+
+/// Ends the night: silences and cancels its alarm, stops capture (which
+/// waits for the night's sounds to be classified), analyses its log and
+/// keeps the night with what its alarm did.
 class EndNight implements UseCase<EndedNight, NoParams> {
   EndNight(
     this._capture,
     this._nights,
-    this._targets, {
+    this._targets,
+    this._alarm, {
     this._now = DateTime.now,
   });
 
   final NightCaptureRepository _capture;
   final NightRepository _nights;
   final SleepTargetsRepository _targets;
+  final AlarmRepository _alarm;
   final DateTime Function() _now;
 
   @override
@@ -86,6 +116,7 @@ class EndNight implements UseCase<EndedNight, NoParams> {
     if (session case Err(:final failure)) return Err(failure);
     final path = session.valueOrNull!.logPath;
     if (path == null) return const Err(NotFoundFailure('No night to end'));
+    final alarm = await _settleAlarm(_alarm);
     final stopped = await _capture.stop();
     if (stopped case Err(:final failure)) return Err(failure);
     final night = await _analyse(
@@ -95,21 +126,23 @@ class EndNight implements UseCase<EndedNight, NoParams> {
       now: _now(),
     );
     return switch (night) {
-      Ok(:final value) => _keep(_nights, value),
+      Ok(:final value) => _keep(_nights, value.withAlarm(alarm)),
       Err(:final failure) => Err(failure),
     };
   }
 }
 
-/// Stops the night and deletes its log and sounds.
+/// Stops the night, cancels its alarm and deletes its log and sounds.
 class DiscardNight implements UseCase<void, NoParams> {
-  const DiscardNight(this._capture);
+  const DiscardNight(this._capture, this._alarm);
   final NightCaptureRepository _capture;
+  final AlarmRepository _alarm;
 
   @override
   Future<Result<void>> call([NoParams params = const NoParams()]) async {
     final session = await _capture.session();
     if (session case Err(:final failure)) return Err(failure);
+    await _alarm.cancel();
     final stopped = await _capture.stop();
     if (stopped case Err(:final failure)) return Err(failure);
     final path = session.valueOrNull!.logPath;
@@ -184,6 +217,51 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
       return const Ok(null);
     }
     return _keep(_nights, night);
+  }
+}
+
+/// Smart wake, checked about once a minute while the night runs: rings
+/// the night's alarm now when it has a window, [now] is inside it and the
+/// night's latest minutes are light sleep or awake (forge_sleep's
+/// [smartWakeNow], which judges a low-signal night by its moves). Never
+/// after the set time: the system alarm rings then by itself. Whether it
+/// rang.
+class SmartWake implements UseCase<bool, NoParams> {
+  SmartWake(this._capture, this._alarm, {this._now = DateTime.now});
+
+  final NightCaptureRepository _capture;
+  final AlarmRepository _alarm;
+  final DateTime Function() _now;
+
+  @override
+  Future<Result<bool>> call([NoParams params = const NoParams()]) async {
+    final status = await _alarm.status();
+    if (status case Err(:final failure)) return Err(failure);
+    final alarm = status.valueOrNull!;
+    final (at, window) = (alarm.at, alarm.window);
+    final now = _now();
+    if (alarm.phase != AlarmPhase.scheduled ||
+        at == null ||
+        window == null ||
+        now.isBefore(at.subtract(window)) ||
+        !now.isBefore(at)) {
+      return const Ok(false);
+    }
+    final session = await _capture.session();
+    if (session case Err(:final failure)) return Err(failure);
+    final path = session.valueOrNull!.logPath;
+    if (path == null) return const Ok(false);
+    final log = await _capture.readLog(path);
+    if (log case Err(:final failure)) return Err(failure);
+    if (!smartWakeNow(
+      log.valueOrNull!,
+      now: now,
+      alarmAt: at,
+      window: window,
+    )) {
+      return const Ok(false);
+    }
+    return (await _alarm.ringNow()).map((_) => true);
   }
 }
 

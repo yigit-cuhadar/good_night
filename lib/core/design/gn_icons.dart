@@ -21,6 +21,12 @@ abstract final class GnIcons {
   static const alarm = GnIconData(
     '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.3 2M4.5 4.5 2.5 6.5M19.5 4.5l2 2"/>',
   );
+  static const alarmOff = GnIconData(
+    '<circle cx="12" cy="13" r="7.5"/><path d="M4.5 4.5 2.5 6.5M19.5 4.5l2 2M4 5l16 16"/>',
+  );
+  static const repeat = GnIconData(
+    '<path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6M18 3v4h-4M6 21v-4h4"/>',
+  );
   static const bed = GnIconData(
     '<path d="M3 18V7M3 14h18v4M21 14v-2.5A3.5 3.5 0 0 0 17.5 8H11v6"/><circle cx="7" cy="11" r="1.8"/>',
   );

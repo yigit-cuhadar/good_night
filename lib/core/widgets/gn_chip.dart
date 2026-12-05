@@ -5,11 +5,13 @@ import 'gn_tappable.dart';
 
 /// A small pill. [GnChip.status] is amber-soft and not tappable;
 /// [GnChip.tag] is outlined while off and amber while on; [GnChip.add] is the
-/// outlined one with a plus.
+/// outlined one with a plus. A [wide] tag fills its width with the label
+/// centred, as the alarm's window chips do in a row of equal chips.
 class GnChip extends StatelessWidget {
   const GnChip.status(this.label, {super.key})
     : selected = false,
       onTap = null,
+      wide = false,
       _kind = _Kind.status;
 
   const GnChip.tag(
@@ -17,15 +19,18 @@ class GnChip extends StatelessWidget {
     super.key,
     required this.selected,
     required this.onTap,
+    this.wide = false,
   }) : _kind = _Kind.tag;
 
   const GnChip.add(this.label, {super.key, required this.onTap})
     : selected = false,
+      wide = false,
       _kind = _Kind.add;
 
   final String label;
   final bool selected;
   final VoidCallback? onTap;
+  final bool wide;
   final _Kind _kind;
 
   @override
@@ -44,18 +49,28 @@ class GnChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          vertical: line == null ? 4 : 3,
-          horizontal: line == null ? 10 : 9,
-        ),
+        padding: wide
+            ? const EdgeInsets.symmetric(vertical: 7)
+            : EdgeInsets.symmetric(
+                vertical: line == null ? 4 : 3,
+                horizontal: line == null ? 10 : 9,
+              ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (_kind == _Kind.add) ...[
               GnIcon(GnIcons.add, size: 14, color: foreground),
               const SizedBox(width: GnSpace.xs),
             ],
-            Text(label, style: GnType.label.copyWith(color: foreground)),
+            Text(
+              label,
+              style: GnType.label.copyWith(
+                color: foreground,
+                fontSize: wide ? 13 : null,
+                height: wide ? 18 / 13 : null,
+              ),
+            ),
           ],
         ),
       ),

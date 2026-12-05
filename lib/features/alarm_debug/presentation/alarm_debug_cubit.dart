@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
-import '../domain/alarm_debug_usecases.dart';
-import '../domain/alarm_entities.dart';
+import '../../alarm/domain/alarm_usecases.dart';
+import '../../alarm/domain/alarm_entities.dart';
 
 class AlarmDebugState extends Equatable {
   const AlarmDebugState({

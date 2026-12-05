@@ -9,9 +9,10 @@ import '../../../app/forge_theme.dart';
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../alarm/presentation/alarm_settings_section.dart';
 import 'delete_account.dart';
 
-/// Settings (GoodNight Studio › Settings): the account (linking a guest, or
+/// Settings (GoodNight Studio › Settings): the alarm, the account (linking a guest, or
 /// signing out), Help and feedback, the analytics consent switch and the
 /// privacy policy, then deleting the account. Needs `ConsentCubit` and
 /// `AuthCubit` above it.
@@ -34,6 +35,8 @@ class SettingsPage extends StatelessWidget {
                   GnSpace.lg,
                 ),
                 children: [
+                  const AlarmSettingsSection(),
+                  const SizedBox(height: GnSpace.md),
                   const GnSectionLabel('Account'),
                   const SizedBox(height: GnSpace.sm),
                   const _AccountCard(),
