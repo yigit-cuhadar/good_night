@@ -7,7 +7,7 @@ rules_version = '2';
 // | Request                                                        | Result |
 // |----------------------------------------------------------------|--------|
 // | read, delete as the signed-in user `uid` (guests included)     | allow  |
-// | create/update as `uid`: day yyyy-mm-dd, id e and three digits, | allow  |
+// | create/update as `uid`: day yyyy-mm-dd, id e and 3-5 digits,   | allow  |
 // | contentType audio/mp4, under 2 MB                              |        |
 // | another day or id form, another type, 2 MB or more             | deny   |
 // | any request by anyone else, or signed out                      | deny   |
@@ -24,7 +24,7 @@ service firebase.storage {
       allow read, delete: if isOwner();
       allow create, update: if isOwner()
         && day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
-        && id.matches('e[0-9]{3}')
+        && id.matches('e[0-9]{3,5}')
         && request.resource.contentType == 'audio/mp4'
         && request.resource.size < 2 * 1024 * 1024;
     }

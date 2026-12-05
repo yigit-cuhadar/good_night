@@ -71,6 +71,14 @@ void main() {
     ]);
   });
 
+  test('soundEvents ids grow past three digits in log order', () {
+    final log = nightLog(
+      events: [for (var i = 0; i < 1001; i++) soundLine('noise', at: i * 10)],
+    );
+    final ids = soundEvents(soundDay, log, clips: false).map((e) => e.id);
+    expect(ids.skip(999), ['e999', 'e1000']);
+  });
+
   group('KeepNightSounds', () {
     late _MockSettings settings;
     late _MockBackUp backUp;
