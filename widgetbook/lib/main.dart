@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:forge_ui/forge_ui.dart';
+import 'package:good_night/core/design/design.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -9,8 +9,8 @@ import 'main.directories.g.dart';
 
 void main() => runApp(const AppWidgetbook());
 
-/// The app's own components in every form and state of their studio cards.
-/// The themes are Forge's default until the app has its presets.
+/// The app's own components in every form and state of their studio cards,
+/// in the one Night Garden theme.
 @widgetbook.App()
 class AppWidgetbook extends StatelessWidget {
   const AppWidgetbook({super.key});
@@ -36,16 +36,7 @@ class AppWidgetbook extends StatelessWidget {
             ),
           ),
         ),
-        themes: [
-          WidgetbookTheme(
-            name: '${ForgePreset.slate.name} · Light',
-            data: ForgeTheme.light(),
-          ),
-          WidgetbookTheme(
-            name: '${ForgePreset.slate.name} · Dark',
-            data: ForgeTheme.dark(),
-          ),
-        ],
+        themes: [WidgetbookTheme(name: 'Night Garden', data: gnTheme())],
       ),
       ViewportAddon([
         Viewports.none,

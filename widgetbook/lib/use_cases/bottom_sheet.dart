@@ -1,0 +1,60 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:good_night/core/design/design.dart';
+import 'package:good_night/core/widgets/widgets.dart';
+import 'package:widgetbook/widgetbook.dart';
+import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+
+/// [sheet] resting at the bottom of a scrim, as the studio draws it.
+Widget _over(BuildContext context, Widget sheet) => SizedBox(
+  width: 390,
+  height: 460,
+  child: ColoredBox(
+    color: context.gn.scrim,
+    child: Align(alignment: Alignment.bottomCenter, child: sheet),
+  ),
+);
+
+Widget _content(BuildContext context) =>
+    const GnSkeletonBar(height: 120, radius: 14);
+
+@widgetbook.UseCase(name: 'Title, text, content, action', type: GnBottomSheet)
+Widget bottomSheet(BuildContext context) => _over(
+  context,
+  GnBottomSheet(
+    title: context.knobs.string(label: 'Title', initialValue: 'Bedtime'),
+    message: context.knobs.string(
+      label: 'Text',
+      initialValue: 'Puff reminds you 30 min before.',
+    ),
+    onClose: () {},
+    actionLabel: 'Save',
+    onAction: () {},
+    child: _content(context),
+  ),
+);
+
+@widgetbook.UseCase(name: 'Without close', type: GnBottomSheet)
+Widget bottomSheetWithoutClose(BuildContext context) => _over(
+  context,
+  GnBottomSheet(
+    title: 'Bedtime',
+    actionLabel: 'Save',
+    onAction: () {},
+    child: _content(context),
+  ),
+);
+
+@widgetbook.UseCase(name: 'Opened from a button', type: GnBottomSheet)
+Widget openedBottomSheet(BuildContext context) => Center(
+  child: GnButton(
+    label: 'Open the sheet',
+    onPressed: () => showGnSheet(
+      context,
+      title: 'Bedtime',
+      message: 'Puff reminds you 30 min before.',
+      actionLabel: 'Save',
+      onAction: () {},
+      child: _content(context),
+    ),
+  ),
+);

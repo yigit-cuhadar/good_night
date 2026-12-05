@@ -5,18 +5,26 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forge_account/forge_account.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_support/forge_support.dart';
-import 'package:forge_ui/forge_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/design/design.dart';
+import '../core/mascot/puff.dart';
+import '../core/widgets/widgets.dart';
 import '../features/account/presentation/delete_account.dart';
 import '../features/account/presentation/settings_page.dart';
 import '../features/feedback/feedback_module.dart';
-import '../features/home/presentation/home_page.dart';
+import '../features/tonight/presentation/tonight_page.dart';
+import 'app_shell.dart';
+import 'empty_tab_page.dart';
+import 'forge_theme.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
   static const startFailed = '/start-failed';
   static const home = '/';
+  static const journal = '/journal';
+  static const insights = '/insights';
+  static const sounds = '/sounds';
   static const settings = '/settings';
   static const auth = '$settings/auth';
   static const signIn = '$auth?mode=sign-in';
@@ -63,15 +71,52 @@ GoRouter buildRouter(AuthCubit auth) {
       GoRoute(
         path: Routes.startFailed,
         builder: (_, _) => Scaffold(
-          body: ErrorView(
-            title: 'Could not start',
-            message: 'Check your connection and try again.',
-            retryLabel: 'Try again',
-            onRetry: auth.retryGuestSignIn,
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(GnSpace.lg),
+              child: GnStatusView.error(
+                art: const Puff(state: PuffState.concerned, size: 120),
+                title: 'Could not start',
+                message: 'Check your connection and try again.',
+                actionLabel: 'Try again',
+                onAction: auth.retryGuestSignIn,
+              ),
+            ),
           ),
         ),
       ),
-      GoRoute(path: Routes.home, builder: (_, _) => const HomePage()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.home,
+                builder: (_, _) => const TonightPage(),
+              ),
+            ],
+          ),
+          // Placeholders until features 6, 11 and 13 fill these tabs.
+          _emptyTab(
+            Routes.journal,
+            title: 'Journal',
+            empty: 'No nights yet',
+            message: 'Your nights will gather here, one a morning.',
+          ),
+          _emptyTab(
+            Routes.insights,
+            title: 'Insights',
+            empty: 'Nothing to see yet',
+            message: 'After a week of nights, your patterns show here.',
+          ),
+          _emptyTab(
+            Routes.sounds,
+            title: 'Sounds',
+            empty: 'No sounds yet',
+            message: 'Sounds to fall asleep to are on their way.',
+          ),
+        ],
+      ),
       GoRoute(
         path: Routes.settings,
         builder: (_, _) => const SettingsPage(),
@@ -80,29 +125,33 @@ GoRouter buildRouter(AuthCubit auth) {
             path: 'auth',
             // Email links the guest in create mode; sign-in replaces it.
             // Placeholders until the app has its mark, name and legal pages.
-            builder: (context, state) => AuthPage(
-              mark: const Icon(Icons.bedtime),
-              name: 'GoodNight',
-              tagline: '',
-              onTerms: () {},
-              onPrivacy: () {},
-              providers: socialProviders,
-              initialSignUp: state.uri.queryParameters['mode'] != 'sign-in',
-              // A sign-in to another account may have gone home already.
-              onSignedIn: () {
-                if (context.mounted && context.canPop()) context.pop();
-              },
+            builder: (context, state) => ForgeThemed(
+              child: AuthPage(
+                mark: const Icon(Icons.bedtime),
+                name: 'GoodNight',
+                tagline: '',
+                onTerms: () {},
+                onPrivacy: () {},
+                providers: socialProviders,
+                initialSignUp: state.uri.queryParameters['mode'] != 'sign-in',
+                // A sign-in to another account may have gone home already.
+                onSignedIn: () {
+                  if (context.mounted && context.canPop()) context.pop();
+                },
+              ),
             ),
           ),
           GoRoute(
             path: 'feedback',
-            builder: (_, _) =>
-                const FeedbackPage(source: FeedbackModule.settingsSource),
+            builder: (_, _) => const ForgeThemed(
+              child: FeedbackPage(source: FeedbackModule.settingsSource),
+            ),
           ),
           GoRoute(
             path: 'delete',
-            builder: (_, _) =>
-                const DeleteAccountPage(strings: deleteAccountStrings),
+            builder: (_, _) => const ForgeThemed(
+              child: DeleteAccountPage(strings: deleteAccountStrings),
+            ),
           ),
         ],
       ),
@@ -120,6 +169,21 @@ GoRouter buildRouter(AuthCubit auth) {
   });
   return router;
 }
+
+StatefulShellBranch _emptyTab(
+  String path, {
+  required String title,
+  required String empty,
+  required String message,
+}) => StatefulShellBranch(
+  routes: [
+    GoRoute(
+      path: path,
+      builder: (_, _) =>
+          EmptyTabPage(title: title, empty: empty, message: message),
+    ),
+  ],
+);
 
 class _StreamListenable extends ChangeNotifier {
   _StreamListenable(Stream<Object?> stream) {

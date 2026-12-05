@@ -1,8 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_account/forge_account.dart';
 import 'package:forge_auth/forge_auth.dart';
-import 'package:forge_ui/forge_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../core/design/design.dart';
+import '../../../core/widgets/widgets.dart';
 
 /// The delete-account page's text: the package's defaults, with what this
 /// app's server deletes.
@@ -25,7 +27,8 @@ class DeleteAccountRow extends StatelessWidget {
     final guest = context.select(
       (AuthCubit auth) => auth.user?.isAnonymous ?? false,
     );
-    return ListRow(
+    return GnListRow(
+      icon: GnIcons.trash,
       title: guest
           ? deleteAccountStrings.guestTitle
           : deleteAccountStrings.title,

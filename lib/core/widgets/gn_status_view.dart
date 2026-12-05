@@ -1,0 +1,77 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../design/design.dart';
+import 'gn_button.dart';
+
+/// A page with nothing to show: a [art] slot at the top (Puff idle for empty,
+/// concerned for an error), a title, a line and one action (an empty page
+/// may have none). Empty uses a small primary button, error a small
+/// secondary one.
+class GnStatusView extends StatelessWidget {
+  const GnStatusView.empty({
+    super.key,
+    required this.title,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+    this.art,
+  }) : assert((actionLabel == null) == (onAction == null)),
+       _error = false;
+
+  const GnStatusView.error({
+    super.key,
+    required this.title,
+    required this.message,
+    required this.actionLabel,
+    required this.onAction,
+    this.art,
+  }) : _error = true;
+
+  final String title;
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final Widget? art;
+  final bool _error;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (art != null) ...[art!, const SizedBox(height: GnSpace.sm)],
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: GnType.title.copyWith(
+                fontSize: 18,
+                height: 24 / 18,
+                color: c.ink,
+              ),
+            ),
+          ),
+          const SizedBox(height: GnSpace.sm),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: GnType.bodySm.copyWith(color: c.inkMuted),
+          ),
+          if (actionLabel != null) ...[
+            const SizedBox(height: GnSpace.sm),
+            GnButton(
+              label: actionLabel!,
+              onPressed: onAction,
+              small: true,
+              kind: _error ? GnButtonKind.secondary : GnButtonKind.primary,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

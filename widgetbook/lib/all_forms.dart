@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:forge_ui/forge_ui.dart';
+import 'package:good_night/core/design/design.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 /// [directories] with an "All forms" use case first in every component of
@@ -59,10 +59,10 @@ class _AllFormsState extends State<_AllForms> {
     return WidgetbookScope(
       state: _knobs,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(Gap.md),
+        padding: const EdgeInsets.all(GnSpace.md),
         child: Wrap(
-          spacing: Gap.lg,
-          runSpacing: Gap.lg,
+          spacing: GnSpace.lg,
+          runSpacing: GnSpace.lg,
           children: [
             for (final useCase in widget.useCases)
               Column(
@@ -70,7 +70,7 @@ class _AllFormsState extends State<_AllForms> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(useCase.name, style: theme.textTheme.labelMedium),
-                  const SizedBox(height: Gap.xs),
+                  const SizedBox(height: GnSpace.xs),
                   DecoratedBox(
                     position: DecorationPosition.foreground,
                     decoration: BoxDecoration(

@@ -5,9 +5,9 @@ Open, then only the sections they point to.
 
 ## Now
 
-Updated 2026-12-04. Keep this block and Open true with every change.
+Updated 2026-12-05. Keep this block and Open true with every change.
 
-- **State**: features 1 and 2 are done: the owner picked Night Garden
+- **State**: features 1 to 3 are done: the owner picked Night Garden
   with Puff the cloud sheep and approved the studio. Both
   Firebase projects run on Blaze in `europe-west1` with functions
   deployed. On the iOS simulator and the Android emulator, against
@@ -15,12 +15,11 @@ Updated 2026-12-04. Keep this block and Open true with every change.
   deletes the account; on iOS the owner linked Apple and Google with
   their own accounts. Deleting an Apple account, which revokes Sign in
   with Apple, is not checked yet (Open › Waits on the owner).
+  Feature 3's design system and four-tab shell run on the simulator and
+  smoothly on the owner's iPhone, still under Reduce Motion.
 - **Next**:
-  1. Feature 3: the studio's theme, components, Puff and the scene in
-     code, with the four-tab shell (Feature notes › Design system).
-  2. Features 4 and 5, night capture and sleep analysis, beside feature 3:
-     they need no screens (Feature notes › Night capture, Feature notes ›
-     Sleep analysis).
+  1. Features 4 and 5, night capture and sleep analysis, side by side
+     (Feature notes › Night capture, Feature notes › Sleep analysis).
 - **Waits on the owner**: deleting an Apple account (feature 1), the
   design picks of later batches, recorded nights, an Android test phone and an
   ElevenLabs plan (Open › Waits on the owner).
@@ -105,9 +104,10 @@ wake in a light phase, check in and read the report.
 - Shared code, written in the forge: `forge_night_capture` (the overnight
   session, native on both platforms), `forge_sleep` (stages, metrics and
   score in pure Dart), `forge_alarm`, `forge_soundscape`, and sleep reads
-  added to `forge_health`. Drawing machinery that is not about GoodNight
-  (a particle field, a state-blending rig) also goes to a forge package;
-  what counts as generic is settled with the direction pick.
+  added to `forge_health`. Puff and the scene are GoodNight's own and live
+  in the app: their painters and blends are tied to these drawings, and no
+  part was generic enough for a package (settled at feature 3). Line icons
+  render through `flutter_svg`.
 
 ## Features
 
@@ -124,7 +124,7 @@ after each group: foundation (1-3), the night (4-9), understanding
   mascot, the living scene and the look from drawings of Tonight, Night
   report and one onboarding step; the studio holds the mascot's states and
   the base components.
-- [ ] 3. Design system in code — the four-tab shell — theme, base
+- [x] 3. Design system in code — the four-tab shell — theme, base
   components, the mascot with its states and the living scene are in
   Widgetbook and run smoothly on the owner's iPhone; Reduce Motion gives
   still scenes; Tonight shows the mascot in its scene.
@@ -169,8 +169,9 @@ after each group: foundation (1-3), the night (4-9), understanding
 - [ ] 15. Paywall and entitlement — paywall, Subscription in Settings —
   without an entitlement only onboarding, sign-in and the paywall open; a
   trial starts, restores and survives a reinstall.
-- [ ] 16. Account and backup — link account, Account and Data & privacy in
-  Settings — a guest links an account; summaries return on a second
+- [ ] 16. Account and backup — link account, sign-in, feedback, account
+  deletion, Account and Data & privacy in Settings, all in the app's own
+  components — a guest links an account; summaries return on a second
   install; export and delete-everything work; rules tests cover the model.
 - [ ] 17. Reminders — Notifications in Settings — the bedtime reminder
   fires at the chosen lead time and stops when turned off.
@@ -187,7 +188,6 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Feature 3, the design system in code (Feature notes › Design system).
 - Features 4 and 5 in the forge (Feature notes › Night capture, Feature
   notes › Sleep analysis). Capture cannot be checked on the simulator: it
   runs on the owner's iPhone.
@@ -322,8 +322,16 @@ memory and were not tried on a device.
   duration. Each has its studio card and Widgetbook use cases. The studio
   draws 28 of them and five screens built from them (Tonight evening and
   morning, the bedtime sheet, Night report, one onboarding step).
-- The template's Home and Settings use `forge_ui`; feature 3 replaces
-  them, and the app's Widgetbook drops `forge_ui` with them.
+- Feature 3 replaces the template's Home and Settings with Tonight and
+  Settings in the app's components, and the app's Widgetbook drops
+  `forge_ui`. The pages forge packages ship (sign-in, the link sheet,
+  feedback, account deletion) stay in `forge_ui` under Forge's dark theme
+  until feature 16 rebuilds them; the app keeps the dependency only for
+  them and for `KeyboardDismissal`, which draws nothing.
+- Until feature 7, Tonight shows the scene and Puff for the time of day
+  over an empty state, and Journal, Insights and Sounds show their empty
+  states (studio › Kabuk). The scene takes the phase from the time and a
+  23:00 bedtime and 07:00 wake until the plan exists.
 
 ### Night capture
 

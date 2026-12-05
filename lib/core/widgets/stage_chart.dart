@@ -1,0 +1,245 @@
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../design/design.dart';
+import 'gn_time_format.dart';
+
+/// A stage of sleep, top lane to bottom lane.
+enum SleepStage { awake, light, deep }
+
+/// A stretch of one stage.
+class SleepSegment {
+  const SleepSegment(this.stage, this.duration);
+
+  final SleepStage stage;
+  final Duration duration;
+}
+
+/// One bar of the chart: [left] and [width] in logical pixels on the lane of
+/// [stage].
+class GnStageBar {
+  const GnStageBar(this.stage, this.left, this.width);
+
+  final SleepStage stage;
+  final double left;
+  final double width;
+
+  @override
+  bool operator ==(Object other) =>
+      other is GnStageBar &&
+      other.stage == stage &&
+      other.left == left &&
+      other.width == width;
+
+  @override
+  int get hashCode => Object.hash(stage, left, width);
+}
+
+/// Lays [segments] out over [width] in proportion to their duration. Each bar
+/// leaves a [gap] before the next, but is never narrower than a pixel.
+List<GnStageBar> gnStageBars(
+  List<SleepSegment> segments,
+  double width, {
+  double gap = 1.2,
+}) {
+  final total = segments.fold<int>(0, (sum, s) => sum + s.duration.inSeconds);
+  if (total == 0) return const [];
+  final bars = <GnStageBar>[];
+  var elapsed = 0;
+  for (final s in segments) {
+    final seconds = s.duration.inSeconds;
+    if (seconds == 0) continue;
+    final span = seconds / total * width;
+    bars.add(
+      GnStageBar(
+        s.stage,
+        elapsed / total * width,
+        span - gap < 1 ? 1 : span - gap,
+      ),
+    );
+    elapsed += seconds;
+  }
+  return bars;
+}
+
+/// Awake, light and deep through the night: three lanes, awake on top, each
+/// stretch a rounded bar in its stage colour. The full form adds lane names,
+/// three times and a legend with totals; [compact] is the bars alone.
+class GnStageChart extends StatelessWidget {
+  const GnStageChart({
+    super.key,
+    required this.segments,
+    required this.start,
+    this.compact = false,
+  });
+
+  final List<SleepSegment> segments;
+
+  /// When the first segment begins.
+  final TimeOfDay start;
+  final bool compact;
+
+  static const _laneNameWidth = 40.0;
+  static const _laneNameGap = 8.0;
+
+  Duration _total(SleepStage stage) => segments
+      .where((s) => s.stage == stage)
+      .fold(Duration.zero, (sum, s) => sum + s.duration);
+
+  TimeOfDay _after(Duration elapsed) {
+    final minutes = (start.hour * 60 + start.minute + elapsed.inMinutes) % 1440;
+    return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final gn = context.gn;
+    final use24h = gnUse24h(context);
+    final colors = {
+      SleepStage.awake: gn.stageAwake,
+      SleepStage.light: gn.stageLight,
+      SleepStage.deep: gn.stageDeep,
+    };
+    final names = {
+      SleepStage.awake: 'Awake',
+      SleepStage.light: 'Light',
+      SleepStage.deep: 'Deep',
+    };
+    final length = segments.fold(Duration.zero, (sum, s) => sum + s.duration);
+    final small = GnType.data.copyWith(fontSize: 11, color: gn.inkMuted);
+
+    Widget bars(double width) => CustomPaint(
+      size: Size(width, compact ? 42 : 78),
+      painter: _StagePainter(
+        bars: gnStageBars(segments, width),
+        colors: colors,
+      ),
+    );
+
+    final summary = [
+      for (final stage in SleepStage.values)
+        '${names[stage]} ${gnFormatDuration(_total(stage))}',
+    ].join(', ');
+
+    return Semantics(
+      label: 'Sleep stages: $summary',
+      excludeSemantics: true,
+      child: compact
+          ? LayoutBuilder(builder: (context, box) => bars(box.maxWidth))
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: 78,
+                  child: Row(
+                    spacing: _laneNameGap,
+                    children: [
+                      SizedBox(
+                        width: _laneNameWidth,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final stage in SleepStage.values)
+                              Text(
+                                names[stage]!,
+                                style: small,
+                                softWrap: false,
+                                overflow: TextOverflow.visible,
+                              ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, box) => bars(box.maxWidth),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(
+                    left: _laneNameWidth + _laneNameGap,
+                    top: 4,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      for (final at in [Duration.zero, length ~/ 2, length])
+                        Text(
+                          gnFormatTime(_after(at), use24h: use24h),
+                          style: small,
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: GnSpace.sm + 2),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 4,
+                  children: [
+                    for (final stage in SleepStage.values)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 5,
+                        children: [
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: colors[stage],
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                            child: const SizedBox.square(dimension: 9),
+                          ),
+                          Text(
+                            '${names[stage]} ${gnFormatDuration(_total(stage))}',
+                            style: GnType.data.copyWith(color: gn.inkMuted),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+class _StagePainter extends CustomPainter {
+  const _StagePainter({required this.bars, required this.colors});
+
+  final List<GnStageBar> bars;
+  final Map<SleepStage, Color> colors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final lane = size.height / 3;
+    for (final bar in bars) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(
+            bar.left,
+            bar.stage.index * lane + 2,
+            bar.width,
+            lane - 4,
+          ),
+          const Radius.circular(3),
+        ),
+        Paint()..color = colors[bar.stage]!,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StagePainter old) =>
+      old.bars.length != bars.length ||
+      !_sameBars(old.bars) ||
+      !mapEquals(old.colors, colors);
+
+  bool _sameBars(List<GnStageBar> other) {
+    for (var i = 0; i < bars.length; i++) {
+      if (bars[i] != other[i]) return false;
+    }
+    return true;
+  }
+}

@@ -1,10 +1,12 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_account/forge_account.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_ui/forge_ui.dart';
+import 'package:forge_ui/forge_ui.dart' show KeyboardDismissal;
 
+import '../core/design/design.dart';
 import 'router.dart';
 
 class App extends StatefulWidget {
@@ -33,11 +35,17 @@ class _AppState extends State<App> {
         BlocProvider.value(value: sl<ConsentCubit>()),
       ],
       child: MaterialApp.router(
-        title: 'App',
-        theme: ForgeTheme.light(),
-        darkTheme: ForgeTheme.dark(),
+        title: 'GoodNight',
+        // One appearance, always dark (SPEC › Design).
+        theme: gnTheme(),
         routerConfig: _router,
-        builder: (context, child) => KeyboardDismissal(child: child!),
+        // Behaviour only: it draws nothing.
+        // Light status bar on the always-dark app, whatever the system's
+        // appearance.
+        builder: (context, child) => AnnotatedRegion(
+          value: SystemUiOverlayStyle.light,
+          child: KeyboardDismissal(child: child!),
+        ),
       ),
     );
   }

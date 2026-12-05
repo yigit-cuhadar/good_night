@@ -1,0 +1,198 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../design/design.dart';
+import 'gn_tappable.dart';
+
+enum GnButtonKind {
+  /// Amber with a soft glow; one per screen.
+  primary,
+
+  /// The surface with a hairline.
+  secondary,
+
+  /// Amber text, no shape.
+  text,
+
+  /// A red outline; the filled red is never used.
+  danger,
+}
+
+/// A pill button. Disabled when [onPressed] is null (40%, no glow); [busy]
+/// shows a spinner with the label and ignores taps.
+class GnButton extends StatelessWidget {
+  const GnButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.kind = GnButtonKind.primary,
+    this.icon,
+    this.small = false,
+    this.fullWidth = false,
+    this.busy = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final GnButtonKind kind;
+  final GnIconData? icon;
+
+  /// 40 px, for use inside cards.
+  final bool small;
+  final bool fullWidth;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    final enabled = onPressed != null;
+    final (Color foreground, Color? fill, Border? border) = switch (kind) {
+      GnButtonKind.primary => (c.onAccent, c.accent, null),
+      GnButtonKind.secondary => (c.ink, c.surface, Border.all(color: c.line)),
+      GnButtonKind.text => (c.accent, null, null),
+      GnButtonKind.danger => (
+        c.danger,
+        null,
+        Border.all(color: c.danger.withValues(alpha: .45)),
+      ),
+    };
+    final height = small
+        ? 40.0
+        : kind == GnButtonKind.text
+        ? 44.0
+        : 54.0;
+    final style = GnType.button.copyWith(
+      fontSize: small ? 15 : null,
+      height: small ? 20 / 15 : null,
+      color: foreground,
+    );
+    final glow = kind == GnButtonKind.primary && enabled;
+
+    Widget content = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: height),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: fill,
+          border: border,
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: glow
+              ? [
+                  BoxShadow(
+                    color: c.accent.withValues(alpha: .35),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
+                  ),
+                ]
+              : null,
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: kind == GnButtonKind.text
+                ? 12
+                : small
+                ? 18
+                : 26,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (busy) ...[
+                _Spinner(color: foreground),
+                const SizedBox(width: GnSpace.sm),
+              ] else if (icon != null) ...[
+                GnIcon(icon!, size: 20, color: foreground),
+                const SizedBox(width: GnSpace.sm),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  style: style,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (fullWidth) content = SizedBox(width: double.infinity, child: content);
+    return Opacity(
+      opacity: enabled ? 1 : .4,
+      child: GnTappable(
+        onTap: enabled && !busy ? onPressed : null,
+        child: content,
+      ),
+    );
+  }
+}
+
+/// A three-quarter ring that turns; still under Reduce Motion.
+class _Spinner extends StatefulWidget {
+  const _Spinner({required this.color});
+
+  final Color color;
+
+  @override
+  State<_Spinner> createState() => _SpinnerState();
+}
+
+class _SpinnerState extends State<_Spinner>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (GnMotion.reduced(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RotationTransition(
+    turns: _controller,
+    child: CustomPaint(
+      size: const Size.square(18),
+      painter: _SpinnerPainter(widget.color),
+    ),
+  );
+}
+
+class _SpinnerPainter extends CustomPainter {
+  const _SpinnerPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const stroke = 2.5;
+    final rect = (Offset.zero & size).deflate(stroke / 2);
+    canvas.drawArc(
+      rect,
+      0,
+      1.5 * math.pi,
+      false,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SpinnerPainter old) => old.color != color;
+}
