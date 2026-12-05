@@ -288,10 +288,15 @@ writing to the health store, older OS versions.
   start, so the target bed time and the bedtime reminder move earlier by
   the window (Feature notes › Alarm); feature 8 left them as they are.
 - Verify what is marked research before relying on it (Feature notes).
-- Feature 8's simulator check, past Settings: Night setup's alarm card
-  and its sheets, Sleep mode's alarm line, the ringing screen (ring now
-  from Alarm (debug) while Sleep mode is open), snooze to its cap, Hold
-  to stop into check-in, against the studio's boards.
+- Feature 8's simulator check, past Night setup: Sleep mode's alarm
+  line, the ringing screen (a night whose Wake up by is a few minutes
+  ahead), snooze to its cap, Hold to stop into check-in, against the
+  studio's boards. Checked on 2026-12-05: Night setup's alarm card, its
+  window chips (Off hides the line) and the time sheet as drawn, and
+  Start refused with "Allow alarms in Settings, or turn the alarm off
+  tonight" while alarms are denied. The iOS 27.0 simulator has
+  GoodNight's alarms denied: they are turned on in its Settings app
+  first.
 - Feature 9's code: the report's Sounds card, the sound list and clip
   sheet, Settings' Save clips, and the clip backup to Cloud Storage
   (Feature notes › Sound events, Data model).
