@@ -50,3 +50,22 @@ Widget textFieldDisabled(BuildContext context) => frame(
     message: 'Linked to Apple.',
   ),
 );
+
+@widgetbook.UseCase(name: 'Error line', type: GnFieldError)
+Widget fieldError(BuildContext context) => frame(
+  Column(
+    spacing: 14,
+    children: [
+      const GnFieldError('Wake time must be after bed time'),
+      GnFieldError(
+        'You already have a night on Tue 8 Dec',
+        action: GnButton(
+          label: 'Open it',
+          kind: GnButtonKind.text,
+          small: true,
+          onPressed: () {},
+        ),
+      ),
+    ],
+  ),
+);

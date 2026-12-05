@@ -14,6 +14,7 @@ import '../features/account/presentation/delete_account.dart';
 import '../features/account/presentation/settings_page.dart';
 import '../features/capture/presentation/capture_debug_page.dart';
 import '../features/feedback/feedback_module.dart';
+import '../features/journal/presentation/journal_page.dart';
 import '../features/tonight/presentation/tonight_page.dart';
 import 'app_shell.dart';
 import 'empty_tab_page.dart';
@@ -98,13 +99,15 @@ GoRouter buildRouter(AuthCubit auth) {
               ),
             ],
           ),
-          // Placeholders until features 6, 11 and 13 fill these tabs.
-          _emptyTab(
-            Routes.journal,
-            title: 'Journal',
-            empty: 'No nights yet',
-            message: 'Your nights will gather here, one a morning.',
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.journal,
+                builder: (_, _) => const JournalPage(),
+              ),
+            ],
           ),
+          // Placeholders until features 11 and 13 fill these tabs.
           _emptyTab(
             Routes.insights,
             title: 'Insights',

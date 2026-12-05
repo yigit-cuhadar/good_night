@@ -52,7 +52,7 @@ class _GnTappableState extends State<GnTappable> {
         onTapCancel: enabled ? () => _setPressed(false) : null,
         child: AnimatedOpacity(
           opacity: _pressed ? .7 : 1,
-          duration: GnMotion.reduced(context) ? Duration.zero : GnMotion.quick,
+          duration: GnMotion.quick,
           child: widget.child,
         ),
       ),

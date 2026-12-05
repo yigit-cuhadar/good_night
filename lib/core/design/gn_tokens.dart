@@ -116,8 +116,8 @@ abstract final class GnType {
   );
 }
 
-/// Motion. Every animation checks [GnMotion.reduced] and stands still when
-/// the system asks for less motion.
+/// Motion. The system's Reduce Motion setting is not honoured: everyone sees
+/// the same motion.
 abstract final class GnMotion {
   /// Puff blending between states.
   static const blend = Duration(milliseconds: 400);
@@ -127,10 +127,4 @@ abstract final class GnMotion {
 
   /// Presses, toggles, a sheet rising.
   static const quick = Duration(milliseconds: 180);
-
-  /// iOS's Reduce Motion sets `reduceMotion`; Android's animation scale
-  /// and some platforms set `disableAnimations`.
-  static bool reduced(BuildContext context) =>
-      (MediaQuery.maybeReduceMotionOf(context) ?? false) ||
-      (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
 }

@@ -22,16 +22,12 @@ class PuffPainter extends CustomPainter {
     required this.to,
     required this.blend,
     required this.ambient,
-    required this.animated,
   }) : super(repaint: Listenable.merge([blend, ambient]));
 
   final PuffPose from;
   final PuffPose to;
   final Animation<double> blend;
   final Animation<double> ambient;
-
-  /// False under Reduce Motion: the pose stands still.
-  final bool animated;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -40,7 +36,7 @@ class PuffPainter extends CustomPainter {
       to,
       Curves.easeInOut.transform(blend.value),
     );
-    final seconds = animated ? ambient.value * puffLoop.inSeconds : 0.0;
+    final seconds = ambient.value * puffLoop.inSeconds;
     canvas
       ..scale(size.width / 150, size.height / 150)
       ..translate(75, 82);
@@ -240,8 +236,8 @@ class PuffPainter extends CustomPainter {
         (0, (x: 40.0, y: -44.0, size: 16.0, alpha: 1.0)),
         (1, (x: 54.0, y: -60.0, size: 11.0, alpha: .7)),
       ]) {
-        final phase = animated ? (seconds / 4 + i * .5) % 1 : .5;
-        final alpha = animated ? math.sin(math.pi * phase) : 1.0;
+        final phase = (seconds / 4 + i * .5) % 1;
+        final alpha = math.sin(math.pi * phase);
         final text = TextPainter(
           text: TextSpan(
             text: 'z',
@@ -273,9 +269,8 @@ class PuffPainter extends CustomPainter {
         (-40.0, -64.0, 4.0),
       ];
       for (final (i, (x, y, r0)) in stars.indexed) {
-        final twinkle = animated
-            ? .65 + .35 * math.sin(2 * math.pi * (seconds / 3 + i / 4))
-            : 1.0;
+        final twinkle =
+            .65 + .35 * math.sin(2 * math.pi * (seconds / 3 + i / 4));
         final r = r0 * twinkle;
         canvas.drawPath(
           Path()
@@ -306,7 +301,6 @@ class PuffPainter extends CustomPainter {
   bool shouldRepaint(PuffPainter old) =>
       old.from != from ||
       old.to != to ||
-      old.animated != animated ||
       old.blend != blend ||
       old.ambient != ambient;
 }

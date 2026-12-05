@@ -28,7 +28,6 @@ class _NightSceneState extends State<NightScene> with TickerProviderStateMixin {
   late final _ambient = AnimationController(vsync: this, duration: sceneLoop);
   late ScenePhase _from = widget.phase;
   late ScenePhase _to = widget.phase;
-  bool _reduced = false;
 
   @override
   void initState() {
@@ -44,14 +43,12 @@ class _NightSceneState extends State<NightScene> with TickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduced = GnMotion.reduced(context);
-    if (_reduced) _settle();
     _runAmbient();
   }
 
-  /// Ticks only while stars or fireflies show and motion is allowed.
+  /// Ticks only while stars or fireflies show.
   void _runAmbient() {
-    final alive = !_reduced && (sceneHasLife(_from) || sceneHasLife(_to));
+    final alive = sceneHasLife(_from) || sceneHasLife(_to);
     if (!alive) {
       _ambient.stop();
     } else if (!_ambient.isAnimating) {
@@ -65,17 +62,8 @@ class _NightSceneState extends State<NightScene> with TickerProviderStateMixin {
     if (old.phase == widget.phase) return;
     _from = _to;
     _to = widget.phase;
-    if (_reduced) {
-      _settle();
-    } else {
-      _fade.forward(from: 0);
-    }
+    _fade.forward(from: 0);
     _runAmbient();
-  }
-
-  void _settle() {
-    _from = _to = widget.phase;
-    _fade.value = 1;
   }
 
   @override
@@ -107,7 +95,6 @@ class _NightSceneState extends State<NightScene> with TickerProviderStateMixin {
               to: _to,
               fade: _eased,
               ambient: _ambient,
-              animated: !_reduced,
             ),
           ),
         ),

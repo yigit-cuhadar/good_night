@@ -43,6 +43,22 @@ void main() {
       expect(taps, 0);
     });
 
+    testWidgets('red text calls onPressed and is 44 px tall', (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        _app(
+          GnButton(
+            label: 'Delete night',
+            kind: GnButtonKind.textDanger,
+            onPressed: () => taps++,
+          ),
+        ),
+      );
+      await tester.tap(find.text('Delete night'));
+      expect(taps, 1);
+      expect(tester.getSize(find.byType(GnButton)).height, 44);
+    });
+
     testWidgets('is 54 px tall, 40 px when small', (tester) async {
       await tester.pumpWidget(_app(GnButton(label: 'A', onPressed: () {})));
       expect(tester.getSize(find.byType(GnButton)).height, 54);
@@ -400,17 +416,11 @@ void main() {
     });
   });
 
-  testWidgets(
-    'GnCard.loading shows bars and stands still under Reduce Motion',
-    (tester) async {
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(disableAnimations: true),
-          child: _app(const SizedBox(width: 300, child: GnCard.loading())),
-        ),
-      );
-      expect(find.byType(GnSkeletonBar), findsNWidgets(3));
-      expect(find.byType(ShaderMask), findsNothing);
-    },
-  );
+  testWidgets('GnCard.loading shows bars under a moving sheen', (tester) async {
+    await tester.pumpWidget(
+      _app(const SizedBox(width: 300, child: GnCard.loading())),
+    );
+    expect(find.byType(GnSkeletonBar), findsNWidgets(3));
+    expect(find.byType(ShaderMask), findsOneWidget);
+  });
 }

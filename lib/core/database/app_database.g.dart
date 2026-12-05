@@ -1,0 +1,1979 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'app_database.dart';
+
+// ignore_for_file: type=lint
+class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NightsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startAtMeta = const VerificationMeta(
+    'startAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startAt = GeneratedColumn<DateTime>(
+    'start_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startOffsetMeta = const VerificationMeta(
+    'startOffset',
+  );
+  @override
+  late final GeneratedColumn<int> startOffset = GeneratedColumn<int>(
+    'start_offset',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endAtMeta = const VerificationMeta('endAt');
+  @override
+  late final GeneratedColumn<DateTime> endAt = GeneratedColumn<DateTime>(
+    'end_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endOffsetMeta = const VerificationMeta(
+    'endOffset',
+  );
+  @override
+  late final GeneratedColumn<int> endOffset = GeneratedColumn<int>(
+    'end_offset',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<NightSource, String> source =
+      GeneratedColumn<String>(
+        'source',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<NightSource>($NightsTable.$convertersource);
+  static const VerificationMeta _minutesAsleepMeta = const VerificationMeta(
+    'minutesAsleep',
+  );
+  @override
+  late final GeneratedColumn<int> minutesAsleep = GeneratedColumn<int>(
+    'minutes_asleep',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _minutesAwakeAfterOnsetMeta =
+      const VerificationMeta('minutesAwakeAfterOnset');
+  @override
+  late final GeneratedColumn<int> minutesAwakeAfterOnset = GeneratedColumn<int>(
+    'minutes_awake_after_onset',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _latencyMeta = const VerificationMeta(
+    'latency',
+  );
+  @override
+  late final GeneratedColumn<int> latency = GeneratedColumn<int>(
+    'latency',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _awakeningsMeta = const VerificationMeta(
+    'awakenings',
+  );
+  @override
+  late final GeneratedColumn<int> awakenings = GeneratedColumn<int>(
+    'awakenings',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _efficiencyMeta = const VerificationMeta(
+    'efficiency',
+  );
+  @override
+  late final GeneratedColumn<double> efficiency = GeneratedColumn<double>(
+    'efficiency',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _awakeMinutesMeta = const VerificationMeta(
+    'awakeMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> awakeMinutes = GeneratedColumn<int>(
+    'awake_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lightMinutesMeta = const VerificationMeta(
+    'lightMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> lightMinutes = GeneratedColumn<int>(
+    'light_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deepMinutesMeta = const VerificationMeta(
+    'deepMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> deepMinutes = GeneratedColumn<int>(
+    'deep_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _timelineMeta = const VerificationMeta(
+    'timeline',
+  );
+  @override
+  late final GeneratedColumn<String> timeline = GeneratedColumn<String>(
+    'timeline',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scoreTotalMeta = const VerificationMeta(
+    'scoreTotal',
+  );
+  @override
+  late final GeneratedColumn<int> scoreTotal = GeneratedColumn<int>(
+    'score_total',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scorePartsMeta = const VerificationMeta(
+    'scoreParts',
+  );
+  @override
+  late final GeneratedColumn<String> scoreParts = GeneratedColumn<String>(
+    'score_parts',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scoreVersionMeta = const VerificationMeta(
+    'scoreVersion',
+  );
+  @override
+  late final GeneratedColumn<int> scoreVersion = GeneratedColumn<int>(
+    'score_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _partialMeta = const VerificationMeta(
+    'partial',
+  );
+  @override
+  late final GeneratedColumn<bool> partial = GeneratedColumn<bool>(
+    'partial',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("partial" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _editedMeta = const VerificationMeta('edited');
+  @override
+  late final GeneratedColumn<bool> edited = GeneratedColumn<bool>(
+    'edited',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("edited" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _interruptedMeta = const VerificationMeta(
+    'interrupted',
+  );
+  @override
+  late final GeneratedColumn<bool> interrupted = GeneratedColumn<bool>(
+    'interrupted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("interrupted" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _lowSignalMeta = const VerificationMeta(
+    'lowSignal',
+  );
+  @override
+  late final GeneratedColumn<bool> lowSignal = GeneratedColumn<bool>(
+    'low_signal',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("low_signal" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    day,
+    startAt,
+    startOffset,
+    endAt,
+    endOffset,
+    source,
+    minutesAsleep,
+    minutesAwakeAfterOnset,
+    latency,
+    awakenings,
+    efficiency,
+    awakeMinutes,
+    lightMinutes,
+    deepMinutes,
+    timeline,
+    scoreTotal,
+    scoreParts,
+    scoreVersion,
+    partial,
+    edited,
+    interrupted,
+    lowSignal,
+    updatedAt,
+    deleted,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'nights';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NightRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('start_at')) {
+      context.handle(
+        _startAtMeta,
+        startAt.isAcceptableOrUnknown(data['start_at']!, _startAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startAtMeta);
+    }
+    if (data.containsKey('start_offset')) {
+      context.handle(
+        _startOffsetMeta,
+        startOffset.isAcceptableOrUnknown(
+          data['start_offset']!,
+          _startOffsetMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startOffsetMeta);
+    }
+    if (data.containsKey('end_at')) {
+      context.handle(
+        _endAtMeta,
+        endAt.isAcceptableOrUnknown(data['end_at']!, _endAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endAtMeta);
+    }
+    if (data.containsKey('end_offset')) {
+      context.handle(
+        _endOffsetMeta,
+        endOffset.isAcceptableOrUnknown(data['end_offset']!, _endOffsetMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endOffsetMeta);
+    }
+    if (data.containsKey('minutes_asleep')) {
+      context.handle(
+        _minutesAsleepMeta,
+        minutesAsleep.isAcceptableOrUnknown(
+          data['minutes_asleep']!,
+          _minutesAsleepMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_minutesAsleepMeta);
+    }
+    if (data.containsKey('minutes_awake_after_onset')) {
+      context.handle(
+        _minutesAwakeAfterOnsetMeta,
+        minutesAwakeAfterOnset.isAcceptableOrUnknown(
+          data['minutes_awake_after_onset']!,
+          _minutesAwakeAfterOnsetMeta,
+        ),
+      );
+    }
+    if (data.containsKey('latency')) {
+      context.handle(
+        _latencyMeta,
+        latency.isAcceptableOrUnknown(data['latency']!, _latencyMeta),
+      );
+    }
+    if (data.containsKey('awakenings')) {
+      context.handle(
+        _awakeningsMeta,
+        awakenings.isAcceptableOrUnknown(data['awakenings']!, _awakeningsMeta),
+      );
+    }
+    if (data.containsKey('efficiency')) {
+      context.handle(
+        _efficiencyMeta,
+        efficiency.isAcceptableOrUnknown(data['efficiency']!, _efficiencyMeta),
+      );
+    }
+    if (data.containsKey('awake_minutes')) {
+      context.handle(
+        _awakeMinutesMeta,
+        awakeMinutes.isAcceptableOrUnknown(
+          data['awake_minutes']!,
+          _awakeMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('light_minutes')) {
+      context.handle(
+        _lightMinutesMeta,
+        lightMinutes.isAcceptableOrUnknown(
+          data['light_minutes']!,
+          _lightMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('deep_minutes')) {
+      context.handle(
+        _deepMinutesMeta,
+        deepMinutes.isAcceptableOrUnknown(
+          data['deep_minutes']!,
+          _deepMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('timeline')) {
+      context.handle(
+        _timelineMeta,
+        timeline.isAcceptableOrUnknown(data['timeline']!, _timelineMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timelineMeta);
+    }
+    if (data.containsKey('score_total')) {
+      context.handle(
+        _scoreTotalMeta,
+        scoreTotal.isAcceptableOrUnknown(data['score_total']!, _scoreTotalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scoreTotalMeta);
+    }
+    if (data.containsKey('score_parts')) {
+      context.handle(
+        _scorePartsMeta,
+        scoreParts.isAcceptableOrUnknown(data['score_parts']!, _scorePartsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scorePartsMeta);
+    }
+    if (data.containsKey('score_version')) {
+      context.handle(
+        _scoreVersionMeta,
+        scoreVersion.isAcceptableOrUnknown(
+          data['score_version']!,
+          _scoreVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_scoreVersionMeta);
+    }
+    if (data.containsKey('partial')) {
+      context.handle(
+        _partialMeta,
+        partial.isAcceptableOrUnknown(data['partial']!, _partialMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_partialMeta);
+    }
+    if (data.containsKey('edited')) {
+      context.handle(
+        _editedMeta,
+        edited.isAcceptableOrUnknown(data['edited']!, _editedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_editedMeta);
+    }
+    if (data.containsKey('interrupted')) {
+      context.handle(
+        _interruptedMeta,
+        interrupted.isAcceptableOrUnknown(
+          data['interrupted']!,
+          _interruptedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_interruptedMeta);
+    }
+    if (data.containsKey('low_signal')) {
+      context.handle(
+        _lowSignalMeta,
+        lowSignal.isAcceptableOrUnknown(data['low_signal']!, _lowSignalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lowSignalMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {day};
+  @override
+  NightRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NightRow(
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day'],
+      )!,
+      startAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}start_at'],
+      )!,
+      startOffset: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_offset'],
+      )!,
+      endAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}end_at'],
+      )!,
+      endOffset: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_offset'],
+      )!,
+      source: $NightsTable.$convertersource.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}source'],
+        )!,
+      ),
+      minutesAsleep: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minutes_asleep'],
+      )!,
+      minutesAwakeAfterOnset: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minutes_awake_after_onset'],
+      ),
+      latency: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}latency'],
+      ),
+      awakenings: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}awakenings'],
+      ),
+      efficiency: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}efficiency'],
+      ),
+      awakeMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}awake_minutes'],
+      ),
+      lightMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}light_minutes'],
+      ),
+      deepMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deep_minutes'],
+      ),
+      timeline: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}timeline'],
+      )!,
+      scoreTotal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}score_total'],
+      )!,
+      scoreParts: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}score_parts'],
+      )!,
+      scoreVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}score_version'],
+      )!,
+      partial: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}partial'],
+      )!,
+      edited: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}edited'],
+      )!,
+      interrupted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}interrupted'],
+      )!,
+      lowSignal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}low_signal'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+    );
+  }
+
+  @override
+  $NightsTable createAlias(String alias) {
+    return $NightsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<NightSource, String, String> $convertersource =
+      const EnumNameConverter<NightSource>(NightSource.values);
+}
+
+class NightRow extends DataClass implements Insertable<NightRow> {
+  /// `yyyy-mm-dd`, the local date of the final wake.
+  final String day;
+  final DateTime startAt;
+
+  /// Minutes east of UTC.
+  final int startOffset;
+  final DateTime endAt;
+  final int endOffset;
+  final NightSource source;
+  final int minutesAsleep;
+  final int? minutesAwakeAfterOnset;
+  final int? latency;
+  final int? awakenings;
+  final double? efficiency;
+  final int? awakeMinutes;
+  final int? lightMinutes;
+  final int? deepMinutes;
+
+  /// JSON list of `{start, end, stage}`, empty for a manual night.
+  final String timeline;
+  final int scoreTotal;
+
+  /// JSON object of the score's parts in points; a partial score has no
+  /// efficiency, continuity or latency.
+  final String scoreParts;
+  final int scoreVersion;
+  final bool partial;
+  final bool edited;
+  final bool interrupted;
+  final bool lowSignal;
+  final DateTime updatedAt;
+  final bool deleted;
+  const NightRow({
+    required this.day,
+    required this.startAt,
+    required this.startOffset,
+    required this.endAt,
+    required this.endOffset,
+    required this.source,
+    required this.minutesAsleep,
+    this.minutesAwakeAfterOnset,
+    this.latency,
+    this.awakenings,
+    this.efficiency,
+    this.awakeMinutes,
+    this.lightMinutes,
+    this.deepMinutes,
+    required this.timeline,
+    required this.scoreTotal,
+    required this.scoreParts,
+    required this.scoreVersion,
+    required this.partial,
+    required this.edited,
+    required this.interrupted,
+    required this.lowSignal,
+    required this.updatedAt,
+    required this.deleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['start_at'] = Variable<DateTime>(startAt);
+    map['start_offset'] = Variable<int>(startOffset);
+    map['end_at'] = Variable<DateTime>(endAt);
+    map['end_offset'] = Variable<int>(endOffset);
+    {
+      map['source'] = Variable<String>(
+        $NightsTable.$convertersource.toSql(source),
+      );
+    }
+    map['minutes_asleep'] = Variable<int>(minutesAsleep);
+    if (!nullToAbsent || minutesAwakeAfterOnset != null) {
+      map['minutes_awake_after_onset'] = Variable<int>(minutesAwakeAfterOnset);
+    }
+    if (!nullToAbsent || latency != null) {
+      map['latency'] = Variable<int>(latency);
+    }
+    if (!nullToAbsent || awakenings != null) {
+      map['awakenings'] = Variable<int>(awakenings);
+    }
+    if (!nullToAbsent || efficiency != null) {
+      map['efficiency'] = Variable<double>(efficiency);
+    }
+    if (!nullToAbsent || awakeMinutes != null) {
+      map['awake_minutes'] = Variable<int>(awakeMinutes);
+    }
+    if (!nullToAbsent || lightMinutes != null) {
+      map['light_minutes'] = Variable<int>(lightMinutes);
+    }
+    if (!nullToAbsent || deepMinutes != null) {
+      map['deep_minutes'] = Variable<int>(deepMinutes);
+    }
+    map['timeline'] = Variable<String>(timeline);
+    map['score_total'] = Variable<int>(scoreTotal);
+    map['score_parts'] = Variable<String>(scoreParts);
+    map['score_version'] = Variable<int>(scoreVersion);
+    map['partial'] = Variable<bool>(partial);
+    map['edited'] = Variable<bool>(edited);
+    map['interrupted'] = Variable<bool>(interrupted);
+    map['low_signal'] = Variable<bool>(lowSignal);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['deleted'] = Variable<bool>(deleted);
+    return map;
+  }
+
+  NightsCompanion toCompanion(bool nullToAbsent) {
+    return NightsCompanion(
+      day: Value(day),
+      startAt: Value(startAt),
+      startOffset: Value(startOffset),
+      endAt: Value(endAt),
+      endOffset: Value(endOffset),
+      source: Value(source),
+      minutesAsleep: Value(minutesAsleep),
+      minutesAwakeAfterOnset: minutesAwakeAfterOnset == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minutesAwakeAfterOnset),
+      latency: latency == null && nullToAbsent
+          ? const Value.absent()
+          : Value(latency),
+      awakenings: awakenings == null && nullToAbsent
+          ? const Value.absent()
+          : Value(awakenings),
+      efficiency: efficiency == null && nullToAbsent
+          ? const Value.absent()
+          : Value(efficiency),
+      awakeMinutes: awakeMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(awakeMinutes),
+      lightMinutes: lightMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lightMinutes),
+      deepMinutes: deepMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deepMinutes),
+      timeline: Value(timeline),
+      scoreTotal: Value(scoreTotal),
+      scoreParts: Value(scoreParts),
+      scoreVersion: Value(scoreVersion),
+      partial: Value(partial),
+      edited: Value(edited),
+      interrupted: Value(interrupted),
+      lowSignal: Value(lowSignal),
+      updatedAt: Value(updatedAt),
+      deleted: Value(deleted),
+    );
+  }
+
+  factory NightRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NightRow(
+      day: serializer.fromJson<String>(json['day']),
+      startAt: serializer.fromJson<DateTime>(json['startAt']),
+      startOffset: serializer.fromJson<int>(json['startOffset']),
+      endAt: serializer.fromJson<DateTime>(json['endAt']),
+      endOffset: serializer.fromJson<int>(json['endOffset']),
+      source: $NightsTable.$convertersource.fromJson(
+        serializer.fromJson<String>(json['source']),
+      ),
+      minutesAsleep: serializer.fromJson<int>(json['minutesAsleep']),
+      minutesAwakeAfterOnset: serializer.fromJson<int?>(
+        json['minutesAwakeAfterOnset'],
+      ),
+      latency: serializer.fromJson<int?>(json['latency']),
+      awakenings: serializer.fromJson<int?>(json['awakenings']),
+      efficiency: serializer.fromJson<double?>(json['efficiency']),
+      awakeMinutes: serializer.fromJson<int?>(json['awakeMinutes']),
+      lightMinutes: serializer.fromJson<int?>(json['lightMinutes']),
+      deepMinutes: serializer.fromJson<int?>(json['deepMinutes']),
+      timeline: serializer.fromJson<String>(json['timeline']),
+      scoreTotal: serializer.fromJson<int>(json['scoreTotal']),
+      scoreParts: serializer.fromJson<String>(json['scoreParts']),
+      scoreVersion: serializer.fromJson<int>(json['scoreVersion']),
+      partial: serializer.fromJson<bool>(json['partial']),
+      edited: serializer.fromJson<bool>(json['edited']),
+      interrupted: serializer.fromJson<bool>(json['interrupted']),
+      lowSignal: serializer.fromJson<bool>(json['lowSignal']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'startAt': serializer.toJson<DateTime>(startAt),
+      'startOffset': serializer.toJson<int>(startOffset),
+      'endAt': serializer.toJson<DateTime>(endAt),
+      'endOffset': serializer.toJson<int>(endOffset),
+      'source': serializer.toJson<String>(
+        $NightsTable.$convertersource.toJson(source),
+      ),
+      'minutesAsleep': serializer.toJson<int>(minutesAsleep),
+      'minutesAwakeAfterOnset': serializer.toJson<int?>(minutesAwakeAfterOnset),
+      'latency': serializer.toJson<int?>(latency),
+      'awakenings': serializer.toJson<int?>(awakenings),
+      'efficiency': serializer.toJson<double?>(efficiency),
+      'awakeMinutes': serializer.toJson<int?>(awakeMinutes),
+      'lightMinutes': serializer.toJson<int?>(lightMinutes),
+      'deepMinutes': serializer.toJson<int?>(deepMinutes),
+      'timeline': serializer.toJson<String>(timeline),
+      'scoreTotal': serializer.toJson<int>(scoreTotal),
+      'scoreParts': serializer.toJson<String>(scoreParts),
+      'scoreVersion': serializer.toJson<int>(scoreVersion),
+      'partial': serializer.toJson<bool>(partial),
+      'edited': serializer.toJson<bool>(edited),
+      'interrupted': serializer.toJson<bool>(interrupted),
+      'lowSignal': serializer.toJson<bool>(lowSignal),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deleted': serializer.toJson<bool>(deleted),
+    };
+  }
+
+  NightRow copyWith({
+    String? day,
+    DateTime? startAt,
+    int? startOffset,
+    DateTime? endAt,
+    int? endOffset,
+    NightSource? source,
+    int? minutesAsleep,
+    Value<int?> minutesAwakeAfterOnset = const Value.absent(),
+    Value<int?> latency = const Value.absent(),
+    Value<int?> awakenings = const Value.absent(),
+    Value<double?> efficiency = const Value.absent(),
+    Value<int?> awakeMinutes = const Value.absent(),
+    Value<int?> lightMinutes = const Value.absent(),
+    Value<int?> deepMinutes = const Value.absent(),
+    String? timeline,
+    int? scoreTotal,
+    String? scoreParts,
+    int? scoreVersion,
+    bool? partial,
+    bool? edited,
+    bool? interrupted,
+    bool? lowSignal,
+    DateTime? updatedAt,
+    bool? deleted,
+  }) => NightRow(
+    day: day ?? this.day,
+    startAt: startAt ?? this.startAt,
+    startOffset: startOffset ?? this.startOffset,
+    endAt: endAt ?? this.endAt,
+    endOffset: endOffset ?? this.endOffset,
+    source: source ?? this.source,
+    minutesAsleep: minutesAsleep ?? this.minutesAsleep,
+    minutesAwakeAfterOnset: minutesAwakeAfterOnset.present
+        ? minutesAwakeAfterOnset.value
+        : this.minutesAwakeAfterOnset,
+    latency: latency.present ? latency.value : this.latency,
+    awakenings: awakenings.present ? awakenings.value : this.awakenings,
+    efficiency: efficiency.present ? efficiency.value : this.efficiency,
+    awakeMinutes: awakeMinutes.present ? awakeMinutes.value : this.awakeMinutes,
+    lightMinutes: lightMinutes.present ? lightMinutes.value : this.lightMinutes,
+    deepMinutes: deepMinutes.present ? deepMinutes.value : this.deepMinutes,
+    timeline: timeline ?? this.timeline,
+    scoreTotal: scoreTotal ?? this.scoreTotal,
+    scoreParts: scoreParts ?? this.scoreParts,
+    scoreVersion: scoreVersion ?? this.scoreVersion,
+    partial: partial ?? this.partial,
+    edited: edited ?? this.edited,
+    interrupted: interrupted ?? this.interrupted,
+    lowSignal: lowSignal ?? this.lowSignal,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deleted: deleted ?? this.deleted,
+  );
+  NightRow copyWithCompanion(NightsCompanion data) {
+    return NightRow(
+      day: data.day.present ? data.day.value : this.day,
+      startAt: data.startAt.present ? data.startAt.value : this.startAt,
+      startOffset: data.startOffset.present
+          ? data.startOffset.value
+          : this.startOffset,
+      endAt: data.endAt.present ? data.endAt.value : this.endAt,
+      endOffset: data.endOffset.present ? data.endOffset.value : this.endOffset,
+      source: data.source.present ? data.source.value : this.source,
+      minutesAsleep: data.minutesAsleep.present
+          ? data.minutesAsleep.value
+          : this.minutesAsleep,
+      minutesAwakeAfterOnset: data.minutesAwakeAfterOnset.present
+          ? data.minutesAwakeAfterOnset.value
+          : this.minutesAwakeAfterOnset,
+      latency: data.latency.present ? data.latency.value : this.latency,
+      awakenings: data.awakenings.present
+          ? data.awakenings.value
+          : this.awakenings,
+      efficiency: data.efficiency.present
+          ? data.efficiency.value
+          : this.efficiency,
+      awakeMinutes: data.awakeMinutes.present
+          ? data.awakeMinutes.value
+          : this.awakeMinutes,
+      lightMinutes: data.lightMinutes.present
+          ? data.lightMinutes.value
+          : this.lightMinutes,
+      deepMinutes: data.deepMinutes.present
+          ? data.deepMinutes.value
+          : this.deepMinutes,
+      timeline: data.timeline.present ? data.timeline.value : this.timeline,
+      scoreTotal: data.scoreTotal.present
+          ? data.scoreTotal.value
+          : this.scoreTotal,
+      scoreParts: data.scoreParts.present
+          ? data.scoreParts.value
+          : this.scoreParts,
+      scoreVersion: data.scoreVersion.present
+          ? data.scoreVersion.value
+          : this.scoreVersion,
+      partial: data.partial.present ? data.partial.value : this.partial,
+      edited: data.edited.present ? data.edited.value : this.edited,
+      interrupted: data.interrupted.present
+          ? data.interrupted.value
+          : this.interrupted,
+      lowSignal: data.lowSignal.present ? data.lowSignal.value : this.lowSignal,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NightRow(')
+          ..write('day: $day, ')
+          ..write('startAt: $startAt, ')
+          ..write('startOffset: $startOffset, ')
+          ..write('endAt: $endAt, ')
+          ..write('endOffset: $endOffset, ')
+          ..write('source: $source, ')
+          ..write('minutesAsleep: $minutesAsleep, ')
+          ..write('minutesAwakeAfterOnset: $minutesAwakeAfterOnset, ')
+          ..write('latency: $latency, ')
+          ..write('awakenings: $awakenings, ')
+          ..write('efficiency: $efficiency, ')
+          ..write('awakeMinutes: $awakeMinutes, ')
+          ..write('lightMinutes: $lightMinutes, ')
+          ..write('deepMinutes: $deepMinutes, ')
+          ..write('timeline: $timeline, ')
+          ..write('scoreTotal: $scoreTotal, ')
+          ..write('scoreParts: $scoreParts, ')
+          ..write('scoreVersion: $scoreVersion, ')
+          ..write('partial: $partial, ')
+          ..write('edited: $edited, ')
+          ..write('interrupted: $interrupted, ')
+          ..write('lowSignal: $lowSignal, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deleted: $deleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    day,
+    startAt,
+    startOffset,
+    endAt,
+    endOffset,
+    source,
+    minutesAsleep,
+    minutesAwakeAfterOnset,
+    latency,
+    awakenings,
+    efficiency,
+    awakeMinutes,
+    lightMinutes,
+    deepMinutes,
+    timeline,
+    scoreTotal,
+    scoreParts,
+    scoreVersion,
+    partial,
+    edited,
+    interrupted,
+    lowSignal,
+    updatedAt,
+    deleted,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NightRow &&
+          other.day == this.day &&
+          other.startAt == this.startAt &&
+          other.startOffset == this.startOffset &&
+          other.endAt == this.endAt &&
+          other.endOffset == this.endOffset &&
+          other.source == this.source &&
+          other.minutesAsleep == this.minutesAsleep &&
+          other.minutesAwakeAfterOnset == this.minutesAwakeAfterOnset &&
+          other.latency == this.latency &&
+          other.awakenings == this.awakenings &&
+          other.efficiency == this.efficiency &&
+          other.awakeMinutes == this.awakeMinutes &&
+          other.lightMinutes == this.lightMinutes &&
+          other.deepMinutes == this.deepMinutes &&
+          other.timeline == this.timeline &&
+          other.scoreTotal == this.scoreTotal &&
+          other.scoreParts == this.scoreParts &&
+          other.scoreVersion == this.scoreVersion &&
+          other.partial == this.partial &&
+          other.edited == this.edited &&
+          other.interrupted == this.interrupted &&
+          other.lowSignal == this.lowSignal &&
+          other.updatedAt == this.updatedAt &&
+          other.deleted == this.deleted);
+}
+
+class NightsCompanion extends UpdateCompanion<NightRow> {
+  final Value<String> day;
+  final Value<DateTime> startAt;
+  final Value<int> startOffset;
+  final Value<DateTime> endAt;
+  final Value<int> endOffset;
+  final Value<NightSource> source;
+  final Value<int> minutesAsleep;
+  final Value<int?> minutesAwakeAfterOnset;
+  final Value<int?> latency;
+  final Value<int?> awakenings;
+  final Value<double?> efficiency;
+  final Value<int?> awakeMinutes;
+  final Value<int?> lightMinutes;
+  final Value<int?> deepMinutes;
+  final Value<String> timeline;
+  final Value<int> scoreTotal;
+  final Value<String> scoreParts;
+  final Value<int> scoreVersion;
+  final Value<bool> partial;
+  final Value<bool> edited;
+  final Value<bool> interrupted;
+  final Value<bool> lowSignal;
+  final Value<DateTime> updatedAt;
+  final Value<bool> deleted;
+  final Value<int> rowid;
+  const NightsCompanion({
+    this.day = const Value.absent(),
+    this.startAt = const Value.absent(),
+    this.startOffset = const Value.absent(),
+    this.endAt = const Value.absent(),
+    this.endOffset = const Value.absent(),
+    this.source = const Value.absent(),
+    this.minutesAsleep = const Value.absent(),
+    this.minutesAwakeAfterOnset = const Value.absent(),
+    this.latency = const Value.absent(),
+    this.awakenings = const Value.absent(),
+    this.efficiency = const Value.absent(),
+    this.awakeMinutes = const Value.absent(),
+    this.lightMinutes = const Value.absent(),
+    this.deepMinutes = const Value.absent(),
+    this.timeline = const Value.absent(),
+    this.scoreTotal = const Value.absent(),
+    this.scoreParts = const Value.absent(),
+    this.scoreVersion = const Value.absent(),
+    this.partial = const Value.absent(),
+    this.edited = const Value.absent(),
+    this.interrupted = const Value.absent(),
+    this.lowSignal = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  NightsCompanion.insert({
+    required String day,
+    required DateTime startAt,
+    required int startOffset,
+    required DateTime endAt,
+    required int endOffset,
+    required NightSource source,
+    required int minutesAsleep,
+    this.minutesAwakeAfterOnset = const Value.absent(),
+    this.latency = const Value.absent(),
+    this.awakenings = const Value.absent(),
+    this.efficiency = const Value.absent(),
+    this.awakeMinutes = const Value.absent(),
+    this.lightMinutes = const Value.absent(),
+    this.deepMinutes = const Value.absent(),
+    required String timeline,
+    required int scoreTotal,
+    required String scoreParts,
+    required int scoreVersion,
+    required bool partial,
+    required bool edited,
+    required bool interrupted,
+    required bool lowSignal,
+    required DateTime updatedAt,
+    this.deleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       startAt = Value(startAt),
+       startOffset = Value(startOffset),
+       endAt = Value(endAt),
+       endOffset = Value(endOffset),
+       source = Value(source),
+       minutesAsleep = Value(minutesAsleep),
+       timeline = Value(timeline),
+       scoreTotal = Value(scoreTotal),
+       scoreParts = Value(scoreParts),
+       scoreVersion = Value(scoreVersion),
+       partial = Value(partial),
+       edited = Value(edited),
+       interrupted = Value(interrupted),
+       lowSignal = Value(lowSignal),
+       updatedAt = Value(updatedAt);
+  static Insertable<NightRow> custom({
+    Expression<String>? day,
+    Expression<DateTime>? startAt,
+    Expression<int>? startOffset,
+    Expression<DateTime>? endAt,
+    Expression<int>? endOffset,
+    Expression<String>? source,
+    Expression<int>? minutesAsleep,
+    Expression<int>? minutesAwakeAfterOnset,
+    Expression<int>? latency,
+    Expression<int>? awakenings,
+    Expression<double>? efficiency,
+    Expression<int>? awakeMinutes,
+    Expression<int>? lightMinutes,
+    Expression<int>? deepMinutes,
+    Expression<String>? timeline,
+    Expression<int>? scoreTotal,
+    Expression<String>? scoreParts,
+    Expression<int>? scoreVersion,
+    Expression<bool>? partial,
+    Expression<bool>? edited,
+    Expression<bool>? interrupted,
+    Expression<bool>? lowSignal,
+    Expression<DateTime>? updatedAt,
+    Expression<bool>? deleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (startAt != null) 'start_at': startAt,
+      if (startOffset != null) 'start_offset': startOffset,
+      if (endAt != null) 'end_at': endAt,
+      if (endOffset != null) 'end_offset': endOffset,
+      if (source != null) 'source': source,
+      if (minutesAsleep != null) 'minutes_asleep': minutesAsleep,
+      if (minutesAwakeAfterOnset != null)
+        'minutes_awake_after_onset': minutesAwakeAfterOnset,
+      if (latency != null) 'latency': latency,
+      if (awakenings != null) 'awakenings': awakenings,
+      if (efficiency != null) 'efficiency': efficiency,
+      if (awakeMinutes != null) 'awake_minutes': awakeMinutes,
+      if (lightMinutes != null) 'light_minutes': lightMinutes,
+      if (deepMinutes != null) 'deep_minutes': deepMinutes,
+      if (timeline != null) 'timeline': timeline,
+      if (scoreTotal != null) 'score_total': scoreTotal,
+      if (scoreParts != null) 'score_parts': scoreParts,
+      if (scoreVersion != null) 'score_version': scoreVersion,
+      if (partial != null) 'partial': partial,
+      if (edited != null) 'edited': edited,
+      if (interrupted != null) 'interrupted': interrupted,
+      if (lowSignal != null) 'low_signal': lowSignal,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deleted != null) 'deleted': deleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  NightsCompanion copyWith({
+    Value<String>? day,
+    Value<DateTime>? startAt,
+    Value<int>? startOffset,
+    Value<DateTime>? endAt,
+    Value<int>? endOffset,
+    Value<NightSource>? source,
+    Value<int>? minutesAsleep,
+    Value<int?>? minutesAwakeAfterOnset,
+    Value<int?>? latency,
+    Value<int?>? awakenings,
+    Value<double?>? efficiency,
+    Value<int?>? awakeMinutes,
+    Value<int?>? lightMinutes,
+    Value<int?>? deepMinutes,
+    Value<String>? timeline,
+    Value<int>? scoreTotal,
+    Value<String>? scoreParts,
+    Value<int>? scoreVersion,
+    Value<bool>? partial,
+    Value<bool>? edited,
+    Value<bool>? interrupted,
+    Value<bool>? lowSignal,
+    Value<DateTime>? updatedAt,
+    Value<bool>? deleted,
+    Value<int>? rowid,
+  }) {
+    return NightsCompanion(
+      day: day ?? this.day,
+      startAt: startAt ?? this.startAt,
+      startOffset: startOffset ?? this.startOffset,
+      endAt: endAt ?? this.endAt,
+      endOffset: endOffset ?? this.endOffset,
+      source: source ?? this.source,
+      minutesAsleep: minutesAsleep ?? this.minutesAsleep,
+      minutesAwakeAfterOnset:
+          minutesAwakeAfterOnset ?? this.minutesAwakeAfterOnset,
+      latency: latency ?? this.latency,
+      awakenings: awakenings ?? this.awakenings,
+      efficiency: efficiency ?? this.efficiency,
+      awakeMinutes: awakeMinutes ?? this.awakeMinutes,
+      lightMinutes: lightMinutes ?? this.lightMinutes,
+      deepMinutes: deepMinutes ?? this.deepMinutes,
+      timeline: timeline ?? this.timeline,
+      scoreTotal: scoreTotal ?? this.scoreTotal,
+      scoreParts: scoreParts ?? this.scoreParts,
+      scoreVersion: scoreVersion ?? this.scoreVersion,
+      partial: partial ?? this.partial,
+      edited: edited ?? this.edited,
+      interrupted: interrupted ?? this.interrupted,
+      lowSignal: lowSignal ?? this.lowSignal,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deleted: deleted ?? this.deleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (startAt.present) {
+      map['start_at'] = Variable<DateTime>(startAt.value);
+    }
+    if (startOffset.present) {
+      map['start_offset'] = Variable<int>(startOffset.value);
+    }
+    if (endAt.present) {
+      map['end_at'] = Variable<DateTime>(endAt.value);
+    }
+    if (endOffset.present) {
+      map['end_offset'] = Variable<int>(endOffset.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(
+        $NightsTable.$convertersource.toSql(source.value),
+      );
+    }
+    if (minutesAsleep.present) {
+      map['minutes_asleep'] = Variable<int>(minutesAsleep.value);
+    }
+    if (minutesAwakeAfterOnset.present) {
+      map['minutes_awake_after_onset'] = Variable<int>(
+        minutesAwakeAfterOnset.value,
+      );
+    }
+    if (latency.present) {
+      map['latency'] = Variable<int>(latency.value);
+    }
+    if (awakenings.present) {
+      map['awakenings'] = Variable<int>(awakenings.value);
+    }
+    if (efficiency.present) {
+      map['efficiency'] = Variable<double>(efficiency.value);
+    }
+    if (awakeMinutes.present) {
+      map['awake_minutes'] = Variable<int>(awakeMinutes.value);
+    }
+    if (lightMinutes.present) {
+      map['light_minutes'] = Variable<int>(lightMinutes.value);
+    }
+    if (deepMinutes.present) {
+      map['deep_minutes'] = Variable<int>(deepMinutes.value);
+    }
+    if (timeline.present) {
+      map['timeline'] = Variable<String>(timeline.value);
+    }
+    if (scoreTotal.present) {
+      map['score_total'] = Variable<int>(scoreTotal.value);
+    }
+    if (scoreParts.present) {
+      map['score_parts'] = Variable<String>(scoreParts.value);
+    }
+    if (scoreVersion.present) {
+      map['score_version'] = Variable<int>(scoreVersion.value);
+    }
+    if (partial.present) {
+      map['partial'] = Variable<bool>(partial.value);
+    }
+    if (edited.present) {
+      map['edited'] = Variable<bool>(edited.value);
+    }
+    if (interrupted.present) {
+      map['interrupted'] = Variable<bool>(interrupted.value);
+    }
+    if (lowSignal.present) {
+      map['low_signal'] = Variable<bool>(lowSignal.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NightsCompanion(')
+          ..write('day: $day, ')
+          ..write('startAt: $startAt, ')
+          ..write('startOffset: $startOffset, ')
+          ..write('endAt: $endAt, ')
+          ..write('endOffset: $endOffset, ')
+          ..write('source: $source, ')
+          ..write('minutesAsleep: $minutesAsleep, ')
+          ..write('minutesAwakeAfterOnset: $minutesAwakeAfterOnset, ')
+          ..write('latency: $latency, ')
+          ..write('awakenings: $awakenings, ')
+          ..write('efficiency: $efficiency, ')
+          ..write('awakeMinutes: $awakeMinutes, ')
+          ..write('lightMinutes: $lightMinutes, ')
+          ..write('deepMinutes: $deepMinutes, ')
+          ..write('timeline: $timeline, ')
+          ..write('scoreTotal: $scoreTotal, ')
+          ..write('scoreParts: $scoreParts, ')
+          ..write('scoreVersion: $scoreVersion, ')
+          ..write('partial: $partial, ')
+          ..write('edited: $edited, ')
+          ..write('interrupted: $interrupted, ')
+          ..write('lowSignal: $lowSignal, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deleted: $deleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$AppDatabase extends GeneratedDatabase {
+  _$AppDatabase(QueryExecutor e) : super(e);
+  $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $NightsTable nights = $NightsTable(this);
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [nights];
+  @override
+  DriftDatabaseOptions get options =>
+      const DriftDatabaseOptions(storeDateTimeAsText: true);
+}
+
+typedef $$NightsTableCreateCompanionBuilder = NightsCompanion Function({
+  required String day,
+  required DateTime startAt,
+  required int startOffset,
+  required DateTime endAt,
+  required int endOffset,
+  required NightSource source,
+  required int minutesAsleep,
+  Value<int?> minutesAwakeAfterOnset,
+  Value<int?> latency,
+  Value<int?> awakenings,
+  Value<double?> efficiency,
+  Value<int?> awakeMinutes,
+  Value<int?> lightMinutes,
+  Value<int?> deepMinutes,
+  required String timeline,
+  required int scoreTotal,
+  required String scoreParts,
+  required int scoreVersion,
+  required bool partial,
+  required bool edited,
+  required bool interrupted,
+  required bool lowSignal,
+  required DateTime updatedAt,
+  Value<bool> deleted,
+  Value<int> rowid,
+});
+typedef $$NightsTableUpdateCompanionBuilder = NightsCompanion Function({
+  Value<String> day,
+  Value<DateTime> startAt,
+  Value<int> startOffset,
+  Value<DateTime> endAt,
+  Value<int> endOffset,
+  Value<NightSource> source,
+  Value<int> minutesAsleep,
+  Value<int?> minutesAwakeAfterOnset,
+  Value<int?> latency,
+  Value<int?> awakenings,
+  Value<double?> efficiency,
+  Value<int?> awakeMinutes,
+  Value<int?> lightMinutes,
+  Value<int?> deepMinutes,
+  Value<String> timeline,
+  Value<int> scoreTotal,
+  Value<String> scoreParts,
+  Value<int> scoreVersion,
+  Value<bool> partial,
+  Value<bool> edited,
+  Value<bool> interrupted,
+  Value<bool> lowSignal,
+  Value<DateTime> updatedAt,
+  Value<bool> deleted,
+  Value<int> rowid,
+});
+
+class $$NightsTableFilterComposer
+    extends Composer<_$AppDatabase, $NightsTable> {
+  $$NightsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startAt => $composableBuilder(
+    column: $table.startAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startOffset => $composableBuilder(
+    column: $table.startOffset,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endAt => $composableBuilder(
+    column: $table.endAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endOffset => $composableBuilder(
+    column: $table.endOffset,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<NightSource, NightSource, String> get source =>
+      $composableBuilder(
+        column: $table.source,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get minutesAsleep => $composableBuilder(
+    column: $table.minutesAsleep,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minutesAwakeAfterOnset => $composableBuilder(
+    column: $table.minutesAwakeAfterOnset,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get latency => $composableBuilder(
+    column: $table.latency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get awakenings => $composableBuilder(
+    column: $table.awakenings,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get efficiency => $composableBuilder(
+    column: $table.efficiency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get awakeMinutes => $composableBuilder(
+    column: $table.awakeMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lightMinutes => $composableBuilder(
+    column: $table.lightMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deepMinutes => $composableBuilder(
+    column: $table.deepMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timeline => $composableBuilder(
+    column: $table.timeline,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get scoreTotal => $composableBuilder(
+    column: $table.scoreTotal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scoreParts => $composableBuilder(
+    column: $table.scoreParts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get scoreVersion => $composableBuilder(
+    column: $table.scoreVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get partial => $composableBuilder(
+    column: $table.partial,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get edited => $composableBuilder(
+    column: $table.edited,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get interrupted => $composableBuilder(
+    column: $table.interrupted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get lowSignal => $composableBuilder(
+    column: $table.lowSignal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$NightsTableOrderingComposer
+    extends Composer<_$AppDatabase, $NightsTable> {
+  $$NightsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startAt => $composableBuilder(
+    column: $table.startAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startOffset => $composableBuilder(
+    column: $table.startOffset,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endAt => $composableBuilder(
+    column: $table.endAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endOffset => $composableBuilder(
+    column: $table.endOffset,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minutesAsleep => $composableBuilder(
+    column: $table.minutesAsleep,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minutesAwakeAfterOnset => $composableBuilder(
+    column: $table.minutesAwakeAfterOnset,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get latency => $composableBuilder(
+    column: $table.latency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get awakenings => $composableBuilder(
+    column: $table.awakenings,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get efficiency => $composableBuilder(
+    column: $table.efficiency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get awakeMinutes => $composableBuilder(
+    column: $table.awakeMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lightMinutes => $composableBuilder(
+    column: $table.lightMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deepMinutes => $composableBuilder(
+    column: $table.deepMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timeline => $composableBuilder(
+    column: $table.timeline,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get scoreTotal => $composableBuilder(
+    column: $table.scoreTotal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scoreParts => $composableBuilder(
+    column: $table.scoreParts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get scoreVersion => $composableBuilder(
+    column: $table.scoreVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get partial => $composableBuilder(
+    column: $table.partial,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get edited => $composableBuilder(
+    column: $table.edited,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get interrupted => $composableBuilder(
+    column: $table.interrupted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get lowSignal => $composableBuilder(
+    column: $table.lowSignal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$NightsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NightsTable> {
+  $$NightsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startAt =>
+      $composableBuilder(column: $table.startAt, builder: (column) => column);
+
+  GeneratedColumn<int> get startOffset => $composableBuilder(
+    column: $table.startOffset,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get endAt =>
+      $composableBuilder(column: $table.endAt, builder: (column) => column);
+
+  GeneratedColumn<int> get endOffset =>
+      $composableBuilder(column: $table.endOffset, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<NightSource, String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<int> get minutesAsleep => $composableBuilder(
+    column: $table.minutesAsleep,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minutesAwakeAfterOnset => $composableBuilder(
+    column: $table.minutesAwakeAfterOnset,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get latency =>
+      $composableBuilder(column: $table.latency, builder: (column) => column);
+
+  GeneratedColumn<int> get awakenings => $composableBuilder(
+    column: $table.awakenings,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get efficiency => $composableBuilder(
+    column: $table.efficiency,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get awakeMinutes => $composableBuilder(
+    column: $table.awakeMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lightMinutes => $composableBuilder(
+    column: $table.lightMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get deepMinutes => $composableBuilder(
+    column: $table.deepMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get timeline =>
+      $composableBuilder(column: $table.timeline, builder: (column) => column);
+
+  GeneratedColumn<int> get scoreTotal => $composableBuilder(
+    column: $table.scoreTotal,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get scoreParts => $composableBuilder(
+    column: $table.scoreParts,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get scoreVersion => $composableBuilder(
+    column: $table.scoreVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get partial =>
+      $composableBuilder(column: $table.partial, builder: (column) => column);
+
+  GeneratedColumn<bool> get edited =>
+      $composableBuilder(column: $table.edited, builder: (column) => column);
+
+  GeneratedColumn<bool> get interrupted => $composableBuilder(
+    column: $table.interrupted,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get lowSignal =>
+      $composableBuilder(column: $table.lowSignal, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+}
+
+class $$NightsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $NightsTable,
+          NightRow,
+          $$NightsTableFilterComposer,
+          $$NightsTableOrderingComposer,
+          $$NightsTableAnnotationComposer,
+          $$NightsTableCreateCompanionBuilder,
+          $$NightsTableUpdateCompanionBuilder,
+          (NightRow, BaseReferences<_$AppDatabase, $NightsTable, NightRow>),
+          NightRow,
+          PrefetchHooks Function()
+        > {
+  $$NightsTableTableManager(_$AppDatabase db, $NightsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NightsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$NightsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$NightsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<DateTime> startAt = const Value.absent(),
+                Value<int> startOffset = const Value.absent(),
+                Value<DateTime> endAt = const Value.absent(),
+                Value<int> endOffset = const Value.absent(),
+                Value<NightSource> source = const Value.absent(),
+                Value<int> minutesAsleep = const Value.absent(),
+                Value<int?> minutesAwakeAfterOnset = const Value.absent(),
+                Value<int?> latency = const Value.absent(),
+                Value<int?> awakenings = const Value.absent(),
+                Value<double?> efficiency = const Value.absent(),
+                Value<int?> awakeMinutes = const Value.absent(),
+                Value<int?> lightMinutes = const Value.absent(),
+                Value<int?> deepMinutes = const Value.absent(),
+                Value<String> timeline = const Value.absent(),
+                Value<int> scoreTotal = const Value.absent(),
+                Value<String> scoreParts = const Value.absent(),
+                Value<int> scoreVersion = const Value.absent(),
+                Value<bool> partial = const Value.absent(),
+                Value<bool> edited = const Value.absent(),
+                Value<bool> interrupted = const Value.absent(),
+                Value<bool> lowSignal = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NightsCompanion(
+                day: day,
+                startAt: startAt,
+                startOffset: startOffset,
+                endAt: endAt,
+                endOffset: endOffset,
+                source: source,
+                minutesAsleep: minutesAsleep,
+                minutesAwakeAfterOnset: minutesAwakeAfterOnset,
+                latency: latency,
+                awakenings: awakenings,
+                efficiency: efficiency,
+                awakeMinutes: awakeMinutes,
+                lightMinutes: lightMinutes,
+                deepMinutes: deepMinutes,
+                timeline: timeline,
+                scoreTotal: scoreTotal,
+                scoreParts: scoreParts,
+                scoreVersion: scoreVersion,
+                partial: partial,
+                edited: edited,
+                interrupted: interrupted,
+                lowSignal: lowSignal,
+                updatedAt: updatedAt,
+                deleted: deleted,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String day,
+                required DateTime startAt,
+                required int startOffset,
+                required DateTime endAt,
+                required int endOffset,
+                required NightSource source,
+                required int minutesAsleep,
+                Value<int?> minutesAwakeAfterOnset = const Value.absent(),
+                Value<int?> latency = const Value.absent(),
+                Value<int?> awakenings = const Value.absent(),
+                Value<double?> efficiency = const Value.absent(),
+                Value<int?> awakeMinutes = const Value.absent(),
+                Value<int?> lightMinutes = const Value.absent(),
+                Value<int?> deepMinutes = const Value.absent(),
+                required String timeline,
+                required int scoreTotal,
+                required String scoreParts,
+                required int scoreVersion,
+                required bool partial,
+                required bool edited,
+                required bool interrupted,
+                required bool lowSignal,
+                required DateTime updatedAt,
+                Value<bool> deleted = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NightsCompanion.insert(
+                day: day,
+                startAt: startAt,
+                startOffset: startOffset,
+                endAt: endAt,
+                endOffset: endOffset,
+                source: source,
+                minutesAsleep: minutesAsleep,
+                minutesAwakeAfterOnset: minutesAwakeAfterOnset,
+                latency: latency,
+                awakenings: awakenings,
+                efficiency: efficiency,
+                awakeMinutes: awakeMinutes,
+                lightMinutes: lightMinutes,
+                deepMinutes: deepMinutes,
+                timeline: timeline,
+                scoreTotal: scoreTotal,
+                scoreParts: scoreParts,
+                scoreVersion: scoreVersion,
+                partial: partial,
+                edited: edited,
+                interrupted: interrupted,
+                lowSignal: lowSignal,
+                updatedAt: updatedAt,
+                deleted: deleted,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$NightsTable, NightRow>(table),
+                  BaseReferences<_$AppDatabase, $NightsTable, NightRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$NightsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $NightsTable,
+      NightRow,
+      $$NightsTableFilterComposer,
+      $$NightsTableOrderingComposer,
+      $$NightsTableAnnotationComposer,
+      $$NightsTableCreateCompanionBuilder,
+      $$NightsTableUpdateCompanionBuilder,
+      (NightRow, BaseReferences<_$AppDatabase, $NightsTable, NightRow>),
+      NightRow,
+      PrefetchHooks Function()
+    >;
+
+class $AppDatabaseManager {
+  final _$AppDatabase _db;
+  $AppDatabaseManager(this._db);
+  $$NightsTableTableManager get nights =>
+      $$NightsTableTableManager(_db, _db.nights);
+}

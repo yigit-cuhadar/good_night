@@ -7,8 +7,9 @@ import 'gn_button.dart';
 import 'gn_icon_button.dart';
 
 /// The face of a bottom sheet: grabber, title with an optional line, an
-/// optional close button, [child] and one full-width action. [showGnSheet]
-/// raises it over the scrim.
+/// optional close button, [child] and one full-width action, disabled while
+/// [onAction] is null, with an optional [secondaryAction] (a red text
+/// [GnButton]) under it. [showGnSheet] raises it over the scrim.
 class GnBottomSheet extends StatelessWidget {
   const GnBottomSheet({
     super.key,
@@ -18,16 +19,18 @@ class GnBottomSheet extends StatelessWidget {
     required this.onAction,
     this.message,
     this.onClose,
+    this.secondaryAction,
   });
 
   final String title;
   final String? message;
   final Widget child;
   final String actionLabel;
-  final VoidCallback onAction;
+  final VoidCallback? onAction;
 
   /// Shows the close button when set.
   final VoidCallback? onClose;
+  final Widget? secondaryAction;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +102,10 @@ class GnBottomSheet extends StatelessWidget {
             child,
             const SizedBox(height: 14),
             GnButton(label: actionLabel, onPressed: onAction, fullWidth: true),
+            if (secondaryAction != null) ...[
+              const SizedBox(height: GnSpace.xs),
+              Center(child: secondaryAction),
+            ],
           ],
         ),
       ),
@@ -118,36 +125,41 @@ Future<bool> showGnSheet(
   String? message,
   bool showClose = true,
 }) async {
-  final result = await showModalBottomSheet<bool>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Colors.transparent,
-    elevation: 0,
-    barrierColor: context.gn.scrim,
-    sheetAnimationStyle: GnMotion.reduced(context)
-        ? AnimationStyle.noAnimation
-        : const AnimationStyle(duration: GnMotion.quick),
-    builder: (sheetContext) => Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
-      ),
-      child: SingleChildScrollView(
-        child: GnBottomSheet(
-          title: title,
-          message: message,
-          actionLabel: actionLabel,
-          onAction: () {
-            onAction();
-            Navigator.of(sheetContext).pop(true);
-          },
-          onClose: showClose
-              ? () => Navigator.of(sheetContext).pop(false)
-              : null,
-          child: child,
-        ),
-      ),
+  final result = await presentGnSheet<bool>(
+    context,
+    builder: (sheetContext) => GnBottomSheet(
+      title: title,
+      message: message,
+      actionLabel: actionLabel,
+      onAction: () {
+        onAction();
+        Navigator.of(sheetContext).pop(true);
+      },
+      onClose: showClose ? () => Navigator.of(sheetContext).pop(false) : null,
+      child: child,
     ),
   );
   return result ?? false;
 }
+
+/// Raises the [GnBottomSheet] that [builder] makes over the scrim, for a
+/// sheet that keeps its own state and closes itself with
+/// `Navigator.pop(context, value)`; a swipe or tap outside resolves to null.
+Future<T?> presentGnSheet<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+}) => showModalBottomSheet<T>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  backgroundColor: Colors.transparent,
+  elevation: 0,
+  barrierColor: context.gn.scrim,
+  sheetAnimationStyle: const AnimationStyle(duration: GnMotion.quick),
+  builder: (sheetContext) => Padding(
+    padding: EdgeInsets.only(
+      bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+    ),
+    child: SingleChildScrollView(child: builder(sheetContext)),
+  ),
+);

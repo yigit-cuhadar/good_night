@@ -1,0 +1,162 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:forge_core/forge_core.dart';
+import 'package:forge_sleep/forge_sleep.dart';
+
+import '../../../core/database/app_database.dart';
+import '../domain/night.dart';
+import '../domain/night_repository.dart';
+
+class DriftNightRepository implements NightRepository {
+  const DriftNightRepository(this._db);
+
+  final AppDatabase _db;
+
+  @override
+  Stream<List<Night>> watchMonth(int year, int month) {
+    final prefix = '${_pad(year, 4)}-${_pad(month, 2)}-';
+    final query = _db.select(_db.nights)
+      ..where((n) => n.deleted.not() & n.day.like('$prefix%'))
+      ..orderBy([(n) => OrderingTerm.desc(n.day)]);
+    return query.watch().map((rows) => rows.map(_toNight).toList());
+  }
+
+  @override
+  Stream<List<NightMonth>> watchMonthsWithNights() {
+    final month = _db.nights.day.substr(1, 7);
+    final query = _db.selectOnly(_db.nights, distinct: true)
+      ..addColumns([month])
+      ..where(_db.nights.deleted.not())
+      ..orderBy([OrderingTerm.desc(month)]);
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          (
+            year: int.parse(row.read(month)!.substring(0, 4)),
+            month: int.parse(row.read(month)!.substring(5)),
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<Result<Night>> get(DateTime day) => guard(() async {
+    final row =
+        await (_db.select(_db.nights)
+              ..where((n) => n.day.equals(_key(day)) & n.deleted.not()))
+            .getSingleOrNull();
+    if (row == null) throw const NotFoundFailure('No night on this day');
+    return _toNight(row);
+  });
+
+  @override
+  Future<Result<void>> save(Night night) =>
+      guard(() => _db.into(_db.nights).insertOnConflictUpdate(_toRow(night)));
+
+  @override
+  Future<Result<void>> replace(DateTime day, Night night) => guard(
+    () => _db.transaction(() async {
+      await _tombstone(day, night.updatedAt);
+      await _db.into(_db.nights).insertOnConflictUpdate(_toRow(night));
+    }),
+  );
+
+  @override
+  Future<Result<void>> delete(DateTime day) =>
+      guard(() => _tombstone(day, DateTime.now().toUtc()));
+
+  Future<void> _tombstone(DateTime day, DateTime at) =>
+      (_db.update(_db.nights)..where((n) => n.day.equals(_key(day)))).write(
+        NightsCompanion(deleted: const Value(true), updatedAt: Value(at)),
+      );
+
+  static String _pad(int value, int width) =>
+      value.toString().padLeft(width, '0');
+
+  static String _key(DateTime day) =>
+      '${_pad(day.year, 4)}-${_pad(day.month, 2)}-${_pad(day.day, 2)}';
+
+  static NightsCompanion _toRow(Night night) => NightsCompanion.insert(
+    day: _key(night.day),
+    startAt: night.start,
+    startOffset: night.startOffset.inMinutes,
+    endAt: night.end,
+    endOffset: night.endOffset.inMinutes,
+    source: night.source,
+    minutesAsleep: night.minutesAsleep,
+    minutesAwakeAfterOnset: Value(night.minutesAwakeAfterOnset),
+    latency: Value(night.latencyMinutes),
+    awakenings: Value(night.awakenings),
+    efficiency: Value(night.efficiency),
+    awakeMinutes: Value(night.awakeMinutes),
+    lightMinutes: Value(night.lightMinutes),
+    deepMinutes: Value(night.deepMinutes),
+    timeline: jsonEncode([
+      for (final s in night.timeline)
+        {
+          'start': s.start.toIso8601String(),
+          'end': s.end.toIso8601String(),
+          'stage': s.stage.name,
+        },
+    ]),
+    scoreTotal: night.score.total,
+    scoreParts: jsonEncode({
+      'duration': night.score.duration,
+      'efficiency': night.score.efficiency,
+      'continuity': night.score.continuity,
+      'latency': night.score.latency,
+      'regularity': night.score.regularity,
+    }),
+    scoreVersion: night.scoreVersion,
+    partial: night.score.partial,
+    edited: night.edited,
+    interrupted: night.interrupted,
+    lowSignal: night.lowSignal,
+    updatedAt: night.updatedAt,
+    deleted: const Value(false),
+  );
+
+  static Night _toNight(NightRow row) {
+    final parts = jsonDecode(row.scoreParts) as Map<String, dynamic>;
+    final timeline = jsonDecode(row.timeline) as List<dynamic>;
+    return Night(
+      day: DateTime.parse('${row.day}T00:00:00Z'),
+      start: row.startAt,
+      startOffset: Duration(minutes: row.startOffset),
+      end: row.endAt,
+      endOffset: Duration(minutes: row.endOffset),
+      source: row.source,
+      minutesAsleep: row.minutesAsleep,
+      minutesAwakeAfterOnset: row.minutesAwakeAfterOnset,
+      latencyMinutes: row.latency,
+      awakenings: row.awakenings,
+      efficiency: row.efficiency,
+      awakeMinutes: row.awakeMinutes,
+      lightMinutes: row.lightMinutes,
+      deepMinutes: row.deepMinutes,
+      timeline: [
+        for (final s in timeline.cast<Map<String, dynamic>>())
+          StageSegment(
+            DateTime.parse(s['start'] as String),
+            DateTime.parse(s['end'] as String),
+            SleepStage.values.byName(s['stage'] as String),
+          ),
+      ],
+      score: SleepScore(
+        total: row.scoreTotal,
+        partial: row.partial,
+        duration: (parts['duration'] as num).toDouble(),
+        efficiency: (parts['efficiency'] as num?)?.toDouble(),
+        continuity: (parts['continuity'] as num?)?.toDouble(),
+        latency: (parts['latency'] as num?)?.toDouble(),
+        regularity: (parts['regularity'] as num).toDouble(),
+      ),
+      scoreVersion: row.scoreVersion,
+      edited: row.edited,
+      interrupted: row.interrupted,
+      lowSignal: row.lowSignal,
+      updatedAt: row.updatedAt,
+    );
+  }
+}

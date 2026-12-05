@@ -32,7 +32,10 @@ class GnCard extends StatelessWidget {
       border: Border.all(color: c.line),
       borderRadius: radius,
     );
-    final body = Padding(padding: padding, child: child);
+    final body = ClipRRect(
+      borderRadius: radius,
+      child: Padding(padding: padding, child: child),
+    );
     if (glass) {
       return ClipRRect(
         borderRadius: radius,
@@ -57,26 +60,44 @@ class GnCard extends StatelessWidget {
   }
 }
 
+/// A row of a [GnListCard] that may reach the card's edges: when
+/// [fullWidth], the card leaves out its side padding and the row pads its
+/// own content by [GnListCard.inset]. [GnSwipeAction] is one; a widget that
+/// wraps one says so by implementing this too.
+abstract interface class GnFullWidthRow {
+  bool get fullWidth;
+}
+
 /// One [GnCard] of rows: [children] (usually [GnListRow]s) separated by
-/// hairlines.
+/// hairlines. A [GnFullWidthRow] row reaches the card's edges.
 class GnListCard extends StatelessWidget {
   const GnListCard({super.key, required this.children});
+
+  /// The rows' side padding.
+  static const inset = 16.0;
 
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final line = context.gn.line;
+    Widget padded(Widget child) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: inset),
+      child: child,
+    );
     return GnCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.zero,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < children.length; i++) ...[
             if (i > 0)
-              ColoredBox(color: line, child: const SizedBox(height: 1)),
-            children[i],
+              padded(ColoredBox(color: line, child: const SizedBox(height: 1))),
+            switch (children[i]) {
+              final GnFullWidthRow row when row.fullWidth => children[i],
+              final child => padded(child),
+            },
           ],
         ],
       ),
@@ -145,17 +166,7 @@ class _GnShimmerState extends State<GnShimmer>
   late final _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1800),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (GnMotion.reduced(context)) {
-      _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
-    }
-  }
+  )..repeat();
 
   @override
   void dispose() {
@@ -165,7 +176,6 @@ class _GnShimmerState extends State<GnShimmer>
 
   @override
   Widget build(BuildContext context) {
-    if (GnMotion.reduced(context)) return widget.child;
     final c = context.gn;
     final base = c.surfaceSunken;
     final light = Color.lerp(base, c.ink, .14)!;

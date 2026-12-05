@@ -100,6 +100,7 @@ class GnWheelColumn extends StatefulWidget {
     required this.onSelected,
     this.loop = true,
     this.semanticLabel,
+    this.width = 64,
   });
 
   final int count;
@@ -110,6 +111,9 @@ class GnWheelColumn extends StatefulWidget {
   /// Scrolls past the last row to the first.
   final bool loop;
   final String? semanticLabel;
+
+  /// Wide enough for the longest label.
+  final double width;
 
   @override
   State<GnWheelColumn> createState() => _GnWheelColumnState();
@@ -146,11 +150,10 @@ class _GnWheelColumnState extends State<GnWheelColumn> {
       if (diff > widget.count / 2) diff -= widget.count;
     }
     _moving = true;
-    final duration = GnMotion.reduced(context) ? Duration.zero : GnMotion.quick;
     _controller
         .animateToItem(
           current + diff,
-          duration: duration,
+          duration: GnMotion.quick,
           curve: Curves.easeOut,
         )
         .whenComplete(() => _moving = false);
@@ -178,7 +181,6 @@ class _GnWheelColumnState extends State<GnWheelColumn> {
 
   void _step(int by) {
     final to = _controller.selectedItem + by;
-    if (GnMotion.reduced(context)) return _controller.jumpToItem(to);
     _controller.animateToItem(
       to,
       duration: GnMotion.quick,
@@ -197,7 +199,7 @@ class _GnWheelColumnState extends State<GnWheelColumn> {
       onDecrease: () => _step(-1),
       child: ExcludeSemantics(
         child: SizedBox(
-          width: 64,
+          width: widget.width,
           height: gnWheelHeight,
           child: NotificationListener<ScrollNotification>(
             onNotification: _onScroll,

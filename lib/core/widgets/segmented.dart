@@ -20,7 +20,6 @@ class GnSegmented<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(options.length >= 2 && options.length <= 3);
     final gn = context.gn;
-    final duration = GnMotion.reduced(context) ? Duration.zero : GnMotion.quick;
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -42,7 +41,7 @@ class GnSegmented<T> extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   onTap: () => onChanged(option),
                   child: AnimatedContainer(
-                    duration: duration,
+                    duration: GnMotion.quick,
                     height: 36,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(

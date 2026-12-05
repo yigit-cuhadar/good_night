@@ -20,3 +20,27 @@ String gnFormatDuration(Duration duration) {
   if (minutes == 0) return '$hours h';
   return '$hours h $minutes min';
 }
+
+const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const _months = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/// "Sat 12 Dec", from [day]'s own year, month and day fields.
+String gnFormatDay(DateTime day) =>
+    '${_weekdays[day.weekday - 1]} ${day.day} '
+    '${_months[day.month - 1].substring(0, 3)}';
+
+/// "December 2026".
+String gnFormatMonth(int year, int month) => '${_months[month - 1]} $year';
