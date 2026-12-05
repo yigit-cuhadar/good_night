@@ -651,9 +651,10 @@ become test fixtures.
   unlimited by default and can be capped in Settings (1, 2 or 3), after
   which the alert offers only Stop. Settings' Alarm section also holds
   the default window.
-- Ringing with the app open (Sleep mode) shows the app's own screen: the
-  dawn, the clock, "Good morning", a Snooze pill to tap and the Hold to
-  stop pill under it; at the snooze cap only Hold to stop. On a locked
+- Ringing with the app open is Sleep mode's own screen, without Puff:
+  the night scene, the clock, "Good morning", a Snooze pill to tap and
+  the Hold to stop pill under it, which raises the dawn as Hold to end
+  night does; at the snooze cap only Hold to stop. On a locked
   phone iOS shows AlarmKit's alert, titled "Good morning"; while snoozed
   the lock screen's Live Activity shows Puff and the countdown. Stopping
   from the lock screen opens the app on Morning check-in, through a stop
