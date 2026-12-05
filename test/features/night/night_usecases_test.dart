@@ -1,0 +1,308 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_core/forge_core.dart';
+import 'package:good_night/core/database/app_database.dart';
+import 'package:good_night/features/night/data/default_sleep_targets_repository.dart';
+import 'package:good_night/features/night/data/drift_night_repository.dart';
+import 'package:good_night/features/night/domain/night.dart';
+import 'package:good_night/features/night/domain/night_usecases.dart';
+
+import 'night_fixtures.dart';
+
+/// The DST tests need a zone that moves its clocks on the EU dates, such
+/// as `TZ=Europe/Berlin flutter test`; elsewhere they are skipped.
+final euDst =
+    DateTime(2026, 3, 28, 23).timeZoneOffset !=
+        DateTime(2026, 3, 29, 7).timeZoneOffset &&
+    DateTime(2026, 10, 24, 23).timeZoneOffset !=
+        DateTime(2026, 10, 25, 7).timeZoneOffset;
+const needsEuDst = 'needs a zone with EU daylight saving (TZ=Europe/Berlin)';
+
+void main() {
+  final now = DateTime.utc(2026, 12, 5, 12);
+  late AppDatabase db;
+  late DriftNightRepository nights;
+  late AddManualNight add;
+  late EditManualNight edit;
+
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+    nights = DriftNightRepository(db);
+    const targets = DefaultSleepTargetsRepository();
+    add = AddManualNight(nights, targets, now: () => now);
+    edit = EditManualNight(nights, targets, now: () => now);
+  });
+
+  tearDown(() => db.close());
+
+  NightInvalid? invalid(Result<Object?> result) =>
+      NightInvalid.of(result.failureOrNull!);
+
+  group('AddManualNight', () {
+    test('a night across midnight belongs to the day of the wake', () async {
+      final bed = DateTime(2026, 12, 3, 23, 30);
+      final wake = DateTime(2026, 12, 4, 6, 45);
+      final result = await add((bed: bed, wake: wake));
+
+      final night = result.valueOrNull!;
+      expect(night.day, DateTime.utc(2026, 12, 4));
+      expect(night.start, bed.toUtc());
+      expect(night.startOffset, bed.timeZoneOffset);
+      expect(night.end, wake.toUtc());
+      expect(night.endOffset, wake.timeZoneOffset);
+      expect(night.localStart, DateTime.utc(2026, 12, 3, 23, 30));
+      expect(night.localEnd, DateTime.utc(2026, 12, 4, 6, 45));
+      expect(night.minutesAsleep, 435);
+      expect(night.source, NightSource.manual);
+      expect(night.edited, isFalse);
+      expect(night.updatedAt, now);
+      expect(night.timeline, isEmpty);
+      expect((await nights.get(night.day)).valueOrNull, night);
+    });
+
+    test('scores on duration and regularity against the targets', () async {
+      final result = await add((
+        bed: DateTime(2026, 12, 3, 23, 30),
+        wake: DateTime(2026, 12, 4, 6, 45),
+      ));
+
+      // Duration: 435 of 480 minutes, zero at 240: 195 / 240 * 40 = 32.5.
+      // Regularity: bed 30 and wake 15 minutes off, mean 22.5, full at 15
+      // and zero at 120: 97.5 / 105 * 15 = 13.93. Partial: 46.43 / 55.
+      final score = result.valueOrNull!.score;
+      expect(score.partial, isTrue);
+      expect(score.duration, 32.5);
+      expect(score.regularity, closeTo(13.93, 0.01));
+      expect(score.efficiency, isNull);
+      expect(score.total, 84);
+    });
+
+    test('an afternoon nap stays on its own day', () async {
+      final result = await add((
+        bed: DateTime(2026, 12, 4, 13),
+        wake: DateTime(2026, 12, 4, 15),
+      ));
+
+      expect(result.valueOrNull!.day, DateTime.utc(2026, 12, 4));
+      expect(result.valueOrNull!.minutesAsleep, 120);
+    });
+
+    test(
+      'a night over the spring change is an hour shorter',
+      skip: euDst ? false : needsEuDst,
+      () async {
+        final result = await add((
+          bed: DateTime(2026, 3, 28, 23),
+          wake: DateTime(2026, 3, 29, 7),
+        ));
+
+        final night = result.valueOrNull!;
+        expect(night.day, DateTime.utc(2026, 3, 29));
+        expect(night.minutesAsleep, 420);
+        expect(night.endOffset - night.startOffset, const Duration(hours: 1));
+        expect(night.localStart, DateTime.utc(2026, 3, 28, 23));
+        expect(night.localEnd, DateTime.utc(2026, 3, 29, 7));
+        // Duration 30 of 40 and regularity 15 of 15: 45 / 55.
+        expect(night.score.total, 82);
+      },
+    );
+
+    test(
+      'a night over the autumn change is an hour longer',
+      skip: euDst ? false : needsEuDst,
+      () async {
+        final result = await add((
+          bed: DateTime(2026, 10, 24, 23),
+          wake: DateTime(2026, 10, 25, 7),
+        ));
+
+        expect(result.valueOrNull!.minutesAsleep, 540);
+        expect(result.valueOrNull!.day, DateTime.utc(2026, 10, 25));
+      },
+    );
+
+    test('refuses a wake not after the bed', () async {
+      final same = await add((
+        bed: DateTime(2026, 12, 4, 7),
+        wake: DateTime(2026, 12, 4, 7),
+      ));
+      final before = await add((
+        bed: DateTime(2026, 12, 4, 7),
+        wake: DateTime(2026, 12, 4, 6),
+      ));
+
+      expect(invalid(same), NightInvalid.wakeNotAfterBed);
+      expect(invalid(before), NightInvalid.wakeNotAfterBed);
+    });
+
+    test('takes 16 hours and refuses more', () async {
+      final sixteen = await add((
+        bed: DateTime(2026, 12, 3, 15),
+        wake: DateTime(2026, 12, 4, 7),
+      ));
+      final longer = await add((
+        bed: DateTime(2026, 12, 2, 14, 59),
+        wake: DateTime(2026, 12, 3, 7),
+      ));
+
+      expect(sixteen.isOk, isTrue);
+      expect(invalid(longer), NightInvalid.tooLong);
+    });
+
+    test('refuses a wake in the future', () async {
+      final wake = now.toLocal().add(const Duration(minutes: 1));
+      final result = await add((
+        bed: wake.subtract(const Duration(hours: 2)),
+        wake: wake,
+      ));
+
+      expect(invalid(result), NightInvalid.inFuture);
+    });
+
+    test('refuses a second night on the same day', () async {
+      await add((
+        bed: DateTime(2026, 12, 3, 23),
+        wake: DateTime(2026, 12, 4, 7),
+      ));
+      final nap = await add((
+        bed: DateTime(2026, 12, 4, 13),
+        wake: DateTime(2026, 12, 4, 14),
+      ));
+
+      expect(invalid(nap), NightInvalid.dayTaken);
+    });
+
+    test('may add on a day whose night was deleted', () async {
+      await add((
+        bed: DateTime(2026, 12, 3, 23),
+        wake: DateTime(2026, 12, 4, 7),
+      ));
+      await DeleteNight(nights)(DateTime.utc(2026, 12, 4));
+
+      final again = await add((
+        bed: DateTime(2026, 12, 3, 22),
+        wake: DateTime(2026, 12, 4, 6),
+      ));
+
+      expect(again.isOk, isTrue);
+    });
+  });
+
+  group('EditManualNight', () {
+    final day = DateTime.utc(2026, 12, 4);
+
+    setUp(
+      () =>
+          add((bed: DateTime(2026, 12, 3, 23), wake: DateTime(2026, 12, 4, 7))),
+    );
+
+    test('gives the night new times on its day', () async {
+      final result = await edit((
+        day: day,
+        bed: DateTime(2026, 12, 4, 0, 30),
+        wake: DateTime(2026, 12, 4, 8),
+      ));
+
+      final night = result.valueOrNull!;
+      expect(night.day, day);
+      expect(night.minutesAsleep, 450);
+      expect(night.edited, isTrue);
+      expect((await nights.get(day)).valueOrNull, night);
+    });
+
+    test('moves the night to a free day and tombstones the old', () async {
+      final result = await edit((
+        day: day,
+        bed: DateTime(2026, 12, 2, 23),
+        wake: DateTime(2026, 12, 3, 7),
+      ));
+
+      expect(result.valueOrNull!.day, DateTime.utc(2026, 12, 3));
+      expect((await nights.get(day)).failureOrNull, isA<NotFoundFailure>());
+      expect(
+        (await nights.get(DateTime.utc(2026, 12, 3))).valueOrNull,
+        result.valueOrNull,
+      );
+      expect(await db.select(db.nights).get(), hasLength(2));
+    });
+
+    test('refuses a move onto a taken day and keeps both', () async {
+      await add((
+        bed: DateTime(2026, 12, 2, 23),
+        wake: DateTime(2026, 12, 3, 7),
+      ));
+
+      final result = await edit((
+        day: day,
+        bed: DateTime(2026, 12, 2, 22),
+        wake: DateTime(2026, 12, 3, 6),
+      ));
+
+      expect(invalid(result), NightInvalid.dayTaken);
+      expect((await nights.get(day)).valueOrNull!.edited, isFalse);
+      expect(
+        (await nights.get(DateTime.utc(2026, 12, 3))).valueOrNull!.localEnd,
+        DateTime.utc(2026, 12, 3, 7),
+      );
+    });
+
+    test('validates the new times', () async {
+      final result = await edit((
+        day: day,
+        bed: DateTime(2026, 12, 4, 8),
+        wake: DateTime(2026, 12, 4, 7),
+      ));
+
+      expect(invalid(result), NightInvalid.wakeNotAfterBed);
+    });
+
+    test('a missing day is NotFound', () async {
+      final result = await edit((
+        day: DateTime.utc(2026, 11, 1),
+        bed: DateTime(2026, 10, 31, 23),
+        wake: DateTime(2026, 11, 1, 7),
+      ));
+
+      expect(result.failureOrNull, isA<NotFoundFailure>());
+    });
+
+    test('refuses a night that was not entered by hand', () async {
+      final tracked = manualNight(DateTime.utc(2026, 11, 20));
+      await nights.save(
+        Night(
+          day: tracked.day,
+          start: tracked.start,
+          startOffset: tracked.startOffset,
+          end: tracked.end,
+          endOffset: tracked.endOffset,
+          source: NightSource.phone,
+          minutesAsleep: tracked.minutesAsleep,
+          score: tracked.score,
+          scoreVersion: tracked.scoreVersion,
+          updatedAt: tracked.updatedAt,
+        ),
+      );
+
+      final result = await edit((
+        day: tracked.day,
+        bed: DateTime(2026, 11, 19, 23),
+        wake: DateTime(2026, 11, 20, 7),
+      ));
+
+      expect(invalid(result), NightInvalid.notManual);
+    });
+  });
+
+  test('NightInvalid.of ignores other failures', () {
+    expect(NightInvalid.of(const NotFoundFailure()), isNull);
+    expect(NightInvalid.of(const ValidationFailure('other')), isNull);
+    expect(NightInvalid.of(NightInvalid.tooLong.failure), NightInvalid.tooLong);
+  });
+
+  test('WatchMonth and WatchMonths read the store', () async {
+    await add((bed: DateTime(2026, 12, 3, 23), wake: DateTime(2026, 12, 4, 7)));
+
+    expect(await WatchMonth(nights)(2026, 12).first, hasLength(1));
+    expect(await WatchMonths(nights)().first, [(year: 2026, month: 12)]);
+  });
+}
