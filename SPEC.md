@@ -44,6 +44,8 @@ Updated 2026-12-05. Keep this block and Open true with every change.
      next, on a branch from `feat/alarm-app`.
   6. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
+     Onboarding's haptics are still to be drawn and picked (Open › An
+     agent can do now).
   7. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
 - **Branches**: in the app, `feat/night-capture` ← `feat/tracked-night-code`
@@ -295,6 +297,12 @@ writing to the health store, older OS versions.
   (Feature notes › Sound events, Data model).
 - Feature 22's canvas: the location ask's vignette, the morning light
   line and day length in Insights (Feature notes › Sun times).
+- Onboarding's haptics, before feature 14 is built: a haptic map of the
+  flow drawn into `design/canvas/onboarding.html` and put to the owner
+  as a design pick (Feature notes › Onboarding). Today the app has only
+  `HapticFeedback.selectionClick` on wheels; patterns beyond Flutter's
+  presets (Core Haptics, Android's composed vibrations) are research,
+  and their player is a forge package.
 - The studio's published link (Design) belongs to an earlier Claude
   account: a session on another account publishes `design/studio.html`
   as its own artifact and replaces the link; canvases are published
@@ -817,6 +825,11 @@ manifest.
   first step leads to sign-in.
 - Sign-in comes before the paywall and cannot be skipped: Apple on iOS,
   with email and "I already have an account" in small text.
+- Haptics carry the flow's moments, sparingly and in time with what is
+  seen and heard: the films' key beats (the rings from the phone, Puff
+  waking in light sleep), a kind lighting up in the listening ring, an
+  orb landing in the sounds ring, wheel ticks, the plan when it is built.
+  Never on every tap; off with the system's haptics setting.
 - The whole flow is an animated scene with a calm music bed that starts
   on its own, plays even with the silent switch on, and has a mute
   button on every step.
