@@ -48,7 +48,11 @@ class _NightSetup extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            GnTopBar(title: 'Before you sleep', onLeading: context.pop),
+            GnTopBar(
+              title: 'Before you sleep',
+              onLeading: context.pop,
+              close: true,
+            ),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, box) => SingleChildScrollView(

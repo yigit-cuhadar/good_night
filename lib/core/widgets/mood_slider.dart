@@ -63,80 +63,87 @@ class MoodSlider extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final width = box.maxWidth;
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapUp: (d) => _pick(d.localPosition.dx, width),
-                    onHorizontalDragUpdate: (d) =>
-                        _pick(d.localPosition.dx, width),
-                    child: SizedBox(
-                      height: _knob,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            top: 11,
-                            height: 6,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: c.surfaceSunken,
-                                borderRadius: BorderRadius.circular(3),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            left: 0,
-                            top: 11,
-                            height: 6,
-                            width: width * fraction,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: c.accent,
-                                borderRadius: BorderRadius.circular(3),
-                              ),
-                            ),
-                          ),
-                          for (var i = 0; i < 5; i++)
+              // Its fixed height answers intrinsic queries, which a
+              // LayoutBuilder cannot (the check-in measures its column).
+              child: SizedBox(
+                height: _knob,
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final width = box.maxWidth;
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapUp: (d) => _pick(d.localPosition.dx, width),
+                      onHorizontalDragUpdate: (d) =>
+                          _pick(d.localPosition.dx, width),
+                      child: SizedBox(
+                        height: _knob,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
                             Positioned(
-                              left: width * i / 4 - 3,
+                              left: 0,
+                              right: 0,
                               top: 11,
+                              height: 6,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: c.surfaceSunken,
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              left: 0,
+                              top: 11,
+                              height: 6,
+                              width: width * fraction,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: c.accent,
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              ),
+                            ),
+                            for (var i = 0; i < 5; i++)
+                              Positioned(
+                                left: width * i / 4 - 3,
+                                top: 11,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: i < value
+                                        ? c.onAccent
+                                        : c.lineStrong,
+                                  ),
+                                  child: const SizedBox.square(dimension: 6),
+                                ),
+                              ),
+                            AnimatedPositioned(
+                              duration: GnMotion.quick,
+                              curve: Curves.easeOut,
+                              left: width * fraction - _knob / 2,
+                              top: 0,
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: i < value ? c.onAccent : c.lineStrong,
+                                  color: c.ink,
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x80080418),
+                                      blurRadius: 8,
+                                      offset: Offset(0, 2),
+                                    ),
+                                  ],
                                 ),
-                                child: const SizedBox.square(dimension: 6),
+                                child: const SizedBox.square(dimension: _knob),
                               ),
                             ),
-                          AnimatedPositioned(
-                            duration: GnMotion.quick,
-                            curve: Curves.easeOut,
-                            left: width * fraction - _knob / 2,
-                            top: 0,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: c.ink,
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Color(0x80080418),
-                                    blurRadius: 8,
-                                    offset: Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: const SizedBox.square(dimension: _knob),
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
             Row(

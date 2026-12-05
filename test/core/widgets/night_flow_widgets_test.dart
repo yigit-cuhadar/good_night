@@ -63,6 +63,18 @@ void main() {
   });
 
   group('MoodSlider', () {
+    testWidgets('lays out where its height is measured first', (tester) async {
+      await tester.pumpWidget(
+        gnHarness(
+          IntrinsicHeight(
+            child: MoodSlider(value: MoodSlider.start, onChanged: (_) {}),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Okay'), findsOneWidget);
+    });
+
     testWidgets('a tap jumps to the nearest stop, a drag snaps', (
       tester,
     ) async {

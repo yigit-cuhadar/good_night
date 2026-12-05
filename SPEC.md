@@ -242,14 +242,14 @@ writing to the health store, older OS versions.
 ### An agent can do now
 
 - Copy that says a night or its sound stays on the phone (the consent
-  vignette, the microphone ask; How we measure is done) is taken out, the owner's
-  call: the app does not advertise what it sends. The consent text still
+  vignette and the microphone ask in onboarding; How we measure and the
+  iOS microphone text are done) is taken out, the owner's call: the app does not advertise what it sends. The consent text still
   names the training store in one line, since consent must be informed;
   the privacy policy says the rest. Redraw those lines on the canvas and
   in the studio.
 - Feature 4's review fixes and, after the owner's overnight check, its
-  forge tag and app PR. Capture cannot be checked on the simulator: it
-  runs on the owner's iPhone.
+  forge tag and app PR. The simulator runs capture without an
+  accelerometer, so a real night is checked on the owner's iPhone.
 - Verify what is marked research before relying on it (Feature notes).
 
 ### Waits on the owner

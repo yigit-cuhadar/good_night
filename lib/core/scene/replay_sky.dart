@@ -252,9 +252,8 @@ class _Words extends StatelessWidget {
     final step = t < 1.03 ? 0 : math.min(8, 1 + ((t - 1.03) / .81).floor());
     final minutes = wake.difference(bed).inMinutes;
     var at = bed.add(Duration(minutes: minutes * step ~/ 8));
-    if (step > 0 && step < 8) {
-      at = at.subtract(Duration(minutes: at.minute % 5));
-    }
+    final rounded = at.subtract(Duration(minutes: at.minute % 5));
+    if (step > 0 && step < 8 && !rounded.isBefore(bed)) at = rounded;
     return gnFormatTime(TimeOfDay.fromDateTime(at), use24h: use24h);
   }
 
