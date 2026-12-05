@@ -150,11 +150,10 @@ class _GnWheelColumnState extends State<GnWheelColumn> {
       if (diff > widget.count / 2) diff -= widget.count;
     }
     _moving = true;
-    final duration = GnMotion.reduced(context) ? Duration.zero : GnMotion.quick;
     _controller
         .animateToItem(
           current + diff,
-          duration: duration,
+          duration: GnMotion.quick,
           curve: Curves.easeOut,
         )
         .whenComplete(() => _moving = false);
@@ -182,7 +181,6 @@ class _GnWheelColumnState extends State<GnWheelColumn> {
 
   void _step(int by) {
     final to = _controller.selectedItem + by;
-    if (GnMotion.reduced(context)) return _controller.jumpToItem(to);
     _controller.animateToItem(
       to,
       duration: GnMotion.quick,

@@ -416,17 +416,11 @@ void main() {
     });
   });
 
-  testWidgets(
-    'GnCard.loading shows bars and stands still under Reduce Motion',
-    (tester) async {
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(disableAnimations: true),
-          child: _app(const SizedBox(width: 300, child: GnCard.loading())),
-        ),
-      );
-      expect(find.byType(GnSkeletonBar), findsNWidgets(3));
-      expect(find.byType(ShaderMask), findsNothing);
-    },
-  );
+  testWidgets('GnCard.loading shows bars under a moving sheen', (tester) async {
+    await tester.pumpWidget(
+      _app(const SizedBox(width: 300, child: GnCard.loading())),
+    );
+    expect(find.byType(GnSkeletonBar), findsNWidgets(3));
+    expect(find.byType(ShaderMask), findsOneWidget);
+  });
 }

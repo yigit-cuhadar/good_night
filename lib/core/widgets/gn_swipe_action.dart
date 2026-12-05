@@ -47,11 +47,7 @@ class _GnSwipeActionState extends State<GnSwipeAction>
 
   void _settle(bool open) {
     final target = open ? 1.0 : 0.0;
-    if (GnMotion.reduced(context)) {
-      _open.value = target;
-    } else {
-      _open.animateTo(target, curve: Curves.easeOut);
-    }
+    _open.animateTo(target, curve: Curves.easeOut);
   }
 
   void _drag(DragUpdateDetails details) =>

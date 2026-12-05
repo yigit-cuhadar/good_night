@@ -26,7 +26,6 @@ class GnChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
-    final duration = GnMotion.reduced(context) ? Duration.zero : GnMotion.quick;
     return Semantics(
       button: true,
       enabled: onTap != null,
@@ -41,7 +40,7 @@ class GnChoice extends StatelessWidget {
         child: Opacity(
           opacity: onTap == null ? .45 : 1,
           child: AnimatedContainer(
-            duration: duration,
+            duration: GnMotion.quick,
             constraints: const BoxConstraints(minHeight: 52),
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
@@ -72,7 +71,7 @@ class GnChoice extends StatelessWidget {
                     style: GnType.body.copyWith(color: gn.ink),
                   ),
                 ),
-                _Mark(picked: picked, multi: multi, duration: duration),
+                _Mark(picked: picked, multi: multi),
               ],
             ),
           ),
@@ -83,21 +82,16 @@ class GnChoice extends StatelessWidget {
 }
 
 class _Mark extends StatelessWidget {
-  const _Mark({
-    required this.picked,
-    required this.multi,
-    required this.duration,
-  });
+  const _Mark({required this.picked, required this.multi});
 
   final bool picked;
   final bool multi;
-  final Duration duration;
 
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
     return AnimatedContainer(
-      duration: duration,
+      duration: GnMotion.quick,
       width: 24,
       height: 24,
       alignment: Alignment.center,
