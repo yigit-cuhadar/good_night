@@ -406,6 +406,17 @@ become test fixtures.
 - Editing a tracked night trims its start or end and recomputes it from
   the kept epochs. The owner's edit wins over any later import.
 - Deleting a night deletes its epochs, events, clips and vitals.
+- A manual night is entered as its wake day and its bed and wake clock
+  times (defaults: today and the sleep targets). A bed time from noon on
+  is on the evening before the wake day, an earlier one on the wake day
+  itself, so a bed after that morning's wake is refused. A night lasts at
+  most 16 hours and cannot end in the future; the sheet shows these as
+  the fields change, and the use cases check again on save.
+- Only a manual night is edited or deleted from the Journal; a new wake
+  day moves it there if that day is free. Deleting asks once, in a
+  dialog, and cannot be undone.
+- A Journal month's averages are its nights' mean score and mean time
+  asleep, rounded.
 
 ### Tracked night
 
