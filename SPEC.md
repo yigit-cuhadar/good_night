@@ -454,6 +454,9 @@ become test fixtures.
 - Ending the night (the alarm's stop, or hold to end) runs the analysis,
   then Morning check-in, then Night report. A session under 20 minutes
   offers to discard itself.
+- A report's first open replays its night in about 8 seconds (the moon's
+  arc, stages drawn in time, sounds at their times, the score filling);
+  a tap skips it, and Reduce Motion opens the report at once.
 - Night report names its source and marks phone stages as estimated, with
   a way to "How we measure", a sheet on movement, sound and not being a
   diagnosis.
@@ -478,6 +481,11 @@ become test fixtures.
   the app listens to the session's epochs and rings now. If the app is
   gone, the fallback still rings. Research: rescheduling an AlarmKit alarm
   to now from the background is untried.
+- The set time is asked as the latest wake ("Wake up by 07:00") and
+  shown with its window ("between 06:30 and 07:00, at your lightest
+  moment"), so an early ring reads as the deadline kept, not sleep lost.
+  The sleep goal counts to the window's start: the target bed time and
+  the bedtime reminder move earlier by the window, so the goal is kept.
 - Windows of 10, 20, 30 or 45 minutes, 30 by default. A wearable-only
   night has no smart wake: the health store delivers stages after the
   night. A low-signal phone night still uses the window.
@@ -536,8 +544,9 @@ manifest.
   of many one-shots at random intervals, volumes and pans, never the same
   one twice running.
 - Layers in v1: light rain, heavy rain, wind, thunder (scatter, at least
-  twelve), fireplace, ocean, stream, night forest, owl (scatter), fan, and
-  white, pink and brown noise. Themes: Rainy cabin, Storm, Fireside,
+  twelve), fireplace, ocean, stream, night forest, owl (scatter), fan,
+  white, pink and brown noise, and melodic loops: a soft piano, an ambient
+  pad and a kalimba. Themes: Rainy cabin, Storm, Fireside,
   Forest night, Ocean, Noise. Each theme has its scene.
 - The timer (15, 30, 45, 60 minutes, or all night) ends in a 30-second
   fade. Playback continues with the phone locked.
@@ -585,6 +594,8 @@ manifest.
   bathroom breaks, caffeine, alcohol) puts the picked tags first in Night
   setup and their factors first in Insights; a partner, child or pet lets
   the report say a sound may not be the user's.
+- The opening, the measuring tour and smart wake are short films that
+  advance by themselves and skip on a tap; Reduce Motion shows one still.
 - Building the plan is a short animation while the targets and the smart
   window are really computed; it never waits for show.
 - Sex (female, male, not said) and age (a wheel, or not said; kept as
@@ -610,6 +621,10 @@ manifest.
   foreground it is checked on the phone first.
 - A sounds step lets the person build a mix by touching layers in the
   scene; the same interaction is the Sounds tab's main page.
+- The music bed is a mix of layers (the ambient pad, light rain, night
+  forest). On the sounds step its layers are already in the ring, so the
+  user sees what has been playing; a change is heard at once, plays on for
+  the rest of onboarding and is saved as the first mix.
 
 ### Paywall
 
