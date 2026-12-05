@@ -56,11 +56,11 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
     final status = await _capture.status();
     return CaptureSession(
       running: status.running,
+      finishing: status.finishing,
       startedAt: status.startedAt,
       epochs: status.epochs,
       lastWrite: status.lastWrite,
-      events: status.events,
-      clips: status.clips,
+      sounds: status.sounds,
       paused: status.paused,
     );
   });
@@ -76,12 +76,18 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
     await for (final entry in folder.list()) {
       if (entry is! File || !entry.path.endsWith('.jsonl')) continue;
       final bytes = await entry.readAsBytes();
+      final lines = const LineSplitter()
+          .convert(utf8.decode(bytes, allowMalformed: true))
+          .map(_json)
+          .nonNulls
+          .toList();
       logs.add(
         NightLogFile(
           path: entry.path,
           name: entry.uri.pathSegments.last,
           bytes: bytes.length,
-          end: _end(utf8.decode(bytes, allowMalformed: true)),
+          end: _end(lines),
+          sounds: _sounds(lines),
         ),
       );
     }
@@ -89,25 +95,37 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
     return logs..sort((a, b) => b.name.compareTo(a.name));
   });
 
-  /// The `end` line is always the last whole one.
-  static NightLogEnd _end(String text) {
-    final lines = const LineSplitter().convert(text);
-    for (final line in lines.reversed) {
-      if (line.trim().isEmpty) continue;
-      try {
-        final json = jsonDecode(line);
-        if (json is! Map || json['type'] != 'end') return NightLogEnd.open;
-        return switch (json['reason']) {
-          'stopped' => NightLogEnd.stopped,
-          'limit' => NightLogEnd.limit,
-          'interrupted' => NightLogEnd.interrupted,
-          _ => NightLogEnd.open,
-        };
-      } on FormatException {
-        return NightLogEnd.open;
-      }
+  static Map<String, Object?>? _json(String line) {
+    try {
+      final json = jsonDecode(line);
+      return json is Map<String, Object?> ? json : null;
+    } on FormatException {
+      return null;
     }
-    return NightLogEnd.open;
+  }
+
+  static NightLogEnd _end(List<Map<String, Object?>> lines) {
+    final end = lines.where((line) => line['type'] == 'end').firstOrNull;
+    return switch (end?['reason']) {
+      'stopped' => NightLogEnd.stopped,
+      'limit' => NightLogEnd.limit,
+      'interrupted' => NightLogEnd.interrupted,
+      _ => NightLogEnd.open,
+    };
+  }
+
+  static SoundCounts _sounds(List<Map<String, Object?>> lines) {
+    final kinds = [
+      for (final line in lines)
+        if (line['type'] == 'event') line['kind'],
+    ];
+    int count(String kind) => kinds.where((k) => k == kind).length;
+    return SoundCounts(
+      snoring: count('snoring'),
+      cough: count('cough'),
+      speech: count('speech'),
+      noise: count('noise'),
+    );
   }
 
   @override

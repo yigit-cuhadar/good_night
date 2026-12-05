@@ -72,11 +72,11 @@ void main() {
     when(() => capture.status()).thenAnswer(
       (_) async => CaptureStatus(
         running: true,
+        finishing: true,
         startedAt: at,
         epochs: 4,
         lastWrite: at,
-        events: 1,
-        clips: 1,
+        sounds: 3,
         paused: true,
       ),
     );
@@ -84,11 +84,11 @@ void main() {
       (await repository.session()).valueOrNull,
       CaptureSession(
         running: true,
+        finishing: true,
         startedAt: at,
         epochs: 4,
         lastWrite: at,
-        events: 1,
-        clips: 1,
+        sounds: 3,
         paused: true,
       ),
     );
@@ -120,6 +120,27 @@ void main() {
         ('night-20261201-230000.jsonl', NightLogEnd.stopped),
       ]);
       expect(logs.last.bytes, (start + end('stopped')).length);
+    });
+
+    test('counts the event lines by kind', () async {
+      String event(String kind) => '{"type":"event","kind":"$kind"}\n';
+      await write(
+        'night-20261201-230000.jsonl',
+        start +
+            event('snoring') +
+            event('noise') +
+            event('snoring') +
+            event('speech') +
+            event('noise') +
+            event('noise') +
+            end('stopped'),
+      );
+      final log = (await repository.logs()).valueOrNull!.single;
+      expect(
+        log.sounds,
+        const SoundCounts(snoring: 2, cough: 0, speech: 1, noise: 3),
+      );
+      expect(log.end, NightLogEnd.stopped);
     });
 
     test('no folder yet is no logs', () async {

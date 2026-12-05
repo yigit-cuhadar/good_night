@@ -179,6 +179,41 @@ void main() {
     verify: (_) => verify(() => repository.export(log)).called(1),
   );
 
+  test('the newest log gives the sound counts', () {
+    const counts = SoundCounts(snoring: 3, noise: 1);
+    const newest = NightLogFile(
+      path: '/n/b.jsonl',
+      name: 'b.jsonl',
+      bytes: 10,
+      end: NightLogEnd.stopped,
+      sounds: counts,
+    );
+    expect(const CaptureDebugState().lastSounds, isNull);
+    expect(const CaptureDebugState(logs: [newest, log]).lastSounds, counts);
+  });
+
+  blocTest<CaptureDebugCubit, CaptureDebugState>(
+    'refresh shows a stopped night finishing',
+    setUp: () => when(() => repository.session()).thenAnswer(
+      (_) async => Ok(
+        CaptureSession(running: false, finishing: true, startedAt: startedAt),
+      ),
+    ),
+    build: build,
+    seed: () => CaptureDebugState(session: running),
+    act: (cubit) => cubit.refresh(),
+    expect: () => [
+      CaptureDebugState(
+        session: CaptureSession(
+          running: false,
+          finishing: true,
+          startedAt: startedAt,
+        ),
+        logs: const [log],
+      ),
+    ],
+  );
+
   group('the periodic refresh', () {
     const every = Duration(milliseconds: 20);
 
@@ -206,6 +241,20 @@ void main() {
       clearInteractions(repository);
       await Future<void>.delayed(every * 5);
       verifyNever(() => repository.session());
+      await cubit.close();
+    });
+
+    test('goes on while the night is finishing', () async {
+      when(() => repository.session()).thenAnswer(
+        (_) async => Ok(
+          CaptureSession(running: false, finishing: true, startedAt: startedAt),
+        ),
+      );
+      final cubit = build(refreshEvery: every);
+      await cubit.load();
+      clearInteractions(repository);
+      await Future<void>.delayed(every * 5);
+      verify(() => repository.session()).called(greaterThanOrEqualTo(2));
       await cubit.close();
     });
 

@@ -83,19 +83,47 @@ class _CaptureDebugView extends StatelessWidget {
                       const SizedBox(height: GnSpace.sm),
                       _SessionCard(state.session),
                       const SizedBox(height: GnSpace.sm),
-                      GnButton(
-                        label: state.session.running ? 'Stop' : 'Start',
-                        kind: state.session.running
-                            ? GnButtonKind.secondary
-                            : GnButtonKind.primary,
-                        fullWidth: true,
-                        busy: state.busy,
-                        onPressed: state.busy
-                            ? null
-                            : state.session.running
-                            ? cubit.stop
-                            : cubit.start,
-                      ),
+                      if (state.session.finishing)
+                        // Classifying the night's sounds; Start waits.
+                        const GnButton(
+                          label: 'Finishing…',
+                          kind: GnButtonKind.secondary,
+                          fullWidth: true,
+                          onPressed: null,
+                        )
+                      else
+                        GnButton(
+                          label: state.session.running ? 'Stop' : 'Start',
+                          kind: state.session.running
+                              ? GnButtonKind.secondary
+                              : GnButtonKind.primary,
+                          fullWidth: true,
+                          busy: state.busy,
+                          onPressed: state.busy
+                              ? null
+                              : state.session.running
+                              ? cubit.stop
+                              : cubit.start,
+                        ),
+                      if (state.lastSounds case final sounds?) ...[
+                        const SizedBox(height: GnSpace.md),
+                        const GnSectionLabel('Sound events, newest log'),
+                        const SizedBox(height: GnSpace.sm),
+                        GnListCard(
+                          children: [
+                            GnListRow(
+                              title: 'Snoring',
+                              value: '${sounds.snoring}',
+                            ),
+                            GnListRow(title: 'Cough', value: '${sounds.cough}'),
+                            GnListRow(
+                              title: 'Speech',
+                              value: '${sounds.speech}',
+                            ),
+                            GnListRow(title: 'Noise', value: '${sounds.noise}'),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: GnSpace.md),
                       const GnSectionLabel('Logs'),
                       const SizedBox(height: GnSpace.sm),
@@ -178,7 +206,9 @@ class _SessionCard extends StatelessWidget {
     children: [
       GnListRow(
         title: 'State',
-        value: !session.running
+        value: session.finishing
+            ? 'Finishing'
+            : !session.running
             ? 'Not running'
             : session.paused
             ? 'Paused'
@@ -191,8 +221,7 @@ class _SessionCard extends StatelessWidget {
           title: 'Last write',
           value: session.lastWrite == null ? '—' : _time(session.lastWrite!),
         ),
-        GnListRow(title: 'Events', value: '${session.events}'),
-        GnListRow(title: 'Clips', value: '${session.clips}'),
+        GnListRow(title: 'Sounds cut', value: '${session.sounds}'),
       ],
     ],
   );

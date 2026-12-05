@@ -44,6 +44,9 @@ class CaptureDebugState extends Equatable {
     failure: failure ?? this.failure,
   );
 
+  /// The newest log's sound events, when there is a log.
+  SoundCounts? get lastSounds => logs.firstOrNull?.sounds;
+
   @override
   List<Object?> get props => [
     microphone,
@@ -55,8 +58,8 @@ class CaptureDebugState extends Equatable {
   ];
 }
 
-/// Drives the capture debug page. While it lives, a running session and
-/// the logs are refreshed every five seconds.
+/// Drives the capture debug page. While it lives, a session running or
+/// finishing and the logs are refreshed every five seconds.
 class CaptureDebugCubit extends Cubit<CaptureDebugState> {
   CaptureDebugCubit({
     required this._getMicrophoneAccess,
@@ -83,7 +86,8 @@ class CaptureDebugCubit extends Cubit<CaptureDebugState> {
 
   Future<void> load() async {
     _ticker ??= Timer.periodic(_refreshEvery, (_) {
-      if (state.session.running) unawaited(refresh());
+      final session = state.session;
+      if (session.running || session.finishing) unawaited(refresh());
     });
     final microphone = await _getMicrophoneAccess();
     final classifier = await _checkClassifier();
@@ -125,6 +129,8 @@ class CaptureDebugCubit extends Cubit<CaptureDebugState> {
 
   Future<void> start() => _run(_startCapture.call);
 
+  /// Completes once the night is complete, which may take minutes: the
+  /// refresh shows it finishing meanwhile.
   Future<void> stop() => _run(_stopCapture.call);
 
   Future<void> _run(Future<Result<void>> Function() action) async {
