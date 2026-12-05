@@ -253,6 +253,39 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
       'CHECK ("low_signal" IN (0, 1))',
     ),
   );
+  static const VerificationMeta _moodMeta = const VerificationMeta('mood');
+  @override
+  late final GeneratedColumn<int> mood = GeneratedColumn<int>(
+    'mood',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reportSeenMeta = const VerificationMeta(
+    'reportSeen',
+  );
+  @override
+  late final GeneratedColumn<bool> reportSeen = GeneratedColumn<bool>(
+    'report_seen',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("report_seen" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -303,6 +336,9 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     edited,
     interrupted,
     lowSignal,
+    mood,
+    note,
+    reportSeen,
     updatedAt,
     deleted,
   ];
@@ -496,6 +532,24 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     } else if (isInserting) {
       context.missing(_lowSignalMeta);
     }
+    if (data.containsKey('mood')) {
+      context.handle(
+        _moodMeta,
+        mood.isAcceptableOrUnknown(data['mood']!, _moodMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('report_seen')) {
+      context.handle(
+        _reportSeenMeta,
+        reportSeen.isAcceptableOrUnknown(data['report_seen']!, _reportSeenMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -609,6 +663,18 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
         DriftSqlType.bool,
         data['${effectivePrefix}low_signal'],
       )!,
+      mood: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}mood'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      reportSeen: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}report_seen'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -660,6 +726,13 @@ class NightRow extends DataClass implements Insertable<NightRow> {
   final bool edited;
   final bool interrupted;
   final bool lowSignal;
+
+  /// The check-in: 1-5 and a note.
+  final int? mood;
+  final String? note;
+
+  /// Device only: the report replayed its night once.
+  final bool reportSeen;
   final DateTime updatedAt;
   final bool deleted;
   const NightRow({
@@ -685,6 +758,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     required this.edited,
     required this.interrupted,
     required this.lowSignal,
+    this.mood,
+    this.note,
+    required this.reportSeen,
     required this.updatedAt,
     required this.deleted,
   });
@@ -731,6 +807,13 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     map['edited'] = Variable<bool>(edited);
     map['interrupted'] = Variable<bool>(interrupted);
     map['low_signal'] = Variable<bool>(lowSignal);
+    if (!nullToAbsent || mood != null) {
+      map['mood'] = Variable<int>(mood);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['report_seen'] = Variable<bool>(reportSeen);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     map['deleted'] = Variable<bool>(deleted);
     return map;
@@ -774,6 +857,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       edited: Value(edited),
       interrupted: Value(interrupted),
       lowSignal: Value(lowSignal),
+      mood: mood == null && nullToAbsent ? const Value.absent() : Value(mood),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      reportSeen: Value(reportSeen),
       updatedAt: Value(updatedAt),
       deleted: Value(deleted),
     );
@@ -811,6 +897,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       edited: serializer.fromJson<bool>(json['edited']),
       interrupted: serializer.fromJson<bool>(json['interrupted']),
       lowSignal: serializer.fromJson<bool>(json['lowSignal']),
+      mood: serializer.fromJson<int?>(json['mood']),
+      note: serializer.fromJson<String?>(json['note']),
+      reportSeen: serializer.fromJson<bool>(json['reportSeen']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deleted: serializer.fromJson<bool>(json['deleted']),
     );
@@ -843,6 +932,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       'edited': serializer.toJson<bool>(edited),
       'interrupted': serializer.toJson<bool>(interrupted),
       'lowSignal': serializer.toJson<bool>(lowSignal),
+      'mood': serializer.toJson<int?>(mood),
+      'note': serializer.toJson<String?>(note),
+      'reportSeen': serializer.toJson<bool>(reportSeen),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deleted': serializer.toJson<bool>(deleted),
     };
@@ -871,6 +963,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     bool? edited,
     bool? interrupted,
     bool? lowSignal,
+    Value<int?> mood = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    bool? reportSeen,
     DateTime? updatedAt,
     bool? deleted,
   }) => NightRow(
@@ -898,6 +993,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     edited: edited ?? this.edited,
     interrupted: interrupted ?? this.interrupted,
     lowSignal: lowSignal ?? this.lowSignal,
+    mood: mood.present ? mood.value : this.mood,
+    note: note.present ? note.value : this.note,
+    reportSeen: reportSeen ?? this.reportSeen,
     updatedAt: updatedAt ?? this.updatedAt,
     deleted: deleted ?? this.deleted,
   );
@@ -949,6 +1047,11 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           ? data.interrupted.value
           : this.interrupted,
       lowSignal: data.lowSignal.present ? data.lowSignal.value : this.lowSignal,
+      mood: data.mood.present ? data.mood.value : this.mood,
+      note: data.note.present ? data.note.value : this.note,
+      reportSeen: data.reportSeen.present
+          ? data.reportSeen.value
+          : this.reportSeen,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
     );
@@ -979,6 +1082,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           ..write('edited: $edited, ')
           ..write('interrupted: $interrupted, ')
           ..write('lowSignal: $lowSignal, ')
+          ..write('mood: $mood, ')
+          ..write('note: $note, ')
+          ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted')
           ..write(')'))
@@ -1009,6 +1115,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     edited,
     interrupted,
     lowSignal,
+    mood,
+    note,
+    reportSeen,
     updatedAt,
     deleted,
   ]);
@@ -1038,6 +1147,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           other.edited == this.edited &&
           other.interrupted == this.interrupted &&
           other.lowSignal == this.lowSignal &&
+          other.mood == this.mood &&
+          other.note == this.note &&
+          other.reportSeen == this.reportSeen &&
           other.updatedAt == this.updatedAt &&
           other.deleted == this.deleted);
 }
@@ -1065,6 +1177,9 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
   final Value<bool> edited;
   final Value<bool> interrupted;
   final Value<bool> lowSignal;
+  final Value<int?> mood;
+  final Value<String?> note;
+  final Value<bool> reportSeen;
   final Value<DateTime> updatedAt;
   final Value<bool> deleted;
   final Value<int> rowid;
@@ -1091,6 +1206,9 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     this.edited = const Value.absent(),
     this.interrupted = const Value.absent(),
     this.lowSignal = const Value.absent(),
+    this.mood = const Value.absent(),
+    this.note = const Value.absent(),
+    this.reportSeen = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deleted = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1118,6 +1236,9 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     required bool edited,
     required bool interrupted,
     required bool lowSignal,
+    this.mood = const Value.absent(),
+    this.note = const Value.absent(),
+    this.reportSeen = const Value.absent(),
     required DateTime updatedAt,
     this.deleted = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1160,6 +1281,9 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Expression<bool>? edited,
     Expression<bool>? interrupted,
     Expression<bool>? lowSignal,
+    Expression<int>? mood,
+    Expression<String>? note,
+    Expression<bool>? reportSeen,
     Expression<DateTime>? updatedAt,
     Expression<bool>? deleted,
     Expression<int>? rowid,
@@ -1188,6 +1312,9 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       if (edited != null) 'edited': edited,
       if (interrupted != null) 'interrupted': interrupted,
       if (lowSignal != null) 'low_signal': lowSignal,
+      if (mood != null) 'mood': mood,
+      if (note != null) 'note': note,
+      if (reportSeen != null) 'report_seen': reportSeen,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deleted != null) 'deleted': deleted,
       if (rowid != null) 'rowid': rowid,
@@ -1217,6 +1344,9 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Value<bool>? edited,
     Value<bool>? interrupted,
     Value<bool>? lowSignal,
+    Value<int?>? mood,
+    Value<String?>? note,
+    Value<bool>? reportSeen,
     Value<DateTime>? updatedAt,
     Value<bool>? deleted,
     Value<int>? rowid,
@@ -1245,6 +1375,9 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       edited: edited ?? this.edited,
       interrupted: interrupted ?? this.interrupted,
       lowSignal: lowSignal ?? this.lowSignal,
+      mood: mood ?? this.mood,
+      note: note ?? this.note,
+      reportSeen: reportSeen ?? this.reportSeen,
       updatedAt: updatedAt ?? this.updatedAt,
       deleted: deleted ?? this.deleted,
       rowid: rowid ?? this.rowid,
@@ -1324,6 +1457,15 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     if (lowSignal.present) {
       map['low_signal'] = Variable<bool>(lowSignal.value);
     }
+    if (mood.present) {
+      map['mood'] = Variable<int>(mood.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (reportSeen.present) {
+      map['report_seen'] = Variable<bool>(reportSeen.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -1361,6 +1503,9 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
           ..write('edited: $edited, ')
           ..write('interrupted: $interrupted, ')
           ..write('lowSignal: $lowSignal, ')
+          ..write('mood: $mood, ')
+          ..write('note: $note, ')
+          ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted, ')
           ..write('rowid: $rowid')
@@ -1406,6 +1551,9 @@ typedef $$NightsTableCreateCompanionBuilder = NightsCompanion Function({
   required bool edited,
   required bool interrupted,
   required bool lowSignal,
+  Value<int?> mood,
+  Value<String?> note,
+  Value<bool> reportSeen,
   required DateTime updatedAt,
   Value<bool> deleted,
   Value<int> rowid,
@@ -1433,6 +1581,9 @@ typedef $$NightsTableUpdateCompanionBuilder = NightsCompanion Function({
   Value<bool> edited,
   Value<bool> interrupted,
   Value<bool> lowSignal,
+  Value<int?> mood,
+  Value<String?> note,
+  Value<bool> reportSeen,
   Value<DateTime> updatedAt,
   Value<bool> deleted,
   Value<int> rowid,
@@ -1555,6 +1706,21 @@ class $$NightsTableFilterComposer
 
   ColumnFilters<bool> get lowSignal => $composableBuilder(
     column: $table.lowSignal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get mood => $composableBuilder(
+    column: $table.mood,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reportSeen => $composableBuilder(
+    column: $table.reportSeen,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1688,6 +1854,21 @@ class $$NightsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get mood => $composableBuilder(
+    column: $table.mood,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get reportSeen => $composableBuilder(
+    column: $table.reportSeen,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -1798,6 +1979,17 @@ class $$NightsTableAnnotationComposer
   GeneratedColumn<bool> get lowSignal =>
       $composableBuilder(column: $table.lowSignal, builder: (column) => column);
 
+  GeneratedColumn<int> get mood =>
+      $composableBuilder(column: $table.mood, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<bool> get reportSeen => $composableBuilder(
+    column: $table.reportSeen,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
@@ -1855,6 +2047,9 @@ class $$NightsTableTableManager
                 Value<bool> edited = const Value.absent(),
                 Value<bool> interrupted = const Value.absent(),
                 Value<bool> lowSignal = const Value.absent(),
+                Value<int?> mood = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<bool> reportSeen = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -1881,6 +2076,9 @@ class $$NightsTableTableManager
                 edited: edited,
                 interrupted: interrupted,
                 lowSignal: lowSignal,
+                mood: mood,
+                note: note,
+                reportSeen: reportSeen,
                 updatedAt: updatedAt,
                 deleted: deleted,
                 rowid: rowid,
@@ -1909,6 +2107,9 @@ class $$NightsTableTableManager
                 required bool edited,
                 required bool interrupted,
                 required bool lowSignal,
+                Value<int?> mood = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<bool> reportSeen = const Value.absent(),
                 required DateTime updatedAt,
                 Value<bool> deleted = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -1935,6 +2136,9 @@ class $$NightsTableTableManager
                 edited: edited,
                 interrupted: interrupted,
                 lowSignal: lowSignal,
+                mood: mood,
+                note: note,
+                reportSeen: reportSeen,
                 updatedAt: updatedAt,
                 deleted: deleted,
                 rowid: rowid,

@@ -6,6 +6,7 @@ class CaptureSession extends Equatable {
     required this.running,
     this.finishing = false,
     this.startedAt,
+    this.logPath,
     this.epochs = 0,
     this.lastWrite,
     this.sounds = 0,
@@ -20,6 +21,9 @@ class CaptureSession extends Equatable {
   /// or a night recovery ends); no new night starts.
   final bool finishing;
   final DateTime? startedAt;
+
+  /// The session's night log.
+  final String? logPath;
 
   /// 30-second epochs written to the log.
   final int epochs;
@@ -36,6 +40,7 @@ class CaptureSession extends Equatable {
     running,
     finishing,
     startedAt,
+    logPath,
     epochs,
     lastWrite,
     sounds,

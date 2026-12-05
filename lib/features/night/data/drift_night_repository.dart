@@ -41,6 +41,14 @@ class DriftNightRepository implements NightRepository {
   }
 
   @override
+  Stream<List<Night>> watchSince(DateTime day) {
+    final query = _db.select(_db.nights)
+      ..where((n) => n.deleted.not() & n.day.isBiggerOrEqualValue(_key(day)))
+      ..orderBy([(n) => OrderingTerm.desc(n.day)]);
+    return query.watch().map((rows) => rows.map(_toNight).toList());
+  }
+
+  @override
   Future<Result<Night>> get(DateTime day) => guard(() async {
     final row =
         await (_db.select(_db.nights)
@@ -113,6 +121,9 @@ class DriftNightRepository implements NightRepository {
     edited: night.edited,
     interrupted: night.interrupted,
     lowSignal: night.lowSignal,
+    mood: Value(night.mood),
+    note: Value(night.note),
+    reportSeen: Value(night.reportSeen),
     updatedAt: night.updatedAt,
     deleted: const Value(false),
   );
@@ -156,6 +167,9 @@ class DriftNightRepository implements NightRepository {
       edited: row.edited,
       interrupted: row.interrupted,
       lowSignal: row.lowSignal,
+      mood: row.mood,
+      note: row.note,
+      reportSeen: row.reportSeen,
       updatedAt: row.updatedAt,
     );
   }

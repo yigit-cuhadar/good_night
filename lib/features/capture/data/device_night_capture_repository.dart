@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_night_capture/forge_night_capture.dart';
+import 'package:forge_sleep/forge_sleep.dart';
 
 import '../domain/capture_entities.dart';
 import '../domain/night_capture_repository.dart';
@@ -63,6 +64,7 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
       running: status.running,
       finishing: status.finishing || _recovering != null,
       startedAt: status.startedAt,
+      logPath: status.logPath,
       epochs: status.epochs,
       lastWrite: status.lastWrite,
       sounds: status.sounds,
@@ -144,6 +146,23 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
       done.complete();
     }
   }
+
+  @override
+  Future<Result<NightLog>> readLog(String path) =>
+      _guard(() async => NightLog.parse(await File(path).readAsString()));
+
+  @override
+  Future<Result<void>> deleteLog(String path) => _guard(() async {
+    final log = File(path);
+    // Sound files share the log's name: `<name>-<suffix>.<ext>`.
+    final stem = log.uri.pathSegments.last.replaceAll('.jsonl', '-');
+    await for (final entry in log.parent.list()) {
+      if (entry is File && entry.uri.pathSegments.last.startsWith(stem)) {
+        await entry.delete();
+      }
+    }
+    if (await log.exists()) await log.delete();
+  });
 
   @override
   Future<Result<void>> export(NightLogFile log) =>

@@ -75,6 +75,7 @@ void main() {
         running: true,
         finishing: true,
         startedAt: at,
+        logPath: '/n/a.jsonl',
         epochs: 4,
         lastWrite: at,
         sounds: 3,
@@ -87,6 +88,7 @@ void main() {
         running: true,
         finishing: true,
         startedAt: at,
+        logPath: '/n/a.jsonl',
         epochs: 4,
         lastWrite: at,
         sounds: 3,
@@ -209,6 +211,42 @@ void main() {
     test('a share sheet failure is a failure', () async {
       shareError = StateError('no sheet');
       expect((await repository.export(log)).failureOrNull, isA<Failure>());
+    });
+  });
+
+  group('night log files', () {
+    const start =
+        '{"type":"start","version":1,"startedAt":"2026-12-05T23:00:00.000+00:00",'
+        '"epochSeconds":30,"platform":"ios","device":"x","battery":null,'
+        '"charging":null}';
+
+    test('reads a log', () async {
+      final path = '${folder.path}/night-20261205-230000.jsonl';
+      await File(path).writeAsString('$start\n');
+      final log = (await repository.readLog(path)).valueOrNull!;
+      expect(log.startedAt, DateTime.utc(2026, 12, 5, 23));
+    });
+
+    test('a malformed log is a failure', () async {
+      final path = '${folder.path}/night-20261205-230000.jsonl';
+      await File(path).writeAsString('{"type":"epoch"}\n{}\n');
+      expect((await repository.readLog(path)).isOk, isFalse);
+    });
+
+    test('deleting a log deletes its sound files and nothing else', () async {
+      final path = '${folder.path}/night-20261205-230000.jsonl';
+      for (final name in [
+        'night-20261205-230000.jsonl',
+        'night-20261205-230000-e001.m4a',
+        'night-20261205-230000-s002.caf',
+        'night-20261206-230000.jsonl',
+      ]) {
+        await File('${folder.path}/$name').writeAsString('x');
+      }
+      expect((await repository.deleteLog(path)).isOk, isTrue);
+      expect(folder.listSync().map((e) => e.uri.pathSegments.last), [
+        'night-20261206-230000.jsonl',
+      ]);
     });
   });
 }
