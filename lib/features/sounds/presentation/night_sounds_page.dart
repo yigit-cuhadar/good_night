@@ -151,9 +151,7 @@ class _List extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
             child: Text(
-              more == 1
-                  ? '1 more sound, its clip deleted.'
-                  : '$more more sounds, their clips deleted.',
+              more == 1 ? '1 more sound.' : '$more more sounds.',
               style: muted,
               textAlign: TextAlign.center,
             ),
