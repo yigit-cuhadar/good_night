@@ -98,13 +98,14 @@ void main() {
     ]);
   });
 
-  test('status maps whether it may snooze', () async {
+  test('status maps whether it may snooze and its length', () async {
     alarm.emit(
       AlarmStatus(
         state: AlarmState.alerting,
         at: at,
         rangAt: at,
         canSnooze: true,
+        snooze: const Duration(minutes: 5),
       ),
     );
     expect(
@@ -114,6 +115,7 @@ void main() {
         at: at,
         rangAt: at,
         canSnooze: true,
+        snooze: const Duration(minutes: 5),
       ),
     );
   });

@@ -10,7 +10,7 @@ import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/capture/domain/capture_entities.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
-import 'package:good_night/features/night/domain/sleep_targets_repository.dart';
+import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
 import 'package:good_night/features/tracked_night/presentation/check_in_cubit.dart';
@@ -227,7 +227,6 @@ void main() {
       watchAlarm,
       smartWake,
       snoozeAlarm,
-      getAlarmSettings,
       now: () => now,
     );
 
@@ -366,13 +365,8 @@ void main() {
     );
 
     blocTest<SleepCubit, SleepState>(
-      'follows the alarm and the snooze from Settings',
-      setUp: () {
-        startedAgo(const Duration(hours: 7));
-        when(() => getAlarmSettings()).thenAnswer(
-          (_) async => const Ok(AlarmSettings(snooze: Duration(minutes: 10))),
-        );
-      },
+      'follows the alarm',
+      setUp: () => startedAgo(const Duration(hours: 7)),
       build: build,
       act: (cubit) async {
         await cubit.start();
@@ -380,17 +374,29 @@ void main() {
         await pumpEventQueue();
       },
       expect: () => [
-        const SleepState(snooze: Duration(minutes: 10)),
+        SleepState(startedAt: now.subtract(const Duration(hours: 7))),
         SleepState(
           startedAt: now.subtract(const Duration(hours: 7)),
-          snooze: const Duration(minutes: 10),
-        ),
-        SleepState(
-          startedAt: now.subtract(const Duration(hours: 7)),
-          snooze: const Duration(minutes: 10),
           alarm: set,
         ),
       ],
+    );
+
+    blocTest<SleepCubit, SleepState>(
+      'Hold to stop ends a short night without asking',
+      setUp: () => startedAgo(const Duration(minutes: 12)),
+      build: build,
+      act: (cubit) async {
+        await cubit.start();
+        alarm.add(const AlarmInfo(phase: AlarmPhase.alerting));
+        await pumpEventQueue();
+        cubit.stopAlarm();
+      },
+      skip: 2,
+      expect: () => [
+        isA<SleepState>().having((s) => s.phase, 'phase', SleepPhase.ended),
+      ],
+      verify: (_) => verify(() => endNight()).called(1),
     );
 
     blocTest<SleepCubit, SleepState>(

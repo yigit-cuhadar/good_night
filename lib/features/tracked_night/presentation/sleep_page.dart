@@ -30,8 +30,7 @@ class SleepPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) =>
-        SleepCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl())..start(),
+    create: (_) => SleepCubit(sl(), sl(), sl(), sl(), sl(), sl())..start(),
     child: const _Sleep(),
   );
 }
@@ -58,6 +57,9 @@ class _SleepState extends State<_Sleep>
   late final _filled = _fill.drive(CurveTween(curve: Curves.easeInOut));
   var _now = DateTime.now();
   Timer? _timer;
+
+  /// The alarm the ringing screen shows; see [build].
+  AlarmInfo? _ringing;
 
   @override
   void initState() {
@@ -144,6 +146,15 @@ class _SleepState extends State<_Sleep>
   Widget build(BuildContext context) {
     final c = context.gn;
     final state = context.watch<SleepCubit>().state;
+    // The ringing alarm stays on screen once the night it ended has ended,
+    // so the dawn fills from it into the check-in.
+    final alarm = state.alarm;
+    if (state.phase == SleepPhase.asleep) {
+      _ringing = (alarm?.sounding ?? false) ? alarm : null;
+    } else if (state.phase != SleepPhase.ended) {
+      _ringing = null;
+    }
+    final ringing = _ringing;
     return PopScope(
       canPop: false,
       child: BlocListener<SleepCubit, SleepState>(
@@ -161,15 +172,13 @@ class _SleepState extends State<_Sleep>
                       start: state.startedAt,
                       end: state.endedAt!,
                     )
-                  : state.phase == SleepPhase.asleep &&
-                        (state.alarm?.sounding ?? false)
+                  : ringing != null
                   ? _Ringing(
-                      alarm: state.alarm!,
-                      snooze: state.snooze,
+                      alarm: ringing,
                       now: _now,
                       hold: _hold,
                       onSnooze: context.read<SleepCubit>().snooze,
-                      onStop: context.read<SleepCubit>().held,
+                      onStop: context.read<SleepCubit>().stopAlarm,
                     )
                   : _night(context, c, state.alarm),
             ),
@@ -314,7 +323,6 @@ class _AlarmLine extends StatelessWidget {
 class _Ringing extends StatelessWidget {
   const _Ringing({
     required this.alarm,
-    required this.snooze,
     required this.now,
     required this.hold,
     required this.onSnooze,
@@ -322,7 +330,6 @@ class _Ringing extends StatelessWidget {
   });
 
   final AlarmInfo alarm;
-  final Duration snooze;
   final DateTime now;
   final AnimationController hold;
   final VoidCallback onSnooze;
@@ -335,6 +342,7 @@ class _Ringing extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.gn;
     final snoozed = alarm.phase == AlarmPhase.snoozed;
+    final snooze = alarm.snooze;
     final at = alarm.at?.toLocal();
     final rangAt = alarm.rangAt?.toLocal();
     final again = alarm.ringsAgainAt?.toLocal();
@@ -447,7 +455,7 @@ class _Ringing extends StatelessWidget {
               child: Column(
                 spacing: 14,
                 children: [
-                  if (!snoozed && alarm.canSnooze)
+                  if (!snoozed && alarm.canSnooze && snooze != null)
                     GnButton(
                       label: 'Snooze ${snooze.inMinutes} min',
                       fullWidth: true,

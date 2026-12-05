@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/features/night/domain/night.dart';
-import 'package:good_night/features/night/domain/sleep_targets_repository.dart';
+import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 
 /// A night log that starts at 23:00 UTC with [epochs] 30-second epochs:

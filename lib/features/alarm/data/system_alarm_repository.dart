@@ -75,5 +75,6 @@ class SystemAlarmRepository implements AlarmRepository {
     snoozes: status.snoozes,
     canSnooze: status.canSnooze,
     ringsAgainAt: status.ringsAgainAt,
+    snooze: status.snooze,
   );
 }

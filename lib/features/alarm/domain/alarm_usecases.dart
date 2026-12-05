@@ -111,9 +111,8 @@ class SetNightAlarm implements UseCase<void, AlarmPlan> {
         return const Err(AlarmFailure(AlarmFailureReason.notAuthorized));
       case Ok(value: AlarmAccess.authorized):
     }
-    final settings = await _settings.get();
-    if (settings case Err(:final failure)) return Err(failure);
-    final snooze = settings.valueOrNull!;
+    // Unreadable settings are the defaults: the alarm still rings.
+    final snooze = (await _settings.get()).valueOrNull ?? const AlarmSettings();
     return _alarm.schedule(
       AlarmRequest(
         at: params.at(_now()),

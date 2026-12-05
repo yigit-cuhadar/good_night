@@ -6,7 +6,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:good_night/features/journal/presentation/manual_night_cubit.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
-import 'package:good_night/features/night/domain/sleep_targets_repository.dart';
+import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../night/night_fixtures.dart';

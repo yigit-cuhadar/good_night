@@ -118,11 +118,19 @@ void main() {
       );
     });
 
-    test('settings that cannot be read fail it', () async {
+    test('settings that cannot be read are the defaults', () async {
       when(() => settings.get())
           .thenAnswer((_) async => const Err(UnknownFailure('disk')));
-      expect((await setAlarm()(plan)).failureOrNull, isA<UnknownFailure>());
-      verifyNever(() => alarm.schedule(any()));
+      expect((await setAlarm()(plan)).isOk, isTrue);
+      verify(
+        () => alarm.schedule(
+          AlarmRequest(
+            at: DateTime(2026, 12, 6, 7),
+            window: const Duration(minutes: 20),
+            snooze: const Duration(minutes: 5),
+          ),
+        ),
+      ).called(1);
     });
   });
 }

@@ -17,6 +17,7 @@ class AlarmInfo extends Equatable {
     this.snoozes = 0,
     this.canSnooze = false,
     this.ringsAgainAt,
+    this.snooze,
   });
 
   static const none = AlarmInfo(phase: AlarmPhase.none);
@@ -39,6 +40,9 @@ class AlarmInfo extends Equatable {
   /// When the snoozed alarm rings again; null unless snoozed.
   final DateTime? ringsAgainAt;
 
+  /// The snooze it was scheduled with.
+  final Duration? snooze;
+
   /// Ringing or snoozed: woken, not yet stopped.
   bool get sounding =>
       phase == AlarmPhase.alerting || phase == AlarmPhase.snoozed;
@@ -52,6 +56,7 @@ class AlarmInfo extends Equatable {
     snoozes,
     canSnooze,
     ringsAgainAt,
+    snooze,
   ];
 }
 

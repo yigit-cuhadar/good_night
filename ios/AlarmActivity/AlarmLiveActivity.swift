@@ -60,8 +60,8 @@ struct PuffImage: View {
   }
 }
 
-/// "Snoozed" (the alarm's countdown title, from the app) and "Rings again
-/// at 06:43".
+/// While snoozed: "Snoozed" (the alarm's countdown title, from the app)
+/// and "Rings again at 06:43".
 struct AlarmTitles: View {
   let context: ActivityViewContext<AlarmAttributes<ForgeAlarmMetadata>>
   let titleSize: CGFloat
@@ -70,12 +70,12 @@ struct AlarmTitles: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
-      if let title = context.attributes.presentation.countdown?.title {
-        Text(title)
-          .font(.system(size: titleSize, weight: .heavy))
-          .foregroundStyle(titleColor)
-      }
       if case .countdown(let countdown) = context.state.mode {
+        if let title = context.attributes.presentation.countdown?.title {
+          Text(title)
+            .font(.system(size: titleSize, weight: .heavy))
+            .foregroundStyle(titleColor)
+        }
         Text("Rings again at \(countdown.fireDate, style: .time)")
           .font(.system(size: lineSize, weight: .bold))
           .foregroundStyle(Night.inkMuted)
@@ -90,7 +90,9 @@ struct AlarmTimer: View {
 
   var body: some View {
     if case .countdown(let countdown) = state.mode {
-      Text(timerInterval: Date.now...countdown.fireDate, countsDown: true)
+      // A range that cannot invert once the fire date has passed.
+      let now = Date.now
+      Text(timerInterval: now...max(now, countdown.fireDate), countsDown: true)
         .font(.system(size: size, weight: .heavy))
         .monospacedDigit()
         .foregroundStyle(Night.accent)

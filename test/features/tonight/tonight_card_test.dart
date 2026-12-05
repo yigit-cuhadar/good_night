@@ -6,7 +6,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
-import 'package:good_night/features/night/domain/sleep_targets_repository.dart';
+import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/tonight/presentation/tonight_cubit.dart';
 import 'package:good_night/features/tonight/presentation/tonight_moment.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';

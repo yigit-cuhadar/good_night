@@ -258,6 +258,9 @@ writing to the health store, older OS versions.
   Untried: the stop App Intent, ringing now from the background, Runner
   importing `forge_alarm` for `AppIntentsPackage`, the extension's Puff
   asset (Feature notes › Alarm).
+- With features 14 and 17: the sleep goal counts to the smart window's
+  start, so the target bed time and the bedtime reminder move earlier by
+  the window (Feature notes › Alarm); feature 8 left them as they are.
 - Verify what is marked research before relying on it (Feature notes).
 
 ### Waits on the owner
@@ -594,21 +597,24 @@ become test fixtures.
 - Alarm tones ship with the app, made with the sounds (Soundscapes).
 - Night setup's time and switch hold for the night only: each night
   starts at the wake target, on, with Settings' window. With the window
-  Off the card shows no window line and Sleep mode no "Smart from".
+  Off the card shows no window line and Sleep mode no "Smart from"
+  (decided).
 - Start sets the alarm before capture, asking for alarms the first time;
   refused or unsupported, the night does not start and Night setup says
-  to allow alarms or turn the alarm off. A capture that fails to start
-  takes the alarm back.
+  to allow alarms or turn the alarm off tonight (the owner's call). A
+  capture that fails to start takes the alarm back. Unreadable alarm
+  settings are the defaults, in Night setup, at Start and in Settings.
 - Smart wake runs from Sleep mode's minute tick (and on resume): inside
   the window it reads the open night log and rings now when
   `smartWakeNow` says so. Holding to end the night, Hold to stop, and a
   stop from the lock screen all end the night the same way: the alarm is
-  cancelled first (so it cannot ring later) and the night keeps its set
-  time, window, rang at and snoozes. Discarding a night cancels its
-  alarm.
+  cancelled first, even when ending fails (so it cannot ring behind
+  check-in), and the night keeps its set time, window, rang at and
+  snoozes. Hold to stop and a lock-screen stop skip the short-night
+  question. Discarding a night cancels its alarm.
 - Snoozed, the app's screen shows "Snoozed" and "Rings again at", with
-  Hold to stop only. Settings' rows open sheets of choices that pick on
-  a tap.
+  Hold to stop only. The Snooze pill's length is the one the alarm was
+  set with. Settings' rows open sheets of choices that pick on a tap.
 
 ### Sound events
 

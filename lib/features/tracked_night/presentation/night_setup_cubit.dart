@@ -6,8 +6,7 @@ import 'package:forge_core/forge_core.dart';
 import '../../alarm/domain/alarm_plan.dart';
 import '../../alarm/domain/alarm_settings.dart';
 import '../../alarm/domain/alarm_usecases.dart';
-import '../../night/domain/sleep_targets_repository.dart'
-    show defaultSleepTargets;
+import '../../night/domain/sleep_targets.dart';
 import '../../night/domain/night_usecases.dart';
 import '../domain/tracked_night_usecases.dart';
 

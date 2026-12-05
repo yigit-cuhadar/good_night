@@ -19,8 +19,13 @@ class AlarmSettingsSection extends StatelessWidget {
     child: BlocConsumer<AlarmSettingsCubit, AlarmSettingsState>(
       listenWhen: (before, now) =>
           now.failure != null && now.failure != before.failure,
-      listener: (context, _) =>
-          showGnSnackbar(context, 'Could not save the alarm.', error: true),
+      listener: (context, state) => showGnSnackbar(
+        context,
+        state.unreadable
+            ? 'Could not read the alarm settings. Showing the defaults.'
+            : 'Could not save the alarm settings.',
+        error: true,
+      ),
       builder: (context, state) {
         final cubit = context.read<AlarmSettingsCubit>();
         final settings = state.settings;

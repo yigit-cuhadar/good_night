@@ -17,6 +17,8 @@ import 'package:mocktail/mocktail.dart';
 import '../night/night_fixtures.dart';
 import 'night_logs.dart';
 
+import 'package:good_night/features/night/domain/sleep_targets.dart';
+
 class _MockCapture extends Mock implements NightCaptureRepository {}
 
 class _MockNights extends Mock implements NightRepository {}
@@ -177,7 +179,12 @@ void main() {
           snoozes: 1,
         ),
       );
-      verifyInOrder([() => alarm.cancel(), () => capture.stop()]);
+      verifyInOrder([
+        () => alarm.status(),
+        () => alarm.cancel(),
+        () => capture.session(),
+        () => capture.stop(),
+      ]);
     });
 
     test('a night without an alarm keeps none', () async {
@@ -266,11 +273,22 @@ void main() {
       expect((await endNight()()).valueOrNull!.night.scored, isFalse);
     });
 
-    test('no session log is NotFoundFailure and stops nothing', () async {
+    test(
+      'no session log is NotFoundFailure and stops only the alarm',
+      () async {
+        when(() => capture.session())
+            .thenAnswer((_) async => const Ok(CaptureSession(running: false)));
+        expect((await endNight()()).failureOrNull, isA<NotFoundFailure>());
+        verifyNever(() => capture.stop());
+        verify(() => alarm.cancel()).called(1);
+      },
+    );
+
+    test('an unreadable session still silences the alarm', () async {
       when(() => capture.session())
-          .thenAnswer((_) async => const Ok(CaptureSession(running: false)));
-      expect((await endNight()()).failureOrNull, isA<NotFoundFailure>());
-      verifyNever(() => capture.stop());
+          .thenAnswer((_) async => const Err(UnknownFailure('x')));
+      expect((await endNight()()).failureOrNull, isA<UnknownFailure>());
+      verify(() => alarm.cancel()).called(1);
     });
 
     test('a failed stop is the failure', () async {

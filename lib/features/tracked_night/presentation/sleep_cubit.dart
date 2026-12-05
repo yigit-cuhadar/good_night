@@ -30,7 +30,6 @@ class SleepState extends Equatable {
     this.ending,
     this.discardFailed = false,
     this.alarm,
-    this.snooze = const Duration(minutes: 5),
   });
 
   final SleepPhase phase;
@@ -41,23 +40,19 @@ class SleepState extends Equatable {
   /// is asleep, Sleep mode shows it ringing.
   final AlarmInfo? alarm;
 
-  /// The snooze's length, for the Snooze pill.
-  final Duration snooze;
-
   /// The night's analysis, running behind the check-in.
   final Future<Result<EndedNight>>? ending;
 
   /// The last discard failed; the night goes on.
   final bool discardFailed;
 
-  SleepState copyWith({AlarmInfo? alarm, Duration? snooze}) => SleepState(
+  SleepState copyWith({AlarmInfo? alarm}) => SleepState(
     phase: phase,
     startedAt: startedAt,
     endedAt: endedAt,
     ending: ending,
     discardFailed: discardFailed,
     alarm: alarm ?? this.alarm,
-    snooze: snooze ?? this.snooze,
   );
 
   @override
@@ -68,7 +63,6 @@ class SleepState extends Equatable {
     ending,
     discardFailed,
     alarm,
-    snooze,
   ];
 }
 
@@ -83,8 +77,7 @@ class SleepCubit extends Cubit<SleepState> {
     this._discardNight,
     this._watchAlarm,
     this._smartWake,
-    this._snoozeAlarm,
-    this._getAlarmSettings, {
+    this._snoozeAlarm, {
     this._now = DateTime.now,
   }) : super(const SleepState());
 
@@ -94,17 +87,11 @@ class SleepCubit extends Cubit<SleepState> {
   final WatchAlarm _watchAlarm;
   final SmartWake _smartWake;
   final SnoozeAlarm _snoozeAlarm;
-  final GetAlarmSettings _getAlarmSettings;
   final DateTime Function() _now;
   StreamSubscription<AlarmInfo>? _alarm;
 
   Future<void> start() async {
     _alarm ??= _watchAlarm().listen(_onAlarm, onError: (Object _) {});
-    final settings = await _getAlarmSettings();
-    if (isClosed) return;
-    if (settings case Ok(:final value) when value.snooze != state.snooze) {
-      emit(state.copyWith(snooze: value.snooze));
-    }
     final started = await _getNightStart();
     if (isClosed) return;
     switch (started) {
@@ -136,6 +123,12 @@ class SleepCubit extends Cubit<SleepState> {
     if (result case Err(:final failure)) {
       Log.d('alarm', 'Snooze failed: ${failure.message}');
     }
+  }
+
+  /// Hold to stop on the ringing alarm ends the night at once, as a stop
+  /// on the lock screen does: no short-night question while it rings.
+  void stopAlarm() {
+    if (state.phase == SleepPhase.asleep) _end();
   }
 
   /// The alarm stopped outside the app (its lock-screen alert) ends the
@@ -193,7 +186,6 @@ class SleepCubit extends Cubit<SleepState> {
       endedAt: _now(),
       ending: _endNight(),
       alarm: state.alarm,
-      snooze: state.snooze,
     ),
   );
 
@@ -208,7 +200,6 @@ class SleepCubit extends Cubit<SleepState> {
     ending: state.ending,
     discardFailed: discardFailed,
     alarm: state.alarm,
-    snooze: state.snooze,
   );
 
   @override

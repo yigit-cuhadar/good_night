@@ -92,7 +92,8 @@ Future<WakeAlarm?> _settleAlarm(AlarmRepository alarm) async {
   );
 }
 
-/// Ends the night: silences and cancels its alarm, stops capture (which
+/// Ends the night: silences and cancels its alarm (even when the night
+/// cannot be ended), stops capture (which
 /// waits for the night's sounds to be classified), analyses its log and
 /// keeps the night with what its alarm did.
 class EndNight implements UseCase<EndedNight, NoParams> {
@@ -112,11 +113,12 @@ class EndNight implements UseCase<EndedNight, NoParams> {
 
   @override
   Future<Result<EndedNight>> call([NoParams params = const NoParams()]) async {
+    // First, whatever follows: the alarm must not ring on behind check-in.
+    final alarm = await _settleAlarm(_alarm);
     final session = await _capture.session();
     if (session case Err(:final failure)) return Err(failure);
     final path = session.valueOrNull!.logPath;
     if (path == null) return const Err(NotFoundFailure('No night to end'));
-    final alarm = await _settleAlarm(_alarm);
     final stopped = await _capture.stop();
     if (stopped case Err(:final failure)) return Err(failure);
     final night = await _analyse(

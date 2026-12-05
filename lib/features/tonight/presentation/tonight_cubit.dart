@@ -6,7 +6,7 @@ import 'package:forge_sleep/forge_sleep.dart';
 
 import '../../night/domain/night.dart';
 import '../../night/domain/night_usecases.dart';
-import '../../night/domain/sleep_targets_repository.dart';
+import '../../night/domain/sleep_targets.dart';
 import '../../tracked_night/domain/tracked_night_usecases.dart';
 
 class TonightState extends Equatable {

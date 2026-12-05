@@ -91,10 +91,24 @@ void main() {
   );
 
   blocTest<AlarmSettingsCubit, AlarmSettingsState>(
-    'settings that cannot be read show the failure',
+    'settings that cannot be read are the defaults, still picked',
     setUp: () => when(() => get()).thenAnswer((_) async => const Err(failure)),
     build: build,
-    act: (cubit) => cubit.load(),
-    expect: () => [const AlarmSettingsState(failure: failure)],
+    act: (cubit) async {
+      await cubit.load();
+      await cubit.setSnoozeLimit(2);
+    },
+    expect: () => [
+      const AlarmSettingsState(
+        settings: defaults,
+        failure: failure,
+        unreadable: true,
+      ),
+      const AlarmSettingsState(
+        settings: AlarmSettings(snoozeLimit: 2),
+        failure: failure,
+      ),
+    ],
+    verify: (_) => verify(() => save(any())).called(1),
   );
 }
