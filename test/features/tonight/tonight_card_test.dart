@@ -25,22 +25,23 @@ void main() {
   DateTime at(int hour, int minute) => DateTime(2026, 12, 6, hour, minute);
 
   group('last night\'s card', () {
-    test('shows from an hour before the wake target until 18:00', () {
-      expect(showsLastNight(at(5, 59), targets, [today]), isFalse);
-      expect(showsLastNight(at(6, 0), targets, [today]), isTrue);
-      expect(showsLastNight(at(17, 59), targets, [today]), isTrue);
-      expect(showsLastNight(at(18, 0), targets, [today]), isFalse);
+    test('shows once today\'s night has ended, until 18:00', () {
+      expect(showsLastNight(at(4, 30), [today]), isTrue);
+      expect(showsLastNight(at(17, 59), [today]), isTrue);
+      expect(showsLastNight(at(18, 0), [today]), isFalse);
     });
 
     test('needs a night today', () {
-      expect(showsLastNight(at(8, 0), targets, [yesterday]), isFalse);
+      expect(showsLastNight(at(8, 0), [yesterday]), isFalse);
     });
   });
 
-  test('last night is yesterday\'s until the wake window, then today\'s', () {
-    expect(lastNight(at(2, 0), targets, [today, yesterday]), yesterday);
-    expect(lastNight(at(6, 0), targets, [today, yesterday]), today);
-    expect(lastNight(at(22, 0), targets, [yesterday]), isNull);
+  test('last night is today\'s once ended, else yesterday\'s until an hour '
+      'before the wake target', () {
+    expect(lastNight(at(4, 30), targets, [today, yesterday]), today);
+    expect(lastNight(at(2, 0), targets, [yesterday]), yesterday);
+    expect(lastNight(at(6, 0), targets, [yesterday]), isNull);
+    expect(lastNight(at(22, 0), targets, [today, yesterday]), today);
   });
 
   group('TonightCubit', () {

@@ -130,6 +130,8 @@ class _SleepState extends State<_Sleep>
         _hold.forward().whenComplete(_fill.forward);
       case SleepPhase.discarded:
         context.go(Routes.home);
+      case SleepPhase.asleep when state.discardFailed:
+        showGnSnackbar(context, 'Could not discard the night.', error: true);
       case SleepPhase.asleep || SleepPhase.discarding:
     }
   }
@@ -262,6 +264,7 @@ class _CheckIn extends StatelessWidget {
           end: end,
           onDone: (ended) =>
               context.go(Routes.report(ended.night.day), extra: ended),
+          onLeave: () => context.go(Routes.home),
         ),
       ),
     );

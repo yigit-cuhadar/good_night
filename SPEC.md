@@ -241,10 +241,12 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Onboarding's copy says a night stays on the phone and only its summary
-  is backed up (the consent vignette, the microphone ask); with the
-  training store it must say what goes there. Redraw those lines on the
-  canvas and in the studio and ask the owner.
+- Copy that says a night or its sound stays on the phone (the consent
+  vignette, the microphone ask; How we measure is done) is taken out, the owner's
+  call: the app does not advertise what it sends. The consent text still
+  names the training store in one line, since consent must be informed;
+  the privacy policy says the rest. Redraw those lines on the canvas and
+  in the studio.
 - Feature 4's review fixes and, after the owner's overnight check, its
   forge tag and app PR. Capture cannot be checked on the simulator: it
   runs on the owner's iPhone.
@@ -522,14 +524,21 @@ become test fixtures.
 - A kept session under 20 minutes shows its times only, with no score.
 - Only a night the app was killed in is interrupted: no score, and the
   report says where it stopped. At launch such a night is recovered,
-  analysed and kept like any other. A night paused by an interruption
+  analysed and kept like any other.
+- At launch, an ended log started in the last three days whose night
+  is not stored (no phone night of its day with its start) is analysed
+  and kept by the rule below, so a kill between stopping and saving, or
+  a failed save, loses nothing. If ending fails, check-in offers the way
+  back to Tonight and the night is finished at the next launch. A night paused by an interruption
   but ended normally is reported and scored as usual; the pause is a gap
   in its stages.
 - A tracked night replaces a manual night of its day. If the day already
   has a tracked or Health night, the new one still goes through check-in
   and report but is not kept.
-- Tonight shows last night's card from an hour before the wake target
-  until 18:00 when today has a night; otherwise the evening card. Its
+- Tonight shows last night's card as soon as today's night has ended
+  (even before the wake target) until 18:00; otherwise the evening
+  card. Before an hour ahead of the wake target, the evening card's last
+  night is yesterday's. Its
   button reads Check in until the night is checked in, then See my
   night; tapping the card opens the report.
 

@@ -19,6 +19,7 @@ class CheckInView extends StatefulWidget {
     required this.start,
     required this.end,
     required this.onDone,
+    this.onLeave,
   });
 
   /// "Friday night".
@@ -28,6 +29,10 @@ class CheckInView extends StatefulWidget {
   final DateTime start;
   final DateTime end;
   final ValueChanged<EndedNight> onDone;
+
+  /// Offered when the night cannot be finished: back to Tonight, leaving
+  /// the night to be finished later.
+  final VoidCallback? onLeave;
 
   @override
   State<CheckInView> createState() => _CheckInViewState();
@@ -57,10 +62,16 @@ class _CheckInViewState extends State<CheckInView> {
           case CheckInStatus.done:
             widget.onDone(state.ended!);
           case CheckInStatus.failed:
+            final leave = widget.onLeave;
             showGnSnackbar(
               context,
-              'Could not finish the night. Try again.',
+              leave == null
+                  ? 'Could not finish the night. Try again.'
+                  : 'Could not finish the night. Try again, or go back: '
+                        'it is finished the next time GoodNight opens.',
               error: true,
+              actionLabel: leave == null ? null : 'Back to Tonight',
+              onAction: leave,
             );
           case CheckInStatus.editing:
             // Answers loaded from the night.

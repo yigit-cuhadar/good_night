@@ -14,6 +14,7 @@ import 'package:good_night/features/tracked_night/presentation/sleep_cubit.dart'
 import 'package:mocktail/mocktail.dart';
 
 import '../night/night_fixtures.dart';
+import 'night_logs.dart';
 
 class _MockWatchCharging extends Mock implements WatchCharging {}
 
@@ -115,7 +116,7 @@ void main() {
       build: build,
       act: (cubit) async {
         await cubit.start();
-        cubit.held();
+        await cubit.held();
       },
       expect: () => [
         SleepState(startedAt: now.subtract(const Duration(hours: 7))),
@@ -135,9 +136,8 @@ void main() {
       build: build,
       act: (cubit) async {
         await cubit.start();
-        cubit
-          ..held()
-          ..resume();
+        await cubit.held();
+        cubit.resume();
       },
       skip: 1,
       expect: () => [
@@ -157,9 +157,8 @@ void main() {
       build: build,
       act: (cubit) async {
         await cubit.start();
-        cubit
-          ..held()
-          ..keep();
+        await cubit.held();
+        cubit.keep();
       },
       skip: 2,
       expect: () => [
@@ -176,7 +175,7 @@ void main() {
       build: build,
       act: (cubit) async {
         await cubit.start();
-        cubit.held();
+        await cubit.held();
         await cubit.discard();
       },
       skip: 2,
@@ -187,6 +186,50 @@ void main() {
           SleepPhase.discarding,
         ),
         isA<SleepState>().having((s) => s.phase, 'phase', SleepPhase.discarded),
+      ],
+      verify: (_) => verifyNever(() => endNight()),
+    );
+
+    blocTest<SleepCubit, SleepState>(
+      'a failed discard goes back to the night and says so',
+      setUp: () {
+        startedAgo(const Duration(minutes: 12));
+        when(() => discardNight())
+            .thenAnswer((_) async => const Err(UnknownFailure('x')));
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.start();
+        await cubit.held();
+        await cubit.discard();
+      },
+      skip: 3,
+      expect: () => [
+        SleepState(
+          startedAt: now.subtract(const Duration(minutes: 12)),
+          discardFailed: true,
+        ),
+      ],
+      verify: (_) => verifyNever(() => endNight()),
+    );
+
+    blocTest<SleepCubit, SleepState>(
+      'a hold reads the start again when the first read failed',
+      setUp: () =>
+          when(() => getNightStart())
+              .thenAnswer((_) async => const Err(UnknownFailure('x'))),
+      build: build,
+      act: (cubit) async {
+        await cubit.start();
+        startedAgo(const Duration(minutes: 12));
+        await cubit.held();
+      },
+      expect: () => [
+        SleepState(startedAt: now.subtract(const Duration(minutes: 12))),
+        SleepState(
+          phase: SleepPhase.confirmShort,
+          startedAt: now.subtract(const Duration(minutes: 12)),
+        ),
       ],
       verify: (_) => verifyNever(() => endNight()),
     );
@@ -351,31 +394,46 @@ void main() {
     // Not awaited: a stream nobody listened to never reports it closed.
     tearDown(() => unawaited(nights.close()));
 
+    final tracked = phoneNight();
+
+    blocTest<NightReportCubit, NightReportState>(
+      'a manual night does not replay',
+      build: () => NightReportCubit(day, null, watchNights, markReportSeen),
+      act: (cubit) async {
+        cubit.start();
+        nights.add([night]);
+      },
+      expect: () => [
+        NightReportState(status: NightReportStatus.ready, night: night),
+      ],
+      verify: (_) => verifyNever(() => markReportSeen(any())),
+    );
+
     blocTest<NightReportCubit, NightReportState>(
       'the first opening replays once and marks the night seen',
       build: () => NightReportCubit(day, null, watchNights, markReportSeen),
       act: (cubit) async {
         cubit.start();
-        nights.add([night]);
+        nights.add([tracked]);
         await Future<void>.delayed(Duration.zero);
-        nights.add([night.withReportSeen()]);
+        nights.add([tracked.withReportSeen()]);
         await Future<void>.delayed(Duration.zero);
         cubit.replayed();
       },
       expect: () => [
         NightReportState(
           status: NightReportStatus.ready,
-          night: night,
+          night: tracked,
           replay: true,
         ),
         NightReportState(
           status: NightReportStatus.ready,
-          night: night.withReportSeen(),
+          night: tracked.withReportSeen(),
           replay: true,
         ),
         NightReportState(
           status: NightReportStatus.ready,
-          night: night.withReportSeen(),
+          night: tracked.withReportSeen(),
         ),
       ],
       verify: (_) => verify(() => markReportSeen(day)).called(1),
@@ -386,12 +444,12 @@ void main() {
       build: () => NightReportCubit(day, null, watchNights, markReportSeen),
       act: (cubit) async {
         cubit.start();
-        nights.add([night.withReportSeen()]);
+        nights.add([tracked.withReportSeen()]);
       },
       expect: () => [
         NightReportState(
           status: NightReportStatus.ready,
-          night: night.withReportSeen(),
+          night: tracked.withReportSeen(),
         ),
       ],
       verify: (_) => verifyNever(() => markReportSeen(any())),

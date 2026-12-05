@@ -65,8 +65,7 @@ class _TonightState extends State<_Tonight> {
     final state = context.watch<TonightCubit>().state;
     final moment = TonightMoment.at(_now);
     final last = lastNight(_now, state.targets, state.nights);
-    final morning =
-        last != null && showsLastNight(_now, state.targets, state.nights);
+    final morning = last != null && showsLastNight(_now, state.nights);
     return Column(
       children: [
         SceneHeader.home(
@@ -237,10 +236,11 @@ class _LastNightCard extends StatelessWidget {
                 start: clockOf(night.localStart),
                 compact: true,
               ),
-              Text(
-                'Estimated from the phone',
-                style: GnType.bodySm.copyWith(color: c.inkMuted),
-              ),
+              if (night.source == NightSource.phone)
+                Text(
+                  'Estimated from the phone',
+                  style: GnType.bodySm.copyWith(color: c.inkMuted),
+                ),
             ],
           ],
         ),

@@ -83,6 +83,7 @@ class NightLogFile extends Equatable {
     required this.name,
     required this.bytes,
     required this.end,
+    this.startedAt,
     this.sounds = const SoundCounts(),
   });
 
@@ -90,10 +91,13 @@ class NightLogFile extends Equatable {
   final String name;
   final int bytes;
   final NightLogEnd end;
+
+  /// From the log's `start` line; null when it has none.
+  final DateTime? startedAt;
   final SoundCounts sounds;
 
   @override
-  List<Object?> get props => [path, name, bytes, end, sounds];
+  List<Object?> get props => [path, name, bytes, end, startedAt, sounds];
 }
 
 /// Whether the device's sound classifier knows the labels the app needs.

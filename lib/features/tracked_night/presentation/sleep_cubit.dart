@@ -24,6 +24,7 @@ class SleepState extends Equatable {
     this.startedAt,
     this.endedAt,
     this.ending,
+    this.discardFailed = false,
   });
 
   final SleepPhase phase;
@@ -33,8 +34,11 @@ class SleepState extends Equatable {
   /// The night's analysis, running behind the check-in.
   final Future<Result<EndedNight>>? ending;
 
+  /// The last discard failed; the night goes on.
+  final bool discardFailed;
+
   @override
-  List<Object?> get props => [phase, startedAt, endedAt, ending];
+  List<Object?> get props => [phase, startedAt, endedAt, ending, discardFailed];
 }
 
 /// Sleep mode: the running night until it is ended (held to the end or
@@ -75,9 +79,16 @@ class SleepCubit extends Cubit<SleepState> {
   }
 
   /// The pill was held to the end.
-  void held() {
+  Future<void> held() async {
     if (state.phase != SleepPhase.asleep) return;
-    final at = state.startedAt;
+    var at = state.startedAt;
+    if (at == null) {
+      // The first read failed: ask again, so a short night is still asked.
+      final started = await _getNightStart();
+      if (isClosed || state.phase != SleepPhase.asleep) return;
+      at = started.valueOrNull;
+      if (at != null) emit(SleepState(startedAt: at));
+    }
     if (at != null && _now().difference(at) < Night.shortest) {
       emit(_with(SleepPhase.confirmShort));
     } else {
@@ -96,10 +107,14 @@ class SleepCubit extends Cubit<SleepState> {
   Future<void> discard() async {
     emit(_with(SleepPhase.discarding));
     final result = await _discardNight();
-    if (result case Err(:final failure)) {
-      Log.d('tracked night', 'Discard failed: ${failure.message}');
+    if (isClosed) return;
+    switch (result) {
+      case Ok():
+        emit(_with(SleepPhase.discarded));
+      case Err(:final failure):
+        Log.d('tracked night', 'Discard failed: ${failure.message}');
+        emit(_with(SleepPhase.asleep, discardFailed: true));
     }
-    if (!isClosed) emit(_with(SleepPhase.discarded));
   }
 
   void _end() => emit(
@@ -111,10 +126,12 @@ class SleepCubit extends Cubit<SleepState> {
     ),
   );
 
-  SleepState _with(SleepPhase phase) => SleepState(
-    phase: phase,
-    startedAt: state.startedAt,
-    endedAt: state.endedAt,
-    ending: state.ending,
-  );
+  SleepState _with(SleepPhase phase, {bool discardFailed = false}) =>
+      SleepState(
+        phase: phase,
+        startedAt: state.startedAt,
+        endedAt: state.endedAt,
+        ending: state.ending,
+        discardFailed: discardFailed,
+      );
 }

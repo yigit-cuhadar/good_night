@@ -123,6 +123,30 @@ void main() {
       verifyNever(() => nights.save(any()));
     });
 
+    for (final source in [NightSource.health, NightSource.merged]) {
+      test('keeps a ${source.name} night already on the day', () async {
+        when(() => capture.readLog(path))
+            .thenAnswer((_) async => Ok(nightLog()));
+        final manual = manualNight(day);
+        dayHolds(
+          Night(
+            day: day,
+            start: manual.start,
+            startOffset: manual.startOffset,
+            end: manual.end,
+            endOffset: manual.endOffset,
+            source: source,
+            minutesAsleep: manual.minutesAsleep,
+            score: manual.score,
+            scoreVersion: manual.scoreVersion,
+            updatedAt: manual.updatedAt,
+          ),
+        );
+        expect((await endNight()()).valueOrNull!.saved, isFalse);
+        verifyNever(() => nights.save(any()));
+      });
+    }
+
     test('a pause is not an interruption', () async {
       when(() => capture.readLog(path))
           .thenAnswer((_) async => Ok(nightLog(gap: true)));
@@ -170,30 +194,111 @@ void main() {
     verifyInOrder([() => capture.stop(), () => capture.deleteLog(path)]);
   });
 
-  test(
-    'RecordRecoveredNights keeps each readable log as interrupted',
-    () async {
-      const other = '/nights/bad.jsonl';
-      when(() => capture.recover())
-          .thenAnswer((_) async => const Ok([path, other]));
+  group('RecordRecoveredNights', () {
+    const other = '/nights/night-20261201-230000.jsonl';
+    const open = '/nights/night-20261206-070000.jsonl';
+
+    NightLogFile file(String path, NightLogEnd end, DateTime startedAt) =>
+        NightLogFile(
+          path: path,
+          name: path.split('/').last,
+          bytes: 1,
+          end: end,
+          startedAt: startedAt,
+        );
+
+    setUp(() {
+      when(() => capture.recover()).thenAnswer((_) async => const Ok([]));
+      when(() => capture.logs()).thenAnswer((_) async => const Ok([]));
+    });
+
+    Future<List<EndedNight>> record() async => (await RecordRecoveredNights(
+      capture,
+      nights,
+      targets,
+      now: () => now,
+    )()).valueOrNull!;
+
+    test(
+      'keeps each readable log a killed app left open, interrupted',
+      () async {
+        const bad = '/nights/bad.jsonl';
+        when(() => capture.recover())
+            .thenAnswer((_) async => const Ok([path, bad]));
+        when(() => capture.readLog(path)).thenAnswer(
+          (_) async => Ok(nightLog(epochs: 400, end: 'interrupted')),
+        );
+        when(() => capture.readLog(bad))
+            .thenAnswer((_) async => const Err(UnknownFailure('bad')));
+        dayHolds(null);
+        final kept = await record();
+        expect(kept, hasLength(1));
+        expect(kept.single.saved, isTrue);
+        expect(kept.single.night.interrupted, isTrue);
+        expect(kept.single.night.scored, isFalse);
+      },
+    );
+
+    test('a log recovery ended as stopped is whole and scored', () async {
+      when(() => capture.recover()).thenAnswer((_) async => const Ok([path]));
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      final night = (await record()).single.night;
+      expect(night.interrupted, isFalse);
+      expect(night.scored, isTrue);
+    });
+
+    test('keeps a recent ended log whose night was never kept', () async {
+      when(() => capture.logs()).thenAnswer(
+        (_) async => Ok([
+          file(path, NightLogEnd.stopped, DateTime.utc(2026, 12, 5, 23)),
+        ]),
+      );
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      final kept = await record();
+      expect(kept.single.night.day, day);
+      verify(() => nights.save(kept.single.night)).called(1);
+    });
+
+    test('skips a log whose night is kept already', () async {
+      when(() => capture.logs()).thenAnswer(
+        (_) async => Ok([
+          file(path, NightLogEnd.stopped, DateTime.utc(2026, 12, 5, 23)),
+        ]),
+      );
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(phoneNight());
+      expect(await record(), isEmpty);
+      verifyNever(() => nights.save(any()));
+    });
+
+    test('leaves running and old logs alone', () async {
+      when(() => capture.logs()).thenAnswer(
+        (_) async => Ok([
+          file(open, NightLogEnd.open, DateTime.utc(2026, 12, 6, 7)),
+          file(other, NightLogEnd.stopped, DateTime.utc(2026, 12, 1, 23)),
+        ]),
+      );
+      expect(await record(), isEmpty);
+      verifyNever(() => capture.readLog(any()));
+    });
+
+    test('reads each log once when recovery ended it', () async {
+      when(() => capture.recover()).thenAnswer((_) async => const Ok([path]));
+      when(() => capture.logs()).thenAnswer(
+        (_) async => Ok([
+          file(path, NightLogEnd.interrupted, DateTime.utc(2026, 12, 5, 23)),
+        ]),
+      );
       when(
         () => capture.readLog(path),
       ).thenAnswer((_) async => Ok(nightLog(epochs: 400, end: 'interrupted')));
-      when(() => capture.readLog(other))
-          .thenAnswer((_) async => const Err(UnknownFailure('bad')));
       dayHolds(null);
-      final kept = (await RecordRecoveredNights(
-        capture,
-        nights,
-        targets,
-        now: () => now,
-      )()).valueOrNull!;
-      expect(kept, hasLength(1));
-      expect(kept.single.saved, isTrue);
-      expect(kept.single.night.interrupted, isTrue);
-      expect(kept.single.night.scored, isFalse);
-    },
-  );
+      expect(await record(), hasLength(1));
+      verify(() => capture.readLog(path)).called(1);
+    });
+  });
 
   group('CheckInNight', () {
     test('keeps the mood and the trimmed note', () async {

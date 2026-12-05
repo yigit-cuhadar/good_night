@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:forge_sleep/forge_sleep.dart' as sleep;
 import 'package:material_ui/material_ui.dart';
 
@@ -7,8 +8,22 @@ import '../../night/domain/night.dart';
 
 /// How a night reads on the screens that show it.
 extension NightFigures on Night {
-  /// Stages to draw: not for a low-signal or a short night.
-  bool get hasStages => !lowSignal && !short;
+  /// Stages to draw: a phone night's unless it is low signal or short,
+  /// otherwise only those its timeline holds.
+  bool get hasStages => source == NightSource.phone
+      ? !lowSignal && !short
+      : timeline.any((s) => s.stage != sleep.SleepStage.unknown);
+
+  /// Where the night came from and what it holds: "Phone · stages
+  /// estimated", "Manual · times only".
+  String get sourceNote => switch (source) {
+    NightSource.phone when lowSignal => 'Phone · times only, no stages',
+    NightSource.phone when !hasStages => 'Phone · times only',
+    NightSource.phone => 'Phone · stages estimated',
+    NightSource.manual => 'Manual · times only',
+    NightSource.health || NightSource.merged =>
+      hasStages ? healthSourceName : '$healthSourceName · times only',
+  };
 
   /// "Friday night", from the evening it began.
   String get title => nightTitle(localStart);
@@ -46,6 +61,12 @@ extension NightFigures on Night {
       }, s.end.difference(s.start)),
   ];
 }
+
+/// The platform's health store.
+String get healthSourceName => switch (defaultTargetPlatform) {
+  TargetPlatform.iOS || TargetPlatform.macOS => 'Apple Health',
+  _ => 'Health Connect',
+};
 
 /// "Friday night", for a night that began at [localStart].
 String nightTitle(DateTime localStart) =>

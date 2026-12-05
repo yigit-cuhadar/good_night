@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
+import '../../tracked_night/presentation/night_figures.dart';
 
 /// A night's row in the Journal: its score, day, times and length. A manual
 /// night carries the Manual chip, opens its Edit sheet ([onEdit]) and swipes
@@ -43,7 +43,7 @@ class NightRow extends StatelessWidget implements GnFullWidthRow {
       subtitle: nightTimes(context, night),
       value: gnFormatDuration(Duration(minutes: night.minutesAsleep)),
       valueNote: switch (night.source) {
-        NightSource.health || NightSource.merged => _healthSource,
+        NightSource.health || NightSource.merged => healthSourceName,
         NightSource.phone || NightSource.manual => null,
       },
       onTap: manual ? onEdit : onOpen,
@@ -56,11 +56,6 @@ class NightRow extends StatelessWidget implements GnFullWidthRow {
       child: row,
     );
   }
-
-  static String get _healthSource => switch (defaultTargetPlatform) {
-    TargetPlatform.iOS || TargetPlatform.macOS => 'Apple Health',
-    _ => 'Health Connect',
-  };
 }
 
 /// "23:30 – 06:40" on the phone's clock.

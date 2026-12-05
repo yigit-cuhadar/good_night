@@ -94,6 +94,7 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
           name: entry.uri.pathSegments.last,
           bytes: bytes.length,
           end: _end(lines),
+          startedAt: _startedAt(lines),
           sounds: _sounds(lines),
         ),
       );
@@ -119,6 +120,12 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
       'interrupted' => NightLogEnd.interrupted,
       _ => NightLogEnd.open,
     };
+  }
+
+  static DateTime? _startedAt(List<Map<String, Object?>> lines) {
+    final start = lines.where((line) => line['type'] == 'start').firstOrNull;
+    final at = start?['startedAt'];
+    return at is String ? DateTime.tryParse(at) : null;
   }
 
   static SoundCounts _sounds(List<Map<String, Object?>> lines) {

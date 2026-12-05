@@ -68,7 +68,10 @@ class NightReportCubit extends Cubit<NightReportState> {
       return emit(const NightReportState(status: NightReportStatus.missing));
     }
     final first = state.status == NightReportStatus.loading;
-    final replay = first ? !night.reportSeen : state.replay;
+    // Only a measured night replays.
+    final replay = first
+        ? night.source == NightSource.phone && !night.reportSeen
+        : state.replay;
     if (first && replay) unawaited(_markReportSeen(day));
     emit(
       NightReportState(

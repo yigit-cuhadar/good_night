@@ -140,11 +140,7 @@ class _ReportState extends State<_Report> {
                     icon: GnIcons.info,
                     text: night.interrupted
                         ? 'Stopped at $stopped · partial night'
-                        : night.lowSignal
-                        ? 'Phone · times only, no stages'
-                        : night.short
-                        ? 'Phone · times only'
-                        : 'Phone · stages estimated',
+                        : night.sourceNote,
                     link: night.interrupted ? 'Why' : 'How we measure',
                     onLink: () => showHowWeMeasure(context),
                     interrupted: night.interrupted,
@@ -316,9 +312,7 @@ Future<void> showHowWeMeasure(BuildContext context) => presentGnSheet<void>(
           GnListRow(
             icon: GnIcons.mic,
             title: 'Sound',
-            subtitle:
-                'The microphone hears how loud the room is. Audio is '
-                'analysed on the phone and never kept or sent.',
+            subtitle: 'The microphone hears how loud the room is.',
           ),
           GnListRow(
             icon: GnIcons.info,

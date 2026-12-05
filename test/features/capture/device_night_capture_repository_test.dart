@@ -167,6 +167,18 @@ void main() {
       expect(logs.last.bytes, (start + end('stopped')).length);
     });
 
+    test('reads the start time from the start line', () async {
+      await write(
+        'night-20261205-230000.jsonl',
+        '{"type":"start","version":1,'
+            '"startedAt":"2026-12-05T23:00:00.000+01:00"}\n',
+      );
+      await write('night-20261201-230000.jsonl', start);
+      final logs = (await repository.logs()).valueOrNull!;
+      expect(logs.first.startedAt, DateTime.utc(2026, 12, 5, 22));
+      expect(logs.last.startedAt, isNull);
+    });
+
     test('counts the event lines by kind', () async {
       String event(String kind) => '{"type":"event","kind":"$kind"}\n';
       await write(

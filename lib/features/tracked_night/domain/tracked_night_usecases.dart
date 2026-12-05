@@ -50,10 +50,10 @@ Future<Result<EndedNight>> _keep(NightRepository nights, Night night) async {
   }
 }
 
-Future<Result<EndedNight>> _analyse(
+/// The tracked night the log at [path] gives.
+Future<Result<Night>> _analyse(
   String path, {
   required NightCaptureRepository capture,
-  required NightRepository nights,
   required SleepTargetsRepository targets,
   required DateTime now,
 }) async {
@@ -62,10 +62,7 @@ Future<Result<EndedNight>> _analyse(
   final goals = await targets.get();
   if (goals case Err(:final failure)) return Err(failure);
   final night = log.valueOrNull!;
-  return _keep(
-    nights,
-    trackedNight(night, analyseNight(night, goals.valueOrNull!), now),
-  );
+  return Ok(trackedNight(night, analyseNight(night, goals.valueOrNull!), now));
 }
 
 /// Ends the night: stops capture (which waits for the night's sounds to be
@@ -91,13 +88,16 @@ class EndNight implements UseCase<EndedNight, NoParams> {
     if (path == null) return const Err(NotFoundFailure('No night to end'));
     final stopped = await _capture.stop();
     if (stopped case Err(:final failure)) return Err(failure);
-    return _analyse(
+    final night = await _analyse(
       path,
       capture: _capture,
-      nights: _nights,
       targets: _targets,
       now: _now(),
     );
+    return switch (night) {
+      Ok(:final value) => _keep(_nights, value),
+      Err(:final failure) => Err(failure),
+    };
   }
 }
 
@@ -117,8 +117,12 @@ class DiscardNight implements UseCase<void, NoParams> {
   }
 }
 
-/// Ends the logs a killed app left open and keeps each as a tracked night,
-/// flagged interrupted. A log that cannot be read is skipped.
+/// Keeps the nights whose logs have no kept night: the logs a killed app
+/// left open, which it ends first, and the ended logs of the last
+/// [recent] whose night was never kept (the app died between stopping and
+/// saving, or saving failed). Each is kept by the same rule as a night
+/// ended in the app; the nights saved are returned. A log that cannot be
+/// read is skipped.
 class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
   RecordRecoveredNights(
     this._capture,
@@ -126,6 +130,8 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
     this._targets, {
     this._now = DateTime.now,
   });
+
+  static const recent = Duration(days: 3);
 
   final NightCaptureRepository _capture;
   final NightRepository _nights;
@@ -138,23 +144,46 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
   ]) async {
     final recovered = await _capture.recover();
     if (recovered case Err(:final failure)) return Err(failure);
+    final logs = await _capture.logs();
+    if (logs case Err(:final failure)) return Err(failure);
+    final since = _now().subtract(recent);
+    final paths = {
+      ...recovered.valueOrNull!,
+      for (final log in logs.valueOrNull!)
+        if (log.end != NightLogEnd.open &&
+            (log.startedAt?.isAfter(since) ?? false))
+          log.path,
+    };
     final kept = <EndedNight>[];
-    for (final path in recovered.valueOrNull!) {
-      final night = await _analyse(
-        path,
-        capture: _capture,
-        nights: _nights,
-        targets: _targets,
-        now: _now(),
-      );
+    for (final path in paths) {
+      final night = await _record(path);
       switch (night) {
-        case Ok(:final value):
-          kept.add(value);
+        case Ok(value: final ended?) when ended.saved:
+          kept.add(ended);
+        case Ok():
+          break;
         case Err(:final failure):
           Log.d('tracked night', 'Skipped $path: ${failure.message}');
       }
     }
     return Ok(kept);
+  }
+
+  /// Null when the log's night is kept already.
+  Future<Result<EndedNight?>> _record(String path) async {
+    final analysed = await _analyse(
+      path,
+      capture: _capture,
+      targets: _targets,
+      now: _now(),
+    );
+    if (analysed case Err(:final failure)) return Err(failure);
+    final night = analysed.valueOrNull!;
+    if (await _nights.get(night.day) case Ok(:final value)
+        when value.source == NightSource.phone && value.start == night.start) {
+      return const Ok(null);
+    }
+    return _keep(_nights, night);
   }
 }
 
