@@ -557,12 +557,26 @@ manifest.
   first step leads to sign-in.
 - No account is asked for. Linking is offered in Settings and after the
   first report.
+- The whole flow is an animated scene with a calm music bed that starts
+  on its own, plays even with the silent switch on, and has a mute
+  button on every step.
+- A listening step asks for the microphone in context and classifies the
+  room live while it records: kinds light up as they are heard (snoring,
+  cough, talking, noise), never as percentages. Research: Apple's
+  classifier failed during recording in the background; in the
+  foreground it is checked on the phone first.
+- A sounds step lets the person build a mix by touching layers in the
+  scene; the same interaction is the Sounds tab's main page.
 
 ### Paywall
 
 - The paywall is the app's own screen over `forge_purchases`' cubits:
   yearly with the trial and monthly, the price, the trial's length and
   what renews, restore, terms and privacy (App Review 3.1.2).
+- Its main button reads "Try for" the store's zero price in the user's
+  currency, and an animation shows that the trial can be cancelled any
+  time before it ends with nothing charged; the price after the trial
+  stays plainly visible beside it.
 - Without an entitlement the app opens onboarding, sign-in and the
   paywall, nothing else. Data on the device stays and is back with the
   entitlement. A system alarm already set still rings.
