@@ -561,9 +561,24 @@ become test fixtures.
 - Windows of 10, 20, 30 or 45 minutes, 30 by default. A wearable-only
   night has no smart wake: the health store delivers stages after the
   night. A low-signal phone night still uses the window.
+- Night setup holds the alarm as a card: "Wake up by" with the time (a
+  wheel sheet), the window chips (Off and the lengths) and the window's
+  line. Its switch turns the alarm off for the night and keeps the time.
+  The chips start each night from Settings' default window; a chip picked
+  in Night setup holds for that night only. Sleep mode shows "Wake up by
+  07:00" and "Smart from 06:30" under the clock, "No alarm" when off.
 - Snooze is 5 minutes by default, 5, 10 or 15 in Settings; snoozes are
-  unlimited by default and can be capped in Settings, after which the
-  alert offers only Stop.
+  unlimited by default and can be capped in Settings (1, 2 or 3), after
+  which the alert offers only Stop. Settings' Alarm section also holds
+  the default window.
+- Ringing with the app open (Sleep mode) shows the app's own screen: the
+  dawn, the clock, "Good morning", a Snooze pill to tap and the Hold to
+  stop pill under it; at the snooze cap only Hold to stop. On a locked
+  phone iOS shows AlarmKit's alert, titled "Good morning"; while snoozed
+  the lock screen's Live Activity shows Puff and the countdown. Stopping
+  from the lock screen opens the app on Morning check-in, through a stop
+  App Intent in `forge_alarm`, untried on a device. Whether iOS's alert
+  also shows over the open app is untried.
 - Alarm tones ship with the app, made with the sounds (Soundscapes).
 
 ### Sound events
