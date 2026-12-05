@@ -166,17 +166,7 @@ class _GnShimmerState extends State<GnShimmer>
   late final _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1800),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (GnMotion.reduced(context)) {
-      _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
-    }
-  }
+  )..repeat();
 
   @override
   void dispose() {
@@ -186,7 +176,6 @@ class _GnShimmerState extends State<GnShimmer>
 
   @override
   Widget build(BuildContext context) {
-    if (GnMotion.reduced(context)) return widget.child;
     final c = context.gn;
     final base = c.surfaceSunken;
     final light = Color.lerp(base, c.ink, .14)!;

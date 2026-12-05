@@ -3,18 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:good_night/core/mascot/puff.dart';
 import 'package:material_ui/material_ui.dart';
 
-Widget _host(Widget child, {bool reduced = false, bool tickers = true}) =>
-    MediaQuery(
-      // iOS's Reduce Motion; the scene's tests use `disableAnimations`.
-      data: MediaQueryData(reduceMotion: reduced),
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: TickerMode(
-          enabled: tickers,
-          child: Center(child: child),
-        ),
-      ),
-    );
+Widget _host(Widget child, {bool tickers = true}) => Directionality(
+  textDirection: TextDirection.ltr,
+  child: TickerMode(
+    enabled: tickers,
+    child: Center(child: child),
+  ),
+);
 
 void main() {
   for (final state in PuffState.values) {
@@ -27,21 +22,7 @@ void main() {
     });
   }
 
-  testWidgets('Reduce Motion runs no ticker, also across a state change', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _host(const Puff(state: PuffState.asleep, size: 100), reduced: true),
-    );
-    expect(SchedulerBinding.instance.transientCallbackCount, 0);
-    await tester.pumpWidget(
-      _host(const Puff(state: PuffState.happy, size: 100), reduced: true),
-    );
-    expect(SchedulerBinding.instance.transientCallbackCount, 0);
-    expect(tester.binding.hasScheduledFrame, isFalse);
-  });
-
-  testWidgets('breathes and blends with motion on', (tester) async {
+  testWidgets('breathes and blends', (tester) async {
     await tester.pumpWidget(
       _host(const Puff(state: PuffState.idle, size: 100)),
     );

@@ -60,9 +60,7 @@ class GnScoreRing extends StatelessWidget {
     final line = score == null
         ? emptyReason
         : (size == GnScoreRingSize.small ? null : word);
-    final duration = GnMotion.reduced(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 600);
+    const duration = Duration(milliseconds: 600);
     return Semantics(
       label: score == null
           ? 'No score. ${emptyReason ?? ''}'.trim()

@@ -20,7 +20,6 @@ class GnSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final gn = context.gn;
     final enabled = onChanged != null;
-    final duration = GnMotion.reduced(context) ? Duration.zero : GnMotion.quick;
     return Semantics(
       toggled: value,
       enabled: enabled,
@@ -33,7 +32,7 @@ class GnSwitch extends StatelessWidget {
         child: Opacity(
           opacity: enabled ? 1 : .4,
           child: AnimatedContainer(
-            duration: duration,
+            duration: GnMotion.quick,
             curve: Curves.easeOut,
             width: 51,
             height: 31,

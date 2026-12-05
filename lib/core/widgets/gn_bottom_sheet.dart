@@ -155,9 +155,7 @@ Future<T?> presentGnSheet<T>(
   backgroundColor: Colors.transparent,
   elevation: 0,
   barrierColor: context.gn.scrim,
-  sheetAnimationStyle: GnMotion.reduced(context)
-      ? AnimationStyle.noAnimation
-      : const AnimationStyle(duration: GnMotion.quick),
+  sheetAnimationStyle: const AnimationStyle(duration: GnMotion.quick),
   builder: (sheetContext) => Padding(
     padding: EdgeInsets.only(
       bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,

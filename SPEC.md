@@ -207,9 +207,6 @@ writing to the health store, older OS versions.
   notes › Sleep analysis). Capture cannot be checked on the simulator: it
   runs on the owner's iPhone.
 - Verify what is marked research before relying on it (Feature notes).
-- Take out the Reduce Motion handling (`GnMotion.reduced` and the still
-  scenes it gives) from the code and Widgetbook (Feature notes › Design
-  system).
 
 ### Waits on the owner
 

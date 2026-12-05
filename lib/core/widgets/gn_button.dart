@@ -149,17 +149,7 @@ class _SpinnerState extends State<_Spinner>
   late final _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (GnMotion.reduced(context)) {
-      _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
-    }
-  }
+  )..repeat();
 
   @override
   void dispose() {
