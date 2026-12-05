@@ -2,6 +2,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:good_night/core/design/design.dart';
 import 'package:good_night/core/widgets/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '_harness.dart';
 
@@ -92,4 +93,54 @@ void main() {
     expect(deletes, 1);
     semantics.dispose();
   });
+
+  testWidgets('a wrapped swipe row that says so reaches the card edges', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      gnHarness(
+        GnListCard(
+          children: [
+            _Wrapped(
+              GnSwipeAction(
+                label: 'Delete',
+                icon: GnIcons.trash,
+                onAction: () {},
+                child: const GnListRow(title: 'Wed 9 Dec'),
+              ),
+            ),
+            const GnListRow(title: 'Tue 8 Dec'),
+          ],
+        ),
+      ),
+    );
+    final card = tester.getRect(find.byType(GnListCard));
+    await tester.drag(find.text('Wed 9 Dec'), const Offset(-120, 0));
+    await tester.pumpAndSettle();
+
+    final action = tester.getRect(
+      find
+          .ancestor(of: find.text('Delete'), matching: find.byType(ColoredBox))
+          .first,
+    );
+    expect(action.right, card.right);
+    expect(action.width, GnSwipeAction.actionWidth);
+    expect(
+      tester.getTopLeft(find.text('Tue 8 Dec')).dx,
+      card.left + GnListCard.inset,
+    );
+  });
+}
+
+/// A row that wraps a [GnSwipeAction], as a screen's own row does.
+class _Wrapped extends StatelessWidget implements GnFullWidthRow {
+  const _Wrapped(this.child);
+
+  final Widget child;
+
+  @override
+  bool get fullWidth => true;
+
+  @override
+  Widget build(BuildContext context) => child;
 }

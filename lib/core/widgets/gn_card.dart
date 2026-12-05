@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
-import 'gn_swipe_action.dart';
 
 /// The card a page puts its content in: the surface with a hairline and a
 /// soft shadow. [glass] is the form over the scene only, where the scene
@@ -61,8 +60,16 @@ class GnCard extends StatelessWidget {
   }
 }
 
+/// A row of a [GnListCard] that may reach the card's edges: when
+/// [fullWidth], the card leaves out its side padding and the row pads its
+/// own content by [GnListCard.inset]. [GnSwipeAction] is one; a widget that
+/// wraps one says so by implementing this too.
+abstract interface class GnFullWidthRow {
+  bool get fullWidth;
+}
+
 /// One [GnCard] of rows: [children] (usually [GnListRow]s) separated by
-/// hairlines. A [GnSwipeAction] row reaches the card's edges.
+/// hairlines. A [GnFullWidthRow] row reaches the card's edges.
 class GnListCard extends StatelessWidget {
   const GnListCard({super.key, required this.children});
 
@@ -87,7 +94,10 @@ class GnListCard extends StatelessWidget {
           for (var i = 0; i < children.length; i++) ...[
             if (i > 0)
               padded(ColoredBox(color: line, child: const SizedBox(height: 1))),
-            children[i] is GnSwipeAction ? children[i] : padded(children[i]),
+            switch (children[i]) {
+              final GnFullWidthRow row when row.fullWidth => children[i],
+              final child => padded(child),
+            },
           ],
         ],
       ),

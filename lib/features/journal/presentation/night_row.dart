@@ -9,7 +9,7 @@ import '../../night/domain/night.dart';
 /// A night's row in the Journal: its score, day, times and length. A manual
 /// night carries the Manual chip, opens its Edit sheet ([onEdit]) and swipes
 /// left to Delete ([onDelete]); a wearable's night names its source.
-class NightRow extends StatelessWidget {
+class NightRow extends StatelessWidget implements GnFullWidthRow {
   const NightRow({
     super.key,
     required this.night,
@@ -20,6 +20,11 @@ class NightRow extends StatelessWidget {
   final Night night;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+
+  /// A manual night's row is a [GnSwipeAction], which reaches the card's
+  /// edges.
+  @override
+  bool get fullWidth => night.source == NightSource.manual;
 
   @override
   Widget build(BuildContext context) {

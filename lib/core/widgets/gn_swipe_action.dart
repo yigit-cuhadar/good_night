@@ -10,7 +10,7 @@ import 'gn_tappable.dart';
 /// it: [icon] over [label]. Tapping the action closes the row and calls
 /// [onAction]; tapping the row or swiping back closes it. Screen readers get
 /// the action as one of the row's actions.
-class GnSwipeAction extends StatefulWidget {
+class GnSwipeAction extends StatefulWidget implements GnFullWidthRow {
   const GnSwipeAction({
     super.key,
     required this.child,
@@ -26,6 +26,9 @@ class GnSwipeAction extends StatefulWidget {
   final String label;
   final GnIconData icon;
   final VoidCallback onAction;
+
+  @override
+  bool get fullWidth => true;
 
   @override
   State<GnSwipeAction> createState() => _GnSwipeActionState();
