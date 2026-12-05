@@ -116,6 +116,22 @@ void main() {
       expect((await events.backupsDue()).valueOrNull, isEmpty);
     });
 
+    test('a purged clip never noted as backed up is due for removal: its '
+        'upload may have reached Storage', () async {
+      final clip = sound('e000', clipDeleted: true);
+      await events.replaceNight(soundDay, [clip]);
+      expect((await events.backupsDue()).valueOrNull, isEmpty);
+
+      await events.purgeDeletedClips(clip);
+      final due = (await events.backupsDue()).valueOrNull!.single;
+      expect(due.id, 'e000');
+      expect(due.clip, isNull);
+
+      // Removed once, it is done.
+      await events.setBackedUp(due, false);
+      expect((await events.backupsDue()).valueOrNull, isEmpty);
+    });
+
     test('clipFile is the file beside the logs, when it is there', () async {
       final clip = sound('e000');
       expect(

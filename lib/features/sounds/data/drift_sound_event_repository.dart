@@ -60,23 +60,26 @@ class DriftSoundEventRepository implements SoundEventRepository {
   );
 
   @override
-  Future<Result<void>> purgeDeletedClips([SoundEvent? event]) =>
-      guard(() async {
-        final query = _db.select(_db.soundEvents)
-          ..where((e) => e.clipDeleted & e.clip.isNotNull());
-        if (event != null) {
-          query.where(
-            (e) => e.day.equals(_key(event.day)) & e.id.equals(event.id),
-          );
-        }
-        final folder = await _folder();
-        for (final row in await query.get()) {
-          await _deleteFile('$folder/${row.clip}');
-          await (_db.update(_db.soundEvents)
-                ..where((e) => e.day.equals(row.day) & e.id.equals(row.id)))
-              .write(const SoundEventsCompanion(clip: Value(null)));
-        }
-      });
+  Future<Result<void>> purgeDeletedClips([
+    SoundEvent? event,
+  ]) => guard(() async {
+    final query = _db.select(_db.soundEvents)
+      ..where((e) => e.clipDeleted & e.clip.isNotNull());
+    if (event != null) {
+      query.where((e) => e.day.equals(_key(event.day)) & e.id.equals(event.id));
+    }
+    final folder = await _folder();
+    for (final row in await query.get()) {
+      await _deleteFile('$folder/${row.clip}');
+      // Its upload may have reached Storage without being noted (the
+      // event's write failed), so its backup is removed either way.
+      await (_db.update(
+        _db.soundEvents,
+      )..where((e) => e.day.equals(row.day) & e.id.equals(row.id))).write(
+        const SoundEventsCompanion(clip: Value(null), backedUp: Value(true)),
+      );
+    }
+  });
 
   @override
   Future<Result<void>> deleteClipFiles(List<String> clips) => guard(() async {

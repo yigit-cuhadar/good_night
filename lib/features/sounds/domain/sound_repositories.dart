@@ -17,7 +17,9 @@ abstract interface class SoundEventRepository {
   Future<Result<void>> setBackedUp(SoundEvent event, bool backedUp);
 
   /// Deletes the files of deleted clips (all of them without [event]) and
-  /// forgets their names, so they cannot be undone any more.
+  /// forgets their names, so they cannot be undone any more. Each one's
+  /// backup is then due for removal, whether or not it was noted as backed
+  /// up.
   Future<Result<void>> purgeDeletedClips([SoundEvent? event]);
 
   /// Deletes clip files that were never kept as clips.

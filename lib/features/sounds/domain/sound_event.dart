@@ -39,7 +39,8 @@ class SoundEvent extends Equatable {
   /// The user deleted its clip; until [clip] is null, Undo can take it back.
   final bool clipDeleted;
 
-  /// The clip and this event are in the cloud backup.
+  /// The clip and this event are in the cloud backup. Once a deleted
+  /// clip's file is gone, it means its backup, if any, is still to go.
   final bool backedUp;
 
   /// It has a clip to play.
