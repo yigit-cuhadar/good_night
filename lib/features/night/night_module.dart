@@ -26,6 +26,8 @@ class NightModule implements FeatureModule {
       ..registerFactory(() => AddManualNight(sl(), sl()))
       ..registerFactory(() => EditManualNight(sl(), sl()))
       ..registerFactory(() => DeleteNight(sl()))
+      ..registerFactory(() => GetNight(sl()))
+      ..registerFactory(() => GetSleepTargets(sl()))
       ..registerFactory(() => WatchMonth(sl()))
       ..registerFactory(() => WatchMonths(sl()));
   }

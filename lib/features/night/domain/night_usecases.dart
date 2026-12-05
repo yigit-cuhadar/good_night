@@ -28,6 +28,39 @@ enum NightInvalid {
   ValidationFailure get failure => ValidationFailure(name);
 }
 
+/// The bed and wake of a night that ends on [wakeDay] (its year, month and
+/// day), from clock times in minutes after midnight. A bed time from noon
+/// on is the evening before; an earlier one is the same day, so a bed after
+/// the wake that morning is [NightInvalid.wakeNotAfterBed].
+ManualNightTimes manualNightTimes(
+  DateTime wakeDay, {
+  required int bedMinute,
+  required int wakeMinute,
+}) {
+  DateTime at(int dayShift, int minute) => DateTime(
+    wakeDay.year,
+    wakeDay.month,
+    wakeDay.day + dayShift,
+    minute ~/ 60,
+    minute % 60,
+  );
+  return (
+    bed: at(bedMinute >= 12 * 60 ? -1 : 0, bedMinute),
+    wake: at(0, wakeMinute),
+  );
+}
+
+/// What is wrong with [times] on their own, at [now]; null when nothing.
+/// Whether the day is free needs the store, so [AddManualNight] and
+/// [EditManualNight] check that.
+NightInvalid? checkManualNight(ManualNightTimes times, DateTime now) {
+  final length = times.wake.toUtc().difference(times.bed.toUtc());
+  if (length <= Duration.zero) return NightInvalid.wakeNotAfterBed;
+  if (length > _ManualNightUseCase.maxLength) return NightInvalid.tooLong;
+  if (times.wake.toUtc().isAfter(now.toUtc())) return NightInvalid.inFuture;
+  return null;
+}
+
 abstract class _ManualNightUseCase {
   _ManualNightUseCase(this._nights, this._targets, this._now);
 
@@ -41,14 +74,12 @@ abstract class _ManualNightUseCase {
     ManualNightTimes times, {
     required bool edited,
   }) async {
+    if (checkManualNight(times, _now()) case final invalid?) {
+      return Err(invalid.failure);
+    }
     final start = times.bed.toUtc();
     final end = times.wake.toUtc();
     final length = end.difference(start);
-    if (length <= Duration.zero) {
-      return Err(NightInvalid.wakeNotAfterBed.failure);
-    }
-    if (length > maxLength) return Err(NightInvalid.tooLong.failure);
-    if (end.isAfter(_now().toUtc())) return Err(NightInvalid.inFuture.failure);
     final targets = await _targets.get();
     return targets.map(
       (targets) => Night(
@@ -139,6 +170,24 @@ class DeleteNight implements UseCase<void, DateTime> {
 
   @override
   Future<Result<void>> call(DateTime params) => _nights.delete(params);
+}
+
+/// The night of a day ([Night.day]); [NotFoundFailure] when it has none.
+class GetNight implements UseCase<Night, DateTime> {
+  const GetNight(this._nights);
+  final NightRepository _nights;
+
+  @override
+  Future<Result<Night>> call(DateTime params) => _nights.get(params);
+}
+
+class GetSleepTargets implements UseCase<SleepTargets, NoParams> {
+  const GetSleepTargets(this._targets);
+  final SleepTargetsRepository _targets;
+
+  @override
+  Future<Result<SleepTargets>> call([NoParams params = const NoParams()]) =>
+      _targets.get();
 }
 
 class WatchMonth {

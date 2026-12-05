@@ -6,6 +6,7 @@ import 'package:good_night/features/night/data/default_sleep_targets_repository.
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
+import 'package:good_night/features/night/domain/sleep_targets_repository.dart';
 
 import 'night_fixtures.dart';
 
@@ -304,5 +305,82 @@ void main() {
 
     expect(await WatchMonth(nights)(2026, 12).first, hasLength(1));
     expect(await WatchMonths(nights)().first, [(year: 2026, month: 12)]);
+  });
+
+  group('manualNightTimes', () {
+    ManualNightTimes on13(int bed, int wake) => manualNightTimes(
+      DateTime(2026, 12, 13),
+      bedMinute: bed,
+      wakeMinute: wake,
+    );
+
+    test('a bed from noon is the evening before the wake day', () {
+      expect(on13(23 * 60, 7 * 60), (
+        bed: DateTime(2026, 12, 12, 23),
+        wake: DateTime(2026, 12, 13, 7),
+      ));
+      expect(on13(12 * 60, 7 * 60).bed, DateTime(2026, 12, 12, 12));
+    });
+
+    test('a bed before noon is the same day, even after the wake', () {
+      expect(on13(1 * 60 + 10, 7 * 60).bed, DateTime(2026, 12, 13, 1, 10));
+      expect(on13(8 * 60, 7 * 60).bed, DateTime(2026, 12, 13, 8));
+    });
+
+    test('the evening before the first of a month is in the month before', () {
+      final times = manualNightTimes(
+        DateTime(2027, 1, 1),
+        bedMinute: 23 * 60,
+        wakeMinute: 7 * 60,
+      );
+      expect(times.bed, DateTime(2026, 12, 31, 23));
+    });
+  });
+
+  test('checkManualNight finds what the use cases refuse', () {
+    final at = DateTime(2026, 12, 13, 8, 12);
+    NightInvalid? check(DateTime bed, DateTime wake) =>
+        checkManualNight((bed: bed, wake: wake), at);
+
+    expect(
+      check(DateTime(2026, 12, 12, 23), DateTime(2026, 12, 13, 7)),
+      isNull,
+    );
+    expect(
+      check(DateTime(2026, 12, 13, 7), DateTime(2026, 12, 13, 7)),
+      NightInvalid.wakeNotAfterBed,
+    );
+    expect(
+      check(DateTime(2026, 12, 12, 15), DateTime(2026, 12, 13, 7, 5)),
+      NightInvalid.tooLong,
+    );
+    expect(
+      check(DateTime(2026, 12, 12, 15), DateTime(2026, 12, 13, 7)),
+      isNull,
+      reason: 'exactly 16 h is allowed',
+    );
+    expect(
+      check(DateTime(2026, 12, 13, 1), DateTime(2026, 12, 13, 8, 15)),
+      NightInvalid.inFuture,
+    );
+  });
+
+  test('GetNight reads a day and GetSleepTargets the targets', () async {
+    final night = (await add((
+      bed: DateTime(2026, 12, 3, 23),
+      wake: DateTime(2026, 12, 4, 7),
+    ))).valueOrNull!;
+
+    expect((await GetNight(nights)(night.day)).valueOrNull, night);
+    expect(
+      (await GetNight(nights)(DateTime.utc(2026, 12, 5))).failureOrNull,
+      isA<NotFoundFailure>(),
+    );
+    expect(
+      (await const GetSleepTargets(
+        DefaultSleepTargetsRepository(),
+      )()).valueOrNull,
+      defaultSleepTargets,
+    );
   });
 }
