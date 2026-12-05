@@ -16,7 +16,7 @@ Updated 2026-12-05. Keep this block and Open true with every change.
   their own accounts. Deleting an Apple account, which revokes Sign in
   with Apple, is not checked yet (Open › Waits on the owner).
   Feature 3's design system and four-tab shell run on the simulator and
-  smoothly on the owner's iPhone, still under Reduce Motion.
+  smoothly on the owner's iPhone.
   Features 4 and 5, night capture and sleep analysis, wait on the
   overnight check. Feature 6 is done: nights persist on the device and
   the Journal lists them by month; a manual night is added, edited and
@@ -141,8 +141,8 @@ after each group: foundation (1-3), the night (4-9), understanding
   the base components.
 - [x] 3. Design system in code — the four-tab shell — theme, base
   components, the mascot with its states and the living scene are in
-  Widgetbook and run smoothly on the owner's iPhone; Reduce Motion gives
-  still scenes; Tonight shows the mascot in its scene.
+  Widgetbook and run smoothly on the owner's iPhone; Tonight shows the
+  mascot in its scene.
 - [ ] 4. Night capture on iOS — a debug screen — a night started on the
   owner's iPhone survives eight hours locked, writes its log every minute,
   and the log can be exported.
@@ -207,6 +207,9 @@ writing to the health store, older OS versions.
   notes › Sleep analysis). Capture cannot be checked on the simulator: it
   runs on the owner's iPhone.
 - Verify what is marked research before relying on it (Feature notes).
+- Take out the Reduce Motion handling (`GnMotion.reduced` and the still
+  scenes it gives) from the code and Widgetbook (Feature notes › Design
+  system).
 
 ### Waits on the owner
 
@@ -317,7 +320,8 @@ studio will not show:
   ground, one warm amber accent, and colour in the scene and the mascot,
   which carry the app's calm. Status colour stays as below.
 - Motion: scenes pause off screen, Sleep mode is nearly still to spare the
-  battery, and the system's Reduce Motion setting gives still scenes.
+  battery. The system's Reduce Motion setting is not honoured: everyone
+  sees the same motion (the owner's call).
 - Colour marks status only where a chart needs it (stages, score bands).
 
 ## Feature notes
@@ -453,7 +457,7 @@ become test fixtures.
   offers to discard itself.
 - A report's first open replays its night in about 8 seconds (the moon's
   arc, stages drawn in time, sounds at their times, the score filling);
-  a tap skips it, and Reduce Motion opens the report at once.
+  a tap skips it.
 - Night report names its source and marks phone stages as estimated, with
   a way to "How we measure", a sheet on movement, sound and not being a
   diagnosis.
@@ -593,7 +597,7 @@ manifest.
   setup and their factors first in Insights; a partner, child or pet lets
   the report say a sound may not be the user's.
 - The opening, the measuring tour and smart wake are short films that
-  advance by themselves and skip on a tap; Reduce Motion shows one still.
+  advance by themselves and skip on a tap.
 - Building the plan is a short animation while the targets and the smart
   window are really computed; it never waits for show.
 - Sex (female, male, not said) and age (a wheel, or not said; kept as
