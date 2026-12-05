@@ -15,7 +15,7 @@ void main() {
           GnNightTimes(
             bed: const TimeOfDay(hour: 23, minute: 0),
             wake: const TimeOfDay(hour: 7, minute: 0),
-            smartWakeFrom: const TimeOfDay(hour: 6, minute: 30),
+            wakeNote: 'Smart, from 06:30',
             onBedTap: () => bed++,
             onWakeTap: () => wake++,
           ),
@@ -29,15 +29,13 @@ void main() {
       expect((bed, wake), (1, 2));
     });
 
-    testWidgets('12-hour clock and no smart window', (tester) async {
+    testWidgets('12-hour clock, no line and not tappable', (tester) async {
       await tester.pumpWidget(
         gnHarness(
           use24h: false,
-          GnNightTimes(
-            bed: const TimeOfDay(hour: 23, minute: 0),
-            wake: const TimeOfDay(hour: 7, minute: 0),
-            onBedTap: () {},
-            onWakeTap: () {},
+          const GnNightTimes(
+            bed: TimeOfDay(hour: 23, minute: 0),
+            wake: TimeOfDay(hour: 7, minute: 0),
           ),
         ),
       );
@@ -67,6 +65,18 @@ void main() {
       ], 100);
       expect(bars.first.width, 1);
       expect(bars.last.width, closeTo(100 - 1.2, .1));
+    });
+
+    test('a pause is a gap the next bar starts after', () {
+      final bars = gnStageBars(const [
+        SleepSegment(SleepStage.light, Duration(minutes: 50)),
+        SleepSegment(null, Duration(minutes: 25)),
+        SleepSegment(SleepStage.deep, Duration(minutes: 25)),
+      ], 100);
+      expect(bars.map((b) => (b.stage, b.left)), [
+        (SleepStage.light, 0),
+        (SleepStage.deep, 75),
+      ]);
     });
 
     test('empty and zero-length input give no bars', () {

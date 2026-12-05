@@ -23,6 +23,24 @@ Widget permissionBanner(BuildContext context) => _padded(
   ),
 );
 
+@widgetbook.UseCase(name: 'Notice', type: GnBanner)
+Widget noticeBanner(BuildContext context) => _padded(
+  const GnBanner(
+    icon: GnIcons.plug,
+    title: 'Plug in the charger',
+    message: 'Measuring all night uses a lot of battery.',
+  ),
+);
+
+@widgetbook.UseCase(name: 'Good state', type: GnBanner)
+Widget goodBanner(BuildContext context) => _padded(
+  GnBanner.info(
+    icon: GnIcons.check,
+    iconColor: context.gn.success,
+    message: 'Charging. You are set for the night.',
+  ),
+);
+
 @widgetbook.UseCase(name: 'Info', type: GnBanner)
 Widget infoBanner(BuildContext context) => _padded(
   GnBanner.info(

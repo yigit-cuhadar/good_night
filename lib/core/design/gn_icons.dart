@@ -61,6 +61,12 @@ abstract final class GnIcons {
   static const mic = GnIconData(
     '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
   );
+  static const plug = GnIconData(
+    '<path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0zM12 17v4"/>',
+  );
+  static const movement = GnIconData(
+    '<path d="M3 12h3.5l2.5-6 4 12 2.5-6H21"/>',
+  );
   static const heart = GnIconData(
     '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
   );

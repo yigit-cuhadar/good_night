@@ -91,72 +91,142 @@ class SceneBackdropPainter extends CustomPainter {
     _hill(canvas, w, h, h * .90, 10, 4.0, 2.8, hills[2]);
   }
 
-  void _glowDisc(
-    Canvas canvas,
-    Offset c,
-    double glow,
-    double r,
-    Color color, {
-    Color? core,
-  }) {
-    canvas.drawCircle(
-      c,
-      glow,
+  @override
+  bool shouldRepaint(SceneBackdropPainter old) => old.phase != phase;
+}
+
+void _glowDisc(
+  Canvas canvas,
+  Offset c,
+  double glow,
+  double r,
+  Color color, {
+  Color? core,
+}) {
+  canvas.drawCircle(
+    c,
+    glow,
+    Paint()
+      ..shader = RadialGradient(
+        colors: [color.withValues(alpha: .55), color.withValues(alpha: 0)],
+      ).createShader(Rect.fromCircle(center: c, radius: glow)),
+  );
+  canvas.drawCircle(c, r, Paint()..color = core ?? color);
+}
+
+void _cloud(Canvas canvas, double x, double y, double scale) {
+  canvas
+    ..saveLayer(null, Paint()..color = const Color(0xE6FFFFFF))
+    ..translate(x, y)
+    ..scale(scale);
+  final white = Paint()..color = const Color(0xFFFFFFFF);
+  canvas
+    ..drawCircle(Offset.zero, 16, white)
+    ..drawCircle(const Offset(18, 4), 12, white)
+    ..drawCircle(const Offset(-18, 5), 11, white)
+    ..drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-28, 4, 56, 12),
+        const Radius.circular(6),
+      ),
+      white,
+    )
+    ..restore();
+}
+
+void _hill(
+  Canvas canvas,
+  double w,
+  double h,
+  double base,
+  double amp,
+  double phase,
+  double freq,
+  Color color,
+) {
+  final path = Path()..moveTo(0, h);
+  for (var x = 0.0; x <= w + 10; x += 10) {
+    final y =
+        base -
+        amp *
+            (.6 * math.sin(x / w * math.pi * freq + phase) +
+                .4 * math.sin(x / w * math.pi * freq * 2.3 + phase * 1.7));
+    path.lineTo(x, y);
+  }
+  path
+    ..lineTo(w, h)
+    ..close();
+  canvas.drawPath(path, Paint()..color = color);
+}
+
+/// Sleep mode's scene: the night at [rise] 0, still (no fireflies, the
+/// stars not twinkling); towards 1 the moon sets, the sky warms and the sun
+/// rises over the hills, ending on dawn.
+class SceneRisePainter extends CustomPainter {
+  SceneRisePainter(this.rise) : super(repaint: rise);
+
+  final Animation<double> rise;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final t = rise.value;
+    final night = _skies[ScenePhase.night]!;
+    final dawn = _skies[ScenePhase.dawn]!;
+    Color mix(List<Color> a, List<Color> b, int i) =>
+        Color.lerp(a[i], b[i], t)!;
+    canvas.drawRect(
+      Offset.zero & size,
       Paint()
-        ..shader = RadialGradient(
-          colors: [color.withValues(alpha: .55), color.withValues(alpha: 0)],
-        ).createShader(Rect.fromCircle(center: c, radius: glow)),
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            for (var i = 0; i < 3; i++) mix(night.colors, dawn.colors, i),
+          ],
+          stops: night.stops,
+        ).createShader(Offset.zero & size),
     );
-    canvas.drawCircle(c, r, Paint()..color = core ?? color);
-  }
-
-  void _cloud(Canvas canvas, double x, double y, double scale) {
-    canvas
-      ..saveLayer(null, Paint()..color = const Color(0xE6FFFFFF))
-      ..translate(x, y)
-      ..scale(scale);
-    final white = Paint()..color = const Color(0xFFFFFFFF);
-    canvas
-      ..drawCircle(Offset.zero, 16, white)
-      ..drawCircle(const Offset(18, 4), 12, white)
-      ..drawCircle(const Offset(-18, 5), 11, white)
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(-28, 4, 56, 12),
-          const Radius.circular(6),
-        ),
-        white,
-      )
-      ..restore();
-  }
-
-  void _hill(
-    Canvas canvas,
-    double w,
-    double h,
-    double base,
-    double amp,
-    double phase,
-    double freq,
-    Color color,
-  ) {
-    final path = Path()..moveTo(0, h);
-    for (var x = 0.0; x <= w + 10; x += 10) {
-      final y =
-          base -
-          amp *
-              (.6 * math.sin(x / w * math.pi * freq + phase) +
-                  .4 * math.sin(x / w * math.pi * freq * 2.3 + phase * 1.7));
-      path.lineTo(x, y);
+    final star = Paint();
+    for (final s in _stars) {
+      final alpha = s.o * .8 * (1 - t);
+      if (alpha <= 0) continue;
+      canvas.drawCircle(
+        Offset(6 + s.u * (w - 12), 6 + s.v * (h * .6 - 6)),
+        s.r,
+        star..color = const Color(0xFFFFF4D8).withValues(alpha: alpha),
+      );
     }
-    path
-      ..lineTo(w, h)
-      ..close();
-    canvas.drawPath(path, Paint()..color = color);
+    // The moon sinks behind the hills in the first two thirds.
+    final set = Curves.easeIn.transform((t / .67).clamp(0, 1));
+    final moon = Offset(w - 86 + 26 * set, 70 + (h * .78 - 70) * set);
+    canvas.saveLayer(
+      null,
+      Paint()..color = Color.fromRGBO(0, 0, 0, 1 - .6 * set),
+    );
+    _glowDisc(canvas, moon, 60, 24, const Color(0xFFFFE9B8));
+    canvas.restore();
+    // The sun comes up in the last two thirds.
+    final up = Curves.easeOut.transform(((t - .33) / .67).clamp(0, 1));
+    if (up > 0) {
+      _glowDisc(
+        canvas,
+        Offset(w * .72, h * .72 + h * .3 * (1 - up)),
+        70,
+        26,
+        const Color(0xFFFFE9B8),
+        core: const Color(0xFFFFD9A6),
+      );
+    }
+    final hills = [for (var i = 0; i < 3; i++) mix(night.hills, dawn.hills, i)];
+    _hill(canvas, w, h, h * .70, 22, .4, 2.2, hills[0]);
+    _hill(canvas, w, h, h * .80, 16, 2.1, 1.6, hills[1]);
+    _hill(canvas, w, h, h * .90, 10, 4.0, 2.8, hills[2]);
   }
 
   @override
-  bool shouldRepaint(SceneBackdropPainter old) => old.phase != phase;
+  bool shouldRepaint(SceneRisePainter old) => old.rise != rise;
 }
 
 class _Star {

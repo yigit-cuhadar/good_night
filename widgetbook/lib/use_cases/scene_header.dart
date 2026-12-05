@@ -35,6 +35,19 @@ Widget sceneHeaderHome(BuildContext context) => _phone(
   ),
 );
 
+@widgetbook.UseCase(name: 'Check-in', type: SceneHeader)
+Widget sceneHeaderCheckIn(BuildContext context) => _phone(
+  SceneHeader.home(
+    phase: _phase(context, ScenePhase.dawn),
+    eyebrow: 'Saturday',
+    title: 'Good morning',
+    onSkip: () {},
+    puff: PuffState.happy,
+    height: 300,
+    puffSize: 132,
+  ),
+);
+
 @widgetbook.UseCase(name: 'Report', type: SceneHeader)
 Widget sceneHeaderPage(BuildContext context) => _phone(
   SceneHeader.page(

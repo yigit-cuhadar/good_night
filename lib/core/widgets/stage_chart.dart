@@ -7,11 +7,12 @@ import 'gn_time_format.dart';
 /// A stage of sleep, top lane to bottom lane.
 enum SleepStage { awake, light, deep }
 
-/// A stretch of one stage.
+/// A stretch of one stage; a null [stage] was not measured (a pause) and
+/// leaves a gap.
 class SleepSegment {
   const SleepSegment(this.stage, this.duration);
 
-  final SleepStage stage;
+  final SleepStage? stage;
   final Duration duration;
 }
 
@@ -48,11 +49,16 @@ List<GnStageBar> gnStageBars(
   var elapsed = 0;
   for (final s in segments) {
     final seconds = s.duration.inSeconds;
+    final stage = s.stage;
     if (seconds == 0) continue;
+    if (stage == null) {
+      elapsed += seconds;
+      continue;
+    }
     final span = seconds / total * width;
     bars.add(
       GnStageBar(
-        s.stage,
+        stage,
         elapsed / total * width,
         span - gap < 1 ? 1 : span - gap,
       ),
@@ -81,6 +87,10 @@ class GnStageChart extends StatelessWidget {
 
   static const _laneNameWidth = 40.0;
   static const _laneNameGap = 8.0;
+
+  /// Where the bars start in the full form, and their height.
+  static const barsLeft = _laneNameWidth + _laneNameGap;
+  static const barsHeight = 78.0;
 
   Duration _total(SleepStage stage) => segments
       .where((s) => s.stage == stage)

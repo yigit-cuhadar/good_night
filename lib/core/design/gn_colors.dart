@@ -26,6 +26,7 @@ class GnColors extends ThemeExtension<GnColors> {
     required this.stageAwake,
     required this.stageLight,
     required this.stageDeep,
+    required this.sleepGround,
   });
 
   /// Night Garden, the one appearance (SPEC › Design).
@@ -50,6 +51,7 @@ class GnColors extends ThemeExtension<GnColors> {
     stageAwake: Color(0xFFF4B56A),
     stageLight: Color(0xFF8E7CF0),
     stageDeep: Color(0xFF4B3BB0),
+    sleepGround: Color(0xFF05040C),
   );
 
   /// The page.
@@ -89,6 +91,9 @@ class GnColors extends ThemeExtension<GnColors> {
   final Color stageAwake;
   final Color stageLight;
   final Color stageDeep;
+
+  /// Sleep mode's near-black page.
+  final Color sleepGround;
 
   @override
   GnColors copyWith() => this;

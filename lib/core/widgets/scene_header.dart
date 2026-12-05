@@ -11,21 +11,22 @@ import 'gn_tappable.dart';
 /// one of three forms (GoodNight Studio › SceneHeader). Text and buttons on
 /// the scene are white.
 class SceneHeader extends StatelessWidget {
-  /// Tonight: the day as an eyebrow, a large greeting, the settings button,
-  /// Puff centred at the bottom.
+  /// Tonight: the day as an eyebrow, a large greeting, the settings button
+  /// (or Skip, on Morning check-in), Puff centred at the bottom.
   const SceneHeader.home({
     super.key,
     required this.phase,
     required String this.eyebrow,
     required this.title,
-    required VoidCallback this.onSettings,
     required this.puff,
+    this.onSettings,
+    this.onSkip,
     this.height = 392,
     this.puffSize = 150,
-  }) : onBack = null,
+  }) : assert((onSettings == null) != (onSkip == null), 'Settings or Skip.'),
+       onBack = null,
        ring = null,
-       progress = null,
-       onSkip = null;
+       progress = null;
 
   /// A report: back, a centred title, [ring] at the bottom left and Puff at
   /// the right.
@@ -101,12 +102,18 @@ class SceneHeader extends StatelessWidget {
                 ],
               ),
             ),
-            GnIconButton(
-              icon: GnIcons.settings,
-              semanticLabel: 'Settings',
-              onPressed: onSettings,
-              onScene: true,
-            ),
+            if (onSkip != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: _skip(white),
+              )
+            else
+              GnIconButton(
+                icon: GnIcons.settings,
+                semanticLabel: 'Settings',
+                onPressed: onSettings,
+                onScene: true,
+              ),
           ],
         ),
       );
@@ -135,21 +142,7 @@ class SceneHeader extends StatelessWidget {
             const SizedBox(width: 12),
             SizedBox(
               width: GnHitArea.size,
-              child: progress != null && onSkip != null
-                  ? GnTappable(
-                      onTap: onSkip,
-                      child: GnHitArea(
-                        child: Text(
-                          'Skip',
-                          textAlign: TextAlign.right,
-                          style: GnType.title.copyWith(
-                            fontSize: 15,
-                            color: white.withValues(alpha: .85),
-                          ),
-                        ),
-                      ),
-                    )
-                  : null,
+              child: progress != null && onSkip != null ? _skip(white) : null,
             ),
           ],
         ),
@@ -185,4 +178,18 @@ class SceneHeader extends StatelessWidget {
       ),
     );
   }
+
+  Widget _skip(Color white) => GnTappable(
+    onTap: onSkip,
+    child: GnHitArea(
+      child: Text(
+        'Skip',
+        textAlign: TextAlign.right,
+        style: GnType.title.copyWith(
+          fontSize: 15,
+          color: white.withValues(alpha: .85),
+        ),
+      ),
+    ),
+  );
 }

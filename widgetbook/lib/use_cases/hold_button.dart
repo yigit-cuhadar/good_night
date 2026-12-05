@@ -1,0 +1,47 @@
+import 'package:good_night/core/design/design.dart';
+import 'package:good_night/core/widgets/widgets.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+
+/// The pill on the sleep ground; press and hold it.
+class _Hold extends StatefulWidget {
+  const _Hold();
+
+  @override
+  State<_Hold> createState() => _HoldState();
+}
+
+class _HoldState extends State<_Hold> with SingleTickerProviderStateMixin {
+  late final _progress = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 2),
+  );
+
+  @override
+  void dispose() {
+    _progress.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: context.gn.sleepGround,
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: SizedBox(
+        width: 342,
+        child: GnHoldButton(
+          progress: _progress,
+          // Starts again a moment after it completes.
+          onComplete: () => Future.delayed(
+            const Duration(seconds: 1),
+            () => mounted ? _progress.value = 0 : null,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+@widgetbook.UseCase(name: 'Hold to end night', type: GnHoldButton)
+Widget holdButton(BuildContext context) => const _Hold();

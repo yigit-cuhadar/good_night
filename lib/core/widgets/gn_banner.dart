@@ -4,22 +4,25 @@ import '../design/design.dart';
 import 'gn_button.dart';
 
 /// A notice inside a page. The default form is amber-soft with an icon, a
-/// title, a line and one small primary action, for something the user must
-/// fix. [GnBanner.info] is a plain surface with one line.
+/// title, a line and an optional small primary action, for something the
+/// user must fix or do. [GnBanner.info] is a plain surface with one line;
+/// its [iconColor] marks a good state (the success colour).
 class GnBanner extends StatelessWidget {
   const GnBanner({
     super.key,
     required this.icon,
     required this.title,
     required this.message,
-    required this.actionLabel,
-    required this.onAction,
-  }) : _info = false;
+    this.actionLabel,
+    this.onAction,
+  }) : iconColor = null,
+       _info = false;
 
   const GnBanner.info({
     super.key,
     required this.message,
     this.icon = GnIcons.info,
+    this.iconColor,
   }) : title = null,
        actionLabel = null,
        onAction = null,
@@ -30,6 +33,7 @@ class GnBanner extends StatelessWidget {
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final Color? iconColor;
   final bool _info;
 
   @override
@@ -50,7 +54,7 @@ class GnBanner extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            GnIcon(icon, size: 20, color: foreground),
+            GnIcon(icon, size: 20, color: iconColor ?? foreground),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

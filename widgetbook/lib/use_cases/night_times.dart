@@ -4,11 +4,11 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import 'frame.dart';
 
-Widget _times(BuildContext context, {TimeOfDay? smart}) => frame(
+Widget _times(BuildContext context, {String? note}) => frame(
   GnNightTimes(
     bed: const TimeOfDay(hour: 23, minute: 0),
     wake: const TimeOfDay(hour: 7, minute: 0),
-    smartWakeFrom: smart,
+    wakeNote: note,
     onBedTap: () {},
     onWakeTap: () {},
   ),
@@ -16,7 +16,11 @@ Widget _times(BuildContext context, {TimeOfDay? smart}) => frame(
 
 @widgetbook.UseCase(name: 'Bed and wake', type: GnNightTimes)
 Widget nightTimes(BuildContext context) =>
-    _times(context, smart: const TimeOfDay(hour: 6, minute: 30));
+    _times(context, note: 'Smart, from 06:30');
 
-@widgetbook.UseCase(name: 'No smart window', type: GnNightTimes)
+@widgetbook.UseCase(name: 'Time in bed', type: GnNightTimes)
+Widget nightTimesInBed(BuildContext context) =>
+    _times(context, note: '7 h 25 min in bed');
+
+@widgetbook.UseCase(name: 'No line', type: GnNightTimes)
 Widget nightTimesPlain(BuildContext context) => _times(context);

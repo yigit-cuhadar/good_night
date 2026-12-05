@@ -7,12 +7,16 @@ import 'scene_phase.dart';
 export 'scene_phase.dart';
 
 /// GoodNight's living backdrop: sky, hills, moon or sun, twinkling stars and
-/// fireflies. Fills its box; a change of [phase] crossfades. Stands still
-/// under Reduce Motion.
+/// fireflies. Fills its box; a change of [phase] crossfades.
+/// [NightScene.rise] is Sleep mode's still night, run to dawn by [rise].
 class NightScene extends StatefulWidget {
-  const NightScene({required this.phase, super.key});
+  const NightScene({required this.phase, super.key}) : rise = null;
+
+  const NightScene.rise({required Animation<double> this.rise, super.key})
+    : phase = ScenePhase.night;
 
   final ScenePhase phase;
+  final Animation<double>? rise;
 
   @override
   State<NightScene> createState() => _NightSceneState();
@@ -48,7 +52,8 @@ class _NightSceneState extends State<NightScene> with TickerProviderStateMixin {
 
   /// Ticks only while stars or fireflies show.
   void _runAmbient() {
-    final alive = sceneHasLife(_from) || sceneHasLife(_to);
+    final alive =
+        widget.rise == null && (sceneHasLife(_from) || sceneHasLife(_to));
     if (!alive) {
       _ambient.stop();
     } else if (!_ambient.isAnimating) {
@@ -75,30 +80,34 @@ class _NightSceneState extends State<NightScene> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        RepaintBoundary(
-          child: CustomPaint(painter: SceneBackdropPainter(_from)),
-        ),
-        if (_from != _to)
-          FadeTransition(
-            opacity: _eased,
-            child: RepaintBoundary(
-              child: CustomPaint(painter: SceneBackdropPainter(_to)),
-            ),
+    child: widget.rise != null
+        ? RepaintBoundary(
+            child: CustomPaint(painter: SceneRisePainter(widget.rise!)),
+          )
+        : Stack(
+            fit: StackFit.expand,
+            children: [
+              RepaintBoundary(
+                child: CustomPaint(painter: SceneBackdropPainter(_from)),
+              ),
+              if (_from != _to)
+                FadeTransition(
+                  opacity: _eased,
+                  child: RepaintBoundary(
+                    child: CustomPaint(painter: SceneBackdropPainter(_to)),
+                  ),
+                ),
+              RepaintBoundary(
+                child: CustomPaint(
+                  painter: SceneLifePainter(
+                    from: _from,
+                    to: _to,
+                    fade: _eased,
+                    ambient: _ambient,
+                  ),
+                ),
+              ),
+            ],
           ),
-        RepaintBoundary(
-          child: CustomPaint(
-            painter: SceneLifePainter(
-              from: _from,
-              to: _to,
-              fade: _eased,
-              ambient: _ambient,
-            ),
-          ),
-        ),
-      ],
-    ),
   );
 }
