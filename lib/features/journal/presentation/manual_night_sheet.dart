@@ -209,6 +209,7 @@ Future<DateTime?> _pickDay(BuildContext context, DateTime current) {
     builder: (sheetContext) => StatefulBuilder(
       builder: (sheetContext, setState) => GnBottomSheet(
         title: 'Woke up on',
+        message: 'The night belongs to the day you woke up.',
         onClose: () => Navigator.pop(sheetContext),
         actionLabel: 'Done',
         onAction: () =>
