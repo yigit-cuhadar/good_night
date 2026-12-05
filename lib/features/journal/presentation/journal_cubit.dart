@@ -35,15 +35,22 @@ class JournalMonth extends Equatable {
 enum JournalStatus { loading, ready, failed }
 
 class JournalState extends Equatable {
-  const JournalState({required this.status, this.months = const []});
+  const JournalState({
+    required this.status,
+    this.months = const [],
+    this.failedDeletes = 0,
+  });
 
   final JournalStatus status;
 
   /// Newest first.
   final List<JournalMonth> months;
 
+  /// Counts deletes that failed; each new one is told once.
+  final int failedDeletes;
+
   @override
-  List<Object?> get props => [status, months];
+  List<Object?> get props => [status, months, failedDeletes];
 }
 
 /// Every night on the device as months, newest first: it follows the months
@@ -70,7 +77,17 @@ class JournalCubit extends Cubit<JournalState> {
     _monthsSubscription = _watchMonths().listen(_onMonths, onError: _failed);
   }
 
-  Future<void> delete(Night night) => _deleteNight(night.day);
+  Future<void> delete(Night night) async {
+    final result = await _deleteNight(night.day);
+    if (result.isOk || isClosed) return;
+    emit(
+      JournalState(
+        status: state.status,
+        months: state.months,
+        failedDeletes: state.failedDeletes + 1,
+      ),
+    );
+  }
 
   void _onMonths(List<NightMonth> months) {
     _order = months;
@@ -94,10 +111,12 @@ class JournalCubit extends Cubit<JournalState> {
   /// Waits until every month has its nights, so a new month never shows
   /// half loaded.
   void _publish() {
+    if (state.status == JournalStatus.failed) return;
     if (_order.any((month) => !_nights.containsKey(month))) return;
     emit(
       JournalState(
         status: JournalStatus.ready,
+        failedDeletes: state.failedDeletes,
         months: [
           for (final month in _order)
             if (_nights[month]!.isNotEmpty)
@@ -111,15 +130,19 @@ class JournalCubit extends Cubit<JournalState> {
     );
   }
 
-  void _failed(Object error) =>
-      emit(const JournalState(status: JournalStatus.failed));
+  /// Stops following the store: the failure stays until [start] again.
+  void _failed(Object error) {
+    unawaited(_cancel());
+    emit(const JournalState(status: JournalStatus.failed));
+  }
 
   Future<void> _cancel() async {
-    await _monthsSubscription?.cancel();
-    for (final subscription in _monthSubscriptions.values) {
+    final subscriptions = [?_monthsSubscription, ..._monthSubscriptions.values];
+    _monthsSubscription = null;
+    _monthSubscriptions.clear();
+    for (final subscription in subscriptions) {
       await subscription.cancel();
     }
-    _monthSubscriptions.clear();
   }
 
   @override

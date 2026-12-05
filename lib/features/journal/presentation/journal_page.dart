@@ -28,7 +28,18 @@ class JournalPage extends StatelessWidget {
             actionIcon: GnIcons.add,
             onAction: () => showManualNightSheet(context),
           ),
-          const Expanded(child: _Body()),
+          Expanded(
+            child: BlocListener<JournalCubit, JournalState>(
+              listenWhen: (before, now) =>
+                  now.failedDeletes > before.failedDeletes,
+              listener: (context, _) => showGnSnackbar(
+                context,
+                'Could not delete the night. Try again.',
+                error: true,
+              ),
+              child: const _Body(),
+            ),
+          ),
         ],
       ),
     ),

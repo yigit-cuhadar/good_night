@@ -158,11 +158,72 @@ void main() {
   );
 
   blocTest<JournalCubit, JournalState>(
+    "the failure stays when another month's nights come after it",
+    build: build,
+    act: (cubit) async {
+      await cubit.start();
+      months.add(const [(year: 2026, month: 12), (year: 2026, month: 11)]);
+      await pumpEventQueue();
+      december.addError(StateError('disk'));
+      await pumpEventQueue();
+      november.add([nov30]);
+      months.add(const [(year: 2026, month: 11)]);
+    },
+    skip: 1,
+    expect: () => const [JournalState(status: JournalStatus.failed)],
+    verify: (_) {
+      expect(months.hasListener, isFalse);
+      expect(november.hasListener, isFalse);
+    },
+  );
+
+  blocTest<JournalCubit, JournalState>(
+    'Try again starts over after a failure',
+    build: build,
+    act: (cubit) async {
+      await cubit.start();
+      months.addError(StateError('disk'));
+      await pumpEventQueue();
+      months = StreamController();
+      when(() => watchMonths()).thenAnswer((_) => months.stream);
+      await cubit.start();
+      months.add(const []);
+    },
+    skip: 1,
+    expect: () => const [
+      JournalState(status: JournalStatus.failed),
+      JournalState(status: JournalStatus.loading),
+      JournalState(status: JournalStatus.ready),
+    ],
+  );
+
+  blocTest<JournalCubit, JournalState>(
+    'a failed delete is counted, so the page tells each one',
+    build: build,
+    setUp: () =>
+        when(() => deleteNight(any()))
+            .thenAnswer((_) async => const Err(UnknownFailure('disk'))),
+    act: (cubit) async {
+      await cubit.start();
+      months.add(const []);
+      await pumpEventQueue();
+      await cubit.delete(dec9);
+      await cubit.delete(dec9);
+    },
+    skip: 2,
+    expect: () => const [
+      JournalState(status: JournalStatus.ready, failedDeletes: 1),
+      JournalState(status: JournalStatus.ready, failedDeletes: 2),
+    ],
+  );
+
+  blocTest<JournalCubit, JournalState>(
     "delete removes the night's day",
     build: build,
     setUp: () =>
         when(() => deleteNight(any())).thenAnswer((_) async => const Ok(null)),
     act: (cubit) => cubit.delete(dec9),
+    expect: () => const <JournalState>[],
     verify: (_) => verify(() => deleteNight(dec9.day)).called(1),
   );
 }
