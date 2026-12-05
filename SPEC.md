@@ -34,6 +34,8 @@ Updated 2026-12-05. Keep this block and Open true with every change.
      against the studio, then its PR follows feature 4's.
   4. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
+  5. Feature 9's sound picks are made (`design/decisions.md`, Sound
+     events); they go into the studio next, then the code.
 - **Waits on the owner**: the overnight check, recorded nights, a legal
   review of mandatory consent, deleting an Apple account (feature 1), the
   design picks of later batches, an Android test phone and an ElevenLabs
@@ -196,7 +198,7 @@ and are in v1: 20 follows 9, and 21 follows 20 and 14.
   time.
 - [ ] 9. Sound events and clips — the sound part of Night report, clip
   settings — snoring, coughing and talking sit on the night's timeline
-  with playable clips; clips past their retention are deleted.
+  with playable clips; a clip stays until it is deleted.
 - [ ] 10. Health import — Health in Settings, source labels — a wearable's
   night appears in the morning with stages and vitals; with a phone night
   for the same day, stages come from the wearable and sounds from the
@@ -248,6 +250,9 @@ writing to the health store, older OS versions.
   forge tag and app PR. The simulator runs capture without an
   accelerometer, so a real night is checked on the owner's iPhone.
 - Verify what is marked research before relying on it (Feature notes).
+- Draw feature 9's picks (`design/canvas/sound_events.html`) into the
+  studio: the report's Sounds card with its lane, the clip sheet, the
+  edge states and Settings' Save clips.
 
 ### Waits on the owner
 
@@ -326,7 +331,7 @@ SQLite on the device, the source of truth:
 - `night_epochs`: per night, 30-second epochs of activity and sound level.
   Device only.
 - `sound_events`: per night, time, kind (snoring, cough, speech, noise),
-  length, peak level, clip file, starred. Device only.
+  length, peak level, clip file. Device only.
 - `night_vitals`: per night, what the health store gave (mean and lowest
   heart rate, HRV, breathing rate, oxygen, wrist temperature). Device
   only.
@@ -569,8 +574,18 @@ become test fixtures.
 ### Sound events
 
 - Kinds shown: snoring, cough, speech, and loud noise without a kind.
-- Clips are kept seven days by default (three, seven, thirty, or until
-  deleted); a starred clip is kept. Turning clips off keeps the events.
+- A clip stays until the user deletes it, alone or with its night; there
+  is no retention setting and no starring (owner's call). Settings' one
+  "Save clips" switch stops new clips; the events are still noted and
+  the clips already saved stay.
+- Deleting a clip is immediate, with Undo in a snackbar. A night whose
+  clips were deleted lists only the clips left, plus how many other
+  sounds it had; its lane still shows every event.
+- Snoring is shown in minutes, never as a count of segments: one snore
+  spans several.
+- A restored night (no epochs or clips) shows only the summary's counts,
+  with no lane and no explanation. A wearable-only night shows a card
+  suggesting the phone, for its sounds.
 - While a soundscape plays, segment cutting waits and movement goes on; it
   starts when the sounds fade out. With sounds set to play all night,
   Night setup says there will be no sound events.
