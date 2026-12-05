@@ -27,6 +27,8 @@ Updated 2026-12-05. Keep this block and Open true with every change.
   2. Feature 7, the tracked night, on top of 4, 5 and 6: its screens
      are picked and in the studio (`design/decisions.md`), the code
      follows the overnight check.
+  3. Onboarding, sounds and trial are picked on their canvas; the
+     studio boards follow (Open › An agent can do now).
 - **Waits on the owner**: deleting an Apple account (feature 1), the
   design picks of later batches, recorded nights, an Android test phone and an
   ElevenLabs plan (Open › Waits on the owner).
@@ -76,11 +78,17 @@ wake in a light phase, check in and read the report.
   temperature) never leave the device. Clips and night logs are excluded
   from the device's own cloud backup.
 - Consent: health data is a special category under KVKK and GDPR, so
-  onboarding asks for explicit consent before any measurement or import.
-  Analytics stay opt-in and never carry a sleep value.
-- Accounts: the app starts with a guest (`AuthModule(guestStart: true)`);
-  linking is offered later, with email and Google on both platforms and
-  Apple on iOS. The first night must not wait for a sign-up.
+  onboarding asks for explicit consent before any measurement or import:
+  one "Agree and continue" button, no checkbox. The same button agrees to
+  anonymous usage analytics, the owner's call against the advice that a
+  consent bundled with a required one may not count as freely given under
+  KVKK and GDPR. Analytics never carry a sleep value.
+- Accounts: the app starts with a guest (`AuthModule(guestStart: true)`)
+  so onboarding needs no sign-up; just before the paywall an account is
+  required (Apple on iOS, email, Google), linked to the guest so the uid
+  stays and the trial is bought by the account. The owner's call; nights are backed up
+  to the account, which App Review 5.1.1 asks of a required sign-in.
+- No Apple Music or Spotify: sounds are the app's own.
 - Monetization: subscription only, monthly and yearly through RevenueCat
   (`forge_purchases`). Onboarding ends in the paywall and a trial must be
   started to use the app; there is no free tier. Prices and trial length
@@ -199,6 +207,9 @@ writing to the health store, older OS versions.
   notes › Sleep analysis). Capture cannot be checked on the simulator: it
   runs on the owner's iPhone.
 - Verify what is marked research before relying on it (Feature notes).
+- The onboarding, sounds and trial picks into the studio
+  (`design/decisions.md`, `design/canvas/onboarding.html`), before
+  features 13 to 15.
 
 ### Waits on the owner
 
@@ -208,6 +219,8 @@ writing to the health store, older OS versions.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
 - The design picks of each later batch.
+- Before release, a lawyer reads the consent step and the privacy policy,
+  the bundled analytics consent first (Decisions).
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5).
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
@@ -215,6 +228,8 @@ writing to the health store, older OS versions.
 - A paid ElevenLabs plan and its key, `tools/secret.sh set
   ELEVENLABS_API_KEY` (feature 13).
 - Prices and trial length, and the store products (feature 15).
+  Experiments may need a paid RevenueCat plan: its terms are checked
+  before feature 15 and put to the owner if it costs.
 - Where the privacy policy and terms pages are hosted: the paywall, both
   stores and Health Connect need their URLs (feature 14).
 
@@ -542,21 +557,49 @@ manifest.
 ### Onboarding
 
 - Order: welcome with the mascot; what brings you here (falling asleep,
-  sleeping through, waking rested, understanding my sleep, snoring); usual
-  bed and wake time; sleep goal; whether a watch or band is worn to bed;
-  the tour (the night measured, smart wake, hearing the night, layered
-  sounds), woven between the questions; health-data consent and the
-  analytics choice; permissions one at a time with their reason (Health
-  when a wearable is worn, microphone, notifications, alarms); the plan
-  summary; the paywall.
-- Answers set the goal, the targets and the default source, and are kept
-  in `settings` and the user's `profile`.
+  sleeping through, waking rested, understanding my sleep, snoring); what
+  affects your sleep; sex; age range; consent (health data and
+  analytics in one); Health; your sleep so far, or the usual bed and wake
+  time; whether a watch or band is worn to bed; the tour's three beats
+  (the night measured and heard, smart wake, the morning report and
+  trends), each followed by what it lets the user do: the listening demo,
+  tonight's alarm with its smart window, the first mix; the bedtime
+  reminder; building the plan; the plan summary; sign-in; the paywall,
+  last because the trial is required.
+- A permission is asked in the step that uses it, with its reason:
+  Health after consent, microphone in the listening demo, alarms when
+  tonight's alarm is set, notifications on the reminder step. Explain,
+  then ask: the step tells its story first and the ask appears when it
+  ends; the microphone and alarms are explained by the tour beat before
+  them.
+- The smart-wake beat and tonight's alarm are one scene: it tells how
+  sleep comes in waves, plays a night where the set time falls in deep
+  sleep and the window wakes Puff in light sleep, then asks for the
+  window (Off or Night setup's lengths) and sets the alarm.
+- With Health allowed and nights in it, the next step shows the averages
+  (time asleep, usual bed and wake time), editable, in place of the time
+  wheels; without them the wheels are asked. A watch found as the nights'
+  source answers the watch question.
+- What affects your sleep (stress, snoring, late screens, irregular
+  schedule, racing thoughts, temperature, partner, children, pet, noise,
+  bathroom breaks, caffeine, alcohol) puts the picked tags first in Night
+  setup and their factors first in Insights; a partner, child or pet lets
+  the report say a sound may not be the user's.
+- Building the plan is a short animation while the targets and the smart
+  window are really computed; it never waits for show.
+- Sex (female, male, not said) and age (a wheel, or not said; kept as
+  the birth year so it stays true) compare the user with people of the
+  same sex and age band in Insights; they are kept in `profile` and never
+  leave the user's own data.
+- Answers set the targets and the default source, and are kept in
+  `settings` and the user's `profile`. The sleep goal is the time between
+  the usual bed and wake times, so it is not asked; Settings changes it.
 - A refused permission degrades one thing and is said so: no microphone
   means no phone measurement, no alarms permission means no alarm.
 - The flow resumes where it stopped. "I already have an account" on the
   first step leads to sign-in.
-- No account is asked for. Linking is offered in Settings and after the
-  first report.
+- Sign-in comes before the paywall and cannot be skipped: Apple on iOS,
+  with email and "I already have an account" in small text.
 - The whole flow is an animated scene with a calm music bed that starts
   on its own, plays even with the silent switch on, and has a mute
   button on every step.
@@ -576,7 +619,15 @@ manifest.
 - Its main button reads "Try for" the store's zero price in the user's
   currency, and an animation shows that the trial can be cancelled any
   time before it ends with nothing charged; the price after the trial
-  stays plainly visible beside it.
+  stays plainly visible beside it. However small, the billed amount
+  stays the most prominent price on the page, above the zero and the
+  monthly equivalent (App Review 3.1.2).
+- Closing the paywall shows a discounted yearly offer once per install;
+  its amount is decided with the prices and needs its own store product.
+- Two paywalls are A/B tested: a trial timeline and a shield over the
+  price. RevenueCat Experiments splits users, each variant an Offering
+  whose metadata names its paywall, and counts trials and revenue per
+  variant without analytics consent.
 - Without an entitlement the app opens onboarding, sign-in and the
   paywall, nothing else. Data on the device stays and is back with the
   entitlement. A system alarm already set still rings.
