@@ -465,7 +465,10 @@ become test fixtures.
   to now from the background is untried.
 - Windows of 10, 20, 30 or 45 minutes, 30 by default. A wearable-only
   night has no smart wake: the health store delivers stages after the
-  night.
+  night. A low-signal phone night still uses the window.
+- Snooze is 5 minutes by default, 5, 10 or 15 in Settings; snoozes are
+  unlimited by default and can be capped in Settings, after which the
+  alert offers only Stop.
 - Alarm tones ship with the app, made with the sounds (Soundscapes).
 
 ### Sound events
