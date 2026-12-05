@@ -70,6 +70,11 @@ dependencies:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git
       ref: b6d1cdcfe42f809985220c5c273d7ca19008b5c6
       path: packages/forge_sleep
+  forge_night_capture:
+    git:
+      url: https://github.com/yigit-cuhadar/MobileAppForge.git
+      ref: afceb9749e35282db60159ae8b6a53edb5c6cd18
+      path: packages/forge_night_capture
   forge_support:
     git:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git
@@ -84,6 +89,7 @@ dependencies:
   go_router: ^18.1.5
   material_ui: ^1.12.0
   path_provider: ^2.1.6
+  share_plus: ^13.3.1
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.

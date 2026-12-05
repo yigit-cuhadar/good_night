@@ -9,6 +9,7 @@ import 'package:forge_firebase/forge_firebase.dart';
 
 import '../features/account/account_module.dart';
 import '../features/alarm_debug/alarm_debug_module.dart';
+import '../features/capture/capture_module.dart';
 import '../features/feedback/feedback_module.dart';
 import '../features/night/night_module.dart';
 import 'app.dart';
@@ -38,6 +39,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     FeedbackModule(),
     NightModule(),
     AlarmDebugModule(),
+    CaptureModule(),
   ]);
   runApp(const App());
 }

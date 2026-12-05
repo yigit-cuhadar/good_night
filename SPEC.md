@@ -16,18 +16,23 @@ Updated 2026-12-05. Keep this block and Open true with every change.
   their own accounts. Deleting an Apple account, which revokes Sign in
   with Apple, is not checked yet (Open › Waits on the owner).
   Feature 3's design system and four-tab shell run on the simulator and
-  smoothly on the owner's iPhone, still under Reduce Motion.
-  Features 4 and 5, night capture and sleep analysis, wait on the
-  overnight check. Feature 6 is done: nights persist on the device and
-  the Journal lists them by month; a manual night is added, edited and
-  deleted (by swipe or from its sheet) on the simulator.
+  smoothly on the owner's iPhone, still under Reduce Motion. Feature 4's
+  capture runs on the owner's iPhone on short locked runs: epochs, sound
+  segments and their morning classification; the eight-hour night is not
+  checked yet. Feature 5's `forge_sleep` is merged; its constants wait
+  for the owner's noted nights.
 - **Next**:
-  1. Features 4 and 5: the overnight check (Feature notes › Night
-     capture, Feature notes › Sleep analysis).
-  2. Feature 7, the tracked night, on top of 4, 5 and 6.
-- **Waits on the owner**: deleting an Apple account (feature 1), the
-  design picks of later batches, recorded nights, an Android test phone and an
-  ElevenLabs plan (Open › Waits on the owner).
+  1. Feature 4: the owner's overnight check with the debug screen; then
+     tag the forge with `forge_night_capture`, repin the app and open its
+     PR (Feature notes › Night capture).
+  2. Feature 5: tune `forge_sleep` on five exported, noted nights
+     (Feature notes › Sleep analysis).
+  3. Feature 6 beside them: it needs neither (Feature notes › Night
+     store).
+- **Waits on the owner**: the overnight check, recorded nights, a legal
+  review of mandatory consent, deleting an Apple account (feature 1), the
+  design picks of later batches, an Android test phone and an ElevenLabs
+  plan (Open › Waits on the owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
   outside).
 
@@ -69,13 +74,35 @@ wake in a light phase, check in and read the report.
   pollute it (App Review 5.1.3).
 - Local data: SQLite (drift) on the device is the source of truth; the
   cloud copy is a backup layered over it.
-- Cloud: only the night summary goes to Firestore. Raw sensor data, audio
-  clips and the health store's values (heart rate, HRV, breathing, oxygen,
-  temperature) never leave the device. Clips and night logs are excluded
-  from the device's own cloud backup.
-- Consent: health data is a special category under KVKK and GDPR, so
-  onboarding asks for explicit consent before any measurement or import.
-  Analytics stay opt-in and never carry a sleep value.
+- Cloud: the night summary goes to Firestore for backup. Every night also
+  goes to a training store in `europe-west1` (feature 21): its sound
+  segments, epochs, events, the user's labels and, for a wearable night,
+  the health store's stages and vitals, the ground truth for the phone's
+  estimates. Nothing else leaves the device; clips and night logs are
+  excluded from the device's own cloud backup.
+- Consent: health data is a special category under KVKK and GDPR. The
+  owner chose one mandatory consent in onboarding that covers measurement,
+  import and the training store; without it the app cannot be used. The
+  risk was put to the owner: KVKK and GDPR may hold consent invalid when
+  it is a condition for something the service does not need, App Review
+  5.1.1 and 5.1.3 ask permission for health research, and a partner's
+  voice can be recorded. A legal review comes before release (Open ›
+  Waits on the owner); the requirement is one switch, so it can become
+  optional. Analytics stay opt-in and never carry a sleep value.
+- Sound kinds are found after the night, on the phone: overnight the
+  microphone only cuts loud segments by level, and once it is off they
+  are classified. iOS's built-in classifier fails with SoundAnalysis
+  error 2 while the app records (Apple's forums show the same on iOS 17
+  and 18: GPU work from the background), and works once recording stops.
+  Apple's built-in model is the first; each event records the model
+  that labelled it.
+- The app learns from every night: the Night report asks about the clips
+  its model is least sure of, every night feeds the training store, a
+  larger model is trained on the server and distilled into one small
+  model for both platforms, and a model ships, without an app update,
+  only when it beats the current one on a fixed gold set of the owner's
+  labelled nights (features 20 and 21). The same data tunes the phone's
+  stage estimate against wearable nights.
 - Accounts: the app starts with a guest (`AuthModule(guestStart: true)`);
   linking is offered later, with email and Google on both platforms and
   Apple on iOS. The first night must not wait for a sign-up.
@@ -119,7 +146,8 @@ wake in a light phase, check in and read the report.
 Ordered by dependency. 2, 4 and 5 are independent of each other and start
 together; the package halves of 8, 10 and 13 can be pulled forward. Demo
 after each group: foundation (1-3), the night (4-9), understanding
-(10-12), the door (13-16), Android (17-19).
+(10-12), the door (13-16), Android (17-19). 20 and 21 were added later
+and are in v1: 20 follows 9, and 21 follows 20 and 14.
 
 - [x] 1. Scaffold and services — none — the app runs on the iOS simulator
   and the Android emulator against the dev project; a guest starts, links
@@ -140,7 +168,7 @@ after each group: foundation (1-3), the night (4-9), understanding
   metrics and a score; unit tests pin every formula; on five of the
   owner's nights, sleep onset and final wake fall within 15 minutes of
   what the owner noted.
-- [x] 6. Night store and Journal — Journal, add night, edit night — nights
+- [ ] 6. Night store and Journal — Journal, add night, edit night — nights
   persist; a manual night can be added, edited and deleted; Journal shows
   them by month.
 - [ ] 7. The tracked night — Tonight, Night setup, Sleep mode, Morning
@@ -184,6 +212,14 @@ after each group: foundation (1-3), the night (4-9), understanding
   eight hours with the screen off on the test phone.
 - [ ] 19. Android pass — every screen — every flow is checked on the
   emulator, and capture, alarm and Health Connect on the phone.
+- [ ] 20. Sound labels and model updates — the label question in Night
+  report — the report asks about the one to three clips the model is
+  least sure of; a downloaded model replaces the built-in one without an
+  app update; every event records its model.
+- [ ] 21. Training store and training — none new — every night uploads
+  its segments, epochs, events, labels and wearable stages after the
+  morning pass and then deletes the segments; a training run compares
+  the candidate models on the gold set and ships the winner through 20.
 
 After v1: Turkish, sleep stories and breathing, an AI coach, dream
 journal, naps, widgets, a Live Activity for the night, a watch app,
@@ -193,9 +229,10 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Features 4 and 5 in the forge (Feature notes › Night capture, Feature
-  notes › Sleep analysis). Capture cannot be checked on the simulator: it
+- Feature 4's review fixes and, after the owner's overnight check, its
+  forge tag and app PR. Capture cannot be checked on the simulator: it
   runs on the owner's iPhone.
+- Feature 6 (Feature notes › Night store).
 - Verify what is marked research before relying on it (Feature notes).
 
 ### Waits on the owner
@@ -206,8 +243,14 @@ writing to the health store, older OS versions.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
 - The design picks of each later batch.
+- The overnight check (feature 4): a night started from Settings › Night
+  capture (debug) with the phone locked on the bed, stopped in the
+  morning; an agent pulls the log and its segments from the phone.
 - Nights: at least five with the phone on the bed, each with the bed and
-  wake time noted (feature 5).
+  wake time noted (feature 5). Their clips, labelled by the owner, start
+  the gold set (feature 21).
+- A legal review of the mandatory consent and the training store by a
+  KVKK lawyer, before release (Decisions, the consent entry).
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi (feature 18).
 - A paid ElevenLabs plan and its key, `tools/secret.sh set
@@ -352,15 +395,19 @@ scores. Its output is the night log, the interface to `forge_sleep`.
 - Every 30 seconds an epoch: activity (the sum of high-passed acceleration
   magnitude), movement count, mean and peak sound level. Epochs are
   appended to the log file every minute, so a kill loses at most that.
-- Sound events come from an on-device classifier, run only while the level
-  is above the night's noise floor. Research: iOS's built-in classifier
-  (SoundAnalysis, about 300 labels) must be asked for its labels on a
-  device (`knownClassifications`); if snoring or cough is missing, a
-  Create ML classifier replaces it. Android would use a YAMNet model
-  through MediaPipe, unverified.
-- Clips: a rolling buffer keeps the last seconds; an event writes at most
-  15 seconds, mono, compressed, at most 30 a night. All other audio is
-  dropped as it is analysed. The package takes the folder from the app.
+- Overnight the microphone only cuts segments: audio 15 dB over the
+  night's noise floor opens one after 0.2 s, with a second of pre-roll;
+  it closes after 2 s of quiet or at 15 s. Each is a small file beside
+  the log. The package takes the folder from the app.
+- When the session stops, with the microphone off, every segment is
+  classified (snoring, cough, speech, or noise below 0.6) and written as
+  an event; at most 30 are kept as clips and the other files are
+  deleted. Recovery classifies a killed night's segments the same way.
+  iOS's built-in classifier has snoring, cough and speech on the owner's
+  iPhone; on a short run it named three coughs at 0.67-0.99. Android's
+  model is settled by feature 21's comparison (YAMNet or EfficientAT).
+- Feature 21 changes the deletion: a night's segments stay until they are
+  uploaded to the training store.
 - An interruption (a call, another app's audio) pauses the session and
   marks a gap; it resumes after. A session ends itself after 14 hours. At
   launch an unfinished log is recovered and flagged interrupted.
@@ -411,17 +458,6 @@ become test fixtures.
 - Editing a tracked night trims its start or end and recomputes it from
   the kept epochs. The owner's edit wins over any later import.
 - Deleting a night deletes its epochs, events, clips and vitals.
-- A manual night is entered as its wake day and its bed and wake clock
-  times (defaults: today and the sleep targets). A bed time from noon on
-  is on the evening before the wake day, an earlier one on the wake day
-  itself, so a bed after that morning's wake is refused. A night lasts at
-  most 16 hours and cannot end in the future; the sheet shows these as
-  the fields change, and the use cases check again on save.
-- Only a manual night is edited or deleted from the Journal; a new wake
-  day moves it there if that day is free. Deleting asks once, in a
-  dialog, and cannot be undone.
-- A Journal month's averages are its nights' mean score and mean time
-  asleep, rounded.
 
 ### Tracked night
 
@@ -463,7 +499,7 @@ become test fixtures.
 - Kinds shown: snoring, cough, speech, and loud noise without a kind.
 - Clips are kept seven days by default (three, seven, thirty, or until
   deleted); a starred clip is kept. Turning clips off keeps the events.
-- While a soundscape plays, classification waits and movement goes on; it
+- While a soundscape plays, segment cutting waits and movement goes on; it
   starts when the sounds fade out. With sounds set to play all night,
   Night setup says there will be no sound events.
 

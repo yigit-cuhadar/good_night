@@ -13,6 +13,7 @@ import '../core/widgets/widgets.dart';
 import '../features/account/presentation/delete_account.dart';
 import '../features/alarm_debug/presentation/alarm_debug_page.dart';
 import '../features/account/presentation/settings_page.dart';
+import '../features/capture/presentation/capture_debug_page.dart';
 import '../features/feedback/feedback_module.dart';
 import '../features/journal/presentation/journal_page.dart';
 import '../features/tonight/presentation/tonight_page.dart';
@@ -33,6 +34,7 @@ abstract final class Routes {
   static const feedback = '$settings/feedback';
   static const accountDelete = '$settings/delete';
   static const alarmDebug = '$settings/alarm-debug';
+  static const captureDebug = '$settings/capture-debug';
 }
 
 /// The sign-in providers beside email. Apple on Apple platforms only:
@@ -151,6 +153,10 @@ GoRouter buildRouter(AuthCubit auth) {
             builder: (_, _) => const ForgeThemed(
               child: FeedbackPage(source: FeedbackModule.settingsSource),
             ),
+          ),
+          GoRoute(
+            path: 'capture-debug',
+            builder: (_, _) => const CaptureDebugPage(),
           ),
           GoRoute(
             path: 'delete',

@@ -58,6 +58,11 @@ class SettingsPage extends StatelessWidget {
                           title: 'Alarm (debug)',
                           onTap: () => context.push(Routes.alarmDebug),
                         ),
+                        GnListRow(
+                          icon: GnIcons.mic,
+                          title: 'Night capture (debug)',
+                          onTap: () => context.push(Routes.captureDebug),
+                        ),
                       ],
                     ),
                   ],
