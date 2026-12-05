@@ -40,16 +40,18 @@ void main() {
     when(() => repository.logs()).thenAnswer((_) async => const Ok([log]));
   });
 
-  CaptureDebugCubit build() => CaptureDebugCubit(
-    getMicrophoneAccess: GetMicrophoneAccess(repository),
-    requestMicrophone: RequestMicrophone(repository),
-    startCapture: StartCapture(repository),
-    stopCapture: StopCapture(repository),
-    getCaptureSession: GetCaptureSession(repository),
-    checkClassifier: CheckClassifier(repository),
-    listNightLogs: ListNightLogs(repository),
-    exportNightLog: ExportNightLog(repository),
-  );
+  CaptureDebugCubit build({Duration refreshEvery = const Duration(hours: 1)}) =>
+      CaptureDebugCubit(
+        getMicrophoneAccess: GetMicrophoneAccess(repository),
+        requestMicrophone: RequestMicrophone(repository),
+        startCapture: StartCapture(repository),
+        stopCapture: StopCapture(repository),
+        getCaptureSession: GetCaptureSession(repository),
+        checkClassifier: CheckClassifier(repository),
+        listNightLogs: ListNightLogs(repository),
+        exportNightLog: ExportNightLog(repository),
+        refreshEvery: refreshEvery,
+      );
 
   test('the classifier check looks for snoring, cough and speech', () async {
     when(() => repository.soundLabels())
@@ -176,4 +178,44 @@ void main() {
     expect: () => <CaptureDebugState>[],
     verify: (_) => verify(() => repository.export(log)).called(1),
   );
+
+  group('the periodic refresh', () {
+    const every = Duration(milliseconds: 20);
+
+    setUp(() {
+      when(() => repository.microphoneGranted())
+          .thenAnswer((_) async => const Ok(true));
+      when(() => repository.soundLabels())
+          .thenAnswer((_) async => const Ok(<String>[]));
+    });
+
+    test('runs while a session runs', () async {
+      final cubit = build(refreshEvery: every);
+      await cubit.load();
+      clearInteractions(repository);
+      await Future<void>.delayed(every * 5);
+      verify(() => repository.session()).called(greaterThanOrEqualTo(2));
+      await cubit.close();
+    });
+
+    test('waits while none runs', () async {
+      when(() => repository.session())
+          .thenAnswer((_) async => const Ok(CaptureSession.none));
+      final cubit = build(refreshEvery: every);
+      await cubit.load();
+      clearInteractions(repository);
+      await Future<void>.delayed(every * 5);
+      verifyNever(() => repository.session());
+      await cubit.close();
+    });
+
+    test('stops when the page closes', () async {
+      final cubit = build(refreshEvery: every);
+      await cubit.load();
+      await cubit.close();
+      clearInteractions(repository);
+      await Future<void>.delayed(every * 5);
+      verifyNever(() => repository.session());
+    });
+  });
 }

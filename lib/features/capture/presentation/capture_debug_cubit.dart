@@ -56,7 +56,7 @@ class CaptureDebugState extends Equatable {
 }
 
 /// Drives the capture debug page. While it lives, a running session and
-/// the logs are refreshed every [refreshEvery].
+/// the logs are refreshed every five seconds.
 class CaptureDebugCubit extends Cubit<CaptureDebugState> {
   CaptureDebugCubit({
     required this._getMicrophoneAccess,
@@ -67,9 +67,8 @@ class CaptureDebugCubit extends Cubit<CaptureDebugState> {
     required this._checkClassifier,
     required this._listNightLogs,
     required this._exportNightLog,
+    this._refreshEvery = const Duration(seconds: 5),
   }) : super(const CaptureDebugState());
-
-  static const refreshEvery = Duration(seconds: 5);
 
   final GetMicrophoneAccess _getMicrophoneAccess;
   final RequestMicrophone _requestMicrophone;
@@ -79,10 +78,11 @@ class CaptureDebugCubit extends Cubit<CaptureDebugState> {
   final CheckClassifier _checkClassifier;
   final ListNightLogs _listNightLogs;
   final ExportNightLog _exportNightLog;
+  final Duration _refreshEvery;
   Timer? _ticker;
 
   Future<void> load() async {
-    _ticker ??= Timer.periodic(refreshEvery, (_) {
+    _ticker ??= Timer.periodic(_refreshEvery, (_) {
       if (state.session.running) unawaited(refresh());
     });
     final microphone = await _getMicrophoneAccess();

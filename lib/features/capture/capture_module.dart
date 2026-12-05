@@ -18,7 +18,8 @@ import 'presentation/capture_debug_cubit.dart';
 class CaptureModule implements FeatureModule {
   const CaptureModule();
 
-  /// `<application support>/nights`, outside any backup.
+  /// `<application support>/nights`; the plugin excludes its files from
+  /// backup.
   static Future<String> folder() async =>
       '${(await getApplicationSupportDirectory()).path}/nights';
 
