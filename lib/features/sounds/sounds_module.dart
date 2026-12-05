@@ -56,6 +56,7 @@ class SoundsModule implements FeatureModule {
       // One, so its runs never overlap.
       ..registerLazySingleton(() => BackUpClips(sl(), sl()))
       ..registerFactory(() => KeepNightSounds(sl(), sl(), sl()))
+      ..registerFactory(() => DropNightClips(sl()))
       ..registerFactory(() => SettleClips(sl(), sl()))
       ..registerFactory(() => WatchNightSounds(sl()))
       ..registerFactory(() => DeleteClip(sl()))

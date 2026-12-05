@@ -57,6 +57,17 @@ class KeepNightSounds implements UseCase<void, NightSounds> {
   }
 }
 
+/// Deletes the clip files of a night that was not kept, whatever Save
+/// clips says: no event refers to them.
+class DropNightClips implements UseCase<void, NightLog> {
+  const DropNightClips(this._events);
+  final SoundEventRepository _events;
+
+  @override
+  Future<Result<void>> call(NightLog params) =>
+      _events.deleteClipFiles([for (final e in params.events) ?e.clip]);
+}
+
 /// Brings the cloud backup in step with the device's clips while the
 /// user's backup is on: uploads each kept clip not backed up yet, and
 /// removes each deleted clip once its Undo is over. One run at a time; a

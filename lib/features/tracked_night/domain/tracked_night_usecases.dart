@@ -51,15 +51,21 @@ class GetNightStart implements UseCase<DateTime?, NoParams> {
 
 /// Saves a tracked night and its sounds unless its day holds a tracked or
 /// wearable night already; it replaces a manual one. Sounds that cannot be
-/// kept do not hold the night back.
+/// kept do not hold the night back. The sounds go first: recovery keeps a
+/// log again only while its night is not saved. A night not saved drops
+/// its clips.
 Future<Result<EndedNight>> _keep(
   NightRepository nights,
   KeepNightSounds sounds,
+  DropNightClips dropClips,
   AnalysedNight analysed,
 ) async {
   final (:log, :night) = analysed;
   switch (await nights.get(night.day)) {
     case Ok(value: final existing) when existing.source != NightSource.manual:
+      if (await dropClips(log) case Err(:final failure)) {
+        Log.d('tracked night', 'Clips not dropped: ${failure.message}');
+      }
       return Ok(EndedNight(night, saved: false));
     case Err(:final failure) when failure is! NotFoundFailure:
       return Err(failure);
@@ -117,7 +123,8 @@ class EndNight implements UseCase<EndedNight, NoParams> {
     this._nights,
     this._targets,
     this._alarm,
-    this._sounds, {
+    this._sounds,
+    this._dropClips, {
     this._now = DateTime.now,
   });
 
@@ -126,6 +133,7 @@ class EndNight implements UseCase<EndedNight, NoParams> {
   final SleepTargetsRepository _targets;
   final AlarmRepository _alarm;
   final KeepNightSounds _sounds;
+  final DropNightClips _dropClips;
   final DateTime Function() _now;
 
   @override
@@ -145,10 +153,12 @@ class EndNight implements UseCase<EndedNight, NoParams> {
       now: _now(),
     );
     return switch (night) {
-      Ok(value: (:final log, :final night)) => _keep(_nights, _sounds, (
-        log: log,
-        night: night.withAlarm(alarm),
-      )),
+      Ok(value: (:final log, :final night)) => _keep(
+        _nights,
+        _sounds,
+        _dropClips,
+        (log: log, night: night.withAlarm(alarm)),
+      ),
       Err(:final failure) => Err(failure),
     };
   }
@@ -183,7 +193,8 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
     this._capture,
     this._nights,
     this._targets,
-    this._sounds, {
+    this._sounds,
+    this._dropClips, {
     this._now = DateTime.now,
   });
 
@@ -193,6 +204,7 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
   final NightRepository _nights;
   final SleepTargetsRepository _targets;
   final KeepNightSounds _sounds;
+  final DropNightClips _dropClips;
   final DateTime Function() _now;
 
   @override
@@ -240,7 +252,7 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
         when value.source == NightSource.phone && value.start == night.start) {
       return const Ok(null);
     }
-    return _keep(_nights, _sounds, analysed.valueOrNull!);
+    return _keep(_nights, _sounds, _dropClips, analysed.valueOrNull!);
   }
 }
 

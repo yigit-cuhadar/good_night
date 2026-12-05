@@ -79,6 +79,20 @@ void main() {
     expect(ids.skip(999), ['e999', 'e1000']);
   });
 
+  test('DropNightClips deletes every clip file of the log', () async {
+    when(() => events.deleteClipFiles(any()))
+        .thenAnswer((_) async => const Ok(null));
+    final log = nightLog(
+      events: [
+        soundLine('snoring', clip: 'a.m4a'),
+        soundLine('noise', at: 4000),
+        soundLine('cough', at: 5000, clip: 'b.m4a'),
+      ],
+    );
+    expect((await DropNightClips(events)(log)).isOk, isTrue);
+    verify(() => events.deleteClipFiles(['a.m4a', 'b.m4a'])).called(1);
+  });
+
   group('KeepNightSounds', () {
     late _MockSettings settings;
     late _MockBackUp backUp;
