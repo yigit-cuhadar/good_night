@@ -12,7 +12,7 @@ import '../scene/scene_painters.dart';
 /// with the scene's sun as its knob, the current stop's word in a bubble
 /// riding the knob, Awful and Great at the ends. It snaps to a stop while
 /// dragged, ticking a selection haptic at each; tapping a stop jumps there.
-class MoodSlider extends StatelessWidget {
+class MoodSlider extends StatefulWidget {
   const MoodSlider({super.key, required this.value, required this.onChanged});
 
   /// The words of the stops, 1 to 5.
@@ -34,21 +34,40 @@ class MoodSlider extends StatelessWidget {
   final int value;
   final ValueChanged<int> onChanged;
 
+  @override
+  State<MoodSlider> createState() => _MoodSliderState();
+}
+
+class _MoodSliderState extends State<MoodSlider> {
   static const _track = 40.0;
   static const _knob = 32.0;
 
   /// The stops run between the centres of the pill's round ends.
   static const _end = _track / 2;
+  static const words = MoodSlider.words;
+
+  // The stop last sent: the value only comes back a frame later, and two
+  // drag updates in one frame must not tick twice.
+  late int _sent = widget.value;
+
+  @override
+  void didUpdateWidget(MoodSlider old) {
+    super.didUpdateWidget(old);
+    _sent = widget.value;
+  }
 
   void _pick(double dx, double width) {
     final stop = ((dx - _end) / (width - 2 * _end) * 4).round().clamp(0, 4) + 1;
-    if (stop == value) return;
+    if (stop == _sent) return;
+    _sent = stop;
     HapticFeedback.selectionClick();
-    onChanged(stop);
+    widget.onChanged(stop);
   }
 
   @override
   Widget build(BuildContext context) {
+    final value = widget.value;
+    final onChanged = widget.onChanged;
     final c = context.gn;
     return Semantics(
       slider: true,

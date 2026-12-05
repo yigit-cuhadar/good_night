@@ -78,13 +78,16 @@ class _PuffState extends State<Puff> with TickerProviderStateMixin {
     _motion.value =
         PuffMood.breathing(_breath) +
         PuffMood.flick(now) +
+        // The new state reacts at full strength from its first frame; only
+        // the old one's reaction fades, or the quick hops would be damped.
         PuffMood.act(_was.$1, now - _was.$2) * (1 - b) +
-        PuffMood.act(_is.$1, now - _is.$2) * b;
+        PuffMood.act(_is.$1, now - _is.$2);
   }
 
   @override
   void didUpdateWidget(Puff old) {
     super.didUpdateWidget(old);
+    assert(old.lively == widget.lively, 'A Puff stays lively or not');
     if (old.state == widget.state) return;
     // Start from the pose on screen, so a change mid-blend does not jump.
     _from = PuffPose.lerp(_from, _to, _blend.value);

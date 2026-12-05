@@ -56,6 +56,8 @@ class _MoodState extends State<_Mood> {
 @widgetbook.UseCase(name: 'Awful', type: MoodSlider)
 Widget moodSliderAwful(BuildContext context) => const _Mood(start: 1);
 
+/// Drag the knob: it snaps to each stop, the bubble rides it and a
+/// selection haptic ticks at each stop (on a device).
 @widgetbook.UseCase(name: 'Poor', type: MoodSlider)
 Widget moodSliderPoor(BuildContext context) => const _Mood(start: 2);
 
@@ -67,11 +69,6 @@ Widget moodSliderGood(BuildContext context) => const _Mood(start: 4);
 
 @widgetbook.UseCase(name: 'Great', type: MoodSlider)
 Widget moodSliderGreat(BuildContext context) => const _Mood(start: 5);
-
-/// Drag the knob: it snaps to each stop, the bubble rides it and a
-/// selection haptic ticks at each stop (on a device).
-@widgetbook.UseCase(name: 'Dragging', type: MoodSlider)
-Widget moodSliderDragging(BuildContext context) => const _Mood(start: 2);
 
 @widgetbook.UseCase(name: 'Puff follows', type: MoodSlider)
 Widget moodSliderPuff(BuildContext context) => const _Mood(withPuff: true);
