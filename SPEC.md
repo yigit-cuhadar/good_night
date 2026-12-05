@@ -18,12 +18,13 @@ Updated 2026-12-05. Keep this block and Open true with every change.
   Feature 3's design system and four-tab shell run on the simulator and
   smoothly on the owner's iPhone, still under Reduce Motion.
   Features 4 and 5, night capture and sleep analysis, wait on the
-  overnight check. Feature 6, the night store and the Journal, is
-  built and in review (Feature notes › Night store).
+  overnight check. Feature 6 is done: nights persist on the device and
+  the Journal lists them by month; a manual night is added, edited and
+  deleted (by swipe or from its sheet) on the simulator.
 - **Next**:
-  1. Feature 6: review, then the simulator check of the Journal.
-  2. Features 4 and 5: the overnight check (Feature notes › Night
+  1. Features 4 and 5: the overnight check (Feature notes › Night
      capture, Feature notes › Sleep analysis).
+  2. Feature 7, the tracked night, on top of 4, 5 and 6.
 - **Waits on the owner**: deleting an Apple account (feature 1), the
   design picks of later batches, recorded nights, an Android test phone and an
   ElevenLabs plan (Open › Waits on the owner).
@@ -139,7 +140,7 @@ after each group: foundation (1-3), the night (4-9), understanding
   metrics and a score; unit tests pin every formula; on five of the
   owner's nights, sleep onset and final wake fall within 15 minutes of
   what the owner noted.
-- [ ] 6. Night store and Journal — Journal, add night, edit night — nights
+- [x] 6. Night store and Journal — Journal, add night, edit night — nights
   persist; a manual night can be added, edited and deleted; Journal shows
   them by month.
 - [ ] 7. The tracked night — Tonight, Night setup, Sleep mode, Morning
