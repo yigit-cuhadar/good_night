@@ -58,3 +58,23 @@ Widget openedBottomSheet(BuildContext context) => Center(
     ),
   ),
 );
+
+@widgetbook.UseCase(
+  name: 'Disabled action, text action under it',
+  type: GnBottomSheet,
+)
+Widget bottomSheetDisabled(BuildContext context) => _over(
+  context,
+  GnBottomSheet(
+    title: 'Edit night',
+    message: 'Added by you · partial score',
+    actionLabel: 'Save',
+    onAction: null,
+    secondaryAction: GnButton(
+      label: 'Delete night',
+      kind: GnButtonKind.textDanger,
+      onPressed: () {},
+    ),
+    child: _content(context),
+  ),
+);

@@ -17,9 +17,14 @@ Updated 2026-12-05. Keep this block and Open true with every change.
   with Apple, is not checked yet (Open › Waits on the owner).
   Feature 3's design system and four-tab shell run on the simulator and
   smoothly on the owner's iPhone, still under Reduce Motion.
+  Features 4 and 5, night capture and sleep analysis, wait on the
+  overnight check. Feature 6 is done: nights persist on the device and
+  the Journal lists them by month; a manual night is added, edited and
+  deleted (by swipe or from its sheet) on the simulator.
 - **Next**:
-  1. Features 4 and 5, night capture and sleep analysis, side by side
-     (Feature notes › Night capture, Feature notes › Sleep analysis).
+  1. Features 4 and 5: the overnight check (Feature notes › Night
+     capture, Feature notes › Sleep analysis).
+  2. Feature 7, the tracked night, on top of 4, 5 and 6.
 - **Waits on the owner**: deleting an Apple account (feature 1), the
   design picks of later batches, recorded nights, an Android test phone and an
   ElevenLabs plan (Open › Waits on the owner).
@@ -135,7 +140,7 @@ after each group: foundation (1-3), the night (4-9), understanding
   metrics and a score; unit tests pin every formula; on five of the
   owner's nights, sleep onset and final wake fall within 15 minutes of
   what the owner noted.
-- [ ] 6. Night store and Journal — Journal, add night, edit night — nights
+- [x] 6. Night store and Journal — Journal, add night, edit night — nights
   persist; a manual night can be added, edited and deleted; Journal shows
   them by month.
 - [ ] 7. The tracked night — Tonight, Night setup, Sleep mode, Morning
@@ -406,6 +411,17 @@ become test fixtures.
 - Editing a tracked night trims its start or end and recomputes it from
   the kept epochs. The owner's edit wins over any later import.
 - Deleting a night deletes its epochs, events, clips and vitals.
+- A manual night is entered as its wake day and its bed and wake clock
+  times (defaults: today and the sleep targets). A bed time from noon on
+  is on the evening before the wake day, an earlier one on the wake day
+  itself, so a bed after that morning's wake is refused. A night lasts at
+  most 16 hours and cannot end in the future; the sheet shows these as
+  the fields change, and the use cases check again on save.
+- Only a manual night is edited or deleted from the Journal; a new wake
+  day moves it there if that day is free. Deleting asks once, in a
+  dialog, and cannot be undone.
+- A Journal month's averages are its nights' mean score and mean time
+  asleep, rounded.
 
 ### Tracked night
 

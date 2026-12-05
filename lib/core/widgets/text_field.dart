@@ -152,3 +152,43 @@ class _GnTextFieldState extends State<GnTextField> {
     );
   }
 }
+
+/// The error line on its own, under a control that is not a field (a wheel,
+/// a date row): an info icon, [message] in red and an optional text [action]
+/// that resolves it.
+class GnFieldError extends StatelessWidget {
+  const GnFieldError(this.message, {super.key, this.action});
+
+  final String message;
+
+  /// A [GnButton] of [GnButtonKind.text], small.
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final danger = context.gn.danger;
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: GnSpace.xs),
+        child: Row(
+          spacing: 6,
+          children: [
+            GnIcon(GnIcons.info, size: 16, color: danger),
+            Expanded(
+              child: Text(
+                message,
+                style: GnType.bodySm.copyWith(
+                  fontSize: 13,
+                  height: 18 / 13,
+                  color: danger,
+                ),
+              ),
+            ),
+            ?action,
+          ],
+        ),
+      ),
+    );
+  }
+}

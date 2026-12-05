@@ -1,0 +1,182 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_core/forge_core.dart';
+import 'package:forge_sleep/forge_sleep.dart';
+import 'package:good_night/core/database/app_database.dart';
+import 'package:good_night/features/night/data/drift_night_repository.dart';
+import 'package:good_night/features/night/domain/night.dart';
+
+import 'night_fixtures.dart';
+
+void main() {
+  late AppDatabase db;
+  late DriftNightRepository repository;
+
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+    repository = DriftNightRepository(db);
+  });
+
+  tearDown(() => db.close());
+
+  test('a saved night reads back as it was', () async {
+    final tracked = Night(
+      day: DateTime.utc(2026, 12, 4),
+      start: DateTime.utc(2026, 12, 3, 21, 30),
+      startOffset: const Duration(hours: 3),
+      end: DateTime.utc(2026, 12, 4, 4, 15, 30, 250),
+      endOffset: const Duration(hours: 3),
+      source: NightSource.phone,
+      minutesAsleep: 380,
+      minutesAwakeAfterOnset: 12,
+      latencyMinutes: 9,
+      awakenings: 2,
+      efficiency: 0.94,
+      awakeMinutes: 25,
+      lightMinutes: 290,
+      deepMinutes: 90,
+      timeline: [
+        StageSegment(
+          DateTime.utc(2026, 12, 3, 21, 30),
+          DateTime.utc(2026, 12, 3, 21, 39),
+          SleepStage.awake,
+        ),
+        StageSegment(
+          DateTime.utc(2026, 12, 3, 21, 39),
+          DateTime.utc(2026, 12, 4, 4, 15, 30, 250),
+          SleepStage.deep,
+        ),
+      ],
+      score: const SleepScore(
+        total: 81,
+        partial: false,
+        duration: 30.5,
+        efficiency: 20,
+        continuity: 14.6,
+        latency: 10,
+        regularity: 6.25,
+      ),
+      scoreVersion: 1,
+      interrupted: true,
+      updatedAt: DateTime.utc(2026, 12, 4, 6, 0, 0, 123),
+    );
+    expect((await repository.save(tracked)).isOk, isTrue);
+
+    final read = await repository.get(DateTime.utc(2026, 12, 4));
+    expect(read.valueOrNull, tracked);
+    expect(
+      read.valueOrNull!.localEnd,
+      DateTime.utc(2026, 12, 4, 7, 15, 30, 250),
+    );
+  });
+
+  test('a missing day is NotFound', () async {
+    final read = await repository.get(DateTime.utc(2026, 12, 4));
+    expect(read.failureOrNull, isA<NotFoundFailure>());
+  });
+
+  test('one row per day: saving a day again overwrites it', () async {
+    final day = DateTime.utc(2026, 12, 4);
+    await repository.save(manualNight(day));
+    final second = manualNight(day, updatedAt: DateTime.utc(2026, 12, 5, 10));
+    await repository.save(second);
+
+    expect((await repository.get(day)).valueOrNull, second);
+    expect(await db.select(db.nights).get(), hasLength(1));
+  });
+
+  test('watchMonth gives that month newest first', () async {
+    for (final day in [
+      DateTime.utc(2026, 11, 30),
+      DateTime.utc(2026, 12, 1),
+      DateTime.utc(2026, 12, 31),
+      DateTime.utc(2026, 12, 15),
+      DateTime.utc(2027, 1, 1),
+    ]) {
+      await repository.save(manualNight(day));
+    }
+
+    final nights = await repository.watchMonth(2026, 12).first;
+    expect(nights.map((n) => n.day), [
+      DateTime.utc(2026, 12, 31),
+      DateTime.utc(2026, 12, 15),
+      DateTime.utc(2026, 12, 1),
+    ]);
+  });
+
+  test('watchMonth emits again when a night is saved', () async {
+    final counts = <int>[];
+    final subscription = repository
+        .watchMonth(2026, 12)
+        .listen((nights) => counts.add(nights.length));
+    await pumpEventQueue();
+    await repository.save(manualNight(DateTime.utc(2026, 12, 4)));
+    await pumpEventQueue();
+    await subscription.cancel();
+
+    expect(counts, [0, 1]);
+  });
+
+  test('watchMonthsWithNights lists months newest first', () async {
+    for (final day in [
+      DateTime.utc(2026, 11, 3),
+      DateTime.utc(2026, 11, 20),
+      DateTime.utc(2027, 1, 2),
+      DateTime.utc(2026, 9, 9),
+    ]) {
+      await repository.save(manualNight(day));
+    }
+
+    expect(await repository.watchMonthsWithNights().first, [
+      (year: 2027, month: 1),
+      (year: 2026, month: 11),
+      (year: 2026, month: 9),
+    ]);
+  });
+
+  test('delete leaves a tombstone that no read returns', () async {
+    final day = DateTime.utc(2026, 12, 4);
+    await repository.save(manualNight(day));
+    await repository.save(manualNight(DateTime.utc(2026, 11, 4)));
+
+    expect((await repository.delete(day)).isOk, isTrue);
+
+    expect((await repository.get(day)).failureOrNull, isA<NotFoundFailure>());
+    expect(await repository.watchMonth(2026, 12).first, isEmpty);
+    expect(await repository.watchMonthsWithNights().first, [
+      (year: 2026, month: 11),
+    ]);
+    final row = await (db.select(
+      db.nights,
+    )..where((n) => n.day.equals('2026-12-04'))).getSingle();
+    expect(row.deleted, isTrue);
+    expect(row.updatedAt.isAfter(DateTime.utc(2026, 12, 5, 9)), isTrue);
+  });
+
+  test('saving over a tombstone brings the day back', () async {
+    final day = DateTime.utc(2026, 12, 4);
+    await repository.save(manualNight(day));
+    await repository.delete(day);
+    await repository.save(manualNight(day));
+
+    expect((await repository.get(day)).isOk, isTrue);
+  });
+
+  test('replace tombstones the old day and writes the new one', () async {
+    final oldDay = DateTime.utc(2026, 12, 3);
+    final moved = manualNight(DateTime.utc(2026, 12, 4));
+    await repository.save(manualNight(oldDay));
+
+    expect((await repository.replace(oldDay, moved)).isOk, isTrue);
+
+    expect(
+      (await repository.get(oldDay)).failureOrNull,
+      isA<NotFoundFailure>(),
+    );
+    expect((await repository.get(moved.day)).valueOrNull, moved);
+    final tombstone = await (db.select(
+      db.nights,
+    )..where((n) => n.day.equals('2026-12-03'))).getSingle();
+    expect(tombstone.updatedAt, moved.updatedAt);
+  });
+}

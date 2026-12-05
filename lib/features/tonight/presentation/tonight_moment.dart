@@ -1,15 +1,16 @@
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/night_scene.dart';
+import '../../night/domain/sleep_targets_repository.dart';
 
 /// What Tonight shows at a moment: the scene's phase, Puff's state, the
 /// greeting and the day.
 class TonightMoment {
   factory TonightMoment.at(DateTime time) {
-    // Until the user has a plan (feature 7): to bed at 23:00, up at 07:00.
+    // Until the user has a plan (feature 7): the default targets.
     final phase = scenePhaseAt(
       time.hour * 60 + time.minute,
-      bedtime: 23 * 60,
-      wake: 7 * 60,
+      bedtime: defaultSleepTargets.bedTime,
+      wake: defaultSleepTargets.wakeTime,
     );
     return TonightMoment._(
       phase: phase,
