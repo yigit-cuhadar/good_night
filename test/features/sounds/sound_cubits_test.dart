@@ -11,6 +11,7 @@ import 'package:good_night/features/sounds/presentation/clip_sheet_cubit.dart';
 import 'package:good_night/features/sounds/presentation/night_sounds_cubit.dart';
 import 'package:good_night/features/sounds/presentation/sound_settings_cubit.dart';
 import 'package:good_night/features/sounds/presentation/sounds_card.dart';
+import 'package:good_night/features/sounds/presentation/sounds_card_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../night/night_fixtures.dart';
@@ -200,6 +201,45 @@ void main() {
           when(() => delete(any())).thenAnswer((_) async => const Err(failure)),
       act: (cubit) async => expect(await cubit.delete(snore), isFalse),
       expect: () => [const NightSoundsState(failure: failure)],
+    );
+  });
+
+  group('SoundsCardCubit', () {
+    late _MockWatchSounds watch;
+    late StreamController<List<SoundEvent>> events;
+
+    setUp(() {
+      watch = _MockWatchSounds();
+      events = StreamController();
+      when(() => watch(any())).thenAnswer((_) => events.stream);
+    });
+
+    tearDown(() => unawaited(events.close()));
+
+    blocTest<SoundsCardCubit, List<SoundEvent>?>(
+      "follows the night's events",
+      build: () => SoundsCardCubit(soundDay, watch),
+      act: (cubit) async {
+        cubit.start();
+        events.add([sound('e000')]);
+        await pumpEventQueue();
+        events.add(const []);
+      },
+      expect: () => [
+        [sound('e000')],
+        <SoundEvent>[],
+      ],
+      verify: (_) => verify(() => watch(soundDay)).called(1),
+    );
+
+    blocTest<SoundsCardCubit, List<SoundEvent>?>(
+      'events that cannot be read are none',
+      build: () => SoundsCardCubit(soundDay, watch),
+      act: (cubit) async {
+        cubit.start();
+        events.addError(failure);
+      },
+      expect: () => [<SoundEvent>[]],
     );
   });
 

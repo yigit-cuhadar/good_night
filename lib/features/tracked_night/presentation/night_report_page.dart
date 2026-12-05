@@ -11,6 +11,7 @@ import '../../../core/scene/replay_sky.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
 import '../../sounds/presentation/sounds_card.dart';
+import '../../sounds/presentation/sounds_card_cubit.dart';
 import '../domain/ended_night.dart';
 import 'night_figures.dart';
 import 'night_report_cubit.dart';
@@ -26,9 +27,18 @@ class NightReportPage extends StatelessWidget {
   final DateTime day;
   final EndedNight? ended;
 
+  /// In the store, so it can be checked in again.
+  bool get _kept => ended?.saved ?? true;
+
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (_) => NightReportCubit(day, ended, sl(), sl())..start(),
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (_) => NightReportCubit(day, ended, sl(), sl())..start(),
+      ),
+      if (_kept)
+        BlocProvider(create: (_) => SoundsCardCubit(day, sl())..start()),
+    ],
     child: Scaffold(
       body: Builder(
         builder: (context) {
@@ -38,11 +48,7 @@ class NightReportPage extends StatelessWidget {
               status: NightReportStatus.ready,
               night: final night?,
             ) =>
-              _Report(
-                night: night,
-                kept: ended?.saved ?? true,
-                replay: state.replay,
-              ),
+              _Report(night: night, kept: _kept, replay: state.replay),
             NightReportState(status: NightReportStatus.missing) => Center(
               child: Padding(
                 padding: const EdgeInsets.all(GnSpace.lg),

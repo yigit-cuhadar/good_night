@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:forge_core/forge_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,8 +8,8 @@ import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
 import '../../tracked_night/presentation/night_figures.dart';
 import '../domain/sound_event.dart';
-import 'night_sounds_cubit.dart';
 import 'sound_figures.dart';
+import 'sounds_card_cubit.dart';
 
 /// What the report's Sounds card shows.
 enum SoundsCardKind {
@@ -41,7 +40,8 @@ SoundsCardKind? soundsCardKind(Night night, List<SoundEvent> events) {
 }
 
 /// Night report's Sounds card. A night that was not [kept] shows its
-/// summary only: the device's events of its day are another night's.
+/// summary only: the device's events of its day are another night's. A
+/// kept one reads its events from the page's [SoundsCardCubit].
 class SoundsCard extends StatelessWidget {
   const SoundsCard({super.key, required this.night, required this.kept});
 
@@ -51,17 +51,9 @@ class SoundsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!kept) return _Card(night: night, events: const []);
-    return BlocProvider(
-      create: (_) =>
-          NightSoundsCubit(night.day, sl(), sl(), sl(), sl(), sl(), sl())
-            ..start(),
-      child: BlocBuilder<NightSoundsCubit, NightSoundsState>(
-        builder: (context, state) => switch (state.status) {
-          NightSoundsStatus.loading => const SizedBox.shrink(),
-          _ => _Card(night: night, events: state.events),
-        },
-      ),
-    );
+    final events = context.watch<SoundsCardCubit>().state;
+    if (events == null) return const SizedBox.shrink();
+    return _Card(night: night, events: events);
   }
 }
 
