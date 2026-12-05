@@ -58,7 +58,7 @@ void main() {
     SetNightAlarm setAlarm() => SetNightAlarm(alarm, settings, now: () => now);
 
     test('schedules the next wake with the window and the snooze', () async {
-      expect((await setAlarm()(plan)).isOk, isTrue);
+      expect((await setAlarm()(plan)).valueOrNull, isTrue);
       verify(
         () => alarm.schedule(
           AlarmRequest(
@@ -69,41 +69,48 @@ void main() {
           ),
         ),
       ).called(1);
+      verifyNever(() => alarm.requestAccess());
     });
 
     test('off for the night clears any alarm set before', () async {
-      expect((await setAlarm()(plan.copyWith(on: false))).isOk, isTrue);
+      expect((await setAlarm()(plan.copyWith(on: false))).valueOrNull, isTrue);
       verify(() => alarm.cancel()).called(1);
       verifyNever(() => alarm.schedule(any()));
       verifyNever(() => alarm.access());
     });
 
-    test('asks for alarms once when never asked', () async {
+    test('asks for notifications once when never asked', () async {
       when(() => alarm.access())
           .thenAnswer((_) async => const Ok(AlarmAccess.notDetermined));
       when(() => alarm.requestAccess())
           .thenAnswer((_) async => const Ok(AlarmAccess.authorized));
-      expect((await setAlarm()(plan)).isOk, isTrue);
+      expect((await setAlarm()(plan)).valueOrNull, isTrue);
       verify(() => alarm.requestAccess()).called(1);
       verify(() => alarm.schedule(any())).called(1);
     });
 
     for (final access in [AlarmAccess.denied, AlarmAccess.notDetermined]) {
-      test('${access.name} after asking is not authorized', () async {
+      test('${access.name} after asking still sets the alarm', () async {
         when(() => alarm.access()).thenAnswer((_) async => Ok(access));
         when(() => alarm.requestAccess()).thenAnswer((_) async => Ok(access));
-        final failure = (await setAlarm()(plan)).failureOrNull;
-        expect(
-          failure,
-          isA<AlarmFailure>().having(
-            (f) => f.reason,
-            'reason',
-            AlarmFailureReason.notAuthorized,
-          ),
-        );
-        verifyNever(() => alarm.schedule(any()));
+        expect((await setAlarm()(plan)).valueOrNull, isFalse);
+        verify(() => alarm.schedule(any())).called(1);
       });
     }
+
+    test('a permission that cannot be read still sets the alarm', () async {
+      when(() => alarm.access())
+          .thenAnswer((_) async => const Err(UnknownFailure('lost')));
+      expect((await setAlarm()(plan)).valueOrNull, isFalse);
+      verify(() => alarm.schedule(any())).called(1);
+    });
+
+    test('an alarm that cannot be set fails', () async {
+      when(() => alarm.schedule(any())).thenAnswer(
+        (_) async => const Err(AlarmFailure(AlarmFailureReason.failed)),
+      );
+      expect((await setAlarm()(plan)).failureOrNull, isA<AlarmFailure>());
+    });
 
     test('an unsupported phone fails as unsupported', () async {
       when(() => alarm.access())
@@ -116,12 +123,13 @@ void main() {
           AlarmFailureReason.unsupported,
         ),
       );
+      verifyNever(() => alarm.schedule(any()));
     });
 
     test('settings that cannot be read are the defaults', () async {
       when(() => settings.get())
           .thenAnswer((_) async => const Err(UnknownFailure('disk')));
-      expect((await setAlarm()(plan)).isOk, isTrue);
+      expect((await setAlarm()(plan)).valueOrNull, isTrue);
       verify(
         () => alarm.schedule(
           AlarmRequest(

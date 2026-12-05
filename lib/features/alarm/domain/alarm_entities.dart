@@ -1,6 +1,7 @@
 import 'package:forge_core/forge_core.dart';
 
-/// Whether the app may set alarms; [unsupported] where there is no system
+/// Whether the alarm may show its notification (Snooze and Stop on a
+/// locked phone); refused, it still rings. [unsupported] where there is no
 /// alarm.
 enum AlarmAccess { unsupported, notDetermined, denied, authorized }
 
@@ -30,11 +31,12 @@ class AlarmInfo extends Equatable {
   /// The wake window before [at]; null for a plain time.
   final Duration? window;
 
-  /// When it first rang; the time it was due when the app did not see it.
+  /// When it first rang; null when it never did (the app was not running
+  /// at its time).
   final DateTime? rangAt;
   final int snoozes;
 
-  /// Ringing, and its alert still offers snooze (below the snooze limit).
+  /// Ringing, and it may still be snoozed (below the snooze limit).
   final bool canSnooze;
 
   /// When the snoozed alarm rings again; null unless snoozed.
@@ -79,7 +81,7 @@ class AlarmRequest extends Equatable {
   List<Object?> get props => [at, window, snooze, snoozeLimit];
 }
 
-enum AlarmFailureReason { unsupported, notAuthorized, noAlarm, failed }
+enum AlarmFailureReason { unsupported, noAlarm, failed }
 
 final class AlarmFailure extends Failure {
   const AlarmFailure(this.reason, [super.message = 'Alarm failed']);

@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:forge_alarm/forge_alarm.dart';
 
-/// A [SystemAlarm] that keeps its alarm in memory and records the calls.
-class FakeSystemAlarm implements SystemAlarm {
-  AlarmAuthorization authorizationState = AlarmAuthorization.notDetermined;
+/// An [InAppAlarm] that keeps its alarm in memory and records the calls.
+class FakeInAppAlarm implements InAppAlarm {
+  AlarmNotifications notificationsState = AlarmNotifications.notDetermined;
 
   /// Thrown by the next call that can fail.
   AlarmException? error;
   final scheduled = <({DateTime at, Duration? window, Duration snooze})>[];
   final looks = <AlarmLook>[];
+  final tones = <AlarmTone>[];
   final snoozeLimits = <int?>[];
   int ringNows = 0;
   int snoozes = 0;
@@ -32,14 +33,14 @@ class FakeSystemAlarm implements SystemAlarm {
   }
 
   @override
-  Future<AlarmAuthorization> authorization() async => authorizationState;
+  Future<AlarmNotifications> notifications() async => notificationsState;
 
   @override
-  Future<AlarmAuthorization> requestAuthorization() async {
-    if (authorizationState == AlarmAuthorization.notDetermined) {
-      authorizationState = AlarmAuthorization.authorized;
+  Future<AlarmNotifications> requestNotifications() async {
+    if (notificationsState == AlarmNotifications.notDetermined) {
+      notificationsState = AlarmNotifications.authorized;
     }
-    return authorizationState;
+    return notificationsState;
   }
 
   @override
@@ -49,11 +50,13 @@ class FakeSystemAlarm implements SystemAlarm {
     required Duration snooze,
     int? snoozeLimit,
     required AlarmLook look,
+    required AlarmTone tone,
   }) async {
     _fail();
     scheduled.add((at: at, window: window, snooze: snooze));
     snoozeLimits.add(snoozeLimit);
     looks.add(look);
+    tones.add(tone);
     emit(AlarmStatus(state: AlarmState.scheduled, at: at, window: window));
   }
 

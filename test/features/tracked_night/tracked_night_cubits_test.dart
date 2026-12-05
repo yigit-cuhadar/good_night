@@ -148,7 +148,7 @@ void main() {
     blocTest<NightSetupCubit, NightSetupState>(
       'starts the night with tonight\'s alarm',
       setUp: () =>
-          when(() => startNight(any())).thenAnswer((_) async => const Ok(null)),
+          when(() => startNight(any())).thenAnswer((_) async => const Ok(true)),
       build: build,
       act: (cubit) async {
         await cubit.loadAlarm();
@@ -163,6 +163,26 @@ void main() {
     );
 
     blocTest<NightSetupCubit, NightSetupState>(
+      'notes a start with the alarm\'s notifications refused',
+      setUp: () =>
+          when(() => startNight(any()))
+              .thenAnswer((_) async => const Ok(false)),
+      build: build,
+      act: (cubit) async {
+        await cubit.loadAlarm();
+        await cubit.start();
+      },
+      skip: 2,
+      expect: () => [
+        const NightSetupState(
+          status: NightSetupStatus.started,
+          alarm: plan,
+          notificationsOff: true,
+        ),
+      ],
+    );
+
+    blocTest<NightSetupCubit, NightSetupState>(
       'does not start before the alarm is known',
       build: build,
       act: (cubit) => cubit.start(),
@@ -172,7 +192,7 @@ void main() {
 
     for (final failure in [
       const CaptureFailure(CaptureFailureReason.microphoneDenied),
-      const AlarmFailure(AlarmFailureReason.notAuthorized),
+      const AlarmFailure(AlarmFailureReason.unsupported),
     ]) {
       blocTest<NightSetupCubit, NightSetupState>(
         'a ${failure.runtimeType} fails with its reason',

@@ -134,6 +134,8 @@ flutter:
   assets:
     # Nunito's licence, shown on the licence page (bootstrap.dart).
     - assets/fonts/OFL.txt
+    # The alarm's tone until the owner picks one of the drafts beside it.
+    - assets/alarm/drafts/1_dawn_chimes.wav
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

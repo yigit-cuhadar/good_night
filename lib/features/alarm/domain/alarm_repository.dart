@@ -2,11 +2,12 @@ import 'package:forge_core/forge_core.dart';
 
 import 'alarm_entities.dart';
 
-/// The device's one system alarm.
+/// The app's one alarm, which the app rings itself.
 abstract interface class AlarmRepository {
+  /// Whether its notification may show.
   Future<Result<AlarmAccess>> access();
 
-  /// Asks once; afterwards answers as [access].
+  /// Asks for notifications once; afterwards answers as [access].
   Future<Result<AlarmAccess>> requestAccess();
 
   /// Replaces any alarm set before.

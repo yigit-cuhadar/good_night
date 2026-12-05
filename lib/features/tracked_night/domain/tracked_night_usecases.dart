@@ -16,15 +16,17 @@ import 'ended_night.dart';
 /// Starts the night: asks for the microphone first if it was never asked
 /// ([CaptureFailureReason.microphoneDenied] when refused), sets tonight's
 /// alarm ([SetNightAlarm]; the night does not start when that fails), then
-/// starts capture, taking the alarm back if capture fails.
-class StartNight implements UseCase<void, AlarmPlan> {
+/// starts capture, taking the alarm back if capture fails. Whether the
+/// locked phone will show the alarm's notification, as [SetNightAlarm]
+/// says.
+class StartNight implements UseCase<bool, AlarmPlan> {
   const StartNight(this._capture, this._setAlarm, this._alarm);
   final NightCaptureRepository _capture;
   final SetNightAlarm _setAlarm;
   final AlarmRepository _alarm;
 
   @override
-  Future<Result<void>> call(AlarmPlan params) async {
+  Future<Result<bool>> call(AlarmPlan params) async {
     final granted = await _capture.requestMicrophone();
     if (granted case Err(:final failure)) return Err(failure);
     if (granted.valueOrNull != true) {
@@ -33,8 +35,11 @@ class StartNight implements UseCase<void, AlarmPlan> {
     final alarm = await _setAlarm(params);
     if (alarm case Err(:final failure)) return Err(failure);
     final started = await _capture.start();
-    if (!started.isOk && params.on) await _alarm.cancel();
-    return started;
+    if (started case Err(:final failure)) {
+      if (params.on) await _alarm.cancel();
+      return Err(failure);
+    }
+    return alarm;
   }
 }
 
@@ -222,8 +227,8 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
   }
 }
 
-/// At launch, after the alarm was stopped from the lock screen while the
-/// app was not running: ends that night (the running session, or the log a
+/// At launch, after the alarm was stopped from its notification, or found
+/// stopped because the app was not running at its time: ends that night (the running session, or the log a
 /// killed app left open), keeps it with what its alarm did and gives the
 /// day of its night to check in on. Null when the alarm was not stopped or
 /// that night is checked in already. The alarm is cancelled once its night
@@ -284,7 +289,7 @@ class CheckInAfterAlarm implements UseCase<DateTime?, NoParams> {
 /// the night's alarm now when it has a window, [now] is inside it and the
 /// night's latest minutes are light sleep or awake (forge_sleep's
 /// [smartWakeNow], which judges a low-signal night by its moves). Never
-/// after the set time: the system alarm rings then by itself. Whether it
+/// after the set time: the alarm rings then by itself. Whether it
 /// rang.
 class SmartWake implements UseCase<bool, NoParams> {
   SmartWake(this._capture, this._alarm, {this._now = DateTime.now});

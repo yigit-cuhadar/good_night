@@ -67,7 +67,7 @@ class SleepState extends Equatable {
 }
 
 /// Sleep mode: the running night until it is ended (held to the end, its
-/// alarm stopped on the lock screen, or ended by itself), kept or
+/// alarm stopped from its notification, or ended by itself), kept or
 /// discarded. Follows tonight's alarm, rings it early by smart wake and
 /// snoozes it.
 class SleepCubit extends Cubit<SleepState> {
@@ -126,12 +126,12 @@ class SleepCubit extends Cubit<SleepState> {
   }
 
   /// Hold to stop on the ringing alarm ends the night at once, as a stop
-  /// on the lock screen does: no short-night question while it rings.
+  /// from its notification does: no short-night question while it rings.
   void stopAlarm() {
     if (state.phase == SleepPhase.asleep) _end();
   }
 
-  /// The alarm stopped outside the app (its lock-screen alert) ends the
+  /// The alarm stopped outside the app (its notification) ends the
   /// night as holding to the end does, without the short-night question.
   void _onAlarm(AlarmInfo alarm) {
     emit(state.copyWith(alarm: alarm));

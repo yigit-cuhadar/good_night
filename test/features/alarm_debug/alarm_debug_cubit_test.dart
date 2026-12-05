@@ -2,22 +2,26 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_alarm/forge_alarm.dart';
 import 'package:good_night/features/alarm/alarm_module.dart';
-import 'package:good_night/features/alarm/data/system_alarm_repository.dart';
+import 'package:good_night/features/alarm/data/in_app_alarm_repository.dart';
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/alarm_debug/presentation/alarm_debug_cubit.dart';
 
-import '../alarm/fake_system_alarm.dart';
+import '../alarm/fake_in_app_alarm.dart';
 
 void main() {
-  late FakeSystemAlarm alarm;
+  late FakeInAppAlarm alarm;
   final now = DateTime(2026, 12, 6, 6, 30);
   const delay = Duration(milliseconds: 10);
 
-  setUp(() => alarm = FakeSystemAlarm());
+  setUp(() => alarm = FakeInAppAlarm());
 
   AlarmDebugCubit build() {
-    final repository = SystemAlarmRepository(alarm, AlarmModule.look);
+    final repository = InAppAlarmRepository(
+      alarm,
+      AlarmModule.look,
+      AlarmModule.tone,
+    );
     return AlarmDebugCubit(
       getAlarmAccess: GetAlarmAccess(repository),
       requestAlarmAccess: RequestAlarmAccess(repository),

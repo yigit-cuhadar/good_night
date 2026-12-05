@@ -1,7 +1,6 @@
-import AppIntents
 import Flutter
 import UIKit
-import forge_alarm
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -9,16 +8,13 @@ import forge_alarm
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Flutter forwards notification responses to plugins: forge_alarm's
+    // Snooze and Stop.
+    UNUserNotificationCenter.current().delegate = self
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
   }
-}
-
-/// The App Intents of the plugins: forge_alarm's Stop, which brings the app
-/// to the front when the alarm is stopped on the lock screen.
-struct RunnerIntents: AppIntentsPackage {
-  static var includedPackages: [any AppIntentsPackage.Type] { [ForgeAlarmIntents.self] }
 }

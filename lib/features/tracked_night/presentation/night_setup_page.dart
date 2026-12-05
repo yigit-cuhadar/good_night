@@ -26,13 +26,18 @@ class NightSetupPage extends StatelessWidget {
       listener: (context, state) {
         switch (state.status) {
           case NightSetupStatus.started:
+            if (state.notificationsOff) {
+              showGnSnackbar(
+                context,
+                'Notifications are off, so the locked phone shows no Stop. '
+                'The alarm still rings.',
+              );
+            }
             context.go(Routes.sleep);
           case NightSetupStatus.failed:
             showGnSnackbar(context, switch (state.failure) {
               CaptureFailure(reason: CaptureFailureReason.microphoneDenied) =>
                 'Turn on the microphone in Settings to measure the night.',
-              AlarmFailure(reason: AlarmFailureReason.notAuthorized) =>
-                'Allow alarms in Settings, or turn the alarm off tonight.',
               AlarmFailure(reason: AlarmFailureReason.unsupported) =>
                 'This phone cannot set the alarm. Turn it off tonight.',
               _ => 'Could not start the night. Try again.',

@@ -17,11 +17,16 @@ class NightSetupState extends Equatable {
     this.status = NightSetupStatus.ready,
     this.charging = false,
     this.alarm,
+    this.notificationsOff = false,
     this.failure,
   });
 
   final NightSetupStatus status;
   final bool charging;
+
+  /// Started with the alarm's notifications refused: it rings, but the
+  /// locked phone shows no Stop.
+  final bool notificationsOff;
 
   /// Tonight's alarm; null until loaded.
   final AlarmPlan? alarm;
@@ -33,16 +38,24 @@ class NightSetupState extends Equatable {
     NightSetupStatus? status,
     bool? charging,
     AlarmPlan? alarm,
+    bool? notificationsOff,
     Failure? failure,
   }) => NightSetupState(
     status: status ?? this.status,
     charging: charging ?? this.charging,
     alarm: alarm ?? this.alarm,
+    notificationsOff: notificationsOff ?? this.notificationsOff,
     failure: failure,
   );
 
   @override
-  List<Object?> get props => [status, charging, alarm, failure];
+  List<Object?> get props => [
+    status,
+    charging,
+    alarm,
+    notificationsOff,
+    failure,
+  ];
 }
 
 /// Night setup: follows the charger, holds tonight's alarm and starts the
@@ -104,7 +117,10 @@ class NightSetupCubit extends Cubit<NightSetupState> {
     final result = await _startNight(alarm);
     if (isClosed) return;
     emit(switch (result) {
-      Ok() => state.copyWith(status: NightSetupStatus.started),
+      Ok(:final value) => state.copyWith(
+        status: NightSetupStatus.started,
+        notificationsOff: !value,
+      ),
       Err(:final failure) => state.copyWith(
         status: NightSetupStatus.failed,
         failure: failure,
