@@ -30,14 +30,31 @@ Updated 2026-12-05. Keep this block and Open true with every change.
   2. Feature 5: tune `forge_sleep` on five exported, noted nights
      (Feature notes › Sleep analysis).
   3. Feature 7, the tracked night, is coded on top of 4's capture
-     (`feat/tracked-night-code`): its screens wait for a device check
-     against the studio, then its PR follows feature 4's.
-  4. Feature 8, the alarm, is coded on top of 7 (`feat/alarm-app`, with
-     `forge_alarm` and smart wake on the forge's `feat/forge-alarm`): it
-     waits for a device check (Open › An agent can do now), then the
+     (`feat/tracked-night-code`) and checked on the simulator: Night
+     setup, Sleep mode, the short-night dialog, check-in, replay and
+     the report. Its PR follows feature 4's.
+  4. Feature 8, the alarm, is coded, reviewed and fixed on top of 7
+     (`feat/alarm-app`, with `forge_alarm` and smart wake on the forge's
+     `feat/forge-alarm`). On the simulator it builds (the Runner imports
+     `forge_alarm`) and Settings' Alarm section shows as drawn; the rest
+     of the check is open (Open › An agent can do now), then the
      forge's tag and its PR.
-  5. Onboarding, sounds and trial are picked and in the studio
+  5. Feature 9's sound picks are made and in the studio on
+     `feat/alarm-app` (`design/decisions.md`, Sound events); its code is
+     next, on a branch from `feat/alarm-app`.
+  6. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
+  7. Feature 22, sun times, is specified; its location ask, morning
+     line and Insights card are drawn and asked first.
+- **Branches**: in the app, `feat/night-capture` ← `feat/tracked-night-code`
+  ← `feat/alarm-app` (which also holds the alarm debug screen and
+  feature 9's design); none has a PR yet. They merge in that order, each
+  rebased onto `main` once the one under it is merged. In the forge,
+  `feat/forge-night-capture` (tag after the overnight check) and
+  `feat/forge-alarm` (`forge_alarm`, smart wake in `forge_sleep`; tag
+  after the alarm check). `forge_soundscape` is merged but untagged; tag
+  it before the app uses it. A local `pubspec_overrides.yaml` (gitignored)
+  points the app at those forge worktrees until they are tagged.
 - **Waits on the owner**: the overnight check, recorded nights, a legal
   review of mandatory consent, deleting an Apple account (feature 1), the
   design picks of later batches, an Android test phone and an ElevenLabs
@@ -87,8 +104,10 @@ wake in a light phase, check in and read the report.
   goes to a training store in `europe-west1` (feature 21): its sound
   segments, epochs, events, the user's labels and, for a wearable night,
   the health store's stages and vitals, the ground truth for the phone's
-  estimates. Nothing else leaves the device; clips and night logs are
-  excluded from the device's own cloud backup.
+  estimates. The clips the user keeps are backed up with their events to
+  the user's own Cloud Storage while `backup` is on, so a new phone gets
+  them back (owner's call). Nothing else leaves the device; clips and
+  night logs are excluded from the device's own cloud backup.
 - Consent: health data is a special category under KVKK and GDPR. The
   owner chose one mandatory consent in onboarding that covers measurement,
   import and the training store; without it the app cannot be used. The
@@ -200,7 +219,7 @@ and are in v1: 20 follows 9, and 21 follows 20 and 14.
   time.
 - [ ] 9. Sound events and clips — the sound part of Night report, clip
   settings — snoring, coughing and talking sit on the night's timeline
-  with playable clips; clips past their retention are deleted.
+  with playable clips; a clip stays until it is deleted.
 - [ ] 10. Health import — Health in Settings, source labels — a wearable's
   night appears in the morning with stages and vitals; with a phone night
   for the same day, stages come from the wearable and sounds from the
@@ -239,6 +258,11 @@ and are in v1: 20 follows 9, and 21 follows 20 and 14.
   its segments, epochs, events, labels and wearable stages after the
   morning pass and then deletes the segments; a training run compares
   the candidate models on the gold set and ships the winner through 20.
+- [ ] 22. Sun times — the location ask in onboarding and Settings, the
+  morning light line, day length in Insights — with location allowed, the
+  scenes' dusk and dawn follow the real sunset and sunrise, the morning
+  suggests daylight after sunrise, and Insights sets day length beside
+  sleep; refused, nothing breaks.
 
 After v1: Turkish, sleep stories and breathing, an AI coach, dream
 journal, naps, widgets, a Live Activity for the night, a watch app,
@@ -262,6 +286,19 @@ writing to the health store, older OS versions.
   start, so the target bed time and the bedtime reminder move earlier by
   the window (Feature notes › Alarm); feature 8 left them as they are.
 - Verify what is marked research before relying on it (Feature notes).
+- Feature 8's simulator check, past Settings: Night setup's alarm card
+  and its sheets, Sleep mode's alarm line, the ringing screen (ring now
+  from Alarm (debug) while Sleep mode is open), snooze to its cap, Hold
+  to stop into check-in, against the studio's boards.
+- Feature 9's code: the report's Sounds card, the sound list and clip
+  sheet, Settings' Save clips, and the clip backup to Cloud Storage
+  (Feature notes › Sound events, Data model).
+- Feature 22's canvas: the location ask's vignette, the morning light
+  line and day length in Insights (Feature notes › Sun times).
+- The studio's published link (Design) belongs to an earlier Claude
+  account: a session on another account publishes `design/studio.html`
+  as its own artifact and replaces the link; canvases are published
+  from `design/canvas/` the same way.
 
 ### Waits on the owner
 
@@ -270,16 +307,23 @@ writing to the health store, older OS versions.
   dev account linked on 2026-12-04 is still there), an agent deletes it.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
-- The design picks of each later batch.
+- The design picks of each later batch, feature 22's location ask
+  among them.
 - The overnight check (feature 4): a night started from Settings › Night
   capture (debug) with the phone locked on the bed, stopped in the
-  morning; an agent pulls the log and its segments from the phone.
+  morning; an agent pulls the log and its segments from the phone. The
+  owner's iPhone has a build with both debug screens
+  (`check/capture-alarm`, never merged).
+- The alarm check (feature 8) on that build, Settings › Alarm (debug):
+  ring in a minute with the phone locked and silenced, snooze and stop;
+  a snooze limit of 1; schedule in two minutes and ring now after 30
+  seconds with the phone locked.
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
 - A legal review of the mandatory consent, the bundled analytics and the
-  training store by a KVKK lawyer, before release (Decisions, the consent
-  entry).
+  training store, including a deleted clip's training copy, by a KVKK
+  lawyer, before release (Decisions, the consent entry).
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi (feature 18).
 - A paid ElevenLabs plan and its key, `tools/secret.sh set
@@ -334,20 +378,21 @@ SQLite on the device, the source of truth:
   asleep and awake, latency, awakenings, efficiency, minutes per stage,
   the stage timeline, score with its parts and `scoreVersion`, alarm (set
   time, window, rang at, snoozes), check-in mood (1-5), note, factor tags,
-  sound summary (snoring minutes, coughs, talking, mean noise), flags
+  sound summary (snoring minutes, coughs, talking, mean noise), the
+  day's sunrise and sunset (feature 22), flags
   (edited, interrupted, low signal; report seen, device only),
   `updatedAt`, `deleted`.
 - `night_epochs`: per night, 30-second epochs of activity and sound level.
   Device only.
 - `sound_events`: per night, time, kind (snoring, cough, speech, noise),
-  length, peak level, clip file, starred. Device only.
+  length, peak level, clip file. Device only.
 - `night_vitals`: per night, what the health store gave (mean and lowest
   heart rate, HRV, breathing rate, oxygen, wrist temperature). Device
   only.
 - `settings`: sleep goal, target bed and wake time, alarm defaults,
   capture and clip settings, saved sound mixes, onboarding answers. One
   row per group, its value JSON (`alarm`: snooze, snooze limit, window).
-- Files, outside any backup: clips and night logs.
+- Files, outside the device's own backup: clips and night logs.
 
 Firestore, per user (read and write: owner only):
 
@@ -356,13 +401,19 @@ Firestore, per user (read and write: owner only):
   onboarding answers), `backup` (bool).
 - `users/{uid}/feedback/{id}`: forge_support's message; owner creates only.
 - `users/{uid}/nights/{day}`: the `nights` row as listed above, id
-  `yyyy-mm-dd`. No epochs, events, clips or vitals.
+  `yyyy-mm-dd`. No epochs or vitals.
+- `users/{uid}/nights/{day}/sounds/{id}`: a `sound_events` row whose
+  clip is kept, with `deleted`.
+
+Cloud Storage, per user (read and write: owner only):
+
+- `users/{uid}/clips/{day}/{id}`: the clip file of that sound.
 
 Sync is last write wins per night by `updatedAt`; a deleted night keeps a
 tombstone. Every user syncs, guest or not, while `backup` is on; only a
 linked account gets its nights back on another install. Turning `backup`
-off deletes the cloud nights. A night restored from the cloud shows its
-summary without epochs or clips.
+off deletes the cloud nights and clips. A night restored from the cloud
+shows its summary and its kept clips, without epochs.
 
 ## Design
 
@@ -627,11 +678,35 @@ become test fixtures.
 ### Sound events
 
 - Kinds shown: snoring, cough, speech, and loud noise without a kind.
-- Clips are kept seven days by default (three, seven, thirty, or until
-  deleted); a starred clip is kept. Turning clips off keeps the events.
+- A clip stays until the user deletes it, alone or with its night; there
+  is no retention setting and no starring (owner's call). Settings' one
+  "Save clips" switch stops new clips; the events are still noted and
+  the clips already saved stay.
+- Deleting a clip is immediate, with Undo in a snackbar; it deletes the
+  phone's copy and the backup. The training store keeps its copy of that
+  segment (owner's call); deleting the account removes it. A night whose
+  clips were deleted lists only the clips left, plus how many other
+  sounds it had; its lane still shows every event.
+- Snoring is shown in minutes, never as a count of segments: one snore
+  spans several.
+- A restored night (no epochs) shows the summary's counts and its kept
+  clips, with no lane and no explanation. A wearable-only night shows a card
+  suggesting the phone, for its sounds.
 - While a soundscape plays, segment cutting waits and movement goes on; it
   starts when the sounds fade out. With sounds set to play all night,
   Night setup says there will be no sound events.
+
+### Sun times
+
+- Sunrise and sunset are computed on the phone from an approximate
+  location (NOAA's formula, a `forge_sun` package); no service is called.
+- The location is asked for, approximate only (owner's call), on its own
+  onboarding screen whose animated vignette shows first what it is used
+  for: the real sky in the scenes, the morning light, the seasons in
+  Insights. Refused, the time zone gives an estimate; Settings asks
+  again.
+- The location is read when the app opens, kept on the device and never
+  sent; only the day's sunrise and sunset are stored with a night.
 
 ### Health import
 
@@ -784,10 +859,11 @@ manifest.
 
 ### Account and backup
 
-- Guest cleanup deletes guests unused for 90 days with their cloud nights;
-  the device keeps its own.
+- Guest cleanup and account deletion delete the user's cloud nights and
+  clips (Cloud Storage included); the device keeps its own after guest
+  cleanup.
 - Export shares the nights as a file; delete-everything clears the device
-  and the cloud nights and keeps the account.
+  and the cloud nights and clips and keeps the account.
 - Security rules are tested in the emulator in CI (`rules_test`), as in
   the forge's other apps.
 
