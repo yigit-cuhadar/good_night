@@ -49,12 +49,18 @@ class _SleepState extends State<_Sleep>
     duration: const Duration(seconds: 2),
   );
 
-  /// The dawn growing to fill the screen once the night has ended.
-  late final _fill = AnimationController(
+  /// Once the night has ended, the dawn grows to fill the screen and then
+  /// draws up into Morning check-in's header: one glide on one curve, so
+  /// the sun rises without stopping between the two.
+  late final _dawn = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 700),
+    duration: const Duration(milliseconds: 1700),
   );
-  late final _filled = _fill.drive(CurveTween(curve: Curves.easeInOut));
+  late final _dawned = _dawn.drive(CurveTween(curve: Curves.easeInOutCubic));
+
+  /// The share of [_dawn] spent filling the screen; the sun climbs about
+  /// this share of its path there, so it keeps one speed.
+  static const _fillShare = .3;
   var _now = DateTime.now();
   Timer? _timer;
 
@@ -88,7 +94,7 @@ class _SleepState extends State<_Sleep>
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _hold.dispose();
-    _fill.dispose();
+    _dawn.dispose();
     super.dispose();
   }
 
@@ -133,7 +139,7 @@ class _SleepState extends State<_Sleep>
         _askShort(state);
       case SleepPhase.ended:
         // Ended by itself, the scene still runs to dawn.
-        _hold.forward().whenComplete(_fill.forward);
+        _hold.forward().whenComplete(_dawn.forward);
       case SleepPhase.discarded:
         context.go(Routes.home);
       case SleepPhase.asleep when state.discardFailed:
@@ -163,11 +169,17 @@ class _SleepState extends State<_Sleep>
         child: Scaffold(
           backgroundColor: c.sleepGround,
           body: AnimatedBuilder(
-            animation: _fill,
+            animation: _dawn,
             builder: (context, _) => AnimatedSwitcher(
               duration: const Duration(milliseconds: 600),
-              child: _fill.isCompleted && state.ending != null
+              // The docked dawn is the check-in's header to the pixel, so
+              // it stays opaque under the check-in fading in over it.
+              transitionBuilder: (child, animation) => child is _CheckIn
+                  ? FadeTransition(opacity: animation, child: child)
+                  : child,
+              child: _dawn.isCompleted && state.ending != null
                   ? _CheckIn(
+                      key: const ValueKey('check-in'),
                       ending: state.ending!,
                       start: state.startedAt,
                       end: state.endedAt!,
@@ -195,20 +207,35 @@ class _SleepState extends State<_Sleep>
       builder: (context, box) {
         final height = box.maxHeight;
         return AnimatedBuilder(
-          animation: Listenable.merge([_hold, _filled]),
+          animation: Listenable.merge([_hold, _dawned]),
           builder: (context, _) {
             final held = _hold.value;
-            final filled = _filled.value;
+            final dawned = _dawned.value;
+            final filled = (dawned / _fillShare).clamp(0.0, 1.0);
+            final docked = ((dawned - _fillShare) / (1 - _fillShare)).clamp(
+              0.0,
+              1.0,
+            );
             // Dim at rest (34%), brighter as it is held, full at dawn.
             final opacity = lerpDouble(.34 + .36 * held * held, 1, filled)!;
             final fade = lerpDouble(.3, 0, filled)!;
+            // Rising from the bottom, then drawing up into the header.
+            final scene = lerpDouble(
+              lerpDouble(height * 456 / 844, height, filled),
+              CheckInView.headerHeight,
+              docked,
+            )!;
+            final words = 1 - const Interval(0, .35).transform(docked);
             return Stack(
               children: [
+                Positioned.fill(
+                  child: ColoredBox(color: c.ground.withValues(alpha: docked)),
+                ),
                 Positioned(
                   left: 0,
                   right: 0,
-                  bottom: 0,
-                  height: lerpDouble(height * 456 / 844, height, filled),
+                  top: docked > 0 ? 0 : height - scene,
+                  height: scene,
                   child: Opacity(
                     opacity: opacity,
                     child: ShaderMask(
@@ -227,41 +254,47 @@ class _SleepState extends State<_Sleep>
                   left: 0,
                   right: 0,
                   top: height * 170 / 844,
-                  child: Column(
-                    spacing: 12,
-                    children: [
-                      Text(
-                        formatClock(context, _now),
-                        textAlign: TextAlign.center,
-                        style: _clockStyle.copyWith(
-                          color: c.ink.withValues(
-                            alpha: ringing == null
-                                ? .34
-                                : snoozed
-                                ? .6
-                                : 1,
+                  child: Opacity(
+                    opacity: words,
+                    child: Column(
+                      spacing: 12,
+                      children: [
+                        Text(
+                          formatClock(context, _now),
+                          textAlign: TextAlign.center,
+                          style: _clockStyle.copyWith(
+                            color: c.ink.withValues(
+                              alpha: ringing == null
+                                  ? .34
+                                  : snoozed
+                                  ? .6
+                                  : 1,
+                            ),
                           ),
                         ),
-                      ),
-                      if (ringing != null)
-                        _RingingLine(alarm: ringing)
-                      else if (alarm != null)
-                        _AlarmLine(alarm: alarm),
-                    ],
+                        if (ringing != null)
+                          _RingingLine(alarm: ringing)
+                        else if (alarm != null)
+                          _AlarmLine(alarm: alarm),
+                      ],
+                    ),
                   ),
                 ),
                 Positioned(
                   left: 24,
                   right: 24,
                   bottom: 44 + MediaQuery.paddingOf(context).bottom / 2,
-                  child: ringing == null
-                      ? GnHoldButton(progress: _hold, onComplete: cubit.held)
-                      : _RingingPills(
-                          alarm: ringing,
-                          hold: _hold,
-                          onSnooze: cubit.snooze,
-                          onStop: cubit.stopAlarm,
-                        ),
+                  child: Opacity(
+                    opacity: words,
+                    child: ringing == null
+                        ? GnHoldButton(progress: _hold, onComplete: cubit.held)
+                        : _RingingPills(
+                            alarm: ringing,
+                            hold: _hold,
+                            onSnooze: cubit.snooze,
+                            onStop: cubit.stopAlarm,
+                          ),
+                  ),
                 ),
               ],
             );
@@ -445,6 +478,7 @@ class _RingingPills extends StatelessWidget {
 /// Morning check-in on the dawn, while [ending] finishes; then the report.
 class _CheckIn extends StatelessWidget {
   const _CheckIn({
+    super.key,
     required this.ending,
     required this.start,
     required this.end,

@@ -56,6 +56,7 @@ class _PuffState extends State<Puff> with TickerProviderStateMixin {
   // Puff appears done reacting to its first state.
   late var _is = (widget.state, -PuffMood.reactionSeconds(widget.state));
   late var _was = _is;
+  static final _arrival = PuffMood.reactionSeconds(PuffState.happy);
 
   @override
   void initState() {
@@ -81,7 +82,9 @@ class _PuffState extends State<Puff> with TickerProviderStateMixin {
         // The new state reacts at full strength from its first frame; only
         // the old one's reaction fades, or the quick hops would be damped.
         PuffMood.act(_was.$1, now - _was.$2) * (1 - b) +
-        PuffMood.act(_is.$1, now - _is.$2);
+        PuffMood.act(_is.$1, now - _is.$2) +
+        // It hops in when it appears.
+        (now < _arrival ? PuffMood.act(PuffState.happy, now) : PuffMotion.zero);
   }
 
   @override
