@@ -40,9 +40,8 @@ Updated 2026-12-05. Keep this block and Open true with every change.
      rings, snoozes, rings again and stops into check-in; the snooze
      cap and the smart window are left (Open › An agent can do now),
      then the forge's tag and its PR.
-  5. Feature 9's sound picks are made and in the studio on
-     `feat/alarm-app` (`design/decisions.md`, Sound events); its code is
-     next, on a branch from `feat/alarm-app`.
+  5. Feature 9 is coded on `feat/sound-events-code` (from
+     `feat/alarm-app`); next its simulator check and review.
   6. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
      Onboarding's haptics are still to be drawn and picked (Open › An
@@ -51,7 +50,7 @@ Updated 2026-12-05. Keep this block and Open true with every change.
      line and Insights card are drawn and asked first.
 - **Branches**: in the app, `feat/night-capture` ← `feat/tracked-night-code`
   ← `feat/alarm-app` (which also holds the alarm debug screen and
-  feature 9's design); none has a PR yet. They merge in that order, each
+  feature 9's design) ← `feat/sound-events-code`; none has a PR yet. They merge in that order, each
   rebased onto `main` once the one under it is merged. In the forge,
   `feat/forge-night-capture` (tag after the overnight check) and
   `feat/forge-alarm` (`forge_alarm`, smart wake in `forge_sleep`; tag
@@ -298,9 +297,11 @@ writing to the health store, older OS versions.
   check-in. The iOS 27.0 simulator's time wheel moves two rows a flick;
   a device is where its feel is judged. The Alarm (debug) page does not
   read authorization again on resume.
-- Feature 9's code: the report's Sounds card, the sound list and clip
-  sheet, Settings' Save clips, and the clip backup to Cloud Storage
-  (Feature notes › Sound events, Data model).
+- Feature 9 is coded on `feat/sound-events-code` (from
+  `feat/alarm-app`): its simulator check, then review. Not built: the
+  soundscape states (feature 13), the list's date subtitle, a clip sheet
+  load error, an empty state per kind chip, and deleting a night's
+  sounds with the night (needed once tracked nights can be deleted).
 - Feature 22's canvas: the location ask's vignette, the morning light
   line and day length in Insights (Feature notes › Sun times).
 - Onboarding's haptics, before feature 14 is built: a haptic map of the
@@ -710,6 +711,24 @@ become test fixtures.
 - While a soundscape plays, segment cutting waits and movement goes on; it
   starts when the sounds fade out. With sounds set to play all night,
   Night setup says there will be no sound events.
+- Events are kept when the night is saved, before the night itself;
+  their ids are `e000` and up in log order, and a kind the app does not
+  know is a loud noise. With Save clips off the clip files are deleted at
+  once.
+- A deleted clip is purged (file, then backup) when its Undo snackbar
+  ends; on iOS, launch purges any left and retries pending backups once
+  a user is signed in. A missing `backup` field counts as on (the
+  owner's call).
+- The card's states: wearable (suggest the phone), quiet, heard (lane,
+  counts, Listen), counts only (a restored night). The soundscape states
+  wait for feature 13, which adds the night's play window (the owner's
+  call).
+- Clips play with `audioplayers` and their waveform comes from
+  `just_waveform`, in the app; they move to a forge package when a
+  second app needs clip playback (the owner's call).
+- Each project's default Storage bucket is in `europe-west1`
+  (`<project>.firebasestorage.app`, created 2026-12-06); `storage.rules`
+  is deployed to dev, to prod with the release.
 
 ### Sun times
 
