@@ -3,29 +3,39 @@ import 'package:material_ui/material_ui.dart';
 import '../design/design.dart';
 import 'gn_tappable.dart';
 
-/// One row of a [GnListCard]: a leading amber icon, a title with an optional
-/// line under it, an optional [value], then a [trailing] widget (a switch) or
-/// a chevron when the row has an [onTap].
+/// One row of a [GnListCard]: a leading amber icon (or a [leading] widget,
+/// such as a small score ring), a title with an optional [badge] beside it
+/// and an optional line under it, an optional [value] with an optional
+/// [valueNote] under it, then a [trailing] widget (a switch) or a chevron
+/// when the row has an [onTap].
 ///
-/// [destructive] is red without a chevron; [enabled] false fades the row to
-/// 45% and ignores taps.
+/// [destructive] is red without a chevron; [valueError] turns the value red;
+/// [enabled] false fades the row to 45% and ignores taps.
 class GnListRow extends StatelessWidget {
   const GnListRow({
     super.key,
     required this.title,
     this.icon,
+    this.leading,
+    this.badge,
     this.subtitle,
     this.value,
+    this.valueNote,
+    this.valueError = false,
     this.trailing,
     this.onTap,
     this.destructive = false,
     this.enabled = true,
-  });
+  }) : assert(icon == null || leading == null, 'An icon or a leading widget.');
 
   final String title;
   final GnIconData? icon;
+  final Widget? leading;
+  final Widget? badge;
   final String? subtitle;
   final String? value;
+  final String? valueNote;
+  final bool valueError;
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool destructive;
@@ -35,12 +45,24 @@ class GnListRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.gn;
     final tint = destructive ? c.danger : null;
+    final small = GnType.bodySm.copyWith(
+      fontSize: 12,
+      height: 16 / 12,
+      color: c.inkMuted,
+    );
+    final titleText = Text(
+      title,
+      style: GnType.body.copyWith(color: tint ?? c.ink),
+    );
     final row = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 52),
+      constraints: BoxConstraints(minHeight: leading == null ? 52 : 64),
       child: Row(
         children: [
           if (icon != null) ...[
             GnIcon(icon!, size: 20, color: tint ?? c.accent),
+            const SizedBox(width: 12),
+          ] else if (leading != null) ...[
+            leading!,
             const SizedBox(width: 12),
           ],
           Expanded(
@@ -49,28 +71,34 @@ class GnListRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: GnType.body.copyWith(color: tint ?? c.ink),
-                  ),
-                  if (subtitle != null)
-                    Text(
-                      subtitle!,
-                      style: GnType.bodySm.copyWith(
-                        fontSize: 12,
-                        height: 16 / 12,
-                        color: c.inkMuted,
-                      ),
+                  if (badge == null)
+                    titleText
+                  else
+                    Wrap(
+                      spacing: GnSpace.sm,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [titleText, badge!],
                     ),
+                  if (subtitle != null) Text(subtitle!, style: small),
                 ],
               ),
             ),
           ),
           if (value != null) ...[
             const SizedBox(width: 12),
-            Text(
-              value!,
-              style: GnType.body.copyWith(fontSize: 14, color: c.inkMuted),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  value!,
+                  style: GnType.body.copyWith(
+                    fontSize: 14,
+                    color: valueError ? c.danger : c.inkMuted,
+                  ),
+                ),
+                if (valueNote != null) Text(valueNote!, style: small),
+              ],
             ),
           ],
           if (trailing != null) ...[

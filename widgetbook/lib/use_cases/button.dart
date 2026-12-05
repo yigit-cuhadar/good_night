@@ -47,6 +47,10 @@ Widget textButton(BuildContext context) =>
 Widget dangerButton(BuildContext context) =>
     _button(context, kind: GnButtonKind.danger, label: 'Delete account');
 
+@widgetbook.UseCase(name: 'Text, danger', type: GnButton)
+Widget textDangerButton(BuildContext context) =>
+    _button(context, kind: GnButtonKind.textDanger, label: 'Delete night');
+
 @widgetbook.UseCase(name: 'Primary, disabled', type: GnButton)
 Widget disabledButton(BuildContext context) =>
     _button(context, label: 'Continue', enabled: false);

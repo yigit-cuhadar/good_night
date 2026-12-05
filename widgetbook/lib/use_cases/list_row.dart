@@ -76,3 +76,27 @@ Widget switchRow(BuildContext context) => _padded(
     ],
   ),
 );
+
+@widgetbook.UseCase(name: 'A night', type: GnListRow)
+Widget nightRows(BuildContext context) => _padded(
+  GnListCard(
+    children: [
+      GnListRow(
+        leading: const GnScoreRing(score: 77, size: GnScoreRingSize.small),
+        title: 'Wed 9 Dec',
+        badge: const GnChip.status('Manual'),
+        subtitle: '23:30 – 06:40',
+        value: '7 h 10 min',
+        onTap: () {},
+      ),
+      GnListRow(
+        leading: const GnScoreRing(score: 84, size: GnScoreRingSize.small),
+        title: 'Thu 10 Dec',
+        subtitle: '23:05 – 06:50',
+        value: '7 h 45 min',
+        valueNote: 'Apple Watch',
+        onTap: () {},
+      ),
+    ],
+  ),
+);

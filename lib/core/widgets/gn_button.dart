@@ -17,6 +17,9 @@ enum GnButtonKind {
 
   /// A red outline; the filled red is never used.
   danger,
+
+  /// Red text, no shape; a destructive action under a sheet's main one.
+  textDanger,
 }
 
 /// A pill button. Disabled when [onPressed] is null (40%, no glow); [busy]
@@ -51,15 +54,17 @@ class GnButton extends StatelessWidget {
       GnButtonKind.primary => (c.onAccent, c.accent, null),
       GnButtonKind.secondary => (c.ink, c.surface, Border.all(color: c.line)),
       GnButtonKind.text => (c.accent, null, null),
+      GnButtonKind.textDanger => (c.danger, null, null),
       GnButtonKind.danger => (
         c.danger,
         null,
         Border.all(color: c.danger.withValues(alpha: .45)),
       ),
     };
+    final bare = kind == GnButtonKind.text || kind == GnButtonKind.textDanger;
     final height = small
         ? 40.0
-        : kind == GnButtonKind.text
+        : bare
         ? 44.0
         : 54.0;
     final style = GnType.button.copyWith(
@@ -88,7 +93,7 @@ class GnButton extends StatelessWidget {
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: kind == GnButtonKind.text
+            horizontal: bare
                 ? 12
                 : small
                 ? 18

@@ -36,3 +36,18 @@ Widget sectionLabel(BuildContext context) => Padding(
     ),
   ),
 );
+
+@widgetbook.UseCase(name: 'With a note', type: GnSectionLabel)
+Widget sectionLabelNote(BuildContext context) => const Padding(
+  padding: EdgeInsets.all(GnSpace.md),
+  child: SizedBox(
+    width: 358,
+    child: GnSectionLabel('December 2026', note: 'Avg 75 · 7 h 26 min'),
+  ),
+);
+
+@widgetbook.UseCase(name: 'With an icon', type: GnSectionLabel)
+Widget sectionLabelIcon(BuildContext context) => const Padding(
+  padding: EdgeInsets.all(GnSpace.md),
+  child: GnSectionLabel('Bed time', icon: GnIcons.bed),
+);

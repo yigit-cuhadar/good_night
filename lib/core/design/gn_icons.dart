@@ -40,6 +40,9 @@ abstract final class GnIcons {
   );
   static const play = GnIconData('<path d="M8 5v14l11-7z"/>');
   static const chevron = GnIconData('<path d="M9 6l6 6-6 6"/>');
+  static const calendar = GnIconData(
+    '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  );
   static const close = GnIconData('<path d="M6 6l12 12M18 6L6 18"/>');
   static const add = GnIconData('<path d="M12 5v14M5 12h14"/>');
   static const bell = GnIconData(

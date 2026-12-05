@@ -5,8 +5,9 @@ import 'gn_button.dart';
 import 'gn_icon_button.dart';
 
 /// The bar of a page without a scene: a bare back (or close) button, the
-/// title centred and an optional text action. A tab's root page has no
-/// [onLeading] and so no button.
+/// title centred and an optional action: text, or a bare icon when
+/// [actionIcon] is set ([actionLabel] then names it for screen readers). A
+/// tab's root page has no [onLeading] and so no button.
 class GnTopBar extends StatelessWidget {
   const GnTopBar({
     super.key,
@@ -15,6 +16,7 @@ class GnTopBar extends StatelessWidget {
     this.close = false,
     this.actionLabel,
     this.onAction,
+    this.actionIcon,
   }) : assert(
          (actionLabel == null) == (onAction == null),
          'An action needs both a label and a callback.',
@@ -27,6 +29,7 @@ class GnTopBar extends StatelessWidget {
   final bool close;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final GnIconData? actionIcon;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -69,14 +72,21 @@ class GnTopBar extends StatelessWidget {
                 ? null
                 : Align(
                     alignment: Alignment.centerRight,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: GnButton(
-                        label: actionLabel!,
-                        onPressed: onAction,
-                        kind: GnButtonKind.text,
-                      ),
-                    ),
+                    child: actionIcon != null
+                        ? GnIconButton(
+                            icon: actionIcon!,
+                            semanticLabel: actionLabel!,
+                            onPressed: onAction,
+                            bare: true,
+                          )
+                        : FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: GnButton(
+                              label: actionLabel!,
+                              onPressed: onAction,
+                              kind: GnButtonKind.text,
+                            ),
+                          ),
                   ),
           ),
         ],

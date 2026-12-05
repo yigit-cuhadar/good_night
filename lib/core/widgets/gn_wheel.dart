@@ -100,6 +100,7 @@ class GnWheelColumn extends StatefulWidget {
     required this.onSelected,
     this.loop = true,
     this.semanticLabel,
+    this.width = 64,
   });
 
   final int count;
@@ -110,6 +111,9 @@ class GnWheelColumn extends StatefulWidget {
   /// Scrolls past the last row to the first.
   final bool loop;
   final String? semanticLabel;
+
+  /// Wide enough for the longest label.
+  final double width;
 
   @override
   State<GnWheelColumn> createState() => _GnWheelColumnState();
@@ -197,7 +201,7 @@ class _GnWheelColumnState extends State<GnWheelColumn> {
       onDecrease: () => _step(-1),
       child: ExcludeSemantics(
         child: SizedBox(
-          width: 64,
+          width: widget.width,
           height: gnWheelHeight,
           child: NotificationListener<ScrollNotification>(
             onNotification: _onScroll,

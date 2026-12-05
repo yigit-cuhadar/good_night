@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import 'gn_swipe_action.dart';
 
 /// The card a page puts its content in: the surface with a hairline and a
 /// soft shadow. [glass] is the form over the scene only, where the scene
@@ -32,7 +33,10 @@ class GnCard extends StatelessWidget {
       border: Border.all(color: c.line),
       borderRadius: radius,
     );
-    final body = Padding(padding: padding, child: child);
+    final body = ClipRRect(
+      borderRadius: radius,
+      child: Padding(padding: padding, child: child),
+    );
     if (glass) {
       return ClipRRect(
         borderRadius: radius,
@@ -58,25 +62,32 @@ class GnCard extends StatelessWidget {
 }
 
 /// One [GnCard] of rows: [children] (usually [GnListRow]s) separated by
-/// hairlines.
+/// hairlines. A [GnSwipeAction] row reaches the card's edges.
 class GnListCard extends StatelessWidget {
   const GnListCard({super.key, required this.children});
+
+  /// The rows' side padding.
+  static const inset = 16.0;
 
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final line = context.gn.line;
+    Widget padded(Widget child) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: inset),
+      child: child,
+    );
     return GnCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.zero,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < children.length; i++) ...[
             if (i > 0)
-              ColoredBox(color: line, child: const SizedBox(height: 1)),
-            children[i],
+              padded(ColoredBox(color: line, child: const SizedBox(height: 1))),
+            children[i] is GnSwipeAction ? children[i] : padded(children[i]),
           ],
         ],
       ),
