@@ -1,0 +1,65 @@
+import 'package:forge_core/forge_core.dart';
+
+import 'sound_event.dart';
+
+/// The device's sound events and their clip files. Days are UTC midnights.
+abstract interface class SoundEventRepository {
+  /// The night's events in night order.
+  Stream<List<SoundEvent>> watchNight(DateTime day);
+
+  /// Writes [events] in place of whatever the night of [day] held.
+  Future<Result<void>> replaceNight(DateTime day, List<SoundEvent> events);
+
+  /// Marks the clip of an event deleted, or takes that back.
+  Future<Result<void>> setClipDeleted(SoundEvent event, bool deleted);
+
+  /// Notes whether an event and its clip are in the cloud backup.
+  Future<Result<void>> setBackedUp(SoundEvent event, bool backedUp);
+
+  /// Deletes the files of deleted clips (all of them without [event]) and
+  /// forgets their names, so they cannot be undone any more.
+  Future<Result<void>> purgeDeletedClips([SoundEvent? event]);
+
+  /// Deletes clip files that were never kept as clips.
+  Future<Result<void>> deleteClipFiles(List<String> clips);
+
+  /// The events whose backup is behind: a kept clip not backed up, or a
+  /// deleted one that still is.
+  Future<Result<List<SoundEvent>>> backupsDue();
+
+  /// The clip file of a [SoundEvent.playable] event.
+  Future<Result<String>> clipFile(SoundEvent event);
+}
+
+abstract interface class SoundSettingsRepository {
+  /// The saved settings, or the defaults when none were saved.
+  Future<Result<SoundSettings>> get();
+
+  Future<Result<void>> save(SoundSettings settings);
+}
+
+/// The user's cloud copy of their kept clips, each with its event.
+abstract interface class ClipBackupRepository {
+  /// Whether the signed-in user backs up (`users/{uid}.backup`); false
+  /// with nobody signed in.
+  Future<Result<bool>> enabled();
+
+  /// Uploads [file] as the clip of [event] and writes the event.
+  Future<Result<void>> upload(SoundEvent event, String file);
+
+  /// Deletes the clip of [event] and marks the event deleted.
+  Future<Result<void>> remove(SoundEvent event);
+}
+
+/// Plays one clip at a time.
+abstract interface class ClipPlayerRepository {
+  /// [bars] levels of the clip at [file], 0-1, spread over its length.
+  Future<Result<List<double>>> waveform(String file, int bars);
+
+  /// Plays [file] from its start.
+  Future<Result<void>> play(String file);
+  Future<Result<void>> pause();
+  Future<Result<void>> resume();
+  Future<Result<void>> stop();
+  Stream<ClipPlayback> watch();
+}

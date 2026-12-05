@@ -1,0 +1,230 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:drift/native.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_core/forge_core.dart';
+import 'package:good_night/core/database/app_database.dart';
+import 'package:good_night/features/sounds/data/audio_clip_player.dart';
+import 'package:good_night/features/sounds/data/drift_sound_event_repository.dart';
+import 'package:good_night/features/sounds/data/drift_sound_settings_repository.dart';
+import 'package:good_night/features/sounds/data/firebase_clip_backup_repository.dart';
+import 'package:good_night/features/sounds/domain/sound_event.dart';
+import 'package:just_waveform/just_waveform.dart';
+
+import 'sound_fixtures.dart';
+
+class _FakeFiles implements ClipFiles {
+  final uploads = <String, String>{};
+  final deletes = <String>[];
+
+  @override
+  Future<void> upload(String path, String file) async => uploads[path] = file;
+
+  @override
+  Future<void> delete(String path) async => deletes.add(path);
+}
+
+void main() {
+  group('DriftSoundEventRepository', () {
+    late AppDatabase db;
+    late Directory folder;
+    late DriftSoundEventRepository events;
+
+    setUp(() async {
+      db = AppDatabase(NativeDatabase.memory());
+      folder = await Directory.systemTemp.createTemp('clips');
+      events = DriftSoundEventRepository(db, folder: () async => folder.path);
+    });
+
+    tearDown(() async {
+      await db.close();
+      await folder.delete(recursive: true);
+    });
+
+    Future<List<SoundEvent>> night() => events.watchNight(soundDay).first;
+
+    test('a night reads back in night order and is replaced whole', () async {
+      final late = sound('e000', minute: 90, kind: SoundKind.cough);
+      final early = sound('e001', minute: 30, clip: null);
+      await events.replaceNight(soundDay, [late, early]);
+      expect(await night(), [early, late]);
+      await events.replaceNight(soundDay, [late]);
+      expect(await night(), [late]);
+      expect(
+        await events.watchNight(soundDay.add(const Duration(days: 1))).first,
+        isEmpty,
+      );
+    });
+
+    test(
+      'a deleted clip waits for its purge, which deletes the file',
+      () async {
+        final file = File('${folder.path}/clip.m4a')..writeAsStringSync('aac');
+        final clip = sound('e000');
+        await events.replaceNight(soundDay, [clip]);
+
+        await events.setClipDeleted(clip, true);
+        expect((await night()).single.clipDeleted, isTrue);
+        await events.setClipDeleted(clip, false);
+        expect((await night()).single.playable, isTrue);
+
+        await events.setClipDeleted(clip, true);
+        await events.purgeDeletedClips(clip);
+        expect(file.existsSync(), isFalse);
+        final purged = (await night()).single;
+        expect(purged.clip, isNull);
+        expect(purged.clipDeleted, isTrue);
+
+        // Past its purge, Undo cannot bring it back.
+        await events.setClipDeleted(purged, false);
+        expect((await night()).single.clipDeleted, isTrue);
+      },
+    );
+
+    test('a purge of one clip leaves the others', () async {
+      File('${folder.path}/a.m4a').writeAsStringSync('aac');
+      final b = File('${folder.path}/b.m4a')..writeAsStringSync('aac');
+      final first = sound('e000', clip: 'a.m4a', clipDeleted: true);
+      final second = sound('e001', clip: 'b.m4a', clipDeleted: true);
+      await events.replaceNight(soundDay, [first, second]);
+      await events.purgeDeletedClips(first);
+      expect(b.existsSync(), isTrue);
+      await events.purgeDeletedClips();
+      expect(b.existsSync(), isFalse);
+      expect((await night()).map((e) => e.clip), [null, null]);
+    });
+
+    test('backups are due for kept clips not backed up and purged ones '
+        'that are', () async {
+      final due = sound('e000');
+      final done = sound('e001', backedUp: true);
+      final pending = sound('e002', clipDeleted: true, backedUp: true);
+      final purged = sound(
+        'e003',
+        clip: null,
+        clipDeleted: true,
+        backedUp: true,
+      );
+      final never = sound('e004', clip: null);
+      await events.replaceNight(soundDay, [due, done, pending, purged, never]);
+      expect((await events.backupsDue()).valueOrNull, [due, purged]);
+      await events.setBackedUp(due, true);
+      await events.setBackedUp(purged, false);
+      expect((await events.backupsDue()).valueOrNull, isEmpty);
+    });
+
+    test('clipFile is the file beside the logs, when it is there', () async {
+      final clip = sound('e000');
+      expect(
+        (await events.clipFile(clip)).failureOrNull,
+        isA<NotFoundFailure>(),
+      );
+      File('${folder.path}/clip.m4a').writeAsStringSync('aac');
+      expect(
+        (await events.clipFile(clip)).valueOrNull,
+        '${folder.path}/clip.m4a',
+      );
+      expect(
+        (await events.clipFile(sound('e001', clip: null))).failureOrNull,
+        isA<NotFoundFailure>(),
+      );
+    });
+
+    test('deleteClipFiles deletes what is there', () async {
+      final file = File('${folder.path}/a.m4a')..writeAsStringSync('aac');
+      expect(
+        (await events.deleteClipFiles(['a.m4a', 'gone.m4a'])).isOk,
+        isTrue,
+      );
+      expect(file.existsSync(), isFalse);
+    });
+  });
+
+  test('DriftSoundSettingsRepository defaults to Save clips on', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    final settings = DriftSoundSettingsRepository(db);
+    expect((await settings.get()).valueOrNull, const SoundSettings());
+    await settings.save(const SoundSettings(saveClips: false));
+    expect(
+      (await settings.get()).valueOrNull,
+      const SoundSettings(saveClips: false),
+    );
+    await db.close();
+  });
+
+  group('FirebaseClipBackupRepository', () {
+    late FakeFirebaseFirestore firestore;
+    late _FakeFiles files;
+    String? uid;
+
+    setUp(() {
+      firestore = FakeFirebaseFirestore();
+      files = _FakeFiles();
+      uid = 'u1';
+    });
+
+    FirebaseClipBackupRepository backup() =>
+        FirebaseClipBackupRepository(firestore, files, uid: () => uid);
+
+    test('backup is on until the user turns it off', () async {
+      expect((await backup().enabled()).valueOrNull, isTrue);
+      await firestore.doc('users/u1').set({'backup': false});
+      expect((await backup().enabled()).valueOrNull, isFalse);
+    });
+
+    test('with nobody signed in there is no backup', () async {
+      uid = null;
+      expect((await backup().enabled()).valueOrNull, isFalse);
+      expect(
+        (await backup().upload(sound('e000'), '/clip.m4a')).failureOrNull,
+        isA<AuthFailure>(),
+      );
+    });
+
+    test('uploads the clip and writes its event', () async {
+      final clip = sound('e004', kind: SoundKind.speech);
+      expect((await backup().upload(clip, '/clips/a.m4a')).isOk, isTrue);
+      expect(files.uploads, {'users/u1/clips/2026-12-06/e004': '/clips/a.m4a'});
+      final doc = await firestore
+          .doc('users/u1/nights/2026-12-06/sounds/e004')
+          .get();
+      expect(doc.data(), {
+        'at': Timestamp.fromDate(clip.at),
+        'kind': 'speech',
+        'seconds': 12.0,
+        'peak': -30.0,
+        'deleted': false,
+      });
+    });
+
+    test('removing deletes the clip and leaves a tombstone', () async {
+      final clip = sound('e000');
+      await backup().upload(clip, '/clips/a.m4a');
+      expect((await backup().remove(clip)).isOk, isTrue);
+      expect(files.deletes, ['users/u1/clips/2026-12-06/e000']);
+      final doc = await firestore
+          .doc('users/u1/nights/2026-12-06/sounds/e000')
+          .get();
+      expect(doc.data()?['deleted'], isTrue);
+    });
+  });
+
+  test('AudioClipPlayer.levels takes each share\'s loudest pixel', () {
+    // Pixels as min/max pairs: loudest 100, then 50, 20, 0.
+    final waveform = Waveform(
+      version: 1,
+      flags: 0,
+      sampleRate: 100,
+      samplesPerPixel: 1,
+      length: 4,
+      data: Int16List.fromList([-100, 20, -10, 50, 0, 20, 0, 0]),
+    );
+    expect(AudioClipPlayer.levels(waveform, 2), [1.0, .2]);
+    expect(AudioClipPlayer.levels(waveform, 4), [1.0, .5, .2, 0.0]);
+    // More bars than pixels repeat them.
+    expect(AudioClipPlayer.levels(waveform, 8), hasLength(8));
+  });
+}

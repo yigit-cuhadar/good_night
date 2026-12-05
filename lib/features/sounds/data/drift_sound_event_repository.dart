@@ -1,0 +1,148 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:forge_core/forge_core.dart';
+
+import '../../../core/database/app_database.dart';
+import '../domain/sound_event.dart';
+import '../domain/sound_repositories.dart';
+
+/// The events in the `sound_events` table; their clips are files in the
+/// folder [_folder] gives, beside the night logs.
+class DriftSoundEventRepository implements SoundEventRepository {
+  const DriftSoundEventRepository(this._db, {required this._folder});
+
+  final AppDatabase _db;
+  final Future<String> Function() _folder;
+
+  @override
+  Stream<List<SoundEvent>> watchNight(DateTime day) {
+    final query = _db.select(_db.soundEvents)
+      ..where((e) => e.day.equals(_key(day)))
+      ..orderBy([(e) => OrderingTerm.asc(e.at), (e) => OrderingTerm.asc(e.id)]);
+    return query.watch().map((rows) => rows.map(_toEvent).toList());
+  }
+
+  @override
+  Future<Result<void>> replaceNight(DateTime day, List<SoundEvent> events) =>
+      guard(
+        () => _db.transaction(() async {
+          await (_db.delete(
+            _db.soundEvents,
+          )..where((e) => e.day.equals(_key(day)))).go();
+          await _db.batch(
+            (batch) =>
+                batch.insertAll(_db.soundEvents, events.map(_toRow).toList()),
+          );
+        }),
+      );
+
+  @override
+  Future<Result<void>> setClipDeleted(SoundEvent event, bool deleted) => guard(
+    // A clip whose file is gone cannot come back.
+    () =>
+        (_db.update(_db.soundEvents)..where(
+              (e) =>
+                  e.day.equals(_key(event.day)) &
+                  e.id.equals(event.id) &
+                  e.clip.isNotNull(),
+            ))
+            .write(SoundEventsCompanion(clipDeleted: Value(deleted))),
+  );
+
+  @override
+  Future<Result<void>> setBackedUp(SoundEvent event, bool backedUp) => guard(
+    () =>
+        (_db.update(_db.soundEvents)..where(
+              (e) => e.day.equals(_key(event.day)) & e.id.equals(event.id),
+            ))
+            .write(SoundEventsCompanion(backedUp: Value(backedUp))),
+  );
+
+  @override
+  Future<Result<void>> purgeDeletedClips([SoundEvent? event]) =>
+      guard(() async {
+        final query = _db.select(_db.soundEvents)
+          ..where((e) => e.clipDeleted & e.clip.isNotNull());
+        if (event != null) {
+          query.where(
+            (e) => e.day.equals(_key(event.day)) & e.id.equals(event.id),
+          );
+        }
+        final folder = await _folder();
+        for (final row in await query.get()) {
+          await _deleteFile('$folder/${row.clip}');
+          await (_db.update(_db.soundEvents)
+                ..where((e) => e.day.equals(row.day) & e.id.equals(row.id)))
+              .write(const SoundEventsCompanion(clip: Value(null)));
+        }
+      });
+
+  @override
+  Future<Result<void>> deleteClipFiles(List<String> clips) => guard(() async {
+    final folder = await _folder();
+    for (final clip in clips) {
+      await _deleteFile('$folder/$clip');
+    }
+  });
+
+  @override
+  Future<Result<List<SoundEvent>>> backupsDue() => guard(() async {
+    final rows =
+        await (_db.select(_db.soundEvents)..where(
+              (e) =>
+                  (e.clip.isNotNull() &
+                      e.clipDeleted.not() &
+                      e.backedUp.not()) |
+                  (e.clip.isNull() & e.clipDeleted & e.backedUp),
+            ))
+            .get();
+    return rows.map(_toEvent).toList();
+  });
+
+  @override
+  Future<Result<String>> clipFile(SoundEvent event) => guard(() async {
+    final clip = event.clip;
+    if (clip == null) throw const NotFoundFailure('The clip has no file');
+    final path = '${await _folder()}/$clip';
+    if (!await File(path).exists()) {
+      throw NotFoundFailure('No clip file at $path');
+    }
+    return path;
+  });
+
+  static Future<void> _deleteFile(String path) async {
+    final file = File(path);
+    if (await file.exists()) await file.delete();
+  }
+
+  static String _key(DateTime day) =>
+      '${day.year.toString().padLeft(4, '0')}-'
+      '${day.month.toString().padLeft(2, '0')}-'
+      '${day.day.toString().padLeft(2, '0')}';
+
+  static SoundEventsCompanion _toRow(SoundEvent e) =>
+      SoundEventsCompanion.insert(
+        day: _key(e.day),
+        id: e.id,
+        at: e.at,
+        lengthMs: e.length.inMilliseconds,
+        kind: e.kind,
+        peak: e.peak,
+        clip: Value(e.clip),
+        clipDeleted: Value(e.clipDeleted),
+        backedUp: Value(e.backedUp),
+      );
+
+  static SoundEvent _toEvent(SoundEventRow row) => SoundEvent(
+    day: DateTime.parse('${row.day}T00:00:00Z'),
+    id: row.id,
+    at: row.at,
+    length: Duration(milliseconds: row.lengthMs),
+    kind: row.kind,
+    peak: row.peak,
+    clip: row.clip,
+    clipDeleted: row.clipDeleted,
+    backedUp: row.backedUp,
+  );
+}

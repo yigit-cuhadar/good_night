@@ -6,11 +6,14 @@ import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/alarm/data/drift_alarm_settings_repository.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
+import 'package:good_night/features/night/domain/night.dart';
+import 'package:good_night/features/sounds/data/drift_sound_event_repository.dart';
 
 import '../../features/night/night_fixtures.dart';
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v3.dart' as v3;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -32,7 +35,11 @@ void main() {
           ..remove('alarm_at')
           ..remove('alarm_window')
           ..remove('alarm_rang_at')
-          ..remove('alarm_snoozes');
+          ..remove('alarm_snoozes')
+          ..remove('snoring_minutes')
+          ..remove('coughs')
+          ..remove('talking')
+          ..remove('mean_noise');
     await today.close();
 
     final schema = await verifier.schemaAt(1);
@@ -45,7 +52,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 3);
+    await verifier.migrateAndValidate(db, 4);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -54,7 +61,7 @@ void main() {
     await db.close();
   });
 
-  test('v2 to v3 keeps a night without an alarm and adds settings', () async {
+  test('v2 to now keeps a night without an alarm and adds settings', () async {
     final night = manualNight(DateTime.utc(2026, 12, 6));
 
     // The night's v2 row: today's row without the columns v3 added.
@@ -65,7 +72,11 @@ void main() {
           ..remove('alarm_at')
           ..remove('alarm_window')
           ..remove('alarm_rang_at')
-          ..remove('alarm_snoozes');
+          ..remove('alarm_snoozes')
+          ..remove('snoring_minutes')
+          ..remove('coughs')
+          ..remove('talking')
+          ..remove('mean_noise');
     await today.close();
 
     final schema = await verifier.schemaAt(2);
@@ -78,7 +89,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 3);
+    await verifier.migrateAndValidate(db, 4);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -87,6 +98,44 @@ void main() {
       (await DriftAlarmSettingsRepository(db).get()).valueOrNull,
       const AlarmSettings(),
     );
+    await db.close();
+  });
+
+  test('v3 to v4 keeps a night without sounds and adds their table', () async {
+    final night = manualNight(DateTime.utc(2026, 12, 6))
+        .withAlarm(WakeAlarm(at: DateTime.utc(2026, 12, 6, 7)));
+
+    // The night's v3 row: today's row without the columns v4 added.
+    final today = AppDatabase(NativeDatabase.memory());
+    await DriftNightRepository(today).save(night);
+    final row =
+        {...(await today.customSelect('SELECT * FROM nights').getSingle()).data}
+          ..remove('snoring_minutes')
+          ..remove('coughs')
+          ..remove('talking')
+          ..remove('mean_noise');
+    await today.close();
+
+    final schema = await verifier.schemaAt(3);
+    final old = v3.DatabaseAtV3(schema.newConnection());
+    await old.customInsert(
+      'INSERT INTO nights (${row.keys.join(', ')}) '
+      'VALUES (${List.filled(row.length, '?').join(', ')})',
+      variables: [for (final value in row.values) Variable(value)],
+    );
+    await old.close();
+
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 4);
+    final migrated = (await DriftNightRepository(db).get(night.day))
+        .valueOrNull!;
+    expect(migrated, night);
+    expect(migrated.sounds, isNull);
+    final events = DriftSoundEventRepository(
+      db,
+      folder: () async => '/none',
+    ).watchNight(night.day);
+    expect(await events.first, isEmpty);
     await db.close();
   });
 }

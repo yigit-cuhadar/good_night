@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
 
@@ -42,6 +44,25 @@ Night trackedNight(NightLog log, NightAnalysis analysis, DateTime now) {
     scoreVersion: SleepConstants.scoreVersion,
     interrupted: end == null || end.reason == NightEndReason.interrupted,
     lowSignal: analysis.lowSignal,
+    sounds: soundSummary(log),
     updatedAt: now.toUtc(),
+  );
+}
+
+/// What [log] heard. Snoring counts in whole minutes of its events, at
+/// least one when there was any; talking is the speech events.
+SoundSummary soundSummary(NightLog log) {
+  int count(String kind) => log.events.where((e) => e.kind == kind).length;
+  final snoring = log.events
+      .where((e) => e.kind == 'snoring')
+      .fold(0.0, (sum, e) => sum + e.seconds);
+  final levels = [for (final e in log.epochs) e.levelMean];
+  return SoundSummary(
+    snoringMinutes: snoring == 0 ? 0 : math.max(1, (snoring / 60).round()),
+    coughs: count('cough'),
+    talking: count('speech'),
+    meanNoise: levels.isEmpty
+        ? null
+        : levels.reduce((a, b) => a + b) / levels.length,
   );
 }

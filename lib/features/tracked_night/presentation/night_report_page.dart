@@ -10,12 +10,14 @@ import '../../../core/scene/night_scene.dart';
 import '../../../core/scene/replay_sky.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
+import '../../sounds/presentation/sounds_card.dart';
 import '../domain/ended_night.dart';
 import 'night_figures.dart';
 import 'night_report_cubit.dart';
 
 /// Night report: the score and Puff on the dawn scene, where the night came
-/// from, its stages and metrics (or only its times), and the check-in. Its
+/// from, its stages, sounds and metrics (or only its times and sounds), and
+/// the check-in. Its
 /// first opening replays the night. [ended] carries a night that was not
 /// kept.
 class NightReportPage extends StatelessWidget {
@@ -194,8 +196,9 @@ class _ReportState extends State<_Report> {
                         ],
                       ),
                     ),
+                    SoundsCard(night: night, kept: widget.kept),
                     _Metrics(night: night, stopped: stopped),
-                  ] else
+                  ] else ...[
                     GnCard(
                       child: GnNightTimes(
                         bed: clockOf(night.localStart),
@@ -203,6 +206,8 @@ class _ReportState extends State<_Report> {
                         wakeNote: '$inBed in bed',
                       ),
                     ),
+                    SoundsCard(night: night, kept: widget.kept),
+                  ],
                   if (mood != null)
                     GnListCard(
                       children: [

@@ -10,6 +10,7 @@ import '../../capture/domain/night_capture_repository.dart';
 import '../../night/domain/night.dart';
 import '../../night/domain/night_repository.dart';
 import '../../night/domain/sleep_targets_repository.dart';
+import '../../sounds/domain/sound_usecases.dart';
 import 'charging_repository.dart';
 import 'ended_night.dart';
 
@@ -48,22 +49,33 @@ class GetNightStart implements UseCase<DateTime?, NoParams> {
       (await _capture.session()).map((s) => s.running ? s.startedAt : null);
 }
 
-/// Saves a tracked night unless its day holds a tracked or wearable night
-/// already; it replaces a manual one.
-Future<Result<EndedNight>> _keep(NightRepository nights, Night night) async {
+/// Saves a tracked night and its sounds unless its day holds a tracked or
+/// wearable night already; it replaces a manual one. Sounds that cannot be
+/// kept do not hold the night back.
+Future<Result<EndedNight>> _keep(
+  NightRepository nights,
+  KeepNightSounds sounds,
+  AnalysedNight analysed,
+) async {
+  final (:log, :night) = analysed;
   switch (await nights.get(night.day)) {
     case Ok(value: final existing) when existing.source != NightSource.manual:
       return Ok(EndedNight(night, saved: false));
     case Err(:final failure) when failure is! NotFoundFailure:
       return Err(failure);
     default:
+      if (await sounds((day: night.day, log: log)) case Err(:final failure)) {
+        Log.d('tracked night', 'Sounds not kept: ${failure.message}');
+      }
       return (await nights.save(night))
           .map((_) => EndedNight(night, saved: true));
   }
 }
 
-/// The tracked night the log at [path] gives.
-Future<Result<Night>> _analyse(
+typedef AnalysedNight = ({NightLog log, Night night});
+
+/// The tracked night the log at [path] gives, with the log.
+Future<Result<AnalysedNight>> _analyse(
   String path, {
   required NightCaptureRepository capture,
   required SleepTargetsRepository targets,
@@ -74,7 +86,10 @@ Future<Result<Night>> _analyse(
   final goals = await targets.get();
   if (goals case Err(:final failure)) return Err(failure);
   final night = log.valueOrNull!;
-  return Ok(trackedNight(night, analyseNight(night, goals.valueOrNull!), now));
+  return Ok((
+    log: night,
+    night: trackedNight(night, analyseNight(night, goals.valueOrNull!), now),
+  ));
 }
 
 /// Cancels tonight's alarm, ringing or not, so it cannot ring after the
@@ -95,13 +110,14 @@ Future<WakeAlarm?> _settleAlarm(AlarmRepository alarm) async {
 /// Ends the night: silences and cancels its alarm (even when the night
 /// cannot be ended), stops capture (which
 /// waits for the night's sounds to be classified), analyses its log and
-/// keeps the night with what its alarm did.
+/// keeps the night with what its alarm did, and its sounds.
 class EndNight implements UseCase<EndedNight, NoParams> {
   EndNight(
     this._capture,
     this._nights,
     this._targets,
-    this._alarm, {
+    this._alarm,
+    this._sounds, {
     this._now = DateTime.now,
   });
 
@@ -109,6 +125,7 @@ class EndNight implements UseCase<EndedNight, NoParams> {
   final NightRepository _nights;
   final SleepTargetsRepository _targets;
   final AlarmRepository _alarm;
+  final KeepNightSounds _sounds;
   final DateTime Function() _now;
 
   @override
@@ -128,7 +145,10 @@ class EndNight implements UseCase<EndedNight, NoParams> {
       now: _now(),
     );
     return switch (night) {
-      Ok(:final value) => _keep(_nights, value.withAlarm(alarm)),
+      Ok(value: (:final log, :final night)) => _keep(_nights, _sounds, (
+        log: log,
+        night: night.withAlarm(alarm),
+      )),
       Err(:final failure) => Err(failure),
     };
   }
@@ -162,7 +182,8 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
   RecordRecoveredNights(
     this._capture,
     this._nights,
-    this._targets, {
+    this._targets,
+    this._sounds, {
     this._now = DateTime.now,
   });
 
@@ -171,6 +192,7 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
   final NightCaptureRepository _capture;
   final NightRepository _nights;
   final SleepTargetsRepository _targets;
+  final KeepNightSounds _sounds;
   final DateTime Function() _now;
 
   @override
@@ -213,12 +235,12 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
       now: _now(),
     );
     if (analysed case Err(:final failure)) return Err(failure);
-    final night = analysed.valueOrNull!;
+    final night = analysed.valueOrNull!.night;
     if (await _nights.get(night.day) case Ok(:final value)
         when value.source == NightSource.phone && value.start == night.start) {
       return const Ok(null);
     }
-    return _keep(_nights, night);
+    return _keep(_nights, _sounds, analysed.valueOrNull!);
   }
 }
 

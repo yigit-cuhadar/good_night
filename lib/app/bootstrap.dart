@@ -13,6 +13,7 @@ import '../features/alarm_debug/alarm_debug_module.dart';
 import '../features/capture/capture_module.dart';
 import '../features/feedback/feedback_module.dart';
 import '../features/night/night_module.dart';
+import '../features/sounds/sounds_module.dart';
 import '../features/tracked_night/tracked_night_module.dart';
 import 'app.dart';
 
@@ -42,6 +43,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     CaptureModule(),
     NightModule(),
     AlarmModule(),
+    SoundsModule(),
     TrackedNightModule(),
     AlarmDebugModule(),
   ]);

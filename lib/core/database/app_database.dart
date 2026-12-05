@@ -4,13 +4,15 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../features/night/data/nights_table.dart';
 import '../../features/night/domain/night.dart';
+import '../../features/sounds/data/sound_events_table.dart';
+import '../../features/sounds/domain/sound_event.dart';
 import 'settings_table.dart';
 
 part 'app_database.g.dart';
 
 /// The device's database, the source of truth. Features add their tables
 /// here with a migration.
-@DriftDatabase(tables: [Nights, Settings])
+@DriftDatabase(tables: [Nights, Settings, SoundEvents])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -25,7 +27,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -43,6 +45,14 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(nights, nights.alarmRangAt);
         await m.addColumn(nights, nights.alarmSnoozes);
         await m.createTable(settings);
+      }
+      if (from < 4) {
+        // The night's sounds (feature 9).
+        await m.addColumn(nights, nights.snoringMinutes);
+        await m.addColumn(nights, nights.coughs);
+        await m.addColumn(nights, nights.talking);
+        await m.addColumn(nights, nights.meanNoise);
+        await m.createTable(soundEvents);
       }
     },
   );

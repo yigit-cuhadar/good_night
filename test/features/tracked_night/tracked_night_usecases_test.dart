@@ -10,6 +10,7 @@ import 'package:good_night/features/capture/domain/night_capture_repository.dart
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_repository.dart';
 import 'package:good_night/features/night/domain/sleep_targets_repository.dart';
+import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
 import 'package:mocktail/mocktail.dart';
@@ -33,11 +34,14 @@ class _MockEndNight extends Mock implements EndNight {}
 
 class _MockRecover extends Mock implements RecordRecoveredNights {}
 
+class _MockKeepSounds extends Mock implements KeepNightSounds {}
+
 void main() {
   late _MockCapture capture;
   late _MockNights nights;
   late _MockTargets targets;
   late _MockAlarm alarm;
+  late _MockKeepSounds sounds;
   final now = DateTime.utc(2026, 12, 6, 7, 30);
   final day = DateTime.utc(2026, 12, 6);
   const path = '/nights/night-20261205-230000.jsonl';
@@ -47,6 +51,7 @@ void main() {
     registerFallbackValue(manualNight(DateTime.utc(2026)));
     registerFallbackValue(DateTime.utc(2026));
     registerFallbackValue(const AlarmPlan(wake: 0));
+    registerFallbackValue((day: DateTime.utc(2026), log: nightLog()));
   });
 
   setUp(() {
@@ -54,6 +59,8 @@ void main() {
     nights = _MockNights();
     targets = _MockTargets();
     alarm = _MockAlarm();
+    sounds = _MockKeepSounds();
+    when(() => sounds(any())).thenAnswer((_) async => const Ok(null));
     when(() => alarm.status())
         .thenAnswer((_) async => const Ok(AlarmInfo.none));
     when(() => alarm.cancel()).thenAnswer((_) async => const Ok(null));
@@ -141,7 +148,7 @@ void main() {
 
   group('EndNight', () {
     EndNight endNight() =>
-        EndNight(capture, nights, targets, alarm, now: () => now);
+        EndNight(capture, nights, targets, alarm, sounds, now: () => now);
 
     test('stops, analyses and keeps the night on a free day', () async {
       when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
@@ -156,6 +163,43 @@ void main() {
       expect(ended.night.updatedAt, now);
       verifyInOrder([() => capture.stop(), () => capture.readLog(path)]);
       verify(() => nights.save(ended.night)).called(1);
+    });
+
+    test('keeps its sounds and their summary with the night', () async {
+      final log = nightLog(
+        events: [
+          soundLine('snoring', seconds: 15),
+          soundLine('snoring', at: 4000, seconds: 14),
+          soundLine('cough', at: 5000, seconds: 3),
+          soundLine('speech', at: 6000),
+          soundLine('noise', at: 7000),
+        ],
+      );
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
+      dayHolds(null);
+      final ended = (await endNight()()).valueOrNull!;
+      expect(
+        ended.night.sounds,
+        const SoundSummary(
+          snoringMinutes: 1,
+          coughs: 1,
+          talking: 1,
+          meanNoise: -60,
+        ),
+      );
+      verifyInOrder([
+        () => sounds((day: day, log: log)),
+        () => nights.save(ended.night),
+      ]);
+    });
+
+    test('a night whose sounds cannot be kept is kept', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      when(() => sounds(any()))
+          .thenAnswer((_) async => const Err(UnknownFailure('disk')));
+      dayHolds(null);
+      expect((await endNight()()).valueOrNull!.saved, isTrue);
+      verify(() => nights.save(any())).called(1);
     });
 
     test('keeps what the alarm did and cancels it first', () async {
@@ -225,6 +269,7 @@ void main() {
       final ended = (await endNight()()).valueOrNull!;
       expect(ended.saved, isFalse);
       verifyNever(() => nights.save(any()));
+      verifyNever(() => sounds(any()));
     });
 
     for (final source in [NightSource.health, NightSource.merged]) {
@@ -407,6 +452,7 @@ void main() {
       capture,
       nights,
       targets,
+      sounds,
       now: () => now,
     )()).valueOrNull!;
 
@@ -450,6 +496,7 @@ void main() {
       final kept = await record();
       expect(kept.single.night.day, day);
       verify(() => nights.save(kept.single.night)).called(1);
+      verify(() => sounds(any())).called(1);
     });
 
     test('skips a log whose night is kept already', () async {
@@ -462,6 +509,7 @@ void main() {
       dayHolds(phoneNight());
       expect(await record(), isEmpty);
       verifyNever(() => nights.save(any()));
+      verifyNever(() => sounds(any()));
     });
 
     test('leaves running and old logs alone', () async {
