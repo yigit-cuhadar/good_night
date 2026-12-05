@@ -390,7 +390,8 @@ become test fixtures.
   of sleep is light. A wake under one minute is a movement, not an
   awakening. Stages shorter than five minutes are merged away.
 - A night with almost no movement signal (the phone was not on the
-  mattress) is flagged low signal: only times and duration are reported.
+  mattress) is flagged low signal: times, duration and a partial score
+  are reported, as for a manual night; no stages.
 - Score, 0-100, one formula for every source so scores compare: duration
   against the goal 40 (full at the goal, zero at half), efficiency 20
   (full at 90%, zero at 60%), continuity 15 (full at 10 minutes awake
@@ -437,7 +438,14 @@ become test fixtures.
   then Morning check-in, then Night report. A session under 20 minutes
   offers to discard itself.
 - Night report names its source and marks phone stages as estimated, with
-  a way to "How we measure".
+  a way to "How we measure", a sheet on movement, sound and not being a
+  diagnosis.
+- An interrupted night shows no score: its wake time is unknown, so a
+  duration score would be wrong. It keeps what was measured.
+- Holding to end the night sets the moon and raises the sun in Sleep
+  mode's scene; letting go early rolls it back. Check-in opens at once
+  on the dawn scene; the analysis finishes behind it.
+- The charger is asked for, never required.
 
 ### Alarm
 
