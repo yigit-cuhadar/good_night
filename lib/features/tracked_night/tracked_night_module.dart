@@ -10,9 +10,9 @@ import 'domain/charging_repository.dart';
 import 'domain/tracked_night_usecases.dart';
 
 /// Registers the tracked night over capture and the night store, which
-/// register first. On iOS, once at registration, keeps the nights a killed
-/// app left open as interrupted nights (`bootstrap` has the binding ready
-/// for path_provider).
+/// register first. On iOS, once at registration, keeps the nights whose
+/// logs have no stored night ([RecordRecoveredNights]; `bootstrap` has the
+/// binding ready for path_provider).
 class TrackedNightModule implements FeatureModule {
   const TrackedNightModule();
 
