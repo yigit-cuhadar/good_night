@@ -37,8 +37,10 @@ Updated 2026-12-05. Keep this block and Open true with every change.
      (`feat/alarm-app`) and passed its simulator check; the owner then
      chose an alarm the app rings itself, with a rising tone. That is
      built on `feat/in-app-alarm` in the app (from `feat/alarm-app`) and
-     the forge (from `feat/forge-alarm`), not yet run (Open › An agent
-     can do now); then the forge's tag and its PR. Ringing is Sleep
+     the forge (from `feat/forge-alarm`) and rang on the simulator;
+     review fixes and muting the capture's sounds while it rings are
+     unit-tested and wait for a second simulator run, then the device
+     check (Open › An agent can do now), the forge's tag and its PR. Ringing is Sleep
      mode's own screen without Puff, with a crescent moon.
   5. Feature 9's sound picks are made and in the studio on
      `feat/alarm-app` (`design/decisions.md`, Sound events); its code is
@@ -283,9 +285,12 @@ writing to the health store, older OS versions.
   time-sensitive notification (Snooze, Stop) in place of AlarmKit; the
   AlarmKit extension, App Intent and alarms permission go; drafts of the
   tone for the owner to hear and pick. Built on `feat/in-app-alarm` in
-  the app and the forge (2026-12-06), not yet run; next its simulator
-  check, and the notifications-off message in Night setup drawn and
-  asked. Then its device check on the
+  the app and the forge (2026-12-06) and checked on the simulator; its
+  review fixes (one start per process, session ownership after a media
+  reset, categories at launch, one retry, speaker route) and the
+  capture's sound mute while ringing are unit-tested only: next a
+  second simulator run, and the notifications-off message in Night
+  setup drawn and asked. Then its device check on the
   owner's iPhone: a night with the alarm a few minutes ahead, the phone
   locked and silenced, in Focus; it rings rising, snoozes and stops from
   the notification into Morning check-in, and smart wake rings early in
@@ -675,8 +680,14 @@ become test fixtures.
   night does; at the snooze cap only Hold to stop. Stop from the
   notification opens the app on Morning check-in. Checked on the iOS
   27.0 simulator with AlarmKit (2026-12-05): ring, snooze, the ring after
-  it, the snooze cap and Hold to stop into check-in; the in-app alarm is
-  not checked yet.
+  it, the snooze cap and Hold to stop into check-in. The in-app alarm
+  on the same simulator (2026-12-06): Start asks for notifications, the
+  tone starts silent and rises, Snooze rings again five minutes later
+  with the phone locked as a time-sensitive "Good morning"
+  notification, and Hold to stop silences it, clears the notification
+  and opens check-in. The notification's Snooze and Stop buttons, the
+  smart window and the speaker's loudness in the capture's measurement
+  mode are left for the device.
 - A cold launch after a stop from the notification opens Morning check-in for that
   night, not Tonight (the owner's call): with the alarm stopped, the
   launch ends the running night or recovers the one a killed app left
