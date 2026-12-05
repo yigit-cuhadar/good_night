@@ -239,6 +239,11 @@ and are in v1: 20 follows 9, and 21 follows 20 and 14.
   its segments, epochs, events, labels and wearable stages after the
   morning pass and then deletes the segments; a training run compares
   the candidate models on the gold set and ships the winner through 20.
+- [ ] 22. Sun times — the location ask in onboarding and Settings, the
+  morning light line, day length in Insights — with location allowed, the
+  scenes' dusk and dawn follow the real sunset and sunrise, the morning
+  suggests daylight after sunrise, and Insights sets day length beside
+  sleep; refused, nothing breaks.
 
 After v1: Turkish, sleep stories and breathing, an AI coach, dream
 journal, naps, widgets, a Live Activity for the night, a watch app,
@@ -263,7 +268,8 @@ writing to the health store, older OS versions.
   dev account linked on 2026-12-04 is still there), an agent deletes it.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
-- The design picks of each later batch.
+- The design picks of each later batch, feature 22's location ask
+  among them.
 - The overnight check (feature 4): a night started from Settings › Night
   capture (debug) with the phone locked on the bed, stopped in the
   morning; an agent pulls the log and its segments from the phone.
@@ -327,7 +333,8 @@ SQLite on the device, the source of truth:
   asleep and awake, latency, awakenings, efficiency, minutes per stage,
   the stage timeline, score with its parts and `scoreVersion`, alarm (set
   time, window, rang at, snoozes), check-in mood (1-5), note, factor tags,
-  sound summary (snoring minutes, coughs, talking, mean noise), flags
+  sound summary (snoring minutes, coughs, talking, mean noise), the
+  day's sunrise and sunset (feature 22), flags
   (edited, interrupted, low signal; report seen, device only),
   `updatedAt`, `deleted`.
 - `night_epochs`: per night, 30-second epochs of activity and sound level.
@@ -599,6 +606,18 @@ become test fixtures.
 - While a soundscape plays, segment cutting waits and movement goes on; it
   starts when the sounds fade out. With sounds set to play all night,
   Night setup says there will be no sound events.
+
+### Sun times
+
+- Sunrise and sunset are computed on the phone from an approximate
+  location (NOAA's formula, a `forge_sun` package); no service is called.
+- The location is asked for, approximate only (owner's call), on its own
+  onboarding screen whose animated vignette shows first what it is used
+  for: the real sky in the scenes, the morning light, the seasons in
+  Insights. Refused, the time zone gives an estimate; Settings asks
+  again.
+- The location is read when the app opens, kept on the device and never
+  sent; only the day's sunrise and sunset are stored with a night.
 
 ### Health import
 
