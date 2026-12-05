@@ -1,11 +1,17 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
 import '../mascot/puff.dart';
+import '../scene/scene_painters.dart';
 
-/// How the night felt, 1 to 5: a track with five stops, the current stop's
-/// word above it, Awful and Great at the ends. It snaps to a stop while
-/// dragged; tapping a stop jumps there.
+/// How the night felt, 1 to 5: a dawn pill filling from night to sunrise
+/// with the scene's sun as its knob, the current stop's word in a bubble
+/// riding the knob, Awful and Great at the ends. It snaps to a stop while
+/// dragged, ticking a selection haptic at each; tapping a stop jumps there.
 class MoodSlider extends StatelessWidget {
   const MoodSlider({super.key, required this.value, required this.onChanged});
 
@@ -28,17 +34,22 @@ class MoodSlider extends StatelessWidget {
   final int value;
   final ValueChanged<int> onChanged;
 
-  static const _knob = 28.0;
+  static const _track = 40.0;
+  static const _knob = 32.0;
+
+  /// The stops run between the centres of the pill's round ends.
+  static const _end = _track / 2;
 
   void _pick(double dx, double width) {
-    final stop = (dx / width * 4).round().clamp(0, 4) + 1;
-    if (stop != value) onChanged(stop);
+    final stop = ((dx - _end) / (width - 2 * _end) * 4).round().clamp(0, 4) + 1;
+    if (stop == value) return;
+    HapticFeedback.selectionClick();
+    onChanged(stop);
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
-    final fraction = (value - 1) / 4;
     return Semantics(
       slider: true,
       label: 'How do you feel',
@@ -49,101 +60,77 @@ class MoodSlider extends StatelessWidget {
       onDecrease: value > 1 ? () => onChanged(value - 1) : null,
       excludeSemantics: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        // The top leaves room for the bubble above the pill.
+        padding: const EdgeInsets.fromLTRB(6, 44, 6, 4),
         child: Column(
           spacing: 10,
           children: [
-            Text(
-              words[value - 1],
-              style: GnType.title.copyWith(
-                fontSize: 22,
-                height: 26 / 22,
-                color: c.ink,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              // Its fixed height answers intrinsic queries, which a
-              // LayoutBuilder cannot (the check-in measures its column).
-              child: SizedBox(
-                height: _knob,
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final width = box.maxWidth;
-                    return GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTapUp: (d) => _pick(d.localPosition.dx, width),
-                      onHorizontalDragUpdate: (d) =>
-                          _pick(d.localPosition.dx, width),
-                      child: SizedBox(
-                        height: _knob,
-                        child: Stack(
+            // Its fixed height answers intrinsic queries, which a
+            // LayoutBuilder cannot (the check-in measures its column).
+            SizedBox(
+              height: _track,
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final width = box.maxWidth;
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapUp: (d) => _pick(d.localPosition.dx, width),
+                    onHorizontalDragUpdate: (d) =>
+                        _pick(d.localPosition.dx, width),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(end: (value - 1) / 4),
+                      duration: GnMotion.quick,
+                      curve: Curves.easeOut,
+                      builder: (context, fraction, _) {
+                        final x = _end + (width - 2 * _end) * fraction;
+                        return Stack(
                           clipBehavior: Clip.none,
                           children: [
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              top: 11,
-                              height: 6,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: c.surfaceSunken,
-                                  borderRadius: BorderRadius.circular(3),
+                            Positioned.fill(
+                              child: CustomPaint(
+                                painter: _DawnTrack(
+                                  fill: x + _end,
+                                  track: c.surfaceSunken,
+                                  dawn: [c.stageDeep, c.stageLight, c.accent],
+                                  stop: c.ink.withValues(alpha: .4),
                                 ),
                               ),
                             ),
                             Positioned(
-                              left: 0,
-                              top: 11,
-                              height: 6,
-                              width: width * fraction,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: c.accent,
-                                  borderRadius: BorderRadius.circular(3),
-                                ),
-                              ),
-                            ),
-                            for (var i = 0; i < 5; i++)
-                              Positioned(
-                                left: width * i / 4 - 3,
-                                top: 11,
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: i < value
-                                        ? c.onAccent
-                                        : c.lineStrong,
-                                  ),
-                                  child: const SizedBox.square(dimension: 6),
-                                ),
-                              ),
-                            AnimatedPositioned(
-                              duration: GnMotion.quick,
-                              curve: Curves.easeOut,
-                              left: width * fraction - _knob / 2,
-                              top: 0,
+                              left: x - _knob / 2,
+                              top: (_track - _knob) / 2,
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: c.ink,
-                                  boxShadow: const [
+                                  color: sceneSun,
+                                  boxShadow: [
                                     BoxShadow(
-                                      color: Color(0x80080418),
-                                      blurRadius: 8,
-                                      offset: Offset(0, 2),
+                                      color: c.accent.withValues(alpha: .75),
+                                      blurRadius: 22,
+                                    ),
+                                    BoxShadow(
+                                      color: sceneSun.withValues(alpha: .22),
+                                      spreadRadius: 5,
                                     ),
                                   ],
                                 ),
                                 child: const SizedBox.square(dimension: _knob),
                               ),
                             ),
+                            Positioned(
+                              left: x,
+                              bottom: _track + 10,
+                              child: FractionalTranslation(
+                                translation: const Offset(-.5, 0),
+                                child: _Bubble(words[value - 1]),
+                              ),
+                            ),
                           ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                        );
+                      },
+                    ),
+                  );
+                },
               ),
             ),
             Row(
@@ -158,4 +145,118 @@ class MoodSlider extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The picked word in a pill with a tail pointing down at the knob.
+class _Bubble extends StatelessWidget {
+  const _Bubble(this.word);
+
+  final String word;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    final edge = BorderSide(color: c.lineStrong);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: c.surface,
+            border: Border.fromBorderSide(edge),
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x66080418),
+                blurRadius: 16,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            child: Text(word, style: GnType.pageTitle.copyWith(color: c.ink)),
+          ),
+        ),
+        // The tail overlaps the pill's edge by 6 and covers it.
+        SizedBox(
+          width: 10,
+          height: 4,
+          child: OverflowBox(
+            alignment: Alignment.bottomCenter,
+            maxHeight: 10,
+            child: Transform.rotate(
+              angle: math.pi / 4,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: c.surface,
+                  border: Border(right: edge, bottom: edge),
+                ),
+                child: const SizedBox.square(dimension: 10),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The pill: sunken, shaded inside at the top, the dawn gradient laid over
+/// the whole track and shown up to [fill], and the five stops.
+class _DawnTrack extends CustomPainter {
+  _DawnTrack({
+    required this.fill,
+    required this.track,
+    required this.dawn,
+    required this.stop,
+  });
+
+  final double fill;
+  final Color track;
+  final List<Color> dawn;
+  final Color stop;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final radius = Radius.circular(size.height / 2);
+    final pill = RRect.fromRectAndRadius(Offset.zero & size, radius);
+    canvas.drawRRect(pill, Paint()..color = track);
+    canvas.save();
+    canvas.clipRRect(pill);
+    canvas.drawPath(
+      Path.combine(
+        PathOperation.difference,
+        Path()..addRect(pill.outerRect.inflate(8)),
+        Path()..addRRect(pill.shift(const Offset(0, 1))),
+      ),
+      Paint()
+        ..color = const Color(0x80080418)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
+    );
+    canvas.restore();
+    canvas.drawRRect(
+      RRect.fromLTRBR(0, 0, fill, size.height, radius),
+      Paint()
+        ..shader = LinearGradient(
+          colors: dawn,
+          stops: const [0, .5, 1],
+        ).createShader(Offset.zero & size),
+    );
+    final end = size.height / 2;
+    for (var i = 0; i < 5; i++) {
+      canvas.drawCircle(
+        Offset(end + (size.width - 2 * end) * i / 4, size.height / 2),
+        2,
+        Paint()..color = stop,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DawnTrack old) =>
+      old.fill != fill ||
+      old.track != track ||
+      old.stop != stop ||
+      !listEquals(old.dawn, dawn);
 }

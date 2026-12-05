@@ -107,6 +107,7 @@ class PuffPose {
     this.drop = 0,
     this.zs = 0,
     this.sparkles = 0,
+    this.ear = 0,
   });
 
   /// 0 upright, 1 the body settled and flattened.
@@ -124,9 +125,41 @@ class PuffPose {
   final double zs;
   final double sparkles;
 
+  /// The ears' turn from their inner end, in degrees; positive lowers the
+  /// tips.
+  final double ear;
+
   static const _breath = .02;
 
-  static PuffPose of(PuffState state) => switch (state) {
+  /// The resting pose of [state]. [lively] is Morning check-in's Puff,
+  /// whose ears turn with the mood: Awful 12° lower, Great 14° higher.
+  static PuffPose of(PuffState state, {bool lively = false}) {
+    final pose = _of(state);
+    if (!lively) return pose;
+    final ear = switch (state) {
+      PuffState.concerned => 12.0,
+      PuffState.sleepy => 6.0,
+      PuffState.happy => -8.0,
+      PuffState.celebrating => -14.0,
+      _ => 0.0,
+    };
+    return PuffPose(
+      squash: pose.squash,
+      breathFast: pose.breathFast,
+      breathSlow: pose.breathSlow,
+      leftEye: pose.leftEye,
+      rightEye: pose.rightEye,
+      mouth: pose.mouth,
+      cheeks: pose.cheeks,
+      brows: pose.brows,
+      drop: pose.drop,
+      zs: pose.zs,
+      sparkles: pose.sparkles,
+      ear: ear,
+    );
+  }
+
+  static PuffPose _of(PuffState state) => switch (state) {
     PuffState.idle => const PuffPose(
       breathFast: _breath,
       cheeks: 1,
@@ -188,5 +221,6 @@ class PuffPose {
     drop: _l(a.drop, b.drop, t),
     zs: _l(a.zs, b.zs, t),
     sparkles: _l(a.sparkles, b.sparkles, t),
+    ear: _l(a.ear, b.ear, t),
   );
 }

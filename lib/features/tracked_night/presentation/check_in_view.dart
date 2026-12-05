@@ -89,6 +89,7 @@ class _CheckInViewState extends State<CheckInView> {
             onSkip: cubit.skip,
             height: 300,
             puffSize: 132,
+            livelyPuff: true,
           ),
           Expanded(
             child: LayoutBuilder(
