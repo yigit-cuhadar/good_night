@@ -15,11 +15,15 @@ class NightRow extends StatelessWidget implements GnFullWidthRow {
     required this.night,
     required this.onEdit,
     required this.onDelete,
+    required this.onOpen,
   });
 
   final Night night;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+
+  /// Opens a measured night's report.
+  final VoidCallback onOpen;
 
   /// A manual night's row is a [GnSwipeAction], which reaches the card's
   /// edges.
@@ -31,7 +35,7 @@ class NightRow extends StatelessWidget implements GnFullWidthRow {
     final manual = night.source == NightSource.manual;
     final row = GnListRow(
       leading: GnScoreRing(
-        score: night.score.total,
+        score: night.scored ? night.score.total : null,
         size: GnScoreRingSize.small,
       ),
       title: gnFormatDay(night.day),
@@ -42,8 +46,7 @@ class NightRow extends StatelessWidget implements GnFullWidthRow {
         NightSource.health || NightSource.merged => _healthSource,
         NightSource.phone || NightSource.manual => null,
       },
-      // A tracked night's tap opens its Night report (feature 7).
-      onTap: manual ? onEdit : null,
+      onTap: manual ? onEdit : onOpen,
     );
     if (!manual) return row;
     return GnSwipeAction(

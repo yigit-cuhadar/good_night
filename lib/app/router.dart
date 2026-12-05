@@ -16,6 +16,11 @@ import '../features/capture/presentation/capture_debug_page.dart';
 import '../features/feedback/feedback_module.dart';
 import '../features/journal/presentation/journal_page.dart';
 import '../features/tonight/presentation/tonight_page.dart';
+import '../features/tracked_night/domain/ended_night.dart';
+import '../features/tracked_night/presentation/check_in_page.dart';
+import '../features/tracked_night/presentation/night_report_page.dart';
+import '../features/tracked_night/presentation/night_setup_page.dart';
+import '../features/tracked_night/presentation/sleep_page.dart';
 import 'app_shell.dart';
 import 'empty_tab_page.dart';
 import 'forge_theme.dart';
@@ -33,6 +38,23 @@ abstract final class Routes {
   static const feedback = '$settings/feedback';
   static const accountDelete = '$settings/delete';
   static const captureDebug = '$settings/capture-debug';
+  static const nightSetup = '/night-setup';
+  static const sleep = '/sleep';
+
+  /// The report of the night of [day] ([Night.day]).
+  static String report(DateTime day) => '/report/${dayKey(day)}';
+
+  /// Morning check-in for the night of [day]; [fromReport] returns there.
+  static String checkIn(DateTime day, {bool fromReport = false}) =>
+      '/check-in/${dayKey(day)}${fromReport ? '?from=report' : ''}';
+
+  static String dayKey(DateTime day) =>
+      '${day.year.toString().padLeft(4, '0')}-'
+      '${day.month.toString().padLeft(2, '0')}-'
+      '${day.day.toString().padLeft(2, '0')}';
+
+  /// The day of a `yyyy-mm-dd` path parameter, as a UTC midnight.
+  static DateTime parseDay(String key) => DateTime.parse('${key}T00:00:00Z');
 }
 
 /// The sign-in providers beside email. Apple on Apple platforms only:
@@ -121,6 +143,31 @@ GoRouter buildRouter(AuthCubit auth) {
             message: 'Sounds to fall asleep to are on their way.',
           ),
         ],
+      ),
+      GoRoute(
+        path: Routes.nightSetup,
+        builder: (_, _) => const NightSetupPage(),
+      ),
+      GoRoute(path: Routes.sleep, builder: (_, _) => const SleepPage()),
+      GoRoute(
+        path: '/report/:day',
+        builder: (_, state) => NightReportPage(
+          day: Routes.parseDay(state.pathParameters['day']!),
+          ended: state.extra as EndedNight?,
+        ),
+      ),
+      GoRoute(
+        path: '/check-in/:day',
+        builder: (context, state) {
+          final day = Routes.parseDay(state.pathParameters['day']!);
+          return CheckInPage(
+            day: day,
+            onBack: context.pop,
+            onDone: (_) => state.uri.queryParameters['from'] == 'report'
+                ? context.pop()
+                : context.pushReplacement(Routes.report(day)),
+          );
+        },
       ),
       GoRoute(
         path: Routes.settings,

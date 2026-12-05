@@ -11,6 +11,7 @@ import '../features/account/account_module.dart';
 import '../features/capture/capture_module.dart';
 import '../features/feedback/feedback_module.dart';
 import '../features/night/night_module.dart';
+import '../features/tracked_night/tracked_night_module.dart';
 import 'app.dart';
 
 /// Composition root: every feature module is registered here.
@@ -38,6 +39,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     FeedbackModule(),
     CaptureModule(),
     NightModule(),
+    TrackedNightModule(),
   ]);
   runApp(const App());
 }

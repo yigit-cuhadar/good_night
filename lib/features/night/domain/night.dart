@@ -97,9 +97,11 @@ class Night extends Equatable {
 
   /// Whether the night shows its score: not when the app was killed during
   /// it (its wake time is unknown) nor when a phone night was too short.
-  bool get scored =>
-      !interrupted &&
-      !(source == NightSource.phone && end.difference(start) < shortest);
+  bool get scored => !interrupted && !short;
+
+  /// A phone night under [shortest]: kept only by its times.
+  bool get short =>
+      source == NightSource.phone && end.difference(start) < shortest;
 
   /// [start] and [end] on the local clock, as UTC values whose fields are
   /// the wall-clock time.

@@ -29,9 +29,9 @@ Updated 2026-12-05. Keep this block and Open true with every change.
      PR (Feature notes › Night capture).
   2. Feature 5: tune `forge_sleep` on five exported, noted nights
      (Feature notes › Sleep analysis).
-  3. Feature 7, the tracked night, is being built on top of 4's capture
-     (`feat/tracked-night-code`); its screens are in the studio
-     (`design/decisions.md`). Its PR follows feature 4's.
+  3. Feature 7, the tracked night, is coded on top of 4's capture
+     (`feat/tracked-night-code`): its screens wait for a device check
+     against the studio, then its PR follows feature 4's.
   4. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
 - **Waits on the owner**: the overnight check, recorded nights, a legal
@@ -322,7 +322,8 @@ SQLite on the device, the source of truth:
   the stage timeline, score with its parts and `scoreVersion`, alarm (set
   time, window, rang at, snoozes), check-in mood (1-5), note, factor tags,
   sound summary (snoring minutes, coughs, talking, mean noise), flags
-  (edited, interrupted, low signal), `updatedAt`, `deleted`.
+  (edited, interrupted, low signal; report seen, device only),
+  `updatedAt`, `deleted`.
 - `night_epochs`: per night, 30-second epochs of activity and sound level.
   Device only.
 - `sound_events`: per night, time, kind (snoring, cough, speech, noise),
@@ -466,6 +467,8 @@ become test fixtures.
   at 15 minutes, zero at 120). A manual night scores on duration and
   regularity alone, rescaled, and is marked partial. `scoreVersion` lets
   stored scores be recomputed.
+- A score's word: Poor under 60, Fair 60-79, Good 80-89, Great 90 and
+  over; a partial score says Partial.
 - Sleep debt is the last 14 days' shortfall against the goal, never below
   zero. Regularity in Insights is the spread of bed and wake times.
 - Smart wake is a pure function over the live epochs: inside the window,
@@ -488,7 +491,8 @@ become test fixtures.
   day moves it there if that day is free. Deleting asks once, in a
   dialog, and cannot be undone.
 - A Journal month's averages are its nights' mean score and mean time
-  asleep, rounded.
+  asleep, rounded; nights without a score are left out of the score's.
+  A tracked night's row opens its report.
 
 ### Tracked night
 
@@ -515,6 +519,19 @@ become test fixtures.
   mode's scene; letting go early rolls it back. Check-in opens at once
   on the dawn scene; the analysis finishes behind it.
 - The charger is asked for, never required.
+- A kept session under 20 minutes shows its times only, with no score.
+- Only a night the app was killed in is interrupted: no score, and the
+  report says where it stopped. At launch such a night is recovered,
+  analysed and kept like any other. A night paused by an interruption
+  but ended normally is reported and scored as usual; the pause is a gap
+  in its stages.
+- A tracked night replaces a manual night of its day. If the day already
+  has a tracked or Health night, the new one still goes through check-in
+  and report but is not kept.
+- Tonight shows last night's card from an hour before the wake target
+  until 18:00 when today has a night; otherwise the evening card. Its
+  button reads Check in until the night is checked in, then See my
+  night; tapping the card opens the report.
 
 ### Alarm
 

@@ -20,8 +20,15 @@ class JournalMonth extends Equatable {
   /// Never empty.
   final List<Night> nights;
 
-  int get averageScore =>
-      (nights.fold(0, (sum, n) => sum + n.score.total) / nights.length).round();
+  /// Over the scored nights; null when none is.
+  int? get averageScore {
+    final scored = [
+      for (final n in nights)
+        if (n.scored) n.score.total,
+    ];
+    if (scored.isEmpty) return null;
+    return (scored.fold(0, (sum, s) => sum + s) / scored.length).round();
+  }
 
   Duration get averageLength => Duration(
     minutes: (nights.fold(0, (sum, n) => sum + n.minutesAsleep) / nights.length)
