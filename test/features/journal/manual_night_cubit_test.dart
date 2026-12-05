@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
@@ -230,6 +232,25 @@ void main() {
         verifyNever(() => getTargets());
         verifyNever(() => getNight(any()));
       },
+    );
+
+    final tuesday = manualNight(DateTime.utc(2026, 12, 8));
+    final lookup = Completer<Result<Night>>();
+    blocTest<ManualNightCubit, ManualNightState>(
+      'back on its own day, a lookup still running for another is dropped',
+      build: () => build(night: night),
+      setUp: () =>
+          when(() => getNight(DateTime.utc(2026, 12, 8)))
+              .thenAnswer((_) => lookup.future),
+      act: (cubit) async {
+        await cubit.start();
+        final away = cubit.setDay(DateTime(2026, 12, 8));
+        await cubit.setDay(DateTime(2026, 12, 9));
+        lookup.complete(Ok(tuesday));
+        await away;
+      },
+      skip: 1,
+      expect: () => [editing(day: DateTime(2026, 12, 8)), editing()],
     );
 
     blocTest<ManualNightCubit, ManualNightState>(

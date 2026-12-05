@@ -211,8 +211,9 @@ class ManualNightCubit extends Cubit<ManualNightState> {
       ),
     );
     final day = DateTime.utc(times.wake.year, times.wake.month, times.wake.day);
-    if (day == next.editing?.day) return;
+    // Counted first, so a lookup still running for another day is dropped.
     final check = ++_dayCheck;
+    if (day == next.editing?.day) return;
     final found = await _getNight(day);
     if (isClosed || check != _dayCheck) return;
     emit(
