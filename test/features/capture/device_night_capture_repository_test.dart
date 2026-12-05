@@ -1,0 +1,150 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_core/forge_core.dart';
+import 'package:forge_night_capture/forge_night_capture.dart';
+import 'package:good_night/features/capture/data/device_night_capture_repository.dart';
+import 'package:good_night/features/capture/domain/capture_entities.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockNightCapture extends Mock implements NightCapture {}
+
+void main() {
+  late _MockNightCapture capture;
+  late Directory folder;
+  late List<String> shared;
+  late Object? shareError;
+  late DeviceNightCaptureRepository repository;
+
+  setUp(() async {
+    capture = _MockNightCapture();
+    folder = await Directory.systemTemp.createTemp('capture_repo_test');
+    shared = [];
+    shareError = null;
+    repository = DeviceNightCaptureRepository(
+      capture,
+      folder: () async => folder.path,
+      share: (path) async {
+        if (shareError != null) throw shareError!;
+        shared.add(path);
+      },
+    );
+  });
+
+  tearDown(() => folder.delete(recursive: true));
+
+  group('start', () {
+    test('starts in the folder', () async {
+      when(() => capture.start(folder: any(named: 'folder')))
+          .thenAnswer((_) async => '${folder.path}/night-1.jsonl');
+      expect((await repository.start()).isOk, isTrue);
+      verify(() => capture.start(folder: folder.path)).called(1);
+    });
+
+    const reasons = {
+      NightCaptureError.alreadyRunning: CaptureFailureReason.alreadyRunning,
+      NightCaptureError.microphoneDenied: CaptureFailureReason.microphoneDenied,
+      NightCaptureError.audioUnavailable: CaptureFailureReason.audioUnavailable,
+    };
+    for (final MapEntry(key: code, value: reason) in reasons.entries) {
+      test('${code.name} is a CaptureFailure', () async {
+        when(() => capture.start(folder: any(named: 'folder')))
+            .thenThrow(NightCaptureException(code, 'why'));
+        final failure = (await repository.start()).failureOrNull;
+        expect(
+          failure,
+          isA<CaptureFailure>()
+              .having((f) => f.reason, 'reason', reason)
+              .having((f) => f.message, 'message', 'why'),
+        );
+      });
+    }
+
+    test('anything else is an UnknownFailure', () async {
+      when(() => capture.start(folder: any(named: 'folder')))
+          .thenThrow(StateError('boom'));
+      expect((await repository.start()).failureOrNull, isA<UnknownFailure>());
+    });
+  });
+
+  test('the session maps the plugin status', () async {
+    final at = DateTime(2026, 12, 5, 23);
+    when(() => capture.status()).thenAnswer(
+      (_) async => CaptureStatus(
+        running: true,
+        startedAt: at,
+        epochs: 4,
+        lastWrite: at,
+        events: 1,
+        clips: 1,
+        paused: true,
+      ),
+    );
+    expect(
+      (await repository.session()).valueOrNull,
+      CaptureSession(
+        running: true,
+        startedAt: at,
+        epochs: 4,
+        lastWrite: at,
+        events: 1,
+        clips: 1,
+        paused: true,
+      ),
+    );
+  });
+
+  test('recover runs in the folder', () async {
+    when(() => capture.recover(any())).thenAnswer((_) async => ['a']);
+    expect((await repository.recover()).valueOrNull, ['a']);
+    verify(() => capture.recover(folder.path)).called(1);
+  });
+
+  group('logs', () {
+    Future<void> write(String name, String text) =>
+        File('${folder.path}/$name').writeAsString(text);
+    String end(String reason) => '{"type":"end","i":2,"reason":"$reason"}\n';
+    const start = '{"type":"start","version":1}\n';
+
+    test('lists the logs newest first with how they ended', () async {
+      await write('night-20261201-230000.jsonl', start + end('stopped'));
+      await write('night-20261203-230000.jsonl', start + end('interrupted'));
+      await write('night-20261202-230000.jsonl', start + end('limit'));
+      await write('night-20261204-230000.jsonl', '$start{"type":"epo');
+      await write('night-20261204-230000-e001.m4a', 'audio');
+      final logs = (await repository.logs()).valueOrNull!;
+      expect(logs.map((log) => (log.name, log.end)), [
+        ('night-20261204-230000.jsonl', NightLogEnd.open),
+        ('night-20261203-230000.jsonl', NightLogEnd.interrupted),
+        ('night-20261202-230000.jsonl', NightLogEnd.limit),
+        ('night-20261201-230000.jsonl', NightLogEnd.stopped),
+      ]);
+      expect(logs.last.bytes, (start + end('stopped')).length);
+    });
+
+    test('no folder yet is no logs', () async {
+      await folder.delete(recursive: true);
+      expect((await repository.logs()).valueOrNull, isEmpty);
+      await folder.create();
+    });
+  });
+
+  group('export', () {
+    const log = NightLogFile(
+      path: '/n/a.jsonl',
+      name: 'a.jsonl',
+      bytes: 1,
+      end: NightLogEnd.stopped,
+    );
+
+    test('shares the log file alone', () async {
+      expect((await repository.export(log)).isOk, isTrue);
+      expect(shared, ['/n/a.jsonl']);
+    });
+
+    test('a share sheet failure is a failure', () async {
+      shareError = StateError('no sheet');
+      expect((await repository.export(log)).failureOrNull, isA<Failure>());
+    });
+  });
+}
