@@ -590,6 +590,13 @@ packages:
       url: "https://github.com/yigit-cuhadar/MobileAppForge.git"
     source: git
     version: "0.1.0"
+  forge_alarm:
+    dependency: "direct main"
+    description:
+      path: "../../.worktrees/forge-alarm/packages/forge_alarm"
+      relative: true
+    source: path
+    version: "0.1.0"
   forge_auth:
     dependency: "direct main"
     description:
@@ -602,11 +609,9 @@ packages:
   forge_core:
     dependency: "direct main"
     description:
-      path: "packages/forge_core"
-      ref: b6d1cdcfe42f809985220c5c273d7ca19008b5c6
-      resolved-ref: b6d1cdcfe42f809985220c5c273d7ca19008b5c6
-      url: "https://github.com/yigit-cuhadar/MobileAppForge.git"
-    source: git
+      path: "../../.worktrees/forge-alarm/packages/forge_core"
+      relative: true
+    source: path
     version: "0.1.0"
   forge_device:
     dependency: "direct main"

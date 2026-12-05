@@ -1,0 +1,88 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_alarm/forge_alarm.dart';
+import 'package:good_night/features/alarm_debug/alarm_debug_module.dart';
+import 'package:good_night/features/alarm_debug/data/system_alarm_repository.dart';
+import 'package:good_night/features/alarm_debug/domain/alarm_entities.dart';
+
+import 'fake_system_alarm.dart';
+
+void main() {
+  late FakeSystemAlarm alarm;
+  late SystemAlarmRepository repository;
+  final at = DateTime(2026, 12, 6, 7);
+
+  setUp(() {
+    alarm = FakeSystemAlarm();
+    repository = SystemAlarmRepository(alarm, AlarmDebugModule.look);
+  });
+
+  test('schedules with the app look', () async {
+    final result = await repository.schedule(
+      AlarmRequest(
+        at: at,
+        window: const Duration(minutes: 30),
+        snooze: const Duration(minutes: 10),
+        snoozeLimit: 2,
+      ),
+    );
+    expect(result.isOk, isTrue);
+    expect(alarm.scheduled.single, (
+      at: at,
+      window: const Duration(minutes: 30),
+      snooze: const Duration(minutes: 10),
+    ));
+    expect(alarm.snoozeLimits.single, 2);
+    expect(alarm.looks.single.title, 'Good morning');
+    expect(alarm.looks.single.stop, 'Stop');
+    expect(alarm.looks.single.snooze, 'Snooze');
+  });
+
+  const reasons = {
+    AlarmError.unsupported: AlarmFailureReason.unsupported,
+    AlarmError.notAuthorized: AlarmFailureReason.notAuthorized,
+    AlarmError.noAlarm: AlarmFailureReason.noAlarm,
+    AlarmError.failed: AlarmFailureReason.failed,
+  };
+  for (final MapEntry(key: code, value: reason) in reasons.entries) {
+    test('${code.name} is an AlarmFailure', () async {
+      alarm.error = AlarmException(code, 'why');
+      expect(
+        (await repository.ringNow()).failureOrNull,
+        isA<AlarmFailure>()
+            .having((f) => f.reason, 'reason', reason)
+            .having((f) => f.message, 'message', 'why'),
+      );
+    });
+  }
+
+  test('maps the authorization', () async {
+    expect((await repository.access()).valueOrNull, AlarmAccess.notDetermined);
+    expect(
+      (await repository.requestAccess()).valueOrNull,
+      AlarmAccess.authorized,
+    );
+  });
+
+  test('watch maps the status and its errors', () async {
+    final events = <Object>[];
+    final subscription = repository.watch().listen(
+      events.add,
+      onError: events.add,
+    );
+    alarm
+      ..emit(
+        AlarmStatus(state: AlarmState.snoozed, at: at, rangAt: at, snoozes: 1),
+      )
+      ..emitError(const AlarmException(AlarmError.failed, 'lost'));
+    await pumpEventQueue();
+    await subscription.cancel();
+    expect(events, [
+      AlarmInfo(phase: AlarmPhase.snoozed, at: at, rangAt: at, snoozes: 1),
+      isA<AlarmFailure>().having(
+        (f) => f.reason,
+        'reason',
+        AlarmFailureReason.failed,
+      ),
+    ]);
+  });
+}

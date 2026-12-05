@@ -11,6 +11,7 @@ import '../core/design/design.dart';
 import '../core/mascot/puff.dart';
 import '../core/widgets/widgets.dart';
 import '../features/account/presentation/delete_account.dart';
+import '../features/alarm_debug/presentation/alarm_debug_page.dart';
 import '../features/account/presentation/settings_page.dart';
 import '../features/capture/presentation/capture_debug_page.dart';
 import '../features/feedback/feedback_module.dart';
@@ -38,6 +39,7 @@ abstract final class Routes {
   static const feedback = '$settings/feedback';
   static const accountDelete = '$settings/delete';
   static const captureDebug = '$settings/capture-debug';
+  static const alarmDebug = '$settings/alarm-debug';
   static const nightSetup = '/night-setup';
   static const sleep = '/sleep';
 
@@ -208,6 +210,10 @@ GoRouter buildRouter(AuthCubit auth) {
             builder: (_, _) => const ForgeThemed(
               child: DeleteAccountPage(strings: deleteAccountStrings),
             ),
+          ),
+          GoRoute(
+            path: 'alarm-debug',
+            builder: (_, _) => const AlarmDebugPage(),
           ),
         ],
       ),
