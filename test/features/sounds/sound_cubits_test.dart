@@ -96,17 +96,20 @@ void main() {
       finish,
     );
 
-    test('lists the clips left and counts the deleted ones', () async {
+    test('lists every sound and counts none more while no clip is '
+        'deleted', () async {
       final cubit = build();
       await cubit.start();
-      events.add([snore, cough, gone, unrecorded]);
+      events.add([snore, cough, unrecorded]);
       await pumpEventQueue();
       final state = cubit.state;
       expect(state.status, NightSoundsStatus.ready);
       expect(state.night, night);
+      expect(state.clipDeleted, isFalse);
       expect(state.listed, [snore, cough, unrecorded]);
       expect(state.clips, [snore, cough]);
-      expect(state.deletedClips, 1);
+      expect(state.playableClips, 2);
+      expect(state.moreSounds, 0);
       expect(state.clipsOff, isFalse);
 
       cubit.filter(SoundKind.cough);
@@ -114,6 +117,33 @@ void main() {
       expect(cubit.state.clips, [cough]);
       cubit.filter(null);
       expect(cubit.state.listed, hasLength(3));
+      await cubit.close();
+    });
+
+    test('once a clip is deleted, lists the clips left and counts every '
+        'other sound', () async {
+      final cubit = build();
+      await cubit.start();
+      events.add([snore, cough, gone, unrecorded]);
+      await pumpEventQueue();
+      var state = cubit.state;
+      expect(state.clipDeleted, isTrue);
+      expect(state.listed, [snore, cough]);
+      expect(state.clips, [snore, cough]);
+      expect(state.playableClips, 2);
+      expect(state.moreSounds, 2);
+
+      // A clip in its Undo is not listed or counted as a clip.
+      events.add([snore, cough.copyWith(clipDeleted: true), unrecorded]);
+      await pumpEventQueue();
+      state = cubit.state;
+      expect(state.listed, [snore]);
+      expect(state.playableClips, 1);
+      expect(state.moreSounds, 2);
+
+      cubit.filter(SoundKind.noise);
+      expect(cubit.state.listed, isEmpty);
+      expect(cubit.state.moreSounds, 2);
       await cubit.close();
     });
 
@@ -137,6 +167,15 @@ void main() {
       final cubit = build();
       await cubit.start();
       expect(cubit.state.status, NightSoundsStatus.missing);
+      verifyNever(() => watch(any()));
+      await cubit.close();
+    });
+
+    test('a night that cannot be read failed', () async {
+      when(() => getNight(any())).thenAnswer((_) async => const Err(failure));
+      final cubit = build();
+      await cubit.start();
+      expect(cubit.state.status, NightSoundsStatus.failed);
       verifyNever(() => watch(any()));
       await cubit.close();
     });

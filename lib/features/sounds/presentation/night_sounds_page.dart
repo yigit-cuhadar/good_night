@@ -16,7 +16,8 @@ import 'sound_figures.dart';
 
 /// Night sounds: the night's sounds in night order with kind chips. A
 /// clip plays in a sheet and is deleted at once, with Undo; a night whose
-/// clips were deleted counts those sounds under the list.
+/// clips were deleted lists the clips left and counts its other sounds
+/// under the list.
 class NightSoundsPage extends StatelessWidget {
   const NightSoundsPage({super.key, required this.day});
 
@@ -59,6 +60,18 @@ class NightSoundsPage extends StatelessWidget {
                       ),
                     ),
                   ),
+                  NightSoundsState(status: NightSoundsStatus.failed) => Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(GnSpace.lg),
+                      child: GnStatusView.error(
+                        art: const Puff(state: PuffState.concerned, size: 120),
+                        title: 'Could not open the night',
+                        message: 'Go back and try again.',
+                        actionLabel: 'Back',
+                        onAction: context.pop,
+                      ),
+                    ),
+                  ),
                   _ => const SizedBox.shrink(),
                 },
               ),
@@ -82,8 +95,8 @@ class _List extends StatelessWidget {
     final cubit = context.read<NightSoundsCubit>();
     final muted = GnType.bodySm.copyWith(color: c.inkMuted);
     final rows = state.listed;
-    final deleted = state.deletedClips;
-    final kept = state.events.length - deleted;
+    final clips = state.playableClips;
+    final more = state.moreSounds;
     return ListView(
       padding: EdgeInsets.fromLTRB(
         GnSpace.gutter,
@@ -95,8 +108,8 @@ class _List extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
-            deleted > 0
-                ? '${night.title} · $kept ${kept == 1 ? 'clip' : 'clips'}'
+            state.clipDeleted
+                ? '${night.title} · $clips ${clips == 1 ? 'clip' : 'clips'}'
                 : '${night.title} · ${state.events.length} sounds',
             style: muted,
           ),
@@ -134,13 +147,13 @@ class _List extends StatelessWidget {
           GnListCard(
             children: [for (final event in rows) _row(context, event)],
           ),
-        if (deleted > 0)
+        if (more > 0)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
             child: Text(
-              deleted == 1
+              more == 1
                   ? '1 more sound, its clip deleted.'
-                  : '$deleted more sounds, their clips deleted.',
+                  : '$more more sounds, their clips deleted.',
               style: muted,
               textAlign: TextAlign.center,
             ),

@@ -8,7 +8,9 @@ import '../../night/domain/night_usecases.dart';
 import '../domain/sound_event.dart';
 import '../domain/sound_usecases.dart';
 
-enum NightSoundsStatus { loading, ready, missing }
+/// [missing]: the night is not on this device; [failed]: it could not be
+/// read.
+enum NightSoundsStatus { loading, ready, missing, failed }
 
 class NightSoundsState extends Equatable {
   const NightSoundsState({
@@ -35,11 +37,16 @@ class NightSoundsState extends Equatable {
   /// The last delete that failed; a new one replaces it.
   final Failure? failure;
 
-  /// The rows of the list: the events whose clip was not deleted, of the
-  /// [filter]'s kind.
+  /// A clip of the night was deleted: from then on the list holds only the
+  /// clips left.
+  bool get clipDeleted => events.any((e) => e.clipDeleted);
+
+  /// The rows of the list, of the [filter]'s kind: every event, or once a
+  /// clip was deleted, the clips left.
   List<SoundEvent> get listed => [
     for (final e in events)
-      if (!e.clipDeleted && (filter == null || e.kind == filter)) e,
+      if ((e.playable || !clipDeleted) && (filter == null || e.kind == filter))
+        e,
   ];
 
   /// The clips the list can play, in its order.
@@ -48,8 +55,12 @@ class NightSoundsState extends Equatable {
       if (e.playable) e,
   ];
 
-  /// Sounds whose clip the user deleted: they are counted under the list.
-  int get deletedClips => events.where((e) => e.clipDeleted).length;
+  /// The night's clips that can be played.
+  int get playableClips => events.where((e) => e.playable).length;
+
+  /// The night's other sounds, counted under the list once a clip was
+  /// deleted; 0 before.
+  int get moreSounds => clipDeleted ? events.length - playableClips : 0;
 
   /// No clip of the night has a recording because clips are off.
   bool get clipsOff =>
@@ -108,8 +119,14 @@ class NightSoundsCubit extends Cubit<NightSoundsState> {
     final night = await _getNight(day);
     final settings = await _getSettings();
     if (isClosed) return;
-    if (night case Err()) {
-      return emit(const NightSoundsState(status: NightSoundsStatus.missing));
+    if (night case Err(:final failure)) {
+      return emit(
+        NightSoundsState(
+          status: failure is NotFoundFailure
+              ? NightSoundsStatus.missing
+              : NightSoundsStatus.failed,
+        ),
+      );
     }
     emit(
       state._with(
