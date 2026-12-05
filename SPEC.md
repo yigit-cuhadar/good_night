@@ -547,7 +547,8 @@ manifest.
   twelve), fireplace, ocean, stream, night forest, owl (scatter), fan,
   white, pink and brown noise, and melodic loops: a soft piano, an ambient
   pad and a kalimba. Themes: Rainy cabin, Storm, Fireside,
-  Forest night, Ocean, Noise. Each theme has its scene.
+  Forest night, Ocean, Noise, and Night garden (ambient pad, light rain,
+  night forest), onboarding's music bed. Each theme has its scene.
 - The timer (15, 30, 45, 60 minutes, or all night) ends in a 30-second
   fade. Playback continues with the phone locked.
 - Research: `flutter_soloud` 5.x has gapless loops, many voices and mixing
@@ -621,10 +622,11 @@ manifest.
   foreground it is checked on the phone first.
 - A sounds step lets the person build a mix by touching layers in the
   scene; the same interaction is the Sounds tab's main page.
-- The music bed is a mix of layers (the ambient pad, light rain, night
-  forest). On the sounds step its layers are already in the ring, so the
-  user sees what has been playing; a change is heard at once, plays on for
-  the rest of onboarding and is saved as the first mix.
+- The music bed is the Night garden theme. On the sounds step it is the
+  picked theme and its layers are already in the ring, so the user sees
+  what has been playing; the same theme chips as the Sounds tab switch
+  it, a change is heard at once, plays on for the rest of onboarding and
+  is saved as the first mix.
 
 ### Paywall
 
@@ -637,8 +639,7 @@ manifest.
   stays plainly visible beside it. However small, the billed amount
   stays the most prominent price on the page, above the zero and the
   monthly equivalent (App Review 3.1.2).
-- Closing the paywall shows a discounted yearly offer once per install;
-  its amount is decided with the prices and needs its own store product.
+- The paywall has no close button and no discount offer.
 - Two paywalls are A/B tested: a trial timeline and a shield over the
   price. RevenueCat Experiments splits users, each variant an Offering
   whose metadata names its paywall, and counts trials and revenue per
