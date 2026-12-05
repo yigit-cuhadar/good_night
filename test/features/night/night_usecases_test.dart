@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
@@ -11,13 +13,16 @@ import 'package:good_night/features/night/domain/sleep_targets_repository.dart';
 import 'night_fixtures.dart';
 
 /// The DST tests need a zone that moves its clocks on the EU dates, such
-/// as `TZ=Europe/Berlin flutter test`; elsewhere they are skipped.
+/// as `TZ=Europe/Berlin flutter test`, which CI sets. Elsewhere they are
+/// skipped, except on CI, where they then fail rather than go unrun.
 final euDst =
     DateTime(2026, 3, 28, 23).timeZoneOffset !=
         DateTime(2026, 3, 29, 7).timeZoneOffset &&
     DateTime(2026, 10, 24, 23).timeZoneOffset !=
         DateTime(2026, 10, 25, 7).timeZoneOffset;
-const needsEuDst = 'needs a zone with EU daylight saving (TZ=Europe/Berlin)';
+final needsEuDst = euDst || Platform.environment.containsKey('CI')
+    ? false
+    : 'needs a zone with EU daylight saving (TZ=Europe/Berlin)';
 
 void main() {
   final now = DateTime.utc(2026, 12, 5, 12);
@@ -90,7 +95,7 @@ void main() {
 
     test(
       'a night over the spring change is an hour shorter',
-      skip: euDst ? false : needsEuDst,
+      skip: needsEuDst,
       () async {
         final result = await add((
           bed: DateTime(2026, 3, 28, 23),
@@ -110,7 +115,7 @@ void main() {
 
     test(
       'a night over the autumn change is an hour longer',
-      skip: euDst ? false : needsEuDst,
+      skip: needsEuDst,
       () async {
         final result = await add((
           bed: DateTime(2026, 10, 24, 23),

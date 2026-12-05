@@ -29,6 +29,9 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib $([ -d test ] && echo test)
       - run: flutter analyze
       - name: Test
+        # A zone with EU daylight saving, so the DST tests run here.
+        env:
+          TZ: Europe/Berlin
         run: |
           if find test -name '*_test.dart' 2>/dev/null | grep -q .; then flutter test; fi
       - name: Widgetbook generates, analyzes and builds
