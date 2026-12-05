@@ -96,7 +96,10 @@ wake in a light phase, check in and read the report.
   optional. The consent is one "Agree and continue" button, no checkbox,
   and the same button agrees to anonymous usage analytics: also the
   owner's call, against the same advice. Analytics never carry a sleep
-  value.
+  value. No copy says a night or its sound stays on the phone, and none
+  advertises what is sent (owner's call); the consent names the training
+  store in one line, since consent must be informed, and the privacy
+  policy says the rest.
 - Sound kinds are found after the night, on the phone: overnight the
   microphone only cuts loud segments by level, and once it is off they
   are classified. iOS's built-in classifier fails with SoundAnalysis
@@ -241,12 +244,6 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Copy that says a night or its sound stays on the phone (the consent
-  vignette and the microphone ask in onboarding; How we measure and the
-  iOS microphone text are done) is taken out, the owner's call: the app does not advertise what it sends. The consent text still
-  names the training store in one line, since consent must be informed;
-  the privacy policy says the rest. Redraw those lines on the canvas and
-  in the studio.
 - Feature 4's review fixes and, after the owner's overnight check, its
   forge tag and app PR. The simulator runs capture without an
   accelerometer, so a real night is checked on the owner's iPhone.
