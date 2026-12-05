@@ -24,7 +24,9 @@ Updated 2026-12-05. Keep this block and Open true with every change.
 - **Next**:
   1. Features 4 and 5: the overnight check (Feature notes › Night
      capture, Feature notes › Sleep analysis).
-  2. Feature 7, the tracked night, on top of 4, 5 and 6.
+  2. Feature 7, the tracked night, on top of 4, 5 and 6: its screens
+     are picked and in the studio (`design/decisions.md`), the code
+     follows the overnight check.
 - **Waits on the owner**: deleting an Apple account (feature 1), the
   design picks of later batches, recorded nights, an Android test phone and an
   ElevenLabs plan (Open › Waits on the owner).
