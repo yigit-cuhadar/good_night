@@ -60,14 +60,40 @@ class DriftSoundEventRepository implements SoundEventRepository {
   );
 
   @override
-  Future<Result<void>> purgeDeletedClips([
-    SoundEvent? event,
-  ]) => guard(() async {
+  Future<Result<void>> purgeDeletedClips([SoundEvent? event]) => guard(
+    () => _purge(
+      event == null
+          ? null
+          : (e) => e.day.equals(_key(event.day)) & e.id.equals(event.id),
+    ),
+  );
+
+  @override
+  Future<Result<void>> deleteNight(DateTime day) => guard(() async {
+    final key = _key(day);
+    // Marked first, so a file a failure leaves is purged at the next launch.
+    await _db.transaction(() async {
+      await (_db.delete(_db.soundEvents)..where(
+            (e) =>
+                e.day.equals(key) &
+                e.clip.isNull() &
+                (e.clipDeleted & e.backedUp).not(),
+          ))
+          .go();
+      await (_db.update(_db.soundEvents)
+            ..where((e) => e.day.equals(key) & e.clip.isNotNull()))
+          .write(const SoundEventsCompanion(clipDeleted: Value(true)));
+    });
+    await _purge((e) => e.day.equals(key));
+  });
+
+  /// Deletes the files of deleted clips, of those [only] picks if given.
+  Future<void> _purge(
+    Expression<bool> Function($SoundEventsTable e)? only,
+  ) async {
     final query = _db.select(_db.soundEvents)
       ..where((e) => e.clipDeleted & e.clip.isNotNull());
-    if (event != null) {
-      query.where((e) => e.day.equals(_key(event.day)) & e.id.equals(event.id));
-    }
+    if (only != null) query.where(only);
     final folder = await _folder();
     for (final row in await query.get()) {
       await _deleteFile('$folder/${row.clip}');
@@ -79,7 +105,7 @@ class DriftSoundEventRepository implements SoundEventRepository {
         const SoundEventsCompanion(clip: Value(null), backedUp: Value(true)),
       );
     }
-  });
+  }
 
   @override
   Future<Result<void>> deleteClipFiles(List<String> clips) => guard(() async {

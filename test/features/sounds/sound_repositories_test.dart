@@ -132,6 +132,46 @@ void main() {
       expect((await events.backupsDue()).valueOrNull, isEmpty);
     });
 
+    test('deleteNight deletes its events and clip files, keeping only the '
+        'clips whose backup is to be removed', () async {
+      final a = File('${folder.path}/a.m4a')..writeAsStringSync('aac');
+      final b = File('${folder.path}/b.m4a')..writeAsStringSync('aac');
+      final other = File('${folder.path}/c.m4a')..writeAsStringSync('aac');
+      await events.replaceNight(soundDay, [
+        sound('e000', clip: 'a.m4a', backedUp: true),
+        // In its Undo, never backed up.
+        sound('e001', clip: 'b.m4a', clipDeleted: true),
+        sound('e002', clip: null),
+        sound('e003', clip: null, clipDeleted: true, backedUp: true),
+        sound('e004', clip: null, clipDeleted: true),
+      ]);
+      final otherDay = soundDay.add(const Duration(days: 1));
+      final kept = SoundEvent(
+        day: otherDay,
+        id: 'e000',
+        at: DateTime.utc(2026, 12, 7, 1),
+        length: const Duration(seconds: 12),
+        kind: SoundKind.cough,
+        peak: -30,
+        clip: 'c.m4a',
+      );
+      await events.replaceNight(otherDay, [kept]);
+
+      expect((await events.deleteNight(soundDay)).isOk, isTrue);
+
+      expect(a.existsSync() || b.existsSync(), isFalse);
+      final left = await night();
+      expect(left.map((e) => e.id), ['e000', 'e001', 'e003']);
+      expect(
+        left.every((e) => e.clip == null && e.clipDeleted && e.backedUp),
+        isTrue,
+      );
+      // The other night's clip is still due for upload.
+      expect((await events.backupsDue()).valueOrNull, [...left, kept]);
+      expect(await events.watchNight(otherDay).first, [kept]);
+      expect(other.existsSync(), isTrue);
+    });
+
     test('clipFile is the file beside the logs, when it is there', () async {
       final clip = sound('e000');
       expect(

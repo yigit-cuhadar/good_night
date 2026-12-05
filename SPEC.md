@@ -704,6 +704,11 @@ become test fixtures.
   clips were deleted lists only the clips left, plus "N more sounds"
   for all the others (with or without a clip, as S5x drew); its lane
   still shows every event.
+- Deleting a night (Journal or report) deletes its events and clip files
+  right after it, then the clips' backup, through `DeleteNightAndSounds`;
+  an event that had a clip stays, without its file, until its backup is
+  removed. A failure there does not fail the deleted night; a file it
+  leaves is purged at the next launch.
 - Snoring is shown in minutes, never as a count of segments: one snore
   spans several.
 - A restored night (no epochs) shows the summary's counts and its kept

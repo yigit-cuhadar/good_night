@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/sounds/domain/sound_event.dart';
 import 'package:good_night/features/sounds/domain/sound_repositories.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
@@ -19,6 +20,8 @@ class _MockBackup extends Mock implements ClipBackupRepository {}
 class _MockPlayer extends Mock implements ClipPlayerRepository {}
 
 class _MockBackUp extends Mock implements BackUpClips {}
+
+class _MockDeleteNight extends Mock implements DeleteNight {}
 
 void main() {
   late _MockEvents events;
@@ -91,6 +94,47 @@ void main() {
     );
     expect((await DropNightClips(events)(log)).isOk, isTrue);
     verify(() => events.deleteClipFiles(['a.m4a', 'b.m4a'])).called(1);
+  });
+
+  group('DeleteNightAndSounds', () {
+    late _MockDeleteNight deleteNight;
+    late _MockBackUp backUp;
+
+    setUp(() {
+      deleteNight = _MockDeleteNight();
+      backUp = _MockBackUp();
+      when(() => deleteNight(any())).thenAnswer((_) async => const Ok(null));
+      when(() => events.deleteNight(any()))
+          .thenAnswer((_) async => const Ok(null));
+      when(() => backUp()).thenAnswer((_) async => const Ok(null));
+    });
+
+    DeleteNightAndSounds delete() =>
+        DeleteNightAndSounds(deleteNight, events, backUp);
+
+    test('deletes the night, then its sounds, then backs up', () async {
+      expect((await delete()(soundDay)).isOk, isTrue);
+      verifyInOrder([
+        () => deleteNight(soundDay),
+        () => events.deleteNight(soundDay),
+        () => backUp(),
+      ]);
+    });
+
+    test('a night that stays keeps its sounds', () async {
+      when(() => deleteNight(any()))
+          .thenAnswer((_) async => const Err(failure));
+      expect((await delete()(soundDay)).failureOrNull, failure);
+      verifyNever(() => events.deleteNight(any()));
+      verifyNever(() => backUp());
+    });
+
+    test('sounds that fail to go do not fail the deleted night', () async {
+      when(() => events.deleteNight(any()))
+          .thenAnswer((_) async => const Err(failure));
+      expect((await delete()(soundDay)).isOk, isTrue);
+      verifyNever(() => backUp());
+    });
   });
 
   group('KeepNightSounds', () {

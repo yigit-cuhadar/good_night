@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart' show NightLog;
 
+import '../../night/domain/night_usecases.dart';
 import 'sound_event.dart';
 import 'sound_repositories.dart';
 
@@ -66,6 +67,25 @@ class DropNightClips implements UseCase<void, NightLog> {
   @override
   Future<Result<void>> call(NightLog params) =>
       _events.deleteClipFiles([for (final e in params.events) ?e.clip]);
+}
+
+/// Deletes the night of a day ([DeleteNight]) and then its sound events
+/// and clip files, then removes the clips' backup. Fails only when the night
+/// could not be deleted: once it is gone, a clip a failure leaves is
+/// purged at the next launch ([SettleClips]).
+class DeleteNightAndSounds implements UseCase<void, DateTime> {
+  const DeleteNightAndSounds(this._deleteNight, this._events, this._backUp);
+  final DeleteNight _deleteNight;
+  final SoundEventRepository _events;
+  final BackUpClips _backUp;
+
+  @override
+  Future<Result<void>> call(DateTime params) async {
+    final deleted = await _deleteNight(params);
+    if (deleted case Err(:final failure)) return Err(failure);
+    if ((await _events.deleteNight(params)).isOk) unawaited(_backUp());
+    return const Ok(null);
+  }
 }
 
 /// Brings the cloud backup in step with the device's clips while the

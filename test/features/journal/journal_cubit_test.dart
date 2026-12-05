@@ -7,6 +7,7 @@ import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/features/journal/presentation/journal_cubit.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
+import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../night/night_fixtures.dart';
@@ -15,7 +16,7 @@ class _WatchMonths extends Mock implements WatchMonths {}
 
 class _WatchMonth extends Mock implements WatchMonth {}
 
-class _DeleteNight extends Mock implements DeleteNight {}
+class _DeleteNight extends Mock implements DeleteNightAndSounds {}
 
 /// A manual night on [day] of [score] and [minutes] asleep.
 Night _night(
