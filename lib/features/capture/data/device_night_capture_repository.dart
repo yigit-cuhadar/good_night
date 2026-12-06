@@ -17,8 +17,9 @@ typedef ShareFile = Future<void> Function(String path);
 ///
 /// Sound cutting is muted while any holder holds it ([setSoundsMuted]).
 /// Holds last one session: a native session starts unmuted, so [start],
-/// [stop] and [recover] drop them, and a holder that never released does
-/// not mute the next night.
+/// [stop] and [recover] drop them once the native call succeeds, and a
+/// holder that never released does not mute the next night. A call that
+/// fails keeps them, so their release still unmutes a session left running.
 class DeviceNightCaptureRepository implements NightCaptureRepository {
   DeviceNightCaptureRepository(
     this._capture, {
@@ -57,15 +58,20 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   @override
   Future<Result<void>> start() => _guard(() async {
     await _recovering;
-    _muters.clear();
-    await _capture.start(folder: await _folder());
+    await _dropHolds(() async => _capture.start(folder: await _folder()));
   });
 
   @override
-  Future<Result<void>> stop() => _guard(() {
-    _muters.clear();
-    return _capture.stop();
-  });
+  Future<Result<void>> stop() => _guard(() => _dropHolds(_capture.stop));
+
+  /// Runs [end] and then drops the holds held before it. A hold taken
+  /// while it ran stays, so its release still unmutes.
+  Future<T> _dropHolds<T>(Future<T> Function() end) async {
+    final held = {..._muters};
+    final result = await end();
+    _muters.removeAll(held);
+    return result;
+  }
 
   @override
   Future<Result<CaptureSession>> session() => _guard(() async {
@@ -166,9 +172,10 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   Future<Result<List<String>>> recover() async {
     final done = Completer<void>();
     _recovering = done.future;
-    _muters.clear();
     try {
-      return await _guard(() async => _capture.recover(await _folder()));
+      return await _guard(
+        () => _dropHolds(() async => _capture.recover(await _folder())),
+      );
     } finally {
       _recovering = null;
       done.complete();

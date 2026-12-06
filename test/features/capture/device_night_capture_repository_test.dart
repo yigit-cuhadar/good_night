@@ -120,6 +120,55 @@ void main() {
     }
   });
 
+  test('a hold taken while a night starts outlives the start', () async {
+    const alarm = #alarm;
+    final started = Completer<String>();
+    when(() => capture.setSoundsMuted(any())).thenAnswer((_) async {});
+    when(() => capture.start(folder: any(named: 'folder')))
+        .thenAnswer((_) => started.future);
+    final start = repository.start();
+    await pumpEventQueue();
+    await repository.setSoundsMuted(alarm, true);
+    started.complete('${folder.path}/night-3.jsonl');
+    expect((await start).isOk, isTrue);
+    await repository.setSoundsMuted(alarm, false);
+    verify(() => capture.setSoundsMuted(true)).called(1);
+    verify(() => capture.setSoundsMuted(false)).called(1);
+  });
+
+  group('a hold stays when the call that would drop it fails', () {
+    const clip = #clip;
+
+    setUp(() {
+      when(() => capture.setSoundsMuted(any())).thenAnswer((_) async {});
+      when(() => capture.start(folder: any(named: 'folder'))).thenThrow(
+        const NightCaptureException(NightCaptureError.alreadyRunning),
+      );
+      when(() => capture.stop()).thenThrow(StateError('boom'));
+      when(() => capture.recover(any())).thenThrow(StateError('boom'));
+    });
+
+    final ends =
+        <
+          String,
+          Future<Result<Object?>> Function(DeviceNightCaptureRepository)
+        >{
+          'start': (r) => r.start(),
+          'stop': (r) => r.stop(),
+          'recover': (r) => r.recover(),
+        };
+    for (final MapEntry(key: name, value: end) in ends.entries) {
+      test(name, () async {
+        await repository.setSoundsMuted(clip, true);
+        expect((await end(repository)).isOk, isFalse);
+        // The session left running unmutes when the clip lets go.
+        await repository.setSoundsMuted(clip, false);
+        verify(() => capture.setSoundsMuted(true)).called(1);
+        verify(() => capture.setSoundsMuted(false)).called(1);
+      });
+    }
+  });
+
   test('the session maps the plugin status', () async {
     final at = DateTime(2026, 12, 5, 23);
     when(() => capture.status()).thenAnswer(

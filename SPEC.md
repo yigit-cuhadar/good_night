@@ -785,8 +785,9 @@ become test fixtures.
 - Muting sound cutting is held per holder in capture's repository: it
   stays muted while any holder (the alarm, a clip) holds it, so a clip
   ending never unmutes a ringing alarm. Holds last one session: starting,
-  stopping or recovering a night drops them (a native session starts
-  unmuted), so a hold never released does not mute the next night.
+  stopping or recovering a night drops them once it succeeds (a native
+  session starts unmuted), so a hold never released does not mute the
+  next night; one that fails keeps them, so their release still unmutes.
 - Each project's default Storage bucket is in `europe-west1`
   (`<project>.firebasestorage.app`, created 2026-12-06); `storage.rules`
   is deployed to dev, to prod with the release. `rules_test/` checks
