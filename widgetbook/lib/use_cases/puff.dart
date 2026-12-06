@@ -67,3 +67,41 @@ Widget puffSwitch(BuildContext context) => _state(
     labelBuilder: (state) => state.name,
   ),
 );
+
+const _moods = {
+  'Awful': PuffState.concerned,
+  'Poor': PuffState.sleepy,
+  'Okay': PuffState.idle,
+  'Good': PuffState.happy,
+  'Great': PuffState.celebrating,
+};
+
+Widget _mood(PuffState state) =>
+    _stage(Puff(state: state, size: 150, lively: true));
+
+@widgetbook.UseCase(name: 'Mood · Awful', type: Puff)
+Widget puffMoodAwful(BuildContext context) => _mood(PuffState.concerned);
+
+@widgetbook.UseCase(name: 'Mood · Poor', type: Puff)
+Widget puffMoodPoor(BuildContext context) => _mood(PuffState.sleepy);
+
+@widgetbook.UseCase(name: 'Mood · Okay', type: Puff)
+Widget puffMoodOkay(BuildContext context) => _mood(PuffState.idle);
+
+/// Rocks side to side.
+@widgetbook.UseCase(name: 'Mood · Good', type: Puff)
+Widget puffMoodGood(BuildContext context) => _mood(PuffState.happy);
+
+/// Bounces and rocks.
+@widgetbook.UseCase(name: 'Mood · Great', type: Puff)
+Widget puffMoodGreat(BuildContext context) => _mood(PuffState.celebrating);
+
+/// Pick a mood to see its reaction.
+@widgetbook.UseCase(name: 'Mood · reaction', type: Puff)
+Widget puffMoodReaction(BuildContext context) => _mood(
+  _moods[context.knobs.object.dropdown<String>(
+    label: 'Mood',
+    options: _moods.keys.toList(),
+    initialOption: 'Okay',
+  )]!,
+);

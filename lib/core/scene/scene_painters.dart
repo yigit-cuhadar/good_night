@@ -7,6 +7,9 @@ import 'scene_phase.dart';
 /// Length of the loop the moving bits divide into.
 const sceneLoop = Duration(seconds: 60);
 
+/// The dawn sun's disc, also the mood slider's knob.
+const sceneSun = Color(0xFFFFD9A6);
+
 class _Sky {
   const _Sky(this.colors, this.stops, this.hills);
 
@@ -79,7 +82,7 @@ class SceneBackdropPainter extends CustomPainter {
           70,
           26,
           const Color(0xFFFFE9B8),
-          core: const Color(0xFFFFD9A6),
+          core: sceneSun,
         );
       case ScenePhase.day:
         _cloud(canvas, 70, 54, 1);
@@ -240,7 +243,7 @@ class SceneRisePainter extends CustomPainter {
         70,
         26,
         const Color(0xFFFFE9B8),
-        core: const Color(0xFFFFD9A6),
+        core: sceneSun,
       );
     }
     final hills = [for (var i = 0; i < 3; i++) mix(night.hills, dawn.hills, i)];

@@ -22,6 +22,9 @@ class CheckInView extends StatefulWidget {
     this.onLeave,
   });
 
+  /// The dawn header's height; Sleep mode's dawn draws up into it.
+  static const headerHeight = 300.0;
+
   /// "Friday night".
   final String title;
 
@@ -89,8 +92,9 @@ class _CheckInViewState extends State<CheckInView> {
             title: 'Good morning',
             puff: MoodSlider.puffs[state.mood - 1],
             onSkip: cubit.skip,
-            height: 300,
+            height: CheckInView.headerHeight,
             puffSize: 132,
+            livelyPuff: true,
           ),
           Expanded(
             child: LayoutBuilder(

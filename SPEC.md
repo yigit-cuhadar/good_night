@@ -609,6 +609,8 @@ become test fixtures.
   night is yesterday's. Its
   button reads Check in until the night is checked in, then See my
   night; tapping the card opens the report.
+- Morning check-in's mood slider ticks a selection haptic at each of
+  its five stops (the owner's call, M2).
 
 ### Alarm
 

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:good_night/core/scene/replay_sky.dart';
 import 'package:good_night/core/widgets/widgets.dart';
@@ -103,6 +104,100 @@ void main() {
       await tester.pump();
       expect(value, 2);
       expect(find.text('Poor'), findsOneWidget);
+    });
+
+    testWidgets('ticks a selection haptic at each stop a drag crosses', (
+      tester,
+    ) async {
+      final ticks = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'HapticFeedback.vibrate') {
+            ticks.add(call.arguments);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      final values = <int>[];
+      var value = MoodSlider.start;
+      await tester.pumpWidget(
+        gnHarness(
+          StatefulBuilder(
+            builder: (context, setState) => MoodSlider(
+              value: value,
+              onChanged: (v) => setState(() => values.add(value = v)),
+            ),
+          ),
+        ),
+      );
+      final rect = tester.getRect(find.byType(GestureDetector).last);
+      final gesture = await tester.startGesture(rect.center);
+      // Past the touch slop, still on Okay: the drag starts.
+      await gesture.moveBy(const Offset(-24, 0));
+      await tester.pump();
+      // Through each stop, the pill's round ends 20 in from its sides.
+      for (final stop in [1, 0, 1, 2, 3, 4]) {
+        final x = rect.left + 20 + (rect.width - 40) * stop / 4;
+        await gesture.moveTo(Offset(x, rect.center.dy));
+        await tester.pump();
+      }
+      await gesture.up();
+      await tester.pump();
+      expect(values, [2, 1, 2, 3, 4, 5]);
+      expect(ticks, List.filled(6, 'HapticFeedbackType.selectionClick'));
+      expect(find.text('Great'), findsNWidgets(2));
+    });
+
+    testWidgets('ticks once when two moves land on a stop in one frame', (
+      tester,
+    ) async {
+      final ticks = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'HapticFeedback.vibrate') {
+            ticks.add(call.arguments);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      final values = <int>[];
+      var value = MoodSlider.start;
+      await tester.pumpWidget(
+        gnHarness(
+          StatefulBuilder(
+            builder: (context, setState) => MoodSlider(
+              value: value,
+              onChanged: (v) => setState(() => values.add(value = v)),
+            ),
+          ),
+        ),
+      );
+      final rect = tester.getRect(find.byType(GestureDetector).last);
+      final gesture = await tester.startGesture(rect.center);
+      await gesture.moveBy(const Offset(-24, 0));
+      await tester.pump();
+      // Two moves onto Poor before the slider rebuilds.
+      final poor = rect.left + 20 + (rect.width - 40) / 4;
+      await gesture.moveTo(Offset(poor + 2, rect.center.dy));
+      await gesture.moveTo(Offset(poor - 2, rect.center.dy));
+      await tester.pump();
+      await gesture.up();
+      expect(values, [2]);
+      expect(ticks, ['HapticFeedbackType.selectionClick']);
     });
   });
 
