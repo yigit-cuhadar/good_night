@@ -17,6 +17,7 @@ class NightSetupState extends Equatable {
     this.status = NightSetupStatus.ready,
     this.charging = false,
     this.alarm,
+    this.alarmTooLate = false,
     this.notificationsOff = false,
     this.failure,
   });
@@ -31,6 +32,10 @@ class NightSetupState extends Equatable {
   /// Tonight's alarm; null until loaded.
   final AlarmPlan? alarm;
 
+  /// The alarm is on and due after the night would end itself
+  /// ([ringsInNight]): Start stays off until it is moved or turned off.
+  final bool alarmTooLate;
+
   /// Why the night did not start, when [status] is failed.
   final Failure? failure;
 
@@ -38,12 +43,14 @@ class NightSetupState extends Equatable {
     NightSetupStatus? status,
     bool? charging,
     AlarmPlan? alarm,
+    bool? alarmTooLate,
     bool? notificationsOff,
     Failure? failure,
   }) => NightSetupState(
     status: status ?? this.status,
     charging: charging ?? this.charging,
     alarm: alarm ?? this.alarm,
+    alarmTooLate: alarmTooLate ?? this.alarmTooLate,
     notificationsOff: notificationsOff ?? this.notificationsOff,
     failure: failure,
   );
@@ -53,6 +60,7 @@ class NightSetupState extends Equatable {
     status,
     charging,
     alarm,
+    alarmTooLate,
     notificationsOff,
     failure,
   ];
@@ -66,13 +74,15 @@ class NightSetupCubit extends Cubit<NightSetupState> {
     this._watchCharging,
     this._startNight,
     this._getTargets,
-    this._getAlarmSettings,
-  ) : super(const NightSetupState());
+    this._getAlarmSettings, {
+    this._now = DateTime.now,
+  }) : super(const NightSetupState());
 
   final WatchCharging _watchCharging;
   final StartNight _startNight;
   final GetSleepTargets _getTargets;
   final GetAlarmSettings _getAlarmSettings;
+  final DateTime Function() _now;
   StreamSubscription<bool>? _charging;
 
   void watchCharger() {
@@ -89,11 +99,7 @@ class NightSetupCubit extends Cubit<NightSetupState> {
     final settings =
         (await _getAlarmSettings()).valueOrNull ?? const AlarmSettings();
     if (isClosed) return;
-    emit(
-      state.copyWith(
-        alarm: AlarmPlan(wake: targets.wakeTime, window: settings.window),
-      ),
-    );
+    _setAlarm(AlarmPlan(wake: targets.wakeTime, window: settings.window));
   }
 
   void setAlarmOn(bool on) => _change((a) => a.copyWith(on: on));
@@ -107,12 +113,26 @@ class NightSetupCubit extends Cubit<NightSetupState> {
 
   void _change(AlarmPlan Function(AlarmPlan) change) {
     final alarm = state.alarm;
-    if (alarm != null) emit(state.copyWith(alarm: change(alarm)));
+    if (alarm != null) _setAlarm(change(alarm));
   }
 
+  void _setAlarm(AlarmPlan alarm) {
+    final now = _now();
+    emit(
+      state.copyWith(
+        alarm: alarm,
+        alarmTooLate: alarm.on && !ringsInNight(alarm.at(now), now),
+      ),
+    );
+  }
+
+  /// Refused while the alarm is too late, checked again now: the time may
+  /// have passed today since it was set.
   Future<void> start() async {
     final alarm = state.alarm;
     if (alarm == null || state.status == NightSetupStatus.starting) return;
+    _setAlarm(alarm);
+    if (state.alarmTooLate) return;
     emit(state.copyWith(status: NightSetupStatus.starting));
     final result = await _startNight(alarm);
     if (isClosed) return;

@@ -131,6 +131,7 @@ class _NightSetup extends StatelessWidget {
                           if (alarm != null)
                             AlarmCard(
                               alarm: alarm,
+                              tooLate: state.alarmTooLate,
                               onOn: cubit.setAlarmOn,
                               onWake: cubit.setWake,
                               onWindow: cubit.setWindow,
@@ -140,7 +141,9 @@ class _NightSetup extends StatelessWidget {
                             label: 'Start',
                             fullWidth: true,
                             busy: state.status == NightSetupStatus.starting,
-                            onPressed: alarm == null ? null : cubit.start,
+                            onPressed: alarm == null || state.alarmTooLate
+                                ? null
+                                : cubit.start,
                           ),
                         ],
                       ),

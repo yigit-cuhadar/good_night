@@ -32,7 +32,7 @@ class AlarmInfo extends Equatable {
   final Duration? window;
 
   /// When it first rang; null when it never did (the app was not running
-  /// at its time).
+  /// at its time, or was suspended past it).
   final DateTime? rangAt;
   final int snoozes;
 

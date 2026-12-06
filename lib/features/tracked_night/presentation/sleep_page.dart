@@ -173,7 +173,7 @@ class _SleepState extends State<_Sleep>
                       start: state.startedAt,
                       end: state.endedAt!,
                     )
-                  : _night(context, c, state.alarm, ringing),
+                  : _night(context, c, state, ringing),
             ),
           ),
         ),
@@ -186,9 +186,10 @@ class _SleepState extends State<_Sleep>
   Widget _night(
     BuildContext context,
     GnColors c,
-    AlarmInfo? alarm,
+    SleepState state,
     AlarmInfo? ringing,
   ) {
+    final alarm = state.alarm;
     final cubit = context.read<SleepCubit>();
     final snoozed = ringing?.phase == AlarmPhase.snoozed;
     return LayoutBuilder(
@@ -259,6 +260,7 @@ class _SleepState extends State<_Sleep>
                       ? GnHoldButton(progress: _hold, onComplete: cubit.held)
                       : _RingingPills(
                           alarm: ringing,
+                          canSnooze: state.canSnooze,
                           hold: _hold,
                           onSnooze: cubit.snooze,
                           onStop: cubit.stopAlarm,
@@ -390,17 +392,19 @@ class _RingingLine extends StatelessWidget {
   }
 }
 
-/// The ringing alarm's pills: Snooze (gone at the snooze limit and while
-/// snoozed) over Hold to stop.
+/// The ringing alarm's pills: Snooze (gone when it may not snooze and
+/// while snoozed) over Hold to stop.
 class _RingingPills extends StatelessWidget {
   const _RingingPills({
     required this.alarm,
+    required this.canSnooze,
     required this.hold,
     required this.onSnooze,
     required this.onStop,
   });
 
   final AlarmInfo alarm;
+  final bool canSnooze;
   final AnimationController hold;
   final VoidCallback onSnooze;
   final VoidCallback onStop;
@@ -412,7 +416,7 @@ class _RingingPills extends StatelessWidget {
     return Column(
       spacing: 14,
       children: [
-        if (!snoozed && alarm.canSnooze && snooze != null)
+        if (!snoozed && canSnooze && snooze != null)
           GnButton(
             label: 'Snooze ${snooze.inMinutes} min',
             fullWidth: true,

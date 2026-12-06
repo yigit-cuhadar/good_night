@@ -35,6 +35,37 @@ void main() {
     });
   });
 
+  group('ringsInNight', () {
+    final start = DateTime(2026, 12, 6, 21, 30);
+
+    test('rings at 14 hours, not a minute later', () {
+      expect(ringsInNight(DateTime(2026, 12, 7, 11, 30), start), isTrue);
+      expect(ringsInNight(DateTime(2026, 12, 7, 11, 31), start), isFalse);
+    });
+
+    test("takes a wake time's next occurrence, after midnight", () {
+      bool rings(int wake) =>
+          ringsInNight(AlarmPlan(wake: wake).at(start), start);
+      expect(rings(7 * 60), isTrue);
+      expect(rings(11 * 60 + 30), isTrue);
+      expect(rings(12 * 60), isFalse);
+      // Earlier on the clock than the start: tomorrow evening.
+      expect(rings(21 * 60), isFalse);
+    });
+
+    test('a snooze ending past the 14 hours does not ring', () {
+      final ringing = DateTime(2026, 12, 7, 11, 22);
+      expect(
+        ringsInNight(ringing.add(const Duration(minutes: 5)), start),
+        isTrue,
+      );
+      expect(
+        ringsInNight(ringing.add(const Duration(minutes: 10)), start),
+        isFalse,
+      );
+    });
+  });
+
   group('SetNightAlarm', () {
     late _MockAlarm alarm;
     late _MockSettings settings;

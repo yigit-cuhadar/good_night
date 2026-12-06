@@ -1,5 +1,15 @@
 import 'package:forge_core/forge_core.dart';
 
+/// Night capture ends itself this long after Start
+/// (`forge_night_capture`), so a ring due later never sounds: no such
+/// alarm is set and no such snooze offered (the owner's call, 2026-12-07).
+const longestNight = Duration(hours: 14);
+
+/// Whether a ring at [at] comes before the night started at [start] ends
+/// itself.
+bool ringsInNight(DateTime at, DateTime start) =>
+    !at.isAfter(start.add(longestNight));
+
 /// Tonight's alarm as Night setup holds it: the latest wake on the local
 /// clock, the smart window before it, and whether it is on at all. Off
 /// keeps the time.
