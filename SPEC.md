@@ -174,7 +174,7 @@ and are in v1: 20 follows 9, and 21 follows 20 and 14.
   components, the mascot with its states and the living scene are in
   Widgetbook and run smoothly on the owner's iPhone; Tonight shows the
   mascot in its scene.
-- [ ] 4. Night capture on iOS — a debug screen — a night started on the
+- [x] 4. Night capture on iOS — a debug screen — a night started on the
   owner's iPhone survives eight hours locked, writes its log every minute,
   and the log can be exported.
 - [ ] 5. Sleep analysis — none — an exported night log yields stages,
