@@ -18,7 +18,12 @@ class _WatchMonth extends Mock implements WatchMonth {}
 class _DeleteNight extends Mock implements DeleteNight {}
 
 /// A manual night on [day] of [score] and [minutes] asleep.
-Night _night(DateTime day, {int score = 70, int minutes = 480}) {
+Night _night(
+  DateTime day, {
+  int score = 70,
+  int minutes = 480,
+  bool interrupted = false,
+}) {
   final base = manualNight(day);
   return Night(
     day: base.day,
@@ -38,6 +43,7 @@ Night _night(DateTime day, {int score = 70, int minutes = 480}) {
       regularity: 15,
     ),
     scoreVersion: base.scoreVersion,
+    interrupted: interrupted,
     updatedAt: base.updatedAt,
   );
 }
@@ -76,6 +82,18 @@ void main() {
     );
     expect(month.averageScore, 79); // (91 + 77 + 70) / 3 = 79.3
     expect(month.averageLength, const Duration(minutes: 468)); // 468.3
+  });
+
+  test('an unscored night is left out of the average score', () {
+    final cut = _night(DateTime.utc(2026, 12, 3), score: 20, interrupted: true);
+    expect(
+      JournalMonth(year: 2026, month: 12, nights: [dec12, cut]).averageScore,
+      91,
+    );
+    expect(
+      JournalMonth(year: 2026, month: 12, nights: [cut]).averageScore,
+      isNull,
+    );
   });
 
   blocTest<JournalCubit, JournalState>(

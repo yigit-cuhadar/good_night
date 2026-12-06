@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/widgets.dart';
@@ -85,9 +87,10 @@ class _Body extends StatelessWidget {
             if (i > 0) const SizedBox(height: 14),
             GnSectionLabel(
               gnFormatMonth(month.year, month.month),
-              note:
-                  'Avg ${month.averageScore} · '
-                  '${gnFormatDuration(month.averageLength)}',
+              note: [
+                if (month.averageScore case final score?) 'Avg $score',
+                gnFormatDuration(month.averageLength),
+              ].join(' · '),
             ),
             const SizedBox(height: 10),
             GnListCard(
@@ -98,6 +101,7 @@ class _Body extends StatelessWidget {
                     night: night,
                     onEdit: () => showManualNightSheet(context, night: night),
                     onDelete: () => _delete(context, night),
+                    onOpen: () => context.push(Routes.report(night.day)),
                   ),
               ],
             ),

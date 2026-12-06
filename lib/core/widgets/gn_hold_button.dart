@@ -1,0 +1,113 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../design/design.dart';
+
+/// The Hold form of the button, which ends the night in Sleep mode: a dim
+/// pill on the sleep ground. Holding runs [progress] forward and fills the
+/// pill with soft amber from the left, reading "Keep holding…"; letting go
+/// early runs it back. Full, it reads "Good morning" and calls
+/// [onComplete]. A tap alone does nothing. [progress] belongs to the
+/// caller, who may drive more from it (the scene) and sets its duration.
+class GnHoldButton extends StatefulWidget {
+  const GnHoldButton({
+    super.key,
+    required this.progress,
+    required this.onComplete,
+    this.label = 'Hold to end night',
+  });
+
+  /// About two seconds long.
+  final AnimationController progress;
+  final VoidCallback onComplete;
+  final String label;
+
+  @override
+  State<GnHoldButton> createState() => _GnHoldButtonState();
+}
+
+class _GnHoldButtonState extends State<GnHoldButton> {
+  @override
+  void initState() {
+    super.initState();
+    widget.progress.addStatusListener(_onStatus);
+  }
+
+  @override
+  void didUpdateWidget(GnHoldButton old) {
+    super.didUpdateWidget(old);
+    if (old.progress == widget.progress) return;
+    old.progress.removeStatusListener(_onStatus);
+    widget.progress.addStatusListener(_onStatus);
+  }
+
+  @override
+  void dispose() {
+    widget.progress.removeStatusListener(_onStatus);
+    super.dispose();
+  }
+
+  void _onStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed) widget.onComplete();
+  }
+
+  void _press() {
+    if (!widget.progress.isCompleted) widget.progress.forward();
+  }
+
+  void _release() {
+    if (!widget.progress.isCompleted) widget.progress.reverse();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    return Semantics(
+      button: true,
+      label: widget.label,
+      hint: 'Hold to end',
+      onLongPress: () => widget.progress.value = 1,
+      excludeSemantics: true,
+      child: Listener(
+        onPointerDown: (_) => _press(),
+        onPointerUp: (_) => _release(),
+        onPointerCancel: (_) => _release(),
+        child: AnimatedBuilder(
+          animation: widget.progress,
+          builder: (context, _) {
+            final value = widget.progress.value;
+            final held = value > 0;
+            final fill = c.accent.withValues(alpha: .45);
+            final label = widget.progress.isCompleted
+                ? 'Good morning'
+                : held
+                ? 'Keep holding…'
+                : widget.label;
+            return Container(
+              height: 54,
+              width: double.infinity,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: held ? c.accent : c.inkMuted.withValues(alpha: .18),
+                ),
+                gradient: LinearGradient(
+                  colors: [fill, fill, _dim, _dim],
+                  stops: [0, value, value, 1],
+                ),
+              ),
+              child: Text(
+                label,
+                style: GnType.button.copyWith(
+                  color: held ? c.ink : c.inkMuted.withValues(alpha: .55),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  static const _dim = Color(0x0AFFFFFF);
+}

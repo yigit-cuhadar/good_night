@@ -26,9 +26,15 @@ Updated 2026-12-06. Keep this block and Open true with every change.
 - **Next**:
   1. Feature 5: tune `forge_sleep` on five exported, noted nights
      (Feature notes › Sleep analysis).
-  2. Feature 7, the tracked night, is coded on top of 4, 5 and 6
-     (`feat/tracked-night-code`); its PR follows this one.
-  3. Onboarding, sounds and trial are picked and in the studio
+  2. Feature 7, the tracked night, is done but for one check: Night
+     setup, Sleep mode, the short-night dialog, check-in, replay and the
+     report run on the simulator, and the owner tracked a full night
+     with it on the iPhone. Left: an interrupted night's report (Open ›
+     An agent can do now).
+  3. Feature 8, the alarm, on `feat/alarm-app` and `feat/in-app-alarm`
+     (Feature notes › Alarm); feature 9, sound events, on
+     `feat/sound-events-code`. Their PRs follow this one.
+  4. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
@@ -242,6 +248,9 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
+- Feature 7's last check, on the simulator: a night whose app is killed
+  while it runs is recovered at the next launch and reported as
+  interrupted, with no score.
 - Verify what is marked research before relying on it (Feature notes).
 
 ### Waits on the owner
@@ -313,7 +322,8 @@ SQLite on the device, the source of truth:
   the stage timeline, score with its parts and `scoreVersion`, alarm (set
   time, window, rang at, snoozes), check-in mood (1-5), note, factor tags,
   sound summary (snoring minutes, coughs, talking, mean noise), flags
-  (edited, interrupted, low signal), `updatedAt`, `deleted`.
+  (edited, interrupted, low signal; report seen, device only),
+  `updatedAt`, `deleted`.
 - `night_epochs`: per night, 30-second epochs of activity and sound level.
   Device only.
 - `sound_events`: per night, time, kind (snoring, cough, speech, noise),
@@ -457,6 +467,8 @@ become test fixtures.
   at 15 minutes, zero at 120). A manual night scores on duration and
   regularity alone, rescaled, and is marked partial. `scoreVersion` lets
   stored scores be recomputed.
+- A score's word: Poor under 60, Fair 60-79, Good 80-89, Great 90 and
+  over; a partial score says Partial.
 - Sleep debt is the last 14 days' shortfall against the goal, never below
   zero. Regularity in Insights is the spread of bed and wake times.
 - Smart wake is a pure function over the live epochs: inside the window,
@@ -479,7 +491,8 @@ become test fixtures.
   day moves it there if that day is free. Deleting asks once, in a
   dialog, and cannot be undone.
 - A Journal month's averages are its nights' mean score and mean time
-  asleep, rounded.
+  asleep, rounded; nights without a score are left out of the score's.
+  A tracked night's row opens its report.
 
 ### Tracked night
 
@@ -506,6 +519,26 @@ become test fixtures.
   mode's scene; letting go early rolls it back. Check-in opens at once
   on the dawn scene; the analysis finishes behind it.
 - The charger is asked for, never required.
+- A kept session under 20 minutes shows its times only, with no score.
+- Only a night the app was killed in is interrupted: no score, and the
+  report says where it stopped. At launch such a night is recovered,
+  analysed and kept like any other.
+- At launch, an ended log started in the last three days whose night
+  is not stored (no phone night of its day with its start) is analysed
+  and kept by the rule below, so a kill between stopping and saving, or
+  a failed save, loses nothing. If ending fails, check-in offers the way
+  back to Tonight and the night is finished at the next launch. A night paused by an interruption
+  but ended normally is reported and scored as usual; the pause is a gap
+  in its stages.
+- A tracked night replaces a manual night of its day. If the day already
+  has a tracked or Health night, the new one still goes through check-in
+  and report but is not kept.
+- Tonight shows last night's card as soon as today's night has ended
+  (even before the wake target) until 18:00; otherwise the evening
+  card. Before an hour ahead of the wake target, the evening card's last
+  night is yesterday's. Its
+  button reads Check in until the night is checked in, then See my
+  night; tapping the card opens the report.
 
 ### Alarm
 

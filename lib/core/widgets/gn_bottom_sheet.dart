@@ -6,8 +6,8 @@ import '../design/design.dart';
 import 'gn_button.dart';
 import 'gn_icon_button.dart';
 
-/// The face of a bottom sheet: grabber, title with an optional line, an
-/// optional close button, [child] and one full-width action, disabled while
+/// The face of a bottom sheet: grabber, an optional [art] (Puff) beside the
+/// title with an optional line, an optional close button, [child] and one full-width action, disabled while
 /// [onAction] is null, with an optional [secondaryAction] (a red text
 /// [GnButton]) under it. [showGnSheet] raises it over the scrim.
 class GnBottomSheet extends StatelessWidget {
@@ -20,6 +20,7 @@ class GnBottomSheet extends StatelessWidget {
     this.message,
     this.onClose,
     this.secondaryAction,
+    this.art,
   });
 
   final String title;
@@ -31,6 +32,7 @@ class GnBottomSheet extends StatelessWidget {
   /// Shows the close button when set.
   final VoidCallback? onClose;
   final Widget? secondaryAction;
+  final Widget? art;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +67,7 @@ class GnBottomSheet extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (art != null) ...[art!, const SizedBox(width: 12)],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

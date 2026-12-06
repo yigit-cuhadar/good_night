@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:good_night/core/mascot/puff.dart';
 import 'package:good_night/core/design/design.dart';
 import 'package:good_night/core/widgets/widgets.dart';
 import 'package:widgetbook/widgetbook.dart';
@@ -75,6 +76,20 @@ Widget bottomSheetDisabled(BuildContext context) => _over(
       kind: GnButtonKind.textDanger,
       onPressed: () {},
     ),
+    child: _content(context),
+  ),
+);
+
+@widgetbook.UseCase(name: 'With Puff · How we measure', type: GnBottomSheet)
+Widget bottomSheetArt(BuildContext context) => _over(
+  context,
+  GnBottomSheet(
+    art: const Puff(state: PuffState.idle, size: 56),
+    title: 'How we measure',
+    message: 'Phone stages are estimates.',
+    actionLabel: 'Got it',
+    onAction: () {},
+    onClose: () {},
     child: _content(context),
   ),
 );

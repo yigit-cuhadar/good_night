@@ -3,6 +3,22 @@ import 'package:forge_sleep/forge_sleep.dart';
 
 enum NightSource { phone, health, merged, manual }
 
+/// What a score means, in four bands: poor under 60, fair from 60, good
+/// from 80, great from 90.
+enum ScoreBand {
+  poor,
+  fair,
+  good,
+  great;
+
+  static ScoreBand of(int score) => switch (score) {
+    >= 90 => great,
+    >= 80 => good,
+    >= 60 => fair,
+    _ => poor,
+  };
+}
+
 /// A month that holds at least one night.
 typedef NightMonth = ({int year, int month});
 
@@ -30,8 +46,15 @@ class Night extends Equatable {
     this.edited = false,
     this.interrupted = false,
     this.lowSignal = false,
+    this.mood,
+    this.note,
+    this.reportSeen = false,
     required this.updatedAt,
   });
+
+  /// A phone night shorter than this is too short to measure: it keeps its
+  /// times and has no score.
+  static const shortest = Duration(minutes: 20);
 
   /// The local date of the final wake, as a UTC midnight. One night a day.
   final DateTime day;
@@ -62,12 +85,75 @@ class Night extends Equatable {
   final bool edited;
   final bool interrupted;
   final bool lowSignal;
+
+  /// The morning check-in: how the night felt, 1 (awful) to 5 (great), and
+  /// a note; null until checked in.
+  final int? mood;
+  final String? note;
+
+  /// The report was opened once, so it no longer replays the night.
+  final bool reportSeen;
   final DateTime updatedAt;
+
+  /// Whether the night shows its score: not when the app was killed during
+  /// it (its wake time is unknown) nor when a phone night was too short.
+  bool get scored => !interrupted && !short;
+
+  /// A phone night under [shortest]: kept only by its times.
+  bool get short =>
+      source == NightSource.phone && end.difference(start) < shortest;
 
   /// [start] and [end] on the local clock, as UTC values whose fields are
   /// the wall-clock time.
   DateTime get localStart => start.add(startOffset);
   DateTime get localEnd => end.add(endOffset);
+
+  /// This night with the morning check-in; an empty [note] is none.
+  Night withCheckIn({
+    required int mood,
+    required String? note,
+    required DateTime updatedAt,
+  }) => _copy(
+    mood: mood,
+    note: note == null || note.trim().isEmpty ? null : note.trim(),
+    reportSeen: reportSeen,
+    updatedAt: updatedAt,
+  );
+
+  Night withReportSeen() =>
+      _copy(mood: mood, note: note, reportSeen: true, updatedAt: updatedAt);
+
+  Night _copy({
+    required int? mood,
+    required String? note,
+    required bool reportSeen,
+    required DateTime updatedAt,
+  }) => Night(
+    day: day,
+    start: start,
+    startOffset: startOffset,
+    end: end,
+    endOffset: endOffset,
+    source: source,
+    minutesAsleep: minutesAsleep,
+    minutesAwakeAfterOnset: minutesAwakeAfterOnset,
+    latencyMinutes: latencyMinutes,
+    awakenings: awakenings,
+    efficiency: efficiency,
+    awakeMinutes: awakeMinutes,
+    lightMinutes: lightMinutes,
+    deepMinutes: deepMinutes,
+    timeline: timeline,
+    score: score,
+    scoreVersion: scoreVersion,
+    edited: edited,
+    interrupted: interrupted,
+    lowSignal: lowSignal,
+    mood: mood,
+    note: note,
+    reportSeen: reportSeen,
+    updatedAt: updatedAt,
+  );
 
   @override
   List<Object?> get props => [
@@ -91,6 +177,9 @@ class Night extends Equatable {
     edited,
     interrupted,
     lowSignal,
+    mood,
+    note,
+    reportSeen,
     updatedAt,
   ];
 }

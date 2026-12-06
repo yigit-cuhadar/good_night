@@ -1,24 +1,41 @@
 import 'dart:async';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:forge_core/forge_core.dart';
+import 'package:forge_sleep/forge_sleep.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
+import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../night/domain/night.dart';
+import '../../tracked_night/presentation/night_figures.dart';
+import 'tonight_cubit.dart';
 import 'tonight_moment.dart';
 
-/// The Tonight tab: the scene and Puff for the time of day. Until the night
-/// can be tracked (feature 7) its body is the empty state.
-class TonightPage extends StatefulWidget {
+/// The Tonight tab: the scene and Puff for the time of day over tonight's
+/// plan and Start sleep, or, in the morning, last night's card.
+class TonightPage extends StatelessWidget {
   const TonightPage({super.key});
 
   @override
-  State<TonightPage> createState() => _TonightPageState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TonightCubit(sl(), sl())..start(),
+    child: const _Tonight(),
+  );
 }
 
-class _TonightPageState extends State<TonightPage> {
-  late TonightMoment _moment = TonightMoment.at(DateTime.now());
+class _Tonight extends StatefulWidget {
+  const _Tonight();
+
+  @override
+  State<_Tonight> createState() => _TonightState();
+}
+
+class _TonightState extends State<_Tonight> {
+  var _now = DateTime.now();
   Timer? _timer;
 
   @override
@@ -28,9 +45,11 @@ class _TonightPageState extends State<TonightPage> {
   }
 
   void _scheduleNextMinute() {
-    final now = DateTime.now();
-    _timer = Timer(Duration(seconds: 60 - now.second), () {
-      setState(() => _moment = TonightMoment.at(DateTime.now()));
+    _timer = Timer(Duration(seconds: 60 - _now.second), () {
+      final day = _now.day;
+      setState(() => _now = DateTime.now());
+      // A new day follows a new pair of days.
+      if (_now.day != day) context.read<TonightCubit>().start();
       _scheduleNextMinute();
     });
   }
@@ -43,35 +62,189 @@ class _TonightPageState extends State<TonightPage> {
 
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<TonightCubit>().state;
+    final moment = TonightMoment.at(_now);
+    final last = lastNight(_now, state.targets, state.nights);
+    final morning = last != null && showsLastNight(_now, state.nights);
     return Column(
       children: [
         SceneHeader.home(
-          phase: _moment.phase,
-          eyebrow: _moment.weekday,
-          title: _moment.greeting,
-          puff: _moment.puff,
+          phase: moment.phase,
+          eyebrow: moment.weekday,
+          title: moment.greeting,
+          puff: morning ? last.puff : moment.puff,
+          height: morning ? 318 : 392,
           onSettings: () => context.push(Routes.settings),
         ),
         // Scrolls when large text leaves too little room under the scene.
         Expanded(
-          child: LayoutBuilder(
-            builder: (context, box) => SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: box.maxHeight),
-                child: const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(GnSpace.md),
-                    child: GnStatusView.empty(
-                      title: 'No nights yet',
-                      message: 'Start tonight and the first report is here in the morning.',
-                    ),
-                  ),
-                ),
-              ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              GnSpace.gutter,
+              GnSpace.md,
+              GnSpace.gutter,
+              GnSpace.md,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: morning
+                  ? [
+                      _LastNightCard(night: last),
+                      GnButton(
+                        label: last.mood == null ? 'Check in' : 'See my night',
+                        fullWidth: true,
+                        onPressed: () => context.push(
+                          last.mood == null
+                              ? Routes.checkIn(last.day)
+                              : Routes.report(last.day),
+                        ),
+                      ),
+                    ]
+                  : [
+                      _TonightCard(targets: state.targets, lastNight: last),
+                      GnButton(
+                        label: 'Start sleep',
+                        fullWidth: true,
+                        onPressed: () => context.push(Routes.nightSetup),
+                      ),
+                    ],
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Tonight's plan: bed and wake, and last night's score beside the title.
+class _TonightCard extends StatelessWidget {
+  const _TonightCard({required this.targets, required this.lastNight});
+
+  final SleepTargets targets;
+  final Night? lastNight;
+
+  @override
+  Widget build(BuildContext context) {
+    final last = lastNight;
+    TimeOfDay clock(int minute) =>
+        TimeOfDay(hour: minute ~/ 60, minute: minute % 60);
+    return GnCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Tonight',
+                  style: GnType.title.copyWith(color: context.gn.ink),
+                ),
+              ),
+              if (last != null && last.scored)
+                GnChip.status('Last night ${last.score.total}'),
+            ],
+          ),
+          GnNightTimes(
+            bed: clock(targets.bedTime),
+            wake: clock(targets.wakeTime),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Last night at a glance: score, time asleep, time to fall asleep and the
+/// stages; a tap opens its report.
+class _LastNightCard extends StatelessWidget {
+  const _LastNightCard({required this.night});
+
+  final Night night;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    Widget fact(String value, String label) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: GnType.title.copyWith(
+            fontSize: 17,
+            height: 21 / 17,
+            color: c.ink,
+          ),
+        ),
+        Text(
+          label,
+          style: GnType.label.copyWith(
+            fontWeight: FontWeight.w400,
+            color: c.inkMuted,
+          ),
+        ),
+      ],
+    );
+    final asleep = gnFormatDuration(Duration(minutes: night.minutesAsleep));
+    final latency = night.latencyMinutes;
+    return GnTappable(
+      onTap: () => context.push(Routes.report(night.day)),
+      child: GnCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Last night',
+                    style: GnType.title.copyWith(color: c.ink),
+                  ),
+                ),
+                Text(
+                  '${formatClock(context, night.localStart)} – '
+                  '${formatClock(context, night.localEnd)}',
+                  style: GnType.bodySm.copyWith(color: c.inkMuted),
+                ),
+              ],
+            ),
+            Row(
+              spacing: 16,
+              children: [
+                night.ring(GnScoreRingSize.card),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 7,
+                    children: [
+                      fact(asleep, night.hasStages ? 'asleep' : 'in bed'),
+                      if (latency != null)
+                        fact(
+                          gnFormatDuration(Duration(minutes: latency)),
+                          'to fall asleep',
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (night.hasStages) ...[
+              GnStageChart(
+                segments: night.segments,
+                start: clockOf(night.localStart),
+                compact: true,
+              ),
+              if (night.source == NightSource.phone)
+                Text(
+                  'Estimated from the phone',
+                  style: GnType.bodySm.copyWith(color: c.inkMuted),
+                ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

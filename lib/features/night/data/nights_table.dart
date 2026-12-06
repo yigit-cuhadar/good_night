@@ -36,6 +36,13 @@ class Nights extends Table {
   BoolColumn get edited => boolean()();
   BoolColumn get interrupted => boolean()();
   BoolColumn get lowSignal => boolean()();
+
+  /// The check-in: 1-5 and a note.
+  IntColumn get mood => integer().nullable()();
+  TextColumn get note => text().nullable()();
+
+  /// Device only: the report replayed its night once.
+  BoolColumn get reportSeen => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime()();
   BoolColumn get deleted => boolean().withDefault(const Constant(false))();
 

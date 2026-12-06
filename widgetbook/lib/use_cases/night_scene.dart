@@ -29,3 +29,22 @@ Widget sceneSwitch(BuildContext context) => _scene(
     labelBuilder: (phase) => phase.name,
   ),
 );
+
+@widgetbook.UseCase(name: 'Sleep mode · held', type: NightScene)
+Widget sceneRise(BuildContext context) => ClipRRect(
+  borderRadius: BorderRadius.circular(22),
+  child: SizedBox(
+    width: 300,
+    height: 520,
+    child: NightScene.rise(
+      rise: AlwaysStoppedAnimation(
+        context.knobs.double.slider(
+          label: 'Held',
+          initialValue: .33,
+          min: 0,
+          max: 1,
+        ),
+      ),
+    ),
+  ),
+);

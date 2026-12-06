@@ -3,31 +3,31 @@ import 'package:material_ui/material_ui.dart';
 import '../design/design.dart';
 import 'gn_time_format.dart';
 
-/// Bed and wake times split by a hairline; under Wake the smart window when
-/// it is on. Each time is tappable (the caller opens its wheel).
+/// Bed and wake times split by a hairline, with an optional line under
+/// Wake (the smart window, or the time in bed). A time with a tap callback
+/// is tappable (the caller opens its wheel).
 class GnNightTimes extends StatelessWidget {
   const GnNightTimes({
     super.key,
     required this.bed,
     required this.wake,
-    required this.onBedTap,
-    required this.onWakeTap,
-    this.smartWakeFrom,
+    this.onBedTap,
+    this.onWakeTap,
+    this.wakeNote,
   });
 
   final TimeOfDay bed;
   final TimeOfDay wake;
-  final VoidCallback onBedTap;
-  final VoidCallback onWakeTap;
+  final VoidCallback? onBedTap;
+  final VoidCallback? onWakeTap;
 
-  /// The start of the smart wake window; null when it is off.
-  final TimeOfDay? smartWakeFrom;
+  /// Under Wake, such as "Smart, from 06:30".
+  final String? wakeNote;
 
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
     final use24h = gnUse24h(context);
-    final smart = smartWakeFrom;
     return Row(
       children: [
         Expanded(
@@ -49,9 +49,7 @@ class GnNightTimes extends StatelessWidget {
             icon: GnIcons.alarm,
             name: 'Wake',
             time: gnFormatTime(wake, use24h: use24h),
-            note: smart == null
-                ? null
-                : 'Smart, from ${gnFormatTime(smart, use24h: use24h)}',
+            note: wakeNote,
             onTap: onWakeTap,
           ),
         ),
@@ -73,13 +71,13 @@ class _Time extends StatelessWidget {
   final String name;
   final String time;
   final String? note;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
     return Semantics(
-      button: true,
+      button: onTap != null,
       label: '$name $time${note == null ? '' : ', $note'}',
       excludeSemantics: true,
       onTap: onTap,

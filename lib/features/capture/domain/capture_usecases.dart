@@ -84,12 +84,3 @@ class ExportNightLog implements UseCase<void, NightLogFile> {
   @override
   Future<Result<void>> call(NightLogFile params) => _repository.export(params);
 }
-
-class RecoverNights implements UseCase<List<String>, NoParams> {
-  const RecoverNights(this._repository);
-  final NightCaptureRepository _repository;
-
-  @override
-  Future<Result<List<String>>> call([NoParams params = const NoParams()]) =>
-      _repository.recover();
-}

@@ -68,7 +68,7 @@
 		</dict>
 	</dict>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>GoodNight listens through the night for snoring and other sounds. The audio is analysed on your phone and never leaves it.</string>
+	<string>GoodNight listens through the night for snoring and other sounds.</string>
 	<!-- The night's recording keeps the app alive while the phone is locked. -->
 	<key>UIBackgroundModes</key>
 	<array>

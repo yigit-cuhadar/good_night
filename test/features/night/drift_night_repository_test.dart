@@ -58,6 +58,9 @@ void main() {
       ),
       scoreVersion: 1,
       interrupted: true,
+      mood: 4,
+      note: 'Coffee late',
+      reportSeen: true,
       updatedAt: DateTime.utc(2026, 12, 4, 6, 0, 0, 123),
     );
     expect((await repository.save(tracked)).isOk, isTrue);
@@ -67,6 +70,19 @@ void main() {
     expect(
       read.valueOrNull!.localEnd,
       DateTime.utc(2026, 12, 4, 7, 15, 30, 250),
+    );
+  });
+
+  test('watchSince gives the nights from a day on, newest first', () async {
+    for (final day in [3, 4, 5]) {
+      await repository.save(manualNight(DateTime.utc(2026, 12, day)));
+    }
+    await repository.delete(DateTime.utc(2026, 12, 5));
+    expect(
+      (await repository.watchSince(DateTime.utc(2026, 12, 4)).first).map(
+        (n) => n.day,
+      ),
+      [DateTime.utc(2026, 12, 4)],
     );
   });
 

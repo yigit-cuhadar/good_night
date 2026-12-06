@@ -43,3 +43,15 @@ Widget stageChartCompact(BuildContext context) => frame(
     compact: true,
   ),
 );
+
+@widgetbook.UseCase(name: 'With a pause', type: GnStageChart)
+Widget stageChartPause(BuildContext context) => frame(
+  GnStageChart(
+    segments: [
+      ..._segments.take(5),
+      const SleepSegment(null, Duration(minutes: 30)),
+      ..._segments.skip(5),
+    ],
+    start: const TimeOfDay(hour: 23, minute: 10),
+  ),
+);

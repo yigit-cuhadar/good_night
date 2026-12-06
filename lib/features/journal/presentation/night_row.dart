@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
+import '../../tracked_night/presentation/night_figures.dart';
 
 /// A night's row in the Journal: its score, day, times and length. A manual
 /// night carries the Manual chip, opens its Edit sheet ([onEdit]) and swipes
@@ -15,11 +15,15 @@ class NightRow extends StatelessWidget implements GnFullWidthRow {
     required this.night,
     required this.onEdit,
     required this.onDelete,
+    required this.onOpen,
   });
 
   final Night night;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+
+  /// Opens a measured night's report.
+  final VoidCallback onOpen;
 
   /// A manual night's row is a [GnSwipeAction], which reaches the card's
   /// edges.
@@ -31,7 +35,7 @@ class NightRow extends StatelessWidget implements GnFullWidthRow {
     final manual = night.source == NightSource.manual;
     final row = GnListRow(
       leading: GnScoreRing(
-        score: night.score.total,
+        score: night.scored ? night.score.total : null,
         size: GnScoreRingSize.small,
       ),
       title: gnFormatDay(night.day),
@@ -39,11 +43,10 @@ class NightRow extends StatelessWidget implements GnFullWidthRow {
       subtitle: nightTimes(context, night),
       value: gnFormatDuration(Duration(minutes: night.minutesAsleep)),
       valueNote: switch (night.source) {
-        NightSource.health || NightSource.merged => _healthSource,
+        NightSource.health || NightSource.merged => healthSourceName,
         NightSource.phone || NightSource.manual => null,
       },
-      // A tracked night's tap opens its Night report (feature 7).
-      onTap: manual ? onEdit : null,
+      onTap: manual ? onEdit : onOpen,
     );
     if (!manual) return row;
     return GnSwipeAction(
@@ -53,11 +56,6 @@ class NightRow extends StatelessWidget implements GnFullWidthRow {
       child: row,
     );
   }
-
-  static String get _healthSource => switch (defaultTargetPlatform) {
-    TargetPlatform.iOS || TargetPlatform.macOS => 'Apple Health',
-    _ => 'Health Connect',
-  };
 }
 
 /// "23:30 – 06:40" on the phone's clock.

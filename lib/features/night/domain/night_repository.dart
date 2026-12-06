@@ -11,6 +11,9 @@ abstract interface class NightRepository {
   /// The months that hold a night, newest first.
   Stream<List<NightMonth>> watchMonthsWithNights();
 
+  /// The nights from [day] on, newest first.
+  Stream<List<Night>> watchSince(DateTime day);
+
   /// [NotFoundFailure] when [day] has no night.
   Future<Result<Night>> get(DateTime day);
 

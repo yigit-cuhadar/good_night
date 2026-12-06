@@ -1,4 +1,5 @@
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_sleep/forge_sleep.dart';
 
 import 'capture_entities.dart';
 
@@ -22,6 +23,12 @@ abstract interface class NightCaptureRepository {
 
   /// Ends the logs a killed app left open; their paths.
   Future<Result<List<String>>> recover();
+
+  /// Reads the night log at [path].
+  Future<Result<NightLog>> readLog(String path);
+
+  /// Deletes the night log at [path] and its sound files.
+  Future<Result<void>> deleteLog(String path);
 
   /// Opens the share sheet with the log file alone.
   Future<Result<void>> export(NightLogFile log);
