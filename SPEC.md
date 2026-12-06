@@ -5,7 +5,7 @@ Open, then only the sections they point to.
 
 ## Now
 
-Updated 2026-12-05. Keep this block and Open true with every change.
+Updated 2026-12-06. Keep this block and Open true with every change.
 
 - **State**: features 1 to 3 are done: the owner picked Night Garden
   with Puff the cloud sheep and approved the studio. Both
@@ -16,28 +16,30 @@ Updated 2026-12-05. Keep this block and Open true with every change.
   their own accounts. Deleting an Apple account, which revokes Sign in
   with Apple, is not checked yet (Open › Waits on the owner).
   Feature 3's design system and four-tab shell run on the simulator and
-  smoothly on the owner's iPhone. Feature 4's capture runs on the
-  owner's iPhone on short locked runs: epochs, sound segments and their
-  morning classification; the eight-hour night is not checked yet.
+  smoothly on the owner's iPhone. Feature 4's capture ran a full night
+  on the owner's iPhone (2026-12-06, seven and a half hours, locked on
+  the bed): epochs, sound segments and their morning classification.
   Feature 5's `forge_sleep` is merged; its constants wait for the
   owner's noted nights. Feature 6 is done: nights persist on the device
   and the Journal lists them by month; a manual night is added, edited
   and deleted (by swipe or from its sheet) on the simulator.
 - **Next**:
-  1. Feature 4: the owner's overnight check with the debug screen; then
-     tag the forge with `forge_night_capture`, repin the app and open its
-     PR (Feature notes › Night capture).
-  2. Feature 5: tune `forge_sleep` on five exported, noted nights
+  1. Feature 5: tune `forge_sleep` on five exported, noted nights
      (Feature notes › Sleep analysis).
-  3. Feature 7, the tracked night, is coded on top of 4's capture
-     (`feat/tracked-night-code`): its screens wait for a device check
-     against the studio, then its PR follows feature 4's.
+  2. Feature 7, the tracked night, is done but for one check: Night
+     setup, Sleep mode, the short-night dialog, check-in, replay and the
+     report run on the simulator, and the owner tracked a full night
+     with it on the iPhone. Left: an interrupted night's report (Open ›
+     An agent can do now).
+  3. Feature 8, the alarm, on `feat/alarm-app` and `feat/in-app-alarm`
+     (Feature notes › Alarm); feature 9, sound events, on
+     `feat/sound-events-code`. Their PRs follow this one.
   4. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
-- **Waits on the owner**: the overnight check, recorded nights, a legal
-  review of mandatory consent, deleting an Apple account (feature 1), the
-  design picks of later batches, an Android test phone and an ElevenLabs
-  plan (Open › Waits on the owner).
+- **Waits on the owner**: recorded nights, a legal review of mandatory
+  consent, deleting an Apple account (feature 1), the design picks of
+  later batches, an Android test phone and an ElevenLabs plan (Open ›
+  Waits on the owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
   outside).
 
@@ -83,8 +85,10 @@ wake in a light phase, check in and read the report.
   goes to a training store in `europe-west1` (feature 21): its sound
   segments, epochs, events, the user's labels and, for a wearable night,
   the health store's stages and vitals, the ground truth for the phone's
-  estimates. Nothing else leaves the device; clips and night logs are
-  excluded from the device's own cloud backup.
+  estimates. The clips the user keeps are backed up with their events to
+  the user's own Cloud Storage while `backup` is on, so a new phone gets
+  them back (owner's call). Nothing else leaves the device; clips and
+  night logs are excluded from the device's own cloud backup.
 - Consent: health data is a special category under KVKK and GDPR. The
   owner chose one mandatory consent in onboarding that covers measurement,
   import and the training store; without it the app cannot be used. The
@@ -176,7 +180,7 @@ and are in v1: 20 follows 9, and 21 follows 20 and 14.
   components, the mascot with its states and the living scene are in
   Widgetbook and run smoothly on the owner's iPhone; Tonight shows the
   mascot in its scene.
-- [ ] 4. Night capture on iOS — a debug screen — a night started on the
+- [x] 4. Night capture on iOS — a debug screen — a night started on the
   owner's iPhone survives eight hours locked, writes its log every minute,
   and the log can be exported.
 - [ ] 5. Sleep analysis — none — an exported night log yields stages,
@@ -244,9 +248,9 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Feature 4's review fixes and, after the owner's overnight check, its
-  forge tag and app PR. The simulator runs capture without an
-  accelerometer, so a real night is checked on the owner's iPhone.
+- Feature 7's last check, on the simulator: a night whose app is killed
+  while it runs is recovered at the next launch and reported as
+  interrupted, with no score.
 - Verify what is marked research before relying on it (Feature notes).
 
 ### Waits on the owner
@@ -257,15 +261,12 @@ writing to the health store, older OS versions.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
 - The design picks of each later batch.
-- The overnight check (feature 4): a night started from Settings › Night
-  capture (debug) with the phone locked on the bed, stopped in the
-  morning; an agent pulls the log and its segments from the phone.
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
 - A legal review of the mandatory consent, the bundled analytics and the
-  training store by a KVKK lawyer, before release (Decisions, the consent
-  entry).
+  training store, including a deleted clip's training copy, by a KVKK
+  lawyer, before release (Decisions, the consent entry).
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi (feature 18).
 - A paid ElevenLabs plan and its key, `tools/secret.sh set
