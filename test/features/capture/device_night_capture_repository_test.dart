@@ -85,6 +85,41 @@ void main() {
     verifyNoMoreInteractions(capture);
   });
 
+  group('a hold left behind does not carry into the next session', () {
+    const clip = #clip;
+    const alarm = #alarm;
+
+    setUp(() {
+      when(() => capture.setSoundsMuted(any())).thenAnswer((_) async {});
+      when(() => capture.start(folder: any(named: 'folder')))
+          .thenAnswer((_) async => '${folder.path}/night-2.jsonl');
+      when(() => capture.stop()).thenAnswer((_) async {});
+      when(() => capture.recover(any())).thenAnswer((_) async => const []);
+    });
+
+    final ends =
+        <String, Future<Object> Function(DeviceNightCaptureRepository)>{
+          'start': (r) => r.start(),
+          'stop': (r) => r.stop(),
+          'recover': (r) => r.recover(),
+        };
+    for (final MapEntry(key: name, value: end) in ends.entries) {
+      test(name, () async {
+        // The clip never releases its hold.
+        await repository.setSoundsMuted(clip, true);
+        await end(repository);
+        // The next hold mutes again, and its release unmutes.
+        await repository.setSoundsMuted(alarm, true);
+        await repository.setSoundsMuted(alarm, false);
+        verify(() => capture.setSoundsMuted(true)).called(2);
+        verify(() => capture.setSoundsMuted(false)).called(1);
+        // The stale release changes nothing.
+        await repository.setSoundsMuted(clip, false);
+        verifyNever(() => capture.setSoundsMuted(any()));
+      });
+    }
+  });
+
   test('the session maps the plugin status', () async {
     final at = DateTime(2026, 12, 5, 23);
     when(() => capture.status()).thenAnswer(

@@ -164,6 +164,19 @@ void main() {
       verify(() => capture.setSoundsMuted(player, false)).called(1);
     });
 
+    test('unmutes when it is disposed while the clip plays', () async {
+      final played = player.play('a');
+      await pumpEventQueue();
+      engine.loads['a']!.complete('a');
+      await played;
+      await player.dispose();
+      verifyInOrder([
+        () => capture.setSoundsMuted(player, true),
+        () => capture.setSoundsMuted(player, false),
+      ]);
+      expect(engine.stopped, ['a']);
+    });
+
     test('unmutes when the clip fails to load', () async {
       final played = player.play('a');
       await pumpEventQueue();

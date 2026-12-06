@@ -14,6 +14,11 @@ typedef ShareFile = Future<void> Function(String path);
 
 /// `forge_night_capture` over the folder [_folder] gives. While [recover]
 /// runs, the session reports finishing and [start] waits for it.
+///
+/// Sound cutting is muted while any holder holds it ([setSoundsMuted]).
+/// Holds last one session: a native session starts unmuted, so [start],
+/// [stop] and [recover] drop them, and a holder that never released does
+/// not mute the next night.
 class DeviceNightCaptureRepository implements NightCaptureRepository {
   DeviceNightCaptureRepository(
     this._capture, {
@@ -52,11 +57,15 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   @override
   Future<Result<void>> start() => _guard(() async {
     await _recovering;
+    _muters.clear();
     await _capture.start(folder: await _folder());
   });
 
   @override
-  Future<Result<void>> stop() => _guard(_capture.stop);
+  Future<Result<void>> stop() => _guard(() {
+    _muters.clear();
+    return _capture.stop();
+  });
 
   @override
   Future<Result<CaptureSession>> session() => _guard(() async {
@@ -157,6 +166,7 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   Future<Result<List<String>>> recover() async {
     final done = Completer<void>();
     _recovering = done.future;
+    _muters.clear();
     try {
       return await _guard(() async => _capture.recover(await _folder()));
     } finally {
