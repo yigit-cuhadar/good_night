@@ -282,8 +282,9 @@ writing to the health store, older OS versions.
   the app and the forge (2026-12-06) and checked on the simulator; its
   review fixes (one start per process, session ownership after a media
   reset, categories at launch, one retry, speaker route) and the
-  capture's sound mute while ringing are unit-tested only: next a
-  second simulator run, and the notifications-off message in Night
+  capture's sound mute while ringing (retried, released on leaving)
+  and the 14-hour limit (the wheel settling back, Start off, no late
+  snooze) are unit-tested only: next a second simulator run, and the notifications-off message in Night
   setup drawn and asked. Then its device check on the
   owner's iPhone: a night with the alarm a few minutes ahead, the phone
   locked and silenced, in Focus; it rings rising, snoozes and stops from
@@ -624,9 +625,13 @@ become test fixtures.
   time-sensitive notification with no sound, with Snooze and Stop.
   Snooze works on a locked phone; Stop unlocks and opens the app on
   Morning check-in (the owner's call), the tone playing until then. A
-  process that starts after the alarm came due, or while it rang, finds
-  it stopped with no rang-at: nothing rang, and the launch routes to
-  check-in as after a Stop. AlarmKit, its alarms permission, the stop
+  process started after the alarm came due without ringing finds it
+  stopped with no rang-at; one started while it rang finds it stopped
+  with its rang-at kept. It never rings late: a ring more than 2 minutes
+  late (a suspended process) does not sound and ends as stopped, keeping
+  any earlier rang-at. Each stopped alarm, at launch or in Sleep mode,
+  ends the night and opens check-in as after a Stop, and the night keeps
+  the rang-at it reports. AlarmKit, its alarms permission, the stop
   App Intent and the snooze Live Activity are gone; the notifications
   permission is asked at Start in their place. Android keeps its alarm-clock alarm with a full-screen
   intent, which opens the app's own screen; which exact-alarm permission
@@ -642,6 +647,8 @@ become test fixtures.
 - While the alarm is alerting, capture cuts no sounds (Sleep mode mutes
   `forge_night_capture`'s segmenting, unmuting on snooze; movement and
   level go on), so its tone is not kept and classified as a night sound.
+  A failed mute or unmute is tried again on the next alarm status and
+  minute tick; leaving Sleep mode unmutes.
 - Smart wake only ever rings earlier than the set time: the app listens
   to the session's epochs and rings now; at the set time it rings
   regardless.
@@ -661,7 +668,14 @@ become test fixtures.
   07:00" and "Smart from 06:30" under the clock, "No alarm" when off.
 - Snooze is 5 minutes by default, 5, 10 or 15 in Settings; snoozes are
   unlimited by default and can be capped in Settings (1, 2 or 3), after
-  which the alert offers only Stop. Settings' Alarm section also holds
+  which the alert offers only Stop. An alarm more than 14 hours after Start cannot be chosen, as
+  capture ends itself then and nothing would ring (the owner's call,
+  2026-12-07): the "Wake up by" wheel settles back to the latest time
+  that rings; a wake target already past it shows "Can ring at most 14
+  hours after you start" in place of the window's line and keeps Start
+  off until the time is moved or the alarm turned off, never shortened
+  silently. A snooze that would end past the 14 hours is not offered:
+  the ring shows only Hold to stop, as at the snooze cap. Settings' Alarm section also holds
   the default window.
 - Ringing with the app open is Sleep mode's own screen, without Puff:
   the night scene, the clock, "Good morning", a Snooze pill to tap and
