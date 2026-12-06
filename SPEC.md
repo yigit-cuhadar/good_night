@@ -311,9 +311,7 @@ writing to the health store, older OS versions.
   sounds with the night (needed once tracked nights can be deleted).
 - When `feat/in-app-alarm` meets feature 9: its `MuteNightSounds`
   passes a holder to capture's `setSoundsMuted` (Feature notes › Sound
-  events), and `forge_alarm`'s `activateSession` stops reading
-  play-and-record as a running night: after a night ends the session is
-  left in play-and-record measurement mode, so a ring then plays quiet.
+  events).
 - Feature 22's canvas: the location ask's vignette, the morning light
   line and day length in Insights (Feature notes › Sun times).
 - Onboarding's haptics, before feature 14 is built: a haptic map of the
@@ -523,6 +521,11 @@ scores. Its output is the night log, the interface to `forge_sleep`.
   model is settled by feature 21's comparison (YAMNet or EfficientAT).
 - Feature 21 changes the deletion: a night's segments stay until they are
   uploaded to the training store.
+- When a night ends (stop or the 14-hour limit) the audio session is
+  deactivated and set back to the system's start (`soloAmbient`, default
+  mode), so nothing after it inherits play-and-record measurement mode,
+  which plays quiet. A killed night's recovery runs in a new process,
+  whose session starts that way.
 - An interruption (a call, another app's audio) pauses the session and
   marks a gap; it resumes after. A session ends itself after 14 hours. At
   launch an unfinished log is recovered and flagged interrupted.
@@ -772,9 +775,8 @@ become test fixtures.
   in the app; they move to a forge package when a second app needs clip
   playback (the owner's call). `flutter_soloud` leaves the iOS audio
   session alone. With no night running (asked of capture, not read from
-  the session's category, which a finished night leaves in
-  play-and-record measurement mode) the player sets a playback session
-  in default mode through `audio_session`. While a night runs it plays
+  the session's category) the player sets a playback session in default
+  mode through `audio_session`. While a night runs it plays
   through the night's session and mutes its sound cutting until the clip
   ends, stops or fails, so the clip is not kept as a night sound.
 - Muting sound cutting is held per holder in capture's repository: it
