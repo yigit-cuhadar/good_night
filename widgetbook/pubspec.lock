@@ -579,13 +579,6 @@ packages:
       url: "https://github.com/yigit-cuhadar/MobileAppForge.git"
     source: git
     version: "0.1.0"
-  forge_night_capture:
-    dependency: "direct overridden"
-    description:
-      path: "../../../.worktrees/night-capture/packages/forge_night_capture"
-      relative: true
-    source: path
-    version: "0.1.0"
   forge_sleep:
     dependency: transitive
     description:
