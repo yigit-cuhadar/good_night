@@ -10,17 +10,18 @@ abstract interface class SoundEventRepository {
   /// Writes [events] in place of whatever the night of [day] held.
   Future<Result<void>> replaceNight(DateTime day, List<SoundEvent> events);
 
-  /// Marks the clip of an event deleted, or takes that back.
-  Future<Result<void>> setClipDeleted(SoundEvent event, bool deleted);
+  /// Marks the clips of [events], of one night, deleted, or takes that
+  /// back.
+  Future<Result<void>> setClipDeleted(List<SoundEvent> events, bool deleted);
 
   /// Notes whether an event and its clip are in the cloud backup.
   Future<Result<void>> setBackedUp(SoundEvent event, bool backedUp);
 
-  /// Deletes the files of deleted clips (all of them without [event]) and
-  /// forgets their names, so they cannot be undone any more. Each one's
-  /// backup is then due for removal, whether or not it was noted as backed
-  /// up.
-  Future<Result<void>> purgeDeletedClips([SoundEvent? event]);
+  /// Deletes the files of deleted clips (all of them without [events], of
+  /// one night) and forgets their names, so they cannot be undone any more.
+  /// Each one's backup is then due for removal, whether or not it was noted
+  /// as backed up.
+  Future<Result<void>> purgeDeletedClips([List<SoundEvent>? events]);
 
   /// Deletes the events of the night of [day] and their clip files. An
   /// event that had a clip stays as a purged clip (see

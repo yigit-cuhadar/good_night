@@ -1,21 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
 import '../../tracked_night/presentation/night_figures.dart';
 import '../domain/sound_event.dart';
+import '../domain/sound_groups.dart';
 
 /// How a sound reads on the screens that show it.
 extension SoundFigures on SoundEvent {
   GnSound get glyph => soundOf(kind);
-
-  /// "Snoring · 11 s"; a loud noise adds "kind unknown".
-  String get line {
-    final seconds = (length.inMilliseconds / 1000).round().clamp(1, 999);
-    return kind == SoundKind.noise
-        ? '${kindName(kind)} · $seconds s · kind unknown'
-        : '${kindName(kind)} · $seconds s';
-  }
 
   /// When it began on the night's bed-side clock.
   DateTime localAt(Night night) => at.add(night.startOffset);
@@ -24,6 +19,24 @@ extension SoundFigures on SoundEvent {
   double placeIn(Night night) {
     final span = night.end.difference(night.start).inMilliseconds;
     return span <= 0 ? 0 : at.difference(night.start).inMilliseconds / span;
+  }
+}
+
+/// How a row of the sounds list reads.
+extension SoundGroupFigures on SoundGroup {
+  GnSound get glyph => soundOf(kind);
+
+  /// "Snoring · 4 min", in whole minutes and at least one, as the night's
+  /// summary counts snoring; "Cough · 2 s" for the others, and a loud noise
+  /// adds "kind unknown".
+  String get line {
+    final ms = length.inMilliseconds;
+    final amount = kind == SoundKind.snoring
+        ? '${math.max(1, (ms / 60000).round())} min'
+        : '${(ms / 1000).round().clamp(1, 9999)} s';
+    return kind == SoundKind.noise
+        ? '${kindName(kind)} · $amount · kind unknown'
+        : '${kindName(kind)} · $amount';
   }
 }
 
@@ -48,3 +61,11 @@ String chipName(SoundKind kind) =>
 /// "02:40" on the phone's clock.
 String soundClock(BuildContext context, SoundEvent event, Night night) =>
     formatClock(context, event.localAt(night));
+
+/// "02:40–02:52" on the phone's clock, from its first sound's start to its
+/// last one's end; one time when both read the same.
+String soundSpan(BuildContext context, SoundGroup group, Night night) {
+  final from = formatClock(context, group.at.add(night.startOffset));
+  final to = formatClock(context, group.end.add(night.startOffset));
+  return from == to ? from : '$from–$to';
+}

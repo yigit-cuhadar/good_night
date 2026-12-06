@@ -8,12 +8,14 @@ import 'package:good_night/features/alarm/domain/alarm_settings.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/sounds/data/drift_sound_event_repository.dart';
+import 'package:good_night/features/sounds/domain/sound_event.dart';
 
 import '../../features/night/night_fixtures.dart';
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -52,7 +54,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 4);
+    await verifier.migrateAndValidate(db, 5);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -89,7 +91,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 4);
+    await verifier.migrateAndValidate(db, 5);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -101,7 +103,7 @@ void main() {
     await db.close();
   });
 
-  test('v3 to v4 keeps a night without sounds and adds their table', () async {
+  test('v3 to now keeps a night without sounds and adds their table', () async {
     final night = manualNight(DateTime.utc(2026, 12, 6))
         .withAlarm(WakeAlarm(at: DateTime.utc(2026, 12, 6, 7)));
 
@@ -126,7 +128,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 4);
+    await verifier.migrateAndValidate(db, 5);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -136,6 +138,34 @@ void main() {
       folder: () async => '/none',
     ).watchNight(night.day);
     expect(await events.first, isEmpty);
+    await db.close();
+  });
+
+  test('v4 to v5 keeps the sounds, without a confidence', () async {
+    final schema = await verifier.schemaAt(4);
+    final old = v4.DatabaseAtV4(schema.newConnection());
+    await old
+        .into(old.soundEvents)
+        .insert(
+          v4.SoundEventsCompanion.insert(
+            day: '2026-12-06',
+            id: 'e000',
+            at: DateTime.utc(2026, 12, 6, 1).toIso8601String(),
+            lengthMs: 3000,
+            kind: 'snoring',
+            peak: -40,
+          ),
+        );
+    await old.close();
+
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 5);
+    final events = await DriftSoundEventRepository(
+      db,
+      folder: () async => '/none',
+    ).watchNight(DateTime.utc(2026, 12, 6)).first;
+    expect(events.single.kind, SoundKind.snoring);
+    expect(events.single.confidence, isNull);
     await db.close();
   });
 }

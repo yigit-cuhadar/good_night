@@ -27,7 +27,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -53,6 +53,11 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(nights, nights.talking);
         await m.addColumn(nights, nights.meanNoise);
         await m.createTable(soundEvents);
+      }
+      // Before 4 the table is created with it.
+      if (from == 4) {
+        // Which clip a group of sounds plays (feature 9).
+        await m.addColumn(soundEvents, soundEvents.confidence);
       }
     },
   );

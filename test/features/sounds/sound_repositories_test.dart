@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -47,7 +48,12 @@ void main() {
     Future<List<SoundEvent>> night() => events.watchNight(soundDay).first;
 
     test('a night reads back in night order and is replaced whole', () async {
-      final late = sound('e000', minute: 90, kind: SoundKind.cough);
+      final late = sound(
+        'e000',
+        minute: 90,
+        kind: SoundKind.cough,
+        confidence: .7,
+      );
       final early = sound('e001', minute: 30, clip: null);
       await events.replaceNight(soundDay, [late, early]);
       expect(await night(), [early, late]);
@@ -66,36 +72,45 @@ void main() {
         final clip = sound('e000');
         await events.replaceNight(soundDay, [clip]);
 
-        await events.setClipDeleted(clip, true);
+        await events.setClipDeleted([clip], true);
         expect((await night()).single.clipDeleted, isTrue);
-        await events.setClipDeleted(clip, false);
+        await events.setClipDeleted([clip], false);
         expect((await night()).single.playable, isTrue);
 
-        await events.setClipDeleted(clip, true);
-        await events.purgeDeletedClips(clip);
+        await events.setClipDeleted([clip], true);
+        await events.purgeDeletedClips([clip]);
         expect(file.existsSync(), isFalse);
         final purged = (await night()).single;
         expect(purged.clip, isNull);
         expect(purged.clipDeleted, isTrue);
 
         // Past its purge, Undo cannot bring it back.
-        await events.setClipDeleted(purged, false);
+        await events.setClipDeleted([purged], false);
         expect((await night()).single.clipDeleted, isTrue);
       },
     );
 
-    test('a purge of one clip leaves the others', () async {
-      File('${folder.path}/a.m4a').writeAsStringSync('aac');
-      final b = File('${folder.path}/b.m4a')..writeAsStringSync('aac');
-      final first = sound('e000', clip: 'a.m4a', clipDeleted: true);
-      final second = sound('e001', clip: 'b.m4a', clipDeleted: true);
-      await events.replaceNight(soundDay, [first, second]);
-      await events.purgeDeletedClips(first);
-      expect(b.existsSync(), isTrue);
-      await events.purgeDeletedClips();
-      expect(b.existsSync(), isFalse);
-      expect((await night()).map((e) => e.clip), [null, null]);
-    });
+    test(
+      'clips are deleted together; a purge of some leaves the others',
+      () async {
+        File('${folder.path}/a.m4a').writeAsStringSync('aac');
+        File('${folder.path}/b.m4a').writeAsStringSync('aac');
+        final c = File('${folder.path}/c.m4a')..writeAsStringSync('aac');
+        final first = sound('e000', clip: 'a.m4a');
+        final second = sound('e001', clip: 'b.m4a');
+        final third = sound('e002', clip: 'c.m4a');
+        await events.replaceNight(soundDay, [first, second, third]);
+        await events.setClipDeleted([first, second], true);
+        expect((await night()).map((e) => e.clipDeleted), [true, true, false]);
+        await events.setClipDeleted([third], true);
+        await events.purgeDeletedClips([first, second]);
+        expect((await night()).map((e) => e.clip), [null, null, 'c.m4a']);
+        expect(c.existsSync(), isTrue);
+        await events.purgeDeletedClips();
+        expect(c.existsSync(), isFalse);
+        expect((await night()).map((e) => e.clip), [null, null, null]);
+      },
+    );
 
     test('backups are due for kept clips not backed up and purged ones '
         'that are', () async {
@@ -122,7 +137,7 @@ void main() {
       await events.replaceNight(soundDay, [clip]);
       expect((await events.backupsDue()).valueOrNull, isEmpty);
 
-      await events.purgeDeletedClips(clip);
+      await events.purgeDeletedClips([clip]);
       final due = (await events.backupsDue()).valueOrNull!.single;
       expect(due.id, 'e000');
       expect(due.clip, isNull);
@@ -282,5 +297,48 @@ void main() {
     expect(AudioClipPlayer.levels(waveform, 4), [1.0, .5, .2, 0.0]);
     // More bars than pixels repeat them.
     expect(AudioClipPlayer.levels(waveform, 8), hasLength(8));
+  });
+
+  group('AudioClipPlayer.loudnessGain', () {
+    // Pixels whose peaks are all [peak] (16-bit), and one at [loudest].
+    Waveform wave(int peak, {int? loudest, int pixels = 100}) => Waveform(
+      version: 1,
+      flags: 0,
+      sampleRate: 16000,
+      samplesPerPixel: 160,
+      length: pixels,
+      data: Int16List.fromList([
+        for (var i = 0; i < pixels; i++) ...[
+          -peak,
+          i == 0 && loudest != null ? loudest : peak,
+        ],
+      ]),
+    );
+    double db(int sample) => 20 * math.log(sample / 32768) / math.ln10;
+
+    test('brings a clip to the target loudness', () {
+      // -40 dBFS throughout: 20 dB up to -20.
+      expect(
+        AudioClipPlayer.loudnessGain(wave(328)),
+        closeTo(AudioClipPlayer.targetLoudness - db(328), 1e-9),
+      );
+      // A loud clip comes down.
+      expect(AudioClipPlayer.loudnessGain(wave(16384)), lessThan(0));
+    });
+
+    test('raises a quiet clip by at most 36 dB', () {
+      expect(AudioClipPlayer.loudnessGain(wave(10)), AudioClipPlayer.maxGain);
+    });
+
+    test('keeps the peak under the ceiling', () {
+      final gain = AudioClipPlayer.loudnessGain(wave(100, loudest: 20000));
+      expect(gain, closeTo(AudioClipPlayer.peakCeiling - db(20000), 1e-9));
+      expect(db(20000) + gain, lessThan(0));
+    });
+
+    test('leaves a silent clip as it is', () {
+      expect(AudioClipPlayer.loudnessGain(wave(0)), 0);
+      expect(AudioClipPlayer.loudnessGain(wave(0, pixels: 0)), 0);
+    });
   });
 }

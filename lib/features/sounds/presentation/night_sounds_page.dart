@@ -10,14 +10,16 @@ import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
 import '../../tracked_night/presentation/night_figures.dart';
 import '../domain/sound_event.dart';
+import '../domain/sound_groups.dart';
 import 'clip_sheet_cubit.dart';
 import 'night_sounds_cubit.dart';
 import 'sound_figures.dart';
 
-/// Night sounds: the night's sounds in night order with kind chips. A
-/// clip plays in a sheet and is deleted at once, with Undo; a night whose
-/// clips were deleted lists the clips left and counts its other sounds
-/// under the list.
+/// Night sounds: the night's sounds in night order with kind chips, close
+/// ones of a kind in one row ([groupSounds]). A row's best clip plays in a
+/// sheet; deleting a row deletes its clips at once, with Undo. A night
+/// whose clips were deleted lists the rows with clips left and counts its
+/// other rows under the list.
 class NightSoundsPage extends StatelessWidget {
   const NightSoundsPage({super.key, required this.day});
 
@@ -110,7 +112,7 @@ class _List extends StatelessWidget {
           child: Text(
             state.clipDeleted
                 ? '${night.title} · $clips ${clips == 1 ? 'clip' : 'clips'}'
-                : '${night.title} · ${state.events.length} sounds',
+                : '${night.title} · ${state.groups.length} sounds',
             style: muted,
           ),
         ),
@@ -145,7 +147,7 @@ class _List extends StatelessWidget {
         const SizedBox(height: 12),
         if (rows.isNotEmpty)
           GnListCard(
-            children: [for (final event in rows) _row(context, event)],
+            children: [for (final group in rows) _row(context, group)],
           ),
         if (more > 0)
           Padding(
@@ -160,47 +162,49 @@ class _List extends StatelessWidget {
     );
   }
 
-  Widget _row(BuildContext context, SoundEvent event) {
+  Widget _row(BuildContext context, SoundGroup group) {
     final row = GnListRow(
-      leading: GnSoundGlyph(event.glyph),
-      title: soundClock(context, event, night),
-      subtitle: event.line,
-      muted: event.kind == SoundKind.noise,
-      onTap: event.playable ? () => _play(context, event) : null,
-      trailing: event.playable
+      leading: GnSoundGlyph(group.glyph),
+      title: soundSpan(context, group, night),
+      subtitle: group.line,
+      muted: group.kind == SoundKind.noise,
+      onTap: group.playable ? () => _play(context, group) : null,
+      trailing: group.playable
           ? GnIconButton(
               icon: GnIcons.play,
               semanticLabel: 'Play',
-              onPressed: () => _play(context, event),
+              onPressed: () => _play(context, group),
             )
           : null,
     );
-    if (!event.playable) return row;
+    if (!group.playable) return row;
     return GnSwipeAction(
-      key: ValueKey(event.id),
+      key: ValueKey(group.id),
       label: 'Delete',
       icon: GnIcons.trash,
-      onAction: () => _delete(context, event),
+      onAction: () => _delete(context, group),
       child: row,
     );
   }
 
-  Future<void> _play(BuildContext context, SoundEvent event) async {
+  Future<void> _play(BuildContext context, SoundGroup group) async {
+    final rows = state.listed.where((g) => g.playable).toList();
     final clips = state.clips;
     final deleted = await showClipSheet(
       context,
       night: night,
       clips: clips,
-      start: clips.indexOf(event),
+      start: clips.indexOf(group.best!),
     );
-    if (deleted != null && context.mounted) await _delete(context, deleted);
+    if (deleted == null || !context.mounted) return;
+    await _delete(context, rows[clips.indexOf(deleted)]);
   }
 
   /// Deletes at once; the snackbar's Undo takes it back, and its end
-  /// deletes the file and the backup.
-  Future<void> _delete(BuildContext context, SoundEvent event) async {
+  /// deletes the files and the backup.
+  Future<void> _delete(BuildContext context, SoundGroup group) async {
     final cubit = context.read<NightSoundsCubit>();
-    if (!await cubit.delete(event) || !context.mounted) return;
+    if (!await cubit.delete(group) || !context.mounted) return;
     var undone = false;
     final snackbar = showGnSnackbar(
       context,
@@ -208,11 +212,11 @@ class _List extends StatelessWidget {
       actionLabel: 'Undo',
       onAction: () {
         undone = true;
-        cubit.undo(event);
+        cubit.undo(group);
       },
     );
     await snackbar.closed;
-    if (!undone) await cubit.finish(event);
+    if (!undone) await cubit.finish(group);
   }
 }
 

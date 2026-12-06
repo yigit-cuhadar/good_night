@@ -30,6 +30,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(sound('e000'));
+    registerFallbackValue(<SoundEvent>[]);
     registerFallbackValue(DateTime.utc(2026));
   });
 
@@ -56,6 +57,7 @@ void main() {
         length: const Duration(milliseconds: 3250),
         kind: SoundKind.cough,
         peak: -30,
+        confidence: .8,
         clip: 'a.m4a',
       ),
       SoundEvent(
@@ -66,6 +68,7 @@ void main() {
         // A kind the app does not know is a loud noise.
         kind: SoundKind.noise,
         peak: -30,
+        confidence: .8,
       ),
     ]);
     expect(soundEvents(soundDay, log, clips: false).map((e) => e.clip), [
@@ -285,9 +288,9 @@ void main() {
   });
 
   group('deleting a clip', () {
-    final clip = sound('e000');
+    final clip = [sound('e000'), sound('e001')];
 
-    test('DeleteClip and UndoDeleteClip mark and unmark it', () async {
+    test('DeleteClip and UndoDeleteClip mark and unmark them', () async {
       when(() => events.setClipDeleted(any(), any()))
           .thenAnswer((_) async => const Ok(null));
       await DeleteClip(events)(clip);
@@ -298,7 +301,7 @@ void main() {
       ]);
     });
 
-    test('FinishDeleteClip purges its file, then backs up', () async {
+    test('FinishDeleteClip purges their files, then backs up', () async {
       final backUp = _MockBackUp();
       when(() => backUp()).thenAnswer((_) async => const Ok(null));
       when(() => events.purgeDeletedClips(clip))

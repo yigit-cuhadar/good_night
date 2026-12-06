@@ -8,6 +8,7 @@ import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
 import '../../tracked_night/presentation/night_figures.dart';
 import '../domain/sound_event.dart';
+import '../domain/sound_groups.dart';
 import 'sound_figures.dart';
 import 'sounds_card_cubit.dart';
 
@@ -28,12 +29,13 @@ enum SoundsCardKind {
 }
 
 /// The card [night] gets with the device's [events]; null for none (a
-/// manual night, or a phone night from before sounds were kept).
+/// manual night, or a phone night from before sounds were kept). Heard
+/// means the sounds list has rows: quiet noise alone is not.
 SoundsCardKind? soundsCardKind(Night night, List<SoundEvent> events) {
   if (night.source == NightSource.health) return SoundsCardKind.wearable;
   final summary = night.sounds;
   if (night.source == NightSource.manual || summary == null) return null;
-  if (events.isNotEmpty) return SoundsCardKind.heard;
+  if (groupSounds(events).isNotEmpty) return SoundsCardKind.heard;
   return summary.snoringMinutes + summary.coughs + summary.talking == 0
       ? SoundsCardKind.quiet
       : SoundsCardKind.counts;
@@ -69,7 +71,9 @@ class _Card extends StatelessWidget {
     if (kind == null) return const SizedBox.shrink();
     final c = context.gn;
     final note = GnType.bodySm.copyWith(color: c.ink);
-    final clips = events.where((e) => e.playable).length;
+    // Counted as the sounds list lists them; the lane marks every event.
+    final groups = groupSounds(events);
+    final clips = groups.where((g) => g.playable).length;
     final lane = GnSoundLane(
       marks: [for (final e in events) GnSoundMark(e.glyph, e.placeIn(night))],
       start: clockOf(night.localStart),
@@ -90,7 +94,7 @@ class _Card extends StatelessWidget {
               ),
               Text(switch (kind) {
                 SoundsCardKind.quiet => 'None',
-                SoundsCardKind.heard => _count(events.length, 'sound'),
+                SoundsCardKind.heard => _count(groups.length, 'sound'),
                 _ => '',
               }, style: GnType.bodySm.copyWith(color: c.inkMuted)),
             ],
@@ -130,7 +134,7 @@ class _Card extends StatelessWidget {
             SoundsCardKind.counts => [_Counts(night: night)],
             SoundsCardKind.heard => [
               lane,
-              _Counts(night: night, events: events),
+              _Counts(night: night, groups: groups),
               DecoratedBox(
                 decoration: BoxDecoration(
                   border: Border(top: BorderSide(color: c.line)),
@@ -140,7 +144,7 @@ class _Card extends StatelessWidget {
                   title: clips > 0
                       ? 'Listen to the night'
                       : "See the night's sounds",
-                  value: clips > 0 ? _count(clips, 'clip') : '${events.length}',
+                  value: clips > 0 ? _count(clips, 'clip') : '${groups.length}',
                   onTap: () => context.push(Routes.nightSounds(night.day)),
                 ),
               ),
@@ -152,19 +156,19 @@ class _Card extends StatelessWidget {
   }
 }
 
-/// Snoring in minutes, coughs, talking and, with the night's [events],
-/// its loud noises.
+/// Snoring in minutes, coughs, talking and, with the night's [groups],
+/// its loud noises as the list's rows.
 class _Counts extends StatelessWidget {
-  const _Counts({required this.night, this.events});
+  const _Counts({required this.night, this.groups});
 
   final Night night;
-  final List<SoundEvent>? events;
+  final List<SoundGroup>? groups;
 
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
     final summary = night.sounds!;
-    final noises = events?.where((e) => e.kind == SoundKind.noise).length;
+    final noises = groups?.where((g) => g.kind == SoundKind.noise).length;
     final counts = [
       (GnSound.snoring, '${summary.snoringMinutes} min', 'Snoring'),
       (

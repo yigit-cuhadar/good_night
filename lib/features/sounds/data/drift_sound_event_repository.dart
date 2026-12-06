@@ -38,17 +38,16 @@ class DriftSoundEventRepository implements SoundEventRepository {
       );
 
   @override
-  Future<Result<void>> setClipDeleted(SoundEvent event, bool deleted) => guard(
-    // A clip whose file is gone cannot come back.
-    () =>
-        (_db.update(_db.soundEvents)..where(
-              (e) =>
-                  e.day.equals(_key(event.day)) &
-                  e.id.equals(event.id) &
-                  e.clip.isNotNull(),
-            ))
-            .write(SoundEventsCompanion(clipDeleted: Value(deleted))),
-  );
+  Future<Result<void>> setClipDeleted(List<SoundEvent> events, bool deleted) =>
+      guard(
+        // A clip whose file is gone cannot come back.
+        () async {
+          if (events.isEmpty) return;
+          await (_db.update(_db.soundEvents)
+                ..where((e) => _among(e, events) & e.clip.isNotNull()))
+              .write(SoundEventsCompanion(clipDeleted: Value(deleted)));
+        },
+      );
 
   @override
   Future<Result<void>> setBackedUp(SoundEvent event, bool backedUp) => guard(
@@ -60,13 +59,19 @@ class DriftSoundEventRepository implements SoundEventRepository {
   );
 
   @override
-  Future<Result<void>> purgeDeletedClips([SoundEvent? event]) => guard(
-    () => _purge(
-      event == null
-          ? null
-          : (e) => e.day.equals(_key(event.day)) & e.id.equals(event.id),
-    ),
-  );
+  Future<Result<void>> purgeDeletedClips([List<SoundEvent>? events]) =>
+      guard(() async {
+        if (events?.isEmpty ?? false) return;
+        await _purge(events == null ? null : (e) => _among(e, events));
+      });
+
+  /// [events], all of one night.
+  static Expression<bool> _among(
+    $SoundEventsTable e,
+    List<SoundEvent> events,
+  ) =>
+      e.day.equals(_key(events.first.day)) &
+      e.id.isIn([for (final event in events) event.id]);
 
   @override
   Future<Result<void>> deleteNight(DateTime day) => guard(() async {
@@ -158,6 +163,7 @@ class DriftSoundEventRepository implements SoundEventRepository {
         lengthMs: e.length.inMilliseconds,
         kind: e.kind,
         peak: e.peak,
+        confidence: Value(e.confidence),
         clip: Value(e.clip),
         clipDeleted: Value(e.clipDeleted),
         backedUp: Value(e.backedUp),
@@ -170,6 +176,7 @@ class DriftSoundEventRepository implements SoundEventRepository {
     length: Duration(milliseconds: row.lengthMs),
     kind: row.kind,
     peak: row.peak,
+    confidence: row.confidence,
     clip: row.clip,
     clipDeleted: row.clipDeleted,
     backedUp: row.backedUp,

@@ -7,6 +7,8 @@ SoundEvent sound(
   String id, {
   SoundKind kind = SoundKind.snoring,
   int minute = 60,
+  double peak = -30,
+  double? confidence,
   String? clip = 'clip.m4a',
   bool clipDeleted = false,
   bool backedUp = false,
@@ -16,7 +18,8 @@ SoundEvent sound(
   at: DateTime.utc(2026, 12, 5, 23).add(Duration(minutes: minute)),
   length: const Duration(seconds: 12),
   kind: kind,
-  peak: -30,
+  peak: peak,
+  confidence: confidence,
   clip: clip,
   clipDeleted: clipDeleted,
   backedUp: backedUp,

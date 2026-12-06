@@ -5,7 +5,7 @@ Open, then only the sections they point to.
 
 ## Now
 
-Updated 2026-12-05. Keep this block and Open true with every change.
+Updated 2026-12-06. Keep this block and Open true with every change.
 
 - **State**: features 1 to 3 are done: the owner picked Night Garden
   with Puff the cloud sheep and approved the studio. Both
@@ -41,7 +41,9 @@ Updated 2026-12-05. Keep this block and Open true with every change.
      cap and the smart window are left (Open › An agent can do now),
      then the forge's tag and its PR.
   5. Feature 9 is coded on `feat/sound-events-code` (from
-     `feat/alarm-app`); next its simulator check and review.
+     `feat/alarm-app`), with the changes of the owner's first full night
+     (every clip kept, rows grouped, clips played at one loudness); next
+     its simulator check, the loudness on the owner's iPhone, and review.
   6. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
      Onboarding's haptics are still to be drawn and picked (Open › An
@@ -298,7 +300,11 @@ writing to the health store, older OS versions.
   a device is where its feel is judged. The Alarm (debug) page does not
   read authorization again on resume.
 - Feature 9 is coded on `feat/sound-events-code` (from
-  `feat/alarm-app`): its simulator check, then review. Not built: the
+  `feat/alarm-app`): its simulator check, then review. On the owner's
+  iPhone: the clips' loudness, the ringer switch off, and that a clip
+  leaves a running night's recording alone (`flutter_soloud` and
+  `audio_session` are new; the Android build with `flutter_soloud` is
+  untried). Not built: the
   soundscape states (feature 13), the list's date subtitle, a clip sheet
   load error, an empty state per kind chip, and deleting a night's
   sounds with the night (needed once tracked nights can be deleted).
@@ -400,7 +406,8 @@ SQLite on the device, the source of truth:
 - `night_epochs`: per night, 30-second epochs of activity and sound level.
   Device only.
 - `sound_events`: per night, time, kind (snoring, cough, speech, noise),
-  length, peak level, clip file. Device only.
+  length, peak level, the classifier's confidence, clip file. Device
+  only.
 - `night_vitals`: per night, what the health store gave (mean and lowest
   heart rate, HRV, breathing rate, oxygen, wrist temperature). Device
   only.
@@ -501,8 +508,10 @@ scores. Its output is the night log, the interface to `forge_sleep`.
   the log. The package takes the folder from the app.
 - When the session stops, with the microphone off, every segment is
   classified (snoring, cough, speech, or noise below 0.6) and written as
-  an event; at most 30 are kept as clips and the other files are
-  deleted. Recovery classifies a killed night's segments the same way.
+  an event that keeps its file as its clip: no cap (owner's call, after
+  a first night kept only its first 30 of 589). Recovery classifies a
+  killed night's segments the same way. Recording has no absolute level
+  floor: what the list shows is the app's choice (Sound events).
   iOS's built-in classifier has snoring, cough and speech on the owner's
   iPhone; on a short run it named three coughs at 0.67-0.99. Android's
   model is settled by feature 21's comparison (YAMNet or EfficientAT).
@@ -711,6 +720,21 @@ become test fixtures.
   leaves is purged at the next launch.
 - Snoring is shown in minutes, never as a count of segments: one snore
   spans several.
+- The list groups sounds: consecutive events of a kind less than 2
+  minutes apart (one's end to the next's start) are one row, showing
+  its time span and its sounds' summed length, and playing its best clip
+  (highest confidence, then highest peak) (owner's call). Quiet noise
+  (peak under -50 dBFS, `listedNoisePeak`) is no row and does not break
+  one; it stays an event, on the lane and in the analysis (owner's
+  call). Grouping is done on the listed events before the kind filter
+  (`groupSounds`). The list's and the card's counts are rows; deleting a
+  row deletes all its clips, with one Undo. Each event keeps the
+  classifier's confidence for this (device only, not in the backup).
+- Clips play at one loudness, raised by at most +36 dB and never past a
+  -1 dBFS peak; the files stay raw for training (owner's call). The
+  loudness is the mean power of the waveform's 10 ms peaks, read from
+  the waveform the sheet already draws; the gain is applied at playback
+  (`AudioClipPlayer.loudnessGain`, target -20 dBFS of that measure).
 - A restored night (no epochs) shows the summary's counts and its kept
   clips, with no lane and no explanation. A wearable-only night shows a card
   suggesting the phone, for its sounds.
@@ -732,9 +756,12 @@ become test fixtures.
   counts, Listen), counts only (a restored night). The soundscape states
   wait for feature 13, which adds the night's play window (the owner's
   call).
-- Clips play with `audioplayers` and their waveform comes from
-  `just_waveform`, in the app; they move to a forge package when a
-  second app needs clip playback (the owner's call).
+- Clips play with `flutter_soloud` (as `forge_soundscape` does), which
+  takes volumes over 1, and their waveform comes from `just_waveform`,
+  in the app; they move to a forge package when a second app needs clip
+  playback (the owner's call). `flutter_soloud` leaves the iOS audio
+  session alone, so the player sets playback through `audio_session`
+  unless a night being recorded holds play-and-record.
 - Each project's default Storage bucket is in `europe-west1`
   (`<project>.firebasestorage.app`, created 2026-12-06); `storage.rules`
   is deployed to dev, to prod with the release. `rules_test/` checks

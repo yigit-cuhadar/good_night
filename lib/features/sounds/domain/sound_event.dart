@@ -12,6 +12,7 @@ class SoundEvent extends Equatable {
     required this.length,
     required this.kind,
     required this.peak,
+    this.confidence,
     this.clip,
     this.clipDeleted = false,
     this.backedUp = false,
@@ -31,9 +32,12 @@ class SoundEvent extends Equatable {
   /// Its loudest moment, in dBFS.
   final double peak;
 
+  /// How sure the classifier was of [kind], 0-1; null for noise.
+  final double? confidence;
+
   /// The clip's file name beside the night log; null when none was kept
-  /// (clips were off, the night had more sounds than clips) or the deleted
-  /// clip's file is gone.
+  /// (clips were off, or its file was missing) or the deleted clip's file
+  /// is gone.
   final String? clip;
 
   /// The user deleted its clip; until [clip] is null, Undo can take it back.
@@ -57,6 +61,7 @@ class SoundEvent extends Equatable {
     length: length,
     kind: kind,
     peak: peak,
+    confidence: confidence,
     clip: clip == null ? this.clip : clip(),
     clipDeleted: clipDeleted ?? this.clipDeleted,
     backedUp: backedUp ?? this.backedUp,
@@ -70,6 +75,7 @@ class SoundEvent extends Equatable {
     length,
     kind,
     peak,
+    confidence,
     clip,
     clipDeleted,
     backedUp,

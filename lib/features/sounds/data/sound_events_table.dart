@@ -16,6 +16,9 @@ class SoundEvents extends Table {
   /// dBFS.
   RealColumn get peak => real()();
 
+  /// The classifier's, 0-1; null for noise.
+  RealColumn get confidence => real().nullable()();
+
   /// The clip's file name beside the night log.
   TextColumn get clip => text().nullable()();
   BoolColumn get clipDeleted => boolean().withDefault(const Constant(false))();

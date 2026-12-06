@@ -22,6 +22,7 @@ List<SoundEvent> soundEvents(
       length: Duration(milliseconds: (e.seconds * 1000).round()),
       kind: SoundKind.values.asNameMap()[e.kind] ?? SoundKind.noise,
       peak: e.peak,
+      confidence: e.confidence,
       clip: clips ? e.clip : null,
     ),
 ];
@@ -171,34 +172,34 @@ class WatchNightSounds {
   Stream<List<SoundEvent>> call(DateTime day) => _events.watchNight(day);
 }
 
-/// Deletes a clip at once; [UndoDeleteClip] takes it back until
-/// [FinishDeleteClip] runs.
-class DeleteClip implements UseCase<void, SoundEvent> {
+/// Deletes the clips of a row of the list (a sound group's) at once;
+/// [UndoDeleteClip] takes them back until [FinishDeleteClip] runs.
+class DeleteClip implements UseCase<void, List<SoundEvent>> {
   const DeleteClip(this._events);
   final SoundEventRepository _events;
 
   @override
-  Future<Result<void>> call(SoundEvent params) =>
+  Future<Result<void>> call(List<SoundEvent> params) =>
       _events.setClipDeleted(params, true);
 }
 
-class UndoDeleteClip implements UseCase<void, SoundEvent> {
+class UndoDeleteClip implements UseCase<void, List<SoundEvent>> {
   const UndoDeleteClip(this._events);
   final SoundEventRepository _events;
 
   @override
-  Future<Result<void>> call(SoundEvent params) =>
+  Future<Result<void>> call(List<SoundEvent> params) =>
       _events.setClipDeleted(params, false);
 }
 
-/// Ends a deleted clip's Undo: deletes its file, then its backup.
-class FinishDeleteClip implements UseCase<void, SoundEvent> {
+/// Ends deleted clips' Undo: deletes their files, then their backup.
+class FinishDeleteClip implements UseCase<void, List<SoundEvent>> {
   const FinishDeleteClip(this._events, this._backUp);
   final SoundEventRepository _events;
   final BackUpClips _backUp;
 
   @override
-  Future<Result<void>> call(SoundEvent params) async {
+  Future<Result<void>> call(List<SoundEvent> params) async {
     final purged = await _events.purgeDeletedClips(params);
     if (purged.isOk) unawaited(_backUp());
     return purged;

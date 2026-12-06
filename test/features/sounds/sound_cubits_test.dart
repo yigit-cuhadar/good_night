@@ -6,6 +6,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/sounds/domain/sound_event.dart';
+import 'package:good_night/features/sounds/domain/sound_groups.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:good_night/features/sounds/presentation/clip_sheet_cubit.dart';
 import 'package:good_night/features/sounds/presentation/night_sounds_cubit.dart';
@@ -49,6 +50,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(sound('e000'));
+    registerFallbackValue(<SoundEvent>[]);
     registerFallbackValue(DateTime.utc(2026));
     registerFallbackValue(const SoundSettings());
     registerFallbackValue((event: sound('e000'), bars: 1));
@@ -67,6 +69,8 @@ void main() {
     final cough = sound('e001', kind: SoundKind.cough, minute: 60);
     final gone = sound('e002', minute: 90, clip: null, clipDeleted: true);
     final unrecorded = sound('e003', kind: SoundKind.noise, clip: null);
+    final quiet = sound('e004', kind: SoundKind.noise, minute: 120, peak: -60);
+    SoundGroup row(SoundEvent e) => SoundGroup([e]);
 
     setUp(() {
       getNight = _MockGetNight();
@@ -101,20 +105,21 @@ void main() {
         'deleted', () async {
       final cubit = build();
       await cubit.start();
-      events.add([snore, cough, unrecorded]);
+      events.add([snore, cough, unrecorded, quiet]);
       await pumpEventQueue();
       final state = cubit.state;
       expect(state.status, NightSoundsStatus.ready);
       expect(state.night, night);
       expect(state.clipDeleted, isFalse);
-      expect(state.listed, [snore, cough, unrecorded]);
+      // Quiet noise is no row.
+      expect(state.listed, [row(snore), row(cough), row(unrecorded)]);
       expect(state.clips, [snore, cough]);
       expect(state.playableClips, 2);
       expect(state.moreSounds, 0);
       expect(state.clipsOff, isFalse);
 
       cubit.filter(SoundKind.cough);
-      expect(cubit.state.listed, [cough]);
+      expect(cubit.state.listed, [row(cough)]);
       expect(cubit.state.clips, [cough]);
       cubit.filter(null);
       expect(cubit.state.listed, hasLength(3));
@@ -129,7 +134,7 @@ void main() {
       await pumpEventQueue();
       var state = cubit.state;
       expect(state.clipDeleted, isTrue);
-      expect(state.listed, [snore, cough]);
+      expect(state.listed, [row(snore), row(cough)]);
       expect(state.clips, [snore, cough]);
       expect(state.playableClips, 2);
       expect(state.moreSounds, 2);
@@ -138,13 +143,30 @@ void main() {
       events.add([snore, cough.copyWith(clipDeleted: true), unrecorded]);
       await pumpEventQueue();
       state = cubit.state;
-      expect(state.listed, [snore]);
+      expect(state.listed, [row(snore)]);
       expect(state.playableClips, 1);
       expect(state.moreSounds, 2);
 
       cubit.filter(SoundKind.noise);
       expect(cubit.state.listed, isEmpty);
       expect(cubit.state.moreSounds, 2);
+      await cubit.close();
+    });
+
+    test('close sounds of a kind are one row, playing its best clip', () async {
+      final first = sound('e000', minute: 30, confidence: .7);
+      final best = sound('e001', minute: 31, confidence: .9);
+      final last = sound('e002', minute: 32, confidence: .8);
+      final cubit = build();
+      await cubit.start();
+      events.add([first, best, last, cough]);
+      await pumpEventQueue();
+      expect(cubit.state.groups, [
+        SoundGroup([first, best, last]),
+        row(cough),
+      ]);
+      expect(cubit.state.clips, [best, cough]);
+      expect(cubit.state.playableClips, 2);
       await cubit.close();
     });
 
@@ -181,15 +203,18 @@ void main() {
       await cubit.close();
     });
 
-    test('deletes, undoes and finishes through the use cases', () async {
+    test('deletes, undoes and finishes the clips of a row through the use '
+        'cases', () async {
+      final group = SoundGroup([snore, gone, sound('e005', minute: 31)]);
+      final clips = [snore, sound('e005', minute: 31)];
       final cubit = build();
-      expect(await cubit.delete(snore), isTrue);
-      await cubit.undo(snore);
-      await cubit.finish(snore);
+      expect(await cubit.delete(group), isTrue);
+      await cubit.undo(group);
+      await cubit.finish(group);
       verifyInOrder([
-        () => delete(snore),
-        () => undo(snore),
-        () => finish(snore),
+        () => delete(clips),
+        () => undo(clips),
+        () => finish(clips),
       ]);
       await cubit.close();
     });
@@ -199,7 +224,7 @@ void main() {
       build: build,
       setUp: () =>
           when(() => delete(any())).thenAnswer((_) async => const Err(failure)),
-      act: (cubit) async => expect(await cubit.delete(snore), isFalse),
+      act: (cubit) async => expect(await cubit.delete(row(snore)), isFalse),
       expect: () => [const NightSoundsState(failure: failure)],
     );
   });
@@ -437,6 +462,15 @@ void main() {
           sound('e000', kind: SoundKind.noise),
         ]),
         SoundsCardKind.heard,
+      );
+    });
+
+    test('quiet noise alone is a quiet night', () {
+      expect(
+        soundsCardKind(withSounds(quiet), [
+          sound('e000', kind: SoundKind.noise, peak: -60),
+        ]),
+        SoundsCardKind.quiet,
       );
     });
 

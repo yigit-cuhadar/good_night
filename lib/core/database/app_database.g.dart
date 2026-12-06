@@ -2203,6 +2203,17 @@ class $SoundEventsTable extends SoundEvents
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _confidenceMeta = const VerificationMeta(
+    'confidence',
+  );
+  @override
+  late final GeneratedColumn<double> confidence = GeneratedColumn<double>(
+    'confidence',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _clipMeta = const VerificationMeta('clip');
   @override
   late final GeneratedColumn<String> clip = GeneratedColumn<String>(
@@ -2250,6 +2261,7 @@ class $SoundEventsTable extends SoundEvents
     lengthMs,
     kind,
     peak,
+    confidence,
     clip,
     clipDeleted,
     backedUp,
@@ -2299,6 +2311,12 @@ class $SoundEventsTable extends SoundEvents
       );
     } else if (isInserting) {
       context.missing(_peakMeta);
+    }
+    if (data.containsKey('confidence')) {
+      context.handle(
+        _confidenceMeta,
+        confidence.isAcceptableOrUnknown(data['confidence']!, _confidenceMeta),
+      );
     }
     if (data.containsKey('clip')) {
       context.handle(
@@ -2356,6 +2374,10 @@ class $SoundEventsTable extends SoundEvents
         DriftSqlType.double,
         data['${effectivePrefix}peak'],
       )!,
+      confidence: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}confidence'],
+      ),
       clip: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}clip'],
@@ -2391,6 +2413,9 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
   /// dBFS.
   final double peak;
 
+  /// The classifier's, 0-1; null for noise.
+  final double? confidence;
+
   /// The clip's file name beside the night log.
   final String? clip;
   final bool clipDeleted;
@@ -2402,6 +2427,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
     required this.lengthMs,
     required this.kind,
     required this.peak,
+    this.confidence,
     this.clip,
     required this.clipDeleted,
     required this.backedUp,
@@ -2419,6 +2445,9 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
       );
     }
     map['peak'] = Variable<double>(peak);
+    if (!nullToAbsent || confidence != null) {
+      map['confidence'] = Variable<double>(confidence);
+    }
     if (!nullToAbsent || clip != null) {
       map['clip'] = Variable<String>(clip);
     }
@@ -2435,6 +2464,9 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
       lengthMs: Value(lengthMs),
       kind: Value(kind),
       peak: Value(peak),
+      confidence: confidence == null && nullToAbsent
+          ? const Value.absent()
+          : Value(confidence),
       clip: clip == null && nullToAbsent ? const Value.absent() : Value(clip),
       clipDeleted: Value(clipDeleted),
       backedUp: Value(backedUp),
@@ -2455,6 +2487,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
         serializer.fromJson<String>(json['kind']),
       ),
       peak: serializer.fromJson<double>(json['peak']),
+      confidence: serializer.fromJson<double?>(json['confidence']),
       clip: serializer.fromJson<String?>(json['clip']),
       clipDeleted: serializer.fromJson<bool>(json['clipDeleted']),
       backedUp: serializer.fromJson<bool>(json['backedUp']),
@@ -2472,6 +2505,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
         $SoundEventsTable.$converterkind.toJson(kind),
       ),
       'peak': serializer.toJson<double>(peak),
+      'confidence': serializer.toJson<double?>(confidence),
       'clip': serializer.toJson<String?>(clip),
       'clipDeleted': serializer.toJson<bool>(clipDeleted),
       'backedUp': serializer.toJson<bool>(backedUp),
@@ -2485,6 +2519,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
     int? lengthMs,
     SoundKind? kind,
     double? peak,
+    Value<double?> confidence = const Value.absent(),
     Value<String?> clip = const Value.absent(),
     bool? clipDeleted,
     bool? backedUp,
@@ -2495,6 +2530,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
     lengthMs: lengthMs ?? this.lengthMs,
     kind: kind ?? this.kind,
     peak: peak ?? this.peak,
+    confidence: confidence.present ? confidence.value : this.confidence,
     clip: clip.present ? clip.value : this.clip,
     clipDeleted: clipDeleted ?? this.clipDeleted,
     backedUp: backedUp ?? this.backedUp,
@@ -2507,6 +2543,9 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
       lengthMs: data.lengthMs.present ? data.lengthMs.value : this.lengthMs,
       kind: data.kind.present ? data.kind.value : this.kind,
       peak: data.peak.present ? data.peak.value : this.peak,
+      confidence: data.confidence.present
+          ? data.confidence.value
+          : this.confidence,
       clip: data.clip.present ? data.clip.value : this.clip,
       clipDeleted: data.clipDeleted.present
           ? data.clipDeleted.value
@@ -2524,6 +2563,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
           ..write('lengthMs: $lengthMs, ')
           ..write('kind: $kind, ')
           ..write('peak: $peak, ')
+          ..write('confidence: $confidence, ')
           ..write('clip: $clip, ')
           ..write('clipDeleted: $clipDeleted, ')
           ..write('backedUp: $backedUp')
@@ -2539,6 +2579,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
     lengthMs,
     kind,
     peak,
+    confidence,
     clip,
     clipDeleted,
     backedUp,
@@ -2553,6 +2594,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
           other.lengthMs == this.lengthMs &&
           other.kind == this.kind &&
           other.peak == this.peak &&
+          other.confidence == this.confidence &&
           other.clip == this.clip &&
           other.clipDeleted == this.clipDeleted &&
           other.backedUp == this.backedUp);
@@ -2565,6 +2607,7 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
   final Value<int> lengthMs;
   final Value<SoundKind> kind;
   final Value<double> peak;
+  final Value<double?> confidence;
   final Value<String?> clip;
   final Value<bool> clipDeleted;
   final Value<bool> backedUp;
@@ -2576,6 +2619,7 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
     this.lengthMs = const Value.absent(),
     this.kind = const Value.absent(),
     this.peak = const Value.absent(),
+    this.confidence = const Value.absent(),
     this.clip = const Value.absent(),
     this.clipDeleted = const Value.absent(),
     this.backedUp = const Value.absent(),
@@ -2588,6 +2632,7 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
     required int lengthMs,
     required SoundKind kind,
     required double peak,
+    this.confidence = const Value.absent(),
     this.clip = const Value.absent(),
     this.clipDeleted = const Value.absent(),
     this.backedUp = const Value.absent(),
@@ -2605,6 +2650,7 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
     Expression<int>? lengthMs,
     Expression<String>? kind,
     Expression<double>? peak,
+    Expression<double>? confidence,
     Expression<String>? clip,
     Expression<bool>? clipDeleted,
     Expression<bool>? backedUp,
@@ -2617,6 +2663,7 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
       if (lengthMs != null) 'length_ms': lengthMs,
       if (kind != null) 'kind': kind,
       if (peak != null) 'peak': peak,
+      if (confidence != null) 'confidence': confidence,
       if (clip != null) 'clip': clip,
       if (clipDeleted != null) 'clip_deleted': clipDeleted,
       if (backedUp != null) 'backed_up': backedUp,
@@ -2631,6 +2678,7 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
     Value<int>? lengthMs,
     Value<SoundKind>? kind,
     Value<double>? peak,
+    Value<double?>? confidence,
     Value<String?>? clip,
     Value<bool>? clipDeleted,
     Value<bool>? backedUp,
@@ -2643,6 +2691,7 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
       lengthMs: lengthMs ?? this.lengthMs,
       kind: kind ?? this.kind,
       peak: peak ?? this.peak,
+      confidence: confidence ?? this.confidence,
       clip: clip ?? this.clip,
       clipDeleted: clipDeleted ?? this.clipDeleted,
       backedUp: backedUp ?? this.backedUp,
@@ -2673,6 +2722,9 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
     if (peak.present) {
       map['peak'] = Variable<double>(peak.value);
     }
+    if (confidence.present) {
+      map['confidence'] = Variable<double>(confidence.value);
+    }
     if (clip.present) {
       map['clip'] = Variable<String>(clip.value);
     }
@@ -2697,6 +2749,7 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
           ..write('lengthMs: $lengthMs, ')
           ..write('kind: $kind, ')
           ..write('peak: $peak, ')
+          ..write('confidence: $confidence, ')
           ..write('clip: $clip, ')
           ..write('clipDeleted: $clipDeleted, ')
           ..write('backedUp: $backedUp, ')
@@ -3677,6 +3730,7 @@ typedef $$SoundEventsTableCreateCompanionBuilder =
       required int lengthMs,
       required SoundKind kind,
       required double peak,
+      Value<double?> confidence,
       Value<String?> clip,
       Value<bool> clipDeleted,
       Value<bool> backedUp,
@@ -3690,6 +3744,7 @@ typedef $$SoundEventsTableUpdateCompanionBuilder =
       Value<int> lengthMs,
       Value<SoundKind> kind,
       Value<double> peak,
+      Value<double?> confidence,
       Value<String?> clip,
       Value<bool> clipDeleted,
       Value<bool> backedUp,
@@ -3733,6 +3788,11 @@ class $$SoundEventsTableFilterComposer
 
   ColumnFilters<double> get peak => $composableBuilder(
     column: $table.peak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get confidence => $composableBuilder(
+    column: $table.confidence,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3791,6 +3851,11 @@ class $$SoundEventsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get clip => $composableBuilder(
     column: $table.clip,
     builder: (column) => ColumnOrderings(column),
@@ -3833,6 +3898,11 @@ class $$SoundEventsTableAnnotationComposer
 
   GeneratedColumn<double> get peak =>
       $composableBuilder(column: $table.peak, builder: (column) => column);
+
+  GeneratedColumn<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get clip =>
       $composableBuilder(column: $table.clip, builder: (column) => column);
@@ -3883,6 +3953,7 @@ class $$SoundEventsTableTableManager
                 Value<int> lengthMs = const Value.absent(),
                 Value<SoundKind> kind = const Value.absent(),
                 Value<double> peak = const Value.absent(),
+                Value<double?> confidence = const Value.absent(),
                 Value<String?> clip = const Value.absent(),
                 Value<bool> clipDeleted = const Value.absent(),
                 Value<bool> backedUp = const Value.absent(),
@@ -3894,6 +3965,7 @@ class $$SoundEventsTableTableManager
                 lengthMs: lengthMs,
                 kind: kind,
                 peak: peak,
+                confidence: confidence,
                 clip: clip,
                 clipDeleted: clipDeleted,
                 backedUp: backedUp,
@@ -3907,6 +3979,7 @@ class $$SoundEventsTableTableManager
                 required int lengthMs,
                 required SoundKind kind,
                 required double peak,
+                Value<double?> confidence = const Value.absent(),
                 Value<String?> clip = const Value.absent(),
                 Value<bool> clipDeleted = const Value.absent(),
                 Value<bool> backedUp = const Value.absent(),
@@ -3918,6 +3991,7 @@ class $$SoundEventsTableTableManager
                 lengthMs: lengthMs,
                 kind: kind,
                 peak: peak,
+                confidence: confidence,
                 clip: clip,
                 clipDeleted: clipDeleted,
                 backedUp: backedUp,

@@ -6,6 +6,7 @@ import 'package:forge_core/forge_core.dart';
 import '../../night/domain/night.dart';
 import '../../night/domain/night_usecases.dart';
 import '../domain/sound_event.dart';
+import '../domain/sound_groups.dart';
 import '../domain/sound_usecases.dart';
 
 /// [missing]: the night is not on this device; [failed]: it could not be
@@ -41,26 +42,26 @@ class NightSoundsState extends Equatable {
   /// clips left.
   bool get clipDeleted => events.any((e) => e.clipDeleted);
 
-  /// The rows of the list, of the [filter]'s kind: every event, or once a
-  /// clip was deleted, the clips left.
-  List<SoundEvent> get listed => [
-    for (final e in events)
-      if ((e.playable || !clipDeleted) && (filter == null || e.kind == filter))
-        e,
+  /// Every row the night has ([groupSounds]), whatever the filter.
+  List<SoundGroup> get groups => groupSounds(events);
+
+  /// The rows of the list, of the [filter]'s kind: every group, or once a
+  /// clip was deleted, those with a clip left.
+  List<SoundGroup> get listed => [
+    for (final g in groups)
+      if ((g.playable || !clipDeleted) && (filter == null || g.kind == filter))
+        g,
   ];
 
-  /// The clips the list can play, in its order.
-  List<SoundEvent> get clips => [
-    for (final e in listed)
-      if (e.playable) e,
-  ];
+  /// The clips the list can play, one per row, in its order.
+  List<SoundEvent> get clips => [for (final g in listed) ?g.best];
 
-  /// The night's clips that can be played.
-  int get playableClips => events.where((e) => e.playable).length;
+  /// The night's rows with a clip to play.
+  int get playableClips => groups.where((g) => g.playable).length;
 
-  /// The night's other sounds, counted under the list once a clip was
+  /// The night's other rows, counted under the list once a clip was
   /// deleted; 0 before.
-  int get moreSounds => clipDeleted ? events.length - playableClips : 0;
+  int get moreSounds => clipDeleted ? groups.length - playableClips : 0;
 
   /// No clip of the night has a recording because clips are off.
   bool get clipsOff =>
@@ -147,20 +148,20 @@ class NightSoundsCubit extends Cubit<NightSoundsState> {
 
   void filter(SoundKind? kind) => emit(state._with(filter: () => kind));
 
-  /// Deletes the clip of [event] at once; whether it was.
-  Future<bool> delete(SoundEvent event) async {
-    final result = await _delete(event);
+  /// Deletes the clips of [group] at once; whether they were.
+  Future<bool> delete(SoundGroup group) async {
+    final result = await _delete(group.clips);
     if (result case Err(:final failure) when !isClosed) {
       emit(state._with(failure: failure));
     }
     return result.isOk;
   }
 
-  Future<void> undo(SoundEvent event) => _undo(event);
+  Future<void> undo(SoundGroup group) => _undo(group.clips);
 
-  /// The Undo is over: the clip's file and backup go. Runs after the page
+  /// The Undo is over: the clips' files and backup go. Runs after the page
   /// is closed too.
-  Future<void> finish(SoundEvent event) => _finish(event);
+  Future<void> finish(SoundGroup group) => _finish(group.clips);
 
   @override
   Future<void> close() async {
