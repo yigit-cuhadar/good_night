@@ -676,9 +676,11 @@ become test fixtures.
   that rings; a wake target already past it shows "Can ring at most 14
   hours after you start" in place of the window's line and keeps Start
   off until the time is moved, the alarm turned off or the clock brings
-  it within reach (checked each minute), never shortened silently. A snooze that would end past the 14 hours is not offered:
-  the ring shows only Hold to stop, as at the snooze cap. Settings' Alarm section also holds
-  the default window.
+  it within reach (checked each minute), never shortened silently. A
+  snooze that would end past the 14 hours is not offered: the ring shows
+  only Hold to stop, as at the snooze cap, and the notification only
+  Stop (the alarm is set with a snooze deadline 14 hours after Start).
+  Settings' Alarm section also holds the default window.
 - Ringing with the app open is Sleep mode's own screen, without Puff:
   the night scene, the clock, "Good morning", a Snooze pill to tap and
   the Hold to stop pill under it, which raises the dawn as Hold to end

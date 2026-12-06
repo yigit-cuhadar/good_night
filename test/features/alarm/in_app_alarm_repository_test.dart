@@ -27,6 +27,7 @@ void main() {
         window: const Duration(minutes: 30),
         snooze: const Duration(minutes: 10),
         snoozeLimit: 2,
+        snoozeUntil: at.add(const Duration(hours: 3)),
       ),
     );
     expect(result.isOk, isTrue);
@@ -36,6 +37,7 @@ void main() {
       snooze: const Duration(minutes: 10),
     ));
     expect(alarm.snoozeLimits.single, 2);
+    expect(alarm.snoozeDeadlines.single, at.add(const Duration(hours: 3)));
     expect(alarm.looks.single.title, 'Good morning');
     expect(alarm.looks.single.stop, 'Stop');
     expect(alarm.looks.single.snooze, 'Snooze');

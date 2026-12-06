@@ -12,6 +12,7 @@ class FakeInAppAlarm implements InAppAlarm {
   final looks = <AlarmLook>[];
   final tones = <AlarmTone>[];
   final snoozeLimits = <int?>[];
+  final snoozeDeadlines = <DateTime?>[];
   int ringNows = 0;
   int snoozes = 0;
   int cancels = 0;
@@ -49,12 +50,14 @@ class FakeInAppAlarm implements InAppAlarm {
     Duration? window,
     required Duration snooze,
     int? snoozeLimit,
+    DateTime? snoozeUntil,
     required AlarmLook look,
     required AlarmTone tone,
   }) async {
     _fail();
     scheduled.add((at: at, window: window, snooze: snooze));
     snoozeLimits.add(snoozeLimit);
+    snoozeDeadlines.add(snoozeUntil);
     looks.add(look);
     tones.add(tone);
     emit(AlarmStatus(state: AlarmState.scheduled, at: at, window: window));

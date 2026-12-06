@@ -62,23 +62,26 @@ class AlarmInfo extends Equatable {
   ];
 }
 
-/// An alarm to set. After [snoozeLimit] snoozes (none when null) only Stop
-/// is offered.
+/// An alarm to set. After [snoozeLimit] snoozes (none when null), or once
+/// a snooze would ring again after [snoozeUntil] (none when null), only
+/// Stop is offered, in the app and in the notification.
 class AlarmRequest extends Equatable {
   const AlarmRequest({
     required this.at,
     this.window,
     required this.snooze,
     this.snoozeLimit,
+    this.snoozeUntil,
   });
 
   final DateTime at;
   final Duration? window;
   final Duration snooze;
   final int? snoozeLimit;
+  final DateTime? snoozeUntil;
 
   @override
-  List<Object?> get props => [at, window, snooze, snoozeLimit];
+  List<Object?> get props => [at, window, snooze, snoozeLimit, snoozeUntil];
 }
 
 enum AlarmFailureReason { unsupported, noAlarm, failed }

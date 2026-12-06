@@ -43,6 +43,7 @@ class InAppAlarmRepository implements AlarmRepository {
       window: request.window,
       snooze: request.snooze,
       snoozeLimit: request.snoozeLimit,
+      snoozeUntil: request.snoozeUntil,
       look: _look,
       tone: _tone,
     ),

@@ -85,7 +85,8 @@ class SaveAlarmSettings implements UseCase<void, AlarmSettings> {
 }
 
 /// Sets tonight's alarm at the plan's next wake, with the snooze of
-/// [AlarmSettings], asking for notifications if never asked; an alarm
+/// [AlarmSettings] and no snooze ending after the night started now ends
+/// itself ([longestNight]), asking for notifications if never asked; an alarm
 /// turned off for the night clears any alarm set before. Whether the
 /// locked phone will show the ringing alarm's notification: refused (or
 /// unknown), the alarm is set all the same and rings without it.
@@ -108,12 +109,15 @@ class SetNightAlarm implements UseCase<bool, AlarmPlan> {
     }
     // Unreadable settings are the defaults: the alarm still rings.
     final snooze = (await _settings.get()).valueOrNull ?? const AlarmSettings();
+    // Set before capture starts, so the night's own end is a little later.
+    final now = _now();
     final scheduled = await _alarm.schedule(
       AlarmRequest(
-        at: params.at(_now()),
+        at: params.at(now),
         window: params.window,
         snooze: snooze.snooze,
         snoozeLimit: snooze.snoozeLimit,
+        snoozeUntil: now.add(longestNight),
       ),
     );
     return scheduled.map((_) => access == AlarmAccess.authorized);

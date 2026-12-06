@@ -103,7 +103,7 @@ void main() {
 
     SetNightAlarm setAlarm() => SetNightAlarm(alarm, settings, now: () => now);
 
-    test('schedules the next wake with the window and the snooze', () async {
+    test('schedules the next wake with the window, the snooze and its 14-hour deadline', () async {
       expect((await setAlarm()(plan)).valueOrNull, isTrue);
       verify(
         () => alarm.schedule(
@@ -112,6 +112,7 @@ void main() {
             window: const Duration(minutes: 20),
             snooze: const Duration(minutes: 10),
             snoozeLimit: 2,
+            snoozeUntil: DateTime(2026, 12, 6, 13, 36),
           ),
         ),
       ).called(1);
@@ -182,6 +183,7 @@ void main() {
             at: DateTime(2026, 12, 6, 7),
             window: const Duration(minutes: 20),
             snooze: const Duration(minutes: 5),
+            snoozeUntil: DateTime(2026, 12, 6, 13, 36),
           ),
         ),
       ).called(1);
