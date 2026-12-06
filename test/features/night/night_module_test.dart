@@ -1,0 +1,25 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:good_night/core/database/app_database.dart';
+import 'package:good_night/features/night/domain/night_usecases.dart';
+import 'package:good_night/features/night/night_module.dart';
+
+void main() {
+  test('registers every use case with what it needs', () async {
+    final sl = GetIt.asNewInstance();
+    const NightModule().register(sl);
+    // The real database opens a file under path_provider's directory.
+    await sl.unregister<AppDatabase>();
+    sl.registerSingleton(AppDatabase(NativeDatabase.memory()));
+
+    expect(sl<AddManualNight>(), isNotNull);
+    expect(sl<EditManualNight>(), isNotNull);
+    expect(sl<DeleteNight>(), isNotNull);
+    expect(sl<GetNight>(), isNotNull);
+    expect(sl<GetSleepTargets>(), isNotNull);
+    expect(sl<WatchMonth>(), isNotNull);
+    expect(sl<WatchMonths>(), isNotNull);
+    await sl<AppDatabase>().close();
+  });
+}

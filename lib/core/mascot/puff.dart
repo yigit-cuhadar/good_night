@@ -26,22 +26,10 @@ class _PuffState extends State<Puff> with TickerProviderStateMixin {
     duration: GnMotion.blend,
     value: 1,
   );
-  late final _ambient = AnimationController(vsync: this, duration: puffLoop);
+  late final _ambient = AnimationController(vsync: this, duration: puffLoop)
+    ..repeat();
   late PuffPose _from = PuffPose.of(widget.state);
   late PuffPose _to = _from;
-  bool _reduced = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _reduced = GnMotion.reduced(context);
-    if (_reduced) {
-      _ambient.stop();
-      _settle();
-    } else if (!_ambient.isAnimating) {
-      _ambient.repeat();
-    }
-  }
 
   @override
   void didUpdateWidget(Puff old) {
@@ -50,16 +38,7 @@ class _PuffState extends State<Puff> with TickerProviderStateMixin {
     // Start from the pose on screen, so a change mid-blend does not jump.
     _from = PuffPose.lerp(_from, _to, _blend.value);
     _to = PuffPose.of(widget.state);
-    if (_reduced) {
-      _settle();
-    } else {
-      _blend.forward(from: 0);
-    }
-  }
-
-  void _settle() {
-    _from = _to = PuffPose.of(widget.state);
-    _blend.value = 1;
+    _blend.forward(from: 0);
   }
 
   @override
@@ -82,7 +61,6 @@ class _PuffState extends State<Puff> with TickerProviderStateMixin {
             to: _to,
             blend: _blend,
             ambient: _ambient,
-            animated: !_reduced,
           ),
         ),
       ),

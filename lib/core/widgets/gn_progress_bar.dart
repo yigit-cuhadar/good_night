@@ -35,7 +35,6 @@ class GnProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
-    final duration = GnMotion.reduced(context) ? Duration.zero : GnMotion.quick;
     final Widget bar;
     if (value != null) {
       bar = DecoratedBox(
@@ -47,7 +46,7 @@ class GnProgressBar extends StatelessWidget {
           height: 6,
           child: TweenAnimationBuilder<double>(
             tween: Tween(end: value),
-            duration: duration,
+            duration: GnMotion.quick,
             builder: (context, fraction, _) => FractionallySizedBox(
               widthFactor: fraction,
               alignment: Alignment.centerLeft,
@@ -68,7 +67,7 @@ class GnProgressBar extends StatelessWidget {
             if (i > 0) const SizedBox(width: 6),
             Expanded(
               child: AnimatedContainer(
-                duration: duration,
+                duration: GnMotion.quick,
                 height: 6,
                 decoration: BoxDecoration(
                   color: i < done! ? c.accent : c.surfaceSunken,

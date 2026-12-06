@@ -87,9 +87,7 @@ Future<T?> showGnDialog<T>(
 }) => showDialog<T>(
   context: context,
   barrierColor: context.gn.scrim,
-  animationStyle: GnMotion.reduced(context)
-      ? AnimationStyle.noAnimation
-      : const AnimationStyle(duration: GnMotion.quick),
+  animationStyle: const AnimationStyle(duration: GnMotion.quick),
   builder: (dialogContext) => Center(
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: GnSpace.lg),

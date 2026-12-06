@@ -10,6 +10,7 @@ import 'package:forge_firebase/forge_firebase.dart';
 import '../features/account/account_module.dart';
 import '../features/capture/capture_module.dart';
 import '../features/feedback/feedback_module.dart';
+import '../features/night/night_module.dart';
 import 'app.dart';
 
 /// Composition root: every feature module is registered here.
@@ -36,6 +37,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     AppAccountModule(),
     FeedbackModule(),
     CaptureModule(),
+    NightModule(),
   ]);
   runApp(const App());
 }

@@ -240,7 +240,6 @@ class SceneLifePainter extends CustomPainter {
     required this.to,
     required this.fade,
     required this.ambient,
-    required this.animated,
   }) : super(repaint: Listenable.merge([fade, ambient]));
 
   final ScenePhase from;
@@ -248,15 +247,12 @@ class SceneLifePainter extends CustomPainter {
   final Animation<double> fade;
   final Animation<double> ambient;
 
-  /// False under Reduce Motion: one still frame.
-  final bool animated;
-
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
     final t = fade.value;
-    final seconds = animated ? ambient.value * sceneLoop.inSeconds : 0.0;
+    final seconds = ambient.value * sceneLoop.inSeconds;
     double wave(double period, double offset) =>
         math.sin(2 * math.pi * (seconds / period + offset));
 
@@ -264,7 +260,7 @@ class SceneLifePainter extends CustomPainter {
     for (final (i, s) in _stars.indexed) {
       final weight = _starWeight(from, i) * (1 - t) + _starWeight(to, i) * t;
       if (weight == 0) continue;
-      final twinkle = animated ? .6 + .4 * wave(s.period, s.offset) : 1.0;
+      final twinkle = .6 + .4 * wave(s.period, s.offset);
       canvas.drawCircle(
         Offset(6 + s.u * (w - 12), 6 + s.v * (h * .6 - 6)),
         s.r,
@@ -279,10 +275,10 @@ class SceneLifePainter extends CustomPainter {
     final glow = Paint();
     final core = Paint();
     for (final f in _fireflies) {
-      final pulse = animated ? .5 + .5 * wave(f.pulse, f.o) : .75;
+      final pulse = .5 + .5 * wave(f.pulse, f.o);
       final c = Offset(
-        20 + f.u * (w - 40) + (animated ? 7 * wave(f.driftX, f.o) : 0),
-        h * .68 + f.v * h * .22 + (animated ? 5 * wave(f.driftY, f.u) : 0),
+        20 + f.u * (w - 40) + 7 * wave(f.driftX, f.o),
+        h * .68 + f.v * h * .22 + 5 * wave(f.driftY, f.u),
       );
       canvas
         ..drawCircle(
@@ -306,7 +302,6 @@ class SceneLifePainter extends CustomPainter {
   bool shouldRepaint(SceneLifePainter old) =>
       old.from != from ||
       old.to != to ||
-      old.animated != animated ||
       old.fade != fade ||
       old.ambient != ambient;
 }

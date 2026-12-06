@@ -8,7 +8,7 @@ import 'frame.dart';
 Widget ringCard(BuildContext context) =>
     frame(const GnScoreRing(score: 82, word: 'Good'));
 
-@widgetbook.UseCase(name: 'Small · 56', type: GnScoreRing)
+@widgetbook.UseCase(name: 'Small · 44, beside a row', type: GnScoreRing)
 Widget ringSmall(BuildContext context) => frame(
   const GnScoreRing(score: 64, word: 'Fair', size: GnScoreRingSize.small),
 );

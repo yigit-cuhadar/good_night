@@ -7,18 +7,21 @@ import '../design/design.dart';
 /// Where a [GnScoreRing] sits, which sets its size and colours.
 enum GnScoreRingSize {
   /// On a card: 104.
-  card(104, 10),
+  card(104, 10, 31),
 
   /// On the scene: 118, white track and text.
-  scene(118, 11),
+  scene(118, 11, 35),
 
-  /// Beside a row, no band word: 56.
-  small(56, 6);
+  /// Beside a row, no band word: 44.
+  small(44, 5, 15);
 
-  const GnScoreRingSize(this.diameter, this.stroke);
+  const GnScoreRingSize(this.diameter, this.stroke, this.figure);
 
   final double diameter;
   final double stroke;
+
+  /// The score's font size.
+  final double figure;
 }
 
 /// The night's score: an amber arc over a track with the score inside and its
@@ -57,9 +60,7 @@ class GnScoreRing extends StatelessWidget {
     final line = score == null
         ? emptyReason
         : (size == GnScoreRingSize.small ? null : word);
-    final duration = GnMotion.reduced(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 600);
+    const duration = Duration(milliseconds: 600);
     return Semantics(
       label: score == null
           ? 'No score. ${emptyReason ?? ''}'.trim()
@@ -92,7 +93,7 @@ class GnScoreRing extends StatelessWidget {
                   Text(
                     score?.toString() ?? '–',
                     style: GnType.score.copyWith(
-                      fontSize: (size.diameter * .3).roundToDouble(),
+                      fontSize: size.figure,
                       height: 1,
                       color: ink,
                     ),
