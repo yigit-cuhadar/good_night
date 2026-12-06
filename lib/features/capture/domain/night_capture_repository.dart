@@ -1,0 +1,28 @@
+import 'package:forge_core/forge_core.dart';
+
+import 'capture_entities.dart';
+
+/// The device's overnight session and the night logs it leaves in the
+/// app's folder.
+abstract interface class NightCaptureRepository {
+  Future<Result<bool>> microphoneGranted();
+
+  /// Asks if never asked; whether it is granted.
+  Future<Result<bool>> requestMicrophone();
+
+  Future<Result<void>> start();
+  Future<Result<void>> stop();
+  Future<Result<CaptureSession>> session();
+
+  /// The built-in sound classifier's labels.
+  Future<Result<List<String>>> soundLabels();
+
+  /// The folder's night logs, newest first.
+  Future<Result<List<NightLogFile>>> logs();
+
+  /// Ends the logs a killed app left open; their paths.
+  Future<Result<List<String>>> recover();
+
+  /// Opens the share sheet with the log file alone.
+  Future<Result<void>> export(NightLogFile log);
+}
