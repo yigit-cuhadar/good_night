@@ -304,8 +304,9 @@ writing to the health store, older OS versions.
 - Feature 9 is coded and reviewed on `feat/sound-events-code` (from
   `feat/alarm-app`): its simulator check. On the owner's iPhone, checked
   on 2026-12-06: clips loud enough, unclipped, and heard with the ringer
-  switch off. Left there: the morning after a night (playback, not
-  measurement mode), and that a clip played
+  switch off. To build: deleting quiet noise's clips after the morning
+  pass (Feature notes › Sound events). Left on the iPhone: the morning
+  after a night (playback, not measurement mode), and that a clip played
   during a night is not cut into it (`flutter_soloud` and
   `audio_session` are new; the Android build with `flutter_soloud` is
   untried). Not built: the
@@ -717,8 +718,10 @@ become test fixtures.
 - Kinds shown: snoring, cough, speech, and loud noise without a kind.
 - A clip stays until the user deletes it, with its row or with its
   night; there is no retention setting and no starring (owner's call).
-  Quiet noise's clips are kept and backed up too, but are in no row, so
-  they go only with their night. Settings' one "Save clips" switch stops
+  Quiet noise's clips, in no row, are deleted once the morning pass has
+  classified the night and are never backed up (owner's call, 2026-12-06:
+  every clip kept is about 11 KB a second, some 25 MB a night, and quiet
+  noise was 347 of the first night's 589 stretches); the event stays. Settings' one "Save clips" switch stops
   new clips; the events are still noted and the clips already saved
   stay.
 - Deleting a row (swipe, or Delete in the clip sheet) deletes all its
