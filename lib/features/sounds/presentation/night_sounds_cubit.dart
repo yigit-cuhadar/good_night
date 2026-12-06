@@ -38,9 +38,9 @@ class NightSoundsState extends Equatable {
   /// The last delete that failed; a new one replaces it.
   final Failure? failure;
 
-  /// A clip of the night was deleted: from then on the list holds only the
-  /// clips left.
-  bool get clipDeleted => events.any((e) => e.clipDeleted);
+  /// A clip of a row was deleted: from then on the list holds only the
+  /// clips left. Quiet noise's, in no row, do not count.
+  bool get clipDeleted => groups.any((g) => g.events.any((e) => e.clipDeleted));
 
   /// Every row the night has ([groupSounds]), whatever the filter.
   List<SoundGroup> get groups => groupSounds(events);

@@ -40,7 +40,9 @@ class SoundEvent extends Equatable {
   /// is gone.
   final String? clip;
 
-  /// The user deleted its clip; until [clip] is null, Undo can take it back.
+  /// Its clip was deleted: by the user, whose Undo can take it back until
+  /// [clip] is null, or as quiet noise when the night was kept, until its
+  /// file is gone.
   final bool clipDeleted;
 
   /// The clip and this event are in the cloud backup. Once a deleted

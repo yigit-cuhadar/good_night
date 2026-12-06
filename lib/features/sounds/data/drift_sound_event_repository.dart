@@ -74,6 +74,51 @@ class DriftSoundEventRepository implements SoundEventRepository {
       e.id.isIn([for (final event in events) event.id]);
 
   @override
+  Future<Result<void>> dropDeletedClips(List<SoundEvent> events) =>
+      guard(() async {
+        if (events.isEmpty) return;
+        final rows =
+            await (_db.select(_db.soundEvents)..where(
+                  (e) =>
+                      _among(e, events) &
+                      e.clipDeleted &
+                      e.clip.isNotNull() &
+                      e.backedUp.not(),
+                ))
+                .get();
+        if (rows.isEmpty) return;
+        final folder = await _folder();
+        for (final row in rows) {
+          await _deleteFile('$folder/${row.clip}');
+        }
+        await (_db.update(_db.soundEvents)..where(
+              (e) =>
+                  e.day.equals(rows.first.day) &
+                  e.id.isIn([for (final row in rows) row.id]),
+            ))
+            .write(
+              const SoundEventsCompanion(
+                clip: Value(null),
+                clipDeleted: Value(false),
+              ),
+            );
+      });
+
+  @override
+  Future<Result<List<SoundEvent>>> keptClips() => guard(() async {
+    final rows =
+        await (_db.select(_db.soundEvents)
+              ..where((e) => e.clip.isNotNull() & e.clipDeleted.not())
+              ..orderBy([
+                (e) => OrderingTerm.asc(e.day),
+                (e) => OrderingTerm.asc(e.at),
+                (e) => OrderingTerm.asc(e.id),
+              ]))
+            .get();
+    return rows.map(_toEvent).toList();
+  });
+
+  @override
   Future<Result<void>> deleteNight(DateTime day) => guard(() async {
     final key = _key(day);
     // Marked first, so a file a failure leaves is purged at the next launch.

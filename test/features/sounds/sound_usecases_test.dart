@@ -77,6 +77,40 @@ void main() {
     ]);
   });
 
+  test('soundEvents marks only quiet noise\'s clips deleted', () {
+    final log = nightLog(
+      events: [
+        soundLine('noise', peak: -60, clip: 'a.m4a'),
+        soundLine('noise', at: 3700, peak: -50, clip: 'b.m4a'),
+        soundLine('snoring', at: 3800, peak: -60, clip: 'c.m4a'),
+        soundLine('speech', at: 3900, peak: -60, clip: 'd.m4a'),
+        soundLine('cough', at: 4000, peak: -60, clip: 'e.m4a'),
+        soundLine('noise', at: 4100, peak: -60),
+      ],
+    );
+    final kept = soundEvents(soundDay, log, clips: true);
+    expect(kept.map((e) => e.clip), [
+      'a.m4a',
+      'b.m4a',
+      'c.m4a',
+      'd.m4a',
+      'e.m4a',
+      null,
+    ]);
+    expect(kept.map((e) => e.clipDeleted), [
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(
+      soundEvents(soundDay, log, clips: false).any((e) => e.clipDeleted),
+      isFalse,
+    );
+  });
+
   test('soundEvents ids grow past three digits in log order', () {
     final log = nightLog(
       events: [for (var i = 0; i < 1001; i++) soundLine('noise', at: i * 10)],
@@ -158,6 +192,8 @@ void main() {
           .thenAnswer((_) async => const Ok(null));
       when(() => events.deleteClipFiles(any()))
           .thenAnswer((_) async => const Ok(null));
+      when(() => events.dropDeletedClips(any()))
+          .thenAnswer((_) async => const Ok(null));
     });
 
     KeepNightSounds keep() => KeepNightSounds(events, settings, backUp);
@@ -174,6 +210,40 @@ void main() {
       ).called(1);
       verify(() => backUp()).called(1);
       verifyNever(() => events.deleteClipFiles(any()));
+      verifyNever(() => events.dropDeletedClips(any()));
+    });
+
+    group('quiet noise', () {
+      final quietLog = nightLog(
+        events: [
+          soundLine('snoring', clip: 'a.m4a'),
+          soundLine('noise', at: 3700, peak: -60, clip: 'b.m4a'),
+          soundLine('noise', at: 3800, clip: 'c.m4a'),
+        ],
+      );
+
+      setUp(() {
+        when(() => settings.get())
+            .thenAnswer((_) async => const Ok(SoundSettings()));
+      });
+
+      test('keeps its event and drops its clip before backing up', () async {
+        final kept = soundEvents(soundDay, quietLog, clips: true);
+        expect((await keep()((day: soundDay, log: quietLog))).isOk, isTrue);
+        verifyInOrder([
+          () => events.replaceNight(soundDay, kept),
+          () => events.dropDeletedClips([kept[1]]),
+          () => backUp(),
+        ]);
+      });
+
+      test('a clip that could not be dropped does not fail the night, '
+          'which launch settles', () async {
+        when(() => events.dropDeletedClips(any()))
+            .thenAnswer((_) async => const Err(failure));
+        expect((await keep()((day: soundDay, log: quietLog))).isOk, isTrue);
+        verify(() => backUp()).called(1);
+      });
     });
 
     test(
@@ -278,13 +348,61 @@ void main() {
     });
   });
 
-  test('SettleClips purges deleted clips, then backs up', () async {
-    final backUp = _MockBackUp();
-    when(() => events.purgeDeletedClips())
-        .thenAnswer((_) async => const Ok(null));
-    when(() => backUp()).thenAnswer((_) async => const Ok(null));
-    expect((await SettleClips(events, backUp)()).isOk, isTrue);
-    verifyInOrder([() => events.purgeDeletedClips(), () => backUp()]);
+  group('SettleClips', () {
+    late _MockBackUp backUp;
+    final quiet = sound('e000', kind: SoundKind.noise, peak: -60);
+    final loud = sound('e001', kind: SoundKind.noise, peak: -50);
+    final snore = sound('e002', peak: -60);
+    final cough = sound('e003', kind: SoundKind.cough, peak: -60);
+    final speech = sound('e004', kind: SoundKind.speech, peak: -60);
+    final otherNight = SoundEvent(
+      day: soundDay.add(const Duration(days: 1)),
+      id: 'e000',
+      at: DateTime.utc(2026, 12, 7, 1),
+      length: const Duration(seconds: 12),
+      kind: SoundKind.noise,
+      peak: -70,
+      clip: 'x.m4a',
+    );
+
+    setUp(() {
+      backUp = _MockBackUp();
+      when(() => events.keptClips()).thenAnswer(
+        (_) async => Ok([quiet, loud, snore, cough, speech, otherNight]),
+      );
+      when(() => events.setClipDeleted(any(), any()))
+          .thenAnswer((_) async => const Ok(null));
+      when(() => events.purgeDeletedClips())
+          .thenAnswer((_) async => const Ok(null));
+      when(() => backUp()).thenAnswer((_) async => const Ok(null));
+    });
+
+    test('deletes quiet noise\'s kept clips night by night, purges deleted '
+        'clips, then backs up', () async {
+      expect((await SettleClips(events, backUp)()).isOk, isTrue);
+      verifyInOrder([
+        () => events.setClipDeleted([quiet], true),
+        () => events.setClipDeleted([otherNight], true),
+        () => events.purgeDeletedClips(),
+        () => backUp(),
+      ]);
+      verifyNever(
+        () => events.setClipDeleted(
+          any(that: anyElement(isIn([loud, snore, cough, speech]))),
+          any(),
+        ),
+      );
+    });
+
+    test('tries every step and fails with the first failure', () async {
+      when(() => events.keptClips())
+          .thenAnswer((_) async => const Err(failure));
+      when(() => backUp())
+          .thenAnswer((_) async => const Err(UnknownFailure('y')));
+      expect((await SettleClips(events, backUp)()).failureOrNull, failure);
+      verify(() => events.purgeDeletedClips()).called(1);
+      verify(() => backUp()).called(1);
+    });
   });
 
   group('deleting a clip', () {

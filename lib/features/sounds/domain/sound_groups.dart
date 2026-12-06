@@ -56,9 +56,14 @@ class SoundGroup extends Equatable {
 /// the next, are one row.
 const soundGroupGap = Duration(minutes: 2);
 
-/// A noise quieter than this, in dBFS, is not a row of the list; it stays
-/// an event (the lane, the analysis).
+/// A noise quieter than this, in dBFS, is quiet noise ([isQuietNoise]).
 const listedNoisePeak = -50.0;
+
+/// Quiet noise is no row of the list and keeps no clip: its file is
+/// deleted once the morning pass has classified the night, and it is never
+/// backed up. It stays an event (the lane, the analysis).
+bool isQuietNoise(SoundEvent e) =>
+    e.kind == SoundKind.noise && e.peak < listedNoisePeak;
 
 /// The rows of the sounds list from a night's [events] in night order:
 /// every event but quiet noise, each kind grouped on its own, the rows in
@@ -67,7 +72,7 @@ List<SoundGroup> groupSounds(List<SoundEvent> events) {
   final groups = <List<SoundEvent>>[];
   final open = <SoundKind, List<SoundEvent>>{};
   for (final e in events) {
-    if (e.kind == SoundKind.noise && e.peak < listedNoisePeak) continue;
+    if (isQuietNoise(e)) continue;
     final group = open[e.kind];
     final last = group?.last;
     if (group != null &&

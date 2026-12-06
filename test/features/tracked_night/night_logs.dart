@@ -86,6 +86,7 @@ Map<String, Object?> soundLine(
   String kind, {
   double at = 3600,
   double seconds = 12,
+  double peak = -30,
   String? clip,
 }) => {
   'at': at,
@@ -93,6 +94,6 @@ Map<String, Object?> soundLine(
   'kind': kind,
   'label': kind == 'noise' ? null : kind,
   'confidence': kind == 'noise' ? null : .8,
-  'peak': -30.0,
+  'peak': peak,
   'clip': clip,
 };

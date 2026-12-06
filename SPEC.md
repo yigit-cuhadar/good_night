@@ -5,7 +5,7 @@ Open, then only the sections they point to.
 
 ## Now
 
-Updated 2026-12-06. Keep this block and Open true with every change.
+Updated 2026-12-07. Keep this block and Open true with every change.
 
 - **State**: features 1 to 3 are done: the owner picked Night Garden
   with Puff the cloud sheep and approved the studio. Both
@@ -40,9 +40,9 @@ Updated 2026-12-06. Keep this block and Open true with every change.
      then the forge's tag and its PR.
   4. Feature 9 is coded on `feat/sound-events-code` (from
      `feat/alarm-app`), with the changes of the owner's first full night
-     (every clip kept, rows grouped, clips played at one loudness),
-     reviewed and fixed; on the owner's iPhone clips are loud enough and
-     play with the ringer switch off. Next its simulator check and the
+     (clips kept but quiet noise's, rows grouped, clips played at one
+     loudness), reviewed and fixed; on the owner's iPhone clips are loud
+     enough and play with the ringer switch off. Next its simulator check and the
      rest of its device check (Open › An agent can do now).
   5. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
@@ -300,8 +300,10 @@ writing to the health store, older OS versions.
 - Feature 9 is coded and reviewed on `feat/sound-events-code` (from
   `feat/alarm-app`): its simulator check. On the owner's iPhone, checked
   on 2026-12-06: clips loud enough, unclipped, and heard with the ringer
-  switch off. To build: deleting quiet noise's clips after the morning
-  pass (Feature notes › Sound events). Left on the iPhone: the morning
+  switch off. Built since: deleting quiet noise's clips after the
+  morning pass, never backed up, and settling those kept before at
+  launch (Feature notes › Sound events), unit-tested only. Left on the
+  iPhone: those deletions on a real night, the morning
   after a night (playback, not measurement mode), and that a clip played
   during a night is not cut into it (`flutter_soloud` and
   `audio_session` are new; the Android build with `flutter_soloud` is
@@ -712,7 +714,11 @@ become test fixtures.
   Quiet noise's clips, in no row, are deleted once the morning pass has
   classified the night and are never backed up (owner's call, 2026-12-06:
   every clip kept is about 11 KB a second, some 25 MB a night, and quiet
-  noise was 347 of the first night's 589 stretches); the event stays. Settings' one "Save clips" switch stops
+  noise was 347 of the first night's 589 stretches); the event stays.
+  They are kept marked deleted, so the backup never sees them, then
+  their files go (`dropDeletedClips`); launch deletes the clips of quiet
+  noise kept before, and their backup, like a deleted clip
+  (`SettleClips`). Settings' one "Save clips" switch stops
   new clips; the events are still noted and the clips already saved
   stay.
 - Deleting a row (swipe, or Delete in the clip sheet) deletes all its

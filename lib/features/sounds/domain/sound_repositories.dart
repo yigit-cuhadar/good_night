@@ -23,6 +23,15 @@ abstract interface class SoundEventRepository {
   /// as backed up.
   Future<Result<void>> purgeDeletedClips([List<SoundEvent>? events]);
 
+  /// Deletes the files of the deleted clips of [events], of one night, that
+  /// no backup ever saw, and forgets them: they end with no clip, and no
+  /// backup is due. A file a failure leaves is purged at the next launch
+  /// ([purgeDeletedClips]).
+  Future<Result<void>> dropDeletedClips(List<SoundEvent> events);
+
+  /// The events whose clip is kept, not deleted, in night order.
+  Future<Result<List<SoundEvent>>> keptClips();
+
   /// Deletes the events of the night of [day] and their clip files. An
   /// event that had a clip stays as a purged clip (see
   /// [purgeDeletedClips]) until its backup is removed; one whose removal

@@ -5,33 +5,41 @@ import 'package:forge_sleep/forge_sleep.dart' show NightLog;
 
 import '../../night/domain/night_usecases.dart';
 import 'sound_event.dart';
+import 'sound_groups.dart';
 import 'sound_repositories.dart';
 
 /// The events of [log], the night of [day], in log order; without [clips]
-/// none keeps its clip.
+/// none keeps its clip. Quiet noise's clips come deleted ([isQuietNoise]).
 List<SoundEvent> soundEvents(
   DateTime day,
   NightLog log, {
   required bool clips,
 }) => [
   for (final (i, e) in log.events.indexed)
-    SoundEvent(
-      day: day,
-      id: 'e${i.toString().padLeft(3, '0')}',
-      at: log.startedAt.add(Duration(milliseconds: (e.at * 1000).round())),
-      length: Duration(milliseconds: (e.seconds * 1000).round()),
-      kind: SoundKind.values.asNameMap()[e.kind] ?? SoundKind.noise,
-      peak: e.peak,
-      confidence: e.confidence,
-      clip: clips ? e.clip : null,
+    _quietClipDeleted(
+      SoundEvent(
+        day: day,
+        id: 'e${i.toString().padLeft(3, '0')}',
+        at: log.startedAt.add(Duration(milliseconds: (e.at * 1000).round())),
+        length: Duration(milliseconds: (e.seconds * 1000).round()),
+        kind: SoundKind.values.asNameMap()[e.kind] ?? SoundKind.noise,
+        peak: e.peak,
+        confidence: e.confidence,
+        clip: clips ? e.clip : null,
+      ),
     ),
 ];
+
+SoundEvent _quietClipDeleted(SoundEvent e) =>
+    e.clip != null && isQuietNoise(e) ? e.copyWith(clipDeleted: true) : e;
 
 typedef NightSounds = ({DateTime day, NightLog log});
 
 /// Keeps the sound events of a night just kept, with their clips while
 /// Save clips is on (unreadable settings count as the defaults); with it
-/// off, the clip files are deleted. Kept clips are then backed up.
+/// off, the clip files are deleted. Quiet noise's clips are marked deleted
+/// with their events, then their files go, unseen by the backup. Kept
+/// clips are then backed up.
 class KeepNightSounds implements UseCase<void, NightSounds> {
   const KeepNightSounds(this._events, this._settings, this._backUp);
   final SoundEventRepository _events;
@@ -54,6 +62,12 @@ class KeepNightSounds implements UseCase<void, NightSounds> {
         for (final e in params.log.events) ?e.clip,
       ]);
     }
+    final quiet = [
+      for (final e in events)
+        if (e.clipDeleted) e,
+    ];
+    // A file left is purged at the next launch (SettleClips).
+    if (quiet.isNotEmpty) await _events.dropDeletedClips(quiet);
     if (events.any((e) => e.playable)) unawaited(_backUp());
     return const Ok(null);
   }
@@ -150,8 +164,11 @@ class BackUpClips implements UseCase<void, NoParams> {
   }
 }
 
-/// At launch: deletes the files of clips deleted before (an Undo the app
-/// did not live to finish), then backs up.
+/// At launch: deletes the clips quiet noise still keeps ([isQuietNoise],
+/// nights kept before it kept none), then the files of clips deleted
+/// before (an Undo the app did not live to finish, a night whose quiet
+/// clips were not all dropped), then backs up, which removes their backup.
+/// Fails with the first failure, after trying every step.
 class SettleClips implements UseCase<void, NoParams> {
   const SettleClips(this._events, this._backUp);
   final SoundEventRepository _events;
@@ -159,9 +176,25 @@ class SettleClips implements UseCase<void, NoParams> {
 
   @override
   Future<Result<void>> call([NoParams params = const NoParams()]) async {
+    final quiet = await _deleteQuietClips();
     final purged = await _events.purgeDeletedClips();
     final backedUp = await _backUp();
-    return purged.isOk ? backedUp : purged;
+    return [quiet, purged].firstWhere((r) => !r.isOk, orElse: () => backedUp);
+  }
+
+  Future<Result<void>> _deleteQuietClips() async {
+    final kept = await _events.keptClips();
+    if (kept case Err(:final failure)) return Err(failure);
+    final nights = <DateTime, List<SoundEvent>>{};
+    for (final e in kept.valueOrNull!) {
+      if (isQuietNoise(e)) (nights[e.day] ??= []).add(e);
+    }
+    Result<void> result = const Ok(null);
+    for (final night in nights.values) {
+      final deleted = await _events.setClipDeleted(night, true);
+      if (result.isOk) result = deleted;
+    }
+    return result;
   }
 }
 

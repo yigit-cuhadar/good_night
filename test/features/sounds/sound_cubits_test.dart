@@ -118,6 +118,15 @@ void main() {
       expect(state.moreSounds, 0);
       expect(state.clipsOff, isFalse);
 
+      // Quiet noise's clip, deleted after the morning pass, is in no row.
+      events.add([snore, quiet.copyWith(clipDeleted: true)]);
+      await pumpEventQueue();
+      expect(cubit.state.clipDeleted, isFalse);
+      expect(cubit.state.listed, [row(snore)]);
+      expect(cubit.state.moreSounds, 0);
+      events.add([snore, cough, unrecorded, quiet]);
+      await pumpEventQueue();
+
       cubit.filter(SoundKind.cough);
       expect(cubit.state.listed, [row(cough)]);
       expect(cubit.state.clips, [cough]);
