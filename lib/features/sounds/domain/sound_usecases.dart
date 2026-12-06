@@ -167,8 +167,9 @@ class BackUpClips implements UseCase<void, NoParams> {
 /// At launch: deletes the clips quiet noise still keeps ([isQuietNoise],
 /// nights kept before it kept none), then the files of clips deleted
 /// before (an Undo the app did not live to finish, a night whose quiet
-/// clips were not all dropped), then backs up, which removes their backup.
-/// Fails with the first failure, after trying every step.
+/// clips were not all dropped), then backs up, which removes the backup of
+/// those it may have seen. Fails with the first failure, after trying every
+/// step.
 class SettleClips implements UseCase<void, NoParams> {
   const SettleClips(this._events, this._backUp);
   final SoundEventRepository _events;
@@ -176,25 +177,10 @@ class SettleClips implements UseCase<void, NoParams> {
 
   @override
   Future<Result<void>> call([NoParams params = const NoParams()]) async {
-    final quiet = await _deleteQuietClips();
+    final quiet = await _events.deleteKeptQuietClips();
     final purged = await _events.purgeDeletedClips();
     final backedUp = await _backUp();
     return [quiet, purged].firstWhere((r) => !r.isOk, orElse: () => backedUp);
-  }
-
-  Future<Result<void>> _deleteQuietClips() async {
-    final kept = await _events.keptClips();
-    if (kept case Err(:final failure)) return Err(failure);
-    final nights = <DateTime, List<SoundEvent>>{};
-    for (final e in kept.valueOrNull!) {
-      if (isQuietNoise(e)) (nights[e.day] ??= []).add(e);
-    }
-    Result<void> result = const Ok(null);
-    for (final night in nights.values) {
-      final deleted = await _events.setClipDeleted(night, true);
-      if (result.isOk) result = deleted;
-    }
-    return result;
   }
 }
 

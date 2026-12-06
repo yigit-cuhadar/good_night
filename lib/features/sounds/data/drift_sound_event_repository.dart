@@ -5,6 +5,7 @@ import 'package:forge_core/forge_core.dart';
 
 import '../../../core/database/app_database.dart';
 import '../domain/sound_event.dart';
+import '../domain/sound_groups.dart';
 import '../domain/sound_repositories.dart';
 
 /// The events in the `sound_events` table; their clips are files in the
@@ -105,39 +106,51 @@ class DriftSoundEventRepository implements SoundEventRepository {
       });
 
   @override
-  Future<Result<List<SoundEvent>>> keptClips() => guard(() async {
-    final rows =
-        await (_db.select(_db.soundEvents)
-              ..where((e) => e.clip.isNotNull() & e.clipDeleted.not())
-              ..orderBy([
-                (e) => OrderingTerm.asc(e.day),
-                (e) => OrderingTerm.asc(e.at),
-                (e) => OrderingTerm.asc(e.id),
-              ]))
-            .get();
-    return rows.map(_toEvent).toList();
-  });
+  Future<Result<void>> deleteKeptQuietClips() => guard(
+    // [isQuietNoise] in SQL. Any of them may be on its way to the backup.
+    () =>
+        (_db.update(_db.soundEvents)..where(
+              (e) =>
+                  e.kind.equalsValue(SoundKind.noise) &
+                  e.peak.isSmallerThanValue(listedNoisePeak) &
+                  e.clip.isNotNull() &
+                  e.clipDeleted.not(),
+            ))
+            .write(
+              const SoundEventsCompanion(
+                clipDeleted: Value(true),
+                backedUp: Value(true),
+              ),
+            ),
+  );
 
   @override
   Future<Result<void>> deleteNight(DateTime day) => guard(() async {
     final key = _key(day);
     // Marked first, so a file a failure leaves is purged at the next launch.
-    await _db.transaction(() async {
-      await (_db.delete(_db.soundEvents)..where(
-            (e) =>
-                e.day.equals(key) &
-                e.clip.isNull() &
-                (e.clipDeleted & e.backedUp).not(),
-          ))
-          .go();
-      await (_db.update(_db.soundEvents)
-            ..where((e) => e.day.equals(key) & e.clip.isNotNull()))
-          .write(const SoundEventsCompanion(clipDeleted: Value(true)));
-    });
+    // A kept clip may be on its way to the backup.
+    await (_db.update(_db.soundEvents)..where(
+          (e) => e.day.equals(key) & e.clip.isNotNull() & e.clipDeleted.not(),
+        ))
+        .write(
+          const SoundEventsCompanion(
+            clipDeleted: Value(true),
+            backedUp: Value(true),
+          ),
+        );
     await _purge((e) => e.day.equals(key));
+    await (_db.delete(_db.soundEvents)..where(
+          (e) =>
+              e.day.equals(key) &
+              e.clip.isNull() &
+              (e.clipDeleted & e.backedUp).not(),
+        ))
+        .go();
   });
 
   /// Deletes the files of deleted clips, of those [only] picks if given.
+  /// Quiet noise's that no backup saw are dropped as [dropDeletedClips]
+  /// drops them.
   Future<void> _purge(
     Expression<bool> Function($SoundEventsTable e)? only,
   ) async {
@@ -147,12 +160,21 @@ class DriftSoundEventRepository implements SoundEventRepository {
     final folder = await _folder();
     for (final row in await query.get()) {
       await _deleteFile('$folder/${row.clip}');
-      // Its upload may have reached Storage without being noted (the
-      // event's write failed), so its backup is removed either way.
+      final unseen = !row.backedUp && isQuietNoise(_toEvent(row));
       await (_db.update(
         _db.soundEvents,
       )..where((e) => e.day.equals(row.day) & e.id.equals(row.id))).write(
-        const SoundEventsCompanion(clip: Value(null), backedUp: Value(true)),
+        unseen
+            ? const SoundEventsCompanion(
+                clip: Value(null),
+                clipDeleted: Value(false),
+              )
+            // Its upload may have reached Storage without being noted (the
+            // event's write failed), so its backup is removed either way.
+            : const SoundEventsCompanion(
+                clip: Value(null),
+                backedUp: Value(true),
+              ),
       );
     }
   }

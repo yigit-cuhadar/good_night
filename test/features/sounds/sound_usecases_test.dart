@@ -350,52 +350,28 @@ void main() {
 
   group('SettleClips', () {
     late _MockBackUp backUp;
-    final quiet = sound('e000', kind: SoundKind.noise, peak: -60);
-    final loud = sound('e001', kind: SoundKind.noise, peak: -50);
-    final snore = sound('e002', peak: -60);
-    final cough = sound('e003', kind: SoundKind.cough, peak: -60);
-    final speech = sound('e004', kind: SoundKind.speech, peak: -60);
-    final otherNight = SoundEvent(
-      day: soundDay.add(const Duration(days: 1)),
-      id: 'e000',
-      at: DateTime.utc(2026, 12, 7, 1),
-      length: const Duration(seconds: 12),
-      kind: SoundKind.noise,
-      peak: -70,
-      clip: 'x.m4a',
-    );
 
     setUp(() {
       backUp = _MockBackUp();
-      when(() => events.keptClips()).thenAnswer(
-        (_) async => Ok([quiet, loud, snore, cough, speech, otherNight]),
-      );
-      when(() => events.setClipDeleted(any(), any()))
+      when(() => events.deleteKeptQuietClips())
           .thenAnswer((_) async => const Ok(null));
       when(() => events.purgeDeletedClips())
           .thenAnswer((_) async => const Ok(null));
       when(() => backUp()).thenAnswer((_) async => const Ok(null));
     });
 
-    test('deletes quiet noise\'s kept clips night by night, purges deleted '
-        'clips, then backs up', () async {
+    test('deletes quiet noise\'s kept clips, purges deleted clips, then '
+        'backs up', () async {
       expect((await SettleClips(events, backUp)()).isOk, isTrue);
       verifyInOrder([
-        () => events.setClipDeleted([quiet], true),
-        () => events.setClipDeleted([otherNight], true),
+        () => events.deleteKeptQuietClips(),
         () => events.purgeDeletedClips(),
         () => backUp(),
       ]);
-      verifyNever(
-        () => events.setClipDeleted(
-          any(that: anyElement(isIn([loud, snore, cough, speech]))),
-          any(),
-        ),
-      );
     });
 
     test('tries every step and fails with the first failure', () async {
-      when(() => events.keptClips())
+      when(() => events.deleteKeptQuietClips())
           .thenAnswer((_) async => const Err(failure));
       when(() => backUp())
           .thenAnswer((_) async => const Err(UnknownFailure('y')));

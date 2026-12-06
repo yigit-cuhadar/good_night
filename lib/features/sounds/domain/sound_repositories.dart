@@ -1,6 +1,7 @@
 import 'package:forge_core/forge_core.dart';
 
 import 'sound_event.dart';
+import 'sound_groups.dart';
 
 /// The device's sound events and their clip files. Days are UTC midnights.
 abstract interface class SoundEventRepository {
@@ -20,7 +21,9 @@ abstract interface class SoundEventRepository {
   /// Deletes the files of deleted clips (all of them without [events], of
   /// one night) and forgets their names, so they cannot be undone any more.
   /// Each one's backup is then due for removal, whether or not it was noted
-  /// as backed up.
+  /// as backed up; but quiet noise's deleted clips not backed up were never
+  /// seen by a backup ([deleteKeptQuietClips]), and are dropped as
+  /// [dropDeletedClips] drops them.
   Future<Result<void>> purgeDeletedClips([List<SoundEvent>? events]);
 
   /// Deletes the files of the deleted clips of [events], of one night, that
@@ -29,8 +32,10 @@ abstract interface class SoundEventRepository {
   /// ([purgeDeletedClips]).
   Future<Result<void>> dropDeletedClips(List<SoundEvent> events);
 
-  /// The events whose clip is kept, not deleted, in night order.
-  Future<Result<List<SoundEvent>>> keptClips();
+  /// Marks the clips quiet noise still keeps ([isQuietNoise]) deleted, as
+  /// backed up: any of them may be on its way to the backup, so each one's
+  /// backup is removed once it is purged.
+  Future<Result<void>> deleteKeptQuietClips();
 
   /// Deletes the events of the night of [day] and their clip files. An
   /// event that had a clip stays as a purged clip (see

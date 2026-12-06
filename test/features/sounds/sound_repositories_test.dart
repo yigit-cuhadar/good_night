@@ -260,12 +260,6 @@ void main() {
           cough,
           speech,
         ]);
-        expect((await events.keptClips()).valueOrNull, [
-          loud,
-          snore,
-          cough,
-          speech,
-        ]);
       });
 
       test('drop leaves clips a backup may have seen to the purge', () async {
@@ -311,6 +305,87 @@ void main() {
           speech,
         ]);
         expect((await night()).skip(1), [loud, snore, cough, speech]);
+      });
+
+      test('a quiet clip kept before the change and never backed up is '
+          'settled at launch, its backup removed: an upload may have '
+          'started', () async {
+        final kept = sound(
+          'e000',
+          kind: SoundKind.noise,
+          peak: -60,
+          clip: 'a.m4a',
+        );
+        await events.replaceNight(soundDay, [kept, loud, snore, cough, speech]);
+        final backUp = _MockBackUp();
+        when(() => backUp()).thenAnswer((_) async => const Ok(null));
+
+        expect((await SettleClips(events, backUp)()).isOk, isTrue);
+
+        expect(files.first.existsSync(), isFalse);
+        final settled = (await night()).first;
+        expect(settled.clip, isNull);
+        expect(settled.clipDeleted && settled.backedUp, isTrue);
+        expect((await events.backupsDue()).valueOrNull, [
+          settled,
+          loud,
+          snore,
+          cough,
+          speech,
+        ]);
+      });
+
+      test('a quiet clip whose drop never ran is dropped at launch, no '
+          'backup due', () async {
+        // The night was kept; the app died before dropDeletedClips.
+        await events.replaceNight(soundDay, [
+          quiet,
+          loud,
+          snore,
+          cough,
+          speech,
+        ]);
+        final backUp = _MockBackUp();
+        when(() => backUp()).thenAnswer((_) async => const Ok(null));
+
+        expect((await SettleClips(events, backUp)()).isOk, isTrue);
+
+        expect(files.map((f) => f.existsSync()), [
+          false,
+          true,
+          true,
+          true,
+          true,
+        ]);
+        expect(
+          (await night()).first,
+          quiet.copyWith(clip: () => null, clipDeleted: false),
+        );
+        expect((await events.backupsDue()).valueOrNull, [
+          loud,
+          snore,
+          cough,
+          speech,
+        ]);
+      });
+
+      test('deleteNight drops quiet clips no backup saw and purges those '
+          'kept before the change', () async {
+        final old = sound(
+          'e001',
+          kind: SoundKind.noise,
+          peak: -60,
+          clip: 'b.m4a',
+        );
+        await events.replaceNight(soundDay, [quiet, old]);
+
+        expect((await events.deleteNight(soundDay)).isOk, isTrue);
+
+        expect(files[0].existsSync() || files[1].existsSync(), isFalse);
+        final left = (await night()).single;
+        expect(left.id, 'e001');
+        expect(left.clip, isNull);
+        expect((await events.backupsDue()).valueOrNull, [left]);
       });
     });
 

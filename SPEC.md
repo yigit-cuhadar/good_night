@@ -716,8 +716,10 @@ become test fixtures.
   every clip kept is about 11 KB a second, some 25 MB a night, and quiet
   noise was 347 of the first night's 589 stretches); the event stays.
   They are kept marked deleted, so the backup never sees them, then
-  their files go (`dropDeletedClips`); launch deletes the clips of quiet
-  noise kept before, and their backup, like a deleted clip
+  their files go (`dropDeletedClips`); a file a failure or the app's end
+  leaves is dropped at the next launch, still unseen by the backup.
+  Launch deletes the clips of quiet noise kept before, and their backup,
+  like a deleted clip, since an upload of one may have started
   (`SettleClips`). Settings' one "Save clips" switch stops
   new clips; the events are still noted and the clips already saved
   stay.
