@@ -25,6 +25,7 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   final Future<String> Function() _folder;
   final ShareFile _share;
   Future<void>? _recovering;
+  final _muters = <Object>{};
 
   static Failure? _mapError(Object error) => error is NightCaptureException
       ? CaptureFailure(switch (error.code) {
@@ -71,6 +72,16 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
       paused: status.paused,
     );
   });
+
+  @override
+  Future<Result<void>> setSoundsMuted(Object holder, bool muted) =>
+      _guard(() async {
+        final before = _muters.isNotEmpty;
+        muted ? _muters.add(holder) : _muters.remove(holder);
+        if (_muters.isNotEmpty != before) {
+          await _capture.setSoundsMuted(_muters.isNotEmpty);
+        }
+      });
 
   @override
   Future<Result<List<String>>> soundLabels() => _guard(_capture.soundLabels);

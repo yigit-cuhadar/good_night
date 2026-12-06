@@ -301,13 +301,19 @@ writing to the health store, older OS versions.
   read authorization again on resume.
 - Feature 9 is coded on `feat/sound-events-code` (from
   `feat/alarm-app`): its simulator check, then review. On the owner's
-  iPhone: the clips' loudness, the ringer switch off, and that a clip
-  leaves a running night's recording alone (`flutter_soloud` and
+  iPhone: the clips' loudness, the ringer switch off, the morning after
+  a night (playback, not measurement mode), and that a clip played
+  during a night is not cut into it (`flutter_soloud` and
   `audio_session` are new; the Android build with `flutter_soloud` is
   untried). Not built: the
   soundscape states (feature 13), the list's date subtitle, a clip sheet
   load error, an empty state per kind chip, and deleting a night's
   sounds with the night (needed once tracked nights can be deleted).
+- When `feat/in-app-alarm` meets feature 9: its `MuteNightSounds`
+  passes a holder to capture's `setSoundsMuted` (Feature notes › Sound
+  events), and `forge_alarm`'s `activateSession` stops reading
+  play-and-record as a running night: after a night ends the session is
+  left in play-and-record measurement mode, so a ring then plays quiet.
 - Feature 22's canvas: the location ask's vignette, the morning light
   line and day length in Insights (Feature notes › Sun times).
 - Onboarding's haptics, before feature 14 is built: a haptic map of the
@@ -508,8 +514,8 @@ scores. Its output is the night log, the interface to `forge_sleep`.
   the log. The package takes the folder from the app.
 - When the session stops, with the microphone off, every segment is
   classified (snoring, cough, speech, or noise below 0.6) and written as
-  an event that keeps its file as its clip: no cap (owner's call, after
-  a first night kept only its first 30 of 589). Recovery classifies a
+  an event that keeps its file as its clip, with no cap (owner's
+  call). Recovery classifies a
   killed night's segments the same way. Recording has no absolute level
   floor: what the list shows is the app's choice (Sound events).
   iOS's built-in classifier has snoring, cough and speech on the owner's
@@ -703,16 +709,21 @@ become test fixtures.
 ### Sound events
 
 - Kinds shown: snoring, cough, speech, and loud noise without a kind.
-- A clip stays until the user deletes it, alone or with its night; there
-  is no retention setting and no starring (owner's call). Settings' one
-  "Save clips" switch stops new clips; the events are still noted and
-  the clips already saved stay.
-- Deleting a clip is immediate, with Undo in a snackbar; it deletes the
-  phone's copy and the backup. The training store keeps its copy of that
-  segment (owner's call); deleting the account removes it. A night whose
-  clips were deleted lists only the clips left, plus "N more sounds"
-  for all the others (with or without a clip, as S5x drew); its lane
-  still shows every event.
+- A clip stays until the user deletes it, with its row or with its
+  night; there is no retention setting and no starring (owner's call).
+  Quiet noise's clips are kept and backed up too, but are in no row, so
+  they go only with their night. Settings' one "Save clips" switch stops
+  new clips; the events are still noted and the clips already saved
+  stay.
+- Deleting a row (swipe, or Delete in the clip sheet) deletes all its
+  clips at once, with one Undo in a snackbar; it deletes the phone's
+  copies and the backup. The sheet's button and the snackbar count the
+  sounds when there is more than one ("Delete 7 sounds", "7 sounds
+  deleted"). The training store keeps its copy of those segments
+  (owner's call); deleting the account removes it. A night whose clips
+  were deleted lists only the rows with a clip left, plus "N more
+  sounds" counting its other rows (with or without a clip, as S5x
+  drew); its lane still shows every event.
 - Deleting a night (Journal or report) deletes its events and clip files
   right after it, then the clips' backup, through `DeleteNightAndSounds`;
   an event that had a clip stays, without its file, until its backup is
@@ -720,15 +731,15 @@ become test fixtures.
   leaves is purged at the next launch.
 - Snoring is shown in minutes, never as a count of segments: one snore
   spans several.
-- The list groups sounds: consecutive events of a kind less than 2
-  minutes apart (one's end to the next's start) are one row, showing
-  its time span and its sounds' summed length, and playing its best clip
-  (highest confidence, then highest peak) (owner's call). Quiet noise
-  (peak under -50 dBFS, `listedNoisePeak`) is no row and does not break
-  one; it stays an event, on the lane and in the analysis (owner's
-  call). Grouping is done on the listed events before the kind filter
-  (`groupSounds`). The list's and the card's counts are rows; deleting a
-  row deletes all its clips, with one Undo. Each event keeps the
+- The list groups sounds: events of a kind less than 2 minutes apart
+  (one's end to the next's start) are one row, whatever lies between;
+  each kind is grouped on its own and rows are in order of their start
+  (`groupSounds`). A row shows its time span and its sounds' summed
+  length, and plays its best clip (highest confidence, then highest
+  peak) (owner's call). Quiet noise (peak under -50 dBFS,
+  `listedNoisePeak`) is no row; it stays an event, on the lane and in
+  the analysis (owner's call). The kind filter picks among the rows; the
+  list's and the card's counts are rows. Each event keeps the
   classifier's confidence for this (device only, not in the backup).
 - Clips play at one loudness, raised by at most +36 dB and never past a
   -1 dBFS peak; the files stay raw for training (owner's call). The
@@ -760,8 +771,15 @@ become test fixtures.
   takes volumes over 1, and their waveform comes from `just_waveform`,
   in the app; they move to a forge package when a second app needs clip
   playback (the owner's call). `flutter_soloud` leaves the iOS audio
-  session alone, so the player sets playback through `audio_session`
-  unless a night being recorded holds play-and-record.
+  session alone. With no night running (asked of capture, not read from
+  the session's category, which a finished night leaves in
+  play-and-record measurement mode) the player sets a playback session
+  in default mode through `audio_session`. While a night runs it plays
+  through the night's session and mutes its sound cutting until the clip
+  ends, stops or fails, so the clip is not kept as a night sound.
+- Muting sound cutting is held per holder in capture's repository: it
+  stays muted while any holder (the alarm, a clip) holds it, so a clip
+  ending never unmutes a ringing alarm.
 - Each project's default Storage bucket is in `europe-west1`
   (`<project>.firebasestorage.app`, created 2026-12-06); `storage.rules`
   is deployed to dev, to prod with the release. `rules_test/` checks

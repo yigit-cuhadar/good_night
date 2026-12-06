@@ -189,15 +189,14 @@ class _List extends StatelessWidget {
 
   Future<void> _play(BuildContext context, SoundGroup group) async {
     final rows = state.listed.where((g) => g.playable).toList();
-    final clips = state.clips;
     final deleted = await showClipSheet(
       context,
       night: night,
-      clips: clips,
-      start: clips.indexOf(group.best!),
+      rows: rows,
+      start: rows.indexOf(group),
     );
     if (deleted == null || !context.mounted) return;
-    await _delete(context, rows[clips.indexOf(deleted)]);
+    await _delete(context, deleted);
   }
 
   /// Deletes at once; the snackbar's Undo takes it back, and its end
@@ -206,9 +205,10 @@ class _List extends StatelessWidget {
     final cubit = context.read<NightSoundsCubit>();
     if (!await cubit.delete(group) || !context.mounted) return;
     var undone = false;
+    final count = group.clips.length;
     final snackbar = showGnSnackbar(
       context,
-      'Clip deleted',
+      count == 1 ? 'Clip deleted' : '$count sounds deleted',
       actionLabel: 'Undo',
       onAction: () {
         undone = true;
@@ -220,29 +220,39 @@ class _List extends StatelessWidget {
   }
 }
 
-/// Plays [clips] from [start] in the clip sheet; the clip the user deleted
-/// there, if any.
-Future<SoundEvent?> showClipSheet(
+/// Plays the best clips of [rows], all playable, from [start] in the clip
+/// sheet; the row the user deleted there, if any. Deleting there deletes
+/// the row's clips, and the button says how many when it is more than one.
+Future<SoundGroup?> showClipSheet(
   BuildContext context, {
   required Night night,
-  required List<SoundEvent> clips,
+  required List<SoundGroup> rows,
   required int start,
-}) => presentGnSheet<SoundEvent>(
+}) => presentGnSheet<SoundGroup>(
   context,
   builder: (sheetContext) => BlocProvider(
-    create: (_) =>
-        ClipSheetCubit(clips, start, sl(), sl(), sl(), sl(), sl(), sl())
-          ..start(),
+    create: (_) => ClipSheetCubit(
+      [for (final row in rows) row.best!],
+      start,
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+    )..start(),
     child: BlocBuilder<ClipSheetCubit, ClipSheetState>(
       builder: (context, state) {
         final cubit = context.read<ClipSheetCubit>();
         final clip = cubit.clip;
+        final row = rows[state.index];
+        final count = row.clips.length;
         return GnClipSheet(
           sound: clip.glyph,
           title: kindName(clip.kind),
           subtitle:
               '${soundClock(context, clip, night)} · '
-              '${state.index + 1} of ${clips.length}',
+              '${state.index + 1} of ${rows.length}',
           levels: state.waveform,
           position: state.playback.position,
           length: state.playback.length == Duration.zero
@@ -252,7 +262,8 @@ Future<SoundEvent?> showClipSheet(
           onPlayPause: cubit.playPause,
           onPrevious: cubit.hasPrevious ? cubit.previous : null,
           onNext: cubit.hasNext ? cubit.next : null,
-          onDelete: () => Navigator.pop(sheetContext, clip),
+          deleteLabel: count == 1 ? 'Delete' : 'Delete $count sounds',
+          onDelete: () => Navigator.pop(sheetContext, row),
           onClose: () => Navigator.pop(sheetContext),
         );
       },

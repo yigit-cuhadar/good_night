@@ -12,8 +12,9 @@ import 'sound_glyph.dart';
 /// The face of a clip playing in a bottom sheet: the sound's glyph, its
 /// name and a line ("02:40 · 3 of 20"), a close button, the clip's
 /// waveform filling amber as it plays with the time played and the
-/// length under it, previous, play or pause and next, then Delete. A null
-/// [onPrevious] or [onNext] is the first or last clip.
+/// length under it, previous, play or pause and next, then Delete (or
+/// [deleteLabel]). A null [onPrevious] or [onNext] is the first or last
+/// clip.
 class GnClipSheet extends StatelessWidget {
   const GnClipSheet({
     super.key,
@@ -29,6 +30,7 @@ class GnClipSheet extends StatelessWidget {
     required this.onNext,
     required this.onDelete,
     required this.onClose,
+    this.deleteLabel = 'Delete',
   });
 
   /// How many bars the waveform has.
@@ -47,6 +49,9 @@ class GnClipSheet extends StatelessWidget {
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
   final VoidCallback onDelete;
+
+  /// What Delete says, such as how many sounds it deletes.
+  final String deleteLabel;
   final VoidCallback onClose;
 
   static String _clock(Duration d) =>
@@ -107,7 +112,7 @@ class GnClipSheet extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           GnButton(
-            label: 'Delete',
+            label: deleteLabel,
             icon: GnIcons.trash,
             kind: GnButtonKind.danger,
             fullWidth: true,

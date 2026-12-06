@@ -68,6 +68,23 @@ void main() {
     });
   });
 
+  test('sound cutting stays muted while any holder holds it', () async {
+    when(() => capture.setSoundsMuted(any())).thenAnswer((_) async {});
+    const alarm = #alarm;
+    const clip = #clip;
+    await repository.setSoundsMuted(alarm, true);
+    await repository.setSoundsMuted(clip, true);
+    // The clip ends while the alarm still rings: still muted.
+    await repository.setSoundsMuted(clip, false);
+    verify(() => capture.setSoundsMuted(true)).called(1);
+    verifyNever(() => capture.setSoundsMuted(false));
+    await repository.setSoundsMuted(alarm, false);
+    verify(() => capture.setSoundsMuted(false)).called(1);
+    // A release without a hold changes nothing.
+    await repository.setSoundsMuted(clip, false);
+    verifyNoMoreInteractions(capture);
+  });
+
   test('the session maps the plugin status', () async {
     final at = DateTime(2026, 12, 5, 23);
     when(() => capture.status()).thenAnswer(

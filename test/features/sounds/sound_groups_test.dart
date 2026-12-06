@@ -33,18 +33,23 @@ void main() {
       expect(groupSounds([a, b]), hasLength(2));
     });
 
-    test('another kind between them breaks a row', () {
+    test('each kind is grouped on its own, whatever lies between; rows '
+        'are in order of their start', () {
       final a = sound('e000', minute: 10);
       final cough = sound('e001', minute: 10, kind: SoundKind.cough);
-      final b = sound('e002', minute: 11);
-      expect(groupSounds([a, cough, b]), [
-        SoundGroup([a]),
-        SoundGroup([cough]),
-        SoundGroup([b]),
+      final noise = sound('e002', minute: 11, kind: SoundKind.noise);
+      final b = sound('e003', minute: 11);
+      final cough2 = sound('e004', minute: 12, kind: SoundKind.cough);
+      final c = sound('e005', minute: 20);
+      expect(groupSounds([a, cough, noise, b, cough2, c]), [
+        SoundGroup([a, b]),
+        SoundGroup([cough, cough2]),
+        SoundGroup([noise]),
+        SoundGroup([c]),
       ]);
     });
 
-    test('quiet noise is no row and does not break one', () {
+    test('quiet noise is no row', () {
       final a = sound('e000', minute: 10);
       final quiet = sound(
         'e001',

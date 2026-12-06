@@ -49,7 +49,10 @@ class SoundsModule implements FeatureModule {
       )
       ..registerLazySingleton<ClipPlayerRepository>(
         () => AudioClipPlayer(
-          cache: () async => (await getTemporaryDirectory()).path,
+          SoloudClipEngine(
+            cache: () async => (await getTemporaryDirectory()).path,
+          ),
+          sl(),
         ),
         dispose: (player) => (player as AudioClipPlayer).dispose(),
       )

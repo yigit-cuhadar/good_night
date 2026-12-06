@@ -2,8 +2,9 @@ import 'package:forge_core/forge_core.dart';
 
 import 'sound_event.dart';
 
-/// Sounds of one kind in a row of the night, each less than [soundGroupGap]
-/// after the one before: one row of the sounds list.
+/// Sounds of one kind, each less than [soundGroupGap] after the one
+/// before it of that kind, whatever came between: one row of the sounds
+/// list.
 class SoundGroup extends Equatable {
   SoundGroup(this.events) : assert(events.isNotEmpty);
 
@@ -60,18 +61,20 @@ const soundGroupGap = Duration(minutes: 2);
 const listedNoisePeak = -50.0;
 
 /// The rows of the sounds list from a night's [events] in night order:
-/// every event but quiet noise, consecutive ones of a kind grouped.
+/// every event but quiet noise, each kind grouped on its own, the rows in
+/// order of their start.
 List<SoundGroup> groupSounds(List<SoundEvent> events) {
   final groups = <List<SoundEvent>>[];
+  final open = <SoundKind, List<SoundEvent>>{};
   for (final e in events) {
     if (e.kind == SoundKind.noise && e.peak < listedNoisePeak) continue;
-    final last = groups.lastOrNull?.last;
-    if (last != null &&
-        last.kind == e.kind &&
-        e.at.difference(last.at.add(last.length)) < soundGroupGap) {
-      groups.last.add(e);
+    final group = open[e.kind];
+    final last = group?.last;
+    if (group != null &&
+        e.at.difference(last!.at.add(last.length)) < soundGroupGap) {
+      group.add(e);
     } else {
-      groups.add([e]);
+      groups.add(open[e.kind] = [e]);
     }
   }
   return [for (final g in groups) SoundGroup(g)];
