@@ -42,8 +42,10 @@ Updated 2026-12-06. Keep this block and Open true with every change.
      then the forge's tag and its PR.
   5. Feature 9 is coded on `feat/sound-events-code` (from
      `feat/alarm-app`), with the changes of the owner's first full night
-     (every clip kept, rows grouped, clips played at one loudness); next
-     its simulator check, the loudness on the owner's iPhone, and review.
+     (every clip kept, rows grouped, clips played at one loudness),
+     reviewed and fixed; on the owner's iPhone clips are loud enough and
+     play with the ringer switch off. Next its simulator check and the
+     rest of its device check (Open › An agent can do now).
   6. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
      Onboarding's haptics are still to be drawn and picked (Open › An
@@ -299,10 +301,11 @@ writing to the health store, older OS versions.
   check-in. The iOS 27.0 simulator's time wheel moves two rows a flick;
   a device is where its feel is judged. The Alarm (debug) page does not
   read authorization again on resume.
-- Feature 9 is coded on `feat/sound-events-code` (from
-  `feat/alarm-app`): its simulator check, then review. On the owner's
-  iPhone: the clips' loudness, the ringer switch off, the morning after
-  a night (playback, not measurement mode), and that a clip played
+- Feature 9 is coded and reviewed on `feat/sound-events-code` (from
+  `feat/alarm-app`): its simulator check. On the owner's iPhone, checked
+  on 2026-12-06: clips loud enough, unclipped, and heard with the ringer
+  switch off. Left there: the morning after a night (playback, not
+  measurement mode), and that a clip played
   during a night is not cut into it (`flutter_soloud` and
   `audio_session` are new; the Android build with `flutter_soloud` is
   untried). Not built: the
