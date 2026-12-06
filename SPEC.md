@@ -840,7 +840,12 @@ manifest.
   fallback on a budget Android phone. Research: recording silences
   haptics unless the audio session allows them, and a vibration may be
   heard by the listening demo's microphone as noise; checked on the
-  phone before H4 is built.
+  phone before H4 is built, and the listening ring ignores about 300 ms
+  of classification after each pattern.
+  On an Android phone without amplitude control a continuous pattern
+  plays as one tap at its start (a `forge_haptics` fallback), not a
+  flat buzz. The onboarding's mute button silences the music only;
+  a film's haptics stop when it is skipped.
 - The whole flow is an animated scene with a calm music bed that starts
   on its own, plays even with the silent switch on, and has a mute
   button on every step.
