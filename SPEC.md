@@ -108,8 +108,10 @@ wake in a light phase, check in and read the report.
   the health store's stages and vitals, the ground truth for the phone's
   estimates. The clips the user keeps are backed up with their events to
   the user's own Cloud Storage while `backup` is on, so a new phone gets
-  them back (owner's call). Nothing else leaves the device; clips and
-  night logs are excluded from the device's own cloud backup.
+  them back (owner's call). Nothing else leaves the device; clips,
+  night logs and the drift database (it holds imported HealthKit stages)
+  are excluded from the device's own cloud backup (App Review 5.1.3(ii):
+  no health data in iCloud).
 - Consent: health data is a special category under KVKK and GDPR. The
   owner chose one mandatory consent in onboarding that covers measurement,
   import and the training store; without it the app cannot be used. The
@@ -118,7 +120,10 @@ wake in a light phase, check in and read the report.
   5.1.1 and 5.1.3 ask permission for health research, and a partner's
   voice can be recorded. A legal review comes before release (Open ›
   Waits on the owner); the requirement is one switch, so it can become
-  optional. The consent is one "Agree and continue" button, no checkbox,
+  optional. Data sent abroad (Firebase, `europe-west1`) needs KVKK's
+  standard contract with Google, notified to KVKK within five business
+  days of signing (KVKK art. 9); explicit consent covers only occasional
+  transfers. The consent is one "Agree and continue" button, no checkbox,
   and the same button agrees to anonymous usage analytics: also the
   owner's call, against the same advice. Analytics never carry a sleep
   value. No copy says a night or its sound stays on the phone, and none
@@ -322,6 +327,16 @@ writing to the health store, older OS versions.
   `HapticFeedback.selectionClick` on wheels; patterns beyond Flutter's
   presets (Core Haptics, Android's composed vibrations) are research,
   and their player is a forge package.
+- Exclude the drift database file from iCloud backup and test it
+  (Decisions, the cloud entry).
+- A Haptics switch in Settings, with feature 14 (Feature notes ›
+  Onboarding).
+- One moon and one sun everywhere (owner's request, 2026-12-07). Four
+  places draw them differently: Tonight, a full moon with craters; Sleep
+  mode and the ring, a crescent with a faint halo; Night replay, a plain
+  disc; the dawn sun in the scene header and check-in. The owner picks
+  which moon (asked now); then one shared painter draws it on every
+  screen, the studio included.
 - The studio's published link (Design) belongs to an earlier Claude
   account: a session on another account publishes `design/studio.html`
   as its own artifact and replaces the link; canvases are published
@@ -344,12 +359,16 @@ writing to the health store, older OS versions.
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
 - A legal review of the mandatory consent, the bundled analytics and the
-  training store, including a deleted clip's training copy, by a KVKK
+  training store, including a deleted clip's training copy and the
+  standard contract for data sent abroad (Decisions, the consent entry), by a KVKK
   lawyer, before release (Decisions, the consent entry).
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi (feature 18).
 - A paid ElevenLabs plan and its key, `tools/secret.sh set
   ELEVENLABS_API_KEY` (feature 13).
+- Whether onboarding's music bed stays audible with the silent switch on:
+  Apple's HIG says silent mode should play only audio people start
+  themselves.
 - Prices and trial length, and the store products (feature 15).
   Experiments may need a paid RevenueCat plan: its terms are checked
   before feature 15 and put to the owner if it costs.
@@ -498,8 +517,11 @@ scores. Its output is the night log, the interface to `forge_sleep`.
   an audio session in play-and-record with the audio background mode, an
   input tap for level and classification, the accelerometer while the
   session lives. Android (feature 18): a microphone foreground service
-  with its notification, started from the visible app, holding a partial
-  wake lock.
+  with its notification, started from the visible app. A manual partial wake lock
+  only if the test phone shows capture stalling without one: Android
+  vitals counts one held 2 h or more with the screen off, even in a
+  foreground service (audio framework wake locks are exempt), and Play
+  lowers visibility above 5% of sessions (from March 2026).
 - Every 30 seconds an epoch: activity (the sum of high-passed acceleration
   magnitude), movement count, mean and peak sound level. Epochs are
   appended to the log file every minute, so a kill loses at most that.
@@ -607,7 +629,8 @@ become test fixtures.
   a tap skips it.
 - Night report names its source and marks phone stages as estimated, with
   a way to "How we measure", a sheet on movement, sound and not being a
-  diagnosis.
+  diagnosis; it also suggests seeing a doctor about sleep concerns (App
+  Review 1.4.1).
 - An interrupted night shows no score: its wake time is unknown, so a
   duration score would be wrong. It keeps what was measured.
 - Holding to end the night sets the moon and raises the sun in Sleep
@@ -642,8 +665,11 @@ become test fixtures.
 - iOS uses AlarmKit. Research: it rings through silent mode and Focus and
   with the app closed (the `alarm_kit` and `flutter_alarmkit` plugins'
   claims); countdown and snooze may need a widget extension. Android uses
-  an alarm-clock alarm with a full-screen intent; which exact-alarm
-  permission Play accepts for this app is checked at release.
+  an alarm-clock alarm with a full-screen intent under
+  `USE_EXACT_ALARM` plus a full-screen-intent declaration, both allowed
+  to apps whose core function is an alarm. Without Play's approval,
+  `SCHEDULE_EXACT_ALARM` and the full-screen intent must be asked of the
+  user.
 - The system alarm at the set time is scheduled when the night starts and
   is the fallback for everything. Smart wake only ever moves it earlier:
   the app listens to the session's epochs and rings now. If the app is
@@ -818,6 +844,8 @@ become test fixtures.
   taken whole; sources are never added together.
 - Stages map to awake, light (Apple's core), deep and REM; unstaged sleep
   stays "asleep".
+- Health Connect only gives the 30 days before the first permission
+  grant, unless the app asks for `READ_HEALTH_DATA_HISTORY`.
 - Import runs when the app opens and before Morning check-in; there is no
   background delivery in v1. A wearable's night that arrives after the
   phone's upgrades that night and recomputes its score.
@@ -855,6 +883,10 @@ manifest.
   night forest), onboarding's music bed. Each theme has its scene.
 - The timer (15, 30, 45, 60 minutes, or all night) ends in a 30-second
   fade. Playback continues with the phone locked.
+  On Android it runs under a foreground service started while the app is
+  visible: the night's microphone service, or a media playback service
+  when sounds play without capture; Android 17 silences background
+  audio otherwise.
 - Research: `flutter_soloud` 5.x has gapless loops, many voices and mixing
   busses; how it behaves beside a recording audio session on iOS is
   untried and is the first thing feature 13 checks.
@@ -920,7 +952,9 @@ manifest.
   seen and heard: the films' key beats (the rings from the phone, Puff
   waking in light sleep), a kind lighting up in the listening ring, an
   orb landing in the sounds ring, wheel ticks, the plan when it is built.
-  Never on every tap; off with the system's haptics setting.
+  Never on every tap; off with the system's haptics setting on Android,
+  and with the app's own Haptics switch in Settings (Apple's HIG asks for
+  one; Core Haptics is not documented to follow System Haptics).
 - The whole flow is an animated scene with a calm music bed that starts
   on its own, plays even with the silent switch on, and has a mute
   button on every step.
@@ -947,7 +981,9 @@ manifest.
   time before it ends with nothing charged; the price after the trial
   stays plainly visible beside it. However small, the billed amount
   stays the most prominent price on the page, above the zero and the
-  monthly equivalent (App Review 3.1.2).
+  monthly equivalent (Apple's auto-renewable subscriptions guidance under
+  App Review 3.1.2(c)). The trial's length and the price after it show
+  too.
 - The paywall has no close button and no discount offer.
 - Two paywalls are A/B tested: a trial timeline and a shield over the
   price. RevenueCat Experiments splits users, each variant an Offering
@@ -959,7 +995,9 @@ manifest.
 - The entitlement follows the Firebase uid. A guest keeps the uid when
   linking. A reinstall is a new guest: Restore moves the subscription.
 - Until the store products exist the fake backend stands in. Deleting an
-  account tells the user the subscription is cancelled in the store.
+  account says billing continues through the store until the subscription
+  is cancelled there, and offers the store's subscription management
+  first (Apple's account-deletion guidance).
 
 ### Account and backup
 
@@ -977,5 +1015,7 @@ manifest.
   Before the phone exists, every other feature is checked on the emulator.
 - Health Connect is read through `forge_health`; test data is written into
   the emulator's Health Connect by hand.
-- Play asks for declarations for health data and for the microphone
-  foreground service, and for a review account that passes the paywall.
+- Play asks for declarations for health data (the Health apps
+  declaration and the Health Connect types), the microphone foreground
+  service (with a video), exact alarms, full-screen intents, and a review
+  account that passes the paywall.
