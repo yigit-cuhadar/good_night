@@ -5,7 +5,7 @@ Open, then only the sections they point to.
 
 ## Now
 
-Updated 2026-12-05. Keep this block and Open true with every change.
+Updated 2026-12-06. Keep this block and Open true with every change.
 
 - **State**: features 1 to 3 are done: the owner picked Night Garden
   with Puff the cloud sheep and approved the studio. Both
@@ -16,24 +16,22 @@ Updated 2026-12-05. Keep this block and Open true with every change.
   their own accounts. Deleting an Apple account, which revokes Sign in
   with Apple, is not checked yet (Open › Waits on the owner).
   Feature 3's design system and four-tab shell run on the simulator and
-  smoothly on the owner's iPhone. Feature 4's capture runs on the
-  owner's iPhone on short locked runs: epochs, sound segments and their
-  morning classification; the eight-hour night is not checked yet.
+  smoothly on the owner's iPhone. Feature 4's capture ran a full night
+  on the owner's iPhone (2026-12-06, seven and a half hours, locked on
+  the bed): epochs, sound segments and their morning classification.
   Feature 5's `forge_sleep` is merged; its constants wait for the
   owner's noted nights. Feature 6 is done: nights persist on the device
   and the Journal lists them by month; a manual night is added, edited
   and deleted (by swipe or from its sheet) on the simulator.
 - **Next**:
-  1. Feature 4: the owner's overnight check with the debug screen; then
-     tag the forge with `forge_night_capture`, repin the app and open its
-     PR (Feature notes › Night capture).
-  2. Feature 5: tune `forge_sleep` on five exported, noted nights
+  1. Feature 5: tune `forge_sleep` on five exported, noted nights
      (Feature notes › Sleep analysis).
-  3. Feature 7, the tracked night, is coded on top of 4's capture
-     (`feat/tracked-night-code`) and checked on the simulator: Night
-     setup, Sleep mode, the short-night dialog, check-in, replay and
-     the report. Its PR follows feature 4's.
-  4. Feature 8, the alarm, was coded on AlarmKit on top of 7
+  2. Feature 7, the tracked night, is done but for one check: Night
+     setup, Sleep mode, the short-night dialog, check-in, replay and the
+     report run on the simulator, and the owner tracked a full night
+     with it on the iPhone. Left: an interrupted night's report (Open ›
+     An agent can do now).
+  3. Feature 8, the alarm, was coded on AlarmKit on top of 7
      (`feat/alarm-app`) and passed its simulator check; the owner then
      chose an alarm the app rings itself, with a rising tone. That is
      built on `feat/in-app-alarm` in the app (from `feat/alarm-app`) and
@@ -42,28 +40,24 @@ Updated 2026-12-05. Keep this block and Open true with every change.
      unit-tested and wait for a second simulator run, then the device
      check (Open › An agent can do now), the forge's tag and its PR. Ringing is Sleep
      mode's own screen without Puff, with a crescent moon.
-  5. Feature 9's sound picks are made and in the studio on
-     `feat/alarm-app` (`design/decisions.md`, Sound events); its code is
-     next, on a branch from `feat/alarm-app`.
-  6. Onboarding, sounds and trial are picked and in the studio
+  4. Feature 9 is coded on `feat/sound-events-code` (from
+     `feat/alarm-app`); its PR follows feature 8's.
+  5. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
      Onboarding's haptics are still to be drawn and picked (Open › An
      agent can do now).
-  7. Feature 22, sun times, is specified; its location ask, morning
+  6. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
-- **Branches**: in the app, `feat/night-capture` ← `feat/tracked-night-code`
-  ← `feat/alarm-app` (which also holds the alarm debug screen and
-  feature 9's design) ← `feat/in-app-alarm`; none has a PR yet. They merge in that order, each
-  rebased onto `main` once the one under it is merged. In the forge,
-  `feat/forge-night-capture` (tag after the overnight check) and
-  `feat/forge-alarm` (`forge_alarm`, smart wake in `forge_sleep`) ←
-  `feat/in-app-alarm` (the in-app ring; tag after the alarm check). `forge_soundscape` is merged but untagged; tag
-  it before the app uses it. A local `pubspec_overrides.yaml` (gitignored)
-  points the app at those forge worktrees until they are tagged.
-- **Waits on the owner**: the overnight check, recorded nights, a legal
-  review of mandatory consent, deleting an Apple account (feature 1), the
-  design picks of later batches, an Android test phone and an ElevenLabs
-  plan (Open › Waits on the owner).
+- **Branches**: in the app, `feat/alarm-app` (which also holds the alarm
+  debug screen and feature 9's design) ← `feat/in-app-alarm`; none has a
+  PR yet. In the forge, `feat/forge-alarm` (`forge_alarm`, smart wake in
+  `forge_sleep`) ← `feat/in-app-alarm` (the in-app ring; tag after the
+  alarm check). A local `pubspec_overrides.yaml` (gitignored) points the
+  app at those forge worktrees until they are tagged.
+- **Waits on the owner**: recorded nights, a legal review of mandatory
+  consent, deleting an Apple account (feature 1), the design picks of
+  later batches, an Android test phone and an ElevenLabs plan (Open ›
+  Waits on the owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
   outside).
 
@@ -204,7 +198,7 @@ and are in v1: 20 follows 9, and 21 follows 20 and 14.
   components, the mascot with its states and the living scene are in
   Widgetbook and run smoothly on the owner's iPhone; Tonight shows the
   mascot in its scene.
-- [ ] 4. Night capture on iOS — a debug screen — a night started on the
+- [x] 4. Night capture on iOS — a debug screen — a night started on the
   owner's iPhone survives eight hours locked, writes its log every minute,
   and the log can be exported.
 - [ ] 5. Sleep analysis — none — an exported night log yields stages,
@@ -277,9 +271,9 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Feature 4's review fixes and, after the owner's overnight check, its
-  forge tag and app PR. The simulator runs capture without an
-  accelerometer, so a real night is checked on the owner's iPhone.
+- Feature 7's last check, on the simulator: a night whose app is killed
+  while it runs is recovered at the next launch and reported as
+  interrupted, with no score.
 - Feature 8's in-app alarm (Feature notes › Alarm): `forge_alarm` rings
   its own rising tone through the capture's audio session with a
   time-sensitive notification (Snooze, Stop) in place of AlarmKit; the
@@ -326,11 +320,6 @@ writing to the health store, older OS versions.
   27.0 simulator; on the owner's iPhone if it fails again.
 - The design picks of each later batch, feature 22's location ask
   among them.
-- The overnight check (feature 4): a night started from Settings › Night
-  capture (debug) with the phone locked on the bed, stopped in the
-  morning; an agent pulls the log and its segments from the phone. The
-  owner's iPhone has a build with both debug screens
-  (`check/capture-alarm`, never merged).
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
