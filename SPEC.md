@@ -279,7 +279,9 @@ writing to the health store, older OS versions.
   time-sensitive notification (Snooze, Stop) in place of AlarmKit; the
   AlarmKit extension, App Intent and alarms permission go; drafts of the
   tone for the owner to hear and pick. Built on `feat/in-app-alarm` in
-  the app and the forge (2026-12-06) and checked on the simulator; its
+  the app and the forge (2026-12-06) and checked on the simulator; on
+  2026-12-07 a snooze limit of 1 showed only Hold to stop on the second
+  ring, which stopped into check-in. Its
   review fixes (one start per process, session ownership after a media
   reset, categories at launch, one retry, speaker route) and the
   capture's sound mute while ringing (retried, released on leaving)

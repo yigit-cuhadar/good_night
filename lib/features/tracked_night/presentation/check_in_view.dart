@@ -84,7 +84,9 @@ class _CheckInViewState extends State<CheckInView> {
           SceneHeader.home(
             phase: ScenePhase.dawn,
             eyebrow: moment.weekday,
-            title: moment.greeting,
+            // Morning check-in follows the ring, which says good morning at
+            // any hour.
+            title: 'Good morning',
             puff: MoodSlider.puffs[state.mood - 1],
             onSkip: cubit.skip,
             height: 300,
