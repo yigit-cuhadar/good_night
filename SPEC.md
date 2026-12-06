@@ -675,8 +675,8 @@ become test fixtures.
   2026-12-07): the "Wake up by" wheel settles back to the latest time
   that rings; a wake target already past it shows "Can ring at most 14
   hours after you start" in place of the window's line and keeps Start
-  off until the time is moved or the alarm turned off, never shortened
-  silently. A snooze that would end past the 14 hours is not offered:
+  off until the time is moved, the alarm turned off or the clock brings
+  it within reach (checked each minute), never shortened silently. A snooze that would end past the 14 hours is not offered:
   the ring shows only Hold to stop, as at the snooze cap. Settings' Alarm section also holds
   the default window.
 - Ringing with the app open is Sleep mode's own screen, without Puff:

@@ -134,6 +134,7 @@ class _NightSetup extends StatelessWidget {
                               tooLate: state.alarmTooLate,
                               onOn: cubit.setAlarmOn,
                               onWake: cubit.setWake,
+                              settleWake: cubit.settleWake,
                               onWindow: cubit.setWindow,
                             ),
                           const Spacer(),

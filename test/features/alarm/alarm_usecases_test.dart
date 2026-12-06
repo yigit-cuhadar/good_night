@@ -66,6 +66,21 @@ void main() {
     });
   });
 
+  group('wakeInReach', () {
+    test('keeps a wake that rings', () {
+      expect(wakeInReach(7 * 60, DateTime(2026, 12, 6, 21, 30), 5), 7 * 60);
+    });
+
+    test("settles a later one on the step before the 14 hours' end", () {
+      final start = DateTime(2026, 12, 6, 21, 33, 40);
+      expect(wakeInReach(12 * 60, start, 5), 11 * 60 + 30);
+      expect(
+        ringsInNight(const AlarmPlan(wake: 11 * 60 + 30).at(start), start),
+        isTrue,
+      );
+    });
+  });
+
   group('SetNightAlarm', () {
     late _MockAlarm alarm;
     late _MockSettings settings;

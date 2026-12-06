@@ -33,7 +33,8 @@ class NightSetupState extends Equatable {
   final AlarmPlan? alarm;
 
   /// The alarm is on and due after the night would end itself
-  /// ([ringsInNight]): Start stays off until it is moved or turned off.
+  /// ([ringsInNight]): Start stays off until it is moved or turned off, or
+  /// the time passes into reach. Checked again each minute.
   final bool alarmTooLate;
 
   /// Why the night did not start, when [status] is failed.
@@ -68,7 +69,8 @@ class NightSetupState extends Equatable {
 
 /// Night setup: follows the charger, holds tonight's alarm and starts the
 /// night. The alarm starts at the wake target with Settings' default
-/// window; what is changed here holds for tonight only.
+/// window; what is changed here holds for tonight only. Each minute it
+/// checks again whether the alarm is in reach of a night started now.
 class NightSetupCubit extends Cubit<NightSetupState> {
   NightSetupCubit(
     this._watchCharging,
@@ -84,6 +86,7 @@ class NightSetupCubit extends Cubit<NightSetupState> {
   final GetAlarmSettings _getAlarmSettings;
   final DateTime Function() _now;
   StreamSubscription<bool>? _charging;
+  Timer? _minute;
 
   void watchCharger() {
     // Unknown charging reads as not charging: the charger is only asked for.
@@ -100,7 +103,14 @@ class NightSetupCubit extends Cubit<NightSetupState> {
         (await _getAlarmSettings()).valueOrNull ?? const AlarmSettings();
     if (isClosed) return;
     _setAlarm(AlarmPlan(wake: targets.wakeTime, window: settings.window));
+    _tickEachMinute();
   }
+
+  /// The wake the "Wake up by" wheel settles on for [wake], on its
+  /// [step]-minute clock: the latest that rings when the alarm is on and
+  /// [wake] would not ([wakeInReach]).
+  int settleWake(int wake, int step) =>
+      (state.alarm?.on ?? false) ? wakeInReach(wake, _now(), step) : wake;
 
   void setAlarmOn(bool on) => _change((a) => a.copyWith(on: on));
 
@@ -116,14 +126,29 @@ class NightSetupCubit extends Cubit<NightSetupState> {
     if (alarm != null) _setAlarm(change(alarm));
   }
 
-  void _setAlarm(AlarmPlan alarm) {
+  void _setAlarm(AlarmPlan alarm) =>
+      emit(state.copyWith(alarm: alarm, alarmTooLate: _tooLate(alarm)));
+
+  bool _tooLate(AlarmPlan alarm) {
     final now = _now();
-    emit(
-      state.copyWith(
-        alarm: alarm,
-        alarmTooLate: alarm.on && !ringsInNight(alarm.at(now), now),
-      ),
-    );
+    return alarm.on && !ringsInNight(alarm.at(now), now);
+  }
+
+  /// On the minute, when [ringsInNight] can change for a wake in minutes.
+  void _tickEachMinute() {
+    _minute?.cancel();
+    _minute = Timer(Duration(seconds: 60 - _now().second), () {
+      final alarm = state.alarm;
+      if (alarm != null && _tooLate(alarm) != state.alarmTooLate) {
+        emit(
+          state.copyWith(
+            alarmTooLate: !state.alarmTooLate,
+            failure: state.failure,
+          ),
+        );
+      }
+      _tickEachMinute();
+    });
   }
 
   /// Refused while the alarm is too late, checked again now: the time may
@@ -150,6 +175,7 @@ class NightSetupCubit extends Cubit<NightSetupState> {
 
   @override
   Future<void> close() async {
+    _minute?.cancel();
     await _charging?.cancel();
     return super.close();
   }

@@ -237,6 +237,55 @@ void main() {
         ],
         verify: (_) => verifyNever(() => startNight(any())),
       );
+
+      // A second before 17:00, when 07:00 comes into reach: the minute
+      // check runs on the minute, a second later.
+      blocTest<NightSetupCubit, NightSetupState>(
+        'lets Start on once the time passes into reach',
+        build: build,
+        act: (cubit) async {
+          evening = DateTime(2026, 12, 5, 16, 59, 59);
+          await cubit.loadAlarm();
+          evening = DateTime(2026, 12, 5, 17);
+        },
+        wait: const Duration(milliseconds: 1500),
+        expect: () => [
+          const NightSetupState(alarm: plan, alarmTooLate: true),
+          const NightSetupState(alarm: plan),
+        ],
+      );
+
+      test('stops checking once closed', () async {
+        evening = DateTime(2026, 12, 5, 16, 59, 59);
+        final cubit = build();
+        await cubit.loadAlarm();
+        await cubit.close();
+        evening = DateTime(2026, 12, 5, 17);
+        // A check left running would emit after close and fail the test.
+        await Future<void>.delayed(const Duration(milliseconds: 1500));
+        expect(cubit.state.alarmTooLate, isTrue);
+      });
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'the wheel settles on the latest wake that rings',
+        build: build,
+        act: (cubit) => cubit.loadAlarm(),
+        verify: (cubit) {
+          expect(cubit.settleWake(6 * 60 + 55, 5), 6 * 60 + 55);
+          expect(cubit.settleWake(7 * 60, 5), 6 * 60 + 55);
+          expect(cubit.settleWake(12 * 60, 5), 6 * 60 + 55);
+        },
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'the wheel is free with the alarm off',
+        build: build,
+        act: (cubit) async {
+          await cubit.loadAlarm();
+          cubit.setAlarmOn(false);
+        },
+        verify: (cubit) => expect(cubit.settleWake(12 * 60, 5), 12 * 60),
+      );
     });
 
     blocTest<NightSetupCubit, NightSetupState>(

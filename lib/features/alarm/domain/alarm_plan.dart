@@ -10,6 +10,16 @@ const longestNight = Duration(hours: 14);
 bool ringsInNight(DateTime at, DateTime start) =>
     !at.isAfter(start.add(longestNight));
 
+/// [wake] in minutes after local midnight, or when it would ring after the
+/// night started at [start] ends itself, the latest wake on a [step]-minute
+/// clock that still rings.
+int wakeInReach(int wake, DateTime start, int step) {
+  if (ringsInNight(AlarmPlan(wake: wake).at(start), start)) return wake;
+  final latest = start.add(longestNight);
+  final minutes = latest.hour * 60 + latest.minute;
+  return minutes - minutes % step;
+}
+
 /// Tonight's alarm as Night setup holds it: the latest wake on the local
 /// clock, the smart window before it, and whether it is on at all. Off
 /// keeps the time.
