@@ -18,21 +18,30 @@ int smartFrom(int wake, Duration window) =>
 
 /// Night setup's alarm (Studio › Night setup): "Wake up by" and the time,
 /// which opens a wheel sheet; the switch that turns it off for tonight
-/// and keeps the time; the window chips and the window's line.
+/// and keeps the time; the window chips and the window's line, or why the
+/// time cannot ring when it is [tooLate]. The wheel settles where
+/// [settleWake] says.
 class AlarmCard extends StatelessWidget {
   const AlarmCard({
     super.key,
     required this.alarm,
+    required this.tooLate,
     required this.onOn,
     required this.onWake,
+    required this.settleWake,
     required this.onWindow,
   });
 
   final AlarmPlan alarm;
+  final bool tooLate;
   final ValueChanged<bool> onOn;
 
   /// Minutes after midnight.
   final ValueChanged<int> onWake;
+
+  /// The wake the wheel settles on for a picked one, on the wheel's
+  /// [GnTimeWheel.minuteStep]-minute clock; both in minutes after midnight.
+  final int Function(int wake, int step) settleWake;
 
   /// Null is Off.
   final ValueChanged<Duration?> onWindow;
@@ -123,7 +132,13 @@ class AlarmCard extends StatelessWidget {
                   ),
               ],
             ),
-            if (window != null)
+            if (tooLate)
+              Text(
+                'Can ring at most ${longestNight.inHours} hours after you '
+                'start.',
+                style: GnType.bodySm.copyWith(color: c.ink),
+              )
+            else if (window != null)
               Text(
                 'Between ${formatWake(context, smartFrom(alarm.wake, window))} '
                 'and $wake, at your lightest moment.',
@@ -140,7 +155,12 @@ class AlarmCard extends StatelessWidget {
   }
 
   Future<void> _pickWake(BuildContext context) async {
-    var picked = TimeOfDay(hour: alarm.wake ~/ 60, minute: alarm.wake % 60);
+    TimeOfDay settled(int wake) {
+      final minutes = settleWake(wake, GnTimeWheel.minuteStep);
+      return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
+    }
+
+    var picked = settled(alarm.wake);
     final wake = await presentGnSheet<int>(
       context,
       builder: (sheetContext) => StatefulBuilder(
@@ -153,7 +173,8 @@ class AlarmCard extends StatelessWidget {
               Navigator.pop(sheetContext, picked.hour * 60 + picked.minute),
           child: GnTimeWheel(
             value: picked,
-            onChanged: (time) => setState(() => picked = time),
+            onChanged: (time) =>
+                setState(() => picked = settled(time.hour * 60 + time.minute)),
           ),
         ),
       ),

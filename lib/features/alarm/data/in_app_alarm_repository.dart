@@ -6,17 +6,17 @@ import 'package:forge_core/forge_core.dart';
 import '../domain/alarm_entities.dart';
 import '../domain/alarm_repository.dart';
 
-/// `forge_alarm`'s [SystemAlarm], with every alarm in [_look].
-class SystemAlarmRepository implements AlarmRepository {
-  const SystemAlarmRepository(this._alarm, this._look);
+/// `forge_alarm`'s [InAppAlarm], every alarm with [_look] and [_tone].
+class InAppAlarmRepository implements AlarmRepository {
+  const InAppAlarmRepository(this._alarm, this._look, this._tone);
 
-  final SystemAlarm _alarm;
+  final InAppAlarm _alarm;
   final AlarmLook _look;
+  final AlarmTone _tone;
 
   static Failure? _mapError(Object error) => error is AlarmException
       ? AlarmFailure(switch (error.code) {
           AlarmError.unsupported => AlarmFailureReason.unsupported,
-          AlarmError.notAuthorized => AlarmFailureReason.notAuthorized,
           AlarmError.noAlarm => AlarmFailureReason.noAlarm,
           AlarmError.failed => AlarmFailureReason.failed,
         }, error.message ?? error.code.name)
@@ -25,16 +25,16 @@ class SystemAlarmRepository implements AlarmRepository {
   Future<Result<T>> _guard<T>(Future<T> Function() body) =>
       guard(body, mapper: _mapError);
 
-  static AlarmAccess _access(AlarmAuthorization authorization) =>
-      AlarmAccess.values.byName(authorization.name);
+  static AlarmAccess _access(AlarmNotifications notifications) =>
+      AlarmAccess.values.byName(notifications.name);
 
   @override
   Future<Result<AlarmAccess>> access() =>
-      _guard(() async => _access(await _alarm.authorization()));
+      _guard(() async => _access(await _alarm.notifications()));
 
   @override
   Future<Result<AlarmAccess>> requestAccess() =>
-      _guard(() async => _access(await _alarm.requestAuthorization()));
+      _guard(() async => _access(await _alarm.requestNotifications()));
 
   @override
   Future<Result<void>> schedule(AlarmRequest request) => _guard(
@@ -43,7 +43,9 @@ class SystemAlarmRepository implements AlarmRepository {
       window: request.window,
       snooze: request.snooze,
       snoozeLimit: request.snoozeLimit,
+      snoozeUntil: request.snoozeUntil,
       look: _look,
+      tone: _tone,
     ),
   );
 

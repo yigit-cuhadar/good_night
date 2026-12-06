@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
 import '../../alarm/domain/alarm_entities.dart';
+import '../../alarm/domain/alarm_plan.dart';
 import '../../alarm/domain/alarm_usecases.dart';
 import '../../night/domain/night.dart';
 import '../domain/ended_night.dart';
@@ -30,6 +31,7 @@ class SleepState extends Equatable {
     this.ending,
     this.discardFailed = false,
     this.alarm,
+    this.canSnooze = false,
   });
 
   final SleepPhase phase;
@@ -40,19 +42,24 @@ class SleepState extends Equatable {
   /// is asleep, Sleep mode shows it ringing.
   final AlarmInfo? alarm;
 
+  /// The ringing [alarm] offers Snooze: below its snooze limit, and the
+  /// snooze ends before the night ends itself ([ringsInNight]).
+  final bool canSnooze;
+
   /// The night's analysis, running behind the check-in.
   final Future<Result<EndedNight>>? ending;
 
   /// The last discard failed; the night goes on.
   final bool discardFailed;
 
-  SleepState copyWith({AlarmInfo? alarm}) => SleepState(
+  SleepState copyWith({AlarmInfo? alarm, bool? canSnooze}) => SleepState(
     phase: phase,
     startedAt: startedAt,
     endedAt: endedAt,
     ending: ending,
     discardFailed: discardFailed,
     alarm: alarm ?? this.alarm,
+    canSnooze: canSnooze ?? this.canSnooze,
   );
 
   @override
@@ -63,13 +70,16 @@ class SleepState extends Equatable {
     ending,
     discardFailed,
     alarm,
+    canSnooze,
   ];
 }
 
 /// Sleep mode: the running night until it is ended (held to the end, its
-/// alarm stopped on the lock screen, or ended by itself), kept or
+/// alarm stopped from its notification, or ended by itself), kept or
 /// discarded. Follows tonight's alarm, rings it early by smart wake and
-/// snoozes it.
+/// snoozes it; while it rings, capture cuts no sounds ([MuteNightSounds]).
+/// A failed mute or unmute is tried again on the next alarm status and
+/// minute check; closing unmutes.
 class SleepCubit extends Cubit<SleepState> {
   SleepCubit(
     this._getNightStart,
@@ -77,7 +87,8 @@ class SleepCubit extends Cubit<SleepState> {
     this._discardNight,
     this._watchAlarm,
     this._smartWake,
-    this._snoozeAlarm, {
+    this._snoozeAlarm,
+    this._muteNightSounds, {
     this._now = DateTime.now,
   }) : super(const SleepState());
 
@@ -87,8 +98,16 @@ class SleepCubit extends Cubit<SleepState> {
   final WatchAlarm _watchAlarm;
   final SmartWake _smartWake;
   final SnoozeAlarm _snoozeAlarm;
+  final MuteNightSounds _muteNightSounds;
   final DateTime Function() _now;
   StreamSubscription<AlarmInfo>? _alarm;
+
+  /// The alarm is alerting, so capture's sounds should be muted.
+  bool _muteWanted = false;
+
+  /// What capture last confirmed.
+  bool _soundsMuted = false;
+  Future<void>? _muting;
 
   Future<void> start() async {
     _alarm ??= _watchAlarm().listen(_onAlarm, onError: (Object _) {});
@@ -105,9 +124,15 @@ class SleepCubit extends Cubit<SleepState> {
   }
 
   /// Ends the night if the session ended by itself (its 14 hours);
-  /// otherwise lets smart wake ring the alarm early.
+  /// otherwise lets smart wake ring the alarm early. Snooze goes once its
+  /// snooze would end past the night.
   Future<void> check() async {
     if (state.phase != SleepPhase.asleep) return;
+    _syncSounds();
+    final canSnooze = _canSnooze(state.alarm, state.startedAt);
+    if (canSnooze != state.canSnooze) {
+      emit(state.copyWith(canSnooze: canSnooze));
+    }
     final started = await _getNightStart();
     if (isClosed || state.phase != SleepPhase.asleep) return;
     if (started case Ok(value: null)) return _end();
@@ -119,6 +144,7 @@ class SleepCubit extends Cubit<SleepState> {
 
   /// The Snooze pill of the ringing alarm.
   Future<void> snooze() async {
+    if (!_canSnooze(state.alarm, state.startedAt)) return;
     final result = await _snoozeAlarm();
     if (result case Err(:final failure)) {
       Log.d('alarm', 'Snooze failed: ${failure.message}');
@@ -126,17 +152,50 @@ class SleepCubit extends Cubit<SleepState> {
   }
 
   /// Hold to stop on the ringing alarm ends the night at once, as a stop
-  /// on the lock screen does: no short-night question while it rings.
+  /// from its notification does: no short-night question while it rings.
   void stopAlarm() {
     if (state.phase == SleepPhase.asleep) _end();
   }
 
-  /// The alarm stopped outside the app (its lock-screen alert) ends the
+  /// The alarm stopped outside the app (its notification) ends the
   /// night as holding to the end does, without the short-night question.
+  /// Capture's sounds are muted exactly while it is alerting.
   void _onAlarm(AlarmInfo alarm) {
-    emit(state.copyWith(alarm: alarm));
+    emit(
+      state.copyWith(
+        alarm: alarm,
+        canSnooze: _canSnooze(alarm, state.startedAt),
+      ),
+    );
+    _muteWanted = alarm.phase == AlarmPhase.alerting;
+    _syncSounds();
     if (alarm.phase == AlarmPhase.stopped && state.phase == SleepPhase.asleep) {
       _end();
+    }
+  }
+
+  /// An unknown start offers the snooze the alarm allows.
+  bool _canSnooze(AlarmInfo? alarm, DateTime? startedAt) {
+    final snooze = alarm?.snooze;
+    if (alarm == null || !alarm.canSnooze || snooze == null) return false;
+    return startedAt == null || ringsInNight(_now().add(snooze), startedAt);
+  }
+
+  /// One call at a time; the state is set only once capture confirms it.
+  void _syncSounds() {
+    if (_muting != null || _muteWanted == _soundsMuted) return;
+    _muting = _setSoundsMuted(_muteWanted);
+  }
+
+  Future<void> _setSoundsMuted(bool muted) async {
+    final result = await _muteNightSounds(muted);
+    _muting = null;
+    switch (result) {
+      case Ok():
+        _soundsMuted = muted;
+        _syncSounds();
+      case Err(:final failure):
+        Log.d('tracked night', 'Sounds not muted ($muted): ${failure.message}');
     }
   }
 
@@ -186,6 +245,8 @@ class SleepCubit extends Cubit<SleepState> {
       endedAt: _now(),
       ending: _endNight(),
       alarm: state.alarm,
+      // The ringing screen stays as it was while the dawn fills.
+      canSnooze: state.canSnooze,
     ),
   );
 
@@ -200,11 +261,18 @@ class SleepCubit extends Cubit<SleepState> {
     ending: state.ending,
     discardFailed: discardFailed,
     alarm: state.alarm,
+    canSnooze: _canSnooze(state.alarm, startedAt ?? state.startedAt),
   );
 
+  /// Unmutes capture if it muted it, best effort.
   @override
   Future<void> close() async {
     await _alarm?.cancel();
+    _muteWanted = false;
+    _syncSounds();
+    for (var muting = _muting; muting != null; muting = _muting) {
+      await muting;
+    }
     return super.close();
   }
 }

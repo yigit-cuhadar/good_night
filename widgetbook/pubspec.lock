@@ -577,7 +577,7 @@ packages:
   forge_alarm:
     dependency: "direct overridden"
     description:
-      path: "../../../.worktrees/forge-alarm/packages/forge_alarm"
+      path: "../../../.worktrees/in-app-alarm/packages/forge_alarm"
       relative: true
     source: path
     version: "0.1.0"
@@ -593,7 +593,7 @@ packages:
   forge_core:
     dependency: "direct overridden"
     description:
-      path: "../../../.worktrees/forge-alarm/packages/forge_core"
+      path: "../../../.worktrees/in-app-alarm/packages/forge_core"
       relative: true
     source: path
     version: "0.1.0"
@@ -625,7 +625,7 @@ packages:
   forge_sleep:
     dependency: "direct overridden"
     description:
-      path: "../../../.worktrees/forge-alarm/packages/forge_sleep"
+      path: "../../../.worktrees/in-app-alarm/packages/forge_sleep"
       relative: true
     source: path
     version: "0.2.0"

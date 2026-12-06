@@ -84,11 +84,13 @@ class SaveAlarmSettings implements UseCase<void, AlarmSettings> {
   Future<Result<void>> call(AlarmSettings params) => _settings.save(params);
 }
 
-/// Sets tonight's system alarm at the plan's next wake, with the snooze of
-/// [AlarmSettings], asking for alarms if never asked; an alarm turned off
-/// for the night clears any alarm set before. Refused alarms fail with
-/// [AlarmFailureReason.notAuthorized].
-class SetNightAlarm implements UseCase<void, AlarmPlan> {
+/// Sets tonight's alarm at the plan's next wake, with the snooze of
+/// [AlarmSettings] and no snooze ending after the night started now ends
+/// itself ([longestNight]), asking for notifications if never asked; an alarm
+/// turned off for the night clears any alarm set before. Whether the
+/// locked phone will show the ringing alarm's notification: refused (or
+/// unknown), the alarm is set all the same and rings without it.
+class SetNightAlarm implements UseCase<bool, AlarmPlan> {
   SetNightAlarm(this._alarm, this._settings, {this._now = DateTime.now});
 
   final AlarmRepository _alarm;
@@ -96,30 +98,28 @@ class SetNightAlarm implements UseCase<void, AlarmPlan> {
   final DateTime Function() _now;
 
   @override
-  Future<Result<void>> call(AlarmPlan params) async {
-    if (!params.on) return _alarm.cancel();
-    var access = await _alarm.access();
-    if (access case Ok(value: AlarmAccess.notDetermined)) {
-      access = await _alarm.requestAccess();
+  Future<Result<bool>> call(AlarmPlan params) async {
+    if (!params.on) return (await _alarm.cancel()).map((_) => true);
+    var access = (await _alarm.access()).valueOrNull;
+    if (access == AlarmAccess.notDetermined) {
+      access = (await _alarm.requestAccess()).valueOrNull;
     }
-    switch (access) {
-      case Err(:final failure):
-        return Err(failure);
-      case Ok(value: AlarmAccess.unsupported):
-        return const Err(AlarmFailure(AlarmFailureReason.unsupported));
-      case Ok(value: AlarmAccess.notDetermined || AlarmAccess.denied):
-        return const Err(AlarmFailure(AlarmFailureReason.notAuthorized));
-      case Ok(value: AlarmAccess.authorized):
+    if (access == AlarmAccess.unsupported) {
+      return const Err(AlarmFailure(AlarmFailureReason.unsupported));
     }
     // Unreadable settings are the defaults: the alarm still rings.
     final snooze = (await _settings.get()).valueOrNull ?? const AlarmSettings();
-    return _alarm.schedule(
+    // Set before capture starts, so the night's own end is a little later.
+    final now = _now();
+    final scheduled = await _alarm.schedule(
       AlarmRequest(
-        at: params.at(_now()),
+        at: params.at(now),
         window: params.window,
         snooze: snooze.snooze,
         snoozeLimit: snooze.snoozeLimit,
+        snoozeUntil: now.add(longestNight),
       ),
     );
+    return scheduled.map((_) => access == AlarmAccess.authorized);
   }
 }

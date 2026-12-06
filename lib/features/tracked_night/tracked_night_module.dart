@@ -11,7 +11,7 @@ import 'domain/tracked_night_usecases.dart';
 
 /// Registers the tracked night over capture, the night store and the
 /// alarm, which register first. On iOS, once at registration, finds the
-/// night to check in on after an alarm stopped from the lock screen
+/// night to check in on after an alarm stopped from its notification
 /// ([CheckInAfterAlarm], which the router waits for through
 /// [LaunchCheckIn]), and otherwise keeps the nights whose logs have no
 /// stored night ([RecordRecoveredNights]). `bootstrap` has the binding
@@ -27,6 +27,7 @@ class TrackedNightModule implements FeatureModule {
       )
       ..registerFactory(() => StartNight(sl(), sl(), sl()))
       ..registerFactory(() => GetNightStart(sl()))
+      ..registerFactory(() => MuteNightSounds(sl()))
       ..registerFactory(() => EndNight(sl(), sl(), sl(), sl(), sl(), sl()))
       ..registerFactory(() => DiscardNight(sl(), sl()))
       ..registerFactory(() => SmartWake(sl(), sl()))

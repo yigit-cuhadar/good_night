@@ -44,6 +44,8 @@ class _MockSmartWake extends Mock implements SmartWake {}
 
 class _MockSnoozeAlarm extends Mock implements SnoozeAlarm {}
 
+class _MockMuteNightSounds extends Mock implements MuteNightSounds {}
+
 class _MockWatchNights extends Mock implements WatchNightsSince {}
 
 class _MockMarkReportSeen extends Mock implements MarkReportSeen {}
@@ -81,11 +83,14 @@ void main() {
           .thenAnswer((_) async => const Ok(defaultSleepTargets));
     });
 
+    var evening = DateTime(2026, 12, 5, 22);
+
     NightSetupCubit build() => NightSetupCubit(
       watchCharging,
       startNight,
       getTargets,
       getAlarmSettings,
+      now: () => evening,
     );
 
     blocTest<NightSetupCubit, NightSetupState>(
@@ -148,7 +153,7 @@ void main() {
     blocTest<NightSetupCubit, NightSetupState>(
       'starts the night with tonight\'s alarm',
       setUp: () =>
-          when(() => startNight(any())).thenAnswer((_) async => const Ok(null)),
+          when(() => startNight(any())).thenAnswer((_) async => const Ok(true)),
       build: build,
       act: (cubit) async {
         await cubit.loadAlarm();
@@ -163,6 +168,127 @@ void main() {
     );
 
     blocTest<NightSetupCubit, NightSetupState>(
+      'notes a start with the alarm\'s notifications refused',
+      setUp: () =>
+          when(() => startNight(any()))
+              .thenAnswer((_) async => const Ok(false)),
+      build: build,
+      act: (cubit) async {
+        await cubit.loadAlarm();
+        await cubit.start();
+      },
+      skip: 2,
+      expect: () => [
+        const NightSetupState(
+          status: NightSetupStatus.started,
+          alarm: plan,
+          notificationsOff: true,
+        ),
+      ],
+    );
+
+    group('an alarm more than 14 hours after Start', () {
+      setUp(() => evening = DateTime(2026, 12, 5, 16, 55));
+      tearDown(() => evening = DateTime(2026, 12, 5, 22));
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'keeps Start off until it is moved or turned off',
+        build: build,
+        act: (cubit) async {
+          await cubit.loadAlarm();
+          await cubit.start();
+          cubit
+            ..setWake(6 * 60 + 55)
+            ..setWake(7 * 60)
+            ..setAlarmOn(false);
+        },
+        expect: () => [
+          const NightSetupState(alarm: plan, alarmTooLate: true),
+          const NightSetupState(
+            alarm: AlarmPlan(wake: 6 * 60 + 55, window: Duration(minutes: 30)),
+          ),
+          const NightSetupState(alarm: plan, alarmTooLate: true),
+          const NightSetupState(
+            alarm: AlarmPlan(
+              wake: 7 * 60,
+              on: false,
+              window: Duration(minutes: 30),
+            ),
+          ),
+        ],
+        verify: (_) => verifyNever(() => startNight(any())),
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'turned too late as the time passes, Start refuses it',
+        setUp: () =>
+            when(() => startNight(any()))
+                .thenAnswer((_) async => const Ok(true)),
+        build: build,
+        act: (cubit) async {
+          evening = DateTime(2026, 12, 6, 6, 55);
+          await cubit.loadAlarm();
+          evening = DateTime(2026, 12, 6, 7, 1);
+          await cubit.start();
+        },
+        expect: () => [
+          const NightSetupState(alarm: plan),
+          const NightSetupState(alarm: plan, alarmTooLate: true),
+        ],
+        verify: (_) => verifyNever(() => startNight(any())),
+      );
+
+      // A second before 17:00, when 07:00 comes into reach: the minute
+      // check runs on the minute, a second later.
+      blocTest<NightSetupCubit, NightSetupState>(
+        'lets Start on once the time passes into reach',
+        build: build,
+        act: (cubit) async {
+          evening = DateTime(2026, 12, 5, 16, 59, 59);
+          await cubit.loadAlarm();
+          evening = DateTime(2026, 12, 5, 17);
+        },
+        wait: const Duration(milliseconds: 1500),
+        expect: () => [
+          const NightSetupState(alarm: plan, alarmTooLate: true),
+          const NightSetupState(alarm: plan),
+        ],
+      );
+
+      test('stops checking once closed', () async {
+        evening = DateTime(2026, 12, 5, 16, 59, 59);
+        final cubit = build();
+        await cubit.loadAlarm();
+        await cubit.close();
+        evening = DateTime(2026, 12, 5, 17);
+        // A check left running would emit after close and fail the test.
+        await Future<void>.delayed(const Duration(milliseconds: 1500));
+        expect(cubit.state.alarmTooLate, isTrue);
+      });
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'the wheel settles on the latest wake that rings',
+        build: build,
+        act: (cubit) => cubit.loadAlarm(),
+        verify: (cubit) {
+          expect(cubit.settleWake(6 * 60 + 55, 5), 6 * 60 + 55);
+          expect(cubit.settleWake(7 * 60, 5), 6 * 60 + 55);
+          expect(cubit.settleWake(12 * 60, 5), 6 * 60 + 55);
+        },
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'the wheel is free with the alarm off',
+        build: build,
+        act: (cubit) async {
+          await cubit.loadAlarm();
+          cubit.setAlarmOn(false);
+        },
+        verify: (cubit) => expect(cubit.settleWake(12 * 60, 5), 12 * 60),
+      );
+    });
+
+    blocTest<NightSetupCubit, NightSetupState>(
       'does not start before the alarm is known',
       build: build,
       act: (cubit) => cubit.start(),
@@ -172,7 +298,7 @@ void main() {
 
     for (final failure in [
       const CaptureFailure(CaptureFailureReason.microphoneDenied),
-      const AlarmFailure(AlarmFailureReason.notAuthorized),
+      const AlarmFailure(AlarmFailureReason.unsupported),
     ]) {
       blocTest<NightSetupCubit, NightSetupState>(
         'a ${failure.runtimeType} fails with its reason',
@@ -203,7 +329,9 @@ void main() {
     late _MockWatchAlarm watchAlarm;
     late _MockSmartWake smartWake;
     late _MockSnoozeAlarm snoozeAlarm;
+    late _MockMuteNightSounds muteNightSounds;
     late StreamController<AlarmInfo> alarm;
+    var clock = now;
     final ending = Future.value(Ok<EndedNight>(EndedNight(night, saved: true)));
 
     setUp(() {
@@ -213,7 +341,11 @@ void main() {
       watchAlarm = _MockWatchAlarm();
       smartWake = _MockSmartWake();
       snoozeAlarm = _MockSnoozeAlarm();
+      muteNightSounds = _MockMuteNightSounds();
       alarm = StreamController<AlarmInfo>();
+      clock = now;
+      when(() => muteNightSounds(any()))
+          .thenAnswer((_) async => const Ok(null));
       when(() => endNight()).thenAnswer((_) => ending);
       when(() => watchAlarm()).thenAnswer((_) => alarm.stream);
       when(() => smartWake()).thenAnswer((_) async => const Ok(false));
@@ -227,6 +359,7 @@ void main() {
       watchAlarm,
       smartWake,
       snoozeAlarm,
+      muteNightSounds,
       now: () => now,
     );
 
@@ -383,6 +516,125 @@ void main() {
     );
 
     blocTest<SleepCubit, SleepState>(
+      'mutes capture sounds while the alarm rings, unmuted once snoozed',
+      setUp: () => startedAgo(const Duration(hours: 7)),
+      build: build,
+      act: (cubit) async {
+        await cubit.start();
+        for (final phase in [
+          AlarmPhase.scheduled,
+          AlarmPhase.alerting,
+          AlarmPhase.alerting,
+          AlarmPhase.snoozed,
+          AlarmPhase.alerting,
+        ]) {
+          alarm.add(AlarmInfo(phase: phase, at: set.at));
+          await pumpEventQueue();
+        }
+      },
+      verify: (_) {
+        verifyInOrder([
+          () => muteNightSounds(true),
+          () => muteNightSounds(false),
+          () => muteNightSounds(true),
+          // Closed while it rings.
+          () => muteNightSounds(false),
+        ]);
+        verifyNoMoreInteractions(muteNightSounds);
+      },
+    );
+
+    blocTest<SleepCubit, SleepState>(
+      'a failed mute is tried again on the next alarm status',
+      setUp: () {
+        startedAgo(const Duration(hours: 7));
+        var calls = 0;
+        when(() => muteNightSounds(any())).thenAnswer(
+          (_) async =>
+              ++calls == 1 ? const Err(UnknownFailure('x')) : const Ok(null),
+        );
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.start();
+        for (var i = 0; i < 3; i++) {
+          alarm.add(const AlarmInfo(phase: AlarmPhase.alerting));
+          await pumpEventQueue();
+        }
+      },
+      verify: (_) {
+        verify(() => muteNightSounds(true)).called(2);
+        // Closed while it rings.
+        verify(() => muteNightSounds(false)).called(1);
+        verifyNoMoreInteractions(muteNightSounds);
+      },
+    );
+
+    blocTest<SleepCubit, SleepState>(
+      'a failed unmute is tried again on the minute check',
+      setUp: () {
+        startedAgo(const Duration(hours: 7));
+        var unmutes = 0;
+        when(() => muteNightSounds(true))
+            .thenAnswer((_) async => const Ok(null));
+        when(() => muteNightSounds(false)).thenAnswer(
+          (_) async =>
+              ++unmutes == 1 ? const Err(UnknownFailure('x')) : const Ok(null),
+        );
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.start();
+        alarm.add(const AlarmInfo(phase: AlarmPhase.alerting));
+        await pumpEventQueue();
+        alarm.add(const AlarmInfo(phase: AlarmPhase.snoozed));
+        await pumpEventQueue();
+        await cubit.check();
+        await pumpEventQueue();
+        await cubit.check();
+        await pumpEventQueue();
+      },
+      verify: (_) {
+        verifyInOrder([
+          () => muteNightSounds(true),
+          () => muteNightSounds(false),
+          () => muteNightSounds(false),
+        ]);
+        verifyNoMoreInteractions(muteNightSounds);
+      },
+    );
+
+    blocTest<SleepCubit, SleepState>(
+      'closing unmutes the sounds it muted',
+      setUp: () => startedAgo(const Duration(hours: 7)),
+      build: build,
+      act: (cubit) async {
+        await cubit.start();
+        alarm.add(const AlarmInfo(phase: AlarmPhase.alerting));
+        await pumpEventQueue();
+        await cubit.close();
+      },
+      verify: (_) {
+        verifyInOrder([
+          () => muteNightSounds(true),
+          () => muteNightSounds(false),
+        ]);
+        verifyNoMoreInteractions(muteNightSounds);
+      },
+    );
+
+    blocTest<SleepCubit, SleepState>(
+      'closing leaves sounds it never muted',
+      setUp: () => startedAgo(const Duration(hours: 7)),
+      build: build,
+      act: (cubit) async {
+        await cubit.start();
+        await cubit.close();
+      },
+      verify: (_) => verifyNever(() => muteNightSounds(any())),
+    );
+
+    blocTest<SleepCubit, SleepState>(
       'Hold to stop ends a short night without asking',
       setUp: () => startedAgo(const Duration(minutes: 12)),
       build: build,
@@ -430,15 +682,85 @@ void main() {
       verify: (_) => verify(() => smartWake()).called(2),
     );
 
+    const ringing = AlarmInfo(
+      phase: AlarmPhase.alerting,
+      canSnooze: true,
+      snooze: Duration(minutes: 5),
+    );
+
     blocTest<SleepCubit, SleepState>(
       'snooze snoozes the ringing alarm',
       setUp: () => startedAgo(const Duration(hours: 7)),
       build: build,
       act: (cubit) async {
         await cubit.start();
+        alarm.add(ringing);
+        await pumpEventQueue();
         await cubit.snooze();
       },
+      skip: 1,
+      expect: () => [
+        SleepState(
+          startedAt: now.subtract(const Duration(hours: 7)),
+          alarm: ringing,
+          canSnooze: true,
+        ),
+      ],
       verify: (_) => verify(() => snoozeAlarm()).called(1),
+    );
+
+    blocTest<SleepCubit, SleepState>(
+      'no snooze that would end past the 14 hours',
+      setUp: () => startedAgo(const Duration(hours: 13, minutes: 57)),
+      build: build,
+      act: (cubit) async {
+        await cubit.start();
+        alarm.add(ringing);
+        await pumpEventQueue();
+        await cubit.snooze();
+      },
+      skip: 1,
+      expect: () => [
+        SleepState(
+          startedAt: now.subtract(const Duration(hours: 13, minutes: 57)),
+          alarm: ringing,
+        ),
+      ],
+      verify: (_) => verifyNever(() => snoozeAlarm()),
+    );
+
+    blocTest<SleepCubit, SleepState>(
+      'snooze goes at the minute check once it would end past the 14 hours',
+      setUp: () => startedAgo(const Duration(hours: 13, minutes: 55)),
+      build: () => SleepCubit(
+        getNightStart,
+        endNight,
+        discardNight,
+        watchAlarm,
+        smartWake,
+        snoozeAlarm,
+        muteNightSounds,
+        now: () => clock,
+      ),
+      act: (cubit) async {
+        await cubit.start();
+        alarm.add(ringing);
+        await pumpEventQueue();
+        clock = now.add(const Duration(minutes: 1));
+        await cubit.check();
+      },
+      skip: 1,
+      expect: () => [
+        SleepState(
+          startedAt: now.subtract(const Duration(hours: 13, minutes: 55)),
+          alarm: ringing,
+          canSnooze: true,
+        ),
+        SleepState(
+          startedAt: now.subtract(const Duration(hours: 13, minutes: 55)),
+          alarm: ringing,
+        ),
+      ],
     );
 
     blocTest<SleepCubit, SleepState>(

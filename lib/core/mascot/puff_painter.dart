@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'puff_motion.dart';
 import 'puff_pose.dart';
 
 /// Length of the loop every ambient motion divides into: the 4 s and 6 s
@@ -14,20 +16,27 @@ const _cheek = Color(0xFFF2A2B4);
 const _spark = Color(0xFFF4B56A);
 const _faceScale = .82;
 
+/// Where Puff stands: the bottom of its legs, which it rocks and squashes
+/// about.
+const _feet = 52.0;
+
 /// Draws Puff in the 150 x 150 drawing (viewBox -75 -82) of the studio's
-/// direction, blending [from] into [to] by [blend].
+/// direction, blending [from] into [to] by [blend]. With [motion] (the
+/// lively Puff) that breath and movement replace the pose's breath.
 class PuffPainter extends CustomPainter {
   PuffPainter({
     required this.from,
     required this.to,
     required this.blend,
     required this.ambient,
-  }) : super(repaint: Listenable.merge([blend, ambient]));
+    this.motion,
+  }) : super(repaint: Listenable.merge([blend, ambient, motion]));
 
   final PuffPose from;
   final PuffPose to;
   final Animation<double> blend;
   final Animation<double> ambient;
+  final ValueListenable<PuffMotion>? motion;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -41,22 +50,34 @@ class PuffPainter extends CustomPainter {
       ..scale(size.width / 150, size.height / 150)
       ..translate(75, 82);
 
+    final m = motion?.value ?? PuffMotion.zero;
     final rise = .5 - .5 * math.cos(2 * math.pi * seconds / 4); // 0..1 over 4 s
     final riseSlow = .5 - .5 * math.cos(2 * math.pi * seconds / 6);
-    final breath = pose.breathFast * rise + pose.breathSlow * riseSlow;
+    final breath = motion != null
+        ? m.breath
+        : pose.breathFast * rise + pose.breathSlow * riseSlow;
 
     canvas.save();
+    canvas.translate(0, m.hop);
+    canvas.save();
+    canvas.translate(0, _feet);
+    canvas.rotate(m.sway * math.pi / 180);
+    canvas.scale(1 + m.stretchX, 1 + m.stretchY);
+    canvas.translate(0, -_feet);
     canvas.translate(0, 4 * pose.squash);
     canvas.scale(1 + .04 * pose.squash, 1 - .05 * pose.squash);
     canvas.translate(0, 50);
     canvas.scale(1, 1 + breath);
     canvas.translate(0, -50);
     _body(canvas);
+    canvas.translate(0, m.head);
+    _head(canvas, pose.ear + m.earLeft, pose.ear + m.earRight);
     canvas.translate(0, 6);
     _face(canvas, pose);
     canvas.restore();
 
     _extras(canvas, pose, seconds);
+    canvas.restore();
   }
 
   void _body(Canvas canvas) {
@@ -78,11 +99,19 @@ class PuffPainter extends CustomPainter {
       Rect.fromCenter(center: const Offset(0, 40), width: 80, height: 16),
       Paint()..color = const Color(0xFFE6DEF8).withValues(alpha: .8),
     );
+  }
+
+  /// The ears, turned [left] and [right] degrees from their inner end, the
+  /// face and the tuft.
+  void _head(Canvas canvas, double left, double right) {
     final ear = Paint()..color = const Color(0xFFE9C6CC);
-    for (final side in const [-1.0, 1.0]) {
+    for (final (side, turn) in [(-1.0, left), (1.0, right)]) {
       canvas.save();
       canvas.translate(29 * side, -2);
       canvas.rotate(28 * side * math.pi / 180);
+      canvas.translate(-11 * side, 0);
+      canvas.rotate(turn * side * math.pi / 180);
+      canvas.translate(11 * side, 0);
       canvas.drawOval(
         Rect.fromCenter(center: Offset.zero, width: 26, height: 13),
         ear,
@@ -302,5 +331,6 @@ class PuffPainter extends CustomPainter {
       old.from != from ||
       old.to != to ||
       old.blend != blend ||
-      old.ambient != ambient;
+      old.ambient != ambient ||
+      old.motion != motion;
 }

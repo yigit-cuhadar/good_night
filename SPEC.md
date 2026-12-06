@@ -32,19 +32,18 @@ Updated 2026-12-07. Keep this block and Open true with every change.
 - **Next**:
   1. Feature 5: tune `forge_sleep` on five exported, noted nights
      (Feature notes › Sleep analysis).
-  2. Feature 8, the alarm, is coded, reviewed and fixed on top of 7
-     (`feat/alarm-app`, with `forge_alarm` and smart wake on the forge's
-     `feat/forge-alarm`). On the simulator it builds (the Runner imports
-     `forge_alarm`), Settings' Alarm section shows as drawn, and a night
-     rings, snoozes, rings again and stops into check-in; the snooze
-     cap and the smart window are left (Open › An agent can do now),
-     then the forge's tag and its PR.
-  3. Feature 9 is coded on `feat/sound-events-code` (from
-     `feat/alarm-app`), with the changes of the owner's first full night
-     (clips kept but quiet noise's, rows grouped, clips played at one
-     loudness), reviewed and fixed; on the owner's iPhone clips are loud
-     enough and play with the ringer switch off. Next its simulator check and the
-     rest of its device check (Open › An agent can do now).
+  2. Feature 8, the alarm the app rings itself, is coded, reviewed and
+     fixed on `feat/in-app-alarm` in the app and the forge, and checked
+     on the simulator: it rings rising, snoozes, a snooze limit of 1
+     shows only Hold to stop, Hold to stop opens Morning check-in, and
+     check-in's dawn mood slider works. Its forge PR is #180; the app's
+     PR follows the forge's tag. Left for the owner's iPhone (Open › An
+     agent can do now).
+  3. Feature 9 is coded, reviewed and fixed on `feat/sound-events-code`,
+     and merged with feature 8 there; on the owner's iPhone clips are
+     loud enough and play with the ringer switch off. Next its simulator
+     check and the rest of its device check (Open › An agent can do
+     now); its PR follows feature 8's.
   4. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
      Onboarding's haptics are still to be drawn and picked (Open › An
@@ -52,11 +51,14 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   5. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
 - **Branches**: in the app, `feat/alarm-app` (which also holds the alarm
-  debug screen and feature 9's design) ← `feat/sound-events-code`; none
-  has a PR yet. They merge in that order, each rebased onto `main` once
-  the one under it is merged. In the forge, `feat/forge-alarm`
-  (`forge_alarm`, smart wake in `forge_sleep`; tag after the alarm
-  check). `forge_soundscape` is tagged in v0.89.0. A local `pubspec_overrides.yaml` (gitignored) points the
+  debug screen and feature 9's design) ← `feat/in-app-alarm` ←
+  `feat/sound-events-code` (feature 9, with feature 8 merged in); only
+  the forge's has a PR. They merge in that order, each rebased onto
+  `main` once the one under it is merged. In the forge,
+  `feat/forge-alarm` (`forge_alarm`, smart wake in `forge_sleep`) ←
+  `feat/in-app-alarm` (the in-app ring, PR #180; tag after it merges).
+  `forge_soundscape` is tagged in v0.89.0. A local
+  `pubspec_overrides.yaml` (gitignored) points the
   app at those forge worktrees until they are tagged.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
@@ -83,8 +85,8 @@ wake in a light phase, check in and read the report.
   settled (Open › Waits outside).
 - Platforms: iOS and Android, both in v1 and both stores. Each feature is
   built and checked on iOS first.
-- Minimum OS: iOS 26, because AlarmKit is the only alarm an app can ring
-  through silent mode and Focus; Android 14, where Health Connect is part
+- Minimum OS: iOS 26, chosen for AlarmKit, which the alarm no longer
+  uses (Feature notes › Alarm; lowering it is open); Android 14, where Health Connect is part
   of the system and the foreground service rules are the ones the test
   phone has. One code path each; widen after v1.
 - Focus: measurement and analysis. Content for falling asleep is only the
@@ -280,28 +282,22 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Feature 8's device check on the owner's iPhone: a night with the alarm
-  set a few minutes ahead, the phone locked and silenced; it rings, snoozes
-  from the app and the lock screen (Live Activity), stops from the lock
-  screen into Morning check-in, and smart wake rings early in the window.
-  Untried: the stop App Intent, ringing now from the background, Runner
-  importing `forge_alarm` for `AppIntentsPackage`, the extension's Puff
-  asset (Feature notes › Alarm).
+- Feature 8 on the owner's iPhone (Feature notes › Alarm): the "Can
+  ring at most 14 hours after you start" line in Night setup and the
+  smart window ringing inside its window, which the simulator did not
+  reach; then the device check: a night with the alarm a few minutes
+  ahead, the phone locked and silenced, in Focus; it rings rising,
+  snoozes and stops from the notification into Morning check-in, and
+  smart wake rings early in the window. Also the notifications-off
+  message in Night setup, drawn and asked.
+- Whether the minimum iOS can drop below 26 now that AlarmKit is gone
+  (Decisions): a question for the owner with the release.
 - With features 14 and 17: the sleep goal counts to the smart window's
   start, so the target bed time and the bedtime reminder move earlier by
   the window (Feature notes › Alarm); feature 8 left them as they are.
 - Verify what is marked research before relying on it (Feature notes).
-- Feature 8's simulator check, what is left: the snooze cap (Settings'
-  Snooze limit at 1: the second ring offers only Hold to stop) and the
-  smart window ringing inside its window. Checked on 2026-12-05: Night
-  setup's alarm card, chips and time sheet, Start refused while alarms
-  are denied, Sleep mode's alarm line, the ringing screen, Snooze into
-  "Rings again at", the ring after it, and Hold to stop into Morning
-  check-in. The iOS 27.0 simulator's time wheel moves two rows a flick;
-  a device is where its feel is judged. The Alarm (debug) page does not
-  read authorization again on resume.
-- Feature 9 is coded and reviewed on `feat/sound-events-code` (from
-  `feat/alarm-app`): its simulator check. On the owner's iPhone, checked
+- Feature 9 is coded and reviewed on `feat/sound-events-code`, merged
+  with feature 8: its simulator check. On the owner's iPhone, checked
   on 2026-12-06: clips loud enough, unclipped, and heard with the ringer
   switch off. Built since: deleting quiet noise's clips after the
   morning pass, never backed up, and settling those kept before at
@@ -314,9 +310,6 @@ writing to the health store, older OS versions.
   soundscape states (feature 13), the list's date subtitle, a clip sheet
   load error, an empty state per kind chip, and deleting a night's
   sounds with the night (needed once tracked nights can be deleted).
-- When `feat/in-app-alarm` meets feature 9: its `MuteNightSounds`
-  passes a holder to capture's `setSoundsMuted` (Feature notes › Sound
-  events).
 - Feature 22's canvas: the location ask's vignette, the morning light
   line and day length in Insights (Feature notes › Sun times).
 - Onboarding's haptics, before feature 14 is built: a haptic map of the
@@ -349,10 +342,6 @@ writing to the health store, older OS versions.
   27.0 simulator; on the owner's iPhone if it fails again.
 - The design picks of each later batch, feature 22's location ask
   among them.
-- The alarm check (feature 8) on that build, Settings › Alarm (debug):
-  ring in a minute with the phone locked and silenced, snooze and stop;
-  a snooze limit of 1; schedule in two minutes and ring now after 30
-  seconds with the phone locked.
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
@@ -657,24 +646,54 @@ become test fixtures.
   night is yesterday's. Its
   button reads Check in until the night is checked in, then See my
   night; tapping the card opens the report.
+- Morning check-in's mood slider ticks a selection haptic at each of
+  its five stops (the owner's call, M2).
 
 ### Alarm
 
 `forge_alarm` holds one alarm: a time, or a time with a wake window.
 
-- iOS uses AlarmKit. Research: it rings through silent mode and Focus and
-  with the app closed (the `alarm_kit` and `flutter_alarmkit` plugins'
-  claims); countdown and snooze may need a widget extension. Android uses
-  an alarm-clock alarm with a full-screen intent under
-  `USE_EXACT_ALARM` plus a full-screen-intent declaration, both allowed
-  to apps whose core function is an alarm. Without Play's approval,
-  `SCHEDULE_EXACT_ALARM` and the full-screen intent must be asked of the
-  user.
-- The system alarm at the set time is scheduled when the night starts and
-  is the fallback for everything. Smart wake only ever moves it earlier:
-  the app listens to the session's epochs and rings now. If the app is
-  gone, the fallback still rings. Research: rescheduling an AlarmKit alarm
-  to now from the background is untried.
+- The app rings the alarm itself, never the system's alarm (the owner's
+  call, 2026-12-05): it is awake all night for the capture, so at the
+  time it plays its own tone through its audio session, which sounds
+  through the silent switch, and shows its own ringing screen; on a
+  locked phone a time-sensitive notification titled "Good morning"
+  carries Snooze and Stop and opens that screen. The owner accepts the
+  cost: if iOS or the user ends the app in the night, nothing rings.
+  The ring is the app's own: a native timer at the set time loops the
+  tone through the capture's audio session (record-and-play with speaker
+  output; without capture, playback while it rings) and posts a
+  time-sensitive notification with no sound, with Snooze and Stop.
+  Snooze works on a locked phone; Stop unlocks and opens the app on
+  Morning check-in (the owner's call), the tone playing until then. A
+  process started after the alarm came due without ringing finds it
+  stopped with no rang-at; one started while it rang finds it stopped
+  with its rang-at kept. It never rings late: a ring more than 2 minutes
+  late (a suspended process) does not sound and ends as stopped, keeping
+  any earlier rang-at. Each stopped alarm, at launch or in Sleep mode,
+  ends the night and opens check-in as after a Stop, and the night keeps
+  the rang-at it reports. AlarmKit, its alarms permission, the stop
+  App Intent and the snooze Live Activity are gone; the notifications
+  permission is asked at Start in their place. Android keeps its alarm-clock alarm with a full-screen
+  intent, which opens the app's own screen; which exact-alarm permission
+  Play accepts for this app is checked at release.
+- The tone starts near silence and rises over about a minute to full
+  volume, a dawn rather than a bell, again after each snooze (the
+  owner's call), and smart wake rings with it inside
+  the window at the lightest moment. Research: the media volume sets the
+  ceiling and an app cannot raise it; headphones take the sound; Focus
+  lets the notification through only as time-sensitive; the capture's
+  measurement mode may quiet the speaker (if so, `mode: .default` in
+  `forge_night_capture`). All untried.
+- While the alarm is alerting, capture cuts no sounds (Sleep mode mutes
+  `forge_night_capture`'s segmenting, unmuting on snooze; movement and
+  level go on), so its tone is not kept and classified as a night sound.
+  A failed mute or unmute is tried again on the next alarm status and
+  minute tick; leaving Sleep mode unmutes. The alarm holds the mute as
+  its own holder, apart from a clip's (Feature notes › Sound events).
+- Smart wake only ever rings earlier than the set time: the app listens
+  to the session's epochs and rings now; at the set time it rings
+  regardless.
 - The set time is asked as the latest wake ("Wake up by 07:00") and
   shown with its window ("between 06:30 and 07:00, at your lightest
   moment"), so an early ring reads as the deadline kept, not sleep lost.
@@ -691,18 +710,31 @@ become test fixtures.
   07:00" and "Smart from 06:30" under the clock, "No alarm" when off.
 - Snooze is 5 minutes by default, 5, 10 or 15 in Settings; snoozes are
   unlimited by default and can be capped in Settings (1, 2 or 3), after
-  which the alert offers only Stop. Settings' Alarm section also holds
-  the default window.
-- Ringing with the app open (Sleep mode) shows the app's own screen: the
-  dawn, the clock, "Good morning", a Snooze pill to tap and the Hold to
-  stop pill under it; at the snooze cap only Hold to stop. On a locked
-  phone iOS shows AlarmKit's alert, titled "Good morning"; while snoozed
-  the lock screen's Live Activity shows Puff and the countdown. Stopping
-  from the lock screen opens the app on Morning check-in, through a stop
-  App Intent in `forge_alarm`, untried on a device. With the app open,
-  iOS also shows AlarmKit's banner (Snooze, Stop) over it; Hold to stop
-  closes the banner too.
-- A cold launch after a lock-screen stop opens Morning check-in for that
+  which the alert offers only Stop. An alarm more than 14 hours after Start cannot be chosen, as
+  capture ends itself then and nothing would ring (the owner's call,
+  2026-12-07): the "Wake up by" wheel settles back to the latest time
+  that rings; a wake target already past it shows "Can ring at most 14
+  hours after you start" in place of the window's line and keeps Start
+  off until the time is moved, the alarm turned off or the clock brings
+  it within reach (checked each minute), never shortened silently. A
+  snooze that would end past the 14 hours is not offered: the ring shows
+  only Hold to stop, as at the snooze cap, and the notification only
+  Stop (the alarm is set with a snooze deadline 14 hours after Start).
+  Settings' Alarm section also holds the default window.
+- Ringing with the app open is Sleep mode's own screen, without Puff:
+  the night scene, the clock, "Good morning", a Snooze pill to tap and
+  the Hold to stop pill under it, which raises the dawn as Hold to end
+  night does; at the snooze cap only Hold to stop. Stop from the
+  notification opens the app on Morning check-in. Checked on the iOS
+  27.0 simulator (2026-12-06 and 2026-12-07): Start asks for
+  notifications, the tone starts silent and rises, Snooze rings again
+  five minutes later with the phone locked as a time-sensitive "Good
+  morning" notification, a snooze limit of 1 shows only Hold to stop on
+  the second ring, and Hold to stop silences it, clears the notification
+  and opens check-in. The notification's Snooze and Stop buttons, the
+  14-hour line in Night setup, the smart window and the speaker's
+  loudness in the capture's measurement mode are left for the device.
+- A cold launch after a stop from the notification opens Morning check-in for that
   night, not Tonight (the owner's call): with the alarm stopped, the
   launch ends the running night or recovers the one a killed app left
   open, keeps it with what its alarm did, cancels the alarm and routes to
@@ -710,23 +742,28 @@ become test fixtures.
   (`CheckInAfterAlarm`, the router's first redirect past splash). A night
   the app ended in the background and then lost before it was opened
   cancelled its alarm already, so it opens on Tonight.
-- Alarm tones ship with the app, made with the sounds (Soundscapes).
+- Alarm tones ship with the app and are made with ElevenLabs alongside
+  the sounds (Soundscapes; the owner's call). Until then a synthesized
+  draft, `assets/alarm/drafts/1_dawn_chimes.wav`, is the tone, for
+  testing only.
 - Night setup's time and switch hold for the night only: each night
   starts at the wake target, on, with Settings' window. With the window
   Off the card shows no window line and Sleep mode no "Smart from"
   (decided).
-- Start sets the alarm before capture, asking for alarms the first time;
-  refused or unsupported, the night does not start and Night setup says
-  to allow alarms or turn the alarm off tonight (the owner's call). A
+- Start sets the alarm before capture, asking for notifications the first
+  time; refused, the alarm is still set and the night starts, and Night
+  setup says the locked phone shows no Stop button; how it says so is
+  drawn first (Open). This replaces the alarms ask, whose refusal stopped
+  the night. A
   capture that fails to start takes the alarm back. Unreadable alarm
   settings are the defaults, in Night setup, at Start and in Settings.
 - Smart wake runs from Sleep mode's minute tick (and on resume): inside
   the window it reads the open night log and rings now when
   `smartWakeNow` says so. Holding to end the night, Hold to stop, and a
-  stop from the lock screen all end the night the same way: the alarm is
+  stop from the notification all end the night the same way: the alarm is
   cancelled first, even when ending fails (so it cannot ring behind
   check-in), and the night keeps its set time, window, rang at and
-  snoozes. Hold to stop and a lock-screen stop skip the short-night
+  snoozes. Hold to stop and a notification stop skip the short-night
   question. Discarding a night cancels its alarm.
 - Snoozed, the app's screen shows "Snoozed" and "Rings again at", with
   Hold to stop only. The Snooze pill's length is the one the alarm was
@@ -913,8 +950,9 @@ manifest.
   reminder; building the plan; the plan summary; sign-in; the paywall,
   last because the trial is required.
 - A permission is asked in the step that uses it, with its reason:
-  Health after consent, microphone in the listening demo, alarms when
-  tonight's alarm is set, notifications on the reminder step. Explain,
+  Health after consent, microphone in the listening demo,
+  notifications when tonight's alarm is set (for its Stop on a locked
+  phone) or else on the reminder step. Explain,
   then ask: the step tells its story first and the ask appears when it
   ends; the microphone and alarms are explained by the tour beat before
   them.
@@ -943,7 +981,8 @@ manifest.
   `settings` and the user's `profile`. The sleep goal is the time between
   the usual bed and wake times, so it is not asked; Settings changes it.
 - A refused permission degrades one thing and is said so: no microphone
-  means no phone measurement, no alarms permission means no alarm.
+  means no phone measurement, no notifications means the alarm
+  rings only with the app open, without Stop on the locked phone.
 - The flow resumes where it stopped. "I already have an account" on the
   first step leads to sign-in.
 - Sign-in comes before the paywall and cannot be skipped: Apple on iOS,

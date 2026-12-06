@@ -11,18 +11,18 @@ class GnTimeWheel extends StatelessWidget {
   final TimeOfDay value;
   final ValueChanged<TimeOfDay> onChanged;
 
-  static const _minuteStep = 5;
-  static const _minuteCount = 60 ~/ _minuteStep;
+  static const minuteStep = 5;
+  static const _minuteCount = 60 ~/ minuteStep;
 
   @override
   Widget build(BuildContext context) {
     final use24h = gnUse24h(context);
     // Floored, so the hour shown never needs a carry.
-    final minuteIndex = value.minute ~/ _minuteStep;
+    final minuteIndex = value.minute ~/ minuteStep;
     final pm = value.period == DayPeriod.pm;
 
     TimeOfDay time({int? hour, int? minuteIdx, bool? afternoon}) {
-      final minute = (minuteIdx ?? minuteIndex) * _minuteStep;
+      final minute = (minuteIdx ?? minuteIndex) * minuteStep;
       if (use24h) {
         return TimeOfDay(hour: hour ?? value.hour, minute: minute);
       }
@@ -49,7 +49,7 @@ class GnTimeWheel extends StatelessWidget {
         GnWheelColumn(
           semanticLabel: 'Minutes',
           count: _minuteCount,
-          labelOf: (i) => (i * _minuteStep).toString().padLeft(2, '0'),
+          labelOf: (i) => (i * minuteStep).toString().padLeft(2, '0'),
           selected: minuteIndex,
           onSelected: (i) => onChanged(time(minuteIdx: i)),
         ),

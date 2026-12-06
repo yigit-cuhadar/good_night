@@ -72,7 +72,7 @@ List<SocialProvider> get socialProviders => [
 ];
 
 /// Where the app opens once it has a user: Morning check-in for the night
-/// of the day [checkIn] gives (an alarm stopped from the lock screen,
+/// of the day [checkIn] gives (an alarm stopped from its notification,
 /// `CheckInAfterAlarm`), else home.
 Future<String> launchLocation(Future<DateTime?> checkIn) async {
   final day = await checkIn;

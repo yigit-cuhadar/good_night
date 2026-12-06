@@ -41,4 +41,34 @@ void main() {
     );
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
+
+  testWidgets('the lively Puff reacts to each mood in turn', (tester) async {
+    for (final state in [
+      PuffState.idle,
+      PuffState.concerned,
+      PuffState.sleepy,
+      PuffState.happy,
+      PuffState.celebrating,
+      PuffState.idle,
+    ]) {
+      await tester.pumpWidget(
+        _host(Puff(state: state, size: 132, lively: true)),
+      );
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(tester.takeException(), isNull);
+      expect(find.bySemanticsLabel('Puff, ${state.name}'), findsOneWidget);
+    }
+  });
+
+  testWidgets('TickerMode off pauses the lively Puff', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const Puff(state: PuffState.celebrating, size: 100, lively: true),
+        tickers: false,
+      ),
+    );
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
 }
