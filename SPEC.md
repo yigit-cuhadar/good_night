@@ -7,8 +7,8 @@ Open, then only the sections they point to.
 
 Updated 2026-12-07. Keep this block and Open true with every change.
 
-- **State**: features 1 to 3 are done: the owner picked Night Garden
-  with Puff the cloud sheep and approved the studio. Both
+- **State**: features 1 to 3, 6 and 7 are done: the owner picked Night
+  Garden with Puff the cloud sheep and approved the studio. Both
   Firebase projects run on Blaze in `europe-west1` with functions
   deployed. On the iOS simulator and the Android emulator, against
   `goodnight-dev`, a guest starts, links email, sends feedback and
@@ -22,33 +22,34 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   Feature 5's `forge_sleep` is merged; its constants wait for the
   owner's noted nights. Feature 6 is done: nights persist on the device
   and the Journal lists them by month; a manual night is added, edited
-  and deleted (by swipe or from its sheet) on the simulator.
+  and deleted (by swipe or from its sheet) on the simulator. Feature 7
+  is done: Night setup, Sleep mode, the short-night dialog, check-in,
+  replay and the report run on the simulator, the owner tracked a full
+  night on the iPhone, and on 2026-12-07 a night killed after two
+  minutes was recovered at launch and reported as interrupted (Partial,
+  its stopped-at line, Why, no score); Tonight and the Journal show it
+  once recovery has saved it.
 - **Next**:
   1. Feature 5: tune `forge_sleep` on five exported, noted nights
      (Feature notes › Sleep analysis).
-  2. Feature 7, the tracked night, is done but for one check: Night
-     setup, Sleep mode, the short-night dialog, check-in, replay and the
-     report run on the simulator, and the owner tracked a full night
-     with it on the iPhone. Left: an interrupted night's report (Open ›
-     An agent can do now).
-  3. Feature 8, the alarm, is coded, reviewed and fixed on top of 7
+  2. Feature 8, the alarm, is coded, reviewed and fixed on top of 7
      (`feat/alarm-app`, with `forge_alarm` and smart wake on the forge's
      `feat/forge-alarm`). On the simulator it builds (the Runner imports
      `forge_alarm`), Settings' Alarm section shows as drawn, and a night
      rings, snoozes, rings again and stops into check-in; the snooze
      cap and the smart window are left (Open › An agent can do now),
      then the forge's tag and its PR.
-  4. Feature 9 is coded on `feat/sound-events-code` (from
+  3. Feature 9 is coded on `feat/sound-events-code` (from
      `feat/alarm-app`), with the changes of the owner's first full night
      (clips kept but quiet noise's, rows grouped, clips played at one
      loudness), reviewed and fixed; on the owner's iPhone clips are loud
      enough and play with the ringer switch off. Next its simulator check and the
      rest of its device check (Open › An agent can do now).
-  5. Onboarding, sounds and trial are picked and in the studio
+  4. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
      Onboarding's haptics are still to be drawn and picked (Open › An
      agent can do now).
-  6. Feature 22, sun times, is specified; its location ask, morning
+  5. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
 - **Branches**: in the app, `feat/alarm-app` (which also holds the alarm
   debug screen and feature 9's design) ← `feat/sound-events-code`; none
@@ -112,20 +113,19 @@ wake in a light phase, check in and read the report.
   night logs and the drift database (it holds imported HealthKit stages)
   are excluded from the device's own cloud backup (App Review 5.1.3(ii):
   no health data in iCloud).
-- Consent: health data is a special category under KVKK and GDPR. The
-  owner chose one mandatory consent in onboarding that covers measurement,
+- Consent: health data is a special category under GDPR. The owner
+  chose one mandatory consent in onboarding that covers measurement,
   import and the training store; without it the app cannot be used. The
-  risk was put to the owner: KVKK and GDPR may hold consent invalid when
-  it is a condition for something the service does not need, App Review
-  5.1.1 and 5.1.3 ask permission for health research, and a partner's
-  voice can be recorded. A legal review comes before release (Open ›
-  Waits on the owner); the requirement is one switch, so it can become
-  optional. Data sent abroad (Firebase, `europe-west1`) needs KVKK's
-  standard contract with Google, notified to KVKK within five business
-  days of signing (KVKK art. 9); explicit consent covers only occasional
-  transfers. The consent is one "Agree and continue" button, no checkbox,
-  and the same button agrees to anonymous usage analytics: also the
-  owner's call, against the same advice. Analytics never carry a sleep
+  risk was put to the owner: GDPR may hold consent invalid when it is a
+  condition for something the service does not need, App Review 5.1.1
+  and 5.1.3 ask permission for health research, and a partner's voice
+  can be recorded. On 2026-12-07 the owner kept it single and mandatory,
+  measurement, import, the training store and analytics all required:
+  they accept the risk of rejection under App Review 5.1.1(ii) and (iv)
+  until the legal review (Open › Waits on the owner); the requirement is
+  one switch, so it can become optional. The consent is one "Agree and
+  continue" button, no checkbox, and the same button agrees to anonymous
+  usage analytics: also the owner's call, against the same advice. Analytics never carry a sleep
   value. No copy says a night or its sound stays on the phone, and none
   advertises what is sent (owner's call); the consent names the training
   store in one line, since consent must be informed, and the privacy
@@ -147,9 +147,10 @@ wake in a light phase, check in and read the report.
 - Accounts: the app starts with a guest (`AuthModule(guestStart: true)`)
   so onboarding needs no sign-up; just before the paywall an account is
   required (Apple on iOS, email, Google), linked to the guest so the uid
-  stays and the trial is bought by the account. The owner's call; nights
-  are backed up to the account, which App Review 5.1.1 asks of a required
-  sign-in.
+  stays and the trial is bought by the account. The owner's call, kept
+  on 2026-12-07 against the risk of rejection under App Review 5.1.1(v):
+  nights are backed up to the account, the account-based feature that
+  guideline asks of a required sign-in.
 - No Apple Music or Spotify: sounds are the app's own.
 - Monetization: subscription only, monthly and yearly through RevenueCat
   (`forge_purchases`). Onboarding ends in the paywall and a trial must be
@@ -216,7 +217,7 @@ and are in v1: 20 follows 9, and 21 follows 20 and 14.
 - [x] 6. Night store and Journal — Journal, add night, edit night — nights
   persist; a manual night can be added, edited and deleted; Journal shows
   them by month.
-- [ ] 7. The tracked night — Tonight, Night setup, Sleep mode, Morning
+- [x] 7. The tracked night — Tonight, Night setup, Sleep mode, Morning
   check-in, Night report — a night is started from Tonight, ended in the
   morning, checked in and reported with score, stages and metrics; an
   interrupted session still gives a report that says so.
@@ -271,7 +272,7 @@ and are in v1: 20 follows 9, and 21 follows 20 and 14.
   suggests daylight after sunrise, and Insights sets day length beside
   sleep; refused, nothing breaks.
 
-After v1: Turkish, sleep stories and breathing, an AI coach, dream
+After v1: sleep stories and breathing, an AI coach, dream
 journal, naps, widgets, a Live Activity for the night, a watch app,
 writing to the health store, older OS versions.
 
@@ -279,9 +280,6 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Feature 7's last check, on the simulator: a night whose app is killed
-  while it runs is recovered at the next launch and reported as
-  interrupted, with no score.
 - Feature 8's device check on the owner's iPhone: a night with the alarm
   set a few minutes ahead, the phone locked and silenced; it rings, snoozes
   from the app and the lock screen (Live Activity), stops from the lock
@@ -359,9 +357,9 @@ writing to the health store, older OS versions.
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
 - A legal review of the mandatory consent, the bundled analytics and the
-  training store, including a deleted clip's training copy and the
-  standard contract for data sent abroad (Decisions, the consent entry), by a KVKK
-  lawyer, before release (Decisions, the consent entry).
+  training store, including a deleted clip's training copy, by a privacy
+  lawyer for the app's markets, GDPR included, before release
+  (Decisions, the consent entry).
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi (feature 18).
 - A paid ElevenLabs plan and its key, `tools/secret.sh set
@@ -640,7 +638,9 @@ become test fixtures.
 - A kept session under 20 minutes shows its times only, with no score.
 - Only a night the app was killed in is interrupted: no score, and the
   report says where it stopped. At launch such a night is recovered,
-  analysed and kept like any other.
+  analysed and kept like any other. Recovery classifies its sounds
+  first, so it is stored seconds after launch; Tonight and the Journal
+  follow the store and show it then.
 - At launch, an ended log started in the last three days whose night
   is not stored (no phone night of its day with its start) is analysed
   and kept by the rule below, so a kill between stopping and saving, or
