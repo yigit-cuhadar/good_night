@@ -19,30 +19,30 @@ class ReasonsStep extends StatefulWidget {
 class _ReasonsStepState extends State<ReasonsStep> {
   late var _picked = context.read<OnboardingCubit>().state.answers.reasons;
 
-  static const _options = [
+  static final _options = [
     GnChoiceOption(
       value: SleepReason.fallingAsleep,
-      label: 'Falling asleep',
+      label: reasonLabel(SleepReason.fallingAsleep),
       icon: GnIcons.moon,
     ),
     GnChoiceOption(
       value: SleepReason.sleepingThrough,
-      label: 'Sleeping through the night',
+      label: reasonLabel(SleepReason.sleepingThrough),
       icon: GnIcons.bed,
     ),
     GnChoiceOption(
       value: SleepReason.wakingRested,
-      label: 'Waking up rested',
+      label: reasonLabel(SleepReason.wakingRested),
       icon: GnIcons.sun,
     ),
     GnChoiceOption(
       value: SleepReason.understandingSleep,
-      label: 'Understanding my sleep',
+      label: reasonLabel(SleepReason.understandingSleep),
       icon: GnIcons.insights,
     ),
     GnChoiceOption(
       value: SleepReason.snoring,
-      label: 'Snoring',
+      label: reasonLabel(SleepReason.snoring),
       icon: GnIcons.snoring,
     ),
   ];
@@ -70,3 +70,12 @@ class _ReasonsStepState extends State<ReasonsStep> {
     );
   }
 }
+
+/// How a reason reads, here and on the plan summary.
+String reasonLabel(SleepReason reason) => switch (reason) {
+  SleepReason.fallingAsleep => 'Falling asleep',
+  SleepReason.sleepingThrough => 'Sleeping through the night',
+  SleepReason.wakingRested => 'Waking up rested',
+  SleepReason.understandingSleep => 'Understanding my sleep',
+  SleepReason.snoring => 'Snoring',
+};

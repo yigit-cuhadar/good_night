@@ -24,3 +24,13 @@ Widget nightTimesInBed(BuildContext context) =>
 
 @widgetbook.UseCase(name: 'No line', type: GnNightTimes)
 Widget nightTimesPlain(BuildContext context) => _times(context);
+
+@widgetbook.UseCase(name: 'Wake up by', type: GnNightTimes)
+Widget nightTimesWakeUpBy(BuildContext context) => frame(
+  const GnNightTimes(
+    bed: TimeOfDay(hour: 22, minute: 30),
+    wake: TimeOfDay(hour: 7, minute: 0),
+    wakeName: 'Wake up by',
+    wakeNote: 'Smart from 06:30',
+  ),
+);

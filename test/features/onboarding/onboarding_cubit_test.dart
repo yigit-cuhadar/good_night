@@ -310,6 +310,38 @@ void main() {
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
+      'Not now on the nudge moves on and stores nothing but the step',
+      setUp: () => saved(OnboardingStep.bedtimeNudge),
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.next()),
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.location);
+        expect(cubit.state.notificationsAllowed, isFalse);
+        verifyNever(() => saveTargets(any()));
+        verifyNever(() => saveProfile(any()));
+        verify(
+          () => saveStep((
+            step: OnboardingStep.location,
+            answers: const OnboardingAnswers(),
+          )),
+        ).called(1);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'allowed on the nudge, back leaves it out',
+      setUp: () => saved(OnboardingStep.bedtimeNudge),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        when(() => access(any())).thenAnswer((_) async => const Ok(true));
+        await cubit.next();
+        await cubit.back();
+      },
+      verify: (cubit) => expect(cubit.state.step, OnboardingStep.tourMorning),
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
       'refused at the alarm, the nudge shows (R8 A)',
       setUp: () => saved(OnboardingStep.tourMorning),
       build: build,
