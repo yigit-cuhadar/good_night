@@ -16,6 +16,8 @@ class _MockAllow extends Mock implements AllowMicrophone {}
 
 class _MockAccess extends Mock implements GetMicrophoneAccess {}
 
+class _MockBlocked extends Mock implements MicrophoneBlocked {}
+
 class _MockListen extends Mock implements ListenToRoom {}
 
 class _MockOpenSettings extends Mock implements OpenAppSettings {}
@@ -28,6 +30,7 @@ void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   late _MockAllow allow;
   late _MockAccess access;
+  late _MockBlocked blocked;
   late _MockListen listen;
   late _MockOpenSettings openSettings;
   late _MockHaptics haptics;
@@ -55,6 +58,7 @@ void main() {
   setUp(() {
     allow = _MockAllow();
     access = _MockAccess();
+    blocked = _MockBlocked();
     listen = _MockListen();
     openSettings = _MockOpenSettings();
     haptics = _MockHaptics();
@@ -64,6 +68,7 @@ void main() {
     nextRoom();
     when(() => allow()).thenAnswer((_) async => const Ok(true));
     when(() => access()).thenAnswer((_) async => const Ok(true));
+    when(() => blocked()).thenAnswer((_) async => const Ok(false));
     when(() => openSettings()).thenAnswer((_) async => const Ok(null));
     when(() => listen()).thenAnswer((_) {
       calls.add('listen');
@@ -79,6 +84,7 @@ void main() {
     cubit = ListeningStepCubit(
       allow,
       access,
+      blocked,
       listen,
       openSettings,
       haptics,
@@ -104,6 +110,48 @@ void main() {
     await cubit.allow();
     expect(cubit.state.phase, ListeningPhase.listening);
   }
+
+  group('on entry', () {
+    test('already refused for good opens on the refusal', () async {
+      when(() => blocked()).thenAnswer((_) async => const Ok(true));
+      await cubit.load();
+      expect(
+        cubit.state,
+        const ListeningStepState(phase: ListeningPhase.refused),
+      );
+      verifyNever(() => allow());
+      verifyNever(() => openSettings());
+    });
+
+    test('not asked yet, or the system still asks, keeps the ask', () async {
+      await cubit.load();
+      expect(cubit.state, const ListeningStepState());
+    });
+
+    test('an unreadable state keeps the ask', () async {
+      when(() => blocked())
+          .thenAnswer((_) async => const Err(UnknownFailure('x')));
+      await cubit.load();
+      expect(cubit.state, const ListeningStepState());
+    });
+
+    test(
+      'refused on entry, allowed in Settings meanwhile, listens on return',
+      () async {
+        when(() => blocked()).thenAnswer((_) async => const Ok(true));
+        await cubit.load();
+        binding
+          ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+          ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        await pumpEventQueue();
+        binding
+          ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+          ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await pumpEventQueue();
+        expect(cubit.state.phase, ListeningPhase.listening);
+      },
+    );
+  });
 
   group('the music bed', () {
     test('has faded out before the microphone opens', () async {
@@ -139,6 +187,7 @@ void main() {
       cubit = ListeningStepCubit(
         allow,
         access,
+        blocked,
         listen,
         openSettings,
         haptics,

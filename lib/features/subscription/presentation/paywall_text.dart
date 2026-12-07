@@ -131,7 +131,7 @@ class PaywallText {
 
   /// The timeline's underlined sentence.
   String get timelineSentence => switch (_chargeDay) {
-    final day? => 'Cancel any time. Nothing is charged before day $day.',
+    final day? => 'Cancel any time. Nothing is charged before day\u00a0$day.',
     null => 'Cancel any time in Settings.',
   };
 
@@ -147,17 +147,18 @@ class PaywallText {
 
   /// Paywall C's shield: its two lines.
   ({String title, String line}) get shield => switch (_chargeDay) {
-    final day? => (title: 'Nothing charged', line: 'before day $day'),
+    final day? => (title: 'Nothing charged', line: 'before day\u00a0$day'),
     null => (title: 'Cancel', line: 'any time'),
   };
 
   /// Paywall C's line under the shield.
   BoldText get shieldBelow => switch (_chargeDay) {
     final day? => (
-      before: 'Free until day $day, then ',
+      before: 'Free until day\u00a0$day, then ',
       bold: perPeriod(selected),
       after: switch ((day > 1, reminds)) {
-        (true, true) => ' unless you cancel. We remind you on day ${day - 1}.',
+        (true, true) =>
+          ' unless you cancel. We remind you on day\u00a0${day - 1}.',
         (true, false) => ' unless you cancel. Check the date in Settings.',
         (false, _) => ' unless you cancel.',
       },

@@ -24,6 +24,9 @@ abstract final class GnIcons {
   static const alarmOff = GnIconData(
     '<circle cx="12" cy="13" r="7.5"/><path d="M4.5 4.5 2.5 6.5M19.5 4.5l2 2M4 5l16 16"/>',
   );
+  static const timer = GnIconData(
+    '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 1.5M9.5 3h5"/>',
+  );
   static const repeat = GnIconData(
     '<path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6M18 3v4h-4M6 21v-4h4"/>',
   );

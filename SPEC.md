@@ -59,7 +59,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      iPhone; slice 6, the Health step, is checked on the simulator
      without history, and its from-Health card waits for the owner's
      iPhone; slice 12, sign-in, is checked on the simulator and waits for
-     the owner's iPhone (Open › An agent can do now).
+     the owner's iPhone; slice 10, the nudge and the plan (PS1 A
+     included), and TB C's fade behind the top bar are checked on the
+     simulator (Open › An agent can do now).
   6. Feature 22, sun times, is merged and checked on the simulator
      (2026-12-07): the v7 to v8 migration on existing data, the refused
      notifications' banner above Alarm (L3′ A), Sun and sky estimated
@@ -79,17 +81,12 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-  9. Feature 15, the paywall and entitlement on the fake store, is built
-     on `feat/paywall` (Feature notes › Paywall), pinned at forge
-     v0.99.0, with the trial reminder, Settings' Subscription section
-     and the subscription dialog before deleting an account (P1-P4 A),
-     and waits for its simulator check.
-- **Branches**: feature 14's slice 12, `feat/onboarding-sign-in`
-  (sign-in), is checked on the simulator and in its PR, with the plan
-  branch above it; `feat/paywall` (feature 15) waits for its simulator
-  check; no design PR is open in the app. The forge
-  packages are pinned at v0.99.0
-  (`8ae6593`).
+  9. Feature 15, the paywall and entitlement on the fake store (P1-P4 A
+     included), is checked on the simulator (2026-12-07) and in its PR;
+     left: what the simulator did not show (Open › An agent can do now).
+- **Branches**: `feat/paywall` (feature 15) is checked on the simulator
+  and in its PR; no design PR is open in the app. The forge packages are
+  pinned at v0.99.0 (`8ae6593`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
@@ -351,6 +348,11 @@ writing to the health store, older OS versions.
   watch's night of the same day. Not built: Tonight hiding Start sleep
   for a wearable user (Tracked night; it needs the phone-measurement
   setting of onboarding).
+- A night's time axis (`gnNightAxis`) drops the middle label when its
+  nearest 10 minutes fall outside the night (#57): checked on the
+  simulator (2026-12-07), a one-minute night's replay and Sounds card
+  read only 21:32 · 21:33. The Stages chart has no short night on
+  screen, so its case stays unit-tested.
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
 - Feature 14's slice 5, the questions and consent (What brings you
@@ -422,20 +424,47 @@ writing to the health store, older OS versions.
   v0.97.0, untried on a device). Phone measurement off after a refusal (D9 A)
   is derived, not stored, when Tracked night uses it (Feature notes ›
   Onboarding).
+- Feature 14's slice 10, the bedtime nudge, Building your plan and the
+  plan summary (R5 B, R8 A, O7, PS1 A; Feature notes › Onboarding), is
+  checked on the simulator (2026-12-07), PS1 A included: phone only
+  with the microphone refused shows "Nights you add in the Journal"
+  with its muted line; TB C's fade along every scene's top (Feature
+  notes › Design system) on a clean install, dimming the sun behind
+  Back on Apple Health and Your sleep so far and the moon's edge behind
+  the music button on Watch. Slice 10 is complete on the simulator.
+  Left for the
+  owner's iPhone: Turn on, allowing in iOS Settings and coming back
+  moving on (the simulator's Settings page for the app is blank), and
+  the rows' and the summary's haptics.
 - Feature 14's slice 11, the location step (G1 A, G2 B, G3 B, L1 A), is
   checked on the simulator (2026-12-07) with a simulated location:
   before the ask the sky drew the time zone's year and "Dec · 9 h
   20 min" with no clock times; Allow location brought iOS's prompt and,
   allowed, moved on to Building your plan; a relaunch resumed there and
-  Back skipped the step to the nudge. Left for a later check: refused
-  (reset the simulator's location permission first), the "From your
-  time zone" chip under the sky, the note naming the time zone's city,
-  and Continue moving on with Settings still on the estimate.
+  Back skipped the step to the nudge. Refused, checked on the simulator
+  (2026-12-07): a relaunch onto the location step opened on the "From
+  your time zone" chip, its note and Continue, and onto the listening
+  step on "Puff can't hear your room"; undetermined, both showed their
+  ask and iOS's prompt. Left for a later check: Continue moving on with
+  Settings still on the estimate.
 - Feature 14's slice 8, Smart wake (Feature notes › Onboarding), is
   checked on the simulator (2026-12-07): the SleepWave scene (with its
   Widgetbook case), the window panel, Set alarm, and Off picked in it
   opening Night setup on Off (WO A), and Settings' Smart window row
   reading "Off" (2026-12-07).
+- Feature 15, the paywall and entitlement, is checked on the simulator
+  (2026-12-07), onboarding put at its paywall stage in the database:
+  paywall A with "Last step", the reminder line reading "Check the date
+  in Settings" with notifications never asked, Yearly picked with "Try
+  for $0" and the billed price the largest; Monthly's banner, renewal
+  and Subscribe; a trial reaching Tonight and kept over a relaunch;
+  Settings' Subscription section and the dialog before deleting; the
+  fake store's shield variant, an ended subscription back at the
+  paywall without "Last step", music or trial, Restore finding nothing,
+  and Subscribe reaching Tonight. Not seen, unit-tested only: the mute
+  carried onto the paywall, the Cancel, Pending and No network modes and
+  the billing-issue line; for the owner's iPhone: the trial reminder
+  arriving.
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -449,8 +478,8 @@ writing to the health store, older OS versions.
   after allowing notifications in iOS Settings and coming back (the
   simulator's Settings page for the app stays blank). Android's build
   with `flutter_local_notifications` is untried. Onboarding's
-  refused-at-the-alarm case (R8 A) is built with onboarding (Feature
-  notes › Onboarding).
+  refused-at-the-alarm case (R8 A) is built in feature 14's slice 10
+  (above).
 - Verify what is marked research before relying on it (Feature notes).
 - Feature 9 is merged and checked on the simulator (2026-12-07): a short
   night with speech played near the microphone gave the report's Sounds
@@ -516,8 +545,12 @@ writing to the health store, older OS versions.
   which wait for the owner's iPhone: `forge_haptics`' list (its library
   notes), the wheel and mood slider ticks with the switch on and off,
   then an Android phone with touch feedback off.
-- Exclude the drift database file from iCloud backup and test it
-  (Decisions, the cloud entry).
+- The drift database file's iCloud backup exclusion (Decisions, the
+  cloud entry; Feature notes › Night store) is merged, through
+  forge_device's `BackupExclusion` (v0.98.0). Left: its simulator
+  check: after a launch, and again after a relaunch, `xattr -l` on
+  `Library/Application Support/good_night.sqlite` in the app's data
+  container shows `com.apple.metadata:com_apple_backup_excludeItem`.
 - Android's backup exclusion (`data_extraction_rules.xml`, Decisions,
   the cloud entry) is merged. Left: on the emulator, an `adb shell bmgr`
   backup run (or the merged manifest and the rules it names) shows
@@ -709,6 +742,11 @@ memory and were not tried on a device.
   Screens pass the state; none draws the mascot itself.
 - The living scene takes the time of day, and on Tonight last night's
   score, and moves between dusk, night, dawn and day.
+- Every scene under a top bar has a soft dark fade along its top (TB C,
+  `TopBarFade`): the deep ground at 75% fading to nothing 28 px below
+  the bar's buttons, sized from the safe area, so Back, Settings and
+  the music button read over the sun or moon. It sits in `SceneHeader`
+  and on every onboarding step, above the scene and under the page.
 - Base components come before any screen: buttons, cards, sheets, the tab
   bar, text styles, the score ring, the stage chart, pickers for time and
   duration. Each has its studio card and Widgetbook use cases. The studio
@@ -879,6 +917,10 @@ become test fixtures.
 - A Journal month's averages are its nights' mean score and mean time
   asleep, rounded; nights without a score are left out of the score's.
   A tracked night's row opens its report.
+- The database file (`good_night.sqlite`) is created if new and flagged
+  out of iOS backup on every open, as a restore can clear the flag,
+  through forge_device's `BackupExclusion`: a few lines of platform
+  channel in a package every app has, rather than a third-party plugin.
 
 ### Tracked night
 
@@ -1239,7 +1281,10 @@ become test fixtures.
   a zone without a city leaves the city and the times out of the note.
   With location allowed already when onboarding loads, the step is
   skipped, as R5 B skips the nudge (the owner's call); an unreadable
-  access shows it.
+  access shows it. Already refused (or location services off) when the
+  step opens, on a resumed onboarding or after Back, it opens on the
+  refusal's note and Continue, as Allow location would only open the
+  settings.
 - The morning line shows from waking until noon. In polar day or night
   the line is hidden and the scenes fall back to the user's own times.
 - Approximate location only: on iOS reduced accuracy
@@ -1499,6 +1544,25 @@ manifest.
   will ask. A refusal is kept by the notifications' own "asked" marker:
   asked and not allowed at the nudge step is refused at the alarm
   (R8 A), as onboarding asks nowhere before it.
+- Built (slice 10): the nudge, Building your plan and the summary read
+  the plan as saved (`GetSleepPlan`: the targets, Settings' window and
+  the reminder's lead) and write none of it; unreadable parts are the
+  defaults. The nudge's story tells the reminder's real time and bed.
+  Allowed on the nudge, or back from Settings with notifications
+  allowed (checked on every resume), the step moves on and Back leaves
+  it out; Not now and Continue store nothing. Building's rows tick half
+  a second after the card gathers out of the stars, then every 0.8 s,
+  each playing `planRow`; See my plan works as soon as the plan is read.
+  With the window Off the smart row reads "Off" and the summary has no
+  "Smart from" line. The summary lists the reminder while notifications
+  are allowed and it is not turned off, and plays `summaryOpens` as it
+  opens. Its measured rows follow the watch answer (or a watch found in
+  Health) and the microphone asked and not granted (PS1 A): movement
+  and sounds from the phone; stages from the watch and sounds from the
+  phone; the watch alone; or, with neither, "Nights you add in the
+  Journal". The watch is "your Apple Watch" on iOS (answered, or found
+  in Health) and "your watch" otherwise. Building's "Your sounds" row
+  keeps "Your first mix" until feature 13 fills it (PS2 A).
 - With Health allowed and nights in it, the next step shows the averages
   (time asleep, usual bed and wake time), editable, in place of the time
   wheels; without them the wheels are asked. The bed wheel offers 20:00
@@ -1716,7 +1780,9 @@ manifest.
   background and opens again on return; refused, a return with the
   microphone allowed in Settings listens at once. Allow microphone goes
   through `AllowMicrophone`, so once the system no longer asks it opens
-  the app's settings. A failure other than a refusal (`alreadyRunning`,
+  the app's settings; the step therefore opens on the refusal when the
+  system no longer asks (`MicrophoneBlocked`: on Android not after a
+  first refusal), on a resumed onboarding or after Back. A failure other than a refusal (`alreadyRunning`,
   `audioUnavailable`, a failed ask) keeps the ask with an error
   snackbar (Try again) and a Continue under it; the studio draws no
   such state. On Android the ask is `forge_night_capture`'s

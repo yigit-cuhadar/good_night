@@ -18,12 +18,21 @@ TimeOfDay gnTimeAfter(TimeOfDay start, Duration elapsed) {
   return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
 }
 
-/// The middle of a night from [start] lasting [length], to the nearest
-/// 10 minutes, as a night's time axis labels it.
-TimeOfDay gnNightMiddle(TimeOfDay start, Duration length) {
+/// A night's time axis from [start] lasting [length]: each label's place
+/// along the axis (0 to 1) and its time. The start and the end, and between
+/// them the middle to the nearest 10 minutes when that falls strictly inside
+/// the night; a night too short for it has no middle label.
+List<(double, TimeOfDay)> gnNightAxis(TimeOfDay start, Duration length) {
+  final startMinutes = start.hour * 60 + start.minute;
   final middle = gnTimeAfter(start, length ~/ 2);
-  final minutes = ((middle.hour * 60 + middle.minute) / 10).round() * 10;
-  return TimeOfDay(hour: minutes ~/ 60 % 24, minute: minutes % 60);
+  final rounded = ((middle.hour * 60 + middle.minute) / 10).round() * 10;
+  final offset = (rounded - startMinutes) % Duration.minutesPerDay;
+  return [
+    (0, start),
+    if (offset > 0 && offset < length.inMinutes)
+      (.5, TimeOfDay(hour: rounded ~/ 60 % 24, minute: rounded % 60)),
+    (1, gnTimeAfter(start, length)),
+  ];
 }
 
 /// "49 min", "5 h 5 min", "7 h".

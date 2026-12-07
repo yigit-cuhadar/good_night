@@ -11,8 +11,9 @@ import 'presentation/sleep_settings_cubit.dart';
 
 /// Registers the device's database, the night store, the sleep targets,
 /// their use cases and Settings' Sleep section, which needs `AlarmModule`
-/// for the target bed time; the manual nights' use cases also need the
-/// sun's `SunOfDay`, and the picked tags the onboarding's answers.
+/// for the target bed time and `DeviceModule` for the database's backup
+/// exclusion; the manual nights' use cases also need the sun's `SunOfDay`,
+/// and the picked tags the onboarding's answers.
 class NightModule implements FeatureModule {
   const NightModule();
 
@@ -20,7 +21,7 @@ class NightModule implements FeatureModule {
   void register(GetIt sl) {
     sl
       ..registerLazySingleton<AppDatabase>(
-        AppDatabase.open,
+        () => AppDatabase.open(sl()),
         dispose: (db) => db.close(),
       )
       ..registerLazySingleton<NightRepository>(() => DriftNightRepository(sl()))

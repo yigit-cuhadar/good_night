@@ -236,8 +236,10 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     if (step == OnboardingStep.sleepSoFar || step == OnboardingStep.watch) {
       _keepProfile(moved.answers);
     }
-    // Tonight's alarm asks for notifications.
-    if (step == OnboardingStep.smartWake) {
+    // Tonight's alarm asks for notifications, and the nudge again; allowed,
+    // back leaves the nudge out.
+    if (step == OnboardingStep.smartWake ||
+        step == OnboardingStep.bedtimeNudge) {
       moved = moved.copyWith(notificationsAllowed: await _allowed());
     }
     final after = moved.steps.where((s) => s.index > step.index);

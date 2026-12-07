@@ -76,17 +76,20 @@ void main() {
       ]);
       expect(
         text.timelineSentence,
-        'Cancel any time. Nothing is charged before day 7.',
+        'Cancel any time. Nothing is charged before day\u00a07.',
       );
       expect(text.trialElsewhere, isNull);
     });
 
     test('the shield', () {
-      expect(text.shield, (title: 'Nothing charged', line: 'before day 7'));
+      expect(text.shield, (
+        title: 'Nothing charged',
+        line: 'before day\u00a07',
+      ));
       expect(text.shieldBelow, (
-        before: 'Free until day 7, then ',
+        before: 'Free until day\u00a07, then ',
         bold: r'$49.99/year',
-        after: ' unless you cancel. We remind you on day 6.',
+        after: ' unless you cancel. We remind you on day\u00a06.',
       ));
     });
   });
