@@ -35,6 +35,12 @@ void main() {
     expect((await repository.get()).valueOrNull, unlimited);
   });
 
+  test('the window Off reads back as Off', () async {
+    const off = AlarmSettings(window: AlarmSettings.off);
+    await repository.save(off);
+    expect((await repository.get()).valueOrNull, off);
+  });
+
   test('watch gives the settings, each change, and unreadable as the '
       'defaults', () async {
     const wider = AlarmSettings(window: Duration(minutes: 45));

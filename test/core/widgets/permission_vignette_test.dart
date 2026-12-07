@@ -95,5 +95,38 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('the sun times draw through their loop, with a place or '
+        'without, and keep drawing once the times are known', (tester) async {
+      Widget sun(VignetteSky? sky) =>
+          gnHarness(PermissionVignette(PermissionPicture.sunTimes, sky: sky));
+      const estimate = VignetteSky(
+        year: [9.5, 12, 14.9, 12, 9.5],
+        today: .95,
+        label: 'Dec · 9 h 35 min',
+      );
+      const flat = VignetteSky(year: [12.1, 12.1], today: 0, label: 'Jan');
+      await tester.pumpWidget(sun(null));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpWidget(sun(flat));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpWidget(sun(estimate));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      await tester.pumpWidget(
+        sun(
+          const VignetteSky(
+            year: [9.5, 12, 14.9, 12, 9.5],
+            today: .95,
+            label: 'Dec · 9 h 35 min',
+            sunset: '17:14',
+            sunrise: '07:39',
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 2));
+      expect(tester.takeException(), isNull);
+    });
   });
 }

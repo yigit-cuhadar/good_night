@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
+import 'package:forge_sun/sun.dart';
 
 import '../../health/domain/health_averages.dart';
 import '../../health/domain/health_usecases.dart';
@@ -11,12 +12,14 @@ import '../../night/domain/night_usecases.dart';
 import '../../profile/domain/profile_usecases.dart';
 import '../domain/onboarding.dart';
 import '../domain/onboarding_usecases.dart';
+import '../../sun/domain/sun_usecases.dart';
 
 class OnboardingState extends Equatable {
   const OnboardingState({
     this.step,
     this.answers = const OnboardingAnswers(),
     this.notificationsAllowed = false,
+    this.locationAllowed = false,
     this.completing = false,
     this.failure,
     this.agreeing = false,
@@ -29,6 +32,9 @@ class OnboardingState extends Equatable {
   final OnboardingStep? step;
   final OnboardingAnswers answers;
   final bool notificationsAllowed;
+
+  /// Read when the flow loads; the step's own answer does not drop it.
+  final bool locationAllowed;
 
   /// Ending the steps for the paywall; the router then moves on.
   final bool completing;
@@ -53,6 +59,7 @@ class OnboardingState extends Equatable {
   List<OnboardingStep> get steps => onboardingSteps(
     watchFound: answers.watchFound,
     notificationsAllowed: notificationsAllowed,
+    locationAllowed: locationAllowed,
   );
 
   /// The bar's fill: the paywall after the last step counts as one more.
@@ -67,6 +74,7 @@ class OnboardingState extends Equatable {
     OnboardingStep? step,
     OnboardingAnswers? answers,
     bool? notificationsAllowed,
+    bool? locationAllowed,
     bool? completing,
     Failure? Function()? failure,
     bool? agreeing,
@@ -77,6 +85,7 @@ class OnboardingState extends Equatable {
     step: step ?? this.step,
     answers: answers ?? this.answers,
     notificationsAllowed: notificationsAllowed ?? this.notificationsAllowed,
+    locationAllowed: locationAllowed ?? this.locationAllowed,
     completing: completing ?? this.completing,
     failure: failure != null ? failure() : this.failure,
     agreeing: agreeing ?? this.agreeing,
@@ -90,6 +99,7 @@ class OnboardingState extends Equatable {
     step,
     answers,
     notificationsAllowed,
+    locationAllowed,
     completing,
     failure,
     agreeing,
@@ -110,6 +120,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     this._saveStep,
     this._reachPaywall,
     this._notificationAccess,
+    this._locationAccess,
     this._currentUser,
     this._recordConsent,
     this._saveTargets,
@@ -123,6 +134,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   final SaveOnboardingStep _saveStep;
   final ReachOnboardingPaywall _reachPaywall;
   final GetNotificationAccess _notificationAccess;
+  final GetLocationAccess _locationAccess;
   final GetCurrentUser _currentUser;
   final RecordConsent _recordConsent;
   final SaveSleepTargets _saveTargets;
@@ -145,6 +157,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final loaded = state.copyWith(
       answers: saved.answers,
       notificationsAllowed: await _allowed(),
+      // Unknown is not allowed: the step then shows.
+      locationAllowed:
+          (await _locationAccess()).valueOrNull == LocationAccess.allowed,
     );
     final step = _from(loaded.steps, saved.progress.step);
     // Resumed on Your sleep so far: Health's nights are read again.
