@@ -149,4 +149,51 @@ void main() {
       );
     });
   });
+
+  group('daylight', () {
+    test('waking against sunrise rounds to 5 minutes', () {
+      expect(wakeAgainstSunrise(-44), 'You wake about 45 min before sunrise.');
+      expect(wakeAgainstSunrise(21), 'You wake about 20 min after sunrise.');
+      expect(
+        wakeAgainstSunrise(-71),
+        'You wake about 1 h 10 min before sunrise.',
+      );
+      expect(wakeAgainstSunrise(2.4), 'You wake around sunrise.');
+    });
+
+    DaylightSummary daylight(DateTime first, int firstMinutes, int last) =>
+        DaylightSummary(
+          firstDay: first,
+          firstMinutes: firstMinutes,
+          lastDay: d(2026, 12, 5),
+          lastMinutes: last,
+          wakeAfterSunrise: 0,
+        );
+
+    test('the day length change names the oldest day', () {
+      expect(
+        dayLengthChange(daylight(d(2026, 11, 6), 622, 575)),
+        'Days are 47 min shorter than on 6 November.',
+      );
+      expect(
+        dayLengthChange(daylight(d(2026, 11, 6), 500, 575)),
+        'Days are 1 h 15 min longer than on 6 November.',
+      );
+      expect(
+        dayLengthChange(daylight(d(2026, 11, 6), 575, 575)),
+        'Days are as long as on 6 November.',
+      );
+    });
+
+    test('the day length change names a year left behind', () {
+      expect(
+        dayLengthChange(daylight(d(2025, 12, 20), 570, 575)),
+        'Days are 5 min longer than on 20 December 2025.',
+      );
+    });
+
+    test('one day with sun has no change', () {
+      expect(dayLengthChange(daylight(d(2026, 12, 5), 575, 575)), isNull);
+    });
+  });
 }

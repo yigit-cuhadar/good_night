@@ -306,6 +306,61 @@ void main() {
     expect(taps, 1);
   });
 
+  group('gnFillGaps', () {
+    test('joins known values across a gap and runs flat at the ends', () {
+      expect(gnFillGaps([null, 10, null, null, 40, null]), [
+        10,
+        10,
+        20,
+        30,
+        40,
+        40,
+      ]);
+    });
+
+    test('is empty with nothing known', () {
+      expect(gnFillGaps([null, null]), isEmpty);
+    });
+  });
+
+  test("a month's week labels: the first day, then every seventh", () {
+    final days = [for (var i = 0; i < 30; i++) DateTime.utc(2026, 11, 6 + i)];
+    final labels = GnChartPaint.weekLabels(days);
+    expect(labels.nonNulls, ['6 Nov', '12 Nov', '19 Nov', '26 Nov', '3 Dec']);
+    expect(GnChartPaint.weekLabels(days.sublist(23)), [
+      'S',
+      'M',
+      'T',
+      'W',
+      'T',
+      'F',
+      'S',
+    ]);
+  });
+
+  testWidgets('the daylight form draws a day without sun', (tester) async {
+    await tester.pumpWidget(
+      gnHarness(
+        GnNightsChart.daylight(
+          days: [for (var i = 1; i <= 3; i++) DateTime.utc(2026, 12, i)],
+          nights: const [(bed: 23 * 60, wake: 7 * 60), null, null],
+          sun: const [
+            null,
+            (sunrise: 11 * 60 + 10, sunset: 15 * 60 + 40),
+            null,
+          ],
+          semanticLabel: 'Bed, wake and the sun',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(find.byType(GnNightsChart)).height,
+      GnNightsChart.daylightHeight,
+    );
+  });
+
   group('gnNightOffsets', () {
     test('a night across midnight runs on from bed', () {
       expect(gnNightOffsets((bed: 23 * 60, wake: 7 * 60)), (

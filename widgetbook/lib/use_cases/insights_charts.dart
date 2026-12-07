@@ -100,6 +100,65 @@ Widget nightsChartWeek(BuildContext context) => frame(
   ),
 );
 
+/// Lisbon's sun from 6 November to 5 December, in minutes after midnight:
+/// sunset drawing in from 17:31 to 17:14, sunrise from 07:12 to 07:39.
+GnSunSpan _lisbon(int day) => (
+  sunrise: 7 * 60 + 12 + (day * 27 / 29).round(),
+  sunset: 17 * 60 + 31 - (day * 17 / 29).round(),
+);
+
+@widgetbook.UseCase(name: 'Daylight · week', type: GnNightsChart)
+Widget nightsChartDaylightWeek(BuildContext context) => frame(
+  GnNightsChart.daylight(
+    days: _days(7),
+    nights: const [
+      (bed: 23 * 60 + 5, wake: 6 * 60 + 55),
+      (bed: 23 * 60 + 40, wake: 6 * 60 + 50),
+      (bed: 23 * 60 + 15, wake: 7 * 60 + 5),
+      null,
+      (bed: 0 * 60 + 10, wake: 8 * 60 + 40),
+      (bed: 23 * 60 + 20, wake: 7 * 60 + 30),
+      (bed: 23 * 60 + 10, wake: 6 * 60 + 52),
+    ],
+    sun: [for (var i = 23; i < 30; i++) i == 26 ? null : _lisbon(i)],
+    semanticLabel: 'Bed and wake times per night against daylight',
+  ),
+);
+
+@widgetbook.UseCase(name: 'Daylight · month', type: GnNightsChart)
+Widget nightsChartDaylightMonth(BuildContext context) => frame(
+  GnNightsChart.daylight(
+    days: _days(30),
+    nights: [
+      for (var i = 0; i < 30; i++)
+        i % 9 == 4
+            ? null
+            : (
+                bed: 22 * 60 + 50 + (i * 7) % 40,
+                wake: 6 * 60 + 40 + (i * 11) % 35,
+              ),
+    ],
+    sun: [for (var i = 0; i < 30; i++) i % 9 == 4 ? null : _lisbon(i)],
+    semanticLabel: 'Bed and wake times per night against daylight',
+  ),
+);
+
+@widgetbook.UseCase(name: 'Daylight · Reykjavik', type: GnNightsChart)
+Widget nightsChartDaylightNorth(BuildContext context) => frame(
+  GnNightsChart.daylight(
+    days: _days(7),
+    nights: [
+      for (var i = 0; i < 7; i++)
+        (bed: 23 * 60 + (i * 13) % 50, wake: 7 * 60 + (i * 17) % 45),
+    ],
+    sun: [
+      for (var i = 0; i < 7; i++)
+        (sunrise: 11 * 60 + 9 + i * 2, sunset: 15 * 60 + 40 - i),
+    ],
+    semanticLabel: 'Bed and wake times per night against daylight',
+  ),
+);
+
 @widgetbook.UseCase(name: 'History · onboarding', type: GnNightsChart)
 Widget nightsChartHistory(BuildContext context) => frame(
   GnNightsChart.history(

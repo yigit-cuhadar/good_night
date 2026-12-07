@@ -70,8 +70,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      Left: its device check (the morning light line, the microphone
      banner, first light from a real place). The onboarding step
      (feature 14's slice 11) is checked on the simulator, refusal
-     left; day length in Insights can follow on feature 11's charts
-     (Open › An agent can do now).
+     left. Day length in Insights (G7 A, G8 A) is coded with unit tests
+     on `feat/day-length`, not yet checked on the simulator; its civil
+     twilight band waits for a decision (Open › An agent can do now).
   7. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`). Feature 11's Insights screens are
      merged and checked on the simulator (2026-12-07); left: their device
@@ -510,9 +511,12 @@ writing to the health store, older OS versions.
   place (Feature notes › Sun times).
 - Feature 22's parts that wait: the onboarding location step (G1-G3,
   L1) is built in feature 14's slice 11 and checked on the simulator,
-  refusal left (above); day length on NightsChart in Insights (G7, G8), now
-  that feature 11's charts are merged, from the sunrise and sunset each
-  night keeps.
+  refusal left (above). Day length on NightsChart in Insights (G7 A,
+  G8 A) is coded with unit tests (Feature notes › Sun times); left: its
+  simulator check with a week and a month of nights that kept their
+  sun, and the paler civil twilight band the studio draws, which needs
+  each night's civil dawn and dusk: nights keep only sunrise and sunset,
+  so it waits for the owner's call on keeping them.
 - Settings' banners still to come on the same pattern (L3 A): the
   Apple Health banner with feature 10, if it can be built at all, as
   iOS does not report a refused read.
@@ -1256,6 +1260,19 @@ become test fixtures.
   (`NSLocationDefaultAccuracyReduced`) and while using; on Android
   `ACCESS_COARSE_LOCATION` only.
 - Insights words day length as what happened, never as a cause.
+- Day length in Insights (G7 A, G8 A) is the Bed and wake card's
+  daylight form, "Bed, wake and the sun", shown when a counted night of
+  the period kept its day's sunrise and sunset; otherwise the card stays
+  Bed and wake with its targets. Each column takes its night's own day,
+  the wake date: that day's sunrise below and that evening's sunset
+  above (the evening before the night differs by minutes); a day
+  without them is drawn on the line between its neighbours. The scale
+  stretches past 15:00-11:00 to every sunset and sunrise. The title's
+  day length and the edge times are the period's newest night with sun
+  (today's on the newest period). Waking against sunrise is the mean
+  over those nights, rounded to 5 minutes ("around sunrise" at 0); the
+  month adds the newest day's length against the oldest's, "than on 6
+  November".
 
 ### Health import
 

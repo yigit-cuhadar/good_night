@@ -10,6 +10,9 @@ import 'gn_time_format.dart';
 /// One night's bed and wake, in minutes after local midnight.
 typedef GnNightSpan = ({int bed, int wake});
 
+/// One day's sunrise and sunset, in minutes after local midnight.
+typedef GnSunSpan = ({int sunrise, int sunset});
+
 /// Where [night] sits on [GnNightsChart]'s scale, in minutes after noon:
 /// bed on the 24 hours from noon, wake that much later than bed, so a night
 /// that crosses noon runs past the 24 hours instead of wrapping.
@@ -26,6 +29,9 @@ typedef GnNightSpan = ({int bed, int wake});
 /// time down to their wake time, one after the other.
 /// [GnNightsChart.history] is the bars and the hours alone, as onboarding's
 /// Your sleep so far shows Health's last nights.
+/// [GnNightsChart.daylight] widens the scale to 15:00 → 11:00 and shades the
+/// day after sunset and before sunrise, with the newest day's times at the
+/// right, in place of the targets.
 class GnNightsChart extends StatefulWidget {
   /// [nights] has one entry per day of [days], null for a day without a
   /// night; [bedTarget] and [wakeTarget] are minutes after midnight.
@@ -36,7 +42,18 @@ class GnNightsChart extends StatefulWidget {
     required int this.bedTarget,
     required int this.wakeTarget,
     required this.semanticLabel,
-  });
+  }) : sun = null;
+
+  /// [nights] and [sun] have one entry per day of [days], null for a day
+  /// without one; a day without sun is drawn between its neighbours'.
+  const GnNightsChart.daylight({
+    super.key,
+    required List<DateTime> this.days,
+    required this.nights,
+    required List<GnSunSpan?> this.sun,
+    required this.semanticLabel,
+  }) : bedTarget = null,
+       wakeTarget = null;
 
   /// [nights], one a day, null for a day without one; no targets, grid or
   /// days.
@@ -46,15 +63,22 @@ class GnNightsChart extends StatefulWidget {
     required this.semanticLabel,
   }) : days = null,
        bedTarget = null,
-       wakeTarget = null;
+       wakeTarget = null,
+       sun = null;
 
   final List<DateTime>? days;
   final List<GnNightSpan?> nights;
   final int? bedTarget;
   final int? wakeTarget;
+
+  /// Null but in [GnNightsChart.daylight].
+  final List<GnSunSpan?>? sun;
   final String semanticLabel;
 
   static const height = 132.0;
+
+  /// The daylight form's height.
+  static const daylightHeight = 188.0;
 
   /// The history's height: the plot without the days under it.
   static const historyHeight = 100.0;
@@ -84,7 +108,9 @@ class _GnNightsChartState extends State<GnNightsChart>
   @override
   Widget build(BuildContext context) {
     final days = widget.days;
+    final sun = widget.sun;
     assert(days == null || widget.nights.length == days.length);
+    assert(sun == null || sun.length == widget.nights.length);
     final colors = context.gn;
     final use24h = gnUse24h(context);
     String clock(int minute) => gnFormatTime(
@@ -97,15 +123,22 @@ class _GnNightsChartState extends State<GnNightsChart>
       child: SizedBox(
         height: days == null
             ? GnNightsChart.historyHeight
-            : GnNightsChart.height,
+            : sun == null
+            ? GnNightsChart.height
+            : GnNightsChart.daylightHeight,
         width: double.infinity,
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, _) => CustomPaint(
             painter: _NightsChartPainter(
               colors: colors,
-              labels: days == null ? null : GnChartPaint.dayLabels(days),
+              labels: switch ((days, sun)) {
+                (null, _) => null,
+                (final days?, null) => GnChartPaint.dayLabels(days),
+                (final days?, _?) => GnChartPaint.weekLabels(days),
+              },
               nights: widget.nights,
+              sun: sun,
               targets: switch ((widget.bedTarget, widget.wakeTarget)) {
                 (final bed?, final wake?) => (bed: bed, wake: wake),
                 _ => null,
@@ -125,6 +158,7 @@ class _NightsChartPainter extends CustomPainter {
     required this.colors,
     required this.labels,
     required this.nights,
+    required this.sun,
     required this.targets,
     required this.clock,
     required this.elapsed,
@@ -135,6 +169,9 @@ class _NightsChartPainter extends CustomPainter {
   /// Null in the history, which has no days, grid or [targets].
   final List<String?>? labels;
   final List<GnNightSpan?> nights;
+
+  /// Null but in the daylight form, which has no [targets].
+  final List<GnSunSpan?>? sun;
   final GnNightSpan? targets;
   final String Function(int minute) clock;
   final Duration elapsed;
@@ -143,6 +180,11 @@ class _NightsChartPainter extends CustomPainter {
   static const _labelGap = 6.0;
   static const _plot = 100.0;
   static const _labelY = 124.0;
+  static const _daylightPlot = 170.0;
+  static const _daylightLabelY = 181.0;
+
+  /// How far the sunset and sunrise times sit above and below their lines.
+  static const _sunLabelGap = 10.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -151,22 +193,43 @@ class _NightsChartPainter extends CustomPainter {
     ];
     final targets = this.targets;
     final target = targets == null ? null : gnNightOffsets(targets);
+    final sun = this.sun;
+    // Sunset and sunrise of each day, in minutes after noon.
+    final sunsets = sun == null
+        ? null
+        : gnFillGaps([
+            for (final s in sun)
+              s == null ? null : (s.sunset - 12 * 60) % (24 * 60),
+          ]);
+    final sunrises = sun == null
+        ? null
+        : gnFillGaps([
+            for (final s in sun)
+              s == null ? null : (s.sunrise - 12 * 60) % (24 * 60),
+          ]);
     final start = [
-      10 * 60,
+      sun == null ? 10 * 60 : 3 * 60,
       for (final n in spans.nonNulls) n.bed ~/ 60 * 60,
+      for (final s in [...?sunsets]) s ~/ 60 * 60,
       ?target?.bed,
     ].reduce(math.min);
     final end = [
-      20 * 60,
+      sun == null ? 20 * 60 : 23 * 60,
       for (final n in spans.nonNulls) (n.wake + 59) ~/ 60 * 60,
+      for (final s in [...?sunrises]) (s + 59) ~/ 60 * 60,
       ?target?.wake,
     ].reduce(math.max);
+    final plot = sun == null ? _plot : _daylightPlot;
     // [offset] in minutes after noon.
-    double y(int offset) => (offset - start) / (end - start) * _plot;
+    double y(int offset) => (offset - start) / (end - start) * plot;
     String clockAt(int offset) => clock((offset + 12 * 60) % (24 * 60));
-    // Every four hours from 22:00.
+    // Every four hours on from 22:00, both ways.
+    var first = 10 * 60;
+    while (first - 4 * 60 >= start) {
+      first -= 4 * 60;
+    }
     final hours = [
-      for (var at = 10 * 60; at <= end; at += 4 * 60)
+      for (var at = first; at <= end; at += 4 * 60)
         if (at >= start) at,
     ];
     final left = GnChartPaint.gutter(hours.map(clockAt), gap: _labelGap);
@@ -177,6 +240,25 @@ class _NightsChartPainter extends CustomPainter {
                 clock(targets.bed),
                 clock(targets.wake),
               ], gap: _labelGap);
+    final slot = (plotRight - left) / nights.length;
+
+    if ((sunsets, sunrises) case (final sunsets?, final sunrises?)
+        when sunsets.isNotEmpty) {
+      _paintDaylight(
+        canvas,
+        size,
+        left: left,
+        right: plotRight,
+        slot: slot,
+        bottom: plot,
+        sunsets: [for (final s in sunsets) y(s)],
+        sunrises: [for (final s in sunrises) y(s)],
+        labels: (
+          sunset: clockAt(sunsets.last),
+          sunrise: clockAt(sunrises.last),
+        ),
+      );
+    }
 
     final grid = Paint()
       ..color = colors.line
@@ -214,12 +296,13 @@ class _NightsChartPainter extends CustomPainter {
     }
 
     final week = nights.length <= 7;
-    final slot = (plotRight - left) / nights.length;
-    final barWidth = week
-        ? 16.0
-        : nights.length <= 14
-        ? 11.0
-        : 6.0;
+    final barWidth = switch ((sun, week)) {
+      (null, true) => 16.0,
+      (null, false) when nights.length <= 14 => 11.0,
+      (null, false) => 6.0,
+      (_, true) => 11.0,
+      (_, false) => 4.6,
+    };
     for (final (i, night) in spans.indexed) {
       final x = left + i * slot + (slot - barWidth) / 2;
       if (night != null) {
@@ -239,7 +322,7 @@ class _NightsChartPainter extends CustomPainter {
         );
       }
       if (labels?[i] case final label?) {
-        final (lx, align) = week
+        final (lx, align) = week || sun != null
             ? (x + barWidth / 2, TextAlign.center)
             : i == 0
             ? (x, TextAlign.left)
@@ -248,11 +331,69 @@ class _NightsChartPainter extends CustomPainter {
           canvas,
           label,
           lx,
-          _labelY,
+          sun == null ? _labelY : _daylightLabelY,
           colors.inkSubtle,
           align: align,
         );
       }
+    }
+  }
+
+  /// The day shaded above [sunsets] and below [sunrises] (a y per slot),
+  /// with their lines and the newest day's times at the right.
+  void _paintDaylight(
+    Canvas canvas,
+    Size size, {
+    required double left,
+    required double right,
+    required double slot,
+    required double bottom,
+    required List<double> sunsets,
+    required List<double> sunrises,
+    required ({String sunset, String sunrise}) labels,
+  }) {
+    // Through each slot's centre, flat to the plot's edges.
+    List<Offset> line(List<double> ys) => [
+      Offset(left, ys.first),
+      for (final (i, y) in ys.indexed) Offset(left + (i + .5) * slot, y),
+      Offset(right, ys.last),
+    ];
+    final sunset = line(sunsets);
+    final sunrise = line(sunrises);
+    for (final (points, edge) in [(sunset, 0.0), (sunrise, bottom)]) {
+      final day = Path()
+        ..addPolygon([
+          Offset(left, edge),
+          ...points,
+          Offset(right, edge),
+        ], true);
+      for (final alpha in [.1, .26]) {
+        canvas.drawPath(
+          day,
+          Paint()..color = colors.accent.withValues(alpha: alpha),
+        );
+      }
+      canvas.drawPath(
+        Path()..addPolygon(points, false),
+        Paint()
+          ..color = colors.accent.withValues(alpha: .7)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
+    }
+    for (final (text, at) in [
+      ('sunset ${labels.sunset}', sunset.last.dy - _sunLabelGap),
+      ('sunrise ${labels.sunrise}', sunrise.last.dy + _sunLabelGap),
+    ]) {
+      GnChartPaint.label(
+        canvas,
+        text,
+        size.width,
+        at,
+        colors.accent,
+        align: TextAlign.right,
+        strong: true,
+      );
     }
   }
 
@@ -262,6 +403,29 @@ class _NightsChartPainter extends CustomPainter {
       old.colors != colors ||
       !listEquals(old.labels, labels) ||
       !listEquals(old.nights, nights) ||
+      !listEquals(old.sun, sun) ||
       old.targets != targets ||
       old.clock(0) != clock(0);
+}
+
+/// [values] with each null filled in: between two known values on the line
+/// joining them, before the first and after the last as that one; empty
+/// when none is known.
+List<int> gnFillGaps(List<int?> values) {
+  final known = [
+    for (final (i, v) in values.indexed)
+      if (v != null) (i, v),
+  ];
+  if (known.isEmpty) return const [];
+  return [for (final (i, v) in values.indexed) v ?? _between(known, i)];
+}
+
+int _between(List<(int, int)> known, int i) {
+  final before = known.lastWhere((k) => k.$1 < i, orElse: () => known.first);
+  final after = known.firstWhere((k) => k.$1 > i, orElse: () => known.last);
+  if (before.$1 >= i) return before.$2;
+  if (after.$1 <= i) return after.$2;
+  return (before.$2 +
+          (after.$2 - before.$2) * (i - before.$1) / (after.$1 - before.$1))
+      .round();
 }

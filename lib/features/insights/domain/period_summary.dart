@@ -95,6 +95,7 @@ class InsightsNight extends Equatable {
     required this.minutesAsleep,
     required this.bed,
     required this.wake,
+    this.sun,
   });
 
   final DateTime day;
@@ -106,8 +107,52 @@ class InsightsNight extends Equatable {
   final int bed;
   final int wake;
 
+  /// The sunrise and sunset of [day] where the night was kept, as local
+  /// clock times at waking in minutes after midnight; null without them.
+  final ({int sunrise, int sunset})? sun;
+
   @override
-  List<Object?> get props => [day, score, partial, minutesAsleep, bed, wake];
+  List<Object?> get props => [
+    day,
+    score,
+    partial,
+    minutesAsleep,
+    bed,
+    wake,
+    sun,
+  ];
+}
+
+/// The sun over a period's counted nights that kept their day's sunrise
+/// and sunset: the day length of the oldest and the newest of them, and
+/// where waking fell against sunrise.
+class DaylightSummary extends Equatable {
+  const DaylightSummary({
+    required this.firstDay,
+    required this.firstMinutes,
+    required this.lastDay,
+    required this.lastMinutes,
+    required this.wakeAfterSunrise,
+  });
+
+  final DateTime firstDay;
+
+  /// The day length of [firstDay], sunrise to sunset.
+  final int firstMinutes;
+  final DateTime lastDay;
+  final int lastMinutes;
+
+  /// The mean minutes from sunrise to waking; negative before sunrise.
+  final double wakeAfterSunrise;
+
+  @override
+  List<Object?> get props => [
+    firstDay,
+    firstMinutes,
+    lastDay,
+    lastMinutes,
+    wakeAfterSunrise,
+  ];
 }
 
 /// Clock times of a period, in minutes after local midnight. Times are
@@ -208,6 +253,7 @@ class PeriodSummary extends Equatable {
     required this.wake,
     required this.stages,
     required this.debt,
+    this.daylight,
   });
 
   final InsightsPeriod period;
@@ -225,6 +271,9 @@ class PeriodSummary extends Equatable {
   /// last day.
   final DebtSummary debt;
 
+  /// Null when no counted night kept its day's sun.
+  final DaylightSummary? daylight;
+
   double get meanScore => _mean(nights.map((n) => n.score));
 
   double get meanMinutesAsleep => _mean(nights.map((n) => n.minutesAsleep));
@@ -241,6 +290,7 @@ class PeriodSummary extends Equatable {
     wake,
     stages,
     debt,
+    daylight,
   ];
 }
 
@@ -344,6 +394,7 @@ PeriodSummary? summarizePeriod(
       minutesAsleep: [for (final day in debtPeriod.days) asleep[day]],
       minutes: sleepDebt(asleep, goalMinutes, last),
     ),
+    daylight: _daylight(inPeriod),
   );
 }
 
@@ -354,7 +405,36 @@ InsightsNight _insightsNight(Night n) => InsightsNight(
   minutesAsleep: n.minutesAsleep,
   bed: _minuteOfDay(n.localStart),
   wake: _minuteOfDay(n.localEnd),
+  sun: switch ((n.sunrise, n.sunset)) {
+    (final sunrise?, final sunset?) => (
+      sunrise: _minuteOfDay(sunrise.add(n.endOffset)),
+      sunset: _minuteOfDay(sunset.add(n.endOffset)),
+    ),
+    _ => null,
+  },
 );
+
+/// [nights] (counted, oldest first) that kept their day's sun, summed up;
+/// null without any.
+DaylightSummary? _daylight(List<Night> nights) {
+  final withSun = [
+    for (final n in nights)
+      if ((n.sunrise, n.sunset) case (final sunrise?, final sunset?))
+        (night: n, sunrise: sunrise, length: sunset.difference(sunrise)),
+  ];
+  if (withSun.isEmpty) return null;
+  final first = withSun.first;
+  final last = withSun.last;
+  return DaylightSummary(
+    firstDay: first.night.day,
+    firstMinutes: first.length.inMinutes,
+    lastDay: last.night.day,
+    lastMinutes: last.length.inMinutes,
+    wakeAfterSunrise: _mean(
+      withSun.map((s) => s.night.end.difference(s.sunrise).inMinutes),
+    ),
+  );
+}
 
 /// The range of [minutes] (each 0-1439, at least one) on the 24-hour
 /// circle.
