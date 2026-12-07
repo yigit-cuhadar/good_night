@@ -4,7 +4,6 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
-import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/reminder_settings.dart';
 import 'reminder_settings_cubit.dart';
@@ -79,22 +78,32 @@ class _SectionState extends State<_Section> {
             const SizedBox(height: GnSpace.sm),
             GnListCard(
               children: [
-                GnListRow(
-                  icon: GnIcons.bell,
-                  title: 'Bedtime reminder',
-                  value: at == null
-                      ? null
-                      : state.on
-                      ? _clock(context, at)
-                      : 'Off',
-                  onTap: at == null ? null : () => _openSheet(context),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    GnListRow(
+                      icon: GnIcons.bell,
+                      title: 'Bedtime reminder',
+                      value: at == null
+                          ? null
+                          : state.on
+                          ? _clock(context, at)
+                          : 'Off',
+                      onTap: at == null ? null : () => _openSheet(context),
+                    ),
+                    if (state.refused)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: GnNotificationsOffLine(
+                          message:
+                              "Notifications are off: the reminder can't show.",
+                          onTurnOn: context
+                              .read<ReminderSettingsCubit>()
+                              .openSettings,
+                        ),
+                      ),
+                  ],
                 ),
-                if (state.refused)
-                  _RefusedLine(
-                    onTurnOn: context
-                        .read<ReminderSettingsCubit>()
-                        .openSettings,
-                  ),
               ],
             ),
           ],
@@ -213,47 +222,4 @@ class _SectionState extends State<_Section> {
     TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
     use24h: gnUse24h(context),
   );
-}
-
-/// "Notifications are off: the reminder can't show." and Turn on, under
-/// the row.
-class _RefusedLine extends StatelessWidget {
-  const _RefusedLine({required this.onTurnOn});
-
-  final VoidCallback onTurnOn;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gn;
-    final style = GnType.bodySm.copyWith(color: c.inkMuted);
-    return Padding(
-      padding: const EdgeInsets.only(top: 10, bottom: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 1),
-            child: GnIcon(GnIcons.bell, size: 18, color: c.inkSubtle),
-          ),
-          Expanded(
-            child: Text(
-              "Notifications are off: the reminder can't show.",
-              style: style,
-            ),
-          ),
-          GnTappable(
-            onTap: onTurnOn,
-            child: Text(
-              'Turn on',
-              style: style.copyWith(
-                fontWeight: FontWeight.w800,
-                color: c.accent,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
