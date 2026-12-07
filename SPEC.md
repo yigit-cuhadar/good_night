@@ -47,13 +47,11 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   6. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`); features 11 and 12's screens are
      built next on their core (Open › An agent can do now).
-  7. Feature 17, the bedtime reminder, is coded and reviewed on
-     `feat/bedtime-reminder`; its simulator check is under way (Open ›
-     An agent can do now).
-- **Branches**: in the app, the PR of reminder rows R8 and R9 (branch
-  `design/reminders-more`) is open; feature 22's
-  `feat/sun-times-code` is rebased onto main next, now that the sky has
-  merged; `feat/bedtime-reminder` (feature 17, no PR yet). The forge
+  7. Feature 17, the bedtime reminder, is merged and checked on the
+     simulator; left: its device check (Open › An agent can do now).
+- **Branches**: in the app, no design PR is open; feature 22's
+  `feat/sun-times-code` is rebased onto main; `feat/insights-screens`
+  and `feat/health-import` are code branches with their PRs next. The forge
   packages are pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
@@ -309,16 +307,21 @@ writing to the health store, older OS versions.
   `watch()` that feeds `WatchTargetBedTime` and
   `BedtimeReminderFollower`, so a new wake target or goal moves the
   bedtime reminder at once, not only at the next launch or resume.
-- Feature 17, the bedtime reminder, is coded, unit-tested and reviewed
-  on `feat/bedtime-reminder` (Feature notes › Reminders); its check on
-  the simulator is under way: Settings' row, sheet and lead times;
-  Tonight's card, Puff and the moon at the computed bed (22:30), moving
-  with the default window; the refused line and sheet; a reminder a few
-  minutes ahead (wake target or window moved) arriving locked, with the
-  alarm's Snooze and Stop still working beside it; tonight's gone once
-  a night runs. Android's build with `flutter_local_notifications` is
-  untried. Onboarding's refused-at-the-alarm case (R8 A) is built with
-  onboarding (Feature notes › Onboarding).
+- Feature 17, the bedtime reminder, is merged and checked on the
+  simulator (2026-12-07): Settings' row, sheet and lead times with that
+  evening's times; the row following the lead time; Tonight's card at
+  the computed bed (22:30, 22:15 with a 45-minute window) and the
+  reminder moving with it; the system ask on turning the switch on;
+  refused, the "Notifications are off" sheet, the line under the row
+  with Turn on opening the app's page in iOS Settings, and the alarm
+  card's shared line. Left for the owner's iPhone: a reminder a few
+  minutes ahead arriving locked, with the alarm's Snooze and Stop still
+  working beside it; tonight's gone once a night runs; the line going
+  after allowing notifications in iOS Settings and coming back (the
+  simulator's Settings page for the app stays blank). Android's build
+  with `flutter_local_notifications` is untried. Onboarding's
+  refused-at-the-alarm case (R8 A) is built with onboarding (Feature
+  notes › Onboarding).
 - Verify what is marked research before relying on it (Feature notes).
 - Feature 9 is coded and reviewed on `feat/sound-events-code`, merged
   with feature 8, and checked on the simulator (2026-12-07): a short
@@ -1252,7 +1255,8 @@ Bedtime nudge and Plan summary). Its copy is in
 - Tonight has no Bedtime sheet: its card shows the computed bed time
   (Feature notes › Alarm) and nothing on it sets the bed time or the
   reminder.
-- Settings: a Notifications section after Alarm with one row, "Bedtime
+- Settings: a Notifications section after Alarm and before Apple Health
+  (SO A) with one row, "Bedtime
   reminder" and the reminder's clock time (22:00), or Off. It opens a
   sheet with the switch row ("At 22:00") and the lead times, each with
   that evening's time; a lead time picks on a tap and closes the sheet,
