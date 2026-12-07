@@ -77,6 +77,11 @@ class _ReplayState extends State<_Replay> {
               segments: _segments,
               sounds: const [
                 ReplaySound(
+                  GnSound.talking,
+                  Duration(minutes: 100),
+                  Duration(seconds: 20),
+                ),
+                ReplaySound(
                   GnSound.snoring,
                   Duration(minutes: 180),
                   Duration(minutes: 12),
@@ -90,6 +95,11 @@ class _ReplayState extends State<_Replay> {
                   GnSound.snoring,
                   Duration(minutes: 330),
                   Duration(minutes: 8),
+                ),
+                ReplaySound(
+                  GnSound.noise,
+                  Duration(minutes: 395),
+                  Duration(seconds: 3),
                 ),
               ],
               score: 82,
