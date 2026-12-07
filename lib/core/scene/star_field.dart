@@ -24,9 +24,12 @@ double starTwinkle(double seconds) {
 
 /// Onboarding's night chapter sky (GoodNight Studio › StarField): small
 /// warm stars twinkling at their own phases on the deep night ground.
-/// Fills its box.
+/// Fills its box. Without [sky] the stars are drawn on what is behind
+/// them, as the opening's dusk sky.
 class StarField extends StatefulWidget {
-  const StarField({super.key});
+  const StarField({super.key, this.sky = true});
+
+  final bool sky;
 
   @override
   State<StarField> createState() => _StarFieldState();
@@ -46,20 +49,25 @@ class _StarFieldState extends State<StarField>
   }
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [_skyTop, context.gn.groundDeep],
-        ),
-      ),
-      child: RepaintBoundary(
-        child: CustomPaint(painter: _StarsPainter(_clock), size: Size.infinite),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final stars = RepaintBoundary(
+      child: CustomPaint(painter: _StarsPainter(_clock), size: Size.infinite),
+    );
+    return ExcludeSemantics(
+      child: widget.sky
+          ? DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [_skyTop, context.gn.groundDeep],
+                ),
+              ),
+              child: stars,
+            )
+          : stars,
+    );
+  }
 }
 
 class _Star {

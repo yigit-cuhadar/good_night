@@ -128,8 +128,10 @@ class _ReplaySkyState extends State<ReplaySky>
               final bandsFrom = layout.bands;
               final glide = _span(t, 7.67, 8.51);
               final gone = 1 - _span(t, 8.51, 8.82);
-              final ringTo = _rectOf(widget.ringKey);
-              final chart = _rectOf(widget.chartKey);
+              // Only the glide needs the report's places; before it the
+              // report may still be moving in under a new replay.
+              final ringTo = glide > 0 ? _rectOf(widget.ringKey) : null;
+              final chart = glide > 0 ? _rectOf(widget.chartKey) : null;
               final bandsTo = chart == null
                   ? null
                   : Rect.fromLTWH(
