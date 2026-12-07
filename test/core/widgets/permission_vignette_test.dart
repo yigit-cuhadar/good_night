@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:good_night/core/design/design.dart';
 import 'package:good_night/core/widgets/widgets.dart';
 
@@ -36,5 +37,63 @@ void main() {
     expect(told, 1);
     await tester.pump(const Duration(seconds: 2));
     expect(told, 1);
+  });
+
+  test('the shackle drops 7 px 1.25-1.9 s after agreeing', () {
+    expect(consentShackleAt(0), -7);
+    expect(consentShackleAt(1.25), -7);
+    expect(consentShackleAt(1.6), inExclusiveRange(-7, 0));
+    expect(consentShackleAt(1.9), closeTo(0, 1e-5));
+    expect(consentShackleAt(4.5), closeTo(0, 1e-5));
+  });
+
+  group('PermissionVignette', () {
+    Widget nudge({String? refused}) => gnHarness(
+      PermissionVignette(
+        PermissionPicture.bedtimeNudge,
+        time: '22:30',
+        refused: refused,
+      ),
+    );
+
+    double chipOpacity(WidgetTester tester) => tester
+        .widget<Opacity>(
+          find
+              .ancestor(
+                of: find.text('Bedtime nudge off'),
+                matching: find.byType(Opacity),
+              )
+              .first,
+        )
+        .opacity;
+
+    testWidgets('a refusal shows its chip once the picture has dimmed', (
+      tester,
+    ) async {
+      await tester.pumpWidget(nudge());
+      expect(find.text('Bedtime nudge off'), findsNothing);
+
+      await tester.pumpWidget(nudge(refused: 'Bedtime nudge off'));
+      await tester.pump(const Duration(milliseconds: 800));
+      expect(chipOpacity(tester), 0);
+      await tester.pump(const Duration(milliseconds: 1400));
+      expect(chipOpacity(tester), 1);
+      expect(find.bySemanticsLabel('Bedtime nudge off'), findsOneWidget);
+
+      await tester.pumpWidget(nudge());
+      await tester.pump();
+      expect(find.text('Bedtime nudge off'), findsNothing);
+    });
+
+    testWidgets('agreeing after the story keeps drawing', (tester) async {
+      Widget consent({required bool agreed}) => gnHarness(
+        PermissionVignette(PermissionPicture.consent, agreed: agreed),
+      );
+      await tester.pumpWidget(consent(agreed: false));
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpWidget(consent(agreed: true));
+      await tester.pump(const Duration(seconds: 2));
+      expect(tester.takeException(), isNull);
+    });
   });
 }

@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:good_night/core/scene/panorama.dart';
+import 'package:good_night/core/scene/scene_moon.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../widgets/_harness.dart';
 
 void main() {
   group('panoramaWindow', () {
@@ -47,5 +50,72 @@ void main() {
     expect(top.lift, closeTo(6, 1e-5));
     expect(top.tilt, closeTo(2, 1e-5));
     expect(puffWalkAt(1).lift, closeTo(0, 1e-5));
+  });
+
+  group('Panorama', () {
+    const box = Size(358, 150);
+
+    Widget panorama(double position, {bool shown = true}) => gnHarness(
+      SizedBox.fromSize(
+        size: box,
+        child: Panorama(
+          position: position,
+          shown: shown,
+          moon: const SceneMoon(lit: .75, litOnRight: true),
+        ),
+      ),
+    );
+
+    double? left(WidgetTester tester) {
+      final paint = find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is PanoramaPainter,
+      );
+      if (paint.evaluate().isEmpty) return null;
+      final painter = tester.widget<CustomPaint>(paint).painter!;
+      return (painter as PanoramaPainter).window.left;
+    }
+
+    double leftAt(double position) => panoramaWindow(box, position).left;
+
+    testWidgets('a step change glides there in 800 ms', (tester) async {
+      await tester.pumpWidget(panorama(panoramaPosition(2)));
+      await tester.pumpWidget(panorama(panoramaPosition(9)));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        left(tester),
+        inExclusiveRange(
+          leftAt(panoramaPosition(2)),
+          leftAt(panoramaPosition(9)),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(left(tester), closeTo(leftAt(panoramaPosition(9)), 1e-5));
+    });
+
+    testWidgets('sinking keeps its window, then jumps out of sight', (
+      tester,
+    ) async {
+      await tester.pumpWidget(panorama(panoramaPosition(9)));
+      await tester.pumpWidget(panorama(panoramaPosition(17), shown: false));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(left(tester), closeTo(leftAt(panoramaPosition(9)), 1e-5));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(left(tester), isNull);
+
+      await tester.pumpWidget(panorama(panoramaPosition(17)));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(left(tester), closeTo(leftAt(panoramaPosition(17)), 1e-5));
+    });
+
+    testWidgets('shown again mid-sink, it jumps to its new place', (
+      tester,
+    ) async {
+      await tester.pumpWidget(panorama(panoramaPosition(9)));
+      await tester.pumpWidget(panorama(panoramaPosition(17), shown: false));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpWidget(panorama(panoramaPosition(17)));
+      await tester.pump();
+      expect(left(tester), closeTo(leftAt(panoramaPosition(17)), 1e-5));
+    });
   });
 }

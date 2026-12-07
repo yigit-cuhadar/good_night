@@ -67,16 +67,27 @@ class PermissionVignette extends StatefulWidget {
 double vignetteDimAt(double seconds) =>
     Curves.easeInOut.transform(((seconds - .9) / 1.2).clamp(0, 1));
 
+/// How long a refused picture takes to dim.
+const _dimming = Duration(milliseconds: 2100);
+
+/// How far above its place the consent's shackle stands [seconds] after
+/// agreeing, in the 5 s loop that follows: it drops 7 px and locks at
+/// 1.25 to 1.9 s, holds, and opens again by 5 s.
+double consentShackleAt(double seconds) => _shackle.at(seconds % 5);
+
 class _PermissionVignetteState extends State<PermissionVignette>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final Ticker _ticker;
   final _seconds = ValueNotifier(0.0);
-  double? _refusedAt;
+  late final _dim = AnimationController(vsync: this, duration: _dimming);
+  double? _agreedAt;
+  TextPainter? _label;
 
   @override
   void initState() {
     super.initState();
-    if (widget.refused != null) _refusedAt = 0;
+    if (widget.refused != null) _dim.forward();
+    if (widget.agreed) _agreedAt = 0;
     _ticker = createTicker(
       (elapsed) => _seconds.value =
           elapsed.inMicroseconds / Duration.microsecondsPerSecond,
@@ -87,9 +98,14 @@ class _PermissionVignetteState extends State<PermissionVignette>
   void didUpdateWidget(PermissionVignette old) {
     super.didUpdateWidget(old);
     if (widget.refused == null) {
-      _refusedAt = null;
+      _dim.value = 0;
     } else if (old.refused == null) {
-      _refusedAt = _seconds.value;
+      _dim.forward(from: 0);
+    }
+    if (!widget.agreed) {
+      _agreedAt = null;
+    } else if (!old.agreed) {
+      _agreedAt = _seconds.value;
     }
   }
 
@@ -97,70 +113,103 @@ class _PermissionVignetteState extends State<PermissionVignette>
   void dispose() {
     _ticker.dispose();
     _seconds.dispose();
+    _dim.dispose();
+    _label?.dispose();
     super.dispose();
+  }
+
+  /// The picture's fixed text, laid out once for its colours.
+  TextPainter? _labelFor(GnColors gn) {
+    final (String? text, double size) = switch (widget.picture) {
+      PermissionPicture.health => ('58 bpm', 12),
+      PermissionPicture.bedtimeNudge => (widget.time, 15),
+      PermissionPicture.alarms => (widget.time, 13),
+      _ => (null, 0),
+    };
+    if (text == null) return null;
+    final span = TextSpan(
+      text: text,
+      style: GnType.title.copyWith(
+        fontSize: size,
+        height: 1,
+        color: gn.inkMuted,
+      ),
+    );
+    if (_label?.text != span) {
+      _label?.dispose();
+      _label = TextPainter(text: span, textDirection: TextDirection.ltr)
+        ..layout();
+    }
+    return _label;
   }
 
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
-    final picture = SizedBox.fromSize(
-      size: PermissionVignette.size,
-      child: Stack(
-        children: [
-          if (widget.picture == PermissionPicture.microphone)
-            const Positioned(
-              left: 112,
-              top: 8,
-              child: Puff(state: PuffState.idle, size: 124),
-            ),
-          Positioned.fill(
-            child: CustomPaint(
-              painter: _VignettePainter(
-                widget.picture,
-                gn,
-                seconds: _seconds,
-                agreed: widget.agreed,
-                time: widget.time,
+    final picture = RepaintBoundary(
+      child: SizedBox.fromSize(
+        size: PermissionVignette.size,
+        child: Stack(
+          children: [
+            if (widget.picture == PermissionPicture.microphone)
+              const Positioned(
+                left: 112,
+                top: 8,
+                child: Puff(state: PuffState.idle, size: 124),
+              ),
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _VignettePainter(
+                  widget.picture,
+                  gn,
+                  seconds: _seconds,
+                  agreedAt: _agreedAt,
+                  label: _labelFor(gn),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
-    return ExcludeSemantics(
-      child: SizedBox(
-        height: PermissionVignette.size.height,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: _refusedAt == null
-              ? picture
-              : ValueListenableBuilder(
-                  valueListenable: _seconds,
-                  builder: (context, seconds, picture) {
-                    final dim = vignetteDimAt(seconds - _refusedAt!);
-                    return Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Opacity(
+    final refused = widget.refused;
+    return SizedBox(
+      height: PermissionVignette.size.height,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: refused == null
+            ? ExcludeSemantics(child: picture)
+            : AnimatedBuilder(
+                // Rebuilds only while it dims.
+                animation: _dim,
+                builder: (context, picture) {
+                  final dim = vignetteDimAt(
+                    _dim.value * _dimming.inMilliseconds / 1000,
+                  );
+                  return Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      ExcludeSemantics(
+                        child: Opacity(
                           opacity: 1 - .72 * dim,
                           child: ColorFiltered(
                             colorFilter: ColorFilter.matrix(_greyed(dim)),
                             child: picture,
                           ),
                         ),
-                        Opacity(
-                          opacity: dim,
-                          child: _OffChip(
-                            widget.refused!,
-                            icon: _offIcons[widget.picture]!,
-                          ),
+                      ),
+                      Opacity(
+                        opacity: dim,
+                        child: _OffChip(
+                          refused,
+                          icon: _offIcons[widget.picture]!,
                         ),
-                      ],
-                    );
-                  },
-                  child: picture,
-                ),
-        ),
+                      ),
+                    ],
+                  );
+                },
+                child: picture,
+              ),
       ),
     );
   }
@@ -254,15 +303,34 @@ class _VignettePainter extends CustomPainter {
     this.picture,
     this.c, {
     required this.seconds,
-    required this.agreed,
-    required this.time,
+    required this.agreedAt,
+    required this.label,
   }) : super(repaint: seconds);
 
   final PermissionPicture picture;
   final GnColors c;
   final ValueNotifier<double> seconds;
-  final bool agreed;
-  final String? time;
+
+  /// When the consent was agreed to, on [seconds]' clock.
+  final double? agreedAt;
+
+  /// The bpm or the time, laid out.
+  final TextPainter? label;
+
+  bool get agreed => agreedAt != null;
+
+  static final _pulse = () {
+    final path = Path()
+      ..moveTo(150, 74)
+      ..relativeLineTo(10, 0)
+      ..relativeLineTo(5, -12)
+      ..relativeLineTo(7, 24)
+      ..relativeLineTo(6, -30)
+      ..relativeLineTo(6, 26)
+      ..relativeLineTo(4, -8)
+      ..relativeLineTo(16, 0);
+    return path.computeMetrics().first;
+  }();
 
   static const _moonlight = Color(0xFFFFE9B8);
   static const _moonShade = Color(0xFFF2D79A);
@@ -272,7 +340,7 @@ class _VignettePainter extends CustomPainter {
     final s = seconds.value;
     switch (picture) {
       case PermissionPicture.consent:
-        _consent(canvas, s % 5);
+        _consent(canvas, s);
       case PermissionPicture.health:
         _health(canvas, s % 6);
       case PermissionPicture.microphone:
@@ -296,7 +364,8 @@ class _VignettePainter extends CustomPainter {
   RRect _rect(double x, double y, double w, double h, double r) =>
       RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), Radius.circular(r));
 
-  void _consent(Canvas canvas, double t) {
+  void _consent(Canvas canvas, double s) {
+    final t = s % 5;
     final phone = _rect(145, 10, 64, 124, 13);
     canvas
       ..drawRRect(phone, _fill(c.surface))
@@ -323,7 +392,7 @@ class _VignettePainter extends CustomPainter {
       canvas.drawCircle(
         const Offset(177, 100),
         26,
-        _fill(c.accent.withValues(alpha: _halo.at(t))),
+        _fill(c.accent.withValues(alpha: _halo.at((s - agreedAt!) % 5))),
       );
       final shackle = Path()
         ..moveTo(169, 96)
@@ -331,7 +400,7 @@ class _VignettePainter extends CustomPainter {
         ..arcToPoint(const Offset(185, 89), radius: const Radius.circular(8))
         ..lineTo(185, 96);
       canvas.drawPath(
-        shackle.shift(Offset(0, _shackle.at(t))),
+        shackle.shift(Offset(0, consentShackleAt(s - agreedAt!))),
         _stroke(c.accent, 3),
       );
     } else {
@@ -358,24 +427,14 @@ class _VignettePainter extends CustomPainter {
     canvas
       ..drawRRect(body, _fill(c.groundDeep))
       ..drawRRect(body, _stroke(c.lineStrong, 3));
-    final pulse = Path()
-      ..moveTo(150, 74)
-      ..relativeLineTo(10, 0)
-      ..relativeLineTo(5, -12)
-      ..relativeLineTo(7, 24)
-      ..relativeLineTo(6, -30)
-      ..relativeLineTo(6, 26)
-      ..relativeLineTo(4, -8)
-      ..relativeLineTo(16, 0);
     final drawn = _pulseDrawn.at(t);
     if (drawn > 0) {
-      final metric = pulse.computeMetrics().first;
       canvas.drawPath(
-        metric.extractPath(0, metric.length * drawn),
+        _pulse.extractPath(0, _pulse.length * drawn),
         _stroke(c.accent, 3),
       );
     }
-    _text(canvas, '58 bpm', 12, const Offset(177, 104), centred: true);
+    _text(canvas, const Offset(177, 104), centred: true);
   }
 
   void _microphone(Canvas canvas, double t) {
@@ -445,7 +504,7 @@ class _VignettePainter extends CustomPainter {
       ..drawCircle(const Offset(180, 76), 2.6, _fill(_moonShade))
       ..drawCircle(const Offset(177, 104), 6, _fill(_moonlight))
       ..restore();
-    _text(canvas, time!, 15, const Offset(252, 120));
+    _text(canvas, const Offset(252, 120));
   }
 
   void _alarms(Canvas canvas, double t) {
@@ -489,37 +548,20 @@ class _VignettePainter extends CustomPainter {
       )
       ..restore()
       ..drawCircle(ring, 64, _stroke(c.line, 1.5));
-    _text(canvas, time!, 13, const Offset(268, 126));
+    _text(canvas, const Offset(268, 126));
   }
 
-  /// [text] with its baseline at [at], starting there or [centred] on it.
-  void _text(
-    Canvas canvas,
-    String text,
-    double size,
-    Offset at, {
-    bool centred = false,
-  }) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: GnType.title.copyWith(
-          fontSize: size,
-          height: 1,
-          color: c.inkMuted,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
+  /// The [label] with its baseline at [at], starting there or [centred]
+  /// on it.
+  void _text(Canvas canvas, Offset at, {bool centred = false}) {
+    final painter = label!;
     final baseline = painter.computeDistanceToActualBaseline(
       TextBaseline.alphabetic,
     );
-    painter
-      ..paint(
-        canvas,
-        Offset(at.dx - (centred ? painter.width / 2 : 0), at.dy - baseline),
-      )
-      ..dispose();
+    painter.paint(
+      canvas,
+      Offset(at.dx - (centred ? painter.width / 2 : 0), at.dy - baseline),
+    );
   }
 
   @override
@@ -527,8 +569,8 @@ class _VignettePainter extends CustomPainter {
       old.picture != picture ||
       old.c != c ||
       old.seconds != seconds ||
-      old.agreed != agreed ||
-      old.time != time;
+      old.agreedAt != agreedAt ||
+      old.label != label;
 }
 
 /// The ask under a consent or permission's story (GoodNight Studio ›

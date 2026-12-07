@@ -102,12 +102,27 @@ class _PanoramaState extends State<Panorama> with TickerProviderStateMixin {
   late final _show = AnimationController(
     vsync: this,
     value: widget.shown ? 1 : 0,
-  );
+  )..addListener(_sunk);
   late double _from = widget.position;
   late double _to = widget.position;
   late final _tonight = SceneMoon.of(MoonPhase.at(DateTime.now(), latitude: 0));
 
   SceneMoon get _moon => widget.moon ?? _tonight;
+
+  /// Where to jump once the panorama has sunk out of sight.
+  double? _pending;
+
+  void _sunk() {
+    final to = _pending;
+    if (to == null || _show.value > 0) return;
+    setState(() => _jump(to));
+  }
+
+  void _jump(double to) {
+    _pending = null;
+    _from = _to = to;
+    _glide.value = 1;
+  }
 
   double get _position =>
       lerpDouble(_from, _to, Curves.easeInOutCubic.transform(_glide.value))!;
@@ -122,14 +137,16 @@ class _PanoramaState extends State<Panorama> with TickerProviderStateMixin {
         curve: Curves.easeInOut,
       );
     }
-    if (old.position == widget.position) return;
-    if (old.shown && widget.shown) {
+    if (old.position == widget.position && _pending == null) return;
+    if (!widget.shown && _show.value > 0) {
+      // Sinking: the old window goes down with it.
+      _pending = widget.position;
+    } else if (old.shown && widget.shown) {
       _from = _position;
       _to = widget.position;
       _glide.forward(from: 0);
     } else {
-      _from = _to = widget.position;
-      _glide.value = 1;
+      _jump(widget.position);
     }
   }
 
@@ -142,45 +159,49 @@ class _PanoramaState extends State<Panorama> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: ClipRect(
-      child: AnimatedBuilder(
-        animation: _show,
-        builder: (context, child) {
-          final shown = _show.value;
-          if (shown == 0) return const SizedBox.expand();
-          return Transform.translate(
-            offset: Offset(0, Panorama.sinkDepth * (1 - shown)),
-            child: Opacity(opacity: shown, child: child),
-          );
-        },
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            RepaintBoundary(
-              child: LayoutBuilder(
-                builder: (context, box) => AnimatedBuilder(
-                  animation: _glide,
-                  builder: (context, _) => CustomPaint(
-                    painter: PanoramaPainter(
-                      window: panoramaWindow(box.biggest, _position),
-                      moon: _moon,
+    child: RepaintBoundary(
+      child: ClipRect(
+        child: AnimatedBuilder(
+          animation: _show,
+          builder: (context, child) {
+            final shown = _show.value;
+            if (shown == 0) return const SizedBox.expand();
+            return Transform.translate(
+              offset: Offset(0, Panorama.sinkDepth * (1 - shown)),
+              child: Opacity(opacity: shown, child: child),
+            );
+          },
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              RepaintBoundary(
+                child: LayoutBuilder(
+                  builder: (context, box) => AnimatedBuilder(
+                    animation: _glide,
+                    builder: (context, _) => CustomPaint(
+                      painter: PanoramaPainter(
+                        window: panoramaWindow(box.biggest, _position),
+                        moon: _moon,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            if (widget.puff case final puff?)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 4,
-                child: Center(
-                  child: _Walking(
-                    child: Puff(state: puff, size: widget.puffSize),
+              if (widget.puff case final puff?)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 4,
+                  child: Center(
+                    child: RepaintBoundary(
+                      child: _Walking(
+                        child: Puff(state: puff, size: widget.puffSize),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     ),

@@ -45,7 +45,8 @@ Widget vignetteRefused(BuildContext context) => frame(
   width: 354,
 );
 
-/// The consent step's story, then its ask; tap to tell it again.
+/// The consent step's story, then its ask; Agree closes the lock, a tap
+/// elsewhere tells it again.
 class _Story extends StatefulWidget {
   const _Story();
 
@@ -56,6 +57,7 @@ class _Story extends StatefulWidget {
 class _StoryState extends State<_Story> {
   var _round = 0;
   var _told = false;
+  var _agreed = false;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +67,7 @@ class _StoryState extends State<_Story> {
       onTap: () => setState(() {
         _round++;
         _told = false;
+        _agreed = false;
       }),
       child: ColoredBox(
         color: gn.ground,
@@ -76,7 +79,10 @@ class _StoryState extends State<_Story> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 14,
                 children: [
-                  PermissionVignette(PermissionPicture.consent, agreed: _told),
+                  PermissionVignette(
+                    PermissionPicture.consent,
+                    agreed: _agreed,
+                  ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
                     child: Text(
@@ -125,7 +131,7 @@ class _StoryState extends State<_Story> {
                   GnButton(
                     label: 'Agree and continue',
                     fullWidth: true,
-                    onPressed: () {},
+                    onPressed: () => setState(() => _agreed = true),
                   ),
                   Text(
                     'Not ready? Nothing is saved until you agree.',
@@ -143,7 +149,7 @@ class _StoryState extends State<_Story> {
 }
 
 @widgetbook.UseCase(
-  name: 'Story, then the ask (tap to replay)',
+  name: 'Story, then the ask (tap outside to replay)',
   type: StoryRows,
 )
 Widget storyThenAsk(BuildContext context) => Padding(
