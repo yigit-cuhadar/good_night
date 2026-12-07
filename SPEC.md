@@ -58,10 +58,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      from the time zone with its banner, and Allow location through
      iOS's prompt to "From your location" with that place's times.
      Left: its device check (the morning light line, the microphone
-     banner, first light from a real place). The onboarding step is
-     built (feature 14's slice 11) and waits for its simulator check;
-     day length in Insights can follow on feature 11's charts (Open ›
-     An agent can do now).
+     banner, first light from a real place). The onboarding step
+     (feature 14's slice 11) is checked on the simulator, refusal
+     left; day length in Insights can follow on feature 11's charts
+     (Open › An agent can do now).
   7. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`). Feature 11's Insights screens are
      merged and checked on the simulator (2026-12-07); left: their device
@@ -360,17 +360,14 @@ writing to the health store, older OS versions.
   owner: which chips talking and noise get in the replay (the studio
   draws only snoring and cough).
 - Feature 14's slice 11, the location step (G1 A, G2 B, G3 B, L1 A), is
-  built on `feat/onboarding-location` and waits for its simulator check,
-  with a simulated location (the Simulator app's Features menu, Location):
-  before the ask the sky draws the time zone's year and today's day
-  length with no clock times; Allow location brings iOS's prompt;
-  allowed, the flow moves on to Building your plan and Settings › Sun
-  and sky says "From your location"; refused (reset the simulator's
-  location permission first), the "From your time zone" chip shows under
-  the sky, the panel's note names the time zone's city, and Continue
-  moves on with Settings still on the estimate. Back from Building your
-  plan shows the step again, with the real times once allowed; a
-  relaunch with location allowed skips it.
+  checked on the simulator (2026-12-07) with a simulated location:
+  before the ask the sky drew the time zone's year and "Dec · 9 h
+  20 min" with no clock times; Allow location brought iOS's prompt and,
+  allowed, moved on to Building your plan; a relaunch resumed there and
+  Back skipped the step to the nudge. Left for a later check: refused
+  (reset the simulator's location permission first), the "From your
+  time zone" chip under the sky, the note naming the time zone's city,
+  and Continue moving on with Settings still on the estimate.
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -433,8 +430,8 @@ writing to the health store, older OS versions.
   the microphone banner once refused, the first light scene from a real
   place (Feature notes › Sun times).
 - Feature 22's parts that wait: the onboarding location step (G1-G3,
-  L1) is built in feature 14's slice 11 and waits for its simulator
-  check (above); day length on NightsChart in Insights (G7, G8), now
+  L1) is built in feature 14's slice 11 and checked on the simulator,
+  refusal left (above); day length on NightsChart in Insights (G7, G8), now
   that feature 11's charts are merged, from the sunrise and sunset each
   night keeps.
 - Settings' banners still to come on the same pattern (L3 A): the
