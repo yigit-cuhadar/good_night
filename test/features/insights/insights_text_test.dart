@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:good_night/features/insights/domain/factors.dart';
 import 'package:good_night/features/insights/domain/period_summary.dart';
 import 'package:good_night/features/insights/presentation/insights_text.dart';
+import 'package:good_night/features/night/domain/night_tag.dart';
 
 void main() {
   DateTime d(int year, int month, int day) => DateTime.utc(year, month, day);
@@ -53,5 +55,98 @@ void main() {
     expect(spreadChange(30, 38), '8 min steadier');
     expect(spreadChange(41, 36), '5 min less steady');
     expect(spreadChange(30, 30), 'As steady as before');
+  });
+
+  group('factors', () {
+    FactorResult result(
+      Factor factor, {
+      double score = -11.4,
+      double minutes = -34.2,
+    }) => FactorResult(
+      factor: factor,
+      nightsWith: 9,
+      nightsWithout: 12,
+      scoreDifference: score,
+      minutesAsleepDifference: minutes,
+    );
+
+    test('a name for each tag and activity', () {
+      expect(
+        factorName(const TagFactor(NightTag.screenInBed)),
+        'Screen in bed',
+      );
+      expect(factorName(ActivityFactor.activeDay), 'Active day');
+      expect(factorName(ActivityFactor.lateWorkout), 'Late workout');
+    });
+
+    test('a sentence says what happened, never why', () {
+      expect(
+        factorSentence(
+          result(const TagFactor(NightTag.alcohol)),
+          healthSource: 'Apple Health',
+        ),
+        'On the 9 nights with alcohol, your score was 11 lower and you '
+        'slept 34 min less.',
+      );
+      expect(
+        factorSentence(
+          result(ActivityFactor.workout, score: 4, minutes: 0.3),
+          healthSource: 'Apple Health',
+        ),
+        'From Apple Health. On the 9 nights after a workout, your score was '
+        '4 higher and you slept as long.',
+      );
+      expect(
+        factorSentence(
+          result(const TagFactor(NightTag.nap), score: 0.2, minutes: 75),
+          healthSource: 'Health Connect',
+        ),
+        'On the 9 nights after a nap, your score was the same and you slept '
+        '1 h 15 min more.',
+      );
+    });
+
+    test('progress names the side still short', () {
+      expect(
+        factorProgress(
+          const FactorProgress(
+            factor: TagFactor(NightTag.alcohol),
+            nightsWith: 4,
+            nightsWithout: 9,
+          ),
+        ),
+        '4 of 5 nights with',
+      );
+      expect(
+        factorProgress(
+          const FactorProgress(
+            factor: ActivityFactor.workout,
+            nightsWith: 7,
+            nightsWithout: 1,
+          ),
+        ),
+        '1 of 5 nights without',
+      );
+    });
+
+    test('the gathering line names two tags, then counts the rest', () {
+      expect(gatheringLine(const []), isNull);
+      expect(
+        gatheringLine(const [NightTag.nap]),
+        'Nap is still gathering nights.',
+      );
+      expect(
+        gatheringLine(const [NightTag.lateMeal, NightTag.stress]),
+        'Late meal and stress are still gathering nights.',
+      );
+      expect(
+        gatheringLine(const [NightTag.lateMeal, NightTag.stress, NightTag.nap]),
+        'Late meal, stress and 1 more tag are still gathering nights.',
+      );
+      expect(
+        gatheringLine(NightTag.values),
+        'Late caffeine, alcohol and 6 more tags are still gathering nights.',
+      );
+    });
   });
 }

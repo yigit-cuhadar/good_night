@@ -1,22 +1,22 @@
 import 'package:forge_core/forge_core.dart';
 
+import '../../health/domain/day_activity.dart';
 import '../../night/domain/night.dart';
+import '../../night/domain/night_tag.dart';
 import 'period_summary.dart';
 
 /// Something that may go with a night: a tag the user sets or a factor
 /// read from the day's activity.
 sealed class Factor {}
 
-/// What the user says about a night.
-enum NightTag implements Factor {
-  caffeineLate,
-  alcohol,
-  lateMeal,
-  exercise,
-  stress,
-  screenInBed,
-  nap,
-  unwell,
+/// What the user says about a night ([Night.tags]).
+final class TagFactor extends Equatable implements Factor {
+  const TagFactor(this.tag);
+
+  final NightTag tag;
+
+  @override
+  List<Object?> get props => [tag];
 }
 
 /// What the health store says about the day before a night.
@@ -29,31 +29,32 @@ enum ActivityFactor implements Factor {
   lateWorkout,
 }
 
-class Workout extends Equatable {
-  const Workout({required this.start, required this.end});
-
-  final DateTime start;
-  final DateTime end;
-
-  @override
-  List<Object?> get props => [start, end];
-}
-
-/// The steps and workouts of one local [day] (a UTC midnight). It is the
-/// day before the night that wakes on the next day.
-class DayActivity extends Equatable {
-  const DayActivity({
-    required this.day,
-    required this.steps,
-    this.workouts = const [],
+/// How many counted nights went with [factor] and how many without it.
+class FactorProgress extends Equatable {
+  const FactorProgress({
+    required this.factor,
+    required this.nightsWith,
+    required this.nightsWithout,
   });
 
-  final DateTime day;
-  final int steps;
-  final List<Workout> workouts;
+  final Factor factor;
+  final int nightsWith;
+  final int nightsWithout;
+
+  /// Whether it has enough nights both ways to be compared.
+  bool get ready =>
+      nightsWith >= InsightsConstants.factorNights &&
+      nightsWithout >= InsightsConstants.factorNights;
+
+  /// The side still short of [InsightsConstants.factorNights] nights,
+  /// nights with it first: whether it is the nights with, and their count.
+  ({bool withIt, int nights}) get missing =>
+      nightsWith < InsightsConstants.factorNights
+      ? (withIt: true, nights: nightsWith)
+      : (withIt: false, nights: nightsWithout);
 
   @override
-  List<Object?> get props => [day, steps, workouts];
+  List<Object?> get props => [factor, nightsWith, nightsWithout];
 }
 
 /// How the counted nights with [factor] differ from those without it:
@@ -83,6 +84,29 @@ class FactorResult extends Equatable {
   ];
 }
 
+/// The factors of the last [InsightsConstants.factorDays] days.
+class FactorsSummary extends Equatable {
+  const FactorsSummary({
+    required this.ready,
+    required this.gathering,
+    required this.gatheringTags,
+  });
+
+  /// The factors with enough nights both ways, the largest score
+  /// difference first.
+  final List<FactorResult> ready;
+
+  /// The factors short of nights with at least one night with them, the
+  /// nearest to ready first.
+  final List<FactorProgress> gathering;
+
+  /// Every tag not ready, with or without nights, in its order.
+  final List<NightTag> gatheringTags;
+
+  @override
+  List<Object?> get props => [ready, gathering, gatheringTags];
+}
+
 /// The activity factors of [night], given the [activity] of the day before
 /// it.
 Set<ActivityFactor> activityFactors(Night night, DayActivity activity) => {
@@ -97,16 +121,17 @@ Set<ActivityFactor> activityFactors(Night night, DayActivity activity) => {
     ActivityFactor.lateWorkout,
 };
 
-/// The factors with enough counted nights both ways among the
-/// [InsightsConstants.factorDays] days ending [today] (a UTC midnight),
-/// tags first, each in its declared order. A night missing from [tags] has
-/// none. A night with no [activity] for the day before it counts neither
-/// with nor without an activity factor.
-List<FactorResult> factorResults(
+/// The factors among the counted nights of the
+/// [InsightsConstants.factorDays] days ending [today] (a UTC midnight).
+/// A night with no [activity] for the day before it counts neither with
+/// nor without an activity factor. The factors of the [picked] tags come
+/// first in each list, then the rest; the tags in [NightTag]'s order,
+/// then the activity factors.
+FactorsSummary factorsSummary(
   List<Night> nights, {
-  required Map<DateTime, Set<NightTag>> tags,
   required List<DayActivity> activity,
   required DateTime today,
+  required Set<NightTag> picked,
 }) {
   final from = DateTime.utc(
     today.year,
@@ -126,12 +151,20 @@ List<FactorResult> factorResults(
     marked.add((
       night: n,
       hasActivity: a != null,
-      factors: {...?tags[n.day], if (a != null) ...activityFactors(n, a)},
+      factors: {
+        for (final t in n.tags) TagFactor(t),
+        if (a != null) ...activityFactors(n, a),
+      },
     ));
   }
-  final results = <FactorResult>[];
-  for (final factor in <Factor>[...NightTag.values, ...ActivityFactor.values]) {
-    final eligible = marked.where((m) => factor is NightTag || m.hasActivity);
+  final ready = <FactorResult>[];
+  final gathering = <FactorProgress>[];
+  final gatheringTags = <NightTag>[];
+  for (final factor in <Factor>[
+    for (final t in tagOrder(picked)) TagFactor(t),
+    ...ActivityFactor.values,
+  ]) {
+    final eligible = marked.where((m) => factor is TagFactor || m.hasActivity);
     final withIt = [
       for (final m in eligible)
         if (m.factors.contains(factor)) m.night,
@@ -140,11 +173,17 @@ List<FactorResult> factorResults(
       for (final m in eligible)
         if (!m.factors.contains(factor)) m.night,
     ];
-    if (withIt.length < InsightsConstants.factorNights ||
-        without.length < InsightsConstants.factorNights) {
+    final progress = FactorProgress(
+      factor: factor,
+      nightsWith: withIt.length,
+      nightsWithout: without.length,
+    );
+    if (!progress.ready) {
+      if (factor case TagFactor(:final tag)) gatheringTags.add(tag);
+      if (withIt.isNotEmpty) gathering.add(progress);
       continue;
     }
-    results.add(
+    ready.add(
       FactorResult(
         factor: factor,
         nightsWith: withIt.length,
@@ -158,7 +197,27 @@ List<FactorResult> factorResults(
       ),
     );
   }
-  return results;
+  bool isPicked(Factor f) => f is TagFactor && picked.contains(f.tag);
+  // The picked first, then by size; in order where they tie.
+  List<T> sorted<T>(
+    List<T> list,
+    Factor Function(T) factor,
+    num Function(T) size,
+  ) {
+    final at = {for (final (i, item) in list.indexed) item: i};
+    return [...list]..sort((a, b) {
+      final p = (isPicked(factor(a)) ? 0 : 1) - (isPicked(factor(b)) ? 0 : 1);
+      if (p != 0) return p;
+      final s = size(b).compareTo(size(a));
+      return s != 0 ? s : at[a]!.compareTo(at[b]!);
+    });
+  }
+
+  return FactorsSummary(
+    ready: sorted(ready, (r) => r.factor, (r) => r.scoreDifference.abs()),
+    gathering: sorted(gathering, (g) => g.factor, (g) => g.missing.nights),
+    gatheringTags: gatheringTags,
+  );
 }
 
 double _mean(List<Night> nights, int Function(Night) value) =>

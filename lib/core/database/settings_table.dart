@@ -7,7 +7,8 @@ import 'package:drift/drift.dart';
 /// wake time ([UserTargets]), `sun` the place the sun is taken from,
 /// `location` a location request refused, `microphone` the microphone's
 /// refusals since it was last granted, `onboarding` its progress and
-/// answers ([Onboarding]), `haptics` the Haptics switch. Device only.
+/// answers ([Onboarding]), `haptics` the Haptics switch, `tonightTags` the
+/// tags picked in Night setup ([TonightTags]). Device only.
 @DataClassName('SettingRow')
 class Settings extends Table {
   TextColumn get key => text()();

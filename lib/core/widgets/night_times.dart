@@ -14,6 +14,7 @@ class GnNightTimes extends StatelessWidget {
     this.onBedTap,
     this.onWakeTap,
     this.wakeNote,
+    this.wakeName = 'Wake',
   });
 
   final TimeOfDay bed;
@@ -23,6 +24,9 @@ class GnNightTimes extends StatelessWidget {
 
   /// Under Wake, such as "Smart, from 06:30".
   final String? wakeNote;
+
+  /// Over the wake time: "Wake up by" where the plan is set.
+  final String wakeName;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +51,7 @@ class GnNightTimes extends StatelessWidget {
         Expanded(
           child: _Time(
             icon: GnIcons.alarm,
-            name: 'Wake',
+            name: wakeName,
             time: gnFormatTime(wake, use24h: use24h),
             note: wakeNote,
             onTap: onWakeTap,

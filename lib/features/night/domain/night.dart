@@ -2,6 +2,8 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart' show SleepScore;
 import 'package:forge_sun/sun.dart';
 
+import 'night_tag.dart';
+
 /// Where a night's measurement came from: the phone, the health store (a
 /// wearable), both (merged: the wearable's stages, the phone's sounds), or
 /// the user's hands.
@@ -143,6 +145,7 @@ class Night extends Equatable {
     this.phoneStart,
     this.sunrise,
     this.sunset,
+    this.tags = const {},
     required this.updatedAt,
   });
 
@@ -210,6 +213,9 @@ class Night extends Equatable {
   /// null in polar day or night or before any place was known.
   final DateTime? sunrise;
   final DateTime? sunset;
+
+  /// What the user said went with the night.
+  final Set<NightTag> tags;
   final DateTime updatedAt;
 
   /// Whether the night shows its score: not when the app was killed during
@@ -237,12 +243,21 @@ class Night extends Equatable {
     updatedAt: updatedAt,
   );
 
+  Night withTags(Set<NightTag> tags, {required DateTime updatedAt}) => _copy(
+    mood: mood,
+    note: note,
+    reportSeen: reportSeen,
+    updatedAt: updatedAt,
+    tags: tags,
+  );
+
   Night withReportSeen() =>
       _copy(mood: mood, note: note, reportSeen: true, updatedAt: updatedAt);
 
   /// This wearable night (source health) with what [kept], the night its
   /// day held, adds to a measurement: the alarm, sounds, check-in and
-  /// report flag and its day's sun. Merged when [kept] heard the night, health otherwise.
+  /// report flag, its day's sun and its tags, with this night's. Merged
+  /// when [kept] heard the night, health otherwise.
   Night keeping(Night kept, {required DateTime updatedAt}) => Night(
     day: day,
     start: start,
@@ -271,6 +286,7 @@ class Night extends Equatable {
     phoneStart: kept.source == NightSource.phone ? kept.start : kept.phoneStart,
     sunrise: kept.sunrise ?? sunrise,
     sunset: kept.sunset ?? sunset,
+    tags: {...tags, ...kept.tags},
     updatedAt: updatedAt,
   );
 
@@ -312,6 +328,7 @@ class Night extends Equatable {
   Night _copy({
     WakeAlarm? Function()? alarm,
     (DateTime?, DateTime?) Function()? sun,
+    Set<NightTag>? tags,
     required int? mood,
     required String? note,
     required bool reportSeen,
@@ -347,6 +364,7 @@ class Night extends Equatable {
     phoneStart: phoneStart,
     sunrise: sun == null ? sunrise : sun().$1,
     sunset: sun == null ? sunset : sun().$2,
+    tags: tags ?? this.tags,
     updatedAt: updatedAt,
   );
 
@@ -382,6 +400,7 @@ class Night extends Equatable {
     phoneStart,
     sunrise,
     sunset,
+    tags,
     updatedAt,
   ];
 }

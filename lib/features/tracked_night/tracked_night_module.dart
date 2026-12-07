@@ -6,7 +6,9 @@ import 'package:forge_core/forge_core.dart';
 import 'package:get_it/get_it.dart';
 
 import 'data/battery_charging_repository.dart';
+import 'data/drift_tonight_tags_repository.dart';
 import 'domain/charging_repository.dart';
+import 'domain/tonight_tags_repository.dart';
 import 'domain/tracked_night_usecases.dart';
 
 /// Registers the tracked night over capture, the night store, the sun and
@@ -25,18 +27,22 @@ class TrackedNightModule implements FeatureModule {
       ..registerLazySingleton<ChargingRepository>(
         () => BatteryChargingRepository(Battery()),
       )
-      ..registerFactory(() => StartNight(sl(), sl(), sl()))
+      ..registerLazySingleton<TonightTagsRepository>(
+        () => DriftTonightTagsRepository(sl()),
+      )
+      ..registerFactory(() => StartNight(sl(), sl(), sl(), sl()))
       ..registerFactory(() => AlarmNotificationsRefused(sl()))
       ..registerFactory(() => AskAlarmNotifications(sl()))
       ..registerFactory(() => GetNightStart(sl()))
       ..registerFactory(() => MuteNightSounds(sl()))
       ..registerFactory(
-        () => EndNight(sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+        () => EndNight(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
       )
       ..registerFactory(() => DiscardNight(sl(), sl()))
       ..registerFactory(() => SmartWake(sl(), sl()))
       ..registerFactory(
         () => RecordRecoveredNights(
+          sl(),
           sl(),
           sl(),
           sl(),

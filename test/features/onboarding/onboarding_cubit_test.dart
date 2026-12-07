@@ -310,6 +310,38 @@ void main() {
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
+      'Not now on the nudge moves on and stores nothing but the step',
+      setUp: () => saved(OnboardingStep.bedtimeNudge),
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.next()),
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.location);
+        expect(cubit.state.notificationsAllowed, isFalse);
+        verifyNever(() => saveTargets(any()));
+        verifyNever(() => saveProfile(any()));
+        verify(
+          () => saveStep((
+            step: OnboardingStep.location,
+            answers: const OnboardingAnswers(),
+          )),
+        ).called(1);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'allowed on the nudge, back leaves it out',
+      setUp: () => saved(OnboardingStep.bedtimeNudge),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        when(() => access(any())).thenAnswer((_) async => const Ok(true));
+        await cubit.next();
+        await cubit.back();
+      },
+      verify: (cubit) => expect(cubit.state.step, OnboardingStep.tourMorning),
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
       'refused at the alarm, the nudge shows (R8 A)',
       setUp: () => saved(OnboardingStep.tourMorning),
       build: build,
@@ -378,43 +410,159 @@ void main() {
         ).called(1);
       },
     );
+  });
 
-    blocTest<OnboardingCubit, OnboardingState>(
-      'signing in at Welcome skips the questions for the paywall (D8 A)',
-      build: build,
-      act: (cubit) => cubit.load().then((_) => cubit.signedIn()),
-      expect: () => [
-        const OnboardingState(step: OnboardingStep.welcome),
-        const OnboardingState(step: OnboardingStep.welcome, completing: true),
-        const OnboardingState(step: OnboardingStep.welcome),
-      ],
-      verify: (_) => verify(
-        () => reachPaywall((
-          step: OnboardingStep.welcome,
-          answers: const OnboardingAnswers(),
-        )),
-      ).called(1),
+  group('signing in', () {
+    const account = AuthUser(id: 'account');
+    const linked = AuthUser(id: 'u1');
+    const answered = OnboardingAnswers(
+      reasons: {SleepReason.snoring},
+      bedMinute: 23 * 60,
+      wakeMinute: 7 * 60,
+      watch: WatchAnswer.phoneOnly,
     );
 
+    void signedInAs(AuthUser user) =>
+        when(() => currentUser()).thenReturn(user);
+
     blocTest<OnboardingCubit, OnboardingState>(
-      'a failure to reach the paywall is shown and can be tried again',
-      setUp: () =>
-          when(() => reachPaywall(any()))
-              .thenAnswer((_) async => const Err(failure)),
+      'linking the guest at the last step writes the profile again under '
+      'its uid and reaches the paywall',
+      setUp: () => saved(OnboardingStep.signIn, answered),
       build: build,
       act: (cubit) async {
         await cubit.load();
+        signedInAs(linked);
         await cubit.signedIn();
-        when(() => reachPaywall(any())).thenAnswer((_) async => const Ok(null));
+      },
+      verify: (cubit) {
+        final written =
+            verify(() => saveProfile(captureAny())).captured.single
+                as ProfileAnswer;
+        expect(written.uid, 'u1');
+        expect(written.profile, answered.profile);
+        verify(
+          () => reachPaywall((step: OnboardingStep.signIn, answers: answered)),
+        ).called(1);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'signing in to another account at the last step leaves its profile '
+      'and reaches the paywall',
+      setUp: () => saved(OnboardingStep.signIn, answered),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        signedInAs(account);
+        await cubit.signedIn();
+      },
+      verify: (cubit) {
+        verifyNever(() => saveProfile(any()));
+        verify(
+          () => reachPaywall((step: OnboardingStep.signIn, answers: answered)),
+        ).called(1);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'signing in to another account at Welcome skips the questions for '
+      'the paywall (D8 A)',
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        signedInAs(account);
         await cubit.signedIn();
       },
       expect: () => [
         const OnboardingState(step: OnboardingStep.welcome),
         const OnboardingState(step: OnboardingStep.welcome, completing: true),
-        const OnboardingState(step: OnboardingStep.welcome, failure: failure),
-        const OnboardingState(step: OnboardingStep.welcome, completing: true),
         const OnboardingState(step: OnboardingStep.welcome),
       ],
+      verify: (_) {
+        verifyNever(() => saveProfile(any()));
+        verify(
+          () => reachPaywall((
+            step: OnboardingStep.welcome,
+            answers: const OnboardingAnswers(),
+          )),
+        ).called(1);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'a guest linked from Welcome made a new account: the questions and '
+      'the consent go on',
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        signedInAs(linked);
+        await cubit.signedIn();
+      },
+      expect: () => [
+        const OnboardingState(step: OnboardingStep.welcome),
+        const OnboardingState(step: OnboardingStep.reasons),
+      ],
+      verify: (_) {
+        verifyNever(() => reachPaywall(any()));
+        verifyNever(() => saveProfile(any()));
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'already in an account at launch, the buttons reach the paywall and '
+      'write no profile',
+      setUp: () {
+        saved(OnboardingStep.signIn, answered);
+        signedInAs(linked);
+      },
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.signedIn()),
+      verify: (_) {
+        verifyNever(() => saveProfile(any()));
+        verify(() => reachPaywall(any())).called(1);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'a failure to reach the paywall is shown and can be tried again; the '
+      'profile is written once',
+      setUp: () {
+        saved(OnboardingStep.signIn, answered);
+        when(() => reachPaywall(any()))
+            .thenAnswer((_) async => const Err(failure));
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        signedInAs(linked);
+        await cubit.signedIn();
+        when(() => reachPaywall(any())).thenAnswer((_) async => const Ok(null));
+        await cubit.signedIn();
+      },
+      expect: () => [
+        const OnboardingState(step: OnboardingStep.signIn, answers: answered),
+        const OnboardingState(
+          step: OnboardingStep.signIn,
+          answers: answered,
+          completing: true,
+        ),
+        const OnboardingState(
+          step: OnboardingStep.signIn,
+          answers: answered,
+          failure: failure,
+        ),
+        const OnboardingState(
+          step: OnboardingStep.signIn,
+          answers: answered,
+          completing: true,
+        ),
+        const OnboardingState(step: OnboardingStep.signIn, answers: answered),
+      ],
+      verify: (_) {
+        verify(() => saveProfile(any())).called(1);
+        verify(() => reachPaywall(any())).called(2);
+      },
     );
   });
 

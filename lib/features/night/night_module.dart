@@ -12,7 +12,7 @@ import 'presentation/sleep_settings_cubit.dart';
 /// Registers the device's database, the night store, the sleep targets,
 /// their use cases and Settings' Sleep section, which needs `AlarmModule`
 /// for the target bed time; the manual nights' use cases also need the
-/// sun's `SunOfDay`.
+/// sun's `SunOfDay`, and the picked tags the onboarding's answers.
 class NightModule implements FeatureModule {
   const NightModule();
 
@@ -31,6 +31,8 @@ class NightModule implements FeatureModule {
       ..registerFactory(() => EditManualNight(sl(), sl(), sl()))
       ..registerFactory(() => DeleteNight(sl()))
       ..registerFactory(() => GetNight(sl()))
+      ..registerFactory(() => SetNightTags(sl()))
+      ..registerFactory(() => GetPickedTags(sl()))
       ..registerFactory(() => GetSleepTargets(sl()))
       ..registerFactory(() => WatchSleepTargets(sl()))
       ..registerFactory(() => SaveSleepTargets(sl()))

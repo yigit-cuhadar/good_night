@@ -58,7 +58,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      haptics) are checked on the simulator too and wait for the owner's
      iPhone; slice 6, the Health step, is checked on the simulator
      without history, and its from-Health card waits for the owner's
-     iPhone (Open › An agent can do now).
+     iPhone; slice 12, sign-in, is checked on the simulator and waits for
+     the owner's iPhone; slice 10, the nudge and the plan (PS1 A
+     included), and TB C's fade behind the top bar are checked on the
+     simulator (Open › An agent can do now).
   6. Feature 22, sun times, is merged and checked on the simulator
      (2026-12-07): the v7 to v8 migration on existing data, the refused
      notifications' banner above Alarm (L3′ A), Sun and sky estimated
@@ -72,15 +75,14 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   7. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`). Feature 11's Insights screens are
      merged and checked on the simulator (2026-12-07); left: their device
-     check. Feature 12's factors and tags are built next on their core
-     (Open › An agent can do now).
+     check. Feature 12's tags and factors are merged and checked on the
+     simulator (2026-12-07); left: the Factors card, the workout chip
+     and a not-kept night, on the iPhone or with seeded nights (Open ›
+     An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-- **Branches**: feature 14's onboarding stack lands in order:
-  `feat/onboarding-health` (the Health step and the from-Health card),
-  checked on the simulator and in its PR, then sign-in; no design PR is
-  open in the app. The forge packages are pinned at v0.97.0
-  (`9f08321`).
+- **Branches**: none open; no design PR is open in the app. The forge
+  packages are pinned at v0.97.0 (`9f08321`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -126,16 +128,23 @@ wake in a light phase, check in and read the report.
   pollute it (App Review 5.1.3).
 - Local data: SQLite (drift) on the device is the source of truth; the
   cloud copy is a backup layered over it.
-- Cloud: the night summary goes to Firestore for backup. Every night also
-  goes to a training store in `europe-west1` (feature 21): its sound
-  segments, epochs, events, the user's labels and, for a wearable night,
-  the health store's stages and vitals, the ground truth for the phone's
-  estimates. The clips the user keeps are backed up with their events to
-  the user's own Cloud Storage while `backup` is on, so a new phone gets
-  them back (owner's call). Nothing else leaves the device; clips,
-  night logs and the drift database (it holds imported HealthKit stages)
-  are excluded from the device's own cloud backup (App Review 5.1.3(ii):
-  no health data in iCloud).
+- Cloud: every night's summary goes to Firestore and every clip the user
+  keeps, with its event, to the user's own Cloud Storage, on iOS and
+  Android alike and always: there is no backup switch, and only deleting
+  the account takes them off the server (AB, owner, 2026-12-07,
+  `design/decisions.md`). A new phone gets them back through the
+  account. Every night also goes to a training store in `europe-west1`
+  (feature 21): its sound segments, epochs, events, the user's labels
+  and, for a wearable night, the health store's stages and vitals, the
+  ground truth for the phone's estimates. Nothing else leaves the
+  device. The device's own backup (iCloud, Android Auto Backup and
+  device transfer) leaves out the drift database (it holds imported
+  HealthKit stages), the clips and the night logs on both platforms (App
+  Review 5.1.3(ii): no health data in iCloud); on Android through
+  `android/app/src/main/res/xml/data_extraction_rules.xml`. The settings
+  table is in the database and is left out with it: settings go to the
+  server with feature 16 and come back with the nights on a new phone
+  (owner, 2026-12-07).
 - Consent: health data is a special category under GDPR. The owner
   chose one mandatory consent in onboarding that covers measurement,
   import and the training store; without it the app cannot be used. The
@@ -331,6 +340,12 @@ writing to the health store, older OS versions.
   watch's night of the same day. Not built: Tonight hiding Start sleep
   for a wearable user (Tracked night; it needs the phone-measurement
   setting of onboarding).
+- A night's time axis (`gnNightAxis`) drops the middle label when its
+  nearest 10 minutes fall outside the night (fix/short-night-axis,
+  unit-tested). Left: on the simulator, a one-minute partial night shows
+  only its start and end under the morning replay, the report's Sounds
+  card and its Stages chart, and a full night's three labels are as
+  before.
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
 - Feature 14's slice 5, the questions and consent (What brings you
@@ -357,6 +372,24 @@ writing to the health store, older OS versions.
   Connect the same way; with Health Connect missing or refused it moves
   on to the wheels, with no offer to install it (the emulator check
   with feature 19).
+- Feature 14's slice 12, sign-in (Keep your nights) and the end of the
+  steps, is checked on the simulator (2026-12-07, a clean install):
+  Sign in with Apple (ink) and Continue with Google (secondary) as the
+  main buttons, then the email and "I already have an account" text
+  buttons (SI1 B); Continue with Google opens iOS's sheet and Cancel
+  returns quietly to the step. No account was created. Left for the
+  owner's iPhone, with their own Apple ID and Google account: Sign in
+  with Apple and Continue with Google linking the guest (same uid, its
+  `users/{uid}` profile in place), an ID that already has an account
+  asking "Use your existing account?" and signing in to it, its profile
+  unchanged; and SI2 A, an ID with no account from Welcome's "I already
+  have an account" going on with the questions and the consent. The
+  email path creates real accounts in `goodnight-dev`, so its check
+  needs the owner's yes and a throwaway address, deleted from Settings
+  after: creating an account reaches the paywall placeholder with the
+  same uid; signing in to one leaves its profile unchanged; offline, the
+  failure's Try again; a relaunch at the paywall returns to it. No email
+  verification page shows after creating an account (feature 16).
 - Feature 14's slice 1 built the stored targets,
   their watch moving the target bed and the reminder at once, the
   computed bed in scores (D2a B) and the evening counted from the wake
@@ -384,6 +417,18 @@ writing to the health store, older OS versions.
   v0.97.0, untried on a device). Phone measurement off after a refusal (D9 A)
   is derived, not stored, when Tracked night uses it (Feature notes ›
   Onboarding).
+- Feature 14's slice 10, the bedtime nudge, Building your plan and the
+  plan summary (R5 B, R8 A, O7, PS1 A; Feature notes › Onboarding), is
+  checked on the simulator (2026-12-07), PS1 A included: phone only
+  with the microphone refused shows "Nights you add in the Journal"
+  with its muted line; TB C's fade along every scene's top (Feature
+  notes › Design system) on a clean install, dimming the sun behind
+  Back on Apple Health and Your sleep so far and the moon's edge behind
+  the music button on Watch. Slice 10 is complete on the simulator.
+  Left for the
+  owner's iPhone: Turn on, allowing in iOS Settings and coming back
+  moving on (the simulator's Settings page for the app is blank), and
+  the rows' and the summary's haptics.
 - Feature 14's slice 11, the location step (G1 A, G2 B, G3 B, L1 A), is
   checked on the simulator (2026-12-07) with a simulated location:
   before the ask the sky drew the time zone's year and "Dec · 9 h
@@ -396,8 +441,8 @@ writing to the health store, older OS versions.
 - Feature 14's slice 8, Smart wake (Feature notes › Onboarding), is
   checked on the simulator (2026-12-07): the SleepWave scene (with its
   Widgetbook case), the window panel, Set alarm, and Off picked in it
-  opening Night setup on Off (WO A). Left for the next device check:
-  Settings' Smart window row reading "Off" (unit-tested only).
+  opening Night setup on Off (WO A), and Settings' Smart window row
+  reading "Off" (2026-12-07).
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -411,8 +456,8 @@ writing to the health store, older OS versions.
   after allowing notifications in iOS Settings and coming back (the
   simulator's Settings page for the app stays blank). Android's build
   with `flutter_local_notifications` is untried. Onboarding's
-  refused-at-the-alarm case (R8 A) is built with onboarding (Feature
-  notes › Onboarding).
+  refused-at-the-alarm case (R8 A) is built in feature 14's slice 10
+  (above).
 - Verify what is marked research before relying on it (Feature notes).
 - Feature 9 is merged and checked on the simulator (2026-12-07): a short
   night with speech played near the microphone gave the report's Sounds
@@ -435,19 +480,23 @@ writing to the health store, older OS versions.
   comparison, every card, Month, and stepping back to the first period.
   Its Bed and wake card draws the computed target bed (Feature notes ›
   Alarm). Left: its device check.
-- Feature 12, built next: its calculating core (factors) is in
-  `lib/features/insights/domain` and the studio holds its screens
-  (`design/decisions.md`); tag storage comes with feature 12's UI; steps and
-  workouts come from `forge_health`, whose sleep, vitals and activity API
-  is in forge v0.94.0. The factors'
-  use case comes with tag storage and activity (Feature notes › Insights
-  and factors).
+- Feature 12 is merged and checked on the simulator (2026-12-07): v8
+  data migrated to v9 and opened; Night setup's Tonight card listed
+  onboarding's pick first; tags picked before a night killed after two
+  minutes showed on the recovered night's report; Edit and Done saved at
+  once (Feature notes › Insights and factors). Left, on the owner's
+  iPhone or a later check with seeded nights: Insights' Factors card
+  (progress from three nights, bars from five each way, the Score and
+  Time asleep switch, a tapped row's sentence), the report's workout
+  chip (the iOS 27 simulator's Health app adds no samples), and a night
+  not kept showing no Edit.
 - Deleting a night: every night can be deleted, tracked ones included,
   from the Journal's swipe and the report (Feature notes › Night store), with its sounds and
-  its log; coded with unit tests, reviewed and fixed. Left: its
-  simulator check (delete a tracked night from the report and from the
-  Journal, relaunch, and it stays gone, its log gone from the debug
-  screen). Not settled: a deleted night
+  its log; coded with unit tests, reviewed and fixed. Checked on the
+  simulator (2026-12-07): a tracked night deleted from the report left
+  the Journal empty and stayed gone after a relaunch, its tombstone
+  kept and its log folder empty. Left: deleting a tracked night from
+  the Journal's swipe. Not settled: a deleted night
   whose log could not be deleted, or a night not kept whose log could
   not be deleted, when its day gets a manual night before the next
   launch. The manual night overwrites the tombstone, so that launch's
@@ -476,6 +525,14 @@ writing to the health store, older OS versions.
   then an Android phone with touch feedback off.
 - Exclude the drift database file from iCloud backup and test it
   (Decisions, the cloud entry).
+- Android's backup exclusion (`data_extraction_rules.xml`, Decisions,
+  the cloud entry) is merged. Left: on the emulator, an `adb shell bmgr`
+  backup run (or the merged manifest and the rules it names) shows
+  `files/good_night.sqlite*` and `files/nights` left out and the rest
+  kept.
+- Feature 16 also syncs the `settings` table to the account, so settings
+  come back with the nights on a new phone (Feature notes › Account and
+  backup).
 - Settings' Sleep section (D10 A, feature 14's slice 13) is checked on
   the simulator (2026-12-07): the defaults, the wheels' ends, and the Bed
   row and Tonight following a new goal or wake at once. Left for the
@@ -596,14 +653,14 @@ SQLite on the device, the source of truth:
   from (`sun`), a location request refused (`location`) and the
   microphone's refusals since it was last granted (`microphone`). One
   row per group, its value JSON (`alarm`: snooze, snooze limit, window).
-  Device only.
+  Synced to the user's account with feature 16.
 - Files, outside the device's own backup: clips and night logs.
 
 Firestore, per user (read and write: owner only):
 
 - `users/{uid}`: `settings.analyticsConsent` (bool), `healthConsent`
   (version and time), `profile` (sleep goal, target bed and wake time,
-  onboarding answers), `backup` (bool).
+  onboarding answers).
 - `users/{uid}/feedback/{id}`: forge_support's message; owner creates only.
 - `users/{uid}/nights/{day}`: the `nights` row as listed above, id
   `yyyy-mm-dd`. No epochs or vitals.
@@ -615,10 +672,12 @@ Cloud Storage, per user (read and write: owner only):
 - `users/{uid}/clips/{day}/{id}`: the clip file of that sound.
 
 Sync is last write wins per night by `updatedAt`; a deleted night keeps a
-tombstone. Every user syncs, guest or not, while `backup` is on; only a
-linked account gets its nights back on another install. Turning `backup`
-off deletes the cloud nights and clips. A night restored from the cloud
-shows its summary and its kept clips, without epochs.
+tombstone. Every user syncs, guest or not, always; only a linked account
+gets its nights back on another install. Nothing turns it off: only
+account deletion and guest cleanup delete the cloud nights and clips. A
+`backup` field left in a stored user document is ignored. A night
+restored from the cloud shows its summary and its kept clips, without
+epochs.
 
 ## Design
 
@@ -655,6 +714,11 @@ memory and were not tried on a device.
   Screens pass the state; none draws the mascot itself.
 - The living scene takes the time of day, and on Tonight last night's
   score, and moves between dusk, night, dawn and day.
+- Every scene under a top bar has a soft dark fade along its top (TB C,
+  `TopBarFade`): the deep ground at 75% fading to nothing 28 px below
+  the bar's buttons, sized from the safe area, so Back, Settings and
+  the music button read over the sun or moon. It sits in `SceneHeader`
+  and on every onboarding step, above the scene and under the page.
 - Base components come before any screen: buttons, cards, sheets, the tab
   bar, text styles, the score ring, the stage chart, pickers for time and
   duration. Each has its studio card and Widgetbook use cases. The studio
@@ -1056,7 +1120,7 @@ become test fixtures.
   being kept (`NightSoundsLock`, held from its sounds to its save), so a
   night being kept never loses its own; deleting waits for it too.
   With someone signed in, a backup run removes every deleted night's
-  events from the backup, on or off, since an upload may have reached it
+  events from the backup, since an upload may have reached it
   unnoted; with nobody signed in they wait. Feature 10, which keeps a phone night's
   sounds with a wearable night, changes that rule. A failure there does not fail the deleted night; a file it
   leaves is purged at the next launch.
@@ -1097,8 +1161,7 @@ become test fixtures.
 - A deleted clip is purged (file, then backup) when its Undo snackbar
   ends; its backup is removed even if the upload was never recorded,
   since a failed Firestore write can leave the file in Storage; on iOS, launch purges any left and retries pending backups once
-  a user is signed in. A missing `backup` field counts as on (the
-  owner's call).
+  a user is signed in.
 - The card's states: wearable (suggest the phone), quiet, heard (lane,
   counts, Listen), counts only (a restored night). The soundscape states
   wait for feature 13, which adds the night's play window (the owner's
@@ -1310,7 +1373,7 @@ become test fixtures.
   sit on the period's days, so a day without a counted night is a gap.
 - The Stages card is left out when no counted night has stages (manual
   nights only). REM, its colour and its note wait for feature 10's
-  wearable stages; the Factors card waits for feature 12's tags.
+  wearable stages.
 - Cards, in order: score, time asleep against the goal, bed and wake
   times as ranges, regularity, stage shares, sleep debt, factors.
   Regularity is its own card: the bed and the wake spread, each with its
@@ -1344,7 +1407,30 @@ become test fixtures.
 - Automatic factors read the day before the night: an active day is
   10,000 steps or more, a late workout ends within three hours of bed. A
   night with no activity for that day counts neither with nor without
-  them; a night without a tag counts without it.
+  them; a night without a tag counts without it. A day with 0 steps and
+  no workouts has no activity: iOS reads refused steps as 0. Activity is
+  read once when the card opens, nothing when Health is not connected
+  or refused.
+- A night's tags are stored on it. Tonight's picks are kept in settings
+  under the capture log's file name until the night is saved, so a
+  recovered night gets them too and an older night does not. Merging
+  nights unions their tags; a manual night replaced by a tracked or
+  Health night passes its tags on; editing a manual night keeps them.
+  Only a kept night shown from the store has Edit on its report.
+- Picked tags are onboarding's: caffeine, alcohol, stress and late
+  screens map to Late caffeine, Alcohol, Stress and Screen in bed; the
+  rest have no tag. Night setup and the report's sheet show them first,
+  then the rest in their order.
+- The report shows as status chips the workouts of the day before the
+  night that started before it ("Workout 18:30").
+- Ready factors go picked first, then by the size of the score
+  difference; the progress rows (before any is ready) and the gathering
+  list go picked first, then by the side still short of nights, most
+  first. A progress row shows only for a factor with at least one night
+  with it; the gathering line names only tags. Activity factors read
+  Active day, Workout and Late workout, and their sentence starts "From
+  Apple Health." (or Health Connect). A tapped row shows its sentence
+  under it until tapped again.
 
 ### Soundscapes
 
@@ -1423,6 +1509,25 @@ manifest.
   will ask. A refusal is kept by the notifications' own "asked" marker:
   asked and not allowed at the nudge step is refused at the alarm
   (R8 A), as onboarding asks nowhere before it.
+- Built (slice 10): the nudge, Building your plan and the summary read
+  the plan as saved (`GetSleepPlan`: the targets, Settings' window and
+  the reminder's lead) and write none of it; unreadable parts are the
+  defaults. The nudge's story tells the reminder's real time and bed.
+  Allowed on the nudge, or back from Settings with notifications
+  allowed (checked on every resume), the step moves on and Back leaves
+  it out; Not now and Continue store nothing. Building's rows tick half
+  a second after the card gathers out of the stars, then every 0.8 s,
+  each playing `planRow`; See my plan works as soon as the plan is read.
+  With the window Off the smart row reads "Off" and the summary has no
+  "Smart from" line. The summary lists the reminder while notifications
+  are allowed and it is not turned off, and plays `summaryOpens` as it
+  opens. Its measured rows follow the watch answer (or a watch found in
+  Health) and the microphone asked and not granted (PS1 A): movement
+  and sounds from the phone; stages from the watch and sounds from the
+  phone; the watch alone; or, with neither, "Nights you add in the
+  Journal". The watch is "your Apple Watch" on iOS (answered, or found
+  in Health) and "your watch" otherwise. Building's "Your sounds" row
+  keeps "Your first mix" until feature 13 fills it (PS2 A).
 - With Health allowed and nights in it, the next step shows the averages
   (time asleep, usual bed and wake time), editable, in place of the time
   wheels; without them the wheels are asked. The bed wheel offers 20:00
@@ -1510,6 +1615,22 @@ manifest.
   paywall follows (Restore for a subscriber), then Tonight (D8 A).
 - Sign-in comes before the paywall and cannot be skipped: Apple on iOS,
   with email and "I already have an account" in small text.
+- Sign in with Apple (iOS) and Continue with Google link the guest from
+  the step itself, Google the only main button on Android (SI1 B); an
+  Apple or Google ID that already has an account asks before signing in
+  to it instead ("Use your existing account?", the app's wording, also
+  in `AuthPage`). Email opens forge_auth's `AuthPage` until feature 16
+  (creating an account links the guest; "I already have an account"
+  opens it in sign-in mode, with Apple and Google too). Whether a sign-in linked
+  the guest is told by the uid: the same uid as the guest the flow began
+  with, now in an account. A link writes the profile again under that
+  uid (once, not on a retry); a sign-in to another account writes
+  nothing to it, so its profile stays, and the device keeps its answers
+  and targets until feature 16 restores the account's. A link from
+  Welcome's "I already have an account" made a new account, which has
+  answered nothing and agreed to no consent: the questions go on from
+  Welcome, consent included, rather than skipping to the paywall (SI2 A,
+  the owner's pick).
 - The shell: onboarding has three stages kept on the device
   (`settings`, key `onboarding`, with its step and answers): its steps,
   the paywall, done. Sign-in ends the steps and moves to the paywall
@@ -1670,6 +1791,11 @@ manifest.
 
 ### Account and backup
 
+- Backup has no switch: every night and kept clip goes to the server
+  while the account exists (Decisions, the cloud entry).
+- To do: the `settings` table syncs to the account too and comes back
+  with the nights on a new phone; the device's own backup leaves it out
+  with the database (Decisions, the cloud entry).
 - Guest cleanup and account deletion delete the user's cloud nights and
   clips (Cloud Storage included); the device keeps its own after guest
   cleanup.

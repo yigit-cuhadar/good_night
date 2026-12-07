@@ -4,7 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_health/forge_health.dart' show SleepVitals;
 
+import '../../health/domain/day_activity.dart';
 import '../../health/domain/health_usecases.dart';
+import '../../night/domain/night_tag.dart';
+import '../../night/domain/night_usecases.dart';
 
 import '../../night/domain/night.dart';
 import '../../sounds/domain/sound_usecases.dart';
@@ -22,6 +25,9 @@ class NightReportState extends Equatable {
     this.replay = false,
     this.vitals = const SleepVitals(),
     this.failedDeletes = 0,
+    this.tagOrder = NightTag.values,
+    this.workouts = const [],
+    this.failedTagSaves = 0,
   });
 
   final NightReportStatus status;
@@ -36,24 +42,56 @@ class NightReportState extends Equatable {
   /// Counts deletes that failed; each new one is told once.
   final int failedDeletes;
 
+  /// The order the tags show in: onboarding's picks first.
+  final List<NightTag> tagOrder;
+
+  /// When the health store's workouts of the day before began.
+  final List<DateTime> workouts;
+
+  /// When those that began before the night did, on the local clock.
+  List<DateTime> get eveningWorkouts => [
+    for (final w in workouts)
+      if (night == null || w.isBefore(night!.start)) w.toLocal(),
+  ];
+
+  /// Counts tag changes that could not be saved; each is told once.
+  final int failedTagSaves;
+
   NightReportState copyWith({
     NightReportStatus? status,
     bool? replay,
     int? failedDeletes,
+    List<NightTag>? tagOrder,
+    List<DateTime>? workouts,
+    int? failedTagSaves,
   }) => NightReportState(
     status: status ?? this.status,
     night: night,
     replay: replay ?? this.replay,
     vitals: vitals,
     failedDeletes: failedDeletes ?? this.failedDeletes,
+    tagOrder: tagOrder ?? this.tagOrder,
+    workouts: workouts ?? this.workouts,
+    failedTagSaves: failedTagSaves ?? this.failedTagSaves,
   );
 
   @override
-  List<Object?> get props => [status, night, replay, vitals, failedDeletes];
+  List<Object?> get props => [
+    status,
+    night,
+    replay,
+    vitals,
+    failedDeletes,
+    tagOrder,
+    workouts,
+    failedTagSaves,
+  ];
 }
 
-/// The report of the night of [day]. A night that was not kept comes as
-/// [ended] and is shown as it is; only a kept night can be deleted.
+/// The report of the night of [day], with the tags in their order and the
+/// health store's workouts of the evening before. A night that was not
+/// kept comes as [ended] and is shown as it is; only a kept night can be
+/// deleted or have its tags changed.
 class NightReportCubit extends Cubit<NightReportState> {
   NightReportCubit(
     this.day,
@@ -62,6 +100,9 @@ class NightReportCubit extends Cubit<NightReportState> {
     this._markReportSeen,
     this._vitals,
     this._deleteNight,
+    this._pickedTags,
+    this._setTags,
+    this._activity,
   ) : super(const NightReportState());
 
   final DateTime day;
@@ -70,17 +111,25 @@ class NightReportCubit extends Cubit<NightReportState> {
   final MarkReportSeen _markReportSeen;
   final GetNightVitals _vitals;
   final DeleteNightAndSounds _deleteNight;
+  final GetPickedTags _pickedTags;
+  final SetNightTags _setTags;
+  final ReadDayActivity _activity;
+  List<NightTag>? _tagOrder;
+  List<DateTime>? _workouts;
   var _updates = 0;
   bool? _replay;
   StreamSubscription<List<Night>>? _subscription;
 
   void start() {
+    unawaited(_readTagsAndWorkouts());
     if (ended case EndedNight(saved: false, :final night)) {
       return emit(
         NightReportState(
           status: NightReportStatus.ready,
           night: night,
           replay: true,
+          tagOrder: _tagOrder ?? NightTag.values,
+          workouts: _workouts ?? const [],
         ),
       );
     }
@@ -134,8 +183,38 @@ class NightReportCubit extends Cubit<NightReportState> {
             : _replay!,
         vitals: vitals,
         failedDeletes: state.failedDeletes,
+        tagOrder: state.tagOrder,
+        workouts: state.workouts,
+        failedTagSaves: state.failedTagSaves,
       ),
     );
+  }
+
+  /// The tags' order, and the workouts that began the day before [day];
+  /// none when they cannot be read.
+  Future<void> _readTagsAndWorkouts() async {
+    final order = tagOrder((await _pickedTags()).valueOrNull ?? const {});
+    final evening = DateTime.utc(day.year, day.month, day.day - 1);
+    final activity = (await _activity((first: evening, last: evening)))
+        .valueOrNull;
+    if (isClosed) return;
+    _tagOrder = order;
+    _workouts = [
+      for (final a in activity ?? const <DayActivity>[])
+        for (final w in a.workouts) w.start,
+    ];
+    emit(state.copyWith(tagOrder: _tagOrder, workouts: _workouts));
+  }
+
+  /// Saves [tags] as the night's; only for a kept night shown from the
+  /// store. The store's next list shows them.
+  Future<void> setTags(Set<NightTag> tags) async {
+    if (state.status != NightReportStatus.ready || !(ended?.saved ?? true)) {
+      return;
+    }
+    final saved = await _setTags((day: day, tags: tags));
+    if (isClosed || saved.isOk) return;
+    emit(state.copyWith(failedTagSaves: state.failedTagSaves + 1));
   }
 
   /// The replay ended or was skipped.

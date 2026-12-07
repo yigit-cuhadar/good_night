@@ -1,7 +1,16 @@
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_notifications/forge_notifications.dart';
 
+import '../../alarm/domain/alarm_settings.dart';
+import '../../alarm/domain/alarm_settings_repository.dart';
+import '../../capture/domain/night_capture_repository.dart';
+import '../../night/domain/sleep_targets.dart';
+import '../../night/domain/sleep_targets_repository.dart';
+import '../../reminder/domain/reminder_repositories.dart';
+import '../../reminder/domain/reminder_settings.dart';
 import 'onboarding.dart';
 import 'onboarding_repository.dart';
+import 'sleep_plan.dart';
 
 typedef OnboardingAt = ({OnboardingStep step, OnboardingAnswers answers});
 
@@ -73,5 +82,64 @@ class CompleteOnboarding implements UseCase<void, NoParams> {
         answers: kept.answers,
       ),
     );
+  }
+}
+
+/// The plan as saved by the steps before it (Your sleep so far, Health,
+/// Watch, the listening demo, Smart wake), read and never written.
+/// Unreadable targets or settings are the defaults; notifications not
+/// known to be allowed leave the reminder off; unreadable answers are no
+/// watch, and a microphone not known to be refused counts as allowed. A
+/// plan is always given.
+class GetSleepPlan implements UseCase<SleepPlan, NoParams> {
+  const GetSleepPlan(
+    this._targets,
+    this._alarm,
+    this._reminder,
+    this._access,
+    this._onboarding,
+    this._capture,
+  );
+
+  final SleepTargetsRepository _targets;
+  final AlarmSettingsRepository _alarm;
+  final ReminderSettingsRepository _reminder;
+  final NotificationAccessRepository _access;
+  final OnboardingRepository _onboarding;
+  final NightCaptureRepository _capture;
+
+  @override
+  Future<Result<SleepPlan>> call([NoParams params = const NoParams()]) async {
+    final targets = (await _targets.get()).valueOrNull ?? defaultTargets;
+    final alarm = (await _alarm.get()).valueOrNull ?? const AlarmSettings();
+    final reminder =
+        (await _reminder.get()).valueOrNull ?? const ReminderSettings();
+    final allowed = (await _access.allowed()).valueOrNull ?? false;
+    final answers =
+        (await _onboarding.get()).valueOrNull?.answers ??
+        const OnboardingAnswers();
+    return Ok(
+      SleepPlan(
+        targets: targets,
+        window: alarm.window,
+        lead: reminder.lead,
+        reminderOn: allowed && reminder.onWhen(allowed: allowed),
+        watch: switch (answers) {
+          OnboardingAnswers(watchFound: true) ||
+          OnboardingAnswers(
+            watch: WatchAnswer.appleWatch,
+          ) => PlanWatch.appleWatch,
+          OnboardingAnswers(watch: WatchAnswer.other) => PlanWatch.other,
+          _ => PlanWatch.none,
+        },
+        microphoneRefused: await _microphoneRefused(),
+      ),
+    );
+  }
+
+  /// Asked for and not granted, as `MicrophoneRefused` reads it.
+  Future<bool> _microphoneRefused() async {
+    if ((await _capture.microphoneAsked()).valueOrNull != true) return false;
+    return (await _capture.microphoneGranted()).valueOrNull == false;
   }
 }

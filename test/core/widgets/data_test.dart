@@ -108,28 +108,78 @@ void main() {
     });
   });
 
-  test('a night is labelled at its middle to the nearest 10 minutes', () {
-    const bed = TimeOfDay(hour: 23, minute: 40);
-    expect(
-      gnNightMiddle(bed, const Duration(hours: 7, minutes: 25)),
-      const TimeOfDay(hour: 3, minute: 20),
-    );
-    expect(
-      gnNightMiddle(bed, const Duration(hours: 7, minutes: 40)),
-      const TimeOfDay(hour: 3, minute: 30),
-    );
-    expect(
-      gnNightMiddle(const TimeOfDay(hour: 23, minute: 50), Duration.zero),
-      const TimeOfDay(hour: 23, minute: 50),
-    );
-    expect(
-      gnNightMiddle(const TimeOfDay(hour: 23, minute: 56), Duration.zero),
-      const TimeOfDay(hour: 0, minute: 0),
-    );
-    expect(
-      gnTimeAfter(bed, const Duration(hours: 7, minutes: 25)),
-      const TimeOfDay(hour: 7, minute: 5),
-    );
+  group('gnNightAxis', () {
+    // Each label's minutes after [start], across midnight.
+    List<int> offsets(TimeOfDay start, List<(double, TimeOfDay)> axis) => [
+      for (final (_, at) in axis)
+        (at.hour * 60 + at.minute - start.hour * 60 - start.minute) %
+            Duration.minutesPerDay,
+    ];
+
+    void expectInsideAndInOrder(TimeOfDay start, Duration length) {
+      final axis = gnNightAxis(start, length);
+      final minutes = offsets(start, axis);
+      expect(minutes.first, 0);
+      expect(minutes.last, length.inMinutes);
+      for (var i = 1; i < minutes.length; i++) {
+        expect(minutes[i], greaterThan(minutes[i - 1]));
+      }
+      final places = [for (final (place, _) in axis) place];
+      expect(places.first, 0);
+      expect(places.last, 1);
+    }
+
+    test('a 1-minute night has no middle label', () {
+      const start = TimeOfDay(hour: 21, minute: 6);
+      expectInsideAndInOrder(start, const Duration(minutes: 1));
+      expect(gnNightAxis(start, const Duration(minutes: 1)), const [
+        (0.0, start),
+        (1.0, TimeOfDay(hour: 21, minute: 7)),
+      ]);
+    });
+
+    test('a 10-minute night keeps its labels inside it', () {
+      for (var minute = 0; minute < 60; minute++) {
+        expectInsideAndInOrder(
+          TimeOfDay(hour: 23, minute: minute),
+          const Duration(minutes: 10),
+        );
+      }
+    });
+
+    test('a 2-hour night is labelled at its middle to the nearest 10 '
+        'minutes', () {
+      const start = TimeOfDay(hour: 23, minute: 40);
+      expectInsideAndInOrder(start, const Duration(hours: 2));
+      expect(gnNightAxis(start, const Duration(hours: 2)), const [
+        (0.0, start),
+        (0.5, TimeOfDay(hour: 0, minute: 40)),
+        (1.0, TimeOfDay(hour: 1, minute: 40)),
+      ]);
+    });
+
+    test('an 8-hour night is labelled at its middle to the nearest 10 '
+        'minutes', () {
+      const start = TimeOfDay(hour: 23, minute: 40);
+      expectInsideAndInOrder(start, const Duration(hours: 8));
+      expect(gnNightAxis(start, const Duration(hours: 7, minutes: 25)), const [
+        (0.0, start),
+        (0.5, TimeOfDay(hour: 3, minute: 20)),
+        (1.0, TimeOfDay(hour: 7, minute: 5)),
+      ]);
+      expect(gnNightAxis(start, const Duration(hours: 8))[1], const (
+        0.5,
+        TimeOfDay(hour: 3, minute: 40),
+      ));
+    });
+
+    test('a zero-length night has only its start and end', () {
+      const start = TimeOfDay(hour: 23, minute: 56);
+      expect(gnNightAxis(start, Duration.zero), const [
+        (0.0, start),
+        (1.0, start),
+      ]);
+    });
   });
 
   group('GnStageChart', () {
@@ -280,5 +330,43 @@ void main() {
     final widest = GnChartPaint.width('7 h 30 min', strong: true);
     expect(GnChartPaint.gutter(['4 h', '7 h 30 min'], gap: 8), widest + 8);
     expect(widest, greaterThan(26));
+  });
+
+  group('GnFactorBars', () {
+    GnFactorBar bar(String name, double value, {bool open = false}) =>
+        GnFactorBar(
+          name: name,
+          nights: '9 nights',
+          value: value,
+          label: value.round().toString(),
+          sentence: '$name sentence',
+          open: open,
+        );
+
+    testWidgets('a tap calls back with the row, an open row shows its '
+        'sentence', (tester) async {
+      final taps = <int>[];
+      await tester.pumpWidget(
+        gnHarness(
+          GnFactorBars(
+            rows: [bar('Alcohol', -11), bar('Workout', 4, open: true)],
+            onTap: taps.add,
+          ),
+        ),
+      );
+      expect(find.text('Workout sentence'), findsOneWidget);
+      expect(find.text('Alcohol sentence'), findsNothing);
+      await tester.tap(find.text('Alcohol'));
+      await tester.tap(find.text('Workout'));
+      expect(taps, [0, 1]);
+    });
+
+    testWidgets('draws rows all of zero', (tester) async {
+      await tester.pumpWidget(
+        gnHarness(GnFactorBars(rows: [bar('Nap', 0)], onTap: (_) {})),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Nap'), findsOneWidget);
+    });
   });
 }

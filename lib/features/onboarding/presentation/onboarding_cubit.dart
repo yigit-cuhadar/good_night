@@ -143,6 +143,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   final GetHealthAverages _healthAverages;
   final DateTime Function() _now;
 
+  /// The guest the flow began with; a sign-in that keeps its uid linked it.
+  String? _guest;
+
   /// Resumes on the saved step, or on the next one shown when it is left
   /// out now. Unreadable, the flow starts at Welcome.
   Future<void> load() async {
@@ -154,6 +157,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         Log.e('onboarding', 'not read: ${failure.message}');
         saved = const Onboarding();
     }
+    final user = _currentUser();
+    if (user != null && user.isAnonymous) _guest = user.id;
     final loaded = state.copyWith(
       answers: saved.answers,
       notificationsAllowed: await _allowed(),
@@ -231,8 +236,10 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     if (step == OnboardingStep.sleepSoFar || step == OnboardingStep.watch) {
       _keepProfile(moved.answers);
     }
-    // Tonight's alarm asks for notifications.
-    if (step == OnboardingStep.smartWake) {
+    // Tonight's alarm asks for notifications, and the nudge again; allowed,
+    // back leaves the nudge out.
+    if (step == OnboardingStep.smartWake ||
+        step == OnboardingStep.bedtimeNudge) {
       moved = moved.copyWith(notificationsAllowed: await _allowed());
     }
     final after = moved.steps.where((s) => s.index > step.index);
@@ -251,10 +258,25 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     );
   }
 
-  /// Signed in to an account ("I already have an account" or the sign-in
-  /// step), or already in one: the questions left are skipped and the
-  /// paywall follows (Studio › D8 A). Also the retry after a failure.
-  Future<void> signedIn() => _finish();
+  /// Signed in ("I already have an account" or the sign-in step), or
+  /// already in an account; also the retry after a failure. Signed in to
+  /// an existing account, the questions left are skipped and the paywall
+  /// follows (Studio › D8 A); that account's profile is left as it is.
+  /// The guest linked instead keeps its uid: its profile is written again,
+  /// and from Welcome the questions go on, as no account had answered them
+  /// or agreed to the consent.
+  Future<void> signedIn() async {
+    final user = _currentUser();
+    final inAccount = user != null && !user.isAnonymous;
+    final linked = inAccount && user.id == _guest;
+    // Once in an account, the guest is gone: a retry writes nothing.
+    if (inAccount) _guest = null;
+    if (linked) {
+      _keepProfile(state.answers);
+      if (state.step != OnboardingStep.signIn) return _advance(null);
+    }
+    await _finish();
+  }
 
   Future<void> _go(OnboardingState moved) async {
     emit(moved);

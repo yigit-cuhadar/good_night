@@ -5,9 +5,13 @@ import 'package:material_ui/material_ui.dart';
 /// joins.
 @immutable
 class GnIconData {
-  const GnIconData(this.shapes);
+  const GnIconData(this.shapes, {this.ownColors = false});
 
   final String shapes;
+
+  /// Drawn in the shapes' own colours, not the icon's: a brand's mark
+  /// that may not be recoloured.
+  final bool ownColors;
 }
 
 /// Draws a [GnIconData] in the surrounding [IconTheme]'s colour and size.
@@ -39,7 +43,9 @@ class GnIcon extends StatelessWidget {
         'stroke-linejoin="round">${icon.shapes}</svg>',
         width: size,
         height: size,
-        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+        colorFilter: icon.ownColors
+            ? null
+            : ColorFilter.mode(color, BlendMode.srcIn),
       ),
     );
   }
