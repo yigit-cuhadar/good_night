@@ -16,6 +16,7 @@ class FakeInAppAlarm implements InAppAlarm {
   int ringNows = 0;
   int snoozes = 0;
   int cancels = 0;
+  int settingsOpens = 0;
 
   /// What [status] answers: the last status emitted.
   AlarmStatus current = AlarmStatus.none;
@@ -42,6 +43,12 @@ class FakeInAppAlarm implements InAppAlarm {
       notificationsState = AlarmNotifications.authorized;
     }
     return notificationsState;
+  }
+
+  @override
+  Future<void> openSettings() async {
+    _fail();
+    settingsOpens++;
   }
 
   @override
