@@ -18,8 +18,8 @@ import 'presentation/smart_wake_cubit.dart';
 /// router's gate and the flow's cubit. Needs `NightModule` (the database
 /// and the targets), `AlarmModule` (the window), `ReminderModule`
 /// (notification access), `AppSunModule` (location), `ProfileModule`
-/// (consent and the profile), `AppHapticsModule` (the moments' haptics)
-/// and forge_auth's `AuthModule`.
+/// (consent and the profile), `HealthImportModule` (Health's step),
+/// `AppHapticsModule` (the moments' haptics) and forge_auth's `AuthModule`.
 class OnboardingModule implements FeatureModule {
   const OnboardingModule();
 
@@ -43,6 +43,8 @@ class OnboardingModule implements FeatureModule {
       )
       ..registerFactory(
         () => OnboardingCubit(
+          sl(),
+          sl(),
           sl(),
           sl(),
           sl(),

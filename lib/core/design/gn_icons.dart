@@ -120,6 +120,7 @@ abstract final class GnIcons {
   static const phone = GnIconData(
     '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
   );
+  static const edit = GnIconData('<path d="M4 20h4L19 9l-4-4L4 16z"/>');
   static const watch = GnIconData(
     '<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6l.5-3h5l.5 3M9 18l.5 3h5l.5-3"/>',
   );
