@@ -5,8 +5,9 @@ import 'package:forge_sleep/forge_sleep.dart';
 
 import '../../night/domain/night.dart';
 
-/// A tracked night as it ended. Not [saved] when its day already held a
-/// tracked or wearable night: it is still checked in and reported.
+/// A tracked night as it ended, merged into its day's wearable night when
+/// there was one. Not [saved] when its day already held a tracked or
+/// merged night: it is still checked in and reported.
 class EndedNight extends Equatable {
   const EndedNight(this.night, {required this.saved});
 
@@ -39,7 +40,15 @@ Night trackedNight(NightLog log, NightAnalysis analysis, DateTime now) {
     awakeMinutes: metrics?.awakeMinutes,
     lightMinutes: metrics?.lightMinutes,
     deepMinutes: metrics?.deepMinutes,
-    timeline: analysis.timeline,
+    timeline: [
+      for (final s in analysis.timeline)
+        NightSegment(s.start, s.end, switch (s.stage) {
+          SleepStage.awake => NightStage.awake,
+          SleepStage.light => NightStage.light,
+          SleepStage.deep => NightStage.deep,
+          SleepStage.unknown => NightStage.unknown,
+        }),
+    ],
     score: analysis.score,
     scoreVersion: SleepConstants.scoreVersion,
     interrupted: end == null || end.reason == NightEndReason.interrupted,

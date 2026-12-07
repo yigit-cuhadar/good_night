@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_health/forge_health.dart' show SleepVitals;
 import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
@@ -36,15 +37,15 @@ void main() {
       lightMinutes: 290,
       deepMinutes: 90,
       timeline: [
-        StageSegment(
+        NightSegment(
           DateTime.utc(2026, 12, 3, 21, 30),
           DateTime.utc(2026, 12, 3, 21, 39),
-          SleepStage.awake,
+          NightStage.awake,
         ),
-        StageSegment(
+        NightSegment(
           DateTime.utc(2026, 12, 3, 21, 39),
           DateTime.utc(2026, 12, 4, 4, 15, 30, 250),
-          SleepStage.deep,
+          NightStage.deep,
         ),
       ],
       score: const SleepScore(
@@ -105,6 +106,44 @@ void main() {
       ),
       [DateTime.utc(2026, 12, 4)],
     );
+  });
+
+  test("a wearable's night keeps its REM, source and vitals until it is "
+      'deleted', () async {
+    final day = DateTime.utc(2026, 12, 4);
+    final manual = manualNight(day);
+    final wearable = Night(
+      day: day,
+      start: manual.start,
+      startOffset: manual.startOffset,
+      end: manual.end,
+      endOffset: manual.endOffset,
+      source: NightSource.health,
+      minutesAsleep: 420,
+      remMinutes: 80,
+      timeline: [
+        NightSegment(manual.start, manual.end, NightStage.rem),
+        NightSegment(manual.end, manual.end, NightStage.asleep),
+      ],
+      score: manual.score,
+      scoreVersion: manual.scoreVersion,
+      sourceName: 'Apple Watch',
+      updatedAt: manual.updatedAt,
+    );
+    const vitals = SleepVitals(
+      lowestHeartRate: 52,
+      averageHeartRate: 58,
+      hrvSdnn: 46.5,
+      respiratoryRate: 14.2,
+      oxygenSaturation: 96,
+      wristTemperatureCelsius: 35.1,
+    );
+    expect((await repository.saveWithVitals(wearable, vitals)).isOk, isTrue);
+    expect((await repository.get(day)).valueOrNull, wearable);
+    expect((await repository.vitals(day)).valueOrNull, vitals);
+
+    await repository.delete(day);
+    expect((await repository.vitals(day)).valueOrNull, const SleepVitals());
   });
 
   test('a missing day is NotFound', () async {

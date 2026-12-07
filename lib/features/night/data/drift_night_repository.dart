@@ -2,7 +2,8 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_sleep/forge_sleep.dart';
+import 'package:forge_health/forge_health.dart' show SleepVitals;
+import 'package:forge_sleep/forge_sleep.dart' show SleepScore;
 
 import '../../../core/database/app_database.dart';
 import '../domain/night.dart';
@@ -63,6 +64,44 @@ class DriftNightRepository implements NightRepository {
       guard(() => _db.into(_db.nights).insertOnConflictUpdate(_toRow(night)));
 
   @override
+  Future<Result<void>> saveWithVitals(Night night, SleepVitals vitals) => guard(
+    () => _db.transaction(() async {
+      await _db.into(_db.nights).insertOnConflictUpdate(_toRow(night));
+      await _db
+          .into(_db.nightVitals)
+          .insertOnConflictUpdate(
+            NightVitalsCompanion.insert(
+              day: _key(night.day),
+              lowestHeartRate: Value(vitals.lowestHeartRate),
+              averageHeartRate: Value(vitals.averageHeartRate),
+              hrvSdnn: Value(vitals.hrvSdnn),
+              hrvRmssd: Value(vitals.hrvRmssd),
+              respiratoryRate: Value(vitals.respiratoryRate),
+              oxygenSaturation: Value(vitals.oxygenSaturation),
+              wristTemperature: Value(vitals.wristTemperatureCelsius),
+            ),
+          );
+    }),
+  );
+
+  @override
+  Future<Result<SleepVitals>> vitals(DateTime day) => guard(() async {
+    final row = await (_db.select(
+      _db.nightVitals,
+    )..where((v) => v.day.equals(_key(day)))).getSingleOrNull();
+    if (row == null) return const SleepVitals();
+    return SleepVitals(
+      lowestHeartRate: row.lowestHeartRate,
+      averageHeartRate: row.averageHeartRate,
+      hrvSdnn: row.hrvSdnn,
+      hrvRmssd: row.hrvRmssd,
+      respiratoryRate: row.respiratoryRate,
+      oxygenSaturation: row.oxygenSaturation,
+      wristTemperatureCelsius: row.wristTemperature,
+    );
+  });
+
+  @override
   Future<Result<void>> replace(DateTime day, Night night) => guard(
     () => _db.transaction(() async {
       await _tombstone(day, night.updatedAt);
@@ -75,9 +114,16 @@ class DriftNightRepository implements NightRepository {
       guard(() => _tombstone(day, DateTime.now().toUtc()));
 
   Future<void> _tombstone(DateTime day, DateTime at) =>
-      (_db.update(_db.nights)..where((n) => n.day.equals(_key(day)))).write(
-        NightsCompanion(deleted: const Value(true), updatedAt: Value(at)),
-      );
+      _db.transaction(() async {
+        await (_db.update(
+          _db.nights,
+        )..where((n) => n.day.equals(_key(day)))).write(
+          NightsCompanion(deleted: const Value(true), updatedAt: Value(at)),
+        );
+        await (_db.delete(
+          _db.nightVitals,
+        )..where((v) => v.day.equals(_key(day)))).go();
+      });
 
   static String _pad(int value, int width) =>
       value.toString().padLeft(width, '0');
@@ -100,6 +146,7 @@ class DriftNightRepository implements NightRepository {
     awakeMinutes: Value(night.awakeMinutes),
     lightMinutes: Value(night.lightMinutes),
     deepMinutes: Value(night.deepMinutes),
+    remMinutes: Value(night.remMinutes),
     timeline: jsonEncode([
       for (final s in night.timeline)
         {
@@ -132,6 +179,7 @@ class DriftNightRepository implements NightRepository {
     mood: Value(night.mood),
     note: Value(night.note),
     reportSeen: Value(night.reportSeen),
+    sourceName: Value(night.sourceName),
     updatedAt: night.updatedAt,
     deleted: const Value(false),
   );
@@ -154,12 +202,13 @@ class DriftNightRepository implements NightRepository {
       awakeMinutes: row.awakeMinutes,
       lightMinutes: row.lightMinutes,
       deepMinutes: row.deepMinutes,
+      remMinutes: row.remMinutes,
       timeline: [
         for (final s in timeline.cast<Map<String, dynamic>>())
-          StageSegment(
+          NightSegment(
             DateTime.parse(s['start'] as String),
             DateTime.parse(s['end'] as String),
-            SleepStage.values.byName(s['stage'] as String),
+            NightStage.values.byName(s['stage'] as String),
           ),
       ],
       score: SleepScore(
@@ -199,6 +248,7 @@ class DriftNightRepository implements NightRepository {
       mood: row.mood,
       note: row.note,
       reportSeen: row.reportSeen,
+      sourceName: row.sourceName,
       updatedAt: row.updatedAt,
     );
   }

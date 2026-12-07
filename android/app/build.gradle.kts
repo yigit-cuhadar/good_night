@@ -9,7 +9,8 @@ plugins {
 
 android {
     namespace = "com.goodnight.good_night"
-    compileSdk = flutter.compileSdkVersion
+    // Health Connect's client (forge_health) needs 37.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

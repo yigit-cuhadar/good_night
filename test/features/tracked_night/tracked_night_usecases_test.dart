@@ -325,30 +325,54 @@ void main() {
       verifyNever(() => dropClips(any()));
     });
 
-    for (final source in [NightSource.health, NightSource.merged]) {
-      test('keeps a ${source.name} night already on the day', () async {
-        when(() => capture.readLog(path))
-            .thenAnswer((_) async => Ok(nightLog()));
-        final manual = manualNight(day);
-        dayHolds(
-          Night(
-            day: day,
-            start: manual.start,
-            startOffset: manual.startOffset,
-            end: manual.end,
-            endOffset: manual.endOffset,
-            source: source,
-            minutesAsleep: manual.minutesAsleep,
-            score: manual.score,
-            scoreVersion: manual.scoreVersion,
-            updatedAt: manual.updatedAt,
-          ),
-        );
-        expect((await endNight()()).valueOrNull!.saved, isFalse);
-        verifyNever(() => nights.save(any()));
-        verify(() => dropClips(any())).called(1);
-      });
+    Night wearableOn(NightSource source) {
+      final manual = manualNight(day);
+      return Night(
+        day: day,
+        start: manual.start,
+        startOffset: manual.startOffset,
+        end: manual.end,
+        endOffset: manual.endOffset,
+        source: source,
+        minutesAsleep: manual.minutesAsleep,
+        remMinutes: 60,
+        score: manual.score,
+        scoreVersion: manual.scoreVersion,
+        mood: 4,
+        sourceName: 'Apple Watch',
+        updatedAt: manual.updatedAt,
+      );
     }
+
+    test("keeps a merged night already on the day", () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(wearableOn(NightSource.merged));
+      expect((await endNight()()).valueOrNull!.saved, isFalse);
+      verifyNever(() => nights.save(any()));
+      verify(() => dropClips(any())).called(1);
+    });
+
+    test(
+      "merges into a wearable's night: its stages, the phone's sounds",
+      () async {
+        final log = nightLog(events: [soundLine('snoring', clip: 'a.m4a')]);
+        when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
+        final wearable = wearableOn(NightSource.health);
+        dayHolds(wearable);
+        final ended = (await endNight()()).valueOrNull!;
+        expect(ended.saved, isTrue);
+        final night = ended.night;
+        expect(night.source, NightSource.merged);
+        expect((night.start, night.end), (wearable.start, wearable.end));
+        expect(night.remMinutes, 60);
+        expect(night.sourceName, 'Apple Watch');
+        expect(night.sounds?.snoringMinutes, greaterThan(0));
+        expect(night.mood, 4);
+        verify(() => nights.save(night)).called(1);
+        verify(() => sounds(any())).called(1);
+        verifyNever(() => dropClips(any()));
+      },
+    );
 
     test('a pause is not an interruption', () async {
       when(() => capture.readLog(path))
@@ -569,6 +593,37 @@ void main() {
       verifyNever(() => dropClips(any()));
     });
 
+    test(
+      "leaves a log whose day holds a merged night: it is that night's",
+      () async {
+        when(() => capture.logs()).thenAnswer(
+          (_) async => Ok([
+            file(path, NightLogEnd.stopped, DateTime.utc(2026, 12, 5, 23)),
+          ]),
+        );
+        when(() => capture.readLog(path))
+            .thenAnswer((_) async => Ok(nightLog()));
+        final manual = manualNight(day);
+        dayHolds(
+          Night(
+            day: day,
+            start: manual.start.subtract(const Duration(hours: 1)),
+            startOffset: manual.startOffset,
+            end: manual.end,
+            endOffset: manual.endOffset,
+            source: NightSource.merged,
+            minutesAsleep: manual.minutesAsleep,
+            score: manual.score,
+            scoreVersion: manual.scoreVersion,
+            updatedAt: manual.updatedAt,
+          ),
+        );
+        expect(await record(), isEmpty);
+        verifyNever(() => sounds(any()));
+        verifyNever(() => dropClips(any()));
+      },
+    );
+
     test('drops the clips of a log whose day holds another night', () async {
       final log = nightLog(events: [soundLine('snoring', clip: 'a.m4a')]);
       when(() => capture.logs()).thenAnswer(
@@ -585,7 +640,7 @@ void main() {
           startOffset: manual.startOffset,
           end: manual.end,
           endOffset: manual.endOffset,
-          source: NightSource.health,
+          source: NightSource.phone,
           minutesAsleep: manual.minutesAsleep,
           score: manual.score,
           scoreVersion: manual.scoreVersion,

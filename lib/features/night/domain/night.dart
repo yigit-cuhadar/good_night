@@ -1,7 +1,27 @@
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_sleep/forge_sleep.dart';
+import 'package:forge_sleep/forge_sleep.dart' show SleepScore;
 
+/// Where a night's measurement came from: the phone, the health store (a
+/// wearable), both (merged: the wearable's stages, the phone's sounds), or
+/// the user's hands.
 enum NightSource { phone, health, merged, manual }
+
+/// A stage of a night's timeline. The phone measures awake, light and
+/// deep; a wearable adds REM, and [asleep] where it gave no stage.
+/// [unknown] was not measured (a pause, or no data) and leaves a gap.
+enum NightStage { awake, light, deep, rem, asleep, unknown }
+
+/// A stretch of one [NightStage], in UTC.
+class NightSegment extends Equatable {
+  const NightSegment(this.start, this.end, this.stage);
+
+  final DateTime start;
+  final DateTime end;
+  final NightStage stage;
+
+  @override
+  List<Object?> get props => [start, end, stage];
+}
 
 /// What a score means, in four bands: poor under 60, fair from 60, good
 /// from 80, great from 90.
@@ -80,6 +100,7 @@ class Night extends Equatable {
     this.awakeMinutes,
     this.lightMinutes,
     this.deepMinutes,
+    this.remMinutes,
     this.timeline = const [],
     required this.score,
     required this.scoreVersion,
@@ -91,6 +112,7 @@ class Night extends Equatable {
     this.mood,
     this.note,
     this.reportSeen = false,
+    this.sourceName,
     required this.updatedAt,
   });
 
@@ -119,7 +141,10 @@ class Night extends Equatable {
   final int? awakeMinutes;
   final int? lightMinutes;
   final int? deepMinutes;
-  final List<StageSegment> timeline;
+
+  /// A wearable's only: the phone never sees REM.
+  final int? remMinutes;
+  final List<NightSegment> timeline;
 
   /// Its [SleepScore.partial] is the night's partial flag.
   final SleepScore score;
@@ -142,6 +167,10 @@ class Night extends Equatable {
 
   /// The report was opened once, so it no longer replays the night.
   final bool reportSeen;
+
+  /// What measured a health or merged night, as the health store names
+  /// it ("Apple Watch"); null for the phone's and manual nights.
+  final String? sourceName;
   final DateTime updatedAt;
 
   /// Whether the night shows its score: not when the app was killed during
@@ -172,6 +201,49 @@ class Night extends Equatable {
   Night withReportSeen() =>
       _copy(mood: mood, note: note, reportSeen: true, updatedAt: updatedAt);
 
+  /// This wearable night (source health) with what [kept], the night its
+  /// day held, adds to a measurement: the alarm, sounds, check-in and
+  /// report flag. Merged when [kept] heard the night, health otherwise.
+  Night keeping(Night kept, {required DateTime updatedAt}) => Night(
+    day: day,
+    start: start,
+    startOffset: startOffset,
+    end: end,
+    endOffset: endOffset,
+    source: kept.sounds == null ? NightSource.health : NightSource.merged,
+    minutesAsleep: minutesAsleep,
+    minutesAwakeAfterOnset: minutesAwakeAfterOnset,
+    latencyMinutes: latencyMinutes,
+    awakenings: awakenings,
+    efficiency: efficiency,
+    awakeMinutes: awakeMinutes,
+    lightMinutes: lightMinutes,
+    deepMinutes: deepMinutes,
+    remMinutes: remMinutes,
+    timeline: timeline,
+    score: score,
+    scoreVersion: scoreVersion,
+    alarm: kept.alarm,
+    sounds: kept.sounds,
+    mood: kept.mood ?? mood,
+    note: kept.mood == null ? note : kept.note,
+    reportSeen: kept.reportSeen || reportSeen,
+    sourceName: sourceName,
+    updatedAt: updatedAt,
+  );
+
+  /// Whether [other] holds the same measurement: its times, timeline and
+  /// source.
+  bool sameMeasurement(Night other) =>
+      start == other.start &&
+      end == other.end &&
+      sourceName == other.sourceName &&
+      timeline.length == other.timeline.length &&
+      [
+        for (var i = 0; i < timeline.length; i++)
+          timeline[i] == other.timeline[i],
+      ].every((same) => same);
+
   Night withAlarm(WakeAlarm? alarm) => _copy(
     alarm: () => alarm,
     mood: mood,
@@ -201,6 +273,7 @@ class Night extends Equatable {
     awakeMinutes: awakeMinutes,
     lightMinutes: lightMinutes,
     deepMinutes: deepMinutes,
+    remMinutes: remMinutes,
     timeline: timeline,
     score: score,
     scoreVersion: scoreVersion,
@@ -212,6 +285,7 @@ class Night extends Equatable {
     mood: mood,
     note: note,
     reportSeen: reportSeen,
+    sourceName: sourceName,
     updatedAt: updatedAt,
   );
 
@@ -231,6 +305,7 @@ class Night extends Equatable {
     awakeMinutes,
     lightMinutes,
     deepMinutes,
+    remMinutes,
     timeline,
     score,
     scoreVersion,
@@ -242,6 +317,7 @@ class Night extends Equatable {
     mood,
     note,
     reportSeen,
+    sourceName,
     updatedAt,
   ];
 }

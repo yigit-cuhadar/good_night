@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_health/forge_health.dart' show SleepVitals;
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
 import 'package:good_night/features/alarm/domain/alarm_plan.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/capture/domain/capture_entities.dart';
+import 'package:good_night/features/health/domain/health_usecases.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
@@ -49,6 +51,8 @@ class _MockMuteNightSounds extends Mock implements MuteNightSounds {}
 class _MockWatchNights extends Mock implements WatchNightsSince {}
 
 class _MockMarkReportSeen extends Mock implements MarkReportSeen {}
+
+class _MockGetNightVitals extends Mock implements GetNightVitals {}
 
 void main() {
   final day = DateTime.utc(2026, 12, 6);
@@ -911,11 +915,15 @@ void main() {
   group('NightReportCubit', () {
     late _MockWatchNights watchNights;
     late _MockMarkReportSeen markReportSeen;
+    late _MockGetNightVitals vitals;
     late StreamController<List<Night>> nights;
 
     setUp(() {
       watchNights = _MockWatchNights();
       markReportSeen = _MockMarkReportSeen();
+      vitals = _MockGetNightVitals();
+      when(() => vitals(any()))
+          .thenAnswer((_) async => const Ok(SleepVitals(lowestHeartRate: 52)));
       nights = StreamController();
       when(() => watchNights(day)).thenAnswer((_) => nights.stream);
       when(() => markReportSeen(any())).thenAnswer((_) async => const Ok(null));
@@ -925,10 +933,15 @@ void main() {
     tearDown(() => unawaited(nights.close()));
 
     final tracked = phoneNight();
+    final wearable = tracked.keeping(
+      manualNight(day),
+      updatedAt: tracked.updatedAt,
+    );
 
     blocTest<NightReportCubit, NightReportState>(
       'a manual night does not replay',
-      build: () => NightReportCubit(day, null, watchNights, markReportSeen),
+      build: () =>
+          NightReportCubit(day, null, watchNights, markReportSeen, vitals),
       act: (cubit) async {
         cubit.start();
         nights.add([night]);
@@ -941,7 +954,8 @@ void main() {
 
     blocTest<NightReportCubit, NightReportState>(
       'the first opening replays once and marks the night seen',
-      build: () => NightReportCubit(day, null, watchNights, markReportSeen),
+      build: () =>
+          NightReportCubit(day, null, watchNights, markReportSeen, vitals),
       act: (cubit) async {
         cubit.start();
         nights.add([tracked]);
@@ -971,7 +985,8 @@ void main() {
 
     blocTest<NightReportCubit, NightReportState>(
       'a seen night does not replay',
-      build: () => NightReportCubit(day, null, watchNights, markReportSeen),
+      build: () =>
+          NightReportCubit(day, null, watchNights, markReportSeen, vitals),
       act: (cubit) async {
         cubit.start();
         nights.add([tracked.withReportSeen()]);
@@ -992,6 +1007,7 @@ void main() {
         EndedNight(night, saved: false),
         watchNights,
         markReportSeen,
+        vitals,
       ),
       act: (cubit) => cubit.start(),
       expect: () => [
@@ -1005,8 +1021,56 @@ void main() {
     );
 
     blocTest<NightReportCubit, NightReportState>(
+      "a wearable's night replays with its vitals, read again when it changes",
+      build: () =>
+          NightReportCubit(day, null, watchNights, markReportSeen, vitals),
+      act: (cubit) async {
+        cubit.start();
+        nights.add([wearable]);
+        await Future<void>.delayed(Duration.zero);
+        nights.add([wearable.withReportSeen()]);
+      },
+      expect: () => [
+        NightReportState(
+          status: NightReportStatus.ready,
+          night: wearable,
+          replay: true,
+          vitals: const SleepVitals(lowestHeartRate: 52),
+        ),
+        NightReportState(
+          status: NightReportStatus.ready,
+          night: wearable.withReportSeen(),
+          replay: true,
+          vitals: const SleepVitals(lowestHeartRate: 52),
+        ),
+      ],
+      verify: (_) {
+        verify(() => vitals(day)).called(2);
+        verify(() => markReportSeen(day)).called(1);
+      },
+    );
+
+    blocTest<NightReportCubit, NightReportState>(
+      "a phone night's vitals are not read",
+      build: () =>
+          NightReportCubit(day, null, watchNights, markReportSeen, vitals),
+      act: (cubit) async {
+        cubit.start();
+        nights.add([tracked.withReportSeen()]);
+      },
+      expect: () => [
+        NightReportState(
+          status: NightReportStatus.ready,
+          night: tracked.withReportSeen(),
+        ),
+      ],
+      verify: (_) => verifyNever(() => vitals(any())),
+    );
+
+    blocTest<NightReportCubit, NightReportState>(
       'a day without its night is missing',
-      build: () => NightReportCubit(day, null, watchNights, markReportSeen),
+      build: () =>
+          NightReportCubit(day, null, watchNights, markReportSeen, vitals),
       act: (cubit) async {
         cubit.start();
         nights.add([manualNight(DateTime.utc(2026, 12, 7))]);

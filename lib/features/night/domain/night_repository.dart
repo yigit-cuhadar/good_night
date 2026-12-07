@@ -1,9 +1,11 @@
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_health/forge_health.dart' show SleepVitals;
 
 import 'night.dart';
 
-/// The device's nights. Days are UTC midnights ([Night.day]); a deleted
-/// night stays as a tombstone that no read returns.
+/// The device's nights and their vitals. Days are UTC midnights
+/// ([Night.day]); a deleted night stays as a tombstone that no read
+/// returns, and its vitals go.
 abstract interface class NightRepository {
   /// The nights of [month] (1-12), newest first.
   Stream<List<Night>> watchMonth(int year, int month);
@@ -19,6 +21,13 @@ abstract interface class NightRepository {
 
   /// Writes [night] over whatever its day holds.
   Future<Result<void>> save(Night night);
+
+  /// Writes [night] and its [vitals] over whatever its day holds, in one
+  /// transaction.
+  Future<Result<void>> saveWithVitals(Night night, SleepVitals vitals);
+
+  /// The vitals of the night of [day]; empty when it has none.
+  Future<Result<SleepVitals>> vitals(DateTime day);
 
   /// Leaves a tombstone on [day] and writes [night], in one transaction.
   Future<Result<void>> replace(DateTime day, Night night);

@@ -93,22 +93,25 @@ class ClockRange extends Equatable {
 }
 
 /// Each stage's share of the staged minutes of a period's nights, pooled
-/// over [nights] nights; the shares add up to 1.
+/// over [nights] nights; the shares add up to 1. REM comes only from a
+/// wearable's nights: the phone counts it as light.
 class StageShares extends Equatable {
   const StageShares({
     required this.awake,
     required this.light,
     required this.deep,
+    this.rem = 0,
     required this.nights,
   });
 
   final double awake;
   final double light;
   final double deep;
+  final double rem;
   final int nights;
 
   @override
-  List<Object?> get props => [awake, light, deep, nights];
+  List<Object?> get props => [awake, light, deep, rem, nights];
 }
 
 class PeriodSummary extends Equatable {
@@ -226,22 +229,26 @@ StageShares? _stageShares(List<Night> nights) {
   var awake = 0;
   var light = 0;
   var deep = 0;
+  var rem = 0;
   var staged = 0;
   for (final n in nights) {
+    final r = n.remMinutes ?? 0;
     if ((n.awakeMinutes, n.lightMinutes, n.deepMinutes)
-        case (final a?, final l?, final d?) when a + l + d > 0) {
+        case (final a?, final l?, final d?) when a + l + d + r > 0) {
       awake += a;
       light += l;
       deep += d;
+      rem += r;
       staged++;
     }
   }
   if (staged == 0) return null;
-  final total = awake + light + deep;
+  final total = awake + light + deep + rem;
   return StageShares(
     awake: awake / total,
     light: light / total,
     deep: deep / total,
+    rem: rem / total,
     nights: staged,
   );
 }

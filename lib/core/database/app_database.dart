@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../features/night/data/night_vitals_table.dart';
 import '../../features/night/data/nights_table.dart';
 import '../../features/night/domain/night.dart';
 import '../../features/sounds/data/sound_events_table.dart';
@@ -12,7 +13,7 @@ part 'app_database.g.dart';
 
 /// The device's database, the source of truth. Features add their tables
 /// here with a migration.
-@DriftDatabase(tables: [Nights, Settings, SoundEvents])
+@DriftDatabase(tables: [Nights, NightVitals, Settings, SoundEvents])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -27,7 +28,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -58,6 +59,12 @@ class AppDatabase extends _$AppDatabase {
       if (from == 4) {
         // Which clip a group of sounds plays (feature 9).
         await m.addColumn(soundEvents, soundEvents.confidence);
+      }
+      if (from < 6) {
+        // A wearable's REM, source and vitals (feature 10).
+        await m.addColumn(nights, nights.remMinutes);
+        await m.addColumn(nights, nights.sourceName);
+        await m.createTable(nightVitals);
       }
     },
   );

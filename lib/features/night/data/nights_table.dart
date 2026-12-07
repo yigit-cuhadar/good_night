@@ -24,6 +24,9 @@ class Nights extends Table {
   IntColumn get lightMinutes => integer().nullable()();
   IntColumn get deepMinutes => integer().nullable()();
 
+  /// A wearable's only.
+  IntColumn get remMinutes => integer().nullable()();
+
   /// JSON list of `{start, end, stage}`, empty for a manual night.
   TextColumn get timeline => text()();
   IntColumn get scoreTotal => integer()();
@@ -55,6 +58,9 @@ class Nights extends Table {
   IntColumn get coughs => integer().nullable()();
   IntColumn get talking => integer().nullable()();
   RealColumn get meanNoise => real().nullable()();
+
+  /// What measured a health or merged night, as the health store names it.
+  TextColumn get sourceName => text().nullable()();
 
   /// Device only: the report replayed its night once.
   BoolColumn get reportSeen => boolean().withDefault(const Constant(false))();

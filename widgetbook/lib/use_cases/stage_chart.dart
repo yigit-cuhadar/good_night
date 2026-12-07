@@ -55,3 +55,27 @@ Widget stageChartPause(BuildContext context) => frame(
     start: const TimeOfDay(hour: 23, minute: 10),
   ),
 );
+
+@widgetbook.UseCase(name: 'With REM · a watch', type: GnStageChart)
+Widget stageChartRem(BuildContext context) => frame(
+  GnStageChart(
+    segments: [
+      for (final (stage, minutes) in const [
+        (SleepStage.awake, 10),
+        (SleepStage.light, 40),
+        (SleepStage.deep, 50),
+        (SleepStage.rem, 20),
+        (SleepStage.light, 60),
+        (SleepStage.deep, 30),
+        (SleepStage.rem, 35),
+        (SleepStage.awake, 4),
+        (SleepStage.light, 70),
+        (SleepStage.rem, 45),
+        (SleepStage.light, 40),
+        (SleepStage.awake, 8),
+      ])
+        SleepSegment(stage, Duration(minutes: minutes)),
+    ],
+    start: const TimeOfDay(hour: 23, minute: 10),
+  ),
+);

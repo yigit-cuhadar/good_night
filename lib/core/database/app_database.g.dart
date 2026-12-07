@@ -155,6 +155,17 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _remMinutesMeta = const VerificationMeta(
+    'remMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> remMinutes = GeneratedColumn<int>(
+    'rem_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _timelineMeta = const VerificationMeta(
     'timeline',
   );
@@ -357,6 +368,17 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _sourceNameMeta = const VerificationMeta(
+    'sourceName',
+  );
+  @override
+  late final GeneratedColumn<String> sourceName = GeneratedColumn<String>(
+    'source_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _reportSeenMeta = const VerificationMeta(
     'reportSeen',
   );
@@ -414,6 +436,7 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     awakeMinutes,
     lightMinutes,
     deepMinutes,
+    remMinutes,
     timeline,
     scoreTotal,
     scoreParts,
@@ -432,6 +455,7 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     coughs,
     talking,
     meanNoise,
+    sourceName,
     reportSeen,
     updatedAt,
     deleted,
@@ -554,6 +578,12 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
           data['deep_minutes']!,
           _deepMinutesMeta,
         ),
+      );
+    }
+    if (data.containsKey('rem_minutes')) {
+      context.handle(
+        _remMinutesMeta,
+        remMinutes.isAcceptableOrUnknown(data['rem_minutes']!, _remMinutesMeta),
       );
     }
     if (data.containsKey('timeline')) {
@@ -698,6 +728,12 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
         meanNoise.isAcceptableOrUnknown(data['mean_noise']!, _meanNoiseMeta),
       );
     }
+    if (data.containsKey('source_name')) {
+      context.handle(
+        _sourceNameMeta,
+        sourceName.isAcceptableOrUnknown(data['source_name']!, _sourceNameMeta),
+      );
+    }
     if (data.containsKey('report_seen')) {
       context.handle(
         _reportSeenMeta,
@@ -785,6 +821,10 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
         DriftSqlType.int,
         data['${effectivePrefix}deep_minutes'],
       ),
+      remMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rem_minutes'],
+      ),
       timeline: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}timeline'],
@@ -857,6 +897,10 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
         DriftSqlType.double,
         data['${effectivePrefix}mean_noise'],
       ),
+      sourceName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_name'],
+      ),
       reportSeen: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}report_seen'],
@@ -900,6 +944,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
   final int? lightMinutes;
   final int? deepMinutes;
 
+  /// A wearable's only.
+  final int? remMinutes;
+
   /// JSON list of `{start, end, stage}`, empty for a manual night.
   final String timeline;
   final int scoreTotal;
@@ -932,6 +979,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
   final int? talking;
   final double? meanNoise;
 
+  /// What measured a health or merged night, as the health store names it.
+  final String? sourceName;
+
   /// Device only: the report replayed its night once.
   final bool reportSeen;
   final DateTime updatedAt;
@@ -951,6 +1001,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     this.awakeMinutes,
     this.lightMinutes,
     this.deepMinutes,
+    this.remMinutes,
     required this.timeline,
     required this.scoreTotal,
     required this.scoreParts,
@@ -969,6 +1020,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     this.coughs,
     this.talking,
     this.meanNoise,
+    this.sourceName,
     required this.reportSeen,
     required this.updatedAt,
     required this.deleted,
@@ -1008,6 +1060,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     if (!nullToAbsent || deepMinutes != null) {
       map['deep_minutes'] = Variable<int>(deepMinutes);
     }
+    if (!nullToAbsent || remMinutes != null) {
+      map['rem_minutes'] = Variable<int>(remMinutes);
+    }
     map['timeline'] = Variable<String>(timeline);
     map['score_total'] = Variable<int>(scoreTotal);
     map['score_parts'] = Variable<String>(scoreParts);
@@ -1046,6 +1101,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     if (!nullToAbsent || meanNoise != null) {
       map['mean_noise'] = Variable<double>(meanNoise);
     }
+    if (!nullToAbsent || sourceName != null) {
+      map['source_name'] = Variable<String>(sourceName);
+    }
     map['report_seen'] = Variable<bool>(reportSeen);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     map['deleted'] = Variable<bool>(deleted);
@@ -1082,6 +1140,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       deepMinutes: deepMinutes == null && nullToAbsent
           ? const Value.absent()
           : Value(deepMinutes),
+      remMinutes: remMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remMinutes),
       timeline: Value(timeline),
       scoreTotal: Value(scoreTotal),
       scoreParts: Value(scoreParts),
@@ -1116,6 +1177,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       meanNoise: meanNoise == null && nullToAbsent
           ? const Value.absent()
           : Value(meanNoise),
+      sourceName: sourceName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceName),
       reportSeen: Value(reportSeen),
       updatedAt: Value(updatedAt),
       deleted: Value(deleted),
@@ -1146,6 +1210,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       awakeMinutes: serializer.fromJson<int?>(json['awakeMinutes']),
       lightMinutes: serializer.fromJson<int?>(json['lightMinutes']),
       deepMinutes: serializer.fromJson<int?>(json['deepMinutes']),
+      remMinutes: serializer.fromJson<int?>(json['remMinutes']),
       timeline: serializer.fromJson<String>(json['timeline']),
       scoreTotal: serializer.fromJson<int>(json['scoreTotal']),
       scoreParts: serializer.fromJson<String>(json['scoreParts']),
@@ -1164,6 +1229,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       coughs: serializer.fromJson<int?>(json['coughs']),
       talking: serializer.fromJson<int?>(json['talking']),
       meanNoise: serializer.fromJson<double?>(json['meanNoise']),
+      sourceName: serializer.fromJson<String?>(json['sourceName']),
       reportSeen: serializer.fromJson<bool>(json['reportSeen']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deleted: serializer.fromJson<bool>(json['deleted']),
@@ -1189,6 +1255,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       'awakeMinutes': serializer.toJson<int?>(awakeMinutes),
       'lightMinutes': serializer.toJson<int?>(lightMinutes),
       'deepMinutes': serializer.toJson<int?>(deepMinutes),
+      'remMinutes': serializer.toJson<int?>(remMinutes),
       'timeline': serializer.toJson<String>(timeline),
       'scoreTotal': serializer.toJson<int>(scoreTotal),
       'scoreParts': serializer.toJson<String>(scoreParts),
@@ -1207,6 +1274,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       'coughs': serializer.toJson<int?>(coughs),
       'talking': serializer.toJson<int?>(talking),
       'meanNoise': serializer.toJson<double?>(meanNoise),
+      'sourceName': serializer.toJson<String?>(sourceName),
       'reportSeen': serializer.toJson<bool>(reportSeen),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deleted': serializer.toJson<bool>(deleted),
@@ -1228,6 +1296,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     Value<int?> awakeMinutes = const Value.absent(),
     Value<int?> lightMinutes = const Value.absent(),
     Value<int?> deepMinutes = const Value.absent(),
+    Value<int?> remMinutes = const Value.absent(),
     String? timeline,
     int? scoreTotal,
     String? scoreParts,
@@ -1246,6 +1315,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     Value<int?> coughs = const Value.absent(),
     Value<int?> talking = const Value.absent(),
     Value<double?> meanNoise = const Value.absent(),
+    Value<String?> sourceName = const Value.absent(),
     bool? reportSeen,
     DateTime? updatedAt,
     bool? deleted,
@@ -1266,6 +1336,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     awakeMinutes: awakeMinutes.present ? awakeMinutes.value : this.awakeMinutes,
     lightMinutes: lightMinutes.present ? lightMinutes.value : this.lightMinutes,
     deepMinutes: deepMinutes.present ? deepMinutes.value : this.deepMinutes,
+    remMinutes: remMinutes.present ? remMinutes.value : this.remMinutes,
     timeline: timeline ?? this.timeline,
     scoreTotal: scoreTotal ?? this.scoreTotal,
     scoreParts: scoreParts ?? this.scoreParts,
@@ -1286,6 +1357,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     coughs: coughs.present ? coughs.value : this.coughs,
     talking: talking.present ? talking.value : this.talking,
     meanNoise: meanNoise.present ? meanNoise.value : this.meanNoise,
+    sourceName: sourceName.present ? sourceName.value : this.sourceName,
     reportSeen: reportSeen ?? this.reportSeen,
     updatedAt: updatedAt ?? this.updatedAt,
     deleted: deleted ?? this.deleted,
@@ -1322,6 +1394,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       deepMinutes: data.deepMinutes.present
           ? data.deepMinutes.value
           : this.deepMinutes,
+      remMinutes: data.remMinutes.present
+          ? data.remMinutes.value
+          : this.remMinutes,
       timeline: data.timeline.present ? data.timeline.value : this.timeline,
       scoreTotal: data.scoreTotal.present
           ? data.scoreTotal.value
@@ -1356,6 +1431,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       coughs: data.coughs.present ? data.coughs.value : this.coughs,
       talking: data.talking.present ? data.talking.value : this.talking,
       meanNoise: data.meanNoise.present ? data.meanNoise.value : this.meanNoise,
+      sourceName: data.sourceName.present
+          ? data.sourceName.value
+          : this.sourceName,
       reportSeen: data.reportSeen.present
           ? data.reportSeen.value
           : this.reportSeen,
@@ -1381,6 +1459,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           ..write('awakeMinutes: $awakeMinutes, ')
           ..write('lightMinutes: $lightMinutes, ')
           ..write('deepMinutes: $deepMinutes, ')
+          ..write('remMinutes: $remMinutes, ')
           ..write('timeline: $timeline, ')
           ..write('scoreTotal: $scoreTotal, ')
           ..write('scoreParts: $scoreParts, ')
@@ -1399,6 +1478,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           ..write('coughs: $coughs, ')
           ..write('talking: $talking, ')
           ..write('meanNoise: $meanNoise, ')
+          ..write('sourceName: $sourceName, ')
           ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted')
@@ -1422,6 +1502,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     awakeMinutes,
     lightMinutes,
     deepMinutes,
+    remMinutes,
     timeline,
     scoreTotal,
     scoreParts,
@@ -1440,6 +1521,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     coughs,
     talking,
     meanNoise,
+    sourceName,
     reportSeen,
     updatedAt,
     deleted,
@@ -1462,6 +1544,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           other.awakeMinutes == this.awakeMinutes &&
           other.lightMinutes == this.lightMinutes &&
           other.deepMinutes == this.deepMinutes &&
+          other.remMinutes == this.remMinutes &&
           other.timeline == this.timeline &&
           other.scoreTotal == this.scoreTotal &&
           other.scoreParts == this.scoreParts &&
@@ -1480,6 +1563,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           other.coughs == this.coughs &&
           other.talking == this.talking &&
           other.meanNoise == this.meanNoise &&
+          other.sourceName == this.sourceName &&
           other.reportSeen == this.reportSeen &&
           other.updatedAt == this.updatedAt &&
           other.deleted == this.deleted);
@@ -1500,6 +1584,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
   final Value<int?> awakeMinutes;
   final Value<int?> lightMinutes;
   final Value<int?> deepMinutes;
+  final Value<int?> remMinutes;
   final Value<String> timeline;
   final Value<int> scoreTotal;
   final Value<String> scoreParts;
@@ -1518,6 +1603,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
   final Value<int?> coughs;
   final Value<int?> talking;
   final Value<double?> meanNoise;
+  final Value<String?> sourceName;
   final Value<bool> reportSeen;
   final Value<DateTime> updatedAt;
   final Value<bool> deleted;
@@ -1537,6 +1623,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     this.awakeMinutes = const Value.absent(),
     this.lightMinutes = const Value.absent(),
     this.deepMinutes = const Value.absent(),
+    this.remMinutes = const Value.absent(),
     this.timeline = const Value.absent(),
     this.scoreTotal = const Value.absent(),
     this.scoreParts = const Value.absent(),
@@ -1555,6 +1642,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     this.coughs = const Value.absent(),
     this.talking = const Value.absent(),
     this.meanNoise = const Value.absent(),
+    this.sourceName = const Value.absent(),
     this.reportSeen = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deleted = const Value.absent(),
@@ -1575,6 +1663,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     this.awakeMinutes = const Value.absent(),
     this.lightMinutes = const Value.absent(),
     this.deepMinutes = const Value.absent(),
+    this.remMinutes = const Value.absent(),
     required String timeline,
     required int scoreTotal,
     required String scoreParts,
@@ -1593,6 +1682,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     this.coughs = const Value.absent(),
     this.talking = const Value.absent(),
     this.meanNoise = const Value.absent(),
+    this.sourceName = const Value.absent(),
     this.reportSeen = const Value.absent(),
     required DateTime updatedAt,
     this.deleted = const Value.absent(),
@@ -1628,6 +1718,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Expression<int>? awakeMinutes,
     Expression<int>? lightMinutes,
     Expression<int>? deepMinutes,
+    Expression<int>? remMinutes,
     Expression<String>? timeline,
     Expression<int>? scoreTotal,
     Expression<String>? scoreParts,
@@ -1646,6 +1737,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Expression<int>? coughs,
     Expression<int>? talking,
     Expression<double>? meanNoise,
+    Expression<String>? sourceName,
     Expression<bool>? reportSeen,
     Expression<DateTime>? updatedAt,
     Expression<bool>? deleted,
@@ -1667,6 +1759,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       if (awakeMinutes != null) 'awake_minutes': awakeMinutes,
       if (lightMinutes != null) 'light_minutes': lightMinutes,
       if (deepMinutes != null) 'deep_minutes': deepMinutes,
+      if (remMinutes != null) 'rem_minutes': remMinutes,
       if (timeline != null) 'timeline': timeline,
       if (scoreTotal != null) 'score_total': scoreTotal,
       if (scoreParts != null) 'score_parts': scoreParts,
@@ -1685,6 +1778,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       if (coughs != null) 'coughs': coughs,
       if (talking != null) 'talking': talking,
       if (meanNoise != null) 'mean_noise': meanNoise,
+      if (sourceName != null) 'source_name': sourceName,
       if (reportSeen != null) 'report_seen': reportSeen,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deleted != null) 'deleted': deleted,
@@ -1707,6 +1801,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Value<int?>? awakeMinutes,
     Value<int?>? lightMinutes,
     Value<int?>? deepMinutes,
+    Value<int?>? remMinutes,
     Value<String>? timeline,
     Value<int>? scoreTotal,
     Value<String>? scoreParts,
@@ -1725,6 +1820,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Value<int?>? coughs,
     Value<int?>? talking,
     Value<double?>? meanNoise,
+    Value<String?>? sourceName,
     Value<bool>? reportSeen,
     Value<DateTime>? updatedAt,
     Value<bool>? deleted,
@@ -1746,6 +1842,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       awakeMinutes: awakeMinutes ?? this.awakeMinutes,
       lightMinutes: lightMinutes ?? this.lightMinutes,
       deepMinutes: deepMinutes ?? this.deepMinutes,
+      remMinutes: remMinutes ?? this.remMinutes,
       timeline: timeline ?? this.timeline,
       scoreTotal: scoreTotal ?? this.scoreTotal,
       scoreParts: scoreParts ?? this.scoreParts,
@@ -1764,6 +1861,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       coughs: coughs ?? this.coughs,
       talking: talking ?? this.talking,
       meanNoise: meanNoise ?? this.meanNoise,
+      sourceName: sourceName ?? this.sourceName,
       reportSeen: reportSeen ?? this.reportSeen,
       updatedAt: updatedAt ?? this.updatedAt,
       deleted: deleted ?? this.deleted,
@@ -1820,6 +1918,9 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     if (deepMinutes.present) {
       map['deep_minutes'] = Variable<int>(deepMinutes.value);
     }
+    if (remMinutes.present) {
+      map['rem_minutes'] = Variable<int>(remMinutes.value);
+    }
     if (timeline.present) {
       map['timeline'] = Variable<String>(timeline.value);
     }
@@ -1874,6 +1975,9 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     if (meanNoise.present) {
       map['mean_noise'] = Variable<double>(meanNoise.value);
     }
+    if (sourceName.present) {
+      map['source_name'] = Variable<String>(sourceName.value);
+    }
     if (reportSeen.present) {
       map['report_seen'] = Variable<bool>(reportSeen.value);
     }
@@ -1906,6 +2010,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
           ..write('awakeMinutes: $awakeMinutes, ')
           ..write('lightMinutes: $lightMinutes, ')
           ..write('deepMinutes: $deepMinutes, ')
+          ..write('remMinutes: $remMinutes, ')
           ..write('timeline: $timeline, ')
           ..write('scoreTotal: $scoreTotal, ')
           ..write('scoreParts: $scoreParts, ')
@@ -1924,9 +2029,568 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
           ..write('coughs: $coughs, ')
           ..write('talking: $talking, ')
           ..write('meanNoise: $meanNoise, ')
+          ..write('sourceName: $sourceName, ')
           ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $NightVitalsTable extends NightVitals
+    with TableInfo<$NightVitalsTable, NightVitalsRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NightVitalsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lowestHeartRateMeta = const VerificationMeta(
+    'lowestHeartRate',
+  );
+  @override
+  late final GeneratedColumn<int> lowestHeartRate = GeneratedColumn<int>(
+    'lowest_heart_rate',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _averageHeartRateMeta = const VerificationMeta(
+    'averageHeartRate',
+  );
+  @override
+  late final GeneratedColumn<int> averageHeartRate = GeneratedColumn<int>(
+    'average_heart_rate',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hrvSdnnMeta = const VerificationMeta(
+    'hrvSdnn',
+  );
+  @override
+  late final GeneratedColumn<double> hrvSdnn = GeneratedColumn<double>(
+    'hrv_sdnn',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hrvRmssdMeta = const VerificationMeta(
+    'hrvRmssd',
+  );
+  @override
+  late final GeneratedColumn<double> hrvRmssd = GeneratedColumn<double>(
+    'hrv_rmssd',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _respiratoryRateMeta = const VerificationMeta(
+    'respiratoryRate',
+  );
+  @override
+  late final GeneratedColumn<double> respiratoryRate = GeneratedColumn<double>(
+    'respiratory_rate',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _oxygenSaturationMeta = const VerificationMeta(
+    'oxygenSaturation',
+  );
+  @override
+  late final GeneratedColumn<double> oxygenSaturation = GeneratedColumn<double>(
+    'oxygen_saturation',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _wristTemperatureMeta = const VerificationMeta(
+    'wristTemperature',
+  );
+  @override
+  late final GeneratedColumn<double> wristTemperature = GeneratedColumn<double>(
+    'wrist_temperature',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    day,
+    lowestHeartRate,
+    averageHeartRate,
+    hrvSdnn,
+    hrvRmssd,
+    respiratoryRate,
+    oxygenSaturation,
+    wristTemperature,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'night_vitals';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NightVitalsRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('lowest_heart_rate')) {
+      context.handle(
+        _lowestHeartRateMeta,
+        lowestHeartRate.isAcceptableOrUnknown(
+          data['lowest_heart_rate']!,
+          _lowestHeartRateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('average_heart_rate')) {
+      context.handle(
+        _averageHeartRateMeta,
+        averageHeartRate.isAcceptableOrUnknown(
+          data['average_heart_rate']!,
+          _averageHeartRateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('hrv_sdnn')) {
+      context.handle(
+        _hrvSdnnMeta,
+        hrvSdnn.isAcceptableOrUnknown(data['hrv_sdnn']!, _hrvSdnnMeta),
+      );
+    }
+    if (data.containsKey('hrv_rmssd')) {
+      context.handle(
+        _hrvRmssdMeta,
+        hrvRmssd.isAcceptableOrUnknown(data['hrv_rmssd']!, _hrvRmssdMeta),
+      );
+    }
+    if (data.containsKey('respiratory_rate')) {
+      context.handle(
+        _respiratoryRateMeta,
+        respiratoryRate.isAcceptableOrUnknown(
+          data['respiratory_rate']!,
+          _respiratoryRateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('oxygen_saturation')) {
+      context.handle(
+        _oxygenSaturationMeta,
+        oxygenSaturation.isAcceptableOrUnknown(
+          data['oxygen_saturation']!,
+          _oxygenSaturationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('wrist_temperature')) {
+      context.handle(
+        _wristTemperatureMeta,
+        wristTemperature.isAcceptableOrUnknown(
+          data['wrist_temperature']!,
+          _wristTemperatureMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {day};
+  @override
+  NightVitalsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NightVitalsRow(
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day'],
+      )!,
+      lowestHeartRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}lowest_heart_rate'],
+      ),
+      averageHeartRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}average_heart_rate'],
+      ),
+      hrvSdnn: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}hrv_sdnn'],
+      ),
+      hrvRmssd: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}hrv_rmssd'],
+      ),
+      respiratoryRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}respiratory_rate'],
+      ),
+      oxygenSaturation: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}oxygen_saturation'],
+      ),
+      wristTemperature: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}wrist_temperature'],
+      ),
+    );
+  }
+
+  @override
+  $NightVitalsTable createAlias(String alias) {
+    return $NightVitalsTable(attachedDatabase, alias);
+  }
+}
+
+class NightVitalsRow extends DataClass implements Insertable<NightVitalsRow> {
+  /// `yyyy-mm-dd`, the night's day.
+  final String day;
+  final int? lowestHeartRate;
+  final int? averageHeartRate;
+  final double? hrvSdnn;
+  final double? hrvRmssd;
+  final double? respiratoryRate;
+  final double? oxygenSaturation;
+  final double? wristTemperature;
+  const NightVitalsRow({
+    required this.day,
+    this.lowestHeartRate,
+    this.averageHeartRate,
+    this.hrvSdnn,
+    this.hrvRmssd,
+    this.respiratoryRate,
+    this.oxygenSaturation,
+    this.wristTemperature,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    if (!nullToAbsent || lowestHeartRate != null) {
+      map['lowest_heart_rate'] = Variable<int>(lowestHeartRate);
+    }
+    if (!nullToAbsent || averageHeartRate != null) {
+      map['average_heart_rate'] = Variable<int>(averageHeartRate);
+    }
+    if (!nullToAbsent || hrvSdnn != null) {
+      map['hrv_sdnn'] = Variable<double>(hrvSdnn);
+    }
+    if (!nullToAbsent || hrvRmssd != null) {
+      map['hrv_rmssd'] = Variable<double>(hrvRmssd);
+    }
+    if (!nullToAbsent || respiratoryRate != null) {
+      map['respiratory_rate'] = Variable<double>(respiratoryRate);
+    }
+    if (!nullToAbsent || oxygenSaturation != null) {
+      map['oxygen_saturation'] = Variable<double>(oxygenSaturation);
+    }
+    if (!nullToAbsent || wristTemperature != null) {
+      map['wrist_temperature'] = Variable<double>(wristTemperature);
+    }
+    return map;
+  }
+
+  NightVitalsCompanion toCompanion(bool nullToAbsent) {
+    return NightVitalsCompanion(
+      day: Value(day),
+      lowestHeartRate: lowestHeartRate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lowestHeartRate),
+      averageHeartRate: averageHeartRate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(averageHeartRate),
+      hrvSdnn: hrvSdnn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hrvSdnn),
+      hrvRmssd: hrvRmssd == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hrvRmssd),
+      respiratoryRate: respiratoryRate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(respiratoryRate),
+      oxygenSaturation: oxygenSaturation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(oxygenSaturation),
+      wristTemperature: wristTemperature == null && nullToAbsent
+          ? const Value.absent()
+          : Value(wristTemperature),
+    );
+  }
+
+  factory NightVitalsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NightVitalsRow(
+      day: serializer.fromJson<String>(json['day']),
+      lowestHeartRate: serializer.fromJson<int?>(json['lowestHeartRate']),
+      averageHeartRate: serializer.fromJson<int?>(json['averageHeartRate']),
+      hrvSdnn: serializer.fromJson<double?>(json['hrvSdnn']),
+      hrvRmssd: serializer.fromJson<double?>(json['hrvRmssd']),
+      respiratoryRate: serializer.fromJson<double?>(json['respiratoryRate']),
+      oxygenSaturation: serializer.fromJson<double?>(json['oxygenSaturation']),
+      wristTemperature: serializer.fromJson<double?>(json['wristTemperature']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'lowestHeartRate': serializer.toJson<int?>(lowestHeartRate),
+      'averageHeartRate': serializer.toJson<int?>(averageHeartRate),
+      'hrvSdnn': serializer.toJson<double?>(hrvSdnn),
+      'hrvRmssd': serializer.toJson<double?>(hrvRmssd),
+      'respiratoryRate': serializer.toJson<double?>(respiratoryRate),
+      'oxygenSaturation': serializer.toJson<double?>(oxygenSaturation),
+      'wristTemperature': serializer.toJson<double?>(wristTemperature),
+    };
+  }
+
+  NightVitalsRow copyWith({
+    String? day,
+    Value<int?> lowestHeartRate = const Value.absent(),
+    Value<int?> averageHeartRate = const Value.absent(),
+    Value<double?> hrvSdnn = const Value.absent(),
+    Value<double?> hrvRmssd = const Value.absent(),
+    Value<double?> respiratoryRate = const Value.absent(),
+    Value<double?> oxygenSaturation = const Value.absent(),
+    Value<double?> wristTemperature = const Value.absent(),
+  }) => NightVitalsRow(
+    day: day ?? this.day,
+    lowestHeartRate: lowestHeartRate.present
+        ? lowestHeartRate.value
+        : this.lowestHeartRate,
+    averageHeartRate: averageHeartRate.present
+        ? averageHeartRate.value
+        : this.averageHeartRate,
+    hrvSdnn: hrvSdnn.present ? hrvSdnn.value : this.hrvSdnn,
+    hrvRmssd: hrvRmssd.present ? hrvRmssd.value : this.hrvRmssd,
+    respiratoryRate: respiratoryRate.present
+        ? respiratoryRate.value
+        : this.respiratoryRate,
+    oxygenSaturation: oxygenSaturation.present
+        ? oxygenSaturation.value
+        : this.oxygenSaturation,
+    wristTemperature: wristTemperature.present
+        ? wristTemperature.value
+        : this.wristTemperature,
+  );
+  NightVitalsRow copyWithCompanion(NightVitalsCompanion data) {
+    return NightVitalsRow(
+      day: data.day.present ? data.day.value : this.day,
+      lowestHeartRate: data.lowestHeartRate.present
+          ? data.lowestHeartRate.value
+          : this.lowestHeartRate,
+      averageHeartRate: data.averageHeartRate.present
+          ? data.averageHeartRate.value
+          : this.averageHeartRate,
+      hrvSdnn: data.hrvSdnn.present ? data.hrvSdnn.value : this.hrvSdnn,
+      hrvRmssd: data.hrvRmssd.present ? data.hrvRmssd.value : this.hrvRmssd,
+      respiratoryRate: data.respiratoryRate.present
+          ? data.respiratoryRate.value
+          : this.respiratoryRate,
+      oxygenSaturation: data.oxygenSaturation.present
+          ? data.oxygenSaturation.value
+          : this.oxygenSaturation,
+      wristTemperature: data.wristTemperature.present
+          ? data.wristTemperature.value
+          : this.wristTemperature,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NightVitalsRow(')
+          ..write('day: $day, ')
+          ..write('lowestHeartRate: $lowestHeartRate, ')
+          ..write('averageHeartRate: $averageHeartRate, ')
+          ..write('hrvSdnn: $hrvSdnn, ')
+          ..write('hrvRmssd: $hrvRmssd, ')
+          ..write('respiratoryRate: $respiratoryRate, ')
+          ..write('oxygenSaturation: $oxygenSaturation, ')
+          ..write('wristTemperature: $wristTemperature')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    day,
+    lowestHeartRate,
+    averageHeartRate,
+    hrvSdnn,
+    hrvRmssd,
+    respiratoryRate,
+    oxygenSaturation,
+    wristTemperature,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NightVitalsRow &&
+          other.day == this.day &&
+          other.lowestHeartRate == this.lowestHeartRate &&
+          other.averageHeartRate == this.averageHeartRate &&
+          other.hrvSdnn == this.hrvSdnn &&
+          other.hrvRmssd == this.hrvRmssd &&
+          other.respiratoryRate == this.respiratoryRate &&
+          other.oxygenSaturation == this.oxygenSaturation &&
+          other.wristTemperature == this.wristTemperature);
+}
+
+class NightVitalsCompanion extends UpdateCompanion<NightVitalsRow> {
+  final Value<String> day;
+  final Value<int?> lowestHeartRate;
+  final Value<int?> averageHeartRate;
+  final Value<double?> hrvSdnn;
+  final Value<double?> hrvRmssd;
+  final Value<double?> respiratoryRate;
+  final Value<double?> oxygenSaturation;
+  final Value<double?> wristTemperature;
+  final Value<int> rowid;
+  const NightVitalsCompanion({
+    this.day = const Value.absent(),
+    this.lowestHeartRate = const Value.absent(),
+    this.averageHeartRate = const Value.absent(),
+    this.hrvSdnn = const Value.absent(),
+    this.hrvRmssd = const Value.absent(),
+    this.respiratoryRate = const Value.absent(),
+    this.oxygenSaturation = const Value.absent(),
+    this.wristTemperature = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  NightVitalsCompanion.insert({
+    required String day,
+    this.lowestHeartRate = const Value.absent(),
+    this.averageHeartRate = const Value.absent(),
+    this.hrvSdnn = const Value.absent(),
+    this.hrvRmssd = const Value.absent(),
+    this.respiratoryRate = const Value.absent(),
+    this.oxygenSaturation = const Value.absent(),
+    this.wristTemperature = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : day = Value(day);
+  static Insertable<NightVitalsRow> custom({
+    Expression<String>? day,
+    Expression<int>? lowestHeartRate,
+    Expression<int>? averageHeartRate,
+    Expression<double>? hrvSdnn,
+    Expression<double>? hrvRmssd,
+    Expression<double>? respiratoryRate,
+    Expression<double>? oxygenSaturation,
+    Expression<double>? wristTemperature,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (lowestHeartRate != null) 'lowest_heart_rate': lowestHeartRate,
+      if (averageHeartRate != null) 'average_heart_rate': averageHeartRate,
+      if (hrvSdnn != null) 'hrv_sdnn': hrvSdnn,
+      if (hrvRmssd != null) 'hrv_rmssd': hrvRmssd,
+      if (respiratoryRate != null) 'respiratory_rate': respiratoryRate,
+      if (oxygenSaturation != null) 'oxygen_saturation': oxygenSaturation,
+      if (wristTemperature != null) 'wrist_temperature': wristTemperature,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  NightVitalsCompanion copyWith({
+    Value<String>? day,
+    Value<int?>? lowestHeartRate,
+    Value<int?>? averageHeartRate,
+    Value<double?>? hrvSdnn,
+    Value<double?>? hrvRmssd,
+    Value<double?>? respiratoryRate,
+    Value<double?>? oxygenSaturation,
+    Value<double?>? wristTemperature,
+    Value<int>? rowid,
+  }) {
+    return NightVitalsCompanion(
+      day: day ?? this.day,
+      lowestHeartRate: lowestHeartRate ?? this.lowestHeartRate,
+      averageHeartRate: averageHeartRate ?? this.averageHeartRate,
+      hrvSdnn: hrvSdnn ?? this.hrvSdnn,
+      hrvRmssd: hrvRmssd ?? this.hrvRmssd,
+      respiratoryRate: respiratoryRate ?? this.respiratoryRate,
+      oxygenSaturation: oxygenSaturation ?? this.oxygenSaturation,
+      wristTemperature: wristTemperature ?? this.wristTemperature,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (lowestHeartRate.present) {
+      map['lowest_heart_rate'] = Variable<int>(lowestHeartRate.value);
+    }
+    if (averageHeartRate.present) {
+      map['average_heart_rate'] = Variable<int>(averageHeartRate.value);
+    }
+    if (hrvSdnn.present) {
+      map['hrv_sdnn'] = Variable<double>(hrvSdnn.value);
+    }
+    if (hrvRmssd.present) {
+      map['hrv_rmssd'] = Variable<double>(hrvRmssd.value);
+    }
+    if (respiratoryRate.present) {
+      map['respiratory_rate'] = Variable<double>(respiratoryRate.value);
+    }
+    if (oxygenSaturation.present) {
+      map['oxygen_saturation'] = Variable<double>(oxygenSaturation.value);
+    }
+    if (wristTemperature.present) {
+      map['wrist_temperature'] = Variable<double>(wristTemperature.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NightVitalsCompanion(')
+          ..write('day: $day, ')
+          ..write('lowestHeartRate: $lowestHeartRate, ')
+          ..write('averageHeartRate: $averageHeartRate, ')
+          ..write('hrvSdnn: $hrvSdnn, ')
+          ..write('hrvRmssd: $hrvRmssd, ')
+          ..write('respiratoryRate: $respiratoryRate, ')
+          ..write('oxygenSaturation: $oxygenSaturation, ')
+          ..write('wristTemperature: $wristTemperature, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2763,6 +3427,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $NightsTable nights = $NightsTable(this);
+  late final $NightVitalsTable nightVitals = $NightVitalsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   late final $SoundEventsTable soundEvents = $SoundEventsTable(this);
   @override
@@ -2771,6 +3436,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     nights,
+    nightVitals,
     settings,
     soundEvents,
   ];
@@ -2794,6 +3460,7 @@ typedef $$NightsTableCreateCompanionBuilder = NightsCompanion Function({
   Value<int?> awakeMinutes,
   Value<int?> lightMinutes,
   Value<int?> deepMinutes,
+  Value<int?> remMinutes,
   required String timeline,
   required int scoreTotal,
   required String scoreParts,
@@ -2812,6 +3479,7 @@ typedef $$NightsTableCreateCompanionBuilder = NightsCompanion Function({
   Value<int?> coughs,
   Value<int?> talking,
   Value<double?> meanNoise,
+  Value<String?> sourceName,
   Value<bool> reportSeen,
   required DateTime updatedAt,
   Value<bool> deleted,
@@ -2832,6 +3500,7 @@ typedef $$NightsTableUpdateCompanionBuilder = NightsCompanion Function({
   Value<int?> awakeMinutes,
   Value<int?> lightMinutes,
   Value<int?> deepMinutes,
+  Value<int?> remMinutes,
   Value<String> timeline,
   Value<int> scoreTotal,
   Value<String> scoreParts,
@@ -2850,6 +3519,7 @@ typedef $$NightsTableUpdateCompanionBuilder = NightsCompanion Function({
   Value<int?> coughs,
   Value<int?> talking,
   Value<double?> meanNoise,
+  Value<String?> sourceName,
   Value<bool> reportSeen,
   Value<DateTime> updatedAt,
   Value<bool> deleted,
@@ -2933,6 +3603,11 @@ class $$NightsTableFilterComposer
 
   ColumnFilters<int> get deepMinutes => $composableBuilder(
     column: $table.deepMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remMinutes => $composableBuilder(
+    column: $table.remMinutes,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3023,6 +3698,11 @@ class $$NightsTableFilterComposer
 
   ColumnFilters<double> get meanNoise => $composableBuilder(
     column: $table.meanNoise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3121,6 +3801,11 @@ class $$NightsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get remMinutes => $composableBuilder(
+    column: $table.remMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get timeline => $composableBuilder(
     column: $table.timeline,
     builder: (column) => ColumnOrderings(column),
@@ -3211,6 +3896,11 @@ class $$NightsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get reportSeen => $composableBuilder(
     column: $table.reportSeen,
     builder: (column) => ColumnOrderings(column),
@@ -3294,6 +3984,11 @@ class $$NightsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get remMinutes => $composableBuilder(
+    column: $table.remMinutes,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get timeline =>
       $composableBuilder(column: $table.timeline, builder: (column) => column);
 
@@ -3364,6 +4059,11 @@ class $$NightsTableAnnotationComposer
   GeneratedColumn<double> get meanNoise =>
       $composableBuilder(column: $table.meanNoise, builder: (column) => column);
 
+  GeneratedColumn<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get reportSeen => $composableBuilder(
     column: $table.reportSeen,
     builder: (column) => column,
@@ -3418,6 +4118,7 @@ class $$NightsTableTableManager
                 Value<int?> awakeMinutes = const Value.absent(),
                 Value<int?> lightMinutes = const Value.absent(),
                 Value<int?> deepMinutes = const Value.absent(),
+                Value<int?> remMinutes = const Value.absent(),
                 Value<String> timeline = const Value.absent(),
                 Value<int> scoreTotal = const Value.absent(),
                 Value<String> scoreParts = const Value.absent(),
@@ -3436,6 +4137,7 @@ class $$NightsTableTableManager
                 Value<int?> coughs = const Value.absent(),
                 Value<int?> talking = const Value.absent(),
                 Value<double?> meanNoise = const Value.absent(),
+                Value<String?> sourceName = const Value.absent(),
                 Value<bool> reportSeen = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
@@ -3455,6 +4157,7 @@ class $$NightsTableTableManager
                 awakeMinutes: awakeMinutes,
                 lightMinutes: lightMinutes,
                 deepMinutes: deepMinutes,
+                remMinutes: remMinutes,
                 timeline: timeline,
                 scoreTotal: scoreTotal,
                 scoreParts: scoreParts,
@@ -3473,6 +4176,7 @@ class $$NightsTableTableManager
                 coughs: coughs,
                 talking: talking,
                 meanNoise: meanNoise,
+                sourceName: sourceName,
                 reportSeen: reportSeen,
                 updatedAt: updatedAt,
                 deleted: deleted,
@@ -3494,6 +4198,7 @@ class $$NightsTableTableManager
                 Value<int?> awakeMinutes = const Value.absent(),
                 Value<int?> lightMinutes = const Value.absent(),
                 Value<int?> deepMinutes = const Value.absent(),
+                Value<int?> remMinutes = const Value.absent(),
                 required String timeline,
                 required int scoreTotal,
                 required String scoreParts,
@@ -3512,6 +4217,7 @@ class $$NightsTableTableManager
                 Value<int?> coughs = const Value.absent(),
                 Value<int?> talking = const Value.absent(),
                 Value<double?> meanNoise = const Value.absent(),
+                Value<String?> sourceName = const Value.absent(),
                 Value<bool> reportSeen = const Value.absent(),
                 required DateTime updatedAt,
                 Value<bool> deleted = const Value.absent(),
@@ -3531,6 +4237,7 @@ class $$NightsTableTableManager
                 awakeMinutes: awakeMinutes,
                 lightMinutes: lightMinutes,
                 deepMinutes: deepMinutes,
+                remMinutes: remMinutes,
                 timeline: timeline,
                 scoreTotal: scoreTotal,
                 scoreParts: scoreParts,
@@ -3549,6 +4256,7 @@ class $$NightsTableTableManager
                 coughs: coughs,
                 talking: talking,
                 meanNoise: meanNoise,
+                sourceName: sourceName,
                 reportSeen: reportSeen,
                 updatedAt: updatedAt,
                 deleted: deleted,
@@ -3583,6 +4291,282 @@ typedef $$NightsTableProcessedTableManager =
       $$NightsTableUpdateCompanionBuilder,
       (NightRow, BaseReferences<_$AppDatabase, $NightsTable, NightRow>),
       NightRow,
+      PrefetchHooks Function()
+    >;
+typedef $$NightVitalsTableCreateCompanionBuilder =
+    NightVitalsCompanion Function({
+      required String day,
+      Value<int?> lowestHeartRate,
+      Value<int?> averageHeartRate,
+      Value<double?> hrvSdnn,
+      Value<double?> hrvRmssd,
+      Value<double?> respiratoryRate,
+      Value<double?> oxygenSaturation,
+      Value<double?> wristTemperature,
+      Value<int> rowid,
+    });
+typedef $$NightVitalsTableUpdateCompanionBuilder =
+    NightVitalsCompanion Function({
+      Value<String> day,
+      Value<int?> lowestHeartRate,
+      Value<int?> averageHeartRate,
+      Value<double?> hrvSdnn,
+      Value<double?> hrvRmssd,
+      Value<double?> respiratoryRate,
+      Value<double?> oxygenSaturation,
+      Value<double?> wristTemperature,
+      Value<int> rowid,
+    });
+
+class $$NightVitalsTableFilterComposer
+    extends Composer<_$AppDatabase, $NightVitalsTable> {
+  $$NightVitalsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lowestHeartRate => $composableBuilder(
+    column: $table.lowestHeartRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get averageHeartRate => $composableBuilder(
+    column: $table.averageHeartRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get hrvSdnn => $composableBuilder(
+    column: $table.hrvSdnn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get hrvRmssd => $composableBuilder(
+    column: $table.hrvRmssd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get respiratoryRate => $composableBuilder(
+    column: $table.respiratoryRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get oxygenSaturation => $composableBuilder(
+    column: $table.oxygenSaturation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get wristTemperature => $composableBuilder(
+    column: $table.wristTemperature,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$NightVitalsTableOrderingComposer
+    extends Composer<_$AppDatabase, $NightVitalsTable> {
+  $$NightVitalsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lowestHeartRate => $composableBuilder(
+    column: $table.lowestHeartRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get averageHeartRate => $composableBuilder(
+    column: $table.averageHeartRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get hrvSdnn => $composableBuilder(
+    column: $table.hrvSdnn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get hrvRmssd => $composableBuilder(
+    column: $table.hrvRmssd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get respiratoryRate => $composableBuilder(
+    column: $table.respiratoryRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get oxygenSaturation => $composableBuilder(
+    column: $table.oxygenSaturation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get wristTemperature => $composableBuilder(
+    column: $table.wristTemperature,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$NightVitalsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NightVitalsTable> {
+  $$NightVitalsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get lowestHeartRate => $composableBuilder(
+    column: $table.lowestHeartRate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get averageHeartRate => $composableBuilder(
+    column: $table.averageHeartRate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get hrvSdnn =>
+      $composableBuilder(column: $table.hrvSdnn, builder: (column) => column);
+
+  GeneratedColumn<double> get hrvRmssd =>
+      $composableBuilder(column: $table.hrvRmssd, builder: (column) => column);
+
+  GeneratedColumn<double> get respiratoryRate => $composableBuilder(
+    column: $table.respiratoryRate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get oxygenSaturation => $composableBuilder(
+    column: $table.oxygenSaturation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get wristTemperature => $composableBuilder(
+    column: $table.wristTemperature,
+    builder: (column) => column,
+  );
+}
+
+class $$NightVitalsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $NightVitalsTable,
+          NightVitalsRow,
+          $$NightVitalsTableFilterComposer,
+          $$NightVitalsTableOrderingComposer,
+          $$NightVitalsTableAnnotationComposer,
+          $$NightVitalsTableCreateCompanionBuilder,
+          $$NightVitalsTableUpdateCompanionBuilder,
+          (
+            NightVitalsRow,
+            BaseReferences<_$AppDatabase, $NightVitalsTable, NightVitalsRow>,
+          ),
+          NightVitalsRow,
+          PrefetchHooks Function()
+        > {
+  $$NightVitalsTableTableManager(_$AppDatabase db, $NightVitalsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NightVitalsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$NightVitalsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$NightVitalsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<int?> lowestHeartRate = const Value.absent(),
+                Value<int?> averageHeartRate = const Value.absent(),
+                Value<double?> hrvSdnn = const Value.absent(),
+                Value<double?> hrvRmssd = const Value.absent(),
+                Value<double?> respiratoryRate = const Value.absent(),
+                Value<double?> oxygenSaturation = const Value.absent(),
+                Value<double?> wristTemperature = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NightVitalsCompanion(
+                day: day,
+                lowestHeartRate: lowestHeartRate,
+                averageHeartRate: averageHeartRate,
+                hrvSdnn: hrvSdnn,
+                hrvRmssd: hrvRmssd,
+                respiratoryRate: respiratoryRate,
+                oxygenSaturation: oxygenSaturation,
+                wristTemperature: wristTemperature,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String day,
+                Value<int?> lowestHeartRate = const Value.absent(),
+                Value<int?> averageHeartRate = const Value.absent(),
+                Value<double?> hrvSdnn = const Value.absent(),
+                Value<double?> hrvRmssd = const Value.absent(),
+                Value<double?> respiratoryRate = const Value.absent(),
+                Value<double?> oxygenSaturation = const Value.absent(),
+                Value<double?> wristTemperature = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NightVitalsCompanion.insert(
+                day: day,
+                lowestHeartRate: lowestHeartRate,
+                averageHeartRate: averageHeartRate,
+                hrvSdnn: hrvSdnn,
+                hrvRmssd: hrvRmssd,
+                respiratoryRate: respiratoryRate,
+                oxygenSaturation: oxygenSaturation,
+                wristTemperature: wristTemperature,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$NightVitalsTable, NightVitalsRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $NightVitalsTable,
+                    NightVitalsRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$NightVitalsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $NightVitalsTable,
+      NightVitalsRow,
+      $$NightVitalsTableFilterComposer,
+      $$NightVitalsTableOrderingComposer,
+      $$NightVitalsTableAnnotationComposer,
+      $$NightVitalsTableCreateCompanionBuilder,
+      $$NightVitalsTableUpdateCompanionBuilder,
+      (
+        NightVitalsRow,
+        BaseReferences<_$AppDatabase, $NightVitalsTable, NightVitalsRow>,
+      ),
+      NightVitalsRow,
       PrefetchHooks Function()
     >;
 typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
@@ -4037,6 +5021,8 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$NightsTableTableManager get nights =>
       $$NightsTableTableManager(_db, _db.nights);
+  $$NightVitalsTableTableManager get nightVitals =>
+      $$NightVitalsTableTableManager(_db, _db.nightVitals);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
   $$SoundEventsTableTableManager get soundEvents =>

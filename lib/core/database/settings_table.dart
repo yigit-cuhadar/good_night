@@ -1,7 +1,8 @@
 import 'package:drift/drift.dart';
 
 /// The app's settings, one row per group, its value JSON: `alarm` holds
-/// the alarm's ([AlarmSettings]), `sounds` Save clips ([SoundSettings]).
+/// the alarm's ([AlarmSettings]), `sounds` Save clips ([SoundSettings]),
+/// `health` the health import's ([HealthImportState]).
 /// Device only.
 @DataClassName('SettingRow')
 class Settings extends Table {

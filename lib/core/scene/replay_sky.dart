@@ -547,18 +547,15 @@ class _BandsPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final lane = size.height / 3;
-    final fill = {
-      SleepStage.awake: colors.stageAwake,
-      SleepStage.light: colors.stageLight,
-      SleepStage.deep: colors.stageDeep,
-    };
+    final lanes = gnStageLanes(segments);
+    final lane = size.height / lanes.length;
+    final fill = gnStageColors(colors);
     for (final bar in gnStageBars(segments, size.width)) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(
             bar.left,
-            bar.stage.index * lane + lane * .08,
+            lanes.indexOf(bar.stage) * lane + lane * .08,
             bar.width,
             lane * .84,
           ),

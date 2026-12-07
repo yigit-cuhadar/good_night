@@ -182,6 +182,33 @@ void main() {
       expect(s.stages!.deep, closeTo(180 / 800, 1e-9));
     });
 
+    test("a wearable's REM joins the pool", () {
+      final watch = insightsNight(d(11, 3), source: NightSource.health);
+      final s = summary([
+        insightsNight(d(11, 2), stages: (20, 300, 80)),
+        Night(
+          day: watch.day,
+          start: watch.start,
+          startOffset: watch.startOffset,
+          end: watch.end,
+          endOffset: watch.endOffset,
+          source: NightSource.health,
+          minutesAsleep: watch.minutesAsleep,
+          awakeMinutes: 20,
+          lightMinutes: 200,
+          deepMinutes: 80,
+          remMinutes: 100,
+          score: watch.score,
+          scoreVersion: watch.scoreVersion,
+          updatedAt: watch.updatedAt,
+        ),
+        insightsNight(d(11, 4), stages: null),
+      ])!;
+      expect(s.stages!.nights, 2);
+      expect(s.stages!.rem, closeTo(100 / 800, 1e-9));
+      expect(s.stages!.light, closeTo(500 / 800, 1e-9));
+    });
+
     test('are null when no night has stages', () {
       final s = summary([
         for (var day = 2; day <= 4; day++)

@@ -1,0 +1,225 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_core/forge_core.dart';
+import 'package:forge_health/forge_health.dart';
+import 'package:good_night/core/database/app_database.dart';
+import 'package:good_night/features/health/data/drift_health_import_state_repository.dart';
+import 'package:good_night/features/health/domain/health_import_state.dart';
+import 'package:good_night/features/health/domain/health_usecases.dart';
+import 'package:good_night/features/night/data/default_sleep_targets_repository.dart';
+import 'package:good_night/features/night/data/drift_night_repository.dart';
+import 'package:good_night/features/night/domain/night.dart';
+
+import '../night/night_fixtures.dart';
+import '../tracked_night/night_logs.dart';
+import 'health_fixtures.dart';
+
+void main() {
+  final day = DateTime.utc(2026, 12, 6);
+  final now = DateTime(2026, 12, 6, 8);
+  const vitals = SleepVitals(lowestHeartRate: 52, hrvSdnn: 46);
+
+  late AppDatabase db;
+  late DriftNightRepository nights;
+  late DriftHealthImportStateRepository state;
+  late FakeHealthSteps store;
+  late int vitalsRead;
+
+  GetHealthStatus status() => GetHealthStatus(
+    GetHealthAvailability(store),
+    GetSleepPermission(store),
+    state,
+  );
+
+  ImportHealthNights import() => ImportHealthNights(
+    GetHealthAvailability(store),
+    GetSleepNights(store),
+    GetSleepVitals(store),
+    state,
+    nights,
+    const DefaultSleepTargetsRepository(),
+    now: () => now,
+  );
+
+  Future<void> connected() =>
+      state.save(const HealthImportState(connected: true));
+
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+    nights = DriftNightRepository(db);
+    state = DriftHealthImportStateRepository(db);
+    vitalsRead = 0;
+    store = FakeHealthSteps(
+      readsSleep: true,
+      sleepPermissionStatus: HealthPermission.undetermined,
+      sleepList: watchNight(),
+      vitalsFor: (_, _) {
+        vitalsRead++;
+        return vitals;
+      },
+      clock: () => now,
+    );
+  });
+
+  tearDown(() => db.close());
+
+  group('ImportHealthNights', () {
+    test('reads nothing before the user connected the store', () async {
+      expect((await import()()).valueOrNull, 0);
+      expect((await nights.get(day)).failureOrNull, isA<NotFoundFailure>());
+    });
+
+    test("saves a watch's night with its vitals and notes the read", () async {
+      await connected();
+      expect((await import()()).valueOrNull, 1);
+      final night = (await nights.get(day)).valueOrNull!;
+      expect(night.source, NightSource.health);
+      expect(night.sourceName, 'Apple Watch');
+      expect(night.remMinutes, 170);
+      expect((await nights.vitals(day)).valueOrNull, vitals);
+      expect(
+        (await state.get()).valueOrNull,
+        HealthImportState(
+          connected: true,
+          lastSource: 'Apple Watch',
+          lastReadAt: now.toUtc(),
+        ),
+      );
+    });
+
+    test('leaves a night it holds already as it was', () async {
+      await connected();
+      await import()();
+      expect((await import()()).valueOrNull, 0);
+      expect(vitalsRead, 1);
+    });
+
+    test("takes a phone night's sounds, alarm and check-in into a merged "
+        'night', () async {
+      await connected();
+      final tracked = phoneNight()
+          .withAlarm(WakeAlarm(at: DateTime.utc(2026, 12, 6, 6)))
+          .withCheckIn(mood: 4, note: 'Late tea', updatedAt: now.toUtc());
+      expect(tracked.day, day);
+      await nights.save(tracked);
+      await import()();
+      final night = (await nights.get(day)).valueOrNull!;
+      expect(night.source, NightSource.merged);
+      expect(night.remMinutes, 170);
+      expect(night.sounds, tracked.sounds);
+      expect(night.alarm, tracked.alarm);
+      expect((night.mood, night.note), (4, 'Late tea'));
+    });
+
+    test('replaces a manual night but never an edited one', () async {
+      await connected();
+      await nights.save(manualNight(day));
+      await import()();
+      expect((await nights.get(day)).valueOrNull!.source, NightSource.health);
+
+      final edited = Night(
+        day: day,
+        start: manualNight(day).start,
+        startOffset: Duration.zero,
+        end: manualNight(day).end,
+        endOffset: Duration.zero,
+        source: NightSource.manual,
+        minutesAsleep: 480,
+        score: manualNight(day).score,
+        scoreVersion: manualNight(day).scoreVersion,
+        edited: true,
+        updatedAt: now.toUtc(),
+      );
+      await nights.save(edited);
+      expect((await import()()).valueOrNull, 0);
+      expect((await nights.get(day)).valueOrNull, edited);
+    });
+
+    test(
+      'a night the store changed is read again, keeping its check-in',
+      () async {
+        await connected();
+        await import()();
+        final first = (await nights.get(day)).valueOrNull!;
+        await nights.save(
+          first.withCheckIn(mood: 2, note: null, updatedAt: now.toUtc()),
+        );
+        store.sleepList = [
+          ...watchNight(),
+          sample(SleepStage.light, at(29), at(29, 10)),
+        ];
+        expect((await import()()).valueOrNull, 1);
+        final night = (await nights.get(day)).valueOrNull!;
+        expect(night.lightMinutes, first.lightMinutes! + 10);
+        expect(night.mood, 2);
+        expect(night.source, NightSource.health);
+      },
+    );
+
+    test('without read access (Android) reads nothing', () async {
+      await connected();
+      store.sleepPermissionStatus = HealthPermission.denied;
+      expect((await import()()).valueOrNull, 0);
+    });
+
+    test('a store that fails fails the import', () async {
+      await connected();
+      store.failure = const UnknownFailure('store');
+      expect((await import()()).failureOrNull, isA<UnknownFailure>());
+    });
+  });
+
+  group('GetHealthStatus', () {
+    test('no store, or Health Connect missing', () async {
+      store.status = HealthAvailability.unsupported;
+      expect((await status()()).valueOrNull?.link, HealthLink.unsupported);
+      store.status = HealthAvailability.notInstalled;
+      expect((await status()()).valueOrNull?.link, HealthLink.notInstalled);
+    });
+
+    test('off until connected, then no data, then reading', () async {
+      expect((await status()()).valueOrNull?.link, HealthLink.off);
+      await connected();
+      expect((await status()()).valueOrNull?.link, HealthLink.noData);
+      await import()();
+      final read = (await status()()).valueOrNull!;
+      expect(read.link, HealthLink.reading);
+      expect(read.state.lastSource, 'Apple Watch');
+    });
+
+    test('off when Android refused read access', () async {
+      await connected();
+      store.sleepPermissionStatus = HealthPermission.denied;
+      expect((await status()()).valueOrNull?.link, HealthLink.off);
+    });
+  });
+
+  group('ConnectHealth', () {
+    test('asks, notes the connection and imports at once', () async {
+      store.sleepPermissionStatus = HealthPermission.denied;
+      store.grantOnRequest = HealthPermission.undetermined;
+      final connect = ConnectHealth(
+        RequestHealthPermission(store),
+        state,
+        import(),
+        status(),
+      );
+      final result = (await connect()).valueOrNull!;
+      expect(result.link, HealthLink.reading);
+      expect(result.state.connected, isTrue);
+      expect((await nights.get(day)).isOk, isTrue);
+    });
+
+    test('a request that fails connects nothing', () async {
+      store.status = HealthAvailability.unsupported;
+      final connect = ConnectHealth(
+        RequestHealthPermission(store),
+        state,
+        import(),
+        status(),
+      );
+      expect((await connect()).failureOrNull, isA<HealthFailure>());
+      expect((await state.get()).valueOrNull?.connected, isFalse);
+    });
+  });
+}

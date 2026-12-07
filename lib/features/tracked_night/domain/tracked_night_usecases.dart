@@ -67,18 +67,23 @@ class MuteNightSounds implements UseCase<void, bool> {
 }
 
 /// Saves a tracked night and its sounds unless its day holds a tracked or
-/// wearable night already; it replaces a manual one. Sounds that cannot be
-/// kept do not hold the night back. The sounds go first: recovery keeps a
-/// log again only while its night is not saved. A night not saved drops
-/// its clips.
+/// merged night already; it replaces a manual one, and a wearable's night
+/// takes its sounds, alarm and check-in (merged: the wearable's stages, the
+/// phone's sounds). Sounds that cannot be kept do not hold the night back.
+/// The sounds go first: recovery keeps a log again only while its night is
+/// not saved. A night not saved drops its clips.
 Future<Result<EndedNight>> _keep(
   NightRepository nights,
   KeepNightSounds sounds,
   DropNightClips dropClips,
   AnalysedNight analysed,
+  DateTime now,
 ) async {
   final (:log, :night) = analysed;
+  final Night kept;
   switch (await nights.get(night.day)) {
+    case Ok(value: final existing) when existing.source == NightSource.health:
+      kept = existing.keeping(night, updatedAt: now.toUtc());
     case Ok(value: final existing) when existing.source != NightSource.manual:
       if (await dropClips(log) case Err(:final failure)) {
         Log.d('tracked night', 'Clips not dropped: ${failure.message}');
@@ -87,12 +92,12 @@ Future<Result<EndedNight>> _keep(
     case Err(:final failure) when failure is! NotFoundFailure:
       return Err(failure);
     default:
-      if (await sounds((day: night.day, log: log)) case Err(:final failure)) {
-        Log.d('tracked night', 'Sounds not kept: ${failure.message}');
-      }
-      return (await nights.save(night))
-          .map((_) => EndedNight(night, saved: true));
+      kept = night;
   }
+  if (await sounds((day: night.day, log: log)) case Err(:final failure)) {
+    Log.d('tracked night', 'Sounds not kept: ${failure.message}');
+  }
+  return (await nights.save(kept)).map((_) => EndedNight(kept, saved: true));
 }
 
 typedef AnalysedNight = ({NightLog log, Night night});
@@ -175,6 +180,7 @@ class EndNight implements UseCase<EndedNight, NoParams> {
         _sounds,
         _dropClips,
         (log: log, night: night.withAlarm(alarm)),
+        _now(),
       ),
       Err(:final failure) => Err(failure),
     };
@@ -265,11 +271,13 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
     );
     if (analysed case Err(:final failure)) return Err(failure);
     final night = analysed.valueOrNull!.night;
+    // A merged night holds its day's phone night already.
     if (await _nights.get(night.day) case Ok(:final value)
-        when value.source == NightSource.phone && value.start == night.start) {
+        when value.source == NightSource.merged ||
+            value.source == NightSource.phone && value.start == night.start) {
       return const Ok(null);
     }
-    return _keep(_nights, _sounds, _dropClips, analysed.valueOrNull!);
+    return _keep(_nights, _sounds, _dropClips, analysed.valueOrNull!, _now());
   }
 }
 
@@ -322,7 +330,8 @@ class CheckInAfterAlarm implements UseCase<DateTime?, NoParams> {
       final alarm = await _settleAlarm(_alarm);
       final night = (await _nights.get(day)).valueOrNull;
       if (night != null &&
-          night.source == NightSource.phone &&
+          (night.source == NightSource.phone ||
+              night.source == NightSource.merged) &&
           night.alarm == null) {
         await _nights.save(night.withAlarm(alarm));
       }

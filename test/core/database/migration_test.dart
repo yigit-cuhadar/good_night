@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Variable, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
+import 'package:forge_health/forge_health.dart' show SleepVitals;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/alarm/data/drift_alarm_settings_repository.dart';
@@ -16,6 +17,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -41,7 +43,9 @@ void main() {
           ..remove('snoring_minutes')
           ..remove('coughs')
           ..remove('talking')
-          ..remove('mean_noise');
+          ..remove('mean_noise')
+          ..remove('rem_minutes')
+          ..remove('source_name');
     await today.close();
 
     final schema = await verifier.schemaAt(1);
@@ -54,7 +58,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 5);
+    await verifier.migrateAndValidate(db, 6);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -78,7 +82,9 @@ void main() {
           ..remove('snoring_minutes')
           ..remove('coughs')
           ..remove('talking')
-          ..remove('mean_noise');
+          ..remove('mean_noise')
+          ..remove('rem_minutes')
+          ..remove('source_name');
     await today.close();
 
     final schema = await verifier.schemaAt(2);
@@ -91,7 +97,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 5);
+    await verifier.migrateAndValidate(db, 6);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -115,7 +121,9 @@ void main() {
           ..remove('snoring_minutes')
           ..remove('coughs')
           ..remove('talking')
-          ..remove('mean_noise');
+          ..remove('mean_noise')
+          ..remove('rem_minutes')
+          ..remove('source_name');
     await today.close();
 
     final schema = await verifier.schemaAt(3);
@@ -128,7 +136,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 5);
+    await verifier.migrateAndValidate(db, 6);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -159,13 +167,44 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 5);
+    await verifier.migrateAndValidate(db, 6);
     final events = await DriftSoundEventRepository(
       db,
       folder: () async => '/none',
     ).watchNight(DateTime.utc(2026, 12, 6)).first;
     expect(events.single.kind, SoundKind.snoring);
     expect(events.single.confidence, isNull);
+    await db.close();
+  });
+
+  test('v5 to v6 keeps a night, without REM, source or vitals', () async {
+    final night = manualNight(DateTime.utc(2026, 12, 6));
+
+    // The night's v5 row: today's row without the columns v6 added.
+    final today = AppDatabase(NativeDatabase.memory());
+    await DriftNightRepository(today).save(night);
+    final row =
+        {...(await today.customSelect('SELECT * FROM nights').getSingle()).data}
+          ..remove('rem_minutes')
+          ..remove('source_name');
+    await today.close();
+
+    final schema = await verifier.schemaAt(5);
+    final old = v5.DatabaseAtV5(schema.newConnection());
+    await old.customInsert(
+      'INSERT INTO nights (${row.keys.join(', ')}) '
+      'VALUES (${List.filled(row.length, '?').join(', ')})',
+      variables: [for (final value in row.values) Variable(value)],
+    );
+    await old.close();
+
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 6);
+    final nights = DriftNightRepository(db);
+    final migrated = (await nights.get(night.day)).valueOrNull!;
+    expect(migrated, night);
+    expect((migrated.remMinutes, migrated.sourceName), (null, null));
+    expect((await nights.vitals(night.day)).valueOrNull, const SleepVitals());
     await db.close();
   });
 }
