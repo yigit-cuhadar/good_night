@@ -46,7 +46,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      Onboarding's haptic map is picked (H9 B) and is built with
      feature 14 (Open › An agent can do now). Feature 14's build
      decisions are picked too (`design/decisions.md`, Onboarding build;
-     Feature notes › Onboarding).
+     Feature notes › Onboarding). Feature 14's slice 1 (the stored
+     targets) is merged; its shell (state, steps as stubs, the router's
+     gate) is checked on the simulator and in PR #33; the steps are built
+     next, one file each.
   6. Feature 22, sun times, is merged and checked on the simulator
      (2026-12-07): the v7 to v8 migration on existing data, the refused
      notifications' banner above Alarm (L3′ A), Sun and sky estimated
@@ -63,8 +66,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      (Open › An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-- **Branches**: in the app, no design or code PR is open. The forge
-  packages are pinned at v0.95.0 (`7ddaa96`).
+- **Branches**: in the app, no design PR is open; feature 14's shell
+  is PR #33 (`feat/onboarding-shell`), checked on the simulator. The
+  forge packages are pinned at v0.95.0 (`7ddaa96`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -1350,6 +1354,29 @@ manifest.
   paywall follows (Restore for a subscriber), then Tonight (D8 A).
 - Sign-in comes before the paywall and cannot be skipped: Apple on iOS,
   with email and "I already have an account" in small text.
+- The shell: onboarding has three stages kept on the device
+  (`settings`, key `onboarding`, with its step and answers): its steps,
+  the paywall, done. Sign-in ends the steps and moves to the paywall
+  stage; only passing the paywall marks it done, so a relaunch between
+  sign-in and the paywall returns to the paywall (feature 15; until then
+  a placeholder whose Continue finishes). The router waits on the splash
+  until auth and the stage are known (an unreadable stage counts as the
+  steps), opens a launch check-in first, then home once done, then
+  Sleep mode for a night running at launch (installs with nights, D1 B),
+  then the stage's own page; before done only that page, the check-in,
+  that night's Sleep mode and the report open. A new user stays where
+  they are until done, so a sign-in to another account does not restart
+  it. Already in an account (not a guest), the sign-in buttons end the
+  steps at once, which is also how a failed end is retried.
+  The steps shown follow what is known: Watch is left out when Health
+  found a watch, the bedtime nudge when notifications are allowed (read
+  again after the alarm step), First mix until feature 13 and the
+  location ask until its step is built. The chapters are `ChapterBackdrop` with
+  each step's panorama place, height and Puff size as the studio draws
+  them. Each step is its own file under
+  `lib/features/onboarding/presentation/steps/`, a stub until its slice
+  builds it; haptics go through `OnboardingMoments`, silent until
+  `forge_haptics`.
 - Haptics carry the flow's moments, sparingly and in time with what is
   seen and heard: the films' key beats (the rings from the phone, Puff
   waking in light sleep), a soft tick when the listening demo's level
