@@ -1,5 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
@@ -91,7 +92,7 @@ class MattressCut extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [const Color(0xFF0C0920), gn.groundDeep],
+                      colors: [nightSkyTop, gn.groundDeep],
                     ),
                   ),
                 ),
@@ -125,7 +126,11 @@ class MattressCut extends StatelessWidget {
                           child: Puff(state: PuffState.asleep, size: 100),
                         ),
                         Positioned.fill(
-                          child: CustomPaint(painter: _CoverPainter(gn, rings)),
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              painter: _CoverPainter(gn, rings),
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -309,5 +314,6 @@ class _CoverPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CoverPainter old) => old.c != c || old.rings != rings;
+  bool shouldRepaint(_CoverPainter old) =>
+      old.c != c || !listEquals(old.rings, rings);
 }

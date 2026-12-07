@@ -79,6 +79,14 @@ Offset fireflyRing(int i) {
 /// till 4.0 s dimming to 90%, then scatters to its place in the ring by
 /// 5.2 s at 80% and stays.
 ({Offset at, double opacity}) fireflyAt(int i, double t) {
+  final keys = _fireflyKeys[i];
+  return (at: Offset(keys.x.at(t), keys.y.at(t)), opacity: keys.opacity.at(t));
+}
+
+/// Each firefly's path and light over the opening.
+final _fireflyKeys = [for (var i = 0; i < fireflyCount; i++) _fireflyKeysOf(i)];
+
+({PuffKeys x, PuffKeys y, PuffKeys opacity}) _fireflyKeysOf(int i) {
   final lit = .4 + .04 * i;
   PuffKeys path(double Function(Offset) axis) => PuffKeys([
     (lit, axis(_garden[i])),
@@ -87,10 +95,10 @@ Offset fireflyRing(int i) {
     (4, axis(_line[i])),
     (5.2, axis(fireflyRing(i))),
   ]);
-  final opacity = PuffKeys([(.1, 0), (lit, 1), (3.2, 1), (4, .9), (5.2, .8)]);
   return (
-    at: Offset(path((o) => o.dx).at(t), path((o) => o.dy).at(t)),
-    opacity: opacity.at(t),
+    x: path((o) => o.dx),
+    y: path((o) => o.dy),
+    opacity: PuffKeys([(.1, 0), (lit, 1), (3.2, 1), (4, .9), (5.2, .8)]),
   );
 }
 

@@ -125,14 +125,7 @@ Widget fireflyWordmark(BuildContext context) {
   );
   return _phone(
     DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF0B0822), Color(0xFF1A1242), Color(0xFF2A1C55)],
-          stops: [0, .3, .46],
-        ),
-      ),
+      decoration: const BoxDecoration(gradient: openingDusk),
       child: FireflyWordmark(seconds: AlwaysStoppedAnimation(t)),
     ),
   );

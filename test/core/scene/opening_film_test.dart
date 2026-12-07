@@ -49,6 +49,7 @@ void main() {
   test('each breeze stroke follows the one before by 0.3 s', () {
     expect(breezeAt(0, 1.9).opacity, 0);
     expect(breezeAt(0, 2.2), (x: -60.0, opacity: .5));
+    expect(breezeAt(0, 3).x, closeTo(120, 1e-5));
     expect(breezeAt(1, 2.5), (x: -60.0, opacity: .5));
     expect(breezeAt(2, 4.4).x, closeTo(300, 1e-5));
     expect(breezeAt(0, 4.2).opacity, 0);

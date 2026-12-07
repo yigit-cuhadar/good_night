@@ -4,11 +4,9 @@ import 'dart:ui' show ImageFilter, lerpDouble;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import 'sky_bodies.dart';
 
 const _starlight = Color(0xFFFFF4D8);
-
-/// The night sky's top, above the page's deep ground.
-const _skyTop = Color(0xFF0C0920);
 
 /// Seconds a star takes to dim and brighten again.
 const _twinkle = 3.2;
@@ -60,7 +58,7 @@ class _StarFieldState extends State<StarField>
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [_skyTop, context.gn.groundDeep],
+                  colors: [nightSkyTop, context.gn.groundDeep],
                 ),
               ),
               child: stars,

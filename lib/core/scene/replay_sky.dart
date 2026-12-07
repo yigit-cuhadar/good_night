@@ -4,13 +4,25 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
 import '../widgets/gn_time_format.dart';
+import '../widgets/sound_glyph.dart';
 import '../widgets/stage_chart.dart';
 import 'scene_moon.dart';
 import 'sky_bodies.dart';
 
+/// A sound of the night replayed: what it was, how long after bed it
+/// began and how long it lasted.
+class ReplaySound {
+  const ReplaySound(this.sound, this.after, this.length);
+
+  final GnSound sound;
+  final Duration after;
+  final Duration length;
+}
+
 /// A report's first opening: the night plays again on the starry sky over
 /// [child], the report. The night's [moon] draws an arc while a big clock runs from
-/// [bed] to [wake]; under the ground line the stage bands draw in step; at
+/// [bed] to [wake]; under the ground line the stage bands draw in step and
+/// [sounds] pop up at their times as amber chips; at
 /// sunrise the score ring fills, then the ring and the bands glide to the
 /// report's own ([ringKey], [chartKey]) and the sky fades away. 8.82 s in
 /// all; a tap jumps to the settled report. [onDone] follows either.
@@ -22,6 +34,7 @@ class ReplaySky extends StatefulWidget {
     required this.wake,
     required this.moon,
     required this.segments,
+    required this.sounds,
     required this.score,
     required this.ringKey,
     required this.chartKey,
@@ -39,6 +52,10 @@ class ReplaySky extends StatefulWidget {
   /// The moon of the night replayed.
   final SceneMoon moon;
   final List<SleepSegment> segments;
+
+  /// Snoring and coughs get a chip; the studio draws none for talking or
+  /// a noise yet.
+  final List<ReplaySound> sounds;
 
   /// Null when the night has no score: the ring stays empty.
   final int? score;
@@ -176,6 +193,17 @@ class _ReplaySkyState extends State<ReplaySky>
                       ),
                     ),
                   ),
+                  IgnorePointer(
+                    child: Opacity(
+                      opacity: skyIn * (1 - skyOut),
+                      child: _Chips(
+                        t: t,
+                        layout: layout,
+                        sounds: widget.sounds,
+                        night: widget.wake.difference(widget.bed),
+                      ),
+                    ),
+                  ),
                   if (widget.segments.isNotEmpty)
                     _place(
                       Rect.lerp(bandsFrom, bandsTo ?? bandsFrom, glide)!,
@@ -270,16 +298,14 @@ class _Words extends StatelessWidget {
     return gnFormatTime(TimeOfDay.fromDateTime(at), use24h: use24h);
   }
 
-  String _time(DateTime at, bool use24h) =>
-      gnFormatTime(TimeOfDay.fromDateTime(at), use24h: use24h);
-
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
     final use24h = gnUse24h(context);
     final small = GnType.label.copyWith(fontSize: 11, color: c.inkMuted);
     final bands = layout.bands;
-    final middle = bed.add(wake.difference(bed) ~/ 2);
+    final start = TimeOfDay.fromDateTime(bed);
+    final length = wake.difference(bed);
     return Stack(
       children: [
         Positioned(
@@ -307,13 +333,17 @@ class _Words extends StatelessWidget {
             ],
           ),
         ),
-        for (final (i, at) in [bed, middle, wake].indexed)
+        for (final (i, at) in [
+          start,
+          gnNightMiddle(start, length),
+          gnTimeAfter(start, length),
+        ].indexed)
           Positioned(
             left: bands.left + bands.width * i / 2 - 30,
             width: 60,
             top: 604 * layout.y,
             child: Text(
-              _time(at, use24h),
+              gnFormatTime(at, use24h: use24h),
               textAlign: TextAlign.center,
               style: small,
             ),
@@ -331,6 +361,105 @@ class _Words extends StatelessWidget {
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// When a sound [after] bed in a night of [length] pops up: as the
+/// playhead, drawn 0.42-6.41 s, reaches its time.
+double replaySoundAt(Duration after, Duration length) =>
+    .42 + 5.99 * after.inSeconds / length.inSeconds;
+
+/// How large a sound's chip is [since] seconds after it pops up: it grows
+/// to 130% in 0.16 s and settles to 100% in 0.16 s.
+double replayChipScale(double since) => since < 0
+    ? 0
+    : since < .16
+    ? 1.3 * _span(since, 0, .16)
+    : 1.3 - .3 * _span(since, .16, .32);
+
+/// The sounds on the night's line under the bands: a mark as long as the
+/// sound, with a chip of its kind above it.
+class _Chips extends StatelessWidget {
+  const _Chips({
+    required this.t,
+    required this.layout,
+    required this.sounds,
+    required this.night,
+  });
+
+  final double t;
+  final _Layout layout;
+  final List<ReplaySound> sounds;
+  final Duration night;
+
+  static const _icons = {
+    GnSound.snoring: GnIcons.snoring,
+    GnSound.cough: GnIcons.cough,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    final bands = layout.bands;
+    return Stack(
+      children: [
+        for (final sound in sounds)
+          if (_icons[sound.sound] case final icon?)
+            if (replayChipScale(t - replaySoundAt(sound.after, night))
+                case final scale when scale > 0) ...[
+              Positioned(
+                left:
+                    bands.left +
+                    bands.width * sound.after.inSeconds / night.inSeconds -
+                    2,
+                top: 585 * layout.y - 5,
+                child: Transform.scale(
+                  scale: scale,
+                  child: Container(
+                    width: math.max(
+                      4,
+                      bands.width * sound.length.inSeconds / night.inSeconds,
+                    ),
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: c.accent,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned.fromRect(
+                rect: Rect.fromCenter(
+                  center: Offset(
+                    bands.left +
+                        bands.width * sound.after.inSeconds / night.inSeconds,
+                    566 * layout.y,
+                  ),
+                  width: 26,
+                  height: 26,
+                ),
+                child: Transform.scale(
+                  scale: scale,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: c.accent,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: c.accent.withValues(alpha: .6),
+                          blurRadius: 14,
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: GnIcon(icon, size: 15.6, color: c.onAccent),
+                    ),
+                  ),
+                ),
+              ),
+            ],
       ],
     );
   }
@@ -386,7 +515,7 @@ class _SkyPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [const Color(0xFF0C0920), colors.groundDeep],
+          colors: [nightSkyTop, colors.groundDeep],
         ).createShader(rect),
     );
     final star = Paint();

@@ -108,6 +108,30 @@ void main() {
     });
   });
 
+  test('a night is labelled at its middle to the nearest 10 minutes', () {
+    const bed = TimeOfDay(hour: 23, minute: 40);
+    expect(
+      gnNightMiddle(bed, const Duration(hours: 7, minutes: 25)),
+      const TimeOfDay(hour: 3, minute: 20),
+    );
+    expect(
+      gnNightMiddle(bed, const Duration(hours: 7, minutes: 40)),
+      const TimeOfDay(hour: 3, minute: 30),
+    );
+    expect(
+      gnNightMiddle(const TimeOfDay(hour: 23, minute: 50), Duration.zero),
+      const TimeOfDay(hour: 23, minute: 50),
+    );
+    expect(
+      gnNightMiddle(const TimeOfDay(hour: 23, minute: 56), Duration.zero),
+      const TimeOfDay(hour: 0, minute: 0),
+    );
+    expect(
+      gnTimeAfter(bed, const Duration(hours: 7, minutes: 25)),
+      const TimeOfDay(hour: 7, minute: 5),
+    );
+  });
+
   group('GnStageChart', () {
     const segments = [
       SleepSegment(SleepStage.awake, Duration(minutes: 49)),
@@ -126,6 +150,8 @@ void main() {
       );
       expect(find.text('Awake'), findsOneWidget);
       expect(find.text('23:10'), findsOneWidget);
+      // 7 h 42 min from 23:10: the middle, 03:01, labelled 03:00.
+      expect(find.text('03:00'), findsOneWidget);
       expect(find.text('Awake 49 min'), findsOneWidget);
       expect(find.text('Light 5 h 5 min'), findsOneWidget);
       expect(find.text('Deep 1 h 48 min'), findsOneWidget);

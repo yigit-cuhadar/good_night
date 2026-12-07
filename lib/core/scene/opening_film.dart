@@ -10,8 +10,13 @@ import 'firefly_wordmark.dart';
 import 'panorama.dart';
 import 'star_field.dart';
 
-/// The dusk sky over the opening's garden.
-const _dusk = [Color(0xFF0B0822), Color(0xFF1A1242), Color(0xFF2A1C55)];
+/// The dusk sky over the opening's garden, darkest at the top.
+const openingDusk = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Color(0xFF0B0822), Color(0xFF1A1242), Color(0xFF2A1C55)],
+  stops: [0, .3, .46],
+);
 
 const _puffX = PuffKeys([
   (2.2, -330),
@@ -134,14 +139,7 @@ class OpeningFilm extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: _dusk,
-                  stops: [0, .3, .46],
-                ),
-              ),
+              decoration: BoxDecoration(gradient: openingDusk),
             ),
             Positioned(
               left: 0,
@@ -168,7 +166,10 @@ class OpeningFilm extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [_dusk.last, _dusk.last.withValues(alpha: 0)],
+                    colors: [
+                      openingDusk.colors.last,
+                      openingDusk.colors.last.withValues(alpha: 0),
+                    ],
                   ),
                 ),
               ),

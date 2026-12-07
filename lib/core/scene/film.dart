@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
@@ -47,12 +49,16 @@ List<FilmMoment> filmMomentsBetween(
     if (at > from && at <= to) moment,
 ];
 
+/// How late a moment may be marked, about three frames: those passed
+/// further back, as when the app resumes, pass without a call.
+const filmMomentLate = .05;
+
 /// Plays a film of [length] once, building each frame from its clock in
 /// seconds ([builder]). It calls [onMoment] as the clock passes each of
-/// [moments]. A tap calls [onSkip] and jumps to [skipTo] of the second it
-/// came at (the end unless named), passing the moments in between
-/// silently. At the end it calls [onDone] and lets taps through to what it
-/// shows.
+/// [moments], unless it is passed later than [filmMomentLate]. A tap calls
+/// [onSkip] and jumps to [skipTo] of the second it came at (the end
+/// unless named), passing the moments in between silently. At the end it
+/// calls [onDone] and lets taps through to what it shows.
 class FilmPlayer extends StatefulWidget {
   const FilmPlayer({
     super.key,
@@ -101,7 +107,11 @@ class _FilmPlayerState extends State<FilmPlayer>
   void _tick() {
     final now = _seconds.value;
     if (widget.onMoment case final onMoment?) {
-      filmMomentsBetween(widget.moments, _last, now).forEach(onMoment);
+      filmMomentsBetween(
+        widget.moments,
+        math.max(_last, now - filmMomentLate),
+        now,
+      ).forEach(onMoment);
     }
     _last = now;
   }

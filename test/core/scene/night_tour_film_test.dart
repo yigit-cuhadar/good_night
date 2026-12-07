@@ -5,6 +5,7 @@ import 'package:good_night/core/scene/scene_moon.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../widgets/_harness.dart';
+import '_play.dart';
 
 void main() {
   test('the camera holds wide till 2.16 s and is in the cut by 3.6 s', () {
@@ -103,11 +104,11 @@ void main() {
     testWidgets('plays both acts by itself with its moments', (tester) async {
       final log = <String>[];
       await tester.pumpWidget(film(log));
-      await tester.pump(const Duration(milliseconds: 1300));
+      await play(tester, const Duration(milliseconds: 1300));
       expect(log, ['phoneRing']);
-      await tester.pump(const Duration(seconds: 11));
+      await play(tester, const Duration(seconds: 11));
       expect(log, List.filled(6, 'phoneRing'));
-      await tester.pump(const Duration(milliseconds: 12200));
+      await play(tester, const Duration(milliseconds: 12200));
       expect(log, [
         ...List.filled(6, 'phoneRing'),
         ...List.filled(4, 'soundLands'),
@@ -115,21 +116,37 @@ void main() {
       ]);
     });
 
+    testWidgets('a skip before the stages card hands over no card', (
+      tester,
+    ) async {
+      final log = <String>[];
+      await tester.pumpWidget(film(log));
+      await play(tester, const Duration(seconds: 1));
+      await tester.tap(find.byType(NightTourFilm));
+      for (var i = 0; i < 10; i++) {
+        await play(tester, const Duration(milliseconds: 100));
+        expect(find.text('Breathing, movement'), findsNothing);
+      }
+    });
+
     testWidgets('a tap skips to the sounds, a second ends the film', (
       tester,
     ) async {
       final log = <String>[];
       await tester.pumpWidget(film(log));
-      await tester.pump(const Duration(milliseconds: 1400));
+      await play(tester, const Duration(milliseconds: 1400));
       await tester.tap(find.byType(NightTourFilm));
       await tester.pump();
       // The second ring, at 1.52 s, was skipped with the act.
       expect(log, ['phoneRing', 'skip']);
-      await tester.pump(const Duration(seconds: 2));
+      await play(tester, const Duration(seconds: 2));
       expect(log, ['phoneRing', 'skip']);
       expect(find.text('The microphone hears the night, too.'), findsOneWidget);
       await tester.tap(find.byType(NightTourFilm));
       await tester.pump();
+      expect(log, ['phoneRing', 'skip', 'skip', 'done']);
+      // The sounds still to land stay silent.
+      await play(tester, const Duration(seconds: 12));
       expect(log, ['phoneRing', 'skip', 'skip', 'done']);
     });
   });

@@ -94,6 +94,21 @@ double soundLandedAt(int i) => soundLandingAt(i) + .84;
 /// 1.4 s, hanging there, then landing on the timeline at its time,
 /// shrinking to 72%.
 ({Offset at, double scale, double opacity}) soundGlyphAt(int i, double t) {
+  final keys = _soundKeys[i];
+  final born = soundBornAt(i);
+  return (
+    at: Offset(keys.x.at(t), keys.y.at(t)),
+    scale: keys.scale.at(t),
+    opacity: filmSpan(t, born, born + .42),
+  );
+}
+
+/// Each sound's path and size over the act.
+final _soundKeys = [
+  for (var i = 0; i < TourNight.sounds.length; i++) _soundKeysOf(i),
+];
+
+({PuffKeys x, PuffKeys y, PuffKeys scale}) _soundKeysOf(int i) {
   final born = soundBornAt(i);
   final landing = soundLandingAt(i);
   final landed = soundLandedAt(i);
@@ -106,15 +121,15 @@ double soundLandedAt(int i) => soundLandingAt(i) + .84;
     (landed, axis(to)),
   ]);
   return (
-    at: Offset(path((o) => o.dx).at(t), path((o) => o.dy).at(t)),
+    x: path((o) => o.dx),
+    y: path((o) => o.dy),
     scale: PuffKeys([
       (born, .3),
       (born + .42, .9),
       (born + 1.4, 1),
       (landing, 1),
       (landed, .72),
-    ]).at(t),
-    opacity: filmSpan(t, born, born + .42),
+    ]),
   );
 }
 
@@ -234,6 +249,8 @@ class _NightTourFilmState extends State<NightTourFilm> {
                     t: second,
                     box: box.biggest,
                     moon: widget.moon,
+                    // A skipped measuring hands over its card as it was.
+                    card: _skippedAt == null ? null : stagesCardAt(_skippedAt!),
                   ),
                 ),
               Positioned(
@@ -284,15 +301,27 @@ class _Measuring extends StatelessWidget {
 }
 
 class _Sounds extends StatelessWidget {
-  const _Sounds({required this.t, required this.box, required this.moon});
+  const _Sounds({
+    required this.t,
+    required this.box,
+    required this.moon,
+    required this.card,
+  });
 
   final double t;
   final Size box;
   final SceneMoon moon;
 
+  /// The card as far as it had come, when the measuring was skipped.
+  final ({double opacity, double drawn})? card;
+
   @override
   Widget build(BuildContext context) {
-    final card = stagesCardAt(measuringLength + t);
+    final own = stagesCardAt(measuringLength + t);
+    final card = (
+      opacity: math.min(own.opacity, this.card?.opacity ?? 1),
+      drawn: math.min(own.drawn, this.card?.drawn ?? 1),
+    );
     final fit = filmFit(box);
     return Stack(
       fit: StackFit.expand,
@@ -384,7 +413,14 @@ class _StagesCard extends StatelessWidget {
                   spacing: 8,
                   children: [
                     GnIcon(GnIcons.movement, size: 18, color: gn.stageLight),
-                    Text('Breathing, movement', style: head),
+                    Flexible(
+                      child: Text(
+                        'Breathing, movement',
+                        style: head,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                     Text('→', style: head.copyWith(color: gn.inkSubtle)),
                     Text('Stages', style: head),
                   ],
@@ -415,7 +451,7 @@ class _StagesCard extends StatelessWidget {
                         child: RepaintBoundary(
                           child: CustomPaint(
                             size: const Size.fromHeight(78),
-                            painter: _LanesPainter(gnStageColors(gn)),
+                            painter: _LanesPainter(gn),
                           ),
                         ),
                       ),
@@ -447,15 +483,16 @@ class _Reveal extends CustomClipper<Rect> {
 
 /// The tour night's stages in their three lanes, filling the box.
 class _LanesPainter extends CustomPainter {
-  const _LanesPainter(this.colors);
+  const _LanesPainter(this.c);
 
-  final Map<SleepStage, Color> colors;
+  final GnColors c;
 
   static const _lanes = [SleepStage.awake, SleepStage.light, SleepStage.deep];
 
   @override
   void paint(Canvas canvas, Size size) {
     final lane = size.height / _lanes.length;
+    final colors = gnStageColors(c);
     for (final bar in gnStageBars(TourNight.segments, size.width)) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -473,7 +510,7 @@ class _LanesPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LanesPainter old) => old.colors != colors;
+  bool shouldRepaint(_LanesPainter old) => old.c != c;
 }
 
 /// The night's timeline from bed to wake, which the sounds land on.
@@ -493,7 +530,10 @@ class _Timeline extends StatelessWidget {
     final small = GnType.label.copyWith(fontSize: 11, color: gn.inkMuted);
     final times = [
       TimeOfDay.fromDateTime(TourNight.bed),
-      TourNight.middle,
+      gnNightMiddle(
+        TimeOfDay.fromDateTime(TourNight.bed),
+        TourNight.wake.difference(TourNight.bed),
+      ),
       TimeOfDay.fromDateTime(TourNight.wake),
     ];
     return Positioned.fill(

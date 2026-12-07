@@ -14,6 +14,12 @@ void main() {
     expect(find.byType(ReplaySky), findsNothing);
     await tester.pump(TourVignette.rest);
     expect(find.byType(ReplaySky), findsOneWidget);
+    // The second replay glides into the same report.
+    await tester.pump(const Duration(milliseconds: 7700));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.takeException(), isNull);
+    expect(find.byType(ReplaySky), findsOneWidget);
+    expect(find.text('07:08'), findsOneWidget);
   });
 
   testWidgets('a tap does nothing to it', (tester) async {

@@ -1,5 +1,3 @@
-import 'package:material_ui/material_ui.dart';
-
 import '../widgets/sound_glyph.dart';
 import '../widgets/stage_chart.dart';
 
@@ -11,9 +9,6 @@ abstract final class TourNight {
   static final bed = DateTime(2026, 12, 4, 23, 40);
   static final wake = DateTime(2026, 12, 5, 7, 5);
   static const score = 82;
-
-  /// The middle of the night as its charts label it.
-  static const middle = TimeOfDay(hour: 3, minute: 20);
 
   static const segments = [
     SleepSegment(SleepStage.awake, Duration(minutes: 14)),
@@ -38,12 +33,12 @@ abstract final class TourNight {
   ];
 
   /// Its sounds in the order they rise in the night tour, each with the
-  /// minutes after bed it happened at.
+  /// minutes after bed it began at and how long it lasted.
   static const sounds = [
-    (GnSound.talking, 100),
-    (GnSound.snoring, 180),
-    (GnSound.cough, 258),
-    (GnSound.snoring, 330),
+    (GnSound.talking, 100, Duration(seconds: 20)),
+    (GnSound.snoring, 180, Duration(minutes: 12)),
+    (GnSound.cough, 258, Duration(seconds: 5)),
+    (GnSound.snoring, 330, Duration(minutes: 8)),
   ];
 
   /// Minutes from bed to wake.

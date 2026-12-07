@@ -3,6 +3,7 @@ import 'package:good_night/core/scene/film.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../widgets/_harness.dart';
+import '_play.dart';
 
 void main() {
   test('filmSpan eases from 0 before its start to 1 after its end', () {
@@ -67,11 +68,11 @@ void main() {
     testWidgets('plays its moments in time, then is done', (tester) async {
       final log = <String>[];
       await tester.pumpWidget(player(log: log));
-      await tester.pump(const Duration(milliseconds: 900));
+      await play(tester, const Duration(milliseconds: 900));
       expect(log, isEmpty);
-      await tester.pump(const Duration(milliseconds: 200));
+      await play(tester, const Duration(milliseconds: 200));
       expect(log, ['phoneRing']);
-      await tester.pump(const Duration(seconds: 3));
+      await play(tester, const Duration(seconds: 3));
       expect(log, ['phoneRing', 'phoneRing', 'soundLands', 'done']);
     });
 
@@ -80,7 +81,7 @@ void main() {
     ) async {
       final log = <String>[];
       await tester.pumpWidget(player(log: log));
-      await tester.pump(const Duration(milliseconds: 1100));
+      await play(tester, const Duration(milliseconds: 1100));
       await tester.tap(find.byType(FilmPlayer));
       await tester.pump();
       expect(log, ['phoneRing', 'skip', 'done']);
@@ -99,10 +100,23 @@ void main() {
       await tester.tap(find.byType(FilmPlayer));
       await tester.pump();
       expect(log, ['skip']);
-      await tester.pump(const Duration(milliseconds: 600));
+      await play(tester, const Duration(milliseconds: 600));
       expect(log, ['skip', 'soundLands']);
-      await tester.pump(const Duration(milliseconds: 500));
+      await play(tester, const Duration(milliseconds: 500));
       expect(log, ['skip', 'soundLands', 'done']);
+    });
+
+    testWidgets('moments passed while the app was away stay silent', (
+      tester,
+    ) async {
+      final log = <String>[];
+      await tester.pumpWidget(player(log: log));
+      await play(tester, const Duration(milliseconds: 500));
+      // One frame over three moments, as after a resume.
+      await tester.pump(const Duration(milliseconds: 3200));
+      expect(log, isEmpty);
+      await play(tester, const Duration(milliseconds: 400));
+      expect(log, ['done']);
     });
   });
 }

@@ -33,6 +33,9 @@ const _moon = SceneMoon(lit: .75, litOnRight: true);
 class _TourVignetteState extends State<TourVignette> {
   final _ring = GlobalKey();
   final _chart = GlobalKey();
+
+  /// Keeps the report as it moves in and out of the replay.
+  final _report = GlobalKey();
   var _run = 0;
   var _playing = true;
   Timer? _resting;
@@ -56,7 +59,7 @@ class _TourVignetteState extends State<TourVignette> {
 
   @override
   Widget build(BuildContext context) {
-    final report = _Report(ringKey: _ring, chartKey: _chart);
+    final report = _Report(key: _report, ringKey: _ring, chartKey: _chart);
     final phone = MediaQuery(
       // The phone's status bar and home indicator.
       data: MediaQuery.of(context)
@@ -69,6 +72,10 @@ class _TourVignetteState extends State<TourVignette> {
               wake: TourNight.wake,
               moon: _moon,
               segments: TourNight.segments,
+              sounds: [
+                for (final (sound, at, length) in TourNight.sounds)
+                  ReplaySound(sound, Duration(minutes: at), length),
+              ],
               score: TourNight.score,
               ringKey: _ring,
               chartKey: _chart,
@@ -98,7 +105,10 @@ class _TourVignetteState extends State<TourVignette> {
                 fit: BoxFit.fill,
                 child: SizedBox.fromSize(
                   size: TourVignette.size * 2,
-                  child: phone,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [phone, const _StatusBar()],
+                  ),
                 ),
               ),
             ),
@@ -111,7 +121,7 @@ class _TourVignetteState extends State<TourVignette> {
 
 /// The tour night's report, as the replay settles into it.
 class _Report extends StatelessWidget {
-  const _Report({required this.ringKey, required this.chartKey});
+  const _Report({super.key, required this.ringKey, required this.chartKey});
 
   final GlobalKey ringKey;
   final GlobalKey chartKey;
@@ -237,6 +247,67 @@ class _Report extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The little phone's status bar, at a still 07:08.
+class _StatusBar extends StatelessWidget {
+  const _StatusBar();
+
+  @override
+  Widget build(BuildContext context) {
+    const white = Color(0xFFFFFFFF);
+    Widget bar(double height) => Container(
+      width: 3,
+      height: height,
+      decoration: BoxDecoration(
+        color: white,
+        borderRadius: BorderRadius.circular(1),
+      ),
+    );
+    return Align(
+      alignment: Alignment.topCenter,
+      child: SizedBox(
+        height: 50,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(36, 6, 30, 0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '07:08',
+                style: GnType.label.copyWith(fontSize: 15, color: white),
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: 3,
+                children: [
+                  bar(5),
+                  bar(8),
+                  bar(11),
+                  Container(
+                    width: 22,
+                    height: 11,
+                    margin: const EdgeInsets.only(left: 5),
+                    padding: const EdgeInsets.fromLTRB(1.5, 1.5, 4, 1.5),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: white, width: 1.5),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: white,
+                        borderRadius: BorderRadius.circular(1),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
