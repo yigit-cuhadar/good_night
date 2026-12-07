@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- The bedtime reminders are planned again after a reboot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- An alarm clock app (smart wake): exact alarms without a prompt,
+         for the alarm and the bedtime reminders. Declared to Play. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
     <application
         android:label="good_night"
         android:name="${applicationName}"

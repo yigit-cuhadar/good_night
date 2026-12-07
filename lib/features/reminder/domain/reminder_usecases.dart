@@ -87,7 +87,13 @@ class SyncBedtimeReminder implements UseCase<void, NoParams> {
   Future<Result<void>> call([NoParams params = const NoParams()]) =>
       _queue = _queue.then((_) => _sync());
 
-  Future<Result<void>> _sync() async {
+  /// Never throws, so one failure does not hold back the calls after it.
+  Future<Result<void>> _sync() async => switch (await guard(_plan)) {
+    Ok(:final value) => value,
+    Err(:final failure) => Err(failure),
+  };
+
+  Future<Result<void>> _plan() async {
     final bool allowed;
     switch (await _reminders.allowed()) {
       case Ok(:final value):

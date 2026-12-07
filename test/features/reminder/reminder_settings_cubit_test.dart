@@ -149,17 +149,33 @@ void main() {
     expect: () => [
       const ReminderSettingsState(
         settings: defaults,
-        failure: failure,
-        unreadable: true,
+        error: ReminderSettingsError(failure, reading: true),
       ),
       const ReminderSettingsState(
         settings: defaults,
-        failure: failure,
-        unreadable: true,
+        error: ReminderSettingsError(failure, reading: true),
         allowed: true,
         asked: true,
       ),
     ],
+  );
+
+  blocTest<ReminderSettingsCubit, ReminderSettingsState>(
+    'a save failing after a read failure says it is the save',
+    setUp: () {
+      when(() => get()).thenAnswer((_) async => const Err(failure));
+      when(() => save(any()))
+          .thenAnswer((_) async => const Err(UnknownFailure('full')));
+    },
+    build: build,
+    act: (cubit) async {
+      await cubit.load();
+      await cubit.setLead(const Duration(minutes: 15));
+    },
+    verify: (cubit) => expect(
+      cubit.state.error,
+      const ReminderSettingsError(UnknownFailure('full'), reading: false),
+    ),
   );
 
   blocTest<ReminderSettingsCubit, ReminderSettingsState>(
@@ -198,7 +214,7 @@ void main() {
       const ReminderSettingsState(
         settings: defaults,
         allowed: true,
-        failure: failure,
+        error: ReminderSettingsError(failure, reading: false),
       ),
     ],
   );

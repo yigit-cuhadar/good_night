@@ -8,14 +8,25 @@ import '../domain/bedtime_reminder_plan.dart';
 import '../domain/reminder_settings.dart';
 import '../domain/reminder_usecases.dart';
 
+/// What failed last: reading the settings (the defaults show) or saving
+/// a pick (taken back).
+class ReminderSettingsError extends Equatable {
+  const ReminderSettingsError(this.failure, {required this.reading});
+
+  final Failure failure;
+  final bool reading;
+
+  @override
+  List<Object?> get props => [failure, reading];
+}
+
 class ReminderSettingsState extends Equatable {
   const ReminderSettingsState({
     this.settings,
     this.bedTime,
     this.allowed,
     this.asked,
-    this.failure,
-    this.unreadable = false,
+    this.error,
     this.refusedPrompt = false,
   });
 
@@ -32,10 +43,7 @@ class ReminderSettingsState extends Equatable {
   final bool? asked;
 
   /// The last load or save that failed; a new one replaces it.
-  final Failure? failure;
-
-  /// The saved settings could not be read: [settings] are the defaults.
-  final bool unreadable;
+  final ReminderSettingsError? error;
 
   /// The switch was turned on with notifications refused: the "Notifications
   /// are off" sheet is due.
@@ -62,16 +70,14 @@ class ReminderSettingsState extends Equatable {
     int? bedTime,
     bool? allowed,
     bool? asked,
-    Failure? Function()? failure,
-    bool? unreadable,
+    ReminderSettingsError? error,
     bool? refusedPrompt,
   }) => ReminderSettingsState(
     settings: settings ?? this.settings,
     bedTime: bedTime ?? this.bedTime,
     allowed: allowed ?? this.allowed,
     asked: asked ?? this.asked,
-    failure: failure == null ? this.failure : failure(),
-    unreadable: unreadable ?? this.unreadable,
+    error: error ?? this.error,
     refusedPrompt: refusedPrompt ?? this.refusedPrompt,
   );
 
@@ -81,8 +87,7 @@ class ReminderSettingsState extends Equatable {
     bedTime,
     allowed,
     asked,
-    failure,
-    unreadable,
+    error,
     refusedPrompt,
   ];
 }
@@ -122,8 +127,10 @@ class ReminderSettingsCubit extends Cubit<ReminderSettingsState> {
     emit(
       state.copyWith(
         settings: result.valueOrNull ?? const ReminderSettings(),
-        failure: () => result.failureOrNull,
-        unreadable: !result.isOk,
+        error: switch (result.failureOrNull) {
+          final failure? => ReminderSettingsError(failure, reading: true),
+          null => null,
+        },
       ),
     );
     await checkAccess();
@@ -181,7 +188,12 @@ class ReminderSettingsCubit extends Cubit<ReminderSettingsState> {
     final result = await _save(after);
     if (isClosed) return;
     if (result case Err(:final failure)) {
-      emit(state.copyWith(settings: before, failure: () => failure));
+      emit(
+        state.copyWith(
+          settings: before,
+          error: ReminderSettingsError(failure, reading: false),
+        ),
+      );
     }
   }
 

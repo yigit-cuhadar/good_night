@@ -54,10 +54,10 @@ class _SectionState extends State<_Section> {
     listeners: [
       BlocListener<ReminderSettingsCubit, ReminderSettingsState>(
         listenWhen: (before, now) =>
-            now.failure != null && now.failure != before.failure,
+            now.error != null && now.error != before.error,
         listener: (context, state) => showGnSnackbar(
           context,
-          state.unreadable
+          state.error!.reading
               ? 'Could not read the bedtime reminder. Showing the default.'
               : 'Could not save the bedtime reminder.',
           error: true,

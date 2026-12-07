@@ -290,6 +290,10 @@ writing to the health store, older OS versions.
   the target bed time moves earlier by the window (Feature notes ›
   Alarm); the bedtime reminder does so already (Feature notes ›
   Reminders).
+- With feature 14 (editable targets): `SleepTargetsRepository` gets a
+  `watch()` that feeds `WatchTargetBedTime` and
+  `BedtimeReminderFollower`, so a new wake target or goal moves the
+  bedtime reminder at once, not only at the next launch or resume.
 - Feature 17, the bedtime reminder, is coded and unit-tested on
   `feat/bedtime-reminder` (Feature notes › Reminders); next its review,
   then a device check on the simulator: Settings' row, sheet and lead
@@ -386,8 +390,9 @@ writing to the health store, older OS versions.
   needs a qualifier or a variant; trademarks and Google Play were not
   checked.
 - Google Play: the developer account's verification, a closed test with
-  12 testers for 14 days before production, the Health apps declaration
-  and the microphone foreground service declaration.
+  12 testers for 14 days before production, the Health apps declaration,
+  the microphone foreground service declaration and the `USE_EXACT_ALARM`
+  declaration (an alarm clock app: smart wake and the bedtime reminder).
 
 Reference: read only what the work at hand needs.
 
@@ -692,8 +697,9 @@ become test fixtures.
   the rang-at it reports. AlarmKit, its alarms permission, the stop
   App Intent and the snooze Live Activity are gone; the notifications
   permission is asked at Start in their place. Android keeps its alarm-clock alarm with a full-screen
-  intent, which opens the app's own screen; which exact-alarm permission
-  Play accepts for this app is checked at release.
+  intent, which opens the app's own screen. Exact alarms come from
+  `USE_EXACT_ALARM` (the owner's call, 2026-12-07: an alarm clock app),
+  granted at install with no prompt; Play's declaration waits outside.
 - The tone starts near silence and rises over about a minute to full
   volume, a dawn rather than a bell, again after each snooze (the
   owner's call), and smart wake rings with it inside
@@ -1145,8 +1151,12 @@ Bedtime nudge and Plan summary). Its copy is in
   first, with no explaining step of the app's. A tap opens the app as it
   was (a cold start on Tonight); there is no tap route.
 - Android: channel `bedtime` ("Bedtime reminder", default importance),
-  small icon `res/drawable/ic_notification.xml` (a crescent), no
-  exact-alarm permission: a reminder may come a few minutes late.
+  small icon `res/drawable/ic_notification.xml` (a crescent). The
+  manifest declares `USE_EXACT_ALARM`, granted at install, so
+  `forge_notifications` schedules the reminders exactly; no prompt.
+- The reminder follows the wake target and the goal only at launch and
+  resume, as they are constant until feature 14 (Open › An agent can do
+  now).
 
 ### Android
 

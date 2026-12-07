@@ -129,6 +129,16 @@ void main() {
       verifyNever(() => reminders.sync(any(), any()));
     });
 
+    test('a call that throws fails alone; the next one plans', () async {
+      when(() => capture.session()).thenThrow(StateError('channel gone'));
+      final sync = build();
+      expect((await sync()).failureOrNull, isA<UnknownFailure>());
+      when(() => capture.session())
+          .thenAnswer((_) async => const Ok(CaptureSession.none));
+      expect((await sync()).isOk, isTrue);
+      expect(synced(), hasLength(14));
+    });
+
     test('calls run one after another, the later on newer inputs', () async {
       final first = Completer<Result<void>>();
       final calls = <int>[];
