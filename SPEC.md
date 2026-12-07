@@ -343,10 +343,9 @@ writing to the health store, older OS versions.
   Set alarm saving (Settings' Sleep and Alarm rows, Tonight's bed) and
   iOS's ask, allowed and refused (the nudge step then shown), and with
   notifications already allowed no ask and the nudge left out; the
-  scene behind the back button and bar on a small and a large iPhone.
-  Open for the owner: how a picked Off is kept as Night setup's
-  default, since Settings' default window offers only the lengths
-  (until then Off saves a zero window).
+  scene behind the back button and bar on a small and a large iPhone;
+  with Off picked, Settings' Smart window row reading "Off" and Night
+  setup opening on Off (WO A).
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -874,7 +873,13 @@ become test fixtures.
   mode and a new manual night's bed all take this bed, from Settings'
   default window and following it; scores measure regularity against it
   too (`GetScoringTargets`).
-- Windows of 10, 20, 30 or 45 minutes, 30 by default. A wearable-only
+- Windows of 10, 20, 30 or 45 minutes, 30 by default, or Off (WO A):
+  Settings' Smart window sheet offers Off before the lengths and its row
+  then reads "Off" under "Rings at your wake time"; Night setup opens on
+  Off and the alarm rings at the wake time; the target bed and the
+  bedtime reminder count from wake − goal. Off is kept as a zero window
+  (`AlarmSettings.off`), which Night setup turns into no window. A
+  wearable-only
   night has no smart wake: the health store delivers stages after the
   night. A low-signal phone night still uses the window.
 - Night setup holds the alarm as a card: "Wake up by" with the time (a

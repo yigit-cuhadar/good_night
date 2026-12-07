@@ -53,19 +53,24 @@ class AlarmSettingsSection extends StatelessWidget {
                   GnListRow(
                     icon: GnIcons.alarm,
                     title: 'Smart window',
-                    subtitle: 'Where Night setup starts',
+                    subtitle: settings?.window == AlarmSettings.off
+                        ? 'Rings at your wake time'
+                        : 'Where Night setup starts',
                     value: settings == null
                         ? null
-                        : minutesLabel(settings.window),
+                        : windowLabel(settings.window),
                     onTap: settings == null
                         ? null
                         : () => _pick(
                             context,
                             title: 'Smart window',
                             message: 'Night setup starts here each night.',
-                            options: AlarmSettings.windows,
+                            options: const [
+                              AlarmSettings.off,
+                              ...AlarmSettings.windows,
+                            ],
                             picked: settings.window,
-                            label: minutesLabel,
+                            label: windowLabel,
                             onPicked: cubit.setWindow,
                           ),
                   ),
@@ -117,6 +122,9 @@ class AlarmSettingsSection extends StatelessWidget {
   );
 
   static String minutesLabel(Duration length) => '${length.inMinutes} min';
+
+  static String windowLabel(Duration window) =>
+      window == AlarmSettings.off ? 'Off' : minutesLabel(window);
 
   static String snoozeLimitLabel(int? limit) => switch (limit) {
     null => 'No limit',

@@ -35,6 +35,10 @@ void main() {
       expect(targetBedTime(targets, const Duration(minutes: 10)), 22 * 60 + 50);
     });
 
+    test('with the window Off is the wake less the goal', () {
+      expect(targetBedTime(targets, AlarmSettings.off), 23 * 60);
+    });
+
     test('wraps past midnight', () {
       const late = UserTargets(goalMinutes: 7 * 60, wakeTime: 8 * 60);
       expect(targetBedTime(late, const Duration(minutes: 30)), 30);

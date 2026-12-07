@@ -167,7 +167,7 @@ class _Panel extends StatelessWidget {
     final wake = _clock(context, targets.wakeTime);
     final bed = _clock(context, state.bed!);
     final goal = gnFormatDuration(Duration(minutes: targets.goalMinutes));
-    final off = state.window == Duration.zero;
+    final off = state.window == AlarmSettings.off;
     final from = _clock(
       context,
       (targets.wakeTime - state.window.inMinutes) % Duration.minutesPerDay,
@@ -238,10 +238,13 @@ class _Panel extends StatelessWidget {
             Row(
               spacing: 6,
               children: [
-                for (final option in [Duration.zero, ...AlarmSettings.windows])
+                for (final option in [
+                  AlarmSettings.off,
+                  ...AlarmSettings.windows,
+                ])
                   Expanded(
                     child: GnChip.tag(
-                      option == Duration.zero
+                      option == AlarmSettings.off
                           ? 'Off'
                           : '${option.inMinutes} min',
                       selected: option == state.window,
