@@ -75,6 +75,10 @@ class Nights extends Table {
 
   /// Device only: the report replayed its night once.
   BoolColumn get reportSeen => boolean().withDefault(const Constant(false))();
+
+  /// Device only: the night came from the cloud backup, so its sound
+  /// events are not on this device, only its kept clips.
+  BoolColumn get restored => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime()();
   BoolColumn get deleted => boolean().withDefault(const Constant(false))();
 

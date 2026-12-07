@@ -235,6 +235,223 @@ describe('users/{uid}/feedback/{id}', () => {
   });
 });
 
+describe('users/{uid}/nights/{day}', () => {
+  const nights = 'users/alice/nights';
+  const path = `${nights}/2026-12-06`;
+  // A manual night: only the fields every night has.
+  const night = () => ({
+    start: at('2026-12-05T23:00:00Z'),
+    startOffset: 60,
+    end: at('2026-12-06T07:00:00Z'),
+    endOffset: 60,
+    source: 'manual',
+    minutesAsleep: 480,
+    timeline: [],
+    score: { total: 100, partial: true, duration: 40, regularity: 15 },
+    scoreVersion: 1,
+    edited: false,
+    interrupted: false,
+    lowSignal: false,
+    tags: [],
+    updatedAt: at('2026-12-06T09:00:00.005Z'),
+    deleted: false,
+  });
+  // Every optional field, as a merged night has them.
+  const full = () => ({
+    ...night(),
+    source: 'merged',
+    minutesAwakeAfterOnset: 25,
+    latency: 15,
+    awakenings: 3,
+    efficiency: 0.917,
+    awakeMinutes: 40,
+    lightMinutes: 250,
+    deepMinutes: 90,
+    remMinutes: 100,
+    timeline: [
+      { start: at('2026-12-05T23:00:00Z'), end: at('2026-12-06T07:00:00Z'), stage: 'light' },
+    ],
+    score: {
+      total: 84,
+      partial: false,
+      duration: 36.5,
+      efficiency: 18,
+      continuity: 12.25,
+      latency: 8,
+      regularity: 9.5,
+    },
+    alarm: { at: at('2026-12-06T07:00:00Z'), window: 30, rangAt: at('2026-12-06T06:48:00Z'), snoozes: 1 },
+    sounds: { snoringMinutes: 3, coughs: 2, talking: 1, meanNoise: -48.5 },
+    mood: 4,
+    note: 'Coffee after 4 pm.',
+    sourceName: 'Apple Watch',
+    phoneStart: at('2026-12-05T23:05:00Z'),
+    sunrise: at('2026-12-06T07:39:00Z'),
+    sunset: at('2026-12-06T16:14:00Z'),
+    tags: ['caffeineLate', 'stress'],
+  });
+  const tombstone = () => ({
+    source: 'phone',
+    start: at('2026-12-05T23:00:00Z'),
+    end: at('2026-12-06T07:00:00Z'),
+    updatedAt: at('2026-12-07T09:00:00Z'),
+    deleted: true,
+  });
+
+  test('read or list own nights: allow', async () => {
+    await seed(env, { [path]: night() });
+    await assertSucceeds(get(db.alice, path));
+    await assertSucceeds(list(db.alice, nights));
+  });
+
+  test('create/update a night: day yyyy-mm-dd, the fields every night has: allow', async () => {
+    await assertSucceeds(set(db.alice, path, night()));
+    for (const source of ['phone', 'health', 'merged']) {
+      await assertSucceeds(set(db.alice, path, { ...night(), source }));
+    }
+    await assertSucceeds(set(db.alice, path, { ...night(), startOffset: -1440, endOffset: 1440 }));
+    await assertSucceeds(set(db.alice, path, { ...night(), minutesAsleep: 0 }));
+    await assertSucceeds(update(db.alice, path, { mood: 2 }));
+    await assertSucceeds(set(db.guest, 'users/guest/nights/2026-12-06', night()));
+  });
+
+  test('... plus every optional field: allow', async () => {
+    await assertSucceeds(set(db.alice, path, full()));
+    const { window, rangAt, ...alarm } = full().alarm;
+    const { meanNoise, ...sounds } = full().sounds;
+    await assertSucceeds(set(db.alice, path, { ...full(), alarm, sounds }));
+    for (const mood of [1, 5]) {
+      await assertSucceeds(set(db.alice, path, { ...full(), mood }));
+    }
+    await assertSucceeds(set(db.alice, path, { ...full(), efficiency: 1, note: 'x'.repeat(2000) }));
+  });
+
+  test('create/update a tombstone: allow', async () => {
+    await seed(env, { [path]: full() });
+    await assertSucceeds(set(db.alice, path, tombstone()));
+    await assertSucceeds(set(db.alice, path, night()));
+  });
+
+  test('a field missing or any other field: deny', async () => {
+    for (const key of Object.keys(night())) {
+      await assertFails(set(db.alice, path, without(night(), key)));
+    }
+    await assertFails(set(db.alice, path, { ...night(), reportSeen: true }));
+    await assertFails(set(db.alice, path, { ...night(), vitals: {} }));
+    for (const key of Object.keys(tombstone())) {
+      if (key === 'deleted') continue;
+      await assertFails(set(db.alice, path, without(tombstone(), key)));
+    }
+    await assertFails(set(db.alice, path, { ...tombstone(), minutesAsleep: 0 }));
+    await assertFails(set(db.alice, path, { ...night(), score: { ...night().score, extra: 1 } }));
+    await assertFails(set(db.alice, path, { ...full(), alarm: { snoozes: 0 } }));
+    await assertFails(set(db.alice, path, { ...full(), alarm: { ...full().alarm, ringing: true } }));
+    await assertFails(set(db.alice, path, { ...full(), sounds: { coughs: 1, talking: 0 } }));
+  });
+
+  test('a value out of its range or of another type; another day form, source or tag: deny', async () => {
+    for (const day of ['2026-12-6', '20261206', '2026-12-06x']) {
+      await assertFails(set(db.alice, `${nights}/${day}`, night()));
+    }
+    for (const bad of [
+      { source: 'pillow' },
+      { start: '2026-12-05T23:00:00Z' },
+      { updatedAt: 1764983550000 },
+      { startOffset: 1441 },
+      { endOffset: 1.5 },
+      { minutesAsleep: -1 },
+      { minutesAsleep: 1441 },
+      { latency: '15' },
+      { awakenings: -1 },
+      { efficiency: 1.1 },
+      { timeline: 'none' },
+      { score: { ...night().score, total: 101 } },
+      { score: { ...night().score, partial: 'true' } },
+      { score: 100 },
+      { scoreVersion: 0 },
+      { edited: 'false' },
+      { mood: 0 },
+      { mood: 6 },
+      { note: 'x'.repeat(2001) },
+      { sourceName: 7 },
+      { sunrise: '07:39' },
+      { tags: ['coffee'] },
+      { tags: 'stress' },
+      { alarm: { at: at('2026-12-06T07:00:00Z'), snoozes: -1 } },
+      { sounds: { snoringMinutes: 3, coughs: -2, talking: 1 } },
+      { deleted: 'false' },
+    ]) {
+      await assertFails(set(db.alice, path, { ...night(), ...bad }));
+    }
+    await assertFails(set(db.alice, path, { ...tombstone(), source: 'pillow' }));
+  });
+
+  test('delete (a deleted night keeps its tombstone): deny', async () => {
+    await seed(env, { [path]: night() });
+    await assertFails(del(db.alice, path));
+  });
+
+  test("any request for another user's nights, or signed out: deny", async () => {
+    await seed(env, { [path]: night() });
+    for (const client of [db.bob, db.guest, db.signedOut]) {
+      await assertFails(get(client, path));
+      await assertFails(list(client, nights));
+      await assertFails(set(client, path, night()));
+      await assertFails(del(client, path));
+    }
+  });
+});
+
+describe('users/{uid}/settings/{group}', () => {
+  const settings = 'users/alice/settings';
+  const path = `${settings}/alarm`;
+  const setting = { value: '{"snooze":5,"window":30}' };
+
+  test('read or list own settings: allow', async () => {
+    await seed(env, { [path]: setting });
+    await assertSucceeds(get(db.alice, path));
+    await assertSucceeds(list(db.alice, settings));
+  });
+
+  test('create/update: a synced group, value a string of at most 4000: allow', async () => {
+    for (const group of ['targets', 'alarm', 'sounds', 'reminder', 'haptics']) {
+      await assertSucceeds(set(db.alice, `${settings}/${group}`, setting));
+    }
+    await assertSucceeds(set(db.alice, path, { value: 'x'.repeat(4000) }));
+    await assertSucceeds(set(db.guest, 'users/guest/settings/alarm', setting));
+  });
+
+  test('another group; value missing, not a string or too long; any other field: deny', async () => {
+    for (const group of ['microphone', 'health', 'onboarding', 'sun', 'tonightTags']) {
+      await assertFails(set(db.alice, `${settings}/${group}`, setting));
+    }
+    for (const bad of [
+      {},
+      { value: 5 },
+      { value: { snooze: 5 } },
+      { value: 'x'.repeat(4001) },
+      { ...setting, updatedAt: at('2026-12-06T09:00:00Z') },
+    ]) {
+      await assertFails(set(db.alice, path, bad));
+    }
+  });
+
+  test('delete: deny', async () => {
+    await seed(env, { [path]: setting });
+    await assertFails(del(db.alice, path));
+  });
+
+  test("any request for another user's settings, or signed out: deny", async () => {
+    await seed(env, { [path]: setting });
+    for (const client of [db.bob, db.guest, db.signedOut]) {
+      await assertFails(get(client, path));
+      await assertFails(list(client, settings));
+      await assertFails(set(client, path, setting));
+      await assertFails(del(client, path));
+    }
+  });
+});
+
 describe('users/{uid}/nights/{day}/sounds/{id}', () => {
   const sounds = 'users/alice/nights/2026-12-06/sounds';
   const path = `${sounds}/e000`;
@@ -321,8 +538,8 @@ describe('users/{uid}/nights/{day}/sounds/{id}', () => {
 describe('anything else', () => {
   test('anyone: read deny, write deny', async () => {
     const docs = {
-      'users/alice/nights/2026-12-06': { score: 80 },
-      'users/alice/settings/sounds': { saveClips: true },
+      'users/alice/vitals/2026-12-06': { lowestHeartRate: 52 },
+      'users/alice/nights/2026-12-06/epochs/0': { level: -40 },
       'nights/2026-12-06': { score: 80 },
     };
     await seed(env, docs);

@@ -81,8 +81,12 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-- **Branches**: none open; no design PR is open in the app. The forge
-  packages are pinned at v0.97.0 (`9f08321`).
+  9. Feature 16's backup is built on `feat/account-backup`; left: its
+     simulator check and PR (Open › An agent can do now). Its undrawn
+     pieces wait on the owner (Open › Waits on the owner).
+- **Branches**: `feat/account-backup` (feature 16's backup), pushed,
+  its PR opened after the simulator check; no design PR is open in the
+  app. The forge packages are pinned at v0.97.0 (`9f08321`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -530,9 +534,19 @@ writing to the health store, older OS versions.
   backup run (or the merged manifest and the rules it names) shows
   `files/good_night.sqlite*` and `files/nights` left out and the rest
   kept.
-- Feature 16 also syncs the `settings` table to the account, so settings
-  come back with the nights on a new phone (Feature notes › Account and
-  backup).
+- Feature 16's backup (Feature notes › Account and backup) is built on
+  `feat/account-backup`: nights and the user's settings both ways, a
+  restored night with its kept clips, the hold while an account is
+  deleted, `DeleteAllNights`, and the rules for `nights/{day}` and
+  `settings/{group}`, deployed to `goodnight-dev`. Left: its simulator
+  check, then the PR. As a guest: a manual night, a check-in, a deleted
+  night and a changed alarm setting reach `users/{uid}` in the dev
+  Firestore, and a relaunch sends nothing more. With an account (the
+  owner's yes and a throwaway address): delete the app, install again,
+  sign in from Settings; the nights come back (a tracked one with counts
+  and its kept clips, no lane), the alarm setting with them; a night
+  edited on the device goes back up. Then delete the account and see
+  `users/{uid}` and its clips gone.
 - Settings' Sleep section (D10 A, feature 14's slice 13) is checked on
   the simulator (2026-12-07): the defaults, the wheels' ends, and the Bed
   row and Tonight following a new goal or wake at once. Left for the
@@ -568,6 +582,11 @@ writing to the health store, older OS versions.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
 - The design picks of each later batch.
+- Feature 16's pieces the studio does not draw: export (its format and
+  contents, and its row), Delete everything (its row and confirmation),
+  the signed-in Account card, and the app's own link-account sheet,
+  email sign-in, feedback and delete-account pages, which still use
+  `forge_ui` (Feature notes › Design system).
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
@@ -653,7 +672,10 @@ SQLite on the device, the source of truth:
   from (`sun`), a location request refused (`location`) and the
   microphone's refusals since it was last granted (`microphone`). One
   row per group, its value JSON (`alarm`: snooze, snooze limit, window).
-  Synced to the user's account with feature 16.
+  The user's choices sync to the account: `targets`, `alarm`, `sounds`,
+  `reminder` and `haptics`; the rest belong to the device.
+- `cloud_copies`: what the device and the backup last agreed on, for one
+  user (Feature notes › Account and backup). Device only.
 - Files, outside the device's own backup: clips and night logs.
 
 Firestore, per user (read and write: owner only):
@@ -663,7 +685,11 @@ Firestore, per user (read and write: owner only):
   onboarding answers).
 - `users/{uid}/feedback/{id}`: forge_support's message; owner creates only.
 - `users/{uid}/nights/{day}`: the `nights` row as listed above, id
-  `yyyy-mm-dd`. No epochs or vitals.
+  `yyyy-mm-dd`, without the device's flags (report seen, restored). No
+  epochs or vitals. A tombstone keeps its source, start, end and
+  `updatedAt`.
+- `users/{uid}/settings/{group}`: a synced `settings` row, its JSON in
+  `value`.
 - `users/{uid}/nights/{day}/sounds/{id}`: a `sound_events` row whose
   clip is kept, with `deleted`.
 
@@ -1793,14 +1819,47 @@ manifest.
 
 - Backup has no switch: every night and kept clip goes to the server
   while the account exists (Decisions, the cloud entry).
-- To do: the `settings` table syncs to the account too and comes back
-  with the nights on a new phone; the device's own backup leaves it out
-  with the database (Decisions, the cloud entry).
+- `SyncBackup` runs once for each user that signs in, the launch's
+  included, reading the cloud first, and 2 s after the device's nights or
+  synced settings change, then only sending. A night goes whichever way
+  is later by `updatedAt`, to the millisecond, a tombstone included; a
+  cloud tombstone later than a live night deletes it with its sounds,
+  and the device's own, newer tombstone goes back once. What was last
+  sent or taken is kept per user in `cloud_copies`, so only changes go;
+  a cloud night older than the device's is sent again.
+- Settings: the user's choices (Data model, `settings`) sync; permission
+  refusals, Health's connection, onboarding's progress and answers,
+  tonight's tags and the sun's place stay on the device. A group the
+  cloud changed is taken unless the device changed it too. The first run
+  for a user the device has not backed up before (a sign-in to another
+  account, a new install, a new guest after signing out) takes the
+  account's settings over the device's, as the "Use your existing
+  account?" dialog says, sends every night the cloud does not hold later,
+  and sends the kept clips again (the clips' backup of the user before
+  is forgotten, left to guest cleanup).
+- A cloud night on a day the device has none, or only a tombstone, is
+  restored (`restored`, device only): its report shows the summary's
+  counts and "Listen to the night" for its kept clips, without the lane
+  (S5r). Its kept clips download from Storage, with their events, only
+  when the day holds no sound events; a failed download is not retried.
+  A cloud night later than the device's live one replaces its summary
+  only: the device's events and flags stay.
+- Two phones measuring the same day under one account share the
+  sounds' ids in the backup (by day and `e000` up); the later night wins
+  and the clips may mix. Not handled in v1.
+- Deleting an account holds the backup (`BackupHold`) and waits for a
+  run under way, so nothing reaches the server after the function
+  deleted it; the clips' backup sends nothing for a held user either.
+  The device keeps its nights, and the next guest's backup takes them.
+- `DeleteAllNights` deletes every night through `DeleteNightAndSounds`:
+  tombstones reach the backup, the clips' backup goes, the account and
+  settings stay.
 - Guest cleanup and account deletion delete the user's cloud nights and
   clips (Cloud Storage included); the device keeps its own after guest
   cleanup.
 - Export shares the nights as a file; delete-everything clears the device
-  and the cloud nights and clips and keeps the account.
+  and the cloud nights and clips and keeps the account. Their rows and
+  flows are not drawn yet (Open › Waits on the owner).
 - Security rules are tested in the emulator in CI (`rules_test`), as in
   the forge's other apps.
 

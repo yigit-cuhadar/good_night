@@ -185,6 +185,26 @@ class DriftNightRepository implements NightRepository {
     return row == null ? null : _deletion(row);
   });
 
+  @override
+  Future<Result<List<NightEntry>>> entries() => guard(() async {
+    final rows = await (_db.select(
+      _db.nights,
+    )..orderBy([(n) => OrderingTerm.asc(n.day)])).get();
+    return [
+      for (final row in rows)
+        row.deleted
+            ? DeletedNight(
+                DateTime.parse('${row.day}T00:00:00Z'),
+                _deletion(row),
+              )
+            : LiveNight(_toNight(row)),
+    ];
+  });
+
+  @override
+  Stream<void> watchChanges() =>
+      _db.tableUpdates(TableUpdateQuery.onTable(_db.nights));
+
   NightDeletion _deletion(NightRow row) => (
     source: row.source,
     at: row.updatedAt,
@@ -229,6 +249,7 @@ class DriftNightRepository implements NightRepository {
             talking: const Value(null),
             meanNoise: const Value(null),
             reportSeen: const Value(false),
+            restored: const Value(false),
             tags: const Value('[]'),
             updatedAt: Value(at),
             deleted: const Value(true),
@@ -293,6 +314,7 @@ class DriftNightRepository implements NightRepository {
     mood: Value(night.mood),
     note: Value(night.note),
     reportSeen: Value(night.reportSeen),
+    restored: Value(night.restored),
     sourceName: Value(night.sourceName),
     phoneStart: Value(night.phoneStart),
     sunriseAt: Value(night.sunrise),
@@ -371,6 +393,7 @@ class DriftNightRepository implements NightRepository {
       mood: row.mood,
       note: row.note,
       reportSeen: row.reportSeen,
+      restored: row.restored,
       sourceName: row.sourceName,
       phoneStart: row.phoneStart,
       sunrise: row.sunriseAt,

@@ -23,18 +23,20 @@ enum SoundsCardKind {
   /// The lane, the counts and the way to the night's sounds.
   heard,
 
-  /// The summary's counts alone: a night whose events are not on this
-  /// device (restored, or not kept).
+  /// The summary's counts, with no lane: a night whose events are not on
+  /// this device (restored, with the way to its kept clips; or not kept).
   counts,
 }
 
 /// The card [night] gets with the device's [events]; null for none (a
 /// manual night, or a phone night from before sounds were kept). Heard
-/// means the sounds list has rows: quiet noise alone is not.
+/// means the sounds list has rows: quiet noise alone is not. A restored
+/// night's events are only its kept clips: it shows counts.
 SoundsCardKind? soundsCardKind(Night night, List<SoundEvent> events) {
   if (night.source == NightSource.health) return SoundsCardKind.wearable;
   final summary = night.sounds;
   if (night.source == NightSource.manual || summary == null) return null;
+  if (night.restored) return SoundsCardKind.counts;
   if (groupSounds(events).isNotEmpty) return SoundsCardKind.heard;
   return summary.snoringMinutes + summary.coughs + summary.talking == 0
       ? SoundsCardKind.quiet
@@ -78,6 +80,17 @@ class _Card extends StatelessWidget {
       marks: [for (final e in events) GnSoundMark(e.glyph, e.placeIn(night))],
       start: clockOf(night.localStart),
       length: night.end.difference(night.start),
+    );
+    final listen = DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.line)),
+      ),
+      child: GnListRow(
+        icon: clips > 0 ? GnIcons.play : GnIcons.clock,
+        title: clips > 0 ? 'Listen to the night' : "See the night's sounds",
+        value: clips > 0 ? _count(clips, 'clip') : '${groups.length}',
+        onTap: () => context.push(Routes.nightSounds(night.day)),
+      ),
     );
     return GnCard(
       child: Column(
@@ -131,23 +144,14 @@ class _Card extends StatelessWidget {
                 ],
               ),
             ],
-            SoundsCardKind.counts => [_Counts(night: night)],
+            SoundsCardKind.counts => [
+              _Counts(night: night),
+              if (clips > 0) listen,
+            ],
             SoundsCardKind.heard => [
               lane,
               _Counts(night: night, groups: groups),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: c.line)),
-                ),
-                child: GnListRow(
-                  icon: clips > 0 ? GnIcons.play : GnIcons.clock,
-                  title: clips > 0
-                      ? 'Listen to the night'
-                      : "See the night's sounds",
-                  value: clips > 0 ? _count(clips, 'clip') : '${groups.length}',
-                  onTap: () => context.push(Routes.nightSounds(night.day)),
-                ),
-              ),
+              listen,
             ],
           },
         ],

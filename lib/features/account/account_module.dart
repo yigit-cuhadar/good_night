@@ -7,8 +7,8 @@ import 'data/device_account_data.dart';
 import 'data/telemetry_account_events.dart';
 
 /// Registers `forge_account` over `settings.analyticsConsent` of
-/// `users/{uid}` and the callable `deleteAccount`. Needs `AuthModule` and
-/// the [Telemetry] `bootstrap` registers.
+/// `users/{uid}` and the callable `deleteAccount`. Needs `AuthModule`,
+/// `BackupModule` and the [Telemetry] `bootstrap` registers.
 class AppAccountModule implements FeatureModule {
   const AppAccountModule();
 
@@ -35,7 +35,9 @@ class AppAccountModule implements FeatureModule {
       collectUnanswered: collectUnanswered,
     ).register(sl);
     sl
-      ..registerLazySingleton<LocalAccountData>(() => const DeviceAccountData())
+      ..registerLazySingleton<LocalAccountData>(
+        () => DeviceAccountData(sl(), sl()),
+      )
       ..registerLazySingleton<AccountEvents>(
         () => TelemetryAccountEvents(sl()),
       );

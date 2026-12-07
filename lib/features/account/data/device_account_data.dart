@@ -1,17 +1,26 @@
 import 'package:forge_account/forge_account.dart';
 import 'package:forge_core/forge_core.dart';
 
-/// What this device keeps of a user outside Firestore: nothing yet. A
-/// feature that keeps or sends a user's data on the device (files, a queue,
-/// scheduled notifications) holds, releases and clears it here.
+import '../../backup/domain/backup_usecases.dart';
+
+/// What this device sends of a user: the cloud backup of the nights,
+/// settings and clips, held while the account is deleted and once a run
+/// under way ends. The device's own nights stay; the next user's backup
+/// takes them.
 class DeviceAccountData implements LocalAccountData {
-  const DeviceAccountData();
+  const DeviceAccountData(this._hold, this._sync);
+
+  final BackupHold _hold;
+  final SyncBackup _sync;
 
   @override
-  Future<void> holdWrites(String uid) async {}
+  Future<void> holdWrites(String uid) async {
+    _hold.hold(uid);
+    await _sync.idle;
+  }
 
   @override
-  Future<void> releaseWrites(String uid) async {}
+  Future<void> releaseWrites(String uid) async => _hold.release(uid);
 
   @override
   Future<Result<void>> clear(String uid) async => const Ok(null);

@@ -6,6 +6,10 @@ rules_version = '2';
 //   users/{uid}               owner, guests included (writes        allow create
 //                             validated below)                            update
 //   users/{uid}/feedback/{id} owner: create only, validated below   deny  create
+//   users/{uid}/nights/{day}  owner, guests included (writes        allow create
+//                             validated below)                            update
+//   users/{uid}/settings/     owner, guests included (writes        allow create
+//     {group}                 validated below)                            update
 //   users/{uid}/nights/{day}/ owner, guests included (writes        allow create
 //     sounds/{id}             validated below)                            update
 //   anything else             anyone                                deny  deny
@@ -51,6 +55,47 @@ rules_version = '2';
 // | another source; a detail too long or not a string              | deny   |
 // | status other than "open"; createdAt not the server time        | deny   |
 // | read, list, update or delete of the owner's own messages       | deny   |
+//
+// users/{uid}/nights/{day}, a night's summary or its tombstone, as the
+// signed-in user `uid`, guests included (anyone else: deny):
+// | Request                                                        | Result |
+// |----------------------------------------------------------------|--------|
+// | read or list own nights                                        | allow  |
+// | create/update a night: day yyyy-mm-dd; start, end, updatedAt   | allow  |
+// | timestamps; startOffset, endOffset ints of at most 24 h either |        |
+// | way; source phone, health, merged or manual; minutesAsleep an  |        |
+// | int 0-1440; timeline a list of at most 3000; score a map of    |        |
+// | total (int 0-100), partial (bool), duration and regularity     |        |
+// | (numbers), with efficiency, continuity and latency numbers if  |        |
+// | given; scoreVersion an int of 1 or more; edited, interrupted,  |        |
+// | lowSignal bools; tags a list of tag names; deleted false       |        |
+// | ... plus minutesAwakeAfterOnset, latency, awakenings,          | allow  |
+// | awakeMinutes, lightMinutes, deepMinutes, remMinutes ints       |        |
+// | 0-1440; efficiency a number 0-1; mood an int 1-5; note a       |        |
+// | string of at most 2000; sourceName a string of at most 100;    |        |
+// | phoneStart, sunrise, sunset timestamps; alarm a map of at      |        |
+// | (timestamp) and snoozes (int 0 or more), with window (int      |        |
+// | 0-1440) and rangAt (timestamp) if given; sounds a map of       |        |
+// | snoringMinutes, coughs and talking (ints 0 or more), with      |        |
+// | meanNoise (number) if given                                    |        |
+// | create/update a tombstone: day yyyy-mm-dd; source, start, end, | allow  |
+// | updatedAt as above; deleted true; nothing else                 |        |
+// | a field missing or any other field; a value out of its range   | deny   |
+// | or of another type; another day form, source or tag           |        |
+// | delete (a deleted night keeps its tombstone)                   | deny   |
+// | any request for another user's nights, or signed out           | deny   |
+//
+// users/{uid}/settings/{group}, a synced setting, as the signed-in user
+// `uid`, guests included (anyone else: deny):
+// | Request                                                        | Result |
+// |----------------------------------------------------------------|--------|
+// | read or list own settings                                      | allow  |
+// | create/update: group targets, alarm, sounds, reminder or       | allow  |
+// | haptics; value a string of at most 4000, nothing else          |        |
+// | another group; value missing, not a string or too long; any    | deny   |
+// | other field                                                    |        |
+// | delete                                                         | deny   |
+// | any request for another user's settings, or signed out         | deny   |
 //
 // users/{uid}/nights/{day}/sounds/{id}, a kept clip's sound event, as the
 // signed-in user `uid`, guests included (anyone else: deny):
@@ -181,6 +226,142 @@ service cloud.firestore {
         && data.deleted is bool;
     }
 
+    function isDay(day) {
+      return day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}');
+    }
+
+    function isMinutes(value) {
+      return value is int && value >= 0 && value <= 1440;
+    }
+
+    function isOffset(value) {
+      return value is int && value >= -1440 && value <= 1440;
+    }
+
+    function isSource(value) {
+      return value in ['phone', 'health', 'merged', 'manual'];
+    }
+
+    // Mirrors CloudNightMap.toMap: a tombstone, or a night's summary.
+    function isNight(day, data) {
+      return isDay(day)
+        && data.deleted is bool
+        && data.start is timestamp
+        && data.end is timestamp
+        && data.updatedAt is timestamp
+        && isSource(data.source)
+        && (data.deleted ? isTombstone(data) : isSummary(data));
+    }
+
+    function isTombstone(data) {
+      return data.keys().hasOnly(['source', 'start', 'end', 'updatedAt',
+        'deleted']);
+    }
+
+    // An optional field reads as a valid stand-in when it is missing.
+    function isSummary(data) {
+      return data.keys().hasAll(['start', 'startOffset', 'end', 'endOffset',
+          'source', 'minutesAsleep', 'timeline', 'score', 'scoreVersion',
+          'edited', 'interrupted', 'lowSignal', 'tags', 'updatedAt',
+          'deleted'])
+        && data.keys().hasOnly(['start', 'startOffset', 'end', 'endOffset',
+          'source', 'minutesAsleep', 'minutesAwakeAfterOnset', 'latency',
+          'awakenings', 'efficiency', 'awakeMinutes', 'lightMinutes',
+          'deepMinutes', 'remMinutes', 'timeline', 'score', 'scoreVersion',
+          'edited', 'interrupted', 'lowSignal', 'alarm', 'sounds', 'mood',
+          'note', 'sourceName', 'phoneStart', 'sunrise', 'sunset', 'tags',
+          'updatedAt', 'deleted'])
+        && isOffset(data.startOffset)
+        && isOffset(data.endOffset)
+        && isMinutes(data.minutesAsleep)
+        && isMinutes(data.get('minutesAwakeAfterOnset', 0))
+        && isMinutes(data.get('latency', 0))
+        && isMinutes(data.get('awakenings', 0))
+        && isMinutes(data.get('awakeMinutes', 0))
+        && isMinutes(data.get('lightMinutes', 0))
+        && isMinutes(data.get('deepMinutes', 0))
+        && isMinutes(data.get('remMinutes', 0))
+        && data.get('efficiency', 0) is number
+        && data.get('efficiency', 0) >= 0
+        && data.get('efficiency', 0) <= 1
+        && data.timeline is list
+        && data.timeline.size() <= 3000
+        && isScore(data.score)
+        && data.scoreVersion is int
+        && data.scoreVersion >= 1
+        && data.edited is bool
+        && data.interrupted is bool
+        && data.lowSignal is bool
+        && isAlarm(data.get('alarm', {'at': request.time, 'snoozes': 0}))
+        && isSounds(data.get('sounds',
+          {'snoringMinutes': 0, 'coughs': 0, 'talking': 0}))
+        && data.get('mood', 1) is int
+        && data.get('mood', 1) >= 1
+        && data.get('mood', 1) <= 5
+        && data.get('note', '') is string
+        && data.get('note', '').size() <= 2000
+        && data.get('sourceName', '') is string
+        && data.get('sourceName', '').size() <= 100
+        && data.get('phoneStart', request.time) is timestamp
+        && data.get('sunrise', request.time) is timestamp
+        && data.get('sunset', request.time) is timestamp
+        && data.tags is list
+        && data.tags.size() <= 8
+        && data.tags.hasOnly(['caffeineLate', 'alcohol', 'lateMeal',
+          'exercise', 'stress', 'screenInBed', 'nap', 'unwell']);
+    }
+
+    function isScore(score) {
+      return score is map
+        && score.keys().hasAll(['total', 'partial', 'duration', 'regularity'])
+        && score.keys().hasOnly(['total', 'partial', 'duration', 'efficiency',
+          'continuity', 'latency', 'regularity'])
+        && score.total is int
+        && score.total >= 0
+        && score.total <= 100
+        && score.partial is bool
+        && score.duration is number
+        && score.regularity is number
+        && score.get('efficiency', 0) is number
+        && score.get('continuity', 0) is number
+        && score.get('latency', 0) is number;
+    }
+
+    function isAlarm(alarm) {
+      return alarm is map
+        && alarm.keys().hasAll(['at', 'snoozes'])
+        && alarm.keys().hasOnly(['at', 'window', 'rangAt', 'snoozes'])
+        && alarm.at is timestamp
+        && alarm.snoozes is int
+        && alarm.snoozes >= 0
+        && isMinutes(alarm.get('window', 0))
+        && alarm.get('rangAt', request.time) is timestamp;
+    }
+
+    function isSounds(sounds) {
+      return sounds is map
+        && sounds.keys().hasAll(['snoringMinutes', 'coughs', 'talking'])
+        && sounds.keys().hasOnly(['snoringMinutes', 'coughs', 'talking',
+          'meanNoise'])
+        && sounds.snoringMinutes is int
+        && sounds.snoringMinutes >= 0
+        && sounds.coughs is int
+        && sounds.coughs >= 0
+        && sounds.talking is int
+        && sounds.talking >= 0
+        && sounds.get('meanNoise', 0) is number;
+    }
+
+    // Mirrors DriftSyncedSettingsRepository.groups and
+    // FirestoreCloudSettingsRepository.
+    function isSetting(group, data) {
+      return group in ['targets', 'alarm', 'sounds', 'reminder', 'haptics']
+        && data.keys().hasAll(['value'])
+        && data.keys().hasOnly(['value'])
+        && data.value is string
+        && data.value.size() <= 4000;
+    }
+
     // A user's own data, guest or not.
     match /users/{uid} {
       allow read: if isOwner(uid);
@@ -189,6 +370,20 @@ service cloud.firestore {
       // Sent once, never read back.
       match /feedback/{id} {
         allow create: if isOwner(uid) && isFeedback(uid, request.resource.data);
+      }
+
+      // The cloud backup of the nights (feature 16): last write wins.
+      match /nights/{day} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && isNight(day, request.resource.data);
+      }
+
+      // The settings that follow the account (feature 16).
+      match /settings/{group} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && isSetting(group, request.resource.data);
       }
 
       // The cloud backup of the clips the user keeps (feature 9).

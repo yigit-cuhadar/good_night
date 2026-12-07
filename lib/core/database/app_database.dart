@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../features/backup/data/cloud_copies_table.dart';
 import '../../features/night/data/night_vitals_table.dart';
 import '../../features/night/data/nights_table.dart';
 import '../../features/night/domain/night.dart';
@@ -13,7 +14,9 @@ part 'app_database.g.dart';
 
 /// The device's database, the source of truth. Features add their tables
 /// here with a migration.
-@DriftDatabase(tables: [Nights, NightVitals, Settings, SoundEvents])
+@DriftDatabase(
+  tables: [Nights, NightVitals, Settings, SoundEvents, CloudCopies],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -28,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -79,6 +82,11 @@ class AppDatabase extends _$AppDatabase {
       if (from < 9) {
         // The night's tags (feature 12).
         await m.addColumn(nights, nights.tags);
+      }
+      if (from < 10) {
+        // The cloud backup's copies and restored nights (feature 16).
+        await m.addColumn(nights, nights.restored);
+        await m.createTable(cloudCopies);
       }
     },
   );
