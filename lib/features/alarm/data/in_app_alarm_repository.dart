@@ -37,6 +37,9 @@ class InAppAlarmRepository implements AlarmRepository {
       _guard(() async => _access(await _alarm.requestNotifications()));
 
   @override
+  Future<Result<void>> openSettings() => _guard(_alarm.openSettings);
+
+  @override
   Future<Result<void>> schedule(AlarmRequest request) => _guard(
     () => _alarm.schedule(
       at: request.at,
