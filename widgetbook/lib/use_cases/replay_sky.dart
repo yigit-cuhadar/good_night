@@ -75,6 +75,23 @@ class _ReplayState extends State<_Replay> {
               wake: DateTime.utc(2026, 12, 5, 7, 5),
               moon: const SceneMoon(lit: .2, litOnRight: false),
               segments: _segments,
+              sounds: const [
+                ReplaySound(
+                  GnSound.snoring,
+                  Duration(minutes: 180),
+                  Duration(minutes: 12),
+                ),
+                ReplaySound(
+                  GnSound.cough,
+                  Duration(minutes: 258),
+                  Duration(seconds: 5),
+                ),
+                ReplaySound(
+                  GnSound.snoring,
+                  Duration(minutes: 330),
+                  Duration(minutes: 8),
+                ),
+              ],
               score: 82,
               ringKey: _ring,
               chartKey: _chart,

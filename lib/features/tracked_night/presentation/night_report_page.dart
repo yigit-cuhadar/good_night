@@ -12,6 +12,8 @@ import '../../../core/scene/replay_sky.dart';
 import '../../../core/widgets/delete_night_dialog.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
+import '../../sounds/domain/sound_event.dart';
+import '../../sounds/presentation/sound_figures.dart';
 import '../../sounds/presentation/sounds_card.dart';
 import '../../sounds/presentation/sounds_card_cubit.dart';
 import '../../sun/presentation/sun_cubit.dart';
@@ -134,6 +136,9 @@ class _ReportState extends State<_Report> {
     final night = widget.night;
     final report = _content(context, night);
     if (!widget.replay) return report;
+    final events = widget.kept
+        ? context.watch<SoundsCardCubit>().state ?? const <SoundEvent>[]
+        : const <SoundEvent>[];
     return ReplaySky(
       title: night.title,
       bed: night.localStart,
@@ -144,6 +149,14 @@ class _ReportState extends State<_Report> {
         ),
       ),
       segments: night.hasStages ? night.segments : const [],
+      sounds: [
+        for (final event in events)
+          ReplaySound(
+            soundOf(event.kind),
+            event.at.difference(night.start),
+            event.length,
+          ),
+      ],
       score: night.scored ? night.score.total : null,
       ringKey: _ring,
       chartKey: _chart,
