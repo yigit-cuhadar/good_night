@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_sleep/forge_sleep.dart';
+import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 import 'package:good_night/features/health/domain/health_usecases.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_repository.dart';
+import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
 
 import '../tracked_night/night_logs.dart';
@@ -53,6 +56,60 @@ void main() {
       expect(phoneNight(epochs: 2400).day, DateTime.utc(2026, 12, 7));
       expect(phoneNight().day, day);
     });
+  });
+
+  test("a day sleeper's phone night is filed by its last sleep, on the "
+      "watch's day", () {
+    final log = nightLog();
+    final measured = analyseNight(log, defaultSleepTargets);
+    // Asleep 09:00 to 17:50 on the 6th, Stop at 18:05.
+    final analysis = NightAnalysis(
+      start: DateTime.utc(2026, 12, 6, 9),
+      end: DateTime.utc(2026, 12, 6, 18, 5),
+      offset: Duration.zero,
+      wakeOffset: Duration.zero,
+      day: DateTime.utc(2026, 12, 6),
+      lowSignal: false,
+      interrupted: false,
+      timeline: [
+        StageSegment(
+          DateTime.utc(2026, 12, 6, 9),
+          DateTime.utc(2026, 12, 6, 17, 50),
+          SleepStage.light,
+        ),
+        StageSegment(
+          DateTime.utc(2026, 12, 6, 17, 50),
+          DateTime.utc(2026, 12, 6, 18, 5),
+          SleepStage.awake,
+        ),
+      ],
+      metrics: null,
+      score: measured.score,
+    );
+    final tracked = trackedNight(log, analysis, now);
+    expect(tracked.day, day);
+    // Without stages the Stop files it.
+    final unstaged = trackedNight(
+      log,
+      NightAnalysis(
+        start: analysis.start,
+        end: analysis.end,
+        offset: Duration.zero,
+        wakeOffset: Duration.zero,
+        day: day,
+        lowSignal: true,
+        interrupted: false,
+        timeline: const [],
+        metrics: null,
+        score: measured.score,
+      ),
+      now,
+    );
+    expect(unstaged.day, DateTime.utc(2026, 12, 7));
+
+    final dayWatch = night(NightSource.health, 9, 17 + 55 / 60);
+    expect(nightDay(dayWatch.end), tracked.day);
+    expect(keepOver(tracked, dayWatch, null, now)?.source, NightSource.merged);
   });
 
   group('overlapsMostly', () {

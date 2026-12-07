@@ -652,7 +652,11 @@ become test fixtures.
 
 - A night belongs to the local date of its final wake, or the next day
   for a wake after 18:00 (`nightDay`), the same for the phone and a
-  wearable, so an evening nap and the night after it are a day apart. A
+  wearable, so an evening nap and the night after it are a day apart.
+  The wake is the end of the last sleep: a wearable's last sleep sample,
+  the phone's last light or deep stretch (its Stop when it has no
+  stages), so a day sleeper's Stop a while after waking files the night
+  on the watch's day. A
   manual night keeps the wake day the user picks. One night per day; a
   second sleep the same day is ignored in v1.
 - Editing a tracked night trims its start or end and recomputes it from
@@ -1035,9 +1039,9 @@ become test fixtures.
   each other. A merged night keeps its phone session's start, so
   recovery at launch leaves that log alone and deletes any other log of
   the day. A log from before evening wakes moved to the next day counts
-  as kept when its night is on its wake date. A failed vitals read
-  (other than no access, which reads as none) leaves the stored vitals
-  as they are.
+  as kept when its night is on its wake date. A night whose vitals read
+  fails (other than no access, which reads as none) is not written that
+  run: the next run reads it and its vitals again.
 - A deleted night stays deleted: the import never brings back a
   wearable's night that ended before its day's wearable or merged night
   was deleted (the tombstone's time and times), nor one of the same sleep

@@ -23,10 +23,21 @@ class EndedNight extends Equatable {
 Night trackedNight(NightLog log, NightAnalysis analysis, DateTime now) {
   final metrics = analysis.metrics;
   final end = log.end;
+  // The wake is the end of the last sleep, as a wearable's night ends with
+  // its last sleep sample, so a Stop a while after waking files the night
+  // on the same day as the watch's; without stages it is the Stop.
+  final wake =
+      analysis.timeline
+          .where(
+            (s) => s.stage == SleepStage.light || s.stage == SleepStage.deep,
+          )
+          .lastOrNull
+          ?.end ??
+      analysis.end;
   return Night(
     // forge_sleep files a night by the date of its wake; the app files a
     // wake after 18:00 on the next day, as a wearable's.
-    day: nightDay(analysis.end.add(analysis.wakeOffset)),
+    day: nightDay(wake.add(analysis.wakeOffset)),
     start: analysis.start,
     startOffset: analysis.offset,
     end: analysis.end,

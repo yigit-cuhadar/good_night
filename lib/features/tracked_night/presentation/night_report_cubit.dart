@@ -139,7 +139,10 @@ class NightReportCubit extends Cubit<NightReportState> {
   }
 
   /// The replay ended or was skipped.
-  void replayed() => emit(state.copyWith(replay: false));
+  void replayed() {
+    _replay = false;
+    emit(state.copyWith(replay: false));
+  }
 
   /// Deletes the night shown, with its sounds and log. Only a night shown
   /// from the store: one that was not kept, or a delete under way, is left

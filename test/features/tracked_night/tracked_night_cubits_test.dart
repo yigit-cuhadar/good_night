@@ -1395,6 +1395,28 @@ void main() {
     );
 
     blocTest<NightReportCubit, NightReportState>(
+      'a replayed night that drops out and comes back does not replay again',
+      build: report,
+      act: (cubit) async {
+        cubit.start();
+        nights.add([tracked]);
+        await Future<void>.delayed(Duration.zero);
+        cubit.replayed();
+        nights.add([]);
+        await Future<void>.delayed(Duration.zero);
+        nights.add([tracked.withReportSeen()]);
+      },
+      skip: 3,
+      expect: () => [
+        NightReportState(
+          status: NightReportStatus.ready,
+          night: tracked.withReportSeen(),
+        ),
+      ],
+      verify: (_) => verify(() => markReportSeen(day)).called(1),
+    );
+
+    blocTest<NightReportCubit, NightReportState>(
       "a phone night's vitals are not read",
       build: report,
       act: (cubit) async {

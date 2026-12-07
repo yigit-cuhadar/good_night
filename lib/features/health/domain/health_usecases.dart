@@ -177,16 +177,18 @@ class ImportHealthNights implements UseCase<int, NoParams> {
         deletion = read.valueOrNull;
       }
       if (importOver(night, existing, deletion, now) == null) continue;
-      // Without read access a night has no vitals; a failed read leaves
-      // the ones stored as they are.
-      final vitals = switch (await _vitals((
-        start: sleepNight.start,
-        end: sleepNight.end,
-      ))) {
-        Ok(:final value) => value,
-        Err(failure: PermissionFailure()) => const SleepVitals(),
-        Err() => null,
-      };
+      // Without read access a night has no vitals; after a failed read the
+      // night waits for the next run, which reads it and its vitals again.
+      final SleepVitals vitals;
+      switch (await _vitals((start: sleepNight.start, end: sleepNight.end))) {
+        case Ok(:final value):
+          vitals = value;
+        case Err(failure: PermissionFailure()):
+          vitals = const SleepVitals();
+        case Err(:final failure):
+          Log.d('health', 'Vitals not read: ${failure.message}');
+          continue;
+      }
       final kept = await _nights.upsert(
         night.day,
         (existing, deletion) => importOver(night, existing, deletion, now),

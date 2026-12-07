@@ -139,17 +139,44 @@ void main() {
       );
     });
 
-    test("a failed vitals read leaves a night's vitals as they were", () async {
+    test('a night whose vitals could not be read waits for the next run, '
+        'which reads both', () async {
+      await connected();
+      var failing = true;
+      store.vitalsFor = (_, _) {
+        vitalsRead++;
+        if (failing) throw StateError('store busy');
+        return vitals;
+      };
+      expect((await import()()).valueOrNull, 0);
+      expect((await nights.get(day)).failureOrNull, isA<NotFoundFailure>());
+
+      failing = false;
+      expect((await import()()).valueOrNull, 1);
+      expect((await nights.get(day)).valueOrNull!.remMinutes, 170);
+      expect((await nights.vitals(day)).valueOrNull, vitals);
+      expect(vitalsRead, 2);
+    });
+
+    test('a changed night whose vitals could not be read stays as it was '
+        'until a run reads them', () async {
       await connected();
       await import()();
+      final first = (await nights.get(day)).valueOrNull!;
       store
         ..sleepList = [
           ...watchNight(),
           sample(SleepStage.light, at(29), at(29, 10)),
         ]
         ..vitalsFor = (_, _) => throw StateError('store busy');
+      expect((await import()()).valueOrNull, 0);
+      expect((await nights.get(day)).valueOrNull, first);
+
+      const later = SleepVitals(lowestHeartRate: 50);
+      store.vitalsFor = (_, _) => later;
       expect((await import()()).valueOrNull, 1);
-      expect((await nights.vitals(day)).valueOrNull, vitals);
+      expect((await nights.get(day)).valueOrNull, isNot(first));
+      expect((await nights.vitals(day)).valueOrNull, later);
     });
 
     test('imports over a deleted manual night', () async {
