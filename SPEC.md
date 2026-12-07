@@ -32,13 +32,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
 - **Next**:
   1. Feature 5: tune `forge_sleep` on five exported, noted nights
      (Feature notes › Sleep analysis).
-  2. Feature 8, the alarm the app rings itself, is coded, reviewed and
-     fixed on `feat/in-app-alarm` in the app and the forge, and checked
-     on the simulator: it rings rising, snoozes, a snooze limit of 1
-     shows only Hold to stop, Hold to stop opens Morning check-in, and
-     check-in's dawn mood slider works. Its forge PR is #180; the app's
-     PR follows the forge's tag. Left for the owner's iPhone (Open › An
-     agent can do now).
+  2. Feature 8, the alarm the app rings itself with a rising tone
+     (`forge_alarm`, forge v0.93.0), is coded, reviewed and checked on
+     the simulator; its PR is open from `feat/in-app-alarm`. Left: its
+     device check (Open › An agent can do now).
   3. Feature 9 is coded, reviewed and fixed on `feat/sound-events-code`,
      and merged with feature 8 there; on the owner's iPhone clips are
      loud enough and play with the ringer switch off. Next its simulator
@@ -50,16 +47,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      agent can do now).
   5. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
-- **Branches**: in the app, `feat/alarm-app` (which also holds the alarm
-  debug screen and feature 9's design) ← `feat/in-app-alarm` ←
-  `feat/sound-events-code` (feature 9, with feature 8 merged in); only
-  the forge's has a PR. They merge in that order, each rebased onto
-  `main` once the one under it is merged. In the forge,
-  `feat/forge-alarm` (`forge_alarm`, smart wake in `forge_sleep`) ←
-  `feat/in-app-alarm` (the in-app ring, PR #180; tag after it merges).
-  `forge_soundscape` is tagged in v0.89.0. A local
-  `pubspec_overrides.yaml` (gitignored) points the
-  app at those forge worktrees until they are tagged.
+- **Branches**: in the app, `feat/in-app-alarm` (feature 8, with its
+  PR) ← `feat/sound-events-code` (feature 9, with feature 8 merged in).
+  They merge in that order, each brought up to `main` once the one under
+  it is merged. The forge packages are pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -282,14 +273,18 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Feature 8 on the owner's iPhone (Feature notes › Alarm): the "Can
-  ring at most 14 hours after you start" line in Night setup and the
-  smart window ringing inside its window, which the simulator did not
-  reach; then the device check: a night with the alarm a few minutes
-  ahead, the phone locked and silenced, in Focus; it rings rising,
-  snoozes and stops from the notification into Morning check-in, and
-  smart wake rings early in the window. Also the notifications-off
-  message in Night setup, drawn and asked.
+- Feature 8's in-app alarm (Feature notes › Alarm): `forge_alarm` rings
+  its own rising tone through the capture's audio session with a
+  time-sensitive notification (Snooze, Stop) in place of AlarmKit; the
+  AlarmKit extension, App Intent and alarms permission go; drafts of the
+  tone for the owner to hear and pick. Checked on the simulator
+  (2026-12-06 and 2026-12-07): it rings, snoozes, a snooze limit of 1
+  offers only Hold to stop, and it stops into check-in. Left for the
+  owner's iPhone: a night with the alarm a few minutes ahead, the phone
+  locked and silenced, in Focus; it rings rising, snoozes and stops from
+  the notification into Morning check-in; smart wake rings early in the
+  window; Night setup's 14-hour line, the wheel settling back and Start
+  off past it.
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
 - With features 14 and 17: the sleep goal counts to the smart window's
