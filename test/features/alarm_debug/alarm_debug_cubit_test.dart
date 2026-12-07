@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_alarm/forge_alarm.dart';
+import 'package:forge_notifications/forge_notifications.dart';
 import 'package:good_night/features/alarm/alarm_module.dart';
 import 'package:good_night/features/alarm/data/in_app_alarm_repository.dart';
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
@@ -14,13 +17,21 @@ void main() {
   final now = DateTime(2026, 12, 6, 6, 30);
   const delay = Duration(milliseconds: 10);
 
-  setUp(() => alarm = FakeInAppAlarm());
+  late Directory folder;
+
+  setUp(() {
+    alarm = FakeInAppAlarm();
+    folder = Directory.systemTemp.createTempSync('alarm_debug');
+  });
+
+  tearDown(() => folder.deleteSync(recursive: true));
 
   AlarmDebugCubit build() {
     final repository = InAppAlarmRepository(
       alarm,
       AlarmModule.look,
       AlarmModule.tone,
+      NotificationsAskedMarker(() async => folder),
     );
     return AlarmDebugCubit(
       getAlarmAccess: GetAlarmAccess(repository),

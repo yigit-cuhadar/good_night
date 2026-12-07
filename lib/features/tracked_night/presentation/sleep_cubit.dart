@@ -10,6 +10,7 @@ import '../../alarm/domain/alarm_usecases.dart';
 import '../../night/domain/night.dart';
 import '../../night/domain/night_usecases.dart';
 import '../../night/domain/sleep_targets.dart';
+import '../../reminder/domain/reminder_usecases.dart';
 import '../domain/ended_night.dart';
 import '../domain/tracked_night_usecases.dart';
 
@@ -27,7 +28,7 @@ enum SleepPhase {
 }
 
 class SleepState extends Equatable {
-  const SleepState({
+  SleepState({
     this.phase = SleepPhase.asleep,
     this.startedAt,
     this.endedAt,
@@ -36,7 +37,8 @@ class SleepState extends Equatable {
     this.alarm,
     this.canSnooze = false,
     this.targets = defaultSleepTargets,
-  });
+    int? bedTime,
+  }) : bedTime = bedTime ?? defaultTargetBedTime;
 
   final SleepPhase phase;
   final DateTime? startedAt;
@@ -56,14 +58,19 @@ class SleepState extends Equatable {
   /// The last discard failed; the night goes on.
   final bool discardFailed;
 
-  /// The sleeper's targets, which time the scene's moon; the defaults
-  /// until they are read.
+  /// The sleeper's targets, whose wake ends the scene's moon; the
+  /// defaults until they are read.
   final SleepTargets targets;
+
+  /// The target bed time ([targetBedTime]), where the scene's moon starts;
+  /// the default's until it is read.
+  final int bedTime;
 
   SleepState copyWith({
     AlarmInfo? alarm,
     bool? canSnooze,
     SleepTargets? targets,
+    int? bedTime,
   }) => SleepState(
     phase: phase,
     startedAt: startedAt,
@@ -73,6 +80,7 @@ class SleepState extends Equatable {
     alarm: alarm ?? this.alarm,
     canSnooze: canSnooze ?? this.canSnooze,
     targets: targets ?? this.targets,
+    bedTime: bedTime ?? this.bedTime,
   );
 
   @override
@@ -85,6 +93,7 @@ class SleepState extends Equatable {
     alarm,
     canSnooze,
     targets,
+    bedTime,
   ];
 }
 
@@ -103,9 +112,11 @@ class SleepCubit extends Cubit<SleepState> {
     this._smartWake,
     this._snoozeAlarm,
     this._muteNightSounds,
-    this._getTargets, {
+    this._getTargets,
+    this._watchBedTime,
+    this._planReminders, {
     this._now = DateTime.now,
-  }) : super(const SleepState());
+  }) : super(SleepState());
 
   final GetNightStart _getNightStart;
   final EndNight _endNight;
@@ -115,8 +126,11 @@ class SleepCubit extends Cubit<SleepState> {
   final SnoozeAlarm _snoozeAlarm;
   final MuteNightSounds _muteNightSounds;
   final GetSleepTargets _getTargets;
+  final WatchTargetBedTime _watchBedTime;
+  final SyncBedtimeReminder _planReminders;
   final DateTime Function() _now;
   StreamSubscription<AlarmInfo>? _alarm;
+  StreamSubscription<int>? _bedTime;
 
   /// The alarm is alerting, so capture's sounds should be muted.
   bool _muteWanted = false;
@@ -128,11 +142,17 @@ class SleepCubit extends Cubit<SleepState> {
   Future<void> start() async {
     _alarm ??= _watchAlarm().listen(_onAlarm, onError: (Object _) {});
     unawaited(_readTargets());
+    // A failed read keeps the default bed time.
+    _bedTime ??= _watchBedTime().listen(
+      (bed) => emit(state.copyWith(bedTime: bed)),
+      onError: (Object _) {},
+    );
     final started = await _getNightStart();
     if (isClosed) return;
     switch (started) {
       case Ok(value: final at?):
         emit(_with(SleepPhase.asleep, startedAt: at));
+        _replanReminders();
       case Ok():
         _end();
       case Err():
@@ -256,23 +276,39 @@ class SleepCubit extends Cubit<SleepState> {
     switch (result) {
       case Ok():
         emit(_with(SleepPhase.discarded));
+        _replanReminders();
       case Err(:final failure):
         Log.d('tracked night', 'Discard failed: ${failure.message}');
         emit(_with(SleepPhase.asleep, discardFailed: true));
     }
   }
 
-  void _end() => emit(
-    SleepState(
-      phase: SleepPhase.ended,
-      startedAt: state.startedAt,
-      endedAt: _now(),
-      ending: _endNight(),
-      alarm: state.alarm,
-      // The ringing screen stays as it was while the dawn fills.
-      canSnooze: state.canSnooze,
-      targets: state.targets,
-    ),
+  void _end() {
+    final ending = _endNight();
+    unawaited(ending.then((_) => _replanReminders()));
+    emit(
+      SleepState(
+        phase: SleepPhase.ended,
+        startedAt: state.startedAt,
+        endedAt: _now(),
+        ending: ending,
+        alarm: state.alarm,
+        // The ringing screen stays as it was while the dawn fills.
+        canSnooze: state.canSnooze,
+        targets: state.targets,
+        bedTime: state.bedTime,
+      ),
+    );
+  }
+
+  /// Tonight's bedtime reminder goes while the night runs and comes back
+  /// once it is discarded ([SyncBedtimeReminder]).
+  void _replanReminders() => unawaited(
+    _planReminders().then((result) {
+      if (result.failureOrNull case final failure?) {
+        Log.d('tracked night', 'Reminders not planned: ${failure.message}');
+      }
+    }),
   );
 
   SleepState _with(
@@ -288,12 +324,14 @@ class SleepCubit extends Cubit<SleepState> {
     alarm: state.alarm,
     canSnooze: _canSnooze(state.alarm, startedAt ?? state.startedAt),
     targets: state.targets,
+    bedTime: state.bedTime,
   );
 
   /// Unmutes capture if it muted it, best effort.
   @override
   Future<void> close() async {
     await _alarm?.cancel();
+    await _bedTime?.cancel();
     _muteWanted = false;
     _syncSounds();
     for (var muting = _muting; muting != null; muting = _muting) {

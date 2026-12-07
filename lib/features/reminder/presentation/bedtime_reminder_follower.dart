@@ -1,0 +1,63 @@
+import 'dart:async';
+
+import 'package:forge_core/forge_core.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../alarm/domain/alarm_settings.dart';
+import '../../alarm/domain/alarm_usecases.dart';
+import '../domain/reminder_settings.dart';
+import '../domain/reminder_usecases.dart';
+
+/// Keeps the bedtime reminders planned for the app's lifetime: at
+/// [start], whenever the reminder's or the alarm's settings change (the
+/// lead time, the switch, the smart window), and on resume, after
+/// following the device's time zone, as the day, the zone or the
+/// permission may have changed meanwhile. Sleep mode plans them again when
+/// a night starts or ends.
+class BedtimeReminderFollower {
+  BedtimeReminderFollower(
+    this._watchReminder,
+    this._watchAlarm,
+    this._refreshTimeZone,
+    this._sync,
+  );
+
+  final WatchReminderSettings _watchReminder;
+  final WatchAlarmSettings _watchAlarm;
+  final RefreshReminderTimeZone _refreshTimeZone;
+  final SyncBedtimeReminder _sync;
+  StreamSubscription<ReminderSettings>? _reminder;
+  StreamSubscription<AlarmSettings>? _alarm;
+  AppLifecycleListener? _lifecycle;
+
+  /// Each watch gives its settings at once, which plans the reminders.
+  void start() {
+    _reminder ??= _watchReminder().listen((_) => _resync());
+    _alarm ??= _watchAlarm().listen((_) => _resync());
+    _lifecycle ??= AppLifecycleListener(onResume: _resumed);
+  }
+
+  Future<void> _resumed() async {
+    final zone = await _refreshTimeZone();
+    if (zone.failureOrNull case final failure?) {
+      Log.e('reminder', 'time zone not refreshed: ${failure.message}');
+    }
+    await _resync();
+  }
+
+  Future<void> _resync() async {
+    final result = await _sync();
+    if (result.failureOrNull case final failure?) {
+      Log.e('reminder', 'reminders not planned: ${failure.message}');
+    }
+  }
+
+  Future<void> stop() async {
+    _lifecycle?.dispose();
+    _lifecycle = null;
+    await _reminder?.cancel();
+    await _alarm?.cancel();
+    _reminder = null;
+    _alarm = null;
+  }
+}

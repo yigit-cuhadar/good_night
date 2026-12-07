@@ -1,6 +1,8 @@
 import 'package:forge_alarm/forge_alarm.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_notifications/forge_notifications.dart';
 import 'package:get_it/get_it.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'data/drift_alarm_settings_repository.dart';
 import 'data/in_app_alarm_repository.dart';
@@ -10,7 +12,8 @@ import 'domain/alarm_usecases.dart';
 import 'presentation/alarm_settings_cubit.dart';
 
 /// Registers the alarm over `forge_alarm`, the alarm's settings in the
-/// database (after `NightModule`) and their use cases.
+/// database (after `NightModule`), their use cases, the target bed time
+/// they move and the marker that the device was asked for notifications.
 class AlarmModule implements FeatureModule {
   const AlarmModule();
 
@@ -27,8 +30,13 @@ class AlarmModule implements FeatureModule {
   @override
   void register(GetIt sl) {
     sl
+      // That the device was asked for notifications, by the alarm or the
+      // bedtime reminder.
+      ..registerLazySingleton(
+        () => const NotificationsAskedMarker(getApplicationSupportDirectory),
+      )
       ..registerLazySingleton<AlarmRepository>(
-        () => const InAppAlarmRepository(InAppAlarm(), look, tone),
+        () => InAppAlarmRepository(const InAppAlarm(), look, tone, sl()),
       )
       ..registerLazySingleton<AlarmSettingsRepository>(
         () => DriftAlarmSettingsRepository(sl()),
@@ -42,8 +50,11 @@ class AlarmModule implements FeatureModule {
       ..registerFactory(() => CancelAlarm(sl()))
       ..registerFactory(() => WatchAlarm(sl()))
       ..registerFactory(() => GetAlarmSettings(sl()))
+      ..registerFactory(() => WatchAlarmSettings(sl()))
       ..registerFactory(() => SaveAlarmSettings(sl()))
       ..registerFactory(() => SetNightAlarm(sl(), sl()))
+      ..registerFactory(() => GetTargetBedTime(sl(), sl()))
+      ..registerFactory(() => WatchTargetBedTime(sl(), sl()))
       ..registerFactory(() => AlarmSettingsCubit(sl(), sl()));
   }
 }
