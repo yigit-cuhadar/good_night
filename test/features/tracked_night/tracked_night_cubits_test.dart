@@ -11,6 +11,7 @@ import 'package:good_night/features/capture/domain/capture_entities.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
+import 'package:good_night/features/reminder/domain/reminder_usecases.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
 import 'package:good_night/features/tracked_night/presentation/check_in_cubit.dart';
@@ -45,6 +46,8 @@ class _MockSmartWake extends Mock implements SmartWake {}
 class _MockSnoozeAlarm extends Mock implements SnoozeAlarm {}
 
 class _MockMuteNightSounds extends Mock implements MuteNightSounds {}
+
+class _MockSyncReminder extends Mock implements SyncBedtimeReminder {}
 
 class _MockWatchNights extends Mock implements WatchNightsSince {}
 
@@ -330,6 +333,7 @@ void main() {
     late _MockSmartWake smartWake;
     late _MockSnoozeAlarm snoozeAlarm;
     late _MockMuteNightSounds muteNightSounds;
+    late _MockSyncReminder syncReminder;
     late StreamController<AlarmInfo> alarm;
     var clock = now;
     final ending = Future.value(Ok<EndedNight>(EndedNight(night, saved: true)));
@@ -342,6 +346,8 @@ void main() {
       smartWake = _MockSmartWake();
       snoozeAlarm = _MockSnoozeAlarm();
       muteNightSounds = _MockMuteNightSounds();
+      syncReminder = _MockSyncReminder();
+      when(() => syncReminder()).thenAnswer((_) async => const Ok(null));
       alarm = StreamController<AlarmInfo>();
       clock = now;
       when(() => muteNightSounds(any()))
@@ -360,6 +366,7 @@ void main() {
       smartWake,
       snoozeAlarm,
       muteNightSounds,
+      syncReminder,
       now: () => now,
     );
 
@@ -384,7 +391,11 @@ void main() {
           ending: ending,
         ),
       ],
-      verify: (_) => verify(() => endNight()).called(1),
+      verify: (_) {
+        verify(() => endNight()).called(1);
+        // Once when the night is found running, once after it ended.
+        verify(() => syncReminder()).called(2);
+      },
     );
 
     blocTest<SleepCubit, SleepState>(
@@ -444,7 +455,11 @@ void main() {
         ),
         isA<SleepState>().having((s) => s.phase, 'phase', SleepPhase.discarded),
       ],
-      verify: (_) => verifyNever(() => endNight()),
+      verify: (_) {
+        verifyNever(() => endNight());
+        // Tonight's reminder comes back with the night gone.
+        verify(() => syncReminder()).called(2);
+      },
     );
 
     blocTest<SleepCubit, SleepState>(
@@ -467,7 +482,11 @@ void main() {
           discardFailed: true,
         ),
       ],
-      verify: (_) => verifyNever(() => endNight()),
+      verify: (_) {
+        verifyNever(() => endNight());
+        // Only when the night was found running.
+        verify(() => syncReminder()).called(1);
+      },
     );
 
     blocTest<SleepCubit, SleepState>(
@@ -740,6 +759,7 @@ void main() {
         smartWake,
         snoozeAlarm,
         muteNightSounds,
+        syncReminder,
         now: () => clock,
       ),
       act: (cubit) async {

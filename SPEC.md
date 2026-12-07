@@ -45,10 +45,11 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      agent can do now).
   5. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
-  6. Feature 17, the bedtime reminder, is picked and in the studio;
-     next it is built (Open › An agent can do now).
+  6. Feature 17, the bedtime reminder, is coded on
+     `feat/bedtime-reminder`; left: its review and device check (Open ›
+     An agent can do now).
 - **Branches**: in the app, `feat/sound-events-code` (feature 9, with
-  its PR). The forge packages are pinned at v0.93.0.
+  its PR) and `feat/bedtime-reminder` (feature 17, no PR yet). The forge packages are pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -285,12 +286,18 @@ writing to the health store, older OS versions.
   off past it.
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
-- With features 14 and 17: the sleep goal counts to the smart window's
-  start, so the target bed time and the bedtime reminder move earlier by
-  the window (Feature notes › Alarm); feature 8 left them as they are.
-- Feature 17, the bedtime reminder: the canvas is picked
-  (`design/canvas/reminders.html`, `design/decisions.md`) and the studio
-  holds it; build it (Feature notes › Reminders). One case is not drawn
+- With feature 14: the sleep goal counts to the smart window's start, so
+  the target bed time moves earlier by the window (Feature notes ›
+  Alarm); the bedtime reminder does so already (Feature notes ›
+  Reminders).
+- Feature 17, the bedtime reminder, is coded and unit-tested on
+  `feat/bedtime-reminder` (Feature notes › Reminders); next its review,
+  then a device check on the simulator: Settings' row, sheet and lead
+  times; the refused line and sheet; a reminder a few minutes ahead
+  (wake target or window moved) arriving locked, with the alarm's
+  Snooze and Stop still working beside it; tonight's gone once a night
+  runs. Android's build with `flutter_local_notifications` is untried.
+  One case is not drawn
   yet: onboarding's reminder step when notifications were refused at
   the alarm step, where iOS will not ask again; drawn and asked before
   it is built. Tonight's Bedtime sheet, drawn with the direction, still
@@ -1119,6 +1126,27 @@ Bedtime nudge and Plan summary). Its copy is in
   Settings. Turning the switch on keeps it on and opens a "Notifications
   are off" sheet with Turn on and Not now. Once notifications are
   allowed, the evenings are planned and the line goes.
+- Built (feature 17): the window is Settings' default window, never one
+  night's chip. An evening's bed falls on that day from noon on, else on
+  the next (00:30 belongs to the evening before); each evening keeps its
+  notification id, 100 + its day modulo 14, so planning again replaces
+  it. "Once a night is running" leaves out every reminder before that
+  night could end itself (14 hours after Start), so a night started in
+  the evening takes tonight's, and last night's takes none of today's.
+  Planned at launch, on every resume (after following the time zone),
+  on each change of the switch, the lead time or the default window,
+  and from Sleep mode when a night is found running, ends or is
+  discarded. Unreadable reminder or alarm settings are the defaults; an
+  unknown permission leaves the planned ones as they are.
+- The permission is `forge_notifications`' (iOS and Android); the
+  alarm's own asks note themselves in the same "asked" marker. Refused
+  means asked and not allowed; the line shows only while the reminder is
+  not turned off. Turning the switch on when never asked asks the system
+  first, with no explaining step of the app's. A tap opens the app as it
+  was (a cold start on Tonight); there is no tap route.
+- Android: channel `bedtime` ("Bedtime reminder", default importance),
+  small icon `res/drawable/ic_notification.xml` (a crescent), no
+  exact-alarm permission: a reminder may come a few minutes late.
 
 ### Android
 

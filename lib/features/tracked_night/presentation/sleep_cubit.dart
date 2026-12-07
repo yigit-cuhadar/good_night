@@ -7,6 +7,7 @@ import '../../alarm/domain/alarm_entities.dart';
 import '../../alarm/domain/alarm_plan.dart';
 import '../../alarm/domain/alarm_usecases.dart';
 import '../../night/domain/night.dart';
+import '../../reminder/domain/reminder_usecases.dart';
 import '../domain/ended_night.dart';
 import '../domain/tracked_night_usecases.dart';
 
@@ -88,7 +89,8 @@ class SleepCubit extends Cubit<SleepState> {
     this._watchAlarm,
     this._smartWake,
     this._snoozeAlarm,
-    this._muteNightSounds, {
+    this._muteNightSounds,
+    this._planReminders, {
     this._now = DateTime.now,
   }) : super(const SleepState());
 
@@ -99,6 +101,7 @@ class SleepCubit extends Cubit<SleepState> {
   final SmartWake _smartWake;
   final SnoozeAlarm _snoozeAlarm;
   final MuteNightSounds _muteNightSounds;
+  final SyncBedtimeReminder _planReminders;
   final DateTime Function() _now;
   StreamSubscription<AlarmInfo>? _alarm;
 
@@ -116,6 +119,7 @@ class SleepCubit extends Cubit<SleepState> {
     switch (started) {
       case Ok(value: final at?):
         emit(_with(SleepPhase.asleep, startedAt: at));
+        _replanReminders();
       case Ok():
         _end();
       case Err():
@@ -232,22 +236,37 @@ class SleepCubit extends Cubit<SleepState> {
     switch (result) {
       case Ok():
         emit(_with(SleepPhase.discarded));
+        _replanReminders();
       case Err(:final failure):
         Log.d('tracked night', 'Discard failed: ${failure.message}');
         emit(_with(SleepPhase.asleep, discardFailed: true));
     }
   }
 
-  void _end() => emit(
-    SleepState(
-      phase: SleepPhase.ended,
-      startedAt: state.startedAt,
-      endedAt: _now(),
-      ending: _endNight(),
-      alarm: state.alarm,
-      // The ringing screen stays as it was while the dawn fills.
-      canSnooze: state.canSnooze,
-    ),
+  void _end() {
+    final ending = _endNight();
+    unawaited(ending.then((_) => _replanReminders()));
+    emit(
+      SleepState(
+        phase: SleepPhase.ended,
+        startedAt: state.startedAt,
+        endedAt: _now(),
+        ending: ending,
+        alarm: state.alarm,
+        // The ringing screen stays as it was while the dawn fills.
+        canSnooze: state.canSnooze,
+      ),
+    );
+  }
+
+  /// Tonight's bedtime reminder goes while the night runs and comes back
+  /// once it is discarded ([SyncBedtimeReminder]).
+  void _replanReminders() => unawaited(
+    _planReminders().then((result) {
+      if (result.failureOrNull case final failure?) {
+        Log.d('tracked night', 'Reminders not planned: ${failure.message}');
+      }
+    }),
   );
 
   SleepState _with(

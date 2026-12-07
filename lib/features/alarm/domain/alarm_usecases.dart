@@ -76,6 +76,13 @@ class GetAlarmSettings implements UseCase<AlarmSettings, NoParams> {
       _settings.get();
 }
 
+class WatchAlarmSettings {
+  const WatchAlarmSettings(this._settings);
+  final AlarmSettingsRepository _settings;
+
+  Stream<AlarmSettings> call() => _settings.watch();
+}
+
 class SaveAlarmSettings implements UseCase<void, AlarmSettings> {
   const SaveAlarmSettings(this._settings);
   final AlarmSettingsRepository _settings;

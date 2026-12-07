@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart';
 import 'package:forge_core/forge_core.dart';
 
 import '../../../core/database/app_database.dart';
@@ -14,11 +15,10 @@ class DriftAlarmSettingsRepository implements AlarmSettingsRepository {
 
   final AppDatabase _db;
 
-  @override
-  Future<Result<AlarmSettings>> get() => guard(() async {
-    final row = await (_db.select(
-      _db.settings,
-    )..where((s) => s.key.equals(key))).getSingleOrNull();
+  SimpleSelectStatement<$SettingsTable, SettingRow> get _row =>
+      _db.select(_db.settings)..where((s) => s.key.equals(key));
+
+  static AlarmSettings _decode(SettingRow? row) {
     if (row == null) return const AlarmSettings();
     final json = jsonDecode(row.value) as Map<String, dynamic>;
     return AlarmSettings(
@@ -26,6 +26,20 @@ class DriftAlarmSettingsRepository implements AlarmSettingsRepository {
       snoozeLimit: json['snoozeLimit'] as int?,
       window: Duration(minutes: json['windowMinutes'] as int),
     );
+  }
+
+  @override
+  Future<Result<AlarmSettings>> get() =>
+      guard(() async => _decode(await _row.getSingleOrNull()));
+
+  @override
+  Stream<AlarmSettings> watch() => _row.watchSingleOrNull().map((row) {
+    try {
+      return _decode(row);
+    } catch (error, stack) {
+      Log.e('alarm', 'unreadable settings', error, stack);
+      return const AlarmSettings();
+    }
   });
 
   @override

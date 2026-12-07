@@ -2,17 +2,21 @@ import 'dart:async';
 
 import 'package:forge_alarm/forge_alarm.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_notifications/forge_notifications.dart';
 
 import '../domain/alarm_entities.dart';
 import '../domain/alarm_repository.dart';
 
 /// `forge_alarm`'s [InAppAlarm], every alarm with [_look] and [_tone].
+/// Each request for notifications is noted in [_asked], as the bedtime
+/// reminder's are, so either knows the device was asked.
 class InAppAlarmRepository implements AlarmRepository {
-  const InAppAlarmRepository(this._alarm, this._look, this._tone);
+  const InAppAlarmRepository(this._alarm, this._look, this._tone, this._asked);
 
   final InAppAlarm _alarm;
   final AlarmLook _look;
   final AlarmTone _tone;
+  final NotificationsAskedMarker _asked;
 
   static Failure? _mapError(Object error) => error is AlarmException
       ? AlarmFailure(switch (error.code) {
@@ -33,8 +37,19 @@ class InAppAlarmRepository implements AlarmRepository {
       _guard(() async => _access(await _alarm.notifications()));
 
   @override
-  Future<Result<AlarmAccess>> requestAccess() =>
-      _guard(() async => _access(await _alarm.requestNotifications()));
+  Future<Result<AlarmAccess>> requestAccess() async {
+    final access = await _guard(
+      () async => _access(await _alarm.requestNotifications()),
+    );
+    // Asking again is harmless, so a failure only logs.
+    if (access.valueOrNull case final value?
+        when value != AlarmAccess.unsupported) {
+      if ((await _asked.set()).failureOrNull case final failure?) {
+        Log.e('alarm', 'not remembered as asked: ${failure.message}');
+      }
+    }
+    return access;
+  }
 
   @override
   Future<Result<void>> schedule(AlarmRequest request) => _guard(

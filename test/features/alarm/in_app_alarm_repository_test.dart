@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_alarm/forge_alarm.dart';
+import 'package:forge_notifications/forge_notifications.dart';
 import 'package:good_night/features/alarm/alarm_module.dart';
 import 'package:good_night/features/alarm/data/in_app_alarm_repository.dart';
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
@@ -8,16 +11,41 @@ import 'fake_in_app_alarm.dart';
 
 void main() {
   late FakeInAppAlarm alarm;
+  late Directory folder;
+  late NotificationsAskedMarker asked;
   late InAppAlarmRepository repository;
   final at = DateTime(2026, 12, 6, 7);
 
   setUp(() {
     alarm = FakeInAppAlarm();
+    folder = Directory.systemTemp.createTempSync('alarm_asked');
+    asked = NotificationsAskedMarker(() async => folder);
     repository = InAppAlarmRepository(
       alarm,
       AlarmModule.look,
       AlarmModule.tone,
+      asked,
     );
+  });
+
+  tearDown(() => folder.deleteSync(recursive: true));
+
+  test('asking for notifications notes that the device was asked', () async {
+    expect((await asked.exists()).valueOrNull, isFalse);
+    expect(
+      (await repository.requestAccess()).valueOrNull,
+      AlarmAccess.authorized,
+    );
+    expect((await asked.exists()).valueOrNull, isTrue);
+  });
+
+  test('where there is no alarm, nothing was asked', () async {
+    alarm.notificationsState = AlarmNotifications.unsupported;
+    expect(
+      (await repository.requestAccess()).valueOrNull,
+      AlarmAccess.unsupported,
+    );
+    expect((await asked.exists()).valueOrNull, isFalse);
   });
 
   test('schedules with the app look and tone', () async {

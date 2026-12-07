@@ -64,6 +64,25 @@ void main() {
       await tester.tap(find.text('Gamma'));
       expect(chosen, isEmpty);
     });
+
+    testWidgets('a detail shows beside the label and a tap on it picks', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        gnHarness(
+          GnChoice(
+            label: '30 min before',
+            detail: '22:00',
+            picked: false,
+            onTap: () => taps++,
+          ),
+        ),
+      );
+      expect(find.text('30 min before'), findsOneWidget);
+      await tester.tap(find.text('22:00'));
+      expect(taps, 1);
+    });
   });
 
   group('GnSwitch', () {
