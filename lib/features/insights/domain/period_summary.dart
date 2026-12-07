@@ -92,6 +92,8 @@ class InsightsNight extends Equatable {
     required this.score,
     required this.partial,
     required this.minutesAsleep,
+    required this.bed,
+    required this.wake,
   });
 
   final DateTime day;
@@ -99,8 +101,12 @@ class InsightsNight extends Equatable {
   final bool partial;
   final int minutesAsleep;
 
+  /// Local clock times, in minutes after midnight.
+  final int bed;
+  final int wake;
+
   @override
-  List<Object?> get props => [day, score, partial, minutesAsleep];
+  List<Object?> get props => [day, score, partial, minutesAsleep, bed, wake];
 }
 
 /// Clock times of a period, in minutes after local midnight. Times are
@@ -334,6 +340,8 @@ InsightsNight _insightsNight(Night n) => InsightsNight(
   score: n.score.total,
   partial: n.score.partial,
   minutesAsleep: n.minutesAsleep,
+  bed: _minuteOfDay(n.localStart),
+  wake: _minuteOfDay(n.localEnd),
 );
 
 /// The range of [minutes] (each 0-1439, at least one) on the 24-hour

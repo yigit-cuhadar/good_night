@@ -40,7 +40,7 @@ class GnIconButton extends StatelessWidget {
         ? (null, c.ink)
         : (c.ink.withValues(alpha: .14), c.ink);
     return Opacity(
-      opacity: onPressed == null ? .4 : 1,
+      opacity: onPressed == null ? .35 : 1,
       child: GnTappable(
         onTap: onPressed,
         semanticLabel: semanticLabel,

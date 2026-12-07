@@ -15,6 +15,7 @@ import '../features/alarm_debug/presentation/alarm_debug_page.dart';
 import '../features/account/presentation/settings_page.dart';
 import '../features/capture/presentation/capture_debug_page.dart';
 import '../features/feedback/feedback_module.dart';
+import '../features/insights/presentation/insights_page.dart';
 import '../features/journal/presentation/journal_page.dart';
 import '../features/tonight/presentation/tonight_page.dart';
 import '../features/tracked_night/domain/ended_night.dart';
@@ -146,13 +147,15 @@ GoRouter buildRouter(AuthCubit auth, {required Future<DateTime?> checkIn}) {
               ),
             ],
           ),
-          // Placeholders until features 11 and 13 fill these tabs.
-          _emptyTab(
-            Routes.insights,
-            title: 'Insights',
-            empty: 'Nothing to see yet',
-            message: 'After a week of nights, your patterns show here.',
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.insights,
+                builder: (_, _) => const InsightsPage(),
+              ),
+            ],
           ),
+          // A placeholder until feature 13 fills this tab.
           _emptyTab(
             Routes.sounds,
             title: 'Sounds',

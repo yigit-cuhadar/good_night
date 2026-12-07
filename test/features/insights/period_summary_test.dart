@@ -96,6 +96,9 @@ void main() {
       ])!;
       expect(s.nights.map((n) => n.day), [d(11, 2), d(11, 3), d(11, 4)]);
       expect(s.nights.map((n) => n.minutesAsleep), [400, 420, 500]);
+      expect(s.nights.map((n) => (n.bed, n.wake)), [
+        for (var i = 0; i < 3; i++) (23 * 60, 7 * 60),
+      ]);
       expect(s.meanScore, closeTo(74, 1e-9));
       expect(s.meanMinutesAsleep, closeTo(440, 1e-9));
       expect(s.goalMinutes, 480);

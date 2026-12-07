@@ -41,10 +41,13 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   6. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
   7. Insights, factors and Health's settings are picked and in the
-     studio (`design/decisions.md`); features 11 and 12's screens are
-     built next on their core (Open › An agent can do now).
+     studio (`design/decisions.md`). Feature 11's Insights tab is coded
+     on `feat/insights-screens`; left: its review and simulator check.
+     Feature 12's screens follow on its core (Open › An agent can do
+     now).
 - **Branches**: in the app, `feat/in-app-alarm` (feature 8, with its
-  PR) ← `feat/sound-events-code` (feature 9). The forge packages are
+  PR) ← `feat/sound-events-code` (feature 9); `feat/insights-screens`
+  (feature 11, from the Insights design branch). The forge packages are
   pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
@@ -284,11 +287,12 @@ writing to the health store, older OS versions.
 - Feature 9's code: the report's Sounds card, the sound list and clip
   sheet, Settings' Save clips, and the clip backup to Cloud Storage
   (Feature notes › Sound events, Data model).
-- Features 11 and 12: their calculating core (period summaries and
-  factors) is in `lib/features/insights/domain`. The Insights canvas is
-  picked and the studio holds its screens (`design/decisions.md`): the
-  core's periods change to the last 7 and 30 nights first; tag storage
-  comes with feature 12's UI; steps and
+- Feature 11's Insights tab (`feat/insights-screens`): review, then
+  the simulator check of Week, Month, stepping back, the fewer than
+  three nights state and the charts' motion.
+- Feature 12: its calculating core (factors) is in
+  `lib/features/insights/domain` and the studio holds its screens
+  (`design/decisions.md`); tag storage comes with feature 12's UI; steps and
   workouts come from `forge_health`, whose sleep, vitals and activity API
   is being added on the forge branch `feat/health-sleep`. The factors'
   use case comes with tag storage and activity (Feature notes › Insights
@@ -779,10 +783,22 @@ become test fixtures.
 
 - Week and Month are the last 7 and the last 30 nights ending today
   (I1 A), not calendar weeks and months; ‹ › step back one whole period,
-  and each period is compared with the one before it. The core's
-  `InsightsPeriod` (`week` from a given first day, `month` as a calendar
-  month) changes with the screens. Each needs three scored nights; with
-  fewer, the cards stand faded under a Banner (I2 B).
+  and each period is compared with the one before it. Each needs three
+  scored nights; with fewer, the Score and Time asleep cards stand faded
+  with the nights there are, under a Banner that counts the nights to go
+  (I2 B). ‹ goes back while the period before reaches the oldest month
+  with any night, so it may land on one empty period; › stops at the
+  newest. Switching Week and Month shows the newest period. The first
+  period with fewer than three nights and nowhere to step hides the
+  period row, as the studio draws it.
+- A change against the previous period shows only when that period has
+  its own summary: score as the difference of the rounded averages, each
+  spread as "steadier" or "less steady" by whole minutes. Time asleep is
+  told against the goal, not the previous period. Day letters and bars
+  sit on the period's days, so a day without a counted night is a gap.
+- The Stages card is left out when no counted night has stages (manual
+  nights only). REM, its colour and its note wait for feature 10's
+  wearable stages; the Factors card waits for feature 12's tags.
 - Cards, in order: score, time asleep against the goal, bed and wake
   times as ranges, regularity, stage shares, sleep debt, factors.
   Regularity is its own card: the bed and the wake spread, each with its
@@ -812,7 +828,7 @@ become test fixtures.
 - Stage shares pool the staged minutes of a period's nights (awake,
   light, deep; REM arrives with feature 10's wearable stages).
 - A period's sleep debt is `forge_sleep`'s: the 14 days ending on the
-  period's last day, or today while it runs.
+  period's last day (today for the newest), Week and Month alike.
 - Automatic factors read the day before the night: an active day is
   10,000 steps or more, a late workout ends within three hours of bed. A
   night with no activity for that day counts neither with nor without

@@ -50,3 +50,12 @@ Widget infoBanner(BuildContext context) => _padded(
     ),
   ),
 );
+
+@widgetbook.UseCase(name: 'Waiting · Insights', type: GnBanner)
+Widget waitingBanner(BuildContext context) => _padded(
+  const GnBanner(
+    icon: GnIcons.moon,
+    title: 'Two more nights',
+    message: 'Your first week shows here after three nights.',
+  ),
+);
