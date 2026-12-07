@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/mascot/puff.dart';
+import '../../../core/widgets/delete_night_dialog.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
 import 'journal_cubit.dart';

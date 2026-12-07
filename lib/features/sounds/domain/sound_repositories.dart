@@ -5,17 +5,24 @@ import 'sound_groups.dart';
 
 /// The device's sound events and their clip files. Days are UTC midnights.
 abstract interface class SoundEventRepository {
-  /// The night's events in night order.
+  /// The night's events in night order; never a deleted night's.
   Stream<List<SoundEvent>> watchNight(DateTime day);
 
-  /// Writes [events] in place of whatever the night of [day] held.
-  Future<Result<void>> replaceNight(DateTime day, List<SoundEvent> events);
+  /// Writes [events] in place of whatever the night of [day] held, which
+  /// is taken as a deleted night's (see [deleteNight]) but for its files,
+  /// and gives them as written: numbered after the ids the day still holds
+  /// for backups to remove, so that no id names two clips in the backup.
+  Future<Result<List<SoundEvent>>> replaceNight(
+    DateTime day,
+    List<SoundEvent> events,
+  );
 
   /// Marks the clips of [events], of one night, deleted, or takes that
   /// back.
   Future<Result<void>> setClipDeleted(List<SoundEvent> events, bool deleted);
 
-  /// Notes whether an event and its clip are in the cloud backup.
+  /// Notes whether an event and its clip are in the cloud backup; a
+  /// deleted night's event out of it is gone.
   Future<Result<void>> setBackedUp(SoundEvent event, bool backedUp);
 
   /// Deletes the files of deleted clips (all of them without [events], of
@@ -38,16 +45,26 @@ abstract interface class SoundEventRepository {
   Future<Result<void>> deleteKeptQuietClips();
 
   /// Deletes the events of the night of [day] and their clip files. An
-  /// event that had a clip stays as a purged clip (see
-  /// [purgeDeletedClips]) until its backup is removed; one whose removal
-  /// was already due stays too.
+  /// event whose clip a backup may hold (an upload of it may be under way)
+  /// stays, without its clip and in no night, with its removal due
+  /// ([backupsDue], [deletedNightsDue]) until its backup is removed
+  /// ([setBackedUp] false).
   Future<Result<void>> deleteNight(DateTime day);
+
+  /// Deletes, as [deleteNight] does, the events of every day without a
+  /// phone night (a night deleted while its events could not be), but
+  /// for their files, which go with the night's log.
+  Future<Result<void>> settleDeletedNights();
+
+  /// The deleted nights' events, whose backup is removed even while the
+  /// backup is off: one not noted as backed up may still be in it.
+  Future<Result<List<SoundEvent>>> deletedNightsDue();
 
   /// Deletes clip files that were never kept as clips.
   Future<Result<void>> deleteClipFiles(List<String> clips);
 
-  /// The events whose backup is behind: a kept clip not backed up, or a
-  /// deleted one that still is.
+  /// The events whose backup is behind: a kept clip not backed up, a
+  /// deleted one that still is, or a deleted night's.
   Future<Result<List<SoundEvent>>> backupsDue();
 
   /// The clip file of a [SoundEvent.playable] event.
@@ -63,6 +80,8 @@ abstract interface class SoundSettingsRepository {
 
 /// The user's cloud copy of their kept clips, each with its event.
 abstract interface class ClipBackupRepository {
+  bool get signedIn;
+
   /// Whether the signed-in user backs up (`users/{uid}.backup`); false
   /// with nobody signed in.
   Future<Result<bool>> enabled();
