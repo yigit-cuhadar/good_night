@@ -1,12 +1,16 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
 import 'package:forge_sun/sun.dart';
+import 'package:good_night/features/night/domain/night_usecases.dart';
+import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/onboarding/domain/onboarding.dart';
 import 'package:good_night/features/onboarding/domain/onboarding_usecases.dart';
 import 'package:good_night/features/onboarding/presentation/onboarding_cubit.dart';
 import 'package:good_night/features/profile/domain/profile.dart';
+import 'package:good_night/features/profile/domain/profile_usecases.dart';
 import 'package:good_night/features/sun/domain/sun_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -20,19 +24,44 @@ class _MockAccess extends Mock implements GetNotificationAccess {}
 
 class _MockLocation extends Mock implements GetLocationAccess {}
 
+class _MockCurrentUser extends Mock implements GetCurrentUser {}
+
+class _MockRecordConsent extends Mock implements RecordConsent {}
+
+class _MockSaveTargets extends Mock implements SaveSleepTargets {}
+
+class _MockSaveProfile extends Mock implements SaveProfile {}
+
 void main() {
   late _MockGet get;
   late _MockSaveStep saveStep;
   late _MockReachPaywall reachPaywall;
   late _MockAccess access;
   late _MockLocation location;
+  late _MockCurrentUser currentUser;
+  late _MockRecordConsent recordConsent;
+  late _MockSaveTargets saveTargets;
+  late _MockSaveProfile saveProfile;
   const failure = UnknownFailure('disk');
+  const user = AuthUser(id: 'u1', isAnonymous: true);
 
   setUpAll(() {
     registerFallbackValue(const NoParams());
     registerFallbackValue((
       step: OnboardingStep.welcome,
       answers: const OnboardingAnswers(),
+    ));
+    registerFallbackValue(defaultTargets);
+    registerFallbackValue((
+      uid: '',
+      profile: const Profile(
+        sleepGoalMinutes: 0,
+        bedMinute: 0,
+        wakeMinute: 0,
+        reasons: {},
+        factors: {},
+        wearable: false,
+      ),
     ));
   });
 
@@ -42,16 +71,34 @@ void main() {
     reachPaywall = _MockReachPaywall();
     access = _MockAccess();
     location = _MockLocation();
+    currentUser = _MockCurrentUser();
+    recordConsent = _MockRecordConsent();
+    saveTargets = _MockSaveTargets();
+    saveProfile = _MockSaveProfile();
     when(() => get()).thenAnswer((_) async => const Ok(Onboarding()));
     when(() => saveStep(any())).thenAnswer((_) async => const Ok(null));
     when(() => reachPaywall(any())).thenAnswer((_) async => const Ok(null));
     when(() => access(any())).thenAnswer((_) async => const Ok(false));
     when(() => location(any()))
         .thenAnswer((_) async => const Ok(LocationAccess.askable));
+    when(() => currentUser()).thenReturn(user);
+    when(() => recordConsent(any())).thenAnswer((_) async => const Ok(null));
+    when(() => saveTargets(any())).thenAnswer((_) async => const Ok(null));
+    when(() => saveProfile(any())).thenAnswer((_) async => const Ok(null));
   });
 
-  OnboardingCubit build() =>
-      OnboardingCubit(get, saveStep, reachPaywall, access, location);
+  OnboardingCubit build() => OnboardingCubit(
+    get,
+    saveStep,
+    reachPaywall,
+    access,
+    location,
+    currentUser,
+    recordConsent,
+    saveTargets,
+    saveProfile,
+    now: () => DateTime(2026, 12, 7),
+  );
 
   void saved(OnboardingStep step, [OnboardingAnswers? answers]) =>
       when(() => get()).thenAnswer(
@@ -218,9 +265,7 @@ void main() {
       build: build,
       act: (cubit) async {
         await cubit.load();
-        await cubit.next(
-          answers: const OnboardingAnswers(wearable: true, watchFound: true),
-        );
+        await cubit.next(answers: const OnboardingAnswers(watchFound: true));
       },
       verify: (cubit) => expect(cubit.state.step, OnboardingStep.tourNight),
     );
@@ -357,4 +402,320 @@ void main() {
       ],
     );
   });
+
+  group('consent', () {
+    blocTest<OnboardingCubit, OnboardingState>(
+      'Continue cannot pass it',
+      setUp: () => saved(OnboardingStep.consent),
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.next()),
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.consent);
+        verifyNever(() => recordConsent(any()));
+        verifyNever(() => saveStep(any()));
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'agreeing records the health data and analytics consent for the user, '
+      'then moves on',
+      setUp: () => saved(OnboardingStep.consent),
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.agree()),
+      expect: () => [
+        const OnboardingState(step: OnboardingStep.consent),
+        const OnboardingState(step: OnboardingStep.consent, agreeing: true),
+        const OnboardingState(step: OnboardingStep.consent),
+        const OnboardingState(step: OnboardingStep.health),
+      ],
+      verify: (_) => verify(() => recordConsent('u1')).called(1),
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'not recorded, the step stays with the failure; agreeing again moves '
+      'on',
+      setUp: () {
+        saved(OnboardingStep.consent);
+        when(() => recordConsent(any()))
+            .thenAnswer((_) async => const Err(failure));
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.agree();
+        expect(cubit.state.step, OnboardingStep.consent);
+        expect(cubit.state.agreeFailure, failure);
+        when(() => recordConsent(any()))
+            .thenAnswer((_) async => const Ok(null));
+        await cubit.agree();
+      },
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.health);
+        expect(cubit.state.agreeFailure, isNull);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'with nobody signed in nothing is recorded and the step stays',
+      setUp: () {
+        saved(OnboardingStep.consent);
+        when(() => currentUser()).thenReturn(null);
+      },
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.agree()),
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.consent);
+        expect(cubit.state.agreeFailure, isA<AuthFailure>());
+        verifyNever(() => recordConsent(any()));
+      },
+    );
+  });
+
+  group('your sleep so far', () {
+    Future<void> answer(OnboardingCubit cubit, int bed, int wake) async {
+      await cubit.load();
+      await cubit.next(
+        answers: cubit.state.answers.copyWith(bedMinute: bed, wakeMinute: wake),
+      );
+    }
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'the goal is wake minus bed across midnight, saved with the wake',
+      setUp: () => saved(OnboardingStep.sleepSoFar),
+      build: build,
+      act: (cubit) => answer(cubit, 23 * 60 + 30, 7 * 60),
+      verify: (cubit) {
+        verify(
+          () => saveTargets(
+            const UserTargets(goalMinutes: 7 * 60 + 30, wakeTime: 7 * 60),
+          ),
+        ).called(1);
+        expect(cubit.state.step, OnboardingStep.watch);
+        expect(cubit.state.answers.bedMinute, 23 * 60 + 30);
+        expect(cubit.state.answers.wakeMinute, 7 * 60);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'a goal under 4 h is held at 4 h',
+      setUp: () => saved(OnboardingStep.sleepSoFar),
+      build: build,
+      act: (cubit) => answer(cubit, 3 * 60, 4 * 60),
+      verify: (_) => verify(
+        () => saveTargets(
+          const UserTargets(goalMinutes: 4 * 60, wakeTime: 4 * 60),
+        ),
+      ).called(1),
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'a goal over 12 h is held at 12 h',
+      setUp: () => saved(OnboardingStep.sleepSoFar),
+      build: build,
+      act: (cubit) => answer(cubit, 20 * 60, 12 * 60),
+      verify: (_) => verify(
+        () => saveTargets(
+          const UserTargets(goalMinutes: 12 * 60, wakeTime: 12 * 60),
+        ),
+      ).called(1),
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'nothing picked saves the wheels\' start, 23:00 to 07:00',
+      setUp: () => saved(OnboardingStep.sleepSoFar),
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.next()),
+      verify: (cubit) {
+        verify(() => saveTargets(defaultTargets)).called(1);
+        expect(cubit.state.answers.bedMinute, 23 * 60);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'targets not saved, the flow still moves on',
+      setUp: () {
+        saved(OnboardingStep.sleepSoFar);
+        when(() => saveTargets(any()))
+            .thenAnswer((_) async => const Err(failure));
+      },
+      build: build,
+      act: (cubit) => answer(cubit, 23 * 60, 7 * 60),
+      verify: (cubit) => expect(cubit.state.step, OnboardingStep.watch),
+    );
+  });
+
+  group('the profile', () {
+    const asked = OnboardingAnswers(
+      reasons: {SleepReason.snoring},
+      factors: {SleepFactor.partner},
+      sex: SexAnswer.female,
+      birthYear: 1990,
+      bedMinute: 23 * 60,
+      wakeMinute: 6 * 60 + 30,
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'waits for the watch question, then is saved whole',
+      setUp: () => saved(OnboardingStep.sleepSoFar, asked),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.next(answers: asked);
+        verifyNever(() => saveProfile(any()));
+        await cubit.next(
+          answers: cubit.state.answers.copyWith(watch: WatchAnswer.appleWatch),
+        );
+      },
+      verify: (_) => verify(
+        () => saveProfile((
+          uid: 'u1',
+          profile: const Profile(
+            sleepGoalMinutes: 7 * 60 + 30,
+            bedMinute: 23 * 60,
+            wakeMinute: 6 * 60 + 30,
+            reasons: {SleepReason.snoring},
+            factors: {SleepFactor.partner},
+            wearable: true,
+            sex: Sex.female,
+            birthYear: 1990,
+          ),
+        )),
+      ).called(1),
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'sex and age not said are left out; just the phone is no wearable',
+      setUp: () => saved(
+        OnboardingStep.watch,
+        asked.copyWith(sex: SexAnswer.notSaid, birthYear: () => null),
+      ),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.next(
+          answers: cubit.state.answers.copyWith(watch: WatchAnswer.phoneOnly),
+        );
+      },
+      verify: (_) => verify(
+        () => saveProfile((
+          uid: 'u1',
+          profile: const Profile(
+            sleepGoalMinutes: 7 * 60 + 30,
+            bedMinute: 23 * 60,
+            wakeMinute: 6 * 60 + 30,
+            reasons: {SleepReason.snoring},
+            factors: {SleepFactor.partner},
+            wearable: false,
+          ),
+        )),
+      ).called(1),
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'a watch found in Health answers it: saved on leaving Your sleep so far',
+      setUp: () => saved(
+        OnboardingStep.sleepSoFar,
+        const OnboardingAnswers(watchFound: true),
+      ),
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.next()),
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.tourNight);
+        final saved =
+            verify(() => saveProfile(captureAny())).captured.single
+                as ProfileAnswer;
+        expect(saved.profile.wearable, isTrue);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'not saved, the flow still moves on',
+      setUp: () {
+        saved(OnboardingStep.watch, asked);
+        when(() => saveProfile(any()))
+            .thenAnswer((_) async => const Err(failure));
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.next(
+          answers: cubit.state.answers.copyWith(watch: WatchAnswer.other),
+        );
+      },
+      verify: (cubit) => expect(cubit.state.step, OnboardingStep.tourNight),
+    );
+  });
+
+  group('age', () {
+    blocTest<OnboardingCubit, OnboardingState>(
+      'kept as the birth year and kept with the next step',
+      setUp: () => saved(OnboardingStep.age),
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.answerAge(36)),
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.consent);
+        verify(
+          () => saveStep((
+            step: OnboardingStep.consent,
+            answers: const OnboardingAnswers(birthYear: 1990),
+          )),
+        ).called(1);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      '"Prefer not to say" clears an age given before',
+      setUp: () =>
+          saved(OnboardingStep.age, const OnboardingAnswers(birthYear: 1990)),
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.answerAge(null)),
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.consent);
+        expect(cubit.state.answers.birthYear, isNull);
+      },
+    );
+
+    test('the wheel resumes on the age answered, or starts at 31', () async {
+      saved(OnboardingStep.age, const OnboardingAnswers(birthYear: 1990));
+      final cubit = build();
+      await cubit.load();
+      expect(cubit.shownAge, 36);
+      await cubit.close();
+      saved(OnboardingStep.age);
+      final fresh = build();
+      await fresh.load();
+      expect(fresh.shownAge, 31);
+      await fresh.close();
+    });
+  });
+
+  blocTest<OnboardingCubit, OnboardingState>(
+    'the questions\' answers are kept with each step and resumed',
+    build: build,
+    act: (cubit) async {
+      await cubit.load();
+      await cubit.next();
+      await cubit.next(
+        answers: cubit.state.answers.copyWith(
+          reasons: {SleepReason.wakingRested},
+        ),
+      );
+      await cubit.next(
+        answers: cubit.state.answers.copyWith(factors: {SleepFactor.noise}),
+      );
+      await cubit.next(
+        answers: cubit.state.answers.copyWith(sex: SexAnswer.notSaid),
+      );
+    },
+    verify: (cubit) {
+      const kept = OnboardingAnswers(
+        reasons: {SleepReason.wakingRested},
+        factors: {SleepFactor.noise},
+        sex: SexAnswer.notSaid,
+      );
+      expect(cubit.state.step, OnboardingStep.age);
+      verify(() => saveStep((step: OnboardingStep.age, answers: kept)))
+          .called(1);
+    },
+  );
 }

@@ -60,4 +60,11 @@ void main() {
     await subscription.cancel();
     expect(seen, [defaultTargets, early, defaultTargets]);
   });
+
+  test('saved targets read back and replace the ones before', () async {
+    expect((await repository.save(early)).isOk, isTrue);
+    expect((await repository.get()).valueOrNull, early);
+    await repository.save(defaultTargets);
+    expect((await repository.get()).valueOrNull, defaultTargets);
+  });
 }

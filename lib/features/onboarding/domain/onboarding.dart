@@ -1,5 +1,6 @@
 import 'package:forge_core/forge_core.dart';
 
+import '../../night/domain/sleep_targets.dart';
 import '../../profile/domain/profile.dart';
 
 /// Every step of onboarding, in the flow's order (SPEC › Feature notes ›
@@ -49,8 +50,14 @@ List<OnboardingStep> onboardingSteps({
       step,
 ];
 
-/// What onboarding has learned so far; null is not answered yet, or not
-/// said where a step allows that. Minutes are after local midnight.
+/// The sex question's answers; [notSaid] is "Prefer not to say".
+enum SexAnswer { female, male, notSaid }
+
+/// What is worn to bed, the watch question's answers.
+enum WatchAnswer { phoneOnly, appleWatch, other }
+
+/// What onboarding has learned so far; null is not answered yet. Minutes
+/// are after local midnight.
 class OnboardingAnswers extends Equatable {
   const OnboardingAnswers({
     this.reasons = const {},
@@ -59,22 +66,73 @@ class OnboardingAnswers extends Equatable {
     this.birthYear,
     this.bedMinute,
     this.wakeMinute,
-    this.wearable,
+    this.watch,
     this.watchFound = false,
   });
 
   final Set<SleepReason> reasons;
   final Set<SleepFactor> factors;
-  final Sex? sex;
+  final SexAnswer? sex;
+
+  /// Null: not answered, or the age not said.
   final int? birthYear;
   final int? bedMinute;
   final int? wakeMinute;
+  final WatchAnswer? watch;
 
-  /// Whether a watch or band is worn to bed.
-  final bool? wearable;
-
-  /// Health gave the nights from a watch, which answers [wearable].
+  /// Health gave the nights from a watch, which answers [watch].
   final bool watchFound;
+
+  /// Whether a watch or band is worn to bed; null until known.
+  bool? get wearable => watchFound
+      ? true
+      : switch (watch) {
+          null => null,
+          final watch => watch != WatchAnswer.phoneOnly,
+        };
+
+  /// The profile these answers make, once bed, wake and [wearable] are
+  /// known; sex or age not said is left out of it.
+  Profile? get profile {
+    final (bed, wake, worn) = (bedMinute, wakeMinute, wearable);
+    if (bed == null || wake == null || worn == null) return null;
+    return Profile(
+      sleepGoalMinutes: targetsFrom(
+        bedMinute: bed,
+        wakeMinute: wake,
+      ).goalMinutes,
+      bedMinute: bed,
+      wakeMinute: wake,
+      reasons: reasons,
+      factors: factors,
+      wearable: worn,
+      sex: switch (sex) {
+        SexAnswer.female => Sex.female,
+        SexAnswer.male => Sex.male,
+        SexAnswer.notSaid || null => null,
+      },
+      birthYear: birthYear,
+    );
+  }
+
+  OnboardingAnswers copyWith({
+    Set<SleepReason>? reasons,
+    Set<SleepFactor>? factors,
+    SexAnswer? sex,
+    int? Function()? birthYear,
+    int? bedMinute,
+    int? wakeMinute,
+    WatchAnswer? watch,
+  }) => OnboardingAnswers(
+    reasons: reasons ?? this.reasons,
+    factors: factors ?? this.factors,
+    sex: sex ?? this.sex,
+    birthYear: birthYear != null ? birthYear() : this.birthYear,
+    bedMinute: bedMinute ?? this.bedMinute,
+    wakeMinute: wakeMinute ?? this.wakeMinute,
+    watch: watch ?? this.watch,
+    watchFound: watchFound,
+  );
 
   @override
   List<Object?> get props => [
@@ -84,10 +142,66 @@ class OnboardingAnswers extends Equatable {
     birthYear,
     bedMinute,
     wakeMinute,
-    wearable,
+    watch,
     watchFound,
   ];
 }
+
+/// The bed times the onboarding wheel offers (D2b A), minutes after
+/// midnight: [earliestBed] in the evening to [latestBed] after midnight.
+const earliestBed = 20 * 60;
+const latestBed = 3 * 60;
+
+/// The usual times the wheels start on: [defaultTargets]' wake and the bed
+/// its goal gives.
+int get defaultWake => defaultTargets.wakeTime;
+int get defaultBed =>
+    (defaultTargets.wakeTime - defaultTargets.goalMinutes) % (24 * 60);
+
+/// [minute] when the bed wheel offers it, or else the nearer end, counted
+/// round the clock.
+int offeredBed(int minute) {
+  if (minute >= earliestBed || minute <= latestBed) return minute;
+  int apart(int a, int b) {
+    final d = (a - b).abs();
+    return d < 12 * 60 ? d : 24 * 60 - d;
+  }
+
+  return apart(minute, latestBed) <= apart(minute, earliestBed)
+      ? latestBed
+      : earliestBed;
+}
+
+/// [minute] when the wake wheel offers it, or else the nearer end.
+int offeredWake(int minute) =>
+    minute.clamp(UserTargets.earliestWake, UserTargets.latestWake);
+
+/// The targets the usual bed and wake give: the goal is the time between
+/// them, across midnight, held to the goals offered
+/// ([UserTargets.shortestGoal] to [UserTargets.longestGoal]).
+UserTargets targetsFrom({required int bedMinute, required int wakeMinute}) =>
+    UserTargets(
+      goalMinutes: ((wakeMinute - bedMinute) % (24 * 60)).clamp(
+        UserTargets.shortestGoal,
+        UserTargets.longestGoal,
+      ),
+      wakeTime: wakeMinute,
+    );
+
+/// The ages the wheel offers, and the one it starts on (Studio ›
+/// Onboarding · Age).
+const youngestAge = 18;
+const oldestAge = 99;
+const defaultAge = 31;
+
+/// The birth year kept for [age] in [year], so the age stays true.
+int birthYearFor(int age, int year) => year - age;
+
+/// The age the wheel shows for [birthYear] in [year], on the wheel; the
+/// default when not answered.
+int ageFor(int? birthYear, int year) => birthYear == null
+    ? defaultAge
+    : (year - birthYear).clamp(youngestAge, oldestAge);
 
 /// How far onboarding is: its steps, then the paywall after sign-in, then
 /// done. A relaunch returns to the stage it stopped in.

@@ -40,4 +40,19 @@ class DriftSleepTargetsRepository implements SleepTargetsRepository {
   @override
   Stream<UserTargets> watch() =>
       _row.watchSingleOrNull().map(_decode).distinct();
+
+  @override
+  Future<Result<void>> save(UserTargets targets) => guard(
+    () => _db
+        .into(_db.settings)
+        .insertOnConflictUpdate(
+          SettingsCompanion.insert(
+            key: key,
+            value: jsonEncode({
+              'goalMinutes': targets.goalMinutes,
+              'wakeTime': targets.wakeTime,
+            }),
+          ),
+        ),
+  );
 }

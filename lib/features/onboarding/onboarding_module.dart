@@ -12,8 +12,10 @@ import 'presentation/onboarding_gate.dart';
 import 'presentation/paywall_placeholder_cubit.dart';
 
 /// Registers onboarding: its progress and answers in the database, the
-/// router's gate and the flow's cubit. Needs `NightModule` (the database),
-/// `ReminderModule` (notification access) and `AppSunModule` (location).
+/// router's gate and the flow's cubit. Needs `NightModule` (the database
+/// and the targets), `ReminderModule` (notification access),
+/// `AppSunModule` (location), `ProfileModule` (consent and the profile)
+/// and forge_auth's `AuthModule`.
 class OnboardingModule implements FeatureModule {
   const OnboardingModule();
 
@@ -35,7 +37,19 @@ class OnboardingModule implements FeatureModule {
         () => OnboardingGate(sl()),
         dispose: (gate) => gate.dispose(),
       )
-      ..registerFactory(() => OnboardingCubit(sl(), sl(), sl(), sl(), sl()))
+      ..registerFactory(
+        () => OnboardingCubit(
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+        ),
+      )
       ..registerFactory(() => PaywallPlaceholderCubit(sl()))
       ..registerFactory(() => LocationStepCubit(sl(), sl(), sl()));
   }

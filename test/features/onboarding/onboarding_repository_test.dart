@@ -12,11 +12,11 @@ void main() {
   const answers = OnboardingAnswers(
     reasons: {SleepReason.fallingAsleep, SleepReason.snoring},
     factors: {SleepFactor.stress, SleepFactor.pet},
-    sex: Sex.female,
+    sex: SexAnswer.notSaid,
     birthYear: 1990,
     bedMinute: 23 * 60,
     wakeMinute: 7 * 60,
-    wearable: true,
+    watch: WatchAnswer.other,
     watchFound: true,
   );
 
@@ -72,7 +72,7 @@ void main() {
     await write(
       '{"step":"gone","stage":"gone","answers":{"reasons":["gone",'
       '"snoring"],"factors":[],"sex":"gone","birthYear":null,'
-      '"bedMinute":null,"wakeMinute":null,"wearable":null,'
+      '"bedMinute":null,"wakeMinute":null,"watch":"gone",'
       '"watchFound":false}}',
     );
     expect(
