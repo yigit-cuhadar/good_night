@@ -62,7 +62,12 @@ class TrackedNightModule implements FeatureModule {
     CheckInAfterAlarm checkIn,
     RecordRecoveredNights record,
   ) async {
-    final day = (await checkIn()).valueOrNull;
+    final checked = await checkIn();
+    if (checked.failureOrNull case final failure?) {
+      // Such as a night capture still listening (alreadyRunning).
+      Log.e('tracked night', 'launch check-in failed: ${failure.message}');
+    }
+    final day = checked.valueOrNull;
     // It recovered the nights itself when it found one.
     if (day == null) unawaited(_recover(record));
     return day;
@@ -70,6 +75,9 @@ class TrackedNightModule implements FeatureModule {
 
   static Future<void> _recover(RecordRecoveredNights record) async {
     final result = await record();
+    if (result.failureOrNull case final failure?) {
+      Log.e('tracked night', 'nights not recovered: ${failure.message}');
+    }
     for (final ended in result.valueOrNull ?? const []) {
       Log.d('tracked night', 'Recovered the night of ${ended.night.day}');
     }
