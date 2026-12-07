@@ -2,6 +2,7 @@
 library;
 
 export 'choice.dart';
+export 'clip_sheet.dart';
 export 'debt_strip.dart';
 export 'duration_wheel.dart';
 export 'gn_banner.dart';
@@ -31,6 +32,8 @@ export 'placement_art.dart';
 export 'scene_header.dart';
 export 'score_ring.dart';
 export 'segmented.dart';
+export 'sound_glyph.dart';
+export 'sound_lane.dart';
 export 'source_note.dart';
 export 'stage_chart.dart';
 export 'stage_shares.dart';

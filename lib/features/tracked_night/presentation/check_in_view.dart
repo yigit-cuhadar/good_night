@@ -57,7 +57,6 @@ class _CheckInViewState extends State<CheckInView> {
     final c = context.gn;
     final cubit = context.read<CheckInCubit>();
     final state = context.watch<CheckInCubit>().state;
-    final moment = TonightMoment.at(DateTime.now());
     return BlocListener<CheckInCubit, CheckInState>(
       listenWhen: (before, now) => before.status != now.status,
       listener: (context, state) {
@@ -86,7 +85,7 @@ class _CheckInViewState extends State<CheckInView> {
         children: [
           SceneHeader.home(
             phase: ScenePhase.dawn,
-            eyebrow: moment.weekday,
+            eyebrow: TonightMoment.weekdayOf(DateTime.now()),
             // Morning check-in follows the ring, which says good morning at
             // any hour.
             title: 'Good morning',

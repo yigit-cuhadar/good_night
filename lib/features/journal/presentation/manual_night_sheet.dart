@@ -7,7 +7,7 @@ import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
 import '../../night/domain/night_usecases.dart';
 import 'manual_night_cubit.dart';
-import 'night_row.dart';
+import '../../../core/widgets/delete_night_dialog.dart';
 
 /// Opens the Add night sheet, or the Edit night sheet of a manual [night].
 /// "Open it" on a day that holds a manual night closes this sheet and opens

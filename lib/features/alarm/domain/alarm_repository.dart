@@ -10,6 +10,10 @@ abstract interface class AlarmRepository {
   /// Asks for notifications once; afterwards answers as [access].
   Future<Result<AlarmAccess>> requestAccess();
 
+  /// Opens the app's page in the system settings, where refused
+  /// notifications are turned on.
+  Future<Result<void>> openSettings();
+
   /// Replaces any alarm set before.
   Future<Result<void>> schedule(AlarmRequest request);
 

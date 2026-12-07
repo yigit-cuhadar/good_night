@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_sleep/forge_sleep.dart';
 
 import '../../alarm/domain/alarm_entities.dart';
 import '../../alarm/domain/alarm_plan.dart';
 import '../../alarm/domain/alarm_usecases.dart';
 import '../../night/domain/night.dart';
+import '../../night/domain/night_usecases.dart';
+import '../../night/domain/sleep_targets.dart';
 import '../domain/ended_night.dart';
 import '../domain/tracked_night_usecases.dart';
 
@@ -32,6 +35,7 @@ class SleepState extends Equatable {
     this.discardFailed = false,
     this.alarm,
     this.canSnooze = false,
+    this.targets = defaultSleepTargets,
   });
 
   final SleepPhase phase;
@@ -52,7 +56,15 @@ class SleepState extends Equatable {
   /// The last discard failed; the night goes on.
   final bool discardFailed;
 
-  SleepState copyWith({AlarmInfo? alarm, bool? canSnooze}) => SleepState(
+  /// The sleeper's targets, which time the scene's moon; the defaults
+  /// until they are read.
+  final SleepTargets targets;
+
+  SleepState copyWith({
+    AlarmInfo? alarm,
+    bool? canSnooze,
+    SleepTargets? targets,
+  }) => SleepState(
     phase: phase,
     startedAt: startedAt,
     endedAt: endedAt,
@@ -60,6 +72,7 @@ class SleepState extends Equatable {
     discardFailed: discardFailed,
     alarm: alarm ?? this.alarm,
     canSnooze: canSnooze ?? this.canSnooze,
+    targets: targets ?? this.targets,
   );
 
   @override
@@ -71,6 +84,7 @@ class SleepState extends Equatable {
     discardFailed,
     alarm,
     canSnooze,
+    targets,
   ];
 }
 
@@ -88,7 +102,8 @@ class SleepCubit extends Cubit<SleepState> {
     this._watchAlarm,
     this._smartWake,
     this._snoozeAlarm,
-    this._muteNightSounds, {
+    this._muteNightSounds,
+    this._getTargets, {
     this._now = DateTime.now,
   }) : super(const SleepState());
 
@@ -99,6 +114,7 @@ class SleepCubit extends Cubit<SleepState> {
   final SmartWake _smartWake;
   final SnoozeAlarm _snoozeAlarm;
   final MuteNightSounds _muteNightSounds;
+  final GetSleepTargets _getTargets;
   final DateTime Function() _now;
   StreamSubscription<AlarmInfo>? _alarm;
 
@@ -111,6 +127,7 @@ class SleepCubit extends Cubit<SleepState> {
 
   Future<void> start() async {
     _alarm ??= _watchAlarm().listen(_onAlarm, onError: (Object _) {});
+    unawaited(_readTargets());
     final started = await _getNightStart();
     if (isClosed) return;
     switch (started) {
@@ -121,6 +138,13 @@ class SleepCubit extends Cubit<SleepState> {
       case Err():
       // Unknown for now; the next check asks again.
     }
+  }
+
+  /// The sleeper's targets; the defaults stay when they cannot be read.
+  Future<void> _readTargets() async {
+    final targets = (await _getTargets()).valueOrNull;
+    if (isClosed || targets == null || targets == state.targets) return;
+    emit(state.copyWith(targets: targets));
   }
 
   /// Ends the night if the session ended by itself (its 14 hours);
@@ -247,6 +271,7 @@ class SleepCubit extends Cubit<SleepState> {
       alarm: state.alarm,
       // The ringing screen stays as it was while the dawn fills.
       canSnooze: state.canSnooze,
+      targets: state.targets,
     ),
   );
 
@@ -262,6 +287,7 @@ class SleepCubit extends Cubit<SleepState> {
     discardFailed: discardFailed,
     alarm: state.alarm,
     canSnooze: _canSnooze(state.alarm, startedAt ?? state.startedAt),
+    targets: state.targets,
   );
 
   /// Unmutes capture if it muted it, best effort.

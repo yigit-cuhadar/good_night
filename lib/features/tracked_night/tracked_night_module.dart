@@ -26,12 +26,16 @@ class TrackedNightModule implements FeatureModule {
         () => BatteryChargingRepository(Battery()),
       )
       ..registerFactory(() => StartNight(sl(), sl(), sl()))
+      ..registerFactory(() => AlarmNotificationsRefused(sl()))
+      ..registerFactory(() => AskAlarmNotifications(sl()))
       ..registerFactory(() => GetNightStart(sl()))
       ..registerFactory(() => MuteNightSounds(sl()))
-      ..registerFactory(() => EndNight(sl(), sl(), sl(), sl()))
+      ..registerFactory(() => EndNight(sl(), sl(), sl(), sl(), sl(), sl()))
       ..registerFactory(() => DiscardNight(sl(), sl()))
       ..registerFactory(() => SmartWake(sl(), sl()))
-      ..registerFactory(() => RecordRecoveredNights(sl(), sl(), sl()))
+      ..registerFactory(
+        () => RecordRecoveredNights(sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+      )
       ..registerFactory(() => CheckInAfterAlarm(sl(), sl(), sl(), sl(), sl()))
       ..registerFactory(() => CheckInNight(sl()))
       ..registerFactory(() => MarkReportSeen(sl()))

@@ -3,7 +3,7 @@ import 'package:forge_sleep/forge_sleep.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/night_scene.dart';
 import '../../night/domain/night.dart';
-import '../../night/domain/sleep_targets.dart';
+import '../../sun/domain/sky.dart';
 
 /// The night Tonight speaks of as last night at [now]: today's once it
 /// has ended, or yesterday's until an hour before the wake target.
@@ -23,38 +23,58 @@ bool showsLastNight(DateTime now, List<Night> nights) {
   return now.hour < 18 && nights.any((n) => n.day == today);
 }
 
-/// What Tonight shows at a moment: the scene's phase, Puff's state, the
-/// greeting and the day.
+/// Puff's state at [minuteOfDay] (minutes after midnight) by the sleeper's
+/// [targets], whatever the sky does: idle until an hour before bed, sleepy
+/// until an hour before waking, waking for three hours after, then idle.
+/// As [scenePhaseAt], a bedtime an hour before 18:00 or earlier does not
+/// work.
+PuffState puffAt(int minuteOfDay, SleepTargets targets) {
+  int sinceEvening(int minute) => (minute - 18 * 60) % (24 * 60);
+  final now = sinceEvening(minuteOfDay);
+  if (now < sinceEvening(targets.bedTime - 60)) return PuffState.idle;
+  if (now < sinceEvening(targets.wakeTime - 60)) return PuffState.sleepy;
+  if (now < sinceEvening(targets.wakeTime + 180)) return PuffState.waking;
+  return PuffState.idle;
+}
+
+/// What Tonight shows at a moment: the scene's phase under [sky]'s real
+/// sun, the moon of the night and how far it has crossed from bedtime to
+/// waking, Puff's state by the sleeper's [targets], the greeting and the
+/// day.
 class TonightMoment {
-  factory TonightMoment.at(DateTime time) {
-    // Until the user has a plan (feature 7): the default targets.
-    final phase = scenePhaseAt(
-      time.hour * 60 + time.minute,
-      bedtime: defaultSleepTargets.bedTime,
-      wake: defaultSleepTargets.wakeTime,
-    );
-    return TonightMoment._(
-      phase: phase,
-      puff: switch (phase) {
-        ScenePhase.dusk || ScenePhase.night => PuffState.sleepy,
-        ScenePhase.dawn => PuffState.waking,
-        ScenePhase.day => PuffState.idle,
-      },
-      greeting: switch (time.hour) {
-        >= 5 && < 12 => 'Good morning',
-        >= 12 && < 18 => 'Good afternoon',
-        _ => 'Good evening',
-      },
-      weekday: _weekdays[time.weekday - 1],
-    );
-  }
+  factory TonightMoment.at(
+    DateTime time, {
+    required SleepTargets targets,
+    required Sky sky,
+  }) => TonightMoment._(
+    phase: skyPhaseAt(
+      time,
+      sky.on(time),
+      bedtime: targets.bedTime,
+      wake: targets.wakeTime,
+    ),
+    moon: SceneMoon.of(sky.moonAt(time)),
+    arc: moonArcAt(time, bedtime: targets.bedTime, wake: targets.wakeTime),
+    puff: puffAt(time.hour * 60 + time.minute, targets),
+    greeting: switch (time.hour) {
+      >= 5 && < 12 => 'Good morning',
+      >= 12 && < 18 => 'Good afternoon',
+      _ => 'Good evening',
+    },
+    weekday: weekdayOf(time),
+  );
 
   const TonightMoment._({
     required this.phase,
+    required this.moon,
+    required this.arc,
     required this.puff,
     required this.greeting,
     required this.weekday,
   });
+
+  /// "Monday" for a [time] on a Monday.
+  static String weekdayOf(DateTime time) => _weekdays[time.weekday - 1];
 
   static const _weekdays = [
     'Monday',
@@ -67,6 +87,8 @@ class TonightMoment {
   ];
 
   final ScenePhase phase;
+  final SceneMoon moon;
+  final double arc;
   final PuffState puff;
   final String greeting;
   final String weekday;

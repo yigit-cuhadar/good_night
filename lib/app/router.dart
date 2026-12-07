@@ -17,6 +17,7 @@ import '../features/capture/presentation/capture_debug_page.dart';
 import '../features/feedback/feedback_module.dart';
 import '../features/insights/presentation/insights_page.dart';
 import '../features/journal/presentation/journal_page.dart';
+import '../features/sounds/presentation/night_sounds_page.dart';
 import '../features/tonight/presentation/tonight_page.dart';
 import '../features/tracked_night/domain/ended_night.dart';
 import '../features/tracked_night/presentation/check_in_page.dart';
@@ -46,6 +47,9 @@ abstract final class Routes {
 
   /// The report of the night of [day] ([Night.day]).
   static String report(DateTime day) => '/report/${dayKey(day)}';
+
+  /// The sounds of the night of [day], over its report.
+  static String nightSounds(DateTime day) => '${report(day)}/sounds';
 
   /// Morning check-in for the night of [day]; [fromReport] returns there.
   static String checkIn(DateTime day, {bool fromReport = false}) =>
@@ -175,6 +179,14 @@ GoRouter buildRouter(AuthCubit auth, {required Future<DateTime?> checkIn}) {
           day: Routes.parseDay(state.pathParameters['day']!),
           ended: state.extra as EndedNight?,
         ),
+        routes: [
+          GoRoute(
+            path: 'sounds',
+            builder: (_, state) => NightSoundsPage(
+              day: Routes.parseDay(state.pathParameters['day']!),
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: '/check-in/:day',

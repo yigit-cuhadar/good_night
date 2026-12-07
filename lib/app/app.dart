@@ -7,6 +7,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_ui/forge_ui.dart' show KeyboardDismissal;
 
 import '../core/design/design.dart';
+import '../features/sun/presentation/sun_cubit.dart';
 import '../features/tracked_night/tracked_night_module.dart';
 import 'router.dart';
 
@@ -23,6 +24,9 @@ class _AppState extends State<App> {
     checkIn: sl<LaunchCheckIn>().day,
   );
 
+  /// The sky's place, looked for as the app opens.
+  late final _sun = sl<SunCubit>()..refresh();
+
   @override
   void dispose() {
     _router.dispose();
@@ -37,6 +41,7 @@ class _AppState extends State<App> {
         // Created with the app, so consent follows the user from the first
         // auth event.
         BlocProvider.value(value: sl<ConsentCubit>()),
+        BlocProvider.value(value: _sun),
       ],
       child: MaterialApp.router(
         title: 'GoodNight',
