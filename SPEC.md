@@ -296,12 +296,9 @@ writing to the health store, older OS versions.
   the window (Feature notes › Alarm); feature 8 left them as they are.
 - Feature 17, the bedtime reminder: the canvas is picked
   (`design/canvas/reminders.html`, `design/decisions.md`) and the studio
-  holds it; build it (Feature notes › Reminders). One case is not drawn
-  yet: onboarding's reminder step when notifications were refused at
-  the alarm step, where iOS will not ask again; drawn and asked before
-  it is built. Tonight's Bedtime sheet, drawn with the direction, still
-  holds a bed time wheel and its own reminder switch; whether it stays
-  is asked when Tonight is drawn again.
+  holds it, with the refused-at-the-alarm case of onboarding and Tonight
+  without its Bedtime sheet; build it (Feature notes › Reminders and
+  › Onboarding).
 - Verify what is marked research before relying on it (Feature notes).
 - Feature 9 is coded and reviewed on `feat/sound-events-code`, merged
   with feature 8, and checked on the simulator (2026-12-07): a short
@@ -521,8 +518,8 @@ memory and were not tried on a device.
 - Base components come before any screen: buttons, cards, sheets, the tab
   bar, text styles, the score ring, the stage chart, pickers for time and
   duration. Each has its studio card and Widgetbook use cases. The studio
-  draws 28 of them and five screens built from them (Tonight evening and
-  morning, the bedtime sheet, Night report, one onboarding step).
+  draws 28 of them and four screens built from them (Tonight evening and
+  morning, Night report, one onboarding step).
 - Feature 3 replaces the template's Home and Settings with Tonight and
   Settings in the app's components, and the app's Widgetbook drops
   `forge_ui`. The pages forge packages ship (sign-in, the link sheet,
@@ -1079,7 +1076,8 @@ manifest.
 - A permission is asked in the step that uses it, with its reason:
   Health after consent, microphone in the listening demo,
   notifications when tonight's alarm is set (for its Stop on a locked
-  phone) or else on the reminder step. Explain,
+  phone) or else on the reminder step (refused at the alarm: Feature
+  notes › Reminders). Explain,
   then ask: the step tells its story first and the ask appears when it
   ends; the microphone and alarms are explained by the tour beat before
   them.
@@ -1202,8 +1200,19 @@ Bedtime nudge and Plan summary). Its copy is in
   whatever the permission.
 - Onboarding: with notifications already allowed at the alarm step, the
   reminder step is skipped, the reminder is on and the plan summary
-  lists "Bedtime reminder at 22:00". Otherwise the step asks; refused,
-  its panel points to Settings › Notifications, where the row is.
+  lists "Bedtime reminder at 22:00". Otherwise the step asks; refused
+  on the step, its panel points to Settings › Notifications, where the
+  row is.
+- Notifications refused at the alarm step (iOS asks only once): the
+  reminder step shows a "Notifications are off" panel straight away,
+  "You turned them off at the alarm. Turn them on in iOS Settings and
+  the nudge comes at 22:00." with Turn on, which opens the app's page in
+  iOS Settings, and Not now. When the app is back and notifications are
+  allowed, the reminder is on and the step moves on; Not now moves on
+  with it off.
+- Tonight has no Bedtime sheet: its card shows the computed bed time
+  (Feature notes › Alarm) and nothing on it sets the bed time or the
+  reminder.
 - Settings: a Notifications section after Alarm with one row, "Bedtime
   reminder" and the reminder's clock time (22:00), or Off. It opens a
   sheet with the switch row ("At 22:00") and the lead times, each with
