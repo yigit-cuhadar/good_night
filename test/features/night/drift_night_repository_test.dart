@@ -64,6 +64,12 @@ void main() {
         rangAt: DateTime.utc(2026, 12, 4, 3, 41, 12),
         snoozes: 2,
       ),
+      sounds: const SoundSummary(
+        snoringMinutes: 3,
+        coughs: 2,
+        talking: 1,
+        meanNoise: -58.5,
+      ),
       mood: 4,
       note: 'Coffee late',
       reportSeen: true,

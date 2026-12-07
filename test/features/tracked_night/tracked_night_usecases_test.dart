@@ -10,6 +10,7 @@ import 'package:good_night/features/capture/domain/night_capture_repository.dart
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_repository.dart';
 import 'package:good_night/features/night/domain/sleep_targets_repository.dart';
+import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
 import 'package:mocktail/mocktail.dart';
@@ -33,11 +34,17 @@ class _MockEndNight extends Mock implements EndNight {}
 
 class _MockRecover extends Mock implements RecordRecoveredNights {}
 
+class _MockKeepSounds extends Mock implements KeepNightSounds {}
+
+class _MockDropClips extends Mock implements DropNightClips {}
+
 void main() {
   late _MockCapture capture;
   late _MockNights nights;
   late _MockTargets targets;
   late _MockAlarm alarm;
+  late _MockKeepSounds sounds;
+  late _MockDropClips dropClips;
   final now = DateTime.utc(2026, 12, 6, 7, 30);
   final day = DateTime.utc(2026, 12, 6);
   const path = '/nights/night-20261205-230000.jsonl';
@@ -47,6 +54,8 @@ void main() {
     registerFallbackValue(manualNight(DateTime.utc(2026)));
     registerFallbackValue(DateTime.utc(2026));
     registerFallbackValue(const AlarmPlan(wake: 0));
+    registerFallbackValue((day: DateTime.utc(2026), log: nightLog()));
+    registerFallbackValue(nightLog());
   });
 
   setUp(() {
@@ -54,6 +63,10 @@ void main() {
     nights = _MockNights();
     targets = _MockTargets();
     alarm = _MockAlarm();
+    sounds = _MockKeepSounds();
+    when(() => sounds(any())).thenAnswer((_) async => const Ok(null));
+    dropClips = _MockDropClips();
+    when(() => dropClips(any())).thenAnswer((_) async => const Ok(null));
     when(() => alarm.status())
         .thenAnswer((_) async => const Ok(AlarmInfo.none));
     when(() => alarm.cancel()).thenAnswer((_) async => const Ok(null));
@@ -145,20 +158,27 @@ void main() {
     expect((await GetNightStart(capture)()).valueOrNull, isNull);
   });
 
-  test('MuteNightSounds mutes and unmutes capture', () async {
-    when(() => capture.setSoundsMuted(any()))
+  test('MuteNightSounds mutes and unmutes capture as the alarm', () async {
+    when(() => capture.setSoundsMuted(any(), any()))
         .thenAnswer((_) async => const Ok(null));
     expect((await MuteNightSounds(capture)(true)).isOk, isTrue);
     await MuteNightSounds(capture)(false);
     verifyInOrder([
-      () => capture.setSoundsMuted(true),
-      () => capture.setSoundsMuted(false),
+      () => capture.setSoundsMuted(#alarm, true),
+      () => capture.setSoundsMuted(#alarm, false),
     ]);
   });
 
   group('EndNight', () {
-    EndNight endNight() =>
-        EndNight(capture, nights, targets, alarm, now: () => now);
+    EndNight endNight() => EndNight(
+      capture,
+      nights,
+      targets,
+      alarm,
+      sounds,
+      dropClips,
+      now: () => now,
+    );
 
     test('stops, analyses and keeps the night on a free day', () async {
       when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
@@ -173,6 +193,44 @@ void main() {
       expect(ended.night.updatedAt, now);
       verifyInOrder([() => capture.stop(), () => capture.readLog(path)]);
       verify(() => nights.save(ended.night)).called(1);
+    });
+
+    test('keeps its sounds and their summary with the night', () async {
+      final log = nightLog(
+        events: [
+          soundLine('snoring', seconds: 15),
+          soundLine('snoring', at: 4000, seconds: 14),
+          soundLine('cough', at: 5000, seconds: 3),
+          soundLine('speech', at: 6000),
+          soundLine('noise', at: 7000),
+        ],
+      );
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
+      dayHolds(null);
+      final ended = (await endNight()()).valueOrNull!;
+      expect(
+        ended.night.sounds,
+        const SoundSummary(
+          snoringMinutes: 1,
+          coughs: 1,
+          talking: 1,
+          meanNoise: -60,
+        ),
+      );
+      verifyInOrder([
+        () => sounds((day: day, log: log)),
+        () => nights.save(ended.night),
+      ]);
+    });
+
+    test('a night whose sounds cannot be kept is kept', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      when(() => sounds(any()))
+          .thenAnswer((_) async => const Err(UnknownFailure('disk')));
+      dayHolds(null);
+      expect((await endNight()()).valueOrNull!.saved, isTrue);
+      verify(() => nights.save(any())).called(1);
+      verifyNever(() => dropClips(any()));
     });
 
     test('keeps what the alarm did and cancels it first', () async {
@@ -231,8 +289,10 @@ void main() {
       verify(() => nights.save(any())).called(1);
     });
 
-    test('keeps a tracked night already on the day and is not saved', () async {
-      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+    test('keeps a tracked night already on the day and is not saved, '
+        'dropping its clips', () async {
+      final log = nightLog(events: [soundLine('snoring', clip: 'a.m4a')]);
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
       final first = trackedNight(
         nightLog(),
         analyseNight(nightLog(), defaultSleepTargets),
@@ -242,6 +302,27 @@ void main() {
       final ended = (await endNight()()).valueOrNull!;
       expect(ended.saved, isFalse);
       verifyNever(() => nights.save(any()));
+      verifyNever(() => sounds(any()));
+      verify(() => dropClips(log)).called(1);
+    });
+
+    test('a night whose clips cannot be dropped still ends', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      when(() => dropClips(any()))
+          .thenAnswer((_) async => const Err(UnknownFailure('disk')));
+      dayHolds(phoneNight());
+      expect((await endNight()()).valueOrNull!.saved, isFalse);
+    });
+
+    test('a night that cannot be saved fails, its sounds kept for '
+        'recovery to keep again', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      when(() => nights.save(any()))
+          .thenAnswer((_) async => const Err(UnknownFailure('disk')));
+      dayHolds(null);
+      expect((await endNight()()).failureOrNull, isA<UnknownFailure>());
+      verify(() => sounds(any())).called(1);
+      verifyNever(() => dropClips(any()));
     });
 
     for (final source in [NightSource.health, NightSource.merged]) {
@@ -265,6 +346,7 @@ void main() {
         );
         expect((await endNight()()).valueOrNull!.saved, isFalse);
         verifyNever(() => nights.save(any()));
+        verify(() => dropClips(any())).called(1);
       });
     }
 
@@ -424,6 +506,8 @@ void main() {
       capture,
       nights,
       targets,
+      sounds,
+      dropClips,
       now: () => now,
     )()).valueOrNull!;
 
@@ -467,6 +551,7 @@ void main() {
       final kept = await record();
       expect(kept.single.night.day, day);
       verify(() => nights.save(kept.single.night)).called(1);
+      verify(() => sounds(any())).called(1);
     });
 
     test('skips a log whose night is kept already', () async {
@@ -479,6 +564,37 @@ void main() {
       dayHolds(phoneNight());
       expect(await record(), isEmpty);
       verifyNever(() => nights.save(any()));
+      verifyNever(() => sounds(any()));
+      // Its clips are the kept night's.
+      verifyNever(() => dropClips(any()));
+    });
+
+    test('drops the clips of a log whose day holds another night', () async {
+      final log = nightLog(events: [soundLine('snoring', clip: 'a.m4a')]);
+      when(() => capture.logs()).thenAnswer(
+        (_) async => Ok([
+          file(path, NightLogEnd.stopped, DateTime.utc(2026, 12, 5, 23)),
+        ]),
+      );
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
+      final manual = manualNight(day);
+      dayHolds(
+        Night(
+          day: day,
+          start: manual.start.subtract(const Duration(hours: 1)),
+          startOffset: manual.startOffset,
+          end: manual.end,
+          endOffset: manual.endOffset,
+          source: NightSource.health,
+          minutesAsleep: manual.minutesAsleep,
+          score: manual.score,
+          scoreVersion: manual.scoreVersion,
+          updatedAt: manual.updatedAt,
+        ),
+      );
+      expect(await record(), isEmpty);
+      verifyNever(() => sounds(any()));
+      verify(() => dropClips(log)).called(1);
     });
 
     test('leaves running and old logs alone', () async {

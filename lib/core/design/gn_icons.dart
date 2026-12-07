@@ -45,6 +45,12 @@ abstract final class GnIcons {
     '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   );
   static const play = GnIconData('<path d="M8 5v14l11-7z"/>');
+  static const pause = GnIconData('<path d="M8 5v14M16 5v14"/>');
+  static const previous = GnIconData('<path d="M6 5v14M19 5l-10 7 10 7z"/>');
+  static const next = GnIconData('<path d="M18 5v14M5 5l10 7-10 7z"/>');
+  static const clock = GnIconData(
+    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  );
   static const chevron = GnIconData('<path d="M9 6l6 6-6 6"/>');
   static const calendar = GnIconData(
     '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',

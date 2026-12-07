@@ -28,13 +28,17 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  audio_session: ^0.2.4
   battery_plus: ^7.1.2
+  cloud_firestore: ^7.2.0
   drift: ^2.35.4
   drift_flutter: ^0.3.1
   firebase_core: ^5.2.0
+  firebase_storage: ^14.1.0
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.2
+  flutter_soloud: ^5.5.1
   flutter_svg: ^2.5.1
   forge_account:
     git:
@@ -88,6 +92,7 @@ dependencies:
       path: packages/forge_ui
   get_it: ^9.3.0
   go_router: ^18.1.5
+  just_waveform: ^0.0.7
   material_ui: ^1.12.0
   path_provider: ^2.1.6
   share_plus: ^13.3.1

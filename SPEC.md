@@ -7,8 +7,8 @@ Open, then only the sections they point to.
 
 Updated 2026-12-07. Keep this block and Open true with every change.
 
-- **State**: features 1 to 3 are done: the owner picked Night Garden
-  with Puff the cloud sheep and approved the studio. Both
+- **State**: features 1 to 3, 6 and 7 are done: the owner picked Night
+  Garden with Puff the cloud sheep and approved the studio. Both
   Firebase projects run on Blaze in `europe-west1` with functions
   deployed. On the iOS simulator and the Android emulator, against
   `goodnight-dev`, a guest starts, links email, sends feedback and
@@ -22,27 +22,31 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   Feature 5's `forge_sleep` is merged; its constants wait for the
   owner's noted nights. Feature 6 is done: nights persist on the device
   and the Journal lists them by month; a manual night is added, edited
-  and deleted (by swipe or from its sheet) on the simulator.
+  and deleted (by swipe or from its sheet) on the simulator. Feature 7
+  is done: Night setup, Sleep mode, the short-night dialog, check-in,
+  replay and the report run on the simulator, the owner tracked a full
+  night on the iPhone, and on 2026-12-07 a night killed after two
+  minutes was recovered at launch and reported as interrupted (Partial,
+  its stopped-at line, Why, no score); Tonight and the Journal show it
+  once recovery has saved it.
 - **Next**:
   1. Feature 5: tune `forge_sleep` on five exported, noted nights
      (Feature notes › Sleep analysis).
-  2. Feature 7, the tracked night, is done.
-  3. Feature 8, the alarm the app rings itself with a rising tone
-     (`forge_alarm`, forge v0.93.0), is coded, reviewed and checked on
-     the simulator; its PR is open from `feat/in-app-alarm`. Left: its
-     device check (Open › An agent can do now). Ringing is Sleep mode's
-     own screen without Puff, with a crescent moon.
-  4. Feature 9 is coded on `feat/sound-events-code` (from
-     `feat/alarm-app`); its PR follows feature 8's.
-  5. Onboarding, sounds and trial are picked and in the studio
+  2. Feature 8, the alarm the app rings itself with a rising tone
+     (`forge_alarm`, forge v0.93.0), is merged and checked on the
+     simulator. Left: its device check (Open › An agent can do now).
+  3. Feature 9 is checked on the simulator and its PR is open from
+     `feat/sound-events-code`; on the owner's iPhone clips are loud
+     enough and play with the ringer switch off. Left: the rest of its
+     device check (Open › An agent can do now).
+  4. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
      Onboarding's haptics are still to be drawn and picked (Open › An
      agent can do now).
-  6. Feature 22, sun times, is specified; its location ask, morning
+  5. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
-- **Branches**: in the app, `feat/in-app-alarm` (feature 8, with its
-  PR) ← `feat/sound-events-code` (feature 9). The forge packages are
-  pinned at v0.93.0.
+- **Branches**: in the app, `feat/sound-events-code` (feature 9, with
+  its PR). The forge packages are pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -94,19 +98,23 @@ wake in a light phase, check in and read the report.
   the health store's stages and vitals, the ground truth for the phone's
   estimates. The clips the user keeps are backed up with their events to
   the user's own Cloud Storage while `backup` is on, so a new phone gets
-  them back (owner's call). Nothing else leaves the device; clips and
-  night logs are excluded from the device's own cloud backup.
-- Consent: health data is a special category under KVKK and GDPR. The
-  owner chose one mandatory consent in onboarding that covers measurement,
+  them back (owner's call). Nothing else leaves the device; clips,
+  night logs and the drift database (it holds imported HealthKit stages)
+  are excluded from the device's own cloud backup (App Review 5.1.3(ii):
+  no health data in iCloud).
+- Consent: health data is a special category under GDPR. The owner
+  chose one mandatory consent in onboarding that covers measurement,
   import and the training store; without it the app cannot be used. The
-  risk was put to the owner: KVKK and GDPR may hold consent invalid when
-  it is a condition for something the service does not need, App Review
-  5.1.1 and 5.1.3 ask permission for health research, and a partner's
-  voice can be recorded. A legal review comes before release (Open ›
-  Waits on the owner); the requirement is one switch, so it can become
-  optional. The consent is one "Agree and continue" button, no checkbox,
-  and the same button agrees to anonymous usage analytics: also the
-  owner's call, against the same advice. Analytics never carry a sleep
+  risk was put to the owner: GDPR may hold consent invalid when it is a
+  condition for something the service does not need, App Review 5.1.1
+  and 5.1.3 ask permission for health research, and a partner's voice
+  can be recorded. On 2026-12-07 the owner kept it single and mandatory,
+  measurement, import, the training store and analytics all required:
+  they accept the risk of rejection under App Review 5.1.1(ii) and (iv)
+  until the legal review (Open › Waits on the owner); the requirement is
+  one switch, so it can become optional. The consent is one "Agree and
+  continue" button, no checkbox, and the same button agrees to anonymous
+  usage analytics: also the owner's call, against the same advice. Analytics never carry a sleep
   value. No copy says a night or its sound stays on the phone, and none
   advertises what is sent (owner's call); the consent names the training
   store in one line, since consent must be informed, and the privacy
@@ -128,9 +136,10 @@ wake in a light phase, check in and read the report.
 - Accounts: the app starts with a guest (`AuthModule(guestStart: true)`)
   so onboarding needs no sign-up; just before the paywall an account is
   required (Apple on iOS, email, Google), linked to the guest so the uid
-  stays and the trial is bought by the account. The owner's call; nights
-  are backed up to the account, which App Review 5.1.1 asks of a required
-  sign-in.
+  stays and the trial is bought by the account. The owner's call, kept
+  on 2026-12-07 against the risk of rejection under App Review 5.1.1(v):
+  nights are backed up to the account, the account-based feature that
+  guideline asks of a required sign-in.
 - No Apple Music or Spotify: sounds are the app's own.
 - Monetization: subscription only, monthly and yearly through RevenueCat
   (`forge_purchases`). Onboarding ends in the paywall and a trial must be
@@ -197,7 +206,7 @@ and are in v1: 20 follows 9, and 21 follows 20 and 14.
 - [x] 6. Night store and Journal — Journal, add night, edit night — nights
   persist; a manual night can be added, edited and deleted; Journal shows
   them by month.
-- [ ] 7. The tracked night — Tonight, Night setup, Sleep mode, Morning
+- [x] 7. The tracked night — Tonight, Night setup, Sleep mode, Morning
   check-in, Night report — a night is started from Tonight, ended in the
   morning, checked in and reported with score, stages and metrics; an
   interrupted session still gives a report that says so.
@@ -252,7 +261,7 @@ and are in v1: 20 follows 9, and 21 follows 20 and 14.
   suggests daylight after sunrise, and Insights sets day length beside
   sleep; refused, nothing breaks.
 
-After v1: Turkish, sleep stories and breathing, an AI coach, dream
+After v1: sleep stories and breathing, an AI coach, dream
 journal, naps, widgets, a Live Activity for the night, a watch app,
 writing to the health store, older OS versions.
 
@@ -278,9 +287,22 @@ writing to the health store, older OS versions.
   start, so the target bed time and the bedtime reminder move earlier by
   the window (Feature notes › Alarm); feature 8 left them as they are.
 - Verify what is marked research before relying on it (Feature notes).
-- Feature 9's code: the report's Sounds card, the sound list and clip
-  sheet, Settings' Save clips, and the clip backup to Cloud Storage
-  (Feature notes › Sound events, Data model).
+- Feature 9 is coded and reviewed on `feat/sound-events-code`, merged
+  with feature 8, and checked on the simulator (2026-12-07): a short
+  night with speech played near the microphone gave the report's Sounds
+  card, the grouped list, playback, deleting a row with Undo and Save
+  clips. On the owner's iPhone, checked
+  on 2026-12-06: clips loud enough, unclipped, and heard with the ringer
+  switch off. Built since: deleting quiet noise's clips after the
+  morning pass, never backed up, and settling those kept before at
+  launch (Feature notes › Sound events), unit-tested only. Left on the
+  iPhone: those deletions on a real night, the morning
+  after a night (playback, not measurement mode), and that a clip played
+  during a night is not cut into it (`flutter_soloud` and
+  `audio_session` are new; the Android build with `flutter_soloud` is
+  untried). Not built: the
+  soundscape states (feature 13), the list's date subtitle, a clip sheet
+  load error and an empty state per kind chip.
 - Features 11 and 12: their calculating core (period summaries and
   factors) is in `lib/features/insights/domain`. The screens wait on the
   Insights canvas; tag storage comes with feature 12's UI; steps and
@@ -296,6 +318,16 @@ writing to the health store, older OS versions.
   `HapticFeedback.selectionClick` on wheels; patterns beyond Flutter's
   presets (Core Haptics, Android's composed vibrations) are research,
   and their player is a forge package.
+- Exclude the drift database file from iCloud backup and test it
+  (Decisions, the cloud entry).
+- A Haptics switch in Settings, with feature 14 (Feature notes ›
+  Onboarding).
+- One moon and one sun everywhere (owner's request, 2026-12-07). Four
+  places draw them differently: Tonight, a full moon with craters; Sleep
+  mode and the ring, a crescent with a faint halo; Night replay, a plain
+  disc; the dawn sun in the scene header and check-in. The owner picks
+  which moon (asked now); then one shared painter draws it on every
+  screen, the studio included.
 - The studio's published link (Design) belongs to an earlier Claude
   account: a session on another account publishes `design/studio.html`
   as its own artifact and replaces the link; canvases are published
@@ -314,12 +346,16 @@ writing to the health store, older OS versions.
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
 - A legal review of the mandatory consent, the bundled analytics and the
-  training store, including a deleted clip's training copy, by a KVKK
-  lawyer, before release (Decisions, the consent entry).
+  training store, including a deleted clip's training copy, by a privacy
+  lawyer for the app's markets, GDPR included, before release
+  (Decisions, the consent entry).
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi (feature 18).
 - A paid ElevenLabs plan and its key, `tools/secret.sh set
   ELEVENLABS_API_KEY` (feature 13).
+- Whether onboarding's music bed stays audible with the silent switch on:
+  Apple's HIG says silent mode should play only audio people start
+  themselves.
 - Prices and trial length, and the store products (feature 15).
   Experiments may need a paid RevenueCat plan: its terms are checked
   before feature 15 and put to the owner if it costs.
@@ -377,7 +413,8 @@ SQLite on the device, the source of truth:
 - `night_epochs`: per night, 30-second epochs of activity and sound level.
   Device only.
 - `sound_events`: per night, time, kind (snoring, cough, speech, noise),
-  length, peak level, clip file. Device only.
+  length, peak level, the classifier's confidence, clip file. Device
+  only.
 - `night_vitals`: per night, what the health store gave (mean and lowest
   heart rate, HRV, breathing rate, oxygen, wrist temperature). Device
   only.
@@ -467,8 +504,11 @@ scores. Its output is the night log, the interface to `forge_sleep`.
   an audio session in play-and-record with the audio background mode, an
   input tap for level and classification, the accelerometer while the
   session lives. Android (feature 18): a microphone foreground service
-  with its notification, started from the visible app, holding a partial
-  wake lock.
+  with its notification, started from the visible app. A manual partial wake lock
+  only if the test phone shows capture stalling without one: Android
+  vitals counts one held 2 h or more with the screen off, even in a
+  foreground service (audio framework wake locks are exempt), and Play
+  lowers visibility above 5% of sessions (from March 2026).
 - Every 30 seconds an epoch: activity (the sum of high-passed acceleration
   magnitude), movement count, mean and peak sound level. Epochs are
   appended to the log file every minute, so a kill loses at most that.
@@ -478,13 +518,20 @@ scores. Its output is the night log, the interface to `forge_sleep`.
   the log. The package takes the folder from the app.
 - When the session stops, with the microphone off, every segment is
   classified (snoring, cough, speech, or noise below 0.6) and written as
-  an event; at most 30 are kept as clips and the other files are
-  deleted. Recovery classifies a killed night's segments the same way.
+  an event that keeps its file as its clip, with no cap (owner's
+  call). Recovery classifies a
+  killed night's segments the same way. Recording has no absolute level
+  floor: what the list shows is the app's choice (Sound events).
   iOS's built-in classifier has snoring, cough and speech on the owner's
   iPhone; on a short run it named three coughs at 0.67-0.99. Android's
   model is settled by feature 21's comparison (YAMNet or EfficientAT).
 - Feature 21 changes the deletion: a night's segments stay until they are
   uploaded to the training store.
+- When a night ends (stop or the 14-hour limit) the audio session is
+  deactivated and set back to the system's start (`soloAmbient`, default
+  mode), so nothing after it inherits play-and-record measurement mode,
+  which plays quiet. A killed night's recovery runs in a new process,
+  whose session starts that way.
 - An interruption (a call, another app's audio) pauses the session and
   marks a gap; it resumes after. A session ends itself after 14 hours. At
   launch an unfinished log is recovered and flagged interrupted.
@@ -569,7 +616,8 @@ become test fixtures.
   a tap skips it.
 - Night report names its source and marks phone stages as estimated, with
   a way to "How we measure", a sheet on movement, sound and not being a
-  diagnosis.
+  diagnosis; it also suggests seeing a doctor about sleep concerns (App
+  Review 1.4.1).
 - An interrupted night shows no score: its wake time is unknown, so a
   duration score would be wrong. It keeps what was measured.
 - Holding to end the night sets the moon and raises the sun in Sleep
@@ -579,7 +627,9 @@ become test fixtures.
 - A kept session under 20 minutes shows its times only, with no score.
 - Only a night the app was killed in is interrupted: no score, and the
   report says where it stopped. At launch such a night is recovered,
-  analysed and kept like any other.
+  analysed and kept like any other. Recovery classifies its sounds
+  first, so it is stored seconds after launch; Tonight and the Journal
+  follow the store and show it then.
 - At launch, an ended log started in the last three days whose night
   is not stored (no phone night of its day with its start) is analysed
   and kept by the rule below, so a kill between stopping and saving, or
@@ -639,7 +689,8 @@ become test fixtures.
   `forge_night_capture`'s segmenting, unmuting on snooze; movement and
   level go on), so its tone is not kept and classified as a night sound.
   A failed mute or unmute is tried again on the next alarm status and
-  minute tick; leaving Sleep mode unmutes.
+  minute tick; leaving Sleep mode unmutes. The alarm holds the mute as
+  its own holder, apart from a clip's (Feature notes › Sound events).
 - Smart wake only ever rings earlier than the set time: the app listens
   to the session's epochs and rings now; at the set time it rings
   regardless.
@@ -675,15 +726,14 @@ become test fixtures.
   the Hold to stop pill under it, which raises the dawn as Hold to end
   night does; at the snooze cap only Hold to stop. Stop from the
   notification opens the app on Morning check-in. Checked on the iOS
-  27.0 simulator with AlarmKit (2026-12-05): ring, snooze, the ring after
-  it, the snooze cap and Hold to stop into check-in. The in-app alarm
-  on the same simulator (2026-12-06): Start asks for notifications, the
-  tone starts silent and rises, Snooze rings again five minutes later
-  with the phone locked as a time-sensitive "Good morning"
-  notification, and Hold to stop silences it, clears the notification
+  27.0 simulator (2026-12-06 and 2026-12-07): Start asks for
+  notifications, the tone starts silent and rises, Snooze rings again
+  five minutes later with the phone locked as a time-sensitive "Good
+  morning" notification, a snooze limit of 1 shows only Hold to stop on
+  the second ring, and Hold to stop silences it, clears the notification
   and opens check-in. The notification's Snooze and Stop buttons, the
-  smart window and the speaker's loudness in the capture's measurement
-  mode are left for the device.
+  14-hour line in Night setup, the smart window and the speaker's
+  loudness in the capture's measurement mode are left for the device.
 - A cold launch after a stop from the notification opens Morning check-in for that
   night, not Tonight (the owner's call): with the alarm stopped, the
   launch ends the running night or recovers the one a killed app left
@@ -702,8 +752,8 @@ become test fixtures.
   (decided).
 - Start sets the alarm before capture, asking for notifications the first
   time; refused, the alarm is still set and the night starts, and Night
-  setup says the locked phone shows no Stop button; how it says so is
-  drawn first (Open). This replaces the alarms ask, whose refusal stopped
+  setup says the locked phone shows no Stop button (picked as A9 A + C,
+  built on `feat/alarm-notifications-off`). This replaces the alarms ask, whose refusal stopped
   the night. A
   capture that fails to start takes the alarm back. Unreadable alarm
   settings are the defaults, in Night setup, at Start and in Settings.
@@ -722,23 +772,91 @@ become test fixtures.
 ### Sound events
 
 - Kinds shown: snoring, cough, speech, and loud noise without a kind.
-- A clip stays until the user deletes it, alone or with its night; there
-  is no retention setting and no starring (owner's call). Settings' one
-  "Save clips" switch stops new clips; the events are still noted and
-  the clips already saved stay.
-- Deleting a clip is immediate, with Undo in a snackbar; it deletes the
-  phone's copy and the backup. The training store keeps its copy of that
-  segment (owner's call); deleting the account removes it. A night whose
-  clips were deleted lists only the clips left, plus how many other
-  sounds it had; its lane still shows every event.
+- A clip stays until the user deletes it, with its row or with its
+  night; there is no retention setting and no starring (owner's call).
+  Quiet noise's clips, in no row, are deleted once the morning pass has
+  classified the night and are never backed up (owner's call, 2026-12-06:
+  every clip kept is about 11 KB a second, some 25 MB a night, and quiet
+  noise was 347 of the first night's 589 stretches); the event stays.
+  They are kept marked deleted, so the backup never sees them, then
+  their files go (`dropDeletedClips`); a file a failure or the app's end
+  leaves is dropped at the next launch, still unseen by the backup.
+  Launch deletes the clips of quiet noise kept before, and their backup,
+  like a deleted clip, since an upload of one may have started
+  (`SettleClips`). Settings' one "Save clips" switch stops
+  new clips; the events are still noted and the clips already saved
+  stay.
+- Deleting a row (swipe, or Delete in the clip sheet) deletes all its
+  clips at once, with one Undo in a snackbar; it deletes the phone's
+  copies and the backup. The sheet's button and the snackbar count the
+  sounds when there is more than one ("Delete 7 sounds", "7 sounds
+  deleted"). The training store keeps its copy of those segments
+  (owner's call); deleting the account removes it. A night whose clips
+  were deleted lists only the rows with a clip left, plus "N more
+  sounds" counting its other rows (with or without a clip, as S5x
+  drew); its lane still shows every event.
+- Deleting a night (Journal or report) deletes its events and clip files
+  right after it, then the clips' backup, through `DeleteNightAndSounds`;
+  an event that had a clip stays, without its file, until its backup is
+  removed. A failure there does not fail the deleted night; a file it
+  leaves is purged at the next launch.
 - Snoring is shown in minutes, never as a count of segments: one snore
   spans several.
+- The list groups sounds: events of a kind less than 2 minutes apart
+  (one's end to the next's start) are one row, whatever lies between;
+  each kind is grouped on its own and rows are in order of their start
+  (`groupSounds`). A row shows its time span and its sounds' summed
+  length, and plays its best clip (highest confidence, then highest
+  peak) (owner's call). Quiet noise (peak under -50 dBFS,
+  `listedNoisePeak`) is no row; it stays an event, on the lane and in
+  the analysis (owner's call). The kind filter picks among the rows; the
+  list's and the card's counts are rows. Each event keeps the
+  classifier's confidence for this (device only, not in the backup).
+- Clips play at one loudness, raised by at most +36 dB and never past a
+  -1 dBFS peak; the files stay raw for training (owner's call). The
+  loudness is the mean power of the waveform's 10 ms peaks, read from
+  the waveform the sheet already draws; the gain is applied at playback
+  (`AudioClipPlayer.loudnessGain`, target -20 dBFS of that measure).
 - A restored night (no epochs) shows the summary's counts and its kept
   clips, with no lane and no explanation. A wearable-only night shows a card
   suggesting the phone, for its sounds.
 - While a soundscape plays, segment cutting waits and movement goes on; it
   starts when the sounds fade out. With sounds set to play all night,
   Night setup says there will be no sound events.
+- Events are kept when the night is saved, before the night itself;
+  their ids are `e000` and up in log order (five digits allowed), and a
+  kind the app does not know is a loud noise. With Save clips off the
+  clip files are deleted at once; a night that is not saved (the day
+  has one already) loses its clip files whatever the switch says, until
+  feature 10 merges a phone night's sounds into a wearable's.
+- A deleted clip is purged (file, then backup) when its Undo snackbar
+  ends; its backup is removed even if the upload was never recorded,
+  since a failed Firestore write can leave the file in Storage; on iOS, launch purges any left and retries pending backups once
+  a user is signed in. A missing `backup` field counts as on (the
+  owner's call).
+- The card's states: wearable (suggest the phone), quiet, heard (lane,
+  counts, Listen), counts only (a restored night). The soundscape states
+  wait for feature 13, which adds the night's play window (the owner's
+  call).
+- Clips play with `flutter_soloud` (as `forge_soundscape` does), which
+  takes volumes over 1, and their waveform comes from `just_waveform`,
+  in the app; they move to a forge package when a second app needs clip
+  playback (the owner's call). `flutter_soloud` leaves the iOS audio
+  session alone. With no night running (asked of capture, not read from
+  the session's category) the player sets a playback session in default
+  mode through `audio_session`. While a night runs it plays
+  through the night's session and mutes its sound cutting until the clip
+  ends, stops or fails, so the clip is not kept as a night sound.
+- Muting sound cutting is held per holder in capture's repository: it
+  stays muted while any holder (the alarm, a clip) holds it, so a clip
+  ending never unmutes a ringing alarm. Holds last one session: starting,
+  stopping or recovering a night drops them once it succeeds (a native
+  session starts unmuted), so a hold never released does not mute the
+  next night; one that fails keeps them, so their release still unmutes.
+- Each project's default Storage bucket is in `europe-west1`
+  (`<project>.firebasestorage.app`, created 2026-12-06); `storage.rules`
+  is deployed to dev, to prod with the release. `rules_test/` checks
+  both rules files on the emulator in CI.
 
 ### Sun times
 
@@ -763,6 +881,8 @@ become test fixtures.
   taken whole; sources are never added together.
 - Stages map to awake, light (Apple's core), deep and REM; unstaged sleep
   stays "asleep".
+- Health Connect only gives the 30 days before the first permission
+  grant, unless the app asks for `READ_HEALTH_DATA_HISTORY`.
 - Import runs when the app opens and before Morning check-in; there is no
   background delivery in v1. A wearable's night that arrives after the
   phone's upgrades that night and recomputes its score.
@@ -822,6 +942,10 @@ manifest.
   night forest), onboarding's music bed. Each theme has its scene.
 - The timer (15, 30, 45, 60 minutes, or all night) ends in a 30-second
   fade. Playback continues with the phone locked.
+  On Android it runs under a foreground service started while the app is
+  visible: the night's microphone service, or a media playback service
+  when sounds play without capture; Android 17 silences background
+  audio otherwise.
 - Research: `flutter_soloud` 5.x has gapless loops, many voices and mixing
   busses; how it behaves beside a recording audio session on iOS is
   untried and is the first thing feature 13 checks.
@@ -889,7 +1013,9 @@ manifest.
   seen and heard: the films' key beats (the rings from the phone, Puff
   waking in light sleep), a kind lighting up in the listening ring, an
   orb landing in the sounds ring, wheel ticks, the plan when it is built.
-  Never on every tap; off with the system's haptics setting.
+  Never on every tap; off with the system's haptics setting on Android,
+  and with the app's own Haptics switch in Settings (Apple's HIG asks for
+  one; Core Haptics is not documented to follow System Haptics).
 - The whole flow is an animated scene with a calm music bed that starts
   on its own, plays even with the silent switch on, and has a mute
   button on every step.
@@ -916,7 +1042,9 @@ manifest.
   time before it ends with nothing charged; the price after the trial
   stays plainly visible beside it. However small, the billed amount
   stays the most prominent price on the page, above the zero and the
-  monthly equivalent (App Review 3.1.2).
+  monthly equivalent (Apple's auto-renewable subscriptions guidance under
+  App Review 3.1.2(c)). The trial's length and the price after it show
+  too.
 - The paywall has no close button and no discount offer.
 - Two paywalls are A/B tested: a trial timeline and a shield over the
   price. RevenueCat Experiments splits users, each variant an Offering
@@ -928,7 +1056,9 @@ manifest.
 - The entitlement follows the Firebase uid. A guest keeps the uid when
   linking. A reinstall is a new guest: Restore moves the subscription.
 - Until the store products exist the fake backend stands in. Deleting an
-  account tells the user the subscription is cancelled in the store.
+  account says billing continues through the store until the subscription
+  is cancelled there, and offers the store's subscription management
+  first (Apple's account-deletion guidance).
 
 ### Account and backup
 
@@ -946,5 +1076,7 @@ manifest.
   Before the phone exists, every other feature is checked on the emulator.
 - Health Connect is read through `forge_health`; test data is written into
   the emulator's Health Connect by hand.
-- Play asks for declarations for health data and for the microphone
-  foreground service, and for a review account that passes the paywall.
+- Play asks for declarations for health data (the Health apps
+  declaration and the Health Connect types), the microphone foreground
+  service (with a video), exact alarms, full-screen intents, and a review
+  account that passes the paywall.

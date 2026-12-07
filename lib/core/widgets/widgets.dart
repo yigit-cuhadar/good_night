@@ -2,6 +2,7 @@
 library;
 
 export 'choice.dart';
+export 'clip_sheet.dart';
 export 'duration_wheel.dart';
 export 'gn_banner.dart';
 export 'gn_bottom_sheet.dart';
@@ -28,6 +29,8 @@ export 'placement_art.dart';
 export 'scene_header.dart';
 export 'score_ring.dart';
 export 'segmented.dart';
+export 'sound_glyph.dart';
+export 'sound_lane.dart';
 export 'source_note.dart';
 export 'stage_chart.dart';
 export 'switch.dart';

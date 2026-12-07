@@ -1,0 +1,88 @@
+import 'package:forge_core/forge_core.dart';
+
+import 'sound_event.dart';
+import 'sound_groups.dart';
+
+/// The device's sound events and their clip files. Days are UTC midnights.
+abstract interface class SoundEventRepository {
+  /// The night's events in night order.
+  Stream<List<SoundEvent>> watchNight(DateTime day);
+
+  /// Writes [events] in place of whatever the night of [day] held.
+  Future<Result<void>> replaceNight(DateTime day, List<SoundEvent> events);
+
+  /// Marks the clips of [events], of one night, deleted, or takes that
+  /// back.
+  Future<Result<void>> setClipDeleted(List<SoundEvent> events, bool deleted);
+
+  /// Notes whether an event and its clip are in the cloud backup.
+  Future<Result<void>> setBackedUp(SoundEvent event, bool backedUp);
+
+  /// Deletes the files of deleted clips (all of them without [events], of
+  /// one night) and forgets their names, so they cannot be undone any more.
+  /// Each one's backup is then due for removal, whether or not it was noted
+  /// as backed up; but quiet noise's deleted clips not backed up were never
+  /// seen by a backup ([deleteKeptQuietClips]), and are dropped as
+  /// [dropDeletedClips] drops them.
+  Future<Result<void>> purgeDeletedClips([List<SoundEvent>? events]);
+
+  /// Deletes the files of the deleted clips of [events], of one night, that
+  /// no backup ever saw, and forgets them: they end with no clip, and no
+  /// backup is due. A file a failure leaves is purged at the next launch
+  /// ([purgeDeletedClips]).
+  Future<Result<void>> dropDeletedClips(List<SoundEvent> events);
+
+  /// Marks the clips quiet noise still keeps ([isQuietNoise]) deleted, as
+  /// backed up: any of them may be on its way to the backup, so each one's
+  /// backup is removed once it is purged.
+  Future<Result<void>> deleteKeptQuietClips();
+
+  /// Deletes the events of the night of [day] and their clip files. An
+  /// event that had a clip stays as a purged clip (see
+  /// [purgeDeletedClips]) until its backup is removed; one whose removal
+  /// was already due stays too.
+  Future<Result<void>> deleteNight(DateTime day);
+
+  /// Deletes clip files that were never kept as clips.
+  Future<Result<void>> deleteClipFiles(List<String> clips);
+
+  /// The events whose backup is behind: a kept clip not backed up, or a
+  /// deleted one that still is.
+  Future<Result<List<SoundEvent>>> backupsDue();
+
+  /// The clip file of a [SoundEvent.playable] event.
+  Future<Result<String>> clipFile(SoundEvent event);
+}
+
+abstract interface class SoundSettingsRepository {
+  /// The saved settings, or the defaults when none were saved.
+  Future<Result<SoundSettings>> get();
+
+  Future<Result<void>> save(SoundSettings settings);
+}
+
+/// The user's cloud copy of their kept clips, each with its event.
+abstract interface class ClipBackupRepository {
+  /// Whether the signed-in user backs up (`users/{uid}.backup`); false
+  /// with nobody signed in.
+  Future<Result<bool>> enabled();
+
+  /// Uploads [file] as the clip of [event] and writes the event.
+  Future<Result<void>> upload(SoundEvent event, String file);
+
+  /// Deletes the clip of [event] and marks the event deleted.
+  Future<Result<void>> remove(SoundEvent event);
+}
+
+/// Plays one clip at a time.
+abstract interface class ClipPlayerRepository {
+  /// [bars] levels of the clip at [file], 0-1, spread over its length.
+  Future<Result<List<double>>> waveform(String file, int bars);
+
+  /// Plays [file] from its start.
+  Future<Result<void>> play(String file);
+  Future<Result<void>> pause();
+  Future<Result<void>> resume();
+  Future<Result<void>> stop();
+  Stream<ClipPlayback> watch();
+}
