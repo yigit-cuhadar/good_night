@@ -90,6 +90,17 @@ class AllowLocation implements UseCase<void, NoParams> {
   }
 }
 
+/// The city the device's time zone is named after, which the estimate
+/// without location comes from; null for a zone without one.
+class TimeZoneCity implements UseCase<String?, NoParams> {
+  const TimeZoneCity(this._sun);
+  final SunRepository _sun;
+
+  @override
+  Future<Result<String?>> call([NoParams params = const NoParams()]) =>
+      _sun.timeZoneCity();
+}
+
 /// Opens the app's page in the system settings, where a permission the
 /// system will not ask for again is allowed.
 class OpenAppSettings implements UseCase<void, NoParams> {

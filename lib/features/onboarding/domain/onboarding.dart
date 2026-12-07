@@ -27,10 +27,9 @@ enum OnboardingStep {
   signIn,
 }
 
-/// Steps not built yet: First mix comes with the sounds (feature 13); the
-/// location ask (feature 22, whose Settings side has landed) with its own
-/// step. Each leaves this set when its step is built.
-const _notBuilt = {OnboardingStep.firstMix, OnboardingStep.location};
+/// Steps not built yet: First mix comes with the sounds (feature 13).
+/// Each leaves this set when its step is built.
+const _notBuilt = {OnboardingStep.firstMix};
 
 /// The steps shown, in order: Watch is left out when Health found a watch
 /// ([OnboardingAnswers.watchFound]), the bedtime nudge when notifications

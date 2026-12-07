@@ -56,8 +56,7 @@ void main() {
       );
 
   group('onboardingSteps', () {
-    test('every built step in order; First mix and the location ask wait '
-        'for their features', () {
+    test('every built step in order; First mix waits for its feature', () {
       expect(onboardingSteps(watchFound: false, notificationsAllowed: false), [
         OnboardingStep.welcome,
         OnboardingStep.reasons,
@@ -73,6 +72,7 @@ void main() {
         OnboardingStep.smartWake,
         OnboardingStep.tourMorning,
         OnboardingStep.bedtimeNudge,
+        OnboardingStep.location,
         OnboardingStep.buildingPlan,
         OnboardingStep.planSummary,
         OnboardingStep.signIn,
@@ -87,7 +87,7 @@ void main() {
       );
       expect(steps, isNot(contains(OnboardingStep.watch)));
       expect(steps, isNot(contains(OnboardingStep.bedtimeNudge)));
-      expect(steps, hasLength(15));
+      expect(steps, hasLength(16));
     });
   });
 
@@ -121,7 +121,7 @@ void main() {
       },
       build: build,
       act: (cubit) => cubit.load(),
-      verify: (cubit) => expect(cubit.state.step, OnboardingStep.buildingPlan),
+      verify: (cubit) => expect(cubit.state.step, OnboardingStep.location),
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
@@ -199,7 +199,7 @@ void main() {
         await cubit.next();
         await cubit.next();
       },
-      verify: (cubit) => expect(cubit.state.step, OnboardingStep.buildingPlan),
+      verify: (cubit) => expect(cubit.state.step, OnboardingStep.location),
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
@@ -250,7 +250,7 @@ void main() {
     test('the bar counts the paywall after the last step', () async {
       final cubit = build();
       await cubit.load();
-      expect(cubit.state.progress, 1 / 18);
+      expect(cubit.state.progress, 1 / 19);
       await cubit.close();
     });
   });
