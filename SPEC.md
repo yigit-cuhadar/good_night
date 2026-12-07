@@ -52,9 +52,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      targets) is merged; its shell (state, steps as stubs, the router's
      gate) is checked on the simulator and in PR #33; the steps are built
      next, one file each. Slices 5, the questions and consent, and 8,
-     Smart wake, are checked on the simulator; slice 9, the listening
-     demo, is built and waits for its checks (Open › An agent can do
-     now).
+     Smart wake, and 9, the listening demo, are checked on the
+     simulator (Open › An agent can do now).
   6. Feature 22, sun times, is merged and checked on the simulator
      (2026-12-07): the v7 to v8 migration on existing data, the refused
      notifications' banner above Alarm (L3′ A), Sun and sky estimated
@@ -73,9 +72,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
 - **Branches**: feature 14's slice 9, `feat/onboarding-listening`
-  (the listening demo), is the base of the onboarding stack (the tour
-  steps, Health, sign-in) and waits for its simulator check; no design
-  PR is open in the app. The forge packages are pinned at v0.97.0
+  (the listening demo), is checked on the simulator and in its PR, the
+  base of the onboarding stack (the tour steps, Health, sign-in), which
+  lands after it; no design PR is open in the app. The forge packages are pinned at v0.97.0
   (`9f08321`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
@@ -349,9 +348,10 @@ writing to the health store, older OS versions.
   report's replay (SC A). They wait for their simulator check and their
   smoothness on the owner's iPhone, then for the steps that show them.
 - Feature 14's slice 9, the listening demo (Feature notes ›
-  Onboarding), is built and unit-tested. Left on the simulator: the
-  refusal and the layout (the ring's arrival, the ask, a short screen).
-  Left for the owner's iPhone: the live level and its dB against the
+  Onboarding), is checked on the simulator (2026-12-07): the step and
+  its ring, a refused microphone's "Puff can't hear your room" with
+  Continue and Open Settings, and the music button muting and
+  unmuting. Left for the owner's iPhone: the live level and its dB against the
   room, the soft tick felt while recording, and the bed fading out
   before the microphone opens and back after, once the flow provides
   its `MusicBedCubit`, and on the Android emulator after the iOS
