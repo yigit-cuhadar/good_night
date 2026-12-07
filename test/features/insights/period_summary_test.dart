@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/features/insights/domain/period_summary.dart';
 import 'package:good_night/features/night/domain/night.dart';
 
@@ -6,29 +7,50 @@ import 'insights_fixtures.dart';
 
 void main() {
   DateTime d(int month, int day) => DateTime.utc(2026, month, day);
-  final week = InsightsPeriod.week(d(11, 2));
-  final today = d(12, 7);
+  final week = InsightsPeriod(d(11, 2), d(11, 8));
 
-  PeriodSummary? summary(
-    List<Night> nights, {
-    InsightsPeriod? period,
-    DateTime? on,
-  }) => summarizePeriod(
-    nights,
-    period: period ?? week,
-    goalMinutes: 480,
-    today: on ?? today,
-  );
+  PeriodSummary? summary(List<Night> nights, {InsightsPeriod? period}) =>
+      summarizePeriod(nights, period: period ?? week, goalMinutes: 480);
 
   group('InsightsPeriod', () {
-    test('a week is seven days from its first', () {
-      expect(week.last, d(11, 8));
-      expect(InsightsPeriod.week(d(12, 28)).last, DateTime.utc(2027, 1, 3));
+    test('the newest week and month end today', () {
+      expect(
+        InsightsPeriod.back(InsightsSpan.week, d(12, 7), 0),
+        InsightsPeriod(d(12, 1), d(12, 7)),
+      );
+      expect(
+        InsightsPeriod.back(InsightsSpan.month, d(12, 7), 0),
+        InsightsPeriod(d(11, 8), d(12, 7)),
+      );
     });
 
-    test('a month runs to its last day', () {
-      expect(InsightsPeriod.month(2026, 2).last, d(2, 28));
-      expect(InsightsPeriod.month(2026, 12).last, d(12, 31));
+    test('steps back whole periods, across a year', () {
+      expect(
+        InsightsPeriod.back(InsightsSpan.week, DateTime.utc(2027, 1, 3), 1),
+        InsightsPeriod(d(12, 21), d(12, 27)),
+      );
+      expect(
+        InsightsPeriod.back(InsightsSpan.month, d(12, 7), 2),
+        InsightsPeriod(d(9, 9), d(10, 8)),
+      );
+    });
+
+    test('the previous period is as long and ends the day before', () {
+      final month = InsightsPeriod.back(InsightsSpan.month, d(3, 30), 0);
+      expect(
+        month.previous,
+        InsightsPeriod(DateTime.utc(2026, 1, 30), d(2, 28)),
+      );
+      expect(month.previous.days, hasLength(30));
+      expect(week.previous, InsightsPeriod(d(10, 26), d(11, 1)));
+    });
+
+    test('lists its days across a clock change', () {
+      expect(InsightsPeriod(d(3, 28), d(3, 30)).days, [
+        d(3, 28),
+        d(3, 29),
+        d(3, 30),
+      ]);
     });
   });
 
@@ -74,6 +96,9 @@ void main() {
       ])!;
       expect(s.nights.map((n) => n.day), [d(11, 2), d(11, 3), d(11, 4)]);
       expect(s.nights.map((n) => n.minutesAsleep), [400, 420, 500]);
+      expect(s.nights.map((n) => (n.bed, n.wake)), [
+        for (var i = 0; i < 3; i++) (23 * 60, 7 * 60),
+      ]);
       expect(s.meanScore, closeTo(74, 1e-9));
       expect(s.meanMinutesAsleep, closeTo(440, 1e-9));
       expect(s.goalMinutes, 480);
@@ -147,17 +172,13 @@ void main() {
       // Europe/Berlin moves to summer time at 02:00 on 29 March 2026.
       const winter = Duration(hours: 1);
       const summer = Duration(hours: 2);
-      final dst = InsightsPeriod.week(d(3, 27));
-      final s = summary(
-        [
-          insightsNight(d(3, 27), offset: winter),
-          insightsNight(d(3, 28), offset: winter),
-          insightsNight(d(3, 29), offset: winter, wakeOffset: summer),
-          insightsNight(d(3, 30), offset: summer),
-        ],
-        period: dst,
-        on: d(4, 2),
-      )!;
+      final dst = InsightsPeriod(d(3, 27), d(4, 2));
+      final s = summary([
+        insightsNight(d(3, 27), offset: winter),
+        insightsNight(d(3, 28), offset: winter),
+        insightsNight(d(3, 29), offset: winter, wakeOffset: summer),
+        insightsNight(d(3, 30), offset: summer),
+      ], period: dst)!;
       expect(s.bed.earliest, 23 * 60);
       expect(s.bed.latest, 23 * 60);
       expect(s.bed.spread, 0);
@@ -180,6 +201,9 @@ void main() {
       expect(s.stages!.awake, closeTo(60 / 800, 1e-9));
       expect(s.stages!.light, closeTo(560 / 800, 1e-9));
       expect(s.stages!.deep, closeTo(180 / 800, 1e-9));
+      expect(s.stages!.averageAwake, 30);
+      expect(s.stages!.averageLight, 280);
+      expect(s.stages!.averageDeep, 90);
     });
 
     test("a wearable's REM joins the pool", () {
@@ -231,7 +255,29 @@ void main() {
         // After the week: not yet.
         insightsNight(d(11, 9), minutesAsleep: 0),
       ])!;
-      expect(s.debtMinutes, 60 + 80 - 40 + 30);
+      expect(s.debt.minutes, 60 + 80 - 40 + 30);
+    });
+
+    test('lists the 14 days to the period end, a gap as null', () {
+      final s = summary([
+        insightsNight(d(10, 26), minutesAsleep: 420),
+        insightsNight(d(11, 2), minutesAsleep: 400),
+        insightsNight(d(11, 3), minutesAsleep: 520, interrupted: true),
+        insightsNight(d(11, 4), minutesAsleep: 450),
+        insightsNight(d(11, 8), minutesAsleep: 500),
+      ])!;
+      expect(s.debt.period, InsightsPeriod(d(10, 26), d(11, 8)));
+      expect(s.debt.minutesAsleep, [
+        420,
+        for (var i = 0; i < 6; i++) null,
+        400,
+        null,
+        450,
+        null,
+        null,
+        null,
+        500,
+      ]);
     });
 
     test('interrupted and too-short nights add no debt', () {
@@ -241,16 +287,7 @@ void main() {
         for (var day = 2; day <= 4; day++)
           insightsNight(d(11, day), minutesAsleep: 480),
       ])!;
-      expect(s.debtMinutes, 0);
-    });
-
-    test('a running period ends its debt today', () {
-      final s = summary([
-        insightsNight(d(11, 2), minutesAsleep: 400),
-        insightsNight(d(11, 3), minutesAsleep: 400),
-        insightsNight(d(11, 4), minutesAsleep: 400),
-      ], on: d(11, 3))!;
-      expect(s.debtMinutes, 160);
+      expect(s.debt.minutes, 0);
     });
 
     test('a surplus never makes debt negative', () {
@@ -258,7 +295,50 @@ void main() {
         for (var day = 2; day <= 4; day++)
           insightsNight(d(11, day), minutesAsleep: 600),
       ])!;
-      expect(s.debtMinutes, 0);
+      expect(s.debt.minutes, 0);
+    });
+  });
+
+  group('periodInsights', () {
+    const targets = SleepTargets(
+      goalMinutes: 480,
+      bedTime: 23 * 60,
+      wakeTime: 7 * 60,
+    );
+
+    PeriodInsights insights(List<Night> nights) =>
+        periodInsights(nights, period: week, targets: targets);
+
+    test("lists a period's few nights without a summary", () {
+      final i = insights([
+        insightsNight(d(11, 3)),
+        insightsNight(d(11, 2), interrupted: true),
+        insightsNight(d(11, 9)),
+      ]);
+      expect(i.nights.map((n) => n.day), [d(11, 3)]);
+      expect(i.summary, isNull);
+      expect(i.nightsToGo, 2);
+      expect(i.targets, targets);
+    });
+
+    test('summarises the period and the one before it', () {
+      final i = insights([
+        for (final day in [27, 28, 29]) insightsNight(d(10, day), score: 60),
+        for (final day in [2, 5, 8]) insightsNight(d(11, day), score: 80),
+      ]);
+      expect(i.nightsToGo, 0);
+      expect(i.summary!.meanScore, closeTo(80, 1e-9));
+      expect(i.previous!.period, week.previous);
+      expect(i.previous!.meanScore, closeTo(60, 1e-9));
+    });
+
+    test('has no previous summary when that period has too few nights', () {
+      final i = insights([
+        insightsNight(d(10, 30)),
+        for (final day in [2, 5, 8]) insightsNight(d(11, day)),
+      ]);
+      expect(i.summary, isNotNull);
+      expect(i.previous, isNull);
     });
   });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:good_night/core/design/design.dart';
+import 'package:good_night/core/widgets/chart_paint.dart';
 import 'package:good_night/core/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -227,5 +228,31 @@ void main() {
     );
     await tester.tap(find.text('How we measure'));
     expect(taps, 1);
+  });
+
+  group('gnNightOffsets', () {
+    test('a night across midnight runs on from bed', () {
+      expect(gnNightOffsets((bed: 23 * 60, wake: 7 * 60)), (
+        bed: 11 * 60,
+        wake: 19 * 60,
+      ));
+    });
+
+    test('a night across noon runs past the 24 hours', () {
+      expect(gnNightOffsets((bed: 3 * 60, wake: 12 * 60 + 30)), (
+        bed: 15 * 60,
+        wake: 24 * 60 + 30,
+      ));
+      expect(gnNightOffsets((bed: 8 * 60, wake: 16 * 60)), (
+        bed: 20 * 60,
+        wake: 28 * 60,
+      ));
+    });
+  });
+
+  test('a chart gutter fits its widest label', () {
+    final widest = GnChartPaint.width('7 h 30 min', strong: true);
+    expect(GnChartPaint.gutter(['4 h', '7 h 30 min'], gap: 8), widest + 8);
+    expect(widest, greaterThan(26));
   });
 }

@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../design/design.dart';
 
 /// A tile with a name, a figure and an optional change against the user's own
-/// average: green when [better], red when worse (the caller decides which). A
-/// null [value] shows a dash and [missingReason].
+/// average: green when [better], red when worse, in ink when it held (null;
+/// the caller decides which). A null [value] shows a dash and
+/// [missingReason].
 class GnMetric extends StatelessWidget {
   const GnMetric({
     super.key,
@@ -21,8 +22,8 @@ class GnMetric extends StatelessWidget {
   /// "+24 min"; shown under the figure.
   final String? change;
 
-  /// Whether [change] is for the better.
-  final bool better;
+  /// Whether [change] is for the better; null when nothing changed.
+  final bool? better;
 
   /// Why there is no value, such as "No wearable".
   final String? missingReason;
@@ -35,7 +36,15 @@ class GnMetric extends StatelessWidget {
       label: [
         label,
         value ?? 'no value',
-        if (change != null) '$change, ${better ? 'better' : 'worse'}',
+        if (change != null)
+          [
+            change,
+            ?switch (better) {
+              true => 'better',
+              false => 'worse',
+              null => null,
+            },
+          ].join(', '),
         ?note,
       ].join(', '),
       excludeSemantics: true,
@@ -70,7 +79,11 @@ class GnMetric extends StatelessWidget {
               Text(
                 change!,
                 style: GnType.label.copyWith(
-                  color: better ? gn.success : gn.danger,
+                  color: switch (better) {
+                    true => gn.success,
+                    false => gn.danger,
+                    null => gn.ink,
+                  },
                 ),
               ),
             if (note != null)

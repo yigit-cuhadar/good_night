@@ -36,6 +36,22 @@ Widget bareIconButtons(BuildContext context) => _row([
   ),
 ]);
 
+@widgetbook.UseCase(name: 'Bare · disabled', type: GnIconButton)
+Widget disabledIconButtons(BuildContext context) => _row([
+  GnIconButton(
+    icon: GnIcons.back,
+    semanticLabel: 'Previous week',
+    bare: true,
+    onPressed: () {},
+  ),
+  const GnIconButton(
+    icon: GnIcons.chevron,
+    semanticLabel: 'Next week',
+    bare: true,
+    onPressed: null,
+  ),
+]);
+
 @widgetbook.UseCase(name: 'Toggled on', type: GnIconButton)
 Widget toggledIconButtons(BuildContext context) => _row([
   GnIconButton(

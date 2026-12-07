@@ -44,3 +44,7 @@ String gnFormatDay(DateTime day) =>
 
 /// "December 2026".
 String gnFormatMonth(int year, int month) => '${_months[month - 1]} $year';
+
+/// "8 Nov", from [day]'s own month and day fields.
+String gnFormatShortDate(DateTime day) =>
+    '${day.day} ${_months[day.month - 1].substring(0, 3)}';
