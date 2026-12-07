@@ -46,10 +46,7 @@ class NightRow extends StatelessWidget implements GnFullWidthRow {
         badge: manual ? const GnChip.status('Manual') : null,
         subtitle: nightTimes(context, night),
         value: gnFormatDuration(Duration(minutes: night.minutesAsleep)),
-        valueNote: switch (night.source) {
-          NightSource.health || NightSource.merged => healthSourceName,
-          NightSource.phone || NightSource.manual => null,
-        },
+        valueNote: night.fromWearable ? night.wearableName : null,
         onTap: manual ? onEdit : onOpen,
       ),
     );

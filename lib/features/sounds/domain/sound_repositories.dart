@@ -52,7 +52,8 @@ abstract interface class SoundEventRepository {
   Future<Result<void>> deleteNight(DateTime day);
 
   /// Deletes, as [deleteNight] does, the events of every day without a
-  /// phone night (a night deleted while its events could not be), but
+  /// phone or merged night (a night deleted while its events could not
+  /// be), but
   /// for their files, which go with the night's log.
   Future<Result<void>> settleDeletedNights();
 

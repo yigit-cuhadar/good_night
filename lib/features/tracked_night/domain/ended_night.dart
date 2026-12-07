@@ -5,8 +5,9 @@ import 'package:forge_sleep/forge_sleep.dart';
 
 import '../../night/domain/night.dart';
 
-/// A tracked night as it ended. Not [saved] when its day already held a
-/// tracked or wearable night: it is still checked in and reported.
+/// A tracked night as it ended, merged into its day's wearable night when
+/// there was one. Not [saved] when its day already held a tracked or
+/// merged night: it is still checked in and reported.
 class EndedNight extends Equatable {
   const EndedNight(this.night, {required this.saved});
 
@@ -22,8 +23,21 @@ class EndedNight extends Equatable {
 Night trackedNight(NightLog log, NightAnalysis analysis, DateTime now) {
   final metrics = analysis.metrics;
   final end = log.end;
+  // The wake is the end of the last sleep, as a wearable's night ends with
+  // its last sleep sample, so a Stop a while after waking files the night
+  // on the same day as the watch's; without stages it is the Stop.
+  final wake =
+      analysis.timeline
+          .where(
+            (s) => s.stage == SleepStage.light || s.stage == SleepStage.deep,
+          )
+          .lastOrNull
+          ?.end ??
+      analysis.end;
   return Night(
-    day: analysis.day,
+    // forge_sleep files a night by the date of its wake; the app files a
+    // wake after 18:00 on the next day, as a wearable's.
+    day: nightDay(wake.add(analysis.wakeOffset)),
     start: analysis.start,
     startOffset: analysis.offset,
     end: analysis.end,
@@ -39,7 +53,15 @@ Night trackedNight(NightLog log, NightAnalysis analysis, DateTime now) {
     awakeMinutes: metrics?.awakeMinutes,
     lightMinutes: metrics?.lightMinutes,
     deepMinutes: metrics?.deepMinutes,
-    timeline: analysis.timeline,
+    timeline: [
+      for (final s in analysis.timeline)
+        NightSegment(s.start, s.end, switch (s.stage) {
+          SleepStage.awake => NightStage.awake,
+          SleepStage.light => NightStage.light,
+          SleepStage.deep => NightStage.deep,
+          SleepStage.unknown => NightStage.unknown,
+        }),
+    ],
     score: analysis.score,
     scoreVersion: SleepConstants.scoreVersion,
     interrupted: end == null || end.reason == NightEndReason.interrupted,

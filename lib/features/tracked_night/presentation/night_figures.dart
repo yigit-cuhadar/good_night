@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:forge_sleep/forge_sleep.dart' as sleep;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/mascot/puff.dart';
@@ -9,20 +8,35 @@ import '../../night/domain/night.dart';
 /// How a night reads on the screens that show it.
 extension NightFigures on Night {
   /// Stages to draw: a phone night's unless it is low signal or short,
-  /// otherwise only those its timeline holds.
+  /// otherwise a wearable's when it gave light, deep or REM.
   bool get hasStages => source == NightSource.phone
       ? !lowSignal && !short
-      : timeline.any((s) => s.stage != sleep.SleepStage.unknown);
+      : timeline.any(
+          (s) => const {
+            NightStage.light,
+            NightStage.deep,
+            NightStage.rem,
+          }.contains(s.stage),
+        );
+
+  /// A wearable measured it: a health or merged night.
+  bool get fromWearable =>
+      source == NightSource.health || source == NightSource.merged;
+
+  /// What measured a wearable's night: "Apple Watch", or the health store
+  /// when it named nothing.
+  String get wearableName => sourceName ?? healthSourceName;
 
   /// Where the night came from and what it holds: "Phone · stages
-  /// estimated", "Manual · times only".
+  /// estimated", "Manual · times only", "Apple Watch · via Apple Health".
   String get sourceNote => switch (source) {
     NightSource.phone when lowSignal => 'Phone · times only, no stages',
     NightSource.phone when !hasStages => 'Phone · times only',
     NightSource.phone => 'Phone · stages estimated',
     NightSource.manual => 'Manual · times only',
     NightSource.health || NightSource.merged =>
-      hasStages ? healthSourceName : '$healthSourceName · times only',
+      '${sourceName == null ? healthSourceName : '$sourceName · via $healthSourceName'}'
+          '${hasStages ? '' : ' · times only'}',
   };
 
   /// "Friday night", from the evening it began.
@@ -53,11 +67,13 @@ extension NightFigures on Night {
 
   List<SleepSegment> get segments => [
     for (final s in timeline)
+      // A wearable's unstaged sleep has no lane: it leaves a gap.
       SleepSegment(switch (s.stage) {
-        sleep.SleepStage.awake => SleepStage.awake,
-        sleep.SleepStage.light => SleepStage.light,
-        sleep.SleepStage.deep => SleepStage.deep,
-        sleep.SleepStage.unknown => null,
+        NightStage.awake => SleepStage.awake,
+        NightStage.light => SleepStage.light,
+        NightStage.deep => SleepStage.deep,
+        NightStage.rem => SleepStage.rem,
+        NightStage.asleep || NightStage.unknown => null,
       }, s.end.difference(s.start)),
   ];
 }

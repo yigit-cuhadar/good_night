@@ -136,12 +136,14 @@ class ClockRange extends Equatable {
 
 /// The staged minutes of a period's nights, pooled over the [nights] that
 /// have stages: each stage's share of them (the shares add up to 1) and its
-/// minutes on an average one of those nights.
+/// minutes on an average one of those nights. REM comes only from a
+/// wearable's nights: the phone counts it as light.
 class StageShares extends Equatable {
   const StageShares({
     required this.awakeMinutes,
     required this.lightMinutes,
     required this.deepMinutes,
+    this.remMinutes = 0,
     required this.nights,
   });
 
@@ -149,20 +151,29 @@ class StageShares extends Equatable {
   final int awakeMinutes;
   final int lightMinutes;
   final int deepMinutes;
+  final int remMinutes;
   final int nights;
 
-  int get _total => awakeMinutes + lightMinutes + deepMinutes;
+  int get _total => awakeMinutes + lightMinutes + deepMinutes + remMinutes;
 
   double get awake => awakeMinutes / _total;
   double get light => lightMinutes / _total;
   double get deep => deepMinutes / _total;
+  double get rem => remMinutes / _total;
 
   double get averageAwake => awakeMinutes / nights;
   double get averageLight => lightMinutes / nights;
   double get averageDeep => deepMinutes / nights;
+  double get averageRem => remMinutes / nights;
 
   @override
-  List<Object?> get props => [awakeMinutes, lightMinutes, deepMinutes, nights];
+  List<Object?> get props => [
+    awakeMinutes,
+    lightMinutes,
+    deepMinutes,
+    remMinutes,
+    nights,
+  ];
 }
 
 /// The sleep debt at the end of [period]
@@ -374,13 +385,16 @@ StageShares? _stageShares(List<Night> nights) {
   var awake = 0;
   var light = 0;
   var deep = 0;
+  var rem = 0;
   var staged = 0;
   for (final n in nights) {
+    final r = n.remMinutes ?? 0;
     if ((n.awakeMinutes, n.lightMinutes, n.deepMinutes)
-        case (final a?, final l?, final d?) when a + l + d > 0) {
+        case (final a?, final l?, final d?) when a + l + d + r > 0) {
       awake += a;
       light += l;
       deep += d;
+      rem += r;
       staged++;
     }
   }
@@ -389,6 +403,7 @@ StageShares? _stageShares(List<Night> nights) {
     awakeMinutes: awake,
     lightMinutes: light,
     deepMinutes: deep,
+    remMinutes: rem,
     nights: staged,
   );
 }

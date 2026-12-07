@@ -38,22 +38,25 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   3. Feature 9 is merged and checked on the simulator; on the owner's
      iPhone clips are loud enough and play with the ringer switch off. Left: the rest of its
      device check (Open › An agent can do now).
-  4. Onboarding, sounds and trial are picked and in the studio
+  4. Feature 10, Health import, is merged and checked on the simulator
+     (2026-12-07) without data. Left: its device check with the owner's
+     watch nights (Open › An agent can do now).
+  5. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
      Onboarding's haptic map is picked (H9 B) and is built with
      feature 14 (Open › An agent can do now).
-  5. Feature 22, sun times, is specified; its location ask, morning
+  6. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
-  6. Insights, factors and Health's settings are picked and in the
+  7. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`). Feature 11's Insights screens are
      merged and checked on the simulator (2026-12-07); left: their device
      check. Feature 12's factors and tags are built next on their core
      (Open › An agent can do now).
-  7. Feature 17, the bedtime reminder, is merged and checked on the
+  8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
 - **Branches**: in the app, no design PR is open; feature 22's
-  `feat/sun-times-code` is rebased onto main; `feat/health-import` is a
-  code branch with its PR next. The forge packages are pinned at v0.93.0.
+  `feat/sun-times-code` is rebased onto main and moves its schema to v8
+  next. The forge packages are pinned at v0.95.0 (`7ddaa96`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -290,6 +293,20 @@ writing to the health store, older OS versions.
   off past it; with notifications
   refused in Settings, the alarm card's line and Start's sheet, and that
   both go after turning them on and coming back.
+- Feature 10, Health import (Feature notes › Health import), is merged
+  and checked on the simulator (2026-12-07): the v6 to v7 migration on
+  existing nights, Settings' order (SO A), the Apple Health sheet,
+  Connect and iOS's ask (on iOS 27 it adds a step for how much history
+  to share: the past 30 days or all), No data yet, and Open the Health
+  app opening Health. The iOS 27 simulator's Health app stays black, so
+  no samples could be added there. The first device build registers
+  HealthKit on the App ID (`-allowProvisioningUpdates`, as Sign in with
+  Apple was). On the owner's iPhone and Apple Watch: a real night in the
+  Journal and its report (REM lane, Sources, vitals), Insights' Stages
+  with REM, its source name, and a tracked night merged with the
+  watch's night of the same day. Not built: Tonight hiding Start sleep
+  for a wearable user (Tracked night; it needs the phone-measurement
+  setting of onboarding).
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
 - With feature 14: the user's own targets, from onboarding's answers
@@ -324,8 +341,7 @@ writing to the health store, older OS versions.
   refused-at-the-alarm case (R8 A) is built with onboarding (Feature
   notes › Onboarding).
 - Verify what is marked research before relying on it (Feature notes).
-- Feature 9 is coded and reviewed on `feat/sound-events-code`, merged
-  with feature 8, and checked on the simulator (2026-12-07): a short
+- Feature 9 is merged and checked on the simulator (2026-12-07): a short
   night with speech played near the microphone gave the report's Sounds
   card, the grouped list, playback, deleting a row with Undo and Save
   clips. On the owner's iPhone, checked
@@ -350,7 +366,7 @@ writing to the health store, older OS versions.
   `lib/features/insights/domain` and the studio holds its screens
   (`design/decisions.md`); tag storage comes with feature 12's UI; steps and
   workouts come from `forge_health`, whose sleep, vitals and activity API
-  is being added on the forge branch `feat/health-sleep`. The factors'
+  is in forge v0.94.0. The factors'
   use case comes with tag storage and activity (Feature notes › Insights
   and factors).
 - Deleting a night: every night can be deleted, tracked ones included,
@@ -430,8 +446,10 @@ writing to the health store, older OS versions.
   needs a qualifier or a variant; trademarks and Google Play were not
   checked.
 - Google Play: the developer account's verification, a closed test with
-  12 testers for 14 days before production, the Health apps declaration,
-  the microphone foreground service declaration and the `USE_EXACT_ALARM`
+  12 testers for 14 days before production, the Health apps declaration
+  (each type the manifest reads: steps, exercise, distance, calories,
+  heart rate, sleep, HRV, respiratory rate, oxygen saturation), the
+  microphone foreground service declaration and the `USE_EXACT_ALARM`
   declaration (an alarm clock app: smart wake and the bedtime reminder).
 
 Reference: read only what the work at hand needs.
@@ -465,8 +483,9 @@ SQLite on the device, the source of truth:
 
 - `nights`: one per `day`, the local date of the final wake. Start and end
   with their UTC offsets, source (phone, health, merged, manual), minutes
-  asleep and awake, latency, awakenings, efficiency, minutes per stage,
-  the stage timeline, score with its parts and `scoreVersion`, alarm (set
+  asleep and awake, latency, awakenings, efficiency, minutes per stage
+  (REM a wearable's only), the stage timeline, the wearable source's
+  name and a merged night's phone start, score with its parts and `scoreVersion`, alarm (set
   time, window, rang at, snoozes), check-in mood (1-5), note, factor tags,
   sound summary (snoring minutes, coughs, talking, mean noise), the
   day's sunrise and sunset (feature 22), flags
@@ -481,7 +500,8 @@ SQLite on the device, the source of truth:
   heart rate, HRV, breathing rate, oxygen, wrist temperature). Device
   only.
 - `settings`: sleep goal, target bed and wake time, alarm defaults,
-  capture and clip settings, saved sound mixes, onboarding answers. One
+  capture and clip settings, whether Health is connected and its last
+  read, saved sound mixes, onboarding answers. One
   row per group, its value JSON (`alarm`: snooze, snooze limit, window).
 - Files, outside the device's own backup: clips and night logs.
 
@@ -666,8 +686,15 @@ become test fixtures.
 
 ### Night store
 
-- A night belongs to the local date of its final wake. One night per day;
-  a second sleep the same day is ignored in v1.
+- A night belongs to the local date of its final wake, or the next day
+  for a wake after 18:00 (`nightDay`), the same for the phone and a
+  wearable, so an evening nap and the night after it are a day apart.
+  The wake is the end of the last sleep: a wearable's last sleep sample,
+  the phone's last light or deep stretch (its Stop when it has no
+  stages), so a day sleeper's Stop a while after waking files the night
+  on the watch's day. A
+  manual night keeps the wake day the user picks. One night per day; a
+  second sleep the same day is ignored in v1.
 - Editing a tracked night trims its start or end and recomputes it from
   the kept epochs. The owner's edit wins over any later import.
 - Deleting a night deletes its epochs, events, clips and vitals, and a
@@ -676,8 +703,8 @@ become test fixtures.
   night with its start. The row goes first; what fails after it is
   settled at the next launch, which deletes the logs of deleted nights
   before recovery and never keeps their nights again, and after
-  recovery deletes the sound events of every day without a phone night
-  (Feature notes › Sound events).
+  recovery deletes the sound events of every day without a phone or
+  merged night (Feature notes › Sound events).
 - A manual night is entered as its wake day and its bed and wake clock
   times (defaults: today, the target bed time of Feature notes › Alarm
   and the wake target). A bed time from noon on
@@ -735,14 +762,16 @@ become test fixtures.
   back to Tonight and the night is finished at the next launch. A night paused by an interruption
   but ended normally is reported and scored as usual; the pause is a gap
   in its stages.
-- A tracked night replaces a manual night of its day. If the day already
-  has a tracked or Health night, the new one still goes through check-in
-  and report but is not kept, and its log goes with its clips; a log
-  that stays is deleted by the next launch's recovery. Recovery never
-  keeps a log that ended before its day's tracked or Health night was
-  deleted (the tombstone's time), and deletes it: it is that night's, or
-  one not kept beside it. A night that ended after the deletion is
-  recovered as usual.
+- A tracked night replaces a manual night of its day, and merges into a
+  Health night of its day when they are the same sleep (Health import).
+  If the day already has a tracked or merged night, or a Health night of
+  other sleep, the new one still goes through check-in and report but is
+  not kept, and its log goes with its clips; a log that stays is deleted
+  by the next launch's recovery. Recovery never keeps a log that ended
+  before its day's tracked, merged or Health night was deleted (the
+  tombstone's time), and deletes it: it is that night's, or one not kept
+  beside it. A night that ended after the deletion is recovered as
+  usual.
 - Tonight shows last night's card as soon as today's night has ended
   (even before the wake target) until 18:00; otherwise the evening
   card. Before an hour ahead of the wake target, the evening card's last
@@ -910,7 +939,7 @@ become test fixtures.
   `DeleteNightAndSounds`;
   an event that had a clip stays, without its file and in no night,
   until its backup is removed; then it goes. Recovery ends by deleting
-  the same way the events of every day without a phone night (a night
+  the same way the events of every day without a phone or merged night (a night
   deleted while its events could not be), leaving their files to the
   night's log, and only after keeping its nights; it waits for a night
   being kept (`NightSoundsLock`, held from its sounds to its save), so a
@@ -951,9 +980,9 @@ become test fixtures.
   never names two clips. Writing a night's events again takes the ones
   it held as a deleted night's. With Save clips off the
   clip files are deleted at once; a night that is not saved (the day
-  has one already) loses its log and clip files whatever the switch
-  says, until feature 10 merges a phone night's sounds into a
-  wearable's.
+  has a tracked or merged night already) loses its log and clip files
+  whatever the switch says. One merged into a wearable's night keeps
+  them.
 - A deleted clip is purged (file, then backup) when its Undo snackbar
   ends; its backup is removed even if the upload was never recorded,
   since a failed Firestore write can leave the file in Storage; on iOS, launch purges any left and retries pending backups once
@@ -1008,12 +1037,76 @@ become test fixtures.
   stays "asleep".
 - Health Connect only gives the 30 days before the first permission
   grant, unless the app asks for `READ_HEALTH_DATA_HISTORY`.
-- Import runs when the app opens and before Morning check-in; there is no
-  background delivery in v1. A wearable's night that arrives after the
-  phone's upgrades that night and recomputes its score.
+- Import runs at launch and each time the app returns to the
+  foreground, one run at a time, and once right after the user connects
+  (`HealthImportTrigger`); there is no background delivery in v1. Runs
+  never overlap: a call during one gets a single run after it
+  (`ImportHealthNights`), and Settings › Health reads its status again
+  after each. It
+  reads the last 30 wake days (`ImportHealthNights.days`) and only after
+  the user connected Health in Settings (kept in `settings` › `health`,
+  as iOS never tells). Onboarding's Health step (feature 14) connects
+  through the same `ConnectHealth`.
 - iOS never says whether read access was granted: read anyway, and an
-  empty answer means no data. Settings' Apple Health row says Off until
-  Health was asked, "No data yet" until a night arrives, then "Reading".
+  empty answer means no data. Settings › Health says Off until
+  connected, then No data yet until a night has come, then Reading with
+  the last read's source and time (W1 A, W2 A). On Android a refusal
+  reads as Off and the sheet opens Health Connect.
+- A wearable's night belongs to the day forge_health files it under: the
+  local date of the wake, the next day for a wake after 18:00. Its bed
+  time is the earliest in-bed time before the first sleep (an iPhone
+  records it), counted as awake and as the latency; without in-bed time
+  the night starts at sleep and its latency is unknown, shown as "Not
+  recorded" and scored as no wait. Stretches between samples are not
+  measured (a gap in the chart); unstaged sleep is drawn as a gap too,
+  and a night with no light, deep or REM has no stage minutes. It is
+  scored by the phone's formula (forge_sleep's `fullScore`), awakenings
+  counted as for the phone (at least two minutes awake). Its awake
+  minutes include the time in bed before sleep; its time awake after
+  onset does not.
+- An imported night is saved with its vitals (`night_vitals`). Over the
+  day's night (`importOver`): an edited night is never touched (the
+  owner's edit wins); a manual one is replaced; a phone night of the same
+  sleep is merged: the wearable's times, stages and score, the phone's
+  sounds, alarm and check-in (source merged); a phone night of other
+  sleep (a nap, a mistaken Start) is left alone; a wearable night the
+  store still gives unchanged (times, timeline, source) is left as it
+  is, otherwise it is read again, keeping its check-in. A phone night
+  ending on a day that holds a Health night merges into it the same way
+  (`keepOver`, Tracked night). The same sleep is an overlap of at least
+  half the shorter night. Each decision is made again inside the write's
+  transaction (`NightRepository.upsert`), as are check-in and the
+  report's seen flag, so an import and the end of a night never undo
+  each other. A merged night keeps its phone session's start, so
+  recovery at launch leaves that log alone and deletes any other log of
+  the day. A log from before evening wakes moved to the next day counts
+  as kept when its night is on its wake date. A night whose vitals read
+  fails (other than no access, which reads as none) is written without
+  vitals; each later run reads the vitals of a held wearable or merged
+  night that has none while the store still gives that night (the last
+  30 wake days).
+- A deleted night stays deleted: the import never brings back a
+  wearable's night that ended before its day's wearable or merged night
+  was deleted (the tombstone's time and times), nor one of the same sleep
+  as a deleted phone night; a deleted mistaken Start of other sleep, or a
+  deleted manual night, does not keep the watch's night out. The rule is
+  applied inside the write's transaction, as for a tracked night
+  (Tracked night), so a delete during an import or a keep holds. Its
+  vitals go with it. A merged night's tombstone keeps its phone
+  session's start, so its log is deleted with it.
+- Source labels: the report's SourceNote reads "Apple Watch · via Apple
+  Health", the name being the samples' source (W3 A), and its link
+  "Sources" opens a sheet of what the watch measured and, for a merged
+  night, that sounds came from the phone (drawn from existing
+  components; the canvas does not draw it). A Journal row names the same
+  source. The report adds Lowest heart rate and Heart rate variability
+  when the store has them (iOS SDNN, Android RMSSD). A wearable's night
+  replays on its first report like a phone night, decided once on the
+  first list that holds it. On Android the source
+  is a package name until the Android pass (feature 19).
+- The stage chart gets a REM lane under Awake only when the night has
+  REM, in the canvas's REM colour (`stageRem`, #7DB3F2), which the studio
+  does not have yet.
 
 ### Insights and factors
 
@@ -1075,7 +1168,7 @@ become test fixtures.
   their own mean). Regularity is the mean of the bed and the wake
   spreads, in minutes.
 - Stage shares pool the staged minutes of a period's nights (awake,
-  light, deep; REM arrives with feature 10's wearable stages).
+  light, deep, and REM from wearable nights only).
 - A period's sleep debt is `forge_sleep`'s: the 14 days ending on the
   period's last day (today for the newest), Week and Month alike.
 - Automatic factors read the day before the night: an active day is
@@ -1160,6 +1253,13 @@ manifest.
   the birth year so it stays true) compare the user with people of the
   same sex and age band in Insights; they are kept in `profile` and never
   leave the user's own data.
+- "Agree and continue" saves analytics consent through forge_account
+  first (so `ConsentCubit` applies it and the user document exists), then
+  `healthConsent` with its text's version (`healthConsentVersion`; raise
+  it when the text changes) at the server time; the rules keep a stored
+  one unchanged unless a new one is stamped. The profile is written only
+  after it, whole; sex or age not said is left out of it. These
+  `firestore.rules` are deployed to dev, to prod with the release.
 - Answers set the targets and the default source, and are kept in
   `settings` and the user's `profile`. The sleep goal is the time between
   the usual bed and wake times, so it is not asked; Settings changes it.

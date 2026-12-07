@@ -171,7 +171,10 @@ class DriftSoundEventRepository implements SoundEventRepository {
             ..addColumns([_db.nights.day])
             ..where(
               _db.nights.deleted.not() &
-                  _db.nights.source.equalsValue(NightSource.phone),
+                  _db.nights.source.isInValues([
+                    NightSource.phone,
+                    NightSource.merged,
+                  ]),
             ),
         ),
       ),

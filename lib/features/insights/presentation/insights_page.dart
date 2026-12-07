@@ -257,6 +257,8 @@ class _Body extends StatelessWidget {
                 shares: [
                   for (final (stage, share, average) in [
                     (SleepStage.awake, stages.awake, stages.averageAwake),
+                    if (stages.remMinutes > 0)
+                      (SleepStage.rem, stages.rem, stages.averageRem),
                     (SleepStage.light, stages.light, stages.averageLight),
                     (SleepStage.deep, stages.deep, stages.averageDeep),
                   ])
