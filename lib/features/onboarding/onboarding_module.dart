@@ -12,6 +12,7 @@ import 'presentation/location_step_cubit.dart';
 import 'presentation/onboarding_cubit.dart';
 import 'presentation/onboarding_gate.dart';
 import 'presentation/paywall_placeholder_cubit.dart';
+import 'presentation/provider_sign_in_cubit.dart';
 import 'presentation/smart_wake_cubit.dart';
 
 /// Registers onboarding: its progress and answers in the database, the
@@ -56,6 +57,7 @@ class OnboardingModule implements FeatureModule {
           sl(),
         ),
       )
+      ..registerFactory(() => ProviderSignInCubit(sl()))
       ..registerFactory(() => PaywallPlaceholderCubit(sl()))
       ..registerFactory(() => LocationStepCubit(sl(), sl(), sl()))
       ..registerFactory(

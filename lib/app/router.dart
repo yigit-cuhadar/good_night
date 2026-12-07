@@ -80,6 +80,15 @@ List<SocialProvider> get socialProviders => [
   SocialProvider.google,
 ];
 
+/// forge_auth's texts with the app's own for signing in to an existing
+/// account in place of the guest: the nights stay on the phone.
+const authStrings = AuthStrings(
+  replaceGuestTitle: 'Use your existing account?',
+  replaceGuestBody:
+      'Your nights on this phone stay. The account\'s own settings are used '
+      'from now on.',
+);
+
 /// Where the router sends [location], or null to stay. In order: the
 /// splash while auth or the [onboarding] stage is unknown, wherever the
 /// app opens; Could not start without a user; then, on the way out of
@@ -382,6 +391,7 @@ Widget _authPage(
     tagline: '',
     onTerms: () {},
     onPrivacy: () {},
+    strings: authStrings,
     providers: socialProviders,
     initialSignUp: state.uri.queryParameters['mode'] != 'sign-in',
     onSignedIn: onSignedIn,

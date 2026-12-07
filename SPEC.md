@@ -58,7 +58,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      haptics) are checked on the simulator too and wait for the owner's
      iPhone; slice 6, the Health step, is checked on the simulator
      without history, and its from-Health card waits for the owner's
-     iPhone (Open › An agent can do now).
+     iPhone; slice 12, sign-in, is checked on the simulator and waits for
+     the owner's iPhone (Open › An agent can do now).
   6. Feature 22, sun times, is merged and checked on the simulator
      (2026-12-07): the v7 to v8 migration on existing data, the refused
      notifications' banner above Alarm (L3′ A), Sun and sky estimated
@@ -76,10 +77,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      (Open › An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-- **Branches**: feature 14's onboarding stack lands in order:
-  `feat/onboarding-health` (the Health step and the from-Health card),
-  checked on the simulator and in its PR, then sign-in; no design PR is
-  open in the app. The forge packages are pinned at v0.97.0
+- **Branches**: feature 14's slice 12, `feat/onboarding-sign-in`
+  (sign-in), is checked on the simulator and in its PR, with the plan
+  branch above it; no design PR is open in the app. The forge packages are pinned at v0.97.0
   (`9f08321`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
@@ -357,6 +357,24 @@ writing to the health store, older OS versions.
   Connect the same way; with Health Connect missing or refused it moves
   on to the wheels, with no offer to install it (the emulator check
   with feature 19).
+- Feature 14's slice 12, sign-in (Keep your nights) and the end of the
+  steps, is checked on the simulator (2026-12-07, a clean install):
+  Sign in with Apple (ink) and Continue with Google (secondary) as the
+  main buttons, then the email and "I already have an account" text
+  buttons (SI1 B); Continue with Google opens iOS's sheet and Cancel
+  returns quietly to the step. No account was created. Left for the
+  owner's iPhone, with their own Apple ID and Google account: Sign in
+  with Apple and Continue with Google linking the guest (same uid, its
+  `users/{uid}` profile in place), an ID that already has an account
+  asking "Use your existing account?" and signing in to it, its profile
+  unchanged; and SI2 A, an ID with no account from Welcome's "I already
+  have an account" going on with the questions and the consent. The
+  email path creates real accounts in `goodnight-dev`, so its check
+  needs the owner's yes and a throwaway address, deleted from Settings
+  after: creating an account reaches the paywall placeholder with the
+  same uid; signing in to one leaves its profile unchanged; offline, the
+  failure's Try again; a relaunch at the paywall returns to it. No email
+  verification page shows after creating an account (feature 16).
 - Feature 14's slice 1 built the stored targets,
   their watch moving the target bed and the reminder at once, the
   computed bed in scores (D2a B) and the evening counted from the wake
@@ -1510,6 +1528,22 @@ manifest.
   paywall follows (Restore for a subscriber), then Tonight (D8 A).
 - Sign-in comes before the paywall and cannot be skipped: Apple on iOS,
   with email and "I already have an account" in small text.
+- Sign in with Apple (iOS) and Continue with Google link the guest from
+  the step itself, Google the only main button on Android (SI1 B); an
+  Apple or Google ID that already has an account asks before signing in
+  to it instead ("Use your existing account?", the app's wording, also
+  in `AuthPage`). Email opens forge_auth's `AuthPage` until feature 16
+  (creating an account links the guest; "I already have an account"
+  opens it in sign-in mode, with Apple and Google too). Whether a sign-in linked
+  the guest is told by the uid: the same uid as the guest the flow began
+  with, now in an account. A link writes the profile again under that
+  uid (once, not on a retry); a sign-in to another account writes
+  nothing to it, so its profile stays, and the device keeps its answers
+  and targets until feature 16 restores the account's. A link from
+  Welcome's "I already have an account" made a new account, which has
+  answered nothing and agreed to no consent: the questions go on from
+  Welcome, consent included, rather than skipping to the paywall (SI2 A,
+  the owner's pick).
 - The shell: onboarding has three stages kept on the device
   (`settings`, key `onboarding`, with its step and answers): its steps,
   the paywall, done. Sign-in ends the steps and moves to the paywall
