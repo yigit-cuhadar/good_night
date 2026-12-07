@@ -342,10 +342,11 @@ writing to the health store, older OS versions.
   Left for the owner's iPhone: the live level and its dB against the
   room, the soft tick felt while recording, and the bed fading out
   before the microphone opens and back after, once the flow provides
-  its `MusicBedCubit`. Not built: Android's `RECORD_AUDIO` request
-  (`forge_night_capture` asks only on iOS, and the app has no Android
-  microphone ask yet), and a refused microphone turning phone
-  measurement off (D9 A), which nothing stores yet.
+  its `MusicBedCubit`. Android's `RECORD_AUDIO` ask comes with
+  forge PR #190 (`requestMicrophone()` on Android); the app repins to
+  its tag on this branch. Phone measurement off after a refusal (D9 A)
+  is derived, not stored, when Tracked night uses it (Feature notes ›
+  Onboarding).
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -1486,7 +1487,12 @@ manifest.
   the app's settings. A failure other than a refusal (`alreadyRunning`,
   `audioUnavailable`, a failed ask) keeps the ask with an error
   snackbar (Try again) and a Continue under it; the studio draws no
-  such state.
+  such state. On Android the ask is `forge_night_capture`'s
+  `requestMicrophone()` (`RECORD_AUDIO`), as on iOS.
+- Phone measurement (D9 A) is not stored: it is on when a watch is worn
+  and the microphone is not refused (`MicrophoneRefused`), derived where
+  Tracked night needs it, so a refusal in the listening demo or later
+  turns it off and allowing the microphone turns it back on.
 - A sounds step lets the person build a mix by touching layers in the
   scene; the same interaction is the Sounds tab's main page.
 - The music bed is the Night garden theme. On the sounds step it is the
