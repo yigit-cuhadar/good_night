@@ -23,7 +23,7 @@ class ListeningStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (context) =>
-        sl<ListeningStepCubit>(param1: context.read<MusicBedCubit?>()),
+        sl<ListeningStepCubit>(param1: context.read<MusicBedCubit?>())..load(),
     child: BlocConsumer<ListeningStepCubit, ListeningStepState>(
       listenWhen: (before, now) =>
           now.failure != null && before.failure != now.failure,

@@ -410,7 +410,12 @@ writing to the health store, older OS versions.
   Back skipped the step to the nudge. Left for a later check: refused
   (reset the simulator's location permission first), the "From your
   time zone" chip under the sky, the note naming the time zone's city,
-  and Continue moving on with Settings still on the estimate.
+  and Continue moving on with Settings still on the estimate. Then
+  (`fix/onboarding-refused-permissions`): with location and the
+  microphone refused, a relaunch resuming on each step, and Back onto it,
+  opens on its refusal (the note with Continue; "Puff can't hear your
+  room" with Continue and Open Settings), with no "iOS asks next." and
+  no jump to Settings; on a fresh simulator both still open on the ask.
 - Feature 14's slice 8, Smart wake (Feature notes › Onboarding), is
   checked on the simulator (2026-12-07): the SleepWave scene (with its
   Widgetbook case), the window panel, Set alarm, and Off picked in it
@@ -1204,7 +1209,10 @@ become test fixtures.
   a zone without a city leaves the city and the times out of the note.
   With location allowed already when onboarding loads, the step is
   skipped, as R5 B skips the nudge (the owner's call); an unreadable
-  access shows it.
+  access shows it. Already refused (or location services off) when the
+  step opens, on a resumed onboarding or after Back, it opens on the
+  refusal's note and Continue, as Allow location would only open the
+  settings.
 - The morning line shows from waking until noon. In polar day or night
   the line is hidden and the scenes fall back to the user's own times.
 - Approximate location only: on iOS reduced accuracy
@@ -1657,7 +1665,9 @@ manifest.
   background and opens again on return; refused, a return with the
   microphone allowed in Settings listens at once. Allow microphone goes
   through `AllowMicrophone`, so once the system no longer asks it opens
-  the app's settings. A failure other than a refusal (`alreadyRunning`,
+  the app's settings; the step therefore opens on the refusal when the
+  system no longer asks (`MicrophoneBlocked`: on Android not after a
+  first refusal), on a resumed onboarding or after Back. A failure other than a refusal (`alreadyRunning`,
   `audioUnavailable`, a failed ask) keeps the ask with an error
   snackbar (Try again) and a Continue under it; the studio draws no
   such state. On Android the ask is `forge_night_capture`'s

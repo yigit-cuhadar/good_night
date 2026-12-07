@@ -38,6 +38,23 @@ void main() {
     });
   });
 
+  group('MicrophoneBlocked', () {
+    void askable(bool askable) =>
+        when(() => capture.microphoneAskable())
+            .thenAnswer((_) async => Ok(askable));
+
+    test('only when not granted and the system no longer prompts', () async {
+      final blocked = MicrophoneBlocked(capture);
+      micIs(asked: true, granted: false);
+      askable(true);
+      expect((await blocked()).valueOrNull, isFalse);
+      askable(false);
+      expect((await blocked()).valueOrNull, isTrue);
+      micIs(asked: true, granted: true);
+      expect((await blocked()).valueOrNull, isFalse);
+    });
+  });
+
   group('AllowMicrophone', () {
     void askable(bool askable) =>
         when(() => capture.microphoneAskable())

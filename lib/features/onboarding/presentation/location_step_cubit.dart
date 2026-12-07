@@ -56,8 +56,17 @@ class LocationStepCubit extends Cubit<LocationStepState> {
   final AllowLocation _allow;
   final TimeZoneCity _city;
 
+  /// The sky before the ask; already refused, or location services off,
+  /// the step opens on the refusal, as Allow location would only open the
+  /// settings.
   Future<void> load() async {
-    if (await _sky() case final sky?) emit(state.copyWith(sky: sky));
+    final sky = await _sky();
+    if (sky == null || isClosed) return;
+    if (sky.access case LocationAccess.refused || LocationAccess.off
+        when !state.asking && state.answer == null) {
+      return _refused(sky);
+    }
+    emit(state.copyWith(sky: sky));
   }
 
   /// Asks for location; refused, the time zone's city is named.
@@ -74,13 +83,19 @@ class LocationStepCubit extends Cubit<LocationStepState> {
       );
       return;
     }
+    await _refused(sky ?? state.sky);
+  }
+
+  /// Refused: the time zone's city is named.
+  Future<void> _refused(Sky? sky) async {
     final city = await _city();
     if (city case Err(:final failure)) {
       Log.e('onboarding', 'Time zone not read: ${failure.message}');
     }
+    if (isClosed) return;
     emit(
       LocationStepState(
-        sky: sky ?? state.sky,
+        sky: sky,
         answer: LocationAnswer.refused,
         city: city.valueOrNull,
       ),
