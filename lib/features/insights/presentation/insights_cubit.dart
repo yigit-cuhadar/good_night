@@ -87,10 +87,7 @@ class InsightsCubit extends Cubit<InsightsState> {
       InsightsState(span: state.span, back: state.back, bedTime: state.bedTime),
     );
     // A failed read keeps the bed time shown.
-    _bedTime ??= _watchBedTime().listen(
-      _onBedTime,
-      onError: (Object _) {},
-    );
+    _bedTime ??= _watchBedTime().listen(_onBedTime, onError: (Object _) {});
     _firstDay = _watchFirstDay().listen(_onFirstDay, onError: _failed);
     _follow();
   }
