@@ -23,6 +23,20 @@ DateTime nightDay(DateTime localWake) {
   return DateTime.utc(w.year, w.month, w.day + (evening ? 1 : 0));
 }
 
+/// Whether the spans [a] and [b] are the same sleep: they overlap for at
+/// least half of the shorter one.
+bool sameSleep((DateTime, DateTime) a, (DateTime, DateTime) b) {
+  final (aStart, aEnd) = a;
+  final (bStart, bEnd) = b;
+  final from = aStart.isAfter(bStart) ? aStart : bStart;
+  final to = aEnd.isBefore(bEnd) ? aEnd : bEnd;
+  final overlap = to.difference(from);
+  final aLength = aEnd.difference(aStart);
+  final bLength = bEnd.difference(bStart);
+  final shorter = aLength < bLength ? aLength : bLength;
+  return overlap > Duration.zero && overlap * 2 >= shorter;
+}
+
 /// A stretch of one [NightStage], in UTC.
 class NightSegment extends Equatable {
   const NightSegment(this.start, this.end, this.stage);
@@ -253,15 +267,8 @@ class Night extends Equatable {
   /// Whether this night and [other] are the same sleep: they overlap for at
   /// least half of the shorter one. A nap or a mistaken Start on a day
   /// whose night was measured elsewhere is not.
-  bool overlapsMostly(Night other) {
-    final from = start.isAfter(other.start) ? start : other.start;
-    final to = end.isBefore(other.end) ? end : other.end;
-    final overlap = to.difference(from);
-    final a = end.difference(start);
-    final b = other.end.difference(other.start);
-    final shorter = a < b ? a : b;
-    return overlap > Duration.zero && overlap * 2 >= shorter;
-  }
+  bool overlapsMostly(Night other) =>
+      sameSleep((start, end), (other.start, other.end));
 
   /// Whether [other] holds the same measurement: its times, timeline and
   /// source.

@@ -71,6 +71,7 @@ class NightReportCubit extends Cubit<NightReportState> {
   final GetNightVitals _vitals;
   final DeleteNightAndSounds _deleteNight;
   var _updates = 0;
+  bool? _replay;
   StreamSubscription<List<Night>>? _subscription;
 
   void start() {
@@ -106,11 +107,13 @@ class NightReportCubit extends Cubit<NightReportState> {
       return emit(const NightReportState(status: NightReportStatus.missing));
     }
     final first = state.status == NightReportStatus.loading;
-    // Only a measured night replays: the phone's or a wearable's.
-    final replay = first
-        ? night.source != NightSource.manual && !night.reportSeen
-        : state.replay;
-    if (first && replay) unawaited(_markReportSeen(day));
+    // Decided once, on the first list with the night: only a measured
+    // night replays, the phone's or a wearable's.
+    if (_replay == null) {
+      final replay = night.source != NightSource.manual && !night.reportSeen;
+      _replay = replay;
+      if (replay) unawaited(_markReportSeen(day));
+    }
     final wearable =
         night.source == NightSource.health ||
         night.source == NightSource.merged;
@@ -126,7 +129,9 @@ class NightReportCubit extends Cubit<NightReportState> {
       NightReportState(
         status: NightReportStatus.ready,
         night: night,
-        replay: replay,
+        replay: state.status == NightReportStatus.ready
+            ? state.replay
+            : _replay!,
         vitals: vitals,
         failedDeletes: state.failedDeletes,
       ),

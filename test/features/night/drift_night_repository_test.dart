@@ -6,6 +6,7 @@ import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
+import 'package:good_night/features/night/domain/night_repository.dart';
 
 import '../tracked_night/night_logs.dart';
 import 'night_fixtures.dart';
@@ -142,7 +143,7 @@ void main() {
     expect(
       (await repository.upsert(
         day,
-        (_) => wearable,
+        (_, _) => wearable,
         vitals: vitals,
       )).valueOrNull,
       wearable,
@@ -157,7 +158,7 @@ void main() {
   test('upsert changes what the day holds, or writes nothing', () async {
     final day = DateTime.utc(2026, 12, 4);
     Night? seen;
-    final none = await repository.upsert(day, (existing) {
+    final none = await repository.upsert(day, (existing, _) {
       seen = existing;
       return null;
     });
@@ -167,7 +168,7 @@ void main() {
     await repository.save(manualNight(day));
     final checkedIn = await repository.upsert(
       day,
-      (existing) => existing!.withCheckIn(
+      (existing, _) => existing!.withCheckIn(
         mood: 3,
         note: null,
         updatedAt: DateTime.utc(2026, 12, 4, 8),
@@ -330,7 +331,22 @@ void main() {
     ]);
   });
 
-  test('deletion gives a tombstone\'s source and time', () async {
+  test('upsert gives a tombstone as the deletion, not as a night', () async {
+    final tracked = phoneNight();
+    await repository.save(tracked);
+    await repository.delete(tracked.day);
+    final deletion = (await repository.deletion(tracked.day)).valueOrNull;
+    (Night?, NightDeletion?)? seen;
+    final none = await repository.upsert(tracked.day, (existing, deleted) {
+      seen = (existing, deleted);
+      return null;
+    });
+    expect(none.valueOrNull, isNull);
+    expect(seen, (null, deletion));
+    expect(deletion, isNotNull);
+  });
+
+  test('deletion gives a tombstone\'s source, times and time', () async {
     final tracked = phoneNight();
     await repository.save(tracked);
     expect((await repository.deletion(tracked.day)).valueOrNull, isNull);
@@ -341,6 +357,7 @@ void main() {
 
     final deletion = (await repository.deletion(tracked.day)).valueOrNull!;
     expect(deletion.source, NightSource.phone);
+    expect((deletion.start, deletion.end), (tracked.start, tracked.end));
     expect(deletion.at.isBefore(before), isFalse);
     expect(
       (await repository.deletion(DateTime.utc(2026, 12, 1))).valueOrNull,

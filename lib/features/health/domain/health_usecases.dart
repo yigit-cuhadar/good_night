@@ -41,10 +41,31 @@ class HealthStatus extends Equatable {
 /// edited night is never touched (the owner's edit wins), nor a phone
 /// night of other sleep (a nap, a mistaken Start), nor a wearable night
 /// the store gives unchanged; a manual night is replaced; a phone night of
-/// the same sleep is merged, as is a wearable night read again. Null when
-/// nothing is written.
-Night? importOver(Night wearable, Night? existing, DateTime now) {
-  if (existing == null) return wearable;
+/// the same sleep is merged, as is a wearable night read again. Over a
+/// day without a night, its [deletion] keeps a night deleted after it
+/// ended away: a wearable's or merged night, or a phone night of the same
+/// sleep. Null when nothing is written.
+Night? importOver(
+  Night wearable,
+  Night? existing,
+  NightDeletion? deletion,
+  DateTime now,
+) {
+  if (existing == null) {
+    return switch (deletion) {
+      (:final source, :final at, :final start, :final end)
+          when !wearable.end.isAfter(at) &&
+              (source == NightSource.health ||
+                  source == NightSource.merged ||
+                  source == NightSource.phone &&
+                      sameSleep(
+                        (start, end),
+                        (wearable.start, wearable.end),
+                      )) =>
+        null,
+      _ => wearable,
+    };
+  }
   if (existing.edited) return null;
   switch (existing.source) {
     case NightSource.manual:
@@ -137,31 +158,39 @@ class ImportHealthNights implements UseCase<int, NoParams> {
     for (final sleepNight in sleepNights) {
       final night = wearableNight(sleepNight, targets.valueOrNull!, now);
       // Skips reading the vitals of a night that will not be written; the
-      // write checks again.
+      // write decides again.
+      final Night? existing;
       switch (await _nights.get(night.day)) {
-        case Ok(value: final existing)
-            when importOver(night, existing, now) == null:
-          continue;
+        case Ok(:final value):
+          existing = value;
         case Err(:final failure) when failure is! NotFoundFailure:
           return Err(failure);
-        default:
-          break;
+        case Err():
+          existing = null;
       }
-      // A night deleted after it ended stays deleted.
-      final deletion = await _nights.deletion(night.day);
-      if (deletion case Err(:final failure)) return Err(failure);
-      if (deletion.valueOrNull case (:final source, :final at)
-          when source != NightSource.manual && !night.end.isAfter(at)) {
-        continue;
+      final NightDeletion? deletion;
+      if (existing != null) {
+        deletion = null;
+      } else {
+        final read = await _nights.deletion(night.day);
+        if (read case Err(:final failure)) return Err(failure);
+        deletion = read.valueOrNull;
       }
-      final vitals = await _vitals((
+      if (importOver(night, existing, deletion, now) == null) continue;
+      // Without read access a night has no vitals; a failed read leaves
+      // the ones stored as they are.
+      final vitals = switch (await _vitals((
         start: sleepNight.start,
         end: sleepNight.end,
-      ));
+      ))) {
+        Ok(:final value) => value,
+        Err(failure: PermissionFailure()) => const SleepVitals(),
+        Err() => null,
+      };
       final kept = await _nights.upsert(
         night.day,
-        (existing) => importOver(night, existing, now),
-        vitals: vitals.valueOrNull ?? const SleepVitals(),
+        (existing, deletion) => importOver(night, existing, deletion, now),
+        vitals: vitals,
       );
       switch (kept) {
         case Ok(value: _?):

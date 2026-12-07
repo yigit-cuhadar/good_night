@@ -1363,6 +1363,38 @@ void main() {
     );
 
     blocTest<NightReportCubit, NightReportState>(
+      "a wearable's night keeps its replay when marked seen while its "
+      'vitals are read',
+      setUp: () {
+        final slow = Completer<Result<SleepVitals>>();
+        when(() => vitals(day)).thenAnswer((_) => slow.future);
+        when(() => markReportSeen(day)).thenAnswer((_) async {
+          nights.add([wearable.withReportSeen()]);
+          // After the new list has come.
+          Timer.run(
+            () => slow.complete(const Ok(SleepVitals(lowestHeartRate: 52))),
+          );
+          return const Ok(null);
+        });
+      },
+      build: report,
+      act: (cubit) async {
+        cubit.start();
+        nights.add([wearable]);
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      },
+      expect: () => [
+        NightReportState(
+          status: NightReportStatus.ready,
+          night: wearable.withReportSeen(),
+          replay: true,
+          vitals: const SleepVitals(lowestHeartRate: 52),
+        ),
+      ],
+      verify: (_) => verify(() => markReportSeen(day)).called(1),
+    );
+
+    blocTest<NightReportCubit, NightReportState>(
       "a phone night's vitals are not read",
       build: report,
       act: (cubit) async {

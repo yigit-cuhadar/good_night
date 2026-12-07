@@ -66,7 +66,7 @@ void main() {
     registerFallbackValue(const AlarmPlan(wake: 0));
     registerFallbackValue((day: DateTime.utc(2026), log: nightLog()));
     registerFallbackValue(nightLog());
-    registerFallbackValue((Night? night) => night);
+    registerFallbackValue((Night? night, NightDeletion? _) => night);
   });
 
   setUp(() {
@@ -87,11 +87,18 @@ void main() {
     when(() => targets.get())
         .thenAnswer((_) async => const Ok(defaultSleepTargets));
     when(() => nights.save(any())).thenAnswer((_) async => const Ok(null));
+    when(() => nights.deletion(any())).thenAnswer((_) async => const Ok(null));
     // The change over what the day holds, written through save.
     when(() => nights.upsert(any(), any())).thenAnswer((call) async {
-      final [day as DateTime, change as Night? Function(Night?)] =
-          call.positionalArguments;
-      final night = change((await nights.get(day)).valueOrNull);
+      final [
+        day as DateTime,
+        change as Night? Function(Night?, NightDeletion?),
+      ] = call.positionalArguments;
+      final existing = (await nights.get(day)).valueOrNull;
+      final night = change(
+        existing,
+        existing == null ? (await nights.deletion(day)).valueOrNull : null,
+      );
       if (night == null) return const Ok(null);
       return (await nights.save(night)).map((_) => night);
     });
@@ -435,6 +442,23 @@ void main() {
       },
     );
 
+    test('keeps nothing over a night deleted while it was kept', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      // Deleted after the check: only the write sees the tombstone.
+      when(() => nights.deletion(any())).thenAnswer(
+        (_) async => Ok((
+          source: NightSource.health,
+          at: DateTime.utc(2026, 12, 6, 9),
+          start: DateTime.utc(2026, 12, 5, 23),
+          end: DateTime.utc(2026, 12, 6, 7),
+        )),
+      );
+      expect((await endNight()()).valueOrNull!.saved, isFalse);
+      verifyNever(() => nights.save(any()));
+      verify(() => capture.deleteLog(path)).called(1);
+    });
+
     test("keeps a merged night already on the day", () async {
       when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
       dayHolds(wearableOn(NightSource.merged));
@@ -701,6 +725,24 @@ void main() {
       expect((await run()).isOk, isTrue);
     });
 
+    test('skips a log kept on its wake date before evening wakes moved to '
+        'the next day', () async {
+      when(() => capture.logs()).thenAnswer(
+        (_) async => Ok([
+          file(path, NightLogEnd.stopped, DateTime.utc(2026, 12, 5, 23)),
+        ]),
+      );
+      // Waking at 19:00 on the 6th: filed on the 7th now, on the 6th then.
+      final late = phoneNight(epochs: 2400);
+      when(() => capture.readLog(path))
+          .thenAnswer((_) async => Ok(nightLog(epochs: 2400)));
+      dayHolds(null);
+      when(() => nights.get(day)).thenAnswer((_) async => Ok(late));
+      expect(await record(), isEmpty);
+      verifyNever(() => nights.save(any()));
+      verifyNever(() => capture.deleteLog(any()));
+    });
+
     test('skips a log whose night is kept already', () async {
       when(() => capture.logs()).thenAnswer(
         (_) async => Ok([
@@ -845,8 +887,14 @@ void main() {
     group('on a day whose tracked night was deleted', () {
       // The log's night ends at 07:00.
       void deletedAt(DateTime at, {NightSource source = NightSource.phone}) =>
-          when(() => nights.deletion(day))
-              .thenAnswer((_) async => Ok((source: source, at: at)));
+          when(() => nights.deletion(day)).thenAnswer(
+            (_) async => Ok((
+              source: source,
+              at: at,
+              start: DateTime.utc(2026, 12, 5, 23),
+              end: DateTime.utc(2026, 12, 6, 7),
+            )),
+          );
 
       setUp(() {
         when(() => capture.logs()).thenAnswer(

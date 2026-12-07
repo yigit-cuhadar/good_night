@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
@@ -119,6 +121,35 @@ void main() {
       expect((await nights.get(day)).failureOrNull, isA<NotFoundFailure>());
       expect((await nights.vitals(day)).valueOrNull, const SleepVitals());
       expect(vitalsRead, 1);
+    });
+
+    test('never brings back a night deleted while it was read', () async {
+      await connected();
+      await nights.save(phoneNight());
+      store.vitalsFor = (_, _) {
+        // Queued before the import's write.
+        unawaited(nights.delete(day));
+        return vitals;
+      };
+      expect((await import()()).valueOrNull, 0);
+      expect((await nights.get(day)).failureOrNull, isA<NotFoundFailure>());
+      expect(
+        (await nights.deletion(day)).valueOrNull?.source,
+        NightSource.phone,
+      );
+    });
+
+    test("a failed vitals read leaves a night's vitals as they were", () async {
+      await connected();
+      await import()();
+      store
+        ..sleepList = [
+          ...watchNight(),
+          sample(SleepStage.light, at(29), at(29, 10)),
+        ]
+        ..vitalsFor = (_, _) => throw StateError('store busy');
+      expect((await import()()).valueOrNull, 1);
+      expect((await nights.vitals(day)).valueOrNull, vitals);
     });
 
     test('imports over a deleted manual night', () async {

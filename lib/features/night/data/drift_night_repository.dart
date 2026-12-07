@@ -66,15 +66,18 @@ class DriftNightRepository implements NightRepository {
   @override
   Future<Result<Night?>> upsert(
     DateTime day,
-    Night? Function(Night? existing) change, {
+    Night? Function(Night? existing, NightDeletion? deletion) change, {
     SleepVitals? vitals,
   }) => guard(
     () => _db.transaction(() async {
-      final row =
-          await (_db.select(_db.nights)
-                ..where((n) => n.day.equals(_key(day)) & n.deleted.not()))
-              .getSingleOrNull();
-      final night = change(row == null ? null : _toNight(row));
+      final row = await (_db.select(
+        _db.nights,
+      )..where((n) => n.day.equals(_key(day)))).getSingleOrNull();
+      final night = switch (row) {
+        null => change(null, null),
+        NightRow(deleted: true) => change(null, _deletion(row)),
+        _ => change(_toNight(row), null),
+      };
       if (night == null) return null;
       await _db.into(_db.nights).insertOnConflictUpdate(_toRow(night));
       if (vitals != null) {
@@ -148,8 +151,15 @@ class DriftNightRepository implements NightRepository {
     final row = await (_db.select(
       _db.nights,
     )..where((n) => n.day.equals(_key(day)) & n.deleted)).getSingleOrNull();
-    return row == null ? null : (source: row.source, at: row.updatedAt);
+    return row == null ? null : _deletion(row);
   });
+
+  NightDeletion _deletion(NightRow row) => (
+    source: row.source,
+    at: row.updatedAt,
+    start: row.startAt,
+    end: row.endAt,
+  );
 
   /// Keeps the day, times and source (with a wearable's name and a merged
   /// night's phone start), which tell the night's log apart, clears

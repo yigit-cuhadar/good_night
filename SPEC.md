@@ -663,8 +663,8 @@ become test fixtures.
   night with its start. The row goes first; what fails after it is
   settled at the next launch, which deletes the logs of deleted nights
   before recovery and never keeps their nights again, and after
-  recovery deletes the sound events of every day without a phone night
-  (Feature notes › Sound events).
+  recovery deletes the sound events of every day without a phone or
+  merged night (Feature notes › Sound events).
 - A manual night is entered as its wake day and its bed and wake clock
   times (defaults: today and the sleep targets). A bed time from noon on
   is on the evening before the wake day, an earlier one on the wake day
@@ -894,7 +894,7 @@ become test fixtures.
   `DeleteNightAndSounds`;
   an event that had a clip stays, without its file and in no night,
   until its backup is removed; then it goes. Recovery ends by deleting
-  the same way the events of every day without a phone night (a night
+  the same way the events of every day without a phone or merged night (a night
   deleted while its events could not be), leaving their files to the
   night's log, and only after keeping its nights; it waits for a night
   being kept (`NightSoundsLock`, held from its sounds to its save), so a
@@ -1033,13 +1033,20 @@ become test fixtures.
   transaction (`NightRepository.upsert`), as are check-in and the
   report's seen flag, so an import and the end of a night never undo
   each other. A merged night keeps its phone session's start, so
-  recovery at launch leaves that log alone and drops the clips of any
-  other log of the day.
-- A deleted wearable or merged night stays deleted: the import never
-  brings back a night that ended before its day's night was deleted (the
-  tombstone's time), as recovery does for the phone. Its vitals go with
-  it. A merged night's tombstone keeps its phone session's start, so its
-  log is deleted with it.
+  recovery at launch leaves that log alone and deletes any other log of
+  the day. A log from before evening wakes moved to the next day counts
+  as kept when its night is on its wake date. A failed vitals read
+  (other than no access, which reads as none) leaves the stored vitals
+  as they are.
+- A deleted night stays deleted: the import never brings back a
+  wearable's night that ended before its day's wearable or merged night
+  was deleted (the tombstone's time and times), nor one of the same sleep
+  as a deleted phone night; a deleted mistaken Start of other sleep, or a
+  deleted manual night, does not keep the watch's night out. The rule is
+  applied inside the write's transaction, as for a tracked night
+  (Tracked night), so a delete during an import or a keep holds. Its
+  vitals go with it. A merged night's tombstone keeps its phone
+  session's start, so its log is deleted with it.
 - Source labels: the report's SourceNote reads "Apple Watch · via Apple
   Health", the name being the samples' source (W3 A), and its link
   "Sources" opens a sheet of what the watch measured and, for a merged
@@ -1047,7 +1054,8 @@ become test fixtures.
   components; the canvas does not draw it). A Journal row names the same
   source. The report adds Lowest heart rate and Heart rate variability
   when the store has them (iOS SDNN, Android RMSSD). A wearable's night
-  replays on its first report like a phone night. On Android the source
+  replays on its first report like a phone night, decided once on the
+  first list that holds it. On Android the source
   is a package name until the Android pass (feature 19).
 - The stage chart gets a REM lane under Awake only when the night has
   REM, in the canvas's REM colour (`stageRem`, #7DB3F2), which the studio
