@@ -45,6 +45,7 @@ class CaptureModule implements FeatureModule {
       ..registerFactory(() => MicrophoneRefused(sl()))
       ..registerFactory(() => AllowMicrophone(sl(), sl()))
       ..registerFactory(() => MicrophoneCubit(sl(), sl()))
+      ..registerFactory(() => ListenToRoom(sl()))
       ..registerFactory(() => StartCapture(sl()))
       ..registerFactory(() => StopCapture(sl()))
       ..registerFactory(() => GetCaptureSession(sl()))

@@ -1,11 +1,13 @@
 import 'package:forge_core/forge_core.dart';
 import 'package:get_it/get_it.dart';
 
+import '../music_bed/presentation/music_bed_cubit.dart';
 import 'data/drift_onboarding_repository.dart';
 import 'data/silent_onboarding_moments.dart';
 import 'domain/onboarding_moments.dart';
 import 'domain/onboarding_repository.dart';
 import 'domain/onboarding_usecases.dart';
+import 'presentation/listening_step_cubit.dart';
 import 'presentation/onboarding_cubit.dart';
 import 'presentation/onboarding_gate.dart';
 import 'presentation/paywall_placeholder_cubit.dart';
@@ -35,6 +37,9 @@ class OnboardingModule implements FeatureModule {
         dispose: (gate) => gate.dispose(),
       )
       ..registerFactory(() => OnboardingCubit(sl(), sl(), sl(), sl()))
-      ..registerFactory(() => PaywallPlaceholderCubit(sl()));
+      ..registerFactory(() => PaywallPlaceholderCubit(sl()))
+      ..registerFactoryParam<ListeningStepCubit, MusicBedCubit?, void>(
+        (bed, _) => ListeningStepCubit(sl(), sl(), sl(), sl(), sl(), bed: bed),
+      );
   }
 }

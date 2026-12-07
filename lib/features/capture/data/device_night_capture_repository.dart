@@ -118,6 +118,15 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   }
 
   @override
+  Stream<double> listen() => _capture
+      .listen()
+      .map((moment) => moment.level)
+      .handleError(
+        (Object error) =>
+            throw _mapError(error) ?? UnknownFailure('$error', error),
+      );
+
+  @override
   Future<Result<void>> start() => _guard(() async {
     await _recovering;
     await _dropHolds(() async => _capture.start(folder: await _folder()));
