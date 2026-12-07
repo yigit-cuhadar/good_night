@@ -344,8 +344,9 @@ writing to the health store, older OS versions.
   and its no-history banner (with the Health step), a retry of a
   profile write that failed (logged; the answers stay on the device),
   the privacy policy link (inert until its address, Waits on the
-  owner), and wording for Android, where the Watch step still names
-  Apple Watch and Apple Health. Next slices: Settings saves the goal and
+  owner). Also to check: on Android, Watch offers "A watch or band" and
+  names Health Connect (the coordinator's call until the Android design
+  pass). Next slices: Settings saves the goal and
   the wake time. Built in slice 1: the stored targets,
   their watch moving the target bed and the reminder at once, the
   computed bed in scores (D2a B) and the evening counted from the wake
@@ -433,6 +434,9 @@ writing to the health store, older OS versions.
   (Decisions, the cloud entry).
 - Settings' Sleep section and Haptics section (D10 A), with feature 14
   (Feature notes › Onboarding).
+- `GnWheelColumn` still ticks with Flutter's `HapticFeedback`; the
+  haptics PR moves it onto the app's player so the Haptics switch
+  covers every wheel, onboarding's included.
 - The sky picks are coded (Feature notes › Design
   system). Seen on the simulator by day and in rendered scenes (phases,
   the arc, dusk, first light, dawn); the night scene, Sleep mode and the
@@ -1380,9 +1384,8 @@ manifest.
   once the watch is known (the Watch step, or Your sleep so far when
   Health found a watch), without holding the flow, as offline the write
   waits for the network; the consent write does hold it.
-- Chips and choices tick through `OnboardingMoments`; the wheels tick by
-  themselves through Flutter's `HapticFeedback`, as everywhere in the
-  app, so the Haptics switch (D10 A) has to reach them too.
+- Chips and choices tick through `OnboardingMoments`; the wheels tick
+  through `GnWheelColumn` itself, the app's one wheel path.
 - Answers set the targets and the default source, and are kept in
   `settings` and the user's `profile`. The sleep goal is the time between
   the usual bed and wake times, so it is not asked. Settings opens with

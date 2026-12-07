@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,7 +11,8 @@ import 'question_step.dart';
 
 /// Whether a watch or band is worn to bed. Phone measurement stays on
 /// either way (D9 A): with a watch, stages come from it and sounds from
-/// the phone. Continue waits for a pick.
+/// the phone. Continue waits for a pick. On Android it names Health
+/// Connect and offers any watch or band.
 class WatchStep extends StatefulWidget {
   const WatchStep({super.key});
 
@@ -21,12 +23,14 @@ class WatchStep extends StatefulWidget {
 class _WatchStepState extends State<WatchStep> {
   late var _picked = context.read<OnboardingCubit>().state.answers.watch;
 
-  static const _options = [
-    GnChoiceOption(
-      value: WatchAnswer.phoneOnly,
-      label: 'No, just my phone',
-      icon: GnIcons.phone,
-    ),
+  static const _phoneOnly = GnChoiceOption(
+    value: WatchAnswer.phoneOnly,
+    label: 'No, just my phone',
+    icon: GnIcons.phone,
+  );
+
+  static const _apple = [
+    _phoneOnly,
     GnChoiceOption(
       value: WatchAnswer.appleWatch,
       label: 'Apple Watch',
@@ -39,13 +43,25 @@ class _WatchStepState extends State<WatchStep> {
     ),
   ];
 
+  static const _android = [
+    _phoneOnly,
+    GnChoiceOption(
+      value: WatchAnswer.other,
+      label: 'A watch or band',
+      icon: GnIcons.watch,
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<OnboardingCubit>();
     final picked = _picked;
+    final android = defaultTargetPlatform == TargetPlatform.android;
     return QuestionStep(
       title: 'Do you wear a watch to bed?',
-      subtitle: 'GoodNight reads it from Apple Health.',
+      subtitle: android
+          ? 'GoodNight reads it from Health Connect.'
+          : 'GoodNight reads it from Apple Health.',
       onContinue: picked == null
           ? null
           : () => cubit.next(
@@ -53,7 +69,7 @@ class _WatchStepState extends State<WatchStep> {
             ),
       children: [
         GnChoiceList<WatchAnswer>.single(
-          options: _options,
+          options: android ? _android : _apple,
           value: picked,
           onChanged: (watch) {
             context.read<OnboardingMoments>().play(
