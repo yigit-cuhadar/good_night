@@ -20,6 +20,10 @@ enum GnButtonKind {
 
   /// Red text, no shape; a destructive action under a sheet's main one.
   textDanger,
+
+  /// Ink with the ground's text, no glow: Sign in with Apple, which Apple
+  /// asks to be white or black.
+  ink,
 }
 
 /// A pill button. Disabled when [onPressed] is null (40%, no glow); [busy]
@@ -55,6 +59,7 @@ class GnButton extends StatelessWidget {
       GnButtonKind.secondary => (c.ink, c.surface, Border.all(color: c.line)),
       GnButtonKind.text => (c.accent, null, null),
       GnButtonKind.textDanger => (c.danger, null, null),
+      GnButtonKind.ink => (c.ground, c.ink, null),
       GnButtonKind.danger => (
         c.danger,
         null,

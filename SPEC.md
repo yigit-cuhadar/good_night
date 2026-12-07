@@ -52,8 +52,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      targets) is merged; its shell (state, steps as stubs, the router's
      gate) is checked on the simulator and in PR #33; the steps are built
      next, one file each. Slices 5, the questions and consent, and 8,
-     Smart wake, are checked on the simulator (Open › An agent can do
-     now).
+     Smart wake, are checked on the simulator; slice 9, the listening
+     demo, slice 6, the Health step and the from-Health card, and slice
+     12, sign-in, are built and wait for their checks (Open › An agent
+     can do now).
   6. Feature 22, sun times, is merged and checked on the simulator
      (2026-12-07): the v7 to v8 migration on existing data, the refused
      notifications' banner above Alarm (L3′ A), Sun and sky estimated
@@ -71,14 +73,13 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      (Open › An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-- **Branches**: feature 14's slice 13, `feat/sleep-settings` (Settings'
-  Sleep section), is checked on the simulator and in its PR;
-  `feat/onboarding-tour-steps` (the tour steps and the music bed in the
-  flow, onboarding's moments played as haptics) waits for its
-  simulator check; `feat/onboarding-plan` (slice 10, the nudge and the
-  plan) is built on it and waits for its own; no design PR is open in
-  the app. The forge packages
-  are pinned at v0.96.0 (`7d45b32`).
+- **Branches**: the onboarding stack: feature 14's slice 9,
+  `feat/onboarding-listening` (the listening demo), at its base, then
+  `feat/onboarding-tour-steps` (the tour steps, the music bed in the
+  flow, onboarding's moments played as haptics), Health, sign-in and
+  `feat/onboarding-plan` (slice 10, the nudge and the plan); each
+  waits for its simulator check. No design PR is open in the app.
+  The forge packages are pinned at v0.97.0 (`9f08321`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -337,10 +338,38 @@ writing to the health store, older OS versions.
   (2026-12-07, a clean install against `goodnight-dev`). Left: the Watch
   step's Android wording ("A watch or band", Health Connect) on the
   emulator, and the profile written after Watch seen in the dev
-  project's `users/{uid}`. Not built: the from-Health card and its
-  no-history banner (with the Health step), a retry of a profile write
+  project's `users/{uid}`. Not built: a retry of a profile write
   that failed (logged; the answers stay on the device), and the privacy
   policy link (inert until its address, Waits on the owner).
+- Feature 14's slice 6, the Health step and Your sleep so far from
+  Health (the averages card, its wheel sheets, the last 14 nights, the
+  no-history banner over the wheels), is built and unit-tested. Left: the
+  simulator check of the no-history path only (Allow, iOS's ask, the
+  banner and the wheels); the iOS 27 simulator's Health app stays black
+  and the app gets no seeding path or HealthKit write access, so the
+  from-Health card is checked only on the owner's iPhone with Apple
+  Watch nights: the card's averages
+  and source, the bars, editing a time, Watch left out, and the targets
+  in Settings' Sleep section. On Android the step connects Health
+  Connect the same way; with Health Connect missing or refused it moves
+  on to the wheels, with no offer to install it (the emulator check
+  with feature 19).
+- Feature 14's slice 12, sign-in (Keep your nights) and the end of the
+  steps, is built and unit-tested; it waits for its checks. On the
+  simulator, the email path; it creates real accounts in
+  `goodnight-dev`, so the check needs the owner's yes and a throwaway
+  address, then deletes them from Settings: a guest at Keep your nights
+  creates an account with Continue with email and reaches the paywall
+  placeholder with the same uid, its `users/{uid}` profile in place;
+  "I already have an account" on Welcome and on the step signs in to
+  that account, reaches the paywall and leaves its profile unchanged;
+  offline, the failure's Try again; a relaunch at the paywall returns
+  to it. On the owner's iPhone, the Apple path (the iOS 27 simulator's
+  Apple ID sheet fails): Sign in with Apple links the guest, and an
+  Apple ID with an account already asks before signing in to it.
+  Continue with Google the same way, with the owner's Google account.
+  No email verification page shows after creating an account (feature
+  16).
 - Feature 14's slice 1 built the stored targets,
   their watch moving the target bed and the reminder at once, the
   computed bed in scores (D2a B) and the evening counted from the wake
@@ -356,6 +385,17 @@ writing to the health store, older OS versions.
   owner's iPhone (the films' smoothness, the bed with the silent
   switch on, the tour's rings and landings and the chips' ticks felt,
   and none with the Haptics switch off).
+- Feature 14's slice 9, the listening demo (Feature notes ›
+  Onboarding), is built and unit-tested. Left on the simulator: the
+  refusal and the layout (the ring's arrival, the ask, a short screen).
+  Left for the owner's iPhone: the live level and its dB against the
+  room, the soft tick felt while recording, and the bed fading out
+  before the microphone opens and back after (the flow provides its
+  `MusicBedCubit`), and on the Android emulator after the iOS
+  check, the `RECORD_AUDIO` ask through `requestMicrophone()` (forge
+  v0.97.0, untried on a device). Phone measurement off after a refusal (D9 A)
+  is derived, not stored, when Tracked night uses it (Feature notes ›
+  Onboarding).
 - Feature 14's slice 10, the bedtime nudge, Building your plan and the
   plan summary (R5 B, R8 A, O7; Feature notes › Onboarding), is built
   on `feat/onboarding-plan` and unit-tested. Left for the simulator:
@@ -1425,9 +1465,25 @@ manifest.
   (time asleep, usual bed and wake time), editable, in place of the time
   wheels; without them the wheels are asked. The bed wheel offers 20:00
   to 03:00 and the wake wheel 04:00 to 12:00 (D2b A). A watch found as
-  the nights' source answers the watch question. With a watch, phone
+  the nights' source answers the watch question (the Health step
+  below). With a watch, phone
   measurement is on by default: stages from the watch, sounds from the
   phone, Start sleep stays (D9 A); a refused microphone turns it off.
+- The Health step has only "Allow Apple Health" ("Allow Health Connect"
+  on Android): it runs `ConnectHealth` and waits for its import, as iOS
+  never says whether reading was allowed, then `GetHealthAverages`
+  reads the imported nights (health or merged) of the last 30 wake days
+  that Insights counts. With fewer than Insights' three, refused, or
+  failing, Your sleep so far shows the wheels under the no-history
+  banner. Bed and wake are circular means (Insights' `clockRange`)
+  rounded to the wheels' five minutes; a mean outside the wheels' times
+  shows at the nearer end, and its sheet still says what Health gave.
+  "In bed on average" is the gap between the bed and wake shown, the
+  goal that is saved, so it follows an edit. A night with stages (light,
+  deep or REM, which only a watch or band records) is a watch found;
+  connecting again without one asks the Watch step again. The chip
+  names the newest night's source. Resumed on Your sleep so far, the
+  averages are read again.
 - What affects your sleep (stress, snoring, late screens, irregular
   schedule, racing thoughts, temperature, partner, children, pet, noise,
   bathroom breaks, caffeine, alcohol) puts the picked tags first in Night
@@ -1492,6 +1548,22 @@ manifest.
   paywall follows (Restore for a subscriber), then Tonight (D8 A).
 - Sign-in comes before the paywall and cannot be skipped: Apple on iOS,
   with email and "I already have an account" in small text.
+- Sign in with Apple (iOS) and Continue with Google link the guest from
+  the step itself, Google the only main button on Android (SI1 B); an
+  Apple or Google ID that already has an account asks before signing in
+  to it instead ("Use your existing account?", the app's wording, also
+  in `AuthPage`). Email opens forge_auth's `AuthPage` until feature 16
+  (creating an account links the guest; "I already have an account"
+  opens it in sign-in mode, with Apple and Google too). Whether a sign-in linked
+  the guest is told by the uid: the same uid as the guest the flow began
+  with, now in an account. A link writes the profile again under that
+  uid (once, not on a retry); a sign-in to another account writes
+  nothing to it, so its profile stays, and the device keeps its answers
+  and targets until feature 16 restores the account's. A link from
+  Welcome's "I already have an account" made a new account, which has
+  answered nothing and agreed to no consent: the questions go on from
+  Welcome, consent included, rather than skipping to the paywall (SI2 A,
+  the owner's pick).
 - The shell: onboarding has three stages kept on the device
   (`settings`, key `onboarding`, with its step and answers): its steps,
   the paywall, done. Sign-in ends the steps and moves to the paywall
@@ -1585,11 +1657,35 @@ manifest.
   The owner listened to it and approved it as the draft.
 - A listening step asks for the microphone in context and shows only the
   room's live level: a ring around Puff grows with it and a large
-  readout gives whole decibels, four times a second; no sound kinds, no
+  readout gives whole decibels with each reading; no sound kinds, no
   percentages, alike on iOS and Android (D4, the owner's own pick). The
   decibels are the microphone's level as an approximate dB, not a
   calibrated measurement. Done, it shows the room's quiet level;
   refused, the ring stays still with a dash.
+- The listening demo (`ListeningStepCubit`, `ListeningRing`): dB is the
+  microphone's dBFS + 94 (`roomDbOffset`), never below 0, an estimate
+  chosen so the nights' default noise floor (-60 dBFS) reads as a quiet
+  bedroom's 34 dB and speech nearby as about 60. The readout follows
+  `NightCapture.listen()`, about three times a second. The room's quiet
+  level, shown once done, is the lowest tenth of the readings shown (as
+  the nights' noise floor counts it); Done listening waits for a first
+  reading. "That was loud!" shows for 3 s after a reading at 60 dB or
+  more. The step awaits `MusicBedCubit.fadeOut` (the flow's, read from
+  the widget tree; none, no hand-off) before `listen()`, and fades the
+  bed in once the listening's cancel has completed: done, refused,
+  failed or the step left. The microphone also closes in the
+  background and opens again on return; refused, a return with the
+  microphone allowed in Settings listens at once. Allow microphone goes
+  through `AllowMicrophone`, so once the system no longer asks it opens
+  the app's settings. A failure other than a refusal (`alreadyRunning`,
+  `audioUnavailable`, a failed ask) keeps the ask with an error
+  snackbar (Try again) and a Continue under it; the studio draws no
+  such state. On Android the ask is `forge_night_capture`'s
+  `requestMicrophone()` (`RECORD_AUDIO`), as on iOS.
+- Phone measurement (D9 A) is not stored: it is on when a watch is worn
+  and the microphone is not refused (`MicrophoneRefused`), derived where
+  Tracked night needs it, so a refusal in the listening demo or later
+  turns it off and allowing the microphone turns it back on.
 - A sounds step lets the person build a mix by touching layers in the
   scene; the same interaction is the Sounds tab's main page.
 - The music bed is the Night garden theme. On the sounds step it is the

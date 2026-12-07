@@ -19,6 +19,13 @@ abstract interface class NightCaptureRepository {
   /// answer, on Android until two refusals in a row.
   Future<Result<bool>> microphoneAskable();
 
+  /// The room's level in dBFS, about three times a second, while the app
+  /// is in front, until the subscription is cancelled; the cancel completes
+  /// once the microphone is closed. Ends with a [CaptureFailure]:
+  /// `alreadyRunning` while a night records or is classified,
+  /// `microphoneDenied` without the microphone.
+  Stream<double> listen();
+
   Future<Result<void>> start();
   Future<Result<void>> stop();
   Future<Result<CaptureSession>> session();

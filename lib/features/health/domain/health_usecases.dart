@@ -7,6 +7,7 @@ import '../../night/domain/night.dart';
 import '../../night/domain/night_repository.dart';
 import '../../night/domain/scoring_targets_reader.dart';
 import '../../sun/domain/sun_usecases.dart';
+import 'health_averages.dart';
 import 'health_import_state.dart';
 import 'wearable_night.dart';
 
@@ -328,6 +329,35 @@ class ConnectHealth implements UseCase<HealthStatus, NoParams> {
       Log.d('health', 'Import after connecting failed: ${failure.message}');
     }
     return _status();
+  }
+}
+
+/// The usual night of the health store's nights already imported
+/// ([healthAverages]); null with too few of them.
+class GetHealthAverages implements UseCase<HealthAverages?, NoParams> {
+  const GetHealthAverages(this._nights, {this._now = DateTime.now});
+
+  final NightRepository _nights;
+  final DateTime Function() _now;
+
+  @override
+  Future<Result<HealthAverages?>> call([
+    NoParams params = const NoParams(),
+  ]) async {
+    final now = _now();
+    final today = DateTime.utc(now.year, now.month, now.day);
+    final read = await guard(
+      () => _nights
+          .watchSince(
+            DateTime.utc(
+              today.year,
+              today.month,
+              today.day - HealthAverages.days + 1,
+            ),
+          )
+          .first,
+    );
+    return read.map((nights) => healthAverages(nights, today));
   }
 }
 

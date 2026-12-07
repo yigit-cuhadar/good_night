@@ -4,6 +4,8 @@ import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
 import 'package:forge_sun/sun.dart';
+import 'package:good_night/features/health/domain/health_averages.dart';
+import 'package:good_night/features/health/domain/health_usecases.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/onboarding/domain/onboarding.dart';
@@ -32,6 +34,10 @@ class _MockSaveTargets extends Mock implements SaveSleepTargets {}
 
 class _MockSaveProfile extends Mock implements SaveProfile {}
 
+class _MockConnectHealth extends Mock implements ConnectHealth {}
+
+class _MockHealthAverages extends Mock implements GetHealthAverages {}
+
 void main() {
   late _MockGet get;
   late _MockSaveStep saveStep;
@@ -42,6 +48,8 @@ void main() {
   late _MockRecordConsent recordConsent;
   late _MockSaveTargets saveTargets;
   late _MockSaveProfile saveProfile;
+  late _MockConnectHealth connectHealth;
+  late _MockHealthAverages healthAverages;
   const failure = UnknownFailure('disk');
   const user = AuthUser(id: 'u1', isAnonymous: true);
 
@@ -75,6 +83,8 @@ void main() {
     recordConsent = _MockRecordConsent();
     saveTargets = _MockSaveTargets();
     saveProfile = _MockSaveProfile();
+    connectHealth = _MockConnectHealth();
+    healthAverages = _MockHealthAverages();
     when(() => get()).thenAnswer((_) async => const Ok(Onboarding()));
     when(() => saveStep(any())).thenAnswer((_) async => const Ok(null));
     when(() => reachPaywall(any())).thenAnswer((_) async => const Ok(null));
@@ -85,6 +95,9 @@ void main() {
     when(() => recordConsent(any())).thenAnswer((_) async => const Ok(null));
     when(() => saveTargets(any())).thenAnswer((_) async => const Ok(null));
     when(() => saveProfile(any())).thenAnswer((_) async => const Ok(null));
+    when(() => connectHealth(any()))
+        .thenAnswer((_) async => const Ok(HealthStatus(HealthLink.noData)));
+    when(() => healthAverages(any())).thenAnswer((_) async => const Ok(null));
   });
 
   OnboardingCubit build() => OnboardingCubit(
@@ -97,6 +110,8 @@ void main() {
     recordConsent,
     saveTargets,
     saveProfile,
+    connectHealth,
+    healthAverages,
     now: () => DateTime(2026, 12, 7),
   );
 
@@ -395,43 +410,159 @@ void main() {
         ).called(1);
       },
     );
+  });
 
-    blocTest<OnboardingCubit, OnboardingState>(
-      'signing in at Welcome skips the questions for the paywall (D8 A)',
-      build: build,
-      act: (cubit) => cubit.load().then((_) => cubit.signedIn()),
-      expect: () => [
-        const OnboardingState(step: OnboardingStep.welcome),
-        const OnboardingState(step: OnboardingStep.welcome, completing: true),
-        const OnboardingState(step: OnboardingStep.welcome),
-      ],
-      verify: (_) => verify(
-        () => reachPaywall((
-          step: OnboardingStep.welcome,
-          answers: const OnboardingAnswers(),
-        )),
-      ).called(1),
+  group('signing in', () {
+    const account = AuthUser(id: 'account');
+    const linked = AuthUser(id: 'u1');
+    const answered = OnboardingAnswers(
+      reasons: {SleepReason.snoring},
+      bedMinute: 23 * 60,
+      wakeMinute: 7 * 60,
+      watch: WatchAnswer.phoneOnly,
     );
 
+    void signedInAs(AuthUser user) =>
+        when(() => currentUser()).thenReturn(user);
+
     blocTest<OnboardingCubit, OnboardingState>(
-      'a failure to reach the paywall is shown and can be tried again',
-      setUp: () =>
-          when(() => reachPaywall(any()))
-              .thenAnswer((_) async => const Err(failure)),
+      'linking the guest at the last step writes the profile again under '
+      'its uid and reaches the paywall',
+      setUp: () => saved(OnboardingStep.signIn, answered),
       build: build,
       act: (cubit) async {
         await cubit.load();
+        signedInAs(linked);
         await cubit.signedIn();
-        when(() => reachPaywall(any())).thenAnswer((_) async => const Ok(null));
+      },
+      verify: (cubit) {
+        final written =
+            verify(() => saveProfile(captureAny())).captured.single
+                as ProfileAnswer;
+        expect(written.uid, 'u1');
+        expect(written.profile, answered.profile);
+        verify(
+          () => reachPaywall((step: OnboardingStep.signIn, answers: answered)),
+        ).called(1);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'signing in to another account at the last step leaves its profile '
+      'and reaches the paywall',
+      setUp: () => saved(OnboardingStep.signIn, answered),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        signedInAs(account);
+        await cubit.signedIn();
+      },
+      verify: (cubit) {
+        verifyNever(() => saveProfile(any()));
+        verify(
+          () => reachPaywall((step: OnboardingStep.signIn, answers: answered)),
+        ).called(1);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'signing in to another account at Welcome skips the questions for '
+      'the paywall (D8 A)',
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        signedInAs(account);
         await cubit.signedIn();
       },
       expect: () => [
         const OnboardingState(step: OnboardingStep.welcome),
         const OnboardingState(step: OnboardingStep.welcome, completing: true),
-        const OnboardingState(step: OnboardingStep.welcome, failure: failure),
-        const OnboardingState(step: OnboardingStep.welcome, completing: true),
         const OnboardingState(step: OnboardingStep.welcome),
       ],
+      verify: (_) {
+        verifyNever(() => saveProfile(any()));
+        verify(
+          () => reachPaywall((
+            step: OnboardingStep.welcome,
+            answers: const OnboardingAnswers(),
+          )),
+        ).called(1);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'a guest linked from Welcome made a new account: the questions and '
+      'the consent go on',
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        signedInAs(linked);
+        await cubit.signedIn();
+      },
+      expect: () => [
+        const OnboardingState(step: OnboardingStep.welcome),
+        const OnboardingState(step: OnboardingStep.reasons),
+      ],
+      verify: (_) {
+        verifyNever(() => reachPaywall(any()));
+        verifyNever(() => saveProfile(any()));
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'already in an account at launch, the buttons reach the paywall and '
+      'write no profile',
+      setUp: () {
+        saved(OnboardingStep.signIn, answered);
+        signedInAs(linked);
+      },
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.signedIn()),
+      verify: (_) {
+        verifyNever(() => saveProfile(any()));
+        verify(() => reachPaywall(any())).called(1);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'a failure to reach the paywall is shown and can be tried again; the '
+      'profile is written once',
+      setUp: () {
+        saved(OnboardingStep.signIn, answered);
+        when(() => reachPaywall(any()))
+            .thenAnswer((_) async => const Err(failure));
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        signedInAs(linked);
+        await cubit.signedIn();
+        when(() => reachPaywall(any())).thenAnswer((_) async => const Ok(null));
+        await cubit.signedIn();
+      },
+      expect: () => [
+        const OnboardingState(step: OnboardingStep.signIn, answers: answered),
+        const OnboardingState(
+          step: OnboardingStep.signIn,
+          answers: answered,
+          completing: true,
+        ),
+        const OnboardingState(
+          step: OnboardingStep.signIn,
+          answers: answered,
+          failure: failure,
+        ),
+        const OnboardingState(
+          step: OnboardingStep.signIn,
+          answers: answered,
+          completing: true,
+        ),
+        const OnboardingState(step: OnboardingStep.signIn, answers: answered),
+      ],
+      verify: (_) {
+        verify(() => saveProfile(any())).called(1);
+        verify(() => reachPaywall(any())).called(2);
+      },
     );
   });
 
@@ -573,6 +704,205 @@ void main() {
       build: build,
       act: (cubit) => answer(cubit, 23 * 60, 7 * 60),
       verify: (cubit) => expect(cubit.state.step, OnboardingStep.watch),
+    );
+  });
+
+  group('health', () {
+    const averages = HealthAverages(
+      bedMinute: 23 * 60 + 30,
+      wakeMinute: 7 * 60,
+      sourceName: 'Apple Watch',
+      watchFound: false,
+      recent: [],
+    );
+    const watched = HealthAverages(
+      bedMinute: 23 * 60 + 30,
+      wakeMinute: 7 * 60,
+      sourceName: 'Apple Watch',
+      watchFound: true,
+      recent: [],
+    );
+
+    void found(HealthAverages? averages) =>
+        when(() => healthAverages(any())).thenAnswer((_) async => Ok(averages));
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'waits for Health to connect and import, then reads its usual night '
+      'for Your sleep so far',
+      setUp: () {
+        saved(OnboardingStep.health);
+        found(averages);
+      },
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.connectHealth()),
+      expect: () => [
+        const OnboardingState(step: OnboardingStep.health),
+        const OnboardingState(
+          step: OnboardingStep.health,
+          connectingHealth: true,
+        ),
+        const OnboardingState(step: OnboardingStep.health, health: averages),
+        const OnboardingState(
+          step: OnboardingStep.sleepSoFar,
+          health: averages,
+        ),
+      ],
+      verify: (_) => verifyInOrder([
+        () => connectHealth(any()),
+        () => healthAverages(any()),
+      ]),
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'a watch among Health\'s nights answers the Watch step, which is left '
+      'out',
+      setUp: () {
+        saved(OnboardingStep.health);
+        found(watched);
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.connectHealth();
+        expect(cubit.state.answers.watchFound, isTrue);
+        expect(cubit.state.steps, isNot(contains(OnboardingStep.watch)));
+        await cubit.next(
+          answers: cubit.state.answers.copyWith(
+            bedMinute: watched.bedMinute,
+            wakeMinute: watched.wakeMinute,
+          ),
+        );
+      },
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.tourNight);
+        expect(cubit.state.answers.wearable, isTrue);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'Health without a watch leaves the Watch step to ask',
+      setUp: () {
+        saved(OnboardingStep.health, const OnboardingAnswers(watchFound: true));
+        found(averages);
+      },
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.connectHealth()),
+      verify: (cubit) {
+        expect(cubit.state.answers.watchFound, isFalse);
+        expect(cubit.state.steps, contains(OnboardingStep.watch));
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'no nights in Health: Your sleep so far asks the wheels',
+      setUp: () => saved(OnboardingStep.health),
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.connectHealth()),
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.sleepSoFar);
+        expect(cubit.state.health, isNull);
+        expect(cubit.state.answers.watchFound, isFalse);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'refused or failing to connect, Health is still read and the wheels '
+      'follow without its nights',
+      setUp: () {
+        saved(OnboardingStep.health);
+        when(() => connectHealth(any()))
+            .thenAnswer((_) async => const Err(PermissionFailure('refused')));
+        when(() => healthAverages(any()))
+            .thenAnswer((_) async => const Err(failure));
+      },
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.connectHealth()),
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.sleepSoFar);
+        expect(cubit.state.health, isNull);
+        expect(cubit.state.connectingHealth, isFalse);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'a second tap while connecting asks once',
+      setUp: () => saved(OnboardingStep.health),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        await Future.wait([cubit.connectHealth(), cubit.connectHealth()]);
+      },
+      verify: (_) => verify(() => connectHealth(any())).called(1),
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'resumed on Your sleep so far, Health\'s usual night is read again',
+      setUp: () {
+        saved(OnboardingStep.sleepSoFar);
+        found(averages);
+      },
+      build: build,
+      act: (cubit) => cubit.load(),
+      expect: () => [
+        const OnboardingState(
+          step: OnboardingStep.sleepSoFar,
+          health: averages,
+        ),
+      ],
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'Looks right saves Health\'s times as the targets',
+      setUp: () {
+        saved(OnboardingStep.health);
+        found(averages);
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.connectHealth();
+        await cubit.next(
+          answers: cubit.state.answers.copyWith(
+            bedMinute: averages.bedMinute,
+            wakeMinute: averages.wakeMinute,
+          ),
+        );
+      },
+      verify: (cubit) {
+        verify(
+          () => saveTargets(
+            const UserTargets(goalMinutes: 7 * 60 + 30, wakeTime: 7 * 60),
+          ),
+        ).called(1);
+        expect(cubit.state.step, OnboardingStep.watch);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'edited times are saved with the goal held to 4-12 h',
+      setUp: () {
+        saved(OnboardingStep.health);
+        found(averages);
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.connectHealth();
+        await cubit.next(
+          answers: cubit.state.answers.copyWith(
+            bedMinute: 20 * 60,
+            wakeMinute: 12 * 60,
+          ),
+        );
+      },
+      verify: (cubit) {
+        verify(
+          () => saveTargets(
+            const UserTargets(goalMinutes: 12 * 60, wakeTime: 12 * 60),
+          ),
+        ).called(1);
+        expect(cubit.state.answers.bedMinute, 20 * 60);
+      },
     );
   });
 

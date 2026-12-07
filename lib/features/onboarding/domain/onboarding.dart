@@ -123,6 +123,7 @@ class OnboardingAnswers extends Equatable {
     int? bedMinute,
     int? wakeMinute,
     WatchAnswer? watch,
+    bool? watchFound,
   }) => OnboardingAnswers(
     reasons: reasons ?? this.reasons,
     factors: factors ?? this.factors,
@@ -131,7 +132,7 @@ class OnboardingAnswers extends Equatable {
     bedMinute: bedMinute ?? this.bedMinute,
     wakeMinute: wakeMinute ?? this.wakeMinute,
     watch: watch ?? this.watch,
-    watchFound: watchFound,
+    watchFound: watchFound ?? this.watchFound,
   );
 
   @override
