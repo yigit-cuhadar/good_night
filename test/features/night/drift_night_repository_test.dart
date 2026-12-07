@@ -152,7 +152,7 @@ void main() {
     expect((await repository.vitals(day)).valueOrNull, vitals);
 
     await repository.delete(day);
-    expect((await repository.vitals(day)).valueOrNull, const SleepVitals());
+    expect((await repository.vitals(day)).valueOrNull, isNull);
   });
 
   test('upsert changes what the day holds, or writes nothing', () async {
@@ -176,7 +176,7 @@ void main() {
     );
     expect(checkedIn.valueOrNull?.mood, 3);
     expect((await repository.get(day)).valueOrNull?.mood, 3);
-    expect((await repository.vitals(day)).valueOrNull, const SleepVitals());
+    expect((await repository.vitals(day)).valueOrNull, isNull);
   });
 
   test('a missing day is NotFound', () async {

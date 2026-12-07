@@ -176,10 +176,23 @@ class ImportHealthNights implements UseCase<int, NoParams> {
         if (read case Err(:final failure)) return Err(failure);
         deletion = read.valueOrNull;
       }
-      if (importOver(night, existing, deletion, now) == null) continue;
-      // Without read access a night has no vitals; after a failed read the
-      // night waits for the next run, which reads it and its vitals again.
-      final SleepVitals vitals;
+      final changes = importOver(night, existing, deletion, now) != null;
+      if (!changes) {
+        // A night held already is read again only for vitals that could
+        // not be read yet.
+        if (existing == null ||
+            existing.source == NightSource.phone ||
+            existing.source == NightSource.manual ||
+            !existing.sameMeasurement(night)) {
+          continue;
+        }
+        final stored = await _nights.vitals(night.day);
+        if (stored case Err(:final failure)) return Err(failure);
+        if (stored.valueOrNull != null) continue;
+      }
+      // Without read access a night has no vitals. A failed read writes
+      // the night without any, so the next run reads them again.
+      final SleepVitals? vitals;
       switch (await _vitals((start: sleepNight.start, end: sleepNight.end))) {
         case Ok(:final value):
           vitals = value;
@@ -187,12 +200,24 @@ class ImportHealthNights implements UseCase<int, NoParams> {
           vitals = const SleepVitals();
         case Err(:final failure):
           Log.d('health', 'Vitals not read: ${failure.message}');
-          continue;
+          vitals = null;
+      }
+      if (!changes) {
+        if (vitals == null) continue;
+        final added = await _nights.upsert(
+          night.day,
+          (held, _) =>
+              held != null && held.sameMeasurement(night) ? held : null,
+          vitals: vitals,
+        );
+        if (added case Err(:final failure)) return Err(failure);
+        continue;
       }
       final kept = await _nights.upsert(
         night.day,
         (existing, deletion) => importOver(night, existing, deletion, now),
         vitals: vitals,
+        dropVitals: vitals == null,
       );
       switch (kept) {
         case Ok(value: _?):
@@ -319,5 +344,6 @@ class GetNightVitals implements UseCase<SleepVitals, DateTime> {
   final NightRepository _nights;
 
   @override
-  Future<Result<SleepVitals>> call(DateTime params) => _nights.vitals(params);
+  Future<Result<SleepVitals>> call(DateTime params) async =>
+      (await _nights.vitals(params)).map((v) => v ?? const SleepVitals());
 }

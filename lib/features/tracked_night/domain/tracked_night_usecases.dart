@@ -358,13 +358,15 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
     );
     if (analysed case Err(:final failure)) return Err(failure);
     final night = analysed.valueOrNull!.night;
-    // Kept already: as a phone night, or merged into a wearable's. A log
-    // from before evening wakes moved to the next day may be kept on its
-    // wake date.
-    final wake = night.end.add(night.endOffset);
+    // Kept already: as a phone night, or merged into a wearable's, on the
+    // day of its last sleep (today's rule), of its Stop (before the last
+    // sleep, or an earlier analysis's, filed it) or the Stop's date (before
+    // evening wakes moved to the next day).
+    final stop = night.end.add(night.endOffset);
     for (final day in {
       night.day,
-      DateTime.utc(wake.year, wake.month, wake.day),
+      nightDay(stop),
+      DateTime.utc(stop.year, stop.month, stop.day),
     }) {
       if (await _nights.get(day) case Ok(:final value)
           when value.source == NightSource.phone &&

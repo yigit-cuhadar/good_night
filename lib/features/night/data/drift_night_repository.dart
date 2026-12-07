@@ -68,6 +68,7 @@ class DriftNightRepository implements NightRepository {
     DateTime day,
     Night? Function(Night? existing, NightDeletion? deletion) change, {
     SleepVitals? vitals,
+    bool dropVitals = false,
   }) => guard(
     () => _db.transaction(() async {
       final row = await (_db.select(
@@ -80,6 +81,11 @@ class DriftNightRepository implements NightRepository {
       };
       if (night == null) return null;
       await _db.into(_db.nights).insertOnConflictUpdate(_toRow(night));
+      if (dropVitals) {
+        await (_db.delete(
+          _db.nightVitals,
+        )..where((v) => v.day.equals(_key(night.day)))).go();
+      }
       if (vitals != null) {
         await _db
             .into(_db.nightVitals)
@@ -101,11 +107,11 @@ class DriftNightRepository implements NightRepository {
   );
 
   @override
-  Future<Result<SleepVitals>> vitals(DateTime day) => guard(() async {
+  Future<Result<SleepVitals?>> vitals(DateTime day) => guard(() async {
     final row = await (_db.select(
       _db.nightVitals,
     )..where((v) => v.day.equals(_key(day)))).getSingleOrNull();
-    if (row == null) return const SleepVitals();
+    if (row == null) return null;
     return SleepVitals(
       lowestHeartRate: row.lowestHeartRate,
       averageHeartRate: row.averageHeartRate,

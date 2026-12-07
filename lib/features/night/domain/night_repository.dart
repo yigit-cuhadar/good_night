@@ -25,17 +25,19 @@ abstract interface class NightRepository {
 
   /// Reads the night of [day] (null without one, with its [NightDeletion]
   /// when [day] holds a tombstone) and writes what [change] makes of it,
-  /// with [vitals] when given, in one transaction, so nothing written
-  /// between the read and the write is lost. Writes nothing when [change]
-  /// gives null. The night written, or null.
+  /// with [vitals] when given and without any when [dropVitals], in one
+  /// transaction, so nothing written between the read and the write is
+  /// lost. Writes nothing when [change] gives null. The night written, or
+  /// null.
   Future<Result<Night?>> upsert(
     DateTime day,
     Night? Function(Night? existing, NightDeletion? deletion) change, {
     SleepVitals? vitals,
+    bool dropVitals = false,
   });
 
-  /// The vitals of the night of [day]; empty when it has none.
-  Future<Result<SleepVitals>> vitals(DateTime day);
+  /// The vitals of the night of [day]; null when none were read for it.
+  Future<Result<SleepVitals?>> vitals(DateTime day);
 
   /// Leaves a tombstone on [day] and writes [night], in one transaction.
   Future<Result<void>> replace(DateTime day, Night night);

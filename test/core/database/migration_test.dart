@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart' show Variable, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
-import 'package:forge_health/forge_health.dart' show SleepVitals;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/alarm/data/drift_alarm_settings_repository.dart';
@@ -244,7 +243,7 @@ void main() {
         (migrated.remMinutes, migrated.sourceName, migrated.phoneStart),
         (null, null, null),
       );
-      expect((await nights.vitals(night.day)).valueOrNull, const SleepVitals());
+      expect((await nights.vitals(night.day)).valueOrNull, isNull);
       await db.close();
     },
   );

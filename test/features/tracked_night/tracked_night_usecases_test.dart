@@ -743,6 +743,31 @@ void main() {
       verifyNever(() => capture.deleteLog(any()));
     });
 
+    test("skips a log kept on its Stop's day when its last sleep is before "
+        '18:00', () async {
+      when(() => capture.logs()).thenAnswer(
+        (_) async => Ok([
+          file(path, NightLogEnd.stopped, DateTime.utc(2026, 12, 5, 23)),
+        ]),
+      );
+      // Awake from 17:20, Stop at 19:00 on the 6th: filed on the 6th now,
+      // on the 7th by the Stop.
+      final log = nightLog(epochs: 2400, restlessFrom: 2200);
+      final now = trackedNight(
+        log,
+        analyseNight(log, defaultSleepTargets),
+        DateTime.utc(2026, 12, 7),
+      );
+      expect(now.day, day);
+      final next = DateTime.utc(2026, 12, 7);
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
+      dayHolds(null);
+      when(() => nights.get(next)).thenAnswer((_) async => Ok(now));
+      expect(await record(), isEmpty);
+      verifyNever(() => nights.save(any()));
+      verifyNever(() => capture.deleteLog(any()));
+    });
+
     test('skips a log whose night is kept already', () async {
       when(() => capture.logs()).thenAnswer(
         (_) async => Ok([

@@ -1040,8 +1040,10 @@ become test fixtures.
   recovery at launch leaves that log alone and deletes any other log of
   the day. A log from before evening wakes moved to the next day counts
   as kept when its night is on its wake date. A night whose vitals read
-  fails (other than no access, which reads as none) is not written that
-  run: the next run reads it and its vitals again.
+  fails (other than no access, which reads as none) is written without
+  vitals; each later run reads the vitals of a held wearable or merged
+  night that has none while the store still gives that night (the last
+  30 wake days).
 - A deleted night stays deleted: the import never brings back a
   wearable's night that ended before its day's wearable or merged night
   was deleted (the tombstone's time and times), nor one of the same sleep
