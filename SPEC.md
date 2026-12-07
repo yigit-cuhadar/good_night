@@ -435,8 +435,12 @@ writing to the health store, older OS versions.
   which wait for the owner's iPhone: `forge_haptics`' list (its library
   notes), the wheel and mood slider ticks with the switch on and off,
   then an Android phone with touch feedback off.
-- Exclude the drift database file from iCloud backup and test it
-  (Decisions, the cloud entry).
+- The drift database file's iCloud backup exclusion (Decisions, the
+  cloud entry; Feature notes › Night store) is coded and unit-tested,
+  waiting on forge_device's `BackupExclusion` tag; then the app pins it
+  and opens its PR. Left: its simulator check: after a launch,
+  `xattr -l` on `Library/Application Support/good_night.sqlite` in the
+  app's data container shows `com.apple.metadata:com_apple_backup_excludeItem`.
 - Settings' Sleep section (D10 A, feature 14's slice 13) is checked on
   the simulator (2026-12-07): the defaults, the wheels' ends, and the Bed
   row and Tonight following a new goal or wake at once. Left for the
@@ -786,6 +790,10 @@ become test fixtures.
 - A Journal month's averages are its nights' mean score and mean time
   asleep, rounded; nights without a score are left out of the score's.
   A tracked night's row opens its report.
+- The database file (`good_night.sqlite`) is created if new and flagged
+  out of iOS backup on every open, as a restore can clear the flag,
+  through forge_device's `BackupExclusion`: a few lines of platform
+  channel in a package every app has, rather than a third-party plugin.
 
 ### Tracked night
 
