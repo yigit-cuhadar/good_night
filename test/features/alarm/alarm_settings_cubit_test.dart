@@ -13,13 +13,13 @@ class _MockSave extends Mock implements SaveAlarmSettings {}
 
 class _MockAccess extends Mock implements GetAlarmAccess {}
 
-class _MockAllow extends Mock implements AllowAlarms {}
+class _MockOpenSettings extends Mock implements OpenAlarmSettings {}
 
 void main() {
   late _MockGet get;
   late _MockSave save;
   late _MockAccess access;
-  late _MockAllow allow;
+  late _MockOpenSettings openSettings;
   const defaults = AlarmSettings();
   const failure = UnknownFailure('disk');
 
@@ -29,40 +29,41 @@ void main() {
     get = _MockGet();
     save = _MockSave();
     access = _MockAccess();
-    allow = _MockAllow();
+    openSettings = _MockOpenSettings();
+    when(() => openSettings()).thenAnswer((_) async => const Ok(null));
     when(() => access())
         .thenAnswer((_) async => const Ok(AlarmAccess.authorized));
     when(() => get()).thenAnswer((_) async => const Ok(defaults));
     when(() => save(any())).thenAnswer((_) async => const Ok(null));
   });
 
-  AlarmSettingsCubit build() => AlarmSettingsCubit(get, save, access, allow);
+  AlarmSettingsCubit build() =>
+      AlarmSettingsCubit(get, save, access, openSettings);
 
   blocTest<AlarmSettingsCubit, AlarmSettingsState>(
-    'refused alarms show the banner, until they are allowed',
+    'refused notifications show the banner; Turn on opens the settings, '
+    'and the banner goes once they are allowed',
     setUp: () =>
         when(() => access())
             .thenAnswer((_) async => const Ok(AlarmAccess.denied)),
     build: build,
     act: (cubit) async {
       await cubit.load();
-      when(() => allow()).thenAnswer((_) async {
-        when(() => access())
-            .thenAnswer((_) async => const Ok(AlarmAccess.authorized));
-        return const Ok(true);
-      });
-      await cubit.allowAlarms();
+      await cubit.turnOnNotifications();
+      when(() => access())
+          .thenAnswer((_) async => const Ok(AlarmAccess.authorized));
+      await cubit.checkAccess();
     },
     expect: () => [
       const AlarmSettingsState(settings: defaults),
       const AlarmSettingsState(settings: defaults, refused: true),
       const AlarmSettingsState(settings: defaults),
     ],
-    verify: (_) => verify(() => allow()).called(1),
+    verify: (_) => verify(() => openSettings()).called(1),
   );
 
   blocTest<AlarmSettingsCubit, AlarmSettingsState>(
-    'an unreadable access and alarms not asked yet show no banner',
+    'an unreadable access and notifications not asked yet show no banner',
     setUp: () =>
         when(() => access())
             .thenAnswer((_) async => const Ok(AlarmAccess.notDetermined)),

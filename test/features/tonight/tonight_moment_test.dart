@@ -1,9 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:forge_sleep/forge_sleep.dart';
 import 'package:forge_sun/sun.dart';
 import 'package:good_night/core/mascot/puff.dart';
 import 'package:good_night/core/scene/night_scene.dart';
-import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/sun/domain/sky.dart';
 import 'package:good_night/features/tonight/presentation/tonight_moment.dart';
 
@@ -22,7 +20,8 @@ void main() {
     // 2026-12-01 is a Tuesday.
     TonightMoment at(int hour, int minute) => TonightMoment.at(
       DateTime(2026, 12, 1, hour, minute),
-      targets: defaultSleepTargets,
+      bedtime: 23 * 60,
+      wake: 7 * 60,
       sky: const Sky(),
     );
 
@@ -60,7 +59,8 @@ void main() {
     TonightMoment at(DateTime time, {double latitude = 51.5}) =>
         TonightMoment.at(
           time,
-          targets: defaultSleepTargets,
+          bedtime: 23 * 60,
+          wake: 7 * 60,
           sky: Sky(place: _onTheClock(time, latitude: latitude)),
         );
 
@@ -84,27 +84,25 @@ void main() {
     });
   });
 
-  group("Puff's state by the targets", () {
-    PuffState at(int h, int m, SleepTargets targets) =>
-        puffAt(h * 60 + m, targets);
-
-    test('bed 23:00, wake 07:00', () {
-      const t = defaultSleepTargets;
-      expect(at(21, 59, t), PuffState.idle);
-      expect(at(22, 0, t), PuffState.sleepy);
-      expect(at(5, 59, t), PuffState.sleepy);
-      expect(at(6, 0, t), PuffState.waking);
-      expect(at(9, 59, t), PuffState.waking);
-      expect(at(10, 0, t), PuffState.idle);
+  group("Puff's state by the bed and wake targets", () {
+    test('bed 22:30, wake 07:00', () {
+      PuffState at(int h, int m) =>
+          puffAt(h * 60 + m, bedtime: 22 * 60 + 30, wake: 7 * 60);
+      expect(at(21, 29), PuffState.idle);
+      expect(at(21, 30), PuffState.sleepy);
+      expect(at(5, 59), PuffState.sleepy);
+      expect(at(6, 0), PuffState.waking);
+      expect(at(9, 59), PuffState.waking);
+      expect(at(10, 0), PuffState.idle);
     });
 
     test('bed after midnight', () {
-      const t = SleepTargets(goalMinutes: 450, bedTime: 60, wakeTime: 510);
-      expect(at(23, 59, t), PuffState.idle);
-      expect(at(0, 0, t), PuffState.sleepy);
-      expect(at(7, 29, t), PuffState.sleepy);
-      expect(at(7, 30, t), PuffState.waking);
-      expect(at(11, 30, t), PuffState.idle);
+      PuffState at(int h, int m) => puffAt(h * 60 + m, bedtime: 60, wake: 510);
+      expect(at(23, 59), PuffState.idle);
+      expect(at(0, 0), PuffState.sleepy);
+      expect(at(7, 29), PuffState.sleepy);
+      expect(at(7, 30), PuffState.waking);
+      expect(at(11, 30), PuffState.idle);
     });
   });
 

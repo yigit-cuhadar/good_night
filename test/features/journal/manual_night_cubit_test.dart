@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/journal/presentation/manual_night_cubit.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
@@ -21,6 +22,8 @@ class _GetNight extends Mock implements GetNight {}
 
 class _GetTargets extends Mock implements GetSleepTargets {}
 
+class _GetBedTime extends Mock implements GetTargetBedTime {}
+
 void main() {
   // Sunday 13 December, 08:12 on the device's clock.
   final now = DateTime(2026, 12, 13, 8, 12);
@@ -32,6 +35,7 @@ void main() {
   late _Delete delete;
   late _GetNight getNight;
   late _GetTargets getTargets;
+  late _GetBedTime getBedTime;
 
   setUpAll(() {
     registerFallbackValue(DateTime(0));
@@ -51,6 +55,9 @@ void main() {
     getTargets = _GetTargets();
     when(() => getTargets())
         .thenAnswer((_) async => const Ok(defaultSleepTargets));
+    getBedTime = _GetBedTime();
+    // A 45-minute window, so not the default bed time.
+    when(() => getBedTime()).thenAnswer((_) async => const Ok(22 * 60 + 15));
     when(() => getNight(any())).thenAnswer((_) async => notFound);
   });
 
@@ -60,13 +67,14 @@ void main() {
     delete,
     getNight,
     getTargets,
+    getBedTime,
     night: night,
     now: () => now,
   );
 
   ManualNightState adding({
     DateTime? day,
-    int bed = 23 * 60,
+    int bed = 22 * 60 + 15,
     int wake = 7 * 60,
     ManualNightStatus status = ManualNightStatus.editing,
     NightInvalid? invalid,
@@ -84,16 +92,26 @@ void main() {
 
   group('adding', () {
     blocTest<ManualNightCubit, ManualNightState>(
-      'starts on today with the sleep targets, 8 h in bed',
+      'starts on today with the target bed and wake times, 8 h 45 in bed',
       build: build,
       act: (cubit) => cubit.start(),
       expect: () => [adding()],
       verify: (cubit) {
         expect(cubit.state.canSave, isTrue);
-        expect(cubit.state.inBed, const Duration(hours: 8));
-        expect(cubit.state.times.bed, DateTime(2026, 12, 12, 23));
+        expect(cubit.state.inBed, const Duration(hours: 8, minutes: 45));
+        expect(cubit.state.times.bed, DateTime(2026, 12, 12, 22, 15));
         expect(cubit.state.times.wake, DateTime(2026, 12, 13, 7));
       },
+    );
+
+    blocTest<ManualNightCubit, ManualNightState>(
+      'an unreadable bed time is the default one, 22:30',
+      setUp: () =>
+          when(() => getBedTime())
+              .thenAnswer((_) async => const Err(UnknownFailure('x'))),
+      build: build,
+      act: (cubit) => cubit.start(),
+      expect: () => [adding(bed: 22 * 60 + 30)],
     );
 
     blocTest<ManualNightCubit, ManualNightState>(
@@ -167,7 +185,7 @@ void main() {
       ],
       verify: (_) => verify(
         () => add((
-          bed: DateTime(2026, 12, 12, 23),
+          bed: DateTime(2026, 12, 12, 22, 15),
           wake: DateTime(2026, 12, 13, 7),
         )),
       ).called(1),
@@ -230,6 +248,7 @@ void main() {
       expect: () => [editing()],
       verify: (_) {
         verifyNever(() => getTargets());
+        verifyNever(() => getBedTime());
         verifyNever(() => getNight(any()));
       },
     );

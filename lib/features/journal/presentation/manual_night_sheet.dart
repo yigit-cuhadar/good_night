@@ -17,7 +17,8 @@ Future<void> showManualNightSheet(BuildContext context, {Night? night}) async {
     context,
     builder: (_) => BlocProvider(
       create: (_) =>
-          ManualNightCubit(sl(), sl(), sl(), sl(), sl(), night: night)..start(),
+          ManualNightCubit(sl(), sl(), sl(), sl(), sl(), sl(), night: night)
+            ..start(),
       child: const _ManualNightSheet(),
     ),
   );

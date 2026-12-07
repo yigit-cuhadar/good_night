@@ -62,12 +62,35 @@ Widget settingsBanner(BuildContext context) => _padded(
   ),
 );
 
+@widgetbook.UseCase(
+  name: 'Permission off · in Settings, notifications',
+  type: GnBanner,
+)
+Widget notificationsSettingsBanner(BuildContext context) => _padded(
+  GnBanner.settings(
+    icon: GnIcons.bell,
+    lead: 'Notifications are off:',
+    message: 'Snooze and Stop only in the app.',
+    actionLabel: 'Turn on',
+    onAction: () {},
+  ),
+);
+
 @widgetbook.UseCase(name: 'Morning light', type: GnBanner)
 Widget morningLightBanner(BuildContext context) => _padded(
   GnBanner.info(
     icon: GnIcons.sunrise,
     iconColor: context.gn.accent,
-    lead: 'Sunrise at 08:13.',
+    lead: 'Sunrise at 07:39.',
     message: 'Ten minutes of daylight soon after helps you sleep tonight.',
+  ),
+);
+
+@widgetbook.UseCase(name: 'Waiting · Insights', type: GnBanner)
+Widget waitingBanner(BuildContext context) => _padded(
+  const GnBanner(
+    icon: GnIcons.moon,
+    title: 'Two more nights',
+    message: 'Your first week shows here after three nights.',
   ),
 );

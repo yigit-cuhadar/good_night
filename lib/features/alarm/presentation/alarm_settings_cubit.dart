@@ -22,7 +22,8 @@ class AlarmSettingsState extends Equatable {
   /// The saved settings could not be read: [settings] are the defaults.
   final bool unreadable;
 
-  /// Alarms were refused, so Settings asks again.
+  /// Notifications were refused: the alarm rings only in the app, and
+  /// Settings says so above it.
   final bool refused;
 
   AlarmSettingsState _with({
@@ -42,16 +43,17 @@ class AlarmSettingsState extends Equatable {
 
 /// Settings › Alarm: each pick is saved at once; one that fails to save
 /// is taken back. Settings that cannot be read show the defaults, which
-/// can still be picked and saved. Whether alarms were refused is read with
-/// them and again by [checkAccess]; unknown counts as not refused.
+/// can still be picked and saved. Whether the alarm's notifications were
+/// refused is read with them and again by [checkAccess]; unknown counts as
+/// not refused.
 class AlarmSettingsCubit extends Cubit<AlarmSettingsState> {
-  AlarmSettingsCubit(this._get, this._save, this._access, this._allow)
+  AlarmSettingsCubit(this._get, this._save, this._access, this._openSettings)
     : super(const AlarmSettingsState());
 
   final GetAlarmSettings _get;
   final SaveAlarmSettings _save;
   final GetAlarmAccess _access;
-  final AllowAlarms _allow;
+  final OpenAlarmSettings _openSettings;
 
   Future<void> load() async {
     final result = await _get();
@@ -79,13 +81,12 @@ class AlarmSettingsCubit extends Cubit<AlarmSettingsState> {
     );
   }
 
-  /// Asks again, or opens the system settings; their answer is read when
-  /// the app comes back.
-  Future<void> allowAlarms() async {
-    if ((await _allow()).failureOrNull case final failure?) {
-      Log.e('alarm', 'Could not ask for alarms: ${failure.message}');
+  /// Opens the app's page in the system settings, as iOS asks only once;
+  /// the answer is read when the app comes back.
+  Future<void> turnOnNotifications() async {
+    if ((await _openSettings()).failureOrNull case final failure?) {
+      Log.e('alarm', 'Settings did not open: ${failure.message}');
     }
-    await checkAccess();
   }
 
   Future<void> setSnooze(Duration snooze) =>

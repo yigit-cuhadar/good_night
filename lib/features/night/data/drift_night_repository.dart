@@ -41,6 +41,30 @@ class DriftNightRepository implements NightRepository {
   }
 
   @override
+  Stream<DateTime?> watchFirstScoredDay() {
+    final n = _db.nights;
+    final first = n.day.min();
+    // [Night.scored] in SQL: not interrupted and not a too-short phone
+    // night. Julian days keep the times' milliseconds, as [Night.short]
+    // does; half a millisecond absorbs their floating-point error.
+    final lengthMs =
+        (n.endAt.julianday - n.startAt.julianday) *
+        const Constant(Duration.millisecondsPerDay * 1.0);
+    final short =
+        n.source.equalsValue(NightSource.phone) &
+        lengthMs.isSmallerThanValue(Night.shortest.inMilliseconds - .5);
+    final query = _db.selectOnly(n)
+      ..addColumns([first])
+      ..where(n.deleted.not() & n.interrupted.not() & short.not());
+    return query.watchSingle().map(
+      (row) => switch (row.read(first)) {
+        final day? => DateTime.parse('${day}T00:00:00Z'),
+        null => null,
+      },
+    );
+  }
+
+  @override
   Stream<List<Night>> watchSince(DateTime day) {
     final query = _db.select(_db.nights)
       ..where((n) => n.deleted.not() & n.day.isBiggerOrEqualValue(_key(day)))

@@ -7,6 +7,7 @@ import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 
+import '../insights/insights_fixtures.dart';
 import '../tracked_night/night_logs.dart';
 import 'night_fixtures.dart';
 
@@ -127,6 +128,58 @@ void main() {
         (n) => n.day,
       ),
       [DateTime.utc(2026, 12, 4)],
+    );
+  });
+
+  test(
+    'the first scored day skips short, interrupted and deleted nights',
+    () async {
+      DateTime d(int day) => DateTime.utc(2026, 12, day);
+      final first = repository.watchFirstScoredDay();
+      expect(await first.first, isNull);
+
+      await repository.save(insightsNight(d(1), bed: 6 * 60 + 50));
+      await repository.save(insightsNight(d(2), interrupted: true));
+      await repository.save(insightsNight(d(3)));
+      await repository.delete(d(3));
+      await repository.save(insightsNight(d(4)));
+      expect(await first.first, d(4));
+
+      await repository.save(manualNight(DateTime.utc(2026, 11, 30)));
+      expect(await first.first, DateTime.utc(2026, 11, 30));
+    },
+  );
+
+  test('a night half a second short of 20 minutes is too short', () async {
+    // A phone night of [length] waking on [day].
+    Night lasting(DateTime day, Duration length) {
+      final base = insightsNight(day);
+      return Night(
+        day: day,
+        start: base.end.subtract(length),
+        startOffset: base.startOffset,
+        end: base.end,
+        endOffset: base.endOffset,
+        source: NightSource.phone,
+        minutesAsleep: length.inMinutes,
+        score: base.score,
+        scoreVersion: base.scoreVersion,
+        updatedAt: base.updatedAt,
+      );
+    }
+
+    final almost = lasting(
+      DateTime.utc(2026, 12, 1),
+      Night.shortest - const Duration(milliseconds: 500),
+    );
+    final enough = lasting(DateTime.utc(2026, 12, 2), Night.shortest);
+    expect((almost.short, enough.short), (true, false));
+    await repository.save(almost);
+    await repository.save(enough);
+
+    expect(
+      await repository.watchFirstScoredDay().first,
+      DateTime.utc(2026, 12, 2),
     );
   });
 

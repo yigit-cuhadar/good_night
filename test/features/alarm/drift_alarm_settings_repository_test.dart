@@ -34,4 +34,25 @@ void main() {
     await repository.save(unlimited);
     expect((await repository.get()).valueOrNull, unlimited);
   });
+
+  test('watch gives the settings, each change, and unreadable as the '
+      'defaults', () async {
+    const wider = AlarmSettings(window: Duration(minutes: 45));
+    final seen = <AlarmSettings>[];
+    final subscription = repository.watch().listen(seen.add);
+    await pumpEventQueue();
+    await repository.save(wider);
+    await pumpEventQueue();
+    await db
+        .into(db.settings)
+        .insertOnConflictUpdate(
+          SettingsCompanion.insert(
+            key: DriftAlarmSettingsRepository.key,
+            value: 'not json',
+          ),
+        );
+    await pumpEventQueue();
+    await subscription.cancel();
+    expect(seen, [const AlarmSettings(), wider, const AlarmSettings()]);
+  });
 }

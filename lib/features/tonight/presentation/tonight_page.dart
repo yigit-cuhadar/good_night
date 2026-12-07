@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_sleep/forge_sleep.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,7 +25,7 @@ class TonightPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => TonightCubit(sl(), sl())..start(),
+    create: (_) => TonightCubit(sl(), sl(), sl())..start(),
     child: const _Tonight(),
   );
 }
@@ -68,7 +67,12 @@ class _TonightState extends State<_Tonight> {
   Widget build(BuildContext context) {
     final state = context.watch<TonightCubit>().state;
     final sun = context.watch<SunCubit>().state;
-    final moment = TonightMoment.at(_now, targets: state.targets, sky: sun.sky);
+    final moment = TonightMoment.at(
+      _now,
+      bedtime: state.bedTime,
+      wake: state.targets.wakeTime,
+      sky: sun.sky,
+    );
     final light = morningLight(_now, state.nights, sun.on(_now));
     final last = lastNight(_now, state.targets, state.nights);
     final morning = last != null && showsLastNight(_now, state.nights);
@@ -116,7 +120,11 @@ class _TonightState extends State<_Tonight> {
                       ),
                     ]
                   : [
-                      _TonightCard(targets: state.targets, lastNight: last),
+                      _TonightCard(
+                        bedTime: state.bedTime,
+                        wakeTime: state.targets.wakeTime,
+                        lastNight: last,
+                      ),
                       GnButton(
                         label: 'Start sleep',
                         fullWidth: true,
@@ -131,11 +139,18 @@ class _TonightState extends State<_Tonight> {
   }
 }
 
-/// Tonight's plan: bed and wake, and last night's score beside the title.
+/// Tonight's plan: the target bed and wake times, and last night's score
+/// beside the title.
 class _TonightCard extends StatelessWidget {
-  const _TonightCard({required this.targets, required this.lastNight});
+  const _TonightCard({
+    required this.bedTime,
+    required this.wakeTime,
+    required this.lastNight,
+  });
 
-  final SleepTargets targets;
+  /// Minutes after midnight.
+  final int bedTime;
+  final int wakeTime;
   final Night? lastNight;
 
   @override
@@ -160,10 +175,7 @@ class _TonightCard extends StatelessWidget {
                 GnChip.status('Last night ${last.score.total}'),
             ],
           ),
-          GnNightTimes(
-            bed: clock(targets.bedTime),
-            wake: clock(targets.wakeTime),
-          ),
+          GnNightTimes(bed: clock(bedTime), wake: clock(wakeTime)),
         ],
       ),
     );

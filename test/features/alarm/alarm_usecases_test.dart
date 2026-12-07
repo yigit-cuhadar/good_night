@@ -1,16 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
 import 'package:good_night/features/alarm/domain/alarm_plan.dart';
 import 'package:good_night/features/alarm/domain/alarm_repository.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings_repository.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
+import 'package:good_night/features/night/domain/sleep_targets.dart';
+import 'package:good_night/features/night/domain/sleep_targets_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockAlarm extends Mock implements AlarmRepository {}
 
 class _MockSettings extends Mock implements AlarmSettingsRepository {}
+
+class _MockTargets extends Mock implements SleepTargetsRepository {}
 
 void main() {
   setUpAll(
@@ -18,6 +25,98 @@ void main() {
       AlarmRequest(at: DateTime(2026), snooze: Duration.zero),
     ),
   );
+
+  group('targetBedTime', () {
+    // Wake 07:00, goal 8 h.
+    const targets = defaultSleepTargets;
+
+    test('is the wake target less the window and the goal', () {
+      expect(targetBedTime(targets, const Duration(minutes: 30)), 22 * 60 + 30);
+      expect(targetBedTime(targets, const Duration(minutes: 10)), 22 * 60 + 50);
+    });
+
+    test('wraps past midnight', () {
+      const late = SleepTargets(
+        goalMinutes: 7 * 60,
+        bedTime: 0,
+        wakeTime: 8 * 60,
+      );
+      expect(targetBedTime(late, const Duration(minutes: 30)), 30);
+      expect(targetBedTime(late, const Duration(minutes: 45)), 15);
+    });
+
+    test('of the defaults is 22:30, not the stored 23:00', () {
+      expect(defaultTargetBedTime, 22 * 60 + 30);
+    });
+  });
+
+  group('the target bed time use cases', () {
+    late _MockTargets targets;
+    late _MockSettings settings;
+    const failure = UnknownFailure('x');
+    const own = SleepTargets(goalMinutes: 7 * 60, bedTime: 0, wakeTime: 390);
+
+    setUp(() {
+      targets = _MockTargets();
+      settings = _MockSettings();
+      when(() => targets.get()).thenAnswer((_) async => const Ok(own));
+    });
+
+    test('GetTargetBedTime counts from the default window', () async {
+      when(() => settings.get()).thenAnswer(
+        (_) async => const Ok(AlarmSettings(window: Duration(minutes: 45))),
+      );
+      // 06:30 less 45 minutes and 7 h.
+      expect(
+        (await GetTargetBedTime(targets, settings)()).valueOrNull,
+        22 * 60 + 45,
+      );
+    });
+
+    test(
+      'GetTargetBedTime takes unreadable settings as the defaults',
+      () async {
+        when(() => settings.get()).thenAnswer((_) async => const Err(failure));
+        expect(
+          (await GetTargetBedTime(targets, settings)()).valueOrNull,
+          23 * 60,
+        );
+      },
+    );
+
+    test('GetTargetBedTime fails with the targets', () async {
+      when(() => targets.get()).thenAnswer((_) async => const Err(failure));
+      when(() => settings.get())
+          .thenAnswer((_) async => const Ok(AlarmSettings()));
+      expect(
+        (await GetTargetBedTime(targets, settings)()).failureOrNull,
+        failure,
+      );
+    });
+
+    test('WatchTargetBedTime follows the window and the targets', () async {
+      final windows = StreamController<AlarmSettings>();
+      when(() => settings.watch()).thenAnswer((_) => windows.stream);
+      when(() => targets.get())
+          .thenAnswer((_) async => const Ok(defaultSleepTargets));
+      final seen = <int>[];
+      final subscription = WatchTargetBedTime(
+        targets,
+        settings,
+      )().listen(seen.add);
+      windows.add(const AlarmSettings());
+      await pumpEventQueue();
+      when(() => targets.get()).thenAnswer((_) async => const Err(failure));
+      windows.add(const AlarmSettings(window: Duration(minutes: 10)));
+      await pumpEventQueue();
+      when(() => targets.get()).thenAnswer((_) async => const Ok(own));
+      windows.add(const AlarmSettings(window: Duration(minutes: 45)));
+      await pumpEventQueue();
+      await subscription.cancel();
+      // Unreadable targets give nothing.
+      expect(seen, [22 * 60 + 30, 22 * 60 + 45]);
+    });
+  });
 
   group('AlarmPlan.at', () {
     const plan = AlarmPlan(wake: 7 * 60);
@@ -78,36 +177,6 @@ void main() {
         ringsInNight(const AlarmPlan(wake: 11 * 60 + 30).at(start), start),
         isTrue,
       );
-    });
-  });
-
-  group('AllowAlarms', () {
-    late _MockAlarm alarm;
-
-    setUp(() {
-      alarm = _MockAlarm();
-      when(() => alarm.openSettings()).thenAnswer((_) async => const Ok(null));
-    });
-
-    test('allowed by the prompt, opens nothing', () async {
-      when(() => alarm.requestAccess())
-          .thenAnswer((_) async => const Ok(AlarmAccess.authorized));
-      expect((await AllowAlarms(alarm)()).valueOrNull, isTrue);
-      verifyNever(() => alarm.openSettings());
-    });
-
-    test('refused for good, opens the system settings', () async {
-      when(() => alarm.requestAccess())
-          .thenAnswer((_) async => const Ok(AlarmAccess.denied));
-      expect((await AllowAlarms(alarm)()).valueOrNull, isFalse);
-      verify(() => alarm.openSettings()).called(1);
-    });
-
-    test('a failed request opens nothing', () async {
-      when(() => alarm.requestAccess())
-          .thenAnswer((_) async => const Err(UnknownFailure('x')));
-      expect((await AllowAlarms(alarm)()).isOk, isFalse);
-      verifyNever(() => alarm.openSettings());
     });
   });
 

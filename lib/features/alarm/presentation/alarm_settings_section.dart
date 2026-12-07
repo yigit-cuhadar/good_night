@@ -10,8 +10,8 @@ import 'alarm_settings_cubit.dart';
 
 /// Settings › Alarm: the smart window Night setup starts from, the snooze
 /// and the snooze limit, each a row opening a sheet of choices that picks
-/// on a tap. Refused alarms show a banner above them, read again when the
-/// app comes back.
+/// on a tap. Refused notifications show a banner above them, read again
+/// when the app comes back.
 class AlarmSettingsSection extends StatelessWidget {
   const AlarmSettingsSection({super.key});
 
@@ -40,11 +40,11 @@ class AlarmSettingsSection extends StatelessWidget {
               const SizedBox(height: GnSpace.sm),
               if (state.refused) ...[
                 GnBanner.settings(
-                  icon: GnIcons.alarm,
-                  lead: 'Alarms are off.',
-                  message: 'Allow alarms so GoodNight can wake you.',
-                  actionLabel: 'Allow alarms',
-                  onAction: cubit.allowAlarms,
+                  icon: GnIcons.bell,
+                  lead: 'Notifications are off:',
+                  message: 'Snooze and Stop only in the app.',
+                  actionLabel: 'Turn on',
+                  onAction: cubit.turnOnNotifications,
                 ),
                 const SizedBox(height: GnSpace.sm),
               ],
