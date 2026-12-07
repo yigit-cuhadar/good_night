@@ -3269,8 +3269,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
   final bool backedUp;
 
   /// Its night was deleted: no night shows it, and it stays, without its
-  /// clip, only until its backup is removed, or, not noted as backed up,
-  /// until a backup run finds the backup off.
+  /// clip, only until its backup is removed.
   final bool nightDeleted;
   const SoundEventRow({
     required this.day,

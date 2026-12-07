@@ -48,24 +48,12 @@ class FirebaseClipBackupRepository implements ClipBackupRepository {
     required this._uid,
   });
 
-  /// `users/{uid}.backup` before the user has set it. Feature 16's switch
-  /// sets it.
-  static const backupByDefault = true;
-
   final FirebaseFirestore _firestore;
   final ClipFiles _files;
   final String? Function() _uid;
 
   @override
   bool get signedIn => _uid() != null;
-
-  @override
-  Future<Result<bool>> enabled() => guard(() async {
-    final uid = _uid();
-    if (uid == null) return false;
-    final user = await _firestore.doc('users/$uid').get();
-    return user.data()?['backup'] as bool? ?? backupByDefault;
-  }, mapper: mapFirebaseError);
 
   @override
   Future<Result<void>> upload(SoundEvent event, String file) => guard(() async {
