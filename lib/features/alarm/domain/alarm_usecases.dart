@@ -33,6 +33,22 @@ class OpenAlarmSettings implements UseCase<void, NoParams> {
       _repository.openSettings();
 }
 
+/// Asks for alarms, and opens the app's page in the system settings when
+/// that does not allow them (the system asks only once); whether they are
+/// allowed now.
+class AllowAlarms implements UseCase<bool, NoParams> {
+  const AllowAlarms(this._repository);
+  final AlarmRepository _repository;
+
+  @override
+  Future<Result<bool>> call([NoParams params = const NoParams()]) async {
+    final access = await _repository.requestAccess();
+    if (access case Err(:final failure)) return Err(failure);
+    if (access.valueOrNull == AlarmAccess.authorized) return const Ok(true);
+    return (await _repository.openSettings()).map((_) => false);
+  }
+}
+
 class ScheduleAlarm implements UseCase<void, AlarmRequest> {
   const ScheduleAlarm(this._repository);
   final AlarmRepository _repository;

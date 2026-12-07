@@ -1,6 +1,7 @@
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
 
+import '../../sun/domain/sun_usecases.dart';
 import 'night.dart';
 import 'night_repository.dart';
 import 'sleep_targets_repository.dart';
@@ -62,12 +63,13 @@ NightInvalid? checkManualNight(ManualNightTimes times, DateTime now) {
 }
 
 abstract class _ManualNightUseCase {
-  _ManualNightUseCase(this._nights, this._targets, this._now);
+  _ManualNightUseCase(this._nights, this._targets, this._sun, this._now);
 
   static const maxLength = Duration(hours: 16);
 
   final NightRepository _nights;
   final SleepTargetsRepository _targets;
+  final SunOfDay _sun;
   final DateTime Function() _now;
 
   Future<Result<Night>> _build(
@@ -81,20 +83,22 @@ abstract class _ManualNightUseCase {
     final end = times.wake.toUtc();
     final length = end.difference(start);
     final targets = await _targets.get();
-    return targets.map(
-      (targets) => Night(
-        day: DateTime.utc(times.wake.year, times.wake.month, times.wake.day),
+    if (targets case Err(:final failure)) return Err(failure);
+    final day = DateTime.utc(times.wake.year, times.wake.month, times.wake.day);
+    return Ok(
+      Night(
+        day: day,
         start: start,
         startOffset: times.bed.timeZoneOffset,
         end: end,
         endOffset: times.wake.timeZoneOffset,
         source: NightSource.manual,
         minutesAsleep: length.inMinutes,
-        score: scoreManualNight(times.bed, times.wake, targets),
+        score: scoreManualNight(times.bed, times.wake, targets.valueOrNull!),
         scoreVersion: SleepConstants.scoreVersion,
         edited: edited,
         updatedAt: _now().toUtc(),
-      ),
+      ).withSun(await sunOfNight(_sun, day)),
     );
   }
 
@@ -114,9 +118,10 @@ class AddManualNight extends _ManualNightUseCase
     implements UseCase<Night, ManualNightTimes> {
   AddManualNight(
     NightRepository nights,
-    SleepTargetsRepository targets, {
+    SleepTargetsRepository targets,
+    SunOfDay sun, {
     DateTime Function() now = DateTime.now,
-  }) : super(nights, targets, now);
+  }) : super(nights, targets, sun, now);
 
   @override
   Future<Result<Night>> call(ManualNightTimes params) async {
@@ -136,9 +141,10 @@ class EditManualNight extends _ManualNightUseCase
     implements UseCase<Night, ManualNightEdit> {
   EditManualNight(
     NightRepository nights,
-    SleepTargetsRepository targets, {
+    SleepTargetsRepository targets,
+    SunOfDay sun, {
     DateTime Function() now = DateTime.now,
-  }) : super(nights, targets, now);
+  }) : super(nights, targets, sun, now);
 
   @override
   Future<Result<Night>> call(ManualNightEdit params) async {

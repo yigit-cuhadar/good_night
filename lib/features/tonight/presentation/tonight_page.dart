@@ -11,14 +11,16 @@ import '../../../core/design/design.dart';
 import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
+import '../../sun/presentation/morning_light_line.dart';
 import '../../sun/presentation/sun_cubit.dart';
 import '../../tracked_night/presentation/night_figures.dart';
 import 'tonight_cubit.dart';
 import 'tonight_moment.dart';
 
 /// The Tonight tab: the scene and Puff for the time of day over tonight's
-/// plan and Start sleep, or, in the morning, last night's card. The sky
-/// follows the app's [SunCubit], Puff the sleeper's targets.
+/// plan and Start sleep, or, in the morning, last night's card and the
+/// morning light line. The sky follows the app's [SunCubit], Puff the
+/// sleeper's targets.
 class TonightPage extends StatelessWidget {
   const TonightPage({super.key});
 
@@ -65,11 +67,9 @@ class _TonightState extends State<_Tonight> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<TonightCubit>().state;
-    final moment = TonightMoment.at(
-      _now,
-      targets: state.targets,
-      sky: context.watch<SunCubit>().state.sky,
-    );
+    final sun = context.watch<SunCubit>().state;
+    final moment = TonightMoment.at(_now, targets: state.targets, sky: sun.sky);
+    final light = morningLight(_now, state.nights, sun.on(_now));
     final last = lastNight(_now, state.targets, state.nights);
     final morning = last != null && showsLastNight(_now, state.nights);
     return Column(
@@ -99,6 +99,12 @@ class _TonightState extends State<_Tonight> {
               children: morning
                   ? [
                       _LastNightCard(night: last),
+                      if (light != null)
+                        MorningLightLine(
+                          sun: light,
+                          estimated: sun.estimated,
+                          now: _now,
+                        ),
                       GnButton(
                         label: last.mood == null ? 'Check in' : 'See my night',
                         fullWidth: true,

@@ -27,7 +27,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -62,6 +62,11 @@ class AppDatabase extends _$AppDatabase {
       if (from == 4 || from == 5) {
         // The sounds of deleted nights, kept until their backup is removed.
         await m.addColumn(soundEvents, soundEvents.nightDeleted);
+      }
+      if (from < 7) {
+        // The day's sunrise and sunset (feature 22).
+        await m.addColumn(nights, nights.sunriseAt);
+        await m.addColumn(nights, nights.sunsetAt);
       }
     },
   );

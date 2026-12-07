@@ -56,6 +56,11 @@ class Nights extends Table {
   IntColumn get talking => integer().nullable()();
   RealColumn get meanNoise => real().nullable()();
 
+  /// The day's sunrise and sunset where the night was kept (feature 22);
+  /// null in polar day or night or with no place known.
+  DateTimeColumn get sunriseAt => dateTime().nullable()();
+  DateTimeColumn get sunsetAt => dateTime().nullable()();
+
   /// Device only: the report replayed its night once.
   BoolColumn get reportSeen => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime()();

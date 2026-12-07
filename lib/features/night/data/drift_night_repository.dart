@@ -181,6 +181,8 @@ class DriftNightRepository implements NightRepository {
     mood: Value(night.mood),
     note: Value(night.note),
     reportSeen: Value(night.reportSeen),
+    sunriseAt: Value(night.sunrise),
+    sunsetAt: Value(night.sunset),
     updatedAt: night.updatedAt,
     deleted: const Value(false),
   );
@@ -248,6 +250,8 @@ class DriftNightRepository implements NightRepository {
       mood: row.mood,
       note: row.note,
       reportSeen: row.reportSeen,
+      sunrise: row.sunriseAt,
+      sunset: row.sunsetAt,
       updatedAt: row.updatedAt,
     );
   }

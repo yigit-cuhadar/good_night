@@ -3,7 +3,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:drift/native.dart';
 import 'package:forge_night_capture/forge_night_capture.dart';
+import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/capture/data/device_night_capture_repository.dart';
 import 'package:good_night/features/capture/domain/capture_entities.dart';
 import 'package:mocktail/mocktail.dart';
@@ -16,23 +18,79 @@ void main() {
   late List<String> shared;
   late Object? shareError;
   late DeviceNightCaptureRepository repository;
+  late AppDatabase db;
+
+  DeviceNightCaptureRepository on({required bool android}) =>
+      DeviceNightCaptureRepository(
+        capture,
+        db,
+        folder: () async => folder.path,
+        share: (path) async {
+          if (shareError != null) throw shareError!;
+          shared.add(path);
+        },
+        android: android,
+      );
 
   setUp(() async {
     capture = _MockNightCapture();
+    db = AppDatabase(NativeDatabase.memory());
     folder = await Directory.systemTemp.createTemp('capture_repo_test');
     shared = [];
     shareError = null;
-    repository = DeviceNightCaptureRepository(
-      capture,
-      folder: () async => folder.path,
-      share: (path) async {
-        if (shareError != null) throw shareError!;
-        shared.add(path);
-      },
-    );
+    repository = on(android: false);
   });
 
-  tearDown(() => folder.delete(recursive: true));
+  tearDown(() async {
+    await db.close();
+    await folder.delete(recursive: true);
+  });
+
+  test('asking for the microphone is remembered, granted or not', () async {
+    when(() => capture.requestMicrophone()).thenAnswer((_) async => false);
+    expect((await repository.microphoneAsked()).valueOrNull, isFalse);
+    expect((await repository.requestMicrophone()).valueOrNull, isFalse);
+    expect((await repository.microphoneAsked()).valueOrNull, isTrue);
+    when(() => capture.requestMicrophone()).thenAnswer((_) async => true);
+    expect((await repository.requestMicrophone()).valueOrNull, isTrue);
+    expect((await repository.microphoneAsked()).valueOrNull, isTrue);
+  });
+
+  group('the system still prompts', () {
+    void answer(bool granted) =>
+        when(() => capture.requestMicrophone())
+            .thenAnswer((_) async => granted);
+
+    Future<bool?> askable() async =>
+        (await repository.microphoneAskable()).valueOrNull;
+
+    test('on iOS until the first answer', () async {
+      expect(await askable(), isTrue);
+      answer(false);
+      await repository.requestMicrophone();
+      expect(await askable(), isFalse);
+    });
+
+    test('on Android until two refusals since it was granted', () async {
+      repository = on(android: true);
+      answer(false);
+      await repository.requestMicrophone();
+      expect(await askable(), isTrue);
+      answer(true);
+      await repository.requestMicrophone();
+      answer(false);
+      await repository.requestMicrophone();
+      expect(await askable(), isTrue);
+      await repository.requestMicrophone();
+      expect(await askable(), isFalse);
+    });
+
+    test('a note not written leaves the answer', () async {
+      await db.customStatement('DROP TABLE settings');
+      answer(true);
+      expect((await repository.requestMicrophone()).valueOrNull, isTrue);
+    });
+  });
 
   group('start', () {
     test('starts in the folder', () async {

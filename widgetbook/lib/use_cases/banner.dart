@@ -50,3 +50,24 @@ Widget infoBanner(BuildContext context) => _padded(
     ),
   ),
 );
+
+@widgetbook.UseCase(name: 'Permission off · in Settings', type: GnBanner)
+Widget settingsBanner(BuildContext context) => _padded(
+  GnBanner.settings(
+    icon: GnIcons.location,
+    lead: 'Sun times are estimated.',
+    message: 'Allow location for your own sunrise and sunset.',
+    actionLabel: 'Allow location',
+    onAction: () {},
+  ),
+);
+
+@widgetbook.UseCase(name: 'Morning light', type: GnBanner)
+Widget morningLightBanner(BuildContext context) => _padded(
+  GnBanner.info(
+    icon: GnIcons.sunrise,
+    iconColor: context.gn.accent,
+    lead: 'Sunrise at 08:13.',
+    message: 'Ten minutes of daylight soon after helps you sleep tonight.',
+  ),
+);

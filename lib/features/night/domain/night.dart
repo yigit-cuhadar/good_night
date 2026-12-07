@@ -1,5 +1,6 @@
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
+import 'package:forge_sun/sun.dart';
 
 enum NightSource { phone, health, merged, manual }
 
@@ -91,6 +92,8 @@ class Night extends Equatable {
     this.mood,
     this.note,
     this.reportSeen = false,
+    this.sunrise,
+    this.sunset,
     required this.updatedAt,
   });
 
@@ -142,6 +145,11 @@ class Night extends Equatable {
 
   /// The report was opened once, so it no longer replays the night.
   final bool reportSeen;
+
+  /// The sunrise and sunset of [day] where the night was kept, in UTC;
+  /// null in polar day or night or before any place was known.
+  final DateTime? sunrise;
+  final DateTime? sunset;
   final DateTime updatedAt;
 
   /// Whether the night shows its score: not when the app was killed during
@@ -180,8 +188,18 @@ class Night extends Equatable {
     updatedAt: updatedAt,
   );
 
+  /// This night with [sun]'s sunrise and sunset.
+  Night withSun(SunDay? sun) => _copy(
+    mood: mood,
+    note: note,
+    reportSeen: reportSeen,
+    updatedAt: updatedAt,
+    sun: () => (sun?.sunrise, sun?.sunset),
+  );
+
   Night _copy({
     WakeAlarm? Function()? alarm,
+    (DateTime?, DateTime?) Function()? sun,
     required int? mood,
     required String? note,
     required bool reportSeen,
@@ -212,6 +230,8 @@ class Night extends Equatable {
     mood: mood,
     note: note,
     reportSeen: reportSeen,
+    sunrise: sun == null ? sunrise : sun().$1,
+    sunset: sun == null ? sunset : sun().$2,
     updatedAt: updatedAt,
   );
 
@@ -242,6 +262,8 @@ class Night extends Equatable {
     mood,
     note,
     reportSeen,
+    sunrise,
+    sunset,
     updatedAt,
   ];
 }

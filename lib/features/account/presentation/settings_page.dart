@@ -11,13 +11,14 @@ import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../alarm/presentation/alarm_settings_section.dart';
 import '../../sounds/presentation/sound_settings_section.dart';
+import '../../sun/presentation/sun_settings_section.dart';
 import 'delete_account.dart';
 
-/// Settings (GoodNight Studio › Settings): the alarm, Save clips, the
-/// account (linking a guest, or signing out), Help and feedback, the
-/// analytics consent switch and the privacy policy, then deleting the
-/// account. Needs `ConsentCubit` and
-/// `AuthCubit` above it.
+/// Settings (GoodNight Studio › Settings): the alarm, Save clips with a
+/// refused microphone's banner, the sun's times, the account (linking a
+/// guest, or signing out), Help and feedback, the analytics consent switch
+/// and the privacy policy, then deleting the account. Needs
+/// `ConsentCubit`, `AuthCubit` and `SunCubit` above it.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
@@ -40,6 +41,8 @@ class SettingsPage extends StatelessWidget {
                   const AlarmSettingsSection(),
                   const SizedBox(height: GnSpace.md),
                   const SoundSettingsSection(),
+                  const SizedBox(height: GnSpace.md),
+                  const SunSettingsSection(),
                   const SizedBox(height: GnSpace.md),
                   const GnSectionLabel('Account'),
                   const SizedBox(height: GnSpace.sm),

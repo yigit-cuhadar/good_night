@@ -3,13 +3,15 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/on_resume.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/alarm_settings.dart';
 import 'alarm_settings_cubit.dart';
 
 /// Settings › Alarm: the smart window Night setup starts from, the snooze
 /// and the snooze limit, each a row opening a sheet of choices that picks
-/// on a tap.
+/// on a tap. Refused alarms show a banner above them, read again when the
+/// app comes back.
 class AlarmSettingsSection extends StatelessWidget {
   const AlarmSettingsSection({super.key});
 
@@ -29,73 +31,86 @@ class AlarmSettingsSection extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<AlarmSettingsCubit>();
         final settings = state.settings;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const GnSectionLabel('Alarm'),
-            const SizedBox(height: GnSpace.sm),
-            GnListCard(
-              children: [
-                GnListRow(
+        return OnResume(
+          onResume: cubit.checkAccess,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const GnSectionLabel('Alarm'),
+              const SizedBox(height: GnSpace.sm),
+              if (state.refused) ...[
+                GnBanner.settings(
                   icon: GnIcons.alarm,
-                  title: 'Smart window',
-                  subtitle: 'Where Night setup starts',
-                  value: settings == null
-                      ? null
-                      : minutesLabel(settings.window),
-                  onTap: settings == null
-                      ? null
-                      : () => _pick(
-                          context,
-                          title: 'Smart window',
-                          message: 'Night setup starts here each night.',
-                          options: AlarmSettings.windows,
-                          picked: settings.window,
-                          label: minutesLabel,
-                          onPicked: cubit.setWindow,
-                        ),
+                  lead: 'Alarms are off.',
+                  message: 'Allow alarms so GoodNight can wake you.',
+                  actionLabel: 'Allow alarms',
+                  onAction: cubit.allowAlarms,
                 ),
-                GnListRow(
-                  icon: GnIcons.moon,
-                  title: 'Snooze',
-                  value: settings == null
-                      ? null
-                      : minutesLabel(settings.snooze),
-                  onTap: settings == null
-                      ? null
-                      : () => _pick(
-                          context,
-                          title: 'Snooze',
-                          message: 'How long until it rings again.',
-                          options: AlarmSettings.snoozes,
-                          picked: settings.snooze,
-                          label: minutesLabel,
-                          onPicked: cubit.setSnooze,
-                        ),
-                ),
-                GnListRow(
-                  icon: GnIcons.repeat,
-                  title: 'Snooze limit',
-                  value: settings == null
-                      ? null
-                      : snoozeLimitLabel(settings.snoozeLimit),
-                  onTap: settings == null
-                      ? null
-                      : () => _pick(
-                          context,
-                          title: 'Snooze limit',
-                          message:
-                              'After the last snooze, the alarm offers only '
-                              'Stop.',
-                          options: AlarmSettings.snoozeLimits,
-                          picked: settings.snoozeLimit,
-                          label: snoozeLimitLabel,
-                          onPicked: cubit.setSnoozeLimit,
-                        ),
-                ),
+                const SizedBox(height: GnSpace.sm),
               ],
-            ),
-          ],
+              GnListCard(
+                children: [
+                  GnListRow(
+                    icon: GnIcons.alarm,
+                    title: 'Smart window',
+                    subtitle: 'Where Night setup starts',
+                    value: settings == null
+                        ? null
+                        : minutesLabel(settings.window),
+                    onTap: settings == null
+                        ? null
+                        : () => _pick(
+                            context,
+                            title: 'Smart window',
+                            message: 'Night setup starts here each night.',
+                            options: AlarmSettings.windows,
+                            picked: settings.window,
+                            label: minutesLabel,
+                            onPicked: cubit.setWindow,
+                          ),
+                  ),
+                  GnListRow(
+                    icon: GnIcons.moon,
+                    title: 'Snooze',
+                    value: settings == null
+                        ? null
+                        : minutesLabel(settings.snooze),
+                    onTap: settings == null
+                        ? null
+                        : () => _pick(
+                            context,
+                            title: 'Snooze',
+                            message: 'How long until it rings again.',
+                            options: AlarmSettings.snoozes,
+                            picked: settings.snooze,
+                            label: minutesLabel,
+                            onPicked: cubit.setSnooze,
+                          ),
+                  ),
+                  GnListRow(
+                    icon: GnIcons.repeat,
+                    title: 'Snooze limit',
+                    value: settings == null
+                        ? null
+                        : snoozeLimitLabel(settings.snoozeLimit),
+                    onTap: settings == null
+                        ? null
+                        : () => _pick(
+                            context,
+                            title: 'Snooze limit',
+                            message:
+                                'After the last snooze, the alarm offers only '
+                                'Stop.',
+                            options: AlarmSettings.snoozeLimits,
+                            picked: settings.snoozeLimit,
+                            label: snoozeLimitLabel,
+                            onPicked: cubit.setSnoozeLimit,
+                          ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         );
       },
     ),

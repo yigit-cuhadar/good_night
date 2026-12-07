@@ -4,6 +4,9 @@ import 'package:get_it/get_it.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/night_module.dart';
+import 'package:good_night/features/sun/domain/sun_usecases.dart';
+
+import '../sun/sun_fakes.dart';
 
 void main() {
   test('registers every use case with what it needs', () async {
@@ -12,6 +15,7 @@ void main() {
     // The real database opens a file under path_provider's directory.
     await sl.unregister<AppDatabase>();
     sl.registerSingleton(AppDatabase(NativeDatabase.memory()));
+    sl.registerSingleton<SunOfDay>(noSun());
 
     expect(sl<AddManualNight>(), isNotNull);
     expect(sl<EditManualNight>(), isNotNull);

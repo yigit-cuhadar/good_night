@@ -6,6 +6,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_night_capture/forge_night_capture.dart';
 import 'package:forge_sleep/forge_sleep.dart';
 
+import '../../../core/database/app_database.dart';
 import '../domain/capture_entities.dart';
 import '../domain/night_capture_repository.dart';
 
@@ -13,7 +14,11 @@ import '../domain/night_capture_repository.dart';
 typedef ShareFile = Future<void> Function(String path);
 
 /// `forge_night_capture` over the folder [_folder] gives. While [recover]
-/// runs, the session reports finishing and [start] waits for it.
+/// runs, the session reports finishing and [start] waits for it. That the
+/// microphone was asked for, and how often it was refused since it was
+/// last granted, is a row of the `settings` table, [askedKey]: the plugin
+/// cannot tell whether the system still prompts, so the app counts (iOS
+/// prompts once, Android until two refusals in a row).
 ///
 /// Sound cutting is muted while any holder holds it ([setSoundsMuted]).
 /// Holds last one session: a native session starts unmuted, so [start],
@@ -22,14 +27,20 @@ typedef ShareFile = Future<void> Function(String path);
 /// fails keeps them, so their release still unmutes a session left running.
 class DeviceNightCaptureRepository implements NightCaptureRepository {
   DeviceNightCaptureRepository(
-    this._capture, {
+    this._capture,
+    this._db, {
     required this._folder,
     required this._share,
+    required this._android,
   });
 
+  static const askedKey = 'microphone';
+
   final NightCapture _capture;
+  final AppDatabase _db;
   final Future<String> Function() _folder;
   final ShareFile _share;
+  final bool _android;
   Future<void>? _recovering;
   final _muters = <Object>{};
 
@@ -52,8 +63,43 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
       _guard(_capture.microphoneGranted);
 
   @override
-  Future<Result<bool>> requestMicrophone() =>
-      _guard(_capture.requestMicrophone);
+  Future<Result<bool>> requestMicrophone() => _guard(() async {
+    final granted = await _capture.requestMicrophone();
+    try {
+      final refusals = granted ? 0 : (await _refusals() ?? 0) + 1;
+      await _db
+          .into(_db.settings)
+          .insertOnConflictUpdate(
+            SettingsCompanion.insert(
+              key: askedKey,
+              value: jsonEncode({'refusals': refusals}),
+            ),
+          );
+    } on Object catch (error) {
+      // Only the banner reads the note; the answer stands without it.
+      Log.e('capture', 'Microphone request not noted: $error');
+    }
+    return granted;
+  });
+
+  @override
+  Future<Result<bool>> microphoneAsked() =>
+      _guard(() async => await _refusals() != null);
+
+  @override
+  Future<Result<bool>> microphoneAskable() => _guard(() async {
+    final refusals = await _refusals();
+    return refusals == null || (_android && refusals < 2);
+  });
+
+  /// Refusals since the microphone was last granted; null if never asked.
+  Future<int?> _refusals() async {
+    final row = await (_db.select(
+      _db.settings,
+    )..where((s) => s.key.equals(askedKey))).getSingleOrNull();
+    if (row == null) return null;
+    return (jsonDecode(row.value) as Map<String, dynamic>)['refusals'] as int;
+  }
 
   @override
   Future<Result<void>> start() => _guard(() async {

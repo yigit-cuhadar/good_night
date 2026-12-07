@@ -3,12 +3,14 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/night/data/default_sleep_targets_repository.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 
+import '../sun/sun_fakes.dart';
 import 'night_fixtures.dart';
 
 import 'package:good_night/features/night/domain/sleep_targets.dart';
@@ -36,8 +38,8 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     nights = DriftNightRepository(db);
     const targets = DefaultSleepTargetsRepository();
-    add = AddManualNight(nights, targets, now: () => now);
-    edit = EditManualNight(nights, targets, now: () => now);
+    add = AddManualNight(nights, targets, noSun(), now: () => now);
+    edit = EditManualNight(nights, targets, noSun(), now: () => now);
   });
 
   tearDown(() => db.close());
@@ -46,6 +48,45 @@ void main() {
       NightInvalid.of(result.failureOrNull!);
 
   group('AddManualNight', () {
+    test('keeps the sunrise and sunset of the wake day', () async {
+      final sun = sunAt(istanbul);
+      final withSun = AddManualNight(
+        nights,
+        const DefaultSleepTargetsRepository(),
+        sun,
+        now: () => now,
+      );
+      final night = (await withSun((
+        bed: DateTime(2026, 12, 3, 23, 30),
+        wake: DateTime(2026, 12, 4, 6, 45),
+      ))).valueOrNull!;
+
+      verify(() => sun(DateTime.utc(2026, 12, 4))).called(1);
+      final day = (await sun(DateTime.utc(2026, 12, 4))).valueOrNull!;
+      expect(night.sunrise, day.sunrise);
+      expect(night.sunset, day.sunset);
+      expect((await nights.get(night.day)).valueOrNull, night);
+    });
+
+    test('is kept without the sun when it cannot be read', () async {
+      final sun = MockSunOfDay();
+      when(() => sun(any()))
+          .thenAnswer((_) async => const Err(UnknownFailure('disk')));
+      final night =
+          (await AddManualNight(
+                nights,
+                const DefaultSleepTargetsRepository(),
+                sun,
+                now: () => now,
+              )((
+                bed: DateTime(2026, 12, 3, 23, 30),
+                wake: DateTime(2026, 12, 4, 6, 45),
+              )))
+              .valueOrNull!;
+      expect(night.sunrise, isNull);
+      expect((await nights.get(night.day)).isOk, isTrue);
+    });
+
     test('a night across midnight belongs to the day of the wake', () async {
       final bed = DateTime(2026, 12, 3, 23, 30);
       final wake = DateTime(2026, 12, 4, 6, 45);

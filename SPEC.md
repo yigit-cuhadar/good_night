@@ -42,17 +42,22 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      (`design/decisions.md`); they are built with features 13 to 15.
      Onboarding's haptic map is picked (H9 B) and is built with
      feature 14 (Open › An agent can do now).
-  5. Feature 22, sun times, is specified; its location ask, morning
-     line and Insights card are drawn and asked first.
+  5. Feature 22, sun times, is coded on `feat/sun-times-code`, rebased
+     onto main: the place on opening and resume (an approximate fix
+     while location is allowed, else the time zone), Settings' Sun and
+     sky with its banner, the alarm and microphone banners, Tonight's
+     morning light line and each night's sunrise and sunset; the sky
+     takes its place from it. Next: its review and simulator check. The
+     onboarding step waits for feature 14 and day length in Insights for
+     feature 11 (Open › An agent can do now).
   6. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`); features 11 and 12's screens are
      built next on their core (Open › An agent can do now).
   7. Feature 17, the bedtime reminder, is picked and in the studio;
      next it is built (Open › An agent can do now).
-- **Branches**: in the app, the PR of reminder rows R8 and R9 (branch
-  `design/reminders-more`) is open; feature 22's
-  `feat/sun-times-code` is rebased onto main next, now that the sky has
-  merged. The forge packages are pinned at v0.93.0.
+- **Branches**: in the app, feature 22's `feat/sun-times-code` is
+  rebased onto main and has no PR yet; it carries feature 22's canvases
+  and picks too. The forge packages are pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -339,8 +344,19 @@ writing to the health store, older OS versions.
   manual night is lost too. Also, a night whose save failed is not
   recovered if a later tracked night of its wake day was kept and
   deleted before the next launch.
-- Feature 22's canvas: the location ask's vignette, the morning light
-  line and day length in Insights (Feature notes › Sun times).
+- Feature 22's review and simulator check: Settings › Sun and sky on
+  the estimate (location refused) and from a location, its banner's
+  Allow location (the prompt, then the app's settings once refused),
+  the alarm and microphone banners once refused, Tonight's morning line
+  before and after sunrise, the first light scene from a real place
+  (Feature notes › Sun times).
+- Feature 22's parts that wait: the onboarding location step (G1-G3,
+  S1) is built with feature 14; day length on NightsChart in Insights
+  (G7, G8) with feature 11, from the sunrise and sunset each night
+  keeps.
+- Settings' banners still to come on the same pattern (S3 A): the
+  Apple Health banner with feature 10, if it can be built at all, as
+  iOS does not report a refused read.
 - Onboarding's haptics, built with feature 14: the haptic map is
   picked (H9 B, `design/decisions.md`), and `forge_haptics` over
   haptic_kit, its player, comes first (Feature notes › Onboarding):
@@ -354,14 +370,10 @@ writing to the health store, older OS versions.
   the arc, dusk, first light, dawn); the night scene, Sleep mode and the
   ring at a real night hour are left for the owner's iPhone, with
   feature 8's check: that the risen sun at the ring is not hidden by the
-  dimmed scene or the buttons. `feat/sun-times-code` (feature 22) holds
-  the same sky clock and its own `lib/features/sun`; it is rebased onto
-  main once the sky lands, keeping its location place source.
+  dimmed scene or the buttons.
 - With feature 22: whether geolocator's merged Android manifest (its
   location foreground service) needs a declaration in Play Console. The
-  sky adds `forge_sun` with only the iOS purpose string and no
-  Android location permission; nothing asks for location before
-  feature 22.
+  app declares only `ACCESS_COARSE_LOCATION`.
 - The studio's published link (Design) belongs to an earlier Claude
   account: a session on another account publishes `design/studio.html`
   as its own artifact and replaces the link; canvases are published
@@ -374,8 +386,7 @@ writing to the health store, older OS versions.
   dev account linked on 2026-12-04 is still there), an agent deletes it.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
-- The design picks of each later batch, feature 22's location ask
-  among them.
+- The design picks of each later batch.
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
@@ -441,7 +452,8 @@ SQLite on the device, the source of truth:
   the stage timeline, score with its parts and `scoreVersion`, alarm (set
   time, window, rang at, snoozes), check-in mood (1-5), note, factor tags,
   sound summary (snoring minutes, coughs, talking, mean noise), the
-  day's sunrise and sunset (feature 22), flags
+  day's sunrise and sunset (feature 22; null in polar day or night or
+  with no place known), flags
   (edited, interrupted, low signal; report seen, device only),
   `updatedAt`, `deleted`.
 - `night_epochs`: per night, 30-second epochs of activity and sound level.
@@ -453,8 +465,11 @@ SQLite on the device, the source of truth:
   heart rate, HRV, breathing rate, oxygen, wrist temperature). Device
   only.
 - `settings`: sleep goal, target bed and wake time, alarm defaults,
-  capture and clip settings, saved sound mixes, onboarding answers. One
-  row per group, its value JSON (`alarm`: snooze, snooze limit, window).
+  capture and clip settings, saved sound mixes, onboarding answers, the
+  place the sun is taken from (`sun`), a location request refused
+  (`location`) and the microphone's refusals since it was last granted
+  (`microphone`). One row per group, its value JSON (`alarm`:
+  snooze, snooze limit, window). Device only.
 - Files, outside the device's own backup: clips and night logs.
 
 Firestore, per user (read and write: owner only):
@@ -544,9 +559,9 @@ memory and were not tried on a device.
   a crescent shows at new moon; the replay shows the replayed night's.
   It crosses an arc from the bedtime target to the next wake target, in
   Sleep mode to the alarm; before bed it waits low on the left.
-- The place is the time zone's main city (`forge_sun`'s `zonePlace`),
-  looked for as the app opens, until feature 22 asks for location; a zone
-  it cannot place has no sun and its moon is lit as seen from the north,
+- The place is the one feature 22 finds (Feature notes › Sun times): an
+  approximate fix while location is allowed, else the time zone's main
+  city (`forge_sun`'s `zonePlace`); a zone it cannot place has no sun and its moon is lit as seen from the north,
   as is a scene given no moon. Targets are read through
   `GetSleepTargets`, the defaults until onboarding stores the sleeper's
   own (feature 14).
@@ -687,8 +702,8 @@ become test fixtures.
 - An interrupted night shows no score: its wake time is unknown, so a
   duration score would be wrong. It keeps what was measured.
 - Holding to end the night sets the moon and raises the sun in Sleep
-  mode's scene; letting go early rolls it back. Check-in opens at once
-  on the dawn scene; the analysis finishes behind it.
+  mode's scene; letting go early rolls it back. Check-in opens at once on the dawn scene; the
+  analysis finishes behind it.
 - The charger is asked for, never required.
 - A kept session under 20 minutes shows its times only, with no score.
 - Only a night the app was killed in is interrupted: no score, and the
@@ -959,6 +974,43 @@ become test fixtures.
   again.
 - The location is read when the app opens, kept on the device and never
   sent; only the day's sunrise and sunset are stored with a night.
+- Without location, sunrise and sunset come from the time zone: the
+  coordinates of the zone's main city in the time zone database's own
+  list (`zone.tab`, tzdb 2026f), bundled in `forge_sun` (the owner's
+  call); a UTC offset alone puts Istanbul's sunrise an hour early.
+  Estimated times are written "about 08:13". Old names (Asia/Calcutta)
+  follow the database's links; a zone with no city (UTC) gives no times,
+  forgets the place kept, and the scenes keep the user's own times.
+- A day's sun is the one around that date's local noon, so the date
+  line's UTC+13 and UTC+14 zones get their own day.
+- The place is looked for when the app opens and each time it comes
+  back: with location allowed a fresh approximate fix, else the last fix
+  while location stays allowed, else the time zone. The place found is
+  kept, and a night saved takes its day's sunrise and sunset from it.
+- Settings › Sun and sky asks again while location is not allowed:
+  the system's prompt while it still shows, else the app's page in the
+  system settings, or the location settings when location services are
+  off. Android's checks never say location is refused for good, and
+  iOS's say a restricted one (parental controls, device management) is
+  still to ask: the app notes a request the system answered refused and
+  opens the settings at the next ask. Alarms and the microphone ask the
+  same way once refused; the microphone counts as refused only after the
+  app asked for it, and the system still prompts until the first answer
+  on iOS and two refusals in a row on Android, which the app counts
+  itself, as the capture plugin cannot tell.
+  A refused microphone's banner sits under Night sounds' label, above
+  Save clips.
+- The scenes follow the sun of the place found (G9 B; Feature notes ›
+  Design system). Check-in opens on dawn (the owner's call: the
+  handover stays as it is).
+- The location step's vignette shows no clock times before location is
+  allowed (the owner's call); once allowed, the times are the real ones.
+- The morning line shows from waking until noon. In polar day or night
+  the line is hidden and the scenes fall back to the user's own times.
+- Approximate location only: on iOS reduced accuracy
+  (`NSLocationDefaultAccuracyReduced`) and while using; on Android
+  `ACCESS_COARSE_LOCATION` only.
+- Insights words day length as what happened, never as a cause.
 
 ### Health import
 

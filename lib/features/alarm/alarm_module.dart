@@ -36,6 +36,7 @@ class AlarmModule implements FeatureModule {
       ..registerFactory(() => GetAlarmAccess(sl()))
       ..registerFactory(() => RequestAlarmAccess(sl()))
       ..registerFactory(() => OpenAlarmSettings(sl()))
+      ..registerFactory(() => AllowAlarms(sl()))
       ..registerFactory(() => ScheduleAlarm(sl()))
       ..registerFactory(() => RingAlarmNow(sl()))
       ..registerFactory(() => SnoozeAlarm(sl()))
@@ -44,6 +45,6 @@ class AlarmModule implements FeatureModule {
       ..registerFactory(() => GetAlarmSettings(sl()))
       ..registerFactory(() => SaveAlarmSettings(sl()))
       ..registerFactory(() => SetNightAlarm(sl(), sl()))
-      ..registerFactory(() => AlarmSettingsCubit(sl(), sl()));
+      ..registerFactory(() => AlarmSettingsCubit(sl(), sl(), sl(), sl()));
   }
 }

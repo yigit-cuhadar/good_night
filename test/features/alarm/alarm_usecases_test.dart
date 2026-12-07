@@ -81,6 +81,36 @@ void main() {
     });
   });
 
+  group('AllowAlarms', () {
+    late _MockAlarm alarm;
+
+    setUp(() {
+      alarm = _MockAlarm();
+      when(() => alarm.openSettings()).thenAnswer((_) async => const Ok(null));
+    });
+
+    test('allowed by the prompt, opens nothing', () async {
+      when(() => alarm.requestAccess())
+          .thenAnswer((_) async => const Ok(AlarmAccess.authorized));
+      expect((await AllowAlarms(alarm)()).valueOrNull, isTrue);
+      verifyNever(() => alarm.openSettings());
+    });
+
+    test('refused for good, opens the system settings', () async {
+      when(() => alarm.requestAccess())
+          .thenAnswer((_) async => const Ok(AlarmAccess.denied));
+      expect((await AllowAlarms(alarm)()).valueOrNull, isFalse);
+      verify(() => alarm.openSettings()).called(1);
+    });
+
+    test('a failed request opens nothing', () async {
+      when(() => alarm.requestAccess())
+          .thenAnswer((_) async => const Err(UnknownFailure('x')));
+      expect((await AllowAlarms(alarm)()).isOk, isFalse);
+      verifyNever(() => alarm.openSettings());
+    });
+  });
+
   group('SetNightAlarm', () {
     late _MockAlarm alarm;
     late _MockSettings settings;

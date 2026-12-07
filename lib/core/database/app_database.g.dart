@@ -357,6 +357,28 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _sunriseAtMeta = const VerificationMeta(
+    'sunriseAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> sunriseAt = GeneratedColumn<DateTime>(
+    'sunrise_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sunsetAtMeta = const VerificationMeta(
+    'sunsetAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> sunsetAt = GeneratedColumn<DateTime>(
+    'sunset_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _reportSeenMeta = const VerificationMeta(
     'reportSeen',
   );
@@ -432,6 +454,8 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     coughs,
     talking,
     meanNoise,
+    sunriseAt,
+    sunsetAt,
     reportSeen,
     updatedAt,
     deleted,
@@ -698,6 +722,18 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
         meanNoise.isAcceptableOrUnknown(data['mean_noise']!, _meanNoiseMeta),
       );
     }
+    if (data.containsKey('sunrise_at')) {
+      context.handle(
+        _sunriseAtMeta,
+        sunriseAt.isAcceptableOrUnknown(data['sunrise_at']!, _sunriseAtMeta),
+      );
+    }
+    if (data.containsKey('sunset_at')) {
+      context.handle(
+        _sunsetAtMeta,
+        sunsetAt.isAcceptableOrUnknown(data['sunset_at']!, _sunsetAtMeta),
+      );
+    }
     if (data.containsKey('report_seen')) {
       context.handle(
         _reportSeenMeta,
@@ -857,6 +893,14 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
         DriftSqlType.double,
         data['${effectivePrefix}mean_noise'],
       ),
+      sunriseAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}sunrise_at'],
+      ),
+      sunsetAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}sunset_at'],
+      ),
       reportSeen: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}report_seen'],
@@ -932,6 +976,11 @@ class NightRow extends DataClass implements Insertable<NightRow> {
   final int? talking;
   final double? meanNoise;
 
+  /// The day's sunrise and sunset where the night was kept (feature 22);
+  /// null in polar day or night or with no place known.
+  final DateTime? sunriseAt;
+  final DateTime? sunsetAt;
+
   /// Device only: the report replayed its night once.
   final bool reportSeen;
   final DateTime updatedAt;
@@ -969,6 +1018,8 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     this.coughs,
     this.talking,
     this.meanNoise,
+    this.sunriseAt,
+    this.sunsetAt,
     required this.reportSeen,
     required this.updatedAt,
     required this.deleted,
@@ -1046,6 +1097,12 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     if (!nullToAbsent || meanNoise != null) {
       map['mean_noise'] = Variable<double>(meanNoise);
     }
+    if (!nullToAbsent || sunriseAt != null) {
+      map['sunrise_at'] = Variable<DateTime>(sunriseAt);
+    }
+    if (!nullToAbsent || sunsetAt != null) {
+      map['sunset_at'] = Variable<DateTime>(sunsetAt);
+    }
     map['report_seen'] = Variable<bool>(reportSeen);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     map['deleted'] = Variable<bool>(deleted);
@@ -1116,6 +1173,12 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       meanNoise: meanNoise == null && nullToAbsent
           ? const Value.absent()
           : Value(meanNoise),
+      sunriseAt: sunriseAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sunriseAt),
+      sunsetAt: sunsetAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sunsetAt),
       reportSeen: Value(reportSeen),
       updatedAt: Value(updatedAt),
       deleted: Value(deleted),
@@ -1164,6 +1227,8 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       coughs: serializer.fromJson<int?>(json['coughs']),
       talking: serializer.fromJson<int?>(json['talking']),
       meanNoise: serializer.fromJson<double?>(json['meanNoise']),
+      sunriseAt: serializer.fromJson<DateTime?>(json['sunriseAt']),
+      sunsetAt: serializer.fromJson<DateTime?>(json['sunsetAt']),
       reportSeen: serializer.fromJson<bool>(json['reportSeen']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deleted: serializer.fromJson<bool>(json['deleted']),
@@ -1207,6 +1272,8 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       'coughs': serializer.toJson<int?>(coughs),
       'talking': serializer.toJson<int?>(talking),
       'meanNoise': serializer.toJson<double?>(meanNoise),
+      'sunriseAt': serializer.toJson<DateTime?>(sunriseAt),
+      'sunsetAt': serializer.toJson<DateTime?>(sunsetAt),
       'reportSeen': serializer.toJson<bool>(reportSeen),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deleted': serializer.toJson<bool>(deleted),
@@ -1246,6 +1313,8 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     Value<int?> coughs = const Value.absent(),
     Value<int?> talking = const Value.absent(),
     Value<double?> meanNoise = const Value.absent(),
+    Value<DateTime?> sunriseAt = const Value.absent(),
+    Value<DateTime?> sunsetAt = const Value.absent(),
     bool? reportSeen,
     DateTime? updatedAt,
     bool? deleted,
@@ -1286,6 +1355,8 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     coughs: coughs.present ? coughs.value : this.coughs,
     talking: talking.present ? talking.value : this.talking,
     meanNoise: meanNoise.present ? meanNoise.value : this.meanNoise,
+    sunriseAt: sunriseAt.present ? sunriseAt.value : this.sunriseAt,
+    sunsetAt: sunsetAt.present ? sunsetAt.value : this.sunsetAt,
     reportSeen: reportSeen ?? this.reportSeen,
     updatedAt: updatedAt ?? this.updatedAt,
     deleted: deleted ?? this.deleted,
@@ -1356,6 +1427,8 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       coughs: data.coughs.present ? data.coughs.value : this.coughs,
       talking: data.talking.present ? data.talking.value : this.talking,
       meanNoise: data.meanNoise.present ? data.meanNoise.value : this.meanNoise,
+      sunriseAt: data.sunriseAt.present ? data.sunriseAt.value : this.sunriseAt,
+      sunsetAt: data.sunsetAt.present ? data.sunsetAt.value : this.sunsetAt,
       reportSeen: data.reportSeen.present
           ? data.reportSeen.value
           : this.reportSeen,
@@ -1399,6 +1472,8 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           ..write('coughs: $coughs, ')
           ..write('talking: $talking, ')
           ..write('meanNoise: $meanNoise, ')
+          ..write('sunriseAt: $sunriseAt, ')
+          ..write('sunsetAt: $sunsetAt, ')
           ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted')
@@ -1440,6 +1515,8 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     coughs,
     talking,
     meanNoise,
+    sunriseAt,
+    sunsetAt,
     reportSeen,
     updatedAt,
     deleted,
@@ -1480,6 +1557,8 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           other.coughs == this.coughs &&
           other.talking == this.talking &&
           other.meanNoise == this.meanNoise &&
+          other.sunriseAt == this.sunriseAt &&
+          other.sunsetAt == this.sunsetAt &&
           other.reportSeen == this.reportSeen &&
           other.updatedAt == this.updatedAt &&
           other.deleted == this.deleted);
@@ -1518,6 +1597,8 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
   final Value<int?> coughs;
   final Value<int?> talking;
   final Value<double?> meanNoise;
+  final Value<DateTime?> sunriseAt;
+  final Value<DateTime?> sunsetAt;
   final Value<bool> reportSeen;
   final Value<DateTime> updatedAt;
   final Value<bool> deleted;
@@ -1555,6 +1636,8 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     this.coughs = const Value.absent(),
     this.talking = const Value.absent(),
     this.meanNoise = const Value.absent(),
+    this.sunriseAt = const Value.absent(),
+    this.sunsetAt = const Value.absent(),
     this.reportSeen = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deleted = const Value.absent(),
@@ -1593,6 +1676,8 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     this.coughs = const Value.absent(),
     this.talking = const Value.absent(),
     this.meanNoise = const Value.absent(),
+    this.sunriseAt = const Value.absent(),
+    this.sunsetAt = const Value.absent(),
     this.reportSeen = const Value.absent(),
     required DateTime updatedAt,
     this.deleted = const Value.absent(),
@@ -1646,6 +1731,8 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Expression<int>? coughs,
     Expression<int>? talking,
     Expression<double>? meanNoise,
+    Expression<DateTime>? sunriseAt,
+    Expression<DateTime>? sunsetAt,
     Expression<bool>? reportSeen,
     Expression<DateTime>? updatedAt,
     Expression<bool>? deleted,
@@ -1685,6 +1772,8 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       if (coughs != null) 'coughs': coughs,
       if (talking != null) 'talking': talking,
       if (meanNoise != null) 'mean_noise': meanNoise,
+      if (sunriseAt != null) 'sunrise_at': sunriseAt,
+      if (sunsetAt != null) 'sunset_at': sunsetAt,
       if (reportSeen != null) 'report_seen': reportSeen,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deleted != null) 'deleted': deleted,
@@ -1725,6 +1814,8 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Value<int?>? coughs,
     Value<int?>? talking,
     Value<double?>? meanNoise,
+    Value<DateTime?>? sunriseAt,
+    Value<DateTime?>? sunsetAt,
     Value<bool>? reportSeen,
     Value<DateTime>? updatedAt,
     Value<bool>? deleted,
@@ -1764,6 +1855,8 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       coughs: coughs ?? this.coughs,
       talking: talking ?? this.talking,
       meanNoise: meanNoise ?? this.meanNoise,
+      sunriseAt: sunriseAt ?? this.sunriseAt,
+      sunsetAt: sunsetAt ?? this.sunsetAt,
       reportSeen: reportSeen ?? this.reportSeen,
       updatedAt: updatedAt ?? this.updatedAt,
       deleted: deleted ?? this.deleted,
@@ -1874,6 +1967,12 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     if (meanNoise.present) {
       map['mean_noise'] = Variable<double>(meanNoise.value);
     }
+    if (sunriseAt.present) {
+      map['sunrise_at'] = Variable<DateTime>(sunriseAt.value);
+    }
+    if (sunsetAt.present) {
+      map['sunset_at'] = Variable<DateTime>(sunsetAt.value);
+    }
     if (reportSeen.present) {
       map['report_seen'] = Variable<bool>(reportSeen.value);
     }
@@ -1924,6 +2023,8 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
           ..write('coughs: $coughs, ')
           ..write('talking: $talking, ')
           ..write('meanNoise: $meanNoise, ')
+          ..write('sunriseAt: $sunriseAt, ')
+          ..write('sunsetAt: $sunsetAt, ')
           ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted, ')
@@ -2870,6 +2971,8 @@ typedef $$NightsTableCreateCompanionBuilder = NightsCompanion Function({
   Value<int?> coughs,
   Value<int?> talking,
   Value<double?> meanNoise,
+  Value<DateTime?> sunriseAt,
+  Value<DateTime?> sunsetAt,
   Value<bool> reportSeen,
   required DateTime updatedAt,
   Value<bool> deleted,
@@ -2908,6 +3011,8 @@ typedef $$NightsTableUpdateCompanionBuilder = NightsCompanion Function({
   Value<int?> coughs,
   Value<int?> talking,
   Value<double?> meanNoise,
+  Value<DateTime?> sunriseAt,
+  Value<DateTime?> sunsetAt,
   Value<bool> reportSeen,
   Value<DateTime> updatedAt,
   Value<bool> deleted,
@@ -3081,6 +3186,16 @@ class $$NightsTableFilterComposer
 
   ColumnFilters<double> get meanNoise => $composableBuilder(
     column: $table.meanNoise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get sunriseAt => $composableBuilder(
+    column: $table.sunriseAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get sunsetAt => $composableBuilder(
+    column: $table.sunsetAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3269,6 +3384,16 @@ class $$NightsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get sunriseAt => $composableBuilder(
+    column: $table.sunriseAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get sunsetAt => $composableBuilder(
+    column: $table.sunsetAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get reportSeen => $composableBuilder(
     column: $table.reportSeen,
     builder: (column) => ColumnOrderings(column),
@@ -3422,6 +3547,12 @@ class $$NightsTableAnnotationComposer
   GeneratedColumn<double> get meanNoise =>
       $composableBuilder(column: $table.meanNoise, builder: (column) => column);
 
+  GeneratedColumn<DateTime> get sunriseAt =>
+      $composableBuilder(column: $table.sunriseAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get sunsetAt =>
+      $composableBuilder(column: $table.sunsetAt, builder: (column) => column);
+
   GeneratedColumn<bool> get reportSeen => $composableBuilder(
     column: $table.reportSeen,
     builder: (column) => column,
@@ -3494,6 +3625,8 @@ class $$NightsTableTableManager
                 Value<int?> coughs = const Value.absent(),
                 Value<int?> talking = const Value.absent(),
                 Value<double?> meanNoise = const Value.absent(),
+                Value<DateTime?> sunriseAt = const Value.absent(),
+                Value<DateTime?> sunsetAt = const Value.absent(),
                 Value<bool> reportSeen = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
@@ -3531,6 +3664,8 @@ class $$NightsTableTableManager
                 coughs: coughs,
                 talking: talking,
                 meanNoise: meanNoise,
+                sunriseAt: sunriseAt,
+                sunsetAt: sunsetAt,
                 reportSeen: reportSeen,
                 updatedAt: updatedAt,
                 deleted: deleted,
@@ -3570,6 +3705,8 @@ class $$NightsTableTableManager
                 Value<int?> coughs = const Value.absent(),
                 Value<int?> talking = const Value.absent(),
                 Value<double?> meanNoise = const Value.absent(),
+                Value<DateTime?> sunriseAt = const Value.absent(),
+                Value<DateTime?> sunsetAt = const Value.absent(),
                 Value<bool> reportSeen = const Value.absent(),
                 required DateTime updatedAt,
                 Value<bool> deleted = const Value.absent(),
@@ -3607,6 +3744,8 @@ class $$NightsTableTableManager
                 coughs: coughs,
                 talking: talking,
                 meanNoise: meanNoise,
+                sunriseAt: sunriseAt,
+                sunsetAt: sunsetAt,
                 reportSeen: reportSeen,
                 updatedAt: updatedAt,
                 deleted: deleted,
