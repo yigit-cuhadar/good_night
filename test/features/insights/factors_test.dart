@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:good_night/features/health/domain/day_activity.dart';
 import 'package:good_night/features/insights/domain/factors.dart';
 import 'package:good_night/features/night/domain/night.dart';
+import 'package:good_night/features/night/domain/night_tag.dart';
 
 import 'insights_fixtures.dart';
 
@@ -29,11 +31,29 @@ void main() {
     );
   }
 
+  /// [nights] with the [tags] of their days.
+  List<Night> tagged(List<Night> nights, Map<DateTime, Set<NightTag>> tags) => [
+    for (final n in nights)
+      n.withTags(tags[n.day] ?? const {}, updatedAt: n.updatedAt),
+  ];
+
+  FactorsSummary summary(
+    List<Night> nights, {
+    Map<DateTime, Set<NightTag>> tags = const {},
+    List<DayActivity> activity = const [],
+    Set<NightTag> picked = const {},
+  }) => factorsSummary(
+    tagged(nights, tags),
+    activity: activity,
+    today: today,
+    picked: picked,
+  );
+
   List<FactorResult> results(
     List<Night> nights, {
     Map<DateTime, Set<NightTag>> tags = const {},
     List<DayActivity> activity = const [],
-  }) => factorResults(nights, tags: tags, activity: activity, today: today);
+  }) => summary(nights, tags: tags, activity: activity).ready;
 
   group('thresholds', () {
     test('four nights with a tag are too few, five are enough', () {
@@ -42,7 +62,7 @@ void main() {
       final five = split(5, 5);
       expect(
         results(five.nights, tags: five.tags).single.factor,
-        NightTag.alcohol,
+        const TagFactor(NightTag.alcohol),
       );
     });
 
@@ -102,7 +122,10 @@ void main() {
       for (var i = 0; i < 5; i++) ago(i): {NightTag.caffeineLate, NightTag.nap},
     };
     final r = results(nights, tags: tags);
-    expect(r.map((f) => f.factor), [NightTag.caffeineLate, NightTag.nap]);
+    expect(r.map((f) => f.factor), const [
+      TagFactor(NightTag.caffeineLate),
+      TagFactor(NightTag.nap),
+    ]);
     expect(r.first.nightsWith, 5);
     expect(r.first.nightsWithout, 6);
     expect(r.first.scoreDifference, closeTo(62 - 80, 1e-9));
@@ -177,6 +200,89 @@ void main() {
       expect(r.single.factor, ActivityFactor.activeDay);
       expect(r.single.nightsWith, 5);
       expect(r.single.nightsWithout, 5);
+    });
+  });
+
+  group('order', () {
+    test('ready factors go by the size of their score difference', () {
+      // Nap nights score 70, alcohol nights 60 against 80 without.
+      final nights = [
+        for (var i = 0; i < 5; i++) insightsNight(ago(i), score: 70),
+        for (var i = 5; i < 10; i++) insightsNight(ago(i), score: 60),
+        for (var i = 10; i < 20; i++) insightsNight(ago(i), score: 80),
+      ];
+      final tags = {
+        for (var i = 0; i < 5; i++) ago(i): {NightTag.nap},
+        for (var i = 5; i < 10; i++) ago(i): {NightTag.alcohol},
+      };
+      expect(results(nights, tags: tags).map((r) => r.factor), const [
+        TagFactor(NightTag.alcohol),
+        TagFactor(NightTag.nap),
+      ]);
+    });
+
+    test('the picked tags come first', () {
+      final nights = [
+        for (var i = 0; i < 5; i++) insightsNight(ago(i), score: 70),
+        for (var i = 5; i < 10; i++) insightsNight(ago(i), score: 60),
+        for (var i = 10; i < 20; i++) insightsNight(ago(i), score: 80),
+      ];
+      final tags = {
+        for (var i = 0; i < 5; i++) ago(i): {NightTag.nap},
+        for (var i = 5; i < 10; i++) ago(i): {NightTag.alcohol},
+      };
+      expect(
+        summary(
+          nights,
+          tags: tags,
+          picked: {NightTag.nap},
+        ).ready.map((r) => r.factor),
+        const [TagFactor(NightTag.nap), TagFactor(NightTag.alcohol)],
+      );
+    });
+  });
+
+  group('gathering', () {
+    test('lists the factors with a night, nearest to ready first', () {
+      // 12 nights: stress on 2, alcohol on 4, screen in bed on 11.
+      final nights = [for (var i = 0; i < 12; i++) insightsNight(ago(i))];
+      final tags = {
+        for (var i = 0; i < 12; i++)
+          ago(i): {
+            if (i < 2) NightTag.stress,
+            if (i < 4) NightTag.alcohol,
+            if (i < 11) NightTag.screenInBed,
+          },
+      };
+      final s = summary(nights, tags: tags);
+      expect(s.ready, isEmpty);
+      expect(s.gathering, const [
+        FactorProgress(
+          factor: TagFactor(NightTag.alcohol),
+          nightsWith: 4,
+          nightsWithout: 8,
+        ),
+        FactorProgress(
+          factor: TagFactor(NightTag.stress),
+          nightsWith: 2,
+          nightsWithout: 10,
+        ),
+        FactorProgress(
+          factor: TagFactor(NightTag.screenInBed),
+          nightsWith: 11,
+          nightsWithout: 1,
+        ),
+      ]);
+      expect(s.gathering.last.missing, (withIt: false, nights: 1));
+      expect(s.gatheringTags, NightTag.values);
+    });
+
+    test('a ready tag is not among the gathering tags', () {
+      final s = split(5, 5);
+      final result = summary(s.nights, tags: s.tags);
+      expect(result.gatheringTags, isNot(contains(NightTag.alcohol)));
+      expect(result.gatheringTags, hasLength(NightTag.values.length - 1));
+      expect(result.gathering, isEmpty);
     });
   });
 }

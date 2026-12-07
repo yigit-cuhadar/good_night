@@ -2,9 +2,12 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
 import 'package:forge_sun/sun.dart';
 
+import '../../onboarding/domain/onboarding_repository.dart';
+import '../../profile/domain/profile.dart';
 import '../../sun/domain/sun_usecases.dart';
 import 'night.dart';
 import 'night_repository.dart';
+import 'night_tag.dart';
 import 'scoring_targets_reader.dart';
 import 'sleep_targets_repository.dart';
 import 'sleep_targets.dart';
@@ -103,6 +106,7 @@ abstract class _ManualNightUseCase {
         score: scoreManualNight(times.bed, times.wake, targets.valueOrNull!),
         scoreVersion: SleepConstants.scoreVersion,
         edited: edited,
+        tags: existing?.tags ?? const {},
         updatedAt: _now().toUtc(),
       ).withSun(
         existing != null && existing.day == day
@@ -251,4 +255,46 @@ class WatchMonths {
   final NightRepository _nights;
 
   Stream<List<NightMonth>> call() => _nights.watchMonthsWithNights();
+}
+
+typedef NightTags = ({DateTime day, Set<NightTag> tags});
+
+/// Sets the tags of the night of a day ([Night.day]), as the report's Tags
+/// card corrects them the morning after.
+class SetNightTags implements UseCase<Night, NightTags> {
+  SetNightTags(this._nights, {this._now = DateTime.now});
+
+  final NightRepository _nights;
+  final DateTime Function() _now;
+
+  @override
+  Future<Result<Night>> call(NightTags params) async {
+    final set = await _nights.upsert(
+      params.day,
+      (night, _) => night?.withTags(params.tags, updatedAt: _now().toUtc()),
+    );
+    return switch (set) {
+      Ok(value: final night?) => Ok(night),
+      Ok() => const Err(NotFoundFailure('No night on this day')),
+      Err(:final failure) => Err(failure),
+    };
+  }
+}
+
+/// The tags of the answers to onboarding's "What affects your sleep"
+/// ([tagOf]), which come first wherever tags are listed. Answers that
+/// cannot be read pick none.
+class GetPickedTags implements UseCase<Set<NightTag>, NoParams> {
+  const GetPickedTags(this._onboarding);
+  final OnboardingRepository _onboarding;
+
+  @override
+  Future<Result<Set<NightTag>>> call([
+    NoParams params = const NoParams(),
+  ]) async => Ok({
+    for (final f
+        in (await _onboarding.get()).valueOrNull?.answers.factors ??
+            const <SleepFactor>{})
+      ?tagOf(f),
+  });
 }

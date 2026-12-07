@@ -10,7 +10,9 @@ import 'package:good_night/features/alarm/domain/alarm_settings.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/capture/domain/capture_entities.dart';
 import 'package:good_night/features/health/domain/health_usecases.dart';
+import 'package:good_night/features/health/domain/day_activity.dart';
 import 'package:good_night/features/night/domain/night.dart';
+import 'package:good_night/features/night/domain/night_tag.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/reminder/domain/reminder_usecases.dart';
@@ -71,6 +73,12 @@ class _MockGetNightVitals extends Mock implements GetNightVitals {}
 
 class _MockDeleteNight extends Mock implements DeleteNightAndSounds {}
 
+class _MockGetPickedTags extends Mock implements GetPickedTags {}
+
+class _MockSetNightTags extends Mock implements SetNightTags {}
+
+class _MockReadDayActivity extends Mock implements ReadDayActivity {}
+
 void main() {
   final day = DateTime.utc(2026, 12, 6);
   final night = manualNight(day);
@@ -79,7 +87,12 @@ void main() {
   setUpAll(() {
     registerFallbackValue((day: day, mood: 3, note: null as String?));
     registerFallbackValue(day);
-    registerFallbackValue(const AlarmPlan(wake: 0));
+    registerFallbackValue((
+      alarm: const AlarmPlan(wake: 0),
+      tags: const <NightTag>{},
+    ));
+    registerFallbackValue((day: day, tags: const <NightTag>{}));
+    registerFallbackValue((first: day, last: day));
   });
 
   late _MockGetAlarmSettings getAlarmSettings;
@@ -97,6 +110,7 @@ void main() {
     late _MockNotificationsRefused notificationsRefused;
     late _MockAskNotifications askNotifications;
     late _MockOpenAlarmSettings openSettings;
+    late _MockGetPickedTags pickedTags;
     const plan = AlarmPlan(wake: 7 * 60, window: Duration(minutes: 30));
 
     setUp(() {
@@ -106,6 +120,9 @@ void main() {
       notificationsRefused = _MockNotificationsRefused();
       askNotifications = _MockAskNotifications();
       openSettings = _MockOpenAlarmSettings();
+      pickedTags = _MockGetPickedTags();
+      when(() => pickedTags())
+          .thenAnswer((_) async => const Ok({NightTag.stress}));
       when(() => askNotifications()).thenAnswer((_) async => const Ok(false));
       when(() => openSettings()).thenAnswer((_) async => const Ok(null));
       when(() => getTargets())
@@ -122,7 +139,38 @@ void main() {
       notificationsRefused,
       askNotifications,
       openSettings,
+      pickedTags,
       now: () => evening,
+    );
+
+    blocTest<NightSetupCubit, NightSetupState>(
+      "puts the tags of onboarding's answers first",
+      build: build,
+      act: (cubit) => cubit.loadTagOrder(),
+      expect: () => [
+        NightSetupState(tagOrder: tagOrder({NightTag.stress})),
+      ],
+    );
+
+    blocTest<NightSetupCubit, NightSetupState>(
+      'starts the night with the tags picked',
+      setUp: () =>
+          when(() => startNight(any())).thenAnswer((_) async => const Ok(null)),
+      build: build,
+      act: (cubit) async {
+        await cubit.loadAlarm();
+        cubit
+          ..toggleTag(NightTag.alcohol)
+          ..toggleTag(NightTag.nap)
+          ..toggleTag(NightTag.alcohol);
+        await cubit.start();
+      },
+      verify: (cubit) {
+        expect(cubit.state.tags, {NightTag.nap});
+        final plan =
+            verify(() => startNight(captureAny())).captured.single as NightPlan;
+        expect(plan.tags, {NightTag.nap});
+      },
     );
 
     blocTest<NightSetupCubit, NightSetupState>(
@@ -207,7 +255,8 @@ void main() {
         const NightSetupState(status: NightSetupStatus.starting, alarm: plan),
         const NightSetupState(status: NightSetupStatus.started, alarm: plan),
       ],
-      verify: (_) => verify(() => startNight(plan)).called(1),
+      verify: (_) =>
+          verify(() => startNight((alarm: plan, tags: const {}))).called(1),
     );
 
     group('notifications off', () {
@@ -347,8 +396,10 @@ void main() {
           const NightSetupState(status: NightSetupStatus.starting, alarm: plan),
           const NightSetupState(status: NightSetupStatus.started, alarm: plan),
         ],
-        verify: (_) =>
-            verifyInOrder([() => askNotifications(), () => startNight(plan)]),
+        verify: (_) => verifyInOrder([
+          () => askNotifications(),
+          () => startNight((alarm: plan, tags: const {})),
+        ]),
       );
 
       blocTest<NightSetupCubit, NightSetupState>(
@@ -393,7 +444,7 @@ void main() {
         answer.complete(const Ok(false));
         await first;
         verify(() => askNotifications()).called(1);
-        verify(() => startNight(plan)).called(1);
+        verify(() => startNight((alarm: plan, tags: const {}))).called(1);
         expect(cubit.state.status, NightSetupStatus.started);
         await cubit.close();
       });
@@ -438,7 +489,8 @@ void main() {
             notificationsOff: true,
           ),
         ],
-        verify: (_) => verify(() => startNight(plan)).called(1),
+        verify: (_) =>
+            verify(() => startNight((alarm: plan, tags: const {}))).called(1),
       );
 
       blocTest<NightSetupCubit, NightSetupState>(
@@ -1282,6 +1334,9 @@ void main() {
     late _MockMarkReportSeen markReportSeen;
     late _MockGetNightVitals vitals;
     late _MockDeleteNight deleteNight;
+    late _MockGetPickedTags pickedTags;
+    late _MockSetNightTags setTags;
+    late _MockReadDayActivity activity;
     late StreamController<List<Night>> nights;
 
     setUp(() {
@@ -1295,6 +1350,15 @@ void main() {
       nights = StreamController();
       when(() => watchNights(day)).thenAnswer((_) => nights.stream);
       when(() => markReportSeen(any())).thenAnswer((_) async => const Ok(null));
+      pickedTags = _MockGetPickedTags();
+      setTags = _MockSetNightTags();
+      activity = _MockReadDayActivity();
+      // Unanswered unless a test answers: the order and workouts change
+      // nothing else.
+      when(() => pickedTags())
+          .thenAnswer((_) => Completer<Result<Set<NightTag>>>().future);
+      when(() => activity(any()))
+          .thenAnswer((_) => Completer<Result<List<DayActivity>>>().future);
     });
 
     // Not awaited: a stream nobody listened to never reports it closed.
@@ -1313,7 +1377,92 @@ void main() {
       markReportSeen,
       vitals,
       deleteNight,
+      pickedTags,
+      setTags,
+      activity,
     );
+
+    group('tags', () {
+      setUp(() {
+        when(() => pickedTags())
+            .thenAnswer((_) async => const Ok({NightTag.nap}));
+        when(() => activity(any())).thenAnswer(
+          (_) async => Ok([
+            DayActivity(
+              day: DateTime.utc(2026, 12, 5),
+              steps: 4000,
+              workouts: [
+                for (final hour in [18, 23])
+                  Workout(
+                    start: DateTime.utc(2026, 12, 5, hour, 30),
+                    end: DateTime.utc(2026, 12, 5, hour + 1),
+                  ),
+              ],
+            ),
+          ]),
+        );
+      });
+
+      test('orders the tags and keeps the workouts before the night', () async {
+        final cubit = report()..start();
+        nights.add([night]);
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+        expect(cubit.state.tagOrder.first, NightTag.nap);
+        expect(cubit.state.eveningWorkouts, [
+          DateTime.utc(2026, 12, 5, 18, 30).toLocal(),
+        ]);
+        verify(
+          () => activity((
+            first: DateTime.utc(2026, 12, 5),
+            last: DateTime.utc(2026, 12, 5),
+          )),
+        ).called(1);
+        await cubit.close();
+      });
+
+      test('saves the tags of a kept night', () async {
+        when(() => setTags(any())).thenAnswer((_) async => Ok(night));
+        final cubit = report()..start();
+        nights.add([night]);
+        await Future<void>.delayed(Duration.zero);
+        await cubit.setTags({NightTag.alcohol});
+        final saved =
+            verify(() => setTags(captureAny())).captured.single as NightTags;
+        expect(saved.day, day);
+        expect(saved.tags, {NightTag.alcohol});
+        expect(cubit.state.failedTagSaves, 0);
+        await cubit.close();
+      });
+
+      test('counts a save that failed', () async {
+        when(() => setTags(any()))
+            .thenAnswer((_) async => const Err(UnknownFailure('disk')));
+        final cubit = report()..start();
+        nights.add([night]);
+        await Future<void>.delayed(Duration.zero);
+        await cubit.setTags({NightTag.alcohol});
+        expect(cubit.state.failedTagSaves, 1);
+        await cubit.close();
+      });
+
+      test('does not save the tags of a night not kept', () async {
+        final cubit = NightReportCubit(
+          day,
+          EndedNight(night, saved: false),
+          watchNights,
+          markReportSeen,
+          vitals,
+          deleteNight,
+          pickedTags,
+          setTags,
+          activity,
+        )..start();
+        await cubit.setTags({NightTag.alcohol});
+        verifyNever(() => setTags(any()));
+        await cubit.close();
+      });
+    });
 
     blocTest<NightReportCubit, NightReportState>(
       'a manual night does not replay',
@@ -1383,6 +1532,9 @@ void main() {
         markReportSeen,
         vitals,
         deleteNight,
+        pickedTags,
+        setTags,
+        activity,
       ),
       act: (cubit) => cubit.start(),
       expect: () => [
@@ -1573,6 +1725,9 @@ void main() {
           markReportSeen,
           vitals,
           deleteNight,
+          pickedTags,
+          setTags,
+          activity,
         ),
         act: (cubit) async {
           cubit.start();

@@ -162,6 +162,28 @@ void main() {
         findsNothing,
       );
     });
+
+    testWidgets('a picked tag and a status chip with an icon are not '
+        'tappable', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const Column(
+            children: [
+              GnChip.picked('Alcohol'),
+              GnChip.status('Workout 18:30', icon: GnIcons.heart),
+            ],
+          ),
+        ),
+      );
+      expect(find.byType(GnIcon), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.byType(GnChip),
+          matching: find.byType(GestureDetector),
+        ),
+        findsNothing,
+      );
+    });
   });
 
   testWidgets('a wide tag fills its width and reports taps', (tester) async {
