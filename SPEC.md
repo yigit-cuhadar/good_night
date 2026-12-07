@@ -337,14 +337,12 @@ writing to the health store, older OS versions.
   policy link (inert until its address, Waits on the owner).
 - Feature 14's slice 6, the Health step and Your sleep so far from
   Health (the averages card, its wheel sheets, the last 14 nights, the
-  no-history banner over the wheels), is built and unit-tested. Left: a
-  simulator check with sleep samples in HealthKit. The iOS 27
-  simulator's Health app stays black and the app must not gain a seeding
-  path or HealthKit write access, so the samples need a way in from
-  outside the app (a question for the owner: a small seeder app of its
-  own on the simulator, or the check on the iPhone only); without them,
-  the no-history path (Allow, iOS's ask, the banner and the wheels).
-  Then the owner's iPhone with Apple Watch nights: the card's averages
+  no-history banner over the wheels), is built and unit-tested. Left: the
+  simulator check of the no-history path only (Allow, iOS's ask, the
+  banner and the wheels); the iOS 27 simulator's Health app stays black
+  and the app gets no seeding path or HealthKit write access, so the
+  from-Health card is checked only on the owner's iPhone with Apple
+  Watch nights: the card's averages
   and source, the bars, editing a time, Watch left out, and the targets
   in Settings' Sleep section. On Android the step connects Health
   Connect the same way; with Health Connect missing or refused it moves
