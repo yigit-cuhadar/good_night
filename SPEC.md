@@ -83,7 +83,7 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
 - **Branches**: none open; no design PR is open in the app. The forge
-  packages are pinned at v0.97.0 (`9f08321`).
+  packages are pinned at v0.98.0 (`a27bace`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -342,11 +342,10 @@ writing to the health store, older OS versions.
   for a wearable user (Tracked night; it needs the phone-measurement
   setting of onboarding).
 - A night's time axis (`gnNightAxis`) drops the middle label when its
-  nearest 10 minutes fall outside the night (fix/short-night-axis,
-  unit-tested). Left: on the simulator, a one-minute partial night shows
-  only its start and end under the morning replay, the report's Sounds
-  card and its Stages chart, and a full night's three labels are as
-  before.
+  nearest 10 minutes fall outside the night (#57): checked on the
+  simulator (2026-12-07), a one-minute night's replay and Sounds card
+  read only 21:32 · 21:33. The Stages chart has no short night on
+  screen, so its case stays unit-tested.
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
 - Feature 14's slice 5, the questions and consent (What brings you
@@ -435,10 +434,12 @@ writing to the health store, older OS versions.
   before the ask the sky drew the time zone's year and "Dec · 9 h
   20 min" with no clock times; Allow location brought iOS's prompt and,
   allowed, moved on to Building your plan; a relaunch resumed there and
-  Back skipped the step to the nudge. Left for a later check: refused
-  (reset the simulator's location permission first), the "From your
-  time zone" chip under the sky, the note naming the time zone's city,
-  and Continue moving on with Settings still on the estimate.
+  Back skipped the step to the nudge. Refused, checked on the simulator
+  (2026-12-07): a relaunch onto the location step opened on the "From
+  your time zone" chip, its note and Continue, and onto the listening
+  step on "Puff can't hear your room"; undetermined, both showed their
+  ask and iOS's prompt. Left for a later check: Continue moving on with
+  Settings still on the estimate.
 - Feature 14's slice 8, Smart wake (Feature notes › Onboarding), is
   checked on the simulator (2026-12-07): the SleepWave scene (with its
   Widgetbook case), the window panel, Set alarm, and Off picked in it
@@ -527,8 +528,12 @@ writing to the health store, older OS versions.
   which wait for the owner's iPhone: `forge_haptics`' list (its library
   notes), the wheel and mood slider ticks with the switch on and off,
   then an Android phone with touch feedback off.
-- Exclude the drift database file from iCloud backup and test it
-  (Decisions, the cloud entry).
+- The drift database file's iCloud backup exclusion (Decisions, the
+  cloud entry; Feature notes › Night store) is merged, through
+  forge_device's `BackupExclusion` (v0.98.0). Left: its simulator
+  check: after a launch, and again after a relaunch, `xattr -l` on
+  `Library/Application Support/good_night.sqlite` in the app's data
+  container shows `com.apple.metadata:com_apple_backup_excludeItem`.
 - Android's backup exclusion (`data_extraction_rules.xml`, Decisions,
   the cloud entry) is merged. Left: on the emulator, an `adb shell bmgr`
   backup run (or the merged manifest and the rules it names) shows
@@ -893,6 +898,10 @@ become test fixtures.
 - A Journal month's averages are its nights' mean score and mean time
   asleep, rounded; nights without a score are left out of the score's.
   A tracked night's row opens its report.
+- The database file (`good_night.sqlite`) is created if new and flagged
+  out of iOS backup on every open, as a restore can clear the flag,
+  through forge_device's `BackupExclusion`: a few lines of platform
+  channel in a package every app has, rather than a third-party plugin.
 
 ### Tracked night
 
@@ -1253,7 +1262,10 @@ become test fixtures.
   a zone without a city leaves the city and the times out of the note.
   With location allowed already when onboarding loads, the step is
   skipped, as R5 B skips the nudge (the owner's call); an unreadable
-  access shows it.
+  access shows it. Already refused (or location services off) when the
+  step opens, on a resumed onboarding or after Back, it opens on the
+  refusal's note and Continue, as Allow location would only open the
+  settings.
 - The morning line shows from waking until noon. In polar day or night
   the line is hidden and the scenes fall back to the user's own times.
 - Approximate location only: on iOS reduced accuracy
@@ -1761,7 +1773,9 @@ manifest.
   background and opens again on return; refused, a return with the
   microphone allowed in Settings listens at once. Allow microphone goes
   through `AllowMicrophone`, so once the system no longer asks it opens
-  the app's settings. A failure other than a refusal (`alreadyRunning`,
+  the app's settings; the step therefore opens on the refusal when the
+  system no longer asks (`MicrophoneBlocked`: on Android not after a
+  first refusal), on a resumed onboarding or after Back. A failure other than a refusal (`alreadyRunning`,
   `audioUnavailable`, a failed ask) keeps the ask with an error
   snackbar (Try again) and a Continue under it; the studio draws no
   such state. On Android the ask is `forge_night_capture`'s

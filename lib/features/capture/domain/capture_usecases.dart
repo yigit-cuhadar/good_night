@@ -38,6 +38,22 @@ class MicrophoneRefused implements UseCase<bool, NoParams> {
   }
 }
 
+/// The microphone is not allowed and the system will not prompt for it
+/// again, so [AllowMicrophone] would open its settings. Unlike
+/// [MicrophoneRefused], Android's first refusal still prompts.
+class MicrophoneBlocked implements UseCase<bool, NoParams> {
+  const MicrophoneBlocked(this._repository);
+  final NightCaptureRepository _repository;
+
+  @override
+  Future<Result<bool>> call([NoParams params = const NoParams()]) async {
+    final granted = await _repository.microphoneGranted();
+    if (granted case Err(:final failure)) return Err(failure);
+    if (granted.valueOrNull!) return const Ok(false);
+    return (await _repository.microphoneAskable()).map((askable) => !askable);
+  }
+}
+
 /// Asks for the microphone while the system still prompts, else opens
 /// the app's page in the system settings; whether it is allowed now.
 class AllowMicrophone implements UseCase<bool, NoParams> {

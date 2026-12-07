@@ -50,6 +50,53 @@ void main() {
   );
 
   blocTest<LocationStepCubit, LocationStepState>(
+    'already refused on entry: opens on the refusal, without asking',
+    build: build,
+    act: (cubit) {
+      when(() => locate()).thenAnswer((_) async => const Ok(_refused));
+      return cubit.load();
+    },
+    expect: () => [
+      const LocationStepState(
+        sky: _refused,
+        answer: LocationAnswer.refused,
+        city: 'Lisbon',
+      ),
+    ],
+    verify: (_) => verifyNever(() => allow()),
+  );
+
+  blocTest<LocationStepCubit, LocationStepState>(
+    'location services off on entry: opens on the refusal',
+    build: build,
+    act: (cubit) {
+      when(() => locate()).thenAnswer(
+        (_) async => const Ok(Sky(access: LocationAccess.off, place: lisbon)),
+      );
+      return cubit.load();
+    },
+    expect: () => [
+      const LocationStepState(
+        sky: Sky(access: LocationAccess.off, place: lisbon),
+        answer: LocationAnswer.refused,
+        city: 'Lisbon',
+      ),
+    ],
+    verify: (_) => verifyNever(() => allow()),
+  );
+
+  blocTest<LocationStepCubit, LocationStepState>(
+    'an unreadable access on entry keeps the ask',
+    build: build,
+    act: (cubit) {
+      when(() => locate())
+          .thenAnswer((_) async => const Ok(Sky(place: lisbon)));
+      return cubit.load();
+    },
+    expect: () => [const LocationStepState(sky: Sky(place: lisbon))],
+  );
+
+  blocTest<LocationStepCubit, LocationStepState>(
     'allowed: the sky is the fix and no city is read',
     build: build,
     seed: () => const LocationStepState(sky: _askable),
