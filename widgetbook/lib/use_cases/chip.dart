@@ -12,6 +12,7 @@ Widget _wrap(List<Widget> chips) => Padding(
 Widget statusChips(BuildContext context) => _wrap([
   const GnChip.status('Last night 82'),
   const GnChip.status('Estimated'),
+  const GnChip.status('Apple Health · Apple Watch', icon: GnIcons.heart),
 ]);
 
 @widgetbook.UseCase(name: 'Tags, off and on', type: GnChip)

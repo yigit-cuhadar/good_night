@@ -1,11 +1,13 @@
 import 'package:forge_core/forge_core.dart';
 import 'package:get_it/get_it.dart';
 
+import '../music_bed/presentation/music_bed_cubit.dart';
 import 'data/drift_onboarding_repository.dart';
-import 'data/silent_onboarding_moments.dart';
+import 'data/haptic_onboarding_moments.dart';
 import 'domain/onboarding_moments.dart';
 import 'domain/onboarding_repository.dart';
 import 'domain/onboarding_usecases.dart';
+import 'presentation/listening_step_cubit.dart';
 import 'presentation/location_step_cubit.dart';
 import 'presentation/onboarding_cubit.dart';
 import 'presentation/onboarding_gate.dart';
@@ -16,7 +18,8 @@ import 'presentation/smart_wake_cubit.dart';
 /// router's gate and the flow's cubit. Needs `NightModule` (the database
 /// and the targets), `AlarmModule` (the window), `ReminderModule`
 /// (notification access), `AppSunModule` (location), `ProfileModule`
-/// (consent and the profile) and forge_auth's `AuthModule`.
+/// (consent and the profile), `HealthImportModule` (Health's step),
+/// `AppHapticsModule` (the moments' haptics) and forge_auth's `AuthModule`.
 class OnboardingModule implements FeatureModule {
   const OnboardingModule();
 
@@ -27,7 +30,7 @@ class OnboardingModule implements FeatureModule {
         () => DriftOnboardingRepository(sl()),
       )
       ..registerLazySingleton<OnboardingMoments>(
-        () => const SilentOnboardingMoments(),
+        () => HapticOnboardingMoments(sl()),
       )
       ..registerFactory(() => GetOnboarding(sl()))
       ..registerFactory(() => WatchOnboarding(sl()))
@@ -49,12 +52,17 @@ class OnboardingModule implements FeatureModule {
           sl(),
           sl(),
           sl(),
+          sl(),
+          sl(),
         ),
       )
       ..registerFactory(() => PaywallPlaceholderCubit(sl()))
       ..registerFactory(() => LocationStepCubit(sl(), sl(), sl()))
       ..registerFactory(
         () => SmartWakeCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+      )
+      ..registerFactoryParam<ListeningStepCubit, MusicBedCubit?, void>(
+        (bed, _) => ListeningStepCubit(sl(), sl(), sl(), sl(), sl(), bed: bed),
       );
   }
 }

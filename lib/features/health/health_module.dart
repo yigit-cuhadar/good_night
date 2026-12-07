@@ -32,6 +32,7 @@ class HealthImportModule implements FeatureModule {
       ..registerFactory(() => WatchHealthImports(sl()))
       ..registerFactory(() => GetHealthStatus(sl(), sl(), sl()))
       ..registerFactory(() => ConnectHealth(sl(), sl(), sl(), sl()))
+      ..registerFactory(() => GetHealthAverages(sl()))
       ..registerFactory(() => OpenHealthApp(sl()))
       ..registerFactory(() => GetNightVitals(sl()))
       ..registerFactory(() => ReadDayActivity(sl(), sl(), sl(), sl()))

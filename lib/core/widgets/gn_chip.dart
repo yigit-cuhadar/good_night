@@ -4,11 +4,11 @@ import '../design/design.dart';
 import 'gn_tappable.dart';
 
 /// A small pill. [GnChip.status] is amber-soft and not tappable, with an
-/// optional [icon] before its label; [GnChip.tag] is outlined while off and
-/// amber while on; [GnChip.picked] is a tag shown on and not tappable;
-/// [GnChip.add] is the outlined one with a plus. A [wide] tag fills its
-/// width with the label centred, as the alarm's window chips do in a row of
-/// equal chips.
+/// optional [icon] before its label (a source, a workout's heart);
+/// [GnChip.tag] is outlined while off and amber while on; [GnChip.picked] is
+/// a tag shown on and not tappable; [GnChip.add] is the outlined one with a
+/// plus. A [wide] tag fills its width with the label
+/// centred, as the alarm's window chips do in a row of equal chips.
 class GnChip extends StatelessWidget {
   const GnChip.status(this.label, {super.key, this.icon})
     : selected = false,
@@ -34,15 +34,15 @@ class GnChip extends StatelessWidget {
 
   const GnChip.add(this.label, {super.key, required this.onTap})
     : selected = false,
+      icon = GnIcons.add,
       wide = false,
-      icon = null,
       _kind = _Kind.add;
 
   final String label;
+  final GnIconData? icon;
   final bool selected;
   final VoidCallback? onTap;
   final bool wide;
-  final GnIconData? icon;
   final _Kind _kind;
 
   @override
@@ -71,9 +71,13 @@ class GnChip extends StatelessWidget {
           mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (_kind == _Kind.add ? GnIcons.add : icon case final icon?) ...[
-              GnIcon(icon, size: 14, color: foreground),
-              const SizedBox(width: GnSpace.xs),
+            if (icon case final icon?) ...[
+              GnIcon(
+                icon,
+                size: _kind == _Kind.add ? 14 : 13,
+                color: foreground,
+              ),
+              SizedBox(width: _kind == _Kind.add ? GnSpace.xs : 5),
             ],
             Text(
               label,

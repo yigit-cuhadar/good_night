@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:forge_core/forge_core.dart';
 
 /// The overnight session as the device reports it.
@@ -125,3 +127,13 @@ final class CaptureFailure extends Failure {
 
   final CaptureFailureReason reason;
 }
+
+/// Added to the microphone's level in dBFS to show the room's level as dB
+/// ([roomDb]). An estimate, not a calibrated sound pressure level: with it
+/// the nights' default noise floor, -60 dBFS, reads as a quiet bedroom's
+/// 34 dB, and speech nearby as about 60.
+const roomDbOffset = 94.0;
+
+/// The room's approximate level in dB for a microphone level of [dbfs];
+/// never below 0.
+double roomDb(double dbfs) => math.max(0, dbfs + roomDbOffset);

@@ -86,6 +86,11 @@ abstract final class GnIcons {
     '<path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0zM12 17v4"/>',
   );
 
+  /// The music button's speaker.
+  static const music = GnIconData(
+    '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  );
+
   /// Snoring, on a replay's sound chip.
   static const snoring = GnIconData('<path d="M5 6h5l-5 6h5M13 12h4l-4 5h4"/>');
 
@@ -115,6 +120,7 @@ abstract final class GnIcons {
   static const phone = GnIconData(
     '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
   );
+  static const edit = GnIconData('<path d="M4 20h4L19 9l-4-4L4 16z"/>');
   static const watch = GnIconData(
     '<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6l.5-3h5l.5 3M9 18l.5 3h5l.5-3"/>',
   );

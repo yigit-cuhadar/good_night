@@ -24,25 +24,40 @@ typedef GnNightSpan = ({int bed, int wake});
 /// the left. The scale runs 22:00 → 08:00 and stretches to the earliest bed
 /// and the latest wake. When it first appears the bars grow from their bed
 /// time down to their wake time, one after the other.
+/// [GnNightsChart.history] is the bars and the hours alone, as onboarding's
+/// Your sleep so far shows Health's last nights.
 class GnNightsChart extends StatefulWidget {
   /// [nights] has one entry per day of [days], null for a day without a
   /// night; [bedTarget] and [wakeTarget] are minutes after midnight.
   const GnNightsChart({
     super.key,
-    required this.days,
+    required List<DateTime> this.days,
     required this.nights,
-    required this.bedTarget,
-    required this.wakeTarget,
+    required int this.bedTarget,
+    required int this.wakeTarget,
     required this.semanticLabel,
   });
 
-  final List<DateTime> days;
+  /// [nights], one a day, null for a day without one; no targets, grid or
+  /// days.
+  const GnNightsChart.history({
+    super.key,
+    required this.nights,
+    required this.semanticLabel,
+  }) : days = null,
+       bedTarget = null,
+       wakeTarget = null;
+
+  final List<DateTime>? days;
   final List<GnNightSpan?> nights;
-  final int bedTarget;
-  final int wakeTarget;
+  final int? bedTarget;
+  final int? wakeTarget;
   final String semanticLabel;
 
   static const height = 132.0;
+
+  /// The history's height: the plot without the days under it.
+  static const historyHeight = 100.0;
 
   /// Each bar's growth, and the delay between one bar and the next.
   static const grow = Duration(milliseconds: 1080);
@@ -68,7 +83,8 @@ class _GnNightsChartState extends State<GnNightsChart>
 
   @override
   Widget build(BuildContext context) {
-    assert(widget.nights.length == widget.days.length);
+    final days = widget.days;
+    assert(days == null || widget.nights.length == days.length);
     final colors = context.gn;
     final use24h = gnUse24h(context);
     String clock(int minute) => gnFormatTime(
@@ -79,17 +95,21 @@ class _GnNightsChartState extends State<GnNightsChart>
       label: widget.semanticLabel,
       excludeSemantics: true,
       child: SizedBox(
-        height: GnNightsChart.height,
+        height: days == null
+            ? GnNightsChart.historyHeight
+            : GnNightsChart.height,
         width: double.infinity,
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, _) => CustomPaint(
             painter: _NightsChartPainter(
               colors: colors,
-              labels: GnChartPaint.dayLabels(widget.days),
+              labels: days == null ? null : GnChartPaint.dayLabels(days),
               nights: widget.nights,
-              bedTarget: widget.bedTarget,
-              wakeTarget: widget.wakeTarget,
+              targets: switch ((widget.bedTarget, widget.wakeTarget)) {
+                (final bed?, final wake?) => (bed: bed, wake: wake),
+                _ => null,
+              },
               clock: clock,
               elapsed: _controller.duration! * _controller.value,
             ),
@@ -105,17 +125,17 @@ class _NightsChartPainter extends CustomPainter {
     required this.colors,
     required this.labels,
     required this.nights,
-    required this.bedTarget,
-    required this.wakeTarget,
+    required this.targets,
     required this.clock,
     required this.elapsed,
   });
 
   final GnColors colors;
-  final List<String?> labels;
+
+  /// Null in the history, which has no days, grid or [targets].
+  final List<String?>? labels;
   final List<GnNightSpan?> nights;
-  final int bedTarget;
-  final int wakeTarget;
+  final GnNightSpan? targets;
   final String Function(int minute) clock;
   final Duration elapsed;
 
@@ -129,16 +149,17 @@ class _NightsChartPainter extends CustomPainter {
     final spans = [
       for (final n in nights) n == null ? null : gnNightOffsets(n),
     ];
-    final targets = gnNightOffsets((bed: bedTarget, wake: wakeTarget));
+    final targets = this.targets;
+    final target = targets == null ? null : gnNightOffsets(targets);
     final start = [
       10 * 60,
       for (final n in spans.nonNulls) n.bed ~/ 60 * 60,
-      targets.bed,
+      ?target?.bed,
     ].reduce(math.min);
     final end = [
       20 * 60,
       for (final n in spans.nonNulls) (n.wake + 59) ~/ 60 * 60,
-      targets.wake,
+      ?target?.wake,
     ].reduce(math.max);
     // [offset] in minutes after noon.
     double y(int offset) => (offset - start) / (end - start) * _plot;
@@ -149,47 +170,56 @@ class _NightsChartPainter extends CustomPainter {
         if (at >= start) at,
     ];
     final left = GnChartPaint.gutter(hours.map(clockAt), gap: _labelGap);
-    final plotRight =
-        size.width -
-        GnChartPaint.gutter([
-          clock(bedTarget),
-          clock(wakeTarget),
-        ], gap: _labelGap);
+    final plotRight = targets == null
+        ? size.width
+        : size.width -
+              GnChartPaint.gutter([
+                clock(targets.bed),
+                clock(targets.wake),
+              ], gap: _labelGap);
 
     final grid = Paint()
       ..color = colors.line
       ..strokeWidth = 1;
     for (final at in hours) {
-      GnChartPaint.dashed(
-        canvas,
-        y(at),
-        left,
-        plotRight,
-        grid,
-        dash: 2,
-        gap: 4,
-      );
+      if (labels != null) {
+        GnChartPaint.dashed(
+          canvas,
+          y(at),
+          left,
+          plotRight,
+          grid,
+          dash: 2,
+          gap: 4,
+        );
+      }
       GnChartPaint.label(canvas, clockAt(at), 0, y(at), colors.inkSubtle);
     }
-    final target = Paint()
-      ..color = colors.accent
-      ..strokeWidth = 1.5;
-    for (final at in [targets.bed, targets.wake]) {
-      GnChartPaint.dashed(canvas, y(at), left, plotRight + 2, target);
-      GnChartPaint.label(
-        canvas,
-        clockAt(at),
-        size.width,
-        y(at),
-        colors.accent,
-        align: TextAlign.right,
-        strong: true,
-      );
+    if (target != null) {
+      final line = Paint()
+        ..color = colors.accent
+        ..strokeWidth = 1.5;
+      for (final at in [target.bed, target.wake]) {
+        GnChartPaint.dashed(canvas, y(at), left, plotRight + 2, line);
+        GnChartPaint.label(
+          canvas,
+          clockAt(at),
+          size.width,
+          y(at),
+          colors.accent,
+          align: TextAlign.right,
+          strong: true,
+        );
+      }
     }
 
     final week = nights.length <= 7;
     final slot = (plotRight - left) / nights.length;
-    final barWidth = week ? 16.0 : 6.0;
+    final barWidth = week
+        ? 16.0
+        : nights.length <= 14
+        ? 11.0
+        : 6.0;
     for (final (i, night) in spans.indexed) {
       final x = left + i * slot + (slot - barWidth) / 2;
       if (night != null) {
@@ -208,7 +238,7 @@ class _NightsChartPainter extends CustomPainter {
           Paint()..color = colors.stageLight.withValues(alpha: .85 * t),
         );
       }
-      if (labels[i] case final label?) {
+      if (labels?[i] case final label?) {
         final (lx, align) = week
             ? (x + barWidth / 2, TextAlign.center)
             : i == 0
@@ -232,7 +262,6 @@ class _NightsChartPainter extends CustomPainter {
       old.colors != colors ||
       !listEquals(old.labels, labels) ||
       !listEquals(old.nights, nights) ||
-      old.bedTarget != bedTarget ||
-      old.wakeTarget != wakeTarget ||
+      old.targets != targets ||
       old.clock(0) != clock(0);
 }

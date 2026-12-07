@@ -100,6 +100,22 @@ Widget nightsChartWeek(BuildContext context) => frame(
   ),
 );
 
+@widgetbook.UseCase(name: 'History · onboarding', type: GnNightsChart)
+Widget nightsChartHistory(BuildContext context) => frame(
+  GnNightsChart.history(
+    nights: [
+      for (var i = 0; i < 14; i++)
+        i == 9
+            ? null
+            : (
+                bed: 22 * 60 + 50 + (i * 7) % 25,
+                wake: 6 * 60 + 45 + (i * 11) % 30,
+              ),
+    ],
+    semanticLabel: 'Bed and wake times of the last 14 nights',
+  ),
+);
+
 @widgetbook.UseCase(name: 'Shares · Insights', type: GnStageShares)
 Widget stageShares(BuildContext context) => frame(
   const GnStageShares(
