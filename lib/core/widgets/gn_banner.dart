@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
 import 'gn_button.dart';
+import 'gn_tappable.dart';
 
 /// A notice inside a page. The default form is amber-soft with an icon, a
 /// title, a line and an optional small primary action, for something the
 /// user must fix or do. [GnBanner.info] is a plain surface with one line;
-/// its [iconColor] marks a good state (the success colour).
+/// its [iconColor] marks a good state (the success colour), and a [link]
+/// after its line, in ink then, opens where the line points.
 class GnBanner extends StatelessWidget {
   const GnBanner({
     super.key,
@@ -16,6 +18,8 @@ class GnBanner extends StatelessWidget {
     this.actionLabel,
     this.onAction,
   }) : iconColor = null,
+       link = null,
+       onLink = null,
        _info = false;
 
   const GnBanner.info({
@@ -23,7 +27,10 @@ class GnBanner extends StatelessWidget {
     required this.message,
     this.icon = GnIcons.info,
     this.iconColor,
-  }) : title = null,
+    this.link,
+    this.onLink,
+  }) : assert((link == null) == (onLink == null), 'A link needs both.'),
+       title = null,
        actionLabel = null,
        onAction = null,
        _info = true;
@@ -34,6 +41,8 @@ class GnBanner extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final Color? iconColor;
+  final String? link;
+  final VoidCallback? onLink;
   final bool _info;
 
   @override
@@ -68,7 +77,29 @@ class GnBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                   ],
-                  Text(message, style: _text(foreground)),
+                  if (link case final link?)
+                    GnTappable(
+                      onTap: onLink,
+                      semanticLabel: '$message $link',
+                      child: Text.rich(
+                        TextSpan(
+                          text: '$message ',
+                          children: [
+                            TextSpan(
+                              text: link,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                decoration: TextDecoration.underline,
+                                decorationColor: c.accent,
+                              ),
+                            ),
+                          ],
+                        ),
+                        style: _text(c.ink),
+                      ),
+                    )
+                  else
+                    Text(message, style: _text(foreground)),
                   if (actionLabel != null) ...[
                     const SizedBox(height: 6),
                     GnButton(

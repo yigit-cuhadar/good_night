@@ -1,0 +1,86 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:forge_auth/forge_auth.dart';
+import 'package:forge_core/forge_core.dart';
+import 'package:get_it/get_it.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../capture/capture_module.dart';
+import 'data/audio_clip_player.dart';
+import 'data/drift_sound_event_repository.dart';
+import 'data/drift_sound_settings_repository.dart';
+import 'data/firebase_clip_backup_repository.dart';
+import 'domain/sound_repositories.dart';
+import 'domain/sound_usecases.dart';
+import 'presentation/sound_settings_cubit.dart';
+
+/// Registers the night's sounds: their events in the database (after
+/// `NightModule`), clips in capture's folder, the clip backup and the clip
+/// player. On iOS, once there is a user, settles the clips a past launch
+/// left ([SettleClips]).
+class SoundsModule implements FeatureModule {
+  const SoundsModule();
+
+  // Offline, give up soon; the next launch or change tries again.
+  static const _retryTime = Duration(seconds: 30);
+
+  @override
+  void register(GetIt sl) {
+    sl
+      ..registerLazySingleton<SoundEventRepository>(
+        () => DriftSoundEventRepository(sl(), folder: CaptureModule.folder),
+      )
+      ..registerLazySingleton<SoundSettingsRepository>(
+        () => DriftSoundSettingsRepository(sl()),
+      )
+      ..registerLazySingleton<ClipBackupRepository>(
+        () => FirebaseClipBackupRepository(
+          FirebaseFirestore.instance,
+          StorageClipFiles(
+            FirebaseStorage.instance
+              ..setMaxUploadRetryTime(_retryTime)
+              ..setMaxOperationRetryTime(_retryTime),
+          ),
+          uid: () => sl<GetCurrentUser>()()?.id,
+        ),
+      )
+      ..registerLazySingleton<ClipPlayerRepository>(
+        () => AudioClipPlayer(
+          SoloudClipEngine(
+            cache: () async => (await getTemporaryDirectory()).path,
+          ),
+          sl(),
+        ),
+        dispose: (player) => (player as AudioClipPlayer).dispose(),
+      )
+      // One, so its runs never overlap.
+      ..registerLazySingleton(() => BackUpClips(sl(), sl()))
+      ..registerFactory(() => KeepNightSounds(sl(), sl(), sl()))
+      ..registerFactory(() => DropNightClips(sl()))
+      ..registerFactory(() => DeleteNightAndSounds(sl(), sl(), sl()))
+      ..registerFactory(() => SettleClips(sl(), sl()))
+      ..registerFactory(() => WatchNightSounds(sl()))
+      ..registerFactory(() => DeleteClip(sl()))
+      ..registerFactory(() => UndoDeleteClip(sl()))
+      ..registerFactory(() => FinishDeleteClip(sl(), sl()))
+      ..registerFactory(() => LoadClip(sl(), sl()))
+      ..registerFactory(() => PlayClip(sl()))
+      ..registerFactory(() => PauseClip(sl()))
+      ..registerFactory(() => ResumeClip(sl()))
+      ..registerFactory(() => StopClip(sl()))
+      ..registerFactory(() => WatchClipPlayback(sl()))
+      ..registerFactory(() => GetSoundSettings(sl()))
+      ..registerFactory(() => SaveSoundSettings(sl()))
+      ..registerFactory(() => SoundSettingsCubit(sl(), sl()));
+    // Clips come from capture, iOS only until feature 18.
+    if (Platform.isIOS) unawaited(_settle(sl));
+  }
+
+  static Future<void> _settle(GetIt sl) async {
+    await sl<WatchAuthUser>()().firstWhere((user) => user != null);
+    await sl<SettleClips>()();
+  }
+}

@@ -38,6 +38,27 @@ class WakeAlarm extends Equatable {
   List<Object?> get props => [at, window, rangAt, snoozes];
 }
 
+/// What a phone night heard, kept in its summary so a night restored
+/// without its events still has it: minutes of snoring, coughs, stretches
+/// of talking, and the mean of its epochs' sound levels in dBFS (null
+/// without epochs).
+class SoundSummary extends Equatable {
+  const SoundSummary({
+    required this.snoringMinutes,
+    required this.coughs,
+    required this.talking,
+    this.meanNoise,
+  });
+
+  final int snoringMinutes;
+  final int coughs;
+  final int talking;
+  final double? meanNoise;
+
+  @override
+  List<Object?> get props => [snoringMinutes, coughs, talking, meanNoise];
+}
+
 /// A month that holds at least one night.
 typedef NightMonth = ({int year, int month});
 
@@ -66,6 +87,7 @@ class Night extends Equatable {
     this.interrupted = false,
     this.lowSignal = false,
     this.alarm,
+    this.sounds,
     this.mood,
     this.note,
     this.reportSeen = false,
@@ -108,6 +130,10 @@ class Night extends Equatable {
 
   /// The alarm set for a tracked night; null without one.
   final WakeAlarm? alarm;
+
+  /// What a phone night heard; null for a night the phone did not listen
+  /// to.
+  final SoundSummary? sounds;
 
   /// The morning check-in: how the night felt, 1 (awful) to 5 (great), and
   /// a note; null until checked in.
@@ -182,6 +208,7 @@ class Night extends Equatable {
     interrupted: interrupted,
     lowSignal: lowSignal,
     alarm: alarm == null ? this.alarm : alarm(),
+    sounds: sounds,
     mood: mood,
     note: note,
     reportSeen: reportSeen,
@@ -211,6 +238,7 @@ class Night extends Equatable {
     interrupted,
     lowSignal,
     alarm,
+    sounds,
     mood,
     note,
     reportSeen,

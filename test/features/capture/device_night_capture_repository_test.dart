@@ -68,10 +68,120 @@ void main() {
     });
   });
 
-  test('muting sounds reaches the plugin', () async {
+  test('sound cutting stays muted while any holder holds it', () async {
     when(() => capture.setSoundsMuted(any())).thenAnswer((_) async {});
-    expect((await repository.setSoundsMuted(true)).isOk, isTrue);
+    const alarm = #alarm;
+    const clip = #clip;
+    await repository.setSoundsMuted(alarm, true);
+    await repository.setSoundsMuted(clip, true);
+    // The clip ends while the alarm still rings: still muted.
+    await repository.setSoundsMuted(clip, false);
     verify(() => capture.setSoundsMuted(true)).called(1);
+    verifyNever(() => capture.setSoundsMuted(false));
+    await repository.setSoundsMuted(alarm, false);
+    verify(() => capture.setSoundsMuted(false)).called(1);
+    // A release without a hold changes nothing.
+    await repository.setSoundsMuted(clip, false);
+    verifyNoMoreInteractions(capture);
+  });
+
+  test('a mute or unmute that fails is tried again on the next call', () async {
+    const alarm = #alarm;
+    when(() => capture.setSoundsMuted(any())).thenThrow(StateError('busy'));
+    expect((await repository.setSoundsMuted(alarm, true)).isOk, isFalse);
+    when(() => capture.setSoundsMuted(any())).thenAnswer((_) async {});
+    expect((await repository.setSoundsMuted(alarm, true)).isOk, isTrue);
+    verify(() => capture.setSoundsMuted(true)).called(2);
+
+    when(() => capture.setSoundsMuted(any())).thenThrow(StateError('busy'));
+    expect((await repository.setSoundsMuted(alarm, false)).isOk, isFalse);
+    when(() => capture.setSoundsMuted(any())).thenAnswer((_) async {});
+    expect((await repository.setSoundsMuted(alarm, false)).isOk, isTrue);
+    verify(() => capture.setSoundsMuted(false)).called(2);
+  });
+
+  group('a hold left behind does not carry into the next session', () {
+    const clip = #clip;
+    const alarm = #alarm;
+
+    setUp(() {
+      when(() => capture.setSoundsMuted(any())).thenAnswer((_) async {});
+      when(() => capture.start(folder: any(named: 'folder')))
+          .thenAnswer((_) async => '${folder.path}/night-2.jsonl');
+      when(() => capture.stop()).thenAnswer((_) async {});
+      when(() => capture.recover(any())).thenAnswer((_) async => const []);
+    });
+
+    final ends =
+        <String, Future<Object> Function(DeviceNightCaptureRepository)>{
+          'start': (r) => r.start(),
+          'stop': (r) => r.stop(),
+          'recover': (r) => r.recover(),
+        };
+    for (final MapEntry(key: name, value: end) in ends.entries) {
+      test(name, () async {
+        // The clip never releases its hold.
+        await repository.setSoundsMuted(clip, true);
+        await end(repository);
+        // The next hold mutes again, and its release unmutes.
+        await repository.setSoundsMuted(alarm, true);
+        await repository.setSoundsMuted(alarm, false);
+        verify(() => capture.setSoundsMuted(true)).called(2);
+        verify(() => capture.setSoundsMuted(false)).called(1);
+        // The stale release changes nothing.
+        await repository.setSoundsMuted(clip, false);
+        verifyNever(() => capture.setSoundsMuted(any()));
+      });
+    }
+  });
+
+  test('a hold taken while a night starts outlives the start', () async {
+    const alarm = #alarm;
+    final started = Completer<String>();
+    when(() => capture.setSoundsMuted(any())).thenAnswer((_) async {});
+    when(() => capture.start(folder: any(named: 'folder')))
+        .thenAnswer((_) => started.future);
+    final start = repository.start();
+    await pumpEventQueue();
+    await repository.setSoundsMuted(alarm, true);
+    started.complete('${folder.path}/night-3.jsonl');
+    expect((await start).isOk, isTrue);
+    await repository.setSoundsMuted(alarm, false);
+    verify(() => capture.setSoundsMuted(true)).called(1);
+    verify(() => capture.setSoundsMuted(false)).called(1);
+  });
+
+  group('a hold stays when the call that would drop it fails', () {
+    const clip = #clip;
+
+    setUp(() {
+      when(() => capture.setSoundsMuted(any())).thenAnswer((_) async {});
+      when(() => capture.start(folder: any(named: 'folder'))).thenThrow(
+        const NightCaptureException(NightCaptureError.alreadyRunning),
+      );
+      when(() => capture.stop()).thenThrow(StateError('boom'));
+      when(() => capture.recover(any())).thenThrow(StateError('boom'));
+    });
+
+    final ends =
+        <
+          String,
+          Future<Result<Object?>> Function(DeviceNightCaptureRepository)
+        >{
+          'start': (r) => r.start(),
+          'stop': (r) => r.stop(),
+          'recover': (r) => r.recover(),
+        };
+    for (final MapEntry(key: name, value: end) in ends.entries) {
+      test(name, () async {
+        await repository.setSoundsMuted(clip, true);
+        expect((await end(repository)).isOk, isFalse);
+        // The session left running unmutes when the clip lets go.
+        await repository.setSoundsMuted(clip, false);
+        verify(() => capture.setSoundsMuted(true)).called(1);
+        verify(() => capture.setSoundsMuted(false)).called(1);
+      });
+    }
   });
 
   test('the session maps the plugin status', () async {
