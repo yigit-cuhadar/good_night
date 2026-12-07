@@ -19,6 +19,7 @@ import '../features/haptics/haptics_module.dart';
 import '../features/haptics/presentation/haptics_switch_follower.dart';
 import '../features/health/health_module.dart';
 import '../features/insights/insights_module.dart';
+import '../features/music_bed/music_bed_module.dart';
 import '../features/night/night_module.dart';
 import '../features/onboarding/onboarding_module.dart';
 import '../features/profile/profile_module.dart';
@@ -65,6 +66,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     ReminderModule(),
     OnboardingModule(),
     SoundsModule(),
+    MusicBedModule(),
     TrackedNightModule(),
     // Sleep, its stages and the night's vitals from Apple Health or
     // Health Connect, imported after the tracked night's recovery starts.

@@ -728,6 +728,15 @@ packages:
       url: "https://github.com/yigit-cuhadar/MobileAppForge.git"
     source: git
     version: "0.2.0"
+  forge_soundscape:
+    dependency: transitive
+    description:
+      path: "packages/forge_soundscape"
+      ref: "7d45b32dec84a64f6ad8442caee8fb93544f927f"
+      resolved-ref: "7d45b32dec84a64f6ad8442caee8fb93544f927f"
+      url: "https://github.com/yigit-cuhadar/MobileAppForge.git"
+    source: git
+    version: "0.1.0"
   forge_sun:
     dependency: transitive
     description:
