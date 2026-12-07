@@ -1312,6 +1312,20 @@ manifest.
   fades out as the listening demo's microphone opens and back when the
   step ends (D5 A). Until feature 13's sounds exist the bed is a
   synthesized draft, replaced by the Night garden theme then (D7 C).
+- The bed is `MusicBedCubit` (`lib/features/music_bed`), one for the
+  whole flow: `start`, `fadeOut` and `fadeIn` around the listening demo
+  (await `fadeOut` before the microphone opens), `setMuted`, `stop`.
+  It plays through `forge_soundscape` (fade in 2 s, out 1 s) with an
+  iOS `playback` session given up on every stop, and stays silent
+  while muted, in the background, or while a night records. The mute
+  lasts for the flow, not across launches. Feature 13 swaps
+  `SoundscapeMusicBed.bed` for Night garden and shares one engine with
+  the Sounds tab.
+- The draft, `assets/sounds/onboarding_draft_bed.flac`, is a 72 s mono
+  22.05 kHz FLAC loop made with numpy: Fmaj9, Am7, Dm9 and Bbmaj7 pads
+  of three detuned sines, 18 s each with slow swells, low-passed at
+  2.2 kHz, over band-passed noise and soft drops 16 dB under them; its
+  last 8 s crossfade into its start, RMS −20 dBFS, peak under −6 dBFS.
 - A listening step asks for the microphone in context and shows only the
   room's live level: a ring around Puff grows with it and a large
   readout gives whole decibels, four times a second; no sound kinds, no

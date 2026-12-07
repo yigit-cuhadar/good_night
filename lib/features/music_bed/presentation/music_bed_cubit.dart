@@ -1,0 +1,108 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:forge_core/forge_core.dart';
+
+import '../domain/music_bed_usecases.dart';
+
+class MusicBedState extends Equatable {
+  const MusicBedState({
+    this.started = false,
+    this.muted = false,
+    this.listening = false,
+  });
+
+  /// Between [MusicBedCubit.start] and [MusicBedCubit.stop].
+  final bool started;
+
+  /// The mute button's state; it stays across steps.
+  final bool muted;
+
+  /// The listening demo's microphone is open (D5 A).
+  final bool listening;
+
+  /// Whether the bed should be heard while the app is in front.
+  bool get audible => started && !muted && !listening;
+
+  MusicBedState copyWith({bool? started, bool? muted, bool? listening}) =>
+      MusicBedState(
+        started: started ?? this.started,
+        muted: muted ?? this.muted,
+        listening: listening ?? this.listening,
+      );
+
+  @override
+  List<Object?> get props => [started, muted, listening];
+}
+
+/// Onboarding's music bed: on from [start] to [stop], silent while muted,
+/// while the listening demo listens and while the app is in the background.
+/// Each change fades the bed in or out; the futures complete once the bed
+/// has done so, so a step can await [fadeOut] before opening the
+/// microphone. Closing the cubit stops the bed.
+class MusicBedCubit extends Cubit<MusicBedState> {
+  MusicBedCubit(this._play, this._stop) : super(const MusicBedState()) {
+    _lifecycle = AppLifecycleListener(
+      onHide: () => _setForeground(false),
+      onShow: () => _setForeground(true),
+    );
+  }
+
+  final PlayMusicBed _play;
+  final StopMusicBed _stop;
+  late final AppLifecycleListener _lifecycle;
+  var _foreground = true;
+
+  /// Whether the bed was last asked to play.
+  var _playing = false;
+
+  /// The last play or stop asked for.
+  Future<void> _last = Future.value();
+
+  /// Fades the bed in, unless muted.
+  Future<void> start() => _set(state.copyWith(started: true));
+
+  /// Fades the bed out for the listening demo.
+  Future<void> fadeOut() => _set(state.copyWith(listening: true));
+
+  /// Brings the bed back after the listening demo.
+  Future<void> fadeIn() => _set(state.copyWith(listening: false));
+
+  Future<void> setMuted(bool muted) => _set(state.copyWith(muted: muted));
+
+  /// Fades the bed out for good: the onboarding is over.
+  Future<void> stop() => _set(const MusicBedState());
+
+  Future<void> _setForeground(bool foreground) {
+    _foreground = foreground;
+    return _sync();
+  }
+
+  Future<void> _set(MusicBedState next) {
+    if (isClosed) return _last;
+    emit(next);
+    return _sync();
+  }
+
+  /// Plays or stops the bed to match the state; the engine runs the calls
+  /// in order.
+  Future<void> _sync() {
+    final play = state.audible && _foreground && !isClosed;
+    if (play == _playing) return _last;
+    _playing = play;
+    final call = play ? _play() : _stop();
+    return _last = call.then((result) {
+      if (result case Err(:final failure)) {
+        Log.e('music_bed', play ? 'Play' : 'Stop', failure);
+      }
+    });
+  }
+
+  @override
+  Future<void> close() async {
+    _lifecycle.dispose();
+    await super.close();
+    await _sync();
+  }
+}
