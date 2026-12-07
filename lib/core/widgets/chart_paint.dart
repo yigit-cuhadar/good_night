@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
@@ -24,6 +26,11 @@ abstract final class GnChartPaint {
       );
     }
   }
+
+  /// Room for the widest of [labels] as [label] draws them strong, and
+  /// [gap] beside it.
+  static double gutter(Iterable<String> labels, {required double gap}) =>
+      labels.map((l) => width(l, strong: true)).fold(0.0, math.max) + gap;
 
   /// How wide [label] draws [text].
   static double width(String text, {bool strong = false}) {

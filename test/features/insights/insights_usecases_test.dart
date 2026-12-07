@@ -84,6 +84,24 @@ void main() {
       await store.close();
     });
 
+    test('moves the period on at midnight with no night written', () async {
+      final store = StreamController<List<Night>>();
+      var clock = DateTime(2026, 11, 3, 23, 59, 59, 900);
+      final watch = WatchInsights(nights, targets, now: () => clock);
+      when(() => nights.watchSince(any())).thenAnswer((_) => store.stream);
+      final periods = watch(InsightsSpan.week)
+          .map((r) => r.valueOrNull!.period.last)
+          .take(2)
+          .toList();
+
+      store.add([]);
+      await pumpEventQueue();
+      clock = DateTime(2026, 11, 4, 0, 0, 0, 10);
+
+      expect(await periods, [d(11, 3), d(11, 4)]);
+      await store.close();
+    });
+
     test('passes on a failure to read the targets', () async {
       when(() => nights.watchSince(any())).thenAnswer((_) => Stream.value([]));
       when(() => targets.get())
@@ -94,5 +112,12 @@ void main() {
 
       expect(result.failureOrNull, isA<UnknownFailure>());
     });
+  });
+
+  test('WatchFirstInsightsDay passes on the first scored day', () async {
+    when(() => nights.watchFirstScoredDay())
+        .thenAnswer((_) => Stream.value(d(11, 2)));
+
+    expect(await WatchFirstInsightsDay(nights)().first, d(11, 2));
   });
 }

@@ -10,6 +10,15 @@ import 'gn_time_format.dart';
 /// One night's bed and wake, in minutes after local midnight.
 typedef GnNightSpan = ({int bed, int wake});
 
+/// Where [night] sits on [GnNightsChart]'s scale, in minutes after noon:
+/// bed on the 24 hours from noon, wake that much later than bed, so a night
+/// that crosses noon runs past the 24 hours instead of wrapping.
+({int bed, int wake}) gnNightOffsets(GnNightSpan night) {
+  const day = 24 * 60;
+  final bed = (night.bed - 12 * 60) % day;
+  return (bed: bed, wake: bed + (night.wake - night.bed) % day);
+}
+
 /// A bar per day of a period from bed time down to wake time, the newest on
 /// the right, with amber dashed lines at the target times and the hours on
 /// the left. The scale runs 22:00 → 08:00 and stretches to the earliest bed
@@ -115,63 +124,63 @@ class _NightsChartPainter extends CustomPainter {
   static const _plot = 100.0;
   static const _labelY = 124.0;
 
-  /// Minutes after noon, so a night runs on without a break at midnight.
-  static int _fromNoon(int minute) => (minute - 12 * 60) % (24 * 60);
-
   @override
   void paint(Canvas canvas, Size size) {
-    final spans = nights.nonNulls;
+    final spans = [
+      for (final n in nights) n == null ? null : gnNightOffsets(n),
+    ];
+    final targets = gnNightOffsets((bed: bedTarget, wake: wakeTarget));
     final start = [
       10 * 60,
-      for (final n in spans) _fromNoon(n.bed) ~/ 60 * 60,
-      _fromNoon(bedTarget),
+      for (final n in spans.nonNulls) n.bed ~/ 60 * 60,
+      targets.bed,
     ].reduce(math.min);
     final end = [
       20 * 60,
-      for (final n in spans) (_fromNoon(n.wake) + 59) ~/ 60 * 60,
-      _fromNoon(wakeTarget),
+      for (final n in spans.nonNulls) (n.wake + 59) ~/ 60 * 60,
+      targets.wake,
     ].reduce(math.max);
-    double y(int minute) => (_fromNoon(minute) - start) / (end - start) * _plot;
+    // [offset] in minutes after noon.
+    double y(int offset) => (offset - start) / (end - start) * _plot;
+    String clockAt(int offset) => clock((offset + 12 * 60) % (24 * 60));
     // Every four hours from 22:00.
     final hours = [
       for (var at = 10 * 60; at <= end; at += 4 * 60)
-        if (at >= start) (at + 12 * 60) % (24 * 60),
+        if (at >= start) at,
     ];
-    final left =
-        hours.map((m) => GnChartPaint.width(clock(m))).fold(0.0, math.max) +
-        _labelGap;
+    final left = GnChartPaint.gutter(hours.map(clockAt), gap: _labelGap);
     final plotRight =
         size.width -
-        [bedTarget, wakeTarget]
-            .map((m) => GnChartPaint.width(clock(m), strong: true))
-            .fold(0.0, math.max) -
-        _labelGap;
+        GnChartPaint.gutter([
+          clock(bedTarget),
+          clock(wakeTarget),
+        ], gap: _labelGap);
 
     final grid = Paint()
       ..color = colors.line
       ..strokeWidth = 1;
-    for (final minute in hours) {
+    for (final at in hours) {
       GnChartPaint.dashed(
         canvas,
-        y(minute),
+        y(at),
         left,
         plotRight,
         grid,
         dash: 2,
         gap: 4,
       );
-      GnChartPaint.label(canvas, clock(minute), 0, y(minute), colors.inkSubtle);
+      GnChartPaint.label(canvas, clockAt(at), 0, y(at), colors.inkSubtle);
     }
     final target = Paint()
       ..color = colors.accent
       ..strokeWidth = 1.5;
-    for (final minute in [bedTarget, wakeTarget]) {
-      GnChartPaint.dashed(canvas, y(minute), left, plotRight + 2, target);
+    for (final at in [targets.bed, targets.wake]) {
+      GnChartPaint.dashed(canvas, y(at), left, plotRight + 2, target);
       GnChartPaint.label(
         canvas,
-        clock(minute),
+        clockAt(at),
         size.width,
-        y(minute),
+        y(at),
         colors.accent,
         align: TextAlign.right,
         strong: true,
@@ -181,7 +190,7 @@ class _NightsChartPainter extends CustomPainter {
     final week = nights.length <= 7;
     final slot = (plotRight - left) / nights.length;
     final barWidth = week ? 16.0 : 6.0;
-    for (final (i, night) in nights.indexed) {
+    for (final (i, night) in spans.indexed) {
       final x = left + i * slot + (slot - barWidth) / 2;
       if (night != null) {
         final t = Curves.easeOut.transform(

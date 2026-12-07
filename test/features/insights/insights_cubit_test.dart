@@ -7,13 +7,11 @@ import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/features/insights/domain/insights_usecases.dart';
 import 'package:good_night/features/insights/domain/period_summary.dart';
 import 'package:good_night/features/insights/presentation/insights_cubit.dart';
-import 'package:good_night/features/night/domain/night.dart';
-import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _WatchInsights extends Mock implements WatchInsights {}
 
-class _WatchMonths extends Mock implements WatchMonths {}
+class _WatchFirstDay extends Mock implements WatchFirstInsightsDay {}
 
 DateTime _d(int month, int day) => DateTime.utc(2026, month, day);
 
@@ -38,16 +36,18 @@ final _month = _insights(InsightsPeriod(_d(11, 8), _d(12, 7)));
 
 void main() {
   late _WatchInsights watchInsights;
-  late _WatchMonths watchMonths;
-  late StreamController<List<NightMonth>> months;
+  late _WatchFirstDay watchFirstDay;
+  late StreamController<DateTime?> firstDay;
+  late StreamController<Result<PeriodInsights>> month;
 
   setUpAll(() => registerFallbackValue(InsightsSpan.week));
 
   setUp(() {
     watchInsights = _WatchInsights();
-    watchMonths = _WatchMonths();
-    months = StreamController.broadcast();
-    when(() => watchMonths()).thenAnswer((_) => months.stream);
+    watchFirstDay = _WatchFirstDay();
+    firstDay = StreamController.broadcast();
+    month = StreamController.broadcast();
+    when(() => watchFirstDay()).thenAnswer((_) => firstDay.stream);
     when(() => watchInsights(InsightsSpan.week, back: 0))
         .thenAnswer((_) => Stream.value(Ok(_week)));
     when(() => watchInsights(InsightsSpan.week, back: 1))
@@ -56,22 +56,28 @@ void main() {
         .thenAnswer((_) => Stream.value(Ok(_month)));
   });
 
-  tearDown(() => months.close());
+  tearDown(() {
+    firstDay.close();
+    month.close();
+  });
 
-  InsightsCubit build() => InsightsCubit(watchInsights, watchMonths);
+  InsightsCubit build() => InsightsCubit(watchInsights, watchFirstDay);
 
   group('InsightsState', () {
-    test('goes older while the period before reaches the oldest month', () {
-      InsightsState state(DateTime oldest) => InsightsState(
-        status: InsightsStatus.ready,
-        insights: _week,
-        oldest: oldest,
-      );
-      expect(state(_d(11, 1)).canGoOlder, isTrue);
-      expect(state(_d(12, 1)).canGoOlder, isFalse);
-      expect(const InsightsState().canGoOlder, isFalse);
-      expect(InsightsState(insights: _week).canGoOlder, isFalse);
-    });
+    test(
+      'goes older while the period before reaches the first counted night',
+      () {
+        InsightsState state(DateTime first) => InsightsState(
+          status: InsightsStatus.ready,
+          insights: _week,
+          firstDay: first,
+        );
+        expect(state(_d(11, 30)).canGoOlder, isTrue);
+        expect(state(_d(12, 1)).canGoOlder, isFalse);
+        expect(const InsightsState().canGoOlder, isFalse);
+        expect(InsightsState(insights: _week).canGoOlder, isFalse);
+      },
+    );
 
     test('goes newer only from an older period', () {
       expect(const InsightsState().canGoNewer, isFalse);
@@ -80,12 +86,12 @@ void main() {
   });
 
   blocTest<InsightsCubit, InsightsState>(
-    'starts on the newest week and learns the oldest month',
+    'starts on the newest week and learns the first counted night',
     build: build,
     act: (cubit) async {
       await cubit.start();
       await pumpEventQueue();
-      months.add([(year: 2026, month: 12), (year: 2026, month: 11)]);
+      firstDay.add(_d(11, 1));
     },
     expect: () => [
       const InsightsState(),
@@ -93,7 +99,7 @@ void main() {
       InsightsState(
         status: InsightsStatus.ready,
         insights: _week,
-        oldest: _d(11, 1),
+        firstDay: _d(11, 1),
       ),
     ],
   );
@@ -103,7 +109,7 @@ void main() {
     build: build,
     act: (cubit) async {
       await cubit.start();
-      months.add([(year: 2026, month: 11)]);
+      firstDay.add(_d(11, 1));
       await pumpEventQueue();
       await cubit.older();
       await pumpEventQueue();
@@ -112,28 +118,28 @@ void main() {
     },
     skip: 3,
     expect: () => [
-      InsightsState(back: 1, insights: _week, oldest: _d(11, 1)),
+      InsightsState(back: 1, insights: _week, firstDay: _d(11, 1)),
       InsightsState(
         back: 1,
         status: InsightsStatus.ready,
         insights: _weekBefore,
-        oldest: _d(11, 1),
+        firstDay: _d(11, 1),
       ),
-      InsightsState(insights: _weekBefore, oldest: _d(11, 1)),
+      InsightsState(insights: _weekBefore, firstDay: _d(11, 1)),
       InsightsState(
         status: InsightsStatus.ready,
         insights: _week,
-        oldest: _d(11, 1),
+        firstDay: _d(11, 1),
       ),
     ],
   );
 
   blocTest<InsightsCubit, InsightsState>(
-    'does not step back past the oldest month or forward past today',
+    'does not step back past the first counted night or forward past today',
     build: build,
     act: (cubit) async {
       await cubit.start();
-      months.add([(year: 2026, month: 12)]);
+      firstDay.add(_d(12, 1));
       await pumpEventQueue();
       await cubit.older();
       await cubit.newer();
@@ -149,7 +155,7 @@ void main() {
     build: build,
     act: (cubit) async {
       await cubit.start();
-      months.add([(year: 2026, month: 11)]);
+      firstDay.add(_d(11, 1));
       await pumpEventQueue();
       await cubit.older();
       await pumpEventQueue();
@@ -174,7 +180,7 @@ void main() {
     act: (cubit) async {
       await cubit.start();
       await pumpEventQueue();
-      months.add([(year: 2026, month: 11)]);
+      firstDay.add(_d(11, 1));
       await cubit.showSpan(InsightsSpan.month);
       await pumpEventQueue();
     },
@@ -182,7 +188,7 @@ void main() {
       const InsightsState(),
       const InsightsState(status: InsightsStatus.failed),
     ],
-    verify: (_) => expect(months.hasListener, isFalse),
+    verify: (_) => expect(firstDay.hasListener, isFalse),
   );
 
   blocTest<InsightsCubit, InsightsState>(
@@ -207,5 +213,28 @@ void main() {
       const InsightsState(),
       InsightsState(status: InsightsStatus.ready, insights: _week),
     ],
+  );
+
+  blocTest<InsightsCubit, InsightsState>(
+    'two steps in one event follow only the last',
+    build: () {
+      when(() => watchInsights(InsightsSpan.month, back: 0))
+          .thenAnswer((_) => month.stream);
+      return build();
+    },
+    act: (cubit) async {
+      await cubit.start();
+      await pumpEventQueue();
+      unawaited(cubit.showSpan(InsightsSpan.month));
+      unawaited(cubit.showSpan(InsightsSpan.week));
+      await pumpEventQueue();
+      month.add(Ok(_month));
+      await pumpEventQueue();
+    },
+    verify: (cubit) {
+      expect(cubit.state.span, InsightsSpan.week);
+      expect(cubit.state.insights, _week);
+      expect(month.hasListener, isFalse);
+    },
   );
 }

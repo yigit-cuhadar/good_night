@@ -11,6 +11,10 @@ abstract interface class NightRepository {
   /// The months that hold a night, newest first.
   Stream<List<NightMonth>> watchMonthsWithNights();
 
+  /// The day of the oldest night that shows a score ([Night.scored]);
+  /// null with none.
+  Stream<DateTime?> watchFirstScoredDay();
+
   /// The nights from [day] on, newest first.
   Stream<List<Night>> watchSince(DateTime day);
 

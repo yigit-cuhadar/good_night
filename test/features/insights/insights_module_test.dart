@@ -18,5 +18,6 @@ void main() {
     const InsightsModule().register(sl);
 
     expect(sl<WatchInsights>(), isNotNull);
+    expect(sl<WatchFirstInsightsDay>(), isNotNull);
   });
 }

@@ -786,11 +786,15 @@ become test fixtures.
   and each period is compared with the one before it. Each needs three
   scored nights; with fewer, the Score and Time asleep cards stand faded
   with the nights there are, under a Banner that counts the nights to go
-  (I2 B). ‹ goes back while the period before reaches the oldest month
-  with any night, so it may land on one empty period; › stops at the
-  newest. Switching Week and Month shows the newest period. The first
+  (I2 B). ‹ goes back while the period before holds or follows the
+  oldest night Insights counts, so it never lands on a period before
+  the first night; › stops at the newest. The periods move on at local
+  midnight even when no night is written. Switching Week and Month shows the newest period. The first
   period with fewer than three nights and nowhere to step hides the
   period row, as the studio draws it.
+- The bed-and-wake chart places wake as bed plus the night's length, so
+  a night across noon runs down past the scale's end, which stretches
+  to it.
 - A change against the previous period shows only when that period has
   its own summary: score as the difference of the rounded averages, each
   spread as "steadier" or "less steady" by whole minutes. Time asleep is

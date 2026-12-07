@@ -79,7 +79,8 @@ class _NightBarsPainter extends CustomPainter {
   final int? average;
   final int? goalMinutes;
 
-  static const _left = 26.0;
+  /// Between the widest label on the left and the plot.
+  static const _labelGap = 8.0;
   static const _bottom = 110.0;
   static const _labelY = 122.0;
   static const _hours = 9 * 60;
@@ -90,17 +91,28 @@ class _NightBarsPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final max = _score ? 100 : _hours;
     double y(num value) => _bottom - (value.clamp(0, max) / max) * _bottom;
+    final gridLines = _score
+        ? const [(50, '50'), (100, '100')]
+        : const [(4 * 60, '4 h')];
+    final (lineValue, lineColor, lineText) = _score
+        ? (average, colors.ink.withValues(alpha: .7), '${average ?? ''}')
+        : (
+            goalMinutes,
+            colors.accent,
+            gnFormatDuration(Duration(minutes: goalMinutes!)),
+          );
+    final left = GnChartPaint.gutter([
+      for (final (_, text) in gridLines) text,
+      if (lineValue != null) lineText,
+    ], gap: _labelGap);
     final grid = Paint()
       ..color = colors.line
       ..strokeWidth = 1;
-    for (final (value, text)
-        in _score
-            ? const [(50, '50'), (100, '100')]
-            : const [(4 * 60, '4 h')]) {
+    for (final (value, text) in gridLines) {
       GnChartPaint.dashed(
         canvas,
         y(value),
-        _left,
+        left,
         size.width,
         grid,
         dash: 2,
@@ -110,11 +122,11 @@ class _NightBarsPainter extends CustomPainter {
     }
 
     final week = values.length <= 7;
-    final slot = (size.width - _left) / values.length;
+    final slot = (size.width - left) / values.length;
     final barWidth = week ? 22.0 : 6.0;
     final newest = values.lastIndexWhere((v) => v != null);
     for (final (i, value) in values.indexed) {
-      final x = _left + i * slot + (slot - barWidth) / 2;
+      final x = left + i * slot + (slot - barWidth) / 2;
       if (value != null) {
         final color = _score
             ? colors.accent.withValues(alpha: i == newest ? 1 : .8)
@@ -146,18 +158,11 @@ class _NightBarsPainter extends CustomPainter {
       }
     }
 
-    final (lineValue, lineColor, lineText) = _score
-        ? (average, colors.ink.withValues(alpha: .7), '${average ?? ''}')
-        : (
-            goalMinutes,
-            colors.accent,
-            gnFormatDuration(Duration(minutes: goalMinutes!)),
-          );
     if (lineValue == null) return;
     GnChartPaint.dashed(
       canvas,
       y(lineValue),
-      _left,
+      left,
       size.width,
       Paint()
         ..color = lineColor
