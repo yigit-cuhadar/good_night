@@ -26,20 +26,12 @@ Updated 2026-12-06. Keep this block and Open true with every change.
 - **Next**:
   1. Feature 5: tune `forge_sleep` on five exported, noted nights
      (Feature notes › Sleep analysis).
-  2. Feature 7, the tracked night, is done but for one check: Night
-     setup, Sleep mode, the short-night dialog, check-in, replay and the
-     report run on the simulator, and the owner tracked a full night
-     with it on the iPhone. Left: an interrupted night's report (Open ›
-     An agent can do now).
-  3. Feature 8, the alarm, was coded on AlarmKit on top of 7
-     (`feat/alarm-app`) and passed its simulator check; the owner then
-     chose an alarm the app rings itself, with a rising tone. That is
-     built on `feat/in-app-alarm` in the app (from `feat/alarm-app`) and
-     the forge (from `feat/forge-alarm`) and rang on the simulator;
-     review fixes and muting the capture's sounds while it rings are
-     unit-tested and wait for a second simulator run, then the device
-     check (Open › An agent can do now), the forge's tag and its PR. Ringing is Sleep
-     mode's own screen without Puff, with a crescent moon.
+  2. Feature 7, the tracked night, is done.
+  3. Feature 8, the alarm the app rings itself with a rising tone
+     (`forge_alarm`, forge v0.93.0), is coded, reviewed and checked on
+     the simulator; its PR is open from `feat/in-app-alarm`. Left: its
+     device check (Open › An agent can do now). Ringing is Sleep mode's
+     own screen without Puff, with a crescent moon.
   4. Feature 9 is coded on `feat/sound-events-code` (from
      `feat/alarm-app`); its PR follows feature 8's.
   5. Onboarding, sounds and trial are picked and in the studio
@@ -48,12 +40,9 @@ Updated 2026-12-06. Keep this block and Open true with every change.
      agent can do now).
   6. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
-- **Branches**: in the app, `feat/alarm-app` (which also holds the alarm
-  debug screen and feature 9's design) ← `feat/in-app-alarm`; none has a
-  PR yet. In the forge, `feat/forge-alarm` (`forge_alarm`, smart wake in
-  `forge_sleep`) ← `feat/in-app-alarm` (the in-app ring; tag after the
-  alarm check). A local `pubspec_overrides.yaml` (gitignored) points the
-  app at those forge worktrees until they are tagged.
+- **Branches**: in the app, `feat/in-app-alarm` (feature 8, with its
+  PR) ← `feat/sound-events-code` (feature 9). The forge packages are
+  pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -271,27 +260,18 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- Feature 7's last check, on the simulator: a night whose app is killed
-  while it runs is recovered at the next launch and reported as
-  interrupted, with no score.
 - Feature 8's in-app alarm (Feature notes › Alarm): `forge_alarm` rings
   its own rising tone through the capture's audio session with a
   time-sensitive notification (Snooze, Stop) in place of AlarmKit; the
   AlarmKit extension, App Intent and alarms permission go; drafts of the
-  tone for the owner to hear and pick. Built on `feat/in-app-alarm` in
-  the app and the forge (2026-12-06) and checked on the simulator; on
-  2026-12-07 a snooze limit of 1 showed only Hold to stop on the second
-  ring, which stopped into check-in. Its
-  review fixes (one start per process, session ownership after a media
-  reset, categories at launch, one retry, speaker route) and the
-  capture's sound mute while ringing (retried, released on leaving)
-  and the 14-hour limit (the wheel settling back, Start off, no late
-  snooze) are unit-tested only: next a second simulator run, and the notifications-off message in Night
-  setup drawn and asked. Then its device check on the
+  tone for the owner to hear and pick. Checked on the simulator
+  (2026-12-06 and 2026-12-07): it rings, snoozes, a snooze limit of 1
+  offers only Hold to stop, and it stops into check-in. Left for the
   owner's iPhone: a night with the alarm a few minutes ahead, the phone
   locked and silenced, in Focus; it rings rising, snoozes and stops from
-  the notification into Morning check-in, and smart wake rings early in
-  the window.
+  the notification into Morning check-in; smart wake rings early in the
+  window; Night setup's 14-hour line, the wheel settling back and Start
+  off past it.
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
 - With features 14 and 17: the sleep goal counts to the smart window's
