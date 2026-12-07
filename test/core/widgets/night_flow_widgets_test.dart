@@ -243,16 +243,18 @@ void main() {
       return done;
     }
 
-    testWidgets('a snoring chip pops up at its time', (tester) async {
+    testWidgets('each sound pops up as its chip at its time', (tester) async {
       await pump(tester);
       Finder chip(GnIconData icon) =>
           find.byWidgetPredicate((w) => w is GnIcon && w.icon == icon);
-      await tester.pump(const Duration(milliseconds: 2800));
+      await tester.pump(const Duration(milliseconds: 1800));
+      expect(chip(GnIcons.talking), findsOneWidget);
+      expect(chip(GnIcons.snoring), findsNothing);
+      await tester.pump(const Duration(milliseconds: 1000));
       expect(chip(GnIcons.snoring), findsNothing);
       await tester.pump(const Duration(milliseconds: 200));
       expect(chip(GnIcons.snoring), findsOneWidget);
-      // The studio draws no chip for talking yet.
-      expect(find.byType(GnIcon), findsOneWidget);
+      expect(find.byType(GnIcon), findsNWidgets(2));
     });
 
     testWidgets('plays to its end once', (tester) async {

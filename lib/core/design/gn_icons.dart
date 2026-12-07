@@ -90,6 +90,16 @@ abstract final class GnIcons {
   static const cough = GnIconData(
     '<path d="M3.5 12h4M4.5 7l3 2.5M4.5 17l3-2.5"/><path d="M11 6.5a5.5 5.5 0 1 1 0 11"/>',
   );
+
+  /// Talking, on a replay's sound chip.
+  static const talking = GnIconData(
+    '<path d="M4.5 5.5h15v10h-8l-4.5 3.5v-3.5h-2.5z"/>',
+  );
+
+  /// A noise, on a replay's sound chip.
+  static const noise = GnIconData(
+    '<path d="M2.5 12.5h4l2-5 3.5 10 3-8 2 3h4.5"/>',
+  );
   static const movement = GnIconData(
     '<path d="M3 12h3.5l2.5-6 4 12 2.5-6H21"/>',
   );

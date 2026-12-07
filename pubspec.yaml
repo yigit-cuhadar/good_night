@@ -90,6 +90,11 @@ dependencies:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git
       ref: 7d45b32dec84a64f6ad8442caee8fb93544f927f
       path: packages/forge_sleep
+  forge_soundscape:
+    git:
+      url: https://github.com/yigit-cuhadar/MobileAppForge.git
+      ref: 7d45b32dec84a64f6ad8442caee8fb93544f927f
+      path: packages/forge_soundscape
   forge_sun:
     git:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git
@@ -157,6 +162,8 @@ flutter:
     - assets/fonts/OFL.txt
     # The owner's pick of the draft tones, until ElevenLabs makes the final ones.
     - assets/alarm/drafts/1_dawn_chimes.wav
+    # Onboarding's synthesized draft bed, until feature 13's Night garden.
+    - assets/sounds/onboarding_draft_bed.flac
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

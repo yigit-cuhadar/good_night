@@ -329,11 +329,9 @@ writing to the health store, older OS versions.
   (Feature notes › Design system, › Sleep analysis and › Alarm).
   Built in slice 7: the tour films (the O13 A opening, the O14 A night
   tour, the O15 vignette) as `lib/core/scene` widgets with their
-  Widgetbook cases, and the night's sound chips in the report's replay.
-  They wait for their simulator check and their smoothness on the
-  owner's iPhone, then for the steps that show them. Open for the
-  owner: which chips talking and noise get in the replay (the studio
-  draws only snoring and cough).
+  Widgetbook cases, and a chip for every sound of the night in the
+  report's replay (SC A). They wait for their simulator check and their
+  smoothness on the owner's iPhone, then for the steps that show them.
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -414,6 +412,13 @@ writing to the health store, older OS versions.
   owner's iPhone: the bedtime reminder's time moving with them
   (notifications were off on the simulator). The Haptics section comes
   with onboarding's haptics (Feature notes › Onboarding).
+- Onboarding's music bed (`lib/features/music_bed`) is merged; its
+  device check waits for the owner's iPhone, once the onboarding flow
+  calls it: heard with the silent switch on, stopped when the app is
+  hidden or the phone locked and back on return, smooth fades and an
+  unheard loop point, the microphone opening cleanly after `fadeOut`
+  and the bed back after the listening step, other apps' audio resuming
+  after a stop.
 - The sky picks are coded (Feature notes › Design
   system). Seen on the simulator by day and in rendered scenes (phases,
   the arc, dusk, first light, dawn); the night scene, Sleep mode and the
@@ -1421,6 +1426,24 @@ manifest.
   fades out as the listening demo's microphone opens and back when the
   step ends (D5 A). Until feature 13's sounds exist the bed is a
   synthesized draft, replaced by the Night garden theme then (D7 C).
+- The bed is `MusicBedCubit` (`lib/features/music_bed`), one for the
+  whole flow: `start`, `fadeOut` and `fadeIn` around the listening demo
+  (await `fadeOut` before the microphone opens), `setMuted`, `stop`.
+  Its plays and stops run one after another, so a stop never overtakes
+  a play still starting. It plays through `forge_soundscape` (fade in
+  2 s, out 1 s) with an iOS `playback` session given up on every stop
+  and set back to `soloAmbient`, so other apps' audio resumes and the
+  listening demo restores no playback session. It is silent while
+  muted and in the background; while a night records it neither plays
+  nor touches the session. The mute lasts for the flow, not across
+  launches. Feature 13 swaps `SoundscapeMusicBed.bed` for Night garden
+  and shares one engine with the Sounds tab.
+- The draft, `assets/sounds/onboarding_draft_bed.flac`, is a 72 s mono
+  22.05 kHz FLAC loop made with numpy: Fmaj9, Am7, Dm9 and Bbmaj7 pads
+  of three detuned sines, 18 s each with slow swells, low-passed at
+  2.2 kHz, over band-passed noise and soft drops 16 dB under them; its
+  last 8 s crossfade into its start, RMS −20 dBFS, peak under −6 dBFS.
+  The owner listened to it and approved it as the draft.
 - A listening step asks for the microphone in context and shows only the
   room's live level: a ring around Puff grows with it and a large
   readout gives whole decibels, four times a second; no sound kinds, no
