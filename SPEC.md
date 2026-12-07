@@ -52,10 +52,16 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      targets) is merged; its shell (state, steps as stubs, the router's
      gate) is checked on the simulator and in PR #33; the steps are built
      next, one file each. Slices 5, the questions and consent, and 8,
-     Smart wake, are checked on the simulator; slice 9, the listening
-     demo, slice 6, the Health step and the from-Health card, and slice
-     12, sign-in, are built and wait for their checks (Open › An agent
-     can do now).
+     Smart wake, and 9, the listening demo, are checked on the
+     simulator; the tour steps (Welcome's opening, both tour films, the
+     music bed and its button in the flow, the moments played as
+     haptics) are checked on the simulator too and wait for the owner's
+     iPhone; slice 6, the Health step, is checked on the simulator
+     without history, and its from-Health card waits for the owner's
+     iPhone; slice 12, sign-in, is checked on the simulator and waits for
+     the owner's iPhone; slice 10, the nudge and the plan (PS1 A
+     included), is checked on the simulator, and TB C's fade behind the
+     top bar waits for its check (Open › An agent can do now).
   6. Feature 22, sun times, is merged and checked on the simulator
      (2026-12-07): the v7 to v8 migration on existing data, the refused
      notifications' banner above Alarm (L3′ A), Sun and sky estimated
@@ -73,13 +79,11 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      (Open › An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-- **Branches**: the onboarding stack: feature 14's slice 9,
-  `feat/onboarding-listening` (the listening demo), at its base, then
-  `feat/onboarding-tour-steps` (the tour steps, the music bed in the
-  flow, onboarding's moments played as haptics), Health, sign-in and
-  `feat/onboarding-plan` (slice 10, the nudge and the plan); each
-  waits for its simulator check. No design PR is open in the app.
-  The forge packages are pinned at v0.97.0 (`9f08321`).
+- **Branches**: feature 14's slice 10, `feat/onboarding-plan` (the
+  nudge, Building your plan and the summary, with PS1 A and TB C), is
+  checked on the simulator except TB C's fade, which waits for its
+  check; no design PR is open in the app. The forge packages are
+  pinned at v0.97.0 (`9f08321`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -343,9 +347,11 @@ writing to the health store, older OS versions.
   policy link (inert until its address, Waits on the owner).
 - Feature 14's slice 6, the Health step and Your sleep so far from
   Health (the averages card, its wheel sheets, the last 14 nights, the
-  no-history banner over the wheels), is built and unit-tested. Left: the
-  simulator check of the no-history path only (Allow, iOS's ask, the
-  banner and the wheels); the iOS 27 simulator's Health app stays black
+  no-history banner over the wheels), is checked on the simulator
+  without history (2026-12-07, a clean install): the Apple Health step
+  and its three lines, Allow with iOS 27's added screen for how much
+  history to share, and the "No sleep history from Apple Health yet"
+  banner over the wheels. The iOS 27 simulator's Health app stays black
   and the app gets no seeding path or HealthKit write access, so the
   from-Health card is checked only on the owner's iPhone with Apple
   Watch nights: the card's averages
@@ -355,21 +361,23 @@ writing to the health store, older OS versions.
   on to the wheels, with no offer to install it (the emulator check
   with feature 19).
 - Feature 14's slice 12, sign-in (Keep your nights) and the end of the
-  steps, is built and unit-tested; it waits for its checks. On the
-  simulator, the email path; it creates real accounts in
-  `goodnight-dev`, so the check needs the owner's yes and a throwaway
-  address, then deletes them from Settings: a guest at Keep your nights
-  creates an account with Continue with email and reaches the paywall
-  placeholder with the same uid, its `users/{uid}` profile in place;
-  "I already have an account" on Welcome and on the step signs in to
-  that account, reaches the paywall and leaves its profile unchanged;
-  offline, the failure's Try again; a relaunch at the paywall returns
-  to it. On the owner's iPhone, the Apple path (the iOS 27 simulator's
-  Apple ID sheet fails): Sign in with Apple links the guest, and an
-  Apple ID with an account already asks before signing in to it.
-  Continue with Google the same way, with the owner's Google account.
-  No email verification page shows after creating an account (feature
-  16).
+  steps, is checked on the simulator (2026-12-07, a clean install):
+  Sign in with Apple (ink) and Continue with Google (secondary) as the
+  main buttons, then the email and "I already have an account" text
+  buttons (SI1 B); Continue with Google opens iOS's sheet and Cancel
+  returns quietly to the step. No account was created. Left for the
+  owner's iPhone, with their own Apple ID and Google account: Sign in
+  with Apple and Continue with Google linking the guest (same uid, its
+  `users/{uid}` profile in place), an ID that already has an account
+  asking "Use your existing account?" and signing in to it, its profile
+  unchanged; and SI2 A, an ID with no account from Welcome's "I already
+  have an account" going on with the questions and the consent. The
+  email path creates real accounts in `goodnight-dev`, so its check
+  needs the owner's yes and a throwaway address, deleted from Settings
+  after: creating an account reaches the paywall placeholder with the
+  same uid; signing in to one leaves its profile unchanged; offline, the
+  failure's Try again; a relaunch at the paywall returns to it. No email
+  verification page shows after creating an account (feature 16).
 - Feature 14's slice 1 built the stored targets,
   their watch moving the target bed and the reminder at once, the
   computed bed in scores (D2a B) and the evening counted from the wake
@@ -378,17 +386,18 @@ writing to the health store, older OS versions.
   tour, the O15 vignette) as `lib/core/scene` widgets with their
   Widgetbook cases, and a chip for every sound of the night in the
   report's replay (SC A). Welcome, Tour: night and Tour: morning
-  report show them, and every step has the music button over the bed
-  (`feat/onboarding-tour-steps`): they wait for their simulator check
-  (the flow from Welcome through both tour steps, a skip in each act,
-  mute and unmute across steps, the bed gone at the paywall) and the
-  owner's iPhone (the films' smoothness, the bed with the silent
+  report show them, and every step has the music button over the bed;
+  checked on the simulator (2026-12-07, a clean install): the opening
+  film, Welcome, the music button muting and unmuting (the bars shrink,
+  the button dims), the night tour film and the morning tour. Left for
+  the owner's iPhone: the films' smoothness, the bed with the silent
   switch on, the tour's rings and landings and the chips' ticks felt,
-  and none with the Haptics switch off).
+  and none with the Haptics switch off.
 - Feature 14's slice 9, the listening demo (Feature notes ›
-  Onboarding), is built and unit-tested. Left on the simulator: the
-  refusal and the layout (the ring's arrival, the ask, a short screen).
-  Left for the owner's iPhone: the live level and its dB against the
+  Onboarding), is checked on the simulator (2026-12-07): the step and
+  its ring, a refused microphone's "Puff can't hear your room" with
+  Continue and Open Settings, and the music button muting and
+  unmuting. Left for the owner's iPhone: the live level and its dB against the
   room, the soft tick felt while recording, and the bed fading out
   before the microphone opens and back after (the flow provides its
   `MusicBedCubit`), and on the Android emulator after the iOS
@@ -397,17 +406,14 @@ writing to the health store, older OS versions.
   is derived, not stored, when Tracked night uses it (Feature notes ›
   Onboarding).
 - Feature 14's slice 10, the bedtime nudge, Building your plan and the
-  plan summary (R5 B, R8 A, O7; Feature notes › Onboarding), is built
-  on `feat/onboarding-plan` and unit-tested. Left for the simulator:
-  the nudge's story and Allow notifications (allowed, then refused
-  after resetting the permission), Not now, the nudge skipped once
-  allowed at Smart wake, refused at Smart wake showing "Notifications
-  are off" at once, the rows ticking out of the stars, and the summary
-  with the window on and Off, with and without the reminder line, and
-  its four measured cases (PS1 A).
-  Left for the owner's iPhone: Turn on, allowing in iOS Settings and
-  coming back moving on (the simulator's Settings page for the app is
-  blank), and the rows' and the summary's haptics.
+  plan summary (R5 B, R8 A, O7, PS1 A; Feature notes › Onboarding), is
+  checked on the simulator (2026-12-07), PS1 A included: phone only
+  with the microphone refused shows "Nights you add in the Journal"
+  with its muted line. TB C's fade along every scene's top (Feature
+  notes › Design system) waits for its simulator check. Left for the
+  owner's iPhone: Turn on, allowing in iOS Settings and coming back
+  moving on (the simulator's Settings page for the app is blank), and
+  the rows' and the summary's haptics.
 - Feature 14's slice 11, the location step (G1 A, G2 B, G3 B, L1 A), is
   checked on the simulator (2026-12-07) with a simulated location:
   before the ask the sky drew the time zone's year and "Dec · 9 h
@@ -493,7 +499,7 @@ writing to the health store, older OS versions.
   iOS does not report a refused read.
 - Onboarding's haptics, with feature 14: the moments are coded and
   Settings' Haptics switch is built (Feature notes › Onboarding); the
-  steps' moments play through it (`feat/onboarding-tour-steps`); left:
+  steps' moments play through it; left:
   binding each moment where its step is built, and the device checks,
   which wait for the owner's iPhone: `forge_haptics`' list (its library
   notes), the wheel and mood slider ticks with the switch on and off,
@@ -507,7 +513,7 @@ writing to the health store, older OS versions.
   (notifications were off on the simulator). Its Haptics section is
   built.
 - Onboarding's music bed (`lib/features/music_bed`) is merged and the
-  flow calls it (`feat/onboarding-tour-steps`); its device check waits
+  flow calls it; its device check waits
   for the owner's iPhone: heard with the silent switch on, stopped when the app is
   hidden or the phone locked and back on return, smooth fades and an
   unheard loop point, the microphone opening cleanly after `fadeOut`

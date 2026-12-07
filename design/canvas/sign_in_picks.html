@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoodNight · Giriş: Android düğmesi ve Welcome bağlantısı</title>
+<style>
+:root{--bg:#F6F7F8;--fg:#15181D;--muted:#5C6471;--line:#E0E4E9;--panel:#FFFFFF;--rec:#2A7A58;--on-rec:#FFFFFF;--rec-bg:#E2F1E9;--code:#EDEFF2;--ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#101215;--fg:#E9ECF0;--muted:#9BA4B1;--line:#2A2F37;--panel:#181B20;--rec:#74C8A2;--on-rec:#0E1A14;--rec-bg:#1B2E26;--code:#22262D;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/23px var(--ui);-webkit-font-smoothing:antialiased}
+.cv-page{max-width:1760px;margin:0 auto;padding:40px max(20px,env(safe-area-inset-left,0px)) 80px;display:flex;flex-direction:column;gap:56px}
+.cv-top{display:flex;flex-direction:column;gap:10px;max-width:84ch}.cv-top p{margin:0;color:var(--muted);font-size:16px;line-height:25px}
+.cv-top h1{font:600 34px/40px var(--ui);letter-spacing:-.02em;margin:0}
+.cv-eyeb{font:600 12px/16px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cv-row{display:flex;flex-direction:column;gap:12px}
+.cv-row h2{margin:0;font:600 21px/27px var(--ui)}
+.cv-code{font:600 13px/20px var(--ui);background:var(--code);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:2px}
+.cv-intro{margin:0;color:var(--muted);max-width:90ch}
+.cv-cols{display:flex;gap:28px;overflow-x:auto;padding:4px 8px 14px;align-items:flex-start}
+.cv-col{display:flex;flex-direction:column;gap:10px;flex:none;width:390px}
+.cv-ch{display:flex;align-items:center;gap:8px;font-weight:600}
+.cv-tag{margin-left:auto;font:600 11px/16px var(--ui);border-radius:99px;padding:2px 9px;background:var(--rec);color:var(--on-rec);white-space:nowrap}
+.cv-cn{color:var(--muted);font-size:14px;line-height:20px;min-height:40px}
+.cv-cap{font:600 13px/18px var(--ui);color:var(--muted);margin-top:6px}
+.cv-none{border:1.5px dashed var(--line);border-radius:46px;height:200px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px}
+.cv-col.rec .gn .ph{outline:3px solid var(--rec);outline-offset:4px}
+.cv-col .gn+.cv-cap{margin-top:18px}
+.cv-recbox{background:var(--rec-bg);border-radius:12px;padding:16px 18px;max-width:90ch;display:flex;flex-direction:column;gap:6px}.cv-recbox p,.cv-recbox ol{margin:0}.cv-recbox ol{padding-left:22px}
+
+</style><style>
+.ph{width:330px;height:560px;border-radius:34px;background:linear-gradient(#2A1C55,#171235 55%);padding:28px 22px;color:#F5F1FF;font-family:"Nunito",system-ui,sans-serif;display:flex;flex-direction:column;gap:12px;position:relative}
+.cv-col.rec .ph{outline:3px solid var(--rec);outline-offset:4px}
+.puff{width:70px;height:46px;border-radius:30px;background:#F5F1FF;margin:40px auto 10px;box-shadow:0 0 30px rgba(245,241,255,.25)}
+.ph h3{margin:0;font:800 24px/30px "Nunito",system-ui;text-align:center}
+.ph p{margin:0;color:#C9C2EA;font-size:14px;line-height:20px;text-align:center}
+.sp{flex:1}
+.b{height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:16px}
+.ink{background:#F5F1FF;color:#171235}.gg{background:#F5F1FF;color:#171235}
+.sec{background:#272343;border:1px solid #3A3460;color:#F5F1FF}
+.t{color:#F4B56A;font-weight:800;font-size:14px;text-align:center;padding:6px}
+.os{position:absolute;top:10px;right:16px;font:700 11px/14px system-ui;color:#A79FD0}
+.flow{display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:20px;width:330px}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ar{color:var(--muted);text-align:center}
+.bad{border-color:#E58C8C}
+</style></head><body><div class="cv-page">
+<div class="cv-top"><div class="cv-eyeb">GoodNight · Özellik 14 · Giriş (dilim 12)</div><h1>Giriş: Android düğmesi ve Welcome bağlantısı</h1>
+<p>Giriş adımı yapıldı. İki şey senin kararın: studio yalnızca iOS'un Apple düğmesini çiziyor ama SPEC Google'ı da sayıyor; ve D8 A'nın bir kenar durumu.</p></div>
+<div class="cv-row"><h2><span class="cv-code">SI1</span>Android'de ana düğme ne olsun, Google nerede dursun?</h2>
+<div class="cv-cols"><div class="cv-col rec"><div class="cv-ch"><span class="cv-code">A</span>Android’de Google ana düğme<span class="cv-tag">Önerilen</span></div><div class="cv-cn">iOS çizildiği gibi kalır (Apple; Google e-posta sayfasında). Android’de Apple’ın yerini Google alır.</div><div class="ph"><span class="os">iOS</span><div class="puff"></div><h3>Keep your nights</h3><p>Your nights and your subscription stay with your account, on any phone.</p><div class="sp"></div><div class="b ink"><svg width="16" height="16" viewBox="0 0 24 24" fill="#171235"><path d="M16.5 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8C7 7.2 5.5 8.1 4.7 9.6c-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.7 2.4 3 2.4 1.2 0 1.6-.8 3-.8s1.8.8 3 .8c1.3 0 2.1-1.2 2.9-2.3.9-1.3 1.3-2.6 1.3-2.7 0 0-2.5-1-2.6-4zM14.3 5.6c.6-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.1 1.8-1 2.9 1.1.1 2.2-.6 2.8-1.4z"/></svg> Sign in with Apple</div><div class="t">Continue with email</div><div class="t">I already have an account</div></div><div class="cv-cap">iOS</div><div class="ph"><span class="os">Android</span><div class="puff"></div><h3>Keep your nights</h3><p>Your nights and your subscription stay with your account, on any phone.</p><div class="sp"></div><div class="b gg"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z"/></svg> Continue with Google</div><div class="t">Continue with email</div><div class="t">I already have an account</div></div><div class="cv-cap">Android</div></div><div class="cv-col"><div class="cv-ch"><span class="cv-code">B</span>iOS’ta Apple + Google</div><div class="cv-cn">iOS’ta iki ana düğme; Android’de yalnız Google.</div><div class="ph"><span class="os">iOS</span><div class="puff"></div><h3>Keep your nights</h3><p>Your nights and your subscription stay with your account, on any phone.</p><div class="sp"></div><div class="b ink"><svg width="16" height="16" viewBox="0 0 24 24" fill="#171235"><path d="M16.5 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8C7 7.2 5.5 8.1 4.7 9.6c-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.7 2.4 3 2.4 1.2 0 1.6-.8 3-.8s1.8.8 3 .8c1.3 0 2.1-1.2 2.9-2.3.9-1.3 1.3-2.6 1.3-2.7 0 0-2.5-1-2.6-4zM14.3 5.6c.6-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.1 1.8-1 2.9 1.1.1 2.2-.6 2.8-1.4z"/></svg> Sign in with Apple</div><div class="b sec"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z"/></svg> Continue with Google</div><div class="t">Continue with email</div><div class="t">I already have an account</div></div><div class="cv-cap">iOS (Android: yalnız Google)</div></div><div class="cv-col"><div class="cv-ch"><span class="cv-code">C</span>Android’de ana düğme yok</div><div class="cv-cn">Şimdiki hali: Android’de yalnız iki metin düğmesi; Google e-posta sayfasından.</div><div class="ph"><span class="os">Android</span><div class="puff"></div><h3>Keep your nights</h3><p>Your nights and your subscription stay with your account, on any phone.</p><div class="sp"></div><div class="t">Continue with email</div><div class="t">I already have an account</div></div><div class="cv-cap">Android</div></div></div></div>
+<div class="cv-row"><h2><span class="cv-code">SI2</span>Welcome’dan “Hesabım var” ile gelen ama hesabı olmayan bir Apple/Google kimliği ne yapsın?</h2>
+<p class="cv-intro">D8 A: “Hesabım var” soruları atlar ve paywall’a gider. Ama kişi hesabı olmayan bir Apple ID seçerse, misafir hesaba bağlanıp yeni bir hesap açılır; bu hesap hiçbir soruyu yanıtlamamış ve veri onayını vermemiştir. SPEC, onay adımının başka yoldan geçilemeyeceğini söylüyor.</p>
+<div class="cv-cols"><div class="cv-col rec"><div class="cv-ch"><span class="cv-code">A</span>Sorulara devam et<span class="cv-tag">Önerilen</span></div><div class="cv-cn">Gerçek bir hesaba giriş paywall’a gider (D8 A); yeni açılan bir hesap ise onay dahil soruları baştan yanıtlar.</div><div class="flow"><div class="st">Welcome · “I already have an account”</div><div class="ar">↓</div><div class="st">Apple/Google ile giriş: bu Apple ID'nin hesabı yok → misafir hesaba bağlanır (yeni hesap)</div><div class="ar">↓</div><div class="st">Sorulara devam: What brings you here → … → Your sleep data (onay) → …</div><div class="ar">↓</div><div class="st">Paywall</div></div></div><div class="cv-col"><div class="cv-ch"><span class="cv-code">B</span>D8 A harfiyen: atla</div><div class="cv-cn">Yeni hesap da paywall’a gider; onay kaydı olmadan. Onay adımı atlanmış olur.</div><div class="flow"><div class="st">Welcome · “I already have an account”</div><div class="ar">↓</div><div class="st">Apple/Google ile giriş: bu Apple ID'nin hesabı yok → misafir hesaba bağlanır (yeni hesap)</div><div class="ar">↓</div><div class="st bad">Soruları ve onay adımını atla</div><div class="ar">↓</div><div class="st bad">Paywall · hesapta onay kaydı yok</div></div></div></div></div>
+<div class="cv-recbox"><strong>Öneri: SI1 A, SI2 A.</strong><p>Android’de de tek bir ana düğme olur ve iOS’ta studio değişmez. SI2’de yeni hesap onaysız kalmaz; var olan hesaba giriş yine soruları atlar.</p></div>
+</div></body></html>
