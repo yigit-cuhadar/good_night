@@ -7,6 +7,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_ui/forge_ui.dart' show KeyboardDismissal;
 
 import '../core/design/design.dart';
+import '../features/haptics/presentation/haptics.dart';
 import '../features/sun/presentation/sun_cubit.dart';
 import '../features/tracked_night/tracked_night_module.dart';
 import 'router.dart';
@@ -43,17 +44,20 @@ class _AppState extends State<App> {
         BlocProvider.value(value: sl<ConsentCubit>()),
         BlocProvider.value(value: _sun),
       ],
-      child: MaterialApp.router(
-        title: 'GoodNight',
-        // One appearance, always dark (SPEC › Design).
-        theme: gnTheme(),
-        routerConfig: _router,
-        // Behaviour only: it draws nothing.
-        // Light status bar on the always-dark app, whatever the system's
-        // appearance.
-        builder: (context, child) => AnnotatedRegion(
-          value: SystemUiOverlayStyle.light,
-          child: KeyboardDismissal(child: child!),
+      child: HapticsScope(
+        haptics: sl<Haptics>(),
+        child: MaterialApp.router(
+          title: 'GoodNight',
+          // One appearance, always dark (SPEC › Design).
+          theme: gnTheme(),
+          routerConfig: _router,
+          // Behaviour only: it draws nothing.
+          // Light status bar on the always-dark app, whatever the system's
+          // appearance.
+          builder: (context, child) => AnnotatedRegion(
+            value: SystemUiOverlayStyle.light,
+            child: KeyboardDismissal(child: child!),
+          ),
         ),
       ),
     );

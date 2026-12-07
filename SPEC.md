@@ -43,8 +43,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      watch nights (Open › An agent can do now).
   5. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
-     Onboarding's haptic map is picked (H9 B) and is built with
-     feature 14 (Open › An agent can do now). Feature 14's build
+     Onboarding's haptic map (H9 B, H4′ A) is coded as moments, with
+     Settings' Haptics switch; the onboarding's steps bind them as they
+     are built, and `forge_haptics`' device check is left (Open › An
+     agent can do now). Feature 14's build
      decisions are picked too (`design/decisions.md`, Onboarding build;
      Feature notes › Onboarding).
   6. Feature 22, sun times, is specified; its location ask, morning
@@ -384,14 +386,14 @@ writing to the health store, older OS versions.
   deleted before the next launch.
 - Feature 22's canvas: the location ask's vignette, the morning light
   line and day length in Insights (Feature notes › Sun times).
-- Onboarding's haptics, built with feature 14: the haptic map is
-  picked (H9 B, `design/decisions.md`), and `forge_haptics` over
-  haptic_kit, its player, comes first (Feature notes › Onboarding):
-  the package and its device check.
+- Onboarding's haptics, with feature 14: the moments are coded and
+  Settings' Haptics switch is built (Feature notes › Onboarding); left:
+  `forge_haptics`' device check (its library notes) on the iPhone, then
+  an Android phone, and binding each moment where its step is built.
 - Exclude the drift database file from iCloud backup and test it
   (Decisions, the cloud entry).
-- Settings' Sleep section and Haptics section (D10 A), with feature 14
-  (Feature notes › Onboarding).
+- Settings' Sleep section (D10 A), with feature 14 (Feature notes ›
+  Onboarding); its Haptics section is built.
 - The sky picks are coded (Feature notes › Design
   system). Seen on the simulator by day and in rendered scenes (phases,
   the arc, dusk, first light, dawn); the night scene, Sleep mode and the
@@ -1306,6 +1308,17 @@ manifest.
   plays as one tap at its start (a `forge_haptics` fallback), not a
   flat buzz. The onboarding's mute button silences the music only;
   a film's haptics stop when it is skipped.
+- The haptic map is coded as `HapticMoment`s
+  (`lib/features/haptics/domain/haptic_moments.dart`), each played by
+  `Haptics` as `design/canvas/onboarding.html` (Desenler) draws it; a
+  step binds one with `haptics.play(...)`. Ready-made taps: selection
+  for wheel rows, chips, the mood slider's stops and the listening
+  demo's soft tick (H4′ A, timed by `LoudTickGate`); light for the
+  tour's rings and landing sounds and each ask sliding up. The Haptics
+  switch is the `haptics` row of `settings`, on until switched off and
+  when unreadable; `HapticsSwitchFollower` turns the player on and off
+  with it, so it silences the wheels and the mood slider too. Widgets
+  reach `Haptics` through `HapticsScope` above the app.
 - The whole flow is an animated scene with a calm music bed that starts
   on its own, plays even with the silent switch on (D6 B, the owner's
   call against Apple's HIG), and has a mute button on every step. It

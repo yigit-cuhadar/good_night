@@ -79,6 +79,9 @@ abstract final class GnIcons {
   static const movement = GnIconData(
     '<path d="M3 12h3.5l2.5-6 4 12 2.5-6H21"/>',
   );
+  static const haptics = GnIconData(
+    '<rect x="8" y="4" width="8" height="16" rx="2.5"/><path d="M4.5 9v6M19.5 9v6M2 11v2M22 11v2"/>',
+  );
   static const heart = GnIconData(
     '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
   );

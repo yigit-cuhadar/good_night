@@ -1,5 +1,5 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_haptics/forge_haptics.dart';
 import 'package:good_night/core/scene/replay_sky.dart';
 import 'package:good_night/core/scene/scene_moon.dart';
 import 'package:good_night/core/widgets/widgets.dart';
@@ -107,29 +107,13 @@ void main() {
       expect(find.text('Poor'), findsOneWidget);
     });
 
-    testWidgets('ticks a selection haptic at each stop a drag crosses', (
-      tester,
-    ) async {
-      final ticks = <Object?>[];
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        (call) async {
-          if (call.method == 'HapticFeedback.vibrate') {
-            ticks.add(call.arguments);
-          }
-          return null;
-        },
-      );
-      addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.platform,
-          null,
-        ),
-      );
+    testWidgets('ticks the player at each stop a drag crosses', (tester) async {
+      final player = FakeHapticPlayer();
       final values = <int>[];
       var value = MoodSlider.start;
       await tester.pumpWidget(
         gnHarness(
+          haptics: player,
           StatefulBuilder(
             builder: (context, setState) => MoodSlider(
               value: value,
@@ -152,33 +136,19 @@ void main() {
       await gesture.up();
       await tester.pump();
       expect(values, [2, 1, 2, 3, 4, 5]);
-      expect(ticks, List.filled(6, 'HapticFeedbackType.selectionClick'));
+      expect(player.played, List.filled(6, HapticTap.selection));
       expect(find.text('Great'), findsNWidgets(2));
     });
 
     testWidgets('ticks once when two moves land on a stop in one frame', (
       tester,
     ) async {
-      final ticks = <Object?>[];
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        (call) async {
-          if (call.method == 'HapticFeedback.vibrate') {
-            ticks.add(call.arguments);
-          }
-          return null;
-        },
-      );
-      addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.platform,
-          null,
-        ),
-      );
+      final player = FakeHapticPlayer();
       final values = <int>[];
       var value = MoodSlider.start;
       await tester.pumpWidget(
         gnHarness(
+          haptics: player,
           StatefulBuilder(
             builder: (context, setState) => MoodSlider(
               value: value,
@@ -198,7 +168,7 @@ void main() {
       await tester.pump();
       await gesture.up();
       expect(values, [2]);
-      expect(ticks, ['HapticFeedbackType.selectionClick']);
+      expect(player.played, [HapticTap.selection]);
     });
   });
 

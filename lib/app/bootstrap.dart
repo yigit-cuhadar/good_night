@@ -6,6 +6,7 @@ import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_device/forge_device.dart';
 import 'package:forge_firebase/forge_firebase.dart';
+import 'package:forge_haptics/forge_haptics.dart';
 import 'package:forge_health/forge_health.dart';
 import 'package:forge_sun/forge_sun.dart';
 
@@ -14,6 +15,8 @@ import '../features/alarm/alarm_module.dart';
 import '../features/alarm_debug/alarm_debug_module.dart';
 import '../features/capture/capture_module.dart';
 import '../features/feedback/feedback_module.dart';
+import '../features/haptics/haptics_module.dart';
+import '../features/haptics/presentation/haptics_switch_follower.dart';
 import '../features/health/health_module.dart';
 import '../features/insights/insights_module.dart';
 import '../features/night/night_module.dart';
@@ -46,6 +49,8 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     // Everyone starts as a guest; linking is offered in Settings.
     AuthModule(guestStart: true),
     DeviceModule(),
+    HapticsModule(),
+    AppHapticsModule(),
     AppAccountModule(),
     ProfileModule(),
     FeedbackModule(),
@@ -64,6 +69,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     HealthImportModule(),
     AlarmDebugModule(),
   ]);
+  sl<HapticsSwitchFollower>().start();
   sl<BedtimeReminderFollower>().start();
   runApp(const App());
 }
