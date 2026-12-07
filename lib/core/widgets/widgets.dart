@@ -25,6 +25,7 @@ export 'gn_top_bar.dart';
 export 'gn_wheel.dart';
 export 'metric.dart';
 export 'mood_slider.dart';
+export 'music_button.dart';
 export 'night_bars.dart';
 export 'night_times.dart';
 export 'nights_chart.dart';

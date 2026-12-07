@@ -70,8 +70,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
 - **Branches**: feature 14's slice 13, `feat/sleep-settings` (Settings'
-  Sleep section), is checked on the simulator and in its PR; no design
-  PR is open in the app. The forge packages are pinned at v0.96.0
+  Sleep section), is checked on the simulator and in its PR;
+  `feat/onboarding-tour-steps` (the tour steps and the music bed in the
+  flow) waits for its simulator check; no design PR is open in the app. The forge packages are pinned at v0.96.0
   (`7d45b32`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
@@ -342,8 +343,13 @@ writing to the health store, older OS versions.
   Built in slice 7: the tour films (the O13 A opening, the O14 A night
   tour, the O15 vignette) as `lib/core/scene` widgets with their
   Widgetbook cases, and a chip for every sound of the night in the
-  report's replay (SC A). They wait for their simulator check and their
-  smoothness on the owner's iPhone, then for the steps that show them.
+  report's replay (SC A). Welcome, Tour: night and Tour: morning
+  report show them, and every step has the music button over the bed
+  (`feat/onboarding-tour-steps`): they wait for their simulator check
+  (the flow from Welcome through both tour steps, a skip in each act,
+  mute and unmute across steps, the bed gone at the paywall) and the
+  owner's iPhone (the films' smoothness, the bed with the silent
+  switch on, the tour's haptics once `forge_haptics` plays the moments).
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -426,9 +432,9 @@ writing to the health store, older OS versions.
   owner's iPhone: the bedtime reminder's time moving with them
   (notifications were off on the simulator). Its Haptics section is
   built.
-- Onboarding's music bed (`lib/features/music_bed`) is merged; its
-  device check waits for the owner's iPhone, once the onboarding flow
-  calls it: heard with the silent switch on, stopped when the app is
+- Onboarding's music bed (`lib/features/music_bed`) is merged and the
+  flow calls it (`feat/onboarding-tour-steps`); its device check waits
+  for the owner's iPhone: heard with the silent switch on, stopped when the app is
   hidden or the phone locked and back on return, smooth fades and an
   unheard loop point, the microphone opening cleanly after `fadeOut`
   and the bed back after the listening step, other apps' audio resuming
@@ -1354,6 +1360,11 @@ manifest.
   the report say a sound may not be the user's.
 - The opening, the measuring tour and smart wake are short films that
   advance by themselves and skip on a tap.
+  Welcome's opening plays each time Welcome shows; its buttons work once
+  it ends or is skipped. The night tour fills the screen under the bar;
+  its first tap jumps to the sounds act and the next ends it, and its
+  end moves straight on to the listening demo (the studio plays the
+  three back to back). Once skipped, the tour plays no more haptics.
 - Building the plan is a short animation while the targets and the smart
   window are really computed; it never waits for show.
 - Sex (female, male, not said) and age (a wheel, or not said; kept as
@@ -1478,7 +1489,11 @@ manifest.
   listening demo restores no playback session. It is silent while
   muted and in the background; while a night records it neither plays
   nor touches the session. The mute lasts for the flow, not across
-  launches. Feature 13 swaps `SoundscapeMusicBed.bed` for Night garden
+  launches. The onboarding page starts the bed as it opens, on whichever
+  step the flow resumes, and the bed stops as the page goes when the
+  steps end for the paywall (a sign-in pushed over the flow keeps it).
+  The music button's bars move while the bed is heard (not during the
+  listening demo); muted, they go and the button dims. Feature 13 swaps `SoundscapeMusicBed.bed` for Night garden
   and shares one engine with the Sounds tab.
 - The draft, `assets/sounds/onboarding_draft_bed.flac`, is a 72 s mono
   22.05 kHz FLAC loop made with numpy: Fmaj9, Am7, Dm9 and Bbmaj7 pads
