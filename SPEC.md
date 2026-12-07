@@ -69,9 +69,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      (Open › An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-- **Branches**: in the app, no design PR is open; feature 14's shell
-  is PR #33 (`feat/onboarding-shell`), checked on the simulator. The
-  forge packages are pinned at v0.96.0 (`7d45b32`).
+- **Branches**: feature 14's slice 13, `feat/sleep-settings` (Settings'
+  Sleep section), is checked on the simulator and in its PR; no design
+  PR is open in the app. The forge packages are pinned at v0.96.0
+  (`7d45b32`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -327,15 +328,14 @@ writing to the health store, older OS versions.
 - Feature 14's slice 5, the questions and consent (What brings you
   here, What affects your sleep, Sex, Age, Your sleep data, Your sleep
   so far without Health, Watch), is checked on the simulator
-  (2026-12-07, a clean install against `goodnight-dev`); it brought
-  `SaveSleepTargets` as `feat/sleep-settings` has it. Left: the Watch
+  (2026-12-07, a clean install against `goodnight-dev`). Left: the Watch
   step's Android wording ("A watch or band", Health Connect) on the
   emulator, and the profile written after Watch seen in the dev
   project's `users/{uid}`. Not built: the from-Health card and its
   no-history banner (with the Health step), a retry of a profile write
   that failed (logged; the answers stay on the device), and the privacy
-  policy link (inert until its address, Waits on the owner). Next
-  slices: Settings saves the goal and the wake time. Built in slice 1: the stored targets,
+  policy link (inert until its address, Waits on the owner).
+- Feature 14's slice 1 built the stored targets,
   their watch moving the target bed and the reminder at once, the
   computed bed in scores (D2a B) and the evening counted from the wake
   (Feature notes › Design system, › Sleep analysis and › Alarm).
@@ -420,8 +420,12 @@ writing to the health store, older OS versions.
   then an Android phone with touch feedback off.
 - Exclude the drift database file from iCloud backup and test it
   (Decisions, the cloud entry).
-- Settings' Sleep section (D10 A), with feature 14 (Feature notes ›
-  Onboarding); its Haptics section is built.
+- Settings' Sleep section (D10 A, feature 14's slice 13) is checked on
+  the simulator (2026-12-07): the defaults, the wheels' ends, and the Bed
+  row and Tonight following a new goal or wake at once. Left for the
+  owner's iPhone: the bedtime reminder's time moving with them
+  (notifications were off on the simulator). Its Haptics section is
+  built.
 - Onboarding's music bed (`lib/features/music_bed`) is merged; its
   device check waits for the owner's iPhone, once the onboarding flow
   calls it: heard with the silent switch on, stopped when the app is
@@ -1385,7 +1389,14 @@ manifest.
   a Sleep section (D10 A): Sleep goal on a duration wheel, Wake up by on
   a time wheel, and the computed bed (wake − smart window − goal)
   read-only; a Haptics section with one switch sits between Alarm and
-  Notifications.
+  Notifications. Settings' goal wheel offers 4 to 12 hours, its wake
+  wheel 04:00 to 12:00 (pulled back at the ends; `SaveSleepTargets`
+  refuses anything else); each sheet saves with Save. The onboarding
+  questions clamp the goal they compute from bed and wake into 4 to 12
+  hours before saving it through `SaveSleepTargets`. Everything that
+  shows or counts with the targets follows them at once: the Bed row,
+  Tonight, Sleep mode, the bedtime reminder and Insights (sleep debt);
+  a night's score reads them when it is saved.
 - A refused permission degrades one thing and is said so: no microphone
   means no phone measurement, no notifications means the alarm
   rings only with the app open, without Stop on the locked phone.
