@@ -19,9 +19,6 @@ enum OnboardingMoment {
   /// A wheel or a chip picking a value (H6).
   selectionTick,
 
-  /// The plan being built (H7).
-  planBuilding,
-
   /// The plan summary opening (H7).
   summaryOpens,
 
@@ -32,4 +29,8 @@ enum OnboardingMoment {
 /// Plays onboarding's moments.
 abstract interface class OnboardingMoments {
   void play(OnboardingMoment moment);
+
+  /// Building the plan: its [row] (0 to 2) is confirmed, and the wave
+  /// rising to the next row follows, except after the last (H7).
+  void planRow(int row);
 }
