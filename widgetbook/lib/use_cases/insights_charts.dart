@@ -126,3 +126,37 @@ Widget stageShares(BuildContext context) => frame(
     ],
   ),
 );
+
+const _factors = [
+  ('Alcohol', 9, -11, -34),
+  ('Late caffeine', 6, -6, -18),
+  ('Workout', 12, 4, 12),
+  ('Stress', 7, -3, -9),
+];
+
+GnFactorBars _factorBars(bool score, {int? open}) => GnFactorBars(
+  rows: [
+    for (final (i, (name, nights, points, minutes)) in _factors.indexed)
+      GnFactorBar(
+        name: name,
+        nights: '$nights nights',
+        value: (score ? points : minutes).toDouble(),
+        label: score
+            ? (points > 0 ? '+$points' : '−${-points}')
+            : (minutes > 0 ? '+$minutes min' : '−${-minutes} min'),
+        sentence:
+            'On the $nights nights with ${name.toLowerCase()}, your score '
+            'was ${points.abs()} ${points < 0 ? 'lower' : 'higher'} and you '
+            'slept ${minutes.abs()} min ${minutes < 0 ? 'less' : 'more'}.',
+        open: i == open,
+      ),
+  ],
+  onTap: (_) {},
+);
+
+@widgetbook.UseCase(name: 'Score', type: GnFactorBars)
+Widget factorBarsScore(BuildContext context) => frame(_factorBars(true));
+
+@widgetbook.UseCase(name: 'Time asleep, one open', type: GnFactorBars)
+Widget factorBarsTime(BuildContext context) =>
+    frame(_factorBars(false, open: 0));

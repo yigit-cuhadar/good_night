@@ -8,6 +8,7 @@ import 'package:forge_sleep/forge_sleep.dart' show SleepScore;
 import '../../../core/database/app_database.dart';
 import '../domain/night.dart';
 import '../domain/night_repository.dart';
+import '../domain/night_tag.dart';
 
 class DriftNightRepository implements NightRepository {
   const DriftNightRepository(this._db);
@@ -228,6 +229,7 @@ class DriftNightRepository implements NightRepository {
             talking: const Value(null),
             meanNoise: const Value(null),
             reportSeen: const Value(false),
+            tags: const Value('[]'),
             updatedAt: Value(at),
             deleted: const Value(true),
           ),
@@ -295,6 +297,12 @@ class DriftNightRepository implements NightRepository {
     phoneStart: Value(night.phoneStart),
     sunriseAt: Value(night.sunrise),
     sunsetAt: Value(night.sunset),
+    tags: Value(
+      jsonEncode([
+        for (final t in NightTag.values)
+          if (night.tags.contains(t)) t.name,
+      ]),
+    ),
     updatedAt: night.updatedAt,
     deleted: const Value(false),
   );
@@ -367,6 +375,11 @@ class DriftNightRepository implements NightRepository {
       phoneStart: row.phoneStart,
       sunrise: row.sunriseAt,
       sunset: row.sunsetAt,
+      // A name no longer known reads as no tag.
+      tags: {
+        for (final name in jsonDecode(row.tags) as List<dynamic>)
+          ?NightTag.values.asNameMap()[name],
+      },
       updatedAt: row.updatedAt,
     );
   }

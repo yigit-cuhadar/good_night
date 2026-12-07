@@ -59,7 +59,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      iPhone; slice 6, the Health step, is checked on the simulator
      without history, and its from-Health card waits for the owner's
      iPhone; slice 12, sign-in, is checked on the simulator and waits for
-     the owner's iPhone (Open › An agent can do now).
+     the owner's iPhone; slice 10, the nudge and the plan (PS1 A
+     included), and TB C's fade behind the top bar are checked on the
+     simulator (Open › An agent can do now).
   6. Feature 22, sun times, is merged and checked on the simulator
      (2026-12-07): the v7 to v8 migration on existing data, the refused
      notifications' banner above Alarm (L3′ A), Sun and sky estimated
@@ -73,14 +75,14 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   7. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`). Feature 11's Insights screens are
      merged and checked on the simulator (2026-12-07); left: their device
-     check. Feature 12's factors and tags are built next on their core
-     (Open › An agent can do now).
+     check. Feature 12's tags and factors are merged and checked on the
+     simulator (2026-12-07); left: the Factors card, the workout chip
+     and a not-kept night, on the iPhone or with seeded nights (Open ›
+     An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-- **Branches**: feature 14's slice 12, `feat/onboarding-sign-in`
-  (sign-in), is checked on the simulator and in its PR, with the plan
-  branch above it; no design PR is open in the app. The forge packages are pinned at v0.97.0
-  (`9f08321`).
+- **Branches**: none open; no design PR is open in the app. The forge
+  packages are pinned at v0.97.0 (`9f08321`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -338,6 +340,11 @@ writing to the health store, older OS versions.
   watch's night of the same day. Not built: Tonight hiding Start sleep
   for a wearable user (Tracked night; it needs the phone-measurement
   setting of onboarding).
+- A night's time axis (`gnNightAxis`) drops the middle label when its
+  nearest 10 minutes fall outside the night (#57): checked on the
+  simulator (2026-12-07), a one-minute night's replay and Sounds card
+  read only 21:32 · 21:33. The Stages chart has no short night on
+  screen, so its case stays unit-tested.
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
 - Feature 14's slice 5, the questions and consent (What brings you
@@ -409,25 +416,34 @@ writing to the health store, older OS versions.
   v0.97.0, untried on a device). Phone measurement off after a refusal (D9 A)
   is derived, not stored, when Tracked night uses it (Feature notes ›
   Onboarding).
+- Feature 14's slice 10, the bedtime nudge, Building your plan and the
+  plan summary (R5 B, R8 A, O7, PS1 A; Feature notes › Onboarding), is
+  checked on the simulator (2026-12-07), PS1 A included: phone only
+  with the microphone refused shows "Nights you add in the Journal"
+  with its muted line; TB C's fade along every scene's top (Feature
+  notes › Design system) on a clean install, dimming the sun behind
+  Back on Apple Health and Your sleep so far and the moon's edge behind
+  the music button on Watch. Slice 10 is complete on the simulator.
+  Left for the
+  owner's iPhone: Turn on, allowing in iOS Settings and coming back
+  moving on (the simulator's Settings page for the app is blank), and
+  the rows' and the summary's haptics.
 - Feature 14's slice 11, the location step (G1 A, G2 B, G3 B, L1 A), is
   checked on the simulator (2026-12-07) with a simulated location:
   before the ask the sky drew the time zone's year and "Dec · 9 h
   20 min" with no clock times; Allow location brought iOS's prompt and,
   allowed, moved on to Building your plan; a relaunch resumed there and
-  Back skipped the step to the nudge. Left for a later check: refused
-  (reset the simulator's location permission first), the "From your
-  time zone" chip under the sky, the note naming the time zone's city,
-  and Continue moving on with Settings still on the estimate. Then
-  (`fix/onboarding-refused-permissions`): with location and the
-  microphone refused, a relaunch resuming on each step, and Back onto it,
-  opens on its refusal (the note with Continue; "Puff can't hear your
-  room" with Continue and Open Settings), with no "iOS asks next." and
-  no jump to Settings; on a fresh simulator both still open on the ask.
+  Back skipped the step to the nudge. Refused, checked on the simulator
+  (2026-12-07): a relaunch onto the location step opened on the "From
+  your time zone" chip, its note and Continue, and onto the listening
+  step on "Puff can't hear your room"; undetermined, both showed their
+  ask and iOS's prompt. Left for a later check: Continue moving on with
+  Settings still on the estimate.
 - Feature 14's slice 8, Smart wake (Feature notes › Onboarding), is
   checked on the simulator (2026-12-07): the SleepWave scene (with its
   Widgetbook case), the window panel, Set alarm, and Off picked in it
-  opening Night setup on Off (WO A). Left for the next device check:
-  Settings' Smart window row reading "Off" (unit-tested only).
+  opening Night setup on Off (WO A), and Settings' Smart window row
+  reading "Off" (2026-12-07).
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -441,8 +457,8 @@ writing to the health store, older OS versions.
   after allowing notifications in iOS Settings and coming back (the
   simulator's Settings page for the app stays blank). Android's build
   with `flutter_local_notifications` is untried. Onboarding's
-  refused-at-the-alarm case (R8 A) is built with onboarding (Feature
-  notes › Onboarding).
+  refused-at-the-alarm case (R8 A) is built in feature 14's slice 10
+  (above).
 - Verify what is marked research before relying on it (Feature notes).
 - Feature 9 is merged and checked on the simulator (2026-12-07): a short
   night with speech played near the microphone gave the report's Sounds
@@ -465,19 +481,23 @@ writing to the health store, older OS versions.
   comparison, every card, Month, and stepping back to the first period.
   Its Bed and wake card draws the computed target bed (Feature notes ›
   Alarm). Left: its device check.
-- Feature 12, built next: its calculating core (factors) is in
-  `lib/features/insights/domain` and the studio holds its screens
-  (`design/decisions.md`); tag storage comes with feature 12's UI; steps and
-  workouts come from `forge_health`, whose sleep, vitals and activity API
-  is in forge v0.94.0. The factors'
-  use case comes with tag storage and activity (Feature notes › Insights
-  and factors).
+- Feature 12 is merged and checked on the simulator (2026-12-07): v8
+  data migrated to v9 and opened; Night setup's Tonight card listed
+  onboarding's pick first; tags picked before a night killed after two
+  minutes showed on the recovered night's report; Edit and Done saved at
+  once (Feature notes › Insights and factors). Left, on the owner's
+  iPhone or a later check with seeded nights: Insights' Factors card
+  (progress from three nights, bars from five each way, the Score and
+  Time asleep switch, a tapped row's sentence), the report's workout
+  chip (the iOS 27 simulator's Health app adds no samples), and a night
+  not kept showing no Edit.
 - Deleting a night: every night can be deleted, tracked ones included,
   from the Journal's swipe and the report (Feature notes › Night store), with its sounds and
-  its log; coded with unit tests, reviewed and fixed. Left: its
-  simulator check (delete a tracked night from the report and from the
-  Journal, relaunch, and it stays gone, its log gone from the debug
-  screen). Not settled: a deleted night
+  its log; coded with unit tests, reviewed and fixed. Checked on the
+  simulator (2026-12-07): a tracked night deleted from the report left
+  the Journal empty and stayed gone after a relaunch, its tombstone
+  kept and its log folder empty. Left: deleting a tracked night from
+  the Journal's swipe. Not settled: a deleted night
   whose log could not be deleted, or a night not kept whose log could
   not be deleted, when its day gets a manual night before the next
   launch. The manual night overwrites the tombstone, so that launch's
@@ -695,6 +715,11 @@ memory and were not tried on a device.
   Screens pass the state; none draws the mascot itself.
 - The living scene takes the time of day, and on Tonight last night's
   score, and moves between dusk, night, dawn and day.
+- Every scene under a top bar has a soft dark fade along its top (TB C,
+  `TopBarFade`): the deep ground at 75% fading to nothing 28 px below
+  the bar's buttons, sized from the safe area, so Back, Settings and
+  the music button read over the sun or moon. It sits in `SceneHeader`
+  and on every onboarding step, above the scene and under the page.
 - Base components come before any screen: buttons, cards, sheets, the tab
   bar, text styles, the score ring, the stage chart, pickers for time and
   duration. Each has its studio card and Widgetbook use cases. The studio
@@ -1352,7 +1377,7 @@ become test fixtures.
   sit on the period's days, so a day without a counted night is a gap.
 - The Stages card is left out when no counted night has stages (manual
   nights only). REM, its colour and its note wait for feature 10's
-  wearable stages; the Factors card waits for feature 12's tags.
+  wearable stages.
 - Cards, in order: score, time asleep against the goal, bed and wake
   times as ranges, regularity, stage shares, sleep debt, factors.
   Regularity is its own card: the bed and the wake spread, each with its
@@ -1386,7 +1411,30 @@ become test fixtures.
 - Automatic factors read the day before the night: an active day is
   10,000 steps or more, a late workout ends within three hours of bed. A
   night with no activity for that day counts neither with nor without
-  them; a night without a tag counts without it.
+  them; a night without a tag counts without it. A day with 0 steps and
+  no workouts has no activity: iOS reads refused steps as 0. Activity is
+  read once when the card opens, nothing when Health is not connected
+  or refused.
+- A night's tags are stored on it. Tonight's picks are kept in settings
+  under the capture log's file name until the night is saved, so a
+  recovered night gets them too and an older night does not. Merging
+  nights unions their tags; a manual night replaced by a tracked or
+  Health night passes its tags on; editing a manual night keeps them.
+  Only a kept night shown from the store has Edit on its report.
+- Picked tags are onboarding's: caffeine, alcohol, stress and late
+  screens map to Late caffeine, Alcohol, Stress and Screen in bed; the
+  rest have no tag. Night setup and the report's sheet show them first,
+  then the rest in their order.
+- The report shows as status chips the workouts of the day before the
+  night that started before it ("Workout 18:30").
+- Ready factors go picked first, then by the size of the score
+  difference; the progress rows (before any is ready) and the gathering
+  list go picked first, then by the side still short of nights, most
+  first. A progress row shows only for a factor with at least one night
+  with it; the gathering line names only tags. Activity factors read
+  Active day, Workout and Late workout, and their sentence starts "From
+  Apple Health." (or Health Connect). A tapped row shows its sentence
+  under it until tapped again.
 
 ### Soundscapes
 
@@ -1465,6 +1513,25 @@ manifest.
   will ask. A refusal is kept by the notifications' own "asked" marker:
   asked and not allowed at the nudge step is refused at the alarm
   (R8 A), as onboarding asks nowhere before it.
+- Built (slice 10): the nudge, Building your plan and the summary read
+  the plan as saved (`GetSleepPlan`: the targets, Settings' window and
+  the reminder's lead) and write none of it; unreadable parts are the
+  defaults. The nudge's story tells the reminder's real time and bed.
+  Allowed on the nudge, or back from Settings with notifications
+  allowed (checked on every resume), the step moves on and Back leaves
+  it out; Not now and Continue store nothing. Building's rows tick half
+  a second after the card gathers out of the stars, then every 0.8 s,
+  each playing `planRow`; See my plan works as soon as the plan is read.
+  With the window Off the smart row reads "Off" and the summary has no
+  "Smart from" line. The summary lists the reminder while notifications
+  are allowed and it is not turned off, and plays `summaryOpens` as it
+  opens. Its measured rows follow the watch answer (or a watch found in
+  Health) and the microphone asked and not granted (PS1 A): movement
+  and sounds from the phone; stages from the watch and sounds from the
+  phone; the watch alone; or, with neither, "Nights you add in the
+  Journal". The watch is "your Apple Watch" on iOS (answered, or found
+  in Health) and "your watch" otherwise. Building's "Your sounds" row
+  keeps "Your first mix" until feature 13 fills it (PS2 A).
 - With Health allowed and nights in it, the next step shows the averages
   (time asleep, usual bed and wake time), editable, in place of the time
   wheels; without them the wheels are asked. The bed wheel offers 20:00

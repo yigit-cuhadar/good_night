@@ -12,7 +12,11 @@ import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/night/data/drift_sleep_targets_repository.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
+import 'package:good_night/features/night/domain/night_tag.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
+import 'package:good_night/features/onboarding/data/drift_onboarding_repository.dart';
+import 'package:good_night/features/onboarding/domain/onboarding.dart';
+import 'package:good_night/features/profile/domain/profile.dart';
 
 import '../sun/sun_fakes.dart';
 import 'night_fixtures.dart';
@@ -390,6 +394,81 @@ void main() {
 
       expect(invalid(result), NightInvalid.notManual);
     });
+  });
+
+  test('EditManualNight keeps the night\'s tags', () async {
+    final day = DateTime.utc(2026, 12, 4);
+    await add((bed: DateTime(2026, 12, 3, 23), wake: DateTime(2026, 12, 4, 7)));
+    await SetNightTags(nights, now: () => now)((
+      day: day,
+      tags: {NightTag.nap},
+    ));
+    final edited = await edit((
+      day: day,
+      bed: DateTime(2026, 12, 4, 0, 30),
+      wake: DateTime(2026, 12, 4, 8),
+    ));
+    expect(edited.valueOrNull!.tags, {NightTag.nap});
+  });
+
+  group('SetNightTags', () {
+    test('sets the tags of a day\'s night', () async {
+      final day = DateTime.utc(2026, 12, 4);
+      await add((
+        bed: DateTime(2026, 12, 3, 23),
+        wake: DateTime(2026, 12, 4, 7),
+      ));
+      final later = now.add(const Duration(hours: 1));
+      final set = await SetNightTags(nights, now: () => later)((
+        day: day,
+        tags: {NightTag.alcohol, NightTag.stress},
+      ));
+      expect(set.valueOrNull!.tags, {NightTag.alcohol, NightTag.stress});
+      expect(set.valueOrNull!.updatedAt, later);
+      expect((await nights.get(day)).valueOrNull, set.valueOrNull);
+    });
+
+    test('a day without a night is NotFound', () async {
+      final set = await SetNightTags(nights)((
+        day: DateTime.utc(2026, 12, 4),
+        tags: {NightTag.nap},
+      ));
+      expect(set.failureOrNull, isA<NotFoundFailure>());
+    });
+  });
+
+  test("GetPickedTags gives the tags of onboarding's answers", () async {
+    final onboarding = DriftOnboardingRepository(db);
+    final picked = GetPickedTags(onboarding);
+    expect((await picked()).valueOrNull, isEmpty);
+    await onboarding.save(
+      const Onboarding(
+        answers: OnboardingAnswers(
+          factors: {
+            SleepFactor.caffeine,
+            SleepFactor.lateScreens,
+            SleepFactor.noise,
+          },
+        ),
+      ),
+    );
+    expect((await picked()).valueOrNull, {
+      NightTag.caffeineLate,
+      NightTag.screenInBed,
+    });
+  });
+
+  test('tagOrder puts the picked tags first', () {
+    expect(tagOrder({NightTag.unwell, NightTag.alcohol}), [
+      NightTag.alcohol,
+      NightTag.unwell,
+      NightTag.caffeineLate,
+      NightTag.lateMeal,
+      NightTag.exercise,
+      NightTag.stress,
+      NightTag.screenInBed,
+      NightTag.nap,
+    ]);
   });
 
   test('NightInvalid.of ignores other failures', () {

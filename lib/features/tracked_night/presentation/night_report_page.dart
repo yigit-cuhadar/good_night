@@ -12,6 +12,7 @@ import '../../../core/scene/replay_sky.dart';
 import '../../../core/widgets/delete_night_dialog.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
+import '../../night/domain/night_tag.dart';
 import '../../sounds/domain/sound_event.dart';
 import '../../sounds/presentation/sound_figures.dart';
 import '../../sounds/presentation/sounds_card.dart';
@@ -20,6 +21,7 @@ import '../../sun/presentation/sun_cubit.dart';
 import '../domain/ended_night.dart';
 import 'night_figures.dart';
 import 'night_report_cubit.dart';
+import 'night_tags.dart';
 
 /// Night report: the score and Puff on the dawn scene, where the night came
 /// from, its stages, sounds and metrics (or only its times and sounds), and
@@ -38,8 +40,17 @@ class NightReportPage extends StatelessWidget {
   Widget build(BuildContext context) => MultiBlocProvider(
     providers: [
       BlocProvider(
-        create: (_) =>
-            NightReportCubit(day, ended, sl(), sl(), sl(), sl())..start(),
+        create: (_) => NightReportCubit(
+          day,
+          ended,
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+        )..start(),
       ),
       if (_kept)
         BlocProvider(create: (_) => SoundsCardCubit(day, sl())..start()),
@@ -57,6 +68,15 @@ class NightReportPage extends StatelessWidget {
           listener: (context, _) => showGnSnackbar(
             context,
             'Could not delete the night. Try again.',
+            error: true,
+          ),
+        ),
+        BlocListener<NightReportCubit, NightReportState>(
+          listenWhen: (before, now) =>
+              now.failedTagSaves > before.failedTagSaves,
+          listener: (context, _) => showGnSnackbar(
+            context,
+            'Could not save the tags. Try again.',
             error: true,
           ),
         ),
@@ -78,6 +98,8 @@ class NightReportPage extends StatelessWidget {
                   replay: state.replay,
                   vitals: state.vitals,
                   deletable: state.status == NightReportStatus.ready,
+                  tagOrder: state.tagOrder,
+                  workouts: state.eveningWorkouts,
                 ),
               NightReportState(status: NightReportStatus.missing) => Center(
                 child: Padding(
@@ -111,10 +133,16 @@ class _Report extends StatefulWidget {
     required this.replay,
     required this.vitals,
     required this.deletable,
+    required this.tagOrder,
+    required this.workouts,
   });
 
   final Night night;
   final SleepVitals vitals;
+  final List<NightTag> tagOrder;
+
+  /// When the health store's workouts of the evening began, local.
+  final List<DateTime> workouts;
 
   /// In the store, so it can be checked in again and deleted.
   final bool kept;
@@ -163,6 +191,18 @@ class _ReportState extends State<_Report> {
       onDone: context.read<NightReportCubit>().replayed,
       child: report,
     );
+  }
+
+  Future<void> _editTags(BuildContext context, Night night) async {
+    final cubit = context.read<NightReportCubit>();
+    final tags = await showTagsSheet(
+      context,
+      title: night.title,
+      order: widget.tagOrder,
+      tags: night.tags,
+      workouts: widget.workouts,
+    );
+    if (tags != null) await cubit.setTags(tags);
   }
 
   Future<void> _delete(BuildContext context, Night night) async {
@@ -282,6 +322,14 @@ class _ReportState extends State<_Report> {
                     ),
                     SoundsCard(night: night, kept: widget.kept),
                   ],
+                  NightTagsCard(
+                    order: widget.tagOrder,
+                    tags: night.tags,
+                    workouts: widget.workouts,
+                    onEdit: widget.kept && widget.deletable
+                        ? () => _editTags(context, night)
+                        : null,
+                  ),
                   if (mood != null)
                     GnListCard(
                       children: [

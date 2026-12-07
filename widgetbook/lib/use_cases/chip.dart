@@ -42,3 +42,10 @@ Widget wideChips(BuildContext context) => Row(
 @widgetbook.UseCase(name: 'Add', type: GnChip)
 Widget addChip(BuildContext context) =>
     _wrap([GnChip.add('Add tag', onTap: () {})]);
+
+@widgetbook.UseCase(name: 'Picked tags and a workout', type: GnChip)
+Widget pickedChips(BuildContext context) => _wrap(const [
+  GnChip.picked('Alcohol'),
+  GnChip.picked('Stress'),
+  GnChip.status('Workout 18:30', icon: GnIcons.heart),
+]);
