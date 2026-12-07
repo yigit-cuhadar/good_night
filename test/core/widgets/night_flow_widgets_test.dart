@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:good_night/core/scene/replay_sky.dart';
+import 'package:good_night/core/scene/scene_moon.dart';
 import 'package:good_night/core/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -212,6 +213,7 @@ void main() {
               title: 'Friday night',
               bed: DateTime.utc(2026, 12, 4, 23, 40),
               wake: DateTime.utc(2026, 12, 5, 7, 5),
+              moon: const SceneMoon(lit: .12, litOnRight: true),
               segments: const [
                 SleepSegment(SleepStage.light, Duration(hours: 7)),
               ],

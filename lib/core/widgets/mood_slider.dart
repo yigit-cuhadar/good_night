@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
 import '../mascot/puff.dart';
-import '../scene/scene_painters.dart';
+import '../scene/sky_bodies.dart';
 
 /// How the night felt, 1 to 5: a dawn pill filling from night to sunrise
 /// with the scene's sun as its knob, the current stop's word in a bubble
