@@ -413,8 +413,7 @@ writing to the health store, older OS versions.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
 - The design picks of each later batch, feature 22's location ask
-  among them, and whether the listening demo plays a haptic now that
-  it shows no kinds (H4 C followed a kind lighting up; D4).
+  among them.
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
@@ -1291,8 +1290,9 @@ manifest.
   with email and "I already have an account" in small text.
 - Haptics carry the flow's moments, sparingly and in time with what is
   seen and heard: the films' key beats (the rings from the phone, Puff
-  waking in light sleep), an
-  orb landing in the sounds ring, wheel ticks, the plan when it is built.
+  waking in light sleep), a soft tick when the listening demo's level
+  crosses 60 dB (at most every 2 s; H4′ A), an orb landing in the
+  sounds ring, wheel ticks, the plan when it is built.
   Never on every tap; off with the system's haptics setting on Android,
   and with the app's own Haptics switch in Settings (Apple's HIG asks for
   one; Core Haptics is not documented to follow System Haptics).
@@ -1303,8 +1303,8 @@ manifest.
   fallback on a budget Android phone. Research: recording silences
   haptics unless the audio session allows them, and a vibration may be
   heard by the listening demo's microphone as noise; checked on the
-  phone, and the level readout ignores about 300 ms after each
-  pattern.
+  phone, and the level readout holds for about 300 ms after each tick
+  so the tick's own vibration is not read as sound.
   On an Android phone without amplitude control a continuous pattern
   plays as one tap at its start (a `forge_haptics` fallback), not a
   flat buzz. The onboarding's mute button silences the music only;
