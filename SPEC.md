@@ -998,8 +998,9 @@ become test fixtures.
   a night across noon runs down past the scale's end, which stretches
   to it.
 - A change against the previous period shows only when that period has
-  its own summary: score as the difference of the rounded averages, each
-  spread as "steadier" or "less steady" by whole minutes. Time asleep is
+  its own summary: score as the difference of the rounded averages
+  against "the week before" or "the month before", each spread by whole
+  minutes (C3 A). Time asleep is
   told against the goal, not the previous period. Day letters and bars
   sit on the period's days, so a day without a counted night is a gap.
 - The Stages card is left out when no counted night has stages (manual

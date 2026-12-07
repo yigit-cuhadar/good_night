@@ -86,7 +86,13 @@ class _Body extends StatelessWidget {
             const SizedBox(height: 14),
           ],
           ...switch (insights.summary) {
-            final summary? => _cards(context, insights, summary, state.back),
+            final summary? => _cards(
+              context,
+              insights,
+              summary,
+              state.back,
+              span,
+            ),
             null => _waiting(insights, span, first: !state.canGoOlder),
           },
         ],
@@ -101,10 +107,12 @@ class _Body extends StatelessWidget {
   }) => [
     GnBanner(
       icon: GnIcons.moon,
-      title: nightsToGoTitle(insights.nightsToGo),
+      title: first
+          ? nightsToGoTitle(insights.nightsToGo)
+          : fewNightsTitle(insights.nights.length, span),
       message: first
           ? 'Your first $span shows here after three nights.'
-          : 'A $span shows here once it has three nights.',
+          : 'A $span needs three nights before it shows.',
     ),
     const SizedBox(height: 14),
     IgnorePointer(
@@ -136,10 +144,10 @@ class _Body extends StatelessWidget {
     PeriodInsights insights,
     PeriodSummary summary,
     int back,
+    String span,
   ) {
     final gn = context.gn;
     final previous = insights.previous;
-    final against = previous == null ? null : periodLabel(previous.period);
     final score = summary.meanScore.round();
     final asleep = summary.meanMinutesAsleep.round();
     final goal = insights.targets.goalMinutes;
@@ -150,21 +158,16 @@ class _Body extends StatelessWidget {
       use24h: use24h,
     );
     final debt = summary.debt;
-    final debtDays = back == 0
-        ? 'the last 14 days'
-        : 'the 14 days to ${gnFormatShortDate(debt.period.last)}';
+    final debtDays = back == 0 ? 'the last 14 days' : 'these 14 days';
     return [
       for (final card in [
         _InsightsCard(
           title: 'Score',
           note: 'average',
           figure: '$score',
-          change: switch (previous) {
-            null => null,
-            _ when score == previous.meanScore.round() => 'Same as $against',
-            _ =>
-              '${signed(score - previous.meanScore.round())} against $against',
-          },
+          change: previous == null
+              ? null
+              : scoreChange(score, previous.meanScore.round(), span),
           changeColor: switch (previous) {
             final p? when score > p.meanScore.round() => gn.success,
             final p? when score < p.meanScore.round() => gn.danger,
@@ -262,9 +265,7 @@ class _Body extends StatelessWidget {
           ),
         _InsightsCard(
           title: 'Sleep debt',
-          note: back == 0
-              ? 'last 14 days'
-              : '14 days to ${gnFormatShortDate(debt.period.last)}',
+          note: back == 0 ? 'last 14 days' : periodLabel(debt.period),
           figure: gnFormatDuration(Duration(minutes: debt.minutes)),
           change: 'over $debtDays',
           children: [
@@ -273,7 +274,7 @@ class _Body extends StatelessWidget {
               minutesAsleep: debt.minutesAsleep,
               goalMinutes: goal,
               semanticLabel:
-                  'Sleep debt over $debtDays: '
+                  'Sleep debt over ${back == 0 ? debtDays : periodLabel(debt.period)}: '
                   '${gnFormatDuration(Duration(minutes: debt.minutes))}',
             ),
             _Note(
@@ -471,7 +472,7 @@ class _Spread extends StatelessWidget {
       label: label,
       value: '± ${gnFormatDuration(Duration(minutes: spread))}',
       change: previous == null ? null : spreadChange(spread, previous),
-      better: previous == null || spread <= previous,
+      better: previous == null || spread == previous ? null : spread < previous,
     );
   }
 }
