@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/haptics/domain/haptic_moments.dart';
+import '../../features/haptics/presentation/haptics.dart';
 import '../design/design.dart';
 import '../mascot/puff.dart';
 import '../scene/sky_bodies.dart';
@@ -11,7 +13,8 @@ import '../scene/sky_bodies.dart';
 /// How the night felt, 1 to 5: a dawn pill filling from night to sunrise
 /// with the scene's sun as its knob, the current stop's word in a bubble
 /// riding the knob, Awful and Great at the ends. It snaps to a stop while
-/// dragged, ticking a selection haptic at each; tapping a stop jumps there.
+/// dragged, ticking at each ([SelectionTick]; needs a [HapticsScope] above);
+/// tapping a stop jumps there.
 class MoodSlider extends StatefulWidget {
   const MoodSlider({super.key, required this.value, required this.onChanged});
 
@@ -60,7 +63,7 @@ class _MoodSliderState extends State<MoodSlider> {
     final stop = ((dx - _end) / (width - 2 * _end) * 4).round().clamp(0, 4) + 1;
     if (stop == _sent) return;
     _sent = stop;
-    HapticFeedback.selectionClick();
+    unawaited(HapticsScope.of(context).play(const SelectionTick()));
     widget.onChanged(stop);
   }
 

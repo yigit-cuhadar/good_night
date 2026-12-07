@@ -70,6 +70,11 @@ dependencies:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git
       ref: 7d45b32dec84a64f6ad8442caee8fb93544f927f
       path: packages/forge_firebase
+  forge_haptics:
+    git:
+      url: https://github.com/yigit-cuhadar/MobileAppForge.git
+      ref: 7d45b32dec84a64f6ad8442caee8fb93544f927f
+      path: packages/forge_haptics
   forge_health:
     git:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git

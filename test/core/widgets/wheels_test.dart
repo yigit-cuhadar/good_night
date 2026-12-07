@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_haptics/forge_haptics.dart';
 import 'package:good_night/core/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -59,6 +60,29 @@ void main() {
       // The parent held 23:00, so the wheel went back to it and scrolling
       // down from there reaches 22.
       expect(chosen, const TimeOfDay(hour: 22, minute: 0));
+    });
+
+    testWidgets('ticks the player at each row a scroll picks', (tester) async {
+      final player = FakeHapticPlayer();
+      var value = const TimeOfDay(hour: 21, minute: 30);
+      await tester.pumpWidget(
+        gnHarness(
+          haptics: player,
+          StatefulBuilder(
+            builder: (context, setState) => GnTimeWheel(
+              value: value,
+              onChanged: (t) => setState(() => value = t),
+            ),
+          ),
+        ),
+      );
+      await _scrollRows(tester, 0, 2);
+      expect(value, const TimeOfDay(hour: 23, minute: 30));
+      expect(player.played, [HapticTap.selection, HapticTap.selection]);
+      player.enabled = false;
+      await _scrollRows(tester, 0, 1);
+      expect(value, const TimeOfDay(hour: 0, minute: 30));
+      expect(player.played, hasLength(2));
     });
 
     testWidgets('12-hour adds an AM/PM wheel', (tester) async {

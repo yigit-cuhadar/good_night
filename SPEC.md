@@ -43,8 +43,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      watch nights (Open › An agent can do now).
   5. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
-     Onboarding's haptic map is picked (H9 B) and is built with
-     feature 14 (Open › An agent can do now). Feature 14's build
+     Onboarding's haptic map (H9 B, H4′ A) is coded as moments, with
+     Settings' Haptics switch; the onboarding's steps bind them as they
+     are built, and its device checks wait for the owner's iPhone (Open ›
+     An agent can do now). Feature 14's build
      decisions are picked too (`design/decisions.md`, Onboarding build;
      Feature notes › Onboarding). Feature 14's slice 1 (the stored
      targets) is merged; its shell (state, steps as stubs, the router's
@@ -400,18 +402,20 @@ writing to the health store, older OS versions.
 - Settings' banners still to come on the same pattern (L3 A): the
   Apple Health banner with feature 10, if it can be built at all, as
   iOS does not report a refused read.
-- Onboarding's haptics, built with feature 14: the haptic map is
-  picked (H9 B, `design/decisions.md`), and `forge_haptics` over
-  haptic_kit, its player, comes first (Feature notes › Onboarding):
-  the package and its device check.
+- Onboarding's haptics, with feature 14: the moments are coded and
+  Settings' Haptics switch is built (Feature notes › Onboarding); left:
+  binding each moment where its step is built, and the device checks,
+  which wait for the owner's iPhone: `forge_haptics`' list (its library
+  notes), the wheel and mood slider ticks with the switch on and off,
+  then an Android phone with touch feedback off.
 - Exclude the drift database file from iCloud backup and test it
   (Decisions, the cloud entry).
 - Settings' Sleep section (D10 A, feature 14's slice 13) is checked on
   the simulator (2026-12-07): the defaults, the wheels' ends, and the Bed
   row and Tonight following a new goal or wake at once. Left for the
   owner's iPhone: the bedtime reminder's time moving with them
-  (notifications were off on the simulator). The Haptics section comes
-  with onboarding's haptics (Feature notes › Onboarding).
+  (notifications were off on the simulator). Its Haptics section is
+  built.
 - Onboarding's music bed (`lib/features/music_bed`) is merged; its
   device check waits for the owner's iPhone, once the onboarding flow
   calls it: heard with the silent switch on, stopped when the app is
@@ -1420,6 +1424,18 @@ manifest.
   plays as one tap at its start (a `forge_haptics` fallback), not a
   flat buzz. The onboarding's mute button silences the music only;
   a film's haptics stop when it is skipped.
+- The haptic map is coded as `HapticMoment`s
+  (`lib/features/haptics/domain/haptic_moments.dart`), each played by
+  `Haptics` as `design/canvas/onboarding.html` (Desenler) draws it; a
+  step binds one with `haptics.play(...)`. Ready-made taps: selection
+  for wheel rows, chips, the mood slider's stops and the listening
+  demo's soft tick (H4′ A, timed by `LoudTickGate`); light for the
+  tour's rings and landing sounds and each ask sliding up. The Haptics
+  switch is the `haptics` row of `settings`, on until switched off and
+  when unreadable; `HapticsSwitchFollower` turns the player on and off
+  with it, read once before the app shows, so it silences the wheels and
+  the mood slider too. Widgets
+  reach `Haptics` through `HapticsScope` above the app.
 - The whole flow is an animated scene with a calm music bed that starts
   on its own, plays even with the silent switch on (D6 B, the owner's
   call against Apple's HIG), and has a mute button on every step. It
