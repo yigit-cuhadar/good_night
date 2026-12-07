@@ -1,28 +1,33 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_alarm/forge_alarm.dart';
 import 'package:good_night/features/alarm/alarm_module.dart';
-import 'package:good_night/features/alarm/data/system_alarm_repository.dart';
+import 'package:good_night/features/alarm/data/in_app_alarm_repository.dart';
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
 
-import 'fake_system_alarm.dart';
+import 'fake_in_app_alarm.dart';
 
 void main() {
-  late FakeSystemAlarm alarm;
-  late SystemAlarmRepository repository;
+  late FakeInAppAlarm alarm;
+  late InAppAlarmRepository repository;
   final at = DateTime(2026, 12, 6, 7);
 
   setUp(() {
-    alarm = FakeSystemAlarm();
-    repository = SystemAlarmRepository(alarm, AlarmModule.look);
+    alarm = FakeInAppAlarm();
+    repository = InAppAlarmRepository(
+      alarm,
+      AlarmModule.look,
+      AlarmModule.tone,
+    );
   });
 
-  test('schedules with the app look', () async {
+  test('schedules with the app look and tone', () async {
     final result = await repository.schedule(
       AlarmRequest(
         at: at,
         window: const Duration(minutes: 30),
         snooze: const Duration(minutes: 10),
         snoozeLimit: 2,
+        snoozeUntil: at.add(const Duration(hours: 3)),
       ),
     );
     expect(result.isOk, isTrue);
@@ -32,14 +37,15 @@ void main() {
       snooze: const Duration(minutes: 10),
     ));
     expect(alarm.snoozeLimits.single, 2);
+    expect(alarm.snoozeDeadlines.single, at.add(const Duration(hours: 3)));
     expect(alarm.looks.single.title, 'Good morning');
     expect(alarm.looks.single.stop, 'Stop');
     expect(alarm.looks.single.snooze, 'Snooze');
+    expect(alarm.tones.single, AlarmModule.tone);
   });
 
   const reasons = {
     AlarmError.unsupported: AlarmFailureReason.unsupported,
-    AlarmError.notAuthorized: AlarmFailureReason.notAuthorized,
     AlarmError.noAlarm: AlarmFailureReason.noAlarm,
     AlarmError.failed: AlarmFailureReason.failed,
   };
@@ -55,7 +61,7 @@ void main() {
     });
   }
 
-  test('maps the authorization', () async {
+  test('maps the notifications permission', () async {
     expect((await repository.access()).valueOrNull, AlarmAccess.notDetermined);
     expect(
       (await repository.requestAccess()).valueOrNull,

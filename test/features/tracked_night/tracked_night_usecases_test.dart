@@ -74,7 +74,7 @@ void main() {
 
     setUp(() {
       setAlarm = _MockSetAlarm();
-      when(() => setAlarm(any())).thenAnswer((_) async => const Ok(null));
+      when(() => setAlarm(any())).thenAnswer((_) async => const Ok(true));
       when(() => capture.requestMicrophone())
           .thenAnswer((_) async => const Ok(true));
       when(() => capture.start()).thenAnswer((_) async => const Ok(null));
@@ -83,7 +83,7 @@ void main() {
     StartNight startNight() => StartNight(capture, setAlarm, alarm);
 
     test('sets the alarm, then starts capture', () async {
-      expect((await startNight()(plan)).isOk, isTrue);
+      expect((await startNight()(plan)).valueOrNull, isTrue);
       verifyInOrder([() => setAlarm(plan), () => capture.start()]);
       verifyNever(() => alarm.cancel());
     });
@@ -104,8 +104,14 @@ void main() {
       verifyNever(() => capture.start());
     });
 
+    test('says when the locked phone shows no notification', () async {
+      when(() => setAlarm(any())).thenAnswer((_) async => const Ok(false));
+      expect((await startNight()(plan)).valueOrNull, isFalse);
+      verify(() => capture.start()).called(1);
+    });
+
     test('an alarm that cannot be set does not start', () async {
-      const refused = AlarmFailure(AlarmFailureReason.notAuthorized);
+      const refused = AlarmFailure(AlarmFailureReason.unsupported);
       when(() => setAlarm(any())).thenAnswer((_) async => const Err(refused));
       expect((await startNight()(plan)).failureOrNull, refused);
       verifyNever(() => capture.start());
@@ -137,6 +143,17 @@ void main() {
       (_) async => Ok(CaptureSession(running: false, startedAt: at)),
     );
     expect((await GetNightStart(capture)()).valueOrNull, isNull);
+  });
+
+  test('MuteNightSounds mutes and unmutes capture', () async {
+    when(() => capture.setSoundsMuted(any()))
+        .thenAnswer((_) async => const Ok(null));
+    expect((await MuteNightSounds(capture)(true)).isOk, isTrue);
+    await MuteNightSounds(capture)(false);
+    verifyInOrder([
+      () => capture.setSoundsMuted(true),
+      () => capture.setSoundsMuted(false),
+    ]);
   });
 
   group('EndNight', () {

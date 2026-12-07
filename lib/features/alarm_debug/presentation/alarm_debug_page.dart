@@ -8,7 +8,7 @@ import '../../../core/widgets/widgets.dart';
 import '../../alarm/domain/alarm_entities.dart';
 import 'alarm_debug_cubit.dart';
 
-/// A debug tool, not in the studio: checks the system alarm on a device
+/// A debug tool, not in the studio: checks the in-app alarm on a device
 /// before the alarm feature drives it. Debug and profile builds only.
 class AlarmDebugPage extends StatelessWidget {
   const AlarmDebugPage({super.key});
@@ -51,19 +51,19 @@ class _AlarmDebugView extends StatelessWidget {
                       GnSpace.lg,
                     ),
                     children: [
-                      const GnSectionLabel('Authorization'),
+                      const GnSectionLabel('Notifications'),
                       const SizedBox(height: GnSpace.sm),
                       GnListCard(
                         children: [
                           GnListRow(
                             icon: GnIcons.alarm,
-                            title: 'Alarms',
+                            title: 'Snooze and Stop',
                             value: switch (state.access) {
                               null => '…',
                               AlarmAccess.unsupported => 'Unsupported',
                               AlarmAccess.notDetermined => 'Not asked',
                               AlarmAccess.denied => 'Denied',
-                              AlarmAccess.authorized => 'Authorized',
+                              AlarmAccess.authorized => 'Allowed',
                             },
                           ),
                         ],
@@ -150,9 +150,7 @@ class _AlarmDebugView extends StatelessWidget {
 
   static String _message(Failure failure) => switch (failure) {
     AlarmFailure(reason: AlarmFailureReason.unsupported) =>
-      'No system alarm on this device',
-    AlarmFailure(reason: AlarmFailureReason.notAuthorized) =>
-      'Alarms are not authorized',
+      'No alarm on this device',
     AlarmFailure(reason: AlarmFailureReason.noAlarm) => 'No alarm is set',
     _ => failure.message,
   };
