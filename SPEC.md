@@ -33,24 +33,20 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   1. Feature 5: tune `forge_sleep` on five exported, noted nights
      (Feature notes › Sleep analysis).
   2. Feature 8, the alarm the app rings itself with a rising tone
-     (`forge_alarm`, forge v0.93.0), is coded, reviewed and checked on
-     the simulator; its PR is open from `feat/in-app-alarm`. Left: its
+     (`forge_alarm`, forge v0.93.0), is merged and checked on the
+     simulator. Left: its device check (Open › An agent can do now).
+  3. Feature 9 is checked on the simulator and its PR is open from
+     `feat/sound-events-code`; on the owner's iPhone clips are loud
+     enough and play with the ringer switch off. Left: the rest of its
      device check (Open › An agent can do now).
-  3. Feature 9 is coded, reviewed and fixed on `feat/sound-events-code`,
-     and merged with feature 8 there; on the owner's iPhone clips are
-     loud enough and play with the ringer switch off. Next its simulator
-     check and the rest of its device check (Open › An agent can do
-     now); its PR follows feature 8's.
   4. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
      Onboarding's haptics are still to be drawn and picked (Open › An
      agent can do now).
   5. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
-- **Branches**: in the app, `feat/in-app-alarm` (feature 8, with its
-  PR) ← `feat/sound-events-code` (feature 9, with feature 8 merged in).
-  They merge in that order, each brought up to `main` once the one under
-  it is merged. The forge packages are pinned at v0.93.0.
+- **Branches**: in the app, `feat/sound-events-code` (feature 9, with
+  its PR). The forge packages are pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -292,7 +288,10 @@ writing to the health store, older OS versions.
   the window (Feature notes › Alarm); feature 8 left them as they are.
 - Verify what is marked research before relying on it (Feature notes).
 - Feature 9 is coded and reviewed on `feat/sound-events-code`, merged
-  with feature 8: its simulator check. On the owner's iPhone, checked
+  with feature 8, and checked on the simulator (2026-12-07): a short
+  night with speech played near the microphone gave the report's Sounds
+  card, the grouped list, playback, deleting a row with Undo and Save
+  clips. On the owner's iPhone, checked
   on 2026-12-06: clips loud enough, unclipped, and heard with the ringer
   switch off. Built since: deleting quiet noise's clips after the
   morning pass, never backed up, and settling those kept before at
@@ -304,6 +303,13 @@ writing to the health store, older OS versions.
   untried). Not built: the
   soundscape states (feature 13), the list's date subtitle, a clip sheet
   load error and an empty state per kind chip.
+- Features 11 and 12: their calculating core (period summaries and
+  factors) is in `lib/features/insights/domain`. The screens wait on the
+  Insights canvas; tag storage comes with feature 12's UI; steps and
+  workouts come from `forge_health`, whose sleep, vitals and activity API
+  is being added on the forge branch `feat/health-sleep`. The factors'
+  use case comes with tag storage and activity (Feature notes › Insights
+  and factors).
 - Feature 22's canvas: the location ask's vignette, the morning light
   line and day length in Insights (Feature notes › Sun times).
 - Onboarding's haptics, before feature 14 is built: a haptic map of the
@@ -894,6 +900,28 @@ become test fixtures.
 - A factor is shown with at least five nights with it and five without in
   the last 90 days, as the mean difference in score and minutes asleep,
   worded as what happened on those nights, never as a cause.
+- Insights counts only scored nights: an interrupted night (wake
+  unknown) and a too-short phone night count nowhere; a manual night
+  counts with its partial score and has no stages. So Insights' minutes
+  asleep differ from the Journal's average length, which counts every
+  night; both rules stay.
+- Bed and wake times sit on the 24-hour circle around their circular
+  mean, so 23:30 and 00:30 centre on 00:00. Typical is that circular
+  mean; each time is its signed distance from it, within 12 hours;
+  earliest and latest are the extremes of those distances, and the
+  spread is their root mean square around the circular mean (not around
+  their own mean). Regularity is the mean of the bed and the wake
+  spreads, in minutes.
+- Stage shares pool the staged minutes of a period's nights (awake,
+  light, deep; REM arrives with feature 10's wearable stages).
+- A period's sleep debt is `forge_sleep`'s: the 14 days ending on the
+  period's last day, or today while it runs.
+- Week periods start on the day the caller gives; Insights' screen sets
+  which.
+- Automatic factors read the day before the night: an active day is
+  10,000 steps or more, a late workout ends within three hours of bed. A
+  night with no activity for that day counts neither with nor without
+  them; a night without a tag counts without it.
 
 ### Soundscapes
 
