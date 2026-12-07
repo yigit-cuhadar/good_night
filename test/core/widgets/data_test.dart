@@ -56,7 +56,26 @@ void main() {
       final bars = gnStageBars(segments, 100, gap: 0);
       expect(bars.map((b) => b.left), [0, 10, 40]);
       expect(bars.map((b) => b.width), [10, 30, 60]);
-      expect(bars.map((b) => b.stage), SleepStage.values);
+      expect(bars.map((b) => b.stage), [
+        SleepStage.awake,
+        SleepStage.light,
+        SleepStage.deep,
+      ]);
+    });
+
+    test('REM gets a lane under awake only when a segment is REM', () {
+      expect(gnStageLanes(segments), [
+        SleepStage.awake,
+        SleepStage.light,
+        SleepStage.deep,
+      ]);
+      expect(
+        gnStageLanes([
+          ...segments,
+          const SleepSegment(SleepStage.rem, Duration(minutes: 20)),
+        ]),
+        SleepStage.values,
+      );
     });
 
     test('each bar leaves a gap but never shrinks below a pixel', () {

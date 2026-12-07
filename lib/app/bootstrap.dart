@@ -6,6 +6,7 @@ import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_device/forge_device.dart';
 import 'package:forge_firebase/forge_firebase.dart';
+import 'package:forge_health/forge_health.dart';
 import 'package:forge_sun/forge_sun.dart';
 
 import '../features/account/account_module.dart';
@@ -13,8 +14,10 @@ import '../features/alarm/alarm_module.dart';
 import '../features/alarm_debug/alarm_debug_module.dart';
 import '../features/capture/capture_module.dart';
 import '../features/feedback/feedback_module.dart';
+import '../features/health/health_module.dart';
 import '../features/insights/insights_module.dart';
 import '../features/night/night_module.dart';
+import '../features/profile/profile_module.dart';
 import '../features/reminder/presentation/bedtime_reminder_follower.dart';
 import '../features/reminder/reminder_module.dart';
 import '../features/sounds/sounds_module.dart';
@@ -44,6 +47,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     AuthModule(guestStart: true),
     DeviceModule(),
     AppAccountModule(),
+    ProfileModule(),
     FeedbackModule(),
     CaptureModule(),
     NightModule(),
@@ -54,6 +58,10 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     ReminderModule(),
     SoundsModule(),
     TrackedNightModule(),
+    // Sleep, its stages and the night's vitals from Apple Health or
+    // Health Connect, imported after the tracked night's recovery starts.
+    HealthModule(readsSleep: true),
+    HealthImportModule(),
     AlarmDebugModule(),
   ]);
   sl<BedtimeReminderFollower>().start();

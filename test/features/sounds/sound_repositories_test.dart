@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
+import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/sounds/data/audio_clip_player.dart';
 import 'package:good_night/features/sounds/data/drift_sound_event_repository.dart';
 import 'package:good_night/features/sounds/data/drift_sound_settings_repository.dart';
@@ -346,6 +347,27 @@ void main() {
       // Settled already, they stay as they are.
       expect((await events.settleDeletedNights()).isOk, isTrue);
       expect((await events.backupsDue()).valueOrNull, due);
+    });
+
+    test("settleDeletedNights keeps a merged night's sounds", () async {
+      final nights = DriftNightRepository(db);
+      final phone = phoneNight();
+      await nights.save(phone.keeping(phone, updatedAt: phone.updatedAt));
+      final merged = (await nights.get(phone.day)).valueOrNull!;
+      expect(merged.source, NightSource.merged);
+      await events.replaceNight(phone.day, [
+        sound('e000', day: phone.day, clip: 'a.m4a'),
+      ]);
+
+      expect((await events.settleDeletedNights()).isOk, isTrue);
+
+      expect((await events.watchNight(phone.day).first).map((e) => e.id), [
+        'e000',
+      ]);
+      expect(
+        (await events.backupsDue()).valueOrNull!.single.clipDeleted,
+        isFalse,
+      );
     });
 
     group('quiet noise', () {

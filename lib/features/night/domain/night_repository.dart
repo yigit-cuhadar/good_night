@@ -1,10 +1,12 @@
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_health/domain.dart' show SleepVitals;
 
 import 'night.dart';
 
-/// The device's nights. Days are UTC midnights ([Night.day]); a deleted
-/// night stays as a tombstone that no read but [deletedPhoneStarts] and
-/// [deletion] returns. A tombstone keeps only the night's day, times and source.
+/// The device's nights and their vitals. Days are UTC midnights
+/// ([Night.day]); a deleted night stays as a tombstone that no read but
+/// [deletedPhoneStarts] and [deletion] returns, and its vitals go. A
+/// tombstone keeps only the night's day, times and source.
 abstract interface class NightRepository {
   /// The nights of [month] (1-12), newest first.
   Stream<List<Night>> watchMonth(int year, int month);
@@ -25,17 +27,39 @@ abstract interface class NightRepository {
   /// Writes [night] over whatever its day holds.
   Future<Result<void>> save(Night night);
 
+  /// Reads the night of [day] (null without one, with its [NightDeletion]
+  /// when [day] holds a tombstone) and writes what [change] makes of it,
+  /// with [vitals] when given and without any when [dropVitals], in one
+  /// transaction, so nothing written between the read and the write is
+  /// lost. Writes nothing when [change] gives null. The night written, or
+  /// null.
+  Future<Result<Night?>> upsert(
+    DateTime day,
+    Night? Function(Night? existing, NightDeletion? deletion) change, {
+    SleepVitals? vitals,
+    bool dropVitals = false,
+  });
+
+  /// The vitals of the night of [day]; null when none were read for it.
+  Future<Result<SleepVitals?>> vitals(DateTime day);
+
   /// Leaves a tombstone on [day] and writes [night], in one transaction.
   Future<Result<void>> replace(DateTime day, Night night);
 
   Future<Result<void>> delete(DateTime day);
 
-  /// When each deleted phone night started: its log has the same start.
+  /// When the phone session of each deleted phone or merged night started:
+  /// its log has the same start.
   Future<Result<List<DateTime>>> deletedPhoneStarts();
 
-  /// The source of the night [day] holds as a tombstone and when it was
-  /// deleted; null when [day] holds none.
+  /// The source and times of the night [day] holds as a tombstone and when
+  /// it was deleted; null when [day] holds none.
   Future<Result<NightDeletion?>> deletion(DateTime day);
 }
 
-typedef NightDeletion = ({NightSource source, DateTime at});
+typedef NightDeletion = ({
+  NightSource source,
+  DateTime at,
+  DateTime start,
+  DateTime end,
+});

@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_health/forge_health.dart' show SleepVitals;
 import 'package:forge_sleep/forge_sleep.dart' show SleepTargets;
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
 import 'package:good_night/features/alarm/domain/alarm_plan.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/capture/domain/capture_entities.dart';
+import 'package:good_night/features/health/domain/health_usecases.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
@@ -63,6 +65,8 @@ class _MockWatchBedTime extends Mock implements WatchTargetBedTime {}
 class _MockWatchNights extends Mock implements WatchNightsSince {}
 
 class _MockMarkReportSeen extends Mock implements MarkReportSeen {}
+
+class _MockGetNightVitals extends Mock implements GetNightVitals {}
 
 class _MockDeleteNight extends Mock implements DeleteNightAndSounds {}
 
@@ -1257,12 +1261,16 @@ void main() {
   group('NightReportCubit', () {
     late _MockWatchNights watchNights;
     late _MockMarkReportSeen markReportSeen;
+    late _MockGetNightVitals vitals;
     late _MockDeleteNight deleteNight;
     late StreamController<List<Night>> nights;
 
     setUp(() {
       watchNights = _MockWatchNights();
       markReportSeen = _MockMarkReportSeen();
+      vitals = _MockGetNightVitals();
+      when(() => vitals(any()))
+          .thenAnswer((_) async => const Ok(SleepVitals(lowestHeartRate: 52)));
       deleteNight = _MockDeleteNight();
       when(() => deleteNight(any())).thenAnswer((_) async => const Ok(null));
       nights = StreamController();
@@ -1274,9 +1282,19 @@ void main() {
     tearDown(() => unawaited(nights.close()));
 
     final tracked = phoneNight();
+    final wearable = tracked.keeping(
+      manualNight(day),
+      updatedAt: tracked.updatedAt,
+    );
 
-    NightReportCubit report() =>
-        NightReportCubit(day, null, watchNights, markReportSeen, deleteNight);
+    NightReportCubit report() => NightReportCubit(
+      day,
+      null,
+      watchNights,
+      markReportSeen,
+      vitals,
+      deleteNight,
+    );
 
     blocTest<NightReportCubit, NightReportState>(
       'a manual night does not replay',
@@ -1344,6 +1362,7 @@ void main() {
         EndedNight(night, saved: false),
         watchNights,
         markReportSeen,
+        vitals,
         deleteNight,
       ),
       act: (cubit) => cubit.start(),
@@ -1355,6 +1374,105 @@ void main() {
         ),
       ],
       verify: (_) => verifyNever(() => watchNights(any())),
+    );
+
+    blocTest<NightReportCubit, NightReportState>(
+      "a wearable's night replays with its vitals, read again when it changes",
+      build: report,
+      act: (cubit) async {
+        cubit.start();
+        nights.add([wearable]);
+        await Future<void>.delayed(Duration.zero);
+        nights.add([wearable.withReportSeen()]);
+      },
+      expect: () => [
+        NightReportState(
+          status: NightReportStatus.ready,
+          night: wearable,
+          replay: true,
+          vitals: const SleepVitals(lowestHeartRate: 52),
+        ),
+        NightReportState(
+          status: NightReportStatus.ready,
+          night: wearable.withReportSeen(),
+          replay: true,
+          vitals: const SleepVitals(lowestHeartRate: 52),
+        ),
+      ],
+      verify: (_) {
+        verify(() => vitals(day)).called(2);
+        verify(() => markReportSeen(day)).called(1);
+      },
+    );
+
+    blocTest<NightReportCubit, NightReportState>(
+      "a wearable's night keeps its replay when marked seen while its "
+      'vitals are read',
+      setUp: () {
+        final slow = Completer<Result<SleepVitals>>();
+        when(() => vitals(day)).thenAnswer((_) => slow.future);
+        when(() => markReportSeen(day)).thenAnswer((_) async {
+          nights.add([wearable.withReportSeen()]);
+          // After the new list has come.
+          Timer.run(
+            () => slow.complete(const Ok(SleepVitals(lowestHeartRate: 52))),
+          );
+          return const Ok(null);
+        });
+      },
+      build: report,
+      act: (cubit) async {
+        cubit.start();
+        nights.add([wearable]);
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      },
+      expect: () => [
+        NightReportState(
+          status: NightReportStatus.ready,
+          night: wearable.withReportSeen(),
+          replay: true,
+          vitals: const SleepVitals(lowestHeartRate: 52),
+        ),
+      ],
+      verify: (_) => verify(() => markReportSeen(day)).called(1),
+    );
+
+    blocTest<NightReportCubit, NightReportState>(
+      'a replayed night that drops out and comes back does not replay again',
+      build: report,
+      act: (cubit) async {
+        cubit.start();
+        nights.add([tracked]);
+        await Future<void>.delayed(Duration.zero);
+        cubit.replayed();
+        nights.add([]);
+        await Future<void>.delayed(Duration.zero);
+        nights.add([tracked.withReportSeen()]);
+      },
+      skip: 3,
+      expect: () => [
+        NightReportState(
+          status: NightReportStatus.ready,
+          night: tracked.withReportSeen(),
+        ),
+      ],
+      verify: (_) => verify(() => markReportSeen(day)).called(1),
+    );
+
+    blocTest<NightReportCubit, NightReportState>(
+      "a phone night's vitals are not read",
+      build: report,
+      act: (cubit) async {
+        cubit.start();
+        nights.add([tracked.withReportSeen()]);
+      },
+      expect: () => [
+        NightReportState(
+          status: NightReportStatus.ready,
+          night: tracked.withReportSeen(),
+        ),
+      ],
+      verify: (_) => verifyNever(() => vitals(any())),
     );
 
     blocTest<NightReportCubit, NightReportState>(
@@ -1434,6 +1552,7 @@ void main() {
           EndedNight(night, saved: false),
           watchNights,
           markReportSeen,
+          vitals,
           deleteNight,
         ),
         act: (cubit) async {

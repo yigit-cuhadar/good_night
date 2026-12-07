@@ -4,8 +4,26 @@ import 'package:material_ui/material_ui.dart';
 import '../design/design.dart';
 import 'gn_time_format.dart';
 
-/// A stage of sleep, top lane to bottom lane.
-enum SleepStage { awake, light, deep }
+/// A stage of sleep, top lane to bottom lane. REM has a lane only in a
+/// chart that holds it ([gnStageLanes]).
+enum SleepStage { awake, rem, light, deep }
+
+/// The lanes [segments] are drawn in, top to bottom: awake, light and deep,
+/// with REM under awake when a segment is REM.
+List<SleepStage> gnStageLanes(List<SleepSegment> segments) => [
+  for (final stage in SleepStage.values)
+    if (stage != SleepStage.rem ||
+        segments.any((s) => s.stage == SleepStage.rem))
+      stage,
+];
+
+/// Each stage's colour.
+Map<SleepStage, Color> gnStageColors(GnColors gn) => {
+  SleepStage.awake: gn.stageAwake,
+  SleepStage.rem: gn.stageRem,
+  SleepStage.light: gn.stageLight,
+  SleepStage.deep: gn.stageDeep,
+};
 
 /// A stretch of one stage; a null [stage] was not measured (a pause) and
 /// leaves a gap.
@@ -68,8 +86,8 @@ List<GnStageBar> gnStageBars(
   return bars;
 }
 
-/// Awake, light and deep through the night: three lanes, awake on top, each
-/// stretch a rounded bar in its stage colour. The full form adds lane names,
+/// Awake, light and deep through the night (and REM from a wearable): a lane
+/// each, awake on top, each stretch a rounded bar in its stage colour. The full form adds lane names,
 /// three times and a legend with totals; [compact] is the bars alone.
 class GnStageChart extends StatelessWidget {
   const GnStageChart({
@@ -105,13 +123,11 @@ class GnStageChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final gn = context.gn;
     final use24h = gnUse24h(context);
-    final colors = {
-      SleepStage.awake: gn.stageAwake,
-      SleepStage.light: gn.stageLight,
-      SleepStage.deep: gn.stageDeep,
-    };
+    final colors = gnStageColors(gn);
+    final lanes = gnStageLanes(segments);
     final names = {
       SleepStage.awake: 'Awake',
+      SleepStage.rem: 'REM',
       SleepStage.light: 'Light',
       SleepStage.deep: 'Deep',
     };
@@ -122,12 +138,13 @@ class GnStageChart extends StatelessWidget {
       size: Size(width, compact ? 42 : 78),
       painter: _StagePainter(
         bars: gnStageBars(segments, width),
+        lanes: lanes,
         colors: colors,
       ),
     );
 
     final summary = [
-      for (final stage in SleepStage.values)
+      for (final stage in lanes)
         '${names[stage]} ${gnFormatDuration(_total(stage))}',
     ].join(', ');
 
@@ -150,7 +167,7 @@ class GnStageChart extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            for (final stage in SleepStage.values)
+                            for (final stage in lanes)
                               Text(
                                 names[stage]!,
                                 style: small,
@@ -189,7 +206,7 @@ class GnStageChart extends StatelessWidget {
                   spacing: 10,
                   runSpacing: 4,
                   children: [
-                    for (final stage in SleepStage.values)
+                    for (final stage in lanes)
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         spacing: 5,
@@ -216,20 +233,25 @@ class GnStageChart extends StatelessWidget {
 }
 
 class _StagePainter extends CustomPainter {
-  const _StagePainter({required this.bars, required this.colors});
+  const _StagePainter({
+    required this.bars,
+    required this.lanes,
+    required this.colors,
+  });
 
   final List<GnStageBar> bars;
+  final List<SleepStage> lanes;
   final Map<SleepStage, Color> colors;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final lane = size.height / 3;
+    final lane = size.height / lanes.length;
     for (final bar in bars) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(
             bar.left,
-            bar.stage.index * lane + 2,
+            lanes.indexOf(bar.stage) * lane + 2,
             bar.width,
             lane - 4,
           ),
@@ -244,6 +266,7 @@ class _StagePainter extends CustomPainter {
   bool shouldRepaint(_StagePainter old) =>
       old.bars.length != bars.length ||
       !_sameBars(old.bars) ||
+      !listEquals(old.lanes, lanes) ||
       !mapEquals(old.colors, colors);
 
   bool _sameBars(List<GnStageBar> other) {
