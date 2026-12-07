@@ -18,6 +18,7 @@ import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
+import 'generated/schema_v7.dart' as v7;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -46,7 +47,9 @@ void main() {
           ..remove('mean_noise')
           ..remove('rem_minutes')
           ..remove('source_name')
-          ..remove('phone_start');
+          ..remove('phone_start')
+          ..remove('sunrise_at')
+          ..remove('sunset_at');
     await today.close();
 
     final schema = await verifier.schemaAt(1);
@@ -59,7 +62,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 7);
+    await verifier.migrateAndValidate(db, 8);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -86,7 +89,9 @@ void main() {
           ..remove('mean_noise')
           ..remove('rem_minutes')
           ..remove('source_name')
-          ..remove('phone_start');
+          ..remove('phone_start')
+          ..remove('sunrise_at')
+          ..remove('sunset_at');
     await today.close();
 
     final schema = await verifier.schemaAt(2);
@@ -99,7 +104,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 7);
+    await verifier.migrateAndValidate(db, 8);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -126,7 +131,9 @@ void main() {
           ..remove('mean_noise')
           ..remove('rem_minutes')
           ..remove('source_name')
-          ..remove('phone_start');
+          ..remove('phone_start')
+          ..remove('sunrise_at')
+          ..remove('sunset_at');
     await today.close();
 
     final schema = await verifier.schemaAt(3);
@@ -139,7 +146,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 7);
+    await verifier.migrateAndValidate(db, 8);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -170,7 +177,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 7);
+    await verifier.migrateAndValidate(db, 8);
     final events = await DriftSoundEventRepository(
       db,
       folder: () async => '/none',
@@ -198,7 +205,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 7);
+    await verifier.migrateAndValidate(db, 8);
     final events = await DriftSoundEventRepository(
       db,
       folder: () async => '/none',
@@ -208,7 +215,7 @@ void main() {
   });
 
   test(
-    'v6 to v7 keeps a night, without REM, source, phone start or vitals',
+    'v6 to now keeps a night, without REM, source, phone start, vitals or sun',
     () async {
       final night = manualNight(DateTime.utc(2026, 12, 6));
 
@@ -222,7 +229,9 @@ void main() {
             }
             ..remove('rem_minutes')
             ..remove('source_name')
-            ..remove('phone_start');
+            ..remove('phone_start')
+            ..remove('sunrise_at')
+            ..remove('sunset_at');
       await today.close();
 
       final schema = await verifier.schemaAt(6);
@@ -235,16 +244,51 @@ void main() {
       await old.close();
 
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 7);
+      await verifier.migrateAndValidate(db, 8);
       final nights = DriftNightRepository(db);
       final migrated = (await nights.get(night.day)).valueOrNull!;
       expect(migrated, night);
       expect(
-        (migrated.remMinutes, migrated.sourceName, migrated.phoneStart),
-        (null, null, null),
+        (
+          migrated.remMinutes,
+          migrated.sourceName,
+          migrated.phoneStart,
+          migrated.sunrise,
+        ),
+        (null, null, null, null),
       );
       expect((await nights.vitals(night.day)).valueOrNull, isNull);
       await db.close();
     },
   );
+
+  test('v7 to v8 keeps a night and adds no sun to it', () async {
+    final night = manualNight(DateTime.utc(2026, 12, 6));
+
+    // The night's v7 row: today's row without the columns v8 added.
+    final today = AppDatabase(NativeDatabase.memory());
+    await DriftNightRepository(today).save(night);
+    final row =
+        {...(await today.customSelect('SELECT * FROM nights').getSingle()).data}
+          ..remove('sunrise_at')
+          ..remove('sunset_at');
+    await today.close();
+
+    final schema = await verifier.schemaAt(7);
+    final old = v7.DatabaseAtV7(schema.newConnection());
+    await old.customInsert(
+      'INSERT INTO nights (${row.keys.join(', ')}) '
+      'VALUES (${List.filled(row.length, '?').join(', ')})',
+      variables: [for (final value in row.values) Variable(value)],
+    );
+    await old.close();
+
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 8);
+    final migrated = (await DriftNightRepository(db).get(night.day))
+        .valueOrNull!;
+    expect(migrated, night);
+    expect((migrated.sunrise, migrated.sunset), (null, null));
+    await db.close();
+  });
 }

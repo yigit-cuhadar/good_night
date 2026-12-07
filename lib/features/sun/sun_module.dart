@@ -6,16 +6,21 @@ import 'domain/sun_repository.dart';
 import 'domain/sun_usecases.dart';
 import 'presentation/sun_cubit.dart';
 
-/// Registers the sun over forge_sun's `Locator` (forge's `SunModule`,
-/// registered first).
+/// Registers the sun over forge_sun's `Locator` (forge's `SunModule`) and
+/// the database (`NightModule`), both registered first.
 class AppSunModule implements FeatureModule {
   const AppSunModule();
 
   @override
   void register(GetIt sl) {
     sl
-      ..registerLazySingleton<SunRepository>(() => DeviceSunRepository(sl()))
+      ..registerLazySingleton<SunRepository>(
+        () => DeviceSunRepository(sl(), sl()),
+      )
       ..registerFactory(() => LocateSky(sl()))
-      ..registerLazySingleton(() => SunCubit(sl()));
+      ..registerFactory(() => SunOfDay(sl()))
+      ..registerFactory(() => AllowLocation(sl()))
+      ..registerFactory(() => OpenAppSettings(sl()))
+      ..registerFactory(() => SunCubit(sl(), sl()));
   }
 }

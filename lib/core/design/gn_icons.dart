@@ -35,6 +35,12 @@ abstract final class GnIcons {
   static const sun = GnIconData(
     '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   );
+  static const sunrise = GnIconData(
+    '<path d="M12 3v5M9.2 5.6 12 3l2.8 2.6M4.9 11.9l1.4 1.4M17.7 13.3l1.4-1.4M2.5 18h2M19.5 18h2M7.5 18a4.5 4.5 0 0 1 9 0M2.5 21.5h19"/>',
+  );
+  static const location = GnIconData(
+    '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  );
   static const loop = GnIconData(
     '<path d="M7 7h9a4 4 0 0 1 0 8H8a4 4 0 0 1 0-8"/>',
   );
@@ -75,6 +81,14 @@ abstract final class GnIcons {
   );
   static const plug = GnIconData(
     '<path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0zM12 17v4"/>',
+  );
+
+  /// Snoring, on a replay's sound chip.
+  static const snoring = GnIconData('<path d="M5 6h5l-5 6h5M13 12h4l-4 5h4"/>');
+
+  /// A cough, on a replay's sound chip.
+  static const cough = GnIconData(
+    '<path d="M3.5 12h4M4.5 7l3 2.5M4.5 17l3-2.5"/><path d="M11 6.5a5.5 5.5 0 1 1 0 11"/>',
   );
   static const movement = GnIconData(
     '<path d="M3 12h3.5l2.5-6 4 12 2.5-6H21"/>',

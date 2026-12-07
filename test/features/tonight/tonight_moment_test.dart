@@ -5,6 +5,8 @@ import 'package:good_night/core/scene/night_scene.dart';
 import 'package:good_night/features/sun/domain/sky.dart';
 import 'package:good_night/features/tonight/presentation/tonight_moment.dart';
 
+import '../night/night_fixtures.dart';
+
 /// A place at [latitude] on the meridian of the clock the tests run on at
 /// [time], so its sun keeps the same hours by any test machine's clock.
 Place _onTheClock(DateTime time, {double latitude = 51.5}) => Place(
@@ -94,6 +96,16 @@ void main() {
       expect(at(10, 0), PuffState.idle);
     });
 
+    test('the usual bed 23:00, wake 07:00', () {
+      PuffState at(int h, int m) =>
+          puffAt(h * 60 + m, bedtime: 23 * 60, wake: 7 * 60);
+      expect(at(18, 0), PuffState.idle);
+      expect(at(21, 59), PuffState.idle);
+      expect(at(22, 0), PuffState.sleepy);
+      expect(at(6, 0), PuffState.waking);
+      expect(at(10, 0), PuffState.idle);
+    });
+
     test('bed after midnight', () {
       PuffState at(int h, int m) => puffAt(h * 60 + m, bedtime: 60, wake: 510);
       expect(at(23, 59), PuffState.idle);
@@ -101,6 +113,43 @@ void main() {
       expect(at(7, 29), PuffState.sleepy);
       expect(at(7, 30), PuffState.waking);
       expect(at(11, 30), PuffState.idle);
+    });
+
+    test('a computed bed before 19:00 (18:30, wake 05:00)', () {
+      PuffState at(int h, int m) =>
+          puffAt(h * 60 + m, bedtime: 18 * 60 + 30, wake: 5 * 60);
+      expect(at(16, 0), PuffState.idle);
+      expect(at(17, 29), PuffState.idle);
+      expect(at(17, 30), PuffState.sleepy);
+      expect(at(3, 59), PuffState.sleepy);
+      expect(at(4, 0), PuffState.waking);
+      expect(at(7, 59), PuffState.waking);
+      expect(at(8, 0), PuffState.idle);
+    });
+  });
+
+  group('morningLight', () {
+    final today = DateTime.utc(2026, 12, 1);
+    final ended = [manualNight(today)];
+    final sun = SunDay(
+      sunrise: DateTime(2026, 12, 1, 8, 9).toUtc(),
+      sunset: DateTime(2026, 12, 1, 16, 37).toUtc(),
+    );
+
+    test('from waking until noon', () {
+      expect(morningLight(DateTime(2026, 12, 1, 7, 12), ended, sun), sun);
+      expect(morningLight(DateTime(2026, 12, 1, 11, 59), ended, sun), sun);
+      expect(morningLight(DateTime(2026, 12, 1, 12), ended, sun), isNull);
+    });
+
+    test('not before today\'s night has ended', () {
+      expect(morningLight(DateTime(2026, 12, 1, 7), const [], sun), isNull);
+    });
+
+    test('hidden in polar day or night and without the sun', () {
+      final at = DateTime(2026, 12, 1, 9);
+      expect(morningLight(at, ended, const SunDay(polar: Polar.day)), isNull);
+      expect(morningLight(at, ended, null), isNull);
     });
   });
 }

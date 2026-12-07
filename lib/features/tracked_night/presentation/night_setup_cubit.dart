@@ -109,7 +109,7 @@ class NightSetupCubit extends Cubit<NightSetupState> {
 
   /// Unreadable targets or settings fall back to the defaults.
   Future<void> loadAlarm() async {
-    final targets = (await _getTargets()).valueOrNull ?? defaultSleepTargets;
+    final targets = (await _getTargets()).valueOrNull ?? defaultTargets;
     final settings =
         (await _getAlarmSettings()).valueOrNull ?? const AlarmSettings();
     if (isClosed) return;

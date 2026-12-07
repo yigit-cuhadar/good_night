@@ -18,6 +18,7 @@ import '../features/health/health_module.dart';
 import '../features/insights/insights_module.dart';
 import '../features/music_bed/music_bed_module.dart';
 import '../features/night/night_module.dart';
+import '../features/onboarding/onboarding_module.dart';
 import '../features/profile/profile_module.dart';
 import '../features/reminder/presentation/bedtime_reminder_follower.dart';
 import '../features/reminder/reminder_module.dart';
@@ -54,9 +55,11 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     NightModule(),
     InsightsModule(),
     SunModule(),
+    // Before the tracked night, which keeps nights as it registers.
     AppSunModule(),
     AlarmModule(),
     ReminderModule(),
+    OnboardingModule(),
     SoundsModule(),
     MusicBedModule(),
     TrackedNightModule(),

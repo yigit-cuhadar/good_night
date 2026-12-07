@@ -41,11 +41,6 @@ class GnSoundLane extends StatelessWidget {
 
   static const _height = 30.0;
 
-  TimeOfDay _after(Duration elapsed) {
-    final minutes = (start.hour * 60 + start.minute + elapsed.inMinutes) % 1440;
-    return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
@@ -91,8 +86,12 @@ class GnSoundLane extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                for (final at in [Duration.zero, length ~/ 2, length])
-                  Text(gnFormatTime(_after(at), use24h: use24h), style: small),
+                for (final at in [
+                  start,
+                  gnNightMiddle(start, length),
+                  gnTimeAfter(start, length),
+                ])
+                  Text(gnFormatTime(at, use24h: use24h), style: small),
               ],
             ),
           ),

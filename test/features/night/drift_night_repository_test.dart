@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_sun/sun.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_health/forge_health.dart' show SleepVitals;
 import 'package:forge_sleep/forge_sleep.dart';
@@ -77,6 +78,8 @@ void main() {
       mood: 4,
       note: 'Coffee late',
       reportSeen: true,
+      sunrise: DateTime.utc(2026, 12, 4, 5, 12, 41, 500),
+      sunset: DateTime.utc(2026, 12, 4, 14, 36, 2),
       updatedAt: DateTime.utc(2026, 12, 4, 6, 0, 0, 123),
     );
     expect((await repository.save(tracked)).isOk, isTrue);
@@ -87,6 +90,25 @@ void main() {
       read.valueOrNull!.localEnd,
       DateTime.utc(2026, 12, 4, 7, 15, 30, 250),
     );
+  });
+
+  test('a check-in keeps the sun the night was kept with', () async {
+    final night = manualNight(DateTime.utc(2026, 12, 4)).withSun(
+      SunDay(
+        sunrise: DateTime.utc(2026, 12, 4, 5, 12),
+        sunset: DateTime.utc(2026, 12, 4, 14, 36),
+      ),
+    );
+    final checkedIn = night.withCheckIn(
+      mood: 3,
+      note: null,
+      updatedAt: DateTime.utc(2026, 12, 4, 8),
+    );
+    expect(checkedIn.sunrise, night.sunrise);
+    await repository.save(checkedIn.withSun(const SunDay(polar: Polar.night)));
+    final read = (await repository.get(night.day)).valueOrNull!;
+    expect(read.sunrise, isNull);
+    expect(read.sunset, isNull);
   });
 
   test('an alarm without a window or a ring reads back', () async {
