@@ -32,7 +32,10 @@ void main() {
       rules,
       contains('match /${AppAccountModule.consentCollection}/{uid} {'),
     );
-    expect(rules, contains("data.keys().hasOnly(['settings'])"));
+    expect(
+      rules,
+      contains("data.keys().hasOnly(['settings', 'healthConsent', 'profile'])"),
+    );
     expect(
       rules,
       contains("data.settings.keys().hasOnly(['analyticsConsent'])"),
