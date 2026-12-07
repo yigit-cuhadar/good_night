@@ -1224,7 +1224,8 @@ Bedtime nudge and Plan summary). Its copy is in
 - Tonight has no Bedtime sheet: its card shows the computed bed time
   (Feature notes › Alarm) and nothing on it sets the bed time or the
   reminder.
-- Settings: a Notifications section after Alarm with one row, "Bedtime
+- Settings: a Notifications section after Alarm and before Apple Health
+  (SO A) with one row, "Bedtime
   reminder" and the reminder's clock time (22:00), or Off. It opens a
   sheet with the switch row ("At 22:00") and the lead times, each with
   that evening's time; a lead time picks on a tap and closes the sheet,
