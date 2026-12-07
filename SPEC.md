@@ -328,6 +328,13 @@ writing to the health store, older OS versions.
   their watch moving the target bed and the reminder at once, the
   computed bed in scores (D2a B) and the evening counted from the wake
   (Feature notes › Design system, › Sleep analysis and › Alarm).
+  Built in slice 7: the tour films (the O13 A opening, the O14 A night
+  tour, the O15 vignette) as `lib/core/scene` widgets with their
+  Widgetbook cases, and the night's sound chips in the report's replay.
+  They wait for their simulator check and their smoothness on the
+  owner's iPhone, then for the steps that show them. Open for the
+  owner: which chips talking and noise get in the replay (the studio
+  draws only snoring and cough).
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
