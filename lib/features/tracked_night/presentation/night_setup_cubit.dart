@@ -113,7 +113,14 @@ class NightSetupCubit extends Cubit<NightSetupState> {
     final settings =
         (await _getAlarmSettings()).valueOrNull ?? const AlarmSettings();
     if (isClosed) return;
-    _setAlarm(AlarmPlan(wake: targets.wakeTime, window: settings.window));
+    final window = settings.window;
+    _setAlarm(
+      AlarmPlan(
+        wake: targets.wakeTime,
+        // Off by default rings at the wake time.
+        window: window == AlarmSettings.off ? null : window,
+      ),
+    );
     _tickEachMinute();
   }
 

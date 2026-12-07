@@ -51,8 +51,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      Feature notes › Onboarding). Feature 14's slice 1 (the stored
      targets) is merged; its shell (state, steps as stubs, the router's
      gate) is checked on the simulator and in PR #33; the steps are built
-     next, one file each. Slice 5, the questions and consent, is checked on
-     the simulator (Open › An agent can do now).
+     next, one file each. Slices 5, the questions and consent, and 8,
+     Smart wake, are checked on the simulator; slice 9, the listening
+     demo, is built and waits for its checks (Open › An agent can do
+     now).
   6. Feature 22, sun times, is merged and checked on the simulator
      (2026-12-07): the v7 to v8 migration on existing data, the refused
      notifications' banner above Alarm (L3′ A), Sun and sky estimated
@@ -70,12 +72,12 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      (Open › An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-- **Branches**: feature 14's slice 13, `feat/sleep-settings` (Settings'
-  Sleep section), is checked on the simulator and in its PR;
-  `feat/onboarding-tour-steps` (the tour steps and the music bed in the
-  flow, onboarding's moments played as haptics) waits for its
-  simulator check; no design PR is open in the app. The forge packages
-  are pinned at v0.96.0 (`7d45b32`).
+- **Branches**: the onboarding stack: feature 14's slice 9,
+  `feat/onboarding-listening` (the listening demo), at its base, then
+  `feat/onboarding-tour-steps` (the tour steps, the music bed in the
+  flow, onboarding's moments played as haptics), Health and sign-in;
+  each waits for its simulator check. No design PR is open in the app.
+  The forge packages are pinned at v0.97.0 (`9f08321`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -353,6 +355,17 @@ writing to the health store, older OS versions.
   owner's iPhone (the films' smoothness, the bed with the silent
   switch on, the tour's rings and landings and the chips' ticks felt,
   and none with the Haptics switch off).
+- Feature 14's slice 9, the listening demo (Feature notes ›
+  Onboarding), is built and unit-tested. Left on the simulator: the
+  refusal and the layout (the ring's arrival, the ask, a short screen).
+  Left for the owner's iPhone: the live level and its dB against the
+  room, the soft tick felt while recording, and the bed fading out
+  before the microphone opens and back after (the flow provides its
+  `MusicBedCubit`), and on the Android emulator after the iOS
+  check, the `RECORD_AUDIO` ask through `requestMicrophone()` (forge
+  v0.97.0, untried on a device). Phone measurement off after a refusal (D9 A)
+  is derived, not stored, when Tracked night uses it (Feature notes ›
+  Onboarding).
 - Feature 14's slice 11, the location step (G1 A, G2 B, G3 B, L1 A), is
   checked on the simulator (2026-12-07) with a simulated location:
   before the ask the sky drew the time zone's year and "Dec · 9 h
@@ -362,6 +375,11 @@ writing to the health store, older OS versions.
   (reset the simulator's location permission first), the "From your
   time zone" chip under the sky, the note naming the time zone's city,
   and Continue moving on with Settings still on the estimate.
+- Feature 14's slice 8, Smart wake (Feature notes › Onboarding), is
+  checked on the simulator (2026-12-07): the SleepWave scene (with its
+  Widgetbook case), the window panel, Set alarm, and Off picked in it
+  opening Night setup on Off (WO A). Left for the next device check:
+  Settings' Smart window row reading "Off" (unit-tested only).
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -904,7 +922,13 @@ become test fixtures.
   mode and a new manual night's bed all take this bed, from Settings'
   default window and following it; scores measure regularity against it
   too (`GetScoringTargets`).
-- Windows of 10, 20, 30 or 45 minutes, 30 by default. A wearable-only
+- Windows of 10, 20, 30 or 45 minutes, 30 by default, or Off (WO A):
+  Settings' Smart window sheet offers Off before the lengths and its row
+  then reads "Off" under "Rings at your wake time"; Night setup opens on
+  Off and the alarm rings at the wake time; the target bed and the
+  bedtime reminder count from wake − goal. Off is kept as a zero window
+  (`AlarmSettings.off`), which Night setup turns into no window. A
+  wearable-only
   night has no smart wake: the health store delivers stages after the
   night. A low-signal phone night still uses the window.
 - Night setup holds the alarm as a card: "Wake up by" with the time (a
@@ -1370,6 +1394,17 @@ manifest.
   target and the window as Night setup's default and asks for
   notifications; the alarm itself is set by Start each night, as
   without onboarding (D3 A).
+- Built (slice 8): the wave keeps its shape and is laid against the
+  user's wake, which sits in its deep valley; the ring is the wave's
+  lightest moment in the window (06:38 for 30 minutes before 07:00,
+  the window's start for 10 and 20). The films play the window in
+  Settings when the step opens; Set alarm saves the targets, then the
+  window into Settings' alarm settings (keeping the snooze), then asks
+  for notifications unless they are allowed; a failed save stays on
+  the step and says so. "iOS asks next." shows only when the system
+  will ask. A refusal is kept by the notifications' own "asked" marker:
+  asked and not allowed at the nudge step is refused at the alarm
+  (R8 A), as onboarding asks nowhere before it.
 - With Health allowed and nights in it, the next step shows the averages
   (time asleep, usual bed and wake time), editable, in place of the time
   wheels; without them the wheels are asked. The bed wheel offers 20:00
@@ -1534,11 +1569,35 @@ manifest.
   The owner listened to it and approved it as the draft.
 - A listening step asks for the microphone in context and shows only the
   room's live level: a ring around Puff grows with it and a large
-  readout gives whole decibels, four times a second; no sound kinds, no
+  readout gives whole decibels with each reading; no sound kinds, no
   percentages, alike on iOS and Android (D4, the owner's own pick). The
   decibels are the microphone's level as an approximate dB, not a
   calibrated measurement. Done, it shows the room's quiet level;
   refused, the ring stays still with a dash.
+- The listening demo (`ListeningStepCubit`, `ListeningRing`): dB is the
+  microphone's dBFS + 94 (`roomDbOffset`), never below 0, an estimate
+  chosen so the nights' default noise floor (-60 dBFS) reads as a quiet
+  bedroom's 34 dB and speech nearby as about 60. The readout follows
+  `NightCapture.listen()`, about three times a second. The room's quiet
+  level, shown once done, is the lowest tenth of the readings shown (as
+  the nights' noise floor counts it); Done listening waits for a first
+  reading. "That was loud!" shows for 3 s after a reading at 60 dB or
+  more. The step awaits `MusicBedCubit.fadeOut` (the flow's, read from
+  the widget tree; none, no hand-off) before `listen()`, and fades the
+  bed in once the listening's cancel has completed: done, refused,
+  failed or the step left. The microphone also closes in the
+  background and opens again on return; refused, a return with the
+  microphone allowed in Settings listens at once. Allow microphone goes
+  through `AllowMicrophone`, so once the system no longer asks it opens
+  the app's settings. A failure other than a refusal (`alreadyRunning`,
+  `audioUnavailable`, a failed ask) keeps the ask with an error
+  snackbar (Try again) and a Continue under it; the studio draws no
+  such state. On Android the ask is `forge_night_capture`'s
+  `requestMicrophone()` (`RECORD_AUDIO`), as on iOS.
+- Phone measurement (D9 A) is not stored: it is on when a watch is worn
+  and the microphone is not refused (`MicrophoneRefused`), derived where
+  Tracked night needs it, so a refusal in the listening demo or later
+  turns it off and allowing the microphone turns it back on.
 - A sounds step lets the person build a mix by touching layers in the
   scene; the same interaction is the Sounds tab's main page.
 - The music bed is the Night garden theme. On the sounds step it is the
