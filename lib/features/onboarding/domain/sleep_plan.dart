@@ -5,6 +5,33 @@ import '../../alarm/domain/alarm_settings.dart';
 import '../../night/domain/sleep_targets.dart';
 import '../../reminder/domain/bedtime_reminder_plan.dart';
 
+/// The watch worn to bed, as onboarding learned it.
+enum PlanWatch {
+  none,
+
+  /// Answered Apple Watch, or found as the nights' source in Health.
+  appleWatch,
+
+  /// Another watch or band.
+  other,
+}
+
+/// What the summary says measures the nights (Studio › PS1 A).
+enum Measured {
+  /// Movement and sounds from the phone.
+  phone,
+
+  /// Stages from the watch, sounds from the phone (D9 A).
+  watchAndPhone,
+
+  /// The microphone is off: stages from the watch only.
+  watch,
+
+  /// No watch and the microphone off: only the nights added in the
+  /// Journal.
+  journal,
+}
+
 /// The plan onboarding builds and sums up: the targets, Settings' smart
 /// window and the bedtime reminder, as saved. Minutes are after local
 /// midnight.
@@ -14,6 +41,8 @@ class SleepPlan extends Equatable {
     required this.window,
     required this.lead,
     required this.reminderOn,
+    this.watch = PlanWatch.none,
+    this.microphoneRefused = false,
   });
 
   final UserTargets targets;
@@ -28,6 +57,19 @@ class SleepPlan extends Equatable {
   /// and the reminder is not turned off.
   final bool reminderOn;
 
+  final PlanWatch watch;
+
+  /// The microphone was asked for and not allowed: the phone measures
+  /// nothing (D9 A).
+  final bool microphoneRefused;
+
+  Measured get measured => switch ((watch, microphoneRefused)) {
+    (PlanWatch.none, false) => Measured.phone,
+    (PlanWatch.none, true) => Measured.journal,
+    (_, false) => Measured.watchAndPhone,
+    (_, true) => Measured.watch,
+  };
+
   bool get smart => window != AlarmSettings.off;
 
   /// The computed bed: wake − window − goal.
@@ -40,5 +82,12 @@ class SleepPlan extends Equatable {
   int get reminderAt => reminderTime(bedTime, lead);
 
   @override
-  List<Object?> get props => [targets, window, lead, reminderOn];
+  List<Object?> get props => [
+    targets,
+    window,
+    lead,
+    reminderOn,
+    watch,
+    microphoneRefused,
+  ];
 }

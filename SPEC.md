@@ -403,7 +403,8 @@ writing to the health store, older OS versions.
   after resetting the permission), Not now, the nudge skipped once
   allowed at Smart wake, refused at Smart wake showing "Notifications
   are off" at once, the rows ticking out of the stars, and the summary
-  with the window on and Off and with and without the reminder line.
+  with the window on and Off, with and without the reminder line, and
+  its four measured cases (PS1 A).
   Left for the owner's iPhone: Turn on, allowing in iOS Settings and
   coming back moving on (the simulator's Settings page for the app is
   blank), and the rows' and the summary's haptics.
@@ -1458,9 +1459,13 @@ manifest.
   With the window Off the smart row reads "Off" and the summary has no
   "Smart from" line. The summary lists the reminder while notifications
   are allowed and it is not turned off, and plays `summaryOpens` as it
-  opens. It shows the measured rows as drawn (the phone's movement and
-  sounds) for everyone, and Building's "Your sounds" row reads "Your
-  first mix" though First mix waits for feature 13.
+  opens. Its measured rows follow the watch answer (or a watch found in
+  Health) and the microphone asked and not granted (PS1 A): movement
+  and sounds from the phone; stages from the watch and sounds from the
+  phone; the watch alone; or, with neither, "Nights you add in the
+  Journal". The watch is "your Apple Watch" on iOS (answered, or found
+  in Health) and "your watch" otherwise. Building's "Your sounds" row
+  keeps "Your first mix" until feature 13 fills it (PS2 A).
 - With Health allowed and nights in it, the next step shows the averages
   (time asleep, usual bed and wake time), editable, in place of the time
   wheels; without them the wheels are asked. The bed wheel offers 20:00

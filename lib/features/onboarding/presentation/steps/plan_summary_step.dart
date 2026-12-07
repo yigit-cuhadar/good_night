@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +14,7 @@ import 'reasons_step.dart';
 
 /// Your plan (Studio › Onboarding · Plan summary, O7): the reasons picked,
 /// bed and "Wake up by" with the smart window (none when Off), the goal,
-/// what is measured and, while the reminder is on, its time. Opens on its
+/// what measures the nights (PS1 A) and, while the reminder is on, its time. Opens on its
 /// wave (H7 C); Continue goes on to sign-in.
 class PlanSummaryStep extends StatefulWidget {
   const PlanSummaryStep({super.key});
@@ -95,14 +96,7 @@ class _PlanSummaryStepState extends State<PlanSummaryStep> {
                         _EveryNight(plan: plan),
                         GnListCard(
                           children: [
-                            const GnListRow(
-                              icon: GnIcons.movement,
-                              title: 'Movement from the phone on the mattress',
-                            ),
-                            const GnListRow(
-                              icon: GnIcons.mic,
-                              title: 'Sounds from the phone',
-                            ),
+                            ..._measuredRows(plan),
                             if (plan.reminderOn)
                               GnListRow(
                                 icon: GnIcons.bell,
@@ -129,6 +123,38 @@ class _PlanSummaryStepState extends State<PlanSummaryStep> {
       },
     ),
   );
+}
+
+/// What measures the nights, each case with its own rows (PS1 A): the
+/// watch is named Apple Watch on iOS only.
+List<Widget> _measuredRows(SleepPlan plan) {
+  final watch = GnListRow(
+    icon: GnIcons.watch,
+    title:
+        plan.watch == PlanWatch.appleWatch &&
+            defaultTargetPlatform == TargetPlatform.iOS
+        ? 'Stages from your Apple Watch'
+        : 'Stages from your watch',
+  );
+  const sounds = GnListRow(icon: GnIcons.mic, title: 'Sounds from the phone');
+  return switch (plan.measured) {
+    Measured.phone => const [
+      GnListRow(
+        icon: GnIcons.movement,
+        title: 'Movement from the phone on the mattress',
+      ),
+      sounds,
+    ],
+    Measured.watchAndPhone => [watch, sounds],
+    Measured.watch => [watch],
+    Measured.journal => const [
+      GnListRow(
+        icon: GnIcons.journal,
+        title: 'Nights you add in the Journal',
+        subtitle: 'The microphone is off, so the phone does not measure',
+      ),
+    ],
+  };
 }
 
 /// Bed, "Wake up by" with the smart window, and the goal.

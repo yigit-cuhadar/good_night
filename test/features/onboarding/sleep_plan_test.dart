@@ -4,9 +4,12 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings_repository.dart';
+import 'package:good_night/features/capture/domain/night_capture_repository.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/night/domain/sleep_targets_repository.dart';
+import 'package:good_night/features/onboarding/domain/onboarding.dart';
 import 'package:good_night/features/onboarding/domain/onboarding_moments.dart';
+import 'package:good_night/features/onboarding/domain/onboarding_repository.dart';
 import 'package:good_night/features/onboarding/domain/onboarding_usecases.dart';
 import 'package:good_night/features/onboarding/domain/sleep_plan.dart';
 import 'package:good_night/features/onboarding/presentation/plan_rows.dart';
@@ -23,6 +26,10 @@ class _MockReminder extends Mock implements ReminderSettingsRepository {}
 
 class _MockAccess extends Mock implements NotificationAccessRepository {}
 
+class _MockOnboarding extends Mock implements OnboardingRepository {}
+
+class _MockCapture extends Mock implements NightCaptureRepository {}
+
 class _MockMoments extends Mock implements OnboardingMoments {}
 
 class _MockGetPlan extends Mock implements GetSleepPlan {}
@@ -36,11 +43,15 @@ void main() {
     Duration window = const Duration(minutes: 20),
     Duration lead = const Duration(minutes: 30),
     bool reminderOn = true,
+    PlanWatch watch = PlanWatch.none,
+    bool microphoneRefused = false,
   }) => SleepPlan(
     targets: targets,
     window: window,
     lead: lead,
     reminderOn: reminderOn,
+    watch: watch,
+    microphoneRefused: microphoneRefused,
   );
 
   group('SleepPlan', () {
@@ -75,8 +86,24 @@ void main() {
     late _MockAlarm alarm;
     late _MockReminder reminder;
     late _MockAccess access;
+    late _MockOnboarding onboarding;
+    late _MockCapture capture;
+
+    void answered(OnboardingAnswers answers) =>
+        when(() => onboarding.get())
+            .thenAnswer((_) async => Ok(Onboarding(answers: answers)));
+
+    void microphone({required bool asked, required bool granted}) {
+      when(() => capture.microphoneAsked()).thenAnswer((_) async => Ok(asked));
+      when(() => capture.microphoneGranted())
+          .thenAnswer((_) async => Ok(granted));
+    }
 
     setUp(() {
+      onboarding = _MockOnboarding();
+      capture = _MockCapture();
+      answered(const OnboardingAnswers(watch: WatchAnswer.phoneOnly));
+      microphone(asked: true, granted: true);
       targetsRepo = _MockTargets();
       alarm = _MockAlarm();
       reminder = _MockReminder();
@@ -96,7 +123,33 @@ void main() {
       alarm,
       reminder,
       access,
+      onboarding,
+      capture,
     )()).valueOrNull!;
+
+    test('the watch comes from the answers: Apple Watch, found in Health, '
+        'another, or none', () async {
+      expect((await read()).watch, PlanWatch.none);
+      answered(const OnboardingAnswers(watch: WatchAnswer.appleWatch));
+      expect((await read()).watch, PlanWatch.appleWatch);
+      answered(const OnboardingAnswers(watchFound: true));
+      expect((await read()).watch, PlanWatch.appleWatch);
+      answered(const OnboardingAnswers(watch: WatchAnswer.other));
+      expect((await read()).watch, PlanWatch.other);
+      when(() => onboarding.get()).thenAnswer((_) async => const Err(failure));
+      expect((await read()).watch, PlanWatch.none);
+    });
+
+    test('the microphone is refused only when asked and not granted', () async {
+      expect((await read()).microphoneRefused, isFalse);
+      microphone(asked: true, granted: false);
+      expect((await read()).microphoneRefused, isTrue);
+      microphone(asked: false, granted: false);
+      expect((await read()).microphoneRefused, isFalse);
+      when(() => capture.microphoneAsked())
+          .thenAnswer((_) async => const Err(failure));
+      expect((await read()).microphoneRefused, isFalse);
+    });
 
     test('reads what the steps saved and writes nothing', () async {
       expect(await read(), plan(lead: const Duration(minutes: 45)));
@@ -155,6 +208,25 @@ void main() {
       act: (cubit) => cubit.load(),
       expect: () => [plan()],
     );
+
+    for (final (watch, refused, measured) in [
+      (PlanWatch.none, false, Measured.phone),
+      (PlanWatch.appleWatch, false, Measured.watchAndPhone),
+      (PlanWatch.other, false, Measured.watchAndPhone),
+      (PlanWatch.appleWatch, true, Measured.watch),
+      (PlanWatch.other, true, Measured.watch),
+      (PlanWatch.none, true, Measured.journal),
+    ]) {
+      blocTest<SleepPlanCubit, SleepPlan?>(
+        'watch $watch, microphone refused $refused: $measured (PS1 A)',
+        setUp: () => when(() => get()).thenAnswer(
+          (_) async => Ok(plan(watch: watch, microphoneRefused: refused)),
+        ),
+        build: () => SleepPlanCubit(get),
+        act: (cubit) => cubit.load(),
+        verify: (cubit) => expect(cubit.state!.measured, measured),
+      );
+    }
   });
 
   group('PlanRowTicks', () {
