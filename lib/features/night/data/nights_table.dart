@@ -70,6 +70,9 @@ class Nights extends Table {
   DateTimeColumn get sunriseAt => dateTime().nullable()();
   DateTimeColumn get sunsetAt => dateTime().nullable()();
 
+  /// JSON list of the night's tags' names ([NightTag]).
+  TextColumn get tags => text().withDefault(const Constant('[]'))();
+
   /// Device only: the report replayed its night once.
   BoolColumn get reportSeen => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime()();

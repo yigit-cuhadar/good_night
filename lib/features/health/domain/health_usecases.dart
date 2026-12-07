@@ -7,6 +7,7 @@ import '../../night/domain/night.dart';
 import '../../night/domain/night_repository.dart';
 import '../../night/domain/scoring_targets_reader.dart';
 import '../../sun/domain/sun_usecases.dart';
+import 'day_activity.dart';
 import 'health_import_state.dart';
 import 'wearable_night.dart';
 
@@ -41,9 +42,9 @@ class HealthStatus extends Equatable {
 /// What the import writes over the night [existing] its day holds: an
 /// edited night is never touched (the owner's edit wins), nor a phone
 /// night of other sleep (a nap, a mistaken Start), nor a wearable night
-/// the store gives unchanged; a manual night is replaced; a phone night of
-/// the same sleep is merged, as is a wearable night read again. Over a
-/// day without a night, its [deletion] keeps a night deleted after it
+/// the store gives unchanged; a manual night is replaced, keeping its
+/// tags; a phone night of the same sleep is merged, as is a wearable night
+/// read again. Over a day without a night, its [deletion] keeps a night deleted after it
 /// ended away: a wearable's or merged night, or a phone night of the same
 /// sleep. Null when nothing is written.
 Night? importOver(
@@ -70,7 +71,7 @@ Night? importOver(
   if (existing.edited) return null;
   switch (existing.source) {
     case NightSource.manual:
-      return wearable;
+      return wearable.withTags(existing.tags, updatedAt: wearable.updatedAt);
     case NightSource.phone when !wearable.overlapsMostly(existing):
       return null;
     case NightSource.health || NightSource.merged
@@ -350,4 +351,71 @@ class GetNightVitals implements UseCase<SleepVitals, DateTime> {
   @override
   Future<Result<SleepVitals>> call(DateTime params) async =>
       (await _nights.vitals(params)).map((v) => v ?? const SleepVitals());
+}
+
+/// The steps and workouts of the local days from `first` to `last` (UTC
+/// midnights), for the days the health store has any; none before the
+/// user connected the store, or without access. A day with no steps and
+/// no workouts is left out: iOS reads a refusal as zero steps.
+class ReadDayActivity
+    implements UseCase<List<DayActivity>, ({DateTime first, DateTime last})> {
+  const ReadDayActivity(
+    this._availability,
+    this._state,
+    this._steps,
+    this._workouts,
+  );
+
+  final GetHealthAvailability _availability;
+  final HealthImportStateRepository _state;
+  final GetDailySteps _steps;
+  final GetHealthWorkouts _workouts;
+
+  @override
+  Future<Result<List<DayActivity>>> call(
+    ({DateTime first, DateTime last}) params,
+  ) async {
+    final available = await _availability();
+    if (available case Err(:final failure)) return Err(failure);
+    if (available.valueOrNull != HealthAvailability.available) {
+      return const Ok([]);
+    }
+    final state = await _state.get();
+    if (state case Err(:final failure)) return Err(failure);
+    if (!state.valueOrNull!.connected) return const Ok([]);
+    // Read as local dates: the store takes local calendar days.
+    final range = (
+      first: DateTime(params.first.year, params.first.month, params.first.day),
+      last: DateTime(params.last.year, params.last.month, params.last.day),
+    );
+    final steps = await _steps(range);
+    final workouts = await _workouts(range);
+    for (final read in [steps, workouts]) {
+      switch (read) {
+        case Err(failure: PermissionFailure()):
+          return const Ok([]);
+        case Err(:final failure):
+          return Err(failure);
+        case Ok():
+      }
+    }
+    DateTime dayOf(DateTime local) =>
+        DateTime.utc(local.year, local.month, local.day);
+    final byDay = <DateTime, List<Workout>>{};
+    for (final w in workouts.valueOrNull!) {
+      final start = w.start.toLocal();
+      byDay
+          .putIfAbsent(dayOf(start), () => [])
+          .add(Workout(start: w.start, end: w.start.add(w.duration)));
+    }
+    return Ok([
+      for (final s in steps.valueOrNull!)
+        if (s.count > 0 || byDay.containsKey(dayOf(s.day)))
+          DayActivity(
+            day: dayOf(s.day),
+            steps: s.count,
+            workouts: byDay[dayOf(s.day)] ?? const [],
+          ),
+    ]);
+  }
 }
