@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/core/database/app_database.dart';
+import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
@@ -18,6 +19,8 @@ import 'package:mocktail/mocktail.dart';
 import '../night/night_fixtures.dart';
 
 class _MockGetTargets extends Mock implements GetSleepTargets {}
+
+class _MockWatchBedTime extends Mock implements WatchTargetBedTime {}
 
 class _MockWatchNights extends Mock implements WatchNightsSince {}
 
@@ -49,18 +52,33 @@ void main() {
 
   group('TonightCubit', () {
     late _MockGetTargets getTargets;
+    late _MockWatchBedTime watchBedTime;
     late _MockWatchNights watchNights;
+    late StreamController<int> bedTimes;
     late StreamController<List<Night>> nights;
 
     setUp(() {
       getTargets = _MockGetTargets();
+      watchBedTime = _MockWatchBedTime();
       watchNights = _MockWatchNights();
+      bedTimes = StreamController();
       nights = StreamController();
+      when(() => watchBedTime()).thenAnswer((_) => bedTimes.stream);
       when(() => watchNights(DateTime.utc(2026, 12, 5)))
           .thenAnswer((_) => nights.stream);
     });
 
-    tearDown(() => unawaited(nights.close()));
+    tearDown(() {
+      unawaited(bedTimes.close());
+      unawaited(nights.close());
+    });
+
+    TonightCubit build() => TonightCubit(
+      getTargets,
+      watchBedTime,
+      watchNights,
+      now: () => at(7, 0),
+    );
 
     const own = SleepTargets(goalMinutes: 420, bedTime: 1380, wakeTime: 390);
 
@@ -68,23 +86,43 @@ void main() {
       'follows the targets and the last two days\' nights',
       setUp: () =>
           when(() => getTargets()).thenAnswer((_) async => const Ok(own)),
-      build: () => TonightCubit(getTargets, watchNights, now: () => at(7, 0)),
+      build: build,
       act: (cubit) async {
         await cubit.start();
         nights.add([today, yesterday]);
       },
       expect: () => [
-        const TonightState(targets: own),
+        TonightState(targets: own),
         TonightState(targets: own, nights: [today, yesterday]),
       ],
     );
+
+    blocTest<TonightCubit, TonightState>(
+      'shows the computed bed time, 22:30 by default, as the window moves it',
+      setUp: () =>
+          when(() => getTargets())
+              .thenAnswer((_) async => const Ok(defaultSleepTargets)),
+      build: build,
+      act: (cubit) async {
+        await cubit.start();
+        bedTimes
+          ..add(22 * 60 + 30)
+          ..add(22 * 60 + 15);
+        await pumpEventQueue();
+      },
+      verify: (cubit) => expect(cubit.state.bedTime, 22 * 60 + 15),
+    );
+
+    test('starts on the default bed time, not the stored 23:00', () {
+      expect(TonightState().bedTime, 22 * 60 + 30);
+    });
 
     blocTest<TonightCubit, TonightState>(
       'failed targets keep the defaults',
       setUp: () =>
           when(() => getTargets())
               .thenAnswer((_) async => const Err(UnknownFailure('x'))),
-      build: () => TonightCubit(getTargets, watchNights, now: () => at(7, 0)),
+      build: build,
       act: (cubit) async {
         await cubit.start();
         nights.add([today]);
@@ -103,8 +141,11 @@ void main() {
     final store = DriftNightRepository(db);
     final getTargets = _MockGetTargets();
     when(() => getTargets()).thenAnswer((_) async => const Ok(targets));
+    final watchBedTime = _MockWatchBedTime();
+    when(() => watchBedTime()).thenAnswer((_) => const Stream.empty());
     final cubit = TonightCubit(
       getTargets,
+      watchBedTime,
       WatchNightsSince(store),
       now: () => at(1, 8),
     );

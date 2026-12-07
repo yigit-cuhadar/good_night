@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../design/design.dart';
 
 /// A card-like row to pick: square mark when many can be picked, round when
-/// one. Picked is an amber border, a soft amber fill and a filled mark. A
-/// null [onTap] disables it.
+/// one, with an optional muted [detail] before the mark (a lead time's
+/// clock time). Picked is an amber border, a soft amber fill and a filled
+/// mark. A null [onTap] disables it.
 class GnChoice extends StatelessWidget {
   const GnChoice({
     super.key,
@@ -13,9 +14,11 @@ class GnChoice extends StatelessWidget {
     required this.onTap,
     this.multi = false,
     this.icon,
+    this.detail,
   });
 
   final String label;
+  final String? detail;
   final bool picked;
   final VoidCallback? onTap;
 
@@ -31,7 +34,7 @@ class GnChoice extends StatelessWidget {
       enabled: onTap != null,
       checked: picked,
       inMutuallyExclusiveGroup: !multi,
-      label: label,
+      label: detail == null ? label : '$label, $detail',
       excludeSemantics: true,
       onTap: onTap,
       child: GestureDetector(
@@ -71,6 +74,14 @@ class GnChoice extends StatelessWidget {
                     style: GnType.body.copyWith(color: gn.ink),
                   ),
                 ),
+                if (detail != null)
+                  Text(
+                    detail!,
+                    style: GnType.body.copyWith(
+                      fontSize: 14,
+                      color: gn.inkMuted,
+                    ),
+                  ),
                 _Mark(picked: picked, multi: multi),
               ],
             ),

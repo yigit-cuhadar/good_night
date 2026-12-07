@@ -1,9 +1,28 @@
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_sleep/forge_sleep.dart';
+
+import '../../night/domain/sleep_targets.dart';
+import 'alarm_settings.dart';
 
 /// Night capture ends itself this long after Start
 /// (`forge_night_capture`), so a ring due later never sounds: no such
 /// alarm is set and no such snooze offered (the owner's call, 2026-12-07).
 const longestNight = Duration(hours: 14);
+
+const _minutesPerDay = 24 * 60;
+
+/// The target bed time, minutes after midnight: the wake target less the
+/// smart [window] and the sleep goal, which counts to the window's start.
+/// Shown and reminded of in its place; scores keep the stored targets.
+int targetBedTime(SleepTargets targets, Duration window) =>
+    (targets.wakeTime - window.inMinutes - targets.goalMinutes) %
+    _minutesPerDay;
+
+/// [targetBedTime] of the default targets and window: 22:30.
+final defaultTargetBedTime = targetBedTime(
+  defaultSleepTargets,
+  const AlarmSettings().window,
+);
 
 /// Whether a ring at [at] comes before the night started at [start] ends
 /// itself.

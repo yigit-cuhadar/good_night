@@ -14,6 +14,7 @@ import 'package:good_night/features/health/domain/health_usecases.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
+import 'package:good_night/features/reminder/domain/reminder_usecases.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
@@ -56,6 +57,10 @@ class _MockSmartWake extends Mock implements SmartWake {}
 class _MockSnoozeAlarm extends Mock implements SnoozeAlarm {}
 
 class _MockMuteNightSounds extends Mock implements MuteNightSounds {}
+
+class _MockSyncReminder extends Mock implements SyncBedtimeReminder {}
+
+class _MockWatchBedTime extends Mock implements WatchTargetBedTime {}
 
 class _MockWatchNights extends Mock implements WatchNightsSince {}
 
@@ -621,6 +626,9 @@ void main() {
     late _MockSnoozeAlarm snoozeAlarm;
     late _MockMuteNightSounds muteNightSounds;
     late _MockGetTargets sleepTargets;
+    late _MockWatchBedTime watchBedTime;
+    late StreamController<int> bedTimes;
+    late _MockSyncReminder syncReminder;
     late StreamController<AlarmInfo> alarm;
     var clock = now;
     final ending = Future.value(Ok<EndedNight>(EndedNight(night, saved: true)));
@@ -636,6 +644,12 @@ void main() {
       sleepTargets = _MockGetTargets();
       when(() => sleepTargets())
           .thenAnswer((_) async => const Ok(defaultSleepTargets));
+      watchBedTime = _MockWatchBedTime();
+      bedTimes = StreamController();
+      addTearDown(bedTimes.close);
+      when(() => watchBedTime()).thenAnswer((_) => bedTimes.stream);
+      syncReminder = _MockSyncReminder();
+      when(() => syncReminder()).thenAnswer((_) async => const Ok(null));
       alarm = StreamController<AlarmInfo>();
       clock = now;
       when(() => muteNightSounds(any()))
@@ -655,12 +669,27 @@ void main() {
       snoozeAlarm,
       muteNightSounds,
       sleepTargets,
+      watchBedTime,
+      syncReminder,
       now: () => now,
     );
 
     void startedAgo(Duration ago) =>
         when(() => getNightStart())
             .thenAnswer((_) async => Ok(now.subtract(ago)));
+
+    blocTest<SleepCubit, SleepState>(
+      "the scene's moon starts at the computed bed time as it moves",
+      setUp: () => startedAgo(const Duration(hours: 1)),
+      build: build,
+      act: (cubit) async {
+        await cubit.start();
+        expect(cubit.state.bedTime, 22 * 60 + 30);
+        bedTimes.add(22 * 60 + 50);
+        await pumpEventQueue();
+      },
+      verify: (cubit) => expect(cubit.state.bedTime, 22 * 60 + 50),
+    );
 
     blocTest<SleepCubit, SleepState>(
       "reads the sleeper's own targets for the scene",
@@ -690,7 +719,11 @@ void main() {
           ending: ending,
         ),
       ],
-      verify: (_) => verify(() => endNight()).called(1),
+      verify: (_) {
+        verify(() => endNight()).called(1);
+        // Once when the night is found running, once after it ended.
+        verify(() => syncReminder()).called(2);
+      },
     );
 
     blocTest<SleepCubit, SleepState>(
@@ -750,7 +783,11 @@ void main() {
         ),
         isA<SleepState>().having((s) => s.phase, 'phase', SleepPhase.discarded),
       ],
-      verify: (_) => verifyNever(() => endNight()),
+      verify: (_) {
+        verifyNever(() => endNight());
+        // Tonight's reminder comes back with the night gone.
+        verify(() => syncReminder()).called(2);
+      },
     );
 
     blocTest<SleepCubit, SleepState>(
@@ -773,7 +810,11 @@ void main() {
           discardFailed: true,
         ),
       ],
-      verify: (_) => verifyNever(() => endNight()),
+      verify: (_) {
+        verifyNever(() => endNight());
+        // Only when the night was found running.
+        verify(() => syncReminder()).called(1);
+      },
     );
 
     blocTest<SleepCubit, SleepState>(
@@ -1047,6 +1088,8 @@ void main() {
         snoozeAlarm,
         muteNightSounds,
         sleepTargets,
+        watchBedTime,
+        syncReminder,
         now: () => clock,
       ),
       act: (cubit) async {

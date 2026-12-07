@@ -25,6 +25,7 @@ export 'gn_wheel.dart';
 export 'metric.dart';
 export 'mood_slider.dart';
 export 'night_times.dart';
+export 'notifications_off_line.dart';
 export 'placement_art.dart';
 export 'scene_header.dart';
 export 'score_ring.dart';

@@ -9,11 +9,14 @@ plugins {
 
 android {
     namespace = "com.goodnight.good_night"
-    // Health Connect's client (forge_health) needs 37.
+    // Health Connect's client (forge_health) and flutter_local_notifications
+    // 23 need 37 or later.
     compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications uses java.time on every API level.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -50,4 +53,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
