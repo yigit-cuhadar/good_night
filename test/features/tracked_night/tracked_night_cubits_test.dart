@@ -153,6 +153,17 @@ void main() {
     );
 
     blocTest<NightSetupCubit, NightSetupState>(
+      "Settings' window Off starts tonight's alarm with no window, ringing "
+      'at the wake',
+      setUp: () => when(() => getAlarmSettings()).thenAnswer(
+        (_) async => const Ok(AlarmSettings(window: AlarmSettings.off)),
+      ),
+      build: build,
+      act: (cubit) => cubit.loadAlarm(),
+      expect: () => [const NightSetupState(alarm: AlarmPlan(wake: 7 * 60))],
+    );
+
+    blocTest<NightSetupCubit, NightSetupState>(
       'unreadable settings start from the defaults',
       setUp: () =>
           when(() => getAlarmSettings())

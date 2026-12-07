@@ -51,8 +51,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      Feature notes › Onboarding). Feature 14's slice 1 (the stored
      targets) is merged; its shell (state, steps as stubs, the router's
      gate) is checked on the simulator and in PR #33; the steps are built
-     next, one file each. Slice 5, the questions and consent, is checked on
-     the simulator (Open › An agent can do now).
+     next, one file each. Slices 5, the questions and consent, and 8,
+     Smart wake, are checked on the simulator (Open › An agent can do
+     now).
   6. Feature 22, sun times, is merged and checked on the simulator
      (2026-12-07): the v7 to v8 migration on existing data, the refused
      notifications' banner above Alarm (L3′ A), Sun and sky estimated
@@ -70,8 +71,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      (Open › An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-- **Branches**: feature 14's slice 13, `feat/sleep-settings` (Settings'
-  Sleep section), is checked on the simulator and in its PR; no design
+- **Branches**: feature 14's slice 8, `feat/onboarding-smart-wake`
+  (Smart wake), is checked on the simulator and in its PR; no design
   PR is open in the app. The forge packages are pinned at v0.96.0
   (`7d45b32`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
@@ -354,6 +355,11 @@ writing to the health store, older OS versions.
   (reset the simulator's location permission first), the "From your
   time zone" chip under the sky, the note naming the time zone's city,
   and Continue moving on with Settings still on the estimate.
+- Feature 14's slice 8, Smart wake (Feature notes › Onboarding), is
+  checked on the simulator (2026-12-07): the SleepWave scene (with its
+  Widgetbook case), the window panel, Set alarm, and Off picked in it
+  opening Night setup on Off (WO A). Left for the next device check:
+  Settings' Smart window row reading "Off" (unit-tested only).
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -895,7 +901,13 @@ become test fixtures.
   mode and a new manual night's bed all take this bed, from Settings'
   default window and following it; scores measure regularity against it
   too (`GetScoringTargets`).
-- Windows of 10, 20, 30 or 45 minutes, 30 by default. A wearable-only
+- Windows of 10, 20, 30 or 45 minutes, 30 by default, or Off (WO A):
+  Settings' Smart window sheet offers Off before the lengths and its row
+  then reads "Off" under "Rings at your wake time"; Night setup opens on
+  Off and the alarm rings at the wake time; the target bed and the
+  bedtime reminder count from wake − goal. Off is kept as a zero window
+  (`AlarmSettings.off`), which Night setup turns into no window. A
+  wearable-only
   night has no smart wake: the health store delivers stages after the
   night. A low-signal phone night still uses the window.
 - Night setup holds the alarm as a card: "Wake up by" with the time (a
@@ -1361,6 +1373,17 @@ manifest.
   target and the window as Night setup's default and asks for
   notifications; the alarm itself is set by Start each night, as
   without onboarding (D3 A).
+- Built (slice 8): the wave keeps its shape and is laid against the
+  user's wake, which sits in its deep valley; the ring is the wave's
+  lightest moment in the window (06:38 for 30 minutes before 07:00,
+  the window's start for 10 and 20). The films play the window in
+  Settings when the step opens; Set alarm saves the targets, then the
+  window into Settings' alarm settings (keeping the snooze), then asks
+  for notifications unless they are allowed; a failed save stays on
+  the step and says so. "iOS asks next." shows only when the system
+  will ask. A refusal is kept by the notifications' own "asked" marker:
+  asked and not allowed at the nudge step is refused at the alarm
+  (R8 A), as onboarding asks nowhere before it.
 - With Health allowed and nights in it, the next step shows the averages
   (time asleep, usual bed and wake time), editable, in place of the time
   wheels; without them the wheels are asked. The bed wheel offers 20:00

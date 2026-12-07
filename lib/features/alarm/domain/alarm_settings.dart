@@ -18,6 +18,11 @@ class AlarmSettings extends Equatable {
   /// Null is no limit.
   static const snoozeLimits = <int?>[null, 1, 2, 3];
 
+  /// No smart window: Night setup starts with it off and the alarm rings
+  /// at the wake time; the target bed is then wake − goal.
+  static const off = Duration.zero;
+
+  /// The window lengths; [window] is one of them or [off].
   static const windows = [
     Duration(minutes: 10),
     Duration(minutes: 20),

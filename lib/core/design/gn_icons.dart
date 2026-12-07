@@ -118,4 +118,7 @@ abstract final class GnIcons {
   static const watch = GnIconData(
     '<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6l.5-3h5l.5 3M9 18l.5 3h5l.5-3"/>',
   );
+  static const shield = GnIconData(
+    '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/>',
+  );
 }
