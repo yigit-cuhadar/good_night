@@ -51,17 +51,20 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      Feature notes › Onboarding). Feature 14's slice 1 (the stored
      targets) is merged; its shell (state, steps as stubs, the router's
      gate) is checked on the simulator and in PR #33; the steps are built
-     next, one file each. Slice 9, the listening demo, is built and waits
-     for its checks (Open › An agent can do now).
+     next, one file each. Slices 5, the questions and consent, and 8,
+     Smart wake, are checked on the simulator; slice 9, the listening
+     demo, is built and waits for its checks (Open › An agent can do
+     now).
   6. Feature 22, sun times, is merged and checked on the simulator
      (2026-12-07): the v7 to v8 migration on existing data, the refused
      notifications' banner above Alarm (L3′ A), Sun and sky estimated
      from the time zone with its banner, and Allow location through
      iOS's prompt to "From your location" with that place's times.
      Left: its device check (the morning light line, the microphone
-     banner, first light from a real place). The onboarding step waits
-     for feature 14; day length in Insights can follow on feature 11's
-     charts (Open › An agent can do now).
+     banner, first light from a real place). The onboarding step
+     (feature 14's slice 11) is checked on the simulator, refusal
+     left; day length in Insights can follow on feature 11's charts
+     (Open › An agent can do now).
   7. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`). Feature 11's Insights screens are
      merged and checked on the simulator (2026-12-07); left: their device
@@ -69,9 +72,11 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      (Open › An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-- **Branches**: in the app, no design PR is open; feature 14's shell
-  is PR #33 (`feat/onboarding-shell`), checked on the simulator. The
-  forge packages are pinned at v0.97.0 (`9f08321`).
+- **Branches**: feature 14's slice 9, `feat/onboarding-listening`
+  (the listening demo), is the base of the onboarding stack (the tour
+  steps, Health, sign-in) and waits for its simulator check; no design
+  PR is open in the app. The forge packages are pinned at v0.97.0
+  (`9f08321`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -324,10 +329,17 @@ writing to the health store, older OS versions.
   setting of onboarding).
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
-- Feature 14's next slices: onboarding's wheels, limited (D2b A;
-  Feature notes › Onboarding), and Settings save the goal and the wake
-  time (a save on `SleepTargetsRepository`, added with its first
-  caller). Built in slice 1: the stored targets,
+- Feature 14's slice 5, the questions and consent (What brings you
+  here, What affects your sleep, Sex, Age, Your sleep data, Your sleep
+  so far without Health, Watch), is checked on the simulator
+  (2026-12-07, a clean install against `goodnight-dev`). Left: the Watch
+  step's Android wording ("A watch or band", Health Connect) on the
+  emulator, and the profile written after Watch seen in the dev
+  project's `users/{uid}`. Not built: the from-Health card and its
+  no-history banner (with the Health step), a retry of a profile write
+  that failed (logged; the answers stay on the device), and the privacy
+  policy link (inert until its address, Waits on the owner).
+- Feature 14's slice 1 built the stored targets,
   their watch moving the target bed and the reminder at once, the
   computed bed in scores (D2a B) and the evening counted from the wake
   (Feature notes › Design system, › Sleep analysis and › Alarm).
@@ -347,6 +359,20 @@ writing to the health store, older OS versions.
   v0.97.0, untried on a device). Phone measurement off after a refusal (D9 A)
   is derived, not stored, when Tracked night uses it (Feature notes ›
   Onboarding).
+- Feature 14's slice 11, the location step (G1 A, G2 B, G3 B, L1 A), is
+  checked on the simulator (2026-12-07) with a simulated location:
+  before the ask the sky drew the time zone's year and "Dec · 9 h
+  20 min" with no clock times; Allow location brought iOS's prompt and,
+  allowed, moved on to Building your plan; a relaunch resumed there and
+  Back skipped the step to the nudge. Left for a later check: refused
+  (reset the simulator's location permission first), the "From your
+  time zone" chip under the sky, the note naming the time zone's city,
+  and Continue moving on with Settings still on the estimate.
+- Feature 14's slice 8, Smart wake (Feature notes › Onboarding), is
+  checked on the simulator (2026-12-07): the SleepWave scene (with its
+  Widgetbook case), the window panel, Set alarm, and Off picked in it
+  opening Night setup on Off (WO A). Left for the next device check:
+  Settings' Smart window row reading "Off" (unit-tested only).
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -409,9 +435,10 @@ writing to the health store, older OS versions.
   the microphone banner once refused, the first light scene from a real
   place (Feature notes › Sun times).
 - Feature 22's parts that wait: the onboarding location step (G1-G3,
-  L1) is built with feature 14; day length on NightsChart in Insights
-  (G7, G8), now that feature 11's charts are merged, from the sunrise
-  and sunset each night keeps.
+  L1) is built in feature 14's slice 11 and checked on the simulator,
+  refusal left (above); day length on NightsChart in Insights (G7, G8), now
+  that feature 11's charts are merged, from the sunrise and sunset each
+  night keeps.
 - Settings' banners still to come on the same pattern (L3 A): the
   Apple Health banner with feature 10, if it can be built at all, as
   iOS does not report a refused read.
@@ -423,8 +450,12 @@ writing to the health store, older OS versions.
   then an Android phone with touch feedback off.
 - Exclude the drift database file from iCloud backup and test it
   (Decisions, the cloud entry).
-- Settings' Sleep section (D10 A), with feature 14 (Feature notes ›
-  Onboarding); its Haptics section is built.
+- Settings' Sleep section (D10 A, feature 14's slice 13) is checked on
+  the simulator (2026-12-07): the defaults, the wheels' ends, and the Bed
+  row and Tonight following a new goal or wake at once. Left for the
+  owner's iPhone: the bedtime reminder's time moving with them
+  (notifications were off on the simulator). Its Haptics section is
+  built.
 - Onboarding's music bed (`lib/features/music_bed`) is merged; its
   device check waits for the owner's iPhone, once the onboarding flow
   calls it: heard with the silent switch on, stopped when the app is
@@ -883,7 +914,13 @@ become test fixtures.
   mode and a new manual night's bed all take this bed, from Settings'
   default window and following it; scores measure regularity against it
   too (`GetScoringTargets`).
-- Windows of 10, 20, 30 or 45 minutes, 30 by default. A wearable-only
+- Windows of 10, 20, 30 or 45 minutes, 30 by default, or Off (WO A):
+  Settings' Smart window sheet offers Off before the lengths and its row
+  then reads "Off" under "Rings at your wake time"; Night setup opens on
+  Off and the alarm rings at the wake time; the target bed and the
+  bedtime reminder count from wake − goal. Off is kept as a zero window
+  (`AlarmSettings.off`), which Night setup turns into no window. A
+  wearable-only
   night has no smart wake: the health store delivers stages after the
   night. A low-signal phone night still uses the window.
 - Night setup holds the alarm as a card: "Wake up by" with the time (a
@@ -1114,6 +1151,16 @@ become test fixtures.
   handover stays as it is).
 - The location step's vignette shows no clock times before location is
   allowed (the owner's call); once allowed, the times are the real ones.
+  Its year and today's day length come from the place found, the time
+  zone's estimate before the ask (L1 A); the clock times show only for a
+  fix, never for the estimate. Allowed, the app's sky is looked for
+  again and the flow moves on at once; refused (or location services
+  off), the panel names the time zone's city, the last part of the
+  zone's name ("America/New_York" is New York), and Continue moves on;
+  a zone without a city leaves the city and the times out of the note.
+  With location allowed already when onboarding loads, the step is
+  skipped, as R5 B skips the nudge (the owner's call); an unreadable
+  access shows it.
 - The morning line shows from waking until noon. In polar day or night
   the line is hidden and the scenes fall back to the user's own times.
 - Approximate location only: on iOS reduced accuracy
@@ -1339,6 +1386,17 @@ manifest.
   target and the window as Night setup's default and asks for
   notifications; the alarm itself is set by Start each night, as
   without onboarding (D3 A).
+- Built (slice 8): the wave keeps its shape and is laid against the
+  user's wake, which sits in its deep valley; the ring is the wave's
+  lightest moment in the window (06:38 for 30 minutes before 07:00,
+  the window's start for 10 and 20). The films play the window in
+  Settings when the step opens; Set alarm saves the targets, then the
+  window into Settings' alarm settings (keeping the snooze), then asks
+  for notifications unless they are allowed; a failed save stays on
+  the step and says so. "iOS asks next." shows only when the system
+  will ask. A refusal is kept by the notifications' own "asked" marker:
+  asked and not allowed at the nudge step is refused at the alarm
+  (R8 A), as onboarding asks nowhere before it.
 - With Health allowed and nights in it, the next step shows the averages
   (time asleep, usual bed and wake time), editable, in place of the time
   wheels; without them the wheels are asked. The bed wheel offers 20:00
@@ -1366,13 +1424,36 @@ manifest.
   one unchanged unless a new one is stamped. The profile is written only
   after it, whole; sex or age not said is left out of it. These
   `firestore.rules` are deployed to dev, to prod with the release.
+- The consent step has no other way on: until the consent is recorded
+  the flow stays on it, and a failed write says so and lets Agree be
+  tried again. Back still returns to Age.
+- The questions: reasons and factors may be left empty; Sex and Watch
+  need a pick, "Prefer not to say" being one; Age's wheel offers 18 to
+  99 and starts at 31. The device's answers keep "not said" and which
+  watch was picked; the profile has only `sex` female or male and
+  `wearable`. Continue on Your sleep so far saves the targets: the goal
+  is wake − bed across midnight, held to 4–12 h, so the wheels'
+  extremes give 4 h or 12 h rather than the gap. The profile is written
+  once the watch is known (the Watch step, or Your sleep so far when
+  Health found a watch), without holding the flow, as offline the write
+  waits for the network; the consent write does hold it.
+- Chips and choices tick through `OnboardingMoments`; the wheels tick
+  through `GnWheelColumn`'s own `SelectionTick` on the app's haptics,
+  so the Haptics switch covers both.
 - Answers set the targets and the default source, and are kept in
   `settings` and the user's `profile`. The sleep goal is the time between
   the usual bed and wake times, so it is not asked. Settings opens with
   a Sleep section (D10 A): Sleep goal on a duration wheel, Wake up by on
   a time wheel, and the computed bed (wake − smart window − goal)
   read-only; a Haptics section with one switch sits between Alarm and
-  Notifications.
+  Notifications. Settings' goal wheel offers 4 to 12 hours, its wake
+  wheel 04:00 to 12:00 (pulled back at the ends; `SaveSleepTargets`
+  refuses anything else); each sheet saves with Save. The onboarding
+  questions clamp the goal they compute from bed and wake into 4 to 12
+  hours before saving it through `SaveSleepTargets`. Everything that
+  shows or counts with the targets follows them at once: the Bed row,
+  Tonight, Sleep mode, the bedtime reminder and Insights (sleep debt);
+  a night's score reads them when it is saved.
 - A refused permission degrades one thing and is said so: no microphone
   means no phone measurement, no notifications means the alarm
   rings only with the app open, without Stop on the locked phone.
@@ -1398,8 +1479,8 @@ manifest.
   steps at once, which is also how a failed end is retried.
   The steps shown follow what is known: Watch is left out when Health
   found a watch, the bedtime nudge when notifications are allowed (read
-  again after the alarm step), First mix until feature 13 and the
-  location ask until its step is built. The chapters are `ChapterBackdrop` with
+  again after the alarm step), the location ask when location is
+  allowed, and First mix until feature 13. The chapters are `ChapterBackdrop` with
   each step's panorama place, height and Puff size as the studio draws
   them. Each step is its own file under
   `lib/features/onboarding/presentation/steps/`, a stub until its slice

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:good_night/core/design/design.dart';
 import 'package:good_night/core/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,6 +43,63 @@ Widget vignetteRefused(BuildContext context) => frame(
     PermissionPicture.bedtimeNudge,
     time: '22:30',
     refused: 'Bedtime nudge off',
+  ),
+  width: 354,
+);
+
+/// A year like Lisbon's: 9 h 27 min at the winter solstice, 14 h 53 min
+/// at the summer one.
+final _lisbonYear = [
+  for (var i = 0; i < 49; i++)
+    12.17 - 2.72 * math.cos(2 * math.pi * (i / 48 + 10 / 365)),
+];
+
+@widgetbook.UseCase(
+  name: 'Sun times · before location',
+  type: PermissionVignette,
+)
+Widget vignetteSunTimes(BuildContext context) => frame(
+  PermissionVignette(
+    PermissionPicture.sunTimes,
+    sky: VignetteSky(year: _lisbonYear, today: .93, label: 'Dec · 9 h 35 min'),
+  ),
+  width: 354,
+);
+
+@widgetbook.UseCase(
+  name: 'Sun times · from your location',
+  type: PermissionVignette,
+)
+Widget vignetteSunTimesAllowed(BuildContext context) => frame(
+  PermissionVignette(
+    PermissionPicture.sunTimes,
+    sky: VignetteSky(
+      year: _lisbonYear,
+      today: .93,
+      label: 'Dec · 9 h 35 min',
+      sunset: '17:14',
+      sunrise: '07:39',
+    ),
+  ),
+  width: 354,
+);
+
+@widgetbook.UseCase(name: 'Sun times · refused', type: PermissionVignette)
+Widget vignetteSunTimesRefused(BuildContext context) => frame(
+  Column(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 6,
+    children: [
+      PermissionVignette(
+        PermissionPicture.sunTimes,
+        sky: VignetteSky(
+          year: _lisbonYear,
+          today: .93,
+          label: 'Dec · 9 h 35 min',
+        ),
+      ),
+      const VignetteChip('From your time zone', icon: GnIcons.globe),
+    ],
   ),
   width: 354,
 );

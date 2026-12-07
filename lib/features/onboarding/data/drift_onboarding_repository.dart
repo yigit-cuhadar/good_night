@@ -40,11 +40,11 @@ class DriftOnboardingRepository implements OnboardingRepository {
       answers: OnboardingAnswers(
         reasons: named(SleepReason.values, 'reasons'),
         factors: named(SleepFactor.values, 'factors'),
-        sex: Sex.values.asNameMap()[answers['sex']],
+        sex: SexAnswer.values.asNameMap()[answers['sex']],
         birthYear: answers['birthYear'] as int?,
         bedMinute: answers['bedMinute'] as int?,
         wakeMinute: answers['wakeMinute'] as int?,
-        wearable: answers['wearable'] as bool?,
+        watch: WatchAnswer.values.asNameMap()[answers['watch']],
         watchFound: answers['watchFound'] as bool,
       ),
     );
@@ -62,7 +62,7 @@ class DriftOnboardingRepository implements OnboardingRepository {
         'birthYear': a.birthYear,
         'bedMinute': a.bedMinute,
         'wakeMinute': a.wakeMinute,
-        'wearable': a.wearable,
+        'watch': a.watch?.name,
         'watchFound': a.watchFound,
       },
     });

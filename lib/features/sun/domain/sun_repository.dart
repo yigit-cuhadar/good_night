@@ -16,6 +16,10 @@ abstract interface class SunRepository {
   /// The time zone's estimate; null for a zone without a place.
   Future<Result<Place?>> timeZonePlace();
 
+  /// The city the device's time zone is named after ([zoneCity]); null
+  /// for a zone without one.
+  Future<Result<String?>> timeZoneCity();
+
   /// The place kept last; null before the first.
   Future<Result<Place?>> kept();
 
