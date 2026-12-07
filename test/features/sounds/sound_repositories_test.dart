@@ -205,8 +205,8 @@ void main() {
       expect(rows.map((r) => r.id), ['e001', 'e003', 'e000']);
     });
 
-    test('deletedNightsDue gives every deleted night\'s event, backed up '
-        'or not, and only those', () async {
+    test('backups are due for every deleted night\'s event, backed up or '
+        'not', () async {
       await events.replaceNight(soundDay, [
         sound('e000', clip: 'a.m4a', backedUp: true),
         sound('e001', clip: 'b.m4a'),
@@ -214,11 +214,11 @@ void main() {
       ]);
       final otherDay = soundDay.add(const Duration(days: 1));
       await events.replaceNight(otherDay, [
-        sound('e000', day: otherDay, clip: 'c.m4a'),
+        sound('e000', day: otherDay, clip: 'c.m4a', backedUp: true),
       ]);
       await events.deleteNight(soundDay);
 
-      final due = (await events.deletedNightsDue()).valueOrNull!;
+      final due = (await events.backupsDue()).valueOrNull!;
       expect(due.map((e) => (e.day, e.id, e.backedUp)), [
         (soundDay, 'e000', true),
         (soundDay, 'e001', false),
@@ -229,7 +229,7 @@ void main() {
       for (final e in due) {
         await events.setBackedUp(e, false);
       }
-      expect((await events.deletedNightsDue()).valueOrNull, isEmpty);
+      expect((await events.backupsDue()).valueOrNull, isEmpty);
     });
 
     test('an upload that ends after its night was deleted leaves its '
@@ -245,7 +245,6 @@ void main() {
         (due.id, due.clip, due.clipDeleted, due.backedUp),
         ('e000', null, true, true),
       );
-      expect((await events.deletedNightsDue()).valueOrNull, [due]);
     });
 
     group('a new night on the day of a deleted one', () {
@@ -622,17 +621,10 @@ void main() {
     FirebaseClipBackupRepository backup() =>
         FirebaseClipBackupRepository(firestore, files, uid: () => uid);
 
-    test('backup is on until the user turns it off', () async {
-      expect((await backup().enabled()).valueOrNull, isTrue);
-      await firestore.doc('users/u1').set({'backup': false});
-      expect((await backup().enabled()).valueOrNull, isFalse);
-    });
-
     test('with nobody signed in there is no backup', () async {
       expect(backup().signedIn, isTrue);
       uid = null;
       expect(backup().signedIn, isFalse);
-      expect((await backup().enabled()).valueOrNull, isFalse);
       expect(
         (await backup().upload(sound('e000'), '/clip.m4a')).failureOrNull,
         isA<AuthFailure>(),

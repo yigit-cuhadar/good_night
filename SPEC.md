@@ -126,16 +126,22 @@ wake in a light phase, check in and read the report.
   pollute it (App Review 5.1.3).
 - Local data: SQLite (drift) on the device is the source of truth; the
   cloud copy is a backup layered over it.
-- Cloud: the night summary goes to Firestore for backup. Every night also
-  goes to a training store in `europe-west1` (feature 21): its sound
-  segments, epochs, events, the user's labels and, for a wearable night,
-  the health store's stages and vitals, the ground truth for the phone's
-  estimates. The clips the user keeps are backed up with their events to
-  the user's own Cloud Storage while `backup` is on, so a new phone gets
-  them back (owner's call). Nothing else leaves the device; clips,
-  night logs and the drift database (it holds imported HealthKit stages)
-  are excluded from the device's own cloud backup (App Review 5.1.3(ii):
-  no health data in iCloud).
+- Cloud: every night's summary goes to Firestore and every clip the user
+  keeps, with its event, to the user's own Cloud Storage, on iOS and
+  Android alike and always: there is no backup switch, and only deleting
+  the account takes them off the server (AB, owner, 2026-12-07,
+  `design/decisions.md`). A new phone gets them back through the
+  account. Every night also goes to a training store in `europe-west1`
+  (feature 21): its sound segments, epochs, events, the user's labels
+  and, for a wearable night, the health store's stages and vitals, the
+  ground truth for the phone's estimates. Nothing else leaves the
+  device. The device's own backup (iCloud, Android Auto Backup and
+  device transfer) leaves out the drift database (it holds imported
+  HealthKit stages), the clips and the night logs on both platforms (App
+  Review 5.1.3(ii): no health data in iCloud); on Android through
+  `android/app/src/main/res/xml/data_extraction_rules.xml`. The settings
+  table is in the database, so it is left out with it; what lives
+  outside it stays in the device backup.
 - Consent: health data is a special category under GDPR. The owner
   chose one mandatory consent in onboarding that covers measurement,
   import and the training store; without it the app cannot be used. The
@@ -476,6 +482,11 @@ writing to the health store, older OS versions.
   then an Android phone with touch feedback off.
 - Exclude the drift database file from iCloud backup and test it
   (Decisions, the cloud entry).
+- Android's backup exclusion (`data_extraction_rules.xml`, Decisions,
+  the cloud entry) is merged. Left: on the emulator, an `adb shell bmgr`
+  backup run (or the merged manifest and the rules it names) shows
+  `files/good_night.sqlite*` and `files/nights` left out and the rest
+  kept.
 - Settings' Sleep section (D10 A, feature 14's slice 13) is checked on
   the simulator (2026-12-07): the defaults, the wheels' ends, and the Bed
   row and Tonight following a new goal or wake at once. Left for the
@@ -603,7 +614,7 @@ Firestore, per user (read and write: owner only):
 
 - `users/{uid}`: `settings.analyticsConsent` (bool), `healthConsent`
   (version and time), `profile` (sleep goal, target bed and wake time,
-  onboarding answers), `backup` (bool).
+  onboarding answers).
 - `users/{uid}/feedback/{id}`: forge_support's message; owner creates only.
 - `users/{uid}/nights/{day}`: the `nights` row as listed above, id
   `yyyy-mm-dd`. No epochs or vitals.
@@ -615,10 +626,12 @@ Cloud Storage, per user (read and write: owner only):
 - `users/{uid}/clips/{day}/{id}`: the clip file of that sound.
 
 Sync is last write wins per night by `updatedAt`; a deleted night keeps a
-tombstone. Every user syncs, guest or not, while `backup` is on; only a
-linked account gets its nights back on another install. Turning `backup`
-off deletes the cloud nights and clips. A night restored from the cloud
-shows its summary and its kept clips, without epochs.
+tombstone. Every user syncs, guest or not, always; only a linked account
+gets its nights back on another install. Nothing turns it off: only
+account deletion and guest cleanup delete the cloud nights and clips. A
+`backup` field left in a stored user document is ignored. A night
+restored from the cloud shows its summary and its kept clips, without
+epochs.
 
 ## Design
 
@@ -1056,7 +1069,7 @@ become test fixtures.
   being kept (`NightSoundsLock`, held from its sounds to its save), so a
   night being kept never loses its own; deleting waits for it too.
   With someone signed in, a backup run removes every deleted night's
-  events from the backup, on or off, since an upload may have reached it
+  events from the backup, since an upload may have reached it
   unnoted; with nobody signed in they wait. Feature 10, which keeps a phone night's
   sounds with a wearable night, changes that rule. A failure there does not fail the deleted night; a file it
   leaves is purged at the next launch.
@@ -1097,8 +1110,7 @@ become test fixtures.
 - A deleted clip is purged (file, then backup) when its Undo snackbar
   ends; its backup is removed even if the upload was never recorded,
   since a failed Firestore write can leave the file in Storage; on iOS, launch purges any left and retries pending backups once
-  a user is signed in. A missing `backup` field counts as on (the
-  owner's call).
+  a user is signed in.
 - The card's states: wearable (suggest the phone), quiet, heard (lane,
   counts, Listen), counts only (a restored night). The soundscape states
   wait for feature 13, which adds the night's play window (the owner's
@@ -1670,6 +1682,8 @@ manifest.
 
 ### Account and backup
 
+- Backup has no switch: every night and kept clip goes to the server
+  while the account exists (Decisions, the cloud entry).
 - Guest cleanup and account deletion delete the user's cloud nights and
   clips (Cloud Storage included); the device keeps its own after guest
   cleanup.
