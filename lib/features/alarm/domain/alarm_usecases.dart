@@ -24,6 +24,15 @@ class RequestAlarmAccess implements UseCase<AlarmAccess, NoParams> {
       _repository.requestAccess();
 }
 
+class OpenAlarmSettings implements UseCase<void, NoParams> {
+  const OpenAlarmSettings(this._repository);
+  final AlarmRepository _repository;
+
+  @override
+  Future<Result<void>> call([NoParams params = const NoParams()]) =>
+      _repository.openSettings();
+}
+
 class ScheduleAlarm implements UseCase<void, AlarmRequest> {
   const ScheduleAlarm(this._repository);
   final AlarmRepository _repository;
@@ -94,10 +103,10 @@ class SaveAlarmSettings implements UseCase<void, AlarmSettings> {
 /// Sets tonight's alarm at the plan's next wake, with the snooze of
 /// [AlarmSettings] and no snooze ending after the night started now ends
 /// itself ([longestNight]), asking for notifications if never asked; an alarm
-/// turned off for the night clears any alarm set before. Whether the
-/// locked phone will show the ringing alarm's notification: refused (or
-/// unknown), the alarm is set all the same and rings without it.
-class SetNightAlarm implements UseCase<bool, AlarmPlan> {
+/// turned off for the night clears any alarm set before. With notifications
+/// refused (or unknown) the alarm is set all the same and rings without
+/// its notification.
+class SetNightAlarm implements UseCase<void, AlarmPlan> {
   SetNightAlarm(this._alarm, this._settings, {this._now = DateTime.now});
 
   final AlarmRepository _alarm;
@@ -105,8 +114,8 @@ class SetNightAlarm implements UseCase<bool, AlarmPlan> {
   final DateTime Function() _now;
 
   @override
-  Future<Result<bool>> call(AlarmPlan params) async {
-    if (!params.on) return (await _alarm.cancel()).map((_) => true);
+  Future<Result<void>> call(AlarmPlan params) async {
+    if (!params.on) return _alarm.cancel();
     var access = (await _alarm.access()).valueOrNull;
     if (access == AlarmAccess.notDetermined) {
       access = (await _alarm.requestAccess()).valueOrNull;
@@ -118,7 +127,7 @@ class SetNightAlarm implements UseCase<bool, AlarmPlan> {
     final snooze = (await _settings.get()).valueOrNull ?? const AlarmSettings();
     // Set before capture starts, so the night's own end is a little later.
     final now = _now();
-    final scheduled = await _alarm.schedule(
+    return _alarm.schedule(
       AlarmRequest(
         at: params.at(now),
         window: params.window,
@@ -127,6 +136,5 @@ class SetNightAlarm implements UseCase<bool, AlarmPlan> {
         snoozeUntil: now.add(longestNight),
       ),
     );
-    return scheduled.map((_) => access == AlarmAccess.authorized);
   }
 }

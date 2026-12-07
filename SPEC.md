@@ -35,9 +35,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   2. Feature 8, the alarm the app rings itself with a rising tone
      (`forge_alarm`, forge v0.93.0), is merged and checked on the
      simulator. Left: its device check (Open › An agent can do now).
-  3. Feature 9 is checked on the simulator and its PR is open from
-     `feat/sound-events-code`; on the owner's iPhone clips are loud
-     enough and play with the ringer switch off. Left: the rest of its
+  3. Feature 9 is merged and checked on the simulator; on the owner's
+     iPhone clips are loud enough and play with the ringer switch off. Left: the rest of its
      device check (Open › An agent can do now).
   4. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
@@ -45,11 +44,17 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      agent can do now).
   5. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
-  6. Feature 17, the bedtime reminder, is coded on
+  6. Insights, factors and Health's settings are picked and in the
+     studio (`design/decisions.md`); features 11 and 12's screens are
+     built next on their core (Open › An agent can do now).
+  7. Feature 17, the bedtime reminder, is coded on
      `feat/bedtime-reminder`; left: its review and device check (Open ›
      An agent can do now).
-- **Branches**: in the app, `feat/sound-events-code` (feature 9, with
-  its PR) and `feat/bedtime-reminder` (feature 17, no PR yet). The forge packages are pinned at v0.93.0.
+- **Branches**: in the app, the PR of the haptic map (branch
+  `design/onboarding-haptics`) is open; feature 22's
+  `feat/sun-times-code` is rebased onto main next, now that the sky has
+  merged; `feat/bedtime-reminder` (feature 17, no PR yet). The forge
+  packages are pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -283,7 +288,9 @@ writing to the health store, older OS versions.
   locked and silenced, in Focus; it rings rising, snoozes and stops from
   the notification into Morning check-in; smart wake rings early in the
   window; Night setup's 14-hour line, the wheel settling back and Start
-  off past it.
+  off past it; with notifications
+  refused in Settings, the alarm card's line and Start's sheet, and that
+  both go after turning them on and coming back.
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
 - With feature 14: the sleep goal counts to the smart window's start, so
@@ -323,14 +330,30 @@ writing to the health store, older OS versions.
   `audio_session` are new; the Android build with `flutter_soloud` is
   untried). Not built: the
   soundscape states (feature 13), the list's date subtitle, a clip sheet
-  load error and an empty state per kind chip.
+  load error and an empty state per kind chip. A night's sounds are
+  deleted with the night.
 - Features 11 and 12: their calculating core (period summaries and
-  factors) is in `lib/features/insights/domain`. The screens wait on the
-  Insights canvas; tag storage comes with feature 12's UI; steps and
+  factors) is in `lib/features/insights/domain`. The Insights canvas is
+  picked and the studio holds its screens (`design/decisions.md`): the
+  core's periods change to the last 7 and 30 nights first; tag storage
+  comes with feature 12's UI; steps and
   workouts come from `forge_health`, whose sleep, vitals and activity API
   is being added on the forge branch `feat/health-sleep`. The factors'
   use case comes with tag storage and activity (Feature notes › Insights
   and factors).
+- Deleting a night: every night can be deleted, tracked ones included,
+  from the Journal's swipe and the report (Feature notes › Night store), with its sounds and
+  its log; coded with unit tests, reviewed and fixed. Left: its
+  simulator check (delete a tracked night from the report and from the
+  Journal, relaunch, and it stays gone, its log gone from the debug
+  screen). Not settled: a deleted night
+  whose log could not be deleted, or a night not kept whose log could
+  not be deleted, when its day gets a manual night before the next
+  launch. The manual night overwrites the tombstone, so that launch's
+  recovery keeps the log's night in place of the manual night, and the
+  manual night is lost too. Also, a night whose save failed is not
+  recovered if a later tracked night of its wake day was kept and
+  deleted before the next launch.
 - Feature 22's canvas: the location ask's vignette, the morning light
   line and day length in Insights (Feature notes › Sun times).
 - Onboarding's haptics, before feature 14 is built: a haptic map of the
@@ -343,12 +366,19 @@ writing to the health store, older OS versions.
   (Decisions, the cloud entry).
 - A Haptics switch in Settings, with feature 14 (Feature notes ›
   Onboarding).
-- One moon and one sun everywhere (owner's request, 2026-12-07). Four
-  places draw them differently: Tonight, a full moon with craters; Sleep
-  mode and the ring, a crescent with a faint halo; Night replay, a plain
-  disc; the dawn sun in the scene header and check-in. The owner picks
-  which moon (asked now); then one shared painter draws it on every
-  screen, the studio included.
+- The sky picks are coded (Feature notes › Design
+  system). Seen on the simulator by day and in rendered scenes (phases,
+  the arc, dusk, first light, dawn); the night scene, Sleep mode and the
+  ring at a real night hour are left for the owner's iPhone, with
+  feature 8's check: that the risen sun at the ring is not hidden by the
+  dimmed scene or the buttons. `feat/sun-times-code` (feature 22) holds
+  the same sky clock and its own `lib/features/sun`; it is rebased onto
+  main once the sky lands, keeping its location place source.
+- With feature 22: whether geolocator's merged Android manifest (its
+  location foreground service) needs a declaration in Play Console. The
+  sky adds `forge_sun` with only the iOS purpose string and no
+  Android location permission; nothing asks for location before
+  feature 22.
 - The studio's published link (Design) belongs to an earlier Claude
   account: a session on another account publishes `design/studio.html`
   as its own artifact and replaces the link; canvases are published
@@ -514,8 +544,30 @@ memory and were not tried on a device.
   them and for `KeyboardDismissal`, which draws nothing.
 - Until feature 7, Tonight shows the scene and Puff for the time of day
   over an empty state, and Journal, Insights and Sounds show their empty
-  states (studio › Kabuk). The scene takes the phase from the time and a
-  23:00 bedtime and 07:00 wake until the plan exists.
+  states (studio › Kabuk).
+- The sky and Puff keep separate clocks (`design/decisions.md`, Sky).
+  The sky follows the real sun of the day: dusk from half an hour before
+  sunset, night from civil dusk, first light from an hour before waking
+  or civil dawn (whichever is earlier), dawn from sunrise, day an hour
+  later; without a sun (no place, polar day or night) it falls back to
+  the targets: dusk from 18:00 to bed, night until an hour before
+  waking, dawn for four hours (one before waking to three after). In
+  Sleep mode the sky is night until first light or the real sunrise,
+  even if the night starts before sunset. Puff follows the targets only: idle
+  until an hour before bed, sleepy until an hour before waking, waking
+  for three hours after.
+- One painter draws the moon and the sun in every scene (Tonight, Sleep
+  mode and the ring, check-in, the report and its replay). The moon is
+  the night's real phase from `forge_sun`, never thinner than 12% lit, so
+  a crescent shows at new moon; the replay shows the replayed night's.
+  It crosses an arc from the bedtime target to the next wake target, in
+  Sleep mode to the alarm; before bed it waits low on the left.
+- The place is the time zone's main city (`forge_sun`'s `zonePlace`),
+  looked for as the app opens, until feature 22 asks for location; a zone
+  it cannot place has no sun and its moon is lit as seen from the north,
+  as is a scene given no moon. Targets are read through
+  `GetSleepTargets`, the defaults until onboarding stores the sleeper's
+  own (feature 14).
 
 ### Night capture
 
@@ -606,16 +658,26 @@ become test fixtures.
   a second sleep the same day is ignored in v1.
 - Editing a tracked night trims its start or end and recomputes it from
   the kept epochs. The owner's edit wins over any later import.
-- Deleting a night deletes its epochs, events, clips and vitals.
+- Deleting a night deletes its epochs, events, clips and vitals, and a
+  tracked night's log with its sound files. Its tombstone keeps only the
+  day, start and end and source; a log belongs to the deleted phone
+  night with its start. The row goes first; what fails after it is
+  settled at the next launch, which deletes the logs of deleted nights
+  before recovery and never keeps their nights again, and after
+  recovery deletes the sound events of every day without a phone night
+  (Feature notes › Sound events).
 - A manual night is entered as its wake day and its bed and wake clock
   times (defaults: today and the sleep targets). A bed time from noon on
   is on the evening before the wake day, an earlier one on the wake day
   itself, so a bed after that morning's wake is refused. A night lasts at
   most 16 hours and cannot end in the future; the sheet shows these as
   the fields change, and the use cases check again on save.
-- Only a manual night is edited or deleted from the Journal; a new wake
-  day moves it there if that day is free. Deleting asks once, in a
-  dialog, and cannot be undone.
+- Only a manual night is edited from the Journal; a new wake day moves
+  it there if that day is free.
+- Every night can be deleted: by swipe on its Journal row, and from its
+  report (a manual night also from its sheet). Deleting asks once, in a
+  dialog, and cannot be undone; the report then closes. A night not kept
+  has no Delete, and a stored night is never running or finishing.
 - A Journal month's averages are its nights' mean score and mean time
   asleep, rounded; nights without a score are left out of the score's.
   A tracked night's row opens its report.
@@ -653,7 +715,8 @@ become test fixtures.
   first, so it is stored seconds after launch; Tonight and the Journal
   follow the store and show it then.
 - At launch, an ended log started in the last three days whose night
-  is not stored (no phone night of its day with its start) is analysed
+  is not stored (no phone night of its day with its start) and was not
+  deleted is analysed
   and kept by the rule below, so a kill between stopping and saving, or
   a failed save, loses nothing. If ending fails, check-in offers the way
   back to Tonight and the night is finished at the next launch. A night paused by an interruption
@@ -661,7 +724,12 @@ become test fixtures.
   in its stages.
 - A tracked night replaces a manual night of its day. If the day already
   has a tracked or Health night, the new one still goes through check-in
-  and report but is not kept.
+  and report but is not kept, and its log goes with its clips; a log
+  that stays is deleted by the next launch's recovery. Recovery never
+  keeps a log that ended before its day's tracked or Health night was
+  deleted (the tombstone's time), and deletes it: it is that night's, or
+  one not kept beside it. A night that ended after the deletion is
+  recovered as usual.
 - Tonight shows last night's card as soon as today's night has ended
   (even before the wake target) until 18:00; otherwise the evening
   card. Before an hour ahead of the wake target, the evening card's last
@@ -773,11 +841,14 @@ become test fixtures.
   starts at the wake target, on, with Settings' window. With the window
   Off the card shows no window line and Sleep mode no "Smart from"
   (decided).
-- Start sets the alarm before capture, asking for notifications the first
-  time; refused, the alarm is still set and the night starts, and Night
-  setup says the locked phone shows no Stop button (picked as A9 A + C,
-  built on `feat/alarm-notifications-off`). This replaces the alarms ask, whose refusal stopped
-  the night. A
+- Start sets the alarm before capture. With the alarm on it first asks
+  for notifications if never asked (before the microphone); refused,
+  then or on an earlier night, a sheet offers Turn on (the app's page in
+  Settings, the night not started) and Start anyway, which sets the
+  alarm all the same. While they stay refused and the alarm is on, the
+  alarm card ends with a quiet line and Turn on; Night setup reads the
+  permission again on resume, so both go once they are on (A9 A + C).
+  This replaces the alarms ask, whose refusal stopped the night. A
   capture that fails to start takes the alarm back. Unreadable alarm
   settings are the defaults, in Night setup, at Start and in Settings.
 - Smart wake runs from Sleep mode's minute tick (and on resume): inside
@@ -819,9 +890,19 @@ become test fixtures.
   sounds" counting its other rows (with or without a clip, as S5x
   drew); its lane still shows every event.
 - Deleting a night (Journal or report) deletes its events and clip files
-  right after it, then the clips' backup, through `DeleteNightAndSounds`;
-  an event that had a clip stays, without its file, until its backup is
-  removed. A failure there does not fail the deleted night; a file it
+  right after it, then the clips' backup, then its log, through
+  `DeleteNightAndSounds`;
+  an event that had a clip stays, without its file and in no night,
+  until its backup is removed; then it goes. Recovery ends by deleting
+  the same way the events of every day without a phone night (a night
+  deleted while its events could not be), leaving their files to the
+  night's log, and only after keeping its nights; it waits for a night
+  being kept (`NightSoundsLock`, held from its sounds to its save), so a
+  night being kept never loses its own; deleting waits for it too.
+  With someone signed in, a backup run removes every deleted night's
+  events from the backup, on or off, since an upload may have reached it
+  unnoted; with nobody signed in they wait. Feature 10, which keeps a phone night's
+  sounds with a wearable night, changes that rule. A failure there does not fail the deleted night; a file it
   leaves is purged at the next launch.
 - Snoring is shown in minutes, never as a count of segments: one snore
   spans several.
@@ -848,10 +929,15 @@ become test fixtures.
   Night setup says there will be no sound events.
 - Events are kept when the night is saved, before the night itself;
   their ids are `e000` and up in log order (five digits allowed), and a
-  kind the app does not know is a loud noise. With Save clips off the
+  kind the app does not know is a loud noise. A day that still holds a
+  deleted night's events, their backup to be removed, numbers the new
+  night's after them: the backup's paths are by day and id, so an id
+  never names two clips. Writing a night's events again takes the ones
+  it held as a deleted night's. With Save clips off the
   clip files are deleted at once; a night that is not saved (the day
-  has one already) loses its clip files whatever the switch says, until
-  feature 10 merges a phone night's sounds into a wearable's.
+  has one already) loses its log and clip files whatever the switch
+  says, until feature 10 merges a phone night's sounds into a
+  wearable's.
 - A deleted clip is purged (file, then backup) when its Undo snackbar
   ends; its backup is removed even if the upload was never recorded,
   since a failed Firestore write can leave the file in Storage; on iOS, launch purges any left and retries pending backups once
@@ -910,19 +996,31 @@ become test fixtures.
   background delivery in v1. A wearable's night that arrives after the
   phone's upgrades that night and recomputes its score.
 - iOS never says whether read access was granted: read anyway, and an
-  empty answer means no data.
+  empty answer means no data. Settings' Apple Health row says Off until
+  Health was asked, "No data yet" until a night arrives, then "Reading".
 
 ### Insights and factors
 
-- Week and month views need three nights. Charts: score, duration against
-  the goal, bed and wake times as ranges, stage shares, sleep debt.
+- Week and Month are the last 7 and the last 30 nights ending today
+  (I1 A), not calendar weeks and months; ‹ › step back one whole period,
+  and each period is compared with the one before it. The core's
+  `InsightsPeriod` (`week` from a given first day, `month` as a calendar
+  month) changes with the screens. Each needs three scored nights; with
+  fewer, the cards stand faded under a Banner (I2 B).
+- Cards, in order: score, time asleep against the goal, bed and wake
+  times as ranges, regularity, stage shares, sleep debt, factors.
+  Regularity is its own card: the bed and the wake spread, each with its
+  change against the previous period (I6 B).
 - Tags: caffeine late, alcohol, late meal, exercise, stress, screen in
   bed, nap, unwell. Steps and workouts come from `forge_health` as
   automatic factors (an active day, a workout, a workout within three
-  hours of bed).
+  hours of bed). Tags are picked in Night setup before the night and
+  corrected from the report's Tags card the morning after; a workout from
+  Health shows on the report but is not a tag.
 - A factor is shown with at least five nights with it and five without in
-  the last 90 days, as the mean difference in score and minutes asleep,
-  worded as what happened on those nights, never as a cause.
+  the last 90 days, whichever period Insights shows, as the mean
+  difference in score and minutes asleep, worded as what happened on
+  those nights, never as a cause.
 - Insights counts only scored nights: an interrupted night (wake
   unknown) and a too-short phone night count nowhere; a manual night
   counts with its partial score and has no stages. So Insights' minutes
@@ -939,8 +1037,6 @@ become test fixtures.
   light, deep; REM arrives with feature 10's wearable stages).
 - A period's sleep debt is `forge_sleep`'s: the 14 days ending on the
   period's last day, or today while it runs.
-- Week periods start on the day the caller gives; Insights' screen sets
-  which.
 - Automatic factors read the day before the night: an active day is
   10,000 steps or more, a late workout ends within three hours of bed. A
   night with no activity for that day counts neither with nor without

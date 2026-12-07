@@ -158,4 +158,14 @@ void main() {
     expect((await repository.snooze()).isOk, isTrue);
     expect(alarm.snoozes, 1);
   });
+
+  test('opens the settings, unsupported as an AlarmFailure', () async {
+    expect((await repository.openSettings()).isOk, isTrue);
+    expect(alarm.settingsOpens, 1);
+    alarm.error = const AlarmException(AlarmError.unsupported);
+    expect(
+      (await repository.openSettings()).failureOrNull,
+      isA<AlarmFailure>(),
+    );
+  });
 }

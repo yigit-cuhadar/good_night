@@ -13,10 +13,13 @@ import 'gn_tappable.dart';
 class SceneHeader extends StatelessWidget {
   /// Tonight: the day as an eyebrow, a large greeting, the settings button
   /// (or Skip, on Morning check-in), Puff centred at the bottom; Morning
-  /// check-in's Puff is [Puff.lively].
+  /// check-in's Puff is [Puff.lively]. At night the scene shows [moon]
+  /// [arc] of the way along its path.
   const SceneHeader.home({
     super.key,
     required this.phase,
+    this.moon,
+    this.arc = 0,
     required String this.eyebrow,
     required this.title,
     required this.puff,
@@ -45,7 +48,9 @@ class SceneHeader extends StatelessWidget {
        onSettings = null,
        progress = null,
        onSkip = null,
-       livelyPuff = false;
+       livelyPuff = false,
+       moon = null,
+       arc = 0;
 
   /// A step of a flow: back, the progress bar and Skip, Puff centred.
   const SceneHeader.step({
@@ -61,9 +66,13 @@ class SceneHeader extends StatelessWidget {
        eyebrow = null,
        onSettings = null,
        ring = null,
-       livelyPuff = false;
+       livelyPuff = false,
+       moon = null,
+       arc = 0;
 
   final ScenePhase phase;
+  final SceneMoon? moon;
+  final double arc;
   final PuffState puff;
   final double height;
   final double puffSize;
@@ -159,7 +168,7 @@ class SceneHeader extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          NightScene(phase: phase),
+          NightScene(phase: phase, moon: moon, arc: arc),
           Positioned(left: 0, right: 0, top: top + 6, child: bar),
           if (ring != null)
             Positioned(

@@ -85,6 +85,11 @@ dependencies:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git
       ref: 62c9cc6ce797579b0a411fa2022aef434f21405a
       path: packages/forge_sleep
+  forge_sun:
+    git:
+      url: https://github.com/yigit-cuhadar/MobileAppForge.git
+      ref: 62c9cc6ce797579b0a411fa2022aef434f21405a
+      path: packages/forge_sun
   forge_support:
     git:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git

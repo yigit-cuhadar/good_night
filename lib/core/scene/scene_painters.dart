@@ -2,13 +2,12 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'scene_moon.dart';
 import 'scene_phase.dart';
+import 'sky_bodies.dart';
 
 /// Length of the loop the moving bits divide into.
 const sceneLoop = Duration(seconds: 60);
-
-/// The dawn sun's disc, also the mood slider's knob.
-const sceneSun = Color(0xFFFFD9A6);
 
 class _Sky {
   const _Sky(this.colors, this.stops, this.hills);
@@ -29,6 +28,16 @@ const _skies = {
     [0, .55, 1],
     [Color(0xFF4A2C6E), Color(0xFF3A2259), Color(0xFF2A1843)],
   ),
+  ScenePhase.firstLight: _Sky(
+    [
+      Color(0xFF15113A),
+      Color(0xFF2F2868),
+      Color(0xFF7A5F98),
+      Color(0xFFE8A47E),
+    ],
+    [0, .5, .82, 1],
+    [Color(0xFF3B3275), Color(0xFF2F2862), Color(0xFF221C4C)],
+  ),
   ScenePhase.dawn: _Sky(
     [Color(0xFF2E3A7A), Color(0xFF9088C4), Color(0xFFF6BC90)],
     [0, .55, 1],
@@ -41,12 +50,32 @@ const _skies = {
   ]),
 };
 
+/// Where the moon stands at [arc] (0 to 1) on a path from [left] to
+/// [right] across, rising from [base] to [top] at the middle.
+Offset _onArc(
+  double arc, {
+  required double left,
+  required double right,
+  required double top,
+  required double base,
+}) => Offset(
+  left + (right - left) * arc,
+  base - (base - top) * math.sin(math.pi * arc),
+);
+
 /// The layers of one phase that do not move: sky, moon, sun, clouds, hills.
-/// Repaints only when the phase or the size changes.
+/// At night [moon] stands [arc] of the way across the sky. Repaints only
+/// when one of them or the size changes.
 class SceneBackdropPainter extends CustomPainter {
-  const SceneBackdropPainter(this.phase);
+  const SceneBackdropPainter(
+    this.phase, {
+    required this.moon,
+    required this.arc,
+  });
 
   final ScenePhase phase;
+  final SceneMoon moon;
+  final double arc;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -65,25 +94,20 @@ class SceneBackdropPainter extends CustomPainter {
     );
     switch (phase) {
       case ScenePhase.night:
-        _glowDisc(canvas, Offset(w - 86, 70), 60, 24, const Color(0xFFFFE9B8));
-        final crater = Paint()..color = const Color(0xFFF2D79A);
-        canvas.drawCircle(Offset(w - 78, 64), 5, crater);
-        canvas.drawCircle(Offset(w - 94, 78), 3.5, crater);
+        final at = _onArc(
+          arc,
+          left: w * .1,
+          right: w * .9,
+          top: 64,
+          base: h * .62,
+        );
+        paintMoon(canvas, at, 22, moon);
       case ScenePhase.dusk:
-        canvas.drawCircle(
-          Offset(w * .3, h * .70),
-          34,
-          Paint()..color = const Color(0xFFF8C27C),
-        );
+        paintSun(canvas, Offset(w * .3, h * .70), 26);
+      case ScenePhase.firstLight:
+        _horizonGlow(canvas, w, h, 1);
       case ScenePhase.dawn:
-        _glowDisc(
-          canvas,
-          Offset(w * .72, h * .64),
-          70,
-          26,
-          const Color(0xFFFFE9B8),
-          core: sceneSun,
-        );
+        paintSun(canvas, Offset(w * .72, h * .64), 26);
       case ScenePhase.day:
         _cloud(canvas, 70, 54, 1);
         _cloud(canvas, 260, 86, .8);
@@ -95,50 +119,40 @@ class SceneBackdropPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(SceneBackdropPainter old) => old.phase != phase;
+  bool shouldRepaint(SceneBackdropPainter old) =>
+      old.phase != phase || old.moon != moon || old.arc != arc;
 }
 
-void _glowDisc(
-  Canvas canvas,
-  Offset c,
-  double glow,
-  double r,
-  Color color, {
-  Color? core,
-}) {
-  canvas.drawCircle(
-    c,
-    glow,
-    Paint()
-      ..shader = RadialGradient(
-        colors: [color.withValues(alpha: .55), color.withValues(alpha: 0)],
-      ).createShader(Rect.fromCircle(center: c, radius: glow)),
-  );
-  canvas.drawCircle(c, r, Paint()..color = core ?? color);
+/// The warm light over the hills where the sun will rise, at [strength].
+void _horizonGlow(Canvas canvas, double w, double h, double strength) {
+  void ellipse(Offset c, double rx, double ry) {
+    final rect = Rect.fromCenter(center: c, width: rx * 2, height: ry * 2);
+    canvas.drawOval(
+      rect,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            const Color(0xFFFFC890).withValues(alpha: .55 * strength),
+            const Color(0x00FFC890),
+          ],
+        ).createShader(rect),
+    );
+  }
+
+  ellipse(Offset(w * .72, h * .75), 170, 80);
+  ellipse(Offset(w * .72, h * .72), 70, 30);
 }
 
-/// Sleep mode's moon: a crescent, so it never reads as the sun, with a
-/// faint halo that barely lights the sky.
-void _crescent(Canvas canvas, Offset c) {
-  const r = 22.0;
-  const color = Color(0xFFFFE9B8);
-  canvas.drawCircle(
-    c,
-    44,
-    Paint()
-      ..shader = RadialGradient(
-        colors: [color.withValues(alpha: .16), color.withValues(alpha: 0)],
-      ).createShader(Rect.fromCircle(center: c, radius: 44)),
-  );
-  canvas
-    ..saveLayer(Rect.fromCircle(center: c, radius: r + 1), Paint())
-    ..drawCircle(c, r, Paint()..color = color)
-    ..drawCircle(
-      c + const Offset(-r * .5, -r * .32),
-      r * .86,
-      Paint()..blendMode = BlendMode.clear,
-    )
-    ..restore();
+/// [sky]'s colour at [stop] (0 top, 1 bottom).
+Color _skyAt(_Sky sky, double stop) {
+  for (var i = 1; i < sky.stops.length; i++) {
+    if (stop <= sky.stops[i]) {
+      final from = sky.stops[i - 1];
+      final t = (stop - from) / (sky.stops[i] - from);
+      return Color.lerp(sky.colors[i - 1], sky.colors[i], t)!;
+    }
+  }
+  return sky.colors.last;
 }
 
 void _cloud(Canvas canvas, double x, double y, double scale) {
@@ -186,23 +200,33 @@ void _hill(
   canvas.drawPath(path, Paint()..color = color);
 }
 
-/// Sleep mode's scene: the night at [rise] 0, still (no fireflies, the
-/// stars not twinkling); towards 1 the moon sets, the sky warms and the sun
-/// rises over the hills, ending on dawn.
+/// Sleep mode's scene, at rest on [from]: the night, still (no
+/// fireflies, the stars not twinkling), [moon] standing [arc] of the way
+/// across; first light (a few stars, the horizon warming, no moon); or the
+/// risen sun ([ScenePhase.dawn]). Towards [rise] 1 the moon sets from
+/// where it stands, the sky warms and the sun rises over the hills, ending
+/// on dawn; from dawn nothing moves.
 class SceneRisePainter extends CustomPainter {
-  SceneRisePainter(this.rise) : super(repaint: rise);
+  SceneRisePainter(
+    this.rise,
+    this.from, {
+    required this.moon,
+    required this.arc,
+  }) : super(repaint: rise);
 
   final Animation<double> rise;
+  final ScenePhase from;
+  final SceneMoon moon;
+  final double arc;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    final t = rise.value;
-    final night = _skies[ScenePhase.night]!;
+    final t = from == ScenePhase.dawn ? 1.0 : rise.value;
+    final first = from == ScenePhase.firstLight;
+    final start = _skies[first ? from : ScenePhase.night]!;
     final dawn = _skies[ScenePhase.dawn]!;
-    Color mix(List<Color> a, List<Color> b, int i) =>
-        Color.lerp(a[i], b[i], t)!;
     canvas.drawRect(
       Offset.zero & size,
       Paint()
@@ -210,14 +234,16 @@ class SceneRisePainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            for (var i = 0; i < 3; i++) mix(night.colors, dawn.colors, i),
+            for (final stop in start.stops)
+              Color.lerp(_skyAt(start, stop), _skyAt(dawn, stop), t)!,
           ],
-          stops: night.stops,
+          stops: start.stops,
         ).createShader(Offset.zero & size),
     );
     final star = Paint();
-    for (final s in _stars) {
-      final alpha = s.o * .8 * (1 - t);
+    for (final (i, s) in _stars.indexed) {
+      final weight = first ? _starWeight(from, i) : 1.0;
+      final alpha = s.o * .8 * (1 - t) * weight;
       if (alpha <= 0) continue;
       canvas.drawCircle(
         Offset(6 + s.u * (w - 12), 6 + s.v * (h * .6 - 6)),
@@ -225,35 +251,39 @@ class SceneRisePainter extends CustomPainter {
         star..color = const Color(0xFFFFF4D8).withValues(alpha: alpha),
       );
     }
-    // The moon sinks behind the hills in the first two thirds.
-    final set = Curves.easeIn.transform((t / .67).clamp(0, 1));
-    final moon = Offset(w - 86 + 26 * set, 70 + (h * .78 - 70) * set);
-    canvas.saveLayer(
-      null,
-      Paint()..color = Color.fromRGBO(0, 0, 0, 1 - .6 * set),
-    );
-    _crescent(canvas, moon);
-    canvas.restore();
+    if (from == ScenePhase.night) {
+      // The moon sinks behind the hills in the first two thirds.
+      final set = Curves.easeIn.transform((t / .67).clamp(0, 1));
+      final at = _onArc(
+        arc,
+        left: w * .06,
+        right: w * .94,
+        top: h * .15,
+        base: h * .59,
+      );
+      final moonAt = Offset(at.dx + 26 * set, at.dy + (h * .78 - at.dy) * set);
+      paintMoon(canvas, moonAt, 22, moon, opacity: 1 - .6 * set);
+    }
+    if (first) _horizonGlow(canvas, w, h, 1 - t);
     // The sun comes up in the last two thirds.
     final up = Curves.easeOut.transform(((t - .33) / .67).clamp(0, 1));
     if (up > 0) {
-      _glowDisc(
-        canvas,
-        Offset(w * .72, h * .64 + h * .38 * (1 - up)),
-        70,
-        26,
-        const Color(0xFFFFE9B8),
-        core: sceneSun,
-      );
+      paintSun(canvas, Offset(w * .72, h * .64 + h * .38 * (1 - up)), 26);
     }
-    final hills = [for (var i = 0; i < 3; i++) mix(night.hills, dawn.hills, i)];
+    final hills = [
+      for (var i = 0; i < 3; i++) Color.lerp(start.hills[i], dawn.hills[i], t)!,
+    ];
     _hill(canvas, w, h, h * .70, 22, .4, 2.2, hills[0]);
     _hill(canvas, w, h, h * .80, 16, 2.1, 1.6, hills[1]);
     _hill(canvas, w, h, h * .90, 10, 4.0, 2.8, hills[2]);
   }
 
   @override
-  bool shouldRepaint(SceneRisePainter old) => old.rise != rise;
+  bool shouldRepaint(SceneRisePainter old) =>
+      old.rise != rise ||
+      old.from != from ||
+      old.moon != moon ||
+      old.arc != arc;
 }
 
 class _Star {
@@ -285,6 +315,7 @@ const _pulsePeriods = [5.0, 6.0, 10.0];
 
 const _nightStars = 40;
 const _duskStars = 16;
+const _firstLightStars = 12;
 
 /// The same stars every time: seeded, positions as fractions of the box.
 final _stars = () {
@@ -320,6 +351,7 @@ final _fireflies = () {
 double _starWeight(ScenePhase phase, int i) => switch (phase) {
   ScenePhase.night => 1,
   ScenePhase.dusk => i < _duskStars ? 1 : 0,
+  ScenePhase.firstLight => i < _firstLightStars ? .8 : 0,
   _ => 0,
 };
 
@@ -327,7 +359,9 @@ double _fireflyWeight(ScenePhase phase) => phase == ScenePhase.night ? 1 : 0;
 
 /// Whether [phase] has stars or fireflies, so anything to animate.
 bool sceneHasLife(ScenePhase phase) =>
-    phase == ScenePhase.night || phase == ScenePhase.dusk;
+    phase == ScenePhase.night ||
+    phase == ScenePhase.dusk ||
+    phase == ScenePhase.firstLight;
 
 /// The twinkling stars and drifting fireflies, blended from [from] to [to]
 /// by [fade]. Light enough to repaint every frame.

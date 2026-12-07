@@ -13,6 +13,7 @@ import 'data/audio_clip_player.dart';
 import 'data/drift_sound_event_repository.dart';
 import 'data/drift_sound_settings_repository.dart';
 import 'data/firebase_clip_backup_repository.dart';
+import 'domain/night_sounds_lock.dart';
 import 'domain/sound_repositories.dart';
 import 'domain/sound_usecases.dart';
 import 'presentation/sound_settings_cubit.dart';
@@ -59,9 +60,12 @@ class SoundsModule implements FeatureModule {
       // One, so its runs never overlap.
       ..registerLazySingleton(() => BackUpClips(sl(), sl()))
       ..registerFactory(() => KeepNightSounds(sl(), sl(), sl()))
-      ..registerFactory(() => DropNightClips(sl()))
-      ..registerFactory(() => DeleteNightAndSounds(sl(), sl(), sl()))
+      ..registerFactory(
+        () => DeleteNightAndSounds(sl(), sl(), sl(), sl(), sl()),
+      )
       ..registerFactory(() => SettleClips(sl(), sl()))
+      ..registerLazySingleton(NightSoundsLock.new)
+      ..registerFactory(() => SettleDeletedNightSounds(sl(), sl(), sl()))
       ..registerFactory(() => WatchNightSounds(sl()))
       ..registerFactory(() => DeleteClip(sl()))
       ..registerFactory(() => UndoDeleteClip(sl()))

@@ -52,6 +52,9 @@ class InAppAlarmRepository implements AlarmRepository {
   }
 
   @override
+  Future<Result<void>> openSettings() => _guard(_alarm.openSettings);
+
+  @override
   Future<Result<void>> schedule(AlarmRequest request) => _guard(
     () => _alarm.schedule(
       at: request.at,

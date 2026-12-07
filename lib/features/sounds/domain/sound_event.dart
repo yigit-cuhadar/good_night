@@ -21,7 +21,8 @@ class SoundEvent extends Equatable {
   /// The night's day, a UTC midnight.
   final DateTime day;
 
-  /// Unique within the night: `e` and its place in the night log.
+  /// Unique within its day: `e` and its place in the night log, after the
+  /// numbers the day holds for a deleted night's backups still to remove.
   final String id;
 
   /// When it began, in UTC.
@@ -53,12 +54,13 @@ class SoundEvent extends Equatable {
   bool get playable => clip != null && !clipDeleted;
 
   SoundEvent copyWith({
+    String? id,
     String? Function()? clip,
     bool? clipDeleted,
     bool? backedUp,
   }) => SoundEvent(
     day: day,
-    id: id,
+    id: id ?? this.id,
     at: at,
     length: length,
     kind: kind,

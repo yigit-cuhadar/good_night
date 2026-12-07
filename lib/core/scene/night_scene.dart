@@ -1,21 +1,39 @@
+import 'package:forge_sun/sun.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import 'scene_moon.dart';
 import 'scene_painters.dart';
 import 'scene_phase.dart';
 
+export 'scene_moon.dart';
 export 'scene_phase.dart';
 
 /// GoodNight's living backdrop: sky, hills, moon or sun, twinkling stars and
-/// fireflies. Fills its box; a change of [phase] crossfades.
-/// [NightScene.rise] is Sleep mode's still night, run to dawn by [rise].
+/// fireflies. Fills its box; a change of [phase] crossfades. At night
+/// [moon] stands [arc] of the way along its path, 0 rising on the left to
+/// 1 setting on the right ([moonArcAt]); without one, the moon now as seen
+/// from the north.
+/// [NightScene.rise] is Sleep mode's still sky at rest on [phase] (night,
+/// first light or dawn), run to dawn by [rise].
 class NightScene extends StatefulWidget {
-  const NightScene({required this.phase, super.key}) : rise = null;
+  const NightScene({required this.phase, this.moon, this.arc = 0, super.key})
+    : rise = null;
 
-  const NightScene.rise({required Animation<double> this.rise, super.key})
-    : phase = ScenePhase.night;
+  const NightScene.rise({
+    required Animation<double> this.rise,
+    required this.phase,
+    required SceneMoon this.moon,
+    required this.arc,
+    super.key,
+  });
 
   final ScenePhase phase;
+  final SceneMoon? moon;
+
+  SceneMoon get _moon =>
+      moon ?? SceneMoon.of(MoonPhase.at(DateTime.now(), latitude: 0));
+  final double arc;
   final Animation<double>? rise;
 
   @override
@@ -78,23 +96,41 @@ class _NightSceneState extends State<NightScene> with TickerProviderStateMixin {
     super.dispose();
   }
 
+  SceneBackdropPainter _backdrop(ScenePhase phase) =>
+      SceneBackdropPainter(phase, moon: widget._moon, arc: widget.arc);
+
+  SceneRisePainter _rising(ScenePhase phase) => SceneRisePainter(
+    widget.rise!,
+    phase,
+    moon: widget._moon,
+    arc: widget.arc,
+  );
+
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: widget.rise != null
-        ? RepaintBoundary(
-            child: CustomPaint(painter: SceneRisePainter(widget.rise!)),
-          )
-        : Stack(
+        ? Stack(
             fit: StackFit.expand,
             children: [
-              RepaintBoundary(
-                child: CustomPaint(painter: SceneBackdropPainter(_from)),
-              ),
+              RepaintBoundary(child: CustomPaint(painter: _rising(_from))),
               if (_from != _to)
                 FadeTransition(
                   opacity: _eased,
                   child: RepaintBoundary(
-                    child: CustomPaint(painter: SceneBackdropPainter(_to)),
+                    child: CustomPaint(painter: _rising(_to)),
+                  ),
+                ),
+            ],
+          )
+        : Stack(
+            fit: StackFit.expand,
+            children: [
+              RepaintBoundary(child: CustomPaint(painter: _backdrop(_from))),
+              if (_from != _to)
+                FadeTransition(
+                  opacity: _eased,
+                  child: RepaintBoundary(
+                    child: CustomPaint(painter: _backdrop(_to)),
                   ),
                 ),
               RepaintBoundary(

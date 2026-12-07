@@ -43,6 +43,7 @@ class AlarmModule implements FeatureModule {
       )
       ..registerFactory(() => GetAlarmAccess(sl()))
       ..registerFactory(() => RequestAlarmAccess(sl()))
+      ..registerFactory(() => OpenAlarmSettings(sl()))
       ..registerFactory(() => ScheduleAlarm(sl()))
       ..registerFactory(() => RingAlarmNow(sl()))
       ..registerFactory(() => SnoozeAlarm(sl()))
