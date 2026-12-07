@@ -11,6 +11,7 @@ import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../alarm/presentation/alarm_settings_section.dart';
 import '../../health/presentation/health_settings_section.dart';
+import '../../night/presentation/sleep_settings_section.dart';
 import '../../reminder/presentation/reminder_settings_section.dart';
 import '../../sounds/presentation/sound_settings_section.dart';
 import 'delete_account.dart';
@@ -39,6 +40,8 @@ class SettingsPage extends StatelessWidget {
                   GnSpace.lg,
                 ),
                 children: [
+                  const SleepSettingsSection(),
+                  const SizedBox(height: GnSpace.md),
                   const AlarmSettingsSection(),
                   const SizedBox(height: GnSpace.md),
                   const ReminderSettingsSection(),

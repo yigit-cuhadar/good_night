@@ -7,6 +7,8 @@ import 'sleep_targets.dart';
 abstract interface class SleepTargetsRepository {
   Future<Result<UserTargets>> get();
 
+  Future<Result<void>> save(UserTargets targets);
+
   /// The targets now and after every change.
   Stream<UserTargets> watch();
 }

@@ -5,6 +5,7 @@ import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/alarm/alarm_module.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/night_module.dart';
+import 'package:good_night/features/night/presentation/sleep_settings_cubit.dart';
 
 void main() {
   test('registers every use case with what it needs', () async {
@@ -22,6 +23,8 @@ void main() {
     expect(sl<GetNight>(), isNotNull);
     expect(sl<GetSleepTargets>(), isNotNull);
     expect(sl<WatchSleepTargets>(), isNotNull);
+    expect(sl<SaveSleepTargets>(), isNotNull);
+    expect(sl<SleepSettingsCubit>(), isNotNull);
     expect(sl<WatchMonth>(), isNotNull);
     expect(sl<WatchMonths>(), isNotNull);
     await sl<AppDatabase>().close();

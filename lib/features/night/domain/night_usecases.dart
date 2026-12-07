@@ -192,6 +192,29 @@ class GetSleepTargets implements UseCase<UserTargets, NoParams> {
       _targets.get();
 }
 
+/// Saves the sleep goal and wake time; a goal or wake the wheels do not
+/// offer ([UserTargets.shortestGoal] to [UserTargets.longestGoal],
+/// [UserTargets.earliestWake] to [UserTargets.latestWake]) is a
+/// [ValidationFailure].
+class SaveSleepTargets implements UseCase<void, UserTargets> {
+  const SaveSleepTargets(this._targets);
+  final SleepTargetsRepository _targets;
+
+  static const outOfRange = ValidationFailure('targetsOutOfRange');
+
+  @override
+  Future<Result<void>> call(UserTargets params) async {
+    final goalOffered =
+        params.goalMinutes >= UserTargets.shortestGoal &&
+        params.goalMinutes <= UserTargets.longestGoal;
+    final wakeOffered =
+        params.wakeTime >= UserTargets.earliestWake &&
+        params.wakeTime <= UserTargets.latestWake;
+    if (!goalOffered || !wakeOffered) return const Err(outOfRange);
+    return _targets.save(params);
+  }
+}
+
 class WatchSleepTargets {
   const WatchSleepTargets(this._targets);
   final SleepTargetsRepository _targets;

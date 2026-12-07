@@ -415,4 +415,40 @@ void main() {
       defaultTargets,
     );
   });
+
+  group('SaveSleepTargets', () {
+    late DriftSleepTargetsRepository targets;
+    late SaveSleepTargets save;
+
+    setUp(() {
+      targets = DriftSleepTargetsRepository(db);
+      save = SaveSleepTargets(targets);
+    });
+
+    test('saves a goal and wake the wheels offer, ends included', () async {
+      for (final offered in const [
+        UserTargets(goalMinutes: 4 * 60, wakeTime: 4 * 60),
+        UserTargets(goalMinutes: 12 * 60, wakeTime: 12 * 60),
+        UserTargets(goalMinutes: 7 * 60 + 35, wakeTime: 6 * 60 + 45),
+      ]) {
+        expect((await save(offered)).isOk, isTrue);
+        expect((await targets.get()).valueOrNull, offered);
+      }
+    });
+
+    test('refuses a goal or wake the wheels do not offer', () async {
+      for (final refused in const [
+        UserTargets(goalMinutes: 4 * 60 - 5, wakeTime: 7 * 60),
+        UserTargets(goalMinutes: 12 * 60 + 5, wakeTime: 7 * 60),
+        UserTargets(goalMinutes: 8 * 60, wakeTime: 4 * 60 - 5),
+        UserTargets(goalMinutes: 8 * 60, wakeTime: 12 * 60 + 5),
+      ]) {
+        expect(
+          (await save(refused)).failureOrNull,
+          same(SaveSleepTargets.outOfRange),
+        );
+      }
+      expect((await targets.get()).valueOrNull, defaultTargets);
+    });
+  });
 }

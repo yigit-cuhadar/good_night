@@ -7,6 +7,14 @@ import 'package:forge_core/forge_core.dart';
 class UserTargets extends Equatable {
   const UserTargets({required this.goalMinutes, required this.wakeTime});
 
+  /// The wake times the wheels offer, minutes after midnight (D2b A).
+  static const earliestWake = 4 * 60;
+  static const latestWake = 12 * 60;
+
+  /// The sleep goals Settings' wheel offers, in minutes.
+  static const shortestGoal = 4 * 60;
+  static const longestGoal = 12 * 60;
+
   /// Minutes asleep a night.
   final int goalMinutes;
 
