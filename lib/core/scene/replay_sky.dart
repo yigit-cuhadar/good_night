@@ -53,8 +53,7 @@ class ReplaySky extends StatefulWidget {
   final SceneMoon moon;
   final List<SleepSegment> segments;
 
-  /// Snoring and coughs get a chip; the studio draws none for talking or
-  /// a noise yet.
+  /// Each gets a chip on the night's line at its time.
   final List<ReplaySound> sounds;
 
   /// Null when the night has no score: the ring stays empty.
@@ -394,9 +393,11 @@ class _Chips extends StatelessWidget {
   final List<ReplaySound> sounds;
   final Duration night;
 
-  static const _icons = {
-    GnSound.snoring: GnIcons.snoring,
-    GnSound.cough: GnIcons.cough,
+  static GnIconData _icon(GnSound sound) => switch (sound) {
+    GnSound.snoring => GnIcons.snoring,
+    GnSound.cough => GnIcons.cough,
+    GnSound.talking => GnIcons.talking,
+    GnSound.noise => GnIcons.noise,
   };
 
   @override
@@ -406,60 +407,63 @@ class _Chips extends StatelessWidget {
     return Stack(
       children: [
         for (final sound in sounds)
-          if (_icons[sound.sound] case final icon?)
-            if (replayChipScale(t - replaySoundAt(sound.after, night))
-                case final scale when scale > 0) ...[
-              Positioned(
-                left:
-                    bands.left +
-                    bands.width * sound.after.inSeconds / night.inSeconds -
-                    2,
-                top: 585 * layout.y - 5,
-                child: Transform.scale(
-                  scale: scale,
-                  child: Container(
-                    width: math.max(
-                      4,
-                      bands.width * sound.length.inSeconds / night.inSeconds,
-                    ),
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: c.accent,
-                      borderRadius: BorderRadius.circular(5),
+          if (replayChipScale(t - replaySoundAt(sound.after, night))
+              case final scale when scale > 0) ...[
+            Positioned(
+              left:
+                  bands.left +
+                  bands.width * sound.after.inSeconds / night.inSeconds -
+                  2,
+              top: 585 * layout.y - 5,
+              child: Transform.scale(
+                scale: scale,
+                child: Container(
+                  width: math.max(
+                    4,
+                    bands.width * sound.length.inSeconds / night.inSeconds,
+                  ),
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: c.accent,
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                ),
+              ),
+            ),
+            Positioned.fromRect(
+              rect: Rect.fromCenter(
+                center: Offset(
+                  bands.left +
+                      bands.width * sound.after.inSeconds / night.inSeconds,
+                  566 * layout.y,
+                ),
+                width: 26,
+                height: 26,
+              ),
+              child: Transform.scale(
+                scale: scale,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: c.accent,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: c.accent.withValues(alpha: .6),
+                        blurRadius: 14,
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: GnIcon(
+                      _icon(sound.sound),
+                      size: 15.6,
+                      color: c.onAccent,
                     ),
                   ),
                 ),
               ),
-              Positioned.fromRect(
-                rect: Rect.fromCenter(
-                  center: Offset(
-                    bands.left +
-                        bands.width * sound.after.inSeconds / night.inSeconds,
-                    566 * layout.y,
-                  ),
-                  width: 26,
-                  height: 26,
-                ),
-                child: Transform.scale(
-                  scale: scale,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: c.accent,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: c.accent.withValues(alpha: .6),
-                          blurRadius: 14,
-                        ),
-                      ],
-                    ),
-                    child: Center(
-                      child: GnIcon(icon, size: 15.6, color: c.onAccent),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
+          ],
       ],
     );
   }

@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/haptics/domain/haptic_moments.dart';
+import '../../features/haptics/presentation/haptics.dart';
 import '../design/design.dart';
 
 /// Height of a wheel, and of one row on it.
@@ -91,7 +93,8 @@ double gnWheelOpacity(double distance) {
 }
 
 /// One scrolling column of [count] rows: the chosen row is large and ink, the
-/// others fade by distance. [selected] is the truth: when it changes and the
+/// others fade by distance, and each row picked ticks ([SelectionTick]; needs
+/// a [HapticsScope] above). [selected] is the truth: when it changes and the
 /// user is not scrolling, the column moves to it, so a parent that clamps a
 /// value pulls the wheel back.
 class GnWheelColumn extends StatefulWidget {
@@ -166,7 +169,7 @@ class _GnWheelColumnState extends State<GnWheelColumn> {
     if (_moving) return;
     final index = _indexOf(item);
     if (index == widget.selected) return;
-    HapticFeedback.selectionClick();
+    unawaited(HapticsScope.of(context).play(const SelectionTick()));
     widget.onSelected(index);
   }
 

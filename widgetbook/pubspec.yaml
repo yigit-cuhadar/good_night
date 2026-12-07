@@ -9,6 +9,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  forge_haptics:
+    git:
+      url: https://github.com/yigit-cuhadar/MobileAppForge.git
+      ref: 7d45b32dec84a64f6ad8442caee8fb93544f927f
+      path: packages/forge_haptics
   good_night:
     path: ..
   material_ui: ^1.12.0
