@@ -67,7 +67,8 @@ class OnboardingModule implements FeatureModule {
         () => SmartWakeCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl()),
       )
       ..registerFactoryParam<ListeningStepCubit, MusicBedCubit?, void>(
-        (bed, _) => ListeningStepCubit(sl(), sl(), sl(), sl(), sl(), sl(), bed: bed),
+        (bed, _) =>
+            ListeningStepCubit(sl(), sl(), sl(), sl(), sl(), sl(), bed: bed),
       )
       ..registerFactory(() => BedtimeNudgeCubit(sl(), sl(), sl(), sl(), sl()))
       ..registerFactory(() => SleepPlanCubit(sl()));
