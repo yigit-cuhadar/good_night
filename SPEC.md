@@ -39,9 +39,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      iPhone clips are loud enough and play with the ringer switch off. Left: the rest of its
      device check (Open › An agent can do now).
   4. Feature 10, Health import, is merged and checked on the simulator
-     (2026-12-07): the v7 migration, Settings' order, the Apple Health
-     sheet, iOS's ask and No data yet. Left: its device check with the
-     owner's watch nights (Open › An agent can do now).
+     (2026-12-07) without data. Left: its device check with the owner's
+     watch nights (Open › An agent can do now).
   5. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
      Onboarding's haptic map is picked (H9 B) and is built with
@@ -294,18 +293,20 @@ writing to the health store, older OS versions.
   off past it; with notifications
   refused in Settings, the alarm card's line and Start's sheet, and that
   both go after turning them on and coming back.
-- Feature 10, Health import (Feature notes › Health import), is coded on
-  `feat/health-import` with unit tests, reviewed and on forge v0.95.0.
-  The first device build registers HealthKit on the App ID
-  (`-allowProvisioningUpdates`, as Sign in with Apple was). Then on the
-  simulator: Settings › Health Off, Connect and iOS's sheet, No data yet,
-  and with sleep samples added in the simulator's Health app a night in
-  the Journal and its report (REM lane, Sources, vitals); a tracked
-  night merged with the watch's night of the same day. On the owner's
-  iPhone and Apple Watch: a real night, its source name, and that the
-  Open the Health app button (`x-apple-health://`) opens Health. Not
-  built: Tonight hiding Start sleep for a wearable user (Tracked night;
-  it needs the phone-measurement setting of onboarding).
+- Feature 10, Health import (Feature notes › Health import), is merged
+  and checked on the simulator (2026-12-07): the v6 to v7 migration on
+  existing nights, Settings' order (SO A), the Apple Health sheet,
+  Connect and iOS's ask (on iOS 27 it adds a step for how much history
+  to share: the past 30 days or all), No data yet, and Open the Health
+  app opening Health. The iOS 27 simulator's Health app stays black, so
+  no samples could be added there. The first device build registers
+  HealthKit on the App ID (`-allowProvisioningUpdates`, as Sign in with
+  Apple was). On the owner's iPhone and Apple Watch: a real night in the
+  Journal and its report (REM lane, Sources, vitals), Insights' Stages
+  with REM, its source name, and a tracked night merged with the
+  watch's night of the same day. Not built: Tonight hiding Start sleep
+  for a wearable user (Tracked night; it needs the phone-measurement
+  setting of onboarding).
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
 - With feature 14: the user's own targets, from onboarding's answers
