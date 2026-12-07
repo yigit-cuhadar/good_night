@@ -1,12 +1,16 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
+import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/journal/presentation/journal_cubit.dart';
+import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
+import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../night/night_fixtures.dart';
@@ -15,7 +19,7 @@ class _WatchMonths extends Mock implements WatchMonths {}
 
 class _WatchMonth extends Mock implements WatchMonth {}
 
-class _DeleteNight extends Mock implements DeleteNight {}
+class _DeleteNight extends Mock implements DeleteNightAndSounds {}
 
 /// A manual night on [day] of [score] and [minutes] asleep.
 Night _night(
@@ -244,4 +248,36 @@ void main() {
     expect: () => const <JournalState>[],
     verify: (_) => verify(() => deleteNight(dec9.day)).called(1),
   );
+
+  // A night recovered at launch, or saved from another screen, is stored
+  // after the Journal has loaded.
+  test('a night saved after the Journal loaded shows at once', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final store = DriftNightRepository(db);
+    final cubit = JournalCubit(
+      WatchMonths(store),
+      WatchMonth(store),
+      deleteNight,
+    );
+    addTearDown(cubit.close);
+
+    await cubit.start();
+    await pumpEventQueue();
+    expect(cubit.state, const JournalState(status: JournalStatus.ready));
+
+    final shown = expectLater(
+      cubit.stream,
+      emitsThrough(
+        JournalState(
+          status: JournalStatus.ready,
+          months: [
+            JournalMonth(year: 2026, month: 12, nights: [dec9]),
+          ],
+        ),
+      ),
+    );
+    await store.save(dec9);
+    await shown;
+  });
 }

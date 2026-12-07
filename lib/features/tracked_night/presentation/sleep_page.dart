@@ -12,6 +12,7 @@ import '../../../core/mascot/puff.dart';
 import '../../../core/scene/night_scene.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../alarm/domain/alarm_entities.dart';
+import '../../sun/presentation/sun_cubit.dart';
 import '../domain/ended_night.dart';
 import '../domain/tracked_night_usecases.dart';
 import 'check_in_cubit.dart';
@@ -20,7 +21,10 @@ import 'night_figures.dart';
 import 'sleep_cubit.dart';
 
 /// Sleep mode, dark and nearly still: the clock with tonight's alarm and
-/// the dim night scene over the pill that ends the night. Holding it sets
+/// the dim night scene over the pill that ends the night. The night's moon
+/// crosses from bedtime to the alarm (or the wake target); with the real
+/// sun the scene rests on first light from an hour before waking or civil
+/// dawn, and on the risen sun from sunrise ([sleepPhaseAt]). Holding it sets
 /// the moon and raises the sun; full, the dawn fills the screen and
 /// Morning check-in opens on it while the night is analysed behind it.
 /// While the alarm rings or is snoozed, the same screen shows it with
@@ -31,7 +35,7 @@ class SleepPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) =>
-        SleepCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl())..start(),
+        SleepCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl())..start(),
     child: const _Sleep(),
   );
 }
@@ -193,6 +197,33 @@ class _SleepState extends State<_Sleep>
     );
   }
 
+  /// The scene at rest now: the sky by [sleepPhaseAt] and the moon's place
+  /// by [moonArcAt] from the bedtime target, both up to the alarm's time,
+  /// or the wake target without one.
+  Widget _scene(BuildContext context, SleepState state) {
+    final alarm = state.alarm;
+    final sun = context.watch<SunCubit>().state;
+    final at = alarm == null || alarm.phase == AlarmPhase.none
+        ? null
+        : alarm.at?.toLocal();
+    final targets = state.targets;
+    return NightScene.rise(
+      rise: _hold,
+      phase: sleepPhaseAt(
+        _now,
+        sun.on(_now),
+        wake: at == null ? targets.wakeTime : at.hour * 60 + at.minute,
+      ),
+      moon: SceneMoon.of(sun.moonAt(_now)),
+      arc: moonArcAt(
+        _now,
+        bedtime: targets.bedTime,
+        wake: targets.wakeTime,
+        end: at,
+      ),
+    );
+  }
+
   /// Sleep mode's scene, clock and pill; while [ringing], the same screen
   /// says so and offers Snooze over Hold to stop.
   Widget _night(
@@ -248,7 +279,7 @@ class _SleepState extends State<_Sleep>
                         colors: const [Color(0x00000000), Color(0xFF000000)],
                         stops: [0, fade],
                       ).createShader(rect),
-                      child: NightScene.rise(rise: _hold),
+                      child: _scene(context, state),
                     ),
                   ),
                 ),

@@ -15,14 +15,21 @@ abstract interface class NightCaptureRepository {
   Future<Result<void>> stop();
   Future<Result<CaptureSession>> session();
 
-  /// Muted, the running session cuts no sounds (movement and level go on).
-  Future<Result<void>> setSoundsMuted(bool muted);
+  /// Mutes the running night's sound cutting for [holder] while the app
+  /// plays a sound of its own, or releases its hold: cutting stays muted
+  /// while any holder holds it, so one sound ending does not unmute
+  /// another. Movement and level go on.
+  Future<Result<void>> setSoundsMuted(Object holder, bool muted);
 
   /// The built-in sound classifier's labels.
   Future<Result<List<String>>> soundLabels();
 
   /// The folder's night logs, newest first.
   Future<Result<List<NightLogFile>>> logs();
+
+  /// When each of the folder's logs started, by path, read from its first
+  /// line alone; a log without a readable start is left out.
+  Future<Result<Map<String, DateTime>>> logStarts();
 
   /// Ends the logs a killed app left open; their paths.
   Future<Result<List<String>>> recover();

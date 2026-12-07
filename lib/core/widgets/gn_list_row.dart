@@ -9,7 +9,8 @@ import 'gn_tappable.dart';
 /// [valueNote] under it, then a [trailing] widget (a switch) or a chevron
 /// when the row has an [onTap].
 ///
-/// [destructive] is red without a chevron; [valueError] turns the value red;
+/// [destructive] is red without a chevron; [muted] greys the title (a loud
+/// noise of unknown kind); [valueError] turns the value red;
 /// [enabled] false fades the row to 45% and ignores taps.
 class GnListRow extends StatelessWidget {
   const GnListRow({
@@ -25,6 +26,7 @@ class GnListRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.destructive = false,
+    this.muted = false,
     this.enabled = true,
   }) : assert(icon == null || leading == null, 'An icon or a leading widget.');
 
@@ -39,6 +41,7 @@ class GnListRow extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool destructive;
+  final bool muted;
   final bool enabled;
 
   @override
@@ -52,7 +55,7 @@ class GnListRow extends StatelessWidget {
     );
     final titleText = Text(
       title,
-      style: GnType.body.copyWith(color: tint ?? c.ink),
+      style: GnType.body.copyWith(color: tint ?? (muted ? c.inkMuted : c.ink)),
     );
     final row = ConstrainedBox(
       constraints: BoxConstraints(minHeight: leading == null ? 52 : 64),

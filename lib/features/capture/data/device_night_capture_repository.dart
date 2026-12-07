@@ -14,6 +14,12 @@ typedef ShareFile = Future<void> Function(String path);
 
 /// `forge_night_capture` over the folder [_folder] gives. While [recover]
 /// runs, the session reports finishing and [start] waits for it.
+///
+/// Sound cutting is muted while any holder holds it ([setSoundsMuted]).
+/// Holds last one session: a native session starts unmuted, so [start],
+/// [stop] and [recover] drop them once the native call succeeds, and a
+/// holder that never released does not mute the next night. A call that
+/// fails keeps them, so their release still unmutes a session left running.
 class DeviceNightCaptureRepository implements NightCaptureRepository {
   DeviceNightCaptureRepository(
     this._capture, {
@@ -25,6 +31,7 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   final Future<String> Function() _folder;
   final ShareFile _share;
   Future<void>? _recovering;
+  final _muters = <Object>{};
 
   static Failure? _mapError(Object error) => error is NightCaptureException
       ? CaptureFailure(switch (error.code) {
@@ -51,15 +58,20 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   @override
   Future<Result<void>> start() => _guard(() async {
     await _recovering;
-    await _capture.start(folder: await _folder());
+    await _dropHolds(() async => _capture.start(folder: await _folder()));
   });
 
   @override
-  Future<Result<void>> stop() => _guard(_capture.stop);
+  Future<Result<void>> stop() => _guard(() => _dropHolds(_capture.stop));
 
-  @override
-  Future<Result<void>> setSoundsMuted(bool muted) =>
-      _guard(() => _capture.setSoundsMuted(muted));
+  /// Runs [end] and then drops the holds held before it. A hold taken
+  /// while it ran stays, so its release still unmutes.
+  Future<T> _dropHolds<T>(Future<T> Function() end) async {
+    final held = {..._muters};
+    final result = await end();
+    _muters.removeAll(held);
+    return result;
+  }
 
   @override
   Future<Result<CaptureSession>> session() => _guard(() async {
@@ -75,6 +87,23 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
       paused: status.paused,
     );
   });
+
+  @override
+  Future<Result<void>> setSoundsMuted(Object holder, bool muted) =>
+      _guard(() async {
+        final before = Set.of(_muters);
+        muted ? _muters.add(holder) : _muters.remove(holder);
+        if (_muters.isNotEmpty == before.isNotEmpty) return;
+        try {
+          await _capture.setSoundsMuted(_muters.isNotEmpty);
+        } catch (_) {
+          // Not applied: the holder's retry must reach the plugin again.
+          _muters
+            ..clear()
+            ..addAll(before);
+          rethrow;
+        }
+      });
 
   @override
   Future<Result<List<String>>> soundLabels() => _guard(_capture.soundLabels);
@@ -105,6 +134,25 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
     }
     // Names carry the start time.
     return logs..sort((a, b) => b.name.compareTo(a.name));
+  });
+
+  @override
+  Future<Result<Map<String, DateTime>>> logStarts() => _guard(() async {
+    final folder = Directory(await _folder());
+    if (!await folder.exists()) return const <String, DateTime>{};
+    final starts = <String, DateTime>{};
+    await for (final entry in folder.list()) {
+      if (entry is! File || !entry.path.endsWith('.jsonl')) continue;
+      final first = await entry
+          .openRead()
+          .transform(const Utf8Decoder(allowMalformed: true))
+          .transform(const LineSplitter())
+          .take(1)
+          .toList();
+      final at = _startedAt([?_json(first.firstOrNull ?? '')]);
+      if (at != null) starts[entry.path] = at;
+    }
+    return starts;
   });
 
   static Map<String, Object?>? _json(String line) {
@@ -151,7 +199,9 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
     final done = Completer<void>();
     _recovering = done.future;
     try {
-      return await _guard(() async => _capture.recover(await _folder()));
+      return await _guard(
+        () => _dropHolds(() async => _capture.recover(await _folder())),
+      );
     } finally {
       _recovering = null;
       done.complete();
