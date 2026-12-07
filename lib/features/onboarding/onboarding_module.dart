@@ -12,7 +12,7 @@ import 'presentation/listening_step_cubit.dart';
 import 'presentation/location_step_cubit.dart';
 import 'presentation/onboarding_cubit.dart';
 import 'presentation/onboarding_gate.dart';
-import 'presentation/paywall_placeholder_cubit.dart';
+import 'presentation/paywall_stage_cubit.dart';
 import 'presentation/provider_sign_in_cubit.dart';
 import 'presentation/sleep_plan_cubit.dart';
 import 'presentation/smart_wake_cubit.dart';
@@ -61,13 +61,14 @@ class OnboardingModule implements FeatureModule {
         ),
       )
       ..registerFactory(() => ProviderSignInCubit(sl()))
-      ..registerFactory(() => PaywallPlaceholderCubit(sl()))
+      ..registerFactory(() => PaywallStageCubit(sl()))
       ..registerFactory(() => LocationStepCubit(sl(), sl(), sl()))
       ..registerFactory(
         () => SmartWakeCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl()),
       )
       ..registerFactoryParam<ListeningStepCubit, MusicBedCubit?, void>(
-        (bed, _) => ListeningStepCubit(sl(), sl(), sl(), sl(), sl(), bed: bed),
+        (bed, _) =>
+            ListeningStepCubit(sl(), sl(), sl(), sl(), sl(), sl(), bed: bed),
       )
       ..registerFactory(() => BedtimeNudgeCubit(sl(), sl(), sl(), sl(), sl()))
       ..registerFactory(() => SleepPlanCubit(sl()));

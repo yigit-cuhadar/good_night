@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_account/forge_account.dart';
 import 'package:forge_auth/forge_auth.dart';
+import 'package:forge_core/forge_core.dart';
+import 'package:forge_purchases/forge_purchases.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,17 +17,33 @@ import '../../health/presentation/health_settings_section.dart';
 import '../../night/presentation/sleep_settings_section.dart';
 import '../../reminder/presentation/reminder_settings_section.dart';
 import '../../sounds/presentation/sound_settings_section.dart';
+import '../../subscription/presentation/subscription_settings_cubit.dart';
+import '../../subscription/presentation/subscription_settings_section.dart';
 import '../../sun/presentation/sun_settings_section.dart';
 import 'delete_account.dart';
 
 /// Settings (GoodNight Studio › Settings): the alarm, haptics, the bedtime
 /// reminder, Health, Save clips with a refused microphone's banner, the
-/// sun's times, the account (linking a guest, or signing out), Help and
-/// feedback, the analytics consent switch and the privacy policy, then
-/// deleting the account. Needs `ConsentCubit`, `AuthCubit` and `SunCubit`
+/// sun's times, the account (linking a guest, or signing out), the
+/// subscription, Help and feedback, the analytics consent switch and the
+/// privacy policy, then deleting the account, which a renewing subscriber
+/// is first told does not cancel the subscription. Needs `ConsentCubit`, `AuthCubit` and `SunCubit`
 /// above it.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider.value(value: sl<EntitlementCubit>()),
+      BlocProvider(create: (_) => sl<SubscriptionSettingsCubit>()..load()),
+    ],
+    child: const _Settings(),
+  );
+}
+
+class _Settings extends StatelessWidget {
+  const _Settings();
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +78,8 @@ class SettingsPage extends StatelessWidget {
                   const GnSectionLabel('Account'),
                   const SizedBox(height: GnSpace.sm),
                   const _AccountCard(),
+                  // Its own gap above: it shows nothing without a subscription.
+                  const SubscriptionSettingsSection(),
                   const SizedBox(height: GnSpace.md),
                   const GnSectionLabel('Help'),
                   const SizedBox(height: GnSpace.sm),
@@ -86,6 +106,11 @@ class SettingsPage extends StatelessWidget {
                           title: 'Alarm (debug)',
                           onTap: () => context.push(Routes.alarmDebug),
                         ),
+                        GnListRow(
+                          icon: GnIcons.star,
+                          title: 'Fake store (debug)',
+                          onTap: () => context.push(Routes.fakeStore),
+                        ),
                       ],
                     ),
                   ],
@@ -97,7 +122,12 @@ class SettingsPage extends StatelessWidget {
                   GnListCard(
                     children: [
                       DeleteAccountRow(
-                        onTap: () => context.push(Routes.accountDelete),
+                        onTap: () async {
+                          if (await confirmDeleteWithSubscription(context) &&
+                              context.mounted) {
+                            await context.push(Routes.accountDelete);
+                          }
+                        },
                       ),
                     ],
                   ),

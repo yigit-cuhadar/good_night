@@ -75,6 +75,14 @@ abstract final class GnIcons {
   static const lock = GnIconData(
     '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   );
+
+  /// The paywall timeline's today: the lock opened.
+  static const unlock = GnIconData(
+    '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.5-1.8"/>',
+  );
+  static const star = GnIconData(
+    '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+  );
   static const mail = GnIconData(
     '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/>',
   );

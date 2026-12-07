@@ -71,6 +71,7 @@ class ListeningStepCubit extends Cubit<ListeningStepState> {
   ListeningStepCubit(
     this._allow,
     this._access,
+    this._blocked,
     this._listen,
     this._openSettings,
     this._haptics, {
@@ -89,6 +90,7 @@ class ListeningStepCubit extends Cubit<ListeningStepState> {
 
   final AllowMicrophone _allow;
   final GetMicrophoneAccess _access;
+  final MicrophoneBlocked _blocked;
   final ListenToRoom _listen;
   final OpenAppSettings _openSettings;
   final Haptics _haptics;
@@ -104,6 +106,19 @@ class ListeningStepCubit extends Cubit<ListeningStepState> {
 
   /// The bed was faded out and not brought back yet.
   var _bedOut = false;
+
+  /// Opens on the refusal when the system will no longer ask, as Allow
+  /// microphone would only open the settings; an unreadable state asks.
+  Future<void> load() async {
+    final blocked = await _blocked();
+    if (blocked case Err(:final failure)) {
+      Log.e('onboarding', 'Microphone not read: ${failure.message}');
+    }
+    if (isClosed || state.phase != ListeningPhase.ask) return;
+    if (blocked.valueOrNull ?? false) {
+      emit(const ListeningStepState(phase: ListeningPhase.refused));
+    }
+  }
 
   /// Asks for the microphone (or, once the system no longer asks, opens
   /// its settings), then listens.

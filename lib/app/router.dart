@@ -20,8 +20,9 @@ import '../features/insights/presentation/insights_page.dart';
 import '../features/journal/presentation/journal_page.dart';
 import '../features/onboarding/domain/onboarding.dart';
 import '../features/onboarding/presentation/onboarding_page.dart';
-import '../features/onboarding/presentation/paywall_placeholder_page.dart';
 import '../features/sounds/presentation/night_sounds_page.dart';
+import '../features/subscription/presentation/fake_store_page.dart';
+import '../features/subscription/presentation/paywall_page.dart';
 import '../features/tonight/presentation/tonight_page.dart';
 import '../features/tracked_night/domain/ended_night.dart';
 import '../features/tracked_night/presentation/check_in_page.dart';
@@ -50,6 +51,7 @@ abstract final class Routes {
   static const accountDelete = '$settings/delete';
   static const captureDebug = '$settings/capture-debug';
   static const alarmDebug = '$settings/alarm-debug';
+  static const fakeStore = '$settings/fake-store';
   static const nightSetup = '/night-setup';
   static const sleep = '/sleep';
 
@@ -98,35 +100,40 @@ const authStrings = AuthStrings(
 /// the stage: onboarding's steps, every install alike (Studio › D1 B), or
 /// the paywall after sign-in. Before it is done only the stage's own
 /// pages open, with a launch check-in, Sleep mode while that night runs,
-/// and the report.
+/// and the report. Once done, a user known not to be [entitled] is back
+/// at the paywall as in its stage, and Sleep mode stays open for a night
+/// they are in; an entitlement not known yet (null) blocks nothing.
 String? gateRedirect(
   String location, {
   required AuthState auth,
   required OnboardingStage? onboarding,
+  bool? entitled,
   DateTime? checkIn,
   bool nightRunning = false,
 }) {
   final atGate = location == Routes.startFailed || location == Routes.splash;
+  final lapsed = onboarding == OnboardingStage.done && entitled == false;
+  final stage = lapsed ? OnboardingStage.paywall : onboarding;
   final target = switch (auth) {
     AuthUnknown() => Routes.splash,
     Unauthenticated() => Routes.startFailed,
-    Authenticated() when onboarding == null => Routes.splash,
+    Authenticated() when stage == null => Routes.splash,
     Authenticated() when atGate =>
       checkIn != null
           ? Routes.checkIn(checkIn)
-          : onboarding == OnboardingStage.done
+          : stage == OnboardingStage.done
           ? Routes.home
           : nightRunning
           ? Routes.sleep
-          : _stageHome(onboarding!),
-    Authenticated() when onboarding == OnboardingStage.done =>
+          : _stageHome(stage!),
+    Authenticated() when stage == OnboardingStage.done =>
       location == Routes.paywall || location.startsWith(Routes.onboarding)
           ? Routes.home
           : null,
     Authenticated() =>
-      _opensBeforeDone(location, onboarding!, nightRunning: nightRunning)
+      _opensBeforeDone(location, stage!, nightRunning: nightRunning || lapsed)
           ? null
-          : _stageHome(onboarding),
+          : _stageHome(stage),
   };
   return target == location ? null : target;
 }
@@ -162,6 +169,7 @@ GoRouter buildRouter(
   required Future<DateTime?> checkIn,
   required Future<bool> nightRunning,
   required ValueListenable<OnboardingStage?> onboarding,
+  required ValueListenable<bool?> entitled,
 }) {
   // Read once, as the splash is left.
   Future<(DateTime?, bool)>? launch = (checkIn, nightRunning).wait.catchError((
@@ -184,6 +192,7 @@ GoRouter buildRouter(
         auth.stream.map((state) => state.runtimeType).distinct(),
       ),
       onboarding,
+      entitled,
     ]),
     redirect: (context, state) {
       final location = state.matchedLocation;
@@ -191,6 +200,7 @@ GoRouter buildRouter(
         location,
         auth: auth.state,
         onboarding: onboarding.value,
+        entitled: entitled.value,
         checkIn: day,
         nightRunning: running,
       );
@@ -287,7 +297,9 @@ GoRouter buildRouter(
       ),
       GoRoute(
         path: Routes.paywall,
-        builder: (_, _) => const PaywallPlaceholderPage(),
+        builder: (_, _) => PaywallPage(
+          onboarding: onboarding.value == OnboardingStage.paywall,
+        ),
       ),
       GoRoute(
         path: Routes.nightSetup,
@@ -359,6 +371,7 @@ GoRouter buildRouter(
             path: 'alarm-debug',
             builder: (_, _) => const AlarmDebugPage(),
           ),
+          GoRoute(path: 'fake-store', builder: (_, _) => const FakeStorePage()),
         ],
       ),
     ],

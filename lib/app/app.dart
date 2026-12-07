@@ -9,6 +9,8 @@ import 'package:forge_ui/forge_ui.dart' show KeyboardDismissal;
 import '../core/design/design.dart';
 import '../features/haptics/presentation/haptics.dart';
 import '../features/onboarding/presentation/onboarding_gate.dart';
+import '../features/subscription/presentation/entitlement_gate.dart';
+import '../features/subscription/presentation/purchaser_session.dart';
 import '../features/sun/presentation/sun_cubit.dart';
 import '../features/tracked_night/domain/tracked_night_usecases.dart';
 import '../features/tracked_night/tracked_night_module.dart';
@@ -27,6 +29,7 @@ class _AppState extends State<App> {
     checkIn: sl<LaunchCheckIn>().day,
     nightRunning: sl<GetNightStart>()().then((r) => r.valueOrNull != null),
     onboarding: sl<OnboardingGate>(),
+    entitled: sl<EntitlementGate>(),
   );
 
   /// The sun's place, looked for as the app opens and each time it
@@ -37,7 +40,12 @@ class _AppState extends State<App> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _sun.refresh);
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _sun.refresh();
+        sl<PurchaserSession>().resume();
+      },
+    );
   }
 
   @override

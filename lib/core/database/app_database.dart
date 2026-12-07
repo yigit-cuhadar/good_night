@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:forge_device/forge_device.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../features/backup/data/cloud_copies_table.dart';
@@ -20,15 +23,31 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  /// The database file in the app's support directory.
-  factory AppDatabase.open() => AppDatabase(
+  /// The database file in the app's support directory, kept out of the
+  /// device's own backup.
+  factory AppDatabase.open(BackupExclusion backup) => AppDatabase(
     driftDatabase(
       name: 'good_night',
-      native: const DriftNativeOptions(
-        databaseDirectory: getApplicationSupportDirectory,
+      native: DriftNativeOptions(
+        databasePath: () =>
+            excludedFile(getApplicationSupportDirectory, backup),
       ),
     ),
   );
+
+  /// The database file's path in [directory], created if new and excluded
+  /// from backup on every open, as a restore can clear the flag. A failed
+  /// exclusion is logged and the database opens anyway.
+  static Future<String> excludedFile(
+    Future<Directory> Function() directory,
+    BackupExclusion backup,
+  ) async {
+    // SQLite takes an empty file as an empty database.
+    final file = File('${(await directory()).path}/good_night.sqlite');
+    if (!file.existsSync()) await file.create(recursive: true);
+    await backup.exclude(file.path);
+    return file.path;
+  }
 
   @override
   int get schemaVersion => 10;

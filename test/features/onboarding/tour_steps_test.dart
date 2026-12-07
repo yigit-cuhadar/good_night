@@ -69,7 +69,7 @@ void main() {
 
     blocTest<MusicBedCubit, MusicBedState>(
       'starts with the flow, mutes and unmutes, and stops when it ends',
-      build: () => MusicBedCubit(play, stop),
+      build: () => MusicBedCubit(play, stop, MusicBedMute()),
       act: (bed) async {
         // As the onboarding page creates it.
         await bed.start();
@@ -92,7 +92,7 @@ void main() {
 
     blocTest<MusicBedCubit, MusicBedState>(
       'muted, it stays silent on the next steps and when it ends',
-      build: () => MusicBedCubit(play, stop),
+      build: () => MusicBedCubit(play, stop, MusicBedMute()),
       act: (bed) async {
         await bed.start();
         await bed.setMuted(true);

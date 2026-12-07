@@ -81,16 +81,20 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-  9. Feature 16's backup is built on `feat/account-backup`; left: its
+  9. Feature 15, the paywall and entitlement on the fake store (P1-P4 A
+     included), is merged and checked on the simulator (2026-12-07);
+     left: what the simulator did not show (Open › An agent can do now).
+  10. Feature 16's backup is built on `feat/account-backup`; left: its
      simulator check and PR (Open › An agent can do now). Its undrawn
      pieces wait on the owner (Open › Waits on the owner).
 - **Branches**: `feat/account-backup` (feature 16's backup), pushed,
   its PR opened after the simulator check; no design PR is open in the
-  app. The forge packages are pinned at v0.97.0 (`9f08321`).
+  app. The forge packages are pinned at v0.99.0 (`8ae6593`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
-  later batches, an Android test phone and an ElevenLabs plan (Open ›
-  Waits on the owner).
+  later batches, an Android test phone, an ElevenLabs plan, the store
+  products and their prices with RevenueCat Pro (Open › Waits on the
+  owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
   outside).
 
@@ -190,8 +194,11 @@ wake in a light phase, check in and read the report.
 - No Apple Music or Spotify: sounds are the app's own.
 - Monetization: subscription only, monthly and yearly through RevenueCat
   (`forge_purchases`). Onboarding ends in the paywall and a trial must be
-  started to use the app; there is no free tier. Prices and trial length
-  are asked at feature 15.
+  started to use the app; there is no free tier. Yearly has a 7-day free
+  trial, monthly none, and both paywalls are A/B tested on RevenueCat
+  Experiments, which needs RevenueCat Pro (P4 A: the trial is what makes
+  starting easy, the test picks the paywall that converts); prices are
+  chosen when the store products are made.
 - Languages: English only in v1.
 - Region: `europe-west1` for Firestore and functions, as the other apps.
 - Cloud Functions: yes (Blaze plan), for account deletion and the nightly
@@ -345,11 +352,10 @@ writing to the health store, older OS versions.
   for a wearable user (Tracked night; it needs the phone-measurement
   setting of onboarding).
 - A night's time axis (`gnNightAxis`) drops the middle label when its
-  nearest 10 minutes fall outside the night (fix/short-night-axis,
-  unit-tested). Left: on the simulator, a one-minute partial night shows
-  only its start and end under the morning replay, the report's Sounds
-  card and its Stages chart, and a full night's three labels are as
-  before.
+  nearest 10 minutes fall outside the night (#57): checked on the
+  simulator (2026-12-07), a one-minute night's replay and Sounds card
+  read only 21:32 · 21:33. The Stages chart has no short night on
+  screen, so its case stays unit-tested.
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
 - Feature 14's slice 5, the questions and consent (What brings you
@@ -438,15 +444,30 @@ writing to the health store, older OS versions.
   before the ask the sky drew the time zone's year and "Dec · 9 h
   20 min" with no clock times; Allow location brought iOS's prompt and,
   allowed, moved on to Building your plan; a relaunch resumed there and
-  Back skipped the step to the nudge. Left for a later check: refused
-  (reset the simulator's location permission first), the "From your
-  time zone" chip under the sky, the note naming the time zone's city,
-  and Continue moving on with Settings still on the estimate.
+  Back skipped the step to the nudge. Refused, checked on the simulator
+  (2026-12-07): a relaunch onto the location step opened on the "From
+  your time zone" chip, its note and Continue, and onto the listening
+  step on "Puff can't hear your room"; undetermined, both showed their
+  ask and iOS's prompt. Left for a later check: Continue moving on with
+  Settings still on the estimate.
 - Feature 14's slice 8, Smart wake (Feature notes › Onboarding), is
   checked on the simulator (2026-12-07): the SleepWave scene (with its
   Widgetbook case), the window panel, Set alarm, and Off picked in it
   opening Night setup on Off (WO A), and Settings' Smart window row
   reading "Off" (2026-12-07).
+- Feature 15, the paywall and entitlement, is checked on the simulator
+  (2026-12-07), onboarding put at its paywall stage in the database:
+  paywall A with "Last step", the reminder line reading "Check the date
+  in Settings" with notifications never asked, Yearly picked with "Try
+  for $0" and the billed price the largest; Monthly's banner, renewal
+  and Subscribe; a trial reaching Tonight and kept over a relaunch;
+  Settings' Subscription section and the dialog before deleting; the
+  fake store's shield variant, an ended subscription back at the
+  paywall without "Last step", music or trial, Restore finding nothing,
+  and Subscribe reaching Tonight. Not seen, unit-tested only: the mute
+  carried onto the paywall, the Cancel, Pending and No network modes and
+  the billing-issue line; for the owner's iPhone: the trial reminder
+  arriving.
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -527,8 +548,12 @@ writing to the health store, older OS versions.
   which wait for the owner's iPhone: `forge_haptics`' list (its library
   notes), the wheel and mood slider ticks with the switch on and off,
   then an Android phone with touch feedback off.
-- Exclude the drift database file from iCloud backup and test it
-  (Decisions, the cloud entry).
+- The drift database file's iCloud backup exclusion (Decisions, the
+  cloud entry; Feature notes › Night store) is merged, through
+  forge_device's `BackupExclusion` (v0.98.0). Left: its simulator
+  check: after a launch, and again after a relaunch, `xattr -l` on
+  `Library/Application Support/good_night.sqlite` in the app's data
+  container shows `com.apple.metadata:com_apple_backup_excludeItem`.
 - Android's backup exclusion (`data_extraction_rules.xml`, Decisions,
   the cloud entry) is merged. Left: on the emulator, an `adb shell bmgr`
   backup run (or the merged manifest and the rules it names) shows
@@ -598,9 +623,11 @@ writing to the health store, older OS versions.
   or Xiaomi (feature 18).
 - A paid ElevenLabs plan and its key, `tools/secret.sh set
   ELEVENLABS_API_KEY` (feature 13).
-- Prices and trial length, and the store products (feature 15).
-  Experiments may need a paid RevenueCat plan: its terms are checked
-  before feature 15 and put to the owner if it costs.
+- The RevenueCat project on its Pro plan (free under $2.5k monthly
+  tracked revenue, then 1 % of it), and the store products with their
+  prices, come with the store setup (feature 15, P4 A); until then the
+  fake's prices are examples ($49.99 a year with 7 days free, $9.99 a
+  month).
 - Where the privacy policy and terms pages are hosted: the paywall, both
   stores and Health Connect need their URLs (feature 14).
 
@@ -915,6 +942,10 @@ become test fixtures.
 - A Journal month's averages are its nights' mean score and mean time
   asleep, rounded; nights without a score are left out of the score's.
   A tracked night's row opens its report.
+- The database file (`good_night.sqlite`) is created if new and flagged
+  out of iOS backup on every open, as a restore can clear the flag,
+  through forge_device's `BackupExclusion`: a few lines of platform
+  channel in a package every app has, rather than a third-party plugin.
 
 ### Tracked night
 
@@ -1275,7 +1306,10 @@ become test fixtures.
   a zone without a city leaves the city and the times out of the note.
   With location allowed already when onboarding loads, the step is
   skipped, as R5 B skips the nudge (the owner's call); an unreadable
-  access shows it.
+  access shows it. Already refused (or location services off) when the
+  step opens, on a resumed onboarding or after Back, it opens on the
+  refusal's note and Continue, as Allow location would only open the
+  settings.
 - The morning line shows from waking until noon. In polar day or night
   the line is hidden and the scenes fall back to the user's own times.
 - Approximate location only: on iOS reduced accuracy
@@ -1661,8 +1695,8 @@ manifest.
   (`settings`, key `onboarding`, with its step and answers): its steps,
   the paywall, done. Sign-in ends the steps and moves to the paywall
   stage; only passing the paywall marks it done, so a relaunch between
-  sign-in and the paywall returns to the paywall (feature 15; until then
-  a placeholder whose Continue finishes). The router waits on the splash
+  sign-in and the paywall returns to the paywall, which marks it done
+  once the user is entitled (Feature notes › Paywall). The router waits on the splash
   until auth and the stage are known (an unreadable stage counts as the
   steps), opens a launch check-in first, then home once done, then
   Sleep mode for a night running at launch (installs with nights, D1 B),
@@ -1734,8 +1768,9 @@ manifest.
   launches. The onboarding page starts the bed as it opens, on whichever
   step the flow resumes, and the bed stops as the page goes when the
   steps end for the paywall (a sign-in pushed over the flow keeps it);
-  the studio's music button on the paywall waits for feature 15 (the
-  owner's call, 2026-12-07). The music button's bars move while the bed
+  the onboarding's paywall starts the bed again with its music button
+  (the owner's call, 2026-12-07), keeping the mute the flow left.
+  The music button's bars move while the bed
   is heard (not during the listening demo); muted, they go and the
   button dims. Every step shows the bars beside the button, as the
   studio's IconButton defines it, though the tour frames draw the
@@ -1770,7 +1805,9 @@ manifest.
   background and opens again on return; refused, a return with the
   microphone allowed in Settings listens at once. Allow microphone goes
   through `AllowMicrophone`, so once the system no longer asks it opens
-  the app's settings. A failure other than a refusal (`alreadyRunning`,
+  the app's settings; the step therefore opens on the refusal when the
+  system no longer asks (`MicrophoneBlocked`: on Android not after a
+  first refusal), on a resumed onboarding or after Back. A failure other than a refusal (`alreadyRunning`,
   `audioUnavailable`, a failed ask) keeps the ask with an error
   snackbar (Try again) and a Continue under it; the studio draws no
   such state. On Android the ask is `forge_night_capture`'s
@@ -1813,7 +1850,49 @@ manifest.
 - Until the store products exist the fake backend stands in. Deleting an
   account says billing continues through the store until the subscription
   is cancelled there, and offers the store's subscription management
-  first (Apple's account-deletion guidance).
+  first (Apple's account-deletion guidance, P3 A).
+- Built (`lib/features/subscription`): the Offering's metadata key
+  `paywall` names the variant, `timeline` (A) or `shield` (C); none or
+  an unknown one is the timeline. The first time the plans show, the
+  paywall records a RevenueCat custom paywall impression, so an
+  Experiment counts its views. Yearly comes first and picked whatever
+  the store's order. The entitlement is `premium`. RevenueCat runs when
+  `--dart-define=REVENUECAT_IOS_KEY` / `REVENUECAT_ANDROID_KEY` is given;
+  otherwise debug and profile builds use the fake, kept on the device
+  across launches (an uninstall clears it), and release builds have no
+  store, so nobody is entitled. Settings' Fake store (debug) picks the
+  variant, makes store calls fail or pend, turns off renewal and ends
+  the subscription.
+- The words follow the selected plan's offer: with a trial, "Try
+  GoodNight free", "Try for" the zero price and the trial's days counted
+  from today (the charge on day N, the reminder on day N − 1, none for
+  a one-day trial); without one, "Get GoodNight" and Subscribe. A user
+  whose trial is used gets no trial from the store, so nothing names one.
+- In onboarding the paywall is the last step ("Last step", the music
+  bed) and marks onboarding done as soon as the user is entitled: a
+  trial, a restore, or an account already subscribed (D8 A). Once done,
+  a user the store says is not entitled is back at the paywall as in
+  that stage, without "Last step" or music; Sleep mode stays open for a
+  night under way, and the launch check-in and the report open as
+  before. An entitlement the store has not answered for blocks nothing,
+  so a lapsed user may see Tonight for a moment at launch.
+- The trial reminder (P1 A): a local notification on its own Android
+  channel, a day before a trial that will renew ends, set from the
+  entitlement whenever it changes and taken away once the trial will not
+  renew, converted or ended; signing out takes it away too, as the
+  reminder follows the signed-in user. A reminder already due stays.
+  Its copy is `content/notifications.txt`'s. With notifications refused
+  (or never asked), the paywall's reminder line reads "Check the date in
+  Settings" instead of promising it.
+- Settings › Subscription (P2 A), after Account, while the user is
+  entitled: the plan by name with its status (trial until, renews or
+  ends, with the price when the store's plans name it), a line while the
+  store cannot charge, and Manage subscription, which opens RevenueCat's
+  Customer Center where it runs, else the platform's subscriptions page.
+- Before the delete-account page, a subscriber whose plan renews gets a
+  dialog (P3 A): Manage subscription opens the store's management and
+  stays in Settings, Continue to delete goes on.
+- Terms and Privacy do nothing until their pages are hosted (Open).
 
 ### Account and backup
 
