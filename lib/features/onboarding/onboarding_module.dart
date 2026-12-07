@@ -9,6 +9,7 @@ import 'domain/onboarding_usecases.dart';
 import 'presentation/onboarding_cubit.dart';
 import 'presentation/onboarding_gate.dart';
 import 'presentation/paywall_placeholder_cubit.dart';
+import 'presentation/provider_sign_in_cubit.dart';
 
 /// Registers onboarding: its progress and answers in the database, the
 /// router's gate and the flow's cubit. Needs `NightModule` (the database
@@ -38,6 +39,7 @@ class OnboardingModule implements FeatureModule {
       ..registerFactory(
         () => OnboardingCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
       )
+      ..registerFactory(() => ProviderSignInCubit(sl()))
       ..registerFactory(() => PaywallPlaceholderCubit(sl()));
   }
 }

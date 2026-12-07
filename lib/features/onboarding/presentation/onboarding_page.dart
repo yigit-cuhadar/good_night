@@ -146,7 +146,11 @@ class _Chapter extends StatelessWidget {
             night: look == null,
             position: panoramaPosition(scene.at),
             header: scene.header,
-            puff: look == null ? null : PuffState.idle,
+            puff: look == null
+                ? null
+                : step == OnboardingStep.signIn
+                ? PuffState.happy
+                : PuffState.idle,
             puffSize: scene.puff,
           ),
           Positioned(

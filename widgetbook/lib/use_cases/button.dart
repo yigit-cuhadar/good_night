@@ -51,6 +51,14 @@ Widget dangerButton(BuildContext context) =>
 Widget textDangerButton(BuildContext context) =>
     _button(context, kind: GnButtonKind.textDanger, label: 'Delete night');
 
+@widgetbook.UseCase(name: 'Ink, Sign in with Apple', type: GnButton)
+Widget inkButton(BuildContext context) => _button(
+  context,
+  kind: GnButtonKind.ink,
+  label: 'Sign in with Apple',
+  icon: GnIcons.apple,
+);
+
 @widgetbook.UseCase(name: 'Primary, disabled', type: GnButton)
 Widget disabledButton(BuildContext context) =>
     _button(context, label: 'Continue', enabled: false);
