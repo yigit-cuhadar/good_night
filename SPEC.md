@@ -297,7 +297,14 @@ writing to the health store, older OS versions.
   (O2′). Feature 17 already counts the goal to the smart window's start
   for the reminder and every target bed shown (Feature notes › Alarm);
   the stored target bed time (23:00 by default) is left only to the
-  score's regularity.
+  score's regularity. For feature 14's brief: (a) the owner decides then
+  whether regularity measures against the stored bed or the computed
+  one (leave it stored; computed, with a `forge_sleep` `scoreVersion`
+  bump and nights scored again; or change the stored default); (b)
+  `puffAt` breaks when bed − 60 falls before 18:00 and `scenePhaseAt`
+  (the sky without a sun) when the bed does, which user targets reach
+  with a computed bed before 19:00 (wake 05:00, goal 10 h, window 30:
+  18:30).
 - With feature 14 (editable targets): `SleepTargetsRepository` gets a
   `watch()` that feeds `WatchTargetBedTime` and
   `BedtimeReminderFollower`, so a new wake target or goal moves the
@@ -556,14 +563,16 @@ memory and were not tried on a device.
   mode and the ring, check-in, the report and its replay). The moon is
   the night's real phase from `forge_sun`, never thinner than 12% lit, so
   a crescent shows at new moon; the replay shows the replayed night's.
-  It crosses an arc from the bedtime target to the next wake target, in
+  It crosses an arc from the target bed time (Feature notes › Alarm) to
+  the next wake target, in
   Sleep mode to the alarm; before bed it waits low on the left.
 - The place is the time zone's main city (`forge_sun`'s `zonePlace`),
   looked for as the app opens, until feature 22 asks for location; a zone
   it cannot place has no sun and its moon is lit as seen from the north,
-  as is a scene given no moon. Targets are read through
+  as is a scene given no moon. The wake target is read through
   `GetSleepTargets`, the defaults until onboarding stores the sleeper's
-  own (feature 14).
+  own (feature 14); the scenes' bed is the target bed time, from
+  `WatchTargetBedTime`.
 
 ### Night capture
 
