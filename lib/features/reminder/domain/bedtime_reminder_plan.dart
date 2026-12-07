@@ -1,8 +1,8 @@
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_sleep/forge_sleep.dart';
 
 import '../../alarm/domain/alarm_plan.dart';
 import 'reminder_settings.dart';
+import '../../night/domain/sleep_targets.dart';
 
 /// The reminders own the notification ids from [bedtimeReminderBaseId],
 /// one per planned evening.
@@ -45,7 +45,7 @@ class BedtimeNotice extends Equatable {
 List<BedtimeNotice> planBedtimeReminders({
   required ReminderSettings settings,
   required bool allowed,
-  required SleepTargets targets,
+  required UserTargets targets,
   required Duration window,
   required DateTime? nightStartedAt,
   required DateTime now,

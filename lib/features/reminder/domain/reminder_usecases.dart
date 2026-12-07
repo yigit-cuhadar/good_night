@@ -1,5 +1,4 @@
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_sleep/forge_sleep.dart';
 
 import '../../alarm/domain/alarm_settings.dart';
 import '../../alarm/domain/alarm_settings_repository.dart';
@@ -8,6 +7,7 @@ import '../../night/domain/sleep_targets_repository.dart';
 import 'bedtime_reminder_plan.dart';
 import 'reminder_repositories.dart';
 import 'reminder_settings.dart';
+import '../../night/domain/sleep_targets.dart';
 
 class GetReminderSettings implements UseCase<ReminderSettings, NoParams> {
   const GetReminderSettings(this._settings);
@@ -87,7 +87,7 @@ class SyncBedtimeReminder implements UseCase<void, NoParams> {
       case Err(:final failure):
         return Err(failure);
     }
-    final SleepTargets targets;
+    final UserTargets targets;
     switch (await _targets.get()) {
       case Ok(:final value):
         targets = value;

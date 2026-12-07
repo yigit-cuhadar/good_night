@@ -1,9 +1,13 @@
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
+import 'package:forge_sun/sun.dart';
 
+import '../../sun/domain/sun_usecases.dart';
 import 'night.dart';
 import 'night_repository.dart';
+import 'scoring_targets_reader.dart';
 import 'sleep_targets_repository.dart';
+import 'sleep_targets.dart';
 
 /// Bed and wake as the device's local times (not UTC), so their UTC
 /// offsets, daylight saving included, come from the device's time zone.
@@ -62,17 +66,21 @@ NightInvalid? checkManualNight(ManualNightTimes times, DateTime now) {
 }
 
 abstract class _ManualNightUseCase {
-  _ManualNightUseCase(this._nights, this._targets, this._now);
+  _ManualNightUseCase(this._nights, this._targets, this._sun, this._now);
 
   static const maxLength = Duration(hours: 16);
 
   final NightRepository _nights;
-  final SleepTargetsRepository _targets;
+  final ScoringTargetsReader _targets;
+  final SunOfDay _sun;
   final DateTime Function() _now;
 
+  /// The night of [times], with its day's sun: [existing]'s when the wake
+  /// stays on its day, else the place kept now.
   Future<Result<Night>> _build(
     ManualNightTimes times, {
     required bool edited,
+    Night? existing,
   }) async {
     if (checkManualNight(times, _now()) case final invalid?) {
       return Err(invalid.failure);
@@ -80,20 +88,26 @@ abstract class _ManualNightUseCase {
     final start = times.bed.toUtc();
     final end = times.wake.toUtc();
     final length = end.difference(start);
-    final targets = await _targets.get();
-    return targets.map(
-      (targets) => Night(
-        day: DateTime.utc(times.wake.year, times.wake.month, times.wake.day),
+    final targets = await _targets.read();
+    if (targets case Err(:final failure)) return Err(failure);
+    final day = DateTime.utc(times.wake.year, times.wake.month, times.wake.day);
+    return Ok(
+      Night(
+        day: day,
         start: start,
         startOffset: times.bed.timeZoneOffset,
         end: end,
         endOffset: times.wake.timeZoneOffset,
         source: NightSource.manual,
         minutesAsleep: length.inMinutes,
-        score: scoreManualNight(times.bed, times.wake, targets),
+        score: scoreManualNight(times.bed, times.wake, targets.valueOrNull!),
         scoreVersion: SleepConstants.scoreVersion,
         edited: edited,
         updatedAt: _now().toUtc(),
+      ).withSun(
+        existing != null && existing.day == day
+            ? SunDay(sunrise: existing.sunrise, sunset: existing.sunset)
+            : await sunOfNight(_sun, day),
       ),
     );
   }
@@ -114,9 +128,10 @@ class AddManualNight extends _ManualNightUseCase
     implements UseCase<Night, ManualNightTimes> {
   AddManualNight(
     NightRepository nights,
-    SleepTargetsRepository targets, {
+    ScoringTargetsReader targets,
+    SunOfDay sun, {
     DateTime Function() now = DateTime.now,
-  }) : super(nights, targets, now);
+  }) : super(nights, targets, sun, now);
 
   @override
   Future<Result<Night>> call(ManualNightTimes params) async {
@@ -136,21 +151,24 @@ class EditManualNight extends _ManualNightUseCase
     implements UseCase<Night, ManualNightEdit> {
   EditManualNight(
     NightRepository nights,
-    SleepTargetsRepository targets, {
+    ScoringTargetsReader targets,
+    SunOfDay sun, {
     DateTime Function() now = DateTime.now,
-  }) : super(nights, targets, now);
+  }) : super(nights, targets, sun, now);
 
   @override
   Future<Result<Night>> call(ManualNightEdit params) async {
     final existing = await _nights.get(params.day);
     if (existing case Err(:final failure)) return Err(failure);
-    if (existing.valueOrNull!.source != NightSource.manual) {
+    final before = existing.valueOrNull!;
+    if (before.source != NightSource.manual) {
       return Err(NightInvalid.notManual.failure);
     }
-    final built = await _build((
-      bed: params.bed,
-      wake: params.wake,
-    ), edited: true);
+    final built = await _build(
+      (bed: params.bed, wake: params.wake),
+      edited: true,
+      existing: before,
+    );
     if (built case Err(:final failure)) return Err(failure);
     final night = built.valueOrNull!;
     if (night.day == params.day) {
@@ -181,13 +199,20 @@ class GetNight implements UseCase<Night, DateTime> {
   Future<Result<Night>> call(DateTime params) => _nights.get(params);
 }
 
-class GetSleepTargets implements UseCase<SleepTargets, NoParams> {
+class GetSleepTargets implements UseCase<UserTargets, NoParams> {
   const GetSleepTargets(this._targets);
   final SleepTargetsRepository _targets;
 
   @override
-  Future<Result<SleepTargets>> call([NoParams params = const NoParams()]) =>
+  Future<Result<UserTargets>> call([NoParams params = const NoParams()]) =>
       _targets.get();
+}
+
+class WatchSleepTargets {
+  const WatchSleepTargets(this._targets);
+  final SleepTargetsRepository _targets;
+
+  Stream<UserTargets> call() => _targets.watch();
 }
 
 class WatchMonth {

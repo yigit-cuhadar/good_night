@@ -11,6 +11,9 @@ import 'scene_moon.dart';
 /// The sun's disc, also the mood slider's knob.
 const sceneSun = Color(0xFFFFD9A6);
 
+/// The top of the night sky, over the page's deep ground.
+const nightSkyTop = Color(0xFF0C0920);
+
 /// The moon's light, and the glow around the sun.
 const sceneMoonlight = Color(0xFFFFE9B8);
 

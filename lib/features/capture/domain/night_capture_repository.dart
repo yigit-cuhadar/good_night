@@ -8,8 +8,16 @@ import 'capture_entities.dart';
 abstract interface class NightCaptureRepository {
   Future<Result<bool>> microphoneGranted();
 
-  /// Asks if never asked; whether it is granted.
+  /// Asks for it (the system prompts only while it still does); whether
+  /// it is granted. Notes that it was asked, and each refusal.
   Future<Result<bool>> requestMicrophone();
+
+  /// Whether the microphone was asked for on this device.
+  Future<Result<bool>> microphoneAsked();
+
+  /// Whether the system still shows its prompt: on iOS until the first
+  /// answer, on Android until two refusals in a row.
+  Future<Result<bool>> microphoneAskable();
 
   Future<Result<void>> start();
   Future<Result<void>> stop();

@@ -5,7 +5,8 @@ import 'package:forge_health/domain.dart';
 
 import '../../night/domain/night.dart';
 import '../../night/domain/night_repository.dart';
-import '../../night/domain/sleep_targets_repository.dart';
+import '../../night/domain/scoring_targets_reader.dart';
+import '../../sun/domain/sun_usecases.dart';
 import 'health_import_state.dart';
 import 'wearable_night.dart';
 
@@ -81,7 +82,7 @@ Night? importOver(
 }
 
 /// Imports the health store's nights of the last [days] wake days, each
-/// with its vitals, by [importOver]. Nothing runs before the user connected
+/// with its vitals and its day's sun, by [importOver]. Nothing runs before the user connected
 /// the store; without read access (Android) nothing is read. How many
 /// nights were saved.
 ///
@@ -94,7 +95,8 @@ class ImportHealthNights implements UseCase<int, NoParams> {
     this._vitals,
     this._state,
     this._nights,
-    this._targets, {
+    this._targets,
+    this._sun, {
     this._now = DateTime.now,
   });
 
@@ -105,7 +107,8 @@ class ImportHealthNights implements UseCase<int, NoParams> {
   final GetSleepVitals _vitals;
   final HealthImportStateRepository _state;
   final NightRepository _nights;
-  final SleepTargetsRepository _targets;
+  final ScoringTargetsReader _targets;
+  final SunOfDay _sun;
   final DateTime Function() _now;
   final _finished = StreamController<void>.broadcast(sync: true);
   Future<Result<int>>? _running;
@@ -138,7 +141,7 @@ class ImportHealthNights implements UseCase<int, NoParams> {
     final state = await _state.get();
     if (state case Err(:final failure)) return Err(failure);
     if (!state.valueOrNull!.connected) return const Ok(0);
-    final targets = await _targets.get();
+    final targets = await _targets.read();
     if (targets case Err(:final failure)) return Err(failure);
     final now = _now();
     final found = await _nightsFromHealth((
@@ -156,7 +159,8 @@ class ImportHealthNights implements UseCase<int, NoParams> {
     }
     var saved = 0;
     for (final sleepNight in sleepNights) {
-      final night = wearableNight(sleepNight, targets.valueOrNull!, now);
+      final measured = wearableNight(sleepNight, targets.valueOrNull!, now);
+      final night = measured.withSun(await sunOfNight(_sun, measured.day));
       // Skips reading the vitals of a night that will not be written; the
       // write decides again.
       final Night? existing;

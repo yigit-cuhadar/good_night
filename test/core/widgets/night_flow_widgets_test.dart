@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_haptics/forge_haptics.dart';
+import 'package:good_night/core/design/design.dart';
 import 'package:good_night/core/scene/replay_sky.dart';
 import 'package:good_night/core/scene/scene_moon.dart';
 import 'package:good_night/core/widgets/widgets.dart';
@@ -187,6 +188,18 @@ void main() {
               segments: const [
                 SleepSegment(SleepStage.light, Duration(hours: 7)),
               ],
+              sounds: const [
+                ReplaySound(
+                  GnSound.snoring,
+                  Duration(minutes: 180),
+                  Duration(minutes: 12),
+                ),
+                ReplaySound(
+                  GnSound.talking,
+                  Duration(minutes: 100),
+                  Duration(seconds: 20),
+                ),
+              ],
               score: 82,
               ringKey: GlobalKey(),
               chartKey: GlobalKey(),
@@ -199,6 +212,18 @@ void main() {
       );
       return done;
     }
+
+    testWidgets('a snoring chip pops up at its time', (tester) async {
+      await pump(tester);
+      Finder chip(GnIconData icon) =>
+          find.byWidgetPredicate((w) => w is GnIcon && w.icon == icon);
+      await tester.pump(const Duration(milliseconds: 2800));
+      expect(chip(GnIcons.snoring), findsNothing);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(chip(GnIcons.snoring), findsOneWidget);
+      // The studio draws no chip for talking yet.
+      expect(find.byType(GnIcon), findsOneWidget);
+    });
 
     testWidgets('plays to its end once', (tester) async {
       final done = await pump(tester);

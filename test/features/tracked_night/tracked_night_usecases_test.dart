@@ -12,7 +12,6 @@ import 'package:good_night/features/capture/domain/capture_usecases.dart';
 import 'package:good_night/features/capture/domain/night_capture_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_repository.dart';
-import 'package:good_night/features/night/domain/sleep_targets_repository.dart';
 import 'package:good_night/features/sounds/domain/night_sounds_lock.dart';
 import 'package:good_night/features/sounds/domain/sound_repositories.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
@@ -21,15 +20,16 @@ import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.
 import 'package:mocktail/mocktail.dart';
 
 import '../night/night_fixtures.dart';
+import '../sun/sun_fakes.dart';
 import 'night_logs.dart';
 
-import 'package:good_night/features/night/domain/sleep_targets.dart';
+import 'package:good_night/features/night/domain/scoring_targets_reader.dart';
 
 class _MockCapture extends Mock implements NightCaptureRepository {}
 
 class _MockNights extends Mock implements NightRepository {}
 
-class _MockTargets extends Mock implements SleepTargetsRepository {}
+class _MockTargets extends Mock implements ScoringTargetsReader {}
 
 class _MockAlarm extends Mock implements AlarmRepository {}
 
@@ -55,6 +55,7 @@ void main() {
   late _MockKeepSounds sounds;
   late _MockSettleSounds settleSounds;
   late NightSoundsLock lock;
+  late MockSunOfDay sun;
   final now = DateTime.utc(2026, 12, 6, 7, 30);
   final day = DateTime.utc(2026, 12, 6);
   const path = '/nights/night-20261205-230000.jsonl';
@@ -81,11 +82,11 @@ void main() {
     when(() => settleSounds()).thenAnswer((_) async => const Ok(null));
     when(() => capture.deleteLog(any()))
         .thenAnswer((_) async => const Ok(null));
+    sun = noSun();
     when(() => alarm.status())
         .thenAnswer((_) async => const Ok(AlarmInfo.none));
     when(() => alarm.cancel()).thenAnswer((_) async => const Ok(null));
-    when(() => targets.get())
-        .thenAnswer((_) async => const Ok(defaultSleepTargets));
+    when(() => targets.read()).thenAnswer((_) async => const Ok(scoredTargets));
     when(() => nights.save(any())).thenAnswer((_) async => const Ok(null));
     when(() => nights.deletion(any())).thenAnswer((_) async => const Ok(null));
     // The change over what the day holds, written through save.
@@ -223,8 +224,27 @@ void main() {
   });
 
   group('EndNight', () {
-    EndNight endNight() =>
-        EndNight(capture, nights, targets, alarm, sounds, lock, now: () => now);
+    EndNight endNight() => EndNight(
+      capture,
+      nights,
+      targets,
+      alarm,
+      sounds,
+      lock,
+      sun,
+      now: () => now,
+    );
+
+    test('keeps the night with its day\'s sunrise and sunset', () async {
+      sun = sunAt(lisbon);
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      final ended = (await endNight()()).valueOrNull!;
+      final today = (await sun(day)).valueOrNull!;
+      expect(ended.night.sunrise, today.sunrise);
+      expect(ended.night.sunset, today.sunset);
+      verify(() => nights.save(ended.night)).called(1);
+    });
 
     test('stops, analyses and keeps the night on a free day', () async {
       when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
@@ -366,7 +386,7 @@ void main() {
       when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
       final first = trackedNight(
         nightLog(),
-        analyseNight(nightLog(), defaultSleepTargets),
+        analyseNight(nightLog(), scoredTargets),
         now,
       );
       dayHolds(first);
@@ -654,6 +674,7 @@ void main() {
       lock,
       PurgeDeletedNightLogs(capture, nights),
       settleSounds,
+      sun,
       now: () => now,
     )();
 
@@ -755,7 +776,7 @@ void main() {
       final log = nightLog(epochs: 2400, restlessFrom: 2200);
       final now = trackedNight(
         log,
-        analyseNight(log, defaultSleepTargets),
+        analyseNight(log, scoredTargets),
         DateTime.utc(2026, 12, 7),
       );
       expect(now.day, day);
