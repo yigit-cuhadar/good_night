@@ -24,7 +24,7 @@ void main() {
 
   test('keeps one place on the device, the last', () async {
     expect((await repository.kept()).valueOrNull, isNull);
-    await repository.keep(istanbul);
+    await repository.keep(lisbon);
     const fix = Place(
       latitude: 59.9,
       longitude: 10.75,
@@ -35,7 +35,7 @@ void main() {
   });
 
   test('forgets the place kept', () async {
-    await repository.keep(istanbul);
+    await repository.keep(lisbon);
     await repository.keep(null);
     expect((await repository.kept()).valueOrNull, isNull);
   });
@@ -73,7 +73,7 @@ void main() {
 
     test('not noted, the answer stands', () async {
       await db.customStatement('DROP TABLE settings');
-      expect((await repository.keep(istanbul)).isOk, isFalse);
+      expect((await repository.keep(lisbon)).isOk, isFalse);
       expect((await repository.request()).valueOrNull, LocationAccess.refused);
     });
   });

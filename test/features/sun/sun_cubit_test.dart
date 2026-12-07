@@ -15,8 +15,8 @@ class _MockLocate extends Mock implements LocateSky {}
 
 class _MockAllow extends Mock implements AllowLocation {}
 
-const _estimate = Sky(access: LocationAccess.refused, place: istanbul);
-const _allowed = Sky(access: LocationAccess.allowed, place: istanbul);
+const _estimate = Sky(access: LocationAccess.refused, place: lisbon);
+const _allowed = Sky(access: LocationAccess.allowed, place: lisbon);
 
 void main() {
   late _MockLocate locate;

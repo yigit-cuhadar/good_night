@@ -11,8 +11,8 @@ import 'sun_fakes.dart';
 class _MockSun extends Mock implements SunRepository {}
 
 const _fix = Place(
-  latitude: 41.05,
-  longitude: 29.0,
+  latitude: 38.74,
+  longitude: -9.15,
   source: PlaceSource.location,
 );
 const _failed = Err<Never>(UnknownFailure('no fix'));
@@ -20,12 +20,12 @@ const _failed = Err<Never>(UnknownFailure('no fix'));
 void main() {
   late _MockSun sun;
 
-  setUpAll(() => registerFallbackValue(istanbul));
+  setUpAll(() => registerFallbackValue(lisbon));
 
   setUp(() {
     sun = _MockSun();
     when(() => sun.keep(any())).thenAnswer((_) async => const Ok(null));
-    when(() => sun.timeZonePlace()).thenAnswer((_) async => const Ok(istanbul));
+    when(() => sun.timeZonePlace()).thenAnswer((_) async => const Ok(lisbon));
     when(() => sun.kept()).thenAnswer((_) async => const Ok(null));
     when(() => sun.fix()).thenAnswer((_) async => const Ok(_fix));
   });
@@ -57,8 +57,8 @@ void main() {
     test('allowed without a fix or a kept fix: the time zone', () async {
       accessIs(LocationAccess.allowed);
       when(() => sun.fix()).thenAnswer((_) async => _failed);
-      when(() => sun.kept()).thenAnswer((_) async => const Ok(istanbul));
-      expect((await locate()).place, istanbul);
+      when(() => sun.kept()).thenAnswer((_) async => const Ok(lisbon));
+      expect((await locate()).place, lisbon);
     });
 
     for (final access in [
@@ -69,15 +69,15 @@ void main() {
       test('${access.name}: the time zone, never a kept fix', () async {
         accessIs(access);
         when(() => sun.kept()).thenAnswer((_) async => const Ok(_fix));
-        expect(await locate(), Sky(access: access, place: istanbul));
+        expect(await locate(), Sky(access: access, place: lisbon));
         verifyNever(() => sun.fix());
-        verify(() => sun.keep(istanbul)).called(1);
+        verify(() => sun.keep(lisbon)).called(1);
       });
     }
 
     test('a zone without a place: no place, the kept one forgotten', () async {
       accessIs(LocationAccess.refused);
-      when(() => sun.kept()).thenAnswer((_) async => const Ok(istanbul));
+      when(() => sun.kept()).thenAnswer((_) async => const Ok(lisbon));
       when(() => sun.timeZonePlace()).thenAnswer((_) async => const Ok(null));
       expect((await locate()).place, isNull);
       verify(() => sun.keep(null)).called(1);
@@ -99,9 +99,9 @@ void main() {
 
   group('SunOfDay', () {
     test('the sun of the day at the kept place', () async {
-      when(() => sun.kept()).thenAnswer((_) async => const Ok(istanbul));
+      when(() => sun.kept()).thenAnswer((_) async => const Ok(lisbon));
       final day = DateTime.utc(2026, 12, 5);
-      expect((await SunOfDay(sun)(day)).valueOrNull, sunOfPlace(istanbul, day));
+      expect((await SunOfDay(sun)(day)).valueOrNull, sunOfPlace(lisbon, day));
     });
 
     test('null before any place', () async {

@@ -351,10 +351,10 @@ writing to the health store, older OS versions.
   before and after sunrise, the first light scene from a real place
   (Feature notes › Sun times).
 - Feature 22's parts that wait: the onboarding location step (G1-G3,
-  S1) is built with feature 14; day length on NightsChart in Insights
+  L1) is built with feature 14; day length on NightsChart in Insights
   (G7, G8) with feature 11, from the sunrise and sunset each night
   keeps.
-- Settings' banners still to come on the same pattern (S3 A): the
+- Settings' banners still to come on the same pattern (L3 A): the
   Apple Health banner with feature 10, if it can be built at all, as
   iOS does not report a refused read.
 - Onboarding's haptics, built with feature 14: the haptic map is
@@ -387,6 +387,9 @@ writing to the health store, older OS versions.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
 - The design picks of each later batch.
+- L3′, what Settings says above Alarm once notifications are refused,
+  now that the alarm rings in the app (`design/canvas/sun_alarm_banner.html`);
+  the code keeps L3 A's "Alarms are off" banner until it is picked.
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
@@ -977,7 +980,7 @@ become test fixtures.
 - Without location, sunrise and sunset come from the time zone: the
   coordinates of the zone's main city in the time zone database's own
   list (`zone.tab`, tzdb 2026f), bundled in `forge_sun` (the owner's
-  call); a UTC offset alone puts Istanbul's sunrise an hour early.
+  call); a UTC offset alone puts Lisbon's sunrise more than half an hour early.
   Estimated times are written "about 08:13". Old names (Asia/Calcutta)
   follow the database's links; a zone with no city (UTC) gives no times,
   forgets the place kept, and the scenes keep the user's own times.

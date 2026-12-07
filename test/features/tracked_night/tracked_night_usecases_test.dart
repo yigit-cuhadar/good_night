@@ -222,7 +222,7 @@ void main() {
     );
 
     test('keeps the night with its day\'s sunrise and sunset', () async {
-      sun = sunAt(istanbul);
+      sun = sunAt(lisbon);
       when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
       dayHolds(null);
       final ended = (await endNight()()).valueOrNull!;

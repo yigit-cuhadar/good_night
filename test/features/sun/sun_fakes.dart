@@ -8,10 +8,10 @@ class MockSunOfDay extends Mock implements SunOfDay {}
 
 class MockOpenAppSettings extends Mock implements OpenAppSettings {}
 
-/// Istanbul, as the time zone gives it.
-const istanbul = Place(
-  latitude: 41.0167,
-  longitude: 28.9667,
+/// Lisbon, as the time zone gives it.
+const lisbon = Place(
+  latitude: 38.7167,
+  longitude: -9.1333,
   source: PlaceSource.timeZone,
 );
 

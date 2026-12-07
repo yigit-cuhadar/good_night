@@ -49,7 +49,7 @@ void main() {
 
   group('AddManualNight', () {
     test('keeps the sunrise and sunset of the wake day', () async {
-      final sun = sunAt(istanbul);
+      final sun = sunAt(lisbon);
       final withSun = AddManualNight(
         nights,
         const DefaultSleepTargetsRepository(),
