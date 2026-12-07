@@ -1,5 +1,6 @@
 import 'package:forge_core/forge_core.dart';
 
+import '../../night/domain/night_repository.dart';
 import 'capture_entities.dart';
 import 'night_capture_repository.dart';
 
@@ -83,4 +84,36 @@ class ExportNightLog implements UseCase<void, NightLogFile> {
 
   @override
   Future<Result<void>> call(NightLogFile params) => _repository.export(params);
+}
+
+/// Deletes the logs, with their sound files, of the phone nights deleted
+/// from the store: a log belongs to the night with its start, which only
+/// its first line is read for. Gives the paths of those logs, the ones it
+/// could not delete included, so that nothing keeps their nights again; a
+/// log left is tried at the next run.
+class PurgeDeletedNightLogs implements UseCase<List<String>, NoParams> {
+  const PurgeDeletedNightLogs(this._capture, this._nights);
+  final NightCaptureRepository _capture;
+  final NightRepository _nights;
+
+  @override
+  Future<Result<List<String>>> call([
+    NoParams params = const NoParams(),
+  ]) async {
+    final starts = await _nights.deletedPhoneStarts();
+    if (starts case Err(:final failure)) return Err(failure);
+    if (starts.valueOrNull!.isEmpty) return const Ok([]);
+    final logs = await _capture.logStarts();
+    if (logs case Err(:final failure)) return Err(failure);
+    final gone = [
+      for (final MapEntry(key: path, value: at) in logs.valueOrNull!.entries)
+        if (starts.valueOrNull!.any(at.isAtSameMomentAs)) path,
+    ];
+    for (final path in gone) {
+      if (await _capture.deleteLog(path) case Err(:final failure)) {
+        Log.d('capture', 'Log of a deleted night left: ${failure.message}');
+      }
+    }
+    return Ok(gone);
+  }
 }

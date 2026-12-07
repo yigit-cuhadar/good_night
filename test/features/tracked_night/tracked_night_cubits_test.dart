@@ -11,6 +11,7 @@ import 'package:good_night/features/capture/domain/capture_entities.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
+import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
 import 'package:good_night/features/tracked_night/presentation/check_in_cubit.dart';
@@ -49,6 +50,8 @@ class _MockMuteNightSounds extends Mock implements MuteNightSounds {}
 class _MockWatchNights extends Mock implements WatchNightsSince {}
 
 class _MockMarkReportSeen extends Mock implements MarkReportSeen {}
+
+class _MockDeleteNight extends Mock implements DeleteNightAndSounds {}
 
 void main() {
   final day = DateTime.utc(2026, 12, 6);
@@ -911,11 +914,14 @@ void main() {
   group('NightReportCubit', () {
     late _MockWatchNights watchNights;
     late _MockMarkReportSeen markReportSeen;
+    late _MockDeleteNight deleteNight;
     late StreamController<List<Night>> nights;
 
     setUp(() {
       watchNights = _MockWatchNights();
       markReportSeen = _MockMarkReportSeen();
+      deleteNight = _MockDeleteNight();
+      when(() => deleteNight(any())).thenAnswer((_) async => const Ok(null));
       nights = StreamController();
       when(() => watchNights(day)).thenAnswer((_) => nights.stream);
       when(() => markReportSeen(any())).thenAnswer((_) async => const Ok(null));
@@ -926,9 +932,12 @@ void main() {
 
     final tracked = phoneNight();
 
+    NightReportCubit report() =>
+        NightReportCubit(day, null, watchNights, markReportSeen, deleteNight);
+
     blocTest<NightReportCubit, NightReportState>(
       'a manual night does not replay',
-      build: () => NightReportCubit(day, null, watchNights, markReportSeen),
+      build: report,
       act: (cubit) async {
         cubit.start();
         nights.add([night]);
@@ -941,7 +950,7 @@ void main() {
 
     blocTest<NightReportCubit, NightReportState>(
       'the first opening replays once and marks the night seen',
-      build: () => NightReportCubit(day, null, watchNights, markReportSeen),
+      build: report,
       act: (cubit) async {
         cubit.start();
         nights.add([tracked]);
@@ -971,7 +980,7 @@ void main() {
 
     blocTest<NightReportCubit, NightReportState>(
       'a seen night does not replay',
-      build: () => NightReportCubit(day, null, watchNights, markReportSeen),
+      build: report,
       act: (cubit) async {
         cubit.start();
         nights.add([tracked.withReportSeen()]);
@@ -992,6 +1001,7 @@ void main() {
         EndedNight(night, saved: false),
         watchNights,
         markReportSeen,
+        deleteNight,
       ),
       act: (cubit) => cubit.start(),
       expect: () => [
@@ -1006,12 +1016,110 @@ void main() {
 
     blocTest<NightReportCubit, NightReportState>(
       'a day without its night is missing',
-      build: () => NightReportCubit(day, null, watchNights, markReportSeen),
+      build: report,
       act: (cubit) async {
         cubit.start();
         nights.add([manualNight(DateTime.utc(2026, 12, 7))]);
       },
       expect: () => [const NightReportState(status: NightReportStatus.missing)],
     );
+
+    group('delete', () {
+      final ready = NightReportState(
+        status: NightReportStatus.ready,
+        night: night,
+      );
+
+      Future<void> open(NightReportCubit cubit) async {
+        cubit.start();
+        nights.add([night]);
+        await Future<void>.delayed(Duration.zero);
+      }
+
+      blocTest<NightReportCubit, NightReportState>(
+        'deletes the night and is done with it, ignoring it going away',
+        setUp: () => when(() => deleteNight(day)).thenAnswer((_) async {
+          nights.add(const []);
+          await Future<void>.delayed(Duration.zero);
+          return const Ok(null);
+        }),
+        build: report,
+        act: (cubit) async {
+          await open(cubit);
+          await cubit.delete();
+        },
+        expect: () => [
+          ready,
+          ready.copyWith(status: NightReportStatus.deleting),
+          ready.copyWith(status: NightReportStatus.deleted),
+        ],
+        verify: (_) => verify(() => deleteNight(day)).called(1),
+      );
+
+      blocTest<NightReportCubit, NightReportState>(
+        'a failed delete keeps the night and is counted',
+        setUp: () =>
+            when(() => deleteNight(day))
+                .thenAnswer((_) async => const Err(UnknownFailure('disk'))),
+        build: report,
+        act: (cubit) async {
+          await open(cubit);
+          await cubit.delete();
+        },
+        expect: () => [
+          ready,
+          ready.copyWith(status: NightReportStatus.deleting),
+          ready.copyWith(failedDeletes: 1),
+        ],
+      );
+
+      blocTest<NightReportCubit, NightReportState>(
+        'does nothing before the night is ready',
+        build: report,
+        act: (cubit) async {
+          cubit.start();
+          await cubit.delete();
+        },
+        expect: () => <NightReportState>[],
+        verify: (_) => verifyNever(() => deleteNight(any())),
+      );
+
+      blocTest<NightReportCubit, NightReportState>(
+        'does nothing to a night that was not kept',
+        build: () => NightReportCubit(
+          day,
+          EndedNight(night, saved: false),
+          watchNights,
+          markReportSeen,
+          deleteNight,
+        ),
+        act: (cubit) async {
+          cubit.start();
+          await cubit.delete();
+        },
+        skip: 1,
+        expect: () => <NightReportState>[],
+        verify: (_) => verifyNever(() => deleteNight(any())),
+      );
+
+      blocTest<NightReportCubit, NightReportState>(
+        'does nothing while a delete is under way',
+        setUp: () {
+          final done = Completer<Result<void>>();
+          when(() => deleteNight(day)).thenAnswer((_) => done.future);
+        },
+        build: report,
+        act: (cubit) async {
+          await open(cubit);
+          unawaited(cubit.delete());
+          await cubit.delete();
+        },
+        expect: () => [
+          ready,
+          ready.copyWith(status: NightReportStatus.deleting),
+        ],
+        verify: (_) => verify(() => deleteNight(day)).called(1),
+      );
+    });
   });
 }

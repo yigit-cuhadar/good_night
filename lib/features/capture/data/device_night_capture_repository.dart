@@ -136,6 +136,25 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
     return logs..sort((a, b) => b.name.compareTo(a.name));
   });
 
+  @override
+  Future<Result<Map<String, DateTime>>> logStarts() => _guard(() async {
+    final folder = Directory(await _folder());
+    if (!await folder.exists()) return const <String, DateTime>{};
+    final starts = <String, DateTime>{};
+    await for (final entry in folder.list()) {
+      if (entry is! File || !entry.path.endsWith('.jsonl')) continue;
+      final first = await entry
+          .openRead()
+          .transform(const Utf8Decoder(allowMalformed: true))
+          .transform(const LineSplitter())
+          .take(1)
+          .toList();
+      final at = _startedAt([?_json(first.firstOrNull ?? '')]);
+      if (at != null) starts[entry.path] = at;
+    }
+    return starts;
+  });
+
   static Map<String, Object?>? _json(String line) {
     try {
       final json = jsonDecode(line);
