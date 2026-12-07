@@ -7,6 +7,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_ui/forge_ui.dart' show KeyboardDismissal;
 
 import '../core/design/design.dart';
+import '../features/onboarding/presentation/onboarding_gate.dart';
 import '../features/sun/presentation/sun_cubit.dart';
 import '../features/tracked_night/tracked_night_module.dart';
 import 'router.dart';
@@ -22,6 +23,7 @@ class _AppState extends State<App> {
   late final _router = buildRouter(
     sl<AuthCubit>(),
     checkIn: sl<LaunchCheckIn>().day,
+    onboardingDone: sl<OnboardingGate>(),
   );
 
   /// The sky's place, looked for as the app opens.

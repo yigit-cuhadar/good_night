@@ -44,7 +44,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   5. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
      Onboarding's haptic map is picked (H9 B) and is built with
-     feature 14 (Open › An agent can do now).
+     feature 14 (Open › An agent can do now). Feature 14's shell (state,
+     steps as stubs, the router's gate) is on `feat/onboarding-shell`,
+     waiting for its simulator check; the steps are built next, one
+     file each.
   6. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
   7. Insights, factors and Health's settings are picked and in the
@@ -56,7 +59,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      simulator; left: its device check (Open › An agent can do now).
 - **Branches**: in the app, no design PR is open; feature 22's
   `feat/sun-times-code` is rebased onto main and moves its schema to v8
-  next. The forge packages are pinned at v0.95.0 (`7ddaa96`).
+  next; feature 14's `feat/onboarding-shell` waits for its simulator
+  check. The forge packages are pinned at v0.95.0 (`7ddaa96`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -1270,6 +1274,20 @@ manifest.
   first step leads to sign-in.
 - Sign-in comes before the paywall and cannot be skipped: Apple on iOS,
   with email and "I already have an account" in small text.
+- The shell: the router opens a launch check-in first, then onboarding
+  until it is done, then home; while it runs only its own pages and a
+  check-in with its report open, and a new user (sign-in) stays in it.
+  Its step and answers are kept on the device (`settings`, key
+  `onboarding`), so a sign-in to another account does not restart it.
+  The steps shown follow what is known: Watch is left out when Health
+  found a watch, the bedtime nudge when notifications are allowed (read
+  again after the alarm step), First mix until feature 13 and the
+  location ask until feature 22. Signing in from Welcome or the last
+  step marks it done; done, it goes to the paywall's place (home until
+  feature 15). Each step is its own file under
+  `lib/features/onboarding/presentation/steps/`, a stub until its slice
+  builds it; haptics go through `OnboardingMoments`, silent until
+  `forge_haptics`.
 - Haptics carry the flow's moments, sparingly and in time with what is
   seen and heard: the films' key beats (the rings from the phone, Puff
   waking in light sleep), a kind lighting up in the listening ring, an

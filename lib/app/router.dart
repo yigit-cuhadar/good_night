@@ -17,6 +17,8 @@ import '../features/capture/presentation/capture_debug_page.dart';
 import '../features/feedback/feedback_module.dart';
 import '../features/insights/presentation/insights_page.dart';
 import '../features/journal/presentation/journal_page.dart';
+import '../features/onboarding/presentation/onboarding_page.dart';
+import '../features/onboarding/presentation/paywall_placeholder_page.dart';
 import '../features/sounds/presentation/night_sounds_page.dart';
 import '../features/tonight/presentation/tonight_page.dart';
 import '../features/tracked_night/domain/ended_night.dart';
@@ -32,6 +34,10 @@ abstract final class Routes {
   static const splash = '/splash';
   static const startFailed = '/start-failed';
   static const home = '/';
+  static const onboarding = '/onboarding';
+  static const onboardingLink = '$onboarding/auth';
+  static const onboardingSignIn = '$onboardingLink?mode=sign-in';
+  static const paywall = '/paywall';
   static const journal = '/journal';
   static const insights = '/insights';
   static const sounds = '/sounds';
@@ -72,41 +78,91 @@ List<SocialProvider> get socialProviders => [
   SocialProvider.google,
 ];
 
-/// Where the app opens once it has a user: Morning check-in for the night
-/// of the day [checkIn] gives (an alarm stopped from its notification,
-/// `CheckInAfterAlarm`), else home.
-Future<String> launchLocation(Future<DateTime?> checkIn) async {
-  final day = await checkIn;
-  return day == null ? Routes.home : Routes.checkIn(day);
+/// Where the router sends [location], or null to stay. In order: the gate
+/// (splash while auth or [onboardingDone] is unknown, Could not start
+/// without a user); then, on the way out of the gate, Morning check-in for
+/// [checkIn]'s night (an alarm stopped from its notification,
+/// `CheckInAfterAlarm`); then onboarding until it is done, every install
+/// alike (Studio › D1 B); then home. While onboarding runs, only its own
+/// pages and a launch check-in with its report open. Done, onboarding
+/// moves on to the paywall.
+String? gateRedirect(
+  String location, {
+  required AuthState auth,
+  required bool? onboardingDone,
+  DateTime? checkIn,
+}) {
+  final atGate = location == Routes.startFailed || location == Routes.splash;
+  final target = switch (auth) {
+    AuthUnknown() => Routes.splash,
+    Unauthenticated() => Routes.startFailed,
+    Authenticated() when onboardingDone == null =>
+      atGate ? Routes.splash : null,
+    Authenticated() when atGate =>
+      checkIn != null
+          ? Routes.checkIn(checkIn)
+          : onboardingDone!
+          ? Routes.home
+          : Routes.onboarding,
+    Authenticated() when !onboardingDone! =>
+      _opensDuringOnboarding(location) ? null : Routes.onboarding,
+    Authenticated() =>
+      location.startsWith(Routes.onboarding) ? Routes.paywall : null,
+  };
+  return target == location ? null : target;
 }
+
+bool _opensDuringOnboarding(String location) =>
+    location.startsWith(Routes.onboarding) ||
+    location.startsWith('/check-in/') ||
+    location.startsWith('/report/');
+
+/// Where a new user goes (signing out or deleting starts a new guest;
+/// signing in to an existing account replaces the guest): home once
+/// onboarding is done; during onboarding the flow stays, and its sign-in
+/// finishes it (Studio › D8 A).
+String? userChangedLocation({required bool? onboardingDone}) =>
+    onboardingDone == true ? Routes.home : null;
 
 /// All routes live here. The app always has a user, a guest at first;
 /// [Routes.startFailed] shows only when the guest could not be created.
-/// The first time past the gate goes to [launchLocation]; later ones home.
-GoRouter buildRouter(AuthCubit auth, {required Future<DateTime?> checkIn}) {
+/// The first time past the gate opens the launch check-in when there is
+/// one ([gateRedirect]).
+GoRouter buildRouter(
+  AuthCubit auth, {
+  required Future<DateTime?> checkIn,
+  required ValueListenable<bool?> onboardingDone,
+}) {
   Future<DateTime?>? launch = checkIn;
   final router = GoRouter(
     initialLocation: Routes.splash,
     // Refresh only when the redirect can change. A refresh re-parses the
     // current location; if it lands while a page pops itself on the same
     // auth change (AuthPage.onSignedIn), it restores that page.
-    refreshListenable: _StreamListenable(
-      auth.stream.map((state) => state.runtimeType).distinct(),
-    ),
+    refreshListenable: Listenable.merge([
+      _StreamListenable(
+        auth.stream.map((state) => state.runtimeType).distinct(),
+      ),
+      onboardingDone,
+    ]),
     redirect: (context, state) {
-      final atGate =
-          state.matchedLocation == Routes.startFailed ||
-          state.matchedLocation == Routes.splash;
-      if (auth.state is Authenticated && atGate && launch != null) {
+      final location = state.matchedLocation;
+      String? to(DateTime? day) => gateRedirect(
+        location,
+        auth: auth.state,
+        onboardingDone: onboardingDone.value,
+        checkIn: day,
+      );
+      final leaving =
+          auth.state is Authenticated &&
+          onboardingDone.value != null &&
+          (location == Routes.startFailed || location == Routes.splash);
+      if (leaving && launch != null) {
         final pending = launch!;
         launch = null;
-        return launchLocation(pending);
+        return pending.then(to);
       }
-      return switch (auth.state) {
-        AuthUnknown() => Routes.splash,
-        Unauthenticated() => Routes.startFailed,
-        Authenticated() => atGate ? Routes.home : null,
-      };
+      return to(null);
     },
     routes: [
       GoRoute(
@@ -169,6 +225,27 @@ GoRouter buildRouter(AuthCubit auth, {required Future<DateTime?> checkIn}) {
         ],
       ),
       GoRoute(
+        path: Routes.onboarding,
+        builder: (_, _) => const OnboardingPage(),
+        routes: [
+          GoRoute(
+            path: 'auth',
+            builder: (context, state) => _authPage(
+              context,
+              state,
+              // Pops with whether it signed in, for the flow to finish.
+              onSignedIn: () {
+                if (context.mounted && context.canPop()) context.pop(true);
+              },
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: Routes.paywall,
+        builder: (_, _) => const PaywallPlaceholderPage(),
+      ),
+      GoRoute(
         path: Routes.nightSetup,
         builder: (_, _) => const NightSetupPage(),
       ),
@@ -209,22 +286,13 @@ GoRouter buildRouter(AuthCubit auth, {required Future<DateTime?> checkIn}) {
         routes: [
           GoRoute(
             path: 'auth',
-            // Email links the guest in create mode; sign-in replaces it.
-            // Placeholders until the app has its mark, name and legal pages.
-            builder: (context, state) => ForgeThemed(
-              child: AuthPage(
-                mark: const Icon(Icons.bedtime),
-                name: 'GoodNight',
-                tagline: '',
-                onTerms: () {},
-                onPrivacy: () {},
-                providers: socialProviders,
-                initialSignUp: state.uri.queryParameters['mode'] != 'sign-in',
-                // A sign-in to another account may have gone home already.
-                onSignedIn: () {
-                  if (context.mounted && context.canPop()) context.pop();
-                },
-              ),
+            builder: (context, state) => _authPage(
+              context,
+              state,
+              // A sign-in to another account may have gone home already.
+              onSignedIn: () {
+                if (context.mounted && context.canPop()) context.pop();
+              },
             ),
           ),
           GoRoute(
@@ -251,18 +319,39 @@ GoRouter buildRouter(AuthCubit auth, {required Future<DateTime?> checkIn}) {
       ),
     ],
   );
-  // A new user (signing out or deleting starts a new guest; signing in to
-  // an existing account replaces the guest) starts again at home. Not in
-  // the redirect: it sees only the base location, never the pushed pages.
+  // Not in the redirect: it sees only the base location, never the pushed
+  // pages. Going home passes the redirect again.
   var shownUid = auth.user?.id;
   auth.stream.listen((_) {
     final uid = auth.user?.id;
     if (uid == null) return;
-    if (shownUid != null && uid != shownUid) router.go(Routes.home);
+    if (shownUid != null && uid != shownUid) {
+      final to = userChangedLocation(onboardingDone: onboardingDone.value);
+      if (to != null) router.go(to);
+    }
     shownUid = uid;
   });
   return router;
 }
+
+/// Email links the guest in create mode; sign-in (`mode=sign-in`) replaces
+/// it. Placeholders until the app has its mark, name and legal pages.
+Widget _authPage(
+  BuildContext context,
+  GoRouterState state, {
+  required VoidCallback onSignedIn,
+}) => ForgeThemed(
+  child: AuthPage(
+    mark: const Icon(Icons.bedtime),
+    name: 'GoodNight',
+    tagline: '',
+    onTerms: () {},
+    onPrivacy: () {},
+    providers: socialProviders,
+    initialSignUp: state.uri.queryParameters['mode'] != 'sign-in',
+    onSignedIn: onSignedIn,
+  ),
+);
 
 StatefulShellBranch _emptyTab(
   String path, {
