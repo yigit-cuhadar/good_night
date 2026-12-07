@@ -138,7 +138,7 @@ class ManualNightCubit extends Cubit<ManualNightState> {
   Future<void> start() async {
     var next = state._with(status: ManualNightStatus.editing);
     if (state.editing == null) {
-      final targets = (await _getTargets()).valueOrNull ?? defaultSleepTargets;
+      final targets = (await _getTargets()).valueOrNull ?? defaultTargets;
       final bed = (await _getBedTime()).valueOrNull ?? defaultTargetBedTime;
       next = next._with(bedMinute: bed, wakeMinute: targets.wakeTime);
     }

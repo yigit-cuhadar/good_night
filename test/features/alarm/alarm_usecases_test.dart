@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_sleep/forge_sleep.dart';
+import 'package:forge_sleep/forge_sleep.dart' show SleepTargets;
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
 import 'package:good_night/features/alarm/domain/alarm_plan.dart';
 import 'package:good_night/features/alarm/domain/alarm_repository.dart';
@@ -28,7 +28,7 @@ void main() {
 
   group('targetBedTime', () {
     // Wake 07:00, goal 8 h.
-    const targets = defaultSleepTargets;
+    const targets = defaultTargets;
 
     test('is the wake target less the window and the goal', () {
       expect(targetBedTime(targets, const Duration(minutes: 30)), 22 * 60 + 30);
@@ -36,16 +36,12 @@ void main() {
     });
 
     test('wraps past midnight', () {
-      const late = SleepTargets(
-        goalMinutes: 7 * 60,
-        bedTime: 0,
-        wakeTime: 8 * 60,
-      );
+      const late = UserTargets(goalMinutes: 7 * 60, wakeTime: 8 * 60);
       expect(targetBedTime(late, const Duration(minutes: 30)), 30);
       expect(targetBedTime(late, const Duration(minutes: 45)), 15);
     });
 
-    test('of the defaults is 22:30, not the stored 23:00', () {
+    test('of the defaults is 22:30, not wake less the goal (23:00)', () {
       expect(defaultTargetBedTime, 22 * 60 + 30);
     });
   });
@@ -54,7 +50,7 @@ void main() {
     late _MockTargets targets;
     late _MockSettings settings;
     const failure = UnknownFailure('x');
-    const own = SleepTargets(goalMinutes: 7 * 60, bedTime: 0, wakeTime: 390);
+    const own = UserTargets(goalMinutes: 7 * 60, wakeTime: 390);
 
     setUp(() {
       targets = _MockTargets();
@@ -94,27 +90,53 @@ void main() {
       );
     });
 
+    test('GetScoringTargets scores against the target bed', () async {
+      when(() => settings.get()).thenAnswer(
+        (_) async => const Ok(AlarmSettings(window: Duration(minutes: 45))),
+      );
+      expect(
+        (await GetScoringTargets(targets, settings).read()).valueOrNull,
+        const SleepTargets(
+          goalMinutes: 7 * 60,
+          bedTime: 22 * 60 + 45,
+          wakeTime: 390,
+        ),
+      );
+      when(() => targets.get()).thenAnswer((_) async => const Err(failure));
+      expect(
+        (await GetScoringTargets(targets, settings).read()).failureOrNull,
+        failure,
+      );
+    });
+
     test('WatchTargetBedTime follows the window and the targets', () async {
       final windows = StreamController<AlarmSettings>();
+      final goals = StreamController<UserTargets>();
       when(() => settings.watch()).thenAnswer((_) => windows.stream);
-      when(() => targets.get())
-          .thenAnswer((_) async => const Ok(defaultSleepTargets));
+      when(() => targets.watch()).thenAnswer((_) => goals.stream);
       final seen = <int>[];
       final subscription = WatchTargetBedTime(
         targets,
         settings,
       )().listen(seen.add);
+      // Nothing until both are known.
       windows.add(const AlarmSettings());
       await pumpEventQueue();
-      when(() => targets.get()).thenAnswer((_) async => const Err(failure));
-      windows.add(const AlarmSettings(window: Duration(minutes: 10)));
+      expect(seen, isEmpty);
+      goals.add(defaultTargets);
       await pumpEventQueue();
-      when(() => targets.get()).thenAnswer((_) async => const Ok(own));
       windows.add(const AlarmSettings(window: Duration(minutes: 45)));
       await pumpEventQueue();
+      // Wake 05:00, goal 10 h: 18:15 with the 45-minute window.
+      goals.add(const UserTargets(goalMinutes: 10 * 60, wakeTime: 5 * 60));
+      await pumpEventQueue();
+      // The same bed again is not a change.
+      goals.add(const UserTargets(goalMinutes: 10 * 60, wakeTime: 5 * 60));
+      await pumpEventQueue();
       await subscription.cancel();
-      // Unreadable targets give nothing.
-      expect(seen, [22 * 60 + 30, 22 * 60 + 45]);
+      expect(seen, [22 * 60 + 30, 22 * 60 + 15, 18 * 60 + 15]);
+      expect(goals.hasListener, isFalse);
+      expect(windows.hasListener, isFalse);
     });
   });
 

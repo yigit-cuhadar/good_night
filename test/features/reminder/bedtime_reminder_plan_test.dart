@@ -1,22 +1,18 @@
+import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/features/reminder/domain/bedtime_reminder_plan.dart';
 import 'package:good_night/features/reminder/domain/reminder_settings.dart';
 
 void main() {
   // Wake 07:00, goal 8 h: with a 30-minute window, bed 22:30.
-  const targets = SleepTargets(
-    goalMinutes: 8 * 60,
-    bedTime: 23 * 60,
-    wakeTime: 7 * 60,
-  );
+  const targets = UserTargets(goalMinutes: 8 * 60, wakeTime: 7 * 60);
   const window = Duration(minutes: 30);
   final now = DateTime(2026, 12, 7, 18);
 
   List<BedtimeNotice> plan({
     ReminderSettings settings = const ReminderSettings(),
     bool allowed = true,
-    SleepTargets targets = targets,
+    UserTargets targets = targets,
     Duration window = window,
     DateTime? nightStartedAt,
     DateTime? at,
@@ -81,11 +77,7 @@ void main() {
 
   group('a bed after midnight', () {
     // Wake 08:00, goal 7 h, window 30: bed 00:30.
-    const late = SleepTargets(
-      goalMinutes: 7 * 60,
-      bedTime: 0,
-      wakeTime: 8 * 60,
-    );
+    const late = UserTargets(goalMinutes: 7 * 60, wakeTime: 8 * 60);
 
     test("belongs to the evening before, its reminder that evening's", () {
       final notices = plan(

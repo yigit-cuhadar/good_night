@@ -1,11 +1,16 @@
-import 'package:forge_core/forge_core.dart';
+import 'dart:async';
 
+import 'package:forge_core/forge_core.dart';
+import 'package:forge_sleep/forge_sleep.dart';
+
+import '../../night/domain/scoring_targets_reader.dart';
 import '../../night/domain/sleep_targets_repository.dart';
 import 'alarm_entities.dart';
 import 'alarm_plan.dart';
 import 'alarm_repository.dart';
 import 'alarm_settings.dart';
 import 'alarm_settings_repository.dart';
+import '../../night/domain/sleep_targets.dart';
 
 class GetAlarmAccess implements UseCase<AlarmAccess, NoParams> {
   const GetAlarmAccess(this._repository);
@@ -101,6 +106,23 @@ class SaveAlarmSettings implements UseCase<void, AlarmSettings> {
   Future<Result<void>> call(AlarmSettings params) => _settings.save(params);
 }
 
+/// The targets nights are scored against ([scoringTargets]): the sleep
+/// targets with Settings' smart window; unreadable alarm settings are the
+/// defaults.
+class GetScoringTargets implements ScoringTargetsReader {
+  const GetScoringTargets(this._targets, this._settings);
+  final SleepTargetsRepository _targets;
+  final AlarmSettingsRepository _settings;
+
+  @override
+  Future<Result<SleepTargets>> read() async {
+    final targets = await _targets.get();
+    final window =
+        ((await _settings.get()).valueOrNull ?? const AlarmSettings()).window;
+    return targets.map((targets) => scoringTargets(targets, window));
+  }
+}
+
 /// The target bed time ([targetBedTime]) from the sleep targets and
 /// Settings' smart window; unreadable alarm settings are the defaults.
 class GetTargetBedTime implements UseCase<int, NoParams> {
@@ -117,17 +139,39 @@ class GetTargetBedTime implements UseCase<int, NoParams> {
   }
 }
 
-/// [targetBedTime] now and whenever Settings' smart window changes.
-/// Targets that cannot be read give nothing until the next change.
+/// [targetBedTime] once both the sleep targets and Settings' smart window
+/// are known, and again whenever either changes to a new bed.
 class WatchTargetBedTime {
   const WatchTargetBedTime(this._targets, this._settings);
   final SleepTargetsRepository _targets;
   final AlarmSettingsRepository _settings;
 
-  Stream<int> call() => _settings.watch().asyncExpand((settings) async* {
-    final targets = (await _targets.get()).valueOrNull;
-    if (targets != null) yield targetBedTime(targets, settings.window);
-  });
+  Stream<int> call() {
+    UserTargets? targets;
+    AlarmSettings? settings;
+    final subscriptions = <StreamSubscription<void>>[];
+    late final StreamController<int> beds;
+    void update() {
+      if ((targets, settings) case (final t?, final s?)) {
+        beds.add(targetBedTime(t, s.window));
+      }
+    }
+
+    beds = StreamController<int>(
+      onListen: () => subscriptions.addAll([
+        _targets.watch().listen((t) {
+          targets = t;
+          update();
+        }, onError: beds.addError),
+        _settings.watch().listen((s) {
+          settings = s;
+          update();
+        }, onError: beds.addError),
+      ]),
+      onCancel: () => Future.wait([for (final s in subscriptions) s.cancel()]),
+    );
+    return beds.stream.distinct();
+  }
 }
 
 /// Sets tonight's alarm at the plan's next wake, with the snooze of

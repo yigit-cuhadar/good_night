@@ -4,7 +4,8 @@ import 'package:forge_sleep/forge_sleep.dart'
     show SleepConstants, clockMinutes, fullScore;
 import 'package:good_night/features/health/domain/wearable_night.dart';
 import 'package:good_night/features/night/domain/night.dart';
-import 'package:good_night/features/night/domain/sleep_targets.dart';
+
+import '../tracked_night/night_logs.dart';
 
 import 'health_fixtures.dart';
 
@@ -19,11 +20,7 @@ void main() {
     test(
       'starts in bed, counts each stage and scores by the phone formula',
       () {
-        final night = wearableNight(
-          build(watchNight()),
-          defaultSleepTargets,
-          now,
-        );
+        final night = wearableNight(build(watchNight()), scoredTargets, now);
         expect(night.day, day);
         expect(night.source, NightSource.health);
         expect(night.sourceName, 'Apple Watch');
@@ -54,7 +51,7 @@ void main() {
             latency: 30,
             bedClock: clockMinutes(at(22, 30)),
             wakeClock: clockMinutes(at(31)),
-            targets: defaultSleepTargets,
+            targets: scoredTargets,
           ),
         );
         expect(night.scoreVersion, SleepConstants.scoreVersion);
@@ -65,7 +62,7 @@ void main() {
     test('in bed before sleep is awake, a stretch without data a gap', () {
       final timeline = wearableNight(
         build(watchNight()),
-        defaultSleepTargets,
+        scoredTargets,
         now,
       ).timeline;
       expect(
@@ -88,7 +85,7 @@ void main() {
           for (final s in watchNight())
             if (s.stage != health.SleepStage.inBed) s,
         ]),
-        defaultSleepTargets,
+        scoredTargets,
         now,
       );
       expect(night.start, at(23).toUtc());
@@ -100,7 +97,7 @@ void main() {
     test('unstaged sleep has no stage minutes', () {
       final night = wearableNight(
         build([sample(health.SleepStage.asleep, at(23), at(31))]),
-        defaultSleepTargets,
+        scoredTargets,
         now,
       );
       expect(night.minutesAsleep, 480);
