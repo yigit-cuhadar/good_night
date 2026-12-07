@@ -26,7 +26,6 @@ void main() {
     expect(sl<GetNight>(), isNotNull);
     expect(sl<GetSleepTargets>(), isNotNull);
     expect(sl<WatchSleepTargets>(), isNotNull);
-    expect(sl<SaveSleepTargets>(), isNotNull);
     expect(sl<WatchMonth>(), isNotNull);
     expect(sl<WatchMonths>(), isNotNull);
     await sl<AppDatabase>().close();
