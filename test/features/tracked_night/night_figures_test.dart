@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:forge_sleep/forge_sleep.dart';
+import 'package:forge_sleep/forge_sleep.dart' hide SleepStage;
 import 'package:good_night/core/widgets/widgets.dart'
-    show GnScoreRing, GnScoreRingSize;
+    show GnScoreRing, GnScoreRingSize, SleepStage;
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/tracked_night/presentation/night_figures.dart';
 
@@ -20,7 +20,7 @@ void main() {
     bool interrupted = false,
     bool lowSignal = false,
     Duration length = const Duration(hours: 8),
-    List<StageSegment> timeline = const [],
+    List<NightSegment> timeline = const [],
   }) => Night(
     day: day,
     start: manual.end.subtract(length),
@@ -100,6 +100,29 @@ void main() {
       expect(manual.sourceNote, 'Manual · times only');
     });
 
+    test("a wearable's night names what measured it, through the store", () {
+      final watch = Night(
+        day: day,
+        start: manual.start,
+        startOffset: Duration.zero,
+        end: manual.end,
+        endOffset: Duration.zero,
+        source: NightSource.merged,
+        minutesAsleep: 480,
+        timeline: [NightSegment(manual.start, manual.end, NightStage.rem)],
+        score: manual.score,
+        scoreVersion: manual.scoreVersion,
+        sourceName: 'Apple Watch',
+        updatedAt: manual.updatedAt,
+      );
+      expect(watch.sourceNote, 'Apple Watch · via $healthSourceName');
+      expect(watch.segments.single.stage, SleepStage.rem);
+      expect(
+        night(source: NightSource.health).sourceNote,
+        '$healthSourceName · times only',
+      );
+    });
+
     test('a health night has stages only when its timeline holds them', () {
       final start = manual.start;
       expect(night(source: NightSource.health).hasStages, isFalse);
@@ -107,10 +130,10 @@ void main() {
         night(
           source: NightSource.merged,
           timeline: [
-            StageSegment(
+            NightSegment(
               start,
               start.add(const Duration(hours: 1)),
-              SleepStage.deep,
+              NightStage.deep,
             ),
           ],
         ).hasStages,

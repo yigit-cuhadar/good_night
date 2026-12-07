@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_health/forge_health.dart' show SleepVitals;
+
+import '../../health/domain/health_usecases.dart';
 
 import '../../night/domain/night.dart';
 import '../../sounds/domain/sound_usecases.dart';
@@ -17,6 +20,7 @@ class NightReportState extends Equatable {
     this.status = NightReportStatus.loading,
     this.night,
     this.replay = false,
+    this.vitals = const SleepVitals(),
     this.failedDeletes = 0,
   });
 
@@ -25,6 +29,9 @@ class NightReportState extends Equatable {
 
   /// The report opens for the first time: it replays the night.
   final bool replay;
+
+  /// What a wearable measured; empty for other nights.
+  final SleepVitals vitals;
 
   /// Counts deletes that failed; each new one is told once.
   final int failedDeletes;
@@ -37,11 +44,12 @@ class NightReportState extends Equatable {
     status: status ?? this.status,
     night: night,
     replay: replay ?? this.replay,
+    vitals: vitals,
     failedDeletes: failedDeletes ?? this.failedDeletes,
   );
 
   @override
-  List<Object?> get props => [status, night, replay, failedDeletes];
+  List<Object?> get props => [status, night, replay, vitals, failedDeletes];
 }
 
 /// The report of the night of [day]. A night that was not kept comes as
@@ -52,6 +60,7 @@ class NightReportCubit extends Cubit<NightReportState> {
     this.ended,
     this._watchNights,
     this._markReportSeen,
+    this._vitals,
     this._deleteNight,
   ) : super(const NightReportState());
 
@@ -59,7 +68,10 @@ class NightReportCubit extends Cubit<NightReportState> {
   final EndedNight? ended;
   final WatchNightsSince _watchNights;
   final MarkReportSeen _markReportSeen;
+  final GetNightVitals _vitals;
   final DeleteNightAndSounds _deleteNight;
+  var _updates = 0;
+  bool? _replay;
   StreamSubscription<List<Night>>? _subscription;
 
   void start() {
@@ -82,34 +94,55 @@ class NightReportCubit extends Cubit<NightReportState> {
     );
   }
 
-  void _onNights(List<Night> nights) {
+  bool get _deleting =>
+      state.status == NightReportStatus.deleting ||
+      state.status == NightReportStatus.deleted;
+
+  Future<void> _onNights(List<Night> nights) async {
+    final seen = ++_updates;
     // The night going away while it is deleted is not news.
-    if (state.status
-        case NightReportStatus.deleting || NightReportStatus.deleted) {
-      return;
-    }
+    if (_deleting) return;
     final night = nights.where((n) => n.day == day).firstOrNull;
     if (night == null) {
       return emit(const NightReportState(status: NightReportStatus.missing));
     }
     final first = state.status == NightReportStatus.loading;
-    // Only a measured night replays.
-    final replay = first
-        ? night.source == NightSource.phone && !night.reportSeen
-        : state.replay;
-    if (first && replay) unawaited(_markReportSeen(day));
+    // Decided once, on the first list with the night: only a measured
+    // night replays, the phone's or a wearable's.
+    if (_replay == null) {
+      final replay = night.source != NightSource.manual && !night.reportSeen;
+      _replay = replay;
+      if (replay) unawaited(_markReportSeen(day));
+    }
+    final wearable =
+        night.source == NightSource.health ||
+        night.source == NightSource.merged;
+    // A wearable's vitals come with a new import of its night.
+    final vitals = !wearable
+        ? const SleepVitals()
+        : first || state.night != night
+        ? (await _vitals(day)).valueOrNull ?? const SleepVitals()
+        : state.vitals;
+    // A newer list came while the vitals were read.
+    if (isClosed || seen != _updates || _deleting) return;
     emit(
       NightReportState(
         status: NightReportStatus.ready,
         night: night,
-        replay: replay,
+        replay: state.status == NightReportStatus.ready
+            ? state.replay
+            : _replay!,
+        vitals: vitals,
         failedDeletes: state.failedDeletes,
       ),
     );
   }
 
   /// The replay ended or was skipped.
-  void replayed() => emit(state.copyWith(replay: false));
+  void replayed() {
+    _replay = false;
+    emit(state.copyWith(replay: false));
+  }
 
   /// Deletes the night shown, with its sounds and log. Only a night shown
   /// from the store: one that was not kept, or a delete under way, is left

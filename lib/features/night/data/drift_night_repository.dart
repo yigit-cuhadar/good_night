@@ -2,7 +2,8 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_sleep/forge_sleep.dart';
+import 'package:forge_health/forge_health.dart' show SleepVitals;
+import 'package:forge_sleep/forge_sleep.dart' show SleepScore;
 
 import '../../../core/database/app_database.dart';
 import '../domain/night.dart';
@@ -87,6 +88,66 @@ class DriftNightRepository implements NightRepository {
       guard(() => _db.into(_db.nights).insertOnConflictUpdate(_toRow(night)));
 
   @override
+  Future<Result<Night?>> upsert(
+    DateTime day,
+    Night? Function(Night? existing, NightDeletion? deletion) change, {
+    SleepVitals? vitals,
+    bool dropVitals = false,
+  }) => guard(
+    () => _db.transaction(() async {
+      final row = await (_db.select(
+        _db.nights,
+      )..where((n) => n.day.equals(_key(day)))).getSingleOrNull();
+      final night = switch (row) {
+        null => change(null, null),
+        NightRow(deleted: true) => change(null, _deletion(row)),
+        _ => change(_toNight(row), null),
+      };
+      if (night == null) return null;
+      await _db.into(_db.nights).insertOnConflictUpdate(_toRow(night));
+      if (dropVitals) {
+        await (_db.delete(
+          _db.nightVitals,
+        )..where((v) => v.day.equals(_key(night.day)))).go();
+      }
+      if (vitals != null) {
+        await _db
+            .into(_db.nightVitals)
+            .insertOnConflictUpdate(
+              NightVitalsCompanion.insert(
+                day: _key(night.day),
+                lowestHeartRate: Value(vitals.lowestHeartRate),
+                averageHeartRate: Value(vitals.averageHeartRate),
+                hrvSdnn: Value(vitals.hrvSdnn),
+                hrvRmssd: Value(vitals.hrvRmssd),
+                respiratoryRate: Value(vitals.respiratoryRate),
+                oxygenSaturation: Value(vitals.oxygenSaturation),
+                wristTemperature: Value(vitals.wristTemperatureCelsius),
+              ),
+            );
+      }
+      return night;
+    }),
+  );
+
+  @override
+  Future<Result<SleepVitals?>> vitals(DateTime day) => guard(() async {
+    final row = await (_db.select(
+      _db.nightVitals,
+    )..where((v) => v.day.equals(_key(day)))).getSingleOrNull();
+    if (row == null) return null;
+    return SleepVitals(
+      lowestHeartRate: row.lowestHeartRate,
+      averageHeartRate: row.averageHeartRate,
+      hrvSdnn: row.hrvSdnn,
+      hrvRmssd: row.hrvRmssd,
+      respiratoryRate: row.respiratoryRate,
+      oxygenSaturation: row.oxygenSaturation,
+      wristTemperatureCelsius: row.wristTemperature,
+    );
+  });
+
+  @override
   Future<Result<void>> replace(DateTime day, Night night) => guard(
     () => _db.transaction(() async {
       await _tombstone(day, night.updatedAt);
@@ -101,11 +162,18 @@ class DriftNightRepository implements NightRepository {
   @override
   Future<Result<List<DateTime>>> deletedPhoneStarts() => guard(() async {
     final query = _db.selectOnly(_db.nights)
-      ..addColumns([_db.nights.startAt])
+      ..addColumns([_db.nights.startAt, _db.nights.phoneStart])
       ..where(
-        _db.nights.deleted & _db.nights.source.equalsValue(NightSource.phone),
+        _db.nights.deleted &
+            _db.nights.source.isInValues([
+              NightSource.phone,
+              NightSource.merged,
+            ]),
       );
-    return [for (final row in await query.get()) row.read(_db.nights.startAt)!];
+    return [
+      for (final row in await query.get())
+        row.read(_db.nights.phoneStart) ?? row.read(_db.nights.startAt)!,
+    ];
   });
 
   @override
@@ -113,44 +181,61 @@ class DriftNightRepository implements NightRepository {
     final row = await (_db.select(
       _db.nights,
     )..where((n) => n.day.equals(_key(day)) & n.deleted)).getSingleOrNull();
-    return row == null ? null : (source: row.source, at: row.updatedAt);
+    return row == null ? null : _deletion(row);
   });
 
-  /// Keeps the day, times and source, which tell the night's log apart,
-  /// and clears everything the night measured or the user said.
+  NightDeletion _deletion(NightRow row) => (
+    source: row.source,
+    at: row.updatedAt,
+    start: row.startAt,
+    end: row.endAt,
+  );
+
+  /// Keeps the day, times and source (with a wearable's name and a merged
+  /// night's phone start), which tell the night's log apart, clears
+  /// everything the night measured or the user said, and deletes its
+  /// vitals.
   Future<void> _tombstone(DateTime day, DateTime at) =>
-      (_db.update(_db.nights)..where((n) => n.day.equals(_key(day)))).write(
-        NightsCompanion(
-          minutesAsleep: const Value(0),
-          minutesAwakeAfterOnset: const Value(null),
-          latency: const Value(null),
-          awakenings: const Value(null),
-          efficiency: const Value(null),
-          awakeMinutes: const Value(null),
-          lightMinutes: const Value(null),
-          deepMinutes: const Value(null),
-          timeline: const Value('[]'),
-          scoreTotal: const Value(0),
-          scoreParts: const Value('{}'),
-          partial: const Value(false),
-          edited: const Value(false),
-          interrupted: const Value(false),
-          lowSignal: const Value(false),
-          mood: const Value(null),
-          note: const Value(null),
-          alarmAt: const Value(null),
-          alarmWindow: const Value(null),
-          alarmRangAt: const Value(null),
-          alarmSnoozes: const Value(null),
-          snoringMinutes: const Value(null),
-          coughs: const Value(null),
-          talking: const Value(null),
-          meanNoise: const Value(null),
-          reportSeen: const Value(false),
-          updatedAt: Value(at),
-          deleted: const Value(true),
-        ),
-      );
+      _db.transaction(() async {
+        await (_db.update(
+          _db.nights,
+        )..where((n) => n.day.equals(_key(day)))).write(
+          NightsCompanion(
+            minutesAsleep: const Value(0),
+            minutesAwakeAfterOnset: const Value(null),
+            latency: const Value(null),
+            awakenings: const Value(null),
+            efficiency: const Value(null),
+            awakeMinutes: const Value(null),
+            lightMinutes: const Value(null),
+            deepMinutes: const Value(null),
+            remMinutes: const Value(null),
+            timeline: const Value('[]'),
+            scoreTotal: const Value(0),
+            scoreParts: const Value('{}'),
+            partial: const Value(false),
+            edited: const Value(false),
+            interrupted: const Value(false),
+            lowSignal: const Value(false),
+            mood: const Value(null),
+            note: const Value(null),
+            alarmAt: const Value(null),
+            alarmWindow: const Value(null),
+            alarmRangAt: const Value(null),
+            alarmSnoozes: const Value(null),
+            snoringMinutes: const Value(null),
+            coughs: const Value(null),
+            talking: const Value(null),
+            meanNoise: const Value(null),
+            reportSeen: const Value(false),
+            updatedAt: Value(at),
+            deleted: const Value(true),
+          ),
+        );
+        await (_db.delete(
+          _db.nightVitals,
+        )..where((v) => v.day.equals(_key(day)))).go();
+      });
 
   static String _pad(int value, int width) =>
       value.toString().padLeft(width, '0');
@@ -173,6 +258,7 @@ class DriftNightRepository implements NightRepository {
     awakeMinutes: Value(night.awakeMinutes),
     lightMinutes: Value(night.lightMinutes),
     deepMinutes: Value(night.deepMinutes),
+    remMinutes: Value(night.remMinutes),
     timeline: jsonEncode([
       for (final s in night.timeline)
         {
@@ -205,6 +291,8 @@ class DriftNightRepository implements NightRepository {
     mood: Value(night.mood),
     note: Value(night.note),
     reportSeen: Value(night.reportSeen),
+    sourceName: Value(night.sourceName),
+    phoneStart: Value(night.phoneStart),
     updatedAt: night.updatedAt,
     deleted: const Value(false),
   );
@@ -227,12 +315,13 @@ class DriftNightRepository implements NightRepository {
       awakeMinutes: row.awakeMinutes,
       lightMinutes: row.lightMinutes,
       deepMinutes: row.deepMinutes,
+      remMinutes: row.remMinutes,
       timeline: [
         for (final s in timeline.cast<Map<String, dynamic>>())
-          StageSegment(
+          NightSegment(
             DateTime.parse(s['start'] as String),
             DateTime.parse(s['end'] as String),
-            SleepStage.values.byName(s['stage'] as String),
+            NightStage.values.byName(s['stage'] as String),
           ),
       ],
       score: SleepScore(
@@ -272,6 +361,8 @@ class DriftNightRepository implements NightRepository {
       mood: row.mood,
       note: row.note,
       reportSeen: row.reportSeen,
+      sourceName: row.sourceName,
+      phoneStart: row.phoneStart,
       updatedAt: row.updatedAt,
     );
   }

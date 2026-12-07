@@ -18,6 +18,7 @@ class GnStageShares extends StatelessWidget {
 
   static const names = {
     SleepStage.awake: 'Awake',
+    SleepStage.rem: 'REM',
     SleepStage.light: 'Light',
     SleepStage.deep: 'Deep',
   };
@@ -27,6 +28,7 @@ class GnStageShares extends StatelessWidget {
     final gn = context.gn;
     final colors = {
       SleepStage.awake: gn.stageAwake,
+      SleepStage.rem: gn.stageRem,
       SleepStage.light: gn.stageLight,
       SleepStage.deep: gn.stageDeep,
     };

@@ -9,7 +9,8 @@ plugins {
 
 android {
     namespace = "com.goodnight.good_night"
-    // flutter_local_notifications 23 needs 37 or later.
+    // Health Connect's client (forge_health) and flutter_local_notifications
+    // 23 need 37 or later.
     compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 

@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_health/forge_health.dart' show SleepVitals;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,7 +36,8 @@ class NightReportPage extends StatelessWidget {
   Widget build(BuildContext context) => MultiBlocProvider(
     providers: [
       BlocProvider(
-        create: (_) => NightReportCubit(day, ended, sl(), sl(), sl())..start(),
+        create: (_) =>
+            NightReportCubit(day, ended, sl(), sl(), sl(), sl())..start(),
       ),
       if (_kept)
         BlocProvider(create: (_) => SoundsCardCubit(day, sl())..start()),
@@ -72,6 +74,7 @@ class NightReportPage extends StatelessWidget {
                   night: night,
                   kept: _kept,
                   replay: state.replay,
+                  vitals: state.vitals,
                   deletable: state.status == NightReportStatus.ready,
                 ),
               NightReportState(status: NightReportStatus.missing) => Center(
@@ -104,10 +107,12 @@ class _Report extends StatefulWidget {
     required this.night,
     required this.kept,
     required this.replay,
+    required this.vitals,
     required this.deletable,
   });
 
   final Night night;
+  final SleepVitals vitals;
 
   /// In the store, so it can be checked in again and deleted.
   final bool kept;
@@ -189,8 +194,14 @@ class _ReportState extends State<_Report> {
                     text: night.interrupted
                         ? 'Stopped at $stopped · partial night'
                         : night.sourceNote,
-                    link: night.interrupted ? 'Why' : 'How we measure',
-                    onLink: () => showHowWeMeasure(context),
+                    link: night.interrupted
+                        ? 'Why'
+                        : night.fromWearable
+                        ? 'Sources'
+                        : 'How we measure',
+                    onLink: () => night.fromWearable
+                        ? showNightSources(context, night)
+                        : showHowWeMeasure(context),
                     interrupted: night.interrupted,
                   ),
                   if (night.interrupted)
@@ -243,7 +254,11 @@ class _ReportState extends State<_Report> {
                       ),
                     ),
                     SoundsCard(night: night, kept: widget.kept),
-                    _Metrics(night: night, stopped: stopped),
+                    _Metrics(
+                      night: night,
+                      stopped: stopped,
+                      vitals: widget.vitals,
+                    ),
                   ] else ...[
                     GnCard(
                       child: GnNightTimes(
@@ -294,12 +309,18 @@ class _ReportState extends State<_Report> {
   }
 }
 
-/// Time asleep, time to fall asleep, efficiency and awakenings, two by two.
+/// Time asleep, time to fall asleep, efficiency and awakenings, then a
+/// wearable's lowest heart rate and heart rate variability, two by two.
 class _Metrics extends StatelessWidget {
-  const _Metrics({required this.night, required this.stopped});
+  const _Metrics({
+    required this.night,
+    required this.stopped,
+    required this.vitals,
+  });
 
   final Night night;
   final String stopped;
+  final SleepVitals vitals;
 
   @override
   Widget build(BuildContext context) {
@@ -316,7 +337,8 @@ class _Metrics extends StatelessWidget {
         value: latency == null
             ? null
             : gnFormatDuration(Duration(minutes: latency)),
-        missingReason: 'Never settled',
+        // A wearable without in-bed time does not say when bed began.
+        missingReason: night.fromWearable ? 'Not recorded' : 'Never settled',
       ),
       GnMetric(
         label: 'Efficiency',
@@ -328,6 +350,11 @@ class _Metrics extends StatelessWidget {
             ? null
             : '$awakenings ${awakenings == 1 ? 'time' : 'times'}',
       ),
+      if (vitals.lowestHeartRate case final rate?)
+        GnMetric(label: 'Lowest heart rate', value: '$rate bpm'),
+      // iOS records SDNN, Health Connect RMSSD; a night has one of them.
+      if (vitals.hrvSdnn ?? vitals.hrvRmssd case final hrv?)
+        GnMetric(label: 'Heart rate variability', value: '${hrv.round()} ms'),
     ];
     return Column(
       spacing: 10,
@@ -339,7 +366,11 @@ class _Metrics extends StatelessWidget {
               spacing: 10,
               children: [
                 Expanded(child: tiles[i]),
-                Expanded(child: tiles[i + 1]),
+                Expanded(
+                  child: i + 1 < tiles.length
+                      ? tiles[i + 1]
+                      : const SizedBox.shrink(),
+                ),
               ],
             ),
           ),
@@ -387,3 +418,54 @@ Future<void> showHowWeMeasure(BuildContext context) => presentGnSheet<void>(
     );
   },
 );
+
+/// Where a wearable's night came from: what the watch measured through the
+/// health store and, for a merged night, what the phone heard.
+Future<void> showNightSources(BuildContext context, Night night) =>
+    presentGnSheet<void>(
+      context,
+      builder: (sheetContext) {
+        void close() => Navigator.pop(sheetContext);
+        final watch = night.wearableName;
+        return GnBottomSheet(
+          art: const Puff(state: PuffState.idle, size: 56),
+          title: 'Sources',
+          message:
+              '$watch measured this night. GoodNight read it from '
+              '$healthSourceName.',
+          onClose: close,
+          actionLabel: 'Got it',
+          onAction: close,
+          child: GnListCard(
+            children: [
+              GnListRow(
+                icon: GnIcons.moon,
+                title: 'Stages',
+                subtitle: night.hasStages
+                    ? 'From $watch, which measures with your heart rate.'
+                    : '$watch gave the times of your sleep, no stages.',
+              ),
+              GnListRow(
+                icon: GnIcons.heart,
+                title: 'Heart rate',
+                subtitle: 'From $watch, read from $healthSourceName.',
+              ),
+              if (night.source == NightSource.merged)
+                const GnListRow(
+                  icon: GnIcons.mic,
+                  title: 'Sounds',
+                  subtitle: 'From the phone on your bed.',
+                )
+              else
+                const GnListRow(
+                  icon: GnIcons.mic,
+                  title: 'Sounds',
+                  subtitle:
+                      'Start the night on Tonight with the phone on the bed '
+                      'to hear snoring and talking.',
+                ),
+            ],
+          ),
+        );
+      },
+    );
