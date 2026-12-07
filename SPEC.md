@@ -82,7 +82,7 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
 - **Branches**: none open; no design PR is open in the app. The forge
-  packages are pinned at v0.97.0 (`9f08321`).
+  packages are pinned at v0.98.0 (`a27bace`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -524,8 +524,12 @@ writing to the health store, older OS versions.
   which wait for the owner's iPhone: `forge_haptics`' list (its library
   notes), the wheel and mood slider ticks with the switch on and off,
   then an Android phone with touch feedback off.
-- Exclude the drift database file from iCloud backup and test it
-  (Decisions, the cloud entry).
+- The drift database file's iCloud backup exclusion (Decisions, the
+  cloud entry; Feature notes › Night store) is merged, through
+  forge_device's `BackupExclusion` (v0.98.0). Left: its simulator
+  check: after a launch, and again after a relaunch, `xattr -l` on
+  `Library/Application Support/good_night.sqlite` in the app's data
+  container shows `com.apple.metadata:com_apple_backup_excludeItem`.
 - Android's backup exclusion (`data_extraction_rules.xml`, Decisions,
   the cloud entry) is merged. Left: on the emulator, an `adb shell bmgr`
   backup run (or the merged manifest and the rules it names) shows
@@ -890,6 +894,10 @@ become test fixtures.
 - A Journal month's averages are its nights' mean score and mean time
   asleep, rounded; nights without a score are left out of the score's.
   A tracked night's row opens its report.
+- The database file (`good_night.sqlite`) is created if new and flagged
+  out of iOS backup on every open, as a restore can clear the flag,
+  through forge_device's `BackupExclusion`: a few lines of platform
+  channel in a package every app has, rather than a third-party plugin.
 
 ### Tracked night
 
