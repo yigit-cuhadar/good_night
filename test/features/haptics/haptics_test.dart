@@ -128,6 +128,13 @@ void main() {
       expect(peak.intensity, closeTo(.5, .03));
     });
 
+    test('a volume outside 0 to 1 or an unknown plan row throws', () {
+      expect(() => haptics.play(const PinchStep(1.5)), throwsArgumentError);
+      expect(() => haptics.play(const OrbLands(-.1)), throwsArgumentError);
+      expect(() => haptics.play(const PlanRow(3)), throwsArgumentError);
+      expect(player.played, isEmpty);
+    });
+
     test('stop stops the player', () async {
       await haptics.stop();
       expect(player.stops, 1);
@@ -204,7 +211,8 @@ void main() {
       when(() => watch()).thenAnswer((_) => switches.stream);
       final player = FakeHapticPlayer();
       final haptics = Haptics(player);
-      final follower = HapticsSwitchFollower(watch, player)..start();
+      final follower = HapticsSwitchFollower(watch, player);
+      unawaited(follower.start());
       switches.add(false);
       await pumpEventQueue();
       await haptics.play(const HardRing());
@@ -216,6 +224,28 @@ void main() {
       expect(player.played, [HapticTap.selection]);
       await follower.stop();
       await switches.close();
+    });
+  });
+
+  group('HapticsSwitchFollower start', () {
+    test('completes once the player follows the switch read', () async {
+      final watch = _MockWatch();
+      when(() => watch()).thenAnswer((_) => Stream.value(false));
+      final player = FakeHapticPlayer();
+      final follower = HapticsSwitchFollower(watch, player);
+      await follower.start();
+      expect(player.enabled, isFalse);
+      await follower.stop();
+    });
+
+    test('a switch that cannot be read counts as on', () async {
+      final watch = _MockWatch();
+      when(() => watch()).thenAnswer((_) => Stream.error(StateError('db')));
+      final player = FakeHapticPlayer()..enabled = false;
+      final follower = HapticsSwitchFollower(watch, player);
+      await follower.start();
+      expect(player.enabled, isTrue);
+      await follower.stop();
     });
   });
 
@@ -249,6 +279,17 @@ void main() {
         HapticsSettingsState(on: false),
       ],
       verify: (_) => verify(() => save(false)).called(1),
+    );
+
+    blocTest<HapticsSettingsCubit, HapticsSettingsState>(
+      'a switch that cannot be read shows as on',
+      build: () => HapticsSettingsCubit(watch, save),
+      act: (cubit) async {
+        cubit.start();
+        switches.addError(StateError('db'));
+        await pumpEventQueue();
+      },
+      expect: () => const [HapticsSettingsState(on: true)],
     );
 
     blocTest<HapticsSettingsCubit, HapticsSettingsState>(

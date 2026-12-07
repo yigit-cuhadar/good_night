@@ -1317,7 +1317,8 @@ manifest.
   tour's rings and landing sounds and each ask sliding up. The Haptics
   switch is the `haptics` row of `settings`, on until switched off and
   when unreadable; `HapticsSwitchFollower` turns the player on and off
-  with it, so it silences the wheels and the mood slider too. Widgets
+  with it, read once before the app shows, so it silences the wheels and
+  the mood slider too. Widgets
   reach `Haptics` through `HapticsScope` above the app.
 - The whole flow is an animated scene with a calm music bed that starts
   on its own, plays even with the silent switch on (D6 B, the owner's

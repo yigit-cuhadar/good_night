@@ -69,7 +69,8 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     HealthImportModule(),
     AlarmDebugModule(),
   ]);
-  sl<HapticsSwitchFollower>().start();
+  // The player starts as the switch is, before anything can play.
+  await sl<HapticsSwitchFollower>().start();
   sl<BedtimeReminderFollower>().start();
   runApp(const App());
 }

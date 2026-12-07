@@ -11,7 +11,8 @@ class Haptics {
 
   final HapticPlayer _player;
 
-  /// Throws [ArgumentError] for a volume outside 0 to 1.
+  /// Throws [ArgumentError] for a volume outside 0 to 1 or a plan row
+  /// outside 0 to [PlanRow.rows] - 1.
   Future<void> play(HapticMoment moment) => switch (moment) {
     SelectionTick() || LoudTick() => _player.tap(HapticTap.selection),
     PhoneRing() ||
@@ -20,12 +21,20 @@ class Haptics {
     HardRing() => _player.play(hardRing),
     DawnOpens() => _player.play(dawn),
     PuffWakes() => _player.play(wake),
-    OrbLands(:final volume) => _player.play(orbLand.scaled(volume)),
-    PinchStep(:final volume) => _player.play(_pinchStep(volume)),
+    OrbLands(:final volume) => _player.play(orbLand.scaled(_volume(volume))),
+    PinchStep(:final volume) => _player.play(_pinchStep(_volume(volume))),
     OrbLeaves() => _player.play(orbOut),
-    PlanRow(:final row) => _player.play(planRows[row]),
+    PlanRow(:final row) => _player.play(planRows[_row(row)]),
     SummaryOpens() => _player.play(opening),
   };
+
+  static double _volume(double volume) => volume >= 0 && volume <= 1
+      ? volume
+      : throw ArgumentError.value(volume, 'volume', 'is 0 to 1');
+
+  static int _row(int row) => row >= 0 && row < PlanRow.rows
+      ? row
+      : throw ArgumentError.value(row, 'row', 'is 0 to ${PlanRow.rows - 1}');
 
   /// Stops a running pattern, such as a skipped film's.
   Future<void> stop() => _player.stop();

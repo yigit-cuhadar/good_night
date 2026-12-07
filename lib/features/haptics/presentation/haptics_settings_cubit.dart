@@ -28,8 +28,13 @@ class HapticsSettingsCubit extends Cubit<HapticsSettingsState> {
   final SaveHapticsOn _save;
   StreamSubscription<bool>? _switch;
 
+  /// A switch that cannot be read shows as on, as the app plays it.
   void start() => _switch ??= _watch().listen(
     (on) => emit(HapticsSettingsState(on: on, failure: state.failure)),
+    onError: (Object error, StackTrace stack) {
+      Log.e('haptics', 'switch not read', error, stack);
+      emit(HapticsSettingsState(on: true, failure: state.failure));
+    },
   );
 
   Future<void> setOn(bool on) async {

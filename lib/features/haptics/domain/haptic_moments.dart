@@ -75,7 +75,7 @@ final class OrbLeaves extends HapticMoment {
 /// Building the plan: [row] (0 to 2) is confirmed, and the wave rising to
 /// the next row follows it, except after the last (H7 C).
 final class PlanRow extends HapticMoment {
-  const PlanRow(this.row) : assert(row >= 0 && row < rows);
+  const PlanRow(this.row);
 
   static const rows = 3;
 
