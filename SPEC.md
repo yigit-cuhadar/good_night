@@ -392,6 +392,13 @@ writing to the health store, older OS versions.
   (Decisions, the cloud entry).
 - Settings' Sleep section and Haptics section (D10 A), with feature 14
   (Feature notes › Onboarding).
+- Onboarding's music bed (`lib/features/music_bed`) is merged; its
+  device check waits for the owner's iPhone, once the onboarding flow
+  calls it: heard with the silent switch on, stopped when the app is
+  hidden or the phone locked and back on return, smooth fades and an
+  unheard loop point, the microphone opening cleanly after `fadeOut`
+  and the bed back after the listening step, other apps' audio resuming
+  after a stop.
 - The sky picks are coded (Feature notes › Design
   system). Seen on the simulator by day and in rendered scenes (phases,
   the arc, dusk, first light, dawn); the night scene, Sleep mode and the
