@@ -57,7 +57,7 @@ class _MoodState extends State<_Mood> {
 Widget moodSliderAwful(BuildContext context) => const _Mood(start: 1);
 
 /// Drag the knob: it snaps to each stop, the bubble rides it and a
-/// selection haptic ticks at each stop (on a device).
+/// selection tick plays at each stop (on a device).
 @widgetbook.UseCase(name: 'Poor', type: MoodSlider)
 Widget moodSliderPoor(BuildContext context) => const _Mood(start: 2);
 
