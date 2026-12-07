@@ -45,12 +45,14 @@ class DriftNightRepository implements NightRepository {
     final n = _db.nights;
     final first = n.day.min();
     // [Night.scored] in SQL: not interrupted and not a too-short phone
-    // night.
+    // night. Julian days keep the times' milliseconds, as [Night.short]
+    // does; half a millisecond absorbs their floating-point error.
+    final lengthMs =
+        (n.endAt.julianday - n.startAt.julianday) *
+        const Constant(Duration.millisecondsPerDay * 1.0);
     final short =
         n.source.equalsValue(NightSource.phone) &
-        (n.endAt.unixepoch - n.startAt.unixepoch).isSmallerThanValue(
-          Night.shortest.inSeconds,
-        );
+        lengthMs.isSmallerThanValue(Night.shortest.inMilliseconds - .5);
     final query = _db.selectOnly(n)
       ..addColumns([first])
       ..where(n.deleted.not() & n.interrupted.not() & short.not());

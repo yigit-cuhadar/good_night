@@ -128,6 +128,39 @@ void main() {
     },
   );
 
+  test('a night half a second short of 20 minutes is too short', () async {
+    // A phone night of [length] waking on [day].
+    Night lasting(DateTime day, Duration length) {
+      final base = insightsNight(day);
+      return Night(
+        day: day,
+        start: base.end.subtract(length),
+        startOffset: base.startOffset,
+        end: base.end,
+        endOffset: base.endOffset,
+        source: NightSource.phone,
+        minutesAsleep: length.inMinutes,
+        score: base.score,
+        scoreVersion: base.scoreVersion,
+        updatedAt: base.updatedAt,
+      );
+    }
+
+    final almost = lasting(
+      DateTime.utc(2026, 12, 1),
+      Night.shortest - const Duration(milliseconds: 500),
+    );
+    final enough = lasting(DateTime.utc(2026, 12, 2), Night.shortest);
+    expect((almost.short, enough.short), (true, false));
+    await repository.save(almost);
+    await repository.save(enough);
+
+    expect(
+      await repository.watchFirstScoredDay().first,
+      DateTime.utc(2026, 12, 2),
+    );
+  });
+
   test('a missing day is NotFound', () async {
     final read = await repository.get(DateTime.utc(2026, 12, 4));
     expect(read.failureOrNull, isA<NotFoundFailure>());

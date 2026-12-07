@@ -93,7 +93,7 @@ class _Body extends StatelessWidget {
               state.back,
               span,
             ),
-            null => _waiting(insights, span, first: !state.canGoOlder),
+            null => _waiting(insights, span, first: state.isFirstPeriod),
           },
         ],
       ],
@@ -103,18 +103,22 @@ class _Body extends StatelessWidget {
   List<Widget> _waiting(
     PeriodInsights insights,
     String span, {
-    required bool first,
+    required bool? first,
   }) => [
-    GnBanner(
-      icon: GnIcons.moon,
-      title: first
-          ? nightsToGoTitle(insights.nightsToGo)
-          : fewNightsTitle(insights.nights.length, span),
-      message: first
-          ? 'Your first $span shows here after three nights.'
-          : 'A $span needs three nights before it shows.',
-    ),
-    const SizedBox(height: 14),
+    // Which Banner depends on whether earlier nights exist; none until
+    // that is known.
+    if (first != null) ...[
+      GnBanner(
+        icon: GnIcons.moon,
+        title: first
+            ? nightsToGoTitle(insights.nightsToGo)
+            : fewNightsTitle(insights.nights.length, span),
+        message: first
+            ? 'Your first $span shows here after three nights.'
+            : 'A $span needs three nights before it shows.',
+      ),
+      const SizedBox(height: 14),
+    ],
     IgnorePointer(
       child: Opacity(
         opacity: .35,

@@ -79,6 +79,31 @@ void main() {
       },
     );
 
+    test('the first period is the newest with nothing before it', () {
+      expect(const InsightsState().isFirstPeriod, isNull);
+      expect(const InsightsState(firstDayKnown: true).isFirstPeriod, isTrue);
+      final first = InsightsState(
+        insights: _week,
+        firstDayKnown: true,
+        firstDay: _d(12, 1),
+      );
+      expect(first.isFirstPeriod, isTrue);
+      final past = InsightsState(
+        back: 1,
+        insights: _weekBefore,
+        firstDayKnown: true,
+        firstDay: _d(11, 24),
+      );
+      expect(past.canGoOlder, isFalse);
+      expect(past.isFirstPeriod, isFalse);
+      final later = InsightsState(
+        insights: _week,
+        firstDayKnown: true,
+        firstDay: _d(11, 1),
+      );
+      expect(later.isFirstPeriod, isFalse);
+    });
+
     test('goes newer only from an older period', () {
       expect(const InsightsState().canGoNewer, isFalse);
       expect(const InsightsState(back: 2).canGoNewer, isTrue);
@@ -99,6 +124,7 @@ void main() {
       InsightsState(
         status: InsightsStatus.ready,
         insights: _week,
+        firstDayKnown: true,
         firstDay: _d(11, 1),
       ),
     ],
@@ -118,17 +144,28 @@ void main() {
     },
     skip: 3,
     expect: () => [
-      InsightsState(back: 1, insights: _week, firstDay: _d(11, 1)),
+      InsightsState(
+        back: 1,
+        insights: _week,
+        firstDayKnown: true,
+        firstDay: _d(11, 1),
+      ),
       InsightsState(
         back: 1,
         status: InsightsStatus.ready,
         insights: _weekBefore,
+        firstDayKnown: true,
         firstDay: _d(11, 1),
       ),
-      InsightsState(insights: _weekBefore, firstDay: _d(11, 1)),
+      InsightsState(
+        insights: _weekBefore,
+        firstDayKnown: true,
+        firstDay: _d(11, 1),
+      ),
       InsightsState(
         status: InsightsStatus.ready,
         insights: _week,
+        firstDayKnown: true,
         firstDay: _d(11, 1),
       ),
     ],
@@ -236,5 +273,21 @@ void main() {
       expect(cubit.state.insights, _week);
       expect(month.hasListener, isFalse);
     },
+  );
+
+  blocTest<InsightsCubit, InsightsState>(
+    "switching span drops the other span's period while the new one loads",
+    build: () {
+      when(() => watchInsights(InsightsSpan.month, back: 0))
+          .thenAnswer((_) => month.stream);
+      return build();
+    },
+    act: (cubit) async {
+      await cubit.start();
+      await pumpEventQueue();
+      await cubit.showSpan(InsightsSpan.month);
+    },
+    skip: 2,
+    expect: () => [const InsightsState(span: InsightsSpan.month)],
   );
 }

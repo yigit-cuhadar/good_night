@@ -986,12 +986,19 @@ become test fixtures.
   (I1 A), not calendar weeks and months; ‹ › step back one whole period,
   and each period is compared with the one before it. Each needs three
   scored nights; with fewer, the Score and Time asleep cards stand faded
-  with the nights there are, under a Banner that counts the nights to go
-  (I2 B). ‹ goes back while the period before holds or follows the
-  oldest night Insights counts, so it never lands on a period before
-  the first night; › stops at the newest. The periods move on at local
-  midnight even when no night is written. Switching Week and Month
-  shows the newest period. The first period with fewer than three
+  with the nights there are, under a Banner (I2 B). The user's first
+  period (the newest, with no counted night before it) counts the
+  nights to go, "Two more nights" and "Your first week shows here after
+  three nights."; any other says "Only 2 nights this week" and "A week
+  needs three nights before it shows." (C1 A; Month alike). The Banner
+  waits until it is known whether earlier nights exist.
+- ‹ goes back while the period before holds or follows the oldest
+  night Insights counts, so it never lands on a period before the first
+  night; › stops at the newest. The periods move on when the local day
+  changes, checked at least every minute (a timer alone falls behind
+  the wall clock after the phone sleeps or changes time zone), even
+  when no night is written. Switching Week and Month shows the newest
+  period, with a loading card while it reads. The first period with fewer than three
   nights and nowhere to step hides the period row, as the studio draws
   it.
 - The bed-and-wake chart places wake as bed plus the night's length, so

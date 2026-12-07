@@ -14,6 +14,7 @@ class InsightsState extends Equatable {
     this.back = 0,
     this.status = InsightsStatus.loading,
     this.insights,
+    this.firstDayKnown = false,
     this.firstDay,
   });
 
@@ -23,8 +24,12 @@ class InsightsState extends Equatable {
   final int back;
   final InsightsStatus status;
 
-  /// The period shown: while another loads, the one before it.
+  /// The period shown: while another of the same span loads, the one
+  /// before it.
   final PeriodInsights? insights;
+
+  /// Whether [firstDay] has been read yet.
+  final bool firstDayKnown;
 
   /// The day of the oldest night Insights counts; null with none.
   final DateTime? firstDay;
@@ -39,8 +44,19 @@ class InsightsState extends Equatable {
     _ => false,
   };
 
+  /// The newest period with no counted night before it: the user's first,
+  /// still gathering its nights. Null until [firstDay] is known.
+  bool? get isFirstPeriod => firstDayKnown ? back == 0 && !canGoOlder : null;
+
   @override
-  List<Object?> get props => [span, back, status, insights, firstDay];
+  List<Object?> get props => [
+    span,
+    back,
+    status,
+    insights,
+    firstDayKnown,
+    firstDay,
+  ];
 }
 
 /// One period of Insights, Week or Month, stepped back and forth a whole
@@ -78,9 +94,10 @@ class InsightsCubit extends Cubit<InsightsState> {
       ? _show(state.span, state.back - 1)
       : Future.value();
 
-  /// Keeps the period shown until the next one loads, so the page does not
-  /// flash. The new period is the state before anything awaits, so a
-  /// second step in the same event starts from it.
+  /// Keeps the period shown until the next one of the same span loads, so
+  /// the page does not flash; another span's numbers would read wrong
+  /// under the new span's words. The new period is the state before
+  /// anything awaits, so a second step in the same event starts from it.
   Future<void> _show(InsightsSpan span, int back) async {
     if (state.status == InsightsStatus.failed) return;
     final superseded = _insights;
@@ -89,7 +106,8 @@ class InsightsCubit extends Cubit<InsightsState> {
       InsightsState(
         span: span,
         back: back,
-        insights: state.insights,
+        insights: span == state.span ? state.insights : null,
+        firstDayKnown: state.firstDayKnown,
         firstDay: state.firstDay,
       ),
     );
@@ -106,6 +124,7 @@ class InsightsCubit extends Cubit<InsightsState> {
             back: state.back,
             status: InsightsStatus.ready,
             insights: insights,
+            firstDayKnown: state.firstDayKnown,
             firstDay: state.firstDay,
           ),
         ),
@@ -123,6 +142,7 @@ class InsightsCubit extends Cubit<InsightsState> {
         back: state.back,
         status: state.status,
         insights: state.insights,
+        firstDayKnown: true,
         firstDay: firstDay,
       ),
     );

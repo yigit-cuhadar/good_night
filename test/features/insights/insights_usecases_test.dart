@@ -102,6 +102,50 @@ void main() {
       await store.close();
     });
 
+    test('catches up on a day missed while the timer slept', () async {
+      final store = StreamController<List<Night>>();
+      var clock = DateTime(2026, 11, 3, 12);
+      final watch = WatchInsights(
+        nights,
+        targets,
+        now: () => clock,
+        checkEvery: const Duration(milliseconds: 50),
+      );
+      when(() => nights.watchSince(any())).thenAnswer((_) => store.stream);
+      final periods = watch(InsightsSpan.week)
+          .map((r) => r.valueOrNull!.period.last)
+          .take(2)
+          .toList();
+
+      store.add([]);
+      await pumpEventQueue();
+      // Long before the timer's midnight: the device slept, or moved east.
+      clock = DateTime(2026, 11, 4, 9);
+
+      expect(await periods, [d(11, 3), d(11, 4)]);
+      await store.close();
+    });
+
+    test('sends nothing more while the day stays the same', () async {
+      final store = StreamController<List<Night>>();
+      final watch = WatchInsights(
+        nights,
+        targets,
+        now: () => DateTime(2026, 11, 3, 12),
+        checkEvery: const Duration(milliseconds: 20),
+      );
+      when(() => nights.watchSince(any())).thenAnswer((_) => store.stream);
+      var sent = 0;
+      final subscription = watch(InsightsSpan.week).listen((_) => sent++);
+
+      store.add([]);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+
+      expect(sent, 1);
+      await subscription.cancel();
+      await store.close();
+    });
+
     test('passes on a failure to read the targets', () async {
       when(() => nights.watchSince(any())).thenAnswer((_) => Stream.value([]));
       when(() => targets.get())
