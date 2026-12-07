@@ -49,7 +49,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      Feature notes › Onboarding). Feature 14's slice 1 (the stored
      targets) is merged; its shell (state, steps as stubs, the router's
      gate) is checked on the simulator and in PR #33; the steps are built
-     next, one file each.
+     next, one file each. Slice 8, Smart wake, is built and waits for its
+     simulator check (Open › An agent can do now).
   6. Feature 22, sun times, is merged and checked on the simulator
      (2026-12-07): the v7 to v8 migration on existing data, the refused
      notifications' banner above Alarm (L3′ A), Sun and sky estimated
@@ -67,8 +68,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
 - **Branches**: in the app, no design PR is open; feature 14's shell
-  is PR #33 (`feat/onboarding-shell`), checked on the simulator. The
-  forge packages are pinned at v0.95.0 (`7ddaa96`).
+  is PR #33 (`feat/onboarding-shell`), checked on the simulator;
+  slice 8 is pushed as `feat/onboarding-smart-wake`, its PR opened
+  after its simulator check. The forge packages are pinned at v0.95.0
+  (`7ddaa96`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -328,6 +331,22 @@ writing to the health store, older OS versions.
   their watch moving the target bed and the reminder at once, the
   computed bed in scores (D2a B) and the evening counted from the wake
   (Feature notes › Design system, › Sleep analysis and › Alarm).
+- Feature 14's slice 8, Smart wake (Feature notes › Onboarding), is
+  built with unit tests: the SleepWave scene (`lib/core/scene`, with
+  its Widgetbook case), the window panel and Set alarm. To check on
+  the simulator: the night act running from the bed, a tap skipping to
+  the show and then to the panel; the show's plain alarm in the 07:00
+  valley, the curtain, the marker riding to 06:38, the sun and the dawn
+  sky; the panel sliding up; each chip moving the curtain, the ring's
+  time, the bed line and Puff (Off: groggy, the sun gone); the wake
+  wheel held to 04:00 to 12:00 and the bed moving with the goal kept;
+  Set alarm saving (Settings' Sleep and Alarm rows, Tonight's bed) and
+  iOS's ask, allowed and refused (the nudge step then shown), and with
+  notifications already allowed no ask and the nudge left out; the
+  scene behind the back button and bar on a small and a large iPhone.
+  Open for the owner: how a picked Off is kept as Night setup's
+  default, since Settings' default window offers only the lengths
+  (until then Off saves a zero window).
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -1311,6 +1330,17 @@ manifest.
   target and the window as Night setup's default and asks for
   notifications; the alarm itself is set by Start each night, as
   without onboarding (D3 A).
+- Built (slice 8): the wave keeps its shape and is laid against the
+  user's wake, which sits in its deep valley; the ring is the wave's
+  lightest moment in the window (06:38 for 30 minutes before 07:00,
+  the window's start for 10 and 20). The films play the window in
+  Settings when the step opens; Set alarm saves the targets, then the
+  window into Settings' alarm settings (keeping the snooze), then asks
+  for notifications unless they are allowed; a failed save stays on
+  the step and says so. "iOS asks next." shows only when the system
+  will ask. A refusal is kept by the notifications' own "asked" marker:
+  asked and not allowed at the nudge step is refused at the alarm
+  (R8 A), as onboarding asks nowhere before it.
 - With Health allowed and nights in it, the next step shows the averages
   (time asleep, usual bed and wake time), editable, in place of the time
   wheels; without them the wheels are asked. The bed wheel offers 20:00
