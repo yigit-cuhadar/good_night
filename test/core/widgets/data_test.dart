@@ -281,4 +281,42 @@ void main() {
     expect(GnChartPaint.gutter(['4 h', '7 h 30 min'], gap: 8), widest + 8);
     expect(widest, greaterThan(26));
   });
+
+  group('GnFactorBars', () {
+    GnFactorBar bar(String name, double value, {bool open = false}) =>
+        GnFactorBar(
+          name: name,
+          nights: '9 nights',
+          value: value,
+          label: value.round().toString(),
+          sentence: '$name sentence',
+          open: open,
+        );
+
+    testWidgets('a tap calls back with the row, an open row shows its '
+        'sentence', (tester) async {
+      final taps = <int>[];
+      await tester.pumpWidget(
+        gnHarness(
+          GnFactorBars(
+            rows: [bar('Alcohol', -11), bar('Workout', 4, open: true)],
+            onTap: taps.add,
+          ),
+        ),
+      );
+      expect(find.text('Workout sentence'), findsOneWidget);
+      expect(find.text('Alcohol sentence'), findsNothing);
+      await tester.tap(find.text('Alcohol'));
+      await tester.tap(find.text('Workout'));
+      expect(taps, [0, 1]);
+    });
+
+    testWidgets('draws rows all of zero', (tester) async {
+      await tester.pumpWidget(
+        gnHarness(GnFactorBars(rows: [bar('Nap', 0)], onTap: (_) {})),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Nap'), findsOneWidget);
+    });
+  });
 }

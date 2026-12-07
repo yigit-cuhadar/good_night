@@ -4,6 +4,7 @@ import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 import 'package:good_night/features/health/domain/health_usecases.dart';
 import 'package:good_night/features/night/domain/night.dart';
+import 'package:good_night/features/night/domain/night_tag.dart';
 import 'package:good_night/features/night/domain/night_repository.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
 
@@ -157,6 +158,23 @@ void main() {
       final mistake = night(NightSource.phone, 7, 7 + 1 / 6);
       expect(keepOver(mistake, watch, null, now), isNull);
       expect(importOver(watch, mistake, null, now), isNull);
+    });
+
+    test('a merged night has the tags of both', () {
+      final kept = keepOver(
+        tracked.withTags({NightTag.alcohol}, updatedAt: now),
+        watch.withTags({NightTag.nap}, updatedAt: now),
+        null,
+        now,
+      )!;
+      expect(kept.tags, {NightTag.alcohol, NightTag.nap});
+    });
+
+    test("a manual night's tags stay when it is replaced", () {
+      final manual = manualNight(day)
+          .withTags({NightTag.stress}, updatedAt: now);
+      expect(keepOver(tracked, manual, null, now)!.tags, {NightTag.stress});
+      expect(importOver(watch, manual, null, now)!.tags, {NightTag.stress});
     });
 
     test('a tracked night replaces a manual one, never a tracked one', () {

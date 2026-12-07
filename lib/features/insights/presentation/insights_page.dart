@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +8,9 @@ import '../../../core/design/design.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/period_summary.dart';
+import '../../tracked_night/presentation/night_figures.dart';
+import '../domain/factors.dart';
+import 'factors_cubit.dart';
 import 'insights_cubit.dart';
 import 'insights_text.dart';
 
@@ -15,8 +20,11 @@ class InsightsPage extends StatelessWidget {
   const InsightsPage({super.key});
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (_) => InsightsCubit(sl(), sl(), sl())..start(),
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => InsightsCubit(sl(), sl(), sl())..start()),
+      BlocProvider(create: (_) => FactorsCubit(sl())..start()),
+    ],
     child: const SafeArea(
       bottom: false,
       child: Column(
@@ -291,6 +299,7 @@ class _Body extends StatelessWidget {
             ),
           ],
         ),
+        const _FactorsCard(),
       ]) ...[card, const SizedBox(height: 14)],
     ]..removeLast();
   }
@@ -516,6 +525,162 @@ class _Note extends StatelessWidget {
           child: Text(text, style: GnType.bodySm.copyWith(color: gn.inkMuted)),
         ),
       ],
+    );
+  }
+}
+
+/// The factors of the last 90 days, whichever period is shown: bars from
+/// zero once a factor has its nights (Studio › F3 B), each factor's
+/// progress before any has (F4 A).
+class _FactorsCard extends StatelessWidget {
+  const _FactorsCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<FactorsCubit>().state;
+    final cubit = context.read<FactorsCubit>();
+    final summary = state.summary;
+    if (state.status == FactorsStatus.failed) return const SizedBox.shrink();
+    if (summary == null) return const GnCard.loading();
+    final score = state.measure == FactorMeasure.score;
+    final gathering = gatheringLine(summary.gatheringTags);
+    return _InsightsCard(
+      title: 'Factors',
+      note: 'last 90 days',
+      children: summary.ready.isEmpty
+          ? [
+              const _Muted(
+                'A factor shows once it has 5 nights with it and 5 '
+                'without, in the last 90 days.',
+              ),
+              Column(
+                children: [
+                  for (final (i, progress) in summary.gathering.indexed)
+                    _FactorProgressRow(progress, first: i == 0),
+                ],
+              ),
+            ]
+          : [
+              const _Muted(
+                'Your nights with each, against your nights without it. '
+                'Not a cause, only what happened.',
+              ),
+              GnSegmented(
+                options: const {
+                  FactorMeasure.score: 'Score',
+                  FactorMeasure.timeAsleep: 'Time asleep',
+                },
+                value: state.measure,
+                onChanged: cubit.showMeasure,
+              ),
+              GnFactorBars(
+                rows: [
+                  for (final r in summary.ready)
+                    GnFactorBar(
+                      name: factorName(r.factor),
+                      nights: nightsLabel(r.nightsWith),
+                      value: score
+                          ? r.scoreDifference.roundToDouble()
+                          : r.minutesAsleepDifference.roundToDouble(),
+                      label: score
+                          ? signed(r.scoreDifference.round())
+                          : _signedMinutes(r.minutesAsleepDifference.round()),
+                      sentence: factorSentence(
+                        r,
+                        healthSource: healthSourceName,
+                      ),
+                      open: state.open == r.factor,
+                    ),
+                ],
+                onTap: (i) => cubit.toggle(summary.ready[i].factor),
+              ),
+              _Muted(
+                score
+                    ? 'Bars: score on those nights, against nights without. '
+                          'Tap one to read it.'
+                    : 'Bars: minutes asleep on those nights, against nights '
+                          'without. Tap one to read it.',
+              ),
+              if (gathering != null) _Muted(gathering),
+            ],
+    );
+  }
+
+  /// "+12 min", "−1 h 5 min".
+  static String _signedMinutes(int minutes) {
+    final length = gnFormatDuration(Duration(minutes: minutes.abs()));
+    return minutes < 0 ? '−$length' : '+$length';
+  }
+}
+
+/// A factor still gathering nights: its icon (a tag, or the heart for the
+/// health store's), name, the side it is short on and a bar.
+class _FactorProgressRow extends StatelessWidget {
+  const _FactorProgressRow(this.progress, {required this.first});
+
+  final FactorProgress progress;
+
+  /// The first row has no line above it.
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) {
+    final gn = context.gn;
+    final row = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: GnIcon(
+            progress.factor is TagFactor ? GnIcons.tag : GnIcons.heart,
+            size: 20,
+            color: gn.accent,
+          ),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 6,
+            children: [
+              Row(
+                spacing: GnSpace.sm,
+                children: [
+                  Expanded(
+                    child: Text(
+                      factorName(progress.factor),
+                      style: GnType.body.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: gn.ink,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    factorProgress(progress),
+                    style: GnType.bodySm.copyWith(color: gn.inkMuted),
+                  ),
+                ],
+              ),
+              GnProgressBar(
+                value: math.min(
+                  1,
+                  progress.missing.nights / InsightsConstants.factorNights,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: first ? null : Border(top: BorderSide(color: gn.line)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        child: row,
+      ),
     );
   }
 }

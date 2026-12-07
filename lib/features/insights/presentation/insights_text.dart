@@ -1,4 +1,7 @@
 import '../../../core/widgets/widgets.dart';
+import '../../night/domain/night_tag.dart';
+import '../../night/presentation/night_tag_text.dart';
+import '../domain/factors.dart';
 import '../domain/period_summary.dart';
 
 /// "1 – 7 Dec", "8 Nov – 7 Dec", "29 Dec 2026 – 4 Jan 2027".
@@ -55,3 +58,70 @@ String spreadChange(int now, int before) {
 String scoreChange(int now, int before, String span) => now == before
     ? 'Same as the $span before'
     : '${signed(now - before)} against the $span before';
+
+/// "Alcohol", "Workout", as a factor's row reads.
+String factorName(Factor factor) => switch (factor) {
+  TagFactor(:final tag) => tagLabel(tag),
+  ActivityFactor.activeDay => 'Active day',
+  ActivityFactor.workout => 'Workout',
+  ActivityFactor.lateWorkout => 'Late workout',
+};
+
+/// "with alcohol", "after a workout": the nights a factor went with.
+String _factorNights(Factor factor) => switch (factor) {
+  TagFactor(tag: NightTag.caffeineLate) => 'with late caffeine',
+  TagFactor(tag: NightTag.alcohol) => 'with alcohol',
+  TagFactor(tag: NightTag.lateMeal) => 'with a late meal',
+  TagFactor(tag: NightTag.exercise) => 'with exercise',
+  TagFactor(tag: NightTag.stress) => 'with stress',
+  TagFactor(tag: NightTag.screenInBed) => 'with a screen in bed',
+  TagFactor(tag: NightTag.nap) => 'after a nap',
+  TagFactor(tag: NightTag.unwell) => 'when you felt unwell',
+  ActivityFactor.activeDay => 'after an active day',
+  ActivityFactor.workout => 'after a workout',
+  ActivityFactor.lateWorkout => 'after a late workout',
+};
+
+/// What happened on a factor's nights, never a cause: "On the 9 nights
+/// with alcohol, your score was 11 lower and you slept 34 min less." An
+/// activity factor first names [healthSource].
+String factorSentence(FactorResult result, {required String healthSource}) {
+  final score = result.scoreDifference.round();
+  final minutes = result.minutesAsleepDifference.round();
+  final scorePart = score == 0
+      ? 'your score was the same'
+      : 'your score was ${score.abs()} ${score < 0 ? 'lower' : 'higher'}';
+  final sleptPart = minutes == 0
+      ? 'you slept as long'
+      : 'you slept ${gnFormatDuration(Duration(minutes: minutes.abs()))} '
+            '${minutes < 0 ? 'less' : 'more'}';
+  return [
+    if (result.factor is ActivityFactor) 'From $healthSource.',
+    'On the ${nightsLabel(result.nightsWith)} '
+        '${_factorNights(result.factor)}, $scorePart and $sleptPart.',
+  ].join(' ');
+}
+
+/// "4 of 5 nights with", "1 of 5 nights without": the side a factor is
+/// still short on.
+String factorProgress(FactorProgress progress) {
+  final (:withIt, :nights) = progress.missing;
+  return '$nights of ${InsightsConstants.factorNights} nights '
+      '${withIt ? 'with' : 'without'}';
+}
+
+/// "Late meal, stress and 3 more tags are still gathering nights.", for
+/// the tags not ready; null for none.
+String? gatheringLine(List<NightTag> tags) {
+  if (tags.isEmpty) return null;
+  final names = [
+    for (final (i, tag) in tags.take(2).indexed)
+      i == 0 ? tagLabel(tag) : tagLabel(tag).toLowerCase(),
+  ];
+  final more = tags.length - names.length;
+  final subject = switch (more) {
+    0 => names.join(' and '),
+    _ => '${names.join(', ')} and $more more ${more == 1 ? 'tag' : 'tags'}',
+  };
+  return '$subject ${tags.length == 1 ? 'is' : 'are'} still gathering nights.';
+}

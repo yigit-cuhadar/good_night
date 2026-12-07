@@ -5,8 +5,9 @@ import 'gn_tappable.dart';
 
 /// A small pill. [GnChip.status] is amber-soft and not tappable, with an
 /// optional [icon] before its label (a source, a workout's heart);
-/// [GnChip.tag] is outlined while off and amber while on; [GnChip.add] is the
-/// outlined one with a plus. A [wide] tag fills its width with the label
+/// [GnChip.tag] is outlined while off and amber while on; [GnChip.picked] is
+/// a tag shown on and not tappable; [GnChip.add] is the outlined one with a
+/// plus. A [wide] tag fills its width with the label
 /// centred, as the alarm's window chips do in a row of equal chips.
 class GnChip extends StatelessWidget {
   const GnChip.status(this.label, {super.key, this.icon})
@@ -14,6 +15,13 @@ class GnChip extends StatelessWidget {
       onTap = null,
       wide = false,
       _kind = _Kind.status;
+
+  const GnChip.picked(this.label, {super.key})
+    : selected = true,
+      onTap = null,
+      wide = false,
+      icon = null,
+      _kind = _Kind.picked;
 
   const GnChip.tag(
     this.label, {
@@ -40,7 +48,7 @@ class GnChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
-    final on = _kind == _Kind.tag && selected;
+    final on = _kind != _Kind.status && selected;
     final (Color? fill, Color foreground, Color? line) = switch (_kind) {
       _Kind.status => (c.accentSoft, c.onAccentSoft, null),
       _ when on => (c.accent, c.onAccent, c.accent),
@@ -83,7 +91,7 @@ class GnChip extends StatelessWidget {
         ),
       ),
     );
-    if (_kind == _Kind.status) return chip;
+    if (_kind == _Kind.status || _kind == _Kind.picked) return chip;
     return GnTappable(
       onTap: onTap,
       selected: _kind == _Kind.tag ? selected : null,
@@ -92,4 +100,4 @@ class GnChip extends StatelessWidget {
   }
 }
 
-enum _Kind { status, tag, add }
+enum _Kind { status, tag, picked, add }

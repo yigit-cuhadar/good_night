@@ -412,6 +412,16 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _tagsMeta = const VerificationMeta('tags');
+  @override
+  late final GeneratedColumn<String> tags = GeneratedColumn<String>(
+    'tags',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
   static const VerificationMeta _reportSeenMeta = const VerificationMeta(
     'reportSeen',
   );
@@ -492,6 +502,7 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     phoneStart,
     sunriseAt,
     sunsetAt,
+    tags,
     reportSeen,
     updatedAt,
     deleted,
@@ -788,6 +799,12 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
         sunsetAt.isAcceptableOrUnknown(data['sunset_at']!, _sunsetAtMeta),
       );
     }
+    if (data.containsKey('tags')) {
+      context.handle(
+        _tagsMeta,
+        tags.isAcceptableOrUnknown(data['tags']!, _tagsMeta),
+      );
+    }
     if (data.containsKey('report_seen')) {
       context.handle(
         _reportSeenMeta,
@@ -967,6 +984,10 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}sunset_at'],
       ),
+      tags: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tags'],
+      )!,
       reportSeen: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}report_seen'],
@@ -1056,6 +1077,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
   final DateTime? sunriseAt;
   final DateTime? sunsetAt;
 
+  /// JSON list of the night's tags' names ([NightTag]).
+  final String tags;
+
   /// Device only: the report replayed its night once.
   final bool reportSeen;
   final DateTime updatedAt;
@@ -1098,6 +1122,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     this.phoneStart,
     this.sunriseAt,
     this.sunsetAt,
+    required this.tags,
     required this.reportSeen,
     required this.updatedAt,
     required this.deleted,
@@ -1190,6 +1215,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     if (!nullToAbsent || sunsetAt != null) {
       map['sunset_at'] = Variable<DateTime>(sunsetAt);
     }
+    map['tags'] = Variable<String>(tags);
     map['report_seen'] = Variable<bool>(reportSeen);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     map['deleted'] = Variable<bool>(deleted);
@@ -1275,6 +1301,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       sunsetAt: sunsetAt == null && nullToAbsent
           ? const Value.absent()
           : Value(sunsetAt),
+      tags: Value(tags),
       reportSeen: Value(reportSeen),
       updatedAt: Value(updatedAt),
       deleted: Value(deleted),
@@ -1328,6 +1355,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       phoneStart: serializer.fromJson<DateTime?>(json['phoneStart']),
       sunriseAt: serializer.fromJson<DateTime?>(json['sunriseAt']),
       sunsetAt: serializer.fromJson<DateTime?>(json['sunsetAt']),
+      tags: serializer.fromJson<String>(json['tags']),
       reportSeen: serializer.fromJson<bool>(json['reportSeen']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deleted: serializer.fromJson<bool>(json['deleted']),
@@ -1376,6 +1404,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       'phoneStart': serializer.toJson<DateTime?>(phoneStart),
       'sunriseAt': serializer.toJson<DateTime?>(sunriseAt),
       'sunsetAt': serializer.toJson<DateTime?>(sunsetAt),
+      'tags': serializer.toJson<String>(tags),
       'reportSeen': serializer.toJson<bool>(reportSeen),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deleted': serializer.toJson<bool>(deleted),
@@ -1420,6 +1449,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     Value<DateTime?> phoneStart = const Value.absent(),
     Value<DateTime?> sunriseAt = const Value.absent(),
     Value<DateTime?> sunsetAt = const Value.absent(),
+    String? tags,
     bool? reportSeen,
     DateTime? updatedAt,
     bool? deleted,
@@ -1465,6 +1495,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     phoneStart: phoneStart.present ? phoneStart.value : this.phoneStart,
     sunriseAt: sunriseAt.present ? sunriseAt.value : this.sunriseAt,
     sunsetAt: sunsetAt.present ? sunsetAt.value : this.sunsetAt,
+    tags: tags ?? this.tags,
     reportSeen: reportSeen ?? this.reportSeen,
     updatedAt: updatedAt ?? this.updatedAt,
     deleted: deleted ?? this.deleted,
@@ -1546,6 +1577,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           : this.phoneStart,
       sunriseAt: data.sunriseAt.present ? data.sunriseAt.value : this.sunriseAt,
       sunsetAt: data.sunsetAt.present ? data.sunsetAt.value : this.sunsetAt,
+      tags: data.tags.present ? data.tags.value : this.tags,
       reportSeen: data.reportSeen.present
           ? data.reportSeen.value
           : this.reportSeen,
@@ -1594,6 +1626,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           ..write('phoneStart: $phoneStart, ')
           ..write('sunriseAt: $sunriseAt, ')
           ..write('sunsetAt: $sunsetAt, ')
+          ..write('tags: $tags, ')
           ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted')
@@ -1640,6 +1673,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     phoneStart,
     sunriseAt,
     sunsetAt,
+    tags,
     reportSeen,
     updatedAt,
     deleted,
@@ -1685,6 +1719,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           other.phoneStart == this.phoneStart &&
           other.sunriseAt == this.sunriseAt &&
           other.sunsetAt == this.sunsetAt &&
+          other.tags == this.tags &&
           other.reportSeen == this.reportSeen &&
           other.updatedAt == this.updatedAt &&
           other.deleted == this.deleted);
@@ -1728,6 +1763,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
   final Value<DateTime?> phoneStart;
   final Value<DateTime?> sunriseAt;
   final Value<DateTime?> sunsetAt;
+  final Value<String> tags;
   final Value<bool> reportSeen;
   final Value<DateTime> updatedAt;
   final Value<bool> deleted;
@@ -1770,6 +1806,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     this.phoneStart = const Value.absent(),
     this.sunriseAt = const Value.absent(),
     this.sunsetAt = const Value.absent(),
+    this.tags = const Value.absent(),
     this.reportSeen = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deleted = const Value.absent(),
@@ -1813,6 +1850,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     this.phoneStart = const Value.absent(),
     this.sunriseAt = const Value.absent(),
     this.sunsetAt = const Value.absent(),
+    this.tags = const Value.absent(),
     this.reportSeen = const Value.absent(),
     required DateTime updatedAt,
     this.deleted = const Value.absent(),
@@ -1871,6 +1909,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Expression<DateTime>? phoneStart,
     Expression<DateTime>? sunriseAt,
     Expression<DateTime>? sunsetAt,
+    Expression<String>? tags,
     Expression<bool>? reportSeen,
     Expression<DateTime>? updatedAt,
     Expression<bool>? deleted,
@@ -1915,6 +1954,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       if (phoneStart != null) 'phone_start': phoneStart,
       if (sunriseAt != null) 'sunrise_at': sunriseAt,
       if (sunsetAt != null) 'sunset_at': sunsetAt,
+      if (tags != null) 'tags': tags,
       if (reportSeen != null) 'report_seen': reportSeen,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deleted != null) 'deleted': deleted,
@@ -1960,6 +2000,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Value<DateTime?>? phoneStart,
     Value<DateTime?>? sunriseAt,
     Value<DateTime?>? sunsetAt,
+    Value<String>? tags,
     Value<bool>? reportSeen,
     Value<DateTime>? updatedAt,
     Value<bool>? deleted,
@@ -2004,6 +2045,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       phoneStart: phoneStart ?? this.phoneStart,
       sunriseAt: sunriseAt ?? this.sunriseAt,
       sunsetAt: sunsetAt ?? this.sunsetAt,
+      tags: tags ?? this.tags,
       reportSeen: reportSeen ?? this.reportSeen,
       updatedAt: updatedAt ?? this.updatedAt,
       deleted: deleted ?? this.deleted,
@@ -2129,6 +2171,9 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     if (sunsetAt.present) {
       map['sunset_at'] = Variable<DateTime>(sunsetAt.value);
     }
+    if (tags.present) {
+      map['tags'] = Variable<String>(tags.value);
+    }
     if (reportSeen.present) {
       map['report_seen'] = Variable<bool>(reportSeen.value);
     }
@@ -2184,6 +2229,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
           ..write('phoneStart: $phoneStart, ')
           ..write('sunriseAt: $sunriseAt, ')
           ..write('sunsetAt: $sunsetAt, ')
+          ..write('tags: $tags, ')
           ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted, ')
@@ -3269,8 +3315,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
   final bool backedUp;
 
   /// Its night was deleted: no night shows it, and it stays, without its
-  /// clip, only until its backup is removed, or, not noted as backed up,
-  /// until a backup run finds the backup off.
+  /// clip, only until its backup is removed.
   final bool nightDeleted;
   const SoundEventRow({
     required this.day,
@@ -3695,6 +3740,7 @@ typedef $$NightsTableCreateCompanionBuilder = NightsCompanion Function({
   Value<DateTime?> phoneStart,
   Value<DateTime?> sunriseAt,
   Value<DateTime?> sunsetAt,
+  Value<String> tags,
   Value<bool> reportSeen,
   required DateTime updatedAt,
   Value<bool> deleted,
@@ -3738,6 +3784,7 @@ typedef $$NightsTableUpdateCompanionBuilder = NightsCompanion Function({
   Value<DateTime?> phoneStart,
   Value<DateTime?> sunriseAt,
   Value<DateTime?> sunsetAt,
+  Value<String> tags,
   Value<bool> reportSeen,
   Value<DateTime> updatedAt,
   Value<bool> deleted,
@@ -3936,6 +3983,11 @@ class $$NightsTableFilterComposer
 
   ColumnFilters<DateTime> get sunsetAt => $composableBuilder(
     column: $table.sunsetAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tags => $composableBuilder(
+    column: $table.tags,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4149,6 +4201,11 @@ class $$NightsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get tags => $composableBuilder(
+    column: $table.tags,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get reportSeen => $composableBuilder(
     column: $table.reportSeen,
     builder: (column) => ColumnOrderings(column),
@@ -4323,6 +4380,9 @@ class $$NightsTableAnnotationComposer
   GeneratedColumn<DateTime> get sunsetAt =>
       $composableBuilder(column: $table.sunsetAt, builder: (column) => column);
 
+  GeneratedColumn<String> get tags =>
+      $composableBuilder(column: $table.tags, builder: (column) => column);
+
   GeneratedColumn<bool> get reportSeen => $composableBuilder(
     column: $table.reportSeen,
     builder: (column) => column,
@@ -4400,6 +4460,7 @@ class $$NightsTableTableManager
                 Value<DateTime?> phoneStart = const Value.absent(),
                 Value<DateTime?> sunriseAt = const Value.absent(),
                 Value<DateTime?> sunsetAt = const Value.absent(),
+                Value<String> tags = const Value.absent(),
                 Value<bool> reportSeen = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
@@ -4442,6 +4503,7 @@ class $$NightsTableTableManager
                 phoneStart: phoneStart,
                 sunriseAt: sunriseAt,
                 sunsetAt: sunsetAt,
+                tags: tags,
                 reportSeen: reportSeen,
                 updatedAt: updatedAt,
                 deleted: deleted,
@@ -4486,6 +4548,7 @@ class $$NightsTableTableManager
                 Value<DateTime?> phoneStart = const Value.absent(),
                 Value<DateTime?> sunriseAt = const Value.absent(),
                 Value<DateTime?> sunsetAt = const Value.absent(),
+                Value<String> tags = const Value.absent(),
                 Value<bool> reportSeen = const Value.absent(),
                 required DateTime updatedAt,
                 Value<bool> deleted = const Value.absent(),
@@ -4528,6 +4591,7 @@ class $$NightsTableTableManager
                 phoneStart: phoneStart,
                 sunriseAt: sunriseAt,
                 sunsetAt: sunsetAt,
+                tags: tags,
                 reportSeen: reportSeen,
                 updatedAt: updatedAt,
                 deleted: deleted,
