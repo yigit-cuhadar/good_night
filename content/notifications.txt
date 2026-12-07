@@ -1,0 +1,7 @@
+GoodNight notification copy. English only in v1.
+{bed} is the target bed time as the app writes times (22:30);
+{goal} is the sleep goal as the app writes durations (8 h, 7 h 30 min).
+
+Bedtime reminder (picked as R4 A in design/canvas/reminders.html)
+Title: Time to wind down
+Body: Bed at {bed} keeps your {goal} goal.
