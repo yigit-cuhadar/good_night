@@ -19,12 +19,12 @@ class SunState extends Equatable {
   MoonPhase moonAt(DateTime instant) => sky.moonAt(instant);
 
   /// Whether the place is looked for already.
-  bool get located => sky.access != null;
+  bool get located => sky.access != null || sky.place != null;
 
   bool get estimated => sky.place?.estimated ?? false;
 
-  /// Location is not allowed, so Settings asks again.
-  bool get asks => located && sky.access != LocationAccess.allowed;
+  /// Location is known not to be allowed, so Settings asks again.
+  bool get asks => sky.access != null && sky.access != LocationAccess.allowed;
 
   @override
   List<Object?> get props => [sky];

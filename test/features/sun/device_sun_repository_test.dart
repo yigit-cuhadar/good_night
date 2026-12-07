@@ -71,6 +71,21 @@ void main() {
       expect((await repository.access()).valueOrNull, LocationAccess.askable);
     });
 
+    test('is forgotten once a request may prompt again (Ask Next Time, '
+        'Ask every time)', () async {
+      await repository.request();
+      when(() => locator.request())
+          .thenAnswer((_) async => LocationAccess.askable);
+      await repository.request();
+      expect((await repository.access()).valueOrNull, LocationAccess.askable);
+    });
+
+    test('an unreadable note is none: the check stands', () async {
+      await repository.request();
+      await db.customStatement('DROP TABLE settings');
+      expect((await repository.access()).valueOrNull, LocationAccess.askable);
+    });
+
     test('not noted, the answer stands', () async {
       await db.customStatement('DROP TABLE settings');
       expect((await repository.keep(lisbon)).isOk, isFalse);

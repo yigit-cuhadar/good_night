@@ -85,6 +85,26 @@ void main() {
       expect(await askable(), isFalse);
     });
 
+    test('a grant in the system settings starts the count again', () async {
+      repository = on(android: true);
+      answer(false);
+      await repository.requestMicrophone();
+      await repository.requestMicrophone();
+      expect(await askable(), isFalse);
+      when(() => capture.microphoneGranted()).thenAnswer((_) async => true);
+      expect((await repository.microphoneGranted()).valueOrNull, isTrue);
+      expect(await askable(), isTrue);
+      expect((await repository.microphoneAsked()).valueOrNull, isTrue);
+    });
+
+    test('a refusal still counts while it is not granted', () async {
+      answer(false);
+      await repository.requestMicrophone();
+      when(() => capture.microphoneGranted()).thenAnswer((_) async => false);
+      await repository.microphoneGranted();
+      expect(await askable(), isFalse);
+    });
+
     test('a note not written leaves the answer', () async {
       await db.customStatement('DROP TABLE settings');
       answer(true);

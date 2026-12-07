@@ -1,5 +1,6 @@
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
+import 'package:forge_sun/sun.dart';
 
 import '../../sun/domain/sun_usecases.dart';
 import 'night.dart';
@@ -72,9 +73,12 @@ abstract class _ManualNightUseCase {
   final SunOfDay _sun;
   final DateTime Function() _now;
 
+  /// The night of [times], with its day's sun: [existing]'s when the wake
+  /// stays on its day, else the place kept now.
   Future<Result<Night>> _build(
     ManualNightTimes times, {
     required bool edited,
+    Night? existing,
   }) async {
     if (checkManualNight(times, _now()) case final invalid?) {
       return Err(invalid.failure);
@@ -98,7 +102,11 @@ abstract class _ManualNightUseCase {
         scoreVersion: SleepConstants.scoreVersion,
         edited: edited,
         updatedAt: _now().toUtc(),
-      ).withSun(await sunOfNight(_sun, day)),
+      ).withSun(
+        existing != null && existing.day == day
+            ? SunDay(sunrise: existing.sunrise, sunset: existing.sunset)
+            : await sunOfNight(_sun, day),
+      ),
     );
   }
 
@@ -150,13 +158,15 @@ class EditManualNight extends _ManualNightUseCase
   Future<Result<Night>> call(ManualNightEdit params) async {
     final existing = await _nights.get(params.day);
     if (existing case Err(:final failure)) return Err(failure);
-    if (existing.valueOrNull!.source != NightSource.manual) {
+    final before = existing.valueOrNull!;
+    if (before.source != NightSource.manual) {
       return Err(NightInvalid.notManual.failure);
     }
-    final built = await _build((
-      bed: params.bed,
-      wake: params.wake,
-    ), edited: true);
+    final built = await _build(
+      (bed: params.bed, wake: params.wake),
+      edited: true,
+      existing: before,
+    );
     if (built case Err(:final failure)) return Err(failure);
     final night = built.valueOrNull!;
     if (night.day == params.day) {

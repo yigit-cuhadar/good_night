@@ -45,15 +45,15 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      (`design/decisions.md`); they are built with features 13 to 15.
      Onboarding's haptic map is picked (H9 B) and is built with
      feature 14 (Open › An agent can do now).
-  6. Feature 22, sun times, is coded on `feat/sun-times-code`, merged
-     with main: the place on opening and resume (an approximate fix
-     while location is allowed, else the time zone), Settings' Sun and
-     sky with its banner, the refused notifications (L3′ A) and
-     microphone banners, Tonight's morning light line and each night's
-     sunrise and sunset (schema v8); the sky takes its place from it.
-     Next: its review and simulator check. The onboarding step waits for
-     feature 14; day length in Insights can follow on feature 11's charts
-     (Open › An agent can do now).
+  6. Feature 22, sun times, is merged and checked on the simulator
+     (2026-12-07): the v7 to v8 migration on existing data, the refused
+     notifications' banner above Alarm (L3′ A), Sun and sky estimated
+     from the time zone with its banner, and Allow location through
+     iOS's prompt to "From your location" with that place's times.
+     Left: its device check (the morning light line, the microphone
+     banner, first light from a real place). The onboarding step waits
+     for feature 14; day length in Insights can follow on feature 11's
+     charts (Open › An agent can do now).
   7. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`). Feature 11's Insights screens are
      merged and checked on the simulator (2026-12-07); left: their device
@@ -61,10 +61,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      (Open › An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-- **Branches**: in the app, no design PR is open; feature 22's
-  `feat/sun-times-code` is merged with main, carries its canvases and
-  picks, moves its schema to v8 and has no PR until its simulator check.
-  The forge packages are pinned at v0.95.0 (`7ddaa96`).
+- **Branches**: in the app, no design or code PR is open. The forge
+  packages are pinned at v0.95.0 (`7ddaa96`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -390,13 +388,10 @@ writing to the health store, older OS versions.
   manual night is lost too. Also, a night whose save failed is not
   recovered if a later tracked night of its wake day was kept and
   deleted before the next launch.
-- Feature 22's review and simulator check: Settings › Sun and sky on
-  the estimate (location refused) and from a location, its banner's
-  Allow location (the prompt, then the app's settings once refused),
-  the notifications and microphone banners once refused, Tonight's
-  morning line
-  before and after sunrise, the first light scene from a real place
-  (Feature notes › Sun times).
+- Feature 22's device check on the owner's iPhone: Tonight's morning
+  light line before and after sunrise (it shows only in the morning),
+  the microphone banner once refused, the first light scene from a real
+  place (Feature notes › Sun times).
 - Feature 22's parts that wait: the onboarding location step (G1-G3,
   L1) is built with feature 14; day length on NightsChart in Insights
   (G7, G8), now that feature 11's charts are merged, from the sunrise
@@ -1057,18 +1052,23 @@ become test fixtures.
   while location stays allowed, else the time zone. The place found is
   kept, and a night saved (tracked, manual or imported from Health)
   takes its day's sunrise and sunset from it; a merged night keeps the
-  phone night's.
+  phone night's, and a manual night edited on its own day keeps its own.
 - Settings › Sun and sky asks again while location is not allowed:
   the system's prompt while it still shows, else the app's page in the
   system settings, or the location settings when location services are
   off. Android's checks never say location is refused for good, and
   iOS's say a restricted one (parental controls, device management) is
-  still to ask: the app notes a request the system answered refused and
-  opens the settings at the next ask. The microphone asks the same way
+  still to ask: the app notes a request the system answered refused, and
+  the next ask still requests first (the user may have set it to ask
+  again: iOS's Ask Next Time, Android's Ask every time; a request that
+  may prompt again clears the note) and opens the settings only when
+  the system still refuses. An access that cannot be read gives the
+  time zone's place and no banner. The microphone asks the same way
   once refused; it counts as refused only after the
   app asked for it, and the system still prompts until the first answer
   on iOS and two refusals in a row on Android, which the app counts
-  itself, as the capture plugin cannot tell.
+  itself, as the capture plugin cannot tell; a grant the system reports,
+  in its settings too, starts the count again.
   A refused microphone's banner sits under Night sounds' label, above
   Save clips.
 - Refused notifications put a banner above Alarm (L3′ A): "Notifications

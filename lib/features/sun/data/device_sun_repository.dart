@@ -8,8 +8,8 @@ import '../domain/sun_repository.dart';
 
 /// forge_sun's [Locator], with the place kept in the `settings` table
 /// under [key]. A request the system refused is noted under [refusedKey]
-/// until location is allowed: Android's checks never say refused, only
-/// its requests do.
+/// until a request or a check says otherwise: Android's checks never say
+/// refused, only its requests do.
 class DeviceSunRepository implements SunRepository {
   const DeviceSunRepository(this._locator, this._db);
 
@@ -25,7 +25,7 @@ class DeviceSunRepository implements SunRepository {
     if (access == LocationAccess.allowed) {
       await _note(() => _delete(refusedKey));
     }
-    if (access == LocationAccess.askable && await _row(refusedKey) != null) {
+    if (access == LocationAccess.askable && await _refusedNoted()) {
       return LocationAccess.refused;
     }
     return access;
@@ -34,11 +34,25 @@ class DeviceSunRepository implements SunRepository {
   @override
   Future<Result<LocationAccess>> request() => guard(() async {
     final access = await _locator.request();
-    if (access == LocationAccess.refused) {
-      await _note(() => _put(refusedKey, '{"refused":true}'));
-    }
+    // A request the system could still show (iOS's Ask Next Time,
+    // Android's Ask every time) clears an earlier refusal.
+    await _note(
+      () => access == LocationAccess.refused
+          ? _put(refusedKey, '{"refused":true}')
+          : _delete(refusedKey),
+    );
     return access;
   });
+
+  /// Whether a refusal is noted; an unreadable note is none.
+  Future<bool> _refusedNoted() async {
+    try {
+      return await _row(refusedKey) != null;
+    } on Object catch (error) {
+      Log.e('sun', 'Location refusal not read: $error');
+      return false;
+    }
+  }
 
   /// The note is a help only: a failed write is logged, the answer kept.
   static Future<void> _note(Future<void> Function() write) async {

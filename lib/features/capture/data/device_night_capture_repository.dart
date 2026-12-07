@@ -58,29 +58,45 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   Future<Result<T>> _guard<T>(Future<T> Function() body) =>
       guard(body, mapper: _mapError);
 
+  /// A grant made in the system settings resets the refusals too, so a
+  /// later revoke is asked for again.
   @override
-  Future<Result<bool>> microphoneGranted() =>
-      _guard(_capture.microphoneGranted);
+  Future<Result<bool>> microphoneGranted() => _guard(() async {
+    final granted = await _capture.microphoneGranted();
+    if (granted) {
+      await _note(() async {
+        if ((await _refusals() ?? 0) > 0) await _putRefusals(0);
+      });
+    }
+    return granted;
+  });
 
   @override
   Future<Result<bool>> requestMicrophone() => _guard(() async {
     final granted = await _capture.requestMicrophone();
-    try {
-      final refusals = granted ? 0 : (await _refusals() ?? 0) + 1;
-      await _db
-          .into(_db.settings)
-          .insertOnConflictUpdate(
-            SettingsCompanion.insert(
-              key: askedKey,
-              value: jsonEncode({'refusals': refusals}),
-            ),
-          );
-    } on Object catch (error) {
-      // Only the banner reads the note; the answer stands without it.
-      Log.e('capture', 'Microphone request not noted: $error');
-    }
+    await _note(
+      () async => _putRefusals(granted ? 0 : (await _refusals() ?? 0) + 1),
+    );
     return granted;
   });
+
+  /// Only the banner reads the note; the answer stands without it.
+  static Future<void> _note(Future<void> Function() write) async {
+    try {
+      await write();
+    } on Object catch (error) {
+      Log.e('capture', 'Microphone answer not noted: $error');
+    }
+  }
+
+  Future<void> _putRefusals(int refusals) => _db
+      .into(_db.settings)
+      .insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: askedKey,
+          value: jsonEncode({'refusals': refusals}),
+        ),
+      );
 
   @override
   Future<Result<bool>> microphoneAsked() =>

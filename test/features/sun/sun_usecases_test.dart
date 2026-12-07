@@ -90,10 +90,12 @@ void main() {
       expect((await locate()).place, _fix);
     });
 
-    test('an unreadable access fails', () async {
+    test('an unreadable access: the time zone, with no access', () async {
       when(() => sun.access())
           .thenAnswer((_) async => const Err(UnknownFailure('x')));
-      expect((await LocateSky(sun)()).isOk, isFalse);
+      expect(await locate(), const Sky(place: lisbon));
+      verifyNever(() => sun.fix());
+      verify(() => sun.keep(lisbon)).called(1);
     });
   });
 
@@ -129,12 +131,26 @@ void main() {
       verifyNever(() => sun.openAppSettings());
     });
 
-    test('refused: the app\'s settings', () async {
+    test('refused: the prompt if the system shows it again (Ask Next '
+        'Time, Ask every time)', () async {
       accessIs(LocationAccess.refused);
-      await AllowLocation(sun)();
-      verify(() => sun.openAppSettings()).called(1);
-      verifyNever(() => sun.request());
+      when(() => sun.request())
+          .thenAnswer((_) async => const Ok(LocationAccess.askable));
+      expect((await AllowLocation(sun)()).isOk, isTrue);
+      verify(() => sun.request()).called(1);
+      verifyNever(() => sun.openAppSettings());
     });
+
+    test(
+      'refused, and the system still refuses: the app\'s settings',
+      () async {
+        accessIs(LocationAccess.refused);
+        when(() => sun.request())
+            .thenAnswer((_) async => const Ok(LocationAccess.refused));
+        await AllowLocation(sun)();
+        verify(() => sun.openAppSettings()).called(1);
+      },
+    );
 
     test('services off: the location settings', () async {
       accessIs(LocationAccess.off);

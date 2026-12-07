@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_sun/sun.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:good_night/core/database/app_database.dart';
@@ -257,6 +258,42 @@ void main() {
       expect(night.edited, isTrue);
       expect((await nights.get(day)).valueOrNull, night);
     });
+
+    test(
+      'keeps its sun on its day, and takes the new day\'s on a move',
+      () async {
+        final sunny = (await nights.get(day)).valueOrNull!.withSun(
+          SunDay(
+            sunrise: DateTime.utc(2026, 12, 4, 7, 39),
+            sunset: DateTime.utc(2026, 12, 4, 17, 14),
+          ),
+        );
+        await nights.save(sunny);
+        final sun = sunAt(lisbon);
+        final editing = EditManualNight(
+          nights,
+          const DefaultSleepTargetsRepository(),
+          sun,
+          now: () => now,
+        );
+
+        final same = (await editing((
+          day: day,
+          bed: DateTime(2026, 12, 4, 0, 30),
+          wake: DateTime(2026, 12, 4, 8),
+        ))).valueOrNull!;
+        expect((same.sunrise, same.sunset), (sunny.sunrise, sunny.sunset));
+        verifyNever(() => sun(any()));
+
+        final moved = (await editing((
+          day: day,
+          bed: DateTime(2026, 12, 2, 23),
+          wake: DateTime(2026, 12, 3, 7),
+        ))).valueOrNull!;
+        final there = (await sun(DateTime.utc(2026, 12, 3))).valueOrNull!;
+        expect((moved.sunrise, moved.sunset), (there.sunrise, there.sunset));
+      },
+    );
 
     test('moves the night to a free day and tombstones the old', () async {
       final result = await edit((

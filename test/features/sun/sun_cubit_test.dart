@@ -97,4 +97,11 @@ void main() {
     expect(state.asks, isFalse);
     expect(state.on(DateTime(2026, 12, 5)), isNull);
   });
+
+  test('a place without an access read shows, but nothing is asked', () {
+    const state = SunState(sky: Sky(place: lisbon));
+    expect(state.located, isTrue);
+    expect(state.estimated, isTrue);
+    expect(state.asks, isFalse);
+  });
 }
