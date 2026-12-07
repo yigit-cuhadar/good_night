@@ -110,11 +110,9 @@ class DeleteNightAndSounds implements UseCase<void, DateTime> {
   }
 }
 
-/// Brings the cloud backup in step with the device's clips while the
-/// user's backup is on: uploads each kept clip not backed up yet, and
-/// removes each deleted clip once its Undo is over. Removes each deleted
-/// night's whenever someone is signed in, the backup on or off; with
-/// nobody signed in they wait. One run at a time; a call during a run
+/// Brings the cloud backup in step with the device's clips: uploads each
+/// kept clip not backed up yet, removes each deleted clip once its Undo is
+/// over, and each deleted night's. With nobody signed in they wait. One run at a time; a call during a run
 /// makes it go round once more. Fails with the first failure, after trying
 /// every clip.
 class BackUpClips implements UseCase<void, NoParams> {
@@ -144,11 +142,7 @@ class BackUpClips implements UseCase<void, NoParams> {
 
   Future<Result<void>> _round() async {
     if (!_backup.signedIn) return const Ok(null);
-    final on = await _backup.enabled();
-    if (on case Err(:final failure)) return Err(failure);
-    final due = on.valueOrNull!
-        ? await _events.backupsDue()
-        : await _events.deletedNightsDue();
+    final due = await _events.backupsDue();
     if (due case Err(:final failure)) return Err(failure);
     Failure? first;
     for (final event in due.valueOrNull!) {

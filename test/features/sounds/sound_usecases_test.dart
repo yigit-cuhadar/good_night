@@ -337,7 +337,6 @@ void main() {
 
     setUp(() {
       when(() => backup.signedIn).thenReturn(true);
-      when(() => backup.enabled()).thenAnswer((_) async => const Ok(true));
       when(() => events.backupsDue())
           .thenAnswer((_) async => Ok([kept, deleted]));
       when(() => events.clipFile(kept))
@@ -357,26 +356,21 @@ void main() {
       ]);
     });
 
-    test('while backup is off, still removes the deleted nights\' '
-        'backup, backed up or not, then forgets them', () async {
+    test('removes a deleted night\'s event not noted as backed up, then '
+        'forgets it', () async {
       final night = sound('e002', clip: null, clipDeleted: true);
-      when(() => backup.enabled()).thenAnswer((_) async => const Ok(false));
-      when(() => events.deletedNightsDue())
-          .thenAnswer((_) async => Ok([night]));
+      when(() => events.backupsDue()).thenAnswer((_) async => Ok([night]));
       expect((await BackUpClips(events, backup)()).isOk, isTrue);
       verifyInOrder([
         () => backup.remove(night),
         () => events.setBackedUp(night, false),
       ]);
-      verifyNever(() => events.backupsDue());
       verifyNever(() => backup.upload(any(), any()));
     });
 
     test('with nobody signed in, the deleted nights wait', () async {
       when(() => backup.signedIn).thenReturn(false);
-      when(() => backup.enabled()).thenAnswer((_) async => const Ok(false));
       expect((await BackUpClips(events, backup)()).isOk, isTrue);
-      verifyNever(() => events.deletedNightsDue());
       verifyNever(() => events.backupsDue());
       verifyNever(() => events.setBackedUp(any(), any()));
       verifyNever(() => backup.remove(any()));
