@@ -22,6 +22,22 @@ Widget tagChips(BuildContext context) => _wrap([
   GnChip.tag('Alcohol', selected: true, onTap: () {}),
 ]);
 
+@widgetbook.UseCase(name: 'Wide tags in a row', type: GnChip)
+Widget wideChips(BuildContext context) => Row(
+  spacing: 6,
+  children: [
+    for (final (label, on) in [
+      ('Off', false),
+      ('10 min', false),
+      ('30 min', true),
+      ('45 min', false),
+    ])
+      Expanded(
+        child: GnChip.tag(label, selected: on, onTap: () {}, wide: true),
+      ),
+  ],
+);
+
 @widgetbook.UseCase(name: 'Add', type: GnChip)
 Widget addChip(BuildContext context) =>
     _wrap([GnChip.add('Add tag', onTap: () {})]);

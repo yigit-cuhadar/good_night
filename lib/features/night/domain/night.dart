@@ -19,6 +19,25 @@ enum ScoreBand {
   };
 }
 
+/// A tracked night's alarm: the set time, its smart window (null for
+/// none), when it first rang (null when it never did) and its snoozes.
+class WakeAlarm extends Equatable {
+  const WakeAlarm({
+    required this.at,
+    this.window,
+    this.rangAt,
+    this.snoozes = 0,
+  });
+
+  final DateTime at;
+  final Duration? window;
+  final DateTime? rangAt;
+  final int snoozes;
+
+  @override
+  List<Object?> get props => [at, window, rangAt, snoozes];
+}
+
 /// A month that holds at least one night.
 typedef NightMonth = ({int year, int month});
 
@@ -46,6 +65,7 @@ class Night extends Equatable {
     this.edited = false,
     this.interrupted = false,
     this.lowSignal = false,
+    this.alarm,
     this.mood,
     this.note,
     this.reportSeen = false,
@@ -86,6 +106,9 @@ class Night extends Equatable {
   final bool interrupted;
   final bool lowSignal;
 
+  /// The alarm set for a tracked night; null without one.
+  final WakeAlarm? alarm;
+
   /// The morning check-in: how the night felt, 1 (awful) to 5 (great), and
   /// a note; null until checked in.
   final int? mood;
@@ -123,7 +146,16 @@ class Night extends Equatable {
   Night withReportSeen() =>
       _copy(mood: mood, note: note, reportSeen: true, updatedAt: updatedAt);
 
+  Night withAlarm(WakeAlarm? alarm) => _copy(
+    alarm: () => alarm,
+    mood: mood,
+    note: note,
+    reportSeen: reportSeen,
+    updatedAt: updatedAt,
+  );
+
   Night _copy({
+    WakeAlarm? Function()? alarm,
     required int? mood,
     required String? note,
     required bool reportSeen,
@@ -149,6 +181,7 @@ class Night extends Equatable {
     edited: edited,
     interrupted: interrupted,
     lowSignal: lowSignal,
+    alarm: alarm == null ? this.alarm : alarm(),
     mood: mood,
     note: note,
     reportSeen: reportSeen,
@@ -177,6 +210,7 @@ class Night extends Equatable {
     edited,
     interrupted,
     lowSignal,
+    alarm,
     mood,
     note,
     reportSeen,

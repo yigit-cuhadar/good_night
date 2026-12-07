@@ -1,6 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
+import 'package:good_night/features/alarm/domain/alarm_entities.dart';
+import 'package:good_night/features/alarm/domain/alarm_plan.dart';
+import 'package:good_night/features/alarm/domain/alarm_repository.dart';
+import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/capture/domain/capture_entities.dart';
 import 'package:good_night/features/capture/domain/night_capture_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
@@ -13,16 +17,27 @@ import 'package:mocktail/mocktail.dart';
 import '../night/night_fixtures.dart';
 import 'night_logs.dart';
 
+import 'package:good_night/features/night/domain/sleep_targets.dart';
+
 class _MockCapture extends Mock implements NightCaptureRepository {}
 
 class _MockNights extends Mock implements NightRepository {}
 
 class _MockTargets extends Mock implements SleepTargetsRepository {}
 
+class _MockAlarm extends Mock implements AlarmRepository {}
+
+class _MockSetAlarm extends Mock implements SetNightAlarm {}
+
+class _MockEndNight extends Mock implements EndNight {}
+
+class _MockRecover extends Mock implements RecordRecoveredNights {}
+
 void main() {
   late _MockCapture capture;
   late _MockNights nights;
   late _MockTargets targets;
+  late _MockAlarm alarm;
   final now = DateTime.utc(2026, 12, 6, 7, 30);
   final day = DateTime.utc(2026, 12, 6);
   const path = '/nights/night-20261205-230000.jsonl';
@@ -31,12 +46,17 @@ void main() {
   setUpAll(() {
     registerFallbackValue(manualNight(DateTime.utc(2026)));
     registerFallbackValue(DateTime.utc(2026));
+    registerFallbackValue(const AlarmPlan(wake: 0));
   });
 
   setUp(() {
     capture = _MockCapture();
     nights = _MockNights();
     targets = _MockTargets();
+    alarm = _MockAlarm();
+    when(() => alarm.status())
+        .thenAnswer((_) async => const Ok(AlarmInfo.none));
+    when(() => alarm.cancel()).thenAnswer((_) async => const Ok(null));
     when(() => targets.get())
         .thenAnswer((_) async => const Ok(defaultSleepTargets));
     when(() => nights.save(any())).thenAnswer((_) async => const Ok(null));
@@ -49,18 +69,29 @@ void main() {
   );
 
   group('StartNight', () {
-    test('starts once the microphone is granted', () async {
+    late _MockSetAlarm setAlarm;
+    const plan = AlarmPlan(wake: 7 * 60, window: Duration(minutes: 30));
+
+    setUp(() {
+      setAlarm = _MockSetAlarm();
+      when(() => setAlarm(any())).thenAnswer((_) async => const Ok(true));
       when(() => capture.requestMicrophone())
           .thenAnswer((_) async => const Ok(true));
       when(() => capture.start()).thenAnswer((_) async => const Ok(null));
-      expect((await StartNight(capture)()).isOk, isTrue);
-      verify(() => capture.start()).called(1);
+    });
+
+    StartNight startNight() => StartNight(capture, setAlarm, alarm);
+
+    test('sets the alarm, then starts capture', () async {
+      expect((await startNight()(plan)).valueOrNull, isTrue);
+      verifyInOrder([() => setAlarm(plan), () => capture.start()]);
+      verifyNever(() => alarm.cancel());
     });
 
     test('a refused microphone does not start', () async {
       when(() => capture.requestMicrophone())
           .thenAnswer((_) async => const Ok(false));
-      final failure = (await StartNight(capture)()).failureOrNull;
+      final failure = (await startNight()(plan)).failureOrNull;
       expect(
         failure,
         isA<CaptureFailure>().having(
@@ -69,7 +100,36 @@ void main() {
           CaptureFailureReason.microphoneDenied,
         ),
       );
+      verifyNever(() => setAlarm(any()));
       verifyNever(() => capture.start());
+    });
+
+    test('says when the locked phone shows no notification', () async {
+      when(() => setAlarm(any())).thenAnswer((_) async => const Ok(false));
+      expect((await startNight()(plan)).valueOrNull, isFalse);
+      verify(() => capture.start()).called(1);
+    });
+
+    test('an alarm that cannot be set does not start', () async {
+      const refused = AlarmFailure(AlarmFailureReason.unsupported);
+      when(() => setAlarm(any())).thenAnswer((_) async => const Err(refused));
+      expect((await startNight()(plan)).failureOrNull, refused);
+      verifyNever(() => capture.start());
+    });
+
+    test('a capture that fails takes the alarm back', () async {
+      when(() => capture.start())
+          .thenAnswer((_) async => const Err(UnknownFailure('audio')));
+      expect((await startNight()(plan)).failureOrNull, isA<UnknownFailure>());
+      verify(() => alarm.cancel()).called(1);
+    });
+
+    test('with the alarm off, a failed capture cancels nothing more', () async {
+      when(() => capture.start())
+          .thenAnswer((_) async => const Err(UnknownFailure('audio')));
+      await startNight()(plan.copyWith(on: false));
+      verify(() => setAlarm(plan.copyWith(on: false))).called(1);
+      verifyNever(() => alarm.cancel());
     });
   });
 
@@ -85,8 +145,20 @@ void main() {
     expect((await GetNightStart(capture)()).valueOrNull, isNull);
   });
 
+  test('MuteNightSounds mutes and unmutes capture', () async {
+    when(() => capture.setSoundsMuted(any()))
+        .thenAnswer((_) async => const Ok(null));
+    expect((await MuteNightSounds(capture)(true)).isOk, isTrue);
+    await MuteNightSounds(capture)(false);
+    verifyInOrder([
+      () => capture.setSoundsMuted(true),
+      () => capture.setSoundsMuted(false),
+    ]);
+  });
+
   group('EndNight', () {
-    EndNight endNight() => EndNight(capture, nights, targets, now: () => now);
+    EndNight endNight() =>
+        EndNight(capture, nights, targets, alarm, now: () => now);
 
     test('stops, analyses and keeps the night on a free day', () async {
       when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
@@ -101,6 +173,55 @@ void main() {
       expect(ended.night.updatedAt, now);
       verifyInOrder([() => capture.stop(), () => capture.readLog(path)]);
       verify(() => nights.save(ended.night)).called(1);
+    });
+
+    test('keeps what the alarm did and cancels it first', () async {
+      final at = DateTime(2026, 12, 6, 7);
+      when(() => alarm.status()).thenAnswer(
+        (_) async => Ok(
+          AlarmInfo(
+            phase: AlarmPhase.alerting,
+            at: at,
+            window: const Duration(minutes: 20),
+            rangAt: DateTime(2026, 12, 6, 6, 48),
+            snoozes: 1,
+          ),
+        ),
+      );
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      final night = (await endNight()()).valueOrNull!.night;
+      expect(
+        night.alarm,
+        WakeAlarm(
+          at: at.toUtc(),
+          window: const Duration(minutes: 20),
+          rangAt: DateTime(2026, 12, 6, 6, 48).toUtc(),
+          snoozes: 1,
+        ),
+      );
+      verifyInOrder([
+        () => alarm.status(),
+        () => alarm.cancel(),
+        () => capture.session(),
+        () => capture.stop(),
+      ]);
+    });
+
+    test('a night without an alarm keeps none', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      expect((await endNight()()).valueOrNull!.night.alarm, isNull);
+      verify(() => alarm.cancel()).called(1);
+    });
+
+    test('an unreadable alarm is still cancelled', () async {
+      when(() => alarm.status())
+          .thenAnswer((_) async => const Err(UnknownFailure('x')));
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      expect((await endNight()()).valueOrNull!.night.alarm, isNull);
+      verify(() => alarm.cancel()).called(1);
     });
 
     test('replaces a manual night of the same day', () async {
@@ -173,11 +294,22 @@ void main() {
       expect((await endNight()()).valueOrNull!.night.scored, isFalse);
     });
 
-    test('no session log is NotFoundFailure and stops nothing', () async {
+    test(
+      'no session log is NotFoundFailure and stops only the alarm',
+      () async {
+        when(() => capture.session())
+            .thenAnswer((_) async => const Ok(CaptureSession(running: false)));
+        expect((await endNight()()).failureOrNull, isA<NotFoundFailure>());
+        verifyNever(() => capture.stop());
+        verify(() => alarm.cancel()).called(1);
+      },
+    );
+
+    test('an unreadable session still silences the alarm', () async {
       when(() => capture.session())
-          .thenAnswer((_) async => const Ok(CaptureSession(running: false)));
-      expect((await endNight()()).failureOrNull, isA<NotFoundFailure>());
-      verifyNever(() => capture.stop());
+          .thenAnswer((_) async => const Err(UnknownFailure('x')));
+      expect((await endNight()()).failureOrNull, isA<UnknownFailure>());
+      verify(() => alarm.cancel()).called(1);
     });
 
     test('a failed stop is the failure', () async {
@@ -188,10 +320,86 @@ void main() {
     });
   });
 
-  test('DiscardNight stops and deletes the log', () async {
+  test('DiscardNight cancels the alarm, stops and deletes the log', () async {
     when(() => capture.deleteLog(path)).thenAnswer((_) async => const Ok(null));
-    expect((await DiscardNight(capture)()).isOk, isTrue);
-    verifyInOrder([() => capture.stop(), () => capture.deleteLog(path)]);
+    expect((await DiscardNight(capture, alarm)()).isOk, isTrue);
+    verifyInOrder([
+      () => alarm.cancel(),
+      () => capture.stop(),
+      () => capture.deleteLog(path),
+    ]);
+  });
+
+  group('SmartWake', () {
+    // The log starts at 23:00 UTC; 06:50 is its 940th epoch.
+    final at = DateTime.utc(2026, 12, 6, 7);
+    final inWindow = DateTime.utc(2026, 12, 6, 6, 50);
+    const window = Duration(minutes: 30);
+
+    void alarmIs(AlarmPhase phase, {Duration? window = window}) =>
+        when(() => alarm.status()).thenAnswer(
+          (_) async => Ok(AlarmInfo(phase: phase, at: at, window: window)),
+        );
+
+    void logIs(NightLog log) =>
+        when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
+
+    SmartWake smartWake(DateTime now) =>
+        SmartWake(capture, alarm, now: () => now);
+
+    setUp(() {
+      alarmIs(AlarmPhase.scheduled);
+      when(() => alarm.ringNow()).thenAnswer((_) async => const Ok(null));
+    });
+
+    test('rings now in the window on restless minutes', () async {
+      logIs(nightLog(epochs: 940, end: null, restlessFrom: 930));
+      expect((await smartWake(inWindow)()).valueOrNull, isTrue);
+      verify(() => alarm.ringNow()).called(1);
+    });
+
+    test('stays silent in deep, still minutes', () async {
+      logIs(nightLog(epochs: 940, end: null));
+      expect((await smartWake(inWindow)()).valueOrNull, isFalse);
+      verifyNever(() => alarm.ringNow());
+    });
+
+    test('a low-signal night still wakes on its moves', () async {
+      logIs(nightLog(epochs: 940, end: null, still: true, restlessFrom: 930));
+      expect((await smartWake(inWindow)()).valueOrNull, isTrue);
+    });
+
+    for (final (name, now) in [
+      ('before the window', DateTime.utc(2026, 12, 6, 6, 29)),
+      ('at the set time', at),
+    ]) {
+      test('$name it leaves the set time to the alarm', () async {
+        logIs(nightLog(epochs: 940, end: null, restlessFrom: 0));
+        expect((await smartWake(now)()).valueOrNull, isFalse);
+        verifyNever(() => capture.readLog(any()));
+        verifyNever(() => alarm.ringNow());
+      });
+    }
+
+    test('window Off has no smart wake', () async {
+      alarmIs(AlarmPhase.scheduled, window: null);
+      expect((await smartWake(inWindow)()).valueOrNull, isFalse);
+      verifyNever(() => capture.readLog(any()));
+    });
+
+    test('an alarm ringing already is left alone', () async {
+      alarmIs(AlarmPhase.alerting);
+      expect((await smartWake(inWindow)()).valueOrNull, isFalse);
+      verifyNever(() => alarm.ringNow());
+    });
+
+    test('a ring now that fails is the failure', () async {
+      logIs(nightLog(epochs: 940, end: null, restlessFrom: 930));
+      when(() => alarm.ringNow()).thenAnswer(
+        (_) async => const Err(AlarmFailure(AlarmFailureReason.failed)),
+      );
+      expect((await smartWake(inWindow)()).failureOrNull, isA<AlarmFailure>());
+    });
   });
 
   group('RecordRecoveredNights', () {
@@ -297,6 +505,142 @@ void main() {
       dayHolds(null);
       expect(await record(), hasLength(1));
       verify(() => capture.readLog(path)).called(1);
+    });
+  });
+
+  group('CheckInAfterAlarm', () {
+    late _MockEndNight endNight;
+    late _MockRecover recover;
+    // Local, as the alarm reports it: its day is the same in every zone.
+    final at = DateTime(2026, 12, 6, 7);
+    final stopped = AlarmInfo(
+      phase: AlarmPhase.stopped,
+      at: at,
+      rangAt: at,
+      snoozes: 1,
+    );
+    final wake = WakeAlarm(at: at.toUtc(), rangAt: at.toUtc(), snoozes: 1);
+
+    Night phoneNight(DateTime day, {int? mood, WakeAlarm? alarm}) {
+      final manual = manualNight(day);
+      final night = Night(
+        day: day,
+        start: manual.start,
+        startOffset: Duration.zero,
+        end: manual.end,
+        endOffset: Duration.zero,
+        source: NightSource.phone,
+        minutesAsleep: manual.minutesAsleep,
+        score: manual.score,
+        scoreVersion: manual.scoreVersion,
+        updatedAt: manual.updatedAt,
+      ).withAlarm(alarm);
+      return mood == null
+          ? night
+          : night.withCheckIn(mood: mood, note: null, updatedAt: now);
+    }
+
+    setUp(() {
+      endNight = _MockEndNight();
+      recover = _MockRecover();
+      when(() => alarm.status()).thenAnswer((_) async => Ok(stopped));
+    });
+
+    CheckInAfterAlarm checkIn() =>
+        CheckInAfterAlarm(alarm, capture, nights, endNight, recover);
+
+    test(
+      'is null and touches nothing when the alarm was not stopped',
+      () async {
+        when(() => alarm.status()).thenAnswer(
+          (_) async => Ok(AlarmInfo(phase: AlarmPhase.alerting, at: at)),
+        );
+
+        expect((await checkIn()()).valueOrNull, isNull);
+        verifyNever(() => capture.session());
+        verifyNever(() => alarm.cancel());
+        verifyNever(() => endNight());
+        verifyNever(() => recover());
+      },
+    );
+
+    test('ends a running night and gives its day to check in on', () async {
+      final night = phoneNight(day, alarm: wake);
+      when(() => endNight())
+          .thenAnswer((_) async => Ok(EndedNight(night, saved: true)));
+      dayHolds(night);
+
+      expect((await checkIn()()).valueOrNull, day);
+      verify(() => endNight()).called(1);
+      verifyNever(() => recover());
+    });
+
+    test('is null when the ended night is checked in already', () async {
+      final night = phoneNight(day, mood: 4);
+      when(() => endNight())
+          .thenAnswer((_) async => Ok(EndedNight(night, saved: false)));
+      dayHolds(night);
+
+      expect((await checkIn()()).valueOrNull, isNull);
+    });
+
+    test(
+      'keeps the night a killed app left open with what its alarm did',
+      () async {
+        when(() => capture.session())
+            .thenAnswer((_) async => const Ok(CaptureSession(running: false)));
+        final recovered = phoneNight(day);
+        when(() => recover()).thenAnswer(
+          (_) async => Ok([
+            EndedNight(phoneNight(DateTime.utc(2026, 12, 4)), saved: true),
+            EndedNight(recovered, saved: true),
+          ]),
+        );
+        dayHolds(recovered);
+
+        expect((await checkIn()()).valueOrNull, day);
+        verify(() => alarm.cancel()).called(1);
+        verify(() => nights.save(recovered.withAlarm(wake))).called(1);
+      },
+    );
+
+    test('falls back to the night of the alarm\'s day', () async {
+      when(() => capture.session())
+          .thenAnswer((_) async => const Ok(CaptureSession(running: false)));
+      when(() => recover()).thenAnswer((_) async => const Ok([]));
+      final kept = phoneNight(day, alarm: wake);
+      dayHolds(kept);
+
+      expect((await checkIn()()).valueOrNull, day);
+      verify(() => nights.get(day)).called(2);
+      verifyNever(() => nights.save(any()));
+    });
+
+    test('is null when no night holds the alarm\'s day', () async {
+      when(() => capture.session())
+          .thenAnswer((_) async => const Ok(CaptureSession(running: false)));
+      when(() => recover()).thenAnswer((_) async => const Ok([]));
+      dayHolds(null);
+
+      expect((await checkIn()()).valueOrNull, isNull);
+      verify(() => alarm.cancel()).called(1);
+    });
+
+    test('keeps the alarm stopped when recovery fails', () async {
+      when(() => capture.session())
+          .thenAnswer((_) async => const Ok(CaptureSession(running: false)));
+      when(() => recover())
+          .thenAnswer((_) async => const Err(UnknownFailure('disk')));
+
+      expect(await checkIn()(), isA<Err<DateTime?>>());
+      verifyNever(() => alarm.cancel());
+    });
+
+    test('fails when the night cannot be ended', () async {
+      when(() => endNight())
+          .thenAnswer((_) async => const Err(UnknownFailure('stop')));
+
+      expect(await checkIn()(), isA<Err<DateTime?>>());
     });
   });
 

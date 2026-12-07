@@ -7,6 +7,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_ui/forge_ui.dart' show KeyboardDismissal;
 
 import '../core/design/design.dart';
+import '../features/tracked_night/tracked_night_module.dart';
 import 'router.dart';
 
 class App extends StatefulWidget {
@@ -17,7 +18,10 @@ class App extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
-  late final _router = buildRouter(sl<AuthCubit>());
+  late final _router = buildRouter(
+    sl<AuthCubit>(),
+    checkIn: sl<LaunchCheckIn>().day,
+  );
 
   @override
   void dispose() {

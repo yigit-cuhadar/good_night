@@ -1,0 +1,53 @@
+import 'package:forge_core/forge_core.dart';
+
+/// Night capture ends itself this long after Start
+/// (`forge_night_capture`), so a ring due later never sounds: no such
+/// alarm is set and no such snooze offered (the owner's call, 2026-12-07).
+const longestNight = Duration(hours: 14);
+
+/// Whether a ring at [at] comes before the night started at [start] ends
+/// itself.
+bool ringsInNight(DateTime at, DateTime start) =>
+    !at.isAfter(start.add(longestNight));
+
+/// [wake] in minutes after local midnight, or when it would ring after the
+/// night started at [start] ends itself, the latest wake on a [step]-minute
+/// clock that still rings.
+int wakeInReach(int wake, DateTime start, int step) {
+  if (ringsInNight(AlarmPlan(wake: wake).at(start), start)) return wake;
+  final latest = start.add(longestNight);
+  final minutes = latest.hour * 60 + latest.minute;
+  return minutes - minutes % step;
+}
+
+/// Tonight's alarm as Night setup holds it: the latest wake on the local
+/// clock, the smart window before it, and whether it is on at all. Off
+/// keeps the time.
+class AlarmPlan extends Equatable {
+  const AlarmPlan({required this.wake, this.on = true, this.window});
+
+  /// Minutes after local midnight.
+  final int wake;
+  final bool on;
+
+  /// Null is no smart wake: it rings at the set time.
+  final Duration? window;
+
+  /// The first [wake] on the local clock after [now].
+  DateTime at(DateTime now) {
+    final today = DateTime(now.year, now.month, now.day, wake ~/ 60, wake % 60);
+    return today.isAfter(now)
+        ? today
+        : DateTime(now.year, now.month, now.day + 1, wake ~/ 60, wake % 60);
+  }
+
+  AlarmPlan copyWith({int? wake, bool? on, Duration? Function()? window}) =>
+      AlarmPlan(
+        wake: wake ?? this.wake,
+        on: on ?? this.on,
+        window: window == null ? this.window : window(),
+      );
+
+  @override
+  List<Object?> get props => [wake, on, window];
+}

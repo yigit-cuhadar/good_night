@@ -7,6 +7,9 @@ import 'scene_phase.dart';
 /// Length of the loop the moving bits divide into.
 const sceneLoop = Duration(seconds: 60);
 
+/// The dawn sun's disc, also the mood slider's knob.
+const sceneSun = Color(0xFFFFD9A6);
+
 class _Sky {
   const _Sky(this.colors, this.stops, this.hills);
 
@@ -75,11 +78,11 @@ class SceneBackdropPainter extends CustomPainter {
       case ScenePhase.dawn:
         _glowDisc(
           canvas,
-          Offset(w * .72, h * .72),
+          Offset(w * .72, h * .64),
           70,
           26,
           const Color(0xFFFFE9B8),
-          core: const Color(0xFFFFD9A6),
+          core: sceneSun,
         );
       case ScenePhase.day:
         _cloud(canvas, 70, 54, 1);
@@ -112,6 +115,30 @@ void _glowDisc(
       ).createShader(Rect.fromCircle(center: c, radius: glow)),
   );
   canvas.drawCircle(c, r, Paint()..color = core ?? color);
+}
+
+/// Sleep mode's moon: a crescent, so it never reads as the sun, with a
+/// faint halo that barely lights the sky.
+void _crescent(Canvas canvas, Offset c) {
+  const r = 22.0;
+  const color = Color(0xFFFFE9B8);
+  canvas.drawCircle(
+    c,
+    44,
+    Paint()
+      ..shader = RadialGradient(
+        colors: [color.withValues(alpha: .16), color.withValues(alpha: 0)],
+      ).createShader(Rect.fromCircle(center: c, radius: 44)),
+  );
+  canvas
+    ..saveLayer(Rect.fromCircle(center: c, radius: r + 1), Paint())
+    ..drawCircle(c, r, Paint()..color = color)
+    ..drawCircle(
+      c + const Offset(-r * .5, -r * .32),
+      r * .86,
+      Paint()..blendMode = BlendMode.clear,
+    )
+    ..restore();
 }
 
 void _cloud(Canvas canvas, double x, double y, double scale) {
@@ -205,18 +232,18 @@ class SceneRisePainter extends CustomPainter {
       null,
       Paint()..color = Color.fromRGBO(0, 0, 0, 1 - .6 * set),
     );
-    _glowDisc(canvas, moon, 60, 24, const Color(0xFFFFE9B8));
+    _crescent(canvas, moon);
     canvas.restore();
     // The sun comes up in the last two thirds.
     final up = Curves.easeOut.transform(((t - .33) / .67).clamp(0, 1));
     if (up > 0) {
       _glowDisc(
         canvas,
-        Offset(w * .72, h * .72 + h * .3 * (1 - up)),
+        Offset(w * .72, h * .64 + h * .38 * (1 - up)),
         70,
         26,
         const Color(0xFFFFE9B8),
-        core: const Color(0xFFFFD9A6),
+        core: sceneSun,
       );
     }
     final hills = [for (var i = 0; i < 3; i++) mix(night.hills, dawn.hills, i)];

@@ -5,7 +5,7 @@ import 'package:forge_core/forge_core.dart';
 
 import '../../night/domain/night.dart';
 import '../../night/domain/night_usecases.dart';
-import '../../night/domain/sleep_targets_repository.dart';
+import '../../night/domain/sleep_targets.dart';
 
 enum ManualNightStatus { loading, editing, saving, saved, deleted }
 

@@ -164,6 +164,40 @@ void main() {
     });
   });
 
+  testWidgets('a wide tag fills its width and reports taps', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      _app(
+        Row(
+          children: [
+            Expanded(
+              child: GnChip.tag(
+                '30 min',
+                selected: true,
+                onTap: () => taps++,
+                wide: true,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.text('30 min'));
+    expect(taps, 1);
+    expect(
+      tester.getSize(find.byType(GnChip)).width,
+      tester.getSize(find.byType(Row).first).width,
+    );
+  });
+
+  testWidgets('a sheet without an action shows no button', (tester) async {
+    await tester.pumpWidget(
+      _app(const GnBottomSheet(title: 'Snooze', child: Text('choices'))),
+    );
+    expect(find.text('choices'), findsOneWidget);
+    expect(find.byType(GnButton), findsNothing);
+  });
+
   group('GnTopBar', () {
     testWidgets('leading and action report taps', (tester) async {
       var back = 0;

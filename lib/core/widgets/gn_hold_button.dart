@@ -8,18 +8,21 @@ import '../design/design.dart';
 /// early runs it back. Full, it reads "Good morning" and calls
 /// [onComplete]. A tap alone does nothing. [progress] belongs to the
 /// caller, who may drive more from it (the scene) and sets its duration.
+/// [bright] lifts the pill at rest for the ringing alarm's dawn.
 class GnHoldButton extends StatefulWidget {
   const GnHoldButton({
     super.key,
     required this.progress,
     required this.onComplete,
     this.label = 'Hold to end night',
+    this.bright = false,
   });
 
   /// About two seconds long.
   final AnimationController progress;
   final VoidCallback onComplete;
   final String label;
+  final bool bright;
 
   @override
   State<GnHoldButton> createState() => _GnHoldButtonState();
@@ -77,6 +80,7 @@ class _GnHoldButtonState extends State<GnHoldButton> {
             final value = widget.progress.value;
             final held = value > 0;
             final fill = c.accent.withValues(alpha: .45);
+            final rest = widget.bright ? _lit : _dim;
             final label = widget.progress.isCompleted
                 ? 'Good morning'
                 : held
@@ -89,17 +93,21 @@ class _GnHoldButtonState extends State<GnHoldButton> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(
-                  color: held ? c.accent : c.inkMuted.withValues(alpha: .18),
+                  color: held
+                      ? c.accent
+                      : c.inkMuted.withValues(alpha: widget.bright ? .35 : .18),
                 ),
                 gradient: LinearGradient(
-                  colors: [fill, fill, _dim, _dim],
+                  colors: [fill, fill, rest, rest],
                   stops: [0, value, value, 1],
                 ),
               ),
               child: Text(
                 label,
                 style: GnType.button.copyWith(
-                  color: held ? c.ink : c.inkMuted.withValues(alpha: .55),
+                  color: held || widget.bright
+                      ? c.ink
+                      : c.inkMuted.withValues(alpha: .55),
                 ),
               ),
             );
@@ -110,4 +118,5 @@ class _GnHoldButtonState extends State<GnHoldButton> {
   }
 
   static const _dim = Color(0x0AFFFFFF);
+  static const _lit = Color(0x0FFFFFFF);
 }

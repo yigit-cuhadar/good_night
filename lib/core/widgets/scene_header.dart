@@ -12,7 +12,8 @@ import 'gn_tappable.dart';
 /// the scene are white.
 class SceneHeader extends StatelessWidget {
   /// Tonight: the day as an eyebrow, a large greeting, the settings button
-  /// (or Skip, on Morning check-in), Puff centred at the bottom.
+  /// (or Skip, on Morning check-in), Puff centred at the bottom; Morning
+  /// check-in's Puff is [Puff.lively].
   const SceneHeader.home({
     super.key,
     required this.phase,
@@ -23,6 +24,7 @@ class SceneHeader extends StatelessWidget {
     this.onSkip,
     this.height = 392,
     this.puffSize = 150,
+    this.livelyPuff = false,
   }) : assert((onSettings == null) != (onSkip == null), 'Settings or Skip.'),
        onBack = null,
        ring = null,
@@ -42,7 +44,8 @@ class SceneHeader extends StatelessWidget {
   }) : eyebrow = null,
        onSettings = null,
        progress = null,
-       onSkip = null;
+       onSkip = null,
+       livelyPuff = false;
 
   /// A step of a flow: back, the progress bar and Skip, Puff centred.
   const SceneHeader.step({
@@ -57,12 +60,14 @@ class SceneHeader extends StatelessWidget {
   }) : title = '',
        eyebrow = null,
        onSettings = null,
-       ring = null;
+       ring = null,
+       livelyPuff = false;
 
   final ScenePhase phase;
   final PuffState puff;
   final double height;
   final double puffSize;
+  final bool livelyPuff;
   final String title;
   final String? eyebrow;
   final VoidCallback? onSettings;
@@ -148,7 +153,7 @@ class SceneHeader extends StatelessWidget {
         ),
       );
     }
-    final mascot = Puff(state: puff, size: puffSize);
+    final mascot = Puff(state: puff, size: puffSize, lively: livelyPuff);
     return SizedBox(
       height: height,
       child: Stack(

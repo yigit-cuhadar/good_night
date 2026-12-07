@@ -9,10 +9,13 @@ import 'data/battery_charging_repository.dart';
 import 'domain/charging_repository.dart';
 import 'domain/tracked_night_usecases.dart';
 
-/// Registers the tracked night over capture and the night store, which
-/// register first. On iOS, once at registration, keeps the nights whose
-/// logs have no stored night ([RecordRecoveredNights]; `bootstrap` has the
-/// binding ready for path_provider).
+/// Registers the tracked night over capture, the night store and the
+/// alarm, which register first. On iOS, once at registration, finds the
+/// night to check in on after an alarm stopped from its notification
+/// ([CheckInAfterAlarm], which the router waits for through
+/// [LaunchCheckIn]), and otherwise keeps the nights whose logs have no
+/// stored night ([RecordRecoveredNights]). `bootstrap` has the binding
+/// ready for path_provider.
 class TrackedNightModule implements FeatureModule {
   const TrackedNightModule();
 
@@ -22,17 +25,32 @@ class TrackedNightModule implements FeatureModule {
       ..registerLazySingleton<ChargingRepository>(
         () => BatteryChargingRepository(Battery()),
       )
-      ..registerFactory(() => StartNight(sl()))
+      ..registerFactory(() => StartNight(sl(), sl(), sl()))
       ..registerFactory(() => GetNightStart(sl()))
-      ..registerFactory(() => EndNight(sl(), sl(), sl()))
-      ..registerFactory(() => DiscardNight(sl()))
+      ..registerFactory(() => MuteNightSounds(sl()))
+      ..registerFactory(() => EndNight(sl(), sl(), sl(), sl()))
+      ..registerFactory(() => DiscardNight(sl(), sl()))
+      ..registerFactory(() => SmartWake(sl(), sl()))
       ..registerFactory(() => RecordRecoveredNights(sl(), sl(), sl()))
+      ..registerFactory(() => CheckInAfterAlarm(sl(), sl(), sl(), sl(), sl()))
       ..registerFactory(() => CheckInNight(sl()))
       ..registerFactory(() => MarkReportSeen(sl()))
       ..registerFactory(() => WatchNightsSince(sl()))
       ..registerFactory(() => WatchCharging(sl()));
     // Capture is iOS only until feature 18.
-    if (Platform.isIOS) unawaited(_recover(sl()));
+    sl.registerSingleton(
+      LaunchCheckIn(Platform.isIOS ? _launch(sl(), sl()) : Future.value()),
+    );
+  }
+
+  static Future<DateTime?> _launch(
+    CheckInAfterAlarm checkIn,
+    RecordRecoveredNights record,
+  ) async {
+    final day = (await checkIn()).valueOrNull;
+    // It recovered the nights itself when it found one.
+    if (day == null) unawaited(_recover(record));
+    return day;
   }
 
   static Future<void> _recover(RecordRecoveredNights record) async {
@@ -41,4 +59,11 @@ class TrackedNightModule implements FeatureModule {
       Log.d('tracked night', 'Recovered the night of ${ended.night.day}');
     }
   }
+}
+
+/// The day of the night to check in on before anything else at launch;
+/// null for none.
+class LaunchCheckIn {
+  const LaunchCheckIn(this.day);
+  final Future<DateTime?> day;
 }

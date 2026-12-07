@@ -3,7 +3,7 @@ import 'package:forge_sleep/forge_sleep.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/night_scene.dart';
 import '../../night/domain/night.dart';
-import '../../night/domain/sleep_targets_repository.dart';
+import '../../night/domain/sleep_targets.dart';
 
 /// The night Tonight speaks of as last night at [now]: today's once it
 /// has ended, or yesterday's until an hour before the wake target.

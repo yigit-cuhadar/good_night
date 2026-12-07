@@ -41,6 +41,14 @@ class Nights extends Table {
   IntColumn get mood => integer().nullable()();
   TextColumn get note => text().nullable()();
 
+  /// The alarm of a tracked night: its set time, smart window in minutes
+  /// (null for none), when it rang and how often it was snoozed. All null
+  /// without an alarm.
+  DateTimeColumn get alarmAt => dateTime().nullable()();
+  IntColumn get alarmWindow => integer().nullable()();
+  DateTimeColumn get alarmRangAt => dateTime().nullable()();
+  IntColumn get alarmSnoozes => integer().nullable()();
+
   /// Device only: the report replayed its night once.
   BoolColumn get reportSeen => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime()();

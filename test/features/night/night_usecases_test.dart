@@ -8,9 +8,10 @@ import 'package:good_night/features/night/data/default_sleep_targets_repository.
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
-import 'package:good_night/features/night/domain/sleep_targets_repository.dart';
 
 import 'night_fixtures.dart';
+
+import 'package:good_night/features/night/domain/sleep_targets.dart';
 
 /// The DST tests need a zone that moves its clocks on the EU dates, such
 /// as `TZ=Europe/Berlin flutter test`, which CI sets. Elsewhere they are
