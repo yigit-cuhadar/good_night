@@ -51,9 +51,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      Feature notes › Onboarding). Feature 14's slice 1 (the stored
      targets) is merged; its shell (state, steps as stubs, the router's
      gate) is checked on the simulator and in PR #33; the steps are built
-     next, one file each. Slice 5, the questions and consent, is built on
-     `feat/onboarding-questions` and waits for its simulator check (Open ›
-     An agent can do now).
+     next, one file each. Slice 5, the questions and consent, is checked on
+     the simulator (Open › An agent can do now).
   6. Feature 22, sun times, is merged and checked on the simulator
      (2026-12-07): the v7 to v8 migration on existing data, the refused
      notifications' banner above Alarm (L3′ A), Sun and sky estimated
@@ -71,9 +70,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
 - **Branches**: in the app, no design PR is open; feature 14's shell
-  is PR #33 (`feat/onboarding-shell`), checked on the simulator; its
-  slice 5 is `feat/onboarding-questions`, pushed without a PR until its
-  simulator check. The forge packages are pinned at v0.96.0 (`7d45b32`).
+  is PR #33 (`feat/onboarding-shell`), checked on the simulator. The
+  forge packages are pinned at v0.96.0 (`7d45b32`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -328,28 +326,16 @@ writing to the health store, older OS versions.
   (Decisions): a question for the owner with the release.
 - Feature 14's slice 5, the questions and consent (What brings you
   here, What affects your sleep, Sex, Age, Your sleep data, Your sleep
-  so far without Health, Watch), is built and unit-tested on
-  `feat/onboarding-questions`; it brings `SaveSleepTargets` as
-  `feat/sleep-settings` has it. Left: its simulator check against
-  `goodnight-dev`: each step against the studio (the factors' chips are
-  the base `GnChip.tag`, smaller than the studio draws them); Continue
-  off on Sex and Watch until a pick; Age's wheel at 31 and Prefer not to
-  say; the consent's story, the ask sliding up, the lock closing on
-  Agree and the flow moving to Health, and offline the button busy
-  until the write lands; `users/{uid}` then holding `healthConsent` and
-  `settings.analyticsConsent`, and after Watch a `profile` the rules
-  accept (no sex or `birthYear` when not said); the bed wheel pulled
-  back past 03:00 or before 20:00 and the wake wheel past 12:00 or
-  before 04:00, the goal line across midnight and held at 4 h and 12 h;
-  Settings' targets (Tonight's bed) after Continue; a relaunch midway
-  resuming on the step with the picks. Not built: the from-Health card
-  and its no-history banner (with the Health step), a retry of a
-  profile write that failed (logged; the answers stay on the device),
-  the privacy policy link (inert until its address, Waits on the
-  owner). Also to check: on Android, Watch offers "A watch or band" and
-  names Health Connect (the coordinator's call until the Android design
-  pass). Next slices: Settings saves the goal and
-  the wake time. Built in slice 1: the stored targets,
+  so far without Health, Watch), is checked on the simulator
+  (2026-12-07, a clean install against `goodnight-dev`); it brought
+  `SaveSleepTargets` as `feat/sleep-settings` has it. Left: the Watch
+  step's Android wording ("A watch or band", Health Connect) on the
+  emulator, and the profile written after Watch seen in the dev
+  project's `users/{uid}`. Not built: the from-Health card and its
+  no-history banner (with the Health step), a retry of a profile write
+  that failed (logged; the answers stay on the device), and the privacy
+  policy link (inert until its address, Waits on the owner). Next
+  slices: Settings saves the goal and the wake time. Built in slice 1: the stored targets,
   their watch moving the target bed and the reminder at once, the
   computed bed in scores (D2a B) and the evening counted from the wake
   (Feature notes › Design system, › Sleep analysis and › Alarm).
@@ -1391,7 +1377,8 @@ manifest.
   Health found a watch), without holding the flow, as offline the write
   waits for the network; the consent write does hold it.
 - Chips and choices tick through `OnboardingMoments`; the wheels tick
-  through `GnWheelColumn` itself, the app's one wheel path.
+  through `GnWheelColumn`'s own `SelectionTick` on the app's haptics,
+  so the Haptics switch covers both.
 - Answers set the targets and the default source, and are kept in
   `settings` and the user's `profile`. The sleep goal is the time between
   the usual bed and wake times, so it is not asked. Settings opens with
