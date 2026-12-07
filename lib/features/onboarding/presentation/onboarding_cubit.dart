@@ -1,23 +1,36 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
+import 'package:forge_sun/sun.dart';
 
+import '../../night/domain/night_usecases.dart';
+import '../../profile/domain/profile_usecases.dart';
 import '../domain/onboarding.dart';
 import '../domain/onboarding_usecases.dart';
+import '../../sun/domain/sun_usecases.dart';
 
 class OnboardingState extends Equatable {
   const OnboardingState({
     this.step,
     this.answers = const OnboardingAnswers(),
     this.notificationsAllowed = false,
+    this.locationAllowed = false,
     this.completing = false,
     this.failure,
+    this.agreeing = false,
+    this.agreeFailure,
   });
 
   /// Null while loading.
   final OnboardingStep? step;
   final OnboardingAnswers answers;
   final bool notificationsAllowed;
+
+  /// Read when the flow loads; the step's own answer does not drop it.
+  final bool locationAllowed;
 
   /// Ending the steps for the paywall; the router then moves on.
   final bool completing;
@@ -26,9 +39,16 @@ class OnboardingState extends Equatable {
   /// clears it.
   final Failure? failure;
 
+  /// Recording the consent; the flow moves on once it is.
+  final bool agreeing;
+
+  /// The consent was not recorded; the step stays.
+  final Failure? agreeFailure;
+
   List<OnboardingStep> get steps => onboardingSteps(
     watchFound: answers.watchFound,
     notificationsAllowed: notificationsAllowed,
+    locationAllowed: locationAllowed,
   );
 
   /// The bar's fill: the paywall after the last step counts as one more.
@@ -43,14 +63,20 @@ class OnboardingState extends Equatable {
     OnboardingStep? step,
     OnboardingAnswers? answers,
     bool? notificationsAllowed,
+    bool? locationAllowed,
     bool? completing,
     Failure? Function()? failure,
+    bool? agreeing,
+    Failure? Function()? agreeFailure,
   }) => OnboardingState(
     step: step ?? this.step,
     answers: answers ?? this.answers,
     notificationsAllowed: notificationsAllowed ?? this.notificationsAllowed,
+    locationAllowed: locationAllowed ?? this.locationAllowed,
     completing: completing ?? this.completing,
     failure: failure != null ? failure() : this.failure,
+    agreeing: agreeing ?? this.agreeing,
+    agreeFailure: agreeFailure != null ? agreeFailure() : this.agreeFailure,
   );
 
   @override
@@ -58,25 +84,42 @@ class OnboardingState extends Equatable {
     step,
     answers,
     notificationsAllowed,
+    locationAllowed,
     completing,
     failure,
+    agreeing,
+    agreeFailure,
   ];
 }
 
 /// Walks the flow's steps ([onboardingSteps]) from what is known, keeping
-/// the step reached and the answers so the flow resumes there.
+/// the step reached and the answers so the flow resumes there. Past the
+/// consent only by agreeing ([agree]); leaving Your sleep so far saves the
+/// targets, and once the questions are answered the profile is saved.
 class OnboardingCubit extends Cubit<OnboardingState> {
   OnboardingCubit(
     this._get,
     this._saveStep,
     this._reachPaywall,
     this._notificationAccess,
-  ) : super(const OnboardingState());
+    this._locationAccess,
+    this._currentUser,
+    this._recordConsent,
+    this._saveTargets,
+    this._saveProfile, {
+    this._now = DateTime.now,
+  }) : super(const OnboardingState());
 
   final GetOnboarding _get;
   final SaveOnboardingStep _saveStep;
   final ReachOnboardingPaywall _reachPaywall;
   final GetNotificationAccess _notificationAccess;
+  final GetLocationAccess _locationAccess;
+  final GetCurrentUser _currentUser;
+  final RecordConsent _recordConsent;
+  final SaveSleepTargets _saveTargets;
+  final SaveProfile _saveProfile;
+  final DateTime Function() _now;
 
   /// Resumes on the saved step, or on the next one shown when it is left
   /// out now. Unreadable, the flow starts at Welcome.
@@ -92,16 +135,58 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final loaded = state.copyWith(
       answers: saved.answers,
       notificationsAllowed: await _allowed(),
+      // Unknown is not allowed: the step then shows.
+      locationAllowed:
+          (await _locationAccess()).valueOrNull == LocationAccess.allowed,
     );
     emit(loaded.copyWith(step: _from(loaded.steps, saved.progress.step)));
   }
 
   /// The next step, with [answers] when the step gave some; after the last
-  /// one, the paywall.
+  /// one, the paywall. Not past the consent, which only [agree] passes.
   Future<void> next({OnboardingAnswers? answers}) async {
+    if (state.step == OnboardingStep.consent) return;
+    await _advance(answers);
+  }
+
+  /// The age wheel's [age] kept as the birth year, or null for "Prefer not
+  /// to say"; then the next step.
+  Future<void> answerAge(int? age) => next(
+    answers: state.answers.copyWith(
+      birthYear: () => age == null ? null : birthYearFor(age, _now().year),
+    ),
+  );
+
+  /// The age the wheel shows: the one answered, or where it starts.
+  int get shownAge => ageFor(state.answers.birthYear, _now().year);
+
+  /// "Agree and continue": records the health data and analytics consent,
+  /// then moves on; not recorded, the step stays with [agreeFailure].
+  Future<void> agree() async {
+    if (state.step != OnboardingStep.consent || state.agreeing) return;
+    emit(state.copyWith(agreeing: true, agreeFailure: () => null));
+    final uid = _currentUser()?.id;
+    final recorded = uid == null
+        ? const Err<void>(AuthFailure('Nobody is signed in'))
+        : await _recordConsent(uid);
+    if (recorded case Err(:final failure)) {
+      emit(state.copyWith(agreeing: false, agreeFailure: () => failure));
+      return;
+    }
+    emit(state.copyWith(agreeing: false));
+    await _advance(null);
+  }
+
+  Future<void> _advance(OnboardingAnswers? answers) async {
     final step = state.step;
     if (step == null || state.completing) return;
     var moved = state.copyWith(answers: answers);
+    if (step == OnboardingStep.sleepSoFar) {
+      moved = moved.copyWith(answers: await _keepTargets(moved.answers));
+    }
+    if (step == OnboardingStep.sleepSoFar || step == OnboardingStep.watch) {
+      _keepProfile(moved.answers);
+    }
     // Tonight's alarm asks for notifications.
     if (step == OnboardingStep.smartWake) {
       moved = moved.copyWith(notificationsAllowed: await _allowed());
@@ -144,6 +229,36 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       answers: state.answers,
     ));
     emit(state.copyWith(completing: false, failure: () => ended.failureOrNull));
+  }
+
+  /// Saves the targets the usual bed and wake give, the wheels' start
+  /// when not picked; not saved, the defaults stay and the flow goes on.
+  Future<OnboardingAnswers> _keepTargets(OnboardingAnswers answers) async {
+    final bed = offeredBed(answers.bedMinute ?? defaultBed);
+    final wake = offeredWake(answers.wakeMinute ?? defaultWake);
+    final saved = await _saveTargets(
+      targetsFrom(bedMinute: bed, wakeMinute: wake),
+    );
+    if (saved case Err(:final failure)) {
+      Log.e('onboarding', 'targets not kept: ${failure.message}');
+    }
+    return answers.copyWith(bedMinute: bed, wakeMinute: wake);
+  }
+
+  /// Saves the profile once the questions have made it, without holding
+  /// the flow: offline, the write waits for the network. Not saved, the
+  /// answers stay on the device.
+  void _keepProfile(OnboardingAnswers answers) {
+    final profile = answers.profile;
+    final uid = _currentUser()?.id;
+    if (profile == null || uid == null) return;
+    unawaited(
+      _saveProfile((uid: uid, profile: profile)).then((saved) {
+        if (saved case Err(:final failure)) {
+          Log.e('onboarding', 'profile not kept: ${failure.message}');
+        }
+      }),
+    );
   }
 
   /// Unknown is not allowed: the nudge then shows.
