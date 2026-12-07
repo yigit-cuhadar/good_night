@@ -7,7 +7,9 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_ui/forge_ui.dart' show KeyboardDismissal;
 
 import '../core/design/design.dart';
+import '../features/onboarding/presentation/onboarding_gate.dart';
 import '../features/sun/presentation/sun_cubit.dart';
+import '../features/tracked_night/domain/tracked_night_usecases.dart';
 import '../features/tracked_night/tracked_night_module.dart';
 import 'router.dart';
 
@@ -22,6 +24,8 @@ class _AppState extends State<App> {
   late final _router = buildRouter(
     sl<AuthCubit>(),
     checkIn: sl<LaunchCheckIn>().day,
+    nightRunning: sl<GetNightStart>()().then((r) => r.valueOrNull != null),
+    onboarding: sl<OnboardingGate>(),
   );
 
   /// The sun's place, looked for as the app opens and each time it

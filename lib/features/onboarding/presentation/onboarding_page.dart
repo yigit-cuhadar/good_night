@@ -1,0 +1,211 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:forge_core/forge_core.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/design/design.dart';
+import '../../../core/mascot/puff.dart';
+import '../../../core/scene/chapter_backdrop.dart';
+import '../../../core/scene/panorama.dart';
+import '../../../core/scene/star_field.dart';
+import '../../../core/widgets/gn_tappable.dart';
+import '../../../core/widgets/widgets.dart';
+import '../domain/onboarding.dart';
+import '../domain/onboarding_moments.dart';
+import 'onboarding_cubit.dart';
+import 'steps/age_step.dart';
+import 'steps/bedtime_nudge_step.dart';
+import 'steps/building_plan_step.dart';
+import 'steps/consent_step.dart';
+import 'steps/factors_step.dart';
+import 'steps/first_mix_step.dart';
+import 'steps/health_step.dart';
+import 'steps/listening_step.dart';
+import 'steps/location_step.dart';
+import 'steps/plan_summary_step.dart';
+import 'steps/reasons_step.dart';
+import 'steps/sex_step.dart';
+import 'steps/sign_in_step.dart';
+import 'steps/sleep_so_far_step.dart';
+import 'steps/smart_wake_step.dart';
+import 'steps/tour_morning_step.dart';
+import 'steps/tour_night_step.dart';
+import 'steps/watch_step.dart';
+import 'steps/welcome_step.dart';
+
+/// The onboarding flow: one step at a time in its chapter's world, with
+/// back and the progress bar, resumed on the step it stopped at. Steps
+/// play their moments through the [OnboardingMoments] above them.
+class OnboardingPage extends StatelessWidget {
+  const OnboardingPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => RepositoryProvider<OnboardingMoments>(
+    create: (_) => sl(),
+    child: BlocProvider(
+      create: (_) => sl<OnboardingCubit>()..load(),
+      child: BlocConsumer<OnboardingCubit, OnboardingState>(
+        listenWhen: (before, now) =>
+            now.failure != null && before.failure != now.failure,
+        // Signed in already: the retry needs no new sign-in.
+        listener: (context, _) => showGnSnackbar(
+          context,
+          'Could not finish signing in.',
+          actionLabel: 'Try again',
+          onAction: context.read<OnboardingCubit>().signedIn,
+          error: true,
+        ),
+        builder: (context, state) {
+          final step = state.step;
+          if (step == null) return const Scaffold();
+          return PopScope(
+            // At Welcome, back leaves the app as from any first page.
+            canPop: !state.canGoBack,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) context.read<OnboardingCubit>().back();
+            },
+            child: Scaffold(
+              body: step == OnboardingStep.welcome
+                  ? const _Welcome()
+                  : _Chapter(state: state, step: step),
+            ),
+          );
+        },
+      ),
+    ),
+  );
+}
+
+/// Welcome on the dusk end of the panorama, under the night sky.
+class _Welcome extends StatelessWidget {
+  const _Welcome();
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      const StarField(),
+      // The panorama fills the lower part of the screen (Studio ›
+      // Onboarding · Welcome: 460 of 844).
+      FractionallySizedBox(
+        alignment: Alignment.bottomCenter,
+        heightFactor: 460 / 844,
+        child: Panorama(position: panoramaPosition(1)),
+      ),
+      const SafeArea(child: WelcomeStep()),
+    ],
+  );
+}
+
+/// How a step stands in its chapter, as the studio draws it: its number
+/// there (for [panoramaPosition]), the panorama's height at the top and
+/// Puff's size walking on it.
+typedef _Look = ({int at, double header, double puff});
+
+/// A step in its chapter's world ([ChapterBackdrop]): on the panorama at
+/// dusk and dawn, under the stars in the night chapter, with back and the
+/// progress bar on top.
+class _Chapter extends StatelessWidget {
+  const _Chapter({required this.state, required this.step});
+
+  final OnboardingState state;
+  final OnboardingStep step;
+
+  /// Null in the night chapter, which has no panorama.
+  static _Look? _look(OnboardingStep step) => switch (step) {
+    OnboardingStep.reasons => (at: 2, header: 260, puff: 104),
+    OnboardingStep.factors => (at: 3, header: 230, puff: 96),
+    OnboardingStep.sex => (at: 4, header: 250, puff: 100),
+    OnboardingStep.age => (at: 5, header: 230, puff: 96),
+    OnboardingStep.consent => (at: 6, header: 150, puff: 72),
+    OnboardingStep.health => (at: 7, header: 150, puff: 72),
+    OnboardingStep.sleepSoFar => (at: 8, header: 170, puff: 80),
+    OnboardingStep.watch => (at: 9, header: 260, puff: 104),
+    OnboardingStep.planSummary => (at: 17, header: 250, puff: 104),
+    OnboardingStep.signIn => (at: 18, header: 420, puff: 140),
+    _ => null,
+  };
+
+  /// Where the hidden panorama waits in the night chapter: it jumps to the
+  /// dawn steps' place while out of sight.
+  static const _night = (at: 9, header: 260.0, puff: 104.0);
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    final look = _look(step);
+    final scene = look ?? _night;
+    final bar = top + 6 + GnHitArea.size;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: look?.header ?? bar + GnSpace.md),
+      duration: Panorama.glide,
+      curve: Curves.easeInOut,
+      builder: (context, content, _) => Stack(
+        fit: StackFit.expand,
+        children: [
+          ChapterBackdrop(
+            night: look == null,
+            position: panoramaPosition(scene.at),
+            header: scene.header,
+            puff: look == null ? null : PuffState.idle,
+            puffSize: scene.puff,
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: content,
+            bottom: 0,
+            child: SafeArea(
+              top: false,
+              child: AnimatedSwitcher(
+                duration: GnMotion.blend,
+                child: KeyedSubtree(key: ValueKey(step), child: _view(step)),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 14,
+            right: 14,
+            top: top + 6,
+            child: Row(
+              children: [
+                GnIconButton(
+                  icon: GnIcons.back,
+                  semanticLabel: 'Back',
+                  onPressed: context.read<OnboardingCubit>().back,
+                  onScene: true,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: GnProgressBar(value: state.progress, onScene: true),
+                ),
+                const SizedBox(width: 12 + GnHitArea.size),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Widget _view(OnboardingStep step) => switch (step) {
+    OnboardingStep.welcome => const WelcomeStep(),
+    OnboardingStep.reasons => const ReasonsStep(),
+    OnboardingStep.factors => const FactorsStep(),
+    OnboardingStep.sex => const SexStep(),
+    OnboardingStep.age => const AgeStep(),
+    OnboardingStep.consent => const ConsentStep(),
+    OnboardingStep.health => const HealthStep(),
+    OnboardingStep.sleepSoFar => const SleepSoFarStep(),
+    OnboardingStep.watch => const WatchStep(),
+    OnboardingStep.tourNight => const TourNightStep(),
+    OnboardingStep.listening => const ListeningStep(),
+    OnboardingStep.smartWake => const SmartWakeStep(),
+    OnboardingStep.tourMorning => const TourMorningStep(),
+    OnboardingStep.firstMix => const FirstMixStep(),
+    OnboardingStep.bedtimeNudge => const BedtimeNudgeStep(),
+    OnboardingStep.location => const LocationStep(),
+    OnboardingStep.buildingPlan => const BuildingPlanStep(),
+    OnboardingStep.planSummary => const PlanSummaryStep(),
+    OnboardingStep.signIn => const SignInStep(),
+  };
+}

@@ -1,17 +1,145 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_auth/forge_auth.dart';
 import 'package:good_night/app/router.dart';
+import 'package:good_night/features/onboarding/domain/onboarding.dart';
 
 void main() {
-  group('launchLocation', () {
-    test('opens Morning check-in for the night to check in on', () async {
+  const user = Authenticated(AuthUser(id: 'guest', isAnonymous: true));
+  const steps = OnboardingStage.steps;
+  const paywall = OnboardingStage.paywall;
+  const done = OnboardingStage.done;
+  final day = DateTime.utc(2026, 12, 6);
+  const checkInDay = '/check-in/2026-12-06';
+  const report = '/report/2026-12-06';
+
+  String? at(
+    String location, {
+    AuthState auth = user,
+    OnboardingStage? stage = steps,
+    DateTime? checkIn,
+    bool running = false,
+  }) => gateRedirect(
+    location,
+    auth: auth,
+    onboarding: stage,
+    checkIn: checkIn,
+    nightRunning: running,
+  );
+
+  group('before the gate knows', () {
+    test('auth unknown: the splash, wherever the app opens', () {
+      expect(at(Routes.splash, auth: const AuthUnknown()), isNull);
+      expect(at(Routes.home, auth: const AuthUnknown()), Routes.splash);
+    });
+
+    test('no user: Could not start', () {
       expect(
-        await launchLocation(Future.value(DateTime.utc(2026, 12, 6))),
-        '/check-in/2026-12-06',
+        at(Routes.splash, auth: const Unauthenticated()),
+        Routes.startFailed,
       );
     });
 
-    test('opens home when there is none', () async {
-      expect(await launchLocation(Future.value()), Routes.home);
+    test('before the first onboarding value: the splash, wherever the app '
+        'opens', () {
+      expect(at(Routes.splash, stage: null), isNull);
+      expect(at(Routes.startFailed, stage: null), Routes.splash);
+      expect(at(Routes.home, stage: null), Routes.splash);
+      expect(at(Routes.onboarding, stage: null), Routes.splash);
+      expect(at(Routes.sleep, stage: null, running: true), Routes.splash);
+      expect(at(checkInDay, stage: null), Routes.splash);
+    });
+  });
+
+  group('not onboarded', () {
+    test('a new install starts onboarding', () {
+      expect(at(Routes.splash), Routes.onboarding);
+    });
+
+    test('an install with nights but no onboarding kept starts it too '
+        '(D1 B)', () {
+      // Its database has no onboarding row: in its steps, like a new one.
+      expect(at(Routes.splash), Routes.onboarding);
+      expect(at(Routes.home), Routes.onboarding);
+      expect(at(Routes.journal), Routes.onboarding);
+    });
+
+    test('the launch check-in comes first', () {
+      expect(at(Routes.splash, checkIn: day), checkInDay);
+      expect(at(checkInDay), isNull);
+      expect(at(report), isNull);
+      // Leaving them goes home, which is onboarding until it is done.
+      expect(at(Routes.home), Routes.onboarding);
+    });
+
+    test('its pages stay open, sign-in included; others lead back', () {
+      expect(at(Routes.onboarding), isNull);
+      expect(at(Routes.onboardingLink), isNull);
+      expect(at(Routes.settings), Routes.onboarding);
+      expect(at(Routes.paywall), Routes.onboarding);
+      expect(at(Routes.sleep), Routes.onboarding);
+    });
+
+    test('a user change stays in it', () {
+      expect(userChangedLocation(onboarding: steps), isNull);
+      expect(userChangedLocation(onboarding: null), isNull);
+      const other = Authenticated(AuthUser(id: 'account'));
+      expect(at(Routes.onboarding, auth: other), isNull);
+      expect(at(Routes.onboardingLink, auth: other), isNull);
+    });
+  });
+
+  group('at the paywall', () {
+    test('signed in, the paywall follows and a relaunch returns to it', () {
+      expect(at(Routes.onboarding, stage: paywall), Routes.paywall);
+      expect(at(Routes.onboardingLink, stage: paywall), Routes.paywall);
+      expect(at(Routes.splash, stage: paywall), Routes.paywall);
+      expect(at(Routes.paywall, stage: paywall), isNull);
+      expect(at(Routes.home, stage: paywall), Routes.paywall);
+      expect(userChangedLocation(onboarding: paywall), isNull);
+    });
+
+    test('a launch check-in still comes first', () {
+      expect(at(Routes.splash, stage: paywall, checkIn: day), checkInDay);
+      expect(at(report, stage: paywall), isNull);
+    });
+  });
+
+  group('onboarded', () {
+    test('home at launch; onboarding and the paywall lead home', () {
+      expect(at(Routes.splash, stage: done), Routes.home);
+      expect(at(Routes.paywall, stage: done), Routes.home);
+      expect(at(Routes.onboarding, stage: done), Routes.home);
+      expect(at(Routes.home, stage: done), isNull);
+      expect(at(Routes.settings, stage: done), isNull);
+      expect(at(Routes.sleep, stage: done), isNull);
+      expect(userChangedLocation(onboarding: done), Routes.home);
+    });
+
+    test('a launch check-in still comes first', () {
+      expect(at(Routes.splash, stage: done, checkIn: day), checkInDay);
+    });
+
+    test('a night running at launch opens home as before', () {
+      expect(at(Routes.splash, stage: done, running: true), Routes.home);
+    });
+  });
+
+  group('a night running at launch', () {
+    test('before onboarding is done, Sleep mode opens and stays', () {
+      expect(at(Routes.splash, running: true), Routes.sleep);
+      expect(at(Routes.sleep, running: true), isNull);
+      expect(at(Routes.splash, stage: paywall, running: true), Routes.sleep);
+      expect(at(Routes.sleep, stage: paywall, running: true), isNull);
+    });
+
+    test('its end opens the report; leaving goes back to the stage', () {
+      expect(at(report, running: true), isNull);
+      expect(at(Routes.home, running: true), Routes.onboarding);
+      expect(at(Routes.home, stage: paywall, running: true), Routes.paywall);
+    });
+
+    test('a check-in still comes first', () {
+      expect(at(Routes.splash, running: true, checkIn: day), checkInDay);
     });
   });
 }

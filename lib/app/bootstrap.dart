@@ -17,6 +17,7 @@ import '../features/feedback/feedback_module.dart';
 import '../features/health/health_module.dart';
 import '../features/insights/insights_module.dart';
 import '../features/night/night_module.dart';
+import '../features/onboarding/onboarding_module.dart';
 import '../features/profile/profile_module.dart';
 import '../features/reminder/presentation/bedtime_reminder_follower.dart';
 import '../features/reminder/reminder_module.dart';
@@ -57,6 +58,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     AppSunModule(),
     AlarmModule(),
     ReminderModule(),
+    OnboardingModule(),
     SoundsModule(),
     TrackedNightModule(),
     // Sleep, its stages and the night's vitals from Apple Health or

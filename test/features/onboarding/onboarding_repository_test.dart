@@ -1,0 +1,118 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:good_night/core/database/app_database.dart';
+import 'package:good_night/features/onboarding/data/drift_onboarding_repository.dart';
+import 'package:good_night/features/onboarding/domain/onboarding.dart';
+import 'package:good_night/features/profile/domain/profile.dart';
+
+void main() {
+  late AppDatabase db;
+  late DriftOnboardingRepository repository;
+
+  const answers = OnboardingAnswers(
+    reasons: {SleepReason.fallingAsleep, SleepReason.snoring},
+    factors: {SleepFactor.stress, SleepFactor.pet},
+    sex: Sex.female,
+    birthYear: 1990,
+    bedMinute: 23 * 60,
+    wakeMinute: 7 * 60,
+    wearable: true,
+    watchFound: true,
+  );
+
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+    repository = DriftOnboardingRepository(db);
+  });
+
+  tearDown(() => db.close());
+
+  Future<void> write(String value) => db
+      .into(db.settings)
+      .insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: DriftOnboardingRepository.key,
+          value: value,
+        ),
+      );
+
+  test('nothing kept, as on an install from before onboarding: Welcome, '
+      'in its steps', () async {
+    expect((await repository.get()).valueOrNull, const Onboarding());
+  });
+
+  test('keeps the step, the stage and every answer', () async {
+    const at = Onboarding(
+      progress: OnboardingProgress(step: OnboardingStep.tourNight),
+      answers: answers,
+    );
+    expect((await repository.save(at)).isOk, isTrue);
+    expect((await repository.get()).valueOrNull, at);
+
+    const paywall = Onboarding(
+      progress: OnboardingProgress(
+        step: OnboardingStep.signIn,
+        stage: OnboardingStage.paywall,
+      ),
+    );
+    await repository.save(paywall);
+    expect((await repository.get()).valueOrNull, paywall);
+  });
+
+  test('answers not given stay unanswered', () async {
+    const at = Onboarding(
+      progress: OnboardingProgress(step: OnboardingStep.sex),
+      answers: OnboardingAnswers(reasons: {SleepReason.wakingRested}),
+    );
+    await repository.save(at);
+    expect((await repository.get()).valueOrNull, at);
+  });
+
+  test('names no longer known read as not there', () async {
+    await write(
+      '{"step":"gone","stage":"gone","answers":{"reasons":["gone",'
+      '"snoring"],"factors":[],"sex":"gone","birthYear":null,'
+      '"bedMinute":null,"wakeMinute":null,"wearable":null,'
+      '"watchFound":false}}',
+    );
+    expect(
+      (await repository.get()).valueOrNull,
+      const Onboarding(
+        answers: OnboardingAnswers(reasons: {SleepReason.snoring}),
+      ),
+    );
+  });
+
+  test('unreadable fails to read', () async {
+    await write('{');
+    expect((await repository.get()).isOk, isFalse);
+  });
+
+  test(
+    'watch gives what is kept, each change, and unreadable as fresh',
+    () async {
+      const done = Onboarding(
+        progress: OnboardingProgress(stage: OnboardingStage.done),
+      );
+      final seen = <Onboarding>[];
+      final subscription = repository.watch().listen(seen.add);
+      await pumpEventQueue();
+      await repository.save(done);
+      await pumpEventQueue();
+      await write('{');
+      await pumpEventQueue();
+      await subscription.cancel();
+      expect(seen, [const Onboarding(), done, const Onboarding()]);
+    },
+  );
+
+  test('leaves the other settings alone', () async {
+    await db
+        .into(db.settings)
+        .insert(SettingsCompanion.insert(key: 'reminder', value: '{}'));
+    await repository.save(const Onboarding());
+    final rows = await db.select(db.settings).get();
+    expect(rows.map((r) => r.key), unorderedEquals(['reminder', 'onboarding']));
+    expect(rows.firstWhere((r) => r.key == 'reminder').value, '{}');
+  });
+}
