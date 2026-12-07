@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_health/domain.dart';
 
+import '../../alarm/domain/alarm_usecases.dart';
 import '../../night/domain/night.dart';
 import '../../night/domain/night_repository.dart';
-import '../../night/domain/sleep_targets_repository.dart';
 import 'health_import_state.dart';
 import 'wearable_night.dart';
 
@@ -105,7 +105,7 @@ class ImportHealthNights implements UseCase<int, NoParams> {
   final GetSleepVitals _vitals;
   final HealthImportStateRepository _state;
   final NightRepository _nights;
-  final SleepTargetsRepository _targets;
+  final GetScoringTargets _targets;
   final DateTime Function() _now;
   final _finished = StreamController<void>.broadcast(sync: true);
   Future<Result<int>>? _running;
@@ -138,7 +138,7 @@ class ImportHealthNights implements UseCase<int, NoParams> {
     final state = await _state.get();
     if (state case Err(:final failure)) return Err(failure);
     if (!state.valueOrNull!.connected) return const Ok(0);
-    final targets = await _targets.get();
+    final targets = await _targets();
     if (targets case Err(:final failure)) return Err(failure);
     final now = _now();
     final found = await _nightsFromHealth((

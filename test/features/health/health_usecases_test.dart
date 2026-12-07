@@ -8,7 +8,9 @@ import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/health/data/drift_health_import_state_repository.dart';
 import 'package:good_night/features/health/domain/health_import_state.dart';
 import 'package:good_night/features/health/domain/health_usecases.dart';
-import 'package:good_night/features/night/data/default_sleep_targets_repository.dart';
+import 'package:good_night/features/night/data/drift_sleep_targets_repository.dart';
+import 'package:good_night/features/alarm/data/drift_alarm_settings_repository.dart';
+import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 
@@ -39,7 +41,10 @@ void main() {
     GetSleepVitals(store),
     state,
     nights,
-    const DefaultSleepTargetsRepository(),
+    GetScoringTargets(
+      DriftSleepTargetsRepository(db),
+      DriftAlarmSettingsRepository(db),
+    ),
     now: () => now,
   );
 

@@ -102,5 +102,16 @@ void main() {
       expect(at(7, 30), PuffState.waking);
       expect(at(11, 30), PuffState.idle);
     });
+
+    test('a computed bed before 19:00 (18:30, wake 05:00)', () {
+      PuffState at(int h, int m) =>
+          puffAt(h * 60 + m, bedtime: 18 * 60 + 30, wake: 5 * 60);
+      expect(at(17, 29), PuffState.idle);
+      expect(at(17, 30), PuffState.sleepy);
+      expect(at(3, 59), PuffState.sleepy);
+      expect(at(4, 0), PuffState.waking);
+      expect(at(7, 59), PuffState.waking);
+      expect(at(8, 0), PuffState.idle);
+    });
   });
 }

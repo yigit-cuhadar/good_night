@@ -12,7 +12,6 @@ import 'package:good_night/features/capture/domain/capture_usecases.dart';
 import 'package:good_night/features/capture/domain/night_capture_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_repository.dart';
-import 'package:good_night/features/night/domain/sleep_targets_repository.dart';
 import 'package:good_night/features/sounds/domain/night_sounds_lock.dart';
 import 'package:good_night/features/sounds/domain/sound_repositories.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
@@ -29,7 +28,7 @@ class _MockCapture extends Mock implements NightCaptureRepository {}
 
 class _MockNights extends Mock implements NightRepository {}
 
-class _MockTargets extends Mock implements SleepTargetsRepository {}
+class _MockTargets extends Mock implements GetScoringTargets {}
 
 class _MockAlarm extends Mock implements AlarmRepository {}
 
@@ -84,7 +83,7 @@ void main() {
     when(() => alarm.status())
         .thenAnswer((_) async => const Ok(AlarmInfo.none));
     when(() => alarm.cancel()).thenAnswer((_) async => const Ok(null));
-    when(() => targets.get())
+    when(() => targets())
         .thenAnswer((_) async => const Ok(defaultSleepTargets));
     when(() => nights.save(any())).thenAnswer((_) async => const Ok(null));
     when(() => nights.deletion(any())).thenAnswer((_) async => const Ok(null));

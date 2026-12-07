@@ -57,6 +57,31 @@ void main() {
     expect(at(_m(18), bed: _m(18), wake: _m(6)), ScenePhase.night);
   });
 
+  group('a computed bed before 19:00 (18:30, wake 05:00)', () {
+    final bed = _m(18, 30);
+    final wake = _m(5);
+
+    test('half an hour of dusk, then night until 04:00', () {
+      expect(at(_m(17, 59), bed: bed, wake: wake), ScenePhase.day);
+      expect(at(_m(18), bed: bed, wake: wake), ScenePhase.dusk);
+      expect(at(_m(18, 29), bed: bed, wake: wake), ScenePhase.dusk);
+      expect(at(_m(18, 30), bed: bed, wake: wake), ScenePhase.night);
+      expect(at(_m(3, 59), bed: bed, wake: wake), ScenePhase.night);
+    });
+
+    test('dawn from 04:00 to 08:00, then day', () {
+      expect(at(_m(4), bed: bed, wake: wake), ScenePhase.dawn);
+      expect(at(_m(7, 59), bed: bed, wake: wake), ScenePhase.dawn);
+      expect(at(_m(8), bed: bed, wake: wake), ScenePhase.day);
+    });
+  });
+
+  test('a bedtime before 18:00 has day until bed and no dusk', () {
+    expect(at(_m(17, 29), bed: _m(17, 30), wake: _m(4)), ScenePhase.day);
+    expect(at(_m(17, 30), bed: _m(17, 30), wake: _m(4)), ScenePhase.night);
+    expect(at(_m(18), bed: _m(17, 30), wake: _m(4)), ScenePhase.night);
+  });
+
   group('under the real sun', () {
     // London on 21 December, local times: civil dawn 07:26, sunrise 08:04,
     // sunset 15:53, civil dusk 16:32.

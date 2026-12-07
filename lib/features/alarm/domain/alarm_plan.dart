@@ -13,10 +13,20 @@ const _minutesPerDay = 24 * 60;
 
 /// The target bed time, minutes after midnight: the wake target less the
 /// smart [window] and the sleep goal, which counts to the window's start.
-/// Shown and reminded of in its place; scores keep the stored targets.
+/// Shown, reminded of and scored against ([scoringTargets]).
 int targetBedTime(SleepTargets targets, Duration window) =>
     (targets.wakeTime - window.inMinutes - targets.goalMinutes) %
     _minutesPerDay;
+
+/// [targets] as a night is scored against them: the bed is
+/// [targetBedTime], so regularity measures against the bed the reminder,
+/// Tonight and the scenes show.
+SleepTargets scoringTargets(SleepTargets targets, Duration window) =>
+    SleepTargets(
+      goalMinutes: targets.goalMinutes,
+      bedTime: targetBedTime(targets, window),
+      wakeTime: targets.wakeTime,
+    );
 
 /// [targetBedTime] of the default targets and window: 22:30.
 final defaultTargetBedTime = targetBedTime(

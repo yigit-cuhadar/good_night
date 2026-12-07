@@ -1,6 +1,8 @@
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
 
+import '../../alarm/domain/alarm_usecases.dart';
+
 import 'night.dart';
 import 'night_repository.dart';
 import 'sleep_targets_repository.dart';
@@ -67,7 +69,7 @@ abstract class _ManualNightUseCase {
   static const maxLength = Duration(hours: 16);
 
   final NightRepository _nights;
-  final SleepTargetsRepository _targets;
+  final GetScoringTargets _targets;
   final DateTime Function() _now;
 
   Future<Result<Night>> _build(
@@ -80,7 +82,7 @@ abstract class _ManualNightUseCase {
     final start = times.bed.toUtc();
     final end = times.wake.toUtc();
     final length = end.difference(start);
-    final targets = await _targets.get();
+    final targets = await _targets();
     return targets.map(
       (targets) => Night(
         day: DateTime.utc(times.wake.year, times.wake.month, times.wake.day),
@@ -114,7 +116,7 @@ class AddManualNight extends _ManualNightUseCase
     implements UseCase<Night, ManualNightTimes> {
   AddManualNight(
     NightRepository nights,
-    SleepTargetsRepository targets, {
+    GetScoringTargets targets, {
     DateTime Function() now = DateTime.now,
   }) : super(nights, targets, now);
 
@@ -136,7 +138,7 @@ class EditManualNight extends _ManualNightUseCase
     implements UseCase<Night, ManualNightEdit> {
   EditManualNight(
     NightRepository nights,
-    SleepTargetsRepository targets, {
+    GetScoringTargets targets, {
     DateTime Function() now = DateTime.now,
   }) : super(nights, targets, now);
 
@@ -188,6 +190,22 @@ class GetSleepTargets implements UseCase<SleepTargets, NoParams> {
   @override
   Future<Result<SleepTargets>> call([NoParams params = const NoParams()]) =>
       _targets.get();
+}
+
+class WatchSleepTargets {
+  const WatchSleepTargets(this._targets);
+  final SleepTargetsRepository _targets;
+
+  Stream<SleepTargets> call() => _targets.watch();
+}
+
+/// Keeps the user's goal and wake time ([SleepTargetsRepository.save]).
+class SaveSleepTargets implements UseCase<void, SleepTargets> {
+  const SaveSleepTargets(this._targets);
+  final SleepTargetsRepository _targets;
+
+  @override
+  Future<Result<void>> call(SleepTargets params) => _targets.save(params);
 }
 
 class WatchMonth {

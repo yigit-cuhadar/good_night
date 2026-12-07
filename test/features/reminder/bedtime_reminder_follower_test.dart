@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
+import 'package:good_night/features/night/domain/night_usecases.dart';
+import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/reminder/domain/reminder_settings.dart';
 import 'package:good_night/features/reminder/domain/reminder_usecases.dart';
 import 'package:good_night/features/reminder/presentation/bedtime_reminder_follower.dart';
@@ -14,6 +17,8 @@ class _MockWatchReminder extends Mock implements WatchReminderSettings {}
 
 class _MockWatchAlarm extends Mock implements WatchAlarmSettings {}
 
+class _MockWatchTargets extends Mock implements WatchSleepTargets {}
+
 class _MockRefresh extends Mock implements RefreshReminderTimeZone {}
 
 class _MockSync extends Mock implements SyncBedtimeReminder {}
@@ -22,6 +27,7 @@ void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   late StreamController<ReminderSettings> reminder;
   late StreamController<AlarmSettings> alarm;
+  late StreamController<SleepTargets> targets;
   late _MockRefresh refresh;
   late _MockSync sync;
   late BedtimeReminderFollower follower;
@@ -30,13 +36,16 @@ void main() {
   setUp(() {
     reminder = StreamController<ReminderSettings>();
     alarm = StreamController<AlarmSettings>();
+    targets = StreamController<SleepTargets>();
     refresh = _MockRefresh();
     sync = _MockSync();
     calls = [];
     final watchReminder = _MockWatchReminder();
     final watchAlarm = _MockWatchAlarm();
+    final watchTargets = _MockWatchTargets();
     when(() => watchReminder()).thenAnswer((_) => reminder.stream);
     when(() => watchAlarm()).thenAnswer((_) => alarm.stream);
+    when(() => watchTargets()).thenAnswer((_) => targets.stream);
     when(() => refresh()).thenAnswer((_) async {
       calls.add('refresh');
       return const Ok(null);
@@ -45,8 +54,13 @@ void main() {
       calls.add('sync');
       return const Err(UnknownFailure('logged only'));
     });
-    follower = BedtimeReminderFollower(watchReminder, watchAlarm, refresh, sync)
-      ..start();
+    follower = BedtimeReminderFollower(
+      watchReminder,
+      watchAlarm,
+      watchTargets,
+      refresh,
+      sync,
+    )..start();
   });
 
   tearDown(() => follower.stop());
@@ -62,6 +76,15 @@ void main() {
     expect(calls, ['sync', 'sync', 'sync', 'sync']);
   });
 
+  test('plans again when the targets change', () async {
+    targets.add(defaultSleepTargets);
+    await pumpEventQueue();
+    expect(calls, ['sync']);
+    targets.add(sleepTargets(goalMinutes: 10 * 60, wakeTime: 5 * 60));
+    await pumpEventQueue();
+    expect(calls, ['sync', 'sync']);
+  });
+
   test('on resume follows the time zone, then plans again', () async {
     binding
       ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
@@ -74,5 +97,6 @@ void main() {
     await follower.stop();
     expect(reminder.hasListener, isFalse);
     expect(alarm.hasListener, isFalse);
+    expect(targets.hasListener, isFalse);
   });
 }

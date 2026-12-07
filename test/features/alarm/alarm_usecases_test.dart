@@ -94,27 +94,53 @@ void main() {
       );
     });
 
+    test('GetScoringTargets scores against the target bed', () async {
+      when(() => settings.get()).thenAnswer(
+        (_) async => const Ok(AlarmSettings(window: Duration(minutes: 45))),
+      );
+      expect(
+        (await GetScoringTargets(targets, settings)()).valueOrNull,
+        const SleepTargets(
+          goalMinutes: 7 * 60,
+          bedTime: 22 * 60 + 45,
+          wakeTime: 390,
+        ),
+      );
+      when(() => targets.get()).thenAnswer((_) async => const Err(failure));
+      expect(
+        (await GetScoringTargets(targets, settings)()).failureOrNull,
+        failure,
+      );
+    });
+
     test('WatchTargetBedTime follows the window and the targets', () async {
       final windows = StreamController<AlarmSettings>();
+      final goals = StreamController<SleepTargets>();
       when(() => settings.watch()).thenAnswer((_) => windows.stream);
-      when(() => targets.get())
-          .thenAnswer((_) async => const Ok(defaultSleepTargets));
+      when(() => targets.watch()).thenAnswer((_) => goals.stream);
       final seen = <int>[];
       final subscription = WatchTargetBedTime(
         targets,
         settings,
       )().listen(seen.add);
+      // Nothing until both are known.
       windows.add(const AlarmSettings());
       await pumpEventQueue();
-      when(() => targets.get()).thenAnswer((_) async => const Err(failure));
-      windows.add(const AlarmSettings(window: Duration(minutes: 10)));
+      expect(seen, isEmpty);
+      goals.add(defaultSleepTargets);
       await pumpEventQueue();
-      when(() => targets.get()).thenAnswer((_) async => const Ok(own));
       windows.add(const AlarmSettings(window: Duration(minutes: 45)));
       await pumpEventQueue();
+      // Wake 05:00, goal 10 h: 18:15 with the 45-minute window.
+      goals.add(sleepTargets(goalMinutes: 10 * 60, wakeTime: 5 * 60));
+      await pumpEventQueue();
+      // The same bed again is not a change.
+      goals.add(sleepTargets(goalMinutes: 10 * 60, wakeTime: 5 * 60));
+      await pumpEventQueue();
       await subscription.cancel();
-      // Unreadable targets give nothing.
-      expect(seen, [22 * 60 + 30, 22 * 60 + 45]);
+      expect(seen, [22 * 60 + 30, 22 * 60 + 15, 18 * 60 + 15]);
+      expect(goals.hasListener, isFalse);
+      expect(windows.hasListener, isFalse);
     });
   });
 
