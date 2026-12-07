@@ -59,9 +59,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      from the time zone with its banner, and Allow location through
      iOS's prompt to "From your location" with that place's times.
      Left: its device check (the morning light line, the microphone
-     banner, first light from a real place). The onboarding step waits
-     for feature 14; day length in Insights can follow on feature 11's
-     charts (Open › An agent can do now).
+     banner, first light from a real place). The onboarding step
+     (feature 14's slice 11) is checked on the simulator, refusal
+     left; day length in Insights can follow on feature 11's charts
+     (Open › An agent can do now).
   7. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`). Feature 11's Insights screens are
      merged and checked on the simulator (2026-12-07); left: their device
@@ -344,6 +345,15 @@ writing to the health store, older OS versions.
   Widgetbook cases, and a chip for every sound of the night in the
   report's replay (SC A). They wait for their simulator check and their
   smoothness on the owner's iPhone, then for the steps that show them.
+- Feature 14's slice 11, the location step (G1 A, G2 B, G3 B, L1 A), is
+  checked on the simulator (2026-12-07) with a simulated location:
+  before the ask the sky drew the time zone's year and "Dec · 9 h
+  20 min" with no clock times; Allow location brought iOS's prompt and,
+  allowed, moved on to Building your plan; a relaunch resumed there and
+  Back skipped the step to the nudge. Left for a later check: refused
+  (reset the simulator's location permission first), the "From your
+  time zone" chip under the sky, the note naming the time zone's city,
+  and Continue moving on with Settings still on the estimate.
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -406,9 +416,10 @@ writing to the health store, older OS versions.
   the microphone banner once refused, the first light scene from a real
   place (Feature notes › Sun times).
 - Feature 22's parts that wait: the onboarding location step (G1-G3,
-  L1) is built with feature 14; day length on NightsChart in Insights
-  (G7, G8), now that feature 11's charts are merged, from the sunrise
-  and sunset each night keeps.
+  L1) is built in feature 14's slice 11 and checked on the simulator,
+  refusal left (above); day length on NightsChart in Insights (G7, G8), now
+  that feature 11's charts are merged, from the sunrise and sunset each
+  night keeps.
 - Settings' banners still to come on the same pattern (L3 A): the
   Apple Health banner with feature 10, if it can be built at all, as
   iOS does not report a refused read.
@@ -1115,6 +1126,16 @@ become test fixtures.
   handover stays as it is).
 - The location step's vignette shows no clock times before location is
   allowed (the owner's call); once allowed, the times are the real ones.
+  Its year and today's day length come from the place found, the time
+  zone's estimate before the ask (L1 A); the clock times show only for a
+  fix, never for the estimate. Allowed, the app's sky is looked for
+  again and the flow moves on at once; refused (or location services
+  off), the panel names the time zone's city, the last part of the
+  zone's name ("America/New_York" is New York), and Continue moves on;
+  a zone without a city leaves the city and the times out of the note.
+  With location allowed already when onboarding loads, the step is
+  skipped, as R5 B skips the nudge (the owner's call); an unreadable
+  access shows it.
 - The morning line shows from waking until noon. In polar day or night
   the line is hidden and the scenes fall back to the user's own times.
 - Approximate location only: on iOS reduced accuracy
@@ -1422,8 +1443,8 @@ manifest.
   steps at once, which is also how a failed end is retried.
   The steps shown follow what is known: Watch is left out when Health
   found a watch, the bedtime nudge when notifications are allowed (read
-  again after the alarm step), First mix until feature 13 and the
-  location ask until its step is built. The chapters are `ChapterBackdrop` with
+  again after the alarm step), the location ask when location is
+  allowed, and First mix until feature 13. The chapters are `ChapterBackdrop` with
   each step's panorama place, height and Puff size as the studio draws
   them. Each step is its own file under
   `lib/features/onboarding/presentation/steps/`, a stub until its slice

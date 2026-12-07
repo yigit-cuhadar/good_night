@@ -32,3 +32,33 @@ SunDay sunOfPlace(Place place, DateTime date) => SunDay.on(
   longitude: place.longitude,
   utcOffset: DateTime(date.year, date.month, date.day, 12).timeZoneOffset,
 );
+
+/// How long the sun is up on [sun]'s day: all of it in polar day, none in
+/// polar night.
+Duration dayLength(SunDay sun) => switch (sun.polar) {
+  Polar.day => const Duration(days: 1),
+  Polar.night => Duration.zero,
+  null => sun.sunset!.difference(sun.sunrise!),
+};
+
+/// The day lengths at [place] through [year], [samples] days evenly spaced
+/// from the 1st of January to the 31st of December.
+List<Duration> dayLengthsOfYear(Place place, int year, {int samples = 49}) {
+  final days = DateTime.utc(year + 1).difference(DateTime.utc(year)).inDays;
+  return [
+    for (var i = 0; i < samples; i++)
+      dayLength(
+        sunOfPlace(
+          place,
+          DateTime(year, 1, 1 + i * (days - 1) ~/ (samples - 1)),
+        ),
+      ),
+  ];
+}
+
+/// The city the time zone database names the IANA zone [zone] after
+/// ("America/New_York" is New York), whose coordinates [zonePlace] gives;
+/// null for a zone it does not place (UTC).
+String? zoneCity(String zone) => zonePlace(zone) == null
+    ? null
+    : zone.substring(zone.lastIndexOf('/') + 1).replaceAll('_', ' ');
