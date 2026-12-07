@@ -70,9 +70,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      Left: its device check (the morning light line, the microphone
      banner, first light from a real place). The onboarding step
      (feature 14's slice 11) is checked on the simulator, refusal
-     left. Day length in Insights (G7 A, G8 A) is coded with unit tests
-     on `feat/day-length`, not yet checked on the simulator; its civil
-     twilight band waits for a decision (Open › An agent can do now).
+     left. Day length in Insights (G7 A, G8 A) is coded with unit
+     tests, not yet checked on the simulator; its civil twilight band
+     waits for a decision (Open › An agent can do now).
   7. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`). Feature 11's Insights screens are
      merged and checked on the simulator (2026-12-07); left: their device
