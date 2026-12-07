@@ -44,8 +44,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      agent can do now).
   5. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
-- **Branches**: in the app, `feat/delete-tracked-night-2` (deleting a
-  tracked night, with its PR). The forge packages are pinned at v0.93.0.
+- **Branches**: in the app, `feat/alarm-notifications-off-2` (A9: the
+  alarm when notifications are off) and `feat/shared-sky-2` (the sky
+  picks), each with its PR. The forge packages are pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -279,7 +280,9 @@ writing to the health store, older OS versions.
   locked and silenced, in Focus; it rings rising, snoozes and stops from
   the notification into Morning check-in; smart wake rings early in the
   window; Night setup's 14-hour line, the wheel settling back and Start
-  off past it.
+  off past it; with notifications
+  refused in Settings, the alarm card's line and Start's sheet, and that
+  both go after turning them on and coming back.
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
 - With features 14 and 17: the sleep goal counts to the smart window's
@@ -779,11 +782,14 @@ become test fixtures.
   starts at the wake target, on, with Settings' window. With the window
   Off the card shows no window line and Sleep mode no "Smart from"
   (decided).
-- Start sets the alarm before capture, asking for notifications the first
-  time; refused, the alarm is still set and the night starts, and Night
-  setup says the locked phone shows no Stop button (picked as A9 A + C,
-  built on `feat/alarm-notifications-off`). This replaces the alarms ask, whose refusal stopped
-  the night. A
+- Start sets the alarm before capture. With the alarm on it first asks
+  for notifications if never asked (before the microphone); refused,
+  then or on an earlier night, a sheet offers Turn on (the app's page in
+  Settings, the night not started) and Start anyway, which sets the
+  alarm all the same. While they stay refused and the alarm is on, the
+  alarm card ends with a quiet line and Turn on; Night setup reads the
+  permission again on resume, so both go once they are on (A9 A + C).
+  This replaces the alarms ask, whose refusal stopped the night. A
   capture that fails to start takes the alarm back. Unreadable alarm
   settings are the defaults, in Night setup, at Start and in Settings.
 - Smart wake runs from Sleep mode's minute tick (and on resume): inside

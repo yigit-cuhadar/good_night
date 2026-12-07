@@ -94,13 +94,43 @@ void main() {
     (_) async => night == null ? const Err(NotFoundFailure('none')) : Ok(night),
   );
 
+  group('alarm notifications', () {
+    void access(AlarmAccess value) =>
+        when(() => alarm.access()).thenAnswer((_) async => Ok(value));
+
+    test('only a denial reads as refused', () async {
+      for (final value in AlarmAccess.values) {
+        access(value);
+        expect(
+          (await AlarmNotificationsRefused(alarm)()).valueOrNull,
+          value == AlarmAccess.denied,
+        );
+      }
+      verifyNever(() => alarm.requestAccess());
+    });
+
+    test('asks when never asked, and answers the reply', () async {
+      access(AlarmAccess.notDetermined);
+      when(() => alarm.requestAccess())
+          .thenAnswer((_) async => const Ok(AlarmAccess.denied));
+      expect((await AskAlarmNotifications(alarm)()).valueOrNull, isTrue);
+      verify(() => alarm.requestAccess()).called(1);
+    });
+
+    test('does not ask again once answered', () async {
+      access(AlarmAccess.authorized);
+      expect((await AskAlarmNotifications(alarm)()).valueOrNull, isFalse);
+      verifyNever(() => alarm.requestAccess());
+    });
+  });
+
   group('StartNight', () {
     late _MockSetAlarm setAlarm;
     const plan = AlarmPlan(wake: 7 * 60, window: Duration(minutes: 30));
 
     setUp(() {
       setAlarm = _MockSetAlarm();
-      when(() => setAlarm(any())).thenAnswer((_) async => const Ok(true));
+      when(() => setAlarm(any())).thenAnswer((_) async => const Ok(null));
       when(() => capture.requestMicrophone())
           .thenAnswer((_) async => const Ok(true));
       when(() => capture.start()).thenAnswer((_) async => const Ok(null));
@@ -109,7 +139,7 @@ void main() {
     StartNight startNight() => StartNight(capture, setAlarm, alarm);
 
     test('sets the alarm, then starts capture', () async {
-      expect((await startNight()(plan)).valueOrNull, isTrue);
+      expect((await startNight()(plan)).isOk, isTrue);
       verifyInOrder([() => setAlarm(plan), () => capture.start()]);
       verifyNever(() => alarm.cancel());
     });
@@ -128,12 +158,6 @@ void main() {
       );
       verifyNever(() => setAlarm(any()));
       verifyNever(() => capture.start());
-    });
-
-    test('says when the locked phone shows no notification', () async {
-      when(() => setAlarm(any())).thenAnswer((_) async => const Ok(false));
-      expect((await startNight()(plan)).valueOrNull, isFalse);
-      verify(() => capture.start()).called(1);
     });
 
     test('an alarm that cannot be set does not start', () async {

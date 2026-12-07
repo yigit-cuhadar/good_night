@@ -19,17 +19,15 @@ import 'ended_night.dart';
 /// Starts the night: asks for the microphone first if it was never asked
 /// ([CaptureFailureReason.microphoneDenied] when refused), sets tonight's
 /// alarm ([SetNightAlarm]; the night does not start when that fails), then
-/// starts capture, taking the alarm back if capture fails. Whether the
-/// locked phone will show the alarm's notification, as [SetNightAlarm]
-/// says.
-class StartNight implements UseCase<bool, AlarmPlan> {
+/// starts capture, taking the alarm back if capture fails.
+class StartNight implements UseCase<void, AlarmPlan> {
   const StartNight(this._capture, this._setAlarm, this._alarm);
   final NightCaptureRepository _capture;
   final SetNightAlarm _setAlarm;
   final AlarmRepository _alarm;
 
   @override
-  Future<Result<bool>> call(AlarmPlan params) async {
+  Future<Result<void>> call(AlarmPlan params) async {
     final granted = await _capture.requestMicrophone();
     if (granted case Err(:final failure)) return Err(failure);
     if (granted.valueOrNull != true) {
@@ -42,7 +40,35 @@ class StartNight implements UseCase<bool, AlarmPlan> {
       if (params.on) await _alarm.cancel();
       return Err(failure);
     }
-    return alarm;
+    return const Ok(null);
+  }
+}
+
+/// Whether the alarm's notifications are known to be refused, so the
+/// locked phone would show no Snooze or Stop. Unknown, never asked or
+/// unsupported is not refused.
+class AlarmNotificationsRefused implements UseCase<bool, NoParams> {
+  const AlarmNotificationsRefused(this._alarm);
+  final AlarmRepository _alarm;
+
+  @override
+  Future<Result<bool>> call([NoParams params = const NoParams()]) async =>
+      (await _alarm.access()).map((access) => access == AlarmAccess.denied);
+}
+
+/// As [AlarmNotificationsRefused], asking for notifications first when
+/// they were never asked.
+class AskAlarmNotifications implements UseCase<bool, NoParams> {
+  const AskAlarmNotifications(this._alarm);
+  final AlarmRepository _alarm;
+
+  @override
+  Future<Result<bool>> call([NoParams params = const NoParams()]) async {
+    var access = await _alarm.access();
+    if (access.valueOrNull == AlarmAccess.notDetermined) {
+      access = await _alarm.requestAccess();
+    }
+    return access.map((access) => access == AlarmAccess.denied);
   }
 }
 
