@@ -8,6 +8,7 @@ import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_repository.dart';
+import 'package:good_night/features/night/domain/night_tag.dart';
 
 import '../insights/insights_fixtures.dart';
 import '../tracked_night/night_logs.dart';
@@ -80,6 +81,7 @@ void main() {
       reportSeen: true,
       sunrise: DateTime.utc(2026, 12, 4, 5, 12, 41, 500),
       sunset: DateTime.utc(2026, 12, 4, 14, 36, 2),
+      tags: const {NightTag.screenInBed, NightTag.caffeineLate},
       updatedAt: DateTime.utc(2026, 12, 4, 6, 0, 0, 123),
     );
     expect((await repository.save(tracked)).isOk, isTrue);
@@ -345,7 +347,8 @@ void main() {
           note: 'Coffee late',
           updatedAt: DateTime.utc(2026),
         )
-        .withReportSeen();
+        .withReportSeen()
+        .withTags({NightTag.alcohol}, updatedAt: DateTime.utc(2026));
     expect(tracked.lightMinutes, isNotNull);
     expect(tracked.sounds, isNotNull);
     await repository.save(tracked);
@@ -360,6 +363,7 @@ void main() {
     );
     expect(row.minutesAsleep, 0);
     expect(row.timeline, '[]');
+    expect(row.tags, '[]');
     expect((row.scoreTotal, row.scoreParts), (0, '{}'));
     expect([
       row.minutesAwakeAfterOnset,
@@ -465,5 +469,14 @@ void main() {
       db.nights,
     )..where((n) => n.day.equals('2026-12-03'))).getSingle();
     expect(tombstone.updatedAt, moved.updatedAt);
+  });
+
+  test('a tag no longer known reads as no tag', () async {
+    final night = manualNight(DateTime.utc(2026, 12, 6));
+    await repository.save(
+      night.withTags({NightTag.nap}, updatedAt: night.updatedAt),
+    );
+    await db.customStatement('UPDATE nights SET tags = \'["nap","coffee"]\'');
+    expect((await repository.get(night.day)).valueOrNull!.tags, {NightTag.nap});
   });
 }

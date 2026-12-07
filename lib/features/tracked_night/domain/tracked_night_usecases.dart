@@ -10,40 +10,67 @@ import '../../capture/domain/capture_usecases.dart';
 import '../../capture/domain/night_capture_repository.dart';
 import '../../night/domain/night.dart';
 import '../../night/domain/night_repository.dart';
+import '../../night/domain/night_tag.dart';
 import '../../night/domain/scoring_targets_reader.dart';
 import '../../sounds/domain/night_sounds_lock.dart';
 import '../../sounds/domain/sound_usecases.dart';
 import '../../sun/domain/sun_usecases.dart';
 import 'charging_repository.dart';
 import 'ended_night.dart';
+import 'tonight_tags_repository.dart';
+
+/// Tonight's alarm and the tags picked in Night setup.
+typedef NightPlan = ({AlarmPlan alarm, Set<NightTag> tags});
 
 /// Starts the night: asks for the microphone first if it was never asked
 /// ([CaptureFailureReason.microphoneDenied] when refused), sets tonight's
 /// alarm ([SetNightAlarm]; the night does not start when that fails), then
-/// starts capture, taking the alarm back if capture fails.
-class StartNight implements UseCase<void, AlarmPlan> {
-  const StartNight(this._capture, this._setAlarm, this._alarm);
+/// starts capture, taking the alarm back if capture fails. Keeps the tags
+/// with the session's log, for the night it is kept as; tags that cannot
+/// be kept do not hold the night back.
+class StartNight implements UseCase<void, NightPlan> {
+  const StartNight(this._capture, this._setAlarm, this._alarm, this._tags);
   final NightCaptureRepository _capture;
   final SetNightAlarm _setAlarm;
   final AlarmRepository _alarm;
+  final TonightTagsRepository _tags;
 
   @override
-  Future<Result<void>> call(AlarmPlan params) async {
+  Future<Result<void>> call(NightPlan params) async {
     final granted = await _capture.requestMicrophone();
     if (granted case Err(:final failure)) return Err(failure);
     if (granted.valueOrNull != true) {
       return const Err(CaptureFailure(CaptureFailureReason.microphoneDenied));
     }
-    final alarm = await _setAlarm(params);
+    final alarm = await _setAlarm(params.alarm);
     if (alarm case Err(:final failure)) return Err(failure);
     final started = await _capture.start();
     if (started case Err(:final failure)) {
-      if (params.on) await _alarm.cancel();
+      if (params.alarm.on) await _alarm.cancel();
       return Err(failure);
+    }
+    final path = (await _capture.session()).valueOrNull?.logPath;
+    final kept = path == null
+        ? const Err<void>(NotFoundFailure('No night log'))
+        : await _tags.save((log: logName(path), tags: params.tags));
+    if (kept case Err(:final failure)) {
+      Log.d('tracked night', 'Tags not kept: ${failure.message}');
     }
     return const Ok(null);
   }
 }
+
+/// The file name of the night log at [path], which stays when the app's
+/// folder moves.
+String logName(String path) => path.split('/').last;
+
+/// The tags picked in Night setup for the night of the log at [path]; none
+/// when they were picked for another night or cannot be read.
+Future<Set<NightTag>> _tagsOf(TonightTagsRepository tags, String path) async =>
+    switch ((await tags.get()).valueOrNull) {
+      (:final log, :final tags) when log == logName(path) => tags,
+      _ => const {},
+    };
 
 /// Whether the alarm's notifications are known to be refused, so the
 /// locked phone would show no Snooze or Stop. Unknown, never asked or
@@ -96,9 +123,9 @@ class MuteNightSounds implements UseCase<void, bool> {
 }
 
 /// What keeping the tracked [night] writes over the night [existing] its
-/// day holds: it replaces a manual night and merges into a wearable's
-/// night of the same sleep (merged: the wearable's stages, the phone's
-/// sounds, alarm and check-in). Null, nothing written, when the day holds
+/// day holds: it replaces a manual night, keeping its tags, and merges
+/// into a wearable's night of the same sleep (merged: the wearable's
+/// stages, the phone's sounds, alarm and check-in, the tags of both). Null, nothing written, when the day holds
 /// a tracked or merged night, or a wearable's night of other sleep, or
 /// when its [deletion] is of a measured night deleted after [night] ended.
 Night? keepOver(
@@ -113,14 +140,17 @@ Night? keepOver(
       null,
     _ => night,
   },
-  Night(source: NightSource.manual) => night,
+  Night(source: NightSource.manual) => night.withTags({
+    ...existing.tags,
+    ...night.tags,
+  }, updatedAt: night.updatedAt),
   Night(source: NightSource.health) when existing.overlapsMostly(night) =>
     existing.keeping(night, updatedAt: now.toUtc()),
   _ => null,
 };
 
-/// Saves the tracked night of the log at [path], with its day's sun, and its
-/// sounds by [keepOver]. Sounds that cannot be kept do not hold the night back.
+/// Saves the tracked night of the log at [path], with its day's sun and
+/// the tags picked for it, and its sounds by [keepOver]. Sounds that cannot be kept do not hold the night back.
 /// The sounds go first: recovery keeps a log again only while its night is not
 /// saved. They are written and the night saved under [lock], so the settling of
 /// deleted nights' sounds cannot take them in between. A night not saved
@@ -132,14 +162,15 @@ Future<Result<EndedNight>> _keep(
   KeepNightSounds sounds,
   NightSoundsLock lock,
   SunOfDay sun,
+  TonightTagsRepository tags,
   String path,
   AnalysedNight analysed,
   DateTime now,
 ) async {
   final log = analysed.log;
-  final night = analysed.night.withSun(
-    await sunOfNight(sun, analysed.night.day),
-  );
+  final night = analysed.night
+      .withSun(await sunOfNight(sun, analysed.night.day))
+      .withTags(await _tagsOf(tags, path), updatedAt: analysed.night.updatedAt);
   Future<Result<EndedNight>> notKept() async {
     if (await capture.deleteLog(path) case Err(:final failure)) {
       Log.d('tracked night', 'Log not deleted: ${failure.message}');
@@ -220,7 +251,8 @@ class EndNight implements UseCase<EndedNight, NoParams> {
     this._alarm,
     this._sounds,
     this._lock,
-    this._sun, {
+    this._sun,
+    this._tags, {
     this._now = DateTime.now,
   });
 
@@ -231,6 +263,7 @@ class EndNight implements UseCase<EndedNight, NoParams> {
   final KeepNightSounds _sounds;
   final NightSoundsLock _lock;
   final SunOfDay _sun;
+  final TonightTagsRepository _tags;
   final DateTime Function() _now;
 
   @override
@@ -256,6 +289,7 @@ class EndNight implements UseCase<EndedNight, NoParams> {
         _sounds,
         _lock,
         _sun,
+        _tags,
         path,
         (log: log, night: night.withAlarm(alarm)),
         _now(),
@@ -305,7 +339,8 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
     this._lock,
     this._purgeLogs,
     this._settleSounds,
-    this._sun, {
+    this._sun,
+    this._tags, {
     this._now = DateTime.now,
   });
 
@@ -319,6 +354,7 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
   final PurgeDeletedNightLogs _purgeLogs;
   final SettleDeletedNightSounds _settleSounds;
   final SunOfDay _sun;
+  final TonightTagsRepository _tags;
   final DateTime Function() _now;
 
   @override
@@ -397,6 +433,7 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
       _sounds,
       _lock,
       _sun,
+      _tags,
       path,
       analysed.valueOrNull!,
       _now(),

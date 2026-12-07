@@ -12,10 +12,12 @@ import 'package:good_night/features/capture/domain/capture_usecases.dart';
 import 'package:good_night/features/capture/domain/night_capture_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_repository.dart';
+import 'package:good_night/features/night/domain/night_tag.dart';
 import 'package:good_night/features/sounds/domain/night_sounds_lock.dart';
 import 'package:good_night/features/sounds/domain/sound_repositories.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
+import 'package:good_night/features/tracked_night/domain/tonight_tags_repository.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -47,6 +49,20 @@ class _MockEvents extends Mock implements SoundEventRepository {}
 
 class _MockBackUp extends Mock implements BackUpClips {}
 
+/// Tonight's tags in memory.
+class _TonightTags implements TonightTagsRepository {
+  TonightTags? kept;
+
+  @override
+  Future<Result<TonightTags?>> get() async => Ok(kept);
+
+  @override
+  Future<Result<void>> save(TonightTags tags) async {
+    kept = tags;
+    return const Ok(null);
+  }
+}
+
 void main() {
   late _MockCapture capture;
   late _MockNights nights;
@@ -56,6 +72,7 @@ void main() {
   late _MockSettleSounds settleSounds;
   late NightSoundsLock lock;
   late MockSunOfDay sun;
+  late _TonightTags tonightTags;
   final now = DateTime.utc(2026, 12, 6, 7, 30);
   final day = DateTime.utc(2026, 12, 6);
   const path = '/nights/night-20261205-230000.jsonl';
@@ -79,6 +96,7 @@ void main() {
     when(() => sounds(any())).thenAnswer((_) async => const Ok(null));
     settleSounds = _MockSettleSounds();
     lock = NightSoundsLock();
+    tonightTags = _TonightTags();
     when(() => settleSounds()).thenAnswer((_) async => const Ok(null));
     when(() => capture.deleteLog(any()))
         .thenAnswer((_) async => const Ok(null));
@@ -153,18 +171,37 @@ void main() {
       when(() => capture.start()).thenAnswer((_) async => const Ok(null));
     });
 
-    StartNight startNight() => StartNight(capture, setAlarm, alarm);
+    StartNight startNight() =>
+        StartNight(capture, setAlarm, alarm, tonightTags);
 
     test('sets the alarm, then starts capture', () async {
-      expect((await startNight()(plan)).isOk, isTrue);
+      expect((await startNight()((alarm: plan, tags: {}))).isOk, isTrue);
       verifyInOrder([() => setAlarm(plan), () => capture.start()]);
       verifyNever(() => alarm.cancel());
+    });
+
+    test("keeps the tags with the session's log name", () async {
+      when(() => capture.session()).thenAnswer((_) async => const Ok(running));
+      await startNight()((alarm: plan, tags: {NightTag.alcohol}));
+      expect(tonightTags.kept?.log, 'night-20261205-230000.jsonl');
+      expect(tonightTags.kept?.tags, {NightTag.alcohol});
+    });
+
+    test('tags that cannot be kept do not hold the night back', () async {
+      when(() => capture.session())
+          .thenAnswer((_) async => const Err(UnknownFailure('status')));
+      expect(
+        (await startNight()((alarm: plan, tags: {NightTag.nap}))).isOk,
+        isTrue,
+      );
+      expect(tonightTags.kept, isNull);
     });
 
     test('a refused microphone does not start', () async {
       when(() => capture.requestMicrophone())
           .thenAnswer((_) async => const Ok(false));
-      final failure = (await startNight()(plan)).failureOrNull;
+      final failure = (await startNight()((alarm: plan, tags: {})))
+          .failureOrNull;
       expect(
         failure,
         isA<CaptureFailure>().having(
@@ -180,21 +217,27 @@ void main() {
     test('an alarm that cannot be set does not start', () async {
       const refused = AlarmFailure(AlarmFailureReason.unsupported);
       when(() => setAlarm(any())).thenAnswer((_) async => const Err(refused));
-      expect((await startNight()(plan)).failureOrNull, refused);
+      expect(
+        (await startNight()((alarm: plan, tags: {}))).failureOrNull,
+        refused,
+      );
       verifyNever(() => capture.start());
     });
 
     test('a capture that fails takes the alarm back', () async {
       when(() => capture.start())
           .thenAnswer((_) async => const Err(UnknownFailure('audio')));
-      expect((await startNight()(plan)).failureOrNull, isA<UnknownFailure>());
+      expect(
+        (await startNight()((alarm: plan, tags: {}))).failureOrNull,
+        isA<UnknownFailure>(),
+      );
       verify(() => alarm.cancel()).called(1);
     });
 
     test('with the alarm off, a failed capture cancels nothing more', () async {
       when(() => capture.start())
           .thenAnswer((_) async => const Err(UnknownFailure('audio')));
-      await startNight()(plan.copyWith(on: false));
+      await startNight()((alarm: plan.copyWith(on: false), tags: {}));
       verify(() => setAlarm(plan.copyWith(on: false))).called(1);
       verifyNever(() => alarm.cancel());
     });
@@ -232,8 +275,39 @@ void main() {
       sounds,
       lock,
       sun,
+      tonightTags,
       now: () => now,
     );
+
+    test('keeps the night with the tags picked for its log', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      tonightTags.kept = (
+        log: 'night-20261205-230000.jsonl',
+        tags: {NightTag.stress},
+      );
+      expect((await endNight()()).valueOrNull!.night.tags, {NightTag.stress});
+    });
+
+    test("does not take another night's tags", () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      tonightTags.kept = (log: 'night-older.jsonl', tags: {NightTag.stress});
+      expect((await endNight()()).valueOrNull!.night.tags, isEmpty);
+    });
+
+    test('keeps the tags of the manual night it replaces', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(manualNight(day).withTags({NightTag.nap}, updatedAt: now));
+      tonightTags.kept = (
+        log: 'night-20261205-230000.jsonl',
+        tags: {NightTag.stress},
+      );
+      expect((await endNight()()).valueOrNull!.night.tags, {
+        NightTag.nap,
+        NightTag.stress,
+      });
+    });
 
     test('keeps the night with its day\'s sunrise and sunset', () async {
       sun = sunAt(lisbon);
@@ -675,6 +749,7 @@ void main() {
       PurgeDeletedNightLogs(capture, nights),
       settleSounds,
       sun,
+      tonightTags,
       now: () => now,
     )();
 

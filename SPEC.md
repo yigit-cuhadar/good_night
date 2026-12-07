@@ -73,8 +73,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   7. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`). Feature 11's Insights screens are
      merged and checked on the simulator (2026-12-07); left: their device
-     check. Feature 12's factors and tags are built next on their core
-     (Open › An agent can do now).
+     check. Feature 12's tags and factors are merged and checked on the
+     simulator (2026-12-07); left: the Factors card, the workout chip
+     and a not-kept night, on the iPhone or with seeded nights (Open ›
+     An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
 - **Branches**: feature 14's slice 12, `feat/onboarding-sign-in`
@@ -421,8 +423,8 @@ writing to the health store, older OS versions.
 - Feature 14's slice 8, Smart wake (Feature notes › Onboarding), is
   checked on the simulator (2026-12-07): the SleepWave scene (with its
   Widgetbook case), the window panel, Set alarm, and Off picked in it
-  opening Night setup on Off (WO A). Left for the next device check:
-  Settings' Smart window row reading "Off" (unit-tested only).
+  opening Night setup on Off (WO A), and Settings' Smart window row
+  reading "Off" (2026-12-07).
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -460,19 +462,23 @@ writing to the health store, older OS versions.
   comparison, every card, Month, and stepping back to the first period.
   Its Bed and wake card draws the computed target bed (Feature notes ›
   Alarm). Left: its device check.
-- Feature 12, built next: its calculating core (factors) is in
-  `lib/features/insights/domain` and the studio holds its screens
-  (`design/decisions.md`); tag storage comes with feature 12's UI; steps and
-  workouts come from `forge_health`, whose sleep, vitals and activity API
-  is in forge v0.94.0. The factors'
-  use case comes with tag storage and activity (Feature notes › Insights
-  and factors).
+- Feature 12 is merged and checked on the simulator (2026-12-07): v8
+  data migrated to v9 and opened; Night setup's Tonight card listed
+  onboarding's pick first; tags picked before a night killed after two
+  minutes showed on the recovered night's report; Edit and Done saved at
+  once (Feature notes › Insights and factors). Left, on the owner's
+  iPhone or a later check with seeded nights: Insights' Factors card
+  (progress from three nights, bars from five each way, the Score and
+  Time asleep switch, a tapped row's sentence), the report's workout
+  chip (the iOS 27 simulator's Health app adds no samples), and a night
+  not kept showing no Edit.
 - Deleting a night: every night can be deleted, tracked ones included,
   from the Journal's swipe and the report (Feature notes › Night store), with its sounds and
-  its log; coded with unit tests, reviewed and fixed. Left: its
-  simulator check (delete a tracked night from the report and from the
-  Journal, relaunch, and it stays gone, its log gone from the debug
-  screen). Not settled: a deleted night
+  its log; coded with unit tests, reviewed and fixed. Checked on the
+  simulator (2026-12-07): a tracked night deleted from the report left
+  the Journal empty and stayed gone after a relaunch, its tombstone
+  kept and its log folder empty. Left: deleting a tracked night from
+  the Journal's swipe. Not settled: a deleted night
   whose log could not be deleted, or a night not kept whose log could
   not be deleted, when its day gets a manual night before the next
   launch. The manual night overwrites the tombstone, so that launch's
@@ -1344,7 +1350,7 @@ become test fixtures.
   sit on the period's days, so a day without a counted night is a gap.
 - The Stages card is left out when no counted night has stages (manual
   nights only). REM, its colour and its note wait for feature 10's
-  wearable stages; the Factors card waits for feature 12's tags.
+  wearable stages.
 - Cards, in order: score, time asleep against the goal, bed and wake
   times as ranges, regularity, stage shares, sleep debt, factors.
   Regularity is its own card: the bed and the wake spread, each with its
@@ -1378,7 +1384,30 @@ become test fixtures.
 - Automatic factors read the day before the night: an active day is
   10,000 steps or more, a late workout ends within three hours of bed. A
   night with no activity for that day counts neither with nor without
-  them; a night without a tag counts without it.
+  them; a night without a tag counts without it. A day with 0 steps and
+  no workouts has no activity: iOS reads refused steps as 0. Activity is
+  read once when the card opens, nothing when Health is not connected
+  or refused.
+- A night's tags are stored on it. Tonight's picks are kept in settings
+  under the capture log's file name until the night is saved, so a
+  recovered night gets them too and an older night does not. Merging
+  nights unions their tags; a manual night replaced by a tracked or
+  Health night passes its tags on; editing a manual night keeps them.
+  Only a kept night shown from the store has Edit on its report.
+- Picked tags are onboarding's: caffeine, alcohol, stress and late
+  screens map to Late caffeine, Alcohol, Stress and Screen in bed; the
+  rest have no tag. Night setup and the report's sheet show them first,
+  then the rest in their order.
+- The report shows as status chips the workouts of the day before the
+  night that started before it ("Workout 18:30").
+- Ready factors go picked first, then by the size of the score
+  difference; the progress rows (before any is ready) and the gathering
+  list go picked first, then by the side still short of nights, most
+  first. A progress row shows only for a factor with at least one night
+  with it; the gathering line names only tags. Activity factors read
+  Active day, Workout and Late workout, and their sentence starts "From
+  Apple Health." (or Health Connect). A tapped row shows its sentence
+  under it until tapped again.
 
 ### Soundscapes
 

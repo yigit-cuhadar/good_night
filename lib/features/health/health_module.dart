@@ -35,6 +35,7 @@ class HealthImportModule implements FeatureModule {
       ..registerFactory(() => GetHealthAverages(sl()))
       ..registerFactory(() => OpenHealthApp(sl()))
       ..registerFactory(() => GetNightVitals(sl()))
+      ..registerFactory(() => ReadDayActivity(sl(), sl(), sl(), sl()))
       ..registerFactory(() => HealthSettingsCubit(sl(), sl(), sl(), sl()))
       ..registerSingleton(
         HealthImportTrigger(sl())..start(),
