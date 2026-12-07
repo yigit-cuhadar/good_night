@@ -33,54 +33,116 @@ void main() {
     );
   });
 
-  group('WatchPeriodSummary', () {
-    test('reads from 13 days before a past week ends, with the goal', () async {
+  group('WatchInsights', () {
+    test('reads a week from 13 days before the previous one ends', () async {
       final night = [
-        for (var day = 2; day <= 4; day++) insightsNight(d(11, day)),
+        for (var day = 1; day <= 3; day++) insightsNight(d(12, day)),
       ];
       when(() => nights.watchSince(any()))
           .thenAnswer((_) => Stream.value(night));
-      final watch = WatchPeriodSummary(nights, targets, now: () => now);
+      final watch = WatchInsights(nights, targets, now: () => now);
 
-      final result = await watch(InsightsPeriod.week(d(11, 2))).first;
+      final result = await watch(InsightsSpan.week).first;
 
-      verify(() => nights.watchSince(d(10, 26))).called(1);
-      expect(result.valueOrNull!.goalMinutes, 450);
-      expect(result.valueOrNull!.nights, hasLength(3));
+      // The previous week ends on 30 November; its debt starts 17 November.
+      verify(() => nights.watchSince(d(11, 17))).called(1);
+      final insights = result.valueOrNull!;
+      expect(insights.period, InsightsPeriod(d(12, 1), d(12, 7)));
+      expect(insights.targets.goalMinutes, 450);
+      expect(insights.summary!.nights, hasLength(3));
     });
 
-    test('reads a running month from its first day', () async {
+    test('reads a month stepped back from the previous one', () async {
       when(() => nights.watchSince(any())).thenAnswer((_) => Stream.value([]));
-      final watch = WatchPeriodSummary(nights, targets, now: () => now);
+      final watch = WatchInsights(nights, targets, now: () => now);
 
-      final result = await watch(InsightsPeriod.month(2026, 12)).first;
+      final result = await watch(InsightsSpan.month, back: 1).first;
 
-      verify(() => nights.watchSince(d(11, 24))).called(1);
-      expect(result.valueOrNull, isNull);
-      expect(result.isOk, isTrue);
+      // 9 Oct - 7 Nov, after 9 Sep - 8 Oct.
+      verify(() => nights.watchSince(d(9, 9))).called(1);
+      expect(result.valueOrNull!.period, InsightsPeriod(d(10, 9), d(11, 7)));
+      expect(result.valueOrNull!.summary, isNull);
+      expect(result.valueOrNull!.nightsToGo, 3);
     });
 
-    test('moves its day on with the clock past midnight', () async {
+    test('moves the period on with the clock past midnight', () async {
       final store = StreamController<List<Night>>();
       var clock = DateTime(2026, 11, 3, 23, 50);
-      final watch = WatchPeriodSummary(nights, targets, now: () => clock);
+      final watch = WatchInsights(nights, targets, now: () => clock);
       when(() => nights.watchSince(any())).thenAnswer((_) => store.stream);
-      final early = [
-        for (var day = 1; day <= 3; day++)
-          insightsNight(d(11, day), minutesAsleep: 400),
-      ];
-      final summaries = watch(InsightsPeriod.week(d(11, 1)))
-          .map((r) => r.valueOrNull!.debtMinutes)
+      final periods = watch(InsightsSpan.week)
+          .map((r) => r.valueOrNull!.period.last)
           .take(2)
           .toList();
 
-      // A night that wakes tomorrow is not yet in today's debt.
-      store.add([...early, insightsNight(d(11, 4), minutesAsleep: 300)]);
+      store.add([]);
       await pumpEventQueue();
       clock = DateTime(2026, 11, 4, 0, 10);
-      store.add([...early, insightsNight(d(11, 4), minutesAsleep: 300)]);
+      store.add([]);
 
-      expect(await summaries, [3 * 50, 3 * 50 + 150]);
+      expect(await periods, [d(11, 3), d(11, 4)]);
+      await store.close();
+    });
+
+    test('moves the period on at midnight with no night written', () async {
+      final store = StreamController<List<Night>>();
+      var clock = DateTime(2026, 11, 3, 23, 59, 59, 900);
+      final watch = WatchInsights(nights, targets, now: () => clock);
+      when(() => nights.watchSince(any())).thenAnswer((_) => store.stream);
+      final periods = watch(InsightsSpan.week)
+          .map((r) => r.valueOrNull!.period.last)
+          .take(2)
+          .toList();
+
+      store.add([]);
+      await pumpEventQueue();
+      clock = DateTime(2026, 11, 4, 0, 0, 0, 10);
+
+      expect(await periods, [d(11, 3), d(11, 4)]);
+      await store.close();
+    });
+
+    test('catches up on a day missed while the timer slept', () async {
+      final store = StreamController<List<Night>>();
+      var clock = DateTime(2026, 11, 3, 12);
+      final watch = WatchInsights(
+        nights,
+        targets,
+        now: () => clock,
+        checkEvery: const Duration(milliseconds: 50),
+      );
+      when(() => nights.watchSince(any())).thenAnswer((_) => store.stream);
+      final periods = watch(InsightsSpan.week)
+          .map((r) => r.valueOrNull!.period.last)
+          .take(2)
+          .toList();
+
+      store.add([]);
+      await pumpEventQueue();
+      // Long before the timer's midnight: the device slept, or moved east.
+      clock = DateTime(2026, 11, 4, 9);
+
+      expect(await periods, [d(11, 3), d(11, 4)]);
+      await store.close();
+    });
+
+    test('sends nothing more while the day stays the same', () async {
+      final store = StreamController<List<Night>>();
+      final watch = WatchInsights(
+        nights,
+        targets,
+        now: () => DateTime(2026, 11, 3, 12),
+        checkEvery: const Duration(milliseconds: 20),
+      );
+      when(() => nights.watchSince(any())).thenAnswer((_) => store.stream);
+      var sent = 0;
+      final subscription = watch(InsightsSpan.week).listen((_) => sent++);
+
+      store.add([]);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+
+      expect(sent, 1);
+      await subscription.cancel();
       await store.close();
     });
 
@@ -88,11 +150,18 @@ void main() {
       when(() => nights.watchSince(any())).thenAnswer((_) => Stream.value([]));
       when(() => targets.get())
           .thenAnswer((_) async => const Err(UnknownFailure('disk')));
-      final watch = WatchPeriodSummary(nights, targets, now: () => now);
+      final watch = WatchInsights(nights, targets, now: () => now);
 
-      final result = await watch(InsightsPeriod.week(d(11, 2))).first;
+      final result = await watch(InsightsSpan.week).first;
 
       expect(result.failureOrNull, isA<UnknownFailure>());
     });
+  });
+
+  test('WatchFirstInsightsDay passes on the first scored day', () async {
+    when(() => nights.watchFirstScoredDay())
+        .thenAnswer((_) => Stream.value(d(11, 2)));
+
+    expect(await WatchFirstInsightsDay(nights)().first, d(11, 2));
   });
 }
