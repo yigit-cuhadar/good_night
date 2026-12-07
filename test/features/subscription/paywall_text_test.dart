@@ -29,11 +29,13 @@ const _yearlyNoTrial = Plan(
 PaywallText _text(
   Plan selected, {
   List<Plan> plans = const [_yearly, _monthly],
+  bool reminds = true,
 }) => PaywallText(
   plans: plans,
   selected: selected,
   locale: 'en_US',
   today: DateTime(2026, 12, 7),
+  reminds: reminds,
 );
 
 void main() {
@@ -51,7 +53,7 @@ void main() {
     });
 
     test('the plans: the trial chip, the monthly equivalent, no trial', () {
-      expect(text.planName(_yearly), 'Yearly');
+      expect(planName(_yearly), 'Yearly');
       expect(text.planChip(_yearly), '7 days free');
       expect(text.planLine(_yearly), r'$49.99/year · $4.17/month');
       expect(text.planChip(_monthly), isNull);
@@ -87,6 +89,19 @@ void main() {
         after: ' unless you cancel. We remind you on day 6.',
       ));
     });
+  });
+
+  test('without notifications, the reminder sends the user to Settings', () {
+    final text = _text(_yearly, reminds: false);
+    expect(text.timeline[1], (
+      kind: TimelineKind.reminder,
+      title: 'Day 6',
+      line: 'Check the date in Settings',
+    ));
+    expect(
+      text.shieldBelow.after,
+      ' unless you cancel. Check the date in Settings.',
+    );
   });
 
   group('monthly beside a yearly trial', () {
@@ -184,6 +199,7 @@ void main() {
       selected: euro,
       locale: 'de_DE',
       today: DateTime(2026, 12, 7),
+      reminds: true,
     );
     // The locale's own spacing: a no-break space before the sign.
     expect(text.action, 'Try for 0\u00a0€');

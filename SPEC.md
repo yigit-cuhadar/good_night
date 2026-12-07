@@ -81,9 +81,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      simulator; left: its device check (Open › An agent can do now).
   9. Feature 15, the paywall and entitlement on the fake store, is built
      on `feat/paywall` (Feature notes › Paywall), pinned at forge
-     v0.99.0, and waits for its simulator check. The trial reminder, Settings' Subscription row and the
-     deletion's management offer wait on the owner (Open › Waits on the
-     owner).
+     v0.99.0, with the trial reminder, Settings' Subscription section
+     and the subscription dialog before deleting an account (P1-P4 A),
+     and waits for its simulator check.
 - **Branches**: feature 14's slice 12, `feat/onboarding-sign-in`
   (sign-in), is checked on the simulator and in its PR, with the plan
   branch above it; `feat/paywall` (feature 15) waits for its simulator
@@ -92,9 +92,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   (`8ae6593`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
-  later batches, an Android test phone, an ElevenLabs plan, prices and
-  the trial with RevenueCat's plan, the trial reminder and the paywall's
-  undrawn parts (Open › Waits on the owner).
+  later batches, an Android test phone, an ElevenLabs plan, the store
+  products and their prices with RevenueCat Pro (Open › Waits on the
+  owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
   outside).
 
@@ -194,8 +194,11 @@ wake in a light phase, check in and read the report.
 - No Apple Music or Spotify: sounds are the app's own.
 - Monetization: subscription only, monthly and yearly through RevenueCat
   (`forge_purchases`). Onboarding ends in the paywall and a trial must be
-  started to use the app; there is no free tier. Prices and trial length
-  are asked at feature 15.
+  started to use the app; there is no free tier. Yearly has a 7-day free
+  trial, monthly none, and both paywalls are A/B tested on RevenueCat
+  Experiments, which needs RevenueCat Pro (P4 A: the trial is what makes
+  starting easy, the test picks the paywall that converts); prices are
+  chosen when the store products are made.
 - Languages: English only in v1.
 - Region: `europe-west1` for Firestore and functions, as the other apps.
 - Cloud Functions: yes (Blaze plan), for account deletion and the nightly
@@ -569,17 +572,11 @@ writing to the health store, older OS versions.
   or Xiaomi (feature 18).
 - A paid ElevenLabs plan and its key, `tools/secret.sh set
   ELEVENLABS_API_KEY` (feature 13).
-- Prices and trial length, and the store products (feature 15); the
-  fake's are examples ($49.99 a year with 7 days free, $9.99 a month).
-  RevenueCat Experiments are on its Pro plan only: free under $2.5k
-  monthly tracked revenue, then 1 % of it (RevenueCat's pricing and
-  Experiments pages, read 2026-12-07); asked with the products.
-- Feature 15's paywall promises a reminder the day before the trial is
-  charged (the studio's "Day 6"): nothing sends it yet, and its words,
-  and what a user who refused notifications gets, are the owner's.
-- Feature 15's Subscription row in Settings, and account deletion
-  offering the store's subscription management first (Feature notes ›
-  Paywall), are not drawn in the studio: a design pick.
+- The RevenueCat project on its Pro plan (free under $2.5k monthly
+  tracked revenue, then 1 % of it), and the store products with their
+  prices, come with the store setup (feature 15, P4 A); until then the
+  fake's prices are examples ($49.99 a year with 7 days free, $9.99 a
+  month).
 - Where the privacy policy and terms pages are hosted: the paywall, both
   stores and Health Connect need their URLs (feature 14).
 
@@ -1762,7 +1759,7 @@ manifest.
 - Until the store products exist the fake backend stands in. Deleting an
   account says billing continues through the store until the subscription
   is cancelled there, and offers the store's subscription management
-  first (Apple's account-deletion guidance).
+  first (Apple's account-deletion guidance, P3 A).
 - Built (`lib/features/subscription`): the Offering's metadata key
   `paywall` names the variant, `timeline` (A) or `shield` (C); none or
   an unknown one is the timeline. The first time the plans show, the
@@ -1788,6 +1785,22 @@ manifest.
   night under way, and the launch check-in and the report open as
   before. An entitlement the store has not answered for blocks nothing,
   so a lapsed user may see Tonight for a moment at launch.
+- The trial reminder (P1 A): a local notification on its own Android
+  channel, a day before a trial that will renew ends, set from the
+  entitlement whenever it changes and taken away once the trial will not
+  renew, converted or ended; signing out takes it away too, as the
+  reminder follows the signed-in user. A reminder already due stays.
+  Its copy is `content/notifications.txt`'s. With notifications refused
+  (or never asked), the paywall's reminder line reads "Check the date in
+  Settings" instead of promising it.
+- Settings › Subscription (P2 A), after Account, while the user is
+  entitled: the plan by name with its status (trial until, renews or
+  ends, with the price when the store's plans name it), a line while the
+  store cannot charge, and Manage subscription, which opens RevenueCat's
+  Customer Center where it runs, else the platform's subscriptions page.
+- Before the delete-account page, a subscriber whose plan renews gets a
+  dialog (P3 A): Manage subscription opens the store's management and
+  stays in Settings, Continue to delete goes on.
 - Terms and Privacy do nothing until their pages are hosted (Open).
 
 ### Account and backup

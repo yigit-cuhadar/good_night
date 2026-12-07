@@ -1,12 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_notifications/forge_notifications.dart';
 import 'package:forge_purchases/forge_purchases.dart';
 import 'package:get_it/get_it.dart';
 
+import 'data/device_trial_reminder_repository.dart';
+import 'data/store_subscription_management.dart';
+import 'domain/subscription_repositories.dart';
 import 'domain/subscription_usecases.dart';
 import 'presentation/app_paywall_cubit.dart';
 import 'presentation/entitlement_gate.dart';
 import 'presentation/purchaser_session.dart';
+import 'presentation/subscription_settings_cubit.dart';
+import 'presentation/trial_reminder_follower.dart';
 
 /// The RevenueCat entitlement every GoodNight product is attached to.
 const entitlementId = 'premium';
@@ -51,8 +57,9 @@ const fakePlans = [
 
 /// Registers purchases on this build's [purchasesBackend], the session
 /// keeping the store's user equal to the signed-in one, the router's
-/// [EntitlementGate] and the paywall's cubit. Needs forge_auth's
-/// `AuthModule`.
+/// [EntitlementGate], the paywall's cubits, the trial reminder and
+/// Settings' Subscription section. Needs forge_auth's `AuthModule` and
+/// `ReminderModule` (the notifications).
 class SubscriptionModule implements FeatureModule {
   const SubscriptionModule();
 
@@ -73,6 +80,28 @@ class SubscriptionModule implements FeatureModule {
       ..registerLazySingleton(
         () => EntitlementGate(sl()),
         dispose: (gate) => gate.dispose(),
+      )
+      ..registerLazySingleton<TrialReminderRepository>(
+        () => DeviceTrialReminderRepository(sl.getAsync<Notifications>()),
+      )
+      ..registerLazySingleton<SubscriptionManagementRepository>(
+        () => StoreSubscriptionManagement(sl()),
+      )
+      // One for the app, so its calls run one after another.
+      ..registerLazySingleton(() => SyncTrialReminder(sl()))
+      ..registerLazySingleton(
+        () => TrialReminderFollower(sl(), sl()),
+        dispose: (follower) => follower.stop(),
+      )
+      ..registerFactory(() => ManageSubscription(sl()))
+      ..registerFactory(() => SubscriptionSettingsCubit(sl(), sl()))
+      ..registerFactory(
+        () => NotificationAccessCubit(
+          getAccess: sl(),
+          requestAccess: sl(),
+          getAsked: sl(),
+          openSettings: sl(),
+        ),
       )
       ..registerFactory(() => GetPaywallOffering(sl()))
       ..registerFactory(

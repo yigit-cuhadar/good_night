@@ -4,6 +4,19 @@ import 'package:intl/intl.dart';
 
 import '../domain/subscription_usecases.dart';
 
+String planName(Plan plan) => switch (plan.period) {
+  PlanPeriod.monthly => 'Monthly',
+  PlanPeriod.yearly => 'Yearly',
+  PlanPeriod.lifetime => 'Lifetime',
+};
+
+/// `$39.99/year`.
+String perPeriod(Plan plan) => switch (plan.period) {
+  PlanPeriod.monthly => '${plan.price}/month',
+  PlanPeriod.yearly => '${plan.price}/year',
+  PlanPeriod.lifetime => plan.price,
+};
+
 /// Text with one bold run: [before], [bold], [after].
 typedef BoldText = ({String before, String bold, String after});
 
@@ -22,6 +35,7 @@ class PaywallText {
     required this.selected,
     required String locale,
     required DateTime today,
+    required this.reminds,
   }) : _locale = Intl.verifiedLocale(
          locale,
          NumberFormat.localeExists,
@@ -34,6 +48,10 @@ class PaywallText {
 
   final List<Plan> plans;
   final Plan selected;
+
+  /// Whether the trial reminder can show: notifications are allowed (P1 A).
+  /// Otherwise the words send the user to Settings for the date.
+  final bool reminds;
   final String _locale;
 
   /// The day the selected plan's trial is charged; null without a trial.
@@ -61,12 +79,6 @@ class PaywallText {
     };
   }
 
-  String planName(Plan plan) => switch (plan.period) {
-    PlanPeriod.monthly => 'Monthly',
-    PlanPeriod.yearly => 'Yearly',
-    PlanPeriod.lifetime => 'Lifetime',
-  };
-
   /// The plan's chip: its free trial.
   String? planChip(Plan plan) => switch (plan.trial) {
     null => null,
@@ -83,13 +95,6 @@ class PaywallText {
       'no trial',
   ].join(' · ');
 
-  /// `$39.99/year`.
-  String perPeriod(Plan plan) => switch (plan.period) {
-    PlanPeriod.monthly => '${plan.price}/month',
-    PlanPeriod.yearly => '${plan.price}/year',
-    PlanPeriod.lifetime => plan.price,
-  };
-
   /// Paywall A's story of the selected plan: today, the reminder the day
   /// before the charge, the charge; without a trial, today's payment and
   /// the renewal.
@@ -100,7 +105,9 @@ class PaywallText {
         (
           kind: TimelineKind.reminder,
           title: 'Day ${day - 1}',
-          line: 'We remind you it ends tomorrow',
+          line: reminds
+              ? 'We remind you it ends tomorrow'
+              : 'Check the date in Settings',
         ),
       (
         kind: TimelineKind.charge,
@@ -149,9 +156,11 @@ class PaywallText {
     final day? => (
       before: 'Free until day $day, then ',
       bold: perPeriod(selected),
-      after: day > 1
-          ? ' unless you cancel. We remind you on day ${day - 1}.'
-          : ' unless you cancel.',
+      after: switch ((day > 1, reminds)) {
+        (true, true) => ' unless you cancel. We remind you on day ${day - 1}.',
+        (true, false) => ' unless you cancel. Check the date in Settings.',
+        (false, _) => ' unless you cancel.',
+      },
     ),
     null => (
       before: '',

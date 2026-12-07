@@ -60,6 +60,28 @@ Widget trialTimeline(BuildContext context) => frame(
   ),
 );
 
+@widgetbook.UseCase(name: 'Notifications off', type: TrialTimeline)
+Widget notificationsOffTimeline(BuildContext context) => frame(
+  _Replay(
+    () => const TrialTimeline(
+      steps: [
+        (icon: GnIcons.unlock, title: 'Today', line: 'Full access, free'),
+        (
+          icon: GnIcons.bell,
+          title: 'Day 6',
+          line: 'Check the date in Settings',
+        ),
+        (
+          icon: GnIcons.star,
+          title: 'Day 7',
+          line: r'$49.99/year starts, unless you cancel',
+        ),
+      ],
+      sentence: 'Cancel any time. Nothing is charged before day 7.',
+    ),
+  ),
+);
+
 @widgetbook.UseCase(name: 'Monthly, no trial', type: TrialTimeline)
 Widget monthlyTimeline(BuildContext context) => frame(
   _Replay(

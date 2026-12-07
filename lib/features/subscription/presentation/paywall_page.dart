@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_notifications/forge_notifications.dart';
 import 'package:forge_purchases/forge_purchases.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,6 +31,7 @@ class PaywallPage extends StatelessWidget {
     providers: [
       BlocProvider.value(value: sl<EntitlementCubit>()),
       BlocProvider(create: (_) => sl<AppPaywallCubit>()..load()),
+      BlocProvider(create: (_) => sl<NotificationAccessCubit>()..check()),
       if (onboarding) ...[
         BlocProvider(lazy: false, create: (_) => sl<MusicBedCubit>()..start()),
         BlocProvider(create: (_) => sl<PaywallStageCubit>()),
@@ -113,6 +115,10 @@ class _Paywall extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<AppPaywallCubit>().state;
     final selected = state.selected;
+    // Until known, as most users have them on.
+    final reminds = context.select(
+      (NotificationAccessCubit access) => access.state.allowed != false,
+    );
     final text = selected == null
         ? null
         : PaywallText(
@@ -120,6 +126,7 @@ class _Paywall extends StatelessWidget {
             selected: selected,
             locale: View.of(context).platformDispatcher.locale.toString(),
             today: DateTime.now(),
+            reminds: reminds,
           );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -313,7 +320,7 @@ class _Plans extends StatelessWidget {
         for (final (i, plan) in state.plans.indexed) ...[
           if (i > 0) const SizedBox(height: 8),
           GnPlanOption(
-            name: text.planName(plan),
+            name: planName(plan),
             chip: text.planChip(plan),
             price: text.planLine(plan),
             picked: plan == state.selected,
