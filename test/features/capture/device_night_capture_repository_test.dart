@@ -85,6 +85,21 @@ void main() {
     verifyNoMoreInteractions(capture);
   });
 
+  test('a mute or unmute that fails is tried again on the next call', () async {
+    const alarm = #alarm;
+    when(() => capture.setSoundsMuted(any())).thenThrow(StateError('busy'));
+    expect((await repository.setSoundsMuted(alarm, true)).isOk, isFalse);
+    when(() => capture.setSoundsMuted(any())).thenAnswer((_) async {});
+    expect((await repository.setSoundsMuted(alarm, true)).isOk, isTrue);
+    verify(() => capture.setSoundsMuted(true)).called(2);
+
+    when(() => capture.setSoundsMuted(any())).thenThrow(StateError('busy'));
+    expect((await repository.setSoundsMuted(alarm, false)).isOk, isFalse);
+    when(() => capture.setSoundsMuted(any())).thenAnswer((_) async {});
+    expect((await repository.setSoundsMuted(alarm, false)).isOk, isTrue);
+    verify(() => capture.setSoundsMuted(false)).called(2);
+  });
+
   group('a hold left behind does not carry into the next session', () {
     const clip = #clip;
     const alarm = #alarm;

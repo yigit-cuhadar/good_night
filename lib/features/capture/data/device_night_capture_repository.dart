@@ -91,10 +91,17 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   @override
   Future<Result<void>> setSoundsMuted(Object holder, bool muted) =>
       _guard(() async {
-        final before = _muters.isNotEmpty;
+        final before = Set.of(_muters);
         muted ? _muters.add(holder) : _muters.remove(holder);
-        if (_muters.isNotEmpty != before) {
+        if (_muters.isNotEmpty == before.isNotEmpty) return;
+        try {
           await _capture.setSoundsMuted(_muters.isNotEmpty);
+        } catch (_) {
+          // Not applied: the holder's retry must reach the plugin again.
+          _muters
+            ..clear()
+            ..addAll(before);
+          rethrow;
         }
       });
 

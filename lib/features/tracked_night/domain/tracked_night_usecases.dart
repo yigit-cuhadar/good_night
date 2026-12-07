@@ -276,8 +276,8 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
 /// At launch, after the alarm was stopped from its notification, or found
 /// stopped because the app was not running at its time or while it rang
 /// (with or without a rang-at, which the night keeps): ends that night
-/// (the running session, or the log a killed app left open), keeps it with what its alarm did and gives the
-/// day of its night to check in on. Null when the alarm was not stopped or
+/// (the running session, or the log a killed app left open), keeps it with
+/// what its alarm did and gives the day of its night to check in on. Null when the alarm was not stopped or
 /// that night is checked in already. The alarm is cancelled once its night
 /// is kept, so the next launch does not route again.
 class CheckInAfterAlarm implements UseCase<DateTime?, NoParams> {

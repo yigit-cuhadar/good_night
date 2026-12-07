@@ -303,8 +303,7 @@ writing to the health store, older OS versions.
   `audio_session` are new; the Android build with `flutter_soloud` is
   untried). Not built: the
   soundscape states (feature 13), the list's date subtitle, a clip sheet
-  load error, an empty state per kind chip, and deleting a night's
-  sounds with the night (needed once tracked nights can be deleted).
+  load error and an empty state per kind chip.
 - Feature 22's canvas: the location ask's vignette, the morning light
   line and day length in Insights (Feature notes › Sun times).
 - Onboarding's haptics, before feature 14 is built: a haptic map of the
@@ -747,8 +746,8 @@ become test fixtures.
   (decided).
 - Start sets the alarm before capture, asking for notifications the first
   time; refused, the alarm is still set and the night starts, and Night
-  setup says the locked phone shows no Stop button; how it says so is
-  drawn first (Open). This replaces the alarms ask, whose refusal stopped
+  setup says the locked phone shows no Stop button (picked as A9 A + C,
+  built on `feat/alarm-notifications-off`). This replaces the alarms ask, whose refusal stopped
   the night. A
   capture that fails to start takes the alarm back. Unreadable alarm
   settings are the defaults, in Night setup, at Start and in Settings.
