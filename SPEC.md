@@ -45,6 +45,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      agent can do now).
   5. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
+  6. Feature 17, the bedtime reminder, is picked and in the studio;
+     next it is built (Open › An agent can do now).
 - **Branches**: in the app, `feat/sound-events-code` (feature 9, with
   its PR). The forge packages are pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
@@ -286,6 +288,14 @@ writing to the health store, older OS versions.
 - With features 14 and 17: the sleep goal counts to the smart window's
   start, so the target bed time and the bedtime reminder move earlier by
   the window (Feature notes › Alarm); feature 8 left them as they are.
+- Feature 17, the bedtime reminder: the canvas is picked
+  (`design/canvas/reminders.html`, `design/decisions.md`) and the studio
+  holds it; build it (Feature notes › Reminders). One case is not drawn
+  yet: onboarding's reminder step when notifications were refused at
+  the alarm step, where iOS will not ask again; drawn and asked before
+  it is built. Tonight's Bedtime sheet, drawn with the direction, still
+  holds a bed time wheel and its own reminder switch; whether it stays
+  is asked when Tonight is drawn again.
 - Verify what is marked research before relying on it (Feature notes).
 - Feature 9 is coded and reviewed on `feat/sound-events-code`, merged
   with feature 8, and checked on the simulator (2026-12-07): a short
@@ -1069,6 +1079,46 @@ manifest.
   and the cloud nights and clips and keeps the account.
 - Security rules are tested in the emulator in CI (`rules_test`), as in
   the forge's other apps.
+
+### Reminders
+
+The bedtime reminder, picked in `design/canvas/reminders.html` and drawn
+in the studio (Settings, Bedtime reminder · lock screen, onboarding's
+Bedtime nudge and Plan summary). Its copy is in
+`content/notifications.txt`.
+
+- One local notification each evening, a lead time before the target
+  bed time: 15, 30, 45 or 60 minutes, 30 by default. Target bed = wake
+  target − smart window − sleep goal (the goal counts to the window's
+  start, Feature notes › Alarm); with the window Off, wake − goal. Wake
+  07:00, window 30 minutes, goal 8 h: bed 22:30, reminder 22:00.
+- The next 14 evenings are planned as one-off notifications, each with
+  its own bed time and goal in the text, and planned again whenever the
+  wake target, window, goal, lead time, switch or permission changes
+  and when the app opens. Every day; no day picks. Not time-sensitive,
+  so Focus holds it back. A tap opens the app on Tonight.
+- Once a night is running, that evening's reminder is cancelled.
+- Reminders are cancelled by their own ids, never with
+  `forge_notifications`' `cancelAll`: it would also take a ringing
+  alarm's notification.
+- On by default whenever notifications are allowed: the switch stores
+  nothing until the user flips it, and until then the reminder is on
+  exactly when notifications are allowed. A flip is kept either way,
+  whatever the permission.
+- Onboarding: with notifications already allowed at the alarm step, the
+  reminder step is skipped, the reminder is on and the plan summary
+  lists "Bedtime reminder at 22:00". Otherwise the step asks; refused,
+  its panel points to Settings › Notifications, where the row is.
+- Settings: a Notifications section after Alarm with one row, "Bedtime
+  reminder" and the reminder's clock time (22:00), or Off. It opens a
+  sheet with the switch row ("At 22:00") and the lead times, each with
+  that evening's time; a lead time picks on a tap and closes the sheet,
+  and the lead times are dimmed while the switch is off (decided).
+- Notifications refused: under the row "Notifications are off: the
+  reminder can't show." with Turn on, which opens the app's page in iOS
+  Settings. Turning the switch on keeps it on and opens a "Notifications
+  are off" sheet with Turn on and Not now. Once notifications are
+  allowed, the evenings are planned and the line goes.
 
 ### Android
 
