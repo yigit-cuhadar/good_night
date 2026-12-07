@@ -11,7 +11,8 @@ import '../onboarding_sign_in.dart';
 import '../provider_sign_in_cubit.dart';
 
 /// "Keep your nights", the last step: it cannot be skipped. Sign in with
-/// Apple (iOS) links the guest; "Continue with email" opens the email
+/// Apple (iOS) and Continue with Google link the guest (SI1 B: Google is
+/// the only main button on Android); "Continue with email" opens the email
 /// sign-in to create an account, which links it too; "I already have an
 /// account" signs in to that one. Each ends the steps; the paywall
 /// follows.
@@ -28,22 +29,20 @@ class SignInStep extends StatelessWidget {
 class _SignInView extends StatelessWidget {
   const _SignInView();
 
-  static const _strings = AuthStrings();
-
   Future<void> _confirmReplace(BuildContext context) async {
     final cubit = context.read<ProviderSignInCubit>();
     final confirmed = await showGnDialog<bool>(
       context,
-      title: _strings.replaceGuestTitle,
-      message: _strings.replaceGuestBody,
+      title: authStrings.replaceGuestTitle,
+      message: authStrings.replaceGuestBody,
       actionsBuilder: (dialogContext) => [
         GnButton(
-          label: _strings.replaceGuestConfirm,
+          label: authStrings.replaceGuestConfirm,
           fullWidth: true,
           onPressed: () => Navigator.pop(dialogContext, true),
         ),
         GnButton(
-          label: _strings.cancel,
+          label: authStrings.cancel,
           kind: GnButtonKind.text,
           fullWidth: true,
           onPressed: () => Navigator.pop(dialogContext, false),
@@ -53,14 +52,26 @@ class _SignInView extends StatelessWidget {
     confirmed == true ? await cubit.confirmReplace() : cubit.cancelReplace();
   }
 
+  /// A provider's button stays enabled while it runs, to show busy.
+  static VoidCallback? _link(
+    BuildContext context,
+    SocialProvider provider,
+    SocialProvider? linking,
+    bool completing,
+  ) => completing || (linking != null && linking != provider)
+      ? null
+      : () => linkFromOnboarding(context, provider);
+
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
     final completing = context.select(
       (OnboardingCubit c) => c.state.completing,
     );
-    final linking = context.select((ProviderSignInCubit c) => c.state.busy);
-    final busy = completing || linking;
+    final linking = context.select(
+      (ProviderSignInCubit c) => c.state.busy ? c.provider : null,
+    );
+    final busy = completing || linking != null;
     return BlocListener<ProviderSignInCubit, ProviderSignInState>(
       listenWhen: (before, now) => before.status != now.status,
       listener: (context, state) => switch (state.status) {
@@ -108,13 +119,30 @@ class _SignInView extends StatelessWidget {
                 kind: GnButtonKind.ink,
                 icon: GnIcons.apple,
                 fullWidth: true,
-                busy: linking,
-                onPressed: completing
-                    ? null
-                    : () => linkFromOnboarding(context, SocialProvider.apple),
+                busy: linking == SocialProvider.apple,
+                onPressed: _link(
+                  context,
+                  SocialProvider.apple,
+                  linking,
+                  completing,
+                ),
               ),
               const SizedBox(height: GnSpace.sm),
             ],
+            GnButton(
+              label: 'Continue with Google',
+              kind: GnButtonKind.secondary,
+              icon: GnIcons.google,
+              fullWidth: true,
+              busy: linking == SocialProvider.google,
+              onPressed: _link(
+                context,
+                SocialProvider.google,
+                linking,
+                completing,
+              ),
+            ),
+            const SizedBox(height: GnSpace.sm),
             Wrap(
               alignment: WrapAlignment.center,
               spacing: 2,

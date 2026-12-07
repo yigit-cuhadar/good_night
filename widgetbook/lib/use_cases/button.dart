@@ -59,6 +59,14 @@ Widget inkButton(BuildContext context) => _button(
   icon: GnIcons.apple,
 );
 
+@widgetbook.UseCase(name: 'Secondary, Continue with Google', type: GnButton)
+Widget googleButton(BuildContext context) => _button(
+  context,
+  kind: GnButtonKind.secondary,
+  label: 'Continue with Google',
+  icon: GnIcons.google,
+);
+
 @widgetbook.UseCase(name: 'Primary, disabled', type: GnButton)
 Widget disabledButton(BuildContext context) =>
     _button(context, label: 'Continue', enabled: false);

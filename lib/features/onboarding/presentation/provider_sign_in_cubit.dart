@@ -39,6 +39,9 @@ class ProviderSignInCubit extends Cubit<ProviderSignInState> {
 
   final SignInWithProvider _signIn;
   SocialProvider? _provider;
+
+  /// The provider signed in with last.
+  SocialProvider? get provider => _provider;
   bool _replaceGuest = false;
 
   Future<void> signInWith(SocialProvider provider) {

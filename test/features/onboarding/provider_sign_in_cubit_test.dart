@@ -45,6 +45,19 @@ void main() {
   );
 
   blocTest<ProviderSignInCubit, ProviderSignInState>(
+    'Google links the guest the same way',
+    build: () => ProviderSignInCubit(signIn),
+    act: (cubit) => cubit.signInWith(SocialProvider.google),
+    expect: () => [busy, signedIn],
+    verify: (cubit) {
+      expect(cubit.provider, SocialProvider.google);
+      verify(
+        () => signIn((provider: SocialProvider.google, replaceGuest: false)),
+      ).called(1);
+    },
+  );
+
+  blocTest<ProviderSignInCubit, ProviderSignInState>(
     'an existing account is signed in to only once confirmed',
     setUp: () => answer(false, const Err(exists)),
     build: () => ProviderSignInCubit(signIn),

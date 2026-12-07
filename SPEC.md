@@ -348,11 +348,10 @@ writing to the health store, older OS versions.
   offline, the failure's Try again; a relaunch at the paywall returns
   to it. On the owner's iPhone, the Apple path (the iOS 27 simulator's
   Apple ID sheet fails): Sign in with Apple links the guest, and an
-  Apple ID with an account already asks before signing in to it. No
-  email verification page shows after creating an account (feature
-  16). Android's main button and a Google button on the step are not
-  drawn: Android shows only the two small buttons, Google is reached
-  through the email page.
+  Apple ID with an account already asks before signing in to it.
+  Continue with Google the same way, with the owner's Google account.
+  No email verification page shows after creating an account (feature
+  16).
 - Feature 14's slice 1 built the stored targets,
   their watch moving the target bed and the reminder at once, the
   computed bed in scores (D2a B) and the evening counted from the wake
@@ -1424,11 +1423,13 @@ manifest.
   paywall follows (Restore for a subscriber), then Tonight (D8 A).
 - Sign-in comes before the paywall and cannot be skipped: Apple on iOS,
   with email and "I already have an account" in small text.
-- Sign in with Apple links the guest from the step itself; an Apple ID
-  that already has an account asks before signing in to it instead.
-  Email opens forge_auth's `AuthPage` until feature 16 (creating an
-  account links the guest; "I already have an account" opens it in
-  sign-in mode), and Google is offered there. Whether a sign-in linked
+- Sign in with Apple (iOS) and Continue with Google link the guest from
+  the step itself, Google the only main button on Android (SI1 B); an
+  Apple or Google ID that already has an account asks before signing in
+  to it instead ("Use your existing account?", the app's wording, also
+  in `AuthPage`). Email opens forge_auth's `AuthPage` until feature 16
+  (creating an account links the guest; "I already have an account"
+  opens it in sign-in mode, with Apple and Google too). Whether a sign-in linked
   the guest is told by the uid: the same uid as the guest the flow began
   with, now in an account. A link writes the profile again under that
   uid (once, not on a retry); a sign-in to another account writes
@@ -1436,7 +1437,8 @@ manifest.
   and targets until feature 16 restores the account's. A link from
   Welcome's "I already have an account" made a new account, which has
   answered nothing and agreed to no consent: the questions go on from
-  Welcome rather than skipping to the paywall.
+  Welcome, consent included, rather than skipping to the paywall (SI2 A,
+  the owner's pick).
 - The shell: onboarding has three stages kept on the device
   (`settings`, key `onboarding`, with its step and answers): its steps,
   the paywall, done. Sign-in ends the steps and moves to the paywall
