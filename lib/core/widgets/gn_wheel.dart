@@ -66,17 +66,20 @@ class GnWheelText extends StatelessWidget {
         child: Text(
           text,
           style: unit
-              ? GnType.label.copyWith(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: gn.inkMuted,
-                )
+              ? gnWheelUnitStyle(gn)
               : GnType.heading.copyWith(fontSize: 28, color: gn.ink),
         ),
       ),
     );
   }
 }
+
+/// A unit beside a column.
+TextStyle gnWheelUnitStyle(GnColors gn) => GnType.label.copyWith(
+  fontSize: 15,
+  fontWeight: FontWeight.w800,
+  color: gn.inkMuted,
+);
 
 /// How visible a row is at [distance] rows from the chosen one.
 double gnWheelOpacity(double distance) {

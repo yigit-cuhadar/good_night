@@ -133,4 +133,30 @@ void main() {
       );
     });
   });
+
+  group('GnNumberWheel', () {
+    testWidgets('reports the number scrolled to, stopping at the ends', (
+      tester,
+    ) async {
+      var age = 98;
+      await tester.pumpWidget(
+        gnHarness(
+          StatefulBuilder(
+            builder: (context, setState) => GnNumberWheel(
+              value: age,
+              min: 18,
+              max: 99,
+              unit: 'years',
+              onChanged: (v) => setState(() => age = v),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _scrollRows(tester, 0, -2);
+      expect(age, 96);
+      await _scrollRows(tester, 0, 5);
+      expect(age, 99);
+    });
+  });
 }
