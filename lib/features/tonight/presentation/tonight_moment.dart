@@ -23,39 +23,35 @@ bool showsLastNight(DateTime now, List<Night> nights) {
   return now.hour < 18 && nights.any((n) => n.day == today);
 }
 
-/// Puff's state at [minuteOfDay] (minutes after midnight) by the sleeper's
-/// [targets], whatever the sky does: idle until an hour before bed, sleepy
-/// until an hour before waking, waking for three hours after, then idle.
-/// As [scenePhaseAt], a bedtime an hour before 18:00 or earlier does not
-/// work.
-PuffState puffAt(int minuteOfDay, SleepTargets targets) {
+/// Puff's state at [minuteOfDay] by the sleeper's [bedtime] and [wake]
+/// (all minutes after midnight), whatever the sky does: idle until an hour
+/// before bed, sleepy until an hour before waking, waking for three hours
+/// after, then idle. As [scenePhaseAt], a bedtime an hour before 18:00 or
+/// earlier does not work.
+PuffState puffAt(int minuteOfDay, {required int bedtime, required int wake}) {
   int sinceEvening(int minute) => (minute - 18 * 60) % (24 * 60);
   final now = sinceEvening(minuteOfDay);
-  if (now < sinceEvening(targets.bedTime - 60)) return PuffState.idle;
-  if (now < sinceEvening(targets.wakeTime - 60)) return PuffState.sleepy;
-  if (now < sinceEvening(targets.wakeTime + 180)) return PuffState.waking;
+  if (now < sinceEvening(bedtime - 60)) return PuffState.idle;
+  if (now < sinceEvening(wake - 60)) return PuffState.sleepy;
+  if (now < sinceEvening(wake + 180)) return PuffState.waking;
   return PuffState.idle;
 }
 
 /// What Tonight shows at a moment: the scene's phase under [sky]'s real
 /// sun, the moon of the night and how far it has crossed from bedtime to
-/// waking, Puff's state by the sleeper's [targets], the greeting and the
-/// day.
+/// waking, Puff's state by the sleeper's target [bedtime] and [wake]
+/// (minutes after midnight), the greeting and the day.
 class TonightMoment {
   factory TonightMoment.at(
     DateTime time, {
-    required SleepTargets targets,
+    required int bedtime,
+    required int wake,
     required Sky sky,
   }) => TonightMoment._(
-    phase: skyPhaseAt(
-      time,
-      sky.on(time),
-      bedtime: targets.bedTime,
-      wake: targets.wakeTime,
-    ),
+    phase: skyPhaseAt(time, sky.on(time), bedtime: bedtime, wake: wake),
     moon: SceneMoon.of(sky.moonAt(time)),
-    arc: moonArcAt(time, bedtime: targets.bedTime, wake: targets.wakeTime),
-    puff: puffAt(time.hour * 60 + time.minute, targets),
+    arc: moonArcAt(time, bedtime: bedtime, wake: wake),
+    puff: puffAt(time.hour * 60 + time.minute, bedtime: bedtime, wake: wake),
     greeting: switch (time.hour) {
       >= 5 && < 12 => 'Good morning',
       >= 12 && < 18 => 'Good afternoon',

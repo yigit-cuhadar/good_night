@@ -64,6 +64,52 @@ void main() {
       await tester.tap(find.text('Gamma'));
       expect(chosen, isEmpty);
     });
+
+    testWidgets('a detail shows beside the label and a tap on it picks', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        gnHarness(
+          GnChoice(
+            label: '30 min before',
+            detail: '22:00',
+            picked: false,
+            onTap: () => taps++,
+          ),
+        ),
+      );
+      expect(find.text('30 min before'), findsOneWidget);
+      await tester.tap(find.text('22:00'));
+      expect(taps, 1);
+    });
+  });
+
+  group('GnNotificationsOffLine', () {
+    testWidgets('says why and Turn on calls back', (tester) async {
+      var turnOns = 0;
+      await tester.pumpWidget(
+        gnHarness(
+          GnNotificationsOffLine(
+            message: "Notifications are off: the reminder can't show.",
+            onTurnOn: () => turnOns++,
+          ),
+        ),
+      );
+      expect(
+        find.text("Notifications are off: the reminder can't show."),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Turn on'));
+      expect(turnOns, 1);
+    });
+
+    testWidgets('without a callback, Turn on does nothing', (tester) async {
+      await tester.pumpWidget(
+        gnHarness(const GnNotificationsOffLine(message: 'Off', onTurnOn: null)),
+      );
+      await tester.tap(find.text('Turn on'));
+    });
   });
 
   group('GnSwitch', () {

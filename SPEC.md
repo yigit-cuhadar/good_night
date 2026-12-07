@@ -47,12 +47,11 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   6. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`); features 11 and 12's screens are
      built next on their core (Open › An agent can do now).
-  7. Feature 17, the bedtime reminder, is picked and in the studio;
-     next it is built (Open › An agent can do now).
+  7. Feature 17, the bedtime reminder, is merged and checked on the
+     simulator; left: its device check (Open › An agent can do now).
 - **Branches**: in the app, no design PR is open; feature 22's
-  `feat/sun-times-code` is being rebased onto main;
-  `feat/bedtime-reminder`, `feat/insights-screens` and
-  `feat/health-import` are code branches with their PRs next. The forge
+  `feat/sun-times-code` is rebased onto main; `feat/insights-screens`
+  and `feat/health-import` are code branches with their PRs next. The forge
   packages are pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
@@ -292,14 +291,37 @@ writing to the health store, older OS versions.
   both go after turning them on and coming back.
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
-- With features 14 and 17: the sleep goal counts to the smart window's
-  start, so the target bed time and the bedtime reminder move earlier by
-  the window (Feature notes › Alarm); feature 8 left them as they are.
-- Feature 17, the bedtime reminder: the canvas is picked
-  (`design/canvas/reminders.html`, `design/decisions.md`) and the studio
-  holds it, with the refused-at-the-alarm case of onboarding and Tonight
-  without its Bedtime sheet; build it (Feature notes › Reminders and
-  › Onboarding).
+- With feature 14: the user's own targets, from onboarding's answers
+  (O2′). Feature 17 already counts the goal to the smart window's start
+  for the reminder and every target bed shown (Feature notes › Alarm);
+  the stored target bed time (23:00 by default) is left only to the
+  score's regularity. For feature 14's brief: (a) the owner decides then
+  whether regularity measures against the stored bed or the computed
+  one (leave it stored; computed, with a `forge_sleep` `scoreVersion`
+  bump and nights scored again; or change the stored default); (b)
+  `puffAt` breaks when bed − 60 falls before 18:00 and `scenePhaseAt`
+  (the sky without a sun) when the bed does, which user targets reach
+  with a computed bed before 19:00 (wake 05:00, goal 10 h, window 30:
+  18:30).
+- With feature 14 (editable targets): `SleepTargetsRepository` gets a
+  `watch()` that feeds `WatchTargetBedTime` and
+  `BedtimeReminderFollower`, so a new wake target or goal moves the
+  bedtime reminder at once, not only at the next launch or resume.
+- Feature 17, the bedtime reminder, is merged and checked on the
+  simulator (2026-12-07): Settings' row, sheet and lead times with that
+  evening's times; the row following the lead time; Tonight's card at
+  the computed bed (22:30, 22:15 with a 45-minute window) and the
+  reminder moving with it; the system ask on turning the switch on;
+  refused, the "Notifications are off" sheet, the line under the row
+  with Turn on opening the app's page in iOS Settings, and the alarm
+  card's shared line. Left for the owner's iPhone: a reminder a few
+  minutes ahead arriving locked, with the alarm's Snooze and Stop still
+  working beside it; tonight's gone once a night runs; the line going
+  after allowing notifications in iOS Settings and coming back (the
+  simulator's Settings page for the app stays blank). Android's build
+  with `flutter_local_notifications` is untried. Onboarding's
+  refused-at-the-alarm case (R8 A) is built with onboarding (Feature
+  notes › Onboarding).
 - Verify what is marked research before relying on it (Feature notes).
 - Feature 9 is coded and reviewed on `feat/sound-events-code`, merged
   with feature 8, and checked on the simulator (2026-12-07): a short
@@ -404,8 +426,9 @@ writing to the health store, older OS versions.
   needs a qualifier or a variant; trademarks and Google Play were not
   checked.
 - Google Play: the developer account's verification, a closed test with
-  12 testers for 14 days before production, the Health apps declaration
-  and the microphone foreground service declaration.
+  12 testers for 14 days before production, the Health apps declaration,
+  the microphone foreground service declaration and the `USE_EXACT_ALARM`
+  declaration (an alarm clock app: smart wake and the bedtime reminder).
 
 Reference: read only what the work at hand needs.
 
@@ -543,14 +566,16 @@ memory and were not tried on a device.
   mode and the ring, check-in, the report and its replay). The moon is
   the night's real phase from `forge_sun`, never thinner than 12% lit, so
   a crescent shows at new moon; the replay shows the replayed night's.
-  It crosses an arc from the bedtime target to the next wake target, in
+  It crosses an arc from the target bed time (Feature notes › Alarm) to
+  the next wake target, in
   Sleep mode to the alarm; before bed it waits low on the left.
 - The place is the time zone's main city (`forge_sun`'s `zonePlace`),
   looked for as the app opens, until feature 22 asks for location; a zone
   it cannot place has no sun and its moon is lit as seen from the north,
-  as is a scene given no moon. Targets are read through
+  as is a scene given no moon. The wake target is read through
   `GetSleepTargets`, the defaults until onboarding stores the sleeper's
-  own (feature 14).
+  own (feature 14); the scenes' bed is the target bed time, from
+  `WatchTargetBedTime`.
 
 ### Night capture
 
@@ -650,7 +675,8 @@ become test fixtures.
   recovery deletes the sound events of every day without a phone night
   (Feature notes › Sound events).
 - A manual night is entered as its wake day and its bed and wake clock
-  times (defaults: today and the sleep targets). A bed time from noon on
+  times (defaults: today, the target bed time of Feature notes › Alarm
+  and the wake target). A bed time from noon on
   is on the evening before the wake day, an earlier one on the wake day
   itself, so a bed after that morning's wake is refused. A night lasts at
   most 16 hours and cannot end in the future; the sheet shows these as
@@ -748,8 +774,9 @@ become test fixtures.
   the rang-at it reports. AlarmKit, its alarms permission, the stop
   App Intent and the snooze Live Activity are gone; the notifications
   permission is asked at Start in their place. Android keeps its alarm-clock alarm with a full-screen
-  intent, which opens the app's own screen; which exact-alarm permission
-  Play accepts for this app is checked at release.
+  intent, which opens the app's own screen. Exact alarms come from
+  `USE_EXACT_ALARM` (the owner's call, 2026-12-07: an alarm clock app),
+  granted at install with no prompt; Play's declaration waits outside.
 - The tone starts near silence and rises over about a minute to full
   volume, a dawn rather than a bell, again after each snooze (the
   owner's call), and smart wake rings with it inside
@@ -772,6 +799,9 @@ become test fixtures.
   moment"), so an early ring reads as the deadline kept, not sleep lost.
   The sleep goal counts to the window's start: the target bed time and
   the bedtime reminder move earlier by the window, so the goal is kept.
+  Built (feature 17): Tonight's card, Puff, the moon of Tonight and Sleep
+  mode and a new manual night's bed all take this bed, from Settings'
+  default window and following it; scores keep the stored targets.
 - Windows of 10, 20, 30 or 45 minutes, 30 by default. A wearable-only
   night has no smart wake: the health store delivers stages after the
   night. A low-signal phone night still uses the window.
@@ -1236,6 +1266,31 @@ Bedtime nudge and Plan summary). Its copy is in
   Settings. Turning the switch on keeps it on and opens a "Notifications
   are off" sheet with Turn on and Not now. Once notifications are
   allowed, the evenings are planned and the line goes.
+- Built (feature 17): the window is Settings' default window, never one
+  night's chip. An evening's bed falls on that day from noon on, else on
+  the next (00:30 belongs to the evening before); each evening keeps its
+  notification id, 100 + its day modulo 14, so planning again replaces
+  it. "Once a night is running" leaves out every reminder before that
+  night could end itself (14 hours after Start), so a night started in
+  the evening takes tonight's, and last night's takes none of today's.
+  Planned at launch, on every resume (after following the time zone),
+  on each change of the switch, the lead time or the default window,
+  and from Sleep mode when a night is found running, ends or is
+  discarded. Unreadable reminder or alarm settings are the defaults; an
+  unknown permission leaves the planned ones as they are.
+- The permission is `forge_notifications`' (iOS and Android); the
+  alarm's own asks note themselves in the same "asked" marker. Refused
+  means asked and not allowed; the line shows only while the reminder is
+  not turned off. Turning the switch on when never asked asks the system
+  first, with no explaining step of the app's. A tap opens the app as it
+  was (a cold start on Tonight); there is no tap route.
+- Android: channel `bedtime` ("Bedtime reminder", default importance),
+  small icon `res/drawable/ic_notification.xml` (a crescent). The
+  manifest declares `USE_EXACT_ALARM`, granted at install, so
+  `forge_notifications` schedules the reminders exactly; no prompt.
+- The reminder follows the wake target and the goal only at launch and
+  resume, as they are constant until feature 14 (Open › An agent can do
+  now).
 
 ### Android
 

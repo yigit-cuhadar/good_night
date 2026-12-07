@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
+import '../../alarm/domain/alarm_plan.dart';
+import '../../alarm/domain/alarm_usecases.dart';
 import '../../night/domain/night.dart';
 import '../../night/domain/night_usecases.dart';
 import '../../night/domain/sleep_targets.dart';
@@ -93,7 +95,8 @@ class ManualNightCubit extends Cubit<ManualNightState> {
     this._edit,
     this._delete,
     this._getNight,
-    this._getTargets, {
+    this._getTargets,
+    this._getBedTime, {
     Night? night,
     DateTime Function() now = DateTime.now,
   }) : _now = now,
@@ -104,6 +107,7 @@ class ManualNightCubit extends Cubit<ManualNightState> {
   final DeleteNight _delete;
   final GetNight _getNight;
   final GetSleepTargets _getTargets;
+  final GetTargetBedTime _getBedTime;
   final DateTime Function() _now;
 
   /// Counts day checks, so an older answer never overwrites a newer one.
@@ -129,15 +133,14 @@ class ManualNightCubit extends Cubit<ManualNightState> {
     );
   }
 
-  /// A new night starts from the sleep targets.
+  /// A new night starts from the target bed time ([targetBedTime]) and
+  /// the wake target; the defaults' when they cannot be read.
   Future<void> start() async {
     var next = state._with(status: ManualNightStatus.editing);
     if (state.editing == null) {
       final targets = (await _getTargets()).valueOrNull ?? defaultSleepTargets;
-      next = next._with(
-        bedMinute: targets.bedTime,
-        wakeMinute: targets.wakeTime,
-      );
+      final bed = (await _getBedTime()).valueOrNull ?? defaultTargetBedTime;
+      next = next._with(bedMinute: bed, wakeMinute: targets.wakeTime);
     }
     await _check(next);
   }

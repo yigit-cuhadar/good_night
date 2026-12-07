@@ -151,52 +151,18 @@ class AlarmCard extends StatelessWidget {
                 'and $wake, at your lightest moment.',
                 style: GnType.bodySm.copyWith(color: c.ink),
               ),
-            if (notificationsOff) _notificationsOff(context),
+            if (notificationsOff)
+              GnNotificationsOffLine(
+                message:
+                    'Notifications are off: Snooze and Stop only in the app.',
+                onTurnOn: onTurnOnNotifications,
+              ),
           ] else
             Text(
               'No alarm tonight. End the night yourself in the morning.',
               style: GnType.bodySm.copyWith(color: c.inkMuted),
             ),
         ],
-      ),
-    );
-  }
-
-  Widget _notificationsOff(BuildContext context) {
-    final c = context.gn;
-    final style = GnType.bodySm.copyWith(color: c.inkMuted);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: c.line)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.only(top: 10),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: GnIcon(GnIcons.bell, size: 18, color: c.inkSubtle),
-            ),
-            Expanded(
-              child: Text(
-                'Notifications are off: Snooze and Stop only in the app.',
-                style: style,
-              ),
-            ),
-            GnTappable(
-              onTap: onTurnOnNotifications,
-              child: Text(
-                'Turn on',
-                style: style.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: c.accent,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

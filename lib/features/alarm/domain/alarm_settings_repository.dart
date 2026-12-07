@@ -7,4 +7,8 @@ abstract interface class AlarmSettingsRepository {
   Future<Result<AlarmSettings>> get();
 
   Future<Result<void>> save(AlarmSettings settings);
+
+  /// The settings now, then on every change; unreadable ones are the
+  /// defaults.
+  Stream<AlarmSettings> watch();
 }
