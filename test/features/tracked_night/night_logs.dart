@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/features/night/domain/night.dart';
-import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 
 /// A night log that starts at 23:00 UTC with [epochs] 30-second epochs:
@@ -75,7 +74,7 @@ Night phoneNight({
   final log = nightLog(epochs: epochs, end: end, still: still);
   return trackedNight(
     log,
-    analyseNight(log, defaultSleepTargets),
+    analyseNight(log, scoredTargets),
     DateTime.utc(2026, 12, 6, 7),
   );
 }
@@ -97,3 +96,10 @@ Map<String, Object?> soundLine(
   'peak': peak,
   'clip': clip,
 };
+
+/// The default targets as scored, with a fixed bed of 23:00.
+const scoredTargets = SleepTargets(
+  goalMinutes: 8 * 60,
+  bedTime: 23 * 60,
+  wakeTime: 7 * 60,
+);

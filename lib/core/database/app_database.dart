@@ -28,7 +28,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -70,6 +70,11 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(nights, nights.sourceName);
         await m.addColumn(nights, nights.phoneStart);
         await m.createTable(nightVitals);
+      }
+      if (from < 8) {
+        // The day's sunrise and sunset (feature 22).
+        await m.addColumn(nights, nights.sunriseAt);
+        await m.addColumn(nights, nights.sunsetAt);
       }
     },
   );

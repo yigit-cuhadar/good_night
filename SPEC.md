@@ -47,8 +47,15 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      feature 14 (Open › An agent can do now). Feature 14's build
      decisions are picked too (`design/decisions.md`, Onboarding build;
      Feature notes › Onboarding).
-  6. Feature 22, sun times, is specified; its location ask, morning
-     line and Insights card are drawn and asked first.
+  6. Feature 22, sun times, is merged and checked on the simulator
+     (2026-12-07): the v7 to v8 migration on existing data, the refused
+     notifications' banner above Alarm (L3′ A), Sun and sky estimated
+     from the time zone with its banner, and Allow location through
+     iOS's prompt to "From your location" with that place's times.
+     Left: its device check (the morning light line, the microphone
+     banner, first light from a real place). The onboarding step waits
+     for feature 14; day length in Insights can follow on feature 11's
+     charts (Open › An agent can do now).
   7. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`). Feature 11's Insights screens are
      merged and checked on the simulator (2026-12-07); left: their device
@@ -56,9 +63,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      (Open › An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-- **Branches**: in the app, no design PR is open; feature 22's
-  `feat/sun-times-code` is rebased onto main and moves its schema to v8
-  next. The forge packages are pinned at v0.95.0 (`7ddaa96`).
+- **Branches**: in the app, no design or code PR is open. The forge
+  packages are pinned at v0.95.0 (`7ddaa96`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -311,20 +317,13 @@ writing to the health store, older OS versions.
   setting of onboarding).
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
-- With feature 14: the user's own targets, from onboarding's answers
-  (O2′). Feature 17 already counts the goal to the smart window's start
-  for the reminder and every target bed shown (Feature notes › Alarm).
-  The score's regularity moves from the stored target bed (23:00 by
-  default) to that computed bed (D2a B), with no `scoreVersion` bump
-  and no rescoring: nights stored before release are test data (the
-  owner's rule). `puffAt` and `scenePhaseAt` count the evening from the
-  wake time instead of 18:00, and onboarding's wheels are limited
-  (D2b A; Feature notes › Design system and Onboarding), so targets
-  such as wake 05:00, goal 10 h, window 30 (bed 18:30) draw right.
-- With feature 14 (editable targets): `SleepTargetsRepository` gets a
-  `watch()` that feeds `WatchTargetBedTime` and
-  `BedtimeReminderFollower`, so a new wake target or goal moves the
-  bedtime reminder at once, not only at the next launch or resume.
+- Feature 14's next slices: onboarding's wheels, limited (D2b A;
+  Feature notes › Onboarding), and Settings save the goal and the wake
+  time (a save on `SleepTargetsRepository`, added with its first
+  caller). Built in slice 1: the stored targets,
+  their watch moving the target bed and the reminder at once, the
+  computed bed in scores (D2a B) and the evening counted from the wake
+  (Feature notes › Design system, › Sleep analysis and › Alarm).
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -382,8 +381,17 @@ writing to the health store, older OS versions.
   manual night is lost too. Also, a night whose save failed is not
   recovered if a later tracked night of its wake day was kept and
   deleted before the next launch.
-- Feature 22's canvas: the location ask's vignette, the morning light
-  line and day length in Insights (Feature notes › Sun times).
+- Feature 22's device check on the owner's iPhone: Tonight's morning
+  light line before and after sunrise (it shows only in the morning),
+  the microphone banner once refused, the first light scene from a real
+  place (Feature notes › Sun times).
+- Feature 22's parts that wait: the onboarding location step (G1-G3,
+  L1) is built with feature 14; day length on NightsChart in Insights
+  (G7, G8), now that feature 11's charts are merged, from the sunrise
+  and sunset each night keeps.
+- Settings' banners still to come on the same pattern (L3 A): the
+  Apple Health banner with feature 10, if it can be built at all, as
+  iOS does not report a refused read.
 - Onboarding's haptics, built with feature 14: the haptic map is
   picked (H9 B, `design/decisions.md`), and `forge_haptics` over
   haptic_kit, its player, comes first (Feature notes › Onboarding):
@@ -397,14 +405,10 @@ writing to the health store, older OS versions.
   the arc, dusk, first light, dawn); the night scene, Sleep mode and the
   ring at a real night hour are left for the owner's iPhone, with
   feature 8's check: that the risen sun at the ring is not hidden by the
-  dimmed scene or the buttons. `feat/sun-times-code` (feature 22) holds
-  the same sky clock and its own `lib/features/sun`; it is rebased onto
-  main once the sky lands, keeping its location place source.
+  dimmed scene or the buttons.
 - With feature 22: whether geolocator's merged Android manifest (its
   location foreground service) needs a declaration in Play Console. The
-  sky adds `forge_sun` with only the iOS purpose string and no
-  Android location permission; nothing asks for location before
-  feature 22.
+  app declares only `ACCESS_COARSE_LOCATION`.
 - The studio's published link (Design) belongs to an earlier Claude
   account: a session on another account publishes `design/studio.html`
   as its own artifact and replaces the link; canvases are published
@@ -417,9 +421,7 @@ writing to the health store, older OS versions.
   dev account linked on 2026-12-04 is still there), an agent deletes it.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
-- The design picks of each later batch, feature 22's location ask
-  among them, and whether the listening demo plays a haptic now that
-  it shows no kinds (H4 C followed a kind lighting up; D4).
+- The design picks of each later batch.
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
@@ -486,7 +488,8 @@ SQLite on the device, the source of truth:
   name and a merged night's phone start, score with its parts and `scoreVersion`, alarm (set
   time, window, rang at, snoozes), check-in mood (1-5), note, factor tags,
   sound summary (snoring minutes, coughs, talking, mean noise), the
-  day's sunrise and sunset (feature 22), flags
+  day's sunrise and sunset (feature 22; null in polar day or night or
+  with no place known), flags
   (edited, interrupted, low signal; report seen, device only),
   `updatedAt`, `deleted`.
 - `night_epochs`: per night, 30-second epochs of activity and sound level.
@@ -497,10 +500,14 @@ SQLite on the device, the source of truth:
 - `night_vitals`: per night, what the health store gave (mean and lowest
   heart rate, HRV, breathing rate, oxygen, wrist temperature). Device
   only.
-- `settings`: sleep goal, target bed and wake time, alarm defaults,
+- `settings`: sleep goal and wake time (`targets`, no bed), alarm
+  defaults,
   capture and clip settings, whether Health is connected and its last
-  read, saved sound mixes, onboarding answers. One
+  read, saved sound mixes, onboarding answers, the place the sun is taken
+  from (`sun`), a location request refused (`location`) and the
+  microphone's refusals since it was last granted (`microphone`). One
   row per group, its value JSON (`alarm`: snooze, snooze limit, window).
+  Device only.
 - Files, outside the device's own backup: clips and night logs.
 
 Firestore, per user (read and write: owner only):
@@ -593,11 +600,12 @@ memory and were not tried on a device.
   It crosses an arc from the target bed time (Feature notes › Alarm) to
   the next wake target, in
   Sleep mode to the alarm; before bed it waits low on the left.
-- The place is the time zone's main city (`forge_sun`'s `zonePlace`),
-  looked for as the app opens, until feature 22 asks for location; a zone
-  it cannot place has no sun and its moon is lit as seen from the north,
-  as is a scene given no moon. The wake target is read through
-  `GetSleepTargets`, the defaults until onboarding stores the sleeper's
+- The place is the one feature 22 finds (Feature notes › Sun times): an
+  approximate fix while location is allowed, else the time zone's main
+  city (`forge_sun`'s `zonePlace`); a zone it cannot place has no sun
+  and its moon is lit as seen from the north, as is a scene given no
+  moon. The wake target is followed through
+  `WatchSleepTargets`, the defaults until onboarding stores the sleeper's
   own (feature 14); the scenes' bed is the target bed time, from
   `WatchTargetBedTime`.
 
@@ -675,7 +683,13 @@ become test fixtures.
   after onset, zero at 90), latency 10 (full at 20 minutes, zero at 60),
   regularity 15 (mean distance of bed and wake time from the targets, full
   at 15 minutes, zero at 120; the bed target is the computed one, wake
-  − smart window − goal, D2a B). A manual night scores on duration and
+  − smart window − goal, D2a B, passed to `forge_sleep` by
+  `GetScoringTargets` (night's `ScoringTargetsReader`) for tracked,
+  manual and Health nights; no
+  rescoring, a night keeps the score of its saving). The app's targets
+  (`UserTargets`) are only the goal and the wake; `forge_sleep`'s
+  `SleepTargets`, which carries a bed, is built only for scoring
+  (`scoringTargets`), so no other bed can be read by mistake. A manual night scores on duration and
   regularity alone, rescaled, and is marked partial. `scoreVersion` lets
   stored scores be recomputed.
 - A score's word: Poor under 60, Fair 60-79, Good 80-89, Great 90 and
@@ -835,7 +849,8 @@ become test fixtures.
   the bedtime reminder move earlier by the window, so the goal is kept.
   Built (feature 17): Tonight's card, Puff, the moon of Tonight and Sleep
   mode and a new manual night's bed all take this bed, from Settings'
-  default window and following it; scores keep the stored targets.
+  default window and following it; scores measure regularity against it
+  too (`GetScoringTargets`).
 - Windows of 10, 20, 30 or 45 minutes, 30 by default. A wearable-only
   night has no smart wake: the health store delivers stages after the
   night. A low-signal phone night still uses the window.
@@ -1024,6 +1039,55 @@ become test fixtures.
   again.
 - The location is read when the app opens, kept on the device and never
   sent; only the day's sunrise and sunset are stored with a night.
+- Without location, sunrise and sunset come from the time zone: the
+  coordinates of the zone's main city in the time zone database's own
+  list (`zone.tab`, tzdb 2026f), bundled in `forge_sun` (the owner's
+  call); a UTC offset alone puts Lisbon's sunrise more than half an hour early.
+  Estimated times are written "about 08:13". Old names (Asia/Calcutta)
+  follow the database's links; a zone with no city (UTC) gives no times,
+  forgets the place kept, and the scenes keep the user's own times.
+- A day's sun is the one around that date's local noon, so the date
+  line's UTC+13 and UTC+14 zones get their own day.
+- The place is looked for when the app opens and each time it comes
+  back: with location allowed a fresh approximate fix, else the last fix
+  while location stays allowed, else the time zone. The place found is
+  kept, and a night saved (tracked, manual or imported from Health)
+  takes its day's sunrise and sunset from it; a merged night keeps the
+  phone night's, and a manual night edited on its own day keeps its own.
+- Settings › Sun and sky asks again while location is not allowed:
+  the system's prompt while it still shows, else the app's page in the
+  system settings, or the location settings when location services are
+  off. Android's checks never say location is refused for good, and
+  iOS's say a restricted one (parental controls, device management) is
+  still to ask: the app notes a request the system answered refused, and
+  the next ask still requests first (the user may have set it to ask
+  again: iOS's Ask Next Time, Android's Ask every time; a request that
+  may prompt again clears the note) and opens the settings only when
+  the system still refuses. An access that cannot be read gives the
+  time zone's place and no banner. The microphone asks the same way
+  once refused; it counts as refused only after the
+  app asked for it, and the system still prompts until the first answer
+  on iOS and two refusals in a row on Android, which the app counts
+  itself, as the capture plugin cannot tell; a grant the system reports,
+  in its settings too, starts the count again.
+  A refused microphone's banner sits under Night sounds' label, above
+  Save clips.
+- Refused notifications put a banner above Alarm (L3′ A): "Notifications
+  are off: Snooze and Stop only in the app." with Turn on, which opens
+  the app's page in the system settings, as the alarm card's line in
+  Night setup does; the alarm still rings in the app. The bedtime
+  reminder's own line stays under its row.
+- The scenes follow the sun of the place found (G9 B; Feature notes ›
+  Design system). Check-in opens on dawn (the owner's call: the
+  handover stays as it is).
+- The location step's vignette shows no clock times before location is
+  allowed (the owner's call); once allowed, the times are the real ones.
+- The morning line shows from waking until noon. In polar day or night
+  the line is hidden and the scenes fall back to the user's own times.
+- Approximate location only: on iOS reduced accuracy
+  (`NSLocationDefaultAccuracyReduced`) and while using; on Android
+  `ACCESS_COARSE_LOCATION` only.
+- Insights words day length as what happened, never as a cause.
 
 ### Health import
 
@@ -1288,8 +1352,9 @@ manifest.
   with email and "I already have an account" in small text.
 - Haptics carry the flow's moments, sparingly and in time with what is
   seen and heard: the films' key beats (the rings from the phone, Puff
-  waking in light sleep), an
-  orb landing in the sounds ring, wheel ticks, the plan when it is built.
+  waking in light sleep), a soft tick when the listening demo's level
+  crosses 60 dB (at most every 2 s; H4′ A), an orb landing in the
+  sounds ring, wheel ticks, the plan when it is built.
   Never on every tap; off with the system's haptics setting on Android,
   and with the app's own Haptics switch in Settings (Apple's HIG asks for
   one; Core Haptics is not documented to follow System Haptics).
@@ -1300,8 +1365,8 @@ manifest.
   fallback on a budget Android phone. Research: recording silences
   haptics unless the audio session allows them, and a vibration may be
   heard by the listening demo's microphone as noise; checked on the
-  phone, and the level readout ignores about 300 ms after each
-  pattern.
+  phone, and the level readout holds for about 300 ms after each tick
+  so the tick's own vibration is not read as sound.
   On an Android phone without amplitude control a continuous pattern
   plays as one tap at its start (a `forge_haptics` fallback), not a
   flat buzz. The onboarding's mute button silences the music only;
@@ -1424,8 +1489,8 @@ Bedtime nudge and Plan summary). Its copy is in
   night could end itself (14 hours after Start), so a night started in
   the evening takes tonight's, and last night's takes none of today's.
   Planned at launch, on every resume (after following the time zone),
-  on each change of the switch, the lead time or the default window,
-  and from Sleep mode when a night is found running, ends or is
+  on each change of the switch, the lead time, the default window or
+  the targets, and from Sleep mode when a night is found running, ends or is
   discarded. Unreadable reminder or alarm settings are the defaults; an
   unknown permission leaves the planned ones as they are.
 - The permission is `forge_notifications`' (iOS and Android); the
@@ -1438,9 +1503,6 @@ Bedtime nudge and Plan summary). Its copy is in
   small icon `res/drawable/ic_notification.xml` (a crescent). The
   manifest declares `USE_EXACT_ALARM`, granted at install, so
   `forge_notifications` schedules the reminders exactly; no prompt.
-- The reminder follows the wake target and the goal only at launch and
-  resume, as they are constant until feature 14 (Open › An agent can do
-  now).
 
 ### Android
 

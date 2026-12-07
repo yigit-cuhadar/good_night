@@ -80,7 +80,7 @@ class ReminderModule implements FeatureModule {
         () => SyncBedtimeReminder(sl(), sl(), sl(), sl(), sl()),
       )
       ..registerLazySingleton(
-        () => BedtimeReminderFollower(sl(), sl(), sl(), sl()),
+        () => BedtimeReminderFollower(sl(), sl(), sl(), sl(), sl()),
         dispose: (follower) => follower.stop(),
       )
       ..registerFactory(

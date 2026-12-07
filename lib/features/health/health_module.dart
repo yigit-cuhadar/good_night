@@ -27,7 +27,7 @@ class HealthImportModule implements FeatureModule {
       )
       // One, so its runs never overlap.
       ..registerLazySingleton(
-        () => ImportHealthNights(sl(), sl(), sl(), sl(), sl(), sl()),
+        () => ImportHealthNights(sl(), sl(), sl(), sl(), sl(), sl(), sl()),
       )
       ..registerFactory(() => WatchHealthImports(sl()))
       ..registerFactory(() => GetHealthStatus(sl(), sl(), sl()))

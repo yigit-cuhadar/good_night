@@ -24,11 +24,21 @@ class _AppState extends State<App> {
     checkIn: sl<LaunchCheckIn>().day,
   );
 
-  /// The sky's place, looked for as the app opens.
+  /// The sun's place, looked for as the app opens and each time it
+  /// comes back.
   late final _sun = sl<SunCubit>()..refresh();
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _sun.refresh);
+  }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _sun.close();
     _router.dispose();
     super.dispose();
   }

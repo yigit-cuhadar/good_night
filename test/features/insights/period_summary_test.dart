@@ -1,5 +1,5 @@
+import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/features/insights/domain/period_summary.dart';
 import 'package:good_night/features/night/domain/night.dart';
 
@@ -300,11 +300,7 @@ void main() {
   });
 
   group('periodInsights', () {
-    const targets = SleepTargets(
-      goalMinutes: 480,
-      bedTime: 23 * 60,
-      wakeTime: 7 * 60,
-    );
+    const targets = UserTargets(goalMinutes: 480, wakeTime: 7 * 60);
 
     PeriodInsights insights(List<Night> nights) =>
         periodInsights(nights, period: week, targets: targets);

@@ -4,6 +4,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
 
 import '../../night/domain/night.dart';
+import '../../night/domain/sleep_targets.dart';
 
 /// The numbers Insights is built on.
 abstract final class InsightsConstants {
@@ -256,7 +257,7 @@ class PeriodInsights extends Equatable {
   });
 
   final InsightsPeriod period;
-  final SleepTargets targets;
+  final UserTargets targets;
 
   /// The counted nights, oldest first, however few.
   final List<InsightsNight> nights;
@@ -281,7 +282,7 @@ class PeriodInsights extends Equatable {
 PeriodInsights periodInsights(
   List<Night> nights, {
   required InsightsPeriod period,
-  required SleepTargets targets,
+  required UserTargets targets,
 }) {
   final counted = nights.where(countsInInsights).toList()
     ..sort((a, b) => a.day.compareTo(b.day));

@@ -1,8 +1,9 @@
+import 'package:good_night/features/night/domain/sleep_targets.dart';
+
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/features/insights/domain/insights_usecases.dart';
 import 'package:good_night/features/insights/domain/period_summary.dart';
 import 'package:good_night/features/night/domain/night.dart';
@@ -27,9 +28,7 @@ void main() {
     nights = _MockNights();
     targets = _MockTargets();
     when(() => targets.get()).thenAnswer(
-      (_) async => const Ok(
-        SleepTargets(goalMinutes: 450, bedTime: 23 * 60, wakeTime: 7 * 60),
-      ),
+      (_) async => const Ok(UserTargets(goalMinutes: 450, wakeTime: 7 * 60)),
     );
   });
 

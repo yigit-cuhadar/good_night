@@ -4,21 +4,24 @@ import 'package:forge_sun/sun.dart';
 /// before sunrise, the sun still behind the hills.
 enum ScenePhase { dusk, night, firstLight, dawn, day }
 
-const _eveningStart = 18 * 60;
+/// How long before waking the evening starts, for the sky without a sun
+/// and for Puff.
+const eveningBefore = Duration(hours: 13);
 const _minutesPerDay = 24 * 60;
 
 /// The phase at [minuteOfDay] (minutes after midnight) for a sleeper who goes
 /// to bed at [bedtime] and wakes at [wake], both minutes after midnight: dusk
-/// from 18:00 to bedtime, night until an hour before waking, dawn until three
-/// hours after waking, day until 18:00. A bedtime after midnight works; a
-/// bedtime before 18:00 or a wake time that puts dawn past 18:00 does not.
-/// The sky without the real sun ([sunPhaseAt]).
+/// from [eveningBefore] the wake (18:00 for a 07:00 wake) to bedtime, night
+/// until an hour before waking, dawn until three hours after waking, day
+/// until the evening. A bedtime after midnight works; one before the
+/// evening does not. The sky without the real sun ([sunPhaseAt]).
 ScenePhase scenePhaseAt(
   int minuteOfDay, {
   required int bedtime,
   required int wake,
 }) {
-  int sinceEvening(int minute) => (minute - _eveningStart) % _minutesPerDay;
+  int sinceEvening(int minute) =>
+      (minute - wake + eveningBefore.inMinutes) % _minutesPerDay;
   final now = sinceEvening(minuteOfDay);
   if (now < sinceEvening(bedtime)) return ScenePhase.dusk;
   if (now < sinceEvening(wake - 60)) return ScenePhase.night;

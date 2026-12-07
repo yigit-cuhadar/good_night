@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_sleep/forge_sleep.dart';
 
 import '../../alarm/domain/alarm_plan.dart';
 import '../../alarm/domain/alarm_usecases.dart';
@@ -13,12 +12,12 @@ import '../../tracked_night/domain/tracked_night_usecases.dart';
 
 class TonightState extends Equatable {
   TonightState({
-    this.targets = defaultSleepTargets,
+    this.targets = defaultTargets,
     int? bedTime,
     this.nights = const [],
   }) : bedTime = bedTime ?? defaultTargetBedTime;
 
-  final SleepTargets targets;
+  final UserTargets targets;
 
   /// The target bed time ([targetBedTime]), minutes after midnight.
   final int bedTime;
@@ -27,7 +26,7 @@ class TonightState extends Equatable {
   final List<Night> nights;
 
   TonightState copyWith({
-    SleepTargets? targets,
+    UserTargets? targets,
     int? bedTime,
     List<Night>? nights,
   }) => TonightState(
@@ -40,25 +39,32 @@ class TonightState extends Equatable {
   List<Object?> get props => [targets, bedTime, nights];
 }
 
-/// What Tonight needs: the sleep targets, the target bed time as Settings'
-/// window moves it, and the last two days' nights.
+/// What Tonight needs: the sleep targets and the target bed time, both
+/// followed as they or Settings' window change, and the last two days'
+/// nights.
 class TonightCubit extends Cubit<TonightState> {
   TonightCubit(
-    this._getTargets,
+    this._watchTargets,
     this._watchBedTime,
     this._watchNights, {
     this._now = DateTime.now,
   }) : super(TonightState());
 
-  final GetSleepTargets _getTargets;
+  final WatchSleepTargets _watchTargets;
   final WatchTargetBedTime _watchBedTime;
   final WatchNightsSince _watchNights;
   final DateTime Function() _now;
   StreamSubscription<List<Night>>? _nights;
   StreamSubscription<int>? _bedTime;
+  StreamSubscription<UserTargets>? _targets;
 
   Future<void> start() async {
     final now = _now();
+    // A failed read keeps the default targets.
+    _targets ??= _watchTargets().listen(
+      (targets) => emit(state.copyWith(targets: targets)),
+      onError: (Object _) {},
+    );
     // A failed read keeps the default bed time.
     _bedTime ??= _watchBedTime().listen(
       (bed) => emit(state.copyWith(bedTime: bed)),
@@ -71,16 +77,13 @@ class TonightCubit extends Cubit<TonightState> {
           (nights) => emit(state.copyWith(nights: nights)),
           onError: (Object _) {},
         );
-    final targets = await _getTargets();
-    if (targets case Ok(:final value) when !isClosed) {
-      emit(state.copyWith(targets: value));
-    }
   }
 
   @override
   Future<void> close() async {
     await _nights?.cancel();
     await _bedTime?.cancel();
+    await _targets?.cancel();
     return super.close();
   }
 }
