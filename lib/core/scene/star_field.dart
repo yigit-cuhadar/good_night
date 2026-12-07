@@ -124,6 +124,9 @@ class _StarsPainter extends CustomPainter {
 /// Seconds the stars take to fly home while the content sharpens.
 const _converge = .84;
 
+/// Seconds into a [StarGather] that its content is formed.
+const starGatherFormed = _converge;
+
 /// Seconds they then take to fade.
 const _fade = .56;
 

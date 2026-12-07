@@ -6,6 +6,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_health/forge_health.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/health/data/drift_health_import_state_repository.dart';
+import 'package:good_night/features/health/domain/day_activity.dart';
 import 'package:good_night/features/health/domain/health_import_state.dart';
 import 'package:good_night/features/health/domain/health_usecases.dart';
 import 'package:good_night/features/night/data/drift_sleep_targets_repository.dart';
@@ -366,6 +367,66 @@ void main() {
       );
       expect((await connect()).failureOrNull, isA<HealthFailure>());
       expect((await state.get()).valueOrNull?.connected, isFalse);
+    });
+  });
+
+  group('ReadDayActivity', () {
+    final first = DateTime.utc(2026, 12, 4);
+    final last = DateTime.utc(2026, 12, 5);
+
+    Future<Result<List<DayActivity>>> read() => ReadDayActivity(
+      GetHealthAvailability(store),
+      state,
+      GetDailySteps(store),
+      GetHealthWorkouts(store),
+    )((first: first, last: last));
+
+    setUp(() {
+      store
+        ..permissionStatus = HealthPermission.granted
+        ..workoutsPermissionStatus = HealthPermission.granted
+        ..stepsFor = ((d) => d.day == 4 ? 0 : 12000)
+        ..workoutList = [
+          HealthWorkout(
+            id: 'w',
+            type: HealthWorkoutType.running,
+            start: DateTime(2026, 12, 5, 18, 30),
+            duration: const Duration(minutes: 45),
+            source: 'Watch',
+          ),
+        ];
+    });
+
+    test('reads nothing before the user connected the store', () async {
+      expect((await read()).valueOrNull, isEmpty);
+    });
+
+    test('gives each day with steps or workouts', () async {
+      await connected();
+      expect((await read()).valueOrNull, [
+        DayActivity(
+          day: DateTime.utc(2026, 12, 5),
+          steps: 12000,
+          workouts: [
+            Workout(
+              start: DateTime(2026, 12, 5, 18, 30),
+              end: DateTime(2026, 12, 5, 19, 15),
+            ),
+          ],
+        ),
+      ]);
+    });
+
+    test('reads nothing without access', () async {
+      await connected();
+      store.workoutsPermissionStatus = HealthPermission.denied;
+      expect((await read()).valueOrNull, isEmpty);
+    });
+
+    test('reads nothing without a health store', () async {
+      await connected();
+      store.status = HealthAvailability.unsupported;
+      expect((await read()).valueOrNull, isEmpty);
     });
   });
 }

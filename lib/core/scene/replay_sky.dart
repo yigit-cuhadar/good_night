@@ -332,13 +332,9 @@ class _Words extends StatelessWidget {
             ],
           ),
         ),
-        for (final (i, at) in [
-          start,
-          gnNightMiddle(start, length),
-          gnTimeAfter(start, length),
-        ].indexed)
+        for (final (place, at) in gnNightAxis(start, length))
           Positioned(
-            left: bands.left + bands.width * i / 2 - 30,
+            left: bands.left + bands.width * place - 30,
             width: 60,
             top: 604 * layout.y,
             child: Text(

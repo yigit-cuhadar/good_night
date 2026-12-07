@@ -188,11 +188,7 @@ class GnStageChart extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      for (final at in [
-                        start,
-                        gnNightMiddle(start, length),
-                        gnTimeAfter(start, length),
-                      ])
+                      for (final (_, at) in gnNightAxis(start, length))
                         Text(gnFormatTime(at, use24h: use24h), style: small),
                     ],
                   ),

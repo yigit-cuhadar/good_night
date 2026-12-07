@@ -10,18 +10,21 @@ import '../../alarm/domain/alarm_entities.dart';
 import '../../capture/domain/capture_entities.dart';
 import 'alarm_card.dart';
 import 'night_setup_cubit.dart';
+import 'night_tags.dart';
 
 /// Before the night: where the phone goes, the charger (asked for, never
-/// required), tonight's alarm and Start.
+/// required), tonight's alarm and tags, and Start.
 class NightSetupPage extends StatelessWidget {
   const NightSetupPage({super.key});
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => NightSetupCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl())
-      ..watchCharger()
-      ..loadAlarm()
-      ..checkNotifications(),
+    create: (_) =>
+        NightSetupCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl())
+          ..watchCharger()
+          ..loadTagOrder()
+          ..loadAlarm()
+          ..checkNotifications(),
     child: BlocListener<NightSetupCubit, NightSetupState>(
       listenWhen: (before, now) => before.status != now.status,
       listener: (context, state) {
@@ -201,6 +204,15 @@ class _NightSetupState extends State<_NightSetup> {
                               settleWake: cubit.settleWake,
                               onWindow: cubit.setWindow,
                             ),
+                          TonightTagsCard(
+                            order: state.tagOrder,
+                            picked: state.tags,
+                            onToggle:
+                                state.status == NightSetupStatus.ready ||
+                                    state.status == NightSetupStatus.failed
+                                ? cubit.toggleTag
+                                : null,
+                          ),
                           const Spacer(),
                           GnButton(
                             label: 'Start',

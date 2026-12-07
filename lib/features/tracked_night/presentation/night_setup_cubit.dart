@@ -7,6 +7,7 @@ import '../../alarm/domain/alarm_plan.dart';
 import '../../alarm/domain/alarm_settings.dart';
 import '../../alarm/domain/alarm_usecases.dart';
 import '../../night/domain/sleep_targets.dart';
+import '../../night/domain/night_tag.dart';
 import '../../night/domain/night_usecases.dart';
 import '../domain/tracked_night_usecases.dart';
 
@@ -21,6 +22,8 @@ class NightSetupState extends Equatable {
     this.alarm,
     this.alarmTooLate = false,
     this.notificationsOff = false,
+    this.tags = const {},
+    this.tagOrder = NightTag.values,
     this.failure,
   });
 
@@ -42,6 +45,12 @@ class NightSetupState extends Equatable {
   /// the time passes into reach. Checked again each minute.
   final bool alarmTooLate;
 
+  /// Tonight's tags.
+  final Set<NightTag> tags;
+
+  /// The order the tags show in: onboarding's picks first.
+  final List<NightTag> tagOrder;
+
   /// Why the night did not start, when [status] is failed.
   final Failure? failure;
 
@@ -51,6 +60,8 @@ class NightSetupState extends Equatable {
     AlarmPlan? alarm,
     bool? alarmTooLate,
     bool? notificationsOff,
+    Set<NightTag>? tags,
+    List<NightTag>? tagOrder,
     Failure? failure,
   }) => NightSetupState(
     status: status ?? this.status,
@@ -58,6 +69,8 @@ class NightSetupState extends Equatable {
     alarm: alarm ?? this.alarm,
     alarmTooLate: alarmTooLate ?? this.alarmTooLate,
     notificationsOff: notificationsOff ?? this.notificationsOff,
+    tags: tags ?? this.tags,
+    tagOrder: tagOrder ?? this.tagOrder,
     failure: failure,
   );
 
@@ -68,12 +81,14 @@ class NightSetupState extends Equatable {
     alarm,
     alarmTooLate,
     notificationsOff,
+    tags,
+    tagOrder,
     failure,
   ];
 }
 
-/// Night setup: follows the charger, holds tonight's alarm and starts the
-/// night. The alarm starts at the wake target with Settings' default
+/// Night setup: follows the charger, holds tonight's alarm and tags and
+/// starts the night. Tags start unpicked each night. The alarm starts at the wake target with Settings' default
 /// window; what is changed here holds for tonight only. Each minute it
 /// checks again whether the alarm is in reach of a night started now.
 class NightSetupCubit extends Cubit<NightSetupState> {
@@ -84,7 +99,8 @@ class NightSetupCubit extends Cubit<NightSetupState> {
     this._getAlarmSettings,
     this._notificationsRefused,
     this._askNotifications,
-    this._openAlarmSettings, {
+    this._openAlarmSettings,
+    this._pickedTags, {
     this._now = DateTime.now,
   }) : super(const NightSetupState());
 
@@ -95,6 +111,7 @@ class NightSetupCubit extends Cubit<NightSetupState> {
   final AlarmNotificationsRefused _notificationsRefused;
   final AskAlarmNotifications _askNotifications;
   final OpenAlarmSettings _openAlarmSettings;
+  final GetPickedTags _pickedTags;
   final DateTime Function() _now;
   StreamSubscription<bool>? _charging;
   Timer? _minute;
@@ -122,6 +139,30 @@ class NightSetupCubit extends Cubit<NightSetupState> {
       ),
     );
     _tickEachMinute();
+  }
+
+  /// Puts the tags of onboarding's answers first.
+  Future<void> loadTagOrder() async {
+    final picked = (await _pickedTags()).valueOrNull ?? const {};
+    if (isClosed) return;
+    emit(state.copyWith(tagOrder: tagOrder(picked), failure: state.failure));
+  }
+
+  /// Picks [tag] for tonight, or unpicks it; not once the night is on its
+  /// way.
+  void toggleTag(NightTag tag) {
+    if (state.status != NightSetupStatus.ready &&
+        state.status != NightSetupStatus.failed) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        tags: state.tags.contains(tag)
+            ? ({...state.tags}..remove(tag))
+            : {...state.tags, tag},
+        failure: state.failure,
+      ),
+    );
   }
 
   /// Reads whether the alarm's notifications are refused; at load and on
@@ -240,7 +281,7 @@ class NightSetupCubit extends Cubit<NightSetupState> {
   }
 
   Future<void> _begin(AlarmPlan alarm) async {
-    final result = await _startNight(alarm);
+    final result = await _startNight((alarm: alarm, tags: state.tags));
     if (isClosed) return;
     emit(switch (result) {
       Ok() => state.copyWith(status: NightSetupStatus.started),

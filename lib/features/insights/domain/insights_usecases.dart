@@ -41,7 +41,11 @@ class WatchInsights {
     // A later day moves the periods on, so it only needs nights from [from]
     // on.
     final from = debtFrom.isBefore(previous.first) ? debtFrom : previous.first;
-    final nightLists = _onEachDay(_nights.watchSince(from));
+    final nightLists = onEachDay(
+      _nights.watchSince(from),
+      clock: _now,
+      checkEvery: _checkEvery,
+    );
     List<Night>? nights;
     UserTargets? targets;
     final subscriptions = <StreamSubscription<void>>[];
@@ -79,56 +83,6 @@ class WatchInsights {
     );
     return out.stream;
   }
-
-  /// [nights], with its latest list again whenever the local day has
-  /// changed since the last list went out.
-  Stream<List<Night>> _onEachDay(Stream<List<Night>> nights) {
-    late final StreamController<List<Night>> out;
-    StreamSubscription<List<Night>>? subscription;
-    Timer? timer;
-    List<Night>? latest;
-    DateTime? shownDay;
-    void send(List<Night> list) {
-      latest = list;
-      shownDay = _today(_now());
-      out.add(list);
-    }
-
-    void arm() {
-      final now = _now().toLocal();
-      final untilMidnight = DateTime(
-        now.year,
-        now.month,
-        now.day + 1,
-      ).difference(now);
-      timer = Timer(
-        untilMidnight < _checkEvery ? untilMidnight : _checkEvery,
-        () {
-          if ((latest, shownDay) case (final list?, final day?)
-              when _today(_now()) != day) {
-            send(list);
-          }
-          arm();
-        },
-      );
-    }
-
-    out = StreamController(
-      onListen: () {
-        subscription = nights.listen(
-          send,
-          onError: out.addError,
-          onDone: out.close,
-        );
-        arm();
-      },
-      onCancel: () async {
-        timer?.cancel();
-        await subscription?.cancel();
-      },
-    );
-    return out.stream;
-  }
 }
 
 /// The day of the oldest night Insights counts; null with none.
@@ -138,6 +92,59 @@ class WatchFirstInsightsDay {
   final NightRepository _nights;
 
   Stream<DateTime?> call() => _nights.watchFirstScoredDay();
+}
+
+/// [nights], with its latest list again whenever the local day has
+/// changed since the last list went out, checked at least every
+/// [checkEvery]: a timer runs on the monotonic clock, which a device
+/// asleep or a new time zone leaves behind the wall [clock].
+Stream<List<Night>> onEachDay(
+  Stream<List<Night>> nights, {
+  required DateTime Function() clock,
+  required Duration checkEvery,
+}) {
+  late final StreamController<List<Night>> out;
+  StreamSubscription<List<Night>>? subscription;
+  Timer? timer;
+  List<Night>? latest;
+  DateTime? shownDay;
+  void send(List<Night> list) {
+    latest = list;
+    shownDay = _today(clock());
+    out.add(list);
+  }
+
+  void arm() {
+    final now = clock().toLocal();
+    final untilMidnight = DateTime(
+      now.year,
+      now.month,
+      now.day + 1,
+    ).difference(now);
+    timer = Timer(untilMidnight < checkEvery ? untilMidnight : checkEvery, () {
+      if ((latest, shownDay) case (final list?, final day?)
+          when _today(clock()) != day) {
+        send(list);
+      }
+      arm();
+    });
+  }
+
+  out = StreamController(
+    onListen: () {
+      subscription = nights.listen(
+        send,
+        onError: out.addError,
+        onDone: out.close,
+      );
+      arm();
+    },
+    onCancel: () async {
+      timer?.cancel();
+      await subscription?.cancel();
+    },
+  );
+  return out.stream;
 }
 
 /// The local date of [now] as a UTC midnight, as nights' days are.

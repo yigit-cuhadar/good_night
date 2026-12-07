@@ -7,19 +7,22 @@ import 'data/haptic_onboarding_moments.dart';
 import 'domain/onboarding_moments.dart';
 import 'domain/onboarding_repository.dart';
 import 'domain/onboarding_usecases.dart';
+import 'presentation/bedtime_nudge_cubit.dart';
 import 'presentation/listening_step_cubit.dart';
 import 'presentation/location_step_cubit.dart';
 import 'presentation/onboarding_cubit.dart';
 import 'presentation/onboarding_gate.dart';
 import 'presentation/paywall_placeholder_cubit.dart';
+import 'presentation/provider_sign_in_cubit.dart';
+import 'presentation/sleep_plan_cubit.dart';
 import 'presentation/smart_wake_cubit.dart';
 
 /// Registers onboarding: its progress and answers in the database, the
 /// router's gate and the flow's cubit. Needs `NightModule` (the database
 /// and the targets), `AlarmModule` (the window), `ReminderModule`
 /// (notification access), `AppSunModule` (location), `ProfileModule`
-/// (consent and the profile), `AppHapticsModule` (the moments' haptics)
-/// and forge_auth's `AuthModule`.
+/// (consent and the profile), `HealthImportModule` (Health's step),
+/// `AppHapticsModule` (the moments' haptics) and forge_auth's `AuthModule`.
 class OnboardingModule implements FeatureModule {
   const OnboardingModule();
 
@@ -37,6 +40,7 @@ class OnboardingModule implements FeatureModule {
       ..registerFactory(() => SaveOnboardingStep(sl()))
       ..registerFactory(() => ReachOnboardingPaywall(sl()))
       ..registerFactory(() => CompleteOnboarding(sl()))
+      ..registerFactory(() => GetSleepPlan(sl(), sl(), sl(), sl(), sl(), sl()))
       ..registerLazySingleton(
         () => OnboardingGate(sl()),
         dispose: (gate) => gate.dispose(),
@@ -52,8 +56,11 @@ class OnboardingModule implements FeatureModule {
           sl(),
           sl(),
           sl(),
+          sl(),
+          sl(),
         ),
       )
+      ..registerFactory(() => ProviderSignInCubit(sl()))
       ..registerFactory(() => PaywallPlaceholderCubit(sl()))
       ..registerFactory(() => LocationStepCubit(sl(), sl(), sl()))
       ..registerFactory(
@@ -61,6 +68,8 @@ class OnboardingModule implements FeatureModule {
       )
       ..registerFactoryParam<ListeningStepCubit, MusicBedCubit?, void>(
         (bed, _) => ListeningStepCubit(sl(), sl(), sl(), sl(), sl(), bed: bed),
-      );
+      )
+      ..registerFactory(() => BedtimeNudgeCubit(sl(), sl(), sl(), sl(), sl()))
+      ..registerFactory(() => SleepPlanCubit(sl()));
   }
 }
