@@ -40,8 +40,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      device check (Open › An agent can do now).
   4. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
-     Onboarding's haptics are still to be drawn and picked (Open › An
-     agent can do now).
+     Onboarding's haptic map is picked (H9 B) and is built with
+     feature 14 (Open › An agent can do now).
   5. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
   6. Insights, factors and Health's settings are picked and in the
@@ -50,8 +50,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   7. Feature 17, the bedtime reminder, is coded on
      `feat/bedtime-reminder`; left: its review and device check (Open ›
      An agent can do now).
-- **Branches**: in the app, the PR of the haptic map (branch
-  `design/onboarding-haptics`) is open; feature 22's
+- **Branches**: in the app, the PR of reminder rows R8 and R9 (branch
+  `design/reminders-more`) is open; feature 22's
   `feat/sun-times-code` is rebased onto main next, now that the sky has
   merged; `feat/bedtime-reminder` (feature 17, no PR yet). The forge
   packages are pinned at v0.93.0.
@@ -293,10 +293,9 @@ writing to the health store, older OS versions.
   both go after turning them on and coming back.
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
-- With feature 14: the sleep goal counts to the smart window's start, so
-  the target bed time moves earlier by the window (Feature notes ›
-  Alarm); the bedtime reminder does so already (Feature notes ›
-  Reminders).
+- With features 14 and 17: the sleep goal counts to the smart window's
+  start, so the target bed time and the bedtime reminder move earlier by
+  the window (Feature notes › Alarm); feature 8 left them as they are.
 - With feature 14 (editable targets): `SleepTargetsRepository` gets a
   `watch()` that feeds `WatchTargetBedTime` and
   `BedtimeReminderFollower`, so a new wake target or goal moves the
@@ -308,12 +307,9 @@ writing to the health store, older OS versions.
   (wake target or window moved) arriving locked, with the alarm's
   Snooze and Stop still working beside it; tonight's gone once a night
   runs. Android's build with `flutter_local_notifications` is untried.
-  One case is not drawn
-  yet: onboarding's reminder step when notifications were refused at
-  the alarm step, where iOS will not ask again; drawn and asked before
-  it is built. Tonight's Bedtime sheet, drawn with the direction, still
-  holds a bed time wheel and its own reminder switch; whether it stays
-  is asked when Tonight is drawn again.
+  Onboarding's refused-at-the-alarm case (R8 A) is built with
+  onboarding (Feature notes › Onboarding); Tonight loses its Bedtime
+  sheet and shows the computed bed time (R9 A).
 - Verify what is marked research before relying on it (Feature notes).
 - Feature 9 is coded and reviewed on `feat/sound-events-code`, merged
   with feature 8, and checked on the simulator (2026-12-07): a short
@@ -356,12 +352,10 @@ writing to the health store, older OS versions.
   deleted before the next launch.
 - Feature 22's canvas: the location ask's vignette, the morning light
   line and day length in Insights (Feature notes › Sun times).
-- Onboarding's haptics, before feature 14 is built: a haptic map of the
-  flow drawn into `design/canvas/onboarding.html` and put to the owner
-  as a design pick (Feature notes › Onboarding). Today the app has only
-  `HapticFeedback.selectionClick` on wheels; patterns beyond Flutter's
-  presets (Core Haptics, Android's composed vibrations) are research,
-  and their player is a forge package.
+- Onboarding's haptics, built with feature 14: the haptic map is
+  picked (H9 B, `design/decisions.md`), and `forge_haptics` over
+  haptic_kit, its player, comes first (Feature notes › Onboarding):
+  the package and its device check.
 - Exclude the drift database file from iCloud backup and test it
   (Decisions, the cloud entry).
 - A Haptics switch in Settings, with feature 14 (Feature notes ›
@@ -534,8 +528,8 @@ memory and were not tried on a device.
 - Base components come before any screen: buttons, cards, sheets, the tab
   bar, text styles, the score ring, the stage chart, pickers for time and
   duration. Each has its studio card and Widgetbook use cases. The studio
-  draws 28 of them and five screens built from them (Tonight evening and
-  morning, the bedtime sheet, Night report, one onboarding step).
+  draws 28 of them and four screens built from them (Tonight evening and
+  morning, Night report, one onboarding step).
 - Feature 3 replaces the template's Home and Settings with Tonight and
   Settings in the app's components, and the app's Widgetbook drops
   `forge_ui`. The pages forge packages ship (sign-in, the link sheet,
@@ -1093,7 +1087,8 @@ manifest.
 - A permission is asked in the step that uses it, with its reason:
   Health after consent, microphone in the listening demo,
   notifications when tonight's alarm is set (for its Stop on a locked
-  phone) or else on the reminder step. Explain,
+  phone) or else on the reminder step (refused at the alarm: Feature
+  notes › Reminders). Explain,
   then ask: the step tells its story first and the ask appears when it
   ends; the microphone and alarms are explained by the tour beat before
   them.
@@ -1135,6 +1130,19 @@ manifest.
   Never on every tap; off with the system's haptics setting on Android,
   and with the app's own Haptics switch in Settings (Apple's HIG asks for
   one; Core Haptics is not documented to follow System Haptics).
+  Picked in `design/decisions.md` (Onboarding haptics). Custom patterns
+  play through `forge_haptics`, a thin forge package over haptic_kit
+  that plays the moments an app names (the owner's call); it is checked
+  on both platforms first: the system haptics setting, timing, and the
+  fallback on a budget Android phone. Research: recording silences
+  haptics unless the audio session allows them, and a vibration may be
+  heard by the listening demo's microphone as noise; checked on the
+  phone before H4 is built, and the listening ring ignores about 300 ms
+  of classification after each pattern.
+  On an Android phone without amplitude control a continuous pattern
+  plays as one tap at its start (a `forge_haptics` fallback), not a
+  flat buzz. The onboarding's mute button silences the music only;
+  a film's haptics stop when it is skipped.
 - The whole flow is an animated scene with a calm music bed that starts
   on its own, plays even with the silent switch on, and has a mute
   button on every step.
@@ -1216,8 +1224,19 @@ Bedtime nudge and Plan summary). Its copy is in
   whatever the permission.
 - Onboarding: with notifications already allowed at the alarm step, the
   reminder step is skipped, the reminder is on and the plan summary
-  lists "Bedtime reminder at 22:00". Otherwise the step asks; refused,
-  its panel points to Settings › Notifications, where the row is.
+  lists "Bedtime reminder at 22:00". Otherwise the step asks; refused
+  on the step, its panel points to Settings › Notifications, where the
+  row is.
+- Notifications refused at the alarm step (iOS asks only once): the
+  reminder step shows a "Notifications are off" panel straight away,
+  "You turned them off at the alarm. Turn them on in iOS Settings and
+  the nudge comes at 22:00." with Turn on, which opens the app's page in
+  iOS Settings, and Not now. When the app is back and notifications are
+  allowed, the reminder is on and the step moves on; Not now moves on
+  with it off.
+- Tonight has no Bedtime sheet: its card shows the computed bed time
+  (Feature notes › Alarm) and nothing on it sets the bed time or the
+  reminder.
 - Settings: a Notifications section after Alarm with one row, "Bedtime
   reminder" and the reminder's clock time (22:00), or Off. It opens a
   sheet with the switch row ("At 22:00") and the lead times, each with
