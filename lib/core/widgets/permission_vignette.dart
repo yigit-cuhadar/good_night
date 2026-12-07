@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/scheduler.dart';
+import 'package:forge_core/forge_core.dart' show Equatable;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
@@ -25,19 +26,55 @@ enum PermissionPicture {
 
   /// The sun rising over a hill inside a ring.
   alarms,
+
+  /// One sky in a round window where the sun sets and rises, beside the
+  /// year's day lengths ([VignetteSky]).
+  sunTimes,
+}
+
+/// What the sun-times picture shows of one place.
+class VignetteSky extends Equatable {
+  const VignetteSky({
+    required this.year,
+    required this.today,
+    required this.label,
+    this.sunset,
+    this.sunrise,
+  });
+
+  /// The year's day lengths in hours, at least two, evenly spaced from
+  /// January to December.
+  final List<double> year;
+
+  /// How far through the year today is, from 0 to 1.
+  final double today;
+
+  /// Today's month and day length, "Dec · 9 h 35 min".
+  final String label;
+
+  /// Clock times, null until they are the place's own: the pills then say
+  /// only Sunset and Sunrise.
+  final String? sunset;
+  final String? sunrise;
+
+  @override
+  List<Object?> get props => [year, today, label, sunset, sunrise];
 }
 
 /// The picture over a consent or a permission (GoodNight Studio ›
 /// PermissionVignette), 354 × 140, animating while it shows; a tap does
 /// nothing to it. [agreed] closes the consent's lock. [time] is the time
-/// the bedtime nudge and the alarm show. [refused], the chip saying what
-/// is off, dims the picture and greys it.
+/// the bedtime nudge and the alarm show, [sky] what the sun times show.
+/// [refused], the chip saying what is off, dims the picture and greys it;
+/// a refused location dims nothing, and its [VignetteChip] sits under the
+/// picture.
 class PermissionVignette extends StatefulWidget {
   const PermissionVignette(
     this.picture, {
     super.key,
     this.agreed = false,
     this.time,
+    this.sky,
     this.refused,
   }) : assert(
          (time != null) ==
@@ -46,14 +83,22 @@ class PermissionVignette extends StatefulWidget {
          'Only the bedtime nudge and the alarm show a time.',
        ),
        assert(!agreed || picture == PermissionPicture.consent),
+       assert(sky == null || picture == PermissionPicture.sunTimes),
        assert(
          refused == null || picture != PermissionPicture.consent,
          'Consent has no refusal: nothing is saved until it is given.',
+       ),
+       assert(
+         refused == null || picture != PermissionPicture.sunTimes,
+         'A refused location turns nothing off: the sky goes on.',
        );
 
   final PermissionPicture picture;
   final bool agreed;
   final String? time;
+
+  /// Null without a place: the window alone.
+  final VignetteSky? sky;
   final String? refused;
 
   static const size = Size(354, 140);
@@ -82,6 +127,7 @@ class _PermissionVignetteState extends State<PermissionVignette>
   late final _dim = AnimationController(vsync: this, duration: _dimming);
   double? _agreedAt;
   TextPainter? _label;
+  _SkyTexts? _skyTexts;
 
   @override
   void initState() {
@@ -115,6 +161,7 @@ class _PermissionVignetteState extends State<PermissionVignette>
     _seconds.dispose();
     _dim.dispose();
     _label?.dispose();
+    _skyTexts?.dispose();
     super.dispose();
   }
 
@@ -143,6 +190,18 @@ class _PermissionVignetteState extends State<PermissionVignette>
     return _label;
   }
 
+  /// The sun times' text, laid out again only when it or the colours
+  /// change.
+  _SkyTexts? _skyTextsFor(GnColors gn) {
+    if (widget.picture != PermissionPicture.sunTimes) return null;
+    final sky = widget.sky;
+    if (_skyTexts case final texts? when texts.sky == sky && texts.gn == gn) {
+      return texts;
+    }
+    _skyTexts?.dispose();
+    return _skyTexts = _SkyTexts(sky, gn);
+  }
+
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
@@ -165,6 +224,8 @@ class _PermissionVignetteState extends State<PermissionVignette>
                   seconds: _seconds,
                   agreedAt: _agreedAt,
                   label: _labelFor(gn),
+                  sky: widget.sky,
+                  skyTexts: _skyTextsFor(gn),
                 ),
               ),
             ),
@@ -200,7 +261,7 @@ class _PermissionVignetteState extends State<PermissionVignette>
                       ),
                       Opacity(
                         opacity: dim,
-                        child: _OffChip(
+                        child: VignetteChip(
                           refused,
                           icon: _offIcons[widget.picture]!,
                         ),
@@ -232,9 +293,10 @@ List<double> _greyed(double amount) {
   return [...row(0), 0, 0, ...row(1), 0, 0, ...row(2), 0, 0, 0, 0, 0, 1, 0];
 }
 
-/// What a refusal turned off, over the dimmed picture.
-class _OffChip extends StatelessWidget {
-  const _OffChip(this.label, {required this.icon});
+/// What a refusal turned off, over the dimmed picture, or under the sun
+/// times' picture, where it says where the times come from instead.
+class VignetteChip extends StatelessWidget {
+  const VignetteChip(this.label, {super.key, required this.icon});
 
   final String label;
   final GnIconData icon;
@@ -271,6 +333,63 @@ const _halo = PuffKeys([(1.5, 0), (2.1, .25), (4.5, .25), (5, 0)]);
 const _pulseDrawn = PuffKeys([(0, 1), (.6, 0), (3.6, 1)]);
 const _arc = PuffKeys([(0, .15), (.72, 1), (1.8, .15)]);
 const _bell = PuffKeys([(0, -9), (1.3, 9), (2.6, -9)]);
+const _skySun = PuffKeys([(.4, 0), (1.6, 66), (3.6, 66), (4.8, 0)]);
+const _skyNight = PuffKeys([(.6, 0), (1.6, .9), (3.4, .9), (4.6, 0)]);
+const _sunsetPill = PuffKeys([(1, 0), (1.6, 1), (3.2, 1), (3.8, 0)]);
+const _sunrisePill = PuffKeys([(.4, 1), (.8, 0), (4, 0), (4.8, 1)]);
+const _yearDrawn = PuffKeys([(.4, 1), (.8, 0), (5, 0), (6.4, 1)]);
+const _todayShown = PuffKeys([(.4, 1), (.8, 0), (6, 0), (6.6, 1)]);
+
+/// The sun-times sky's stars: place and radius.
+const _skyStars = [
+  (62.0, 30.0, 1.2),
+  (78.0, 48.0, .9),
+  (104.0, 26.0, 1.4),
+  (122.0, 44.0, 1.0),
+  (136.0, 62.0, .8),
+  (52.0, 60.0, .9),
+  (92.0, 38.0, .8),
+];
+
+/// The sun times' text, laid out: the two pills, today's label and the
+/// year's first month.
+class _SkyTexts {
+  _SkyTexts(this.sky, this.gn)
+    : sunset = _painter(_pill('Sunset', sky?.sunset), 12, gn.ink),
+      sunrise = _painter(_pill('Sunrise', sky?.sunrise), 12, gn.onAccentSoft),
+      today = sky == null ? null : _painter(sky.label, 12, gn.ink),
+      january = _painter('JAN', 10, gn.inkSubtle);
+
+  final VignetteSky? sky;
+  final GnColors gn;
+  final TextPainter sunset;
+  final TextPainter sunrise;
+  final TextPainter? today;
+  final TextPainter january;
+
+  static String _pill(String name, String? time) =>
+      time == null ? name : '$name $time';
+
+  static TextPainter _painter(String text, double size, Color colour) =>
+      TextPainter(
+        text: TextSpan(
+          text: text,
+          style: GnType.title.copyWith(
+            fontSize: size,
+            height: 1,
+            color: colour,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+
+  void dispose() {
+    sunset.dispose();
+    sunrise.dispose();
+    today?.dispose();
+    january.dispose();
+  }
+}
 
 /// The bedtime nudge's stars: place and how far into its twinkle each
 /// starts.
@@ -305,6 +424,8 @@ class _VignettePainter extends CustomPainter {
     required this.seconds,
     required this.agreedAt,
     required this.label,
+    required this.sky,
+    required this.skyTexts,
   }) : super(repaint: seconds);
 
   final PermissionPicture picture;
@@ -316,6 +437,9 @@ class _VignettePainter extends CustomPainter {
 
   /// The bpm or the time, laid out.
   final TextPainter? label;
+
+  final VignetteSky? sky;
+  final _SkyTexts? skyTexts;
 
   bool get agreed => agreedAt != null;
 
@@ -349,6 +473,8 @@ class _VignettePainter extends CustomPainter {
         _bedtimeNudge(canvas, s);
       case PermissionPicture.alarms:
         _alarms(canvas, s);
+      case PermissionPicture.sunTimes:
+        _sunTimes(canvas, s % 10);
     }
   }
 
@@ -551,6 +677,133 @@ class _VignettePainter extends CustomPainter {
     _text(canvas, const Offset(268, 126));
   }
 
+  void _sunTimes(Canvas canvas, double t) {
+    const window = Offset(92, 70);
+    canvas
+      ..save()
+      ..clipPath(Path()..addOval(Rect.fromCircle(center: window, radius: 60)))
+      ..drawRect(const Rect.fromLTWH(32, 10, 120, 120), _fill(c.surface));
+    final sun = Offset(92, 58 + _skySun.at(t));
+    canvas
+      ..drawCircle(sun, 34, _fill(c.accent.withValues(alpha: .18)))
+      ..drawCircle(sun, 19, _fill(c.accent));
+    final night = _skyNight.at(t);
+    if (night > 0) {
+      canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, night));
+      canvas.drawRect(
+        const Rect.fromLTWH(32, 10, 120, 120),
+        _fill(const Color(0xFF0C0920)),
+      );
+      for (final (x, y, r) in _skyStars) {
+        canvas.drawCircle(Offset(x, y), r, _fill(const Color(0xFFFFF4D8)));
+      }
+      canvas
+        ..drawCircle(const Offset(122, 40), 9, _fill(_moonlight))
+        ..restore();
+    }
+    canvas
+      ..drawPath(
+        Path()
+          ..moveTo(32, 104)
+          ..cubicTo(58, 88, 92, 84, 118, 96)
+          ..cubicTo(144, 108, 142, 102, 152, 98)
+          ..lineTo(152, 146)
+          ..lineTo(32, 146)
+          ..close(),
+        _fill(c.surfaceSunken),
+      )
+      ..drawPath(
+        Path()
+          ..moveTo(32, 118)
+          ..cubicTo(68, 106, 110, 108, 152, 116)
+          ..lineTo(152, 144)
+          ..lineTo(32, 144)
+          ..close(),
+        _fill(c.lineStrong.withValues(alpha: .6)),
+      )
+      ..restore()
+      ..drawCircle(window, 60, _stroke(c.line, 1.5));
+
+    final texts = skyTexts!;
+    _pill(canvas, texts.sunset, _sunsetPill.at(t), fill: c.groundDeep);
+    _pill(canvas, texts.sunrise, _sunrisePill.at(t), fill: c.accentSoft);
+
+    for (var x = 196.0; x < 344; x += 6) {
+      canvas.drawLine(
+        Offset(x, 104),
+        Offset(math.min(x + 2, 344), 104),
+        Paint()..color = c.line,
+      );
+    }
+    texts.january.paint(canvas, Offset(196, 122 - _baseline(texts.january)));
+    final sky = this.sky;
+    if (sky == null) return;
+    final curve = _yearCurve(sky.year);
+    final drawn = _yearDrawn.at(t);
+    if (drawn > 0) {
+      final metric = curve.computeMetrics().first;
+      canvas.drawPath(
+        metric.extractPath(0, metric.length * drawn),
+        _stroke(c.accent, 3),
+      );
+    }
+    final shown = _todayShown.at(t);
+    if (shown > 0) {
+      canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, shown));
+      canvas.drawCircle(_yearPoint(sky.year, sky.today), 5, _fill(c.accent));
+      final today = texts.today!;
+      today.paint(canvas, Offset(344 - today.width, 124 - _baseline(today)));
+      canvas.restore();
+    }
+  }
+
+  /// A pill under the window, centred on it, at [opacity].
+  void _pill(
+    Canvas canvas,
+    TextPainter text,
+    double opacity, {
+    required Color fill,
+  }) {
+    if (opacity <= 0) return;
+    final width = text.width + 20;
+    final pill = _rect(92 - width / 2, 122, width, 22, 11);
+    canvas
+      ..saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, opacity))
+      ..drawRRect(pill, _fill(fill));
+    if (fill == c.groundDeep) canvas.drawRRect(pill, _stroke(c.lineStrong, 1));
+    text.paint(canvas, Offset(92 - text.width / 2, 137 - _baseline(text)));
+    canvas.restore();
+  }
+
+  /// The year's day lengths as a line from x 196 to 340, the shortest day
+  /// at y 98.5 and the longest at 33.5; a year that changes little (near
+  /// the equator) spans at least two hours, so it stays nearly flat.
+  static Path _yearCurve(List<double> year) {
+    final path = Path();
+    for (final (i, _) in year.indexed) {
+      final point = _yearPoint(year, i / (year.length - 1));
+      i == 0
+          ? path.moveTo(point.dx, point.dy)
+          : path.lineTo(point.dx, point.dy);
+    }
+    return path;
+  }
+
+  /// The point [at] (0 to 1) of the way through [year] on its curve.
+  static Offset _yearPoint(List<double> year, double at) {
+    final low = year.reduce(math.min);
+    final high = year.reduce(math.max);
+    final mid = (low + high) / 2;
+    final span = math.max(high - low, 2);
+    final index = at * (year.length - 1);
+    final i = index.floor().clamp(0, year.length - 2);
+    final hours = lerpDouble(year[i], year[i + 1], index - i)!;
+    return Offset(196 + 144 * at, 66 - (hours - mid) / span * 65);
+  }
+
+  static double _baseline(TextPainter painter) =>
+      painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+
   /// The [label] with its baseline at [at], starting there or [centred]
   /// on it.
   void _text(Canvas canvas, Offset at, {bool centred = false}) {
@@ -570,7 +823,9 @@ class _VignettePainter extends CustomPainter {
       old.c != c ||
       old.seconds != seconds ||
       old.agreedAt != agreedAt ||
-      old.label != label;
+      old.label != label ||
+      old.sky != sky ||
+      old.skyTexts != skyTexts;
 }
 
 /// The ask under a consent or permission's story (GoodNight Studio ›

@@ -59,9 +59,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      from the time zone with its banner, and Allow location through
      iOS's prompt to "From your location" with that place's times.
      Left: its device check (the morning light line, the microphone
-     banner, first light from a real place). The onboarding step waits
-     for feature 14; day length in Insights can follow on feature 11's
-     charts (Open › An agent can do now).
+     banner, first light from a real place). The onboarding step
+     (feature 14's slice 11) is checked on the simulator, refusal
+     left; day length in Insights can follow on feature 11's charts
+     (Open › An agent can do now).
   7. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`). Feature 11's Insights screens are
      merged and checked on the simulator (2026-12-07); left: their device
@@ -72,8 +73,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
 - **Branches**: feature 14's slice 13, `feat/sleep-settings` (Settings'
   Sleep section), is checked on the simulator and in its PR;
   `feat/onboarding-tour-steps` (the tour steps and the music bed in the
-  flow) waits for its simulator check; no design PR is open in the app. The forge packages are pinned at v0.96.0
-  (`7d45b32`).
+  flow, onboarding's moments played as haptics) waits for its
+  simulator check; no design PR is open in the app. The forge packages
+  are pinned at v0.96.0 (`7d45b32`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -349,7 +351,17 @@ writing to the health store, older OS versions.
   (the flow from Welcome through both tour steps, a skip in each act,
   mute and unmute across steps, the bed gone at the paywall) and the
   owner's iPhone (the films' smoothness, the bed with the silent
-  switch on, the tour's haptics once `forge_haptics` plays the moments).
+  switch on, the tour's rings and landings and the chips' ticks felt,
+  and none with the Haptics switch off).
+- Feature 14's slice 11, the location step (G1 A, G2 B, G3 B, L1 A), is
+  checked on the simulator (2026-12-07) with a simulated location:
+  before the ask the sky drew the time zone's year and "Dec · 9 h
+  20 min" with no clock times; Allow location brought iOS's prompt and,
+  allowed, moved on to Building your plan; a relaunch resumed there and
+  Back skipped the step to the nudge. Left for a later check: refused
+  (reset the simulator's location permission first), the "From your
+  time zone" chip under the sky, the note naming the time zone's city,
+  and Continue moving on with Settings still on the estimate.
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -412,14 +424,16 @@ writing to the health store, older OS versions.
   the microphone banner once refused, the first light scene from a real
   place (Feature notes › Sun times).
 - Feature 22's parts that wait: the onboarding location step (G1-G3,
-  L1) is built with feature 14; day length on NightsChart in Insights
-  (G7, G8), now that feature 11's charts are merged, from the sunrise
-  and sunset each night keeps.
+  L1) is built in feature 14's slice 11 and checked on the simulator,
+  refusal left (above); day length on NightsChart in Insights (G7, G8), now
+  that feature 11's charts are merged, from the sunrise and sunset each
+  night keeps.
 - Settings' banners still to come on the same pattern (L3 A): the
   Apple Health banner with feature 10, if it can be built at all, as
   iOS does not report a refused read.
 - Onboarding's haptics, with feature 14: the moments are coded and
-  Settings' Haptics switch is built (Feature notes › Onboarding); left:
+  Settings' Haptics switch is built (Feature notes › Onboarding); the
+  steps' moments play through it (`feat/onboarding-tour-steps`); left:
   binding each moment where its step is built, and the device checks,
   which wait for the owner's iPhone: `forge_haptics`' list (its library
   notes), the wheel and mood slider ticks with the switch on and off,
@@ -1121,6 +1135,16 @@ become test fixtures.
   handover stays as it is).
 - The location step's vignette shows no clock times before location is
   allowed (the owner's call); once allowed, the times are the real ones.
+  Its year and today's day length come from the place found, the time
+  zone's estimate before the ask (L1 A); the clock times show only for a
+  fix, never for the estimate. Allowed, the app's sky is looked for
+  again and the flow moves on at once; refused (or location services
+  off), the panel names the time zone's city, the last part of the
+  zone's name ("America/New_York" is New York), and Continue moves on;
+  a zone without a city leaves the city and the times out of the note.
+  With location allowed already when onboarding loads, the step is
+  skipped, as R5 B skips the nudge (the owner's call); an unreadable
+  access shows it.
 - The morning line shows from waking until noon. In polar day or night
   the line is hidden and the scenes fall back to the user's own times.
 - Approximate location only: on iOS reduced accuracy
@@ -1433,13 +1457,15 @@ manifest.
   steps at once, which is also how a failed end is retried.
   The steps shown follow what is known: Watch is left out when Health
   found a watch, the bedtime nudge when notifications are allowed (read
-  again after the alarm step), First mix until feature 13 and the
-  location ask until its step is built. The chapters are `ChapterBackdrop` with
+  again after the alarm step), the location ask when location is
+  allowed, and First mix until feature 13. The chapters are `ChapterBackdrop` with
   each step's panorama place, height and Puff size as the studio draws
   them. Each step is its own file under
   `lib/features/onboarding/presentation/steps/`, a stub until its slice
-  builds it; haptics go through `OnboardingMoments`, silent until
-  `forge_haptics`.
+  builds it; haptics go through `OnboardingMoments`, which plays each
+  moment as its `HapticMoment` on `Haptics` (`HapticOnboardingMoments`),
+  so the Haptics switch covers them; building the plan plays its rows
+  through `planRow`.
 - Haptics carry the flow's moments, sparingly and in time with what is
   seen and heard: the films' key beats (the rings from the phone, Puff
   waking in light sleep), a soft tick when the listening demo's level
@@ -1491,10 +1517,15 @@ manifest.
   nor touches the session. The mute lasts for the flow, not across
   launches. The onboarding page starts the bed as it opens, on whichever
   step the flow resumes, and the bed stops as the page goes when the
-  steps end for the paywall (a sign-in pushed over the flow keeps it).
-  The music button's bars move while the bed is heard (not during the
-  listening demo); muted, they go and the button dims. Feature 13 swaps `SoundscapeMusicBed.bed` for Night garden
-  and shares one engine with the Sounds tab.
+  steps end for the paywall (a sign-in pushed over the flow keeps it);
+  the studio's music button on the paywall waits for feature 15 (the
+  owner's call, 2026-12-07). The music button's bars move while the bed
+  is heard (not during the listening demo); muted, they go and the
+  button dims. Every step shows the bars beside the button, as the
+  studio's IconButton defines it, though the tour frames draw the
+  speaker alone (the owner's call, 2026-12-07). Feature 13 swaps
+  `SoundscapeMusicBed.bed` for Night garden and shares one engine with
+  the Sounds tab.
 - The draft, `assets/sounds/onboarding_draft_bed.flac`, is a 72 s mono
   22.05 kHz FLAC loop made with numpy: Fmaj9, Am7, Dm9 and Bbmaj7 pads
   of three detuned sines, 18 s each with slow swells, low-passed at

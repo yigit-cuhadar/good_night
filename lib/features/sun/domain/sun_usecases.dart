@@ -90,6 +90,28 @@ class AllowLocation implements UseCase<void, NoParams> {
   }
 }
 
+/// Whether the app may read the device's location, as [SunRepository.access]
+/// says, without asking.
+class GetLocationAccess implements UseCase<LocationAccess, NoParams> {
+  const GetLocationAccess(this._sun);
+  final SunRepository _sun;
+
+  @override
+  Future<Result<LocationAccess>> call([NoParams params = const NoParams()]) =>
+      _sun.access();
+}
+
+/// The city the device's time zone is named after, which the estimate
+/// without location comes from; null for a zone without one.
+class TimeZoneCity implements UseCase<String?, NoParams> {
+  const TimeZoneCity(this._sun);
+  final SunRepository _sun;
+
+  @override
+  Future<Result<String?>> call([NoParams params = const NoParams()]) =>
+      _sun.timeZoneCity();
+}
+
 /// Opens the app's page in the system settings, where a permission the
 /// system will not ask for again is allowed.
 class OpenAppSettings implements UseCase<void, NoParams> {

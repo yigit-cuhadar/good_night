@@ -1,9 +1,11 @@
 import 'dart:convert';
 
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sun/forge_sun.dart';
 
 import '../../../core/database/app_database.dart';
+import '../domain/sky.dart';
 import '../domain/sun_repository.dart';
 
 /// forge_sun's [Locator], with the place kept in the `settings` table
@@ -79,6 +81,11 @@ class DeviceSunRepository implements SunRepository {
 
   @override
   Future<Result<Place?>> timeZonePlace() => guard(_locator.timeZonePlace);
+
+  @override
+  Future<Result<String?>> timeZoneCity() => guard(
+    () async => zoneCity((await FlutterTimezone.getLocalTimezone()).identifier),
+  );
 
   @override
   Future<Result<Place?>> kept() => guard(() async {
