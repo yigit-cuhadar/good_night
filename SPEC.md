@@ -40,8 +40,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      device check (Open › An agent can do now).
   4. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
-     Onboarding's haptics are still to be drawn and picked (Open › An
-     agent can do now).
+     Onboarding's haptic map is picked (H9 B) and is built with
+     feature 14 (Open › An agent can do now).
   5. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
   6. Insights, factors and Health's settings are picked and in the
@@ -49,8 +49,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      built next on their core (Open › An agent can do now).
   7. Feature 17, the bedtime reminder, is picked and in the studio;
      next it is built (Open › An agent can do now).
-- **Branches**: in the app, the PR of the haptic map (branch
-  `design/onboarding-haptics`) is open; feature 22's
+- **Branches**: in the app, the PR of reminder rows R8 and R9 (branch
+  `design/reminders-more`) is open; feature 22's
   `feat/sun-times-code` is rebased onto main next, now that the sky has
   merged. The forge packages are pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
@@ -341,12 +341,10 @@ writing to the health store, older OS versions.
   deleted before the next launch.
 - Feature 22's canvas: the location ask's vignette, the morning light
   line and day length in Insights (Feature notes › Sun times).
-- Onboarding's haptics, before feature 14 is built: a haptic map of the
-  flow drawn into `design/canvas/onboarding.html` and put to the owner
-  as a design pick (Feature notes › Onboarding). Today the app has only
-  `HapticFeedback.selectionClick` on wheels; patterns beyond Flutter's
-  presets (Core Haptics, Android's composed vibrations) are research,
-  and their player is a forge package.
+- Onboarding's haptics, built with feature 14: the haptic map is
+  picked (H9 B, `design/decisions.md`), and `forge_haptics` over
+  haptic_kit, its player, comes first (Feature notes › Onboarding):
+  the package and its device check.
 - Exclude the drift database file from iCloud backup and test it
   (Decisions, the cloud entry).
 - A Haptics switch in Settings, with feature 14 (Feature notes ›
@@ -1119,6 +1117,19 @@ manifest.
   Never on every tap; off with the system's haptics setting on Android,
   and with the app's own Haptics switch in Settings (Apple's HIG asks for
   one; Core Haptics is not documented to follow System Haptics).
+  Picked in `design/decisions.md` (Onboarding haptics). Custom patterns
+  play through `forge_haptics`, a thin forge package over haptic_kit
+  that plays the moments an app names (the owner's call); it is checked
+  on both platforms first: the system haptics setting, timing, and the
+  fallback on a budget Android phone. Research: recording silences
+  haptics unless the audio session allows them, and a vibration may be
+  heard by the listening demo's microphone as noise; checked on the
+  phone before H4 is built, and the listening ring ignores about 300 ms
+  of classification after each pattern.
+  On an Android phone without amplitude control a continuous pattern
+  plays as one tap at its start (a `forge_haptics` fallback), not a
+  flat buzz. The onboarding's mute button silences the music only;
+  a film's haptics stop when it is skipped.
 - The whole flow is an animated scene with a calm music bed that starts
   on its own, plays even with the silent switch on, and has a mute
   button on every step.
