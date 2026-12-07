@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/animation.dart' show Curves;
+import 'package:flutter/animation.dart' show Curve, Curves;
 
 import 'puff_pose.dart';
 
@@ -64,12 +64,14 @@ class PuffMotion {
   );
 }
 
-/// A value over time: keys of (seconds, value), eased in and out between
-/// them, held after the last.
+/// A value over time: keys of (seconds, value), eased between them by
+/// [curve] (in and out unless named), held before the first and after the
+/// last.
 class PuffKeys {
-  const PuffKeys(this.keys);
+  const PuffKeys(this.keys, {this.curve = Curves.easeInOut});
 
   final List<(double, double)> keys;
+  final Curve curve;
 
   double at(double t) {
     if (t <= keys.first.$1) return keys.first.$2;
@@ -77,7 +79,7 @@ class PuffKeys {
       final (t1, v1) = keys[i];
       if (t <= t1) {
         final (t0, v0) = keys[i - 1];
-        final eased = Curves.easeInOut.transform((t - t0) / (t1 - t0));
+        final eased = curve.transform((t - t0) / (t1 - t0));
         return lerpDouble(v0, v1, eased)!;
       }
     }

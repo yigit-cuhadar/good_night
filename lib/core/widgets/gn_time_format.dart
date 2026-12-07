@@ -12,6 +12,20 @@ String gnFormatTime(TimeOfDay time, {required bool use24h}) {
   return '$hour:$minute ${time.period == DayPeriod.am ? 'AM' : 'PM'}';
 }
 
+/// The time [elapsed] after [start].
+TimeOfDay gnTimeAfter(TimeOfDay start, Duration elapsed) {
+  final minutes = (start.hour * 60 + start.minute + elapsed.inMinutes) % 1440;
+  return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
+}
+
+/// The middle of a night from [start] lasting [length], to the nearest
+/// 10 minutes, as a night's time axis labels it.
+TimeOfDay gnNightMiddle(TimeOfDay start, Duration length) {
+  final middle = gnTimeAfter(start, length ~/ 2);
+  final minutes = ((middle.hour * 60 + middle.minute) / 10).round() * 10;
+  return TimeOfDay(hour: minutes ~/ 60 % 24, minute: minutes % 60);
+}
+
 /// "49 min", "5 h 5 min", "7 h".
 String gnFormatDuration(Duration duration) {
   final hours = duration.inHours;
