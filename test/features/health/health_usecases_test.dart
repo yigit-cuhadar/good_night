@@ -15,6 +15,7 @@ import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 
 import '../night/night_fixtures.dart';
+import '../sun/sun_fakes.dart';
 import '../tracked_night/night_logs.dart';
 import 'health_fixtures.dart';
 
@@ -28,6 +29,7 @@ void main() {
   late DriftHealthImportStateRepository state;
   late FakeHealthSteps store;
   late int vitalsRead;
+  late MockSunOfDay sun;
 
   GetHealthStatus status() => GetHealthStatus(
     GetHealthAvailability(store),
@@ -45,6 +47,7 @@ void main() {
       DriftSleepTargetsRepository(db),
       DriftAlarmSettingsRepository(db),
     ),
+    sun,
     now: () => now,
   );
 
@@ -56,6 +59,7 @@ void main() {
     nights = DriftNightRepository(db);
     state = DriftHealthImportStateRepository(db);
     vitalsRead = 0;
+    sun = noSun();
     store = FakeHealthSteps(
       readsSleep: true,
       sleepPermissionStatus: HealthPermission.undetermined,
@@ -92,6 +96,15 @@ void main() {
           lastReadAt: now.toUtc(),
         ),
       );
+    });
+
+    test("keeps a watch's night with its day's sun", () async {
+      await connected();
+      sun = sunAt(lisbon);
+      await import()();
+      final night = (await nights.get(day)).valueOrNull!;
+      final today = (await sun(day)).valueOrNull!;
+      expect((night.sunrise, night.sunset), (today.sunrise, today.sunset));
     });
 
     test('leaves a night it holds already as it was', () async {

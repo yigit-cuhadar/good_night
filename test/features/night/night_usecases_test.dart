@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_sun/sun.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/alarm/data/drift_alarm_settings_repository.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
@@ -12,6 +14,7 @@ import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 
+import '../sun/sun_fakes.dart';
 import 'night_fixtures.dart';
 
 import 'package:good_night/features/night/domain/sleep_targets.dart';
@@ -34,16 +37,17 @@ void main() {
   late DriftNightRepository nights;
   late AddManualNight add;
   late EditManualNight edit;
+  late GetScoringTargets targets;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     nights = DriftNightRepository(db);
-    final targets = GetScoringTargets(
+    targets = GetScoringTargets(
       DriftSleepTargetsRepository(db),
       DriftAlarmSettingsRepository(db),
     );
-    add = AddManualNight(nights, targets, now: () => now);
-    edit = EditManualNight(nights, targets, now: () => now);
+    add = AddManualNight(nights, targets, noSun(), now: () => now);
+    edit = EditManualNight(nights, targets, noSun(), now: () => now);
   });
 
   tearDown(() => db.close());
@@ -52,6 +56,35 @@ void main() {
       NightInvalid.of(result.failureOrNull!);
 
   group('AddManualNight', () {
+    test('keeps the sunrise and sunset of the wake day', () async {
+      final sun = sunAt(lisbon);
+      final withSun = AddManualNight(nights, targets, sun, now: () => now);
+      final night = (await withSun((
+        bed: DateTime(2026, 12, 3, 23, 30),
+        wake: DateTime(2026, 12, 4, 6, 45),
+      ))).valueOrNull!;
+
+      verify(() => sun(DateTime.utc(2026, 12, 4))).called(1);
+      final day = (await sun(DateTime.utc(2026, 12, 4))).valueOrNull!;
+      expect(night.sunrise, day.sunrise);
+      expect(night.sunset, day.sunset);
+      expect((await nights.get(night.day)).valueOrNull, night);
+    });
+
+    test('is kept without the sun when it cannot be read', () async {
+      final sun = MockSunOfDay();
+      when(() => sun(any()))
+          .thenAnswer((_) async => const Err(UnknownFailure('disk')));
+      final night = (await AddManualNight(nights, targets, sun, now: () => now)(
+        (
+          bed: DateTime(2026, 12, 3, 23, 30),
+          wake: DateTime(2026, 12, 4, 6, 45),
+        ),
+      )).valueOrNull!;
+      expect(night.sunrise, isNull);
+      expect((await nights.get(night.day)).isOk, isTrue);
+    });
+
     test('a night across midnight belongs to the day of the wake', () async {
       final bed = DateTime(2026, 12, 3, 23, 30);
       final wake = DateTime(2026, 12, 4, 6, 45);
@@ -244,6 +277,37 @@ void main() {
       expect(night.edited, isTrue);
       expect((await nights.get(day)).valueOrNull, night);
     });
+
+    test(
+      'keeps its sun on its day, and takes the new day\'s on a move',
+      () async {
+        final sunny = (await nights.get(day)).valueOrNull!.withSun(
+          SunDay(
+            sunrise: DateTime.utc(2026, 12, 4, 7, 39),
+            sunset: DateTime.utc(2026, 12, 4, 17, 14),
+          ),
+        );
+        await nights.save(sunny);
+        final sun = sunAt(lisbon);
+        final editing = EditManualNight(nights, targets, sun, now: () => now);
+
+        final same = (await editing((
+          day: day,
+          bed: DateTime(2026, 12, 4, 0, 30),
+          wake: DateTime(2026, 12, 4, 8),
+        ))).valueOrNull!;
+        expect((same.sunrise, same.sunset), (sunny.sunrise, sunny.sunset));
+        verifyNever(() => sun(any()));
+
+        final moved = (await editing((
+          day: day,
+          bed: DateTime(2026, 12, 2, 23),
+          wake: DateTime(2026, 12, 3, 7),
+        ))).valueOrNull!;
+        final there = (await sun(DateTime.utc(2026, 12, 3))).valueOrNull!;
+        expect((moved.sunrise, moved.sunset), (there.sunrise, there.sunset));
+      },
+    );
 
     test('moves the night to a free day and tombstones the old', () async {
       final result = await edit((

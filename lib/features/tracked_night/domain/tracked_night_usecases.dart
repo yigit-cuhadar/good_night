@@ -13,6 +13,7 @@ import '../../night/domain/night_repository.dart';
 import '../../night/domain/scoring_targets_reader.dart';
 import '../../sounds/domain/night_sounds_lock.dart';
 import '../../sounds/domain/sound_usecases.dart';
+import '../../sun/domain/sun_usecases.dart';
 import 'charging_repository.dart';
 import 'ended_night.dart';
 
@@ -118,24 +119,27 @@ Night? keepOver(
   _ => null,
 };
 
-/// Saves the tracked night of the log at [path] and its sounds by
-/// [keepOver]. Sounds that cannot be kept do not hold the night back. The
-/// sounds go first: recovery keeps a log again only while its night is not
-/// saved. They are written and the night saved under [lock], so the
-/// settling of deleted nights' sounds cannot take them in between. A night
-/// not saved deletes its log with its clips; a log that stays is deleted
-/// again by the next launch's recovery, which never keeps it
-/// ([RecordRecoveredNights]).
+/// Saves the tracked night of the log at [path], with its day's sun, and its
+/// sounds by [keepOver]. Sounds that cannot be kept do not hold the night back.
+/// The sounds go first: recovery keeps a log again only while its night is not
+/// saved. They are written and the night saved under [lock], so the settling of
+/// deleted nights' sounds cannot take them in between. A night not saved
+/// deletes its log with its clips; a log that stays is deleted again by the
+/// next launch's recovery, which never keeps it ([RecordRecoveredNights]).
 Future<Result<EndedNight>> _keep(
   NightRepository nights,
   NightCaptureRepository capture,
   KeepNightSounds sounds,
   NightSoundsLock lock,
+  SunOfDay sun,
   String path,
   AnalysedNight analysed,
   DateTime now,
 ) async {
-  final (:log, :night) = analysed;
+  final log = analysed.log;
+  final night = analysed.night.withSun(
+    await sunOfNight(sun, analysed.night.day),
+  );
   Future<Result<EndedNight>> notKept() async {
     if (await capture.deleteLog(path) case Err(:final failure)) {
       Log.d('tracked night', 'Log not deleted: ${failure.message}');
@@ -215,7 +219,8 @@ class EndNight implements UseCase<EndedNight, NoParams> {
     this._targets,
     this._alarm,
     this._sounds,
-    this._lock, {
+    this._lock,
+    this._sun, {
     this._now = DateTime.now,
   });
 
@@ -225,6 +230,7 @@ class EndNight implements UseCase<EndedNight, NoParams> {
   final AlarmRepository _alarm;
   final KeepNightSounds _sounds;
   final NightSoundsLock _lock;
+  final SunOfDay _sun;
   final DateTime Function() _now;
 
   @override
@@ -249,6 +255,7 @@ class EndNight implements UseCase<EndedNight, NoParams> {
         _capture,
         _sounds,
         _lock,
+        _sun,
         path,
         (log: log, night: night.withAlarm(alarm)),
         _now(),
@@ -297,7 +304,8 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
     this._sounds,
     this._lock,
     this._purgeLogs,
-    this._settleSounds, {
+    this._settleSounds,
+    this._sun, {
     this._now = DateTime.now,
   });
 
@@ -310,6 +318,7 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
   final NightSoundsLock _lock;
   final PurgeDeletedNightLogs _purgeLogs;
   final SettleDeletedNightSounds _settleSounds;
+  final SunOfDay _sun;
   final DateTime Function() _now;
 
   @override
@@ -387,6 +396,7 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
       _capture,
       _sounds,
       _lock,
+      _sun,
       path,
       analysed.valueOrNull!,
       _now(),

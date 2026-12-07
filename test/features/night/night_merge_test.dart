@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_sun/sun.dart';
 import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 import 'package:good_night/features/health/domain/health_usecases.dart';
@@ -132,6 +133,18 @@ void main() {
       expect(kept.sounds, tracked.sounds);
       expect(kept.phoneStart, tracked.start);
       expect(importOver(watch, tracked, null, now), kept);
+    });
+
+    test("a merged night keeps the phone night's sun", () {
+      final sunny = tracked.withSun(
+        SunDay(
+          sunrise: DateTime.utc(2026, 12, 6, 7, 39),
+          sunset: DateTime.utc(2026, 12, 6, 17, 14),
+        ),
+      );
+      final kept = keepOver(sunny, watch, null, now)!;
+      expect((kept.sunrise, kept.sunset), (sunny.sunrise, sunny.sunset));
+      expect(importOver(watch, sunny, null, now), kept);
     });
 
     test('a nap that does not overlap the night is not merged', () {

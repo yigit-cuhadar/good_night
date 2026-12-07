@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Approximate location only, never fine (feature 22). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- forge_health reads from Health Connect; nothing is written. One
          request asks for all of these, so Play's Health apps declaration
          lists each. Steps, workouts and heart rate: -->
