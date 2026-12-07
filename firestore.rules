@@ -18,15 +18,18 @@ rules_version = '2';
 // | a boolean (forge_account's consent)                            |        |
 // | ... plus healthConsent: version an int of 1 or more, at the    | allow  |
 // | server time; or, once stored, kept as it is                    |        |
-// | ... plus profile: sleepGoalMinutes an int 1-1440, bedMinute    | allow  |
-// | and wakeMinute ints 0-1439, reasons and factors lists of their |        |
-// | names, wearable a boolean; sex female or male and birthYear an |        |
-// | int from 1900 to this year, each optional                      |        |
+// | ... plus profile, beside healthConsent: sleepGoalMinutes an    | allow  |
+// | int 1-1440, bedMinute and wakeMinute ints 0-1439, reasons and  |        |
+// | factors lists of their names, wearable a boolean; sex female   |        |
+// | or male and birthYear an int from 1900 to this year, each      |        |
+// | optional                                                       |        |
 // | settings missing; any other field, or analyticsConsent not a   | deny   |
 // | boolean                                                        |        |
 // | healthConsent: a field missing or another field, version not   | deny   |
 // | an int or under 1, at not the server time, or a stored one     |        |
 // | changed other than to a new one at the server time             |        |
+// | healthConsent, once stored, removed                            | deny   |
+// | profile without healthConsent                                  | deny   |
 // | profile: a field missing (sex, birthYear excepted) or another  | deny   |
 // | field, a value out of its range or of another type, a reason   |        |
 // | or factor not in its list                                      |        |
@@ -82,7 +85,11 @@ service cloud.firestore {
         && data.settings.keys().hasOnly(['analyticsConsent'])
         && data.settings.analyticsConsent is bool
         && (!('healthConsent' in data) || isHealthConsent(data.healthConsent))
-        && (!('profile' in data) || isProfile(data.profile));
+        // A given consent is never removed, and the profile needs one.
+        && (resource == null || !('healthConsent' in resource.data)
+          || 'healthConsent' in data)
+        && (!('profile' in data) || ('healthConsent' in data
+          && isProfile(data.profile)));
     }
 
     // Stamped when given; any later write keeps it as stored.

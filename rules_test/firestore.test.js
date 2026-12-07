@@ -1,7 +1,7 @@
 // One test per row of the "Expected results" tables in ../firestore.rules.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, serverTimestamp, Timestamp, updateDoc } from 'firebase/firestore';
+import { deleteField, doc, serverTimestamp, Timestamp, updateDoc } from 'firebase/firestore';
 import { clients, del, get, initEnv, list, seed, set, without } from './helpers.js';
 
 let env;
@@ -52,8 +52,8 @@ describe('users/{uid}', () => {
     await assertSucceeds(update(db.guest, 'users/guest', { profile }));
   });
 
-  test('... plus profile: ranges, lists of their names, wearable a boolean; sex and birthYear optional: allow', async () => {
-    await assertSucceeds(set(db.alice, path, { ...user, profile }));
+  test('... plus profile, beside healthConsent: ranges, lists of their names, wearable a boolean; sex and birthYear optional: allow', async () => {
+    await assertSucceeds(set(db.alice, path, { ...user, healthConsent: healthConsent(), profile }));
     await assertSucceeds(
       update(db.alice, path, {
         profile: { ...without(profile, 'sex', 'birthYear'), reasons: [], factors: [] },
@@ -101,6 +101,18 @@ describe('users/{uid}', () => {
     await assertFails(update(db.alice, path, { healthConsent: { ...stored, at: at('2026-12-02T12:00:00Z') } }));
   });
 
+  test('healthConsent, once stored, removed: deny', async () => {
+    await seed(env, { [path]: { ...user, healthConsent: { version: 1, at: at('2026-12-01T12:00:00Z') } } });
+    await assertFails(update(db.alice, path, { healthConsent: deleteField() }));
+    await assertFails(set(db.alice, path, user));
+  });
+
+  test('profile without healthConsent: deny', async () => {
+    await assertFails(set(db.alice, path, { ...user, profile }));
+    await seed(env, { [path]: user });
+    await assertFails(update(db.alice, path, { profile }));
+  });
+
   test('profile: a field missing or another field, a value out of range or of another type, a reason or factor not in its list: deny', async () => {
     const bad = [
       ...['sleepGoalMinutes', 'bedMinute', 'wakeMinute', 'reasons', 'factors', 'wearable'].map((key) =>
@@ -128,7 +140,7 @@ describe('users/{uid}', () => {
       'profile',
     ];
     for (const value of bad) {
-      await assertFails(set(db.alice, path, { ...user, profile: value }));
+      await assertFails(set(db.alice, path, { ...user, healthConsent: healthConsent(), profile: value }));
     }
   });
 

@@ -84,14 +84,28 @@ void main() {
       'birthYear': 1990,
     });
     final rules = File('firestore.rules').readAsStringSync();
-    for (final name in [
-      ...SleepReason.values.map((reason) => reason.name),
-      ...SleepFactor.values.map((factor) => factor.name),
-      ...Sex.values.map((sex) => sex.name),
-      ...FirestoreProfileRepository.toMap(_profile).keys,
-    ]) {
-      expect(rules, contains("'$name'"));
+    // The quoted names of the list literal after [opening] in isProfile.
+    Set<String> listed(String opening) {
+      final list = RegExp('${RegExp.escape(opening)}\\[([^\\]]*)\\]')
+          .firstMatch(rules);
+      expect(list, isNotNull, reason: opening);
+      return {
+        for (final name in RegExp("'(\\w+)'").allMatches(list!.group(1)!))
+          name.group(1)!,
+      };
     }
+
+    expect(listed('profile.reasons.hasOnly('), {
+      for (final reason in SleepReason.values) reason.name,
+    });
+    expect(listed('profile.factors.hasOnly('), {
+      for (final factor in SleepFactor.values) factor.name,
+    });
+    expect(listed('profile.sex in '), {for (final sex in Sex.values) sex.name});
+    expect(
+      listed('profile.keys().hasOnly('),
+      FirestoreProfileRepository.toMap(_profile).keys.toSet(),
+    );
   });
 
   test('without the user document a write fails', () async {
