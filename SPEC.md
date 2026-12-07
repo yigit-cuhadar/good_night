@@ -338,6 +338,12 @@ writing to the health store, older OS versions.
   watch's night of the same day. Not built: Tonight hiding Start sleep
   for a wearable user (Tracked night; it needs the phone-measurement
   setting of onboarding).
+- A night's time axis (`gnNightAxis`) drops the middle label when its
+  nearest 10 minutes fall outside the night (fix/short-night-axis,
+  unit-tested). Left: on the simulator, a one-minute partial night shows
+  only its start and end under the morning replay, the report's Sounds
+  card and its Stages chart, and a full night's three labels are as
+  before.
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
 - Feature 14's slice 5, the questions and consent (What brings you
