@@ -36,13 +36,21 @@ class MusicBedState extends Equatable {
   List<Object?> get props => [started, muted, listening];
 }
 
+/// The mute the user chose, kept for the app's run so the onboarding's
+/// paywall, which creates its own [MusicBedCubit], starts as the flow left
+/// it. Not kept across launches.
+class MusicBedMute {
+  var muted = false;
+}
+
 /// Onboarding's music bed: on from [start] to [stop], silent while muted,
 /// while the listening demo listens and while the app is in the background.
 /// Each change fades the bed in or out; the futures complete once the bed
 /// has done so, so a step can await [fadeOut] before opening the
 /// microphone. Closing the cubit stops the bed.
 class MusicBedCubit extends Cubit<MusicBedState> {
-  MusicBedCubit(this._play, this._stop) : super(const MusicBedState()) {
+  MusicBedCubit(this._play, this._stop, this._mute)
+    : super(MusicBedState(muted: _mute.muted)) {
     _lifecycle = AppLifecycleListener(
       onHide: () => _setForeground(false),
       onShow: () => _setForeground(true),
@@ -51,6 +59,7 @@ class MusicBedCubit extends Cubit<MusicBedState> {
 
   final PlayMusicBed _play;
   final StopMusicBed _stop;
+  final MusicBedMute _mute;
   late final AppLifecycleListener _lifecycle;
   var _foreground = true;
 
@@ -70,10 +79,13 @@ class MusicBedCubit extends Cubit<MusicBedState> {
   /// Brings the bed back after the listening demo.
   Future<void> fadeIn() => _set(state.copyWith(listening: false));
 
-  Future<void> setMuted(bool muted) => _set(state.copyWith(muted: muted));
+  Future<void> setMuted(bool muted) {
+    _mute.muted = muted;
+    return _set(state.copyWith(muted: muted));
+  }
 
-  /// Fades the bed out for good: the onboarding is over.
-  Future<void> stop() => _set(const MusicBedState());
+  /// Fades the bed out for good: the onboarding is over. The mute stays.
+  Future<void> stop() => _set(MusicBedState(muted: state.muted));
 
   Future<void> _setForeground(bool foreground) {
     _foreground = foreground;

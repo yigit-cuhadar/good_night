@@ -5,3 +5,8 @@ GoodNight notification copy. English only in v1.
 Bedtime reminder (picked as R4 A in design/canvas/reminders.html)
 Title: Time to wind down
 Body: Bed at {bed} keeps your {goal} goal.
+
+Trial reminder (picked as P1 A in design/canvas/paywall_picks.html), the day
+before a free trial that will renew ends
+Title: Your free trial ends tomorrow
+Body: Nothing is charged if you cancel today.

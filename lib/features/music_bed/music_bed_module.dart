@@ -9,7 +9,7 @@ import 'presentation/music_bed_cubit.dart';
 
 /// Registers onboarding's music bed over `forge_soundscape` (after
 /// `CaptureModule`). The onboarding flow creates one [MusicBedCubit] for
-/// all its steps.
+/// all its steps; its paywall creates another, which keeps the mute.
 class MusicBedModule implements FeatureModule {
   const MusicBedModule();
 
@@ -23,6 +23,7 @@ class MusicBedModule implements FeatureModule {
       )
       ..registerFactory(() => PlayMusicBed(sl(), sl()))
       ..registerFactory(() => StopMusicBed(sl()))
-      ..registerFactory(() => MusicBedCubit(sl(), sl()));
+      ..registerLazySingleton(MusicBedMute.new)
+      ..registerFactory(() => MusicBedCubit(sl(), sl(), sl()));
   }
 }

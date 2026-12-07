@@ -1,0 +1,245 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_core/forge_core.dart';
+import 'package:forge_purchases/forge_purchases.dart';
+import 'package:good_night/features/subscription/presentation/paywall_text.dart';
+
+const _yearly = Plan(
+  id: 'y',
+  period: PlanPeriod.yearly,
+  price: r'$49.99',
+  priceAmount: 49.99,
+  currencyCode: 'USD',
+  trial: OfferPeriod(7, PeriodUnit.day),
+);
+const _monthly = Plan(
+  id: 'm',
+  period: PlanPeriod.monthly,
+  price: r'$9.99',
+  priceAmount: 9.99,
+  currencyCode: 'USD',
+);
+const _yearlyNoTrial = Plan(
+  id: 'y',
+  period: PlanPeriod.yearly,
+  price: r'$49.99',
+  priceAmount: 49.99,
+  currencyCode: 'USD',
+);
+
+PaywallText _text(
+  Plan selected, {
+  List<Plan> plans = const [_yearly, _monthly],
+  bool reminds = true,
+}) => PaywallText(
+  plans: plans,
+  selected: selected,
+  locale: 'en_US',
+  today: DateTime(2026, 12, 7),
+  reminds: reminds,
+);
+
+void main() {
+  group('yearly with the trial', () {
+    final text = _text(_yearly);
+
+    test('the title, button and terms, the billed amount bold', () {
+      expect(text.title, 'Try GoodNight free');
+      expect(text.action, r'Try for $0');
+      expect(text.terms, (
+        before: '7 days free, then ',
+        bold: r'$49.99/year',
+        after: '. Renews yearly until cancelled.',
+      ));
+    });
+
+    test('the plans: the trial chip, the monthly equivalent, no trial', () {
+      expect(planName(_yearly), 'Yearly');
+      expect(text.planChip(_yearly), '7 days free');
+      expect(text.planLine(_yearly), r'$49.99/year · $4.17/month');
+      expect(text.planChip(_monthly), isNull);
+      expect(text.planLine(_monthly), r'$9.99/month · no trial');
+    });
+
+    test('the timeline: today, the reminder the day before, the charge', () {
+      expect(text.timeline, [
+        (kind: TimelineKind.today, title: 'Today', line: 'Full access, free'),
+        (
+          kind: TimelineKind.reminder,
+          title: 'Day 6',
+          line: 'We remind you it ends tomorrow',
+        ),
+        (
+          kind: TimelineKind.charge,
+          title: 'Day 7',
+          line: r'$49.99/year starts, unless you cancel',
+        ),
+      ]);
+      expect(
+        text.timelineSentence,
+        'Cancel any time. Nothing is charged before day\u00a07.',
+      );
+      expect(text.trialElsewhere, isNull);
+    });
+
+    test('the shield', () {
+      expect(text.shield, (
+        title: 'Nothing charged',
+        line: 'before day\u00a07',
+      ));
+      expect(text.shieldBelow, (
+        before: 'Free until day\u00a07, then ',
+        bold: r'$49.99/year',
+        after: ' unless you cancel. We remind you on day\u00a06.',
+      ));
+    });
+  });
+
+  test('without notifications, the reminder sends the user to Settings', () {
+    final text = _text(_yearly, reminds: false);
+    expect(text.timeline[1], (
+      kind: TimelineKind.reminder,
+      title: 'Day 6',
+      line: 'Check the date in Settings',
+    ));
+    expect(
+      text.shieldBelow.after,
+      ' unless you cancel. Check the date in Settings.',
+    );
+  });
+
+  group('monthly beside a yearly trial', () {
+    final text = _text(_monthly);
+
+    test('subscribes, with the price bold', () {
+      expect(text.title, 'Get GoodNight');
+      expect(text.action, 'Subscribe');
+      expect(text.terms, (
+        before: '',
+        bold: r'$9.99/month',
+        after: '. Renews monthly until cancelled.',
+      ));
+    });
+
+    test('the timeline is the payment and its renewal', () {
+      expect(text.timeline, [
+        (kind: TimelineKind.today, title: 'Today', line: r'$9.99, full access'),
+        (
+          kind: TimelineKind.charge,
+          title: 'Every month',
+          line: r'$9.99 renews, until you cancel',
+        ),
+      ]);
+      expect(text.timelineSentence, 'Cancel any time in Settings.');
+    });
+
+    test('says where the free week is', () {
+      expect(
+        text.trialElsewhere,
+        r'The free week comes with Yearly. Monthly starts today at $9.99.',
+      );
+    });
+
+    test('the shield only says it can be cancelled', () {
+      expect(text.shield, (title: 'Cancel', line: 'any time'));
+      expect(text.shieldBelow, (
+        before: '',
+        bold: r'$9.99',
+        after: ' today, then every month until you cancel.',
+      ));
+    });
+  });
+
+  test('without any trial (one used already), nothing names one', () {
+    final text = _text(_yearlyNoTrial, plans: [_yearlyNoTrial, _monthly]);
+    expect(text.title, 'Get GoodNight');
+    expect(text.action, 'Subscribe');
+    expect(text.planChip(_yearlyNoTrial), isNull);
+    expect(text.planLine(_monthly), r'$9.99/month');
+    expect(text.trialElsewhere, isNull);
+    expect(text.timeline.last.title, 'Every year');
+  });
+
+  test('a 3-day trial has its own words and a one-day trial no reminder', () {
+    const short = Plan(
+      id: 'y',
+      period: PlanPeriod.yearly,
+      price: r'$49.99',
+      priceAmount: 49.99,
+      currencyCode: 'USD',
+      trial: OfferPeriod(3, PeriodUnit.day),
+    );
+    expect(
+      _text(_monthly, plans: [short, _monthly]).trialElsewhere,
+      startsWith('The 3-day free trial comes with Yearly.'),
+    );
+    const oneDay = Plan(
+      id: 'y',
+      period: PlanPeriod.yearly,
+      price: r'$49.99',
+      priceAmount: 49.99,
+      currencyCode: 'USD',
+      trial: OfferPeriod(1, PeriodUnit.day),
+    );
+    final text = _text(oneDay, plans: [oneDay]);
+    expect(text.timeline.map((n) => n.kind), [
+      TimelineKind.today,
+      TimelineKind.charge,
+    ]);
+    expect(text.shieldBelow.after, ' unless you cancel.');
+  });
+
+  test('prices the store gives in another currency keep it', () {
+    const euro = Plan(
+      id: 'y',
+      period: PlanPeriod.yearly,
+      price: '49,99 €',
+      priceAmount: 49.99,
+      currencyCode: 'EUR',
+      trial: OfferPeriod(7, PeriodUnit.day),
+    );
+    final text = PaywallText(
+      plans: const [euro],
+      selected: euro,
+      locale: 'de_DE',
+      today: DateTime(2026, 12, 7),
+      reminds: true,
+    );
+    // The locale's own spacing: a no-break space before the sign.
+    expect(text.action, 'Try for 0\u00a0€');
+    expect(text.planLine(euro), '49,99 €/year · 4,17\u00a0€/month');
+  });
+
+  group('outcomes', () {
+    test('a cancelled, bought or restored one says nothing', () {
+      for (final outcome in [
+        PaywallOutcome.cancelled,
+        PaywallOutcome.purchased,
+        PaywallOutcome.restored,
+      ]) {
+        expect(paywallOutcomeMessage(outcome, null), isNull);
+      }
+    });
+
+    test('the others say what happened', () {
+      expect(
+        paywallOutcomeMessage(PaywallOutcome.nothingToRestore, null),
+        'No subscription found to restore.',
+      );
+      expect(
+        paywallOutcomeMessage(PaywallOutcome.failed, const NetworkFailure()),
+        "You're offline. Connect and try again.",
+      );
+      expect(
+        paywallOutcomeMessage(
+          PaywallOutcome.failed,
+          const PurchaseFailure(PurchaseFailureReason.alreadyOwned),
+        ),
+        'You already have this plan. Try Restore.',
+      );
+      expect(
+        paywallOutcomeMessage(PaywallOutcome.pending, null),
+        contains('approval'),
+      );
+    });
+  });
+}
