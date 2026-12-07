@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:good_night/core/database/app_database.dart';
+import 'package:good_night/features/alarm/alarm_module.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/night_module.dart';
 import 'package:good_night/features/sun/domain/sun_usecases.dart';
@@ -12,6 +13,8 @@ void main() {
   test('registers every use case with what it needs', () async {
     final sl = GetIt.asNewInstance();
     const NightModule().register(sl);
+    // Manual nights are scored through the alarm's scoring targets.
+    const AlarmModule().register(sl);
     // The real database opens a file under path_provider's directory.
     await sl.unregister<AppDatabase>();
     sl.registerSingleton(AppDatabase(NativeDatabase.memory()));
@@ -22,6 +25,7 @@ void main() {
     expect(sl<DeleteNight>(), isNotNull);
     expect(sl<GetNight>(), isNotNull);
     expect(sl<GetSleepTargets>(), isNotNull);
+    expect(sl<WatchSleepTargets>(), isNotNull);
     expect(sl<WatchMonth>(), isNotNull);
     expect(sl<WatchMonths>(), isNotNull);
     await sl<AppDatabase>().close();

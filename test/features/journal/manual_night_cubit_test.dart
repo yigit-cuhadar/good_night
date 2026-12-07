@@ -53,8 +53,7 @@ void main() {
     delete = _Delete();
     getNight = _GetNight();
     getTargets = _GetTargets();
-    when(() => getTargets())
-        .thenAnswer((_) async => const Ok(defaultSleepTargets));
+    when(() => getTargets()).thenAnswer((_) async => const Ok(defaultTargets));
     getBedTime = _GetBedTime();
     // A 45-minute window, so not the default bed time.
     when(() => getBedTime()).thenAnswer((_) async => const Ok(22 * 60 + 15));

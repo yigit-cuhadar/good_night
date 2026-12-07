@@ -5,7 +5,6 @@ import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 import 'package:good_night/features/health/domain/health_usecases.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_repository.dart';
-import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
 
 import '../tracked_night/night_logs.dart';
@@ -62,7 +61,7 @@ void main() {
   test("a day sleeper's phone night is filed by its last sleep, on the "
       "watch's day", () {
     final log = nightLog();
-    final measured = analyseNight(log, defaultSleepTargets);
+    final measured = analyseNight(log, scoredTargets);
     // Asleep 09:00 to 17:50 on the 6th, Stop at 18:05.
     final analysis = NightAnalysis(
       start: DateTime.utc(2026, 12, 6, 9),

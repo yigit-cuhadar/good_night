@@ -6,7 +6,10 @@ import 'package:forge_sun/sun.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:good_night/core/database/app_database.dart';
-import 'package:good_night/features/night/data/default_sleep_targets_repository.dart';
+import 'package:good_night/features/alarm/data/drift_alarm_settings_repository.dart';
+import 'package:good_night/features/alarm/domain/alarm_settings.dart';
+import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
+import 'package:good_night/features/night/data/drift_sleep_targets_repository.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
@@ -34,11 +37,15 @@ void main() {
   late DriftNightRepository nights;
   late AddManualNight add;
   late EditManualNight edit;
+  late GetScoringTargets targets;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     nights = DriftNightRepository(db);
-    const targets = DefaultSleepTargetsRepository();
+    targets = GetScoringTargets(
+      DriftSleepTargetsRepository(db),
+      DriftAlarmSettingsRepository(db),
+    );
     add = AddManualNight(nights, targets, noSun(), now: () => now);
     edit = EditManualNight(nights, targets, noSun(), now: () => now);
   });
@@ -51,12 +58,7 @@ void main() {
   group('AddManualNight', () {
     test('keeps the sunrise and sunset of the wake day', () async {
       final sun = sunAt(lisbon);
-      final withSun = AddManualNight(
-        nights,
-        const DefaultSleepTargetsRepository(),
-        sun,
-        now: () => now,
-      );
+      final withSun = AddManualNight(nights, targets, sun, now: () => now);
       final night = (await withSun((
         bed: DateTime(2026, 12, 3, 23, 30),
         wake: DateTime(2026, 12, 4, 6, 45),
@@ -73,17 +75,12 @@ void main() {
       final sun = MockSunOfDay();
       when(() => sun(any()))
           .thenAnswer((_) async => const Err(UnknownFailure('disk')));
-      final night =
-          (await AddManualNight(
-                nights,
-                const DefaultSleepTargetsRepository(),
-                sun,
-                now: () => now,
-              )((
-                bed: DateTime(2026, 12, 3, 23, 30),
-                wake: DateTime(2026, 12, 4, 6, 45),
-              )))
-              .valueOrNull!;
+      final night = (await AddManualNight(nights, targets, sun, now: () => now)(
+        (
+          bed: DateTime(2026, 12, 3, 23, 30),
+          wake: DateTime(2026, 12, 4, 6, 45),
+        ),
+      )).valueOrNull!;
       expect(night.sunrise, isNull);
       expect((await nights.get(night.day)).isOk, isTrue);
     });
@@ -116,14 +113,36 @@ void main() {
       ));
 
       // Duration: 435 of 480 minutes, zero at 240: 195 / 240 * 40 = 32.5.
-      // Regularity: bed 30 and wake 15 minutes off, mean 22.5, full at 15
-      // and zero at 120: 97.5 / 105 * 15 = 13.93. Partial: 46.43 / 55.
+      // Regularity, against the target bed 22:30 (07:00 less the 30-minute
+      // window and 8 h): bed 60 and wake 15 minutes off, mean 37.5, full
+      // at 15 and zero at 120: 82.5 / 105 * 15 = 11.79. Partial: 44.29 / 55.
       final score = result.valueOrNull!.score;
       expect(score.partial, isTrue);
       expect(score.duration, 32.5);
-      expect(score.regularity, closeTo(13.93, 0.01));
+      expect(score.regularity, closeTo(11.79, 0.01));
       expect(score.efficiency, isNull);
-      expect(score.total, 84);
+      expect(score.total, 81);
+    });
+
+    test('regularity measures against the target bed of the stored targets '
+        'and window', () async {
+      await db
+          .into(db.settings)
+          .insert(
+            SettingsCompanion.insert(
+              key: DriftSleepTargetsRepository.key,
+              value: '{"goalMinutes": 420, "wakeTime": 405}',
+            ),
+          );
+      await DriftAlarmSettingsRepository(db)
+          .save(const AlarmSettings(window: Duration(minutes: 45)));
+      // 06:45 less 45 minutes and 7 h: 23:00.
+      final result = await add((
+        bed: DateTime(2026, 12, 3, 23),
+        wake: DateTime(2026, 12, 4, 6, 45),
+      ));
+
+      expect(result.valueOrNull!.score.regularity, 15);
     });
 
     test('an afternoon nap stays on its own day', () async {
@@ -270,12 +289,7 @@ void main() {
         );
         await nights.save(sunny);
         final sun = sunAt(lisbon);
-        final editing = EditManualNight(
-          nights,
-          const DefaultSleepTargetsRepository(),
-          sun,
-          now: () => now,
-        );
+        final editing = EditManualNight(nights, targets, sun, now: () => now);
 
         final same = (await editing((
           day: day,
@@ -461,10 +475,8 @@ void main() {
       isA<NotFoundFailure>(),
     );
     expect(
-      (await const GetSleepTargets(
-        DefaultSleepTargetsRepository(),
-      )()).valueOrNull,
-      defaultSleepTargets,
+      (await GetSleepTargets(DriftSleepTargetsRepository(db))()).valueOrNull,
+      defaultTargets,
     );
   });
 }

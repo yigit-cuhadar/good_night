@@ -1,14 +1,14 @@
-import 'package:forge_sleep/forge_sleep.dart';
 import 'package:forge_sun/sun.dart';
 
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/night_scene.dart';
 import '../../night/domain/night.dart';
 import '../../sun/domain/sky.dart';
+import '../../night/domain/sleep_targets.dart';
 
 /// The night Tonight speaks of as last night at [now]: today's once it
 /// has ended, or yesterday's until an hour before the wake target.
-Night? lastNight(DateTime now, SleepTargets targets, List<Night> nights) {
+Night? lastNight(DateTime now, UserTargets targets, List<Night> nights) {
   final today = DateTime.utc(now.year, now.month, now.day);
   final ended = nights.where((n) => n.day == today).firstOrNull;
   if (ended != null) return ended;
@@ -35,10 +35,11 @@ SunDay? morningLight(DateTime now, List<Night> nights, SunDay? sun) {
 /// Puff's state at [minuteOfDay] by the sleeper's [bedtime] and [wake]
 /// (all minutes after midnight), whatever the sky does: idle until an hour
 /// before bed, sleepy until an hour before waking, waking for three hours
-/// after, then idle. As [scenePhaseAt], a bedtime an hour before 18:00 or
-/// earlier does not work.
+/// after, then idle. As [scenePhaseAt], the evening starts [eveningBefore]
+/// the wake; a bedtime less than an hour after it does not work.
 PuffState puffAt(int minuteOfDay, {required int bedtime, required int wake}) {
-  int sinceEvening(int minute) => (minute - 18 * 60) % (24 * 60);
+  int sinceEvening(int minute) =>
+      (minute - wake + eveningBefore.inMinutes) % (24 * 60);
   final now = sinceEvening(minuteOfDay);
   if (now < sinceEvening(bedtime - 60)) return PuffState.idle;
   if (now < sinceEvening(wake - 60)) return PuffState.sleepy;

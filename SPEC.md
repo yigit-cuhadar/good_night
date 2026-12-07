@@ -44,7 +44,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   5. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
      Onboarding's haptic map is picked (H9 B) and is built with
-     feature 14 (Open › An agent can do now).
+     feature 14 (Open › An agent can do now). Feature 14's build
+     decisions are picked too (`design/decisions.md`, Onboarding build;
+     Feature notes › Onboarding).
   6. Feature 22, sun times, is merged and checked on the simulator
      (2026-12-07): the v7 to v8 migration on existing data, the refused
      notifications' banner above Alarm (L3′ A), Sun and sky estimated
@@ -315,22 +317,13 @@ writing to the health store, older OS versions.
   setting of onboarding).
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
-- With feature 14: the user's own targets, from onboarding's answers
-  (O2′). Feature 17 already counts the goal to the smart window's start
-  for the reminder and every target bed shown (Feature notes › Alarm);
-  the stored target bed time (23:00 by default) is left only to the
-  score's regularity. For feature 14's brief: (a) the owner decides then
-  whether regularity measures against the stored bed or the computed
-  one (leave it stored; computed, with a `forge_sleep` `scoreVersion`
-  bump and nights scored again; or change the stored default); (b)
-  `puffAt` breaks when bed − 60 falls before 18:00 and `scenePhaseAt`
-  (the sky without a sun) when the bed does, which user targets reach
-  with a computed bed before 19:00 (wake 05:00, goal 10 h, window 30:
-  18:30).
-- With feature 14 (editable targets): `SleepTargetsRepository` gets a
-  `watch()` that feeds `WatchTargetBedTime` and
-  `BedtimeReminderFollower`, so a new wake target or goal moves the
-  bedtime reminder at once, not only at the next launch or resume.
+- Feature 14's next slices: onboarding's wheels, limited (D2b A;
+  Feature notes › Onboarding), and Settings save the goal and the wake
+  time (a save on `SleepTargetsRepository`, added with its first
+  caller). Built in slice 1: the stored targets,
+  their watch moving the target bed and the reminder at once, the
+  computed bed in scores (D2a B) and the evening counted from the wake
+  (Feature notes › Design system, › Sleep analysis and › Alarm).
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -405,8 +398,8 @@ writing to the health store, older OS versions.
   the package and its device check.
 - Exclude the drift database file from iCloud backup and test it
   (Decisions, the cloud entry).
-- A Haptics switch in Settings, with feature 14 (Feature notes ›
-  Onboarding).
+- Settings' Sleep section and Haptics section (D10 A), with feature 14
+  (Feature notes › Onboarding).
 - The sky picks are coded (Feature notes › Design
   system). Seen on the simulator by day and in rendered scenes (phases,
   the arc, dusk, first light, dawn); the night scene, Sleep mode and the
@@ -440,9 +433,6 @@ writing to the health store, older OS versions.
   or Xiaomi (feature 18).
 - A paid ElevenLabs plan and its key, `tools/secret.sh set
   ELEVENLABS_API_KEY` (feature 13).
-- Whether onboarding's music bed stays audible with the silent switch on:
-  Apple's HIG says silent mode should play only audio people start
-  themselves.
 - Prices and trial length, and the store products (feature 15).
   Experiments may need a paid RevenueCat plan: its terms are checked
   before feature 15 and put to the owner if it costs.
@@ -510,7 +500,8 @@ SQLite on the device, the source of truth:
 - `night_vitals`: per night, what the health store gave (mean and lowest
   heart rate, HRV, breathing rate, oxygen, wrist temperature). Device
   only.
-- `settings`: sleep goal, target bed and wake time, alarm defaults,
+- `settings`: sleep goal and wake time (`targets`, no bed), alarm
+  defaults,
   capture and clip settings, whether Health is connected and its last
   read, saved sound mixes, onboarding answers, the place the sun is taken
   from (`sun`), a location request refused (`location`) and the
@@ -594,11 +585,13 @@ memory and were not tried on a device.
   sunset, night from civil dusk, first light from an hour before waking
   or civil dawn (whichever is earlier), dawn from sunrise, day an hour
   later; without a sun (no place, polar day or night) it falls back to
-  the targets: dusk from 18:00 to bed, night until an hour before
+  the targets: dusk from 13 hours before waking (18:00 for a 07:00
+  wake; D2b A) to bed, night until an hour before
   waking, dawn for four hours (one before waking to three after). In
   Sleep mode the sky is night until first light or the real sunrise,
   even if the night starts before sunset. Puff follows the targets only: idle
-  until an hour before bed, sleepy until an hour before waking, waking
+  until an hour before bed (its evening, too, starts 13 hours before
+  waking), sleepy until an hour before waking, waking
   for three hours after.
 - One painter draws the moon and the sun in every scene (Tonight, Sleep
   mode and the ring, check-in, the report and its replay). The moon is
@@ -611,8 +604,8 @@ memory and were not tried on a device.
   approximate fix while location is allowed, else the time zone's main
   city (`forge_sun`'s `zonePlace`); a zone it cannot place has no sun
   and its moon is lit as seen from the north, as is a scene given no
-  moon. The wake target is read through
-  `GetSleepTargets`, the defaults until onboarding stores the sleeper's
+  moon. The wake target is followed through
+  `WatchSleepTargets`, the defaults until onboarding stores the sleeper's
   own (feature 14); the scenes' bed is the target bed time, from
   `WatchTargetBedTime`.
 
@@ -689,7 +682,14 @@ become test fixtures.
   (full at 90%, zero at 60%), continuity 15 (full at 10 minutes awake
   after onset, zero at 90), latency 10 (full at 20 minutes, zero at 60),
   regularity 15 (mean distance of bed and wake time from the targets, full
-  at 15 minutes, zero at 120). A manual night scores on duration and
+  at 15 minutes, zero at 120; the bed target is the computed one, wake
+  − smart window − goal, D2a B, passed to `forge_sleep` by
+  `GetScoringTargets` (night's `ScoringTargetsReader`) for tracked,
+  manual and Health nights; no
+  rescoring, a night keeps the score of its saving). The app's targets
+  (`UserTargets`) are only the goal and the wake; `forge_sleep`'s
+  `SleepTargets`, which carries a bed, is built only for scoring
+  (`scoringTargets`), so no other bed can be read by mistake. A manual night scores on duration and
   regularity alone, rescaled, and is marked partial. `scoreVersion` lets
   stored scores be recomputed.
 - A score's word: Poor under 60, Fair 60-79, Good 80-89, Great 90 and
@@ -741,7 +741,7 @@ become test fixtures.
 
 - Tonight changes with the hour: in the evening the plan for tonight and
   Start sleep; in the morning last night's card. A wearable user sees no
-  Start sleep unless phone measurement is on.
+  Start sleep unless phone measurement is on (on by default, D9 A).
 - Night setup holds the alarm, the sounds and today's tags, then starts
   the session. It asks for the charger and shows where to put the phone:
   on the mattress by the pillow, face down.
@@ -760,8 +760,8 @@ become test fixtures.
 - An interrupted night shows no score: its wake time is unknown, so a
   duration score would be wrong. It keeps what was measured.
 - Holding to end the night sets the moon and raises the sun in Sleep
-  mode's scene; letting go early rolls it back. Check-in opens at once on the dawn scene; the
-  analysis finishes behind it.
+  mode's scene; letting go early rolls it back. Check-in opens at once
+  on the dawn scene; the analysis finishes behind it.
 - The charger is asked for, never required.
 - A kept session under 20 minutes shows its times only, with no score.
 - Only a night the app was killed in is interrupted: no score, and the
@@ -849,7 +849,8 @@ become test fixtures.
   the bedtime reminder move earlier by the window, so the goal is kept.
   Built (feature 17): Tonight's card, Puff, the moon of Tonight and Sleep
   mode and a new manual night's bed all take this bed, from Settings'
-  default window and following it; scores keep the stored targets.
+  default window and following it; scores measure regularity against it
+  too (`GetScoringTargets`).
 - Windows of 10, 20, 30 or 45 minutes, 30 by default. A wearable-only
   night has no smart wake: the health store delivers stages after the
   night. A low-signal phone night still uses the window.
@@ -1285,9 +1286,12 @@ manifest.
   time; whether a watch or band is worn to bed; the tour's three beats
   (the night measured and heard, smart wake, the morning report and
   trends), each followed by what it lets the user do: the listening demo,
-  tonight's alarm with its smart window, the first mix; the bedtime
-  reminder; building the plan; the plan summary; sign-in; the paywall,
+  tonight's alarm with its smart window, the first mix (with feature
+  13; until then the step is left out, D7 C); the bedtime reminder; building the plan; the plan summary; sign-in; the paywall,
   last because the trial is required.
+- Everyone goes through the whole onboarding once, installs that
+  already have nights too (D1 B): a launch without the onboarding done
+  starts at Welcome; their nights stay.
 - A permission is asked in the step that uses it, with its reason:
   Health after consent, microphone in the listening demo,
   notifications when tonight's alarm is set (for its Stop on a locked
@@ -1299,11 +1303,17 @@ manifest.
 - The smart-wake beat and tonight's alarm are one scene: it tells how
   sleep comes in waves, plays a night where the set time falls in deep
   sleep and the window wakes Puff in light sleep, then asks for the
-  window (Off or Night setup's lengths) and sets the alarm.
+  window (Off or Night setup's lengths). Set alarm saves the wake
+  target and the window as Night setup's default and asks for
+  notifications; the alarm itself is set by Start each night, as
+  without onboarding (D3 A).
 - With Health allowed and nights in it, the next step shows the averages
   (time asleep, usual bed and wake time), editable, in place of the time
-  wheels; without them the wheels are asked. A watch found as the nights'
-  source answers the watch question.
+  wheels; without them the wheels are asked. The bed wheel offers 20:00
+  to 03:00 and the wake wheel 04:00 to 12:00 (D2b A). A watch found as
+  the nights' source answers the watch question. With a watch, phone
+  measurement is on by default: stages from the watch, sounds from the
+  phone, Start sleep stays (D9 A); a refused microphone turns it off.
 - What affects your sleep (stress, snoring, late screens, irregular
   schedule, racing thoughts, temperature, partner, children, pet, noise,
   bathroom breaks, caffeine, alcohol) puts the picked tags first in Night
@@ -1326,18 +1336,25 @@ manifest.
   `firestore.rules` are deployed to dev, to prod with the release.
 - Answers set the targets and the default source, and are kept in
   `settings` and the user's `profile`. The sleep goal is the time between
-  the usual bed and wake times, so it is not asked; Settings changes it.
+  the usual bed and wake times, so it is not asked. Settings opens with
+  a Sleep section (D10 A): Sleep goal on a duration wheel, Wake up by on
+  a time wheel, and the computed bed (wake − smart window − goal)
+  read-only; a Haptics section with one switch sits between Alarm and
+  Notifications.
 - A refused permission degrades one thing and is said so: no microphone
   means no phone measurement, no notifications means the alarm
   rings only with the app open, without Stop on the locked phone.
 - The flow resumes where it stopped. "I already have an account" on the
-  first step leads to sign-in.
+  first step leads to sign-in; once signed in, the remaining questions
+  are skipped, the profile and targets come from the account, and the
+  paywall follows (Restore for a subscriber), then Tonight (D8 A).
 - Sign-in comes before the paywall and cannot be skipped: Apple on iOS,
   with email and "I already have an account" in small text.
 - Haptics carry the flow's moments, sparingly and in time with what is
   seen and heard: the films' key beats (the rings from the phone, Puff
-  waking in light sleep), a kind lighting up in the listening ring, an
-  orb landing in the sounds ring, wheel ticks, the plan when it is built.
+  waking in light sleep), a soft tick when the listening demo's level
+  crosses 60 dB (at most every 2 s; H4′ A), an orb landing in the
+  sounds ring, wheel ticks, the plan when it is built.
   Never on every tap; off with the system's haptics setting on Android,
   and with the app's own Haptics switch in Settings (Apple's HIG asks for
   one; Core Haptics is not documented to follow System Haptics).
@@ -1348,20 +1365,25 @@ manifest.
   fallback on a budget Android phone. Research: recording silences
   haptics unless the audio session allows them, and a vibration may be
   heard by the listening demo's microphone as noise; checked on the
-  phone before H4 is built, and the listening ring ignores about 300 ms
-  of classification after each pattern.
+  phone, and the level readout holds for about 300 ms after each tick
+  so the tick's own vibration is not read as sound.
   On an Android phone without amplitude control a continuous pattern
   plays as one tap at its start (a `forge_haptics` fallback), not a
   flat buzz. The onboarding's mute button silences the music only;
   a film's haptics stop when it is skipped.
 - The whole flow is an animated scene with a calm music bed that starts
-  on its own, plays even with the silent switch on, and has a mute
-  button on every step.
-- A listening step asks for the microphone in context and classifies the
-  room live while it records: kinds light up as they are heard (snoring,
-  cough, talking, noise), never as percentages. Research: Apple's
-  classifier failed during recording in the background; in the
-  foreground it is checked on the phone first.
+  on its own, plays even with the silent switch on (D6 B, the owner's
+  call against Apple's HIG), and has a mute button on every step. It
+  fades out as the listening demo's microphone opens and back when the
+  step ends (D5 A). Until feature 13's sounds exist the bed is a
+  synthesized draft, replaced by the Night garden theme then (D7 C).
+- A listening step asks for the microphone in context and shows only the
+  room's live level: a ring around Puff grows with it and a large
+  readout gives whole decibels, four times a second; no sound kinds, no
+  percentages, alike on iOS and Android (D4, the owner's own pick). The
+  decibels are the microphone's level as an approximate dB, not a
+  calibrated measurement. Done, it shows the room's quiet level;
+  refused, the ring stays still with a dash.
 - A sounds step lets the person build a mix by touching layers in the
   scene; the same interaction is the Sounds tab's main page.
 - The music bed is the Night garden theme. On the sounds step it is the
@@ -1467,8 +1489,8 @@ Bedtime nudge and Plan summary). Its copy is in
   night could end itself (14 hours after Start), so a night started in
   the evening takes tonight's, and last night's takes none of today's.
   Planned at launch, on every resume (after following the time zone),
-  on each change of the switch, the lead time or the default window,
-  and from Sleep mode when a night is found running, ends or is
+  on each change of the switch, the lead time, the default window or
+  the targets, and from Sleep mode when a night is found running, ends or is
   discarded. Unreadable reminder or alarm settings are the defaults; an
   unknown permission leaves the planned ones as they are.
 - The permission is `forge_notifications`' (iOS and Android); the
@@ -1481,9 +1503,6 @@ Bedtime nudge and Plan summary). Its copy is in
   small icon `res/drawable/ic_notification.xml` (a crescent). The
   manifest declares `USE_EXACT_ALARM`, granted at install, so
   `forge_notifications` schedules the reminders exactly; no prompt.
-- The reminder follows the wake target and the goal only at launch and
-  resume, as they are constant until feature 14 (Open › An agent can do
-  now).
 
 ### Android
 

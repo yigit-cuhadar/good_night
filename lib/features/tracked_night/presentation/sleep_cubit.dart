@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_sleep/forge_sleep.dart';
 
 import '../../alarm/domain/alarm_entities.dart';
 import '../../alarm/domain/alarm_plan.dart';
@@ -36,7 +35,7 @@ class SleepState extends Equatable {
     this.discardFailed = false,
     this.alarm,
     this.canSnooze = false,
-    this.targets = defaultSleepTargets,
+    this.targets = defaultTargets,
     int? bedTime,
   }) : bedTime = bedTime ?? defaultTargetBedTime;
 
@@ -60,7 +59,7 @@ class SleepState extends Equatable {
 
   /// The sleeper's targets, whose wake ends the scene's moon; the
   /// defaults until they are read.
-  final SleepTargets targets;
+  final UserTargets targets;
 
   /// The target bed time ([targetBedTime]), where the scene's moon starts;
   /// the default's until it is read.
@@ -69,7 +68,7 @@ class SleepState extends Equatable {
   SleepState copyWith({
     AlarmInfo? alarm,
     bool? canSnooze,
-    SleepTargets? targets,
+    UserTargets? targets,
     int? bedTime,
   }) => SleepState(
     phase: phase,
@@ -112,7 +111,7 @@ class SleepCubit extends Cubit<SleepState> {
     this._smartWake,
     this._snoozeAlarm,
     this._muteNightSounds,
-    this._getTargets,
+    this._watchTargets,
     this._watchBedTime,
     this._planReminders, {
     this._now = DateTime.now,
@@ -125,12 +124,13 @@ class SleepCubit extends Cubit<SleepState> {
   final SmartWake _smartWake;
   final SnoozeAlarm _snoozeAlarm;
   final MuteNightSounds _muteNightSounds;
-  final GetSleepTargets _getTargets;
+  final WatchSleepTargets _watchTargets;
   final WatchTargetBedTime _watchBedTime;
   final SyncBedtimeReminder _planReminders;
   final DateTime Function() _now;
   StreamSubscription<AlarmInfo>? _alarm;
   StreamSubscription<int>? _bedTime;
+  StreamSubscription<UserTargets>? _targets;
 
   /// The alarm is alerting, so capture's sounds should be muted.
   bool _muteWanted = false;
@@ -141,7 +141,11 @@ class SleepCubit extends Cubit<SleepState> {
 
   Future<void> start() async {
     _alarm ??= _watchAlarm().listen(_onAlarm, onError: (Object _) {});
-    unawaited(_readTargets());
+    // A failed read keeps the default targets.
+    _targets ??= _watchTargets().listen(
+      (targets) => emit(state.copyWith(targets: targets)),
+      onError: (Object _) {},
+    );
     // A failed read keeps the default bed time.
     _bedTime ??= _watchBedTime().listen(
       (bed) => emit(state.copyWith(bedTime: bed)),
@@ -158,13 +162,6 @@ class SleepCubit extends Cubit<SleepState> {
       case Err():
       // Unknown for now; the next check asks again.
     }
-  }
-
-  /// The sleeper's targets; the defaults stay when they cannot be read.
-  Future<void> _readTargets() async {
-    final targets = (await _getTargets()).valueOrNull;
-    if (isClosed || targets == null || targets == state.targets) return;
-    emit(state.copyWith(targets: targets));
   }
 
   /// Ends the night if the session ended by itself (its 14 hours);
@@ -332,6 +329,7 @@ class SleepCubit extends Cubit<SleepState> {
   Future<void> close() async {
     await _alarm?.cancel();
     await _bedTime?.cancel();
+    await _targets?.cancel();
     _muteWanted = false;
     _syncSounds();
     for (var muting = _muting; muting != null; muting = _muting) {
