@@ -27,8 +27,9 @@ void main() {
   setUp(() {
     nights = _MockNights();
     targets = _MockTargets();
-    when(() => targets.get()).thenAnswer(
-      (_) async => const Ok(UserTargets(goalMinutes: 450, wakeTime: 7 * 60)),
+    when(() => targets.watch()).thenAnswer(
+      (_) =>
+          Stream.value(const UserTargets(goalMinutes: 450, wakeTime: 7 * 60)),
     );
   });
 
@@ -147,13 +148,32 @@ void main() {
 
     test('passes on a failure to read the targets', () async {
       when(() => nights.watchSince(any())).thenAnswer((_) => Stream.value([]));
-      when(() => targets.get())
-          .thenAnswer((_) async => const Err(UnknownFailure('disk')));
+      when(() => targets.watch())
+          .thenAnswer((_) => Stream.error(StateError('disk')));
       final watch = WatchInsights(nights, targets, now: () => now);
 
       final result = await watch(InsightsSpan.week).first;
 
       expect(result.failureOrNull, isA<UnknownFailure>());
+    });
+
+    test('counts again against new targets', () async {
+      final goals = StreamController<UserTargets>();
+      when(() => nights.watchSince(any())).thenAnswer((_) => Stream.value([]));
+      when(() => targets.watch()).thenAnswer((_) => goals.stream);
+      final watch = WatchInsights(nights, targets, now: () => now);
+      final seen = <int>[];
+      final subscription = watch(InsightsSpan.week)
+          .listen((r) => seen.add(r.valueOrNull!.targets.goalMinutes));
+
+      goals.add(const UserTargets(goalMinutes: 450, wakeTime: 7 * 60));
+      await pumpEventQueue();
+      goals.add(const UserTargets(goalMinutes: 8 * 60, wakeTime: 7 * 60));
+      await pumpEventQueue();
+
+      expect(seen, [450, 480]);
+      await subscription.cancel();
+      await goals.close();
     });
   });
 

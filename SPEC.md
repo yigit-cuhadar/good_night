@@ -43,26 +43,27 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      watch nights (Open › An agent can do now).
   5. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
-     Onboarding's haptic map is picked (H9 B) and is built with
-     feature 14 (Open › An agent can do now). Feature 14's build
+     Onboarding's haptic map (H9 B, H4′ A) is coded as moments, with
+     Settings' Haptics switch; the onboarding's steps bind them as they
+     are built, and its device checks wait for the owner's iPhone (Open ›
+     An agent can do now). Feature 14's build
      decisions are picked too (`design/decisions.md`, Onboarding build;
      Feature notes › Onboarding). Feature 14's slice 1 (the stored
      targets) is merged; its shell (state, steps as stubs, the router's
      gate) is checked on the simulator and in PR #33; the steps are built
-     next, one file each. Slice 5, the questions and consent, is built on
-     `feat/onboarding-questions` and waits for its simulator check;
-     slice 8, Smart wake, is built and waits for its simulator check too
-     (Open › An agent can do now).
+     next, one file each. Slices 5, the questions and consent, and 8,
+     Smart wake, are checked on the simulator (Open › An agent can do
+     now).
   6. Feature 22, sun times, is merged and checked on the simulator
      (2026-12-07): the v7 to v8 migration on existing data, the refused
      notifications' banner above Alarm (L3′ A), Sun and sky estimated
      from the time zone with its banner, and Allow location through
      iOS's prompt to "From your location" with that place's times.
      Left: its device check (the morning light line, the microphone
-     banner, first light from a real place). The onboarding step is
-     built (feature 14's slice 11) and waits for its simulator check;
-     day length in Insights can follow on feature 11's charts (Open ›
-     An agent can do now).
+     banner, first light from a real place). The onboarding step
+     (feature 14's slice 11) is checked on the simulator, refusal
+     left; day length in Insights can follow on feature 11's charts
+     (Open › An agent can do now).
   7. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`). Feature 11's Insights screens are
      merged and checked on the simulator (2026-12-07); left: their device
@@ -70,12 +71,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      (Open › An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-- **Branches**: in the app, no design PR is open; feature 14's shell
-  is PR #33 (`feat/onboarding-shell`), checked on the simulator; its
-  slices 5 (`feat/onboarding-questions`), 11 (`feat/onboarding-location`,
-  on slice 5) and 8 (`feat/onboarding-smart-wake`, on both) are pushed
-  without PRs until their simulator check, to land in that order. The
-  forge packages are pinned at v0.96.0 (`7d45b32`).
+- **Branches**: feature 14's slice 8, `feat/onboarding-smart-wake`
+  (Smart wake), is checked on the simulator and in its PR; no design
+  PR is open in the app. The forge packages are pinned at v0.96.0
+  (`7d45b32`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -330,65 +329,37 @@ writing to the health store, older OS versions.
   (Decisions): a question for the owner with the release.
 - Feature 14's slice 5, the questions and consent (What brings you
   here, What affects your sleep, Sex, Age, Your sleep data, Your sleep
-  so far without Health, Watch), is built and unit-tested on
-  `feat/onboarding-questions`; it brings `SaveSleepTargets` as
-  `feat/sleep-settings` has it. Left: its simulator check against
-  `goodnight-dev`: each step against the studio (the factors' chips are
-  the base `GnChip.tag`, smaller than the studio draws them); Continue
-  off on Sex and Watch until a pick; Age's wheel at 31 and Prefer not to
-  say; the consent's story, the ask sliding up, the lock closing on
-  Agree and the flow moving to Health, and offline the button busy
-  until the write lands; `users/{uid}` then holding `healthConsent` and
-  `settings.analyticsConsent`, and after Watch a `profile` the rules
-  accept (no sex or `birthYear` when not said); the bed wheel pulled
-  back past 03:00 or before 20:00 and the wake wheel past 12:00 or
-  before 04:00, the goal line across midnight and held at 4 h and 12 h;
-  Settings' targets (Tonight's bed) after Continue; a relaunch midway
-  resuming on the step with the picks. Not built: the from-Health card
-  and its no-history banner (with the Health step), a retry of a
-  profile write that failed (logged; the answers stay on the device),
-  the privacy policy link (inert until its address, Waits on the
-  owner). Also to check: on Android, Watch offers "A watch or band" and
-  names Health Connect (the coordinator's call until the Android design
-  pass). Next slices: Settings saves the goal and
-  the wake time. Built in slice 1: the stored targets,
+  so far without Health, Watch), is checked on the simulator
+  (2026-12-07, a clean install against `goodnight-dev`). Left: the Watch
+  step's Android wording ("A watch or band", Health Connect) on the
+  emulator, and the profile written after Watch seen in the dev
+  project's `users/{uid}`. Not built: the from-Health card and its
+  no-history banner (with the Health step), a retry of a profile write
+  that failed (logged; the answers stay on the device), and the privacy
+  policy link (inert until its address, Waits on the owner).
+- Feature 14's slice 1 built the stored targets,
   their watch moving the target bed and the reminder at once, the
   computed bed in scores (D2a B) and the evening counted from the wake
   (Feature notes › Design system, › Sleep analysis and › Alarm).
   Built in slice 7: the tour films (the O13 A opening, the O14 A night
   tour, the O15 vignette) as `lib/core/scene` widgets with their
-  Widgetbook cases, and the night's sound chips in the report's replay.
-  They wait for their simulator check and their smoothness on the
-  owner's iPhone, then for the steps that show them. Open for the
-  owner: which chips talking and noise get in the replay (the studio
-  draws only snoring and cough).
+  Widgetbook cases, and a chip for every sound of the night in the
+  report's replay (SC A). They wait for their simulator check and their
+  smoothness on the owner's iPhone, then for the steps that show them.
 - Feature 14's slice 11, the location step (G1 A, G2 B, G3 B, L1 A), is
-  built on `feat/onboarding-location` and waits for its simulator check,
-  with a simulated location (the Simulator app's Features menu, Location):
-  before the ask the sky draws the time zone's year and today's day
-  length with no clock times; Allow location brings iOS's prompt;
-  allowed, the flow moves on to Building your plan and Settings › Sun
-  and sky says "From your location"; refused (reset the simulator's
-  location permission first), the "From your time zone" chip shows under
-  the sky, the panel's note names the time zone's city, and Continue
-  moves on with Settings still on the estimate. Back from Building your
-  plan shows the step again, with the real times once allowed; a
-  relaunch with location allowed skips it.
+  checked on the simulator (2026-12-07) with a simulated location:
+  before the ask the sky drew the time zone's year and "Dec · 9 h
+  20 min" with no clock times; Allow location brought iOS's prompt and,
+  allowed, moved on to Building your plan; a relaunch resumed there and
+  Back skipped the step to the nudge. Left for a later check: refused
+  (reset the simulator's location permission first), the "From your
+  time zone" chip under the sky, the note naming the time zone's city,
+  and Continue moving on with Settings still on the estimate.
 - Feature 14's slice 8, Smart wake (Feature notes › Onboarding), is
-  built with unit tests: the SleepWave scene (`lib/core/scene`, with
-  its Widgetbook case), the window panel and Set alarm. To check on
-  the simulator: the night act running from the bed, a tap skipping to
-  the show and then to the panel; the show's plain alarm in the 07:00
-  valley, the curtain, the marker riding to 06:38, the sun and the dawn
-  sky; the panel sliding up; each chip moving the curtain, the ring's
-  time, the bed line and Puff (Off: groggy, the sun gone); the wake
-  wheel held to 04:00 to 12:00 and the bed moving with the goal kept;
-  Set alarm saving (Settings' Sleep and Alarm rows, Tonight's bed) and
-  iOS's ask, allowed and refused (the nudge step then shown), and with
-  notifications already allowed no ask and the nudge left out; the
-  scene behind the back button and bar on a small and a large iPhone;
-  with Off picked, Settings' Smart window row reading "Off" and Night
-  setup opening on Off (WO A).
+  checked on the simulator (2026-12-07): the SleepWave scene (with its
+  Widgetbook case), the window panel, Set alarm, and Off picked in it
+  opening Night setup on Off (WO A). Left for the next device check:
+  Settings' Smart window row reading "Off" (unit-tested only).
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -451,24 +422,34 @@ writing to the health store, older OS versions.
   the microphone banner once refused, the first light scene from a real
   place (Feature notes › Sun times).
 - Feature 22's parts that wait: the onboarding location step (G1-G3,
-  L1) is built in feature 14's slice 11 and waits for its simulator
-  check (above); day length on NightsChart in Insights (G7, G8), now
+  L1) is built in feature 14's slice 11 and checked on the simulator,
+  refusal left (above); day length on NightsChart in Insights (G7, G8), now
   that feature 11's charts are merged, from the sunrise and sunset each
   night keeps.
 - Settings' banners still to come on the same pattern (L3 A): the
   Apple Health banner with feature 10, if it can be built at all, as
   iOS does not report a refused read.
-- Onboarding's haptics, built with feature 14: the haptic map is
-  picked (H9 B, `design/decisions.md`), and `forge_haptics` over
-  haptic_kit, its player, comes first (Feature notes › Onboarding):
-  the package and its device check.
+- Onboarding's haptics, with feature 14: the moments are coded and
+  Settings' Haptics switch is built (Feature notes › Onboarding); left:
+  binding each moment where its step is built, and the device checks,
+  which wait for the owner's iPhone: `forge_haptics`' list (its library
+  notes), the wheel and mood slider ticks with the switch on and off,
+  then an Android phone with touch feedback off.
 - Exclude the drift database file from iCloud backup and test it
   (Decisions, the cloud entry).
-- Settings' Sleep section and Haptics section (D10 A), with feature 14
-  (Feature notes › Onboarding).
-- `GnWheelColumn` still ticks with Flutter's `HapticFeedback`; the
-  haptics PR moves it onto the app's player so the Haptics switch
-  covers every wheel, onboarding's included.
+- Settings' Sleep section (D10 A, feature 14's slice 13) is checked on
+  the simulator (2026-12-07): the defaults, the wheels' ends, and the Bed
+  row and Tonight following a new goal or wake at once. Left for the
+  owner's iPhone: the bedtime reminder's time moving with them
+  (notifications were off on the simulator). Its Haptics section is
+  built.
+- Onboarding's music bed (`lib/features/music_bed`) is merged; its
+  device check waits for the owner's iPhone, once the onboarding flow
+  calls it: heard with the silent switch on, stopped when the app is
+  hidden or the phone locked and back on return, smooth fades and an
+  unheard loop point, the microphone opening cleanly after `fadeOut`
+  and the bed back after the listening step, other apps' audio resuming
+  after a stop.
 - The sky picks are coded (Feature notes › Design
   system). Seen on the simulator by day and in rendered scenes (phases,
   the arc, dusk, first light, dawn); the night scene, Sleep mode and the
@@ -1444,14 +1425,22 @@ manifest.
   Health found a watch), without holding the flow, as offline the write
   waits for the network; the consent write does hold it.
 - Chips and choices tick through `OnboardingMoments`; the wheels tick
-  through `GnWheelColumn` itself, the app's one wheel path.
+  through `GnWheelColumn`'s own `SelectionTick` on the app's haptics,
+  so the Haptics switch covers both.
 - Answers set the targets and the default source, and are kept in
   `settings` and the user's `profile`. The sleep goal is the time between
   the usual bed and wake times, so it is not asked. Settings opens with
   a Sleep section (D10 A): Sleep goal on a duration wheel, Wake up by on
   a time wheel, and the computed bed (wake − smart window − goal)
   read-only; a Haptics section with one switch sits between Alarm and
-  Notifications.
+  Notifications. Settings' goal wheel offers 4 to 12 hours, its wake
+  wheel 04:00 to 12:00 (pulled back at the ends; `SaveSleepTargets`
+  refuses anything else); each sheet saves with Save. The onboarding
+  questions clamp the goal they compute from bed and wake into 4 to 12
+  hours before saving it through `SaveSleepTargets`. Everything that
+  shows or counts with the targets follows them at once: the Bed row,
+  Tonight, Sleep mode, the bedtime reminder and Insights (sleep debt);
+  a night's score reads them when it is saved.
 - A refused permission degrades one thing and is said so: no microphone
   means no phone measurement, no notifications means the alarm
   rings only with the app open, without Stop on the locked phone.
@@ -1505,12 +1494,42 @@ manifest.
   plays as one tap at its start (a `forge_haptics` fallback), not a
   flat buzz. The onboarding's mute button silences the music only;
   a film's haptics stop when it is skipped.
+- The haptic map is coded as `HapticMoment`s
+  (`lib/features/haptics/domain/haptic_moments.dart`), each played by
+  `Haptics` as `design/canvas/onboarding.html` (Desenler) draws it; a
+  step binds one with `haptics.play(...)`. Ready-made taps: selection
+  for wheel rows, chips, the mood slider's stops and the listening
+  demo's soft tick (H4′ A, timed by `LoudTickGate`); light for the
+  tour's rings and landing sounds and each ask sliding up. The Haptics
+  switch is the `haptics` row of `settings`, on until switched off and
+  when unreadable; `HapticsSwitchFollower` turns the player on and off
+  with it, read once before the app shows, so it silences the wheels and
+  the mood slider too. Widgets
+  reach `Haptics` through `HapticsScope` above the app.
 - The whole flow is an animated scene with a calm music bed that starts
   on its own, plays even with the silent switch on (D6 B, the owner's
   call against Apple's HIG), and has a mute button on every step. It
   fades out as the listening demo's microphone opens and back when the
   step ends (D5 A). Until feature 13's sounds exist the bed is a
   synthesized draft, replaced by the Night garden theme then (D7 C).
+- The bed is `MusicBedCubit` (`lib/features/music_bed`), one for the
+  whole flow: `start`, `fadeOut` and `fadeIn` around the listening demo
+  (await `fadeOut` before the microphone opens), `setMuted`, `stop`.
+  Its plays and stops run one after another, so a stop never overtakes
+  a play still starting. It plays through `forge_soundscape` (fade in
+  2 s, out 1 s) with an iOS `playback` session given up on every stop
+  and set back to `soloAmbient`, so other apps' audio resumes and the
+  listening demo restores no playback session. It is silent while
+  muted and in the background; while a night records it neither plays
+  nor touches the session. The mute lasts for the flow, not across
+  launches. Feature 13 swaps `SoundscapeMusicBed.bed` for Night garden
+  and shares one engine with the Sounds tab.
+- The draft, `assets/sounds/onboarding_draft_bed.flac`, is a 72 s mono
+  22.05 kHz FLAC loop made with numpy: Fmaj9, Am7, Dm9 and Bbmaj7 pads
+  of three detuned sines, 18 s each with slow swells, low-passed at
+  2.2 kHz, over band-passed noise and soft drops 16 dB under them; its
+  last 8 s crossfade into its start, RMS −20 dBFS, peak under −6 dBFS.
+  The owner listened to it and approved it as the draft.
 - A listening step asks for the microphone in context and shows only the
   room's live level: a ring around Puff grows with it and a large
   readout gives whole decibels, four times a second; no sound kinds, no
