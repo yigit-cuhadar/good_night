@@ -49,10 +49,11 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      built next on their core (Open › An agent can do now).
   7. Feature 17, the bedtime reminder, is picked and in the studio;
      next it is built (Open › An agent can do now).
-- **Branches**: in the app, the PR of reminder rows R8 and R9 (branch
-  `design/reminders-more`) is open; feature 22's
-  `feat/sun-times-code` is rebased onto main next, now that the sky has
-  merged. The forge packages are pinned at v0.93.0.
+- **Branches**: in the app, no design PR is open; feature 22's
+  `feat/sun-times-code` is being rebased onto main;
+  `feat/bedtime-reminder`, `feat/insights-screens` and
+  `feat/health-import` are code branches with their PRs next. The forge
+  packages are pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
