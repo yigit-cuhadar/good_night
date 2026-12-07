@@ -8,62 +8,88 @@ import '../../../core/design/design.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/night_scene.dart';
 import '../../../core/scene/replay_sky.dart';
+import '../../../core/widgets/delete_night_dialog.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
 import '../../sounds/presentation/sounds_card.dart';
 import '../../sounds/presentation/sounds_card_cubit.dart';
+import '../../sun/presentation/sun_cubit.dart';
 import '../domain/ended_night.dart';
 import 'night_figures.dart';
 import 'night_report_cubit.dart';
 
 /// Night report: the score and Puff on the dawn scene, where the night came
 /// from, its stages, sounds and metrics (or only its times and sounds), and
-/// the check-in. Its
-/// first opening replays the night. [ended] carries a night that was not
-/// kept.
+/// the check-in, and Delete night. Its first opening replays the night.
+/// [ended] carries a night that was not kept.
 class NightReportPage extends StatelessWidget {
   const NightReportPage({super.key, required this.day, this.ended});
 
   final DateTime day;
   final EndedNight? ended;
 
-  /// In the store, so it can be checked in again.
+  /// In the store, so it can be checked in again and deleted.
   bool get _kept => ended?.saved ?? true;
 
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
     providers: [
       BlocProvider(
-        create: (_) => NightReportCubit(day, ended, sl(), sl())..start(),
+        create: (_) => NightReportCubit(day, ended, sl(), sl(), sl())..start(),
       ),
       if (_kept)
         BlocProvider(create: (_) => SoundsCardCubit(day, sl())..start()),
     ],
-    child: Scaffold(
-      body: Builder(
-        builder: (context) {
-          final state = context.watch<NightReportCubit>().state;
-          return switch (state) {
-            NightReportState(
-              status: NightReportStatus.ready,
-              night: final night?,
-            ) =>
-              _Report(night: night, kept: _kept, replay: state.replay),
-            NightReportState(status: NightReportStatus.missing) => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(GnSpace.lg),
-                child: GnStatusView.empty(
-                  art: const Puff(state: PuffState.concerned, size: 120),
-                  title: 'This night is gone',
-                  message: 'It may have been deleted.',
-                  actionLabel: 'Back',
-                  onAction: () => _back(context),
+    child: MultiBlocListener(
+      listeners: [
+        BlocListener<NightReportCubit, NightReportState>(
+          listenWhen: (before, now) =>
+              now.status == NightReportStatus.deleted &&
+              before.status != NightReportStatus.deleted,
+          listener: (context, _) => _back(context),
+        ),
+        BlocListener<NightReportCubit, NightReportState>(
+          listenWhen: (before, now) => now.failedDeletes > before.failedDeletes,
+          listener: (context, _) => showGnSnackbar(
+            context,
+            'Could not delete the night. Try again.',
+            error: true,
+          ),
+        ),
+      ],
+      child: Scaffold(
+        body: Builder(
+          builder: (context) {
+            final state = context.watch<NightReportCubit>().state;
+            return switch (state) {
+              NightReportState(
+                status: NightReportStatus.ready ||
+                    NightReportStatus.deleting ||
+                    NightReportStatus.deleted,
+                night: final night?,
+              ) =>
+                _Report(
+                  night: night,
+                  kept: _kept,
+                  replay: state.replay,
+                  deletable: state.status == NightReportStatus.ready,
+                ),
+              NightReportState(status: NightReportStatus.missing) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(GnSpace.lg),
+                  child: GnStatusView.empty(
+                    art: const Puff(state: PuffState.concerned, size: 120),
+                    title: 'This night is gone',
+                    message: 'It may have been deleted.',
+                    actionLabel: 'Back',
+                    onAction: () => _back(context),
+                  ),
                 ),
               ),
-            ),
-            _ => ColoredBox(color: context.gn.ground),
-          };
-        },
+              _ => ColoredBox(color: context.gn.ground),
+            };
+          },
+        ),
       ),
     ),
   );
@@ -78,13 +104,17 @@ class _Report extends StatefulWidget {
     required this.night,
     required this.kept,
     required this.replay,
+    required this.deletable,
   });
 
   final Night night;
 
-  /// In the store, so it can be checked in again.
+  /// In the store, so it can be checked in again and deleted.
   final bool kept;
   final bool replay;
+
+  /// No delete is under way.
+  final bool deletable;
 
   @override
   State<_Report> createState() => _ReportState();
@@ -103,6 +133,11 @@ class _ReportState extends State<_Report> {
       title: night.title,
       bed: night.localStart,
       wake: night.localEnd,
+      moon: SceneMoon.of(
+        context.watch<SunCubit>().state.moonAt(
+          night.start.add(night.end.difference(night.start) ~/ 2),
+        ),
+      ),
       segments: night.hasStages ? night.segments : const [],
       score: night.scored ? night.score.total : null,
       ringKey: _ring,
@@ -110,6 +145,11 @@ class _ReportState extends State<_Report> {
       onDone: context.read<NightReportCubit>().replayed,
       child: report,
     );
+  }
+
+  Future<void> _delete(BuildContext context, Night night) async {
+    final cubit = context.read<NightReportCubit>();
+    if (await confirmDeleteNight(context, night)) await cubit.delete();
   }
 
   Widget _content(BuildContext context, Night night) {
@@ -233,6 +273,16 @@ class _ReportState extends State<_Report> {
                               : null,
                         ),
                       ],
+                    ),
+                  if (widget.kept)
+                    Center(
+                      child: GnButton(
+                        label: 'Delete night',
+                        kind: GnButtonKind.textDanger,
+                        onPressed: widget.deletable
+                            ? () => _delete(context, night)
+                            : null,
+                      ),
                     ),
                 ],
               ),

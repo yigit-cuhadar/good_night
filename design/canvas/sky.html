@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoodNight · Sky canvas</title>
+<style>
+:root{--bg:#F6F7F8;--fg:#15181D;--muted:#5C6471;--line:#E0E4E9;--panel:#FFFFFF;--rec:#2A7A58;--on-rec:#FFFFFF;--rec-bg:#E2F1E9;--code:#EDEFF2;--ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#101215;--fg:#E9ECF0;--muted:#9BA4B1;--line:#2A2F37;--panel:#181B20;--rec:#74C8A2;--on-rec:#0E1A14;--rec-bg:#1B2E26;--code:#22262D;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/23px var(--ui);-webkit-font-smoothing:antialiased}
+.cv-page{max-width:1760px;margin:0 auto;padding:40px max(20px,env(safe-area-inset-left,0px)) 80px;display:flex;flex-direction:column;gap:56px}
+.cv-top{display:flex;flex-direction:column;gap:10px;max-width:84ch}.cv-top p{margin:0;color:var(--muted);font-size:16px;line-height:25px}
+.cv-top h1{font:600 34px/40px var(--ui);letter-spacing:-.02em;margin:0}
+.cv-eyeb{font:600 12px/16px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cv-row{display:flex;flex-direction:column;gap:12px}
+.cv-row h2{margin:0;font:600 21px/27px var(--ui)}
+.cv-code{font:600 13px/20px var(--ui);background:var(--code);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:2px}
+.cv-intro{margin:0;color:var(--muted);max-width:90ch}
+.cv-cols{display:flex;gap:28px;overflow-x:auto;padding:4px 8px 14px;align-items:flex-start}
+.cv-col{display:flex;flex-direction:column;gap:10px;flex:none;width:390px}
+.cv-ch{display:flex;align-items:center;gap:8px;font-weight:600}
+.cv-tag{margin-left:auto;font:600 11px/16px var(--ui);border-radius:99px;padding:2px 9px;background:var(--rec);color:var(--on-rec);white-space:nowrap}.cv-picked{background:none;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--fg)}.cv-picked:before{content:"\2713  "}.cv-tag+.cv-picked{margin-left:6px}h2 .cv-picked{margin-left:10px}
+.cv-cn{color:var(--muted);font-size:14px;line-height:20px;min-height:40px}
+.cv-cap{font:600 13px/18px var(--ui);color:var(--muted);margin-top:6px}
+.cv-none{border:1.5px dashed var(--line);border-radius:46px;height:200px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px}
+.cv-col.rec .gn .ph{outline:3px solid var(--rec);outline-offset:4px}
+.cv-col .gn+.cv-cap{margin-top:18px}
+.cv-recbox{background:var(--rec-bg);border-radius:12px;padding:16px 18px;max-width:90ch;display:flex;flex-direction:column;gap:6px}.cv-recbox p,.cv-recbox ol{margin:0}.cv-recbox ol{padding-left:22px}
+
+/* GoodNight studio: theme values and the components' CSS, scoped to .gn */
+.gn{--ground:#171235;--ground-deep:#140F2E;--surface:#272343;--surface-sunken:#352F55;--glass:rgba(23,18,53,.55);--scrim:rgba(8,5,22,.62);--line:#3A3460;--line-strong:#6E6699;--ink:#F5F1FF;--ink-muted:#B7AEDA;--ink-subtle:#9289BE;--accent:#F4B56A;--on-accent:#2A1A08;--accent-soft:#3F2F3E;--on-accent-soft:#F8D2A0;--success:#7FCFA8;--danger:#F28B82;--stage-awake:#F4B56A;--stage-light:#8E7CF0;--stage-deep:#4B3BB0;--gap-xs:4px;--gap-sm:8px;--gap-md:16px;--gap-lg:24px;--gap-xl:32px;--radius-sm:12px;--radius-md:16px;--radius-lg:22px;--radius-button:999px;--radius-full:999px;--font-sans:"Nunito", system-ui, sans-serif;--font-mono:"JetBrains Mono", ui-monospace, monospace;--type-scale:1;--chip-radius:999px;--sleep-ground:#05040C;--card-border-w:1px}
+.gn{display:block;margin:0;font-family:var(--font-sans);color:var(--ink);font-variant-numeric:tabular-nums}
+.gn *{box-sizing:border-box}
+.gn .pad{padding:var(--gap-lg) var(--gap-md);display:flex;flex-wrap:wrap;gap:28px var(--gap-lg);align-items:flex-start}
+.gn .st{display:flex;flex-direction:column;gap:var(--gap-sm)}
+.gn .cap{font-size:12px;line-height:16px;font-weight:700;color:var(--ink-subtle);letter-spacing:.04em;text-transform:uppercase}
+.gn .ic{flex:none}
+.gn .w{width:358px}
+.gn .btn{height:54px;border-radius:var(--radius-button);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:calc(17px*var(--type-scale));padding:0 26px;white-space:nowrap}
+.gn .btn.pri{background:var(--accent);color:var(--on-accent);box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 35%,transparent)}
+.gn .btn.sec{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.gn .btn.txt{background:none;color:var(--accent);height:44px;padding:0 12px}
+.gn .btn.dan{background:none;color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 45%,transparent)}
+.gn .btn.dis{opacity:.4;box-shadow:none}
+.gn .btn.sm{height:40px;font-size:calc(15px*var(--type-scale));padding:0 18px}
+.gn .btn.full{width:100%}
+.gn .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent}
+.gn .ib{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink);flex:none}
+.gn .ib.bare{background:none}
+.gn .ib.on{background:var(--accent);color:var(--on-accent)}
+.gn .card{background:var(--surface);border:var(--card-border-w) solid var(--line);border-radius:var(--radius-lg);padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 24px rgba(8,4,24,.35)}
+.gn .card.glass{background:var(--glass);backdrop-filter:blur(14px)}
+.gn .card.tight{padding:0 16px;gap:0}
+.gn .ch{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gn .t{font-weight:800;font-size:calc(16px*var(--type-scale));line-height:calc(20px*var(--type-scale))}
+.gn .mut{color:var(--ink-muted);font-size:calc(13px*var(--type-scale));line-height:calc(18px*var(--type-scale))}
+.gn .chip{font-weight:700;font-size:calc(12px*var(--type-scale));line-height:16px;padding:4px 10px;border-radius:var(--chip-radius);background:var(--accent-soft);color:var(--on-accent-soft);white-space:nowrap}
+.gn .chip.out{background:none;border:1px solid var(--line-strong);color:var(--ink)}
+.gn .chip.on{background:var(--accent);color:var(--on-accent)}
+.gn .lbl{font-weight:800;font-size:calc(13px*var(--type-scale));color:var(--ink-muted);margin:0 4px}
+.gn .skel{background:var(--surface-sunken);border-radius:6px;height:12px}
+.gn .row{display:flex;align-items:center;gap:12px;min-height:52px;font-size:calc(15px*var(--type-scale));border-top:1px solid var(--line)}
+.gn .row:first-child{border-top:0}
+.gn .row .g{flex:1;display:flex;flex-direction:column;min-width:0}
+.gn .row .g small{color:var(--ink-muted);font-size:calc(12px*var(--type-scale))}
+.gn .row .v{color:var(--ink-muted);font-size:calc(14px*var(--type-scale))}
+.gn .row>.ic{color:var(--accent)}
+.gn .row .cv{color:var(--ink-subtle)}
+.gn .row.dan{color:var(--danger)}
+.gn .row.dan>.ic{color:var(--danger)}
+.gn .row.dis{opacity:.45}
+.gn .times{display:flex;align-items:center}
+.gn .times>div{flex:1;display:flex;flex-direction:column;gap:2px}
+.gn .times .k{display:flex;gap:6px;align-items:center;color:var(--ink-muted);font-size:calc(13px*var(--type-scale))}
+.gn .times b{font-weight:800;font-size:calc(30px*var(--type-scale));line-height:calc(36px*var(--type-scale))}
+.gn .times small{color:var(--ink-muted);font-size:calc(12px*var(--type-scale))}
+.gn .times .sep{flex:none;width:1px;height:48px;background:var(--line);margin:0 16px}
+.gn .tabs{height:84px;display:flex;justify-content:space-around;padding:8px 8px 24px;border-top:1px solid var(--line);background:var(--ground-deep);flex:none}
+.gn .tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:700;font-size:calc(11px*var(--type-scale));color:var(--ink-subtle);width:76px}
+.gn .tab.on{color:var(--accent)}
+.gn .top{height:52px;display:flex;align-items:center;gap:8px;padding:0 10px}
+.gn .top .tt{flex:1;text-align:center;font-weight:800;font-size:calc(17px*var(--type-scale))}
+.gn .top .act{width:72px;display:flex;justify-content:flex-end}
+.gn .top .lead{width:72px;display:flex}
+.gn .sheet{background:var(--ground-deep);border:1px solid var(--line);border-bottom:0;border-radius:30px 30px 0 0;padding:8px 20px 28px;display:flex;flex-direction:column;gap:14px}
+.gn .grab{width:40px;height:5px;border-radius:3px;background:var(--line-strong);align-self:center}
+.gn .sh{display:flex;align-items:flex-start;gap:12px}
+.gn .sh>div{flex:1}
+.gn .sh h3{margin:0;font-weight:800;font-size:calc(20px*var(--type-scale));line-height:calc(26px*var(--type-scale))}
+.gn .dlg{background:var(--ground-deep);border:1px solid var(--line);border-radius:30px;padding:20px 20px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.gn .dlg h3{margin:0;font-weight:800;font-size:calc(20px*var(--type-scale))}
+.gn .dlg p{margin:0}
+.gn .wheel{position:relative;display:flex;justify-content:center;align-items:center;gap:6px;height:200px;overflow:hidden}
+.gn .wheel .band{position:absolute;left:0;right:0;top:78px;height:44px;border-radius:14px;background:var(--surface-sunken)}
+.gn .wcol{position:relative;display:flex;flex-direction:column;align-items:center;width:64px}
+.gn .wcol span{height:40px;display:flex;align-items:center;font-size:calc(22px*var(--type-scale));font-weight:700;color:var(--ink-muted)}
+.gn .wcol span.sel{font-size:calc(28px*var(--type-scale));font-weight:800;color:var(--ink)}
+.gn .wunit{position:relative;font-weight:800;font-size:calc(15px*var(--type-scale));color:var(--ink-muted);width:34px}
+.gn .wcolon{position:relative;font-weight:800;font-size:calc(28px*var(--type-scale))}
+.gn .opt{display:flex;align-items:center;gap:12px;padding:0 14px;min-height:52px;border-radius:var(--radius-md);background:var(--surface);border:1px solid var(--line);font-size:calc(15px*var(--type-scale))}
+.gn .opt span{flex:1}
+.gn .opt>.ic{color:var(--ink-muted)}
+.gn .opt i{width:24px;height:24px;border-radius:99px;border:1.5px solid var(--line-strong);display:flex;align-items:center;justify-content:center;flex:none}
+.gn .opt i.sq{border-radius:8px}
+.gn .opt.on{border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.gn .opt.on>.ic{color:var(--accent)}
+.gn .opt.on i{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.gn .opt.on i .ic{color:var(--on-accent)}
+.gn .opt.dis{opacity:.45}
+.gn .sw{width:51px;height:31px;border-radius:99px;background:var(--surface-sunken);position:relative;flex:none}
+.gn .sw:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:var(--ink-muted)}
+.gn .sw.on{background:var(--accent)}
+.gn .sw.on:after{left:22px;background:var(--on-accent)}
+.gn .sw.dis{opacity:.4}
+.gn .seg{display:flex;padding:4px;gap:4px;border-radius:var(--radius-button);background:var(--surface-sunken)}
+.gn .seg span{flex:1;height:36px;border-radius:var(--radius-button);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(14px*var(--type-scale));color:var(--ink-muted)}
+.gn .seg span.on{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(8,4,24,.35)}
+.gn .tf{display:flex;flex-direction:column;gap:6px}
+.gn .tf .lab{font-weight:700;font-size:calc(13px*var(--type-scale));color:var(--ink-muted);margin-left:4px}
+.gn .tf .box{height:54px;border-radius:var(--radius-md);background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 16px;font-size:calc(16px*var(--type-scale))}
+.gn .tf .box .hint{color:var(--ink-subtle)}
+.gn .tf.focus .box{border:1.5px solid var(--accent)}
+.gn .tf.err .box{border:1.5px solid var(--danger)}
+.gn .tf.err .msg{color:var(--danger)}
+.gn .tf.dis{opacity:.45}
+.gn .tf .msg{font-size:calc(12px*var(--type-scale));color:var(--ink-muted);margin-left:4px}
+.gn .caret{width:2px;height:22px;background:var(--accent);margin-left:-9px}
+.gn .prog{height:6px;border-radius:3px;background:var(--surface-sunken)}
+.gn .prog i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.gn .dots{display:flex;gap:6px}
+.gn .dots i{flex:1;height:6px;border-radius:3px;background:var(--surface-sunken)}
+.gn .dots i.on{background:var(--accent)}
+.gn .ring{position:relative;flex:none}
+.gn .ring svg{display:block}
+.gn .rl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gn .rl b{font-weight:800;line-height:1}
+.gn .rl span{font-size:calc(12px*var(--type-scale));color:var(--ink-muted);margin-top:3px}
+.gn .hyp svg{display:block}
+.gn .hrow{display:flex;gap:8px}
+.gn .hl{display:flex;flex-direction:column;justify-content:space-around;font-size:calc(11px*var(--type-scale));color:var(--ink-muted);width:40px}
+.gn .ht{display:flex;justify-content:space-between;font-size:calc(11px*var(--type-scale));color:var(--ink-muted);padding-left:48px;margin-top:4px}
+.gn .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:calc(12px*var(--type-scale));color:var(--ink-muted)}
+.gn .legend span{display:flex;align-items:center;gap:5px}
+.gn .legend i{width:9px;height:9px;border-radius:3px}
+.gn .met{background:var(--surface);border:var(--card-border-w) solid var(--line);border-radius:var(--radius-md);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.gn .met span{color:var(--ink-muted);font-size:calc(12px*var(--type-scale))}
+.gn .met b{font-weight:800;font-size:calc(20px*var(--type-scale));line-height:calc(26px*var(--type-scale))}
+.gn .met small{font-size:calc(12px*var(--type-scale));font-weight:700}
+.gn .up{color:var(--success)}
+.gn .down{color:var(--danger)}
+.gn .src{display:flex;align-items:center;gap:7px;font-size:calc(13px*var(--type-scale));color:var(--ink-muted)}
+.gn .src span{flex:1}
+.gn .src u{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px;font-weight:700}
+.gn .snack{background:var(--ink);color:var(--ground);border-radius:var(--radius-md);padding:0 8px 0 16px;min-height:52px;display:flex;align-items:center;gap:10px;font-size:calc(14px*var(--type-scale));font-weight:600}
+.gn .snack span{flex:1}
+.gn .snack b{color:color-mix(in srgb,var(--accent) 70%,#6B3A00);padding:0 10px}
+.gn .snack.err{background:var(--danger);color:#2A0A08}
+.gn .snack.err b{color:#2A0A08}
+.gn .ban{border-radius:var(--radius-md);padding:12px 14px;display:flex;gap:12px;align-items:flex-start;background:var(--accent-soft);color:var(--on-accent-soft);font-size:calc(14px*var(--type-scale));line-height:calc(20px*var(--type-scale))}
+.gn .ban .g{flex:1;display:flex;flex-direction:column;gap:6px}
+.gn .ban b{color:var(--ink)}
+.gn .ban.info{background:var(--surface);border:1px solid var(--line);color:var(--ink-muted)}
+.gn .state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:12px 8px}
+.gn .state b{font-weight:800;font-size:calc(18px*var(--type-scale))}
+.gn .hero{position:relative;flex:none;color:#FFFFFF;overflow:hidden}
+.gn .hero .scene{position:absolute;inset:0;display:block}
+.gn .hero .ib{background:rgba(255,255,255,.16);color:#FFFFFF}
+.gn .sb{position:absolute;top:0;left:0;right:0;height:50px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 36px;font-weight:700;font-size:15px;color:#FFFFFF;z-index:3}
+.gn .sb.ink{color:var(--ink)}
+.gn .sbr{display:flex;gap:3px;align-items:flex-end}
+.gn .sbr i{width:3px;background:currentColor;border-radius:1px}
+.gn .sbr i:nth-child(1){height:5px}
+.gn .sbr i:nth-child(2){height:8px}
+.gn .sbr i:nth-child(3){height:11px}
+.gn .sbr b{width:22px;height:11px;border:1.5px solid currentColor;border-radius:3px;margin-left:5px;position:relative}
+.gn .sbr b:after{content:"";position:absolute;inset:1.5px 4px 1.5px 1.5px;background:currentColor;border-radius:1px}
+.gn .hbar{position:absolute;top:56px;left:22px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;z-index:2}
+.gn .hbar h1{margin:2px 0 0;font-weight:800;font-size:calc(30px*var(--type-scale));line-height:calc(36px*var(--type-scale));letter-spacing:-.01em}
+.gn .eyebrow{font-weight:700;font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.gn .hnav{position:absolute;top:52px;left:14px;right:14px;display:flex;align-items:center;gap:12px;z-index:2}
+.gn .hnav .nt{flex:1;text-align:center;font-weight:800;font-size:calc(17px*var(--type-scale))}
+.gn .hnav .skip{font-weight:700;font-size:calc(15px*var(--type-scale));opacity:.85;width:40px;text-align:right}
+.gn .hnav .prog{flex:1;background:rgba(255,255,255,.18)}
+.gn .pm{position:absolute;left:0;right:0;display:flex;justify-content:center;z-index:1}
+.gn .rh{position:absolute;left:24px;right:20px;bottom:16px;display:flex;align-items:flex-end;justify-content:space-between;z-index:2}
+.gn .rh .rl span{color:#E6DFFF}
+.gn .ph{width:390px;height:844px;border-radius:46px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:linear-gradient(var(--ground),var(--ground-deep));box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.gn .main{flex:1;min-height:0;padding:16px 18px 12px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.gn .main h2{margin:6px 4px 0;font-weight:800;font-size:calc(26px*var(--type-scale));line-height:calc(32px*var(--type-scale))}
+.gn .main .sub{margin:-6px 4px 2px;color:var(--ink-muted);font-size:calc(15px*var(--type-scale));line-height:calc(21px*var(--type-scale))}
+.gn .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gn .scrim{position:absolute;inset:0;background:var(--scrim);z-index:4}
+.gn .over{position:absolute;left:0;right:0;bottom:0;z-index:5}
+.gn .lastrow{display:flex;gap:16px;align-items:center}
+.gn .facts{display:flex;flex-direction:column;gap:7px}
+.gn .facts div{display:flex;flex-direction:column}
+.gn .facts b{font-weight:800;font-size:calc(17px*var(--type-scale));line-height:calc(21px*var(--type-scale))}
+.gn .facts span{color:var(--ink-muted);font-size:calc(12px*var(--type-scale));line-height:15px}
+.gn{display:block}
+
+/* drawn for this canvas */
+.cv-pairs{display:block;width:390px}
+.cv-strip{width:390px;margin-top:6px}
+.cv-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.cv-ctl button{font:600 14px/20px var(--ui);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer}
+.cv-ctl button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.cv-ctl input[type=range]{width:min(520px,90vw);accent-color:var(--rec)}
+.cv-ctl b{font:600 16px/22px var(--ui);min-width:150px}
+.cv-ctl .sep{width:1px;height:24px;background:var(--line)}
+.cv-prev{margin-left:auto;font:600 11px/16px var(--ui);border-radius:99px;padding:2px 9px;background:var(--code);color:var(--muted);white-space:nowrap}
+.cv-tag+.cv-prev{margin-left:0}
+.cv-note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;max-width:90ch;color:var(--fg)}
+.cv-note p{margin:0 0 8px}.cv-note p:last-child{margin:0}
+.cv-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.cv-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+</style></head>
+<body><main class="cv-page">
+<header class="cv-top"><div class="cv-eyeb">GoodNight · Design · Sky</div><h1>One moon, one sun, and the sky's clock</h1>
+<p>Today the app draws its sky in several ways. Tonight's night has a full moon with craters and a strong glow. Sleep mode and the in-app alarm have a crescent with a faint halo (your pick of 5 December, on the alarm branch; <code>main</code> still draws a plain glowing disc there). The report's replay has a small plain disc and an orange sun of its own. Dusk's sun is a flat disc without a glow; dawn's, in the Tonight header, Morning check-in and the report header, is a soft glowing disc. Journal and Insights have no scene. The tab bar's moon is an icon and stays as it is.</p>
+<p>Three questions: which moon everywhere (S1), what clock moves the scene and Puff (S2), and whether the moon moves through the night (S3). Every scene here is drawn after the app's painters (<code>lib/core/scene/scene_painters.dart</code>, <code>replay_sky.dart</code>); texts in the phones are the app's. The example is London, bed at 23:00, waking and the alarm at 07:00 (smart from 06:30). Sunrise and sunset there: 21 December 08:04 and 15:53, 21 June 04:43 and 21:21; any mid-latitude place shows the same swing.</p></header>
+<div class="cv-recbox"><b>Questions in order, with recommendations</b><ol>
+<li>S1 · Which moon: C · the real phase of the night, drawn in the crescent's style.</li>
+<li>S2 · What clock: C · the sky follows the real sun (G9 B, as picked), Puff follows your bed and wake times.</li>
+<li>S3 · The moon's path: B · an arc from bedtime to waking, the replay's arc slowed to the night.</li></ol></div>
+
+<section class="cv-row" id="S1"><h2><span class="cv-code">S1</span>Which moon, everywhere?</h2>
+<p class="cv-intro">One shared painter will draw the moon on every screen; this picks which moon. Each column draws the same night, Friday 18 December, on every surface that has a moon or a sun: Tonight, Sleep mode, the ringing alarm (held halfway, moon and sun together), the replay, Morning check-in and the report header (dawn: the sun only). The sun is the same soft glowing disc in every option, dusk's and the replay's included; the strip on top sets each moon beside it. No option D: a moon that changes with anything but the sky (the score, the mood) would turn it into a chart. S2 and S3 are drawn with this row's recommendation.</p>
+<div class="cv-cols">
+<div class="cv-col"><div class="cv-ch">Now · three moons, three suns</div><div class="cv-cn">Tonight: full moon with craters. Sleep mode and the ring: the crescent (alarm branch). Replay: a plain disc and an orange sun. Dusk: a flat sun.</div><div id="s1-now"></div></div><div class="cv-col rec"><div class="cv-ch">C · The night's real phase<span class="cv-tag">Recommended</span></div><div class="cv-cn">That night's moon, drawn as the crescent is: cream, faint halo, the dark part barely there; on crescent nights it is A. Computed on the phone from the date (Meeus' formula, beside the sun's in <code>forge_sun</code>): no service, no location. South of the equator the lit side flips. The replay shows the phase of the night it replays. For about two days around the new moon the thinnest crescent stays, so the scene always has a moon. Here: 18 December, waxing gibbous.</div><div id="s1-C"></div></div><div class="cv-col"><div class="cv-ch">A · The crescent with a halo</div><div class="cv-cn">Your pick of 5 December, on every surface. It never reads as the sun, even while both are up in the hold. The same moon every night.</div><div id="s1-A"></div></div><div class="cv-col"><div class="cv-ch">B · The full moon with craters</div><div class="cv-cn">Tonight's moon today, on every surface. The richest moon, but with its strong glow it has the sun's size and light: in the hold and the replay the two read alike, which is why the crescent was picked.</div><div id="s1-B"></div></div>
+</div></section>
+
+<section class="cv-row" id="S2"><h2><span class="cv-code">S2</span>What clock moves the scene and Puff?</h2>
+<p class="cv-intro">The scene moves through dusk, night, first light, dawn and day; Puff is idle, sleepy or waking. G9 B (<code>design/canvas/sun_times.html</code>, picked on 6 December, coded on <code>feat/sun-times-code</code>, not yet on <code>main</code>) already lets the sky follow the real sun. Still open: does Puff follow the sky, or your own times? A, what <code>main</code> does today, is drawn for comparison; picking it would undo G9 B. Scrub the clock or play 24 hours in 12 seconds, in December or June. Under each phone, the day from noon to noon: the sky's phases and Puff's states, sunset and sunrise in amber, bed and wake dashed, now in red. Further down, the alarm ringing in each season.</p>
+<div class="cv-ctl"><button class="on" data-s2-season="dec">21 December</button><button data-s2-season="jun">21 June</button><span class="sep"></span><input id="s2-range" type="range"><button id="s2-play">Play</button><b id="s2-clock"></b><span class="sep"></span><button data-s2-at="960">16:00</button><button data-s2-at="1140">19:00</button><button data-s2-at="1290">21:30</button><button data-s2-at="412">06:52</button><button data-s2-at="510">08:30</button></div>
+<div class="cv-legend"><span><i style="background:#9CC9EC"></i>day</span><span><i style="background:#B0607E"></i>dusk</span><span><i style="background:#2A2160"></i>night</span><span><i style="background:#5E4C8E"></i>first light</span><span><i style="background:#9088C4"></i>dawn</span><span><i style="background:#CFE7D6"></i>Puff idle</span><span><i style="background:#4B3F86"></i>Puff sleepy</span><span><i style="background:#F2B48A"></i>Puff waking</span></div>
+<div class="cv-cols">
+<div class="cv-col rec"><div class="cv-ch">C · The sky follows the sun, Puff your times<span class="cv-tag">Recommended</span></div><div class="cv-cn">The sky exactly as G9 B. Puff is idle until an hour before bed, sleepy until an hour before waking, waking for three hours after. On a December afternoon Puff stays awake under the early dark; on a June evening Puff gets sleepy at 22:00 while the sky still glows. Puff speaks of your plan, the sky of the world outside.</div><div id="s2-live-C"></div><div id="s2-ring-C"></div></div><div class="cv-col"><div class="cv-ch">B · The sun moves both<span class="cv-prev">G9 B, as coded</span></div><div class="cv-cn">Dusk from half an hour before sunset, night from civil dusk, first light an hour before waking or at civil dawn (whichever is earlier), dawn at sunrise, day an hour after. Puff follows the sky: in December Puff is sleepy from 15:23, seven and a half hours before bed.</div><div id="s2-live-B"></div><div id="s2-ring-B"></div></div><div class="cv-col"><div class="cv-ch">A · Your times only (main today)</div><div class="cv-cn">Dusk from 18:00 to bed, night until an hour before waking, dawn for three hours after, then day, all year. In December 16:30 shows day in the dark; in June 19:00 shows dusk in full sun, and the alarm always rings at night.</div><div id="s2-live-A"></div><div id="s2-ring-A"></div></div>
+</div>
+<div class="cv-note"><p><b>Sleep mode and the ring.</b> Puff is not on them, so B and C show the same sky. At rest Sleep mode shows night, then first light from an hour before the alarm or from civil dawn (whichever is earlier), then the risen sun from the real sunrise.</p>
+<p><b>Sunrise after the alarm</b> (December, 08:04): the alarm rings on first light, the moon gone and the sun still behind the hills; Hold to stop raises the sun early, as it does today. <b>Sunrise before the alarm</b> (June, 04:43): the sun is already up, dim behind the clock; Hold to stop only brightens it to dawn. Check-in opens on dawn either way (your call of 6 December). In A Sleep mode is night until held, every day of the year.</p></div>
+</section>
+
+<section class="cv-row" id="S3"><h2><span class="cv-code">S3</span>Does the moon move through the night?</h2>
+<p class="cv-intro">Today the moon stands still in the upper right. It could cross the sky instead. Scrub the night of Thursday 17 December in London, 16:00 to 09:00, Tonight above Sleep mode; the sky follows G9 B and the moon is S1 C's (a waxing moon just past first quarter). Sleep mode stays nearly still either way: it repaints once a minute and the moon moves about a point a minute.</p>
+<div class="cv-ctl"><input id="s3-range" type="range"><button id="s3-play">Play</button><b id="s3-clock"></b><span class="sep"></span><button data-s3-at="1080">18:00</button><button data-s3-at="1410">23:30</button><button data-s3-at="60">01:00</button><button data-s3-at="180">03:00</button><button data-s3-at="350">05:50</button></div>
+<div class="cv-cols">
+<div class="cv-col rec"><div class="cv-ch">B · An arc from bed to waking<span class="cv-tag">Recommended</span></div><div class="cv-cn">The moon rises on the left at bedtime, stands highest mid-night and sets on the right at the wake time (in Sleep mode, the night's alarm); before bed it waits low on the left. It is the replay's arc slowed from 8 seconds to the night, so the replay reads as the night you slept. Holding to end sets it from wherever it stands.</div><div id="s3-live-B"></div></div><div class="cv-col"><div class="cv-ch">A · Fixed (today)</div><div class="cv-cn">Upper right all night, as now. The simplest; the scene says nothing of the hour.</div><div id="s3-live-A"></div></div><div class="cv-col"><div class="cv-ch">C · Its real place in the sky</div><div class="cv-cn">Rise and set from the date and the place (<code>forge_sun</code>). The truest, but the moon is often down while you sleep: on 17 December it sets around 01:00, and a waning moon rises only after midnight. Only with S1 C.</div><div id="s3-live-C"></div></div>
+</div></section>
+</main>
+<script>
+const P = {"T": {"morning": "<div class=\"ph\"><div class=\"hero\" style=\"height:318px\" data-c=\"SceneHeader NightScene Puff IconButton\">{{SCENE}}<div class=\"sb\" data-c=\"Layout\"><span>07:12<\/span><span class=\"sbr\"><i><\/i><i><\/i><i><\/i><b><\/b><\/span><\/div><div class=\"hbar\"><div><div class=\"eyebrow\">Saturday<\/div><h1>Good morning<\/h1><\/div><span class=\"ib \" data-c=\"IconButton\"><svg class=\"ic \" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/><\/svg><\/span><\/div><div class=\"pm\" style=\"bottom:4px\">{{PUFF}}<\/div><\/div><div class=\"main\"><div class=\"card\" data-c=\"Card ScoreRing StageChart\"><div class=\"ch\"><span class=\"t\">Last night<\/span><span class=\"mut\">23:10 – 06:52<\/span><\/div><div class=\"lastrow\"><div class=\"ring\" data-c=\"ScoreRing\" style=\"width:104px;height:104px\"><svg width=\"104\" height=\"104\"><circle cx=\"52.0\" cy=\"52.0\" r=\"47.0\" fill=\"none\" stroke=\"var(--surface-sunken)\" stroke-width=\"10\"/><circle cx=\"52.0\" cy=\"52.0\" r=\"47.0\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-dasharray=\"242.2 295.3\" transform=\"rotate(-90 52.0 52.0)\"/><\/svg><div class=\"rl\"><b style=\"font-size:calc(31px*var(--type-scale));color:var(--ink)\">82<\/b><span>Good<\/span><\/div><\/div><div class=\"facts\"><div><b>7 h 12 min<\/b><span>asleep<\/span><\/div><div><b>14 min<\/b><span>to fall asleep<\/span><\/div><div><b>Snoring<\/b><span>12 min<\/span><\/div><\/div><\/div><div class=\"hyp\" data-c=\"StageChart\"><svg width=\"318\" height=\"42\" viewBox=\"0 0 318 42\"><rect x=\"0.0\" y=\"2.0\" width=\"8.4\" height=\"10.0\" rx=\"3\" fill=\"var(--stage-awake)\"/><rect x=\"9.6\" y=\"16.0\" width=\"19.4\" height=\"10.0\" rx=\"3\" fill=\"var(--stage-light)\"/><rect x=\"30.3\" y=\"30.0\" width=\"29.8\" height=\"10.0\" rx=\"3\" fill=\"var(--stage-deep)\"/><rect x=\"61.3\" y=\"16.0\" width=\"26.3\" height=\"10.0\" rx=\"3\" fill=\"var(--stage-light)\"/><rect x=\"88.8\" y=\"2.0\" width=\"1.6\" height=\"10.0\" rx=\"3\" fill=\"var(--stage-awake)\"/><rect x=\"91.5\" y=\"16.0\" width=\"22.9\" height=\"10.0\" rx=\"3\" fill=\"var(--stage-light)\"/><rect x=\"115.6\" y=\"30.0\" width=\"25.0\" height=\"10.0\" rx=\"3\" fill=\"var(--stage-deep)\"/><rect x=\"141.8\" y=\"16.0\" width=\"33.2\" height=\"10.0\" rx=\"3\" fill=\"var(--stage-light)\"/><rect x=\"176.2\" y=\"2.0\" width=\"2.9\" height=\"10.0\" rx=\"3\" fill=\"var(--stage-awake)\"/><rect x=\"180.3\" y=\"16.0\" width=\"26.3\" height=\"10.0\" rx=\"3\" fill=\"var(--stage-light)\"/><rect x=\"207.9\" y=\"30.0\" width=\"16.0\" height=\"10.0\" rx=\"3\" fill=\"var(--stage-deep)\"/><rect x=\"225.1\" y=\"16.0\" width=\"40.1\" height=\"10.0\" rx=\"3\" fill=\"var(--stage-light)\"/><rect x=\"266.4\" y=\"2.0\" width=\"2.2\" height=\"10.0\" rx=\"3\" fill=\"var(--stage-awake)\"/><rect x=\"269.8\" y=\"16.0\" width=\"33.2\" height=\"10.0\" rx=\"3\" fill=\"var(--stage-light)\"/><rect x=\"304.2\" y=\"2.0\" width=\"12.6\" height=\"10.0\" rx=\"3\" fill=\"var(--stage-awake)\"/><\/svg><\/div><span class=\"mut\">Estimated from the phone<\/span><\/div><div class=\"btn pri full\" data-c=\"Button\">Check in<\/div><\/div><nav class=\"tabs\" data-c=\"TabBar\"><div class=\"tab on\"><svg class=\"ic \" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\"/><\/svg><span>Tonight<\/span><\/div><div class=\"tab\"><svg class=\"ic \" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 5a2 2 0 0 1 2-2h11v15H7a2 2 0 0 0-2 2z\"/><path d=\"M5 20a2 2 0 0 1 2-2h11v3H7a2 2 0 0 1-2-1z\"/><\/svg><span>Journal<\/span><\/div><div class=\"tab\"><svg class=\"ic \" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 20V11M12 20V5M19 20v-6\"/><\/svg><span>Insights<\/span><\/div><div class=\"tab\"><svg class=\"ic \" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2\"/><\/svg><span>Sounds<\/span><\/div><\/nav><\/div>", "evening": "<div class=\"ph\"><div class=\"hero\" style=\"height:392px\" data-c=\"SceneHeader NightScene Puff IconButton\">{{SCENE}}<div class=\"sb\" data-c=\"Layout\"><span>19:00<\/span><span class=\"sbr\"><i><\/i><i><\/i><i><\/i><b><\/b><\/span><\/div><div class=\"hbar\"><div><div class=\"eyebrow\">Sunday<\/div><h1>Good evening<\/h1><\/div><span class=\"ib \" data-c=\"IconButton\"><svg class=\"ic \" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/><\/svg><\/span><\/div><div class=\"pm\" style=\"bottom:4px\">{{PUFF}}<\/div><\/div><div class=\"main\"><div class=\"card\" data-c=\"Card NightTimes Chip ListRow\"><div class=\"ch\"><span class=\"t\">Tonight<\/span><span class=\"chip\">Last night 82<\/span><\/div><div class=\"times\" data-c=\"NightTimes\"><div><span class=\"k\"><svg class=\"ic \" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 18V7M3 14h18v4M21 14v-2.5A3.5 3.5 0 0 0 17.5 8H11v6\"/><circle cx=\"7\" cy=\"11\" r=\"1.8\"/><\/svg>Bed<\/span><b>23:00<\/b><\/div><div class=\"sep\"><\/div><div><span class=\"k\"><svg class=\"ic \" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"13\" r=\"7.5\"/><path d=\"M12 9.5V13l2.3 2M4.5 4.5 2.5 6.5M19.5 4.5l2 2\"/><\/svg>Wake<\/span><b>07:00<\/b><small>Smart, from 06:30<\/small><\/div><\/div><div class=\"row\" style=\"border-top:1px solid var(--line)\"><svg class=\"ic \" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2\"/><\/svg><div class=\"g\"><span>Rain on leaves<\/span><\/div><span class=\"v\">45 min<\/span><span class=\"cv\"><svg class=\"ic \" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/><\/svg><\/span><\/div><\/div><div class=\"btn pri full\" data-c=\"Button\">Start sleep<\/div><\/div><nav class=\"tabs\" data-c=\"TabBar\"><div class=\"tab on\"><svg class=\"ic \" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\"/><\/svg><span>Tonight<\/span><\/div><div class=\"tab\"><svg class=\"ic \" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 5a2 2 0 0 1 2-2h11v15H7a2 2 0 0 0-2 2z\"/><path d=\"M5 20a2 2 0 0 1 2-2h11v3H7a2 2 0 0 1-2-1z\"/><\/svg><span>Journal<\/span><\/div><div class=\"tab\"><svg class=\"ic \" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 20V11M12 20V5M19 20v-6\"/><\/svg><span>Insights<\/span><\/div><div class=\"tab\"><svg class=\"ic \" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2\"/><\/svg><span>Sounds<\/span><\/div><\/nav><\/div>", "checkin": "<div class=\"ph\"><div class=\"hero\" style=\"height:300px\" data-c=\"SceneHeader NightScene Puff\">{{SCENE}}<div class=\"sb\" data-c=\"Layout\"><span>07:06<\/span><span class=\"sbr\"><i><\/i><i><\/i><i><\/i><b><\/b><\/span><\/div><div class=\"hbar\"><div><div class=\"eyebrow\">Saturday<\/div><h1>Good morning<\/h1><\/div><span data-c=\"Button\" style=\"font-weight:700;font-size:15px;opacity:.85;padding-top:8px\">Skip<\/span><\/div><div class=\"pm\" style=\"bottom:4px\">{{PUFF}}<\/div><\/div><div class=\"main\" style=\"gap:16px\"><div style=\"display:flex;flex-direction:column;gap:2px;margin:0 4px\" data-c=\"Text\"><span class=\"t\" style=\"font-size:20px;line-height:26px\">How do you feel?<\/span><span class=\"mut\">Friday night · 23:40 – 07:05<\/span><\/div><div data-c=\"MoodSlider\" style=\"display:flex;flex-direction:column;gap:10px;padding:4px 6px\"><span style=\"align-self:center;font-weight:800;font-size:22px\">Good<\/span><div style=\"position:relative;height:28px;margin:0 12px\"><div style=\"position:absolute;left:0;right:0;top:11px;height:6px;border-radius:3px;background:var(--surface-sunken)\"><div style=\"width:75.0%;height:100%;border-radius:3px;background:var(--accent)\"><\/div><\/div><div style=\"position:absolute;left:0;right:0;top:11px;height:6px\"><i style=\"position:absolute;top:50%;left:0%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--on-accent)\"><\/i><i style=\"position:absolute;top:50%;left:25%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--on-accent)\"><\/i><i style=\"position:absolute;top:50%;left:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--on-accent)\"><\/i><i style=\"position:absolute;top:50%;left:75%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--on-accent)\"><\/i><i style=\"position:absolute;top:50%;left:100%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--line-strong)\"><\/i><\/div><span style=\"position:absolute;top:0;left:calc(75.0% - 14px);width:28px;height:28px;border-radius:50%;background:var(--ink);box-shadow:0 2px 8px rgba(8,4,24,.5)\"><\/span><\/div><div style=\"display:flex;justify-content:space-between\" class=\"mut\"><span>Awful<\/span><span>Great<\/span><\/div><\/div><div class=\"tf\" data-c=\"TextField\"><span class=\"lab\">Note<\/span><div class=\"box\"><span class=\"hint\">Anything about the night? (optional)<\/span><\/div><\/div><div style=\"flex:1\" data-c=\"Layout\"><\/div><div class=\"btn pri full\" data-c=\"Button\">See my night<\/div><\/div><\/div>", "report": "<div class=\"ph\" style=\"height:auto;min-height:844px;\"><div class=\"hero\" style=\"height:250px\" data-c=\"SceneHeader NightScene Puff IconButton ScoreRing\">{{SCENE}}<div class=\"sb\" data-c=\"Layout\"><span>07:14<\/span><span class=\"sbr\"><i><\/i><i><\/i><i><\/i><b><\/b><\/span><\/div><div class=\"hnav\"><span class=\"ib \" data-c=\"IconButton\"><svg class=\"ic \" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 18l-6-6 6-6\"/><\/svg><\/span><span class=\"nt\">Tuesday night<\/span><span style=\"width:40px\"><\/span><\/div><div class=\"rh\"><div class=\"ring\" data-c=\"ScoreRing\" style=\"width:118px;height:118px\"><svg width=\"118\" height=\"118\"><circle cx=\"59.0\" cy=\"59.0\" r=\"53.5\" fill=\"none\" stroke=\"rgba(255,255,255,.18)\" stroke-width=\"11\"/><circle cx=\"59.0\" cy=\"59.0\" r=\"53.5\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"11\" stroke-linecap=\"round\" stroke-dasharray=\"275.6 336.2\" transform=\"rotate(-90 59.0 59.0)\"/><\/svg><div class=\"rl\"><b style=\"font-size:calc(35px*var(--type-scale));color:#FFFFFF\">82<\/b><span>Good<\/span><\/div><\/div><div>{{PUFF}}<\/div><\/div><\/div><div class=\"main\" style=\"gap:12px;overflow:visible;padding-bottom:28px\"><div class=\"src\" data-c=\"SourceNote\"><svg class=\"ic \" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5M12 8h.01\"/><\/svg><span>Phone · stages estimated<\/span><u>How we measure<\/u><\/div><div class=\"card\" data-c=\"Card StageChart\"><div class=\"ch\"><span class=\"t\">Stages<\/span><span class=\"mut\">7 h 42 min in bed<\/span><\/div><div class=\"hyp\" data-c=\"StageChart\"><div class=\"hrow\"><div class=\"hl\"><span>Awake<\/span><span>Light<\/span><span>Deep<\/span><\/div><svg width=\"270\" height=\"78\" viewBox=\"0 0 270 78\"><rect x=\"0.0\" y=\"2.0\" width=\"7.0\" height=\"22.0\" rx=\"3\" fill=\"var(--stage-awake)\"/><rect x=\"8.2\" y=\"28.0\" width=\"16.3\" height=\"22.0\" rx=\"3\" fill=\"var(--stage-light)\"/><rect x=\"25.7\" y=\"54.0\" width=\"25.1\" height=\"22.0\" rx=\"3\" fill=\"var(--stage-deep)\"/><rect x=\"52.0\" y=\"28.0\" width=\"22.2\" height=\"22.0\" rx=\"3\" fill=\"var(--stage-light)\"/><rect x=\"75.4\" y=\"2.0\" width=\"1.1\" height=\"22.0\" rx=\"3\" fill=\"var(--stage-awake)\"/><rect x=\"77.7\" y=\"28.0\" width=\"19.3\" height=\"22.0\" rx=\"3\" fill=\"var(--stage-light)\"/><rect x=\"98.2\" y=\"54.0\" width=\"21.0\" height=\"22.0\" rx=\"3\" fill=\"var(--stage-deep)\"/><rect x=\"120.4\" y=\"28.0\" width=\"28.0\" height=\"22.0\" rx=\"3\" fill=\"var(--stage-light)\"/><rect x=\"149.6\" y=\"2.0\" width=\"2.3\" height=\"22.0\" rx=\"3\" fill=\"var(--stage-awake)\"/><rect x=\"153.1\" y=\"28.0\" width=\"22.2\" height=\"22.0\" rx=\"3\" fill=\"var(--stage-light)\"/><rect x=\"176.5\" y=\"54.0\" width=\"13.4\" height=\"22.0\" rx=\"3\" fill=\"var(--stage-deep)\"/><rect x=\"191.1\" y=\"28.0\" width=\"33.9\" height=\"22.0\" rx=\"3\" fill=\"var(--stage-light)\"/><rect x=\"226.2\" y=\"2.0\" width=\"1.7\" height=\"22.0\" rx=\"3\" fill=\"var(--stage-awake)\"/><rect x=\"229.1\" y=\"28.0\" width=\"28.0\" height=\"22.0\" rx=\"3\" fill=\"var(--stage-light)\"/><rect x=\"258.3\" y=\"2.0\" width=\"10.5\" height=\"22.0\" rx=\"3\" fill=\"var(--stage-awake)\"/><\/svg><\/div><div class=\"ht\"><span>23:10<\/span><span>03:00<\/span><span>06:52<\/span><\/div><\/div><div class=\"legend\" data-c=\"StageChart\"><span><i style=\"background:var(--stage-awake)\"><\/i>Awake 49 min<\/span><span><i style=\"background:var(--stage-light)\"><\/i>Light 5 h 5 min<\/span><span><i style=\"background:var(--stage-deep)\"><\/i>Deep 1 h 48 min<\/span><\/div><\/div><div class=\"card\" data-c=\"Card ListRow SoundGlyph\"><div class=\"ch\"><span class=\"t\">Sounds<\/span><span class=\"mut\">20 sounds<\/span><\/div><div class=\"hyp\" data-c=\"SoundLane\"><div class=\"hrow\"><div class=\"hl\"><span>Sounds<\/span><\/div><svg width=\"270\" height=\"30\" viewBox=\"0 0 270 30\"><rect x=\"0\" y=\"14.25\" width=\"270\" height=\"1.5\" rx=\".75\" fill=\"var(--line-strong)\"/><rect x=\"36.5\" y=\"9.0\" width=\"3\" height=\"12\" rx=\"1.5\" fill=\"var(--ink-subtle)\"/><rect x=\"55.8\" y=\"8.0\" width=\"3\" height=\"14\" rx=\"1.5\" fill=\"var(--stage-light)\"/><rect x=\"58.1\" y=\"8.0\" width=\"3\" height=\"14\" rx=\"1.5\" fill=\"var(--stage-light)\"/><rect x=\"65.7\" y=\"8.0\" width=\"3\" height=\"14\" rx=\"1.5\" fill=\"var(--stage-light)\"/><rect x=\"84.4\" y=\"5.0\" width=\"3\" height=\"20\" rx=\"1.5\" fill=\"#FFE9B8\"/><rect x=\"101.4\" y=\"8.0\" width=\"3\" height=\"14\" rx=\"1.5\" fill=\"var(--stage-light)\"/><rect x=\"103.1\" y=\"8.0\" width=\"3\" height=\"14\" rx=\"1.5\" fill=\"var(--stage-light)\"/><rect x=\"106.0\" y=\"8.0\" width=\"3\" height=\"14\" rx=\"1.5\" fill=\"var(--stage-light)\"/><rect x=\"110.1\" y=\"8.0\" width=\"3\" height=\"14\" rx=\"1.5\" fill=\"var(--stage-light)\"/><rect x=\"117.1\" y=\"8.0\" width=\"3\" height=\"14\" rx=\"1.5\" fill=\"var(--stage-light)\"/><rect x=\"121.2\" y=\"8.0\" width=\"3\" height=\"14\" rx=\"1.5\" fill=\"var(--stage-light)\"/><rect x=\"139.9\" y=\"8.0\" width=\"3\" height=\"14\" rx=\"1.5\" fill=\"var(--stage-light)\"/><rect x=\"143.4\" y=\"8.0\" width=\"3\" height=\"14\" rx=\"1.5\" fill=\"var(--stage-light)\"/><rect x=\"166.8\" y=\"5.0\" width=\"3\" height=\"20\" rx=\"1.5\" fill=\"#FFE9B8\"/><rect x=\"191.4\" y=\"5.0\" width=\"3\" height=\"20\" rx=\"1.5\" fill=\"var(--accent)\"/><rect x=\"200.1\" y=\"8.0\" width=\"3\" height=\"14\" rx=\"1.5\" fill=\"var(--stage-light)\"/><rect x=\"204.2\" y=\"8.0\" width=\"3\" height=\"14\" rx=\"1.5\" fill=\"var(--stage-light)\"/><rect x=\"208.9\" y=\"8.0\" width=\"3\" height=\"14\" rx=\"1.5\" fill=\"var(--stage-light)\"/><rect x=\"227.0\" y=\"9.0\" width=\"3\" height=\"12\" rx=\"1.5\" fill=\"var(--ink-subtle)\"/><rect x=\"249.8\" y=\"5.0\" width=\"3\" height=\"20\" rx=\"1.5\" fill=\"#FFE9B8\"/><\/svg><\/div><div class=\"ht\"><span>23:10<\/span><span>03:00<\/span><span>06:52<\/span><\/div><\/div><div data-c=\"SoundGlyph Text\" style=\"display:flex;gap:4px;padding:2px 0\"><span style=\"flex:1;display:flex;flex-direction:column;align-items:center;gap:2px\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 56 56\" fill=\"none\" style=\"stroke:var(--stage-light);filter:drop-shadow(0 0 4px var(--stage-light))\" stroke-width=\"4\" stroke-linecap=\"round\" data-c=\"SoundGlyph\"><path d=\"M2 28 Q8 14 14 28 T26 28 T38 28 T50 28\"/><\/svg><b style=\"font-weight:800;font-size:18px;line-height:22px\">3 min<\/b><span class=\"mut\" style=\"font-size:12px;line-height:15px\">Snoring<\/span><\/span><span style=\"flex:1;display:flex;flex-direction:column;align-items:center;gap:2px\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 56 56\" fill=\"none\" stroke=\"#FFE9B8\" stroke-width=\"3.6\" stroke-linecap=\"round\" style=\"filter:drop-shadow(0 0 4px #FFE9B8)\" data-c=\"SoundGlyph\"><path d=\"M37.0 28.0L44.0 28.0\"/><path d=\"M34.4 34.4L42.8 42.8\"/><path d=\"M28.0 37.0L28.0 44.0\"/><path d=\"M21.6 34.4L13.2 42.8\"/><path d=\"M19.0 28.0L12.0 28.0\"/><path d=\"M21.6 21.6L13.2 13.2\"/><path d=\"M28.0 19.0L28.0 12.0\"/><path d=\"M34.4 21.6L42.8 13.2\"/><circle cx=\"28\" cy=\"28\" r=\"4.5\" fill=\"#FFE9B8\" stroke=\"none\"/><\/svg><b style=\"font-weight:800;font-size:18px;line-height:22px\">3<\/b><span class=\"mut\" style=\"font-size:12px;line-height:15px\">Coughs<\/span><\/span><span style=\"flex:1;display:flex;flex-direction:column;align-items:center;gap:2px\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 56 56\" fill=\"none\" style=\"stroke:var(--accent);filter:drop-shadow(0 0 4px var(--accent))\" stroke-width=\"3.6\" stroke-linecap=\"round\" data-c=\"SoundGlyph\"><circle cx=\"14\" cy=\"28\" r=\"3.5\" style=\"fill:var(--accent)\" stroke=\"none\"/><path d=\"M22 19a13 13 0 0 1 0 18\"/><path d=\"M30 13a21 21 0 0 1 0 30\"/><path d=\"M38 7a29 29 0 0 1 0 42\" opacity=\".6\"/><\/svg><b style=\"font-weight:800;font-size:18px;line-height:22px\">1<\/b><span class=\"mut\" style=\"font-size:12px;line-height:15px\">Talking<\/span><\/span><span style=\"flex:1;display:flex;flex-direction:column;align-items:center;gap:2px\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 56 56\" fill=\"none\" style=\"stroke:var(--ink-subtle)\" stroke-width=\"3.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" data-c=\"NoiseGlyph\"><path d=\"M3 30h9l4-10 6 20 6-28 6 30 5-18 3 6h11\"/><\/svg><b style=\"font-weight:800;font-size:18px;line-height:22px\">2<\/b><span class=\"mut\" style=\"font-size:12px;line-height:15px\">Loud noises<\/span><\/span><\/div><div class=\"row\" data-c=\"ListRow\" style=\"border-top:1px solid var(--line);min-height:46px\"><svg class=\"ic \" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 5v14l11-7z\"/><\/svg><div class=\"g\"><span>Listen to the night<\/span><\/div><span class=\"v\">20 clips<\/span><span class=\"cv\"><svg class=\"ic \" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/><\/svg><\/span><\/div><\/div><div class=\"row\" data-c=\"ListRow\" style=\"border:1.5px dashed var(--line-strong);border-radius:14px;padding:0 14px;min-height:46px;opacity:.5\"><svg class=\"ic \" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5M12 8h.01\"/><\/svg><div class=\"g\"><span>Was this snoring?<\/span><\/div><span class=\"v\">feature 20<\/span><\/div><div class=\"grid\" data-c=\"Metric\"><div class=\"met\"><span>Time asleep<\/span><b>7 h 12 min<\/b><\/div><div class=\"met\"><span>Fell asleep in<\/span><b>14 min<\/b><\/div><div class=\"met\"><span>Efficiency<\/span><b>91 %<\/b><\/div><div class=\"met\"><span>Woke up<\/span><b>3 times<\/b><\/div><\/div><\/div><\/div>", "sleep": "<div class=\"ph\" style=\"background:var(--sleep-ground)\">{{SCENE}}<div data-c=\"Layout\" style=\"position:absolute;left:0;right:0;top:170px;display:flex;flex-direction:column;align-items:center;gap:12px\"><div data-c=\"Text\" style=\"font-weight:700;font-size:72px;line-height:1;letter-spacing:-.02em;color:var(--ink);opacity:0.34\">02:47<\/div><span data-c=\"Text\" style=\"display:flex;flex-direction:column;align-items:center;gap:3px;color:rgba(183,174,218,.42);font-weight:700\"><span style=\"display:flex;align-items:center;gap:6px;font-size:14px\"><svg class=\"ic \" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"13\" r=\"7.5\"/><path d=\"M12 9.5V13l2.3 2M4.5 4.5 2.5 6.5M19.5 4.5l2 2\"/><\/svg>Wake up by 07:00<\/span><span style=\"font-size:12px;opacity:.85\">Smart from 06:30<\/span><\/span><\/div><div data-c=\"Layout\" style=\"position:absolute;left:24px;right:24px;bottom:44px;display:flex;flex-direction:column;align-items:center;gap:18px\"><div class=\"btn sec full\" data-c=\"Button\" style=\"background:rgba(255,255,255,.04);border-color:rgba(183,174,218,.18);color:rgba(183,174,218,.55);box-shadow:none\">Hold to end night<\/div><\/div><\/div>", "ring": "<div class=\"ph\" style=\"background:var(--sleep-ground)\">{{SCENE}}<div data-c=\"Layout\" style=\"position:absolute;left:0;right:0;top:170px;display:flex;flex-direction:column;align-items:center;gap:12px\"><div data-c=\"Text\" style=\"font-weight:700;font-size:72px;line-height:1;letter-spacing:-.02em;color:var(--ink);opacity:1\">06:38<\/div><span data-c=\"Text\" style=\"font-weight:800;font-size:26px;line-height:32px;color:var(--ink)\">Good morning<\/span><span data-c=\"Text\" style=\"display:flex;align-items:center;gap:6px;color:var(--ink-muted);font-weight:700;font-size:14px;margin-top:-6px\"><svg class=\"ic \" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"13\" r=\"7.5\"/><path d=\"M12 9.5V13l2.3 2M4.5 4.5 2.5 6.5M19.5 4.5l2 2\"/><\/svg>Wake up by 07:00 · rang at 06:38<\/span><\/div><div data-c=\"Layout\" style=\"position:absolute;left:24px;right:24px;bottom:44px;display:flex;flex-direction:column;align-items:center;gap:14px\"><div class=\"btn pri full\" data-c=\"Button\">Snooze 5 min<\/div><div class=\"btn sec full\" data-c=\"Button\" style=\"background:rgba(255,255,255,.06);border-color:rgba(183,174,218,.35);color:var(--ink);box-shadow:none\">Hold to stop<\/div><\/div><\/div>"}, "puff": {"idle": "<svg width=\"104\" height=\"104\" viewBox=\"-75 -82 150 150\" aria-label=\"idle\"><g><rect x=\"-26.5\" y=\"34\" width=\"9\" height=\"18\" rx=\"4.5\" fill=\"#6E6390\"/><rect x=\"-12.5\" y=\"34\" width=\"9\" height=\"18\" rx=\"4.5\" fill=\"#6E6390\"/><rect x=\"3.5\" y=\"34\" width=\"9\" height=\"18\" rx=\"4.5\" fill=\"#6E6390\"/><rect x=\"17.5\" y=\"34\" width=\"9\" height=\"18\" rx=\"4.5\" fill=\"#6E6390\"/><path d=\"M51.0 19.5 Q54.9 32.0 39.0 37.2 Q33.9 49.4 16.5 48.0 Q3.8 56.8 -10.3 49.2 Q-27.3 52.1 -34.4 40.5 Q-51.1 36.8 -49.3 24.1 Q-61.2 14.8 -51.0 4.5 Q-54.9 -8.0 -39.0 -13.2 Q-33.9 -25.4 -16.5 -24.0 Q-3.8 -32.8 10.3 -25.2 Q27.3 -28.1 34.4 -16.5 Q51.1 -12.8 49.3 -0.1 Q61.2 9.2 51.0 19.5Z\" fill=\"#F8F5FF\"/><ellipse cx=\"0\" cy=\"40\" rx=\"40\" ry=\"8\" fill=\"#E6DEF8\" opacity=\".8\"/><ellipse cx=\"-29\" cy=\"-2\" rx=\"13\" ry=\"6.5\" transform=\"rotate(-28 -29 -2)\" fill=\"#E9C6CC\"/><ellipse cx=\"29\" cy=\"-2\" rx=\"13\" ry=\"6.5\" transform=\"rotate(28 29 -2)\" fill=\"#E9C6CC\"/><ellipse cx=\"0\" cy=\"2\" rx=\"26\" ry=\"24\" fill=\"#F3E7DB\"/><circle cx=\"-11\" cy=\"-21\" r=\"10\" fill=\"#F8F5FF\"/><circle cx=\"2\" cy=\"-26\" r=\"11\" fill=\"#F8F5FF\"/><circle cx=\"14\" cy=\"-20\" r=\"9\" fill=\"#F8F5FF\"/><g transform=\"translate(0 6)\"><circle cx=\"-11.5\" cy=\"-3.3\" r=\"4.3\" fill=\"#2C2448\"/><circle cx=\"-12.8\" cy=\"-4.8\" r=\"1.4\" fill=\"#FFFFFF\"/><circle cx=\"11.5\" cy=\"-3.3\" r=\"4.3\" fill=\"#2C2448\"/><circle cx=\"10.2\" cy=\"-4.8\" r=\"1.4\" fill=\"#FFFFFF\"/><path d=\"M-4.9 6.6 Q0 10.7 4.9 6.6\" stroke=\"#2C2448\" stroke-width=\"2.13\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><ellipse cx=\"-16.4\" cy=\"4.1\" rx=\"3.4\" ry=\"2.1\" fill=\"#F2A2B4\" opacity=\".75\"/><ellipse cx=\"16.4\" cy=\"4.1\" rx=\"3.4\" ry=\"2.1\" fill=\"#F2A2B4\" opacity=\".75\"/><\/g><\/g><\/svg>", "sleepy": "<svg width=\"104\" height=\"104\" viewBox=\"-75 -82 150 150\" aria-label=\"sleepy\"><g><rect x=\"-26.5\" y=\"34\" width=\"9\" height=\"18\" rx=\"4.5\" fill=\"#6E6390\"/><rect x=\"-12.5\" y=\"34\" width=\"9\" height=\"18\" rx=\"4.5\" fill=\"#6E6390\"/><rect x=\"3.5\" y=\"34\" width=\"9\" height=\"18\" rx=\"4.5\" fill=\"#6E6390\"/><rect x=\"17.5\" y=\"34\" width=\"9\" height=\"18\" rx=\"4.5\" fill=\"#6E6390\"/><path d=\"M51.0 19.5 Q54.9 32.0 39.0 37.2 Q33.9 49.4 16.5 48.0 Q3.8 56.8 -10.3 49.2 Q-27.3 52.1 -34.4 40.5 Q-51.1 36.8 -49.3 24.1 Q-61.2 14.8 -51.0 4.5 Q-54.9 -8.0 -39.0 -13.2 Q-33.9 -25.4 -16.5 -24.0 Q-3.8 -32.8 10.3 -25.2 Q27.3 -28.1 34.4 -16.5 Q51.1 -12.8 49.3 -0.1 Q61.2 9.2 51.0 19.5Z\" fill=\"#F8F5FF\"/><ellipse cx=\"0\" cy=\"40\" rx=\"40\" ry=\"8\" fill=\"#E6DEF8\" opacity=\".8\"/><ellipse cx=\"-29\" cy=\"-2\" rx=\"13\" ry=\"6.5\" transform=\"rotate(-28 -29 -2)\" fill=\"#E9C6CC\"/><ellipse cx=\"29\" cy=\"-2\" rx=\"13\" ry=\"6.5\" transform=\"rotate(28 29 -2)\" fill=\"#E9C6CC\"/><ellipse cx=\"0\" cy=\"2\" rx=\"26\" ry=\"24\" fill=\"#F3E7DB\"/><circle cx=\"-11\" cy=\"-21\" r=\"10\" fill=\"#F8F5FF\"/><circle cx=\"2\" cy=\"-26\" r=\"11\" fill=\"#F8F5FF\"/><circle cx=\"14\" cy=\"-20\" r=\"9\" fill=\"#F8F5FF\"/><g transform=\"translate(0 6)\"><path d=\"M-15.6 -3.7 L-7.4 -3.7\" stroke=\"#2C2448\" stroke-width=\"2.13\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-13.9 -3.1 Q-11.5 -0.3 -9.0 -3.1\" fill=\"#2C2448\"/><path d=\"M7.4 -3.7 L15.6 -3.7\" stroke=\"#2C2448\" stroke-width=\"2.13\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M9.0 -3.1 Q11.5 -0.3 13.9 -3.1\" fill=\"#2C2448\"/><ellipse cx=\"0\" cy=\"8.2\" rx=\"2.1\" ry=\"2.8\" fill=\"#2C2448\"/><\/g><\/g><\/svg>", "waking": "<svg width=\"104\" height=\"104\" viewBox=\"-75 -82 150 150\" aria-label=\"waking\"><g><rect x=\"-26.5\" y=\"34\" width=\"9\" height=\"18\" rx=\"4.5\" fill=\"#6E6390\"/><rect x=\"-12.5\" y=\"34\" width=\"9\" height=\"18\" rx=\"4.5\" fill=\"#6E6390\"/><rect x=\"3.5\" y=\"34\" width=\"9\" height=\"18\" rx=\"4.5\" fill=\"#6E6390\"/><rect x=\"17.5\" y=\"34\" width=\"9\" height=\"18\" rx=\"4.5\" fill=\"#6E6390\"/><path d=\"M51.0 19.5 Q54.9 32.0 39.0 37.2 Q33.9 49.4 16.5 48.0 Q3.8 56.8 -10.3 49.2 Q-27.3 52.1 -34.4 40.5 Q-51.1 36.8 -49.3 24.1 Q-61.2 14.8 -51.0 4.5 Q-54.9 -8.0 -39.0 -13.2 Q-33.9 -25.4 -16.5 -24.0 Q-3.8 -32.8 10.3 -25.2 Q27.3 -28.1 34.4 -16.5 Q51.1 -12.8 49.3 -0.1 Q61.2 9.2 51.0 19.5Z\" fill=\"#F8F5FF\"/><ellipse cx=\"0\" cy=\"40\" rx=\"40\" ry=\"8\" fill=\"#E6DEF8\" opacity=\".8\"/><ellipse cx=\"-29\" cy=\"-2\" rx=\"13\" ry=\"6.5\" transform=\"rotate(-28 -29 -2)\" fill=\"#E9C6CC\"/><ellipse cx=\"29\" cy=\"-2\" rx=\"13\" ry=\"6.5\" transform=\"rotate(28 29 -2)\" fill=\"#E9C6CC\"/><ellipse cx=\"0\" cy=\"2\" rx=\"26\" ry=\"24\" fill=\"#F3E7DB\"/><circle cx=\"-11\" cy=\"-21\" r=\"10\" fill=\"#F8F5FF\"/><circle cx=\"2\" cy=\"-26\" r=\"11\" fill=\"#F8F5FF\"/><circle cx=\"14\" cy=\"-20\" r=\"9\" fill=\"#F8F5FF\"/><g transform=\"translate(0 6)\"><circle cx=\"-11.5\" cy=\"-3.3\" r=\"4.3\" fill=\"#2C2448\"/><circle cx=\"-12.8\" cy=\"-4.8\" r=\"1.4\" fill=\"#FFFFFF\"/><path d=\"M7.4 -3.3 L15.6 -3.3\" stroke=\"#2C2448\" stroke-width=\"2.13\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><ellipse cx=\"0\" cy=\"8.2\" rx=\"2.6\" ry=\"3.4\" fill=\"#2C2448\"/><ellipse cx=\"-16.4\" cy=\"4.1\" rx=\"3.4\" ry=\"2.1\" fill=\"#F2A2B4\" opacity=\".75\"/><ellipse cx=\"16.4\" cy=\"4.1\" rx=\"3.4\" ry=\"2.1\" fill=\"#F2A2B4\" opacity=\".75\"/><\/g><\/g><\/svg>", "happy": "<svg width=\"104\" height=\"104\" viewBox=\"-75 -82 150 150\" aria-label=\"happy\"><g><rect x=\"-26.5\" y=\"34\" width=\"9\" height=\"18\" rx=\"4.5\" fill=\"#6E6390\"/><rect x=\"-12.5\" y=\"34\" width=\"9\" height=\"18\" rx=\"4.5\" fill=\"#6E6390\"/><rect x=\"3.5\" y=\"34\" width=\"9\" height=\"18\" rx=\"4.5\" fill=\"#6E6390\"/><rect x=\"17.5\" y=\"34\" width=\"9\" height=\"18\" rx=\"4.5\" fill=\"#6E6390\"/><path d=\"M51.0 19.5 Q54.9 32.0 39.0 37.2 Q33.9 49.4 16.5 48.0 Q3.8 56.8 -10.3 49.2 Q-27.3 52.1 -34.4 40.5 Q-51.1 36.8 -49.3 24.1 Q-61.2 14.8 -51.0 4.5 Q-54.9 -8.0 -39.0 -13.2 Q-33.9 -25.4 -16.5 -24.0 Q-3.8 -32.8 10.3 -25.2 Q27.3 -28.1 34.4 -16.5 Q51.1 -12.8 49.3 -0.1 Q61.2 9.2 51.0 19.5Z\" fill=\"#F8F5FF\"/><ellipse cx=\"0\" cy=\"40\" rx=\"40\" ry=\"8\" fill=\"#E6DEF8\" opacity=\".8\"/><ellipse cx=\"-29\" cy=\"-2\" rx=\"13\" ry=\"6.5\" transform=\"rotate(-28 -29 -2)\" fill=\"#E9C6CC\"/><ellipse cx=\"29\" cy=\"-2\" rx=\"13\" ry=\"6.5\" transform=\"rotate(28 29 -2)\" fill=\"#E9C6CC\"/><ellipse cx=\"0\" cy=\"2\" rx=\"26\" ry=\"24\" fill=\"#F3E7DB\"/><circle cx=\"-11\" cy=\"-21\" r=\"10\" fill=\"#F8F5FF\"/><circle cx=\"2\" cy=\"-26\" r=\"11\" fill=\"#F8F5FF\"/><circle cx=\"14\" cy=\"-20\" r=\"9\" fill=\"#F8F5FF\"/><g transform=\"translate(0 6)\"><path d=\"M-15.2 -2.0 Q-11.5 -7.4 -7.8 -2.0\" stroke=\"#2C2448\" stroke-width=\"2.13\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M7.8 -2.0 Q11.5 -7.4 15.2 -2.0\" stroke=\"#2C2448\" stroke-width=\"2.13\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-6.6 5.7 Q0 12.3 6.6 5.7\" stroke=\"#2C2448\" stroke-width=\"2.13\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><ellipse cx=\"-16.4\" cy=\"4.1\" rx=\"3.4\" ry=\"2.1\" fill=\"#F2A2B4\" opacity=\".75\"/><ellipse cx=\"16.4\" cy=\"4.1\" rx=\"3.4\" ry=\"2.1\" fill=\"#F2A2B4\" opacity=\".75\"/><\/g><\/g><\/svg>"}};
+// GoodNight sky canvas: every scene below is drawn here, after the Dart
+// painters (lib/core/scene/scene_painters.dart, replay_sky.dart), so the
+// options differ only where the question differs.
+const W = 390;
+const SYN = 29.530588853;
+let uid = 0;
+const id = (p) => p + (uid++);
+const f1 = (n) => (Math.round(n * 10) / 10).toString();
+
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+}
+const STARS = (() => { const r = rng(7); return Array.from({ length: 40 }, () => ({ u: r(), v: r(), r: .6 + r() * 1.1, o: .35 + r() * .6 })); })();
+const FLIES = (() => { const r = rng(11); return Array.from({ length: 9 }, () => ({ u: r(), v: r() })); })();
+const RSTARS = (() => { const r = rng(23); return Array.from({ length: 70 }, () => ({ u: r(), v: r(), r: .5 + r() * 1.2, o: .3 + r() * .6 })); })();
+
+const SKY = {
+  night: { c: ['#100C2A', '#291D58', '#45307A'], s: [0, .55, 1], h: ['#2C2060', '#22184C', '#170F37'] },
+  dusk: { c: ['#2A1C55', '#8A4D7A', '#EC946D'], s: [0, .55, 1], h: ['#4A2C6E', '#3A2259', '#2A1843'] },
+  first: { c: ['#15113A', '#2F2868', '#7A5F98', '#E8A47E'], s: [0, .5, .82, 1], h: ['#3B3275', '#2F2862', '#221C4C'] },
+  dawn: { c: ['#2E3A7A', '#9088C4', '#F6BC90'], s: [0, .55, 1], h: ['#5C5293', '#4A417F', '#383068'] },
+  day: { c: ['#78B4E4', '#D3ECF8'], s: [0, 1], h: ['#93CBA1', '#76B488', '#5D9C72'] },
+};
+const MOONC = '#FFE9B8', CRATER = '#F2D79A', SUNCORE = '#FFD9A6';
+
+function hex(c) { return [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); }
+function lerp(a, b, t) { const x = hex(a), y = hex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+function skyAt(sky, stop) {
+  for (let i = 1; i < sky.s.length; i++) if (stop <= sky.s[i]) return lerp(sky.c[i - 1], sky.c[i], (stop - sky.s[i - 1]) / (sky.s[i] - sky.s[i - 1]));
+  return sky.c[sky.c.length - 1];
+}
+
+// ---- the bodies ----------------------------------------------------------
+
+function radial(cx, cy, r, color, a) {
+  const g = id('rg');
+  return `<defs><radialGradient id="${g}"><stop offset="0" stop-color="${color}" stop-opacity="${a}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient></defs><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="url(#${g})"/>`;
+}
+
+/** The sun: one soft glowing disc ([r] 26 in a header). */
+function sun(cx, cy, r = 26, alpha = 1) {
+  return `<g opacity="${alpha}">${radial(cx, cy, r * 70 / 26, MOONC, .55)}<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="${SUNCORE}"/></g>`;
+}
+/** Today's other suns: dusk's flat disc and the replay's own colour. */
+function sunDuskNow(cx, cy) { return `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="34" fill="#F8C27C"/>`; }
+function sunReplayNow(cx, cy, alpha = 1) { return `<g opacity="${alpha}">${radial(cx, cy, 59, '#FFC98F', .5)}<circle cx="${f1(cx)}" cy="${f1(cy)}" r="25" fill="#FFC98F"/></g>`; }
+
+function ageAt(date) { return ((date.getTime() / 86400000 + 2440587.5 - 2451550.26) % SYN + SYN) % SYN; }
+function litFraction(age) { return (1 - Math.cos(2 * Math.PI * age / SYN)) / 2; }
+
+/** The lit part of the moon at [age] days, lit side right while waxing
+ * (north of the equator), never thinner than [floor]. */
+function litPath(cx, cy, r, age, floor = .12) {
+  const p = age / SYN;
+  const k = Math.max(litFraction(age), floor);
+  const waxing = p < .5;
+  const gib = k > .5;
+  const rx = r * Math.abs(1 - 2 * k);
+  const limb = waxing ? 1 : 0;
+  const term = waxing ? (gib ? 1 : 0) : (gib ? 0 : 1);
+  return `M${f1(cx)},${f1(cy - r)} A${f1(r)},${f1(r)} 0 0 ${limb} ${f1(cx)},${f1(cy + r)} A${f1(rx)},${f1(r)} 0 0 ${term} ${f1(cx)},${f1(cy - r)} Z`;
+}
+
+/** One moon of [style] at (cx, cy), radius [r]:
+ * full - the full moon with craters and a strong glow (Tonight today);
+ * crescent - the crescent with a faint halo (Sleep mode and the ring);
+ * plain - the plain disc with a soft glow (the replay today);
+ * phase - the night's real phase in the crescent's style. */
+function moon(style, cx, cy, r = 22, o = {}) {
+  const a = o.alpha ?? 1;
+  const k = r / 22;
+  let s = '';
+  if (style === 'full') {
+    const R = r * 24 / 22;
+    s = radial(cx, cy, R * 60 / 24, MOONC, .55) + `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(R)}" fill="${MOONC}"/>` +
+      `<circle cx="${f1(cx + 8 * k)}" cy="${f1(cy - 6 * k)}" r="${f1(5 * k)}" fill="${CRATER}"/><circle cx="${f1(cx - 8 * k)}" cy="${f1(cy + 8 * k)}" r="${f1(3.5 * k)}" fill="${CRATER}"/>`;
+  } else if (style === 'plain') {
+    const R = r * 16 / 22;
+    s = radial(cx, cy, R * 36 / 16, MOONC, .25) + `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(R)}" fill="${MOONC}"/>`;
+  } else if (style === 'crescent') {
+    const m = id('cm');
+    s = radial(cx, cy, 2 * r, MOONC, .16) +
+      `<mask id="${m}" maskUnits="userSpaceOnUse" x="${f1(cx - r - 1)}" y="${f1(cy - r - 1)}" width="${f1(2 * r + 2)}" height="${f1(2 * r + 2)}"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="#fff"/><circle cx="${f1(cx - r * .5)}" cy="${f1(cy - r * .32)}" r="${f1(r * .86)}" fill="#000"/></mask><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="${MOONC}" mask="url(#${m})"/>`;
+  } else {
+    const c = id('cl');
+    const lit = litPath(cx, cy, r, o.age ?? 4);
+    s = radial(cx, cy, 2 * r, MOONC, .16) +
+      `<g transform="rotate(32 ${f1(cx)} ${f1(cy)})"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="${MOONC}" opacity=".07"/>` +
+      `<clipPath id="${c}"><path d="${lit}"/></clipPath><path d="${lit}" fill="${MOONC}"/>` +
+      `<g clip-path="url(#${c})" fill="${CRATER}" opacity=".75"><circle cx="${f1(cx + .36 * r)}" cy="${f1(cy - .3 * r)}" r="${f1(.2 * r)}"/><circle cx="${f1(cx - .34 * r)}" cy="${f1(cy + .32 * r)}" r="${f1(.15 * r)}"/><circle cx="${f1(cx + .12 * r)}" cy="${f1(cy + .5 * r)}" r="${f1(.1 * r)}"/><circle cx="${f1(cx - .4 * r)}" cy="${f1(cy - .42 * r)}" r="${f1(.09 * r)}"/></g></g>`;
+  }
+  return `<g opacity="${a}">${s}</g>`;
+}
+
+// ---- the scene -----------------------------------------------------------
+
+function hill(w, h, base, amp, ph, fr, col) {
+  let d = `M0,${h}`;
+  for (let x = 0; x <= w + 10; x += 10) {
+    const y = base - amp * (.6 * Math.sin(x / w * Math.PI * fr + ph) + .4 * Math.sin(x / w * Math.PI * fr * 2.3 + ph * 1.7));
+    d += ` L${x},${f1(y)}`;
+  }
+  return `<path d="${d} L${w},${h} Z" fill="${col}"/>`;
+}
+function hills(w, h, cols) { return hill(w, h, h * .70, 22, .4, 2.2, cols[0]) + hill(w, h, h * .80, 16, 2.1, 1.6, cols[1]) + hill(w, h, h * .90, 10, 4.0, 2.8, cols[2]); }
+function gradient(w, h, colors, stops, y0 = 0) {
+  const g = id('sk');
+  return `<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1">${colors.map((c, i) => `<stop offset="${stops[i]}" stop-color="${c}"/>`).join('')}</linearGradient></defs><rect x="0" y="${y0}" width="${w}" height="${h - y0}" fill="url(#${g})"/>`;
+}
+function stars(w, h, n, a = 1) {
+  return `<g opacity="${a}">` + STARS.slice(0, n).map((s) => `<circle cx="${f1(6 + s.u * (w - 12))}" cy="${f1(6 + s.v * (h * .6 - 6))}" r="${f1(s.r)}" fill="#FFF4D8" opacity="${(s.o * .8).toFixed(2)}"/>`).join('') + '</g>';
+}
+function flies(w, h) {
+  return FLIES.map((f) => { const x = 20 + f.u * (w - 40), y = h * .68 + f.v * h * .22; return `<circle cx="${f1(x)}" cy="${f1(y)}" r="6" fill="#F4B56A" opacity=".13"/><circle cx="${f1(x)}" cy="${f1(y)}" r="1.8" fill="#FFD48A" opacity=".8"/>`; }).join('');
+}
+function horizon(w, h, strength) {
+  const e = (cx, cy, rx, ry) => { const g = id('hz'); return `<defs><radialGradient id="${g}"><stop offset="0" stop-color="#FFC890" stop-opacity="${(.55 * strength).toFixed(2)}"/><stop offset="1" stop-color="#FFC890" stop-opacity="0"/></radialGradient></defs><ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${rx}" ry="${ry}" fill="url(#${g})"/>`; };
+  return e(w * .72, h * .75, 170, 80) + e(w * .72, h * .72, 70, 30);
+}
+function cloud(x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})" fill="#FFFFFF" opacity=".9"><circle r="16"/><circle cx="18" cy="4" r="12"/><circle cx="-18" cy="5" r="11"/><rect x="-28" y="4" width="56" height="12" rx="6"/></g>`;
+}
+
+/** The scene's sky for [o.phase] in a w x h box. o.moon = {style, age}
+ * with an optional o.moonAt = [x, y] (else today's place, upper right);
+ * o.noMoon hides it; o.today draws dusk's sun as today's flat disc. */
+function backdrop(w, h, o) {
+  const sky = SKY[o.phase];
+  let s = gradient(w, h, sky.c, sky.s);
+  if (o.phase === 'night') s += stars(w, h, 40);
+  if (o.phase === 'dusk') s += stars(w, h, 16);
+  if (o.phase === 'first') s += stars(w, h, 12, .8);
+  if (o.phase === 'night' && !o.noMoon) { const [x, y] = o.moonAt ?? [w - 86, 70]; s += moon(o.moon.style, x, y, 22, o.moon); }
+  if (o.phase === 'dusk') s += o.today ? sunDuskNow(w * .3, h * .70) : sun(w * .3, h * .70);
+  if (o.phase === 'first') s += horizon(w, h, 1);
+  if (o.phase === 'dawn') s += sun(w * .72, h * .64);
+  if (o.phase === 'day') s += cloud(70, 54, 1) + cloud(260, 86, .8);
+  s += hills(w, h, sky.h);
+  if (o.phase === 'night') s += flies(w, h);
+  return s;
+}
+function heroScene(h, o) {
+  return `<svg class="scene" width="390" height="${h}" viewBox="0 0 390 ${h}" preserveAspectRatio="xMidYMid slice">${backdrop(W, h, o)}</svg>`;
+}
+
+/** Sleep mode's sky (390 x 228, the right half shown twice as large).
+ * [t] is the hold (0 at rest); o.from is night, first or dawn. */
+function sleepSky(t, o) {
+  const w = W, h = 228;
+  const ease = { in: (x) => x * x * x, out: (x) => 1 - Math.pow(1 - x, 3) };
+  const from = o.from ?? 'night';
+  if (from === 'dawn') {
+    // the sun is up already: the hold only brightens the scene
+    return backdrop(w, h, { phase: 'dawn' });
+  }
+  const a = SKY[from], b = SKY.dawn;
+  const top = [0, .55, 1].map((st, i) => lerp(skyAt(a, st), b.c[i], t));
+  let s = gradient(w, h, top, [0, .55, 1]);
+  s += stars(w, h, from === 'first' ? 12 : 40, (from === 'first' ? .8 : 1) * (1 - t));
+  if (from === 'first') s += horizon(w, h, 1 - t);
+  else if (!o.noMoon) {
+    const set = ease.in(Math.min(1, t / .67));
+    const [mx, my] = o.moonAt ?? [w - 86, 70];
+    const x = mx + 26 * set, y = my + (h * .78 - my) * set;
+    s += moon(o.moon.style, x, y, 22, { ...o.moon, alpha: 1 - .6 * set });
+  }
+  const up = ease.out(Math.max(0, Math.min(1, (t - .33) / .67)));
+  if (up > 0) s += sun(w * .72, h * .64 + h * .38 * (1 - up));
+  s += hills(w, h, [0, 1, 2].map((i) => lerp(a.h[i], b.h[i], t)));
+  s += `<rect x="140" y="149.5" width="195" height="78.5" fill="${lerp(a.h[2], b.h[2], t)}"/>`;
+  return s;
+}
+function sleepScene(t, o, opacity) {
+  return `<div data-c="NightScene" style="position:absolute;left:0;right:0;bottom:0;height:456px;opacity:${opacity};overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 30%)"><svg width="390" height="456" viewBox="140 0 195 228" preserveAspectRatio="xMidYMax slice" style="display:block">${sleepSky(t, o)}</svg></div>`;
+}
+
+// ---- the screens ---------------------------------------------------------
+
+function puff(state, size) { return P.puff[state].replace(/width="\d+" height="\d+"/, `width="${size}" height="${size}"`); }
+function fill(tpl, scene, puffSvg) { return tpl.replace('{{SCENE}}', scene).replace('{{PUFF}}', puffSvg ?? ''); }
+function phone(html, cap) { return (cap ? `<div class="cv-cap">${cap}</div>` : '') + `<div class="gn" lang="en">${html}</div>`; }
+const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const hm = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+
+/** Tonight at minute [m]: the evening card, or last night's card from
+ * waking until 18:00. */
+function tonight(m, weekday, phaseName, puffState, o) {
+  const morning = m >= 7 * 60 && m < 18 * 60;
+  const tpl = morning ? P.T.morning : P.T.evening;
+  const h = morning ? 318 : 392;
+  const hour = Math.floor(m / 60);
+  const greet = hour >= 5 && hour < 12 ? 'Good morning' : hour >= 12 && hour < 18 ? 'Good afternoon' : 'Good evening';
+  let html = fill(tpl, heroScene(h, { ...o, phase: phaseName }), puff(puffState, 150));
+  html = html.replace(/<span>\d\d:\d\d<\/span><span class="sbr">/, `<span>${hm(m)}</span><span class="sbr">`)
+    .replace(/<div class="eyebrow">\w+<\/div><h1>[^<]*<\/h1>/, `<div class="eyebrow">${weekday}</div><h1>${greet}</h1>`);
+  return html;
+}
+function sleepMode(clock, t, o, opacity = .34) {
+  let html = P.T.sleep.replace('{{SCENE}}', sleepScene(t, o, opacity)).replace('>02:47<', `>${clock}<`);
+  return html;
+}
+function ringing(clock, t, o, opacity) {
+  let html = P.T.ring.replace('{{SCENE}}', sleepScene(t, o, opacity)).replace('>06:38<', `>${clock}<`).replace('rang at 06:38', `rang at ${clock}`);
+  if (t > 0) {
+    const pct = Math.round(t * 100);
+    html = html.replace(/<div class="btn sec full" data-c="Button" style="[^"]*">Hold to stop<\/div>/,
+      `<div class="btn sec full" data-c="Button" style="background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 45%,transparent) ${pct}%,rgba(255,255,255,.06) ${pct}%);border-color:var(--accent);color:var(--ink);box-shadow:none">Keep holding…</div>`);
+  }
+  return html;
+}
+function checkIn(o) { return fill(P.T.checkin, heroScene(300, { ...o, phase: 'dawn' }), puff('waking', 150)); }
+function reportHeader(o) { return fill(P.T.report, heroScene(250, { ...o, phase: 'dawn' }), puff('happy', 112)).replace('Tuesday night', 'Friday night'); }
+
+/** A report's replay 5.9 s in: the moon low on the right of its arc, the
+ * sun coming up behind the ground, the clock at 06:05. */
+function replay(o) {
+  const travel = .8, rise = .45, dawn = .2;
+  const ang = Math.PI + Math.PI * travel;
+  const mx = 195 + 160 * Math.cos(ang), my = 430 + 160 * Math.sin(ang);
+  const sy = 473 - 92 * rise;
+  const st = RSTARS.map((s) => `<circle cx="${f1(s.u * 390)}" cy="${f1(s.v * 440)}" r="${f1(s.r)}" fill="#FFF4D8" opacity="${s.o.toFixed(2)}"/>`).join('');
+  const bands = [[0, 7, 0], [8, 16, 1], [26, 21, 2], [48, 22, 1], [72, 15, 1], [88, 15, 2], [104, 21, 1], [127, 13, 1], [141, 13, 2], [155, 12, 1], [168, 21, 1], [191, 6, 2], [198, 23, 1], [222, 17, 1], [240, 16, 1], [257, 10, 1]];
+  const lane = ['var(--stage-awake)', 'var(--stage-light)', 'var(--stage-deep)'];
+  const bandSvg = bands.map(([x, wd, l]) => `<rect x="${f1(x * 330 / 270)}" y="${2 + 26 * l}" width="${f1(wd * 330 / 270)}" height="22" rx="3" fill="${lane[l]}"/>`).join('');
+  const head = 330 * .84;
+  const moonSvg = o.today ? moon('plain', mx, my, 22) : moon(o.moon.style, mx, my, 16, o.moon);
+  const sunSvg = o.today ? sunReplayNow(329, sy) : sun(329, sy, 25);
+  return `<div class="ph" style="background:linear-gradient(#0C0920,var(--ground-deep))"><svg width="390" height="844" style="position:absolute;inset:0" data-c="ReplaySky">${st}<rect width="390" height="844" fill="url(#rpd${uid})" opacity="${dawn}"/><defs><radialGradient id="rpd${uid}" cx=".85" cy=".52" r=".6"><stop offset="0" stop-color="#F4B56A" stop-opacity=".38"/><stop offset="1" stop-color="#F4B56A" stop-opacity="0"/></radialGradient></defs>` +
+    `<path d="M35 430 A160 160 0 0 1 355 430" fill="none" style="stroke:var(--ink)" stroke-width="1.5" stroke-dasharray="2 7" opacity=".3"/>${moonSvg}${sunSvg}` +
+    `<path d="M0 438 C70 420 140 446 214 432 S330 418 390 436 L390 844 L0 844Z" style="fill:var(--ground-deep)"/><path d="M0 438 C70 420 140 446 214 432 S330 418 390 436" fill="none" style="stroke:var(--line-strong)" stroke-width="1.5"/></svg>` +
+    `<div data-c="Text" style="position:absolute;left:0;right:0;top:100px;display:flex;flex-direction:column;align-items:center;gap:2px;z-index:2"><span class="eyebrow" style="color:var(--ink-muted)">Friday night</span><span style="font-weight:800;font-size:44px;line-height:50px;color:var(--ink)">06:05</span></div>` +
+    `<div data-c="StageChart" style="position:absolute;left:30px;top:468px;width:${f1(head)}px;overflow:hidden;z-index:2"><svg width="330" height="78" viewBox="0 0 330 78">${bandSvg}</svg></div>` +
+    `<i style="position:absolute;left:30px;width:330px;top:584px;height:2px;background:var(--line);display:block"></i>` +
+    `<i style="position:absolute;left:${f1(29 + head)}px;top:462px;width:2px;height:150px;background:var(--ink);display:block;z-index:3"></i>` +
+    `<div class="mut" style="font-size:11px;font-weight:700"><span style="position:absolute;left:0px;top:604px;width:60px;text-align:center">23:40</span><span style="position:absolute;left:165px;top:604px;width:60px;text-align:center">03:20</span><span style="position:absolute;left:330px;top:604px;width:60px;text-align:center">07:05</span></div>` +
+    `<span class="mut" data-c="Text" style="position:absolute;left:0;right:0;bottom:40px;text-align:center;z-index:2">Tap to skip</span>` +
+    `<div style="position:relative;z-index:5"><div class="sb" data-c="Layout"><span>07:08</span><span class="sbr"><i></i><i></i><i></i><b></b></span></div></div></div>`;
+}
+
+/** The family at a glance: dusk's sun, the night's moon, dawn's sun. */
+function pair(o) {
+  const panel = (x, phase, body) => { const c = id('pc'); return `<clipPath id="${c}"><rect x="${x}" y="0" width="126" height="120" rx="14"/></clipPath><g clip-path="url(#${c})"><g transform="translate(${x} 0)">${gradient(126, 120, SKY[phase].c, SKY[phase].s)}${phase === 'night' ? stars(126, 120, 18) : ''}${body}${hill(126, 120, 104, 6, .4, 2.2, SKY[phase].h[0])}</g></g>`; };
+  const svg = panel(0, 'dusk', o.today ? sunDuskNow(63, 82).replace('r="34"', 'r="22"') : sun(63, 82, 22)) +
+    panel(132, 'night', moon(o.moon.style, 63, 52, 22, o.moon)) +
+    panel(264, 'dawn', sun(63, 66, 22));
+  return `<svg class="cv-pairs" width="390" height="142" viewBox="0 0 390 142">${svg}<g font-family="Inter,system-ui" font-size="11" font-weight="600" style="fill:var(--muted)"><text x="63" y="136" text-anchor="middle">dusk · sun</text><text x="195" y="136" text-anchor="middle">night · moon</text><text x="327" y="136" text-anchor="middle">dawn · sun</text></g></svg>`;
+}
+/** Today's four moons and three suns side by side. */
+function todayParts() {
+  const p = (x, y, phase, body, label) => { const c = id('pc'); return `<clipPath id="${c}"><rect x="${x}" y="${y}" width="93" height="96" rx="12"/></clipPath><g clip-path="url(#${c})"><g transform="translate(${x} ${y})">${gradient(93, 96, SKY[phase].c, SKY[phase].s)}${body}</g></g><text x="${x + 46.5}" y="${y + 112}" text-anchor="middle">${label}</text>`; };
+  const moons = p(0, 0, 'night', moon('full', 46, 44, 20), 'Tonight') + p(99, 0, 'night', moon('crescent', 46, 44, 20), 'Sleep, ring') + p(198, 0, 'night', moon('plain', 46, 44, 22), 'Replay') +
+    `<text x="343" y="40" text-anchor="middle" style="fill:var(--muted)">4 places,</text><text x="343" y="56" text-anchor="middle">3 moons</text>`;
+  const suns = p(0, 124, 'dusk', sunDuskNow(46, 66).replace('r="34"', 'r="20"'), 'Dusk') + p(99, 124, 'dawn', sun(46, 60, 20), 'Dawn, rise') + p(198, 124, 'night', sunReplayNow(46, 60).replace(/r="25"/, 'r="20"'), 'Replay') +
+    `<text x="343" y="164" text-anchor="middle">3 suns</text>`;
+  return `<svg class="cv-pairs" width="390" height="248" viewBox="0 0 390 248"><g font-family="Inter,system-ui" font-size="11" font-weight="600" style="fill:var(--muted)">${moons}${suns}</g></svg>`;
+}
+/** A month of real phases, from the new moon of 9 December 2026. */
+function phaseStrip() {
+  let s = gradient(390, 92, SKY.night.c, SKY.night.s);
+  const d0 = Date.UTC(2026, 11, 9, 23);
+  let lab = '';
+  for (let i = 0; i < 8; i++) {
+    const d = new Date(d0 + i * 3.69 * 86400000);
+    const x = 26 + i * 48.3;
+    s += moon('phase', x, 34, 14, { age: ageAt(d) });
+    lab += `<text x="${f1(x)}" y="80" text-anchor="middle">${d.getUTCDate()} ${['Dec', 'Jan'][d.getUTCMonth() === 11 ? 0 : 1]}</text>`;
+  }
+  return `<svg class="cv-pairs" width="390" height="92" viewBox="0 0 390 92"><clipPath id="psc"><rect width="390" height="92" rx="14"/></clipPath><g clip-path="url(#psc)">${s}</g><g font-family="Inter,system-ui" font-size="11" font-weight="600" fill="#C9C1EA">${lab}</g></svg>`;
+}
+
+// ---- S1 ------------------------------------------------------------------
+
+const S1_NIGHT = new Date(Date.UTC(2026, 11, 18, 23, 0));
+function s1Column(o) {
+  const c = [];
+  c.push(o.today ? todayParts() : pair(o));
+  if (o.moon.style === 'phase') c.push(phaseStrip());
+  c.push(phone(tonight(23 * 60 + 40, 'Friday', 'night', 'sleepy', { moon: o.moon, today: o.today }), '1 · Tonight, Friday 23:40 (night)'));
+  c.push(phone(sleepMode('02:47', 0, { moon: o.sleepMoon ?? o.moon }), '2 · Sleep mode at rest, 02:47'));
+  c.push(phone(ringing('06:38', .58, { moon: o.sleepMoon ?? o.moon }, .42), '3 · Alarm ringing, Hold to stop half held: the moon sets, the sun rises'));
+  c.push(phone(replay(o), '4 · Night report, the replay 5.9 s in'));
+  c.push(phone(checkIn(o), '5 · Morning check-in, dawn'));
+  c.push(phone(reportHeader(o), '6 · Night report'));
+  return c.join('');
+}
+
+// ---- S2 ------------------------------------------------------------------
+
+const BED = 23 * 60, WAKE = 7 * 60;
+// London, local clock time (GMT in December, BST in June).
+const LON = {
+  dec: { name: 'December', rise: 8 * 60 + 4, set: 15 * 60 + 53, cdawn: 7 * 60 + 26, cdusk: 16 * 60 + 31, day: 1, date: new Date(Date.UTC(2026, 11, 21, 23)) },
+  jun: { name: 'June', rise: 4 * 60 + 43, set: 21 * 60 + 21, cdawn: 3 * 60 + 58, cdusk: 22 * 60 + 6, day: 0, date: new Date(Date.UTC(2026, 5, 21, 22)) },
+};
+const since = (m) => ((m - 18 * 60) % 1440 + 1440) % 1440;
+function phaseTargets(m) {
+  if (since(m) < since(BED)) return 'dusk';
+  if (since(m) < since(WAKE - 60)) return 'night';
+  if (since(m) < since(WAKE + 180)) return 'dawn';
+  return 'day';
+}
+function phaseSun(m, s) {
+  const first = Math.min(WAKE - 60, s.cdawn);
+  if (m < first) return 'night';
+  if (m < s.rise) return 'first';
+  if (m < s.rise + 60) return 'dawn';
+  if (m < s.set - 30) return 'day';
+  if (m < s.cdusk) return 'dusk';
+  return 'night';
+}
+const puffOfPhase = (p) => ({ dusk: 'sleepy', night: 'sleepy', first: 'waking', dawn: 'waking', day: 'idle' }[p]);
+function puffTargets(m) {
+  if (since(m) < since(BED - 60)) return 'idle';
+  if (since(m) < since(WAKE - 60)) return 'sleepy';
+  if (since(m) < since(WAKE + 180)) return 'waking';
+  return 'idle';
+}
+const S2 = {
+  A: { sky: (m) => phaseTargets(m), puff: (m) => puffOfPhase(phaseTargets(m)) },
+  B: { sky: (m, s) => phaseSun(m, s), puff: (m, s) => puffOfPhase(phaseSun(m, s)) },
+  C: { sky: (m, s) => phaseSun(m, s), puff: (m) => puffTargets(m) },
+};
+const PH_COL = { day: '#9CC9EC', dusk: '#B0607E', night: '#2A2160', first: '#5E4C8E', dawn: '#9088C4' };
+const PUFF_COL = { idle: '#CFE7D6', sleepy: '#4B3F86', waking: '#F2B48A' };
+
+/** 24 h from noon: the sky's phases and Puff's states in both seasons. */
+function strip(opt, now, season) {
+  const x = (m) => 64 + (((m - 720) % 1440 + 1440) % 1440) / 1440 * 322;
+  let s = '';
+  let y = 4;
+  for (const key of ['dec', 'jun']) {
+    const sd = LON[key];
+    const y0 = y;
+    const rows = [['sky', (m) => PH_COL[S2[opt].sky(m, sd)]], ['Puff', (m) => PUFF_COL[S2[opt].puff(m, sd)]]];
+    s += `<text x="0" y="${y0 + 12}" font-weight="700" style="fill:var(--fg)">${sd.name} 21</text>`;
+    for (const [lab, col] of rows) {
+      s += `<text x="0" y="${y + 30}" style="fill:var(--muted)">${lab}</text>`;
+      for (let m = 720; m < 720 + 1440; m += 10) s += `<rect x="${f1(x(m % 1440))}" y="${y + 18}" width="2.4" height="16" fill="${col(m % 1440)}"/>`;
+      y += 20;
+    }
+    const yb = y0 + 56;
+    for (const t of [sd.set, sd.rise]) s += `<path d="M${f1(x(t))} ${y0 + 15}V${yb}" stroke="#E8A040" stroke-width="2"/>`;
+    for (const t of [BED, WAKE]) s += `<path d="M${f1(x(t))} ${y0 + 15}V${yb}" style="stroke:var(--fg)" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+    if (key === season) s += `<path d="M${f1(x(now))} ${y0 + 13}V${yb + 2}" stroke="#E5484D" stroke-width="2.5"/>`;
+    y = yb + 10;
+  }
+  for (const [t, l] of [[720, '12:00'], [1080, '18:00'], [0, '00:00'], [360, '06:00']]) s += `<text x="${f1(x(t))}" y="${y + 6}" text-anchor="middle" style="fill:var(--muted)">${l}</text>`;
+  return `<svg class="cv-strip" width="390" height="${y + 10}" style="display:block;overflow:visible" font-family="Inter,system-ui" font-size="11" font-weight="600">${s}</svg>`;
+}
+
+function s2Render(state) {
+  const sd = LON[state.season];
+  const m = state.m;
+  const weekday = WEEK[(sd.day + (m < 720 ? 1 : 0)) % 7];
+  for (const opt of ['A', 'B', 'C']) {
+    const sky = S2[opt].sky(m, sd);
+    const mo = { style: 'phase', age: ageAt(sd.date) };
+    document.getElementById('s2-live-' + opt).innerHTML =
+      phone(tonight(m, weekday, sky, S2[opt].puff(m, sd), { moon: mo }), `Tonight, ${sd.name} ${hm(m)} · sky: ${sky === 'first' ? 'first light' : sky}, Puff: ${S2[opt].puff(m, sd)}`) + strip(opt, m, state.season);
+  }
+  document.getElementById('s2-clock').textContent = `${LON[state.season].name} · ${hm(m)}`;
+}
+function s2Static() {
+  for (const opt of ['A', 'B', 'C']) {
+    let out = '';
+    for (const key of ['dec', 'jun']) {
+      const sd = LON[key];
+      const at = 6 * 60 + 52;
+      const from = opt === 'A' ? 'night' : (phaseSun(at, sd) === 'first' ? 'first' : (phaseSun(at, sd) === 'night' ? 'night' : 'dawn'));
+      const mo = { style: 'phase', age: ageAt(sd.date) };
+      const what = from === 'night' ? 'night and the moon' : from === 'first' ? 'first light, the sun behind the hills' : 'the risen sun';
+      out += phone(ringing('06:52', 0, { from, moon: mo }, .34), `Ringing at 06:52, ${sd.name} (sunrise ${hm(sd.rise)}): ${what}`);
+    }
+    document.getElementById('s2-ring-' + opt).innerHTML = out;
+  }
+}
+
+// ---- S3 ------------------------------------------------------------------
+
+const S3_SUN = LON.dec;
+const S3_DATE = new Date(Date.UTC(2026, 11, 17, 23));
+const S3_AGE = ageAt(S3_DATE);
+// The moon crosses the meridian about 50 min later each day, at noon when new.
+const S3_TRANSIT = 720 + S3_AGE / SYN * 1440;
+/** Where the moon stands at minute [m] in a box: [left, right] across, [top,
+ * base] up and down; null when it is below the hills. */
+function moonPlace(opt, m, box) {
+  const { left, right, top, base, fixed } = box;
+  if (opt === 'A') return fixed;
+  const cont = (mm) => (mm < 720 ? mm + 1440 : mm);
+  if (opt === 'B') {
+    const f = Math.max(0, Math.min(1, (cont(m) - BED) / (cont(WAKE) - BED)));
+    return [left + (right - left) * f, base - (base - top) * Math.sin(Math.PI * f)];
+  }
+  const u = (cont(m) - S3_TRANSIT) / 360;
+  if (Math.abs(u) > 1) return null;
+  return [left + (right - left) * (u + 1) / 2, base - (base - top) * Math.cos(u * Math.PI / 2)];
+}
+function s3Render(state) {
+  const m = state.m;
+  const mo = { style: 'phase', age: S3_AGE };
+  for (const opt of ['A', 'B', 'C']) {
+    const sky = phaseSun(m, S3_SUN);
+    const h = m >= 7 * 60 && m < 18 * 60 ? 318 : 392;
+    const at = moonPlace(opt, m, { left: 40, right: 350, top: 64, base: h * .62, fixed: [W - 86, 70] });
+    const weekday = m < 720 ? 'Friday' : 'Thursday';
+    const t = phone(tonight(m, weekday, sky, puffTargets(m), { moon: mo, moonAt: at ?? undefined, noMoon: !at }), `Tonight, 17 December ${hm(m)}${at || sky !== 'night' ? '' : ' · the moon has set'}`);
+    const sleepFrom = sky === 'first' ? 'first' : sky === 'dawn' || sky === 'day' ? 'dawn' : 'night';
+    const sat = moonPlace(opt, m, { left: 152, right: 328, top: 34, base: 134, fixed: [W - 86, 70] });
+    const sm = phone(sleepMode(hm(m), 0, { from: sleepFrom, moon: mo, moonAt: sat ?? undefined, noMoon: !sat }), `Sleep mode, ${hm(m)}${sat || sleepFrom !== 'night' ? '' : ' · the moon has set'}`);
+    document.getElementById('s3-live-' + opt).innerHTML = t + sm;
+  }
+  document.getElementById('s3-clock').textContent = `17 December · ${hm(m)}`;
+}
+
+// ---- the controls ----------------------------------------------------------
+
+function player(prefix, from, span, seconds, render, extra) {
+  const state = { m: from, season: 'dec', playing: false, ...extra };
+  const range = document.getElementById(prefix + '-range');
+  const play = document.getElementById(prefix + '-play');
+  range.min = 0; range.max = span; range.step = 5; range.value = 0;
+  const set = (v) => { state.v = v; state.m = (from + v) % 1440; range.value = v; render(state); };
+  range.addEventListener('input', () => { state.playing = false; play.textContent = 'Play'; set(+range.value); });
+  let last = 0;
+  const tick = (ts) => {
+    if (!state.playing) return;
+    if (!last) last = ts;
+    const dv = (ts - last) / 1000 * span / seconds;
+    if (dv >= 5) { last = ts; set((state.v + Math.round(dv / 5) * 5) % span); }
+    requestAnimationFrame(tick);
+  };
+  play.addEventListener('click', () => { state.playing = !state.playing; play.textContent = state.playing ? 'Pause' : 'Play'; last = 0; if (state.playing) requestAnimationFrame(tick); });
+  document.querySelectorAll(`[data-${prefix}-season]`).forEach((b) => b.addEventListener('click', () => {
+    state.season = b.dataset[prefix + 'Season'];
+    document.querySelectorAll(`[data-${prefix}-season]`).forEach((x) => x.classList.toggle('on', x === b));
+    render(state);
+  }));
+  document.querySelectorAll(`[data-${prefix}-at]`).forEach((b) => b.addEventListener('click', () => {
+    state.playing = false; play.textContent = 'Play';
+    set(((+b.dataset[prefix + 'At'] - from) % 1440 + 1440) % 1440);
+  }));
+  return { state, set };
+}
+
+function boot() {
+  const today = { moon: { style: 'full' }, sleepMoon: { style: 'crescent' }, today: true };
+  document.getElementById('s1-now').innerHTML = s1Column(today);
+  document.getElementById('s1-A').innerHTML = s1Column({ moon: { style: 'crescent' } });
+  document.getElementById('s1-B').innerHTML = s1Column({ moon: { style: 'full' } });
+  document.getElementById('s1-C').innerHTML = s1Column({ moon: { style: 'phase', age: ageAt(S1_NIGHT) } });
+  s2Static();
+  player('s2', 720, 1435, 12, s2Render, {}).set(19 * 60 - 720);
+  player('s3', 16 * 60, 17 * 60, 10, s3Render, {}).set(23 * 60 + 30 - 16 * 60);
+}
+boot();
+</script>
+</body></html>

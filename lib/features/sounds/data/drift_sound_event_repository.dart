@@ -1,15 +1,18 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 import 'package:forge_core/forge_core.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../night/domain/night.dart';
 import '../domain/sound_event.dart';
 import '../domain/sound_groups.dart';
 import '../domain/sound_repositories.dart';
 
 /// The events in the `sound_events` table; their clips are files in the
-/// folder [_folder] gives, beside the night logs.
+/// folder [_folder] gives, beside the night logs. [settleDeletedNights]
+/// reads the `nights` table for the days with a phone night.
 class DriftSoundEventRepository implements SoundEventRepository {
   const DriftSoundEventRepository(this._db, {required this._folder});
 
@@ -19,24 +22,38 @@ class DriftSoundEventRepository implements SoundEventRepository {
   @override
   Stream<List<SoundEvent>> watchNight(DateTime day) {
     final query = _db.select(_db.soundEvents)
-      ..where((e) => e.day.equals(_key(day)))
+      ..where((e) => e.day.equals(_key(day)) & e.nightDeleted.not())
       ..orderBy([(e) => OrderingTerm.asc(e.at), (e) => OrderingTerm.asc(e.id)]);
     return query.watch().map((rows) => rows.map(_toEvent).toList());
   }
 
   @override
-  Future<Result<void>> replaceNight(DateTime day, List<SoundEvent> events) =>
-      guard(
-        () => _db.transaction(() async {
-          await (_db.delete(
-            _db.soundEvents,
-          )..where((e) => e.day.equals(_key(day)))).go();
-          await _db.batch(
-            (batch) =>
-                batch.insertAll(_db.soundEvents, events.map(_toRow).toList()),
-          );
-        }),
+  Future<Result<List<SoundEvent>>> replaceNight(
+    DateTime day,
+    List<SoundEvent> events,
+  ) => guard(
+    () => _db.transaction(() async {
+      final key = _key(day);
+      await _retire((e) => e.day.equals(key));
+      final held = await (_db.select(
+        _db.soundEvents,
+      )..where((e) => e.day.equals(key))).get();
+      final next = held.fold(-1, (n, row) => math.max(n, _number(row.id))) + 1;
+      final written = [
+        for (final e in events)
+          next == 0 ? e : e.copyWith(id: _id(_number(e.id) + next)),
+      ];
+      await _db.batch(
+        (batch) =>
+            batch.insertAll(_db.soundEvents, written.map(_toRow).toList()),
       );
+      return written;
+    }),
+  );
+
+  static int _number(String id) => int.parse(id.substring(1));
+
+  static String _id(int number) => 'e${number.toString().padLeft(3, '0')}';
 
   @override
   Future<Result<void>> setClipDeleted(List<SoundEvent> events, bool deleted) =>
@@ -52,11 +69,19 @@ class DriftSoundEventRepository implements SoundEventRepository {
 
   @override
   Future<Result<void>> setBackedUp(SoundEvent event, bool backedUp) => guard(
-    () =>
-        (_db.update(_db.soundEvents)..where(
-              (e) => e.day.equals(_key(event.day)) & e.id.equals(event.id),
-            ))
-            .write(SoundEventsCompanion(backedUp: Value(backedUp))),
+    () => _db.transaction(() async {
+      Expression<bool> row($SoundEventsTable e) =>
+          e.day.equals(_key(event.day)) & e.id.equals(event.id);
+      await (_db.update(
+        _db.soundEvents,
+      )..where(row)).write(SoundEventsCompanion(backedUp: Value(backedUp)));
+      // A deleted night's event has nothing left to keep.
+      if (!backedUp) {
+        await (_db.delete(
+          _db.soundEvents,
+        )..where((e) => row(e) & e.nightDeleted)).go();
+      }
+    }),
   );
 
   @override
@@ -107,14 +132,10 @@ class DriftSoundEventRepository implements SoundEventRepository {
 
   @override
   Future<Result<void>> deleteKeptQuietClips() => guard(
-    // [isQuietNoise] in SQL. Any of them may be on its way to the backup.
+    // Any of them may be on its way to the backup.
     () =>
         (_db.update(_db.soundEvents)..where(
-              (e) =>
-                  e.kind.equalsValue(SoundKind.noise) &
-                  e.peak.isSmallerThanValue(listedNoisePeak) &
-                  e.clip.isNotNull() &
-                  e.clipDeleted.not(),
+              (e) => _quiet(e) & e.clip.isNotNull() & e.clipDeleted.not(),
             ))
             .write(
               const SoundEventsCompanion(
@@ -127,26 +148,76 @@ class DriftSoundEventRepository implements SoundEventRepository {
   @override
   Future<Result<void>> deleteNight(DateTime day) => guard(() async {
     final key = _key(day);
-    // Marked first, so a file a failure leaves is purged at the next launch.
-    // A kept clip may be on its way to the backup.
+    final clips = await _db.transaction(() async {
+      final rows = await (_db.select(
+        _db.soundEvents,
+      )..where((e) => e.day.equals(key) & e.clip.isNotNull())).get();
+      await _retire((e) => e.day.equals(key));
+      return [for (final row in rows) row.clip!];
+    });
+    // A file a failure leaves goes with the night's log.
+    final folder = await _folder();
+    for (final clip in clips) {
+      await _deleteFile('$folder/$clip');
+    }
+  });
+
+  @override
+  Future<Result<void>> settleDeletedNights() => guard(
+    () => _db.transaction(
+      () => _retire(
+        (e) => e.day.isNotInQuery(
+          _db.selectOnly(_db.nights)
+            ..addColumns([_db.nights.day])
+            ..where(
+              _db.nights.deleted.not() &
+                  _db.nights.source.equalsValue(NightSource.phone),
+            ),
+        ),
+      ),
+    ),
+  );
+
+  /// Takes the events [scope] picks as a deleted night's: each one a
+  /// backup may hold stays without its clip and in no night, noted backed
+  /// up or not, until its backup is removed ([deletedNightsDue]); the
+  /// others go. Their files
+  /// are left to the caller, or to the night's log, which holds them.
+  Future<void> _retire(
+    Expression<bool> Function($SoundEventsTable e) scope,
+  ) async {
     await (_db.update(_db.soundEvents)..where(
-          (e) => e.day.equals(key) & e.clip.isNotNull() & e.clipDeleted.not(),
+          (e) =>
+              scope(e) &
+              e.nightDeleted.not() &
+              ((e.clip.isNotNull() &
+                      (e.clipDeleted & e.backedUp.not() & _quiet(e)).not()) |
+                  (e.clipDeleted & e.backedUp)),
         ))
         .write(
           const SoundEventsCompanion(
+            clip: Value(null),
             clipDeleted: Value(true),
-            backedUp: Value(true),
+            nightDeleted: Value(true),
           ),
         );
-    await _purge((e) => e.day.equals(key));
-    await (_db.delete(_db.soundEvents)..where(
-          (e) =>
-              e.day.equals(key) &
-              e.clip.isNull() &
-              (e.clipDeleted & e.backedUp).not(),
-        ))
-        .go();
+    await (_db.delete(
+      _db.soundEvents,
+    )..where((e) => scope(e) & e.nightDeleted.not())).go();
+  }
+
+  @override
+  Future<Result<List<SoundEvent>>> deletedNightsDue() => guard(() async {
+    final rows = await (_db.select(
+      _db.soundEvents,
+    )..where((e) => e.nightDeleted)).get();
+    return rows.map(_toEvent).toList();
   });
+
+  /// [isQuietNoise] in SQL.
+  static Expression<bool> _quiet($SoundEventsTable e) =>
+      e.kind.equalsValue(SoundKind.noise) &
+      e.peak.isSmallerThanValue(listedNoisePeak);
 
   /// Deletes the files of deleted clips, of those [only] picks if given.
   /// Quiet noise's that no backup saw are dropped as [dropDeletedClips]
@@ -195,7 +266,8 @@ class DriftSoundEventRepository implements SoundEventRepository {
                   (e.clip.isNotNull() &
                       e.clipDeleted.not() &
                       e.backedUp.not()) |
-                  (e.clip.isNull() & e.clipDeleted & e.backedUp),
+                  (e.clip.isNull() & e.clipDeleted & e.backedUp) |
+                  e.nightDeleted,
             ))
             .get();
     return rows.map(_toEvent).toList();

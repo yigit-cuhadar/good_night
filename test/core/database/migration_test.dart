@@ -16,6 +16,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -54,7 +55,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 5);
+    await verifier.migrateAndValidate(db, 6);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -91,7 +92,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 5);
+    await verifier.migrateAndValidate(db, 6);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -128,7 +129,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 5);
+    await verifier.migrateAndValidate(db, 6);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -141,7 +142,7 @@ void main() {
     await db.close();
   });
 
-  test('v4 to v5 keeps the sounds, without a confidence', () async {
+  test('v4 to now keeps the sounds, without a confidence', () async {
     final schema = await verifier.schemaAt(4);
     final old = v4.DatabaseAtV4(schema.newConnection());
     await old
@@ -159,13 +160,40 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 5);
+    await verifier.migrateAndValidate(db, 6);
     final events = await DriftSoundEventRepository(
       db,
       folder: () async => '/none',
     ).watchNight(DateTime.utc(2026, 12, 6)).first;
     expect(events.single.kind, SoundKind.snoring);
     expect(events.single.confidence, isNull);
+    await db.close();
+  });
+
+  test('v5 to v6 keeps the sounds, none of a deleted night', () async {
+    final schema = await verifier.schemaAt(5);
+    final old = v5.DatabaseAtV5(schema.newConnection());
+    await old
+        .into(old.soundEvents)
+        .insert(
+          v5.SoundEventsCompanion.insert(
+            day: '2026-12-06',
+            id: 'e000',
+            at: DateTime.utc(2026, 12, 6, 1).toIso8601String(),
+            lengthMs: 3000,
+            kind: 'snoring',
+            peak: -40,
+          ),
+        );
+    await old.close();
+
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 6);
+    final events = await DriftSoundEventRepository(
+      db,
+      folder: () async => '/none',
+    ).watchNight(DateTime.utc(2026, 12, 6)).first;
+    expect(events.single.id, 'e000');
     await db.close();
   });
 }
