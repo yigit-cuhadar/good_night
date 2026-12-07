@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nights reach a new phone only through the account's own backup
+     (SPEC.md, Decisions, the cloud entry): the drift database and the
+     night logs and clips (CaptureModule.folder) stay out of the device's
+     own backup and transfer. Application support is the files dir. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="good_night.sqlite"/>
+        <exclude domain="file" path="good_night.sqlite-journal"/>
+        <exclude domain="file" path="good_night.sqlite-wal"/>
+        <exclude domain="file" path="good_night.sqlite-shm"/>
+        <exclude domain="file" path="nights"/>
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="good_night.sqlite"/>
+        <exclude domain="file" path="good_night.sqlite-journal"/>
+        <exclude domain="file" path="good_night.sqlite-wal"/>
+        <exclude domain="file" path="good_night.sqlite-shm"/>
+        <exclude domain="file" path="nights"/>
+    </device-transfer>
+</data-extraction-rules>

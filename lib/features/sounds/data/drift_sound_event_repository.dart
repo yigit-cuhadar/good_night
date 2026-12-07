@@ -183,7 +183,7 @@ class DriftSoundEventRepository implements SoundEventRepository {
 
   /// Takes the events [scope] picks as a deleted night's: each one a
   /// backup may hold stays without its clip and in no night, noted backed
-  /// up or not, until its backup is removed ([deletedNightsDue]); the
+  /// up or not, until its backup is removed ([backupsDue]); the
   /// others go. Their files
   /// are left to the caller, or to the night's log, which holds them.
   Future<void> _retire(
@@ -208,14 +208,6 @@ class DriftSoundEventRepository implements SoundEventRepository {
       _db.soundEvents,
     )..where((e) => scope(e) & e.nightDeleted.not())).go();
   }
-
-  @override
-  Future<Result<List<SoundEvent>>> deletedNightsDue() => guard(() async {
-    final rows = await (_db.select(
-      _db.soundEvents,
-    )..where((e) => e.nightDeleted)).get();
-    return rows.map(_toEvent).toList();
-  });
 
   /// [isQuietNoise] in SQL.
   static Expression<bool> _quiet($SoundEventsTable e) =>
