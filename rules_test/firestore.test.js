@@ -32,14 +32,103 @@ describe('users/{uid}', () => {
     await assertSucceeds(set(db.guest, 'users/guest', user));
   });
 
-  test('any other field, or analyticsConsent not a boolean: deny', async () => {
+  const healthConsent = () => ({ version: 1, at: serverTimestamp() });
+  const profile = {
+    sleepGoalMinutes: 480,
+    bedMinute: 1380,
+    wakeMinute: 420,
+    reasons: ['fallingAsleep', 'snoring'],
+    factors: ['stress', 'partner', 'caffeine'],
+    wearable: false,
+    sex: 'female',
+    birthYear: 1990,
+  };
+
+  test('... plus healthConsent: version an int of 1 or more, at the server time; or, once stored, kept as it is: allow', async () => {
+    await assertSucceeds(set(db.alice, path, { ...user, healthConsent: healthConsent() }));
+    await assertSucceeds(update(db.alice, path, { healthConsent: { version: 2, at: serverTimestamp() } }));
+    await seed(env, { 'users/guest': { ...user, healthConsent: { version: 1, at: at('2026-12-01T12:00:00Z') } } });
+    await assertSucceeds(update(db.guest, 'users/guest', { 'settings.analyticsConsent': false }));
+    await assertSucceeds(update(db.guest, 'users/guest', { profile }));
+  });
+
+  test('... plus profile: ranges, lists of their names, wearable a boolean; sex and birthYear optional: allow', async () => {
+    await assertSucceeds(set(db.alice, path, { ...user, profile }));
+    await assertSucceeds(
+      update(db.alice, path, {
+        profile: { ...without(profile, 'sex', 'birthYear'), reasons: [], factors: [] },
+      }),
+    );
+    await assertSucceeds(
+      update(db.alice, path, {
+        profile: { ...profile, sleepGoalMinutes: 1440, bedMinute: 0, wakeMinute: 1439, sex: 'male', birthYear: 1900 },
+      }),
+    );
+    await assertSucceeds(
+      update(db.alice, path, { profile: { ...profile, birthYear: new Date().getUTCFullYear() } }),
+    );
+  });
+
+  test('settings missing; any other field, or analyticsConsent not a boolean: deny', async () => {
     for (const bad of [
       { ...user, backup: true },
       { settings: { analyticsConsent: true, theme: 'dark' } },
       { settings: { analyticsConsent: 'true' } },
       { settings: true },
+      { healthConsent: healthConsent() },
+      { profile },
     ]) {
       await assertFails(set(db.alice, path, bad));
+    }
+  });
+
+  test('healthConsent: a field missing or another field, version not an int or under 1, at not the server time, or a stored one changed: deny', async () => {
+    for (const bad of [
+      { version: 1 },
+      { at: serverTimestamp() },
+      { ...healthConsent(), scope: 'all' },
+      { version: '1', at: serverTimestamp() },
+      { version: 1.5, at: serverTimestamp() },
+      { version: 0, at: serverTimestamp() },
+      { version: 1, at: Timestamp.now() },
+      true,
+    ]) {
+      await assertFails(set(db.alice, path, { ...user, healthConsent: bad }));
+    }
+    const stored = { version: 1, at: at('2026-12-01T12:00:00Z') };
+    await seed(env, { [path]: { ...user, healthConsent: stored } });
+    await assertFails(update(db.alice, path, { healthConsent: { ...stored, version: 2 } }));
+    await assertFails(update(db.alice, path, { healthConsent: { ...stored, at: at('2026-12-02T12:00:00Z') } }));
+  });
+
+  test('profile: a field missing or another field, a value out of range or of another type, a reason or factor not in its list: deny', async () => {
+    const bad = [
+      ...['sleepGoalMinutes', 'bedMinute', 'wakeMinute', 'reasons', 'factors', 'wearable'].map((key) =>
+        without(profile, key),
+      ),
+      { ...profile, goal: 'rested' },
+      { ...profile, sleepGoalMinutes: 0 },
+      { ...profile, sleepGoalMinutes: 1441 },
+      { ...profile, sleepGoalMinutes: 480.5 },
+      { ...profile, bedMinute: -1 },
+      { ...profile, bedMinute: 1440 },
+      { ...profile, wakeMinute: 1440 },
+      { ...profile, wakeMinute: '07:00' },
+      { ...profile, reasons: ['sleepingMore'] },
+      { ...profile, reasons: 'snoring' },
+      { ...profile, reasons: Array(6).fill('snoring') },
+      { ...profile, factors: ['coffee'] },
+      { ...profile, factors: Array(14).fill('stress') },
+      { ...profile, wearable: 'yes' },
+      { ...profile, sex: 'other' },
+      { ...profile, sex: null },
+      { ...profile, birthYear: 1899 },
+      { ...profile, birthYear: new Date().getUTCFullYear() + 1 },
+      { ...profile, birthYear: '1990' },
+      'profile',
+    ];
+    for (const value of bad) {
+      await assertFails(set(db.alice, path, { ...user, profile: value }));
     }
   });
 

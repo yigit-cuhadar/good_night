@@ -1160,6 +1160,13 @@ manifest.
   the birth year so it stays true) compare the user with people of the
   same sex and age band in Insights; they are kept in `profile` and never
   leave the user's own data.
+- "Agree and continue" saves analytics consent through forge_account
+  first (so `ConsentCubit` applies it and the user document exists), then
+  `healthConsent` with its text's version (`healthConsentVersion`; raise
+  it when the text changes) at the server time; the rules keep a stored
+  one unchanged unless a new one is stamped. The profile is written only
+  after it, whole; sex or age not said is left out of it. These
+  `firestore.rules` are deployed to dev, to prod with the release.
 - Answers set the targets and the default source, and are kept in
   `settings` and the user's `profile`. The sleep goal is the time between
   the usual bed and wake times, so it is not asked; Settings changes it.

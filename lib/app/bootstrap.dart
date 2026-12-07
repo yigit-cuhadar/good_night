@@ -15,6 +15,7 @@ import '../features/capture/capture_module.dart';
 import '../features/feedback/feedback_module.dart';
 import '../features/insights/insights_module.dart';
 import '../features/night/night_module.dart';
+import '../features/profile/profile_module.dart';
 import '../features/reminder/presentation/bedtime_reminder_follower.dart';
 import '../features/reminder/reminder_module.dart';
 import '../features/sounds/sounds_module.dart';
@@ -44,6 +45,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     AuthModule(guestStart: true),
     DeviceModule(),
     AppAccountModule(),
+    ProfileModule(),
     FeedbackModule(),
     CaptureModule(),
     NightModule(),

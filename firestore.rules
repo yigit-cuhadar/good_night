@@ -16,7 +16,20 @@ rules_version = '2';
 // | read own document                                              | allow  |
 // | create/update: settings a map holding only analyticsConsent,   | allow  |
 // | a boolean (forge_account's consent)                            |        |
-// | any other field, or analyticsConsent not a boolean             | deny   |
+// | ... plus healthConsent: version an int of 1 or more, at the    | allow  |
+// | server time; or, once stored, kept as it is                    |        |
+// | ... plus profile: sleepGoalMinutes an int 1-1440, bedMinute    | allow  |
+// | and wakeMinute ints 0-1439, reasons and factors lists of their |        |
+// | names, wearable a boolean; sex female or male and birthYear an |        |
+// | int from 1900 to this year, each optional                      |        |
+// | settings missing; any other field, or analyticsConsent not a   | deny   |
+// | boolean                                                        |        |
+// | healthConsent: a field missing or another field, version not   | deny   |
+// | an int or under 1, at not the server time, or a stored one     |        |
+// | changed other than to a new one at the server time             |        |
+// | profile: a field missing (sex, birthYear excepted) or another  | deny   |
+// | field, a value out of its range or of another type, a reason   |        |
+// | or factor not in its list                                      |        |
 // | delete (only the deleteAccount function, through the Admin     | deny   |
 // | SDK)                                                           |        |
 // | any request for another user's document, or signed out         | deny   |
@@ -60,13 +73,61 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
-    // forge_account's consent, at AppAccountModule.consentField. A feature
-    // storing more in the user document widens this.
+    // forge_account's consent, at AppAccountModule.consentField, and
+    // ProfileModule's healthConsent and profile. A feature storing more in
+    // the user document widens this.
     function isUser(data) {
-      return data.keys().hasOnly(['settings'])
+      return data.keys().hasOnly(['settings', 'healthConsent', 'profile'])
         && data.settings is map
         && data.settings.keys().hasOnly(['analyticsConsent'])
-        && data.settings.analyticsConsent is bool;
+        && data.settings.analyticsConsent is bool
+        && (!('healthConsent' in data) || isHealthConsent(data.healthConsent))
+        && (!('profile' in data) || isProfile(data.profile));
+    }
+
+    // Stamped when given; any later write keeps it as stored.
+    function isHealthConsent(consent) {
+      return (resource != null && consent == resource.data.get('healthConsent', null))
+        || (consent is map
+          && consent.keys().hasAll(['version', 'at'])
+          && consent.keys().hasOnly(['version', 'at'])
+          && consent.version is int
+          && consent.version >= 1
+          && consent.at == request.time);
+    }
+
+    function isMinuteOfDay(value) {
+      return value is int && value >= 0 && value < 1440;
+    }
+
+    // Mirrors FirestoreProfileRepository.toMap; the lists hold the names of
+    // SleepReason and SleepFactor.
+    function isProfile(profile) {
+      return profile is map
+        && profile.keys().hasAll(['sleepGoalMinutes', 'bedMinute',
+          'wakeMinute', 'reasons', 'factors', 'wearable'])
+        && profile.keys().hasOnly(['sleepGoalMinutes', 'bedMinute',
+          'wakeMinute', 'reasons', 'factors', 'wearable', 'sex', 'birthYear'])
+        && profile.sleepGoalMinutes is int
+        && profile.sleepGoalMinutes > 0
+        && profile.sleepGoalMinutes <= 1440
+        && isMinuteOfDay(profile.bedMinute)
+        && isMinuteOfDay(profile.wakeMinute)
+        && profile.reasons is list
+        && profile.reasons.size() <= 5
+        && profile.reasons.hasOnly(['fallingAsleep', 'sleepingThrough',
+          'wakingRested', 'understandingSleep', 'snoring'])
+        && profile.factors is list
+        && profile.factors.size() <= 13
+        && profile.factors.hasOnly(['stress', 'snoring', 'lateScreens',
+          'irregularSchedule', 'racingThoughts', 'temperature', 'partner',
+          'children', 'pet', 'noise', 'bathroomBreaks', 'caffeine', 'alcohol'])
+        && profile.wearable is bool
+        && (!('sex' in profile) || profile.sex in ['female', 'male'])
+        && (!('birthYear' in profile)
+          || (profile.birthYear is int
+            && profile.birthYear >= 1900
+            && profile.birthYear <= request.time.year()));
     }
 
     function isFeedbackDetail(value) {
