@@ -17,6 +17,6 @@ void main() {
       ..registerSingleton<SleepTargetsRepository>(_MockTargets());
     const InsightsModule().register(sl);
 
-    expect(sl<WatchPeriodSummary>(), isNotNull);
+    expect(sl<WatchInsights>(), isNotNull);
   });
 }

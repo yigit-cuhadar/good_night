@@ -5,35 +5,35 @@ import '../../night/domain/night_repository.dart';
 import '../../night/domain/sleep_targets_repository.dart';
 import 'period_summary.dart';
 
-/// The summary of a period as its nights change; null while it has too
-/// few nights ([summarizePeriod]).
-class WatchPeriodSummary {
-  WatchPeriodSummary(this._nights, this._targets, {this._now = DateTime.now});
+/// The [InsightsSpan] ending [back] whole periods before today, and the one
+/// before it, as their nights change. The period follows the clock past
+/// midnight.
+class WatchInsights {
+  WatchInsights(this._nights, this._targets, {this._now = DateTime.now});
 
   final NightRepository _nights;
   final SleepTargetsRepository _targets;
   final DateTime Function() _now;
 
-  Stream<Result<PeriodSummary?>> call(InsightsPeriod period) {
-    final today = _today(_now());
-    final debtDay = today.isBefore(period.last) ? today : period.last;
+  Stream<Result<PeriodInsights>> call(InsightsSpan span, {int back = 0}) {
+    final period = InsightsPeriod.back(span, _today(_now()), back);
+    final previous = period.previous;
     final debtFrom = DateTime.utc(
-      debtDay.year,
-      debtDay.month,
-      debtDay.day - SleepConstants.sleepDebtDays + 1,
+      previous.last.year,
+      previous.last.month,
+      previous.last.day - SleepConstants.sleepDebtDays + 1,
     );
-    final from = debtFrom.isBefore(period.first) ? debtFrom : period.first;
-    // The day moves on while the stream is open; a later debt day only
-    // needs nights from [from] on.
+    // A later day moves the periods on, so it only needs nights from [from]
+    // on.
+    final from = debtFrom.isBefore(previous.first) ? debtFrom : previous.first;
     return _nights
         .watchSince(from)
         .asyncMap(
           (nights) async => (await _targets.get()).map(
-            (targets) => summarizePeriod(
+            (targets) => periodInsights(
               nights,
-              period: period,
-              goalMinutes: targets.goalMinutes,
-              today: _today(_now()),
+              period: InsightsPeriod.back(span, _today(_now()), back),
+              targets: targets,
             ),
           ),
         );

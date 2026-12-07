@@ -28,20 +28,56 @@ abstract final class InsightsConstants {
 /// night's sleep, so neither counts anywhere.
 bool countsInInsights(Night night) => night.scored;
 
+/// How many nights a period of Insights covers.
+enum InsightsSpan {
+  week(7),
+  month(30);
+
+  const InsightsSpan(this.days);
+
+  final int days;
+}
+
 /// A run of days, [first] to [last] inclusive, as UTC midnights like
 /// [Night.day].
 class InsightsPeriod extends Equatable {
   const InsightsPeriod(this.first, this.last);
 
-  /// Seven days from [first]; which day a week starts on is the caller's.
-  InsightsPeriod.week(DateTime first)
-    : this(_date(first), DateTime.utc(first.year, first.month, first.day + 6));
-
-  InsightsPeriod.month(int year, int month)
-    : this(DateTime.utc(year, month), DateTime.utc(year, month + 1, 0));
+  /// The [span]'s days ending [back] whole periods before [today] (a UTC
+  /// midnight); 0 ends today.
+  factory InsightsPeriod.back(InsightsSpan span, DateTime today, int back) {
+    final last = DateTime.utc(
+      today.year,
+      today.month,
+      today.day - back * span.days,
+    );
+    return InsightsPeriod(
+      DateTime.utc(last.year, last.month, last.day - span.days + 1),
+      last,
+    );
+  }
 
   final DateTime first;
   final DateTime last;
+
+  /// Its days, oldest first.
+  List<DateTime> get days => [
+    for (
+      var day = first;
+      !day.isAfter(last);
+      day = DateTime.utc(day.year, day.month, day.day + 1)
+    )
+      day,
+  ];
+
+  /// As many days, ending the day before [first].
+  InsightsPeriod get previous {
+    final length = days.length;
+    return InsightsPeriod(
+      DateTime.utc(first.year, first.month, first.day - length),
+      DateTime.utc(first.year, first.month, first.day - 1),
+    );
+  }
 
   bool contains(DateTime day) => !day.isBefore(first) && !day.isAfter(last);
 
@@ -92,23 +128,57 @@ class ClockRange extends Equatable {
   List<Object?> get props => [earliest, latest, typical, spread];
 }
 
-/// Each stage's share of the staged minutes of a period's nights, pooled
-/// over [nights] nights; the shares add up to 1.
+/// The staged minutes of a period's nights, pooled over the [nights] that
+/// have stages: each stage's share of them (the shares add up to 1) and its
+/// minutes on an average one of those nights.
 class StageShares extends Equatable {
   const StageShares({
-    required this.awake,
-    required this.light,
-    required this.deep,
+    required this.awakeMinutes,
+    required this.lightMinutes,
+    required this.deepMinutes,
     required this.nights,
   });
 
-  final double awake;
-  final double light;
-  final double deep;
+  /// Pooled over the [nights].
+  final int awakeMinutes;
+  final int lightMinutes;
+  final int deepMinutes;
   final int nights;
 
+  int get _total => awakeMinutes + lightMinutes + deepMinutes;
+
+  double get awake => awakeMinutes / _total;
+  double get light => lightMinutes / _total;
+  double get deep => deepMinutes / _total;
+
+  double get averageAwake => awakeMinutes / nights;
+  double get averageLight => lightMinutes / nights;
+  double get averageDeep => deepMinutes / nights;
+
   @override
-  List<Object?> get props => [awake, light, deep, nights];
+  List<Object?> get props => [awakeMinutes, lightMinutes, deepMinutes, nights];
+}
+
+/// The sleep debt at the end of [period]
+/// ([SleepConstants.sleepDebtDays] days), with each day's minutes asleep.
+class DebtSummary extends Equatable {
+  const DebtSummary({
+    required this.period,
+    required this.minutesAsleep,
+    required this.minutes,
+  });
+
+  final InsightsPeriod period;
+
+  /// One per day of [period], oldest first; null for a day with no counted
+  /// night, which adds nothing.
+  final List<int?> minutesAsleep;
+
+  /// [sleepDebt] on the period's last day.
+  final int minutes;
+
+  @override
+  List<Object?> get props => [period, minutesAsleep, minutes];
 }
 
 class PeriodSummary extends Equatable {
@@ -119,7 +189,7 @@ class PeriodSummary extends Equatable {
     required this.bed,
     required this.wake,
     required this.stages,
-    required this.debtMinutes,
+    required this.debt,
   });
 
   final InsightsPeriod period;
@@ -133,8 +203,9 @@ class PeriodSummary extends Equatable {
   /// Null when no counted night has stages.
   final StageShares? stages;
 
-  /// [sleepDebt] on the period's last day, or today while it runs.
-  final int debtMinutes;
+  /// Over the [SleepConstants.sleepDebtDays] days ending on the period's
+  /// last day.
+  final DebtSummary debt;
 
   double get meanScore => _mean(nights.map((n) => n.score));
 
@@ -151,19 +222,80 @@ class PeriodSummary extends Equatable {
     bed,
     wake,
     stages,
-    debtMinutes,
+    debt,
   ];
+}
+
+/// A period of Insights: its counted nights, its summary once it has
+/// [InsightsConstants.periodNights] of them, and the previous period's to
+/// compare with.
+class PeriodInsights extends Equatable {
+  const PeriodInsights({
+    required this.period,
+    required this.targets,
+    required this.nights,
+    required this.summary,
+    required this.previous,
+  });
+
+  final InsightsPeriod period;
+  final SleepTargets targets;
+
+  /// The counted nights, oldest first, however few.
+  final List<InsightsNight> nights;
+
+  /// Null with fewer than [InsightsConstants.periodNights] counted nights.
+  final PeriodSummary? summary;
+
+  /// The summary of [InsightsPeriod.previous], when it has one.
+  final PeriodSummary? previous;
+
+  /// Counted nights still missing before the period is summarised.
+  int get nightsToGo =>
+      math.max(0, InsightsConstants.periodNights - nights.length);
+
+  @override
+  List<Object?> get props => [period, targets, nights, summary, previous];
+}
+
+/// [period] and the one before it from [nights] (any order, any days, those
+/// of the [SleepConstants.sleepDebtDays] days before each period's end
+/// included).
+PeriodInsights periodInsights(
+  List<Night> nights, {
+  required InsightsPeriod period,
+  required SleepTargets targets,
+}) {
+  final counted = nights.where(countsInInsights).toList()
+    ..sort((a, b) => a.day.compareTo(b.day));
+  return PeriodInsights(
+    period: period,
+    targets: targets,
+    nights: [
+      for (final n in counted)
+        if (period.contains(n.day)) _insightsNight(n),
+    ],
+    summary: summarizePeriod(
+      counted,
+      period: period,
+      goalMinutes: targets.goalMinutes,
+    ),
+    previous: summarizePeriod(
+      counted,
+      period: period.previous,
+      goalMinutes: targets.goalMinutes,
+    ),
+  );
 }
 
 /// The summary of [period] from [nights] (any order, any days), or null
 /// with fewer than [InsightsConstants.periodNights] counted nights in it.
-/// [today] is the local date as a UTC midnight; sleep debt needs the
-/// nights of the 14 days before the period's end, which [nights] holds.
+/// Sleep debt needs the nights of the 14 days before the period's end,
+/// which [nights] holds.
 PeriodSummary? summarizePeriod(
   List<Night> nights, {
   required InsightsPeriod period,
   required int goalMinutes,
-  required DateTime today,
 }) {
   final counted = nights.where(countsInInsights).toList()
     ..sort((a, b) => a.day.compareTo(b.day));
@@ -172,29 +304,37 @@ PeriodSummary? summarizePeriod(
       if (period.contains(n.day)) n,
   ];
   if (inPeriod.length < InsightsConstants.periodNights) return null;
-  final debtDay = today.isBefore(period.last) ? today : period.last;
+  final asleep = {for (final n in counted) n.day: n.minutesAsleep};
+  final last = period.last;
+  final debtPeriod = InsightsPeriod(
+    DateTime.utc(
+      last.year,
+      last.month,
+      last.day - SleepConstants.sleepDebtDays + 1,
+    ),
+    last,
+  );
   return PeriodSummary(
     period: period,
     goalMinutes: goalMinutes,
-    nights: [
-      for (final n in inPeriod)
-        InsightsNight(
-          day: n.day,
-          score: n.score.total,
-          partial: n.score.partial,
-          minutesAsleep: n.minutesAsleep,
-        ),
-    ],
+    nights: [for (final n in inPeriod) _insightsNight(n)],
     bed: clockRange([for (final n in inPeriod) _minuteOfDay(n.localStart)]),
     wake: clockRange([for (final n in inPeriod) _minuteOfDay(n.localEnd)]),
     stages: _stageShares(inPeriod),
-    debtMinutes: sleepDebt(
-      {for (final n in counted) n.day: n.minutesAsleep},
-      goalMinutes,
-      debtDay,
+    debt: DebtSummary(
+      period: debtPeriod,
+      minutesAsleep: [for (final day in debtPeriod.days) asleep[day]],
+      minutes: sleepDebt(asleep, goalMinutes, last),
     ),
   );
 }
+
+InsightsNight _insightsNight(Night n) => InsightsNight(
+  day: n.day,
+  score: n.score.total,
+  partial: n.score.partial,
+  minutesAsleep: n.minutesAsleep,
+);
 
 /// The range of [minutes] (each 0-1439, at least one) on the 24-hour
 /// circle.
@@ -237,18 +377,15 @@ StageShares? _stageShares(List<Night> nights) {
     }
   }
   if (staged == 0) return null;
-  final total = awake + light + deep;
   return StageShares(
-    awake: awake / total,
-    light: light / total,
-    deep: deep / total,
+    awakeMinutes: awake,
+    lightMinutes: light,
+    deepMinutes: deep,
     nights: staged,
   );
 }
 
 int _minuteOfDay(DateTime local) => local.hour * 60 + local.minute;
-
-DateTime _date(DateTime day) => DateTime.utc(day.year, day.month, day.day);
 
 double _mean(Iterable<num> values) =>
     values.fold<double>(0, (sum, v) => sum + v) / values.length;
