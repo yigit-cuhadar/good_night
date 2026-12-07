@@ -528,14 +528,10 @@ class _Timeline extends StatelessWidget {
     final fit = filmFit(box);
     final top = filmPoint(box, const Offset(0, 640)).dy;
     final small = GnType.label.copyWith(fontSize: 11, color: gn.inkMuted);
-    final times = [
+    final times = gnNightAxis(
       TimeOfDay.fromDateTime(TourNight.bed),
-      gnNightMiddle(
-        TimeOfDay.fromDateTime(TourNight.bed),
-        TourNight.wake.difference(TourNight.bed),
-      ),
-      TimeOfDay.fromDateTime(TourNight.wake),
-    ];
+      TourNight.wake.difference(TourNight.bed),
+    );
     return Positioned.fill(
       child: Opacity(
         opacity: opacity,
@@ -553,9 +549,9 @@ class _Timeline extends StatelessWidget {
                 ),
               ),
             ),
-            for (final (i, at) in times.indexed)
+            for (final (place, at) in times)
               Positioned(
-                left: (_timelineLeft + _timelineWidth * i / 2) * fit.scale - 30,
+                left: (_timelineLeft + _timelineWidth * place) * fit.scale - 30,
                 width: 60,
                 top: top + 14,
                 child: Text(
