@@ -66,12 +66,24 @@ class MuteNightSounds implements UseCase<void, bool> {
       _capture.setSoundsMuted(#alarm, params);
 }
 
-/// Saves a tracked night and its sounds unless its day holds a tracked or
-/// merged night already; it replaces a manual one, and a wearable's night
-/// takes its sounds, alarm and check-in (merged: the wearable's stages, the
-/// phone's sounds). Sounds that cannot be kept do not hold the night back.
-/// The sounds go first: recovery keeps a log again only while its night is
-/// not saved. A night not saved drops its clips.
+/// What keeping the tracked [night] writes over the night [existing] its
+/// day holds: it replaces a manual night and merges into a wearable's
+/// night of the same sleep (merged: the wearable's stages, the phone's
+/// sounds, alarm and check-in). Null, nothing written, when the day holds
+/// a tracked or merged night, or a wearable's night of other sleep.
+Night? keepOver(Night night, Night? existing, DateTime now) =>
+    switch (existing) {
+      null => night,
+      Night(source: NightSource.manual) => night,
+      Night(source: NightSource.health) when existing.overlapsMostly(night) =>
+        existing.keeping(night, updatedAt: now.toUtc()),
+      _ => null,
+    };
+
+/// Saves a tracked night and its sounds by [keepOver]. Sounds that cannot
+/// be kept do not hold the night back. The sounds go first: recovery keeps
+/// a log again only while its night is not saved. A night not saved drops
+/// its clips.
 Future<Result<EndedNight>> _keep(
   NightRepository nights,
   KeepNightSounds sounds,
@@ -80,24 +92,34 @@ Future<Result<EndedNight>> _keep(
   DateTime now,
 ) async {
   final (:log, :night) = analysed;
-  final Night kept;
+  Future<Result<EndedNight>> notKept() async {
+    if (await dropClips(log) case Err(:final failure)) {
+      Log.d('tracked night', 'Clips not dropped: ${failure.message}');
+    }
+    return Ok(EndedNight(night, saved: false));
+  }
+
   switch (await nights.get(night.day)) {
-    case Ok(value: final existing) when existing.source == NightSource.health:
-      kept = existing.keeping(night, updatedAt: now.toUtc());
-    case Ok(value: final existing) when existing.source != NightSource.manual:
-      if (await dropClips(log) case Err(:final failure)) {
-        Log.d('tracked night', 'Clips not dropped: ${failure.message}');
-      }
-      return Ok(EndedNight(night, saved: false));
+    case Ok(value: final existing) when keepOver(night, existing, now) == null:
+      return notKept();
     case Err(:final failure) when failure is! NotFoundFailure:
       return Err(failure);
     default:
-      kept = night;
+      break;
   }
   if (await sounds((day: night.day, log: log)) case Err(:final failure)) {
     Log.d('tracked night', 'Sounds not kept: ${failure.message}');
   }
-  return (await nights.save(kept)).map((_) => EndedNight(kept, saved: true));
+  // Decided again with the write, so an import in between is not lost.
+  final kept = await nights.upsert(
+    night.day,
+    (existing) => keepOver(night, existing, now),
+  );
+  return switch (kept) {
+    Ok(value: final written?) => Ok(EndedNight(written, saved: true)),
+    Ok() => notKept(),
+    Err(:final failure) => Err(failure),
+  };
 }
 
 typedef AnalysedNight = ({NightLog log, Night night});
@@ -271,10 +293,11 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
     );
     if (analysed case Err(:final failure)) return Err(failure);
     final night = analysed.valueOrNull!.night;
-    // A merged night holds its day's phone night already.
+    // Kept already: as a phone night, or merged into a wearable's.
     if (await _nights.get(night.day) case Ok(:final value)
-        when value.source == NightSource.merged ||
-            value.source == NightSource.phone && value.start == night.start) {
+        when value.source == NightSource.phone && value.start == night.start ||
+            value.source == NightSource.merged &&
+                value.phoneStart == night.start) {
       return const Ok(null);
     }
     return _keep(_nights, _sounds, _dropClips, analysed.valueOrNull!, _now());
@@ -323,18 +346,18 @@ class CheckInAfterAlarm implements UseCase<DateTime?, NoParams> {
       if (recovered case Err(:final failure)) return Err(failure);
       final kept = [...recovered.valueOrNull!.map((e) => e.night)]
         ..sort((a, b) => b.end.compareTo(a.end));
-      final wake = at.toLocal();
-      day =
-          kept.firstOrNull?.day ??
-          DateTime.utc(wake.year, wake.month, wake.day);
+      day = kept.firstOrNull?.day ?? nightDay(at.toLocal());
       final alarm = await _settleAlarm(_alarm);
-      final night = (await _nights.get(day)).valueOrNull;
-      if (night != null &&
-          (night.source == NightSource.phone ||
-              night.source == NightSource.merged) &&
-          night.alarm == null) {
-        await _nights.save(night.withAlarm(alarm));
-      }
+      await _nights.upsert(
+        day,
+        (night) =>
+            night != null &&
+                (night.source == NightSource.phone ||
+                    night.source == NightSource.merged) &&
+                night.alarm == null
+            ? night.withAlarm(alarm)
+            : null,
+      );
     }
     final night = (await _nights.get(day)).valueOrNull;
     return Ok(night != null && night.mood == null ? day : null);
@@ -397,14 +420,19 @@ class CheckInNight implements UseCase<Night, CheckIn> {
 
   @override
   Future<Result<Night>> call(CheckIn params) async {
-    final night = await _nights.get(params.day);
-    if (night case Err(:final failure)) return Err(failure);
-    final checkedIn = night.valueOrNull!.withCheckIn(
-      mood: params.mood,
-      note: params.note,
-      updatedAt: _now().toUtc(),
+    final checkedIn = await _nights.upsert(
+      params.day,
+      (night) => night?.withCheckIn(
+        mood: params.mood,
+        note: params.note,
+        updatedAt: _now().toUtc(),
+      ),
     );
-    return (await _nights.save(checkedIn)).map((_) => checkedIn);
+    return switch (checkedIn) {
+      Ok(value: final night?) => Ok(night),
+      Ok() => const Err(NotFoundFailure('No night on this day')),
+      Err(:final failure) => Err(failure),
+    };
   }
 }
 
@@ -415,9 +443,15 @@ class MarkReportSeen implements UseCase<void, DateTime> {
 
   @override
   Future<Result<void>> call(DateTime params) async {
-    final night = await _nights.get(params);
-    if (night case Err(:final failure)) return Err(failure);
-    return _nights.save(night.valueOrNull!.withReportSeen());
+    final seen = await _nights.upsert(
+      params,
+      (night) => night?.withReportSeen(),
+    );
+    return switch (seen) {
+      Ok(value: _?) => const Ok(null),
+      Ok() => const Err(NotFoundFailure('No night on this day')),
+      Err(:final failure) => Err(failure),
+    };
   }
 }
 

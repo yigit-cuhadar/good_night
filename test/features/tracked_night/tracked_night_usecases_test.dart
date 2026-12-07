@@ -56,6 +56,7 @@ void main() {
     registerFallbackValue(const AlarmPlan(wake: 0));
     registerFallbackValue((day: DateTime.utc(2026), log: nightLog()));
     registerFallbackValue(nightLog());
+    registerFallbackValue((Night? night) => night);
   });
 
   setUp(() {
@@ -73,6 +74,14 @@ void main() {
     when(() => targets.get())
         .thenAnswer((_) async => const Ok(defaultSleepTargets));
     when(() => nights.save(any())).thenAnswer((_) async => const Ok(null));
+    // The change over what the day holds, written through save.
+    when(() => nights.upsert(any(), any())).thenAnswer((call) async {
+      final [day as DateTime, change as Night? Function(Night?)] =
+          call.positionalArguments;
+      final night = change((await nights.get(day)).valueOrNull);
+      if (night == null) return const Ok(null);
+      return (await nights.save(night)).map((_) => night);
+    });
     when(() => capture.session()).thenAnswer((_) async => const Ok(running));
     when(() => capture.stop()).thenAnswer((_) async => const Ok(null));
   });
@@ -344,6 +353,33 @@ void main() {
       );
     }
 
+    test(
+      "keeps a wearable's nap of the same day, dropping the phone's clips",
+      () async {
+        when(() => capture.readLog(path))
+            .thenAnswer((_) async => Ok(nightLog()));
+        final nap = wearableOn(NightSource.health);
+        dayHolds(
+          Night(
+            day: day,
+            start: day.add(const Duration(hours: 13)),
+            startOffset: Duration.zero,
+            end: day.add(const Duration(hours: 14)),
+            endOffset: Duration.zero,
+            source: NightSource.health,
+            minutesAsleep: 60,
+            score: nap.score,
+            scoreVersion: nap.scoreVersion,
+            updatedAt: nap.updatedAt,
+          ),
+        );
+        expect((await endNight()()).valueOrNull!.saved, isFalse);
+        verifyNever(() => nights.save(any()));
+        verifyNever(() => sounds(any()));
+        verify(() => dropClips(any())).called(1);
+      },
+    );
+
     test("keeps a merged night already on the day", () async {
       when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
       dayHolds(wearableOn(NightSource.merged));
@@ -593,36 +629,49 @@ void main() {
       verifyNever(() => dropClips(any()));
     });
 
-    test(
-      "leaves a log whose day holds a merged night: it is that night's",
-      () async {
-        when(() => capture.logs()).thenAnswer(
-          (_) async => Ok([
-            file(path, NightLogEnd.stopped, DateTime.utc(2026, 12, 5, 23)),
-          ]),
-        );
-        when(() => capture.readLog(path))
-            .thenAnswer((_) async => Ok(nightLog()));
-        final manual = manualNight(day);
-        dayHolds(
-          Night(
-            day: day,
-            start: manual.start.subtract(const Duration(hours: 1)),
-            startOffset: manual.startOffset,
-            end: manual.end,
-            endOffset: manual.endOffset,
-            source: NightSource.merged,
-            minutesAsleep: manual.minutesAsleep,
-            score: manual.score,
-            scoreVersion: manual.scoreVersion,
-            updatedAt: manual.updatedAt,
-          ),
-        );
-        expect(await record(), isEmpty);
-        verifyNever(() => sounds(any()));
-        verifyNever(() => dropClips(any()));
-      },
-    );
+    for (final (phoneStart, own) in [
+      (DateTime.utc(2026, 12, 5, 23), true),
+      (DateTime.utc(2026, 12, 6, 1), false),
+    ]) {
+      test(
+        own
+            ? 'leaves the log a merged night was made from'
+            : 'drops the clips of another log on a merged day',
+        () async {
+          final log = nightLog(events: [soundLine('snoring', clip: 'a.m4a')]);
+          when(() => capture.logs()).thenAnswer(
+            (_) async => Ok([
+              file(path, NightLogEnd.stopped, DateTime.utc(2026, 12, 5, 23)),
+            ]),
+          );
+          when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
+          final manual = manualNight(day);
+          dayHolds(
+            Night(
+              day: day,
+              start: manual.start.subtract(const Duration(hours: 1)),
+              startOffset: manual.startOffset,
+              end: manual.end,
+              endOffset: manual.endOffset,
+              source: NightSource.merged,
+              minutesAsleep: manual.minutesAsleep,
+              score: manual.score,
+              scoreVersion: manual.scoreVersion,
+              phoneStart: phoneStart,
+              updatedAt: manual.updatedAt,
+            ),
+          );
+          expect(await record(), isEmpty);
+          verifyNever(() => sounds(any()));
+          verifyNever(() => nights.save(any()));
+          if (own) {
+            verifyNever(() => dropClips(any()));
+          } else {
+            verify(() => dropClips(log)).called(1);
+          }
+        },
+      );
+    }
 
     test('drops the clips of a log whose day holds another night', () async {
       final log = nightLog(events: [soundLine('snoring', clip: 'a.m4a')]);

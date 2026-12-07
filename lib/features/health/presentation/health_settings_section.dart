@@ -17,7 +17,7 @@ class HealthSettingsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => sl<HealthSettingsCubit>()..load(),
+    create: (_) => sl<HealthSettingsCubit>()..start(),
     child: BlocConsumer<HealthSettingsCubit, HealthSettingsState>(
       listenWhen: (before, now) =>
           now.failure != null && now.failure != before.failure,

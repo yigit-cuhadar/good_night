@@ -379,6 +379,17 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _phoneStartMeta = const VerificationMeta(
+    'phoneStart',
+  );
+  @override
+  late final GeneratedColumn<DateTime> phoneStart = GeneratedColumn<DateTime>(
+    'phone_start',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _reportSeenMeta = const VerificationMeta(
     'reportSeen',
   );
@@ -456,6 +467,7 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     talking,
     meanNoise,
     sourceName,
+    phoneStart,
     reportSeen,
     updatedAt,
     deleted,
@@ -734,6 +746,12 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
         sourceName.isAcceptableOrUnknown(data['source_name']!, _sourceNameMeta),
       );
     }
+    if (data.containsKey('phone_start')) {
+      context.handle(
+        _phoneStartMeta,
+        phoneStart.isAcceptableOrUnknown(data['phone_start']!, _phoneStartMeta),
+      );
+    }
     if (data.containsKey('report_seen')) {
       context.handle(
         _reportSeenMeta,
@@ -901,6 +919,10 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
         DriftSqlType.string,
         data['${effectivePrefix}source_name'],
       ),
+      phoneStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}phone_start'],
+      ),
       reportSeen: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}report_seen'],
@@ -982,6 +1004,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
   /// What measured a health or merged night, as the health store names it.
   final String? sourceName;
 
+  /// When the phone's session of a merged night began.
+  final DateTime? phoneStart;
+
   /// Device only: the report replayed its night once.
   final bool reportSeen;
   final DateTime updatedAt;
@@ -1021,6 +1046,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     this.talking,
     this.meanNoise,
     this.sourceName,
+    this.phoneStart,
     required this.reportSeen,
     required this.updatedAt,
     required this.deleted,
@@ -1104,6 +1130,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     if (!nullToAbsent || sourceName != null) {
       map['source_name'] = Variable<String>(sourceName);
     }
+    if (!nullToAbsent || phoneStart != null) {
+      map['phone_start'] = Variable<DateTime>(phoneStart);
+    }
     map['report_seen'] = Variable<bool>(reportSeen);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     map['deleted'] = Variable<bool>(deleted);
@@ -1180,6 +1209,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       sourceName: sourceName == null && nullToAbsent
           ? const Value.absent()
           : Value(sourceName),
+      phoneStart: phoneStart == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phoneStart),
       reportSeen: Value(reportSeen),
       updatedAt: Value(updatedAt),
       deleted: Value(deleted),
@@ -1230,6 +1262,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       talking: serializer.fromJson<int?>(json['talking']),
       meanNoise: serializer.fromJson<double?>(json['meanNoise']),
       sourceName: serializer.fromJson<String?>(json['sourceName']),
+      phoneStart: serializer.fromJson<DateTime?>(json['phoneStart']),
       reportSeen: serializer.fromJson<bool>(json['reportSeen']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deleted: serializer.fromJson<bool>(json['deleted']),
@@ -1275,6 +1308,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       'talking': serializer.toJson<int?>(talking),
       'meanNoise': serializer.toJson<double?>(meanNoise),
       'sourceName': serializer.toJson<String?>(sourceName),
+      'phoneStart': serializer.toJson<DateTime?>(phoneStart),
       'reportSeen': serializer.toJson<bool>(reportSeen),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deleted': serializer.toJson<bool>(deleted),
@@ -1316,6 +1350,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     Value<int?> talking = const Value.absent(),
     Value<double?> meanNoise = const Value.absent(),
     Value<String?> sourceName = const Value.absent(),
+    Value<DateTime?> phoneStart = const Value.absent(),
     bool? reportSeen,
     DateTime? updatedAt,
     bool? deleted,
@@ -1358,6 +1393,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     talking: talking.present ? talking.value : this.talking,
     meanNoise: meanNoise.present ? meanNoise.value : this.meanNoise,
     sourceName: sourceName.present ? sourceName.value : this.sourceName,
+    phoneStart: phoneStart.present ? phoneStart.value : this.phoneStart,
     reportSeen: reportSeen ?? this.reportSeen,
     updatedAt: updatedAt ?? this.updatedAt,
     deleted: deleted ?? this.deleted,
@@ -1434,6 +1470,9 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       sourceName: data.sourceName.present
           ? data.sourceName.value
           : this.sourceName,
+      phoneStart: data.phoneStart.present
+          ? data.phoneStart.value
+          : this.phoneStart,
       reportSeen: data.reportSeen.present
           ? data.reportSeen.value
           : this.reportSeen,
@@ -1479,6 +1518,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           ..write('talking: $talking, ')
           ..write('meanNoise: $meanNoise, ')
           ..write('sourceName: $sourceName, ')
+          ..write('phoneStart: $phoneStart, ')
           ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted')
@@ -1522,6 +1562,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     talking,
     meanNoise,
     sourceName,
+    phoneStart,
     reportSeen,
     updatedAt,
     deleted,
@@ -1564,6 +1605,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           other.talking == this.talking &&
           other.meanNoise == this.meanNoise &&
           other.sourceName == this.sourceName &&
+          other.phoneStart == this.phoneStart &&
           other.reportSeen == this.reportSeen &&
           other.updatedAt == this.updatedAt &&
           other.deleted == this.deleted);
@@ -1604,6 +1646,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
   final Value<int?> talking;
   final Value<double?> meanNoise;
   final Value<String?> sourceName;
+  final Value<DateTime?> phoneStart;
   final Value<bool> reportSeen;
   final Value<DateTime> updatedAt;
   final Value<bool> deleted;
@@ -1643,6 +1686,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     this.talking = const Value.absent(),
     this.meanNoise = const Value.absent(),
     this.sourceName = const Value.absent(),
+    this.phoneStart = const Value.absent(),
     this.reportSeen = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deleted = const Value.absent(),
@@ -1683,6 +1727,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     this.talking = const Value.absent(),
     this.meanNoise = const Value.absent(),
     this.sourceName = const Value.absent(),
+    this.phoneStart = const Value.absent(),
     this.reportSeen = const Value.absent(),
     required DateTime updatedAt,
     this.deleted = const Value.absent(),
@@ -1738,6 +1783,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Expression<int>? talking,
     Expression<double>? meanNoise,
     Expression<String>? sourceName,
+    Expression<DateTime>? phoneStart,
     Expression<bool>? reportSeen,
     Expression<DateTime>? updatedAt,
     Expression<bool>? deleted,
@@ -1779,6 +1825,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       if (talking != null) 'talking': talking,
       if (meanNoise != null) 'mean_noise': meanNoise,
       if (sourceName != null) 'source_name': sourceName,
+      if (phoneStart != null) 'phone_start': phoneStart,
       if (reportSeen != null) 'report_seen': reportSeen,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deleted != null) 'deleted': deleted,
@@ -1821,6 +1868,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Value<int?>? talking,
     Value<double?>? meanNoise,
     Value<String?>? sourceName,
+    Value<DateTime?>? phoneStart,
     Value<bool>? reportSeen,
     Value<DateTime>? updatedAt,
     Value<bool>? deleted,
@@ -1862,6 +1910,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       talking: talking ?? this.talking,
       meanNoise: meanNoise ?? this.meanNoise,
       sourceName: sourceName ?? this.sourceName,
+      phoneStart: phoneStart ?? this.phoneStart,
       reportSeen: reportSeen ?? this.reportSeen,
       updatedAt: updatedAt ?? this.updatedAt,
       deleted: deleted ?? this.deleted,
@@ -1978,6 +2027,9 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     if (sourceName.present) {
       map['source_name'] = Variable<String>(sourceName.value);
     }
+    if (phoneStart.present) {
+      map['phone_start'] = Variable<DateTime>(phoneStart.value);
+    }
     if (reportSeen.present) {
       map['report_seen'] = Variable<bool>(reportSeen.value);
     }
@@ -2030,6 +2082,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
           ..write('talking: $talking, ')
           ..write('meanNoise: $meanNoise, ')
           ..write('sourceName: $sourceName, ')
+          ..write('phoneStart: $phoneStart, ')
           ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted, ')
@@ -3480,6 +3533,7 @@ typedef $$NightsTableCreateCompanionBuilder = NightsCompanion Function({
   Value<int?> talking,
   Value<double?> meanNoise,
   Value<String?> sourceName,
+  Value<DateTime?> phoneStart,
   Value<bool> reportSeen,
   required DateTime updatedAt,
   Value<bool> deleted,
@@ -3520,6 +3574,7 @@ typedef $$NightsTableUpdateCompanionBuilder = NightsCompanion Function({
   Value<int?> talking,
   Value<double?> meanNoise,
   Value<String?> sourceName,
+  Value<DateTime?> phoneStart,
   Value<bool> reportSeen,
   Value<DateTime> updatedAt,
   Value<bool> deleted,
@@ -3703,6 +3758,11 @@ class $$NightsTableFilterComposer
 
   ColumnFilters<String> get sourceName => $composableBuilder(
     column: $table.sourceName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get phoneStart => $composableBuilder(
+    column: $table.phoneStart,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3901,6 +3961,11 @@ class $$NightsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get phoneStart => $composableBuilder(
+    column: $table.phoneStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get reportSeen => $composableBuilder(
     column: $table.reportSeen,
     builder: (column) => ColumnOrderings(column),
@@ -4064,6 +4129,11 @@ class $$NightsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<DateTime> get phoneStart => $composableBuilder(
+    column: $table.phoneStart,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get reportSeen => $composableBuilder(
     column: $table.reportSeen,
     builder: (column) => column,
@@ -4138,6 +4208,7 @@ class $$NightsTableTableManager
                 Value<int?> talking = const Value.absent(),
                 Value<double?> meanNoise = const Value.absent(),
                 Value<String?> sourceName = const Value.absent(),
+                Value<DateTime?> phoneStart = const Value.absent(),
                 Value<bool> reportSeen = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
@@ -4177,6 +4248,7 @@ class $$NightsTableTableManager
                 talking: talking,
                 meanNoise: meanNoise,
                 sourceName: sourceName,
+                phoneStart: phoneStart,
                 reportSeen: reportSeen,
                 updatedAt: updatedAt,
                 deleted: deleted,
@@ -4218,6 +4290,7 @@ class $$NightsTableTableManager
                 Value<int?> talking = const Value.absent(),
                 Value<double?> meanNoise = const Value.absent(),
                 Value<String?> sourceName = const Value.absent(),
+                Value<DateTime?> phoneStart = const Value.absent(),
                 Value<bool> reportSeen = const Value.absent(),
                 required DateTime updatedAt,
                 Value<bool> deleted = const Value.absent(),
@@ -4257,6 +4330,7 @@ class $$NightsTableTableManager
                 talking: talking,
                 meanNoise: meanNoise,
                 sourceName: sourceName,
+                phoneStart: phoneStart,
                 reportSeen: reportSeen,
                 updatedAt: updatedAt,
                 deleted: deleted,

@@ -156,6 +156,46 @@ void main() {
       },
     );
 
+    test('leaves a phone night of other sleep on the day alone', () async {
+      await connected();
+      final manual = manualNight(day);
+      final nap = Night(
+        day: day,
+        start: DateTime(2026, 12, 6, 13).toUtc(),
+        startOffset: manual.startOffset,
+        end: DateTime(2026, 12, 6, 14).toUtc(),
+        endOffset: manual.endOffset,
+        source: NightSource.phone,
+        minutesAsleep: 60,
+        score: manual.score,
+        scoreVersion: manual.scoreVersion,
+        updatedAt: manual.updatedAt,
+      );
+      await nights.save(nap);
+      expect((await import()()).valueOrNull, 0);
+      expect((await nights.get(day)).valueOrNull, nap);
+      expect(vitalsRead, 0);
+    });
+
+    test(
+      'runs one at a time: calls during a run share one run after it',
+      () async {
+        await connected();
+        final importer = import();
+        var ends = 0;
+        final counted = importer.finished.listen((_) => ends++);
+        final first = importer();
+        final second = importer();
+        final third = importer();
+        expect(identical(second, third), isTrue);
+        expect((await first).valueOrNull, 1);
+        expect((await second).valueOrNull, 0);
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        expect(ends, 2);
+        await counted.cancel();
+      },
+    );
+
     test('without read access (Android) reads nothing', () async {
       await connected();
       store.sleepPermissionStatus = HealthPermission.denied;

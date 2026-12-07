@@ -1,29 +1,17 @@
 import 'dart:math' as math;
 
-import 'package:forge_health/forge_health.dart' as health;
+import 'package:forge_health/domain.dart' as health;
 import 'package:forge_sleep/forge_sleep.dart'
     show SleepConstants, SleepTargets, clockMinutes, fullScore;
 
 import '../../night/domain/night.dart';
 
-/// The day a wearable's night ending at [end] belongs to, as a UTC
-/// midnight: the local date of the wake, or the next one for a wake after
-/// 18:00 (forge_health's `nightWindow`).
-DateTime wakeDay(DateTime end) {
-  final local = end.toLocal();
-  final evening = DateTime(local.year, local.month, local.day, 18);
-  return DateTime.utc(
-    local.year,
-    local.month,
-    local.day + (local.isAfter(evening) ? 1 : 0),
-  );
-}
-
 /// The health store's [night] as a [Night] of source health, scored by the
 /// phone's formula against [targets]. In bed starts with the earliest
 /// in-bed time before the first sleep, which then counts as awake and is
 /// the latency; without in-bed time the night starts asleep and its
-/// latency is unknown (null), scored as no wait. Stretches between samples
+/// latency is unknown (null), scored as no wait. The night's day is
+/// [nightDay] of its wake, as for the phone. Stretches between samples
 /// are not measured; unstaged sleep stays asleep, and a night without
 /// light, deep or REM has no stage minutes.
 Night wearableNight(
@@ -73,7 +61,7 @@ Night wearableNight(
       )
       .length;
   return Night(
-    day: wakeDay(end),
+    day: nightDay(end.toLocal()),
     start: start,
     startOffset: start.toLocal().timeZoneOffset,
     end: end,
@@ -84,7 +72,8 @@ Night wearableNight(
     latencyMinutes: latency,
     awakenings: awakenings,
     efficiency: efficiency,
-    awakeMinutes: staged ? awake : null,
+    // In bed before the first sleep is awake too, though not after onset.
+    awakeMinutes: staged ? awake + (latency ?? 0) : null,
     lightMinutes: stageMinutes(health.SleepStage.light),
     deepMinutes: stageMinutes(health.SleepStage.deep),
     remMinutes: stageMinutes(health.SleepStage.rem),

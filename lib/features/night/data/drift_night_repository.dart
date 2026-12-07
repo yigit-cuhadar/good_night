@@ -64,23 +64,36 @@ class DriftNightRepository implements NightRepository {
       guard(() => _db.into(_db.nights).insertOnConflictUpdate(_toRow(night)));
 
   @override
-  Future<Result<void>> saveWithVitals(Night night, SleepVitals vitals) => guard(
+  Future<Result<Night?>> upsert(
+    DateTime day,
+    Night? Function(Night? existing) change, {
+    SleepVitals? vitals,
+  }) => guard(
     () => _db.transaction(() async {
+      final row =
+          await (_db.select(_db.nights)
+                ..where((n) => n.day.equals(_key(day)) & n.deleted.not()))
+              .getSingleOrNull();
+      final night = change(row == null ? null : _toNight(row));
+      if (night == null) return null;
       await _db.into(_db.nights).insertOnConflictUpdate(_toRow(night));
-      await _db
-          .into(_db.nightVitals)
-          .insertOnConflictUpdate(
-            NightVitalsCompanion.insert(
-              day: _key(night.day),
-              lowestHeartRate: Value(vitals.lowestHeartRate),
-              averageHeartRate: Value(vitals.averageHeartRate),
-              hrvSdnn: Value(vitals.hrvSdnn),
-              hrvRmssd: Value(vitals.hrvRmssd),
-              respiratoryRate: Value(vitals.respiratoryRate),
-              oxygenSaturation: Value(vitals.oxygenSaturation),
-              wristTemperature: Value(vitals.wristTemperatureCelsius),
-            ),
-          );
+      if (vitals != null) {
+        await _db
+            .into(_db.nightVitals)
+            .insertOnConflictUpdate(
+              NightVitalsCompanion.insert(
+                day: _key(night.day),
+                lowestHeartRate: Value(vitals.lowestHeartRate),
+                averageHeartRate: Value(vitals.averageHeartRate),
+                hrvSdnn: Value(vitals.hrvSdnn),
+                hrvRmssd: Value(vitals.hrvRmssd),
+                respiratoryRate: Value(vitals.respiratoryRate),
+                oxygenSaturation: Value(vitals.oxygenSaturation),
+                wristTemperature: Value(vitals.wristTemperatureCelsius),
+              ),
+            );
+      }
+      return night;
     }),
   );
 
@@ -180,6 +193,7 @@ class DriftNightRepository implements NightRepository {
     note: Value(night.note),
     reportSeen: Value(night.reportSeen),
     sourceName: Value(night.sourceName),
+    phoneStart: Value(night.phoneStart),
     updatedAt: night.updatedAt,
     deleted: const Value(false),
   );
@@ -249,6 +263,7 @@ class DriftNightRepository implements NightRepository {
       note: row.note,
       reportSeen: row.reportSeen,
       sourceName: row.sourceName,
+      phoneStart: row.phoneStart,
       updatedAt: row.updatedAt,
     );
   }

@@ -24,7 +24,9 @@ Night trackedNight(NightLog log, NightAnalysis analysis, DateTime now) {
   final metrics = analysis.metrics;
   final end = log.end;
   return Night(
-    day: analysis.day,
+    // forge_sleep files a night by the date of its wake; the app files a
+    // wake after 18:00 on the next day, as a wearable's.
+    day: nightDay(analysis.end.add(analysis.wakeOffset)),
     start: analysis.start,
     startOffset: analysis.offset,
     end: analysis.end,

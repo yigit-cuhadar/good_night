@@ -62,6 +62,9 @@ class Nights extends Table {
   /// What measured a health or merged night, as the health store names it.
   TextColumn get sourceName => text().nullable()();
 
+  /// When the phone's session of a merged night began.
+  DateTimeColumn get phoneStart => dateTime().nullable()();
+
   /// Device only: the report replayed its night once.
   BoolColumn get reportSeen => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime()();

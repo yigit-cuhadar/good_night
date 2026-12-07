@@ -1,5 +1,7 @@
+import 'dart:async';
+
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_health/forge_health.dart';
+import 'package:forge_health/domain.dart';
 
 import '../../night/domain/night.dart';
 import '../../night/domain/night_repository.dart';
@@ -35,13 +37,35 @@ class HealthStatus extends Equatable {
   List<Object?> get props => [link, state];
 }
 
-/// Imports the health store's nights of the last [days] wake days. A night
-/// of a day whose night was edited by the owner is left out, and so is one
-/// the store holds already as it was. Otherwise it is saved with its vitals,
-/// keeping what the day's night held beyond its measurement (a phone
-/// night's sounds, its alarm and check-in; a manual night is replaced).
-/// Nothing runs before the user connected the store; without read access
-/// (Android) nothing is read. How many nights were saved.
+/// What the import writes over the night [existing] its day holds: an
+/// edited night is never touched (the owner's edit wins), nor a phone
+/// night of other sleep (a nap, a mistaken Start), nor a wearable night
+/// the store gives unchanged; a manual night is replaced; a phone night of
+/// the same sleep is merged, as is a wearable night read again. Null when
+/// nothing is written.
+Night? importOver(Night wearable, Night? existing, DateTime now) {
+  if (existing == null) return wearable;
+  if (existing.edited) return null;
+  switch (existing.source) {
+    case NightSource.manual:
+      return wearable;
+    case NightSource.phone when !wearable.overlapsMostly(existing):
+      return null;
+    case NightSource.health || NightSource.merged
+        when existing.sameMeasurement(wearable):
+      return null;
+    case _:
+      return wearable.keeping(existing, updatedAt: now.toUtc());
+  }
+}
+
+/// Imports the health store's nights of the last [days] wake days, each
+/// with its vitals, by [importOver]. Nothing runs before the user connected
+/// the store; without read access (Android) nothing is read. How many
+/// nights were saved.
+///
+/// One import runs at a time: a call during a run gets one run after it,
+/// shared by every call made meanwhile. [finished] tells each run's end.
 class ImportHealthNights implements UseCase<int, NoParams> {
   ImportHealthNights(
     this._availability,
@@ -62,9 +86,29 @@ class ImportHealthNights implements UseCase<int, NoParams> {
   final NightRepository _nights;
   final SleepTargetsRepository _targets;
   final DateTime Function() _now;
+  final _finished = StreamController<void>.broadcast(sync: true);
+  Future<Result<int>>? _running;
+  Future<Result<int>>? _next;
+
+  /// An event at the end of each run, whatever it gave.
+  Stream<void> get finished => _finished.stream;
 
   @override
-  Future<Result<int>> call([NoParams params = const NoParams()]) async {
+  Future<Result<int>> call([NoParams params = const NoParams()]) {
+    final running = _running;
+    if (running != null) {
+      return _next ??= running.then((_) {
+        _next = null;
+        return call();
+      });
+    }
+    return _running = _run().whenComplete(() {
+      _running = null;
+      _finished.add(null);
+    });
+  }
+
+  Future<Result<int>> _run() async {
     final available = await _availability();
     if (available case Err(:final failure)) return Err(failure);
     if (available.valueOrNull != HealthAvailability.available) {
@@ -91,32 +135,35 @@ class ImportHealthNights implements UseCase<int, NoParams> {
     }
     var saved = 0;
     for (final sleepNight in sleepNights) {
-      var night = wearableNight(sleepNight, targets.valueOrNull!, now);
+      final night = wearableNight(sleepNight, targets.valueOrNull!, now);
+      // Skips reading the vitals of a night that will not be written; the
+      // write checks again.
       switch (await _nights.get(night.day)) {
-        case Ok(value: final existing):
-          if (existing.edited) continue;
-          final wearable =
-              existing.source == NightSource.health ||
-              existing.source == NightSource.merged;
-          if (wearable && existing.sameMeasurement(night)) continue;
-          if (existing.source != NightSource.manual) {
-            night = night.keeping(existing, updatedAt: now.toUtc());
-          }
-        case Err(failure: NotFoundFailure()):
-          break;
-        case Err(:final failure):
+        case Ok(value: final existing)
+            when importOver(night, existing, now) == null:
+          continue;
+        case Err(:final failure) when failure is! NotFoundFailure:
           return Err(failure);
+        default:
+          break;
       }
       final vitals = await _vitals((
         start: sleepNight.start,
         end: sleepNight.end,
       ));
-      final kept = await _nights.saveWithVitals(
-        night,
-        vitals.valueOrNull ?? const SleepVitals(),
+      final kept = await _nights.upsert(
+        night.day,
+        (existing) => importOver(night, existing, now),
+        vitals: vitals.valueOrNull ?? const SleepVitals(),
       );
-      if (kept case Err(:final failure)) return Err(failure);
-      saved++;
+      switch (kept) {
+        case Ok(value: _?):
+          saved++;
+        case Ok():
+          break;
+        case Err(:final failure):
+          return Err(failure);
+      }
     }
     if (sleepNights.lastOrNull case final last?) {
       final kept = await _state.save(
@@ -130,6 +177,14 @@ class ImportHealthNights implements UseCase<int, NoParams> {
     }
     return Ok(saved);
   }
+}
+
+/// The end of each health import, for screens that show its outcome.
+class WatchHealthImports {
+  const WatchHealthImports(this._import);
+  final ImportHealthNights _import;
+
+  Stream<void> call() => _import.finished;
 }
 
 /// Where the health import stands.
@@ -173,8 +228,8 @@ class GetHealthStatus implements UseCase<HealthStatus, NoParams> {
 }
 
 /// Asks the health store for access (once on iOS, which never says the
-/// answer), notes that the user connected it, imports what it gives and
-/// says where the import stands.
+/// answer), notes that the user connected it, imports what it gives
+/// (through the one import at a time) and says where the import stands.
 class ConnectHealth implements UseCase<HealthStatus, NoParams> {
   const ConnectHealth(this._request, this._state, this._import, this._status);
 

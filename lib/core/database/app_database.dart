@@ -64,6 +64,7 @@ class AppDatabase extends _$AppDatabase {
         // A wearable's REM, source and vitals (feature 10).
         await m.addColumn(nights, nights.remMinutes);
         await m.addColumn(nights, nights.sourceName);
+        await m.addColumn(nights, nights.phoneStart);
         await m.createTable(nightVitals);
       }
     },

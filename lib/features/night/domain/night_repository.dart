@@ -1,5 +1,5 @@
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_health/forge_health.dart' show SleepVitals;
+import 'package:forge_health/domain.dart' show SleepVitals;
 
 import 'night.dart';
 
@@ -22,9 +22,15 @@ abstract interface class NightRepository {
   /// Writes [night] over whatever its day holds.
   Future<Result<void>> save(Night night);
 
-  /// Writes [night] and its [vitals] over whatever its day holds, in one
-  /// transaction.
-  Future<Result<void>> saveWithVitals(Night night, SleepVitals vitals);
+  /// Reads the night of [day] (null without one) and writes what [change]
+  /// makes of it, with [vitals] when given, in one transaction, so nothing
+  /// written between the read and the write is lost. Writes nothing when
+  /// [change] gives null. The night written, or null.
+  Future<Result<Night?>> upsert(
+    DateTime day,
+    Night? Function(Night? existing) change, {
+    SleepVitals? vitals,
+  });
 
   /// The vitals of the night of [day]; empty when it has none.
   Future<Result<SleepVitals>> vitals(DateTime day);

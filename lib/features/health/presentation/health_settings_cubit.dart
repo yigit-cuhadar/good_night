@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
@@ -19,15 +21,25 @@ class HealthSettingsState extends Equatable {
   List<Object?> get props => [status, busy, failure];
 }
 
-/// Settings › Health: where the import stands, connecting the health store
-/// and opening its app.
+/// Settings › Health: where the import stands, read again after every
+/// import, connecting the health store and opening its app.
 class HealthSettingsCubit extends Cubit<HealthSettingsState> {
-  HealthSettingsCubit(this._status, this._connect, this._openApp)
+  HealthSettingsCubit(this._status, this._connect, this._openApp, this._imports)
     : super(const HealthSettingsState());
 
   final GetHealthStatus _status;
   final ConnectHealth _connect;
   final OpenHealthApp _openApp;
+  final WatchHealthImports _imports;
+  StreamSubscription<void>? _subscription;
+
+  /// Loads the status now and after each import.
+  Future<void> start() {
+    _subscription ??= _imports().listen((_) {
+      if (!state.busy) unawaited(load());
+    });
+    return load();
+  }
 
   Future<void> load() async {
     final result = await _status();
@@ -59,5 +71,11 @@ class HealthSettingsCubit extends Cubit<HealthSettingsState> {
     if (result case Err(:final failure)) {
       emit(HealthSettingsState(status: state.status, failure: failure));
     }
+  }
+
+  @override
+  Future<void> close() async {
+    await _subscription?.cancel();
+    return super.close();
   }
 }

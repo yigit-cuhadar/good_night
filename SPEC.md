@@ -39,8 +39,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      iPhone clips are loud enough and play with the ringer switch off.
      Left: the rest of its device check (Open › An agent can do now).
   4. Feature 10, Health import, is coded and unit-tested on
-     `feat/health-import`. Left: releasing forge_sleep's `fullScore`
-     export, then the simulator and device checks (Open › An agent can
+     `feat/health-import`. Left: forge v0.95.0 and the repin, then the
+     simulator and device checks (Open › An agent can
      do now).
   5. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
@@ -50,8 +50,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      line and Insights card are drawn and asked first.
 - **Branches**: in the app, `feat/health-import` (feature 10). The
   forge packages are pinned at v0.94.0 (`9908db7`); feature 10 needs
-  forge_sleep's `fullScore` from the forge branch
-  `feat/sleep-full-score`, not yet released.
+  v0.95.0: forge_sleep's `fullScore` export (forge PR #182) and
+  forge_health's pure-Dart `domain.dart` (forge PR #183).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -287,10 +287,10 @@ writing to the health store, older OS versions.
   window; Night setup's 14-hour line, the wheel settling back and Start
   off past it.
 - Feature 10, Health import (Feature notes › Health import), is coded on
-  `feat/health-import` with unit tests. Before its PR: the forge PR of
-  `feat/sleep-full-score` (forge_sleep exports `fullScore` and
-  `clockMinutes`), a tag, and the app and its `widgetbook/` repinned to
-  it. The first device build registers HealthKit on the App ID
+  `feat/health-import` with unit tests and reviewed. Before its PR:
+  forge PRs #182 (forge_sleep exports `fullScore` and `clockMinutes`)
+  and #183 (forge_health's `domain.dart`), tag v0.95.0, and the app
+  repinned to it. The first device build registers HealthKit on the App ID
   (`-allowProvisioningUpdates`, as Sign in with Apple was). Then on the
   simulator: Settings › Health Off, Connect and iOS's sheet, No data yet,
   and with sleep samples added in the simulator's Health app a night in
@@ -425,7 +425,7 @@ SQLite on the device, the source of truth:
   with their UTC offsets, source (phone, health, merged, manual), minutes
   asleep and awake, latency, awakenings, efficiency, minutes per stage
   (REM a wearable's only), the stage timeline, the wearable source's
-  name, score with its parts and `scoreVersion`, alarm (set
+  name and a merged night's phone start, score with its parts and `scoreVersion`, alarm (set
   time, window, rang at, snoozes), check-in mood (1-5), note, factor tags,
   sound summary (snoring minutes, coughs, talking, mean noise), the
   day's sunrise and sunset (feature 22), flags
@@ -602,8 +602,11 @@ become test fixtures.
 
 ### Night store
 
-- A night belongs to the local date of its final wake. One night per day;
-  a second sleep the same day is ignored in v1.
+- A night belongs to the local date of its final wake, or the next day
+  for a wake after 18:00 (`nightDay`), the same for the phone and a
+  wearable, so an evening nap and the night after it are a day apart. A
+  manual night keeps the wake day the user picks. One night per day; a
+  second sleep the same day is ignored in v1.
 - Editing a tracked night trims its start or end and recomputes it from
   the kept epochs. The owner's edit wins over any later import.
 - Deleting a night deletes its epochs, events, clips and vitals.
@@ -660,9 +663,10 @@ become test fixtures.
   but ended normally is reported and scored as usual; the pause is a gap
   in its stages.
 - A tracked night replaces a manual night of its day, and merges into a
-  Health night of its day (Health import). If the day already has a
-  tracked or merged night, the new one still goes through check-in and
-  report but is not kept.
+  Health night of its day when they are the same sleep (Health import).
+  If the day already has a tracked or merged night, or a Health night of
+  other sleep, the new one still goes through check-in and report but is
+  not kept, and its clips go.
 - Tonight shows last night's card as soon as today's night has ended
   (even before the wake target) until 18:00; otherwise the evening
   card. Before an hour ahead of the wake target, the evening card's last
@@ -908,7 +912,10 @@ become test fixtures.
   grant, unless the app asks for `READ_HEALTH_DATA_HISTORY`.
 - Import runs at launch and each time the app returns to the
   foreground, one run at a time, and once right after the user connects
-  (`HealthImportTrigger`); there is no background delivery in v1. It
+  (`HealthImportTrigger`); there is no background delivery in v1. Runs
+  never overlap: a call during one gets a single run after it
+  (`ImportHealthNights`), and Settings › Health reads its status again
+  after each. It
   reads the last 30 wake days (`ImportHealthNights.days`) and only after
   the user connected Health in Settings (kept in `settings` › `health`,
   as iOS never tells). Onboarding's Health step (feature 14) connects
@@ -927,15 +934,25 @@ become test fixtures.
   measured (a gap in the chart); unstaged sleep is drawn as a gap too,
   and a night with no light, deep or REM has no stage minutes. It is
   scored by the phone's formula (forge_sleep's `fullScore`), awakenings
-  counted as for the phone (at least two minutes awake).
+  counted as for the phone (at least two minutes awake). Its awake
+  minutes include the time in bed before sleep; its time awake after
+  onset does not.
 - An imported night is saved with its vitals (`night_vitals`). Over the
-  day's night: an edited night is never touched (the owner's edit wins);
-  a manual one is replaced; a phone night is merged: the wearable's
-  times, stages and score, the phone's sounds, alarm and check-in
-  (source merged); a wearable night the store still gives unchanged
-  (times, timeline, source) is left as it is, otherwise it is read again,
-  keeping its check-in. A phone night ending on a day that holds a Health
-  night merges into it the same way (Tracked night).
+  day's night (`importOver`): an edited night is never touched (the
+  owner's edit wins); a manual one is replaced; a phone night of the same
+  sleep is merged: the wearable's times, stages and score, the phone's
+  sounds, alarm and check-in (source merged); a phone night of other
+  sleep (a nap, a mistaken Start) is left alone; a wearable night the
+  store still gives unchanged (times, timeline, source) is left as it
+  is, otherwise it is read again, keeping its check-in. A phone night
+  ending on a day that holds a Health night merges into it the same way
+  (`keepOver`, Tracked night). The same sleep is an overlap of at least
+  half the shorter night. Each decision is made again inside the write's
+  transaction (`NightRepository.upsert`), as are check-in and the
+  report's seen flag, so an import and the end of a night never undo
+  each other. A merged night keeps its phone session's start, so
+  recovery at launch leaves that log alone and drops the clips of any
+  other log of the day.
 - Deleting a wearable's night is not offered yet; when it is, the import
   must not bring it back.
 - Source labels: the report's SourceNote reads "Apple Watch · via Apple

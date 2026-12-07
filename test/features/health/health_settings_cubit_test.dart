@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
@@ -12,10 +14,14 @@ class _MockConnect extends Mock implements ConnectHealth {}
 
 class _MockOpenApp extends Mock implements OpenHealthApp {}
 
+class _MockImports extends Mock implements WatchHealthImports {}
+
 void main() {
   late _MockStatus status;
   late _MockConnect connect;
   late _MockOpenApp openApp;
+  late _MockImports imports;
+  late StreamController<void> finished;
 
   const off = HealthStatus(HealthLink.off);
   const noData = HealthStatus(
@@ -28,10 +34,31 @@ void main() {
     status = _MockStatus();
     connect = _MockConnect();
     openApp = _MockOpenApp();
+    imports = _MockImports();
+    finished = StreamController<void>.broadcast();
+    when(() => imports()).thenAnswer((_) => finished.stream);
     when(() => status()).thenAnswer((_) async => const Ok(off));
   });
 
-  HealthSettingsCubit build() => HealthSettingsCubit(status, connect, openApp);
+  tearDown(() => finished.close());
+
+  HealthSettingsCubit build() =>
+      HealthSettingsCubit(status, connect, openApp, imports);
+
+  blocTest<HealthSettingsCubit, HealthSettingsState>(
+    'reads the status again after each import',
+    build: build,
+    act: (cubit) async {
+      await cubit.start();
+      when(() => status()).thenAnswer((_) async => const Ok(noData));
+      finished.add(null);
+      await Future<void>.delayed(Duration.zero);
+    },
+    expect: () => [
+      const HealthSettingsState(status: off),
+      const HealthSettingsState(status: noData),
+    ],
+  );
 
   blocTest<HealthSettingsCubit, HealthSettingsState>(
     'loads where the import stands',

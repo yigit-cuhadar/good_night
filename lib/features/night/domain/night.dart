@@ -11,6 +11,18 @@ enum NightSource { phone, health, merged, manual }
 /// [unknown] was not measured (a pause, or no data) and leaves a gap.
 enum NightStage { awake, light, deep, rem, asleep, unknown }
 
+/// The day a night waking at [localWake] belongs to, as a UTC midnight:
+/// the date of the wake, or the next one for a wake after 18:00, so an
+/// evening nap and the night after it are one day apart (forge_health's
+/// `nightWindow`). [localWake]'s own fields are read as the local clock.
+DateTime nightDay(DateTime localWake) {
+  final w = localWake;
+  final evening =
+      w.hour > 18 ||
+      w.hour == 18 && (w.minute > 0 || w.second > 0 || w.millisecond > 0);
+  return DateTime.utc(w.year, w.month, w.day + (evening ? 1 : 0));
+}
+
 /// A stretch of one [NightStage], in UTC.
 class NightSegment extends Equatable {
   const NightSegment(this.start, this.end, this.stage);
@@ -113,6 +125,7 @@ class Night extends Equatable {
     this.note,
     this.reportSeen = false,
     this.sourceName,
+    this.phoneStart,
     required this.updatedAt,
   });
 
@@ -171,6 +184,10 @@ class Night extends Equatable {
   /// What measured a health or merged night, as the health store names
   /// it ("Apple Watch"); null for the phone's and manual nights.
   final String? sourceName;
+
+  /// When the phone's session of a merged night began, so recovery knows
+  /// that night's log; null for other nights.
+  final DateTime? phoneStart;
   final DateTime updatedAt;
 
   /// Whether the night shows its score: not when the app was killed during
@@ -229,8 +246,22 @@ class Night extends Equatable {
     note: kept.mood == null ? note : kept.note,
     reportSeen: kept.reportSeen || reportSeen,
     sourceName: sourceName,
+    phoneStart: kept.source == NightSource.phone ? kept.start : kept.phoneStart,
     updatedAt: updatedAt,
   );
+
+  /// Whether this night and [other] are the same sleep: they overlap for at
+  /// least half of the shorter one. A nap or a mistaken Start on a day
+  /// whose night was measured elsewhere is not.
+  bool overlapsMostly(Night other) {
+    final from = start.isAfter(other.start) ? start : other.start;
+    final to = end.isBefore(other.end) ? end : other.end;
+    final overlap = to.difference(from);
+    final a = end.difference(start);
+    final b = other.end.difference(other.start);
+    final shorter = a < b ? a : b;
+    return overlap > Duration.zero && overlap * 2 >= shorter;
+  }
 
   /// Whether [other] holds the same measurement: its times, timeline and
   /// source.
@@ -286,6 +317,7 @@ class Night extends Equatable {
     note: note,
     reportSeen: reportSeen,
     sourceName: sourceName,
+    phoneStart: phoneStart,
     updatedAt: updatedAt,
   );
 
@@ -318,6 +350,7 @@ class Night extends Equatable {
     note,
     reportSeen,
     sourceName,
+    phoneStart,
     updatedAt,
   ];
 }

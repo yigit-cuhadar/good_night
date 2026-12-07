@@ -138,11 +138,42 @@ void main() {
       oxygenSaturation: 96,
       wristTemperatureCelsius: 35.1,
     );
-    expect((await repository.saveWithVitals(wearable, vitals)).isOk, isTrue);
+    expect(
+      (await repository.upsert(
+        day,
+        (_) => wearable,
+        vitals: vitals,
+      )).valueOrNull,
+      wearable,
+    );
     expect((await repository.get(day)).valueOrNull, wearable);
     expect((await repository.vitals(day)).valueOrNull, vitals);
 
     await repository.delete(day);
+    expect((await repository.vitals(day)).valueOrNull, const SleepVitals());
+  });
+
+  test('upsert changes what the day holds, or writes nothing', () async {
+    final day = DateTime.utc(2026, 12, 4);
+    Night? seen;
+    final none = await repository.upsert(day, (existing) {
+      seen = existing;
+      return null;
+    });
+    expect((none.valueOrNull, seen), (null, null));
+    expect((await repository.get(day)).failureOrNull, isA<NotFoundFailure>());
+
+    await repository.save(manualNight(day));
+    final checkedIn = await repository.upsert(
+      day,
+      (existing) => existing!.withCheckIn(
+        mood: 3,
+        note: null,
+        updatedAt: DateTime.utc(2026, 12, 4, 8),
+      ),
+    );
+    expect(checkedIn.valueOrNull?.mood, 3);
+    expect((await repository.get(day)).valueOrNull?.mood, 3);
     expect((await repository.vitals(day)).valueOrNull, const SleepVitals());
   });
 

@@ -281,6 +281,14 @@ class Nights extends Table with TableInfo<Nights, NightsData> {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<String> phoneStart = GeneratedColumn<String>(
+    'phone_start',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
   late final GeneratedColumn<int> reportSeen = GeneratedColumn<int>(
     'report_seen',
     aliasedName,
@@ -343,6 +351,7 @@ class Nights extends Table with TableInfo<Nights, NightsData> {
     talking,
     meanNoise,
     sourceName,
+    phoneStart,
     reportSeen,
     updatedAt,
     deleted,
@@ -494,6 +503,10 @@ class Nights extends Table with TableInfo<Nights, NightsData> {
         DriftSqlType.string,
         data['${effectivePrefix}source_name'],
       ),
+      phoneStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone_start'],
+      ),
       reportSeen: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}report_seen'],
@@ -555,6 +568,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
   final int? talking;
   final double? meanNoise;
   final String? sourceName;
+  final String? phoneStart;
   final int reportSeen;
   final String updatedAt;
   final int deleted;
@@ -593,6 +607,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     this.talking,
     this.meanNoise,
     this.sourceName,
+    this.phoneStart,
     required this.reportSeen,
     required this.updatedAt,
     required this.deleted,
@@ -672,6 +687,9 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     if (!nullToAbsent || sourceName != null) {
       map['source_name'] = Variable<String>(sourceName);
     }
+    if (!nullToAbsent || phoneStart != null) {
+      map['phone_start'] = Variable<String>(phoneStart);
+    }
     map['report_seen'] = Variable<int>(reportSeen);
     map['updated_at'] = Variable<String>(updatedAt);
     map['deleted'] = Variable<int>(deleted);
@@ -748,6 +766,9 @@ class NightsData extends DataClass implements Insertable<NightsData> {
       sourceName: sourceName == null && nullToAbsent
           ? const Value.absent()
           : Value(sourceName),
+      phoneStart: phoneStart == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phoneStart),
       reportSeen: Value(reportSeen),
       updatedAt: Value(updatedAt),
       deleted: Value(deleted),
@@ -796,6 +817,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
       talking: serializer.fromJson<int?>(json['talking']),
       meanNoise: serializer.fromJson<double?>(json['meanNoise']),
       sourceName: serializer.fromJson<String?>(json['sourceName']),
+      phoneStart: serializer.fromJson<String?>(json['phoneStart']),
       reportSeen: serializer.fromJson<int>(json['reportSeen']),
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
       deleted: serializer.fromJson<int>(json['deleted']),
@@ -839,6 +861,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
       'talking': serializer.toJson<int?>(talking),
       'meanNoise': serializer.toJson<double?>(meanNoise),
       'sourceName': serializer.toJson<String?>(sourceName),
+      'phoneStart': serializer.toJson<String?>(phoneStart),
       'reportSeen': serializer.toJson<int>(reportSeen),
       'updatedAt': serializer.toJson<String>(updatedAt),
       'deleted': serializer.toJson<int>(deleted),
@@ -880,6 +903,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     Value<int?> talking = const Value.absent(),
     Value<double?> meanNoise = const Value.absent(),
     Value<String?> sourceName = const Value.absent(),
+    Value<String?> phoneStart = const Value.absent(),
     int? reportSeen,
     String? updatedAt,
     int? deleted,
@@ -922,6 +946,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     talking: talking.present ? talking.value : this.talking,
     meanNoise: meanNoise.present ? meanNoise.value : this.meanNoise,
     sourceName: sourceName.present ? sourceName.value : this.sourceName,
+    phoneStart: phoneStart.present ? phoneStart.value : this.phoneStart,
     reportSeen: reportSeen ?? this.reportSeen,
     updatedAt: updatedAt ?? this.updatedAt,
     deleted: deleted ?? this.deleted,
@@ -998,6 +1023,9 @@ class NightsData extends DataClass implements Insertable<NightsData> {
       sourceName: data.sourceName.present
           ? data.sourceName.value
           : this.sourceName,
+      phoneStart: data.phoneStart.present
+          ? data.phoneStart.value
+          : this.phoneStart,
       reportSeen: data.reportSeen.present
           ? data.reportSeen.value
           : this.reportSeen,
@@ -1043,6 +1071,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
           ..write('talking: $talking, ')
           ..write('meanNoise: $meanNoise, ')
           ..write('sourceName: $sourceName, ')
+          ..write('phoneStart: $phoneStart, ')
           ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted')
@@ -1086,6 +1115,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     talking,
     meanNoise,
     sourceName,
+    phoneStart,
     reportSeen,
     updatedAt,
     deleted,
@@ -1128,6 +1158,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
           other.talking == this.talking &&
           other.meanNoise == this.meanNoise &&
           other.sourceName == this.sourceName &&
+          other.phoneStart == this.phoneStart &&
           other.reportSeen == this.reportSeen &&
           other.updatedAt == this.updatedAt &&
           other.deleted == this.deleted);
@@ -1168,6 +1199,7 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
   final Value<int?> talking;
   final Value<double?> meanNoise;
   final Value<String?> sourceName;
+  final Value<String?> phoneStart;
   final Value<int> reportSeen;
   final Value<String> updatedAt;
   final Value<int> deleted;
@@ -1207,6 +1239,7 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     this.talking = const Value.absent(),
     this.meanNoise = const Value.absent(),
     this.sourceName = const Value.absent(),
+    this.phoneStart = const Value.absent(),
     this.reportSeen = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deleted = const Value.absent(),
@@ -1247,6 +1280,7 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     this.talking = const Value.absent(),
     this.meanNoise = const Value.absent(),
     this.sourceName = const Value.absent(),
+    this.phoneStart = const Value.absent(),
     this.reportSeen = const Value.absent(),
     required String updatedAt,
     this.deleted = const Value.absent(),
@@ -1302,6 +1336,7 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     Expression<int>? talking,
     Expression<double>? meanNoise,
     Expression<String>? sourceName,
+    Expression<String>? phoneStart,
     Expression<int>? reportSeen,
     Expression<String>? updatedAt,
     Expression<int>? deleted,
@@ -1343,6 +1378,7 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
       if (talking != null) 'talking': talking,
       if (meanNoise != null) 'mean_noise': meanNoise,
       if (sourceName != null) 'source_name': sourceName,
+      if (phoneStart != null) 'phone_start': phoneStart,
       if (reportSeen != null) 'report_seen': reportSeen,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deleted != null) 'deleted': deleted,
@@ -1385,6 +1421,7 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     Value<int?>? talking,
     Value<double?>? meanNoise,
     Value<String?>? sourceName,
+    Value<String?>? phoneStart,
     Value<int>? reportSeen,
     Value<String>? updatedAt,
     Value<int>? deleted,
@@ -1426,6 +1463,7 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
       talking: talking ?? this.talking,
       meanNoise: meanNoise ?? this.meanNoise,
       sourceName: sourceName ?? this.sourceName,
+      phoneStart: phoneStart ?? this.phoneStart,
       reportSeen: reportSeen ?? this.reportSeen,
       updatedAt: updatedAt ?? this.updatedAt,
       deleted: deleted ?? this.deleted,
@@ -1540,6 +1578,9 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     if (sourceName.present) {
       map['source_name'] = Variable<String>(sourceName.value);
     }
+    if (phoneStart.present) {
+      map['phone_start'] = Variable<String>(phoneStart.value);
+    }
     if (reportSeen.present) {
       map['report_seen'] = Variable<int>(reportSeen.value);
     }
@@ -1592,6 +1633,7 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
           ..write('talking: $talking, ')
           ..write('meanNoise: $meanNoise, ')
           ..write('sourceName: $sourceName, ')
+          ..write('phoneStart: $phoneStart, ')
           ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted, ')

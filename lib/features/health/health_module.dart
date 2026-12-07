@@ -25,14 +25,16 @@ class HealthImportModule implements FeatureModule {
       ..registerLazySingleton<HealthAppRepository>(
         () => PlatformHealthAppRepository(sl(), ios: Platform.isIOS),
       )
-      ..registerFactory(
+      // One, so its runs never overlap.
+      ..registerLazySingleton(
         () => ImportHealthNights(sl(), sl(), sl(), sl(), sl(), sl()),
       )
+      ..registerFactory(() => WatchHealthImports(sl()))
       ..registerFactory(() => GetHealthStatus(sl(), sl(), sl()))
       ..registerFactory(() => ConnectHealth(sl(), sl(), sl(), sl()))
       ..registerFactory(() => OpenHealthApp(sl()))
       ..registerFactory(() => GetNightVitals(sl()))
-      ..registerFactory(() => HealthSettingsCubit(sl(), sl(), sl()))
+      ..registerFactory(() => HealthSettingsCubit(sl(), sl(), sl(), sl()))
       ..registerSingleton(
         HealthImportTrigger(sl())..start(),
         dispose: (trigger) => trigger.dispose(),

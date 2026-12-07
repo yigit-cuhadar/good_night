@@ -45,7 +45,8 @@ void main() {
           ..remove('talking')
           ..remove('mean_noise')
           ..remove('rem_minutes')
-          ..remove('source_name');
+          ..remove('source_name')
+          ..remove('phone_start');
     await today.close();
 
     final schema = await verifier.schemaAt(1);
@@ -84,7 +85,8 @@ void main() {
           ..remove('talking')
           ..remove('mean_noise')
           ..remove('rem_minutes')
-          ..remove('source_name');
+          ..remove('source_name')
+          ..remove('phone_start');
     await today.close();
 
     final schema = await verifier.schemaAt(2);
@@ -123,7 +125,8 @@ void main() {
           ..remove('talking')
           ..remove('mean_noise')
           ..remove('rem_minutes')
-          ..remove('source_name');
+          ..remove('source_name')
+          ..remove('phone_start');
     await today.close();
 
     final schema = await verifier.schemaAt(3);
@@ -177,34 +180,44 @@ void main() {
     await db.close();
   });
 
-  test('v5 to v6 keeps a night, without REM, source or vitals', () async {
-    final night = manualNight(DateTime.utc(2026, 12, 6));
+  test(
+    'v5 to v6 keeps a night, without REM, source, phone start or vitals',
+    () async {
+      final night = manualNight(DateTime.utc(2026, 12, 6));
 
-    // The night's v5 row: today's row without the columns v6 added.
-    final today = AppDatabase(NativeDatabase.memory());
-    await DriftNightRepository(today).save(night);
-    final row =
-        {...(await today.customSelect('SELECT * FROM nights').getSingle()).data}
-          ..remove('rem_minutes')
-          ..remove('source_name');
-    await today.close();
+      // The night's v5 row: today's row without the columns v6 added.
+      final today = AppDatabase(NativeDatabase.memory());
+      await DriftNightRepository(today).save(night);
+      final row =
+          {
+              ...(await today.customSelect('SELECT * FROM nights').getSingle())
+                  .data,
+            }
+            ..remove('rem_minutes')
+            ..remove('source_name')
+            ..remove('phone_start');
+      await today.close();
 
-    final schema = await verifier.schemaAt(5);
-    final old = v5.DatabaseAtV5(schema.newConnection());
-    await old.customInsert(
-      'INSERT INTO nights (${row.keys.join(', ')}) '
-      'VALUES (${List.filled(row.length, '?').join(', ')})',
-      variables: [for (final value in row.values) Variable(value)],
-    );
-    await old.close();
+      final schema = await verifier.schemaAt(5);
+      final old = v5.DatabaseAtV5(schema.newConnection());
+      await old.customInsert(
+        'INSERT INTO nights (${row.keys.join(', ')}) '
+        'VALUES (${List.filled(row.length, '?').join(', ')})',
+        variables: [for (final value in row.values) Variable(value)],
+      );
+      await old.close();
 
-    final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 6);
-    final nights = DriftNightRepository(db);
-    final migrated = (await nights.get(night.day)).valueOrNull!;
-    expect(migrated, night);
-    expect((migrated.remMinutes, migrated.sourceName), (null, null));
-    expect((await nights.vitals(night.day)).valueOrNull, const SleepVitals());
-    await db.close();
-  });
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 6);
+      final nights = DriftNightRepository(db);
+      final migrated = (await nights.get(night.day)).valueOrNull!;
+      expect(migrated, night);
+      expect(
+        (migrated.remMinutes, migrated.sourceName, migrated.phoneStart),
+        (null, null, null),
+      );
+      expect((await nights.vitals(night.day)).valueOrNull, const SleepVitals());
+      await db.close();
+    },
+  );
 }

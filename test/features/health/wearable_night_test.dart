@@ -15,14 +15,6 @@ void main() {
   health.SleepNight build(List<health.SleepSample> samples) =>
       health.buildNight(samples, DateTime(2026, 12, 6))!;
 
-  group('wakeDay', () {
-    test('is the local date of the wake, the next one after 18:00', () {
-      expect(wakeDay(DateTime(2026, 12, 6, 7)), day);
-      expect(wakeDay(DateTime(2026, 12, 5, 18)), DateTime.utc(2026, 12, 5));
-      expect(wakeDay(DateTime(2026, 12, 5, 18, 1)), day);
-    });
-  });
-
   group('wearableNight', () {
     test(
       'starts in bed, counts each stage and scores by the phone formula',
@@ -45,7 +37,8 @@ void main() {
             night.deepMinutes,
             night.remMinutes,
           ),
-          (5, 235, 60, 170),
+          // 30 minutes in bed before sleep and 5 awake in the night.
+          (35, 235, 60, 170),
         );
         expect(night.minutesAsleep, 465);
         expect(night.minutesAwakeAfterOnset, 5);
