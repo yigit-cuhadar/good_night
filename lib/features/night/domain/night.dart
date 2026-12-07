@@ -1,8 +1,54 @@
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_sleep/forge_sleep.dart';
+import 'package:forge_sleep/forge_sleep.dart' show SleepScore;
 import 'package:forge_sun/sun.dart';
 
+/// Where a night's measurement came from: the phone, the health store (a
+/// wearable), both (merged: the wearable's stages, the phone's sounds), or
+/// the user's hands.
 enum NightSource { phone, health, merged, manual }
+
+/// A stage of a night's timeline. The phone measures awake, light and
+/// deep; a wearable adds REM, and [asleep] where it gave no stage.
+/// [unknown] was not measured (a pause, or no data) and leaves a gap.
+enum NightStage { awake, light, deep, rem, asleep, unknown }
+
+/// The day a night waking at [localWake] belongs to, as a UTC midnight:
+/// the date of the wake, or the next one for a wake after 18:00, so an
+/// evening nap and the night after it are one day apart (forge_health's
+/// `nightWindow`). [localWake]'s own fields are read as the local clock.
+DateTime nightDay(DateTime localWake) {
+  final w = localWake;
+  final evening =
+      w.hour > 18 ||
+      w.hour == 18 && (w.minute > 0 || w.second > 0 || w.millisecond > 0);
+  return DateTime.utc(w.year, w.month, w.day + (evening ? 1 : 0));
+}
+
+/// Whether the spans [a] and [b] are the same sleep: they overlap for at
+/// least half of the shorter one.
+bool sameSleep((DateTime, DateTime) a, (DateTime, DateTime) b) {
+  final (aStart, aEnd) = a;
+  final (bStart, bEnd) = b;
+  final from = aStart.isAfter(bStart) ? aStart : bStart;
+  final to = aEnd.isBefore(bEnd) ? aEnd : bEnd;
+  final overlap = to.difference(from);
+  final aLength = aEnd.difference(aStart);
+  final bLength = bEnd.difference(bStart);
+  final shorter = aLength < bLength ? aLength : bLength;
+  return overlap > Duration.zero && overlap * 2 >= shorter;
+}
+
+/// A stretch of one [NightStage], in UTC.
+class NightSegment extends Equatable {
+  const NightSegment(this.start, this.end, this.stage);
+
+  final DateTime start;
+  final DateTime end;
+  final NightStage stage;
+
+  @override
+  List<Object?> get props => [start, end, stage];
+}
 
 /// What a score means, in four bands: poor under 60, fair from 60, good
 /// from 80, great from 90.
@@ -81,6 +127,7 @@ class Night extends Equatable {
     this.awakeMinutes,
     this.lightMinutes,
     this.deepMinutes,
+    this.remMinutes,
     this.timeline = const [],
     required this.score,
     required this.scoreVersion,
@@ -92,6 +139,8 @@ class Night extends Equatable {
     this.mood,
     this.note,
     this.reportSeen = false,
+    this.sourceName,
+    this.phoneStart,
     this.sunrise,
     this.sunset,
     required this.updatedAt,
@@ -122,7 +171,10 @@ class Night extends Equatable {
   final int? awakeMinutes;
   final int? lightMinutes;
   final int? deepMinutes;
-  final List<StageSegment> timeline;
+
+  /// A wearable's only: the phone never sees REM.
+  final int? remMinutes;
+  final List<NightSegment> timeline;
 
   /// Its [SleepScore.partial] is the night's partial flag.
   final SleepScore score;
@@ -145,6 +197,14 @@ class Night extends Equatable {
 
   /// The report was opened once, so it no longer replays the night.
   final bool reportSeen;
+
+  /// What measured a health or merged night, as the health store names
+  /// it ("Apple Watch"); null for the phone's and manual nights.
+  final String? sourceName;
+
+  /// When the phone's session of a merged night began, so recovery knows
+  /// that night's log; null for other nights.
+  final DateTime? phoneStart;
 
   /// The sunrise and sunset of [day] where the night was kept, in UTC;
   /// null in polar day or night or before any place was known.
@@ -179,6 +239,58 @@ class Night extends Equatable {
 
   Night withReportSeen() =>
       _copy(mood: mood, note: note, reportSeen: true, updatedAt: updatedAt);
+
+  /// This wearable night (source health) with what [kept], the night its
+  /// day held, adds to a measurement: the alarm, sounds, check-in and
+  /// report flag and its day's sun. Merged when [kept] heard the night, health otherwise.
+  Night keeping(Night kept, {required DateTime updatedAt}) => Night(
+    day: day,
+    start: start,
+    startOffset: startOffset,
+    end: end,
+    endOffset: endOffset,
+    source: kept.sounds == null ? NightSource.health : NightSource.merged,
+    minutesAsleep: minutesAsleep,
+    minutesAwakeAfterOnset: minutesAwakeAfterOnset,
+    latencyMinutes: latencyMinutes,
+    awakenings: awakenings,
+    efficiency: efficiency,
+    awakeMinutes: awakeMinutes,
+    lightMinutes: lightMinutes,
+    deepMinutes: deepMinutes,
+    remMinutes: remMinutes,
+    timeline: timeline,
+    score: score,
+    scoreVersion: scoreVersion,
+    alarm: kept.alarm,
+    sounds: kept.sounds,
+    mood: kept.mood ?? mood,
+    note: kept.mood == null ? note : kept.note,
+    reportSeen: kept.reportSeen || reportSeen,
+    sourceName: sourceName,
+    phoneStart: kept.source == NightSource.phone ? kept.start : kept.phoneStart,
+    sunrise: kept.sunrise ?? sunrise,
+    sunset: kept.sunset ?? sunset,
+    updatedAt: updatedAt,
+  );
+
+  /// Whether this night and [other] are the same sleep: they overlap for at
+  /// least half of the shorter one. A nap or a mistaken Start on a day
+  /// whose night was measured elsewhere is not.
+  bool overlapsMostly(Night other) =>
+      sameSleep((start, end), (other.start, other.end));
+
+  /// Whether [other] holds the same measurement: its times, timeline and
+  /// source.
+  bool sameMeasurement(Night other) =>
+      start == other.start &&
+      end == other.end &&
+      sourceName == other.sourceName &&
+      timeline.length == other.timeline.length &&
+      [
+        for (var i = 0; i < timeline.length; i++)
+          timeline[i] == other.timeline[i],
+      ].every((same) => same);
 
   Night withAlarm(WakeAlarm? alarm) => _copy(
     alarm: () => alarm,
@@ -219,6 +331,7 @@ class Night extends Equatable {
     awakeMinutes: awakeMinutes,
     lightMinutes: lightMinutes,
     deepMinutes: deepMinutes,
+    remMinutes: remMinutes,
     timeline: timeline,
     score: score,
     scoreVersion: scoreVersion,
@@ -230,6 +343,8 @@ class Night extends Equatable {
     mood: mood,
     note: note,
     reportSeen: reportSeen,
+    sourceName: sourceName,
+    phoneStart: phoneStart,
     sunrise: sun == null ? sunrise : sun().$1,
     sunset: sun == null ? sunset : sun().$2,
     updatedAt: updatedAt,
@@ -251,6 +366,7 @@ class Night extends Equatable {
     awakeMinutes,
     lightMinutes,
     deepMinutes,
+    remMinutes,
     timeline,
     score,
     scoreVersion,
@@ -262,6 +378,8 @@ class Night extends Equatable {
     mood,
     note,
     reportSeen,
+    sourceName,
+    phoneStart,
     sunrise,
     sunset,
     updatedAt,

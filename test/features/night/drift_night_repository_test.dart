@@ -2,10 +2,12 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_sun/sun.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_health/forge_health.dart' show SleepVitals;
 import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
+import 'package:good_night/features/night/domain/night_repository.dart';
 
 import '../insights/insights_fixtures.dart';
 import '../tracked_night/night_logs.dart';
@@ -39,15 +41,15 @@ void main() {
       lightMinutes: 290,
       deepMinutes: 90,
       timeline: [
-        StageSegment(
+        NightSegment(
           DateTime.utc(2026, 12, 3, 21, 30),
           DateTime.utc(2026, 12, 3, 21, 39),
-          SleepStage.awake,
+          NightStage.awake,
         ),
-        StageSegment(
+        NightSegment(
           DateTime.utc(2026, 12, 3, 21, 39),
           DateTime.utc(2026, 12, 4, 4, 15, 30, 250),
-          SleepStage.deep,
+          NightStage.deep,
         ),
       ],
       score: const SleepScore(
@@ -129,6 +131,75 @@ void main() {
       ),
       [DateTime.utc(2026, 12, 4)],
     );
+  });
+
+  test("a wearable's night keeps its REM, source and vitals until it is "
+      'deleted', () async {
+    final day = DateTime.utc(2026, 12, 4);
+    final manual = manualNight(day);
+    final wearable = Night(
+      day: day,
+      start: manual.start,
+      startOffset: manual.startOffset,
+      end: manual.end,
+      endOffset: manual.endOffset,
+      source: NightSource.health,
+      minutesAsleep: 420,
+      remMinutes: 80,
+      timeline: [
+        NightSegment(manual.start, manual.end, NightStage.rem),
+        NightSegment(manual.end, manual.end, NightStage.asleep),
+      ],
+      score: manual.score,
+      scoreVersion: manual.scoreVersion,
+      sourceName: 'Apple Watch',
+      updatedAt: manual.updatedAt,
+    );
+    const vitals = SleepVitals(
+      lowestHeartRate: 52,
+      averageHeartRate: 58,
+      hrvSdnn: 46.5,
+      respiratoryRate: 14.2,
+      oxygenSaturation: 96,
+      wristTemperatureCelsius: 35.1,
+    );
+    expect(
+      (await repository.upsert(
+        day,
+        (_, _) => wearable,
+        vitals: vitals,
+      )).valueOrNull,
+      wearable,
+    );
+    expect((await repository.get(day)).valueOrNull, wearable);
+    expect((await repository.vitals(day)).valueOrNull, vitals);
+
+    await repository.delete(day);
+    expect((await repository.vitals(day)).valueOrNull, isNull);
+  });
+
+  test('upsert changes what the day holds, or writes nothing', () async {
+    final day = DateTime.utc(2026, 12, 4);
+    Night? seen;
+    final none = await repository.upsert(day, (existing, _) {
+      seen = existing;
+      return null;
+    });
+    expect((none.valueOrNull, seen), (null, null));
+    expect((await repository.get(day)).failureOrNull, isA<NotFoundFailure>());
+
+    await repository.save(manualNight(day));
+    final checkedIn = await repository.upsert(
+      day,
+      (existing, _) => existing!.withCheckIn(
+        mood: 3,
+        note: null,
+        updatedAt: DateTime.utc(2026, 12, 4, 8),
+      ),
+    );
+    expect(checkedIn.valueOrNull?.mood, 3);
+    expect((await repository.get(day)).valueOrNull?.mood, 3);
+    expect((await repository.vitals(day)).valueOrNull, isNull);
   });
 
   test(
@@ -335,7 +406,22 @@ void main() {
     ]);
   });
 
-  test('deletion gives a tombstone\'s source and time', () async {
+  test('upsert gives a tombstone as the deletion, not as a night', () async {
+    final tracked = phoneNight();
+    await repository.save(tracked);
+    await repository.delete(tracked.day);
+    final deletion = (await repository.deletion(tracked.day)).valueOrNull;
+    (Night?, NightDeletion?)? seen;
+    final none = await repository.upsert(tracked.day, (existing, deleted) {
+      seen = (existing, deleted);
+      return null;
+    });
+    expect(none.valueOrNull, isNull);
+    expect(seen, (null, deletion));
+    expect(deletion, isNotNull);
+  });
+
+  test('deletion gives a tombstone\'s source, times and time', () async {
     final tracked = phoneNight();
     await repository.save(tracked);
     expect((await repository.deletion(tracked.day)).valueOrNull, isNull);
@@ -346,6 +432,7 @@ void main() {
 
     final deletion = (await repository.deletion(tracked.day)).valueOrNull!;
     expect(deletion.source, NightSource.phone);
+    expect((deletion.start, deletion.end), (tracked.start, tracked.end));
     expect(deletion.at.isBefore(before), isFalse);
     expect(
       (await repository.deletion(DateTime.utc(2026, 12, 1))).valueOrNull,

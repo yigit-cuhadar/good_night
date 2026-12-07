@@ -196,7 +196,7 @@ class SettleClips implements UseCase<void, NoParams> {
 }
 
 /// At launch, once recovery has kept what it could: deletes the sound
-/// events of the days without a phone night (a night deleted while its
+/// events of the days without a phone or merged night (a night deleted while its
 /// sounds could not be), then backs up, which removes their backup.
 /// Their files go with the night's log. It waits for a night being kept,
 /// whose sounds are written before the night ([NightSoundsLock]).

@@ -68,6 +68,7 @@ void main() {
     registerFallbackValue(const AlarmPlan(wake: 0));
     registerFallbackValue((day: DateTime.utc(2026), log: nightLog()));
     registerFallbackValue(nightLog());
+    registerFallbackValue((Night? night, NightDeletion? _) => night);
   });
 
   setUp(() {
@@ -89,6 +90,21 @@ void main() {
     when(() => targets.get())
         .thenAnswer((_) async => const Ok(defaultSleepTargets));
     when(() => nights.save(any())).thenAnswer((_) async => const Ok(null));
+    when(() => nights.deletion(any())).thenAnswer((_) async => const Ok(null));
+    // The change over what the day holds, written through save.
+    when(() => nights.upsert(any(), any())).thenAnswer((call) async {
+      final [
+        day as DateTime,
+        change as Night? Function(Night?, NightDeletion?),
+      ] = call.positionalArguments;
+      final existing = (await nights.get(day)).valueOrNull;
+      final night = change(
+        existing,
+        existing == null ? (await nights.deletion(day)).valueOrNull : null,
+      );
+      if (night == null) return const Ok(null);
+      return (await nights.save(night)).map((_) => night);
+    });
     when(() => capture.session()).thenAnswer((_) async => const Ok(running));
     when(() => capture.stop()).thenAnswer((_) async => const Ok(null));
   });
@@ -402,30 +418,98 @@ void main() {
       verifyNever(() => capture.deleteLog(any()));
     });
 
-    for (final source in [NightSource.health, NightSource.merged]) {
-      test('keeps a ${source.name} night already on the day', () async {
+    Night wearableOn(NightSource source) {
+      final manual = manualNight(day);
+      return Night(
+        day: day,
+        start: manual.start,
+        startOffset: manual.startOffset,
+        end: manual.end,
+        endOffset: manual.endOffset,
+        source: source,
+        minutesAsleep: manual.minutesAsleep,
+        remMinutes: 60,
+        score: manual.score,
+        scoreVersion: manual.scoreVersion,
+        mood: 4,
+        sourceName: 'Apple Watch',
+        updatedAt: manual.updatedAt,
+      );
+    }
+
+    test(
+      "keeps a wearable's nap of the same day, deleting the phone's log",
+      () async {
         when(() => capture.readLog(path))
             .thenAnswer((_) async => Ok(nightLog()));
-        final manual = manualNight(day);
+        final nap = wearableOn(NightSource.health);
         dayHolds(
           Night(
             day: day,
-            start: manual.start,
-            startOffset: manual.startOffset,
-            end: manual.end,
-            endOffset: manual.endOffset,
-            source: source,
-            minutesAsleep: manual.minutesAsleep,
-            score: manual.score,
-            scoreVersion: manual.scoreVersion,
-            updatedAt: manual.updatedAt,
+            start: day.add(const Duration(hours: 13)),
+            startOffset: Duration.zero,
+            end: day.add(const Duration(hours: 14)),
+            endOffset: Duration.zero,
+            source: NightSource.health,
+            minutesAsleep: 60,
+            score: nap.score,
+            scoreVersion: nap.scoreVersion,
+            updatedAt: nap.updatedAt,
           ),
         );
         expect((await endNight()()).valueOrNull!.saved, isFalse);
         verifyNever(() => nights.save(any()));
+        verifyNever(() => sounds(any()));
         verify(() => capture.deleteLog(path)).called(1);
-      });
-    }
+      },
+    );
+
+    test('keeps nothing over a night deleted while it was kept', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      // Deleted after the check: only the write sees the tombstone.
+      when(() => nights.deletion(any())).thenAnswer(
+        (_) async => Ok((
+          source: NightSource.health,
+          at: DateTime.utc(2026, 12, 6, 9),
+          start: DateTime.utc(2026, 12, 5, 23),
+          end: DateTime.utc(2026, 12, 6, 7),
+        )),
+      );
+      expect((await endNight()()).valueOrNull!.saved, isFalse);
+      verifyNever(() => nights.save(any()));
+      verify(() => capture.deleteLog(path)).called(1);
+    });
+
+    test("keeps a merged night already on the day", () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(wearableOn(NightSource.merged));
+      expect((await endNight()()).valueOrNull!.saved, isFalse);
+      verifyNever(() => nights.save(any()));
+      verify(() => capture.deleteLog(path)).called(1);
+    });
+
+    test(
+      "merges into a wearable's night: its stages, the phone's sounds",
+      () async {
+        final log = nightLog(events: [soundLine('snoring', clip: 'a.m4a')]);
+        when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
+        final wearable = wearableOn(NightSource.health);
+        dayHolds(wearable);
+        final ended = (await endNight()()).valueOrNull!;
+        expect(ended.saved, isTrue);
+        final night = ended.night;
+        expect(night.source, NightSource.merged);
+        expect((night.start, night.end), (wearable.start, wearable.end));
+        expect(night.remMinutes, 60);
+        expect(night.sourceName, 'Apple Watch');
+        expect(night.sounds?.snoringMinutes, greaterThan(0));
+        expect(night.mood, 4);
+        verify(() => nights.save(night)).called(1);
+        verify(() => sounds(any())).called(1);
+        verifyNever(() => capture.deleteLog(any()));
+      },
+    );
 
     test('a pause is not an interruption', () async {
       when(() => capture.readLog(path))
@@ -664,6 +748,49 @@ void main() {
       expect((await run()).isOk, isTrue);
     });
 
+    test('skips a log kept on its wake date before evening wakes moved to '
+        'the next day', () async {
+      when(() => capture.logs()).thenAnswer(
+        (_) async => Ok([
+          file(path, NightLogEnd.stopped, DateTime.utc(2026, 12, 5, 23)),
+        ]),
+      );
+      // Waking at 19:00 on the 6th: filed on the 7th now, on the 6th then.
+      final late = phoneNight(epochs: 2400);
+      when(() => capture.readLog(path))
+          .thenAnswer((_) async => Ok(nightLog(epochs: 2400)));
+      dayHolds(null);
+      when(() => nights.get(day)).thenAnswer((_) async => Ok(late));
+      expect(await record(), isEmpty);
+      verifyNever(() => nights.save(any()));
+      verifyNever(() => capture.deleteLog(any()));
+    });
+
+    test("skips a log kept on its Stop's day when its last sleep is before "
+        '18:00', () async {
+      when(() => capture.logs()).thenAnswer(
+        (_) async => Ok([
+          file(path, NightLogEnd.stopped, DateTime.utc(2026, 12, 5, 23)),
+        ]),
+      );
+      // Awake from 17:20, Stop at 19:00 on the 6th: filed on the 6th now,
+      // on the 7th by the Stop.
+      final log = nightLog(epochs: 2400, restlessFrom: 2200);
+      final now = trackedNight(
+        log,
+        analyseNight(log, defaultSleepTargets),
+        DateTime.utc(2026, 12, 7),
+      );
+      expect(now.day, day);
+      final next = DateTime.utc(2026, 12, 7);
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
+      dayHolds(null);
+      when(() => nights.get(next)).thenAnswer((_) async => Ok(now));
+      expect(await record(), isEmpty);
+      verifyNever(() => nights.save(any()));
+      verifyNever(() => capture.deleteLog(any()));
+    });
+
     test('skips a log whose night is kept already', () async {
       when(() => capture.logs()).thenAnswer(
         (_) async => Ok([
@@ -678,6 +805,50 @@ void main() {
       // Its clips are the kept night's.
       verifyNever(() => capture.deleteLog(any()));
     });
+
+    for (final (phoneStart, own) in [
+      (DateTime.utc(2026, 12, 5, 23), true),
+      (DateTime.utc(2026, 12, 6, 1), false),
+    ]) {
+      test(
+        own
+            ? 'leaves the log a merged night was made from'
+            : 'deletes another log on a merged day',
+        () async {
+          final log = nightLog(events: [soundLine('snoring', clip: 'a.m4a')]);
+          when(() => capture.logs()).thenAnswer(
+            (_) async => Ok([
+              file(path, NightLogEnd.stopped, DateTime.utc(2026, 12, 5, 23)),
+            ]),
+          );
+          when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
+          final manual = manualNight(day);
+          dayHolds(
+            Night(
+              day: day,
+              start: manual.start.subtract(const Duration(hours: 1)),
+              startOffset: manual.startOffset,
+              end: manual.end,
+              endOffset: manual.endOffset,
+              source: NightSource.merged,
+              minutesAsleep: manual.minutesAsleep,
+              score: manual.score,
+              scoreVersion: manual.scoreVersion,
+              phoneStart: phoneStart,
+              updatedAt: manual.updatedAt,
+            ),
+          );
+          expect(await record(), isEmpty);
+          verifyNever(() => sounds(any()));
+          verifyNever(() => nights.save(any()));
+          if (own) {
+            verifyNever(() => capture.deleteLog(any()));
+          } else {
+            verify(() => capture.deleteLog(path)).called(1);
+          }
+        },
+      );
+    }
 
     test('deletes a log whose day holds another night', () async {
       final log = nightLog(events: [soundLine('snoring', clip: 'a.m4a')]);
@@ -695,7 +866,7 @@ void main() {
           startOffset: manual.startOffset,
           end: manual.end,
           endOffset: manual.endOffset,
-          source: NightSource.health,
+          source: NightSource.phone,
           minutesAsleep: manual.minutesAsleep,
           score: manual.score,
           scoreVersion: manual.scoreVersion,
@@ -764,8 +935,14 @@ void main() {
     group('on a day whose tracked night was deleted', () {
       // The log's night ends at 07:00.
       void deletedAt(DateTime at, {NightSource source = NightSource.phone}) =>
-          when(() => nights.deletion(day))
-              .thenAnswer((_) async => Ok((source: source, at: at)));
+          when(() => nights.deletion(day)).thenAnswer(
+            (_) async => Ok((
+              source: source,
+              at: at,
+              start: DateTime.utc(2026, 12, 5, 23),
+              end: DateTime.utc(2026, 12, 6, 7),
+            )),
+          );
 
       setUp(() {
         when(() => capture.logs()).thenAnswer(

@@ -26,6 +26,7 @@ class GnColors extends ThemeExtension<GnColors> {
     required this.stageAwake,
     required this.stageLight,
     required this.stageDeep,
+    required this.stageRem,
     required this.sleepGround,
   });
 
@@ -51,6 +52,8 @@ class GnColors extends ThemeExtension<GnColors> {
     stageAwake: Color(0xFFF4B56A),
     stageLight: Color(0xFF8E7CF0),
     stageDeep: Color(0xFF4B3BB0),
+    // Drawn in the Insights canvas (I7, W3); not in the studio yet.
+    stageRem: Color(0xFF7DB3F2),
     sleepGround: Color(0xFF05040C),
   );
 
@@ -91,6 +94,9 @@ class GnColors extends ThemeExtension<GnColors> {
   final Color stageAwake;
   final Color stageLight;
   final Color stageDeep;
+
+  /// A wearable's REM; the phone never measures it.
+  final Color stageRem;
 
   /// Sleep mode's near-black page.
   final Color sleepGround;
