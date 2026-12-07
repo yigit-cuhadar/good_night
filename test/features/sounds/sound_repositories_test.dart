@@ -8,6 +8,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:good_night/core/database/app_database.dart';
+import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/sounds/data/audio_clip_player.dart';
 import 'package:good_night/features/sounds/data/drift_sound_event_repository.dart';
 import 'package:good_night/features/sounds/data/drift_sound_settings_repository.dart';
@@ -17,6 +18,8 @@ import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:just_waveform/just_waveform.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../night/night_fixtures.dart';
+import '../tracked_night/night_logs.dart';
 import 'sound_fixtures.dart';
 
 class _MockBackUp extends Mock implements BackUpClips {}
@@ -57,6 +60,7 @@ void main() {
         minute: 90,
         kind: SoundKind.cough,
         confidence: .7,
+        clip: null,
       );
       final early = sound('e001', minute: 30, clip: null);
       await events.replaceNight(soundDay, [late, early]);
@@ -179,16 +183,169 @@ void main() {
       expect((await events.deleteNight(soundDay)).isOk, isTrue);
 
       expect(a.existsSync() || b.existsSync(), isFalse);
-      final left = await night();
-      expect(left.map((e) => e.id), ['e000', 'e001', 'e003']);
-      expect(
-        left.every((e) => e.clip == null && e.clipDeleted && e.backedUp),
-        isTrue,
-      );
+      expect(await night(), isEmpty);
+      final due = (await events.backupsDue()).valueOrNull!;
+      final left = due.where((e) => e.day == soundDay);
+      expect(left.map((e) => (e.id, e.backedUp)), [
+        ('e000', true),
+        ('e001', false),
+        ('e003', true),
+      ]);
+      expect(left.every((e) => e.clip == null && e.clipDeleted), isTrue);
       // The other night's clip is still due for upload.
-      expect((await events.backupsDue()).valueOrNull, [...left, kept]);
+      expect(due.last, kept);
       expect(await events.watchNight(otherDay).first, [kept]);
       expect(other.existsSync(), isTrue);
+
+      // Once its backup is removed, a deleted night's event is gone.
+      await events.setBackedUp(left.first, false);
+      expect((await events.backupsDue()).valueOrNull, hasLength(3));
+      final rows = await db.select(db.soundEvents).get();
+      expect(rows.map((r) => r.id), ['e001', 'e003', 'e000']);
+    });
+
+    test('deletedNightsDue gives every deleted night\'s event, backed up '
+        'or not, and only those', () async {
+      await events.replaceNight(soundDay, [
+        sound('e000', clip: 'a.m4a', backedUp: true),
+        sound('e001', clip: 'b.m4a'),
+        sound('e002', clip: null, clipDeleted: true, backedUp: true),
+      ]);
+      final otherDay = soundDay.add(const Duration(days: 1));
+      await events.replaceNight(otherDay, [
+        sound('e000', day: otherDay, clip: 'c.m4a'),
+      ]);
+      await events.deleteNight(soundDay);
+
+      final due = (await events.deletedNightsDue()).valueOrNull!;
+      expect(due.map((e) => (e.day, e.id, e.backedUp)), [
+        (soundDay, 'e000', true),
+        (soundDay, 'e001', false),
+        (soundDay, 'e002', true),
+      ]);
+      expect(due.every((e) => e.clip == null && e.clipDeleted), isTrue);
+
+      for (final e in due) {
+        await events.setBackedUp(e, false);
+      }
+      expect((await events.deletedNightsDue()).valueOrNull, isEmpty);
+    });
+
+    test('an upload that ends after its night was deleted leaves its '
+        'removal due', () async {
+      final clip = sound('e000', clip: 'a.m4a');
+      await events.replaceNight(soundDay, [clip]);
+      await events.deleteNight(soundDay);
+
+      await events.setBackedUp(clip, true);
+
+      final due = (await events.backupsDue()).valueOrNull!.single;
+      expect(
+        (due.id, due.clip, due.clipDeleted, due.backedUp),
+        ('e000', null, true, true),
+      );
+      expect((await events.deletedNightsDue()).valueOrNull, [due]);
+    });
+
+    group('a new night on the day of a deleted one', () {
+      setUp(() async {
+        await events.replaceNight(soundDay, [
+          sound('e000', clip: 'a.m4a', backedUp: true),
+          sound('e001', clip: null),
+          sound('e002', clip: 'a.m4a', backedUp: true),
+        ]);
+        await events.deleteNight(soundDay);
+      });
+
+      test('keeps the deleted clips\' backups to remove, and numbers its '
+          'events after them', () async {
+        File('${folder.path}/n.m4a').writeAsStringSync('aac');
+        final written = (await events.replaceNight(soundDay, [
+          sound('e000', clip: 'n.m4a'),
+          sound('e001', minute: 90, clip: null),
+        ])).valueOrNull!;
+
+        expect(written.map((e) => e.id), ['e003', 'e004']);
+        expect(written.first.clip, 'n.m4a');
+        expect(await night(), written);
+        final due = (await events.backupsDue()).valueOrNull!;
+        expect(due.map((e) => (e.id, e.clipDeleted)), [
+          ('e000', true),
+          ('e002', true),
+          ('e003', false),
+        ]);
+
+        // Removing the old backups leaves the new night alone.
+        for (final old in due.take(2)) {
+          await events.setBackedUp(old, false);
+        }
+        expect(await night(), written);
+        expect((await events.backupsDue()).valueOrNull, [written.first]);
+      });
+
+      test('a night written again keeps the backups to remove of the night '
+          'it replaces, and leaves the files', () async {
+        final a = File('${folder.path}/a.m4a')..writeAsStringSync('aac');
+        final first = (await events.replaceNight(soundDay, [
+          sound('e000', clip: 'a.m4a', backedUp: true),
+        ])).valueOrNull!;
+        final again = (await events.replaceNight(soundDay, [
+          sound('e000', clip: 'a.m4a'),
+        ])).valueOrNull!;
+
+        expect(first.single.id, 'e003');
+        expect(again.single.id, 'e004');
+        expect(await night(), again);
+        expect(a.existsSync(), isTrue);
+        final due = (await events.backupsDue()).valueOrNull!;
+        expect(due.map((e) => (e.id, e.clipDeleted)), [
+          ('e000', true),
+          ('e002', true),
+          ('e003', true),
+          ('e004', false),
+        ]);
+      });
+    });
+
+    test('settleDeletedNights deletes the sounds of every day without a '
+        'phone night, leaving their files to the log', () async {
+      final nights = DriftNightRepository(db);
+      final phone = phoneNight();
+      final day = phone.day;
+      final manualDay = day.add(const Duration(days: 1));
+      final deletedDay = day.add(const Duration(days: 2));
+      final bareDay = day.add(const Duration(days: 3));
+      await nights.save(phone);
+      await nights.save(manualNight(manualDay));
+      await nights.save(manualNight(deletedDay));
+      await nights.delete(deletedDay);
+      for (final d in [day, manualDay, deletedDay, bareDay]) {
+        await events.replaceNight(d, [
+          sound('e000', day: d, clip: 'a.m4a'),
+          sound('e001', day: d, clip: null),
+        ]);
+      }
+      final file = File('${folder.path}/a.m4a')..writeAsStringSync('aac');
+
+      expect((await events.settleDeletedNights()).isOk, isTrue);
+
+      expect(await night(), hasLength(2));
+      for (final d in [manualDay, deletedDay, bareDay]) {
+        expect(await events.watchNight(d).first, isEmpty);
+      }
+      final due = (await events.backupsDue()).valueOrNull!;
+      expect(due.where((e) => e.day == day).single.clipDeleted, isFalse);
+      expect(
+        due
+            .where((e) => e.day != day)
+            .map((e) => (e.id, e.clip, e.clipDeleted, e.backedUp)),
+        List.filled(3, ('e000', null, true, false)),
+      );
+      expect(file.existsSync(), isTrue);
+
+      // Settled already, they stay as they are.
+      expect((await events.settleDeletedNights()).isOk, isTrue);
+      expect((await events.backupsDue()).valueOrNull, due);
     });
 
     group('quiet noise', () {
@@ -382,10 +539,11 @@ void main() {
         expect((await events.deleteNight(soundDay)).isOk, isTrue);
 
         expect(files[0].existsSync() || files[1].existsSync(), isFalse);
-        final left = (await night()).single;
+        expect(await night(), isEmpty);
+        final left = (await events.backupsDue()).valueOrNull!.single;
         expect(left.id, 'e001');
         expect(left.clip, isNull);
-        expect((await events.backupsDue()).valueOrNull, [left]);
+        expect(await db.select(db.soundEvents).get(), hasLength(1));
       });
     });
 
@@ -449,7 +607,9 @@ void main() {
     });
 
     test('with nobody signed in there is no backup', () async {
+      expect(backup().signedIn, isTrue);
       uid = null;
+      expect(backup().signedIn, isFalse);
       expect((await backup().enabled()).valueOrNull, isFalse);
       expect(
         (await backup().upload(sound('e000'), '/clip.m4a')).failureOrNull,

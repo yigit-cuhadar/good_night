@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:good_night/features/capture/domain/capture_usecases.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
+import 'package:good_night/features/sounds/domain/night_sounds_lock.dart';
 import 'package:good_night/features/sounds/domain/sound_event.dart';
 import 'package:good_night/features/sounds/domain/sound_repositories.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
@@ -22,6 +24,8 @@ class _MockPlayer extends Mock implements ClipPlayerRepository {}
 class _MockBackUp extends Mock implements BackUpClips {}
 
 class _MockDeleteNight extends Mock implements DeleteNight {}
+
+class _MockPurgeLogs extends Mock implements PurgeDeletedNightLogs {}
 
 void main() {
   late _MockEvents events;
@@ -119,27 +123,18 @@ void main() {
     expect(ids.skip(999), ['e999', 'e1000']);
   });
 
-  test('DropNightClips deletes every clip file of the log', () async {
-    when(() => events.deleteClipFiles(any()))
-        .thenAnswer((_) async => const Ok(null));
-    final log = nightLog(
-      events: [
-        soundLine('snoring', clip: 'a.m4a'),
-        soundLine('noise', at: 4000),
-        soundLine('cough', at: 5000, clip: 'b.m4a'),
-      ],
-    );
-    expect((await DropNightClips(events)(log)).isOk, isTrue);
-    verify(() => events.deleteClipFiles(['a.m4a', 'b.m4a'])).called(1);
-  });
-
   group('DeleteNightAndSounds', () {
     late _MockDeleteNight deleteNight;
     late _MockBackUp backUp;
+    late _MockPurgeLogs purgeLogs;
+    late NightSoundsLock lock;
 
     setUp(() {
+      lock = NightSoundsLock();
       deleteNight = _MockDeleteNight();
       backUp = _MockBackUp();
+      purgeLogs = _MockPurgeLogs();
+      when(() => purgeLogs()).thenAnswer((_) async => const Ok([]));
       when(() => deleteNight(any())).thenAnswer((_) async => const Ok(null));
       when(() => events.deleteNight(any()))
           .thenAnswer((_) async => const Ok(null));
@@ -147,16 +142,20 @@ void main() {
     });
 
     DeleteNightAndSounds delete() =>
-        DeleteNightAndSounds(deleteNight, events, backUp);
+        DeleteNightAndSounds(deleteNight, events, backUp, purgeLogs, lock);
 
-    test('deletes the night, then its sounds, then backs up', () async {
-      expect((await delete()(soundDay)).isOk, isTrue);
-      verifyInOrder([
-        () => deleteNight(soundDay),
-        () => events.deleteNight(soundDay),
-        () => backUp(),
-      ]);
-    });
+    test(
+      'deletes the night, then its sounds, backs up, then its log',
+      () async {
+        expect((await delete()(soundDay)).isOk, isTrue);
+        verifyInOrder([
+          () => deleteNight(soundDay),
+          () => events.deleteNight(soundDay),
+          () => backUp(),
+          () => purgeLogs(),
+        ]);
+      },
+    );
 
     test('a night that stays keeps its sounds', () async {
       when(() => deleteNight(any()))
@@ -164,6 +163,7 @@ void main() {
       expect((await delete()(soundDay)).failureOrNull, failure);
       verifyNever(() => events.deleteNight(any()));
       verifyNever(() => backUp());
+      verifyNever(() => purgeLogs());
     });
 
     test('sounds that fail to go do not fail the deleted night', () async {
@@ -171,6 +171,25 @@ void main() {
           .thenAnswer((_) async => const Err(failure));
       expect((await delete()(soundDay)).isOk, isTrue);
       verifyNever(() => backUp());
+      verify(() => purgeLogs()).called(1);
+    });
+
+    test('a log that fails to go does not fail the deleted night', () async {
+      when(() => purgeLogs()).thenAnswer((_) async => const Err(failure));
+      expect((await delete()(soundDay)).isOk, isTrue);
+    });
+
+    test('its sounds wait for a night being kept', () async {
+      final saved = Completer<void>();
+      final keeping = lock.hold(() => saved.future);
+      final deleting = delete()(soundDay);
+      await pumpEventQueue();
+      verify(() => deleteNight(soundDay)).called(1);
+      verifyNever(() => events.deleteNight(any()));
+      saved.complete();
+      await keeping;
+      expect((await deleting).isOk, isTrue);
+      verify(() => events.deleteNight(soundDay)).called(1);
     });
   });
 
@@ -188,8 +207,9 @@ void main() {
       settings = _MockSettings();
       backUp = _MockBackUp();
       when(() => backUp()).thenAnswer((_) async => const Ok(null));
-      when(() => events.replaceNight(any(), any()))
-          .thenAnswer((_) async => const Ok(null));
+      when(() => events.replaceNight(any(), any())).thenAnswer(
+        (call) async => Ok(call.positionalArguments[1] as List<SoundEvent>),
+      );
       when(() => events.deleteClipFiles(any()))
           .thenAnswer((_) async => const Ok(null));
       when(() => events.dropDeletedClips(any()))
@@ -235,6 +255,21 @@ void main() {
           () => events.dropDeletedClips([kept[1]]),
           () => backUp(),
         ]);
+      });
+
+      test('drops the clip by the id the store wrote', () async {
+        // The day holds a deleted night's backups to remove, e000 to e004.
+        when(() => events.replaceNight(any(), any())).thenAnswer(
+          (call) async => Ok([
+            for (final e in call.positionalArguments[1] as List<SoundEvent>)
+              e.copyWith(id: 'e00${int.parse(e.id.substring(1)) + 5}'),
+          ]),
+        );
+        await keep()((day: soundDay, log: quietLog));
+        final dropped =
+            verify(() => events.dropDeletedClips(captureAny())).captured.single
+                as List<SoundEvent>;
+        expect(dropped.map((e) => e.id), ['e006']);
       });
 
       test('a clip that could not be dropped does not fail the night, '
@@ -301,6 +336,7 @@ void main() {
     );
 
     setUp(() {
+      when(() => backup.signedIn).thenReturn(true);
       when(() => backup.enabled()).thenAnswer((_) async => const Ok(true));
       when(() => events.backupsDue())
           .thenAnswer((_) async => Ok([kept, deleted]));
@@ -321,10 +357,29 @@ void main() {
       ]);
     });
 
-    test('does nothing while backup is off', () async {
+    test('while backup is off, still removes the deleted nights\' '
+        'backup, backed up or not, then forgets them', () async {
+      final night = sound('e002', clip: null, clipDeleted: true);
+      when(() => backup.enabled()).thenAnswer((_) async => const Ok(false));
+      when(() => events.deletedNightsDue())
+          .thenAnswer((_) async => Ok([night]));
+      expect((await BackUpClips(events, backup)()).isOk, isTrue);
+      verifyInOrder([
+        () => backup.remove(night),
+        () => events.setBackedUp(night, false),
+      ]);
+      verifyNever(() => events.backupsDue());
+      verifyNever(() => backup.upload(any(), any()));
+    });
+
+    test('with nobody signed in, the deleted nights wait', () async {
+      when(() => backup.signedIn).thenReturn(false);
       when(() => backup.enabled()).thenAnswer((_) async => const Ok(false));
       expect((await BackUpClips(events, backup)()).isOk, isTrue);
+      verifyNever(() => events.deletedNightsDue());
       verifyNever(() => events.backupsDue());
+      verifyNever(() => events.setBackedUp(any(), any()));
+      verifyNever(() => backup.remove(any()));
     });
 
     test('tries every clip and fails with the first failure', () async {
@@ -346,6 +401,74 @@ void main() {
       await Future.wait([first, second, third]);
       verify(() => events.backupsDue()).called(2);
     });
+  });
+
+  group('SettleDeletedNightSounds', () {
+    late _MockBackUp backUp;
+
+    setUp(() {
+      backUp = _MockBackUp();
+      when(() => backUp()).thenAnswer((_) async => const Ok(null));
+    });
+
+    test('settles the deleted nights\' sounds, then backs up', () async {
+      when(() => events.settleDeletedNights())
+          .thenAnswer((_) async => const Ok(null));
+      expect(
+        (await SettleDeletedNightSounds(
+          events,
+          backUp,
+          NightSoundsLock(),
+        )()).isOk,
+        isTrue,
+      );
+      verifyInOrder([() => events.settleDeletedNights(), () => backUp()]);
+    });
+
+    test('waits for a night being kept', () async {
+      when(() => events.settleDeletedNights())
+          .thenAnswer((_) async => const Ok(null));
+      final lock = NightSoundsLock();
+      final saved = Completer<void>();
+      final keeping = lock.hold(() => saved.future);
+      final settling = SettleDeletedNightSounds(events, backUp, lock)();
+      await pumpEventQueue();
+      verifyNever(() => events.settleDeletedNights());
+      saved.complete();
+      await keeping;
+      expect((await settling).isOk, isTrue);
+      verify(() => events.settleDeletedNights()).called(1);
+    });
+
+    test('backs nothing up when they cannot be settled', () async {
+      when(() => events.settleDeletedNights())
+          .thenAnswer((_) async => const Err(failure));
+      expect(
+        (await SettleDeletedNightSounds(
+          events,
+          backUp,
+          NightSoundsLock(),
+        )()).failureOrNull,
+        failure,
+      );
+      verifyNever(() => backUp());
+    });
+  });
+
+  test('NightSoundsLock runs its holders in turn, past a failure', () async {
+    final lock = NightSoundsLock();
+    final order = <String>[];
+    final first = Completer<void>();
+    final failing = lock.hold(() async {
+      await first.future;
+      order.add('first');
+      throw StateError('x');
+    });
+    final second = lock.hold(() async => order.add('second'));
+    first.complete();
+    await expectLater(failing, throwsStateError);
+    await second;
+    expect(order, ['first', 'second']);
   });
 
   group('SettleClips', () {

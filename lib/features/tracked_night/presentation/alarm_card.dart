@@ -19,13 +19,16 @@ int smartFrom(int wake, Duration window) =>
 /// Night setup's alarm (Studio › Night setup): "Wake up by" and the time,
 /// which opens a wheel sheet; the switch that turns it off for tonight
 /// and keeps the time; the window chips and the window's line, or why the
-/// time cannot ring when it is [tooLate]. The wheel settles where
+/// time cannot ring when it is [tooLate]; with [notificationsOff], a quiet
+/// line with Turn on at its bottom (Studio › A9 A). The wheel settles where
 /// [settleWake] says.
 class AlarmCard extends StatelessWidget {
   const AlarmCard({
     super.key,
     required this.alarm,
     required this.tooLate,
+    required this.notificationsOff,
+    required this.onTurnOnNotifications,
     required this.onOn,
     required this.onWake,
     required this.settleWake,
@@ -34,6 +37,10 @@ class AlarmCard extends StatelessWidget {
 
   final AlarmPlan alarm;
   final bool tooLate;
+  final bool notificationsOff;
+
+  /// Null while the night is starting.
+  final VoidCallback? onTurnOnNotifications;
   final ValueChanged<bool> onOn;
 
   /// Minutes after midnight.
@@ -144,12 +151,52 @@ class AlarmCard extends StatelessWidget {
                 'and $wake, at your lightest moment.',
                 style: GnType.bodySm.copyWith(color: c.ink),
               ),
+            if (notificationsOff) _notificationsOff(context),
           ] else
             Text(
               'No alarm tonight. End the night yourself in the morning.',
               style: GnType.bodySm.copyWith(color: c.inkMuted),
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _notificationsOff(BuildContext context) {
+    final c = context.gn;
+    final style = GnType.bodySm.copyWith(color: c.inkMuted);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.line)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: GnIcon(GnIcons.bell, size: 18, color: c.inkSubtle),
+            ),
+            Expanded(
+              child: Text(
+                'Notifications are off: Snooze and Stop only in the app.',
+                style: style,
+              ),
+            ),
+            GnTappable(
+              onTap: onTurnOnNotifications,
+              child: Text(
+                'Turn on',
+                style: style.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: c.accent,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

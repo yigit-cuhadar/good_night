@@ -57,6 +57,9 @@ class FirebaseClipBackupRepository implements ClipBackupRepository {
   final String? Function() _uid;
 
   @override
+  bool get signedIn => _uid() != null;
+
+  @override
   Future<Result<bool>> enabled() => guard(() async {
     final uid = _uid();
     if (uid == null) return false;

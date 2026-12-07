@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../design/design.dart';
 import '../widgets/gn_time_format.dart';
 import '../widgets/stage_chart.dart';
+import 'scene_moon.dart';
+import 'sky_bodies.dart';
 
 /// A report's first opening: the night plays again on the starry sky over
-/// [child], the report. The moon draws an arc while a big clock runs from
+/// [child], the report. The night's [moon] draws an arc while a big clock runs from
 /// [bed] to [wake]; under the ground line the stage bands draw in step; at
 /// sunrise the score ring fills, then the ring and the bands glide to the
 /// report's own ([ringKey], [chartKey]) and the sky fades away. 8.82 s in
@@ -18,6 +20,7 @@ class ReplaySky extends StatefulWidget {
     required this.title,
     required this.bed,
     required this.wake,
+    required this.moon,
     required this.segments,
     required this.score,
     required this.ringKey,
@@ -32,6 +35,9 @@ class ReplaySky extends StatefulWidget {
   /// Local clock times.
   final DateTime bed;
   final DateTime wake;
+
+  /// The moon of the night replayed.
+  final SceneMoon moon;
   final List<SleepSegment> segments;
 
   /// Null when the night has no score: the ring stays empty.
@@ -147,7 +153,12 @@ class _ReplaySkyState extends State<ReplaySky>
                       opacity: skyIn * (1 - skyOut),
                       child: CustomPaint(
                         size: size,
-                        painter: _SkyPainter(t: t, layout: layout, colors: c),
+                        painter: _SkyPainter(
+                          t: t,
+                          layout: layout,
+                          colors: c,
+                          moon: widget.moon,
+                        ),
                       ),
                     ),
                   ),
@@ -354,14 +365,14 @@ class _SkyPainter extends CustomPainter {
     required this.t,
     required this.layout,
     required this.colors,
+    required this.moon,
   });
 
   final double t;
   final _Layout layout;
   final GnColors colors;
+  final SceneMoon moon;
 
-  static const _moon = Color(0xFFFFE9B8);
-  static const _sun = Color(0xFFFFC98F);
   static const _dawn = Color(0xFFF6BC90);
 
   @override
@@ -434,42 +445,10 @@ class _SkyPainter extends CustomPainter {
     final travel = _span(t, .42, 6.41, Curves.linear);
     final moonAt = Offset.fromDirection(math.pi + math.pi * travel, radius);
     final moonAlpha = _span(t, .52, .73, Curves.linear);
-    if (moonAlpha > 0) {
-      final m = centre + moonAt;
-      canvas
-        ..drawCircle(
-          m,
-          36,
-          Paint()
-            ..shader = RadialGradient(
-              colors: [
-                _moon.withValues(alpha: .25 * moonAlpha),
-                _moon.withValues(alpha: 0),
-              ],
-            ).createShader(Rect.fromCircle(center: m, radius: 36)),
-        )
-        ..drawCircle(
-          m,
-          16,
-          Paint()..color = _moon.withValues(alpha: moonAlpha),
-        );
-    }
+    paintMoon(canvas, centre + moonAt, 16, moon, opacity: moonAlpha);
     // The sun waits under the ground and rises at the end.
     final sun = layout.at(329, 473) - Offset(0, 92 * _span(t, 5.99, 7.25));
-    final sunAlpha = _span(t, 0, 6.3, Curves.linear);
-    canvas
-      ..drawCircle(
-        sun,
-        59,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [
-              _sun.withValues(alpha: .5 * sunAlpha),
-              _sun.withValues(alpha: 0),
-            ],
-          ).createShader(Rect.fromCircle(center: sun, radius: 59)),
-      )
-      ..drawCircle(sun, 25, Paint()..color = _sun.withValues(alpha: sunAlpha));
+    paintSun(canvas, sun, 25, opacity: _span(t, 0, 6.3, Curves.linear));
     final w = size.width;
     double gy(double v) => v * layout.y;
     final ground = Path()
@@ -521,7 +500,10 @@ class _SkyPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SkyPainter old) =>
-      old.t != t || old.colors != colors || old.layout.size != layout.size;
+      old.t != t ||
+      old.colors != colors ||
+      old.layout.size != layout.size ||
+      old.moon != moon;
 }
 
 /// Shows the left [fraction] of its child.

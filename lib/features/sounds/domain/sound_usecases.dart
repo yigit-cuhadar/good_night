@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart' show NightLog;
 
+import '../../capture/domain/capture_usecases.dart';
 import '../../night/domain/night_usecases.dart';
+import 'night_sounds_lock.dart';
 import 'sound_event.dart';
 import 'sound_groups.dart';
 import 'sound_repositories.dart';
@@ -62,52 +64,59 @@ class KeepNightSounds implements UseCase<void, NightSounds> {
         for (final e in params.log.events) ?e.clip,
       ]);
     }
+    final written = saved.valueOrNull!;
     final quiet = [
-      for (final e in events)
+      for (final e in written)
         if (e.clipDeleted) e,
     ];
     // A file left is purged at the next launch (SettleClips).
     if (quiet.isNotEmpty) await _events.dropDeletedClips(quiet);
-    if (events.any((e) => e.playable)) unawaited(_backUp());
+    if (written.any((e) => e.playable)) unawaited(_backUp());
     return const Ok(null);
   }
 }
 
-/// Deletes the clip files of a night that was not kept, whatever Save
-/// clips says: no event refers to them.
-class DropNightClips implements UseCase<void, NightLog> {
-  const DropNightClips(this._events);
-  final SoundEventRepository _events;
-
-  @override
-  Future<Result<void>> call(NightLog params) =>
-      _events.deleteClipFiles([for (final e in params.events) ?e.clip]);
-}
-
 /// Deletes the night of a day ([DeleteNight]) and then its sound events
-/// and clip files, then removes the clips' backup. Fails only when the night
-/// could not be deleted: once it is gone, a clip a failure leaves is
-/// purged at the next launch ([SettleClips]).
+/// and clip files, then removes the clips' backup, and deletes a phone
+/// night's log ([PurgeDeletedNightLogs]). Fails only when the night could
+/// not be deleted: once it is gone, the next launch settles what a failure
+/// leaves: the log before recovery, the sounds after it
+/// ([SettleDeletedNightSounds]). Its sounds wait for a night being kept
+/// ([NightSoundsLock]).
 class DeleteNightAndSounds implements UseCase<void, DateTime> {
-  const DeleteNightAndSounds(this._deleteNight, this._events, this._backUp);
+  const DeleteNightAndSounds(
+    this._deleteNight,
+    this._events,
+    this._backUp,
+    this._purgeLogs,
+    this._lock,
+  );
   final DeleteNight _deleteNight;
   final SoundEventRepository _events;
   final BackUpClips _backUp;
+  final PurgeDeletedNightLogs _purgeLogs;
+  final NightSoundsLock _lock;
 
   @override
   Future<Result<void>> call(DateTime params) async {
     final deleted = await _deleteNight(params);
     if (deleted case Err(:final failure)) return Err(failure);
-    if ((await _events.deleteNight(params)).isOk) unawaited(_backUp());
+    final retired = await _lock.hold(() => _events.deleteNight(params));
+    if (retired.isOk) unawaited(_backUp());
+    if (await _purgeLogs() case Err(:final failure)) {
+      Log.d('sounds', 'Night logs not purged: ${failure.message}');
+    }
     return const Ok(null);
   }
 }
 
 /// Brings the cloud backup in step with the device's clips while the
 /// user's backup is on: uploads each kept clip not backed up yet, and
-/// removes each deleted clip once its Undo is over. One run at a time; a
-/// call during a run makes it go round once more. Fails with the first
-/// failure, after trying every clip.
+/// removes each deleted clip once its Undo is over. Removes each deleted
+/// night's whenever someone is signed in, the backup on or off; with
+/// nobody signed in they wait. One run at a time; a call during a run
+/// makes it go round once more. Fails with the first failure, after trying
+/// every clip.
 class BackUpClips implements UseCase<void, NoParams> {
   BackUpClips(this._events, this._backup);
   final SoundEventRepository _events;
@@ -134,10 +143,12 @@ class BackUpClips implements UseCase<void, NoParams> {
   }
 
   Future<Result<void>> _round() async {
+    if (!_backup.signedIn) return const Ok(null);
     final on = await _backup.enabled();
     if (on case Err(:final failure)) return Err(failure);
-    if (on.valueOrNull != true) return const Ok(null);
-    final due = await _events.backupsDue();
+    final due = on.valueOrNull!
+        ? await _events.backupsDue()
+        : await _events.deletedNightsDue();
     if (due case Err(:final failure)) return Err(failure);
     Failure? first;
     for (final event in due.valueOrNull!) {
@@ -181,6 +192,25 @@ class SettleClips implements UseCase<void, NoParams> {
     final purged = await _events.purgeDeletedClips();
     final backedUp = await _backUp();
     return [quiet, purged].firstWhere((r) => !r.isOk, orElse: () => backedUp);
+  }
+}
+
+/// At launch, once recovery has kept what it could: deletes the sound
+/// events of the days without a phone night (a night deleted while its
+/// sounds could not be), then backs up, which removes their backup.
+/// Their files go with the night's log. It waits for a night being kept,
+/// whose sounds are written before the night ([NightSoundsLock]).
+class SettleDeletedNightSounds implements UseCase<void, NoParams> {
+  const SettleDeletedNightSounds(this._events, this._backUp, this._lock);
+  final SoundEventRepository _events;
+  final BackUpClips _backUp;
+  final NightSoundsLock _lock;
+
+  @override
+  Future<Result<void>> call([NoParams params = const NoParams()]) async {
+    final settled = await _lock.hold(_events.settleDeletedNights);
+    if (settled.isOk) unawaited(_backUp());
+    return settled;
   }
 }
 
