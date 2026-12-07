@@ -78,8 +78,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   `feat/onboarding-tour-steps` (the tour steps, the music bed in the
   flow, onboarding's moments played as haptics), checked on the
   simulator and in its PR, then Health and sign-in; no design PR is
-  open in the app. The forge packages are pinned at v0.97.0
-  (`9f08321`).
+  open in the app. The forge packages are pinned at v0.98.0
+  (`a27bace`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -460,11 +460,11 @@ writing to the health store, older OS versions.
   notes), the wheel and mood slider ticks with the switch on and off,
   then an Android phone with touch feedback off.
 - The drift database file's iCloud backup exclusion (Decisions, the
-  cloud entry; Feature notes › Night store) is coded and unit-tested,
-  waiting on forge_device's `BackupExclusion` tag; then the app pins it
-  and opens its PR. Left: its simulator check: after a launch,
-  `xattr -l` on `Library/Application Support/good_night.sqlite` in the
-  app's data container shows `com.apple.metadata:com_apple_backup_excludeItem`.
+  cloud entry; Feature notes › Night store) is merged, through
+  forge_device's `BackupExclusion` (v0.98.0). Left: its simulator
+  check: after a launch, and again after a relaunch, `xattr -l` on
+  `Library/Application Support/good_night.sqlite` in the app's data
+  container shows `com.apple.metadata:com_apple_backup_excludeItem`.
 - Settings' Sleep section (D10 A, feature 14's slice 13) is checked on
   the simulator (2026-12-07): the defaults, the wheels' ends, and the Bed
   row and Tonight following a new goal or wake at once. Left for the
