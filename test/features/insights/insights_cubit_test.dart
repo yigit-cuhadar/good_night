@@ -4,6 +4,8 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
+import 'package:good_night/features/alarm/domain/alarm_plan.dart';
+import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/insights/domain/insights_usecases.dart';
 import 'package:good_night/features/insights/domain/period_summary.dart';
 import 'package:good_night/features/insights/presentation/insights_cubit.dart';
@@ -12,6 +14,8 @@ import 'package:mocktail/mocktail.dart';
 class _WatchInsights extends Mock implements WatchInsights {}
 
 class _WatchFirstDay extends Mock implements WatchFirstInsightsDay {}
+
+class _WatchBedTime extends Mock implements WatchTargetBedTime {}
 
 DateTime _d(int month, int day) => DateTime.utc(2026, month, day);
 
@@ -37,7 +41,9 @@ final _month = _insights(InsightsPeriod(_d(11, 8), _d(12, 7)));
 void main() {
   late _WatchInsights watchInsights;
   late _WatchFirstDay watchFirstDay;
+  late _WatchBedTime watchBedTime;
   late StreamController<DateTime?> firstDay;
+  late StreamController<int> bedTime;
   late StreamController<Result<PeriodInsights>> month;
 
   setUpAll(() => registerFallbackValue(InsightsSpan.week));
@@ -45,9 +51,12 @@ void main() {
   setUp(() {
     watchInsights = _WatchInsights();
     watchFirstDay = _WatchFirstDay();
+    watchBedTime = _WatchBedTime();
     firstDay = StreamController.broadcast();
+    bedTime = StreamController.broadcast();
     month = StreamController.broadcast();
     when(() => watchFirstDay()).thenAnswer((_) => firstDay.stream);
+    when(() => watchBedTime()).thenAnswer((_) => bedTime.stream);
     when(() => watchInsights(InsightsSpan.week, back: 0))
         .thenAnswer((_) => Stream.value(Ok(_week)));
     when(() => watchInsights(InsightsSpan.week, back: 1))
@@ -58,10 +67,12 @@ void main() {
 
   tearDown(() {
     firstDay.close();
+    bedTime.close();
     month.close();
   });
 
-  InsightsCubit build() => InsightsCubit(watchInsights, watchFirstDay);
+  InsightsCubit build() =>
+      InsightsCubit(watchInsights, watchFirstDay, watchBedTime);
 
   group('InsightsState', () {
     test(
@@ -74,14 +85,14 @@ void main() {
         );
         expect(state(_d(11, 30)).canGoOlder, isTrue);
         expect(state(_d(12, 1)).canGoOlder, isFalse);
-        expect(const InsightsState().canGoOlder, isFalse);
+        expect(InsightsState().canGoOlder, isFalse);
         expect(InsightsState(insights: _week).canGoOlder, isFalse);
       },
     );
 
     test('the first period is the newest with nothing before it', () {
-      expect(const InsightsState().isFirstPeriod, isNull);
-      expect(const InsightsState(firstDayKnown: true).isFirstPeriod, isTrue);
+      expect(InsightsState().isFirstPeriod, isNull);
+      expect(InsightsState(firstDayKnown: true).isFirstPeriod, isTrue);
       final first = InsightsState(
         insights: _week,
         firstDayKnown: true,
@@ -105,8 +116,8 @@ void main() {
     });
 
     test('goes newer only from an older period', () {
-      expect(const InsightsState().canGoNewer, isFalse);
-      expect(const InsightsState(back: 2).canGoNewer, isTrue);
+      expect(InsightsState().canGoNewer, isFalse);
+      expect(InsightsState(back: 2).canGoNewer, isTrue);
     });
   });
 
@@ -119,7 +130,7 @@ void main() {
       firstDay.add(_d(11, 1));
     },
     expect: () => [
-      const InsightsState(),
+      InsightsState(),
       InsightsState(status: InsightsStatus.ready, insights: _week),
       InsightsState(
         status: InsightsStatus.ready,
@@ -222,8 +233,8 @@ void main() {
       await pumpEventQueue();
     },
     expect: () => [
-      const InsightsState(),
-      const InsightsState(status: InsightsStatus.failed),
+      InsightsState(),
+      InsightsState(status: InsightsStatus.failed),
     ],
     verify: (_) => expect(firstDay.hasListener, isFalse),
   );
@@ -247,7 +258,7 @@ void main() {
     },
     skip: 2,
     expect: () => [
-      const InsightsState(),
+      InsightsState(),
       InsightsState(status: InsightsStatus.ready, insights: _week),
     ],
   );
@@ -288,6 +299,58 @@ void main() {
       await cubit.showSpan(InsightsSpan.month);
     },
     skip: 2,
-    expect: () => [const InsightsState(span: InsightsSpan.month)],
+    expect: () => [InsightsState(span: InsightsSpan.month)],
+  );
+
+  test('the bed time is the computed one until it is read', () {
+    expect(InsightsState().bedTime, defaultTargetBedTime);
+    expect(defaultTargetBedTime, 22 * 60 + 30);
+  });
+
+  blocTest<InsightsCubit, InsightsState>(
+    'follows the target bed time and keeps it while stepping and failing',
+    build: () {
+      when(() => watchInsights(InsightsSpan.month, back: 0))
+          .thenAnswer((_) => Stream.value(const Err(UnknownFailure('disk'))));
+      return build();
+    },
+    act: (cubit) async {
+      await cubit.start();
+      await pumpEventQueue();
+      bedTime.add(22 * 60 + 15);
+      await pumpEventQueue();
+      await cubit.showSpan(InsightsSpan.month);
+      await pumpEventQueue();
+    },
+    expect: () => [
+      InsightsState(),
+      InsightsState(status: InsightsStatus.ready, insights: _week),
+      InsightsState(
+        status: InsightsStatus.ready,
+        insights: _week,
+        bedTime: 22 * 60 + 15,
+      ),
+      InsightsState(span: InsightsSpan.month, bedTime: 22 * 60 + 15),
+      InsightsState(
+        span: InsightsSpan.month,
+        status: InsightsStatus.failed,
+        bedTime: 22 * 60 + 15,
+      ),
+    ],
+  );
+
+  blocTest<InsightsCubit, InsightsState>(
+    'an unreadable bed time keeps the one shown',
+    build: build,
+    act: (cubit) async {
+      await cubit.start();
+      await pumpEventQueue();
+      bedTime.addError(const UnknownFailure('disk'));
+      await pumpEventQueue();
+    },
+    verify: (cubit) {
+      expect(cubit.state.status, InsightsStatus.ready);
+      expect(cubit.state.bedTime, defaultTargetBedTime);
+    },
   );
 }

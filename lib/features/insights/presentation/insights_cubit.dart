@@ -3,20 +3,23 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
+import '../../alarm/domain/alarm_plan.dart';
+import '../../alarm/domain/alarm_usecases.dart';
 import '../domain/insights_usecases.dart';
 import '../domain/period_summary.dart';
 
 enum InsightsStatus { loading, ready, failed }
 
 class InsightsState extends Equatable {
-  const InsightsState({
+  InsightsState({
     this.span = InsightsSpan.week,
     this.back = 0,
     this.status = InsightsStatus.loading,
     this.insights,
     this.firstDayKnown = false,
     this.firstDay,
-  });
+    int? bedTime,
+  }) : bedTime = bedTime ?? defaultTargetBedTime;
 
   final InsightsSpan span;
 
@@ -33,6 +36,9 @@ class InsightsState extends Equatable {
 
   /// The day of the oldest night Insights counts; null with none.
   final DateTime? firstDay;
+
+  /// The target bed time ([targetBedTime]), minutes after midnight.
+  final int bedTime;
 
   /// The newest period has no newer one.
   bool get canGoNewer => back > 0;
@@ -56,25 +62,35 @@ class InsightsState extends Equatable {
     insights,
     firstDayKnown,
     firstDay,
+    bedTime,
   ];
 }
 
 /// One period of Insights, Week or Month, stepped back and forth a whole
-/// period at a time.
+/// period at a time, with the target bed time as Settings' window moves it.
 class InsightsCubit extends Cubit<InsightsState> {
-  InsightsCubit(this._watchInsights, this._watchFirstDay)
-    : super(const InsightsState());
+  InsightsCubit(this._watchInsights, this._watchFirstDay, this._watchBedTime)
+    : super(InsightsState());
 
   final WatchInsights _watchInsights;
   final WatchFirstInsightsDay _watchFirstDay;
+  final WatchTargetBedTime _watchBedTime;
 
   StreamSubscription<Result<PeriodInsights>>? _insights;
   StreamSubscription<DateTime?>? _firstDay;
+  StreamSubscription<int>? _bedTime;
 
   /// Starts following the nights, or starts again after a failure.
   Future<void> start() async {
     await _cancel();
-    emit(InsightsState(span: state.span, back: state.back));
+    emit(
+      InsightsState(span: state.span, back: state.back, bedTime: state.bedTime),
+    );
+    // A failed read keeps the bed time shown.
+    _bedTime ??= _watchBedTime().listen(
+      _onBedTime,
+      onError: (Object _) {},
+    );
     _firstDay = _watchFirstDay().listen(_onFirstDay, onError: _failed);
     _follow();
   }
@@ -109,6 +125,7 @@ class InsightsCubit extends Cubit<InsightsState> {
         insights: span == state.span ? state.insights : null,
         firstDayKnown: state.firstDayKnown,
         firstDay: state.firstDay,
+        bedTime: state.bedTime,
       ),
     );
     _follow();
@@ -126,6 +143,7 @@ class InsightsCubit extends Cubit<InsightsState> {
             insights: insights,
             firstDayKnown: state.firstDayKnown,
             firstDay: state.firstDay,
+            bedTime: state.bedTime,
           ),
         ),
         _failed,
@@ -144,9 +162,22 @@ class InsightsCubit extends Cubit<InsightsState> {
         insights: state.insights,
         firstDayKnown: true,
         firstDay: firstDay,
+        bedTime: state.bedTime,
       ),
     );
   }
+
+  void _onBedTime(int bedTime) => emit(
+    InsightsState(
+      span: state.span,
+      back: state.back,
+      status: state.status,
+      insights: state.insights,
+      firstDayKnown: state.firstDayKnown,
+      firstDay: state.firstDay,
+      bedTime: bedTime,
+    ),
+  );
 
   /// Stops following the store: the failure stays until [start] again.
   void _failed(Object error) {
@@ -156,6 +187,7 @@ class InsightsCubit extends Cubit<InsightsState> {
         span: state.span,
         back: state.back,
         status: InsightsStatus.failed,
+        bedTime: state.bedTime,
       ),
     );
   }
@@ -172,6 +204,7 @@ class InsightsCubit extends Cubit<InsightsState> {
   @override
   Future<void> close() async {
     await _cancel();
+    await _bedTime?.cancel();
     return super.close();
   }
 }

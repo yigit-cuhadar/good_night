@@ -16,7 +16,7 @@ class InsightsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => InsightsCubit(sl(), sl())..start(),
+    create: (_) => InsightsCubit(sl(), sl(), sl())..start(),
     child: const SafeArea(
       bottom: false,
       child: Column(
@@ -92,6 +92,7 @@ class _Body extends StatelessWidget {
               summary,
               state.back,
               span,
+              state.bedTime,
             ),
             null => _waiting(insights, span, first: state.isFirstPeriod),
           },
@@ -149,6 +150,7 @@ class _Body extends StatelessWidget {
     PeriodSummary summary,
     int back,
     String span,
+    int bedTime,
   ) {
     final gn = context.gn;
     final previous = insights.previous;
@@ -195,7 +197,7 @@ class _Body extends StatelessWidget {
         _InsightsCard(
           title: 'Bed and wake',
           note:
-              'targets ${clock(insights.targets.bedTime)} – '
+              'targets ${clock(bedTime)} – '
               '${clock(insights.targets.wakeTime)}',
           figure:
               '${clock(summary.bed.typical)} – ${clock(summary.wake.typical)}',
@@ -212,7 +214,7 @@ class _Body extends StatelessWidget {
                     null => null,
                   },
               ],
-              bedTarget: insights.targets.bedTime,
+              bedTarget: bedTime,
               wakeTarget: insights.targets.wakeTime,
               semanticLabel:
                   'Bed and wake times per night, on average '
