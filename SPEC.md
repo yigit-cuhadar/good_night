@@ -75,7 +75,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   Sleep section), is checked on the simulator and in its PR;
   `feat/onboarding-tour-steps` (the tour steps and the music bed in the
   flow, onboarding's moments played as haptics) waits for its
-  simulator check; no design PR is open in the app. The forge packages
+  simulator check; `feat/onboarding-plan` (slice 10, the nudge and the
+  plan) is built on it and waits for its own; no design PR is open in
+  the app. The forge packages
   are pinned at v0.96.0 (`7d45b32`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
@@ -354,6 +356,17 @@ writing to the health store, older OS versions.
   owner's iPhone (the films' smoothness, the bed with the silent
   switch on, the tour's rings and landings and the chips' ticks felt,
   and none with the Haptics switch off).
+- Feature 14's slice 10, the bedtime nudge, Building your plan and the
+  plan summary (R5 B, R8 A, O7; Feature notes › Onboarding), is built
+  on `feat/onboarding-plan` and unit-tested. Left for the simulator:
+  the nudge's story and Allow notifications (allowed, then refused
+  after resetting the permission), Not now, the nudge skipped once
+  allowed at Smart wake, refused at Smart wake showing "Notifications
+  are off" at once, the rows ticking out of the stars, and the summary
+  with the window on and Off and with and without the reminder line.
+  Left for the owner's iPhone: Turn on, allowing in iOS Settings and
+  coming back moving on (the simulator's Settings page for the app is
+  blank), and the rows' and the summary's haptics.
 - Feature 14's slice 11, the location step (G1 A, G2 B, G3 B, L1 A), is
   checked on the simulator (2026-12-07) with a simulated location:
   before the ask the sky drew the time zone's year and "Dec · 9 h
@@ -381,8 +394,8 @@ writing to the health store, older OS versions.
   after allowing notifications in iOS Settings and coming back (the
   simulator's Settings page for the app stays blank). Android's build
   with `flutter_local_notifications` is untried. Onboarding's
-  refused-at-the-alarm case (R8 A) is built with onboarding (Feature
-  notes › Onboarding).
+  refused-at-the-alarm case (R8 A) is built in feature 14's slice 10
+  (above).
 - Verify what is marked research before relying on it (Feature notes).
 - Feature 9 is merged and checked on the simulator (2026-12-07): a short
   night with speech played near the microphone gave the report's Sounds
@@ -1393,6 +1406,21 @@ manifest.
   will ask. A refusal is kept by the notifications' own "asked" marker:
   asked and not allowed at the nudge step is refused at the alarm
   (R8 A), as onboarding asks nowhere before it.
+- Built (slice 10): the nudge, Building your plan and the summary read
+  the plan as saved (`GetSleepPlan`: the targets, Settings' window and
+  the reminder's lead) and write none of it; unreadable parts are the
+  defaults. The nudge's story tells the reminder's real time and bed.
+  Allowed on the nudge, or back from Settings with notifications
+  allowed (checked on every resume), the step moves on and Back leaves
+  it out; Not now and Continue store nothing. Building's rows tick half
+  a second after the card gathers out of the stars, then every 0.8 s,
+  each playing `planRow`; See my plan works as soon as the plan is read.
+  With the window Off the smart row reads "Off" and the summary has no
+  "Smart from" line. The summary lists the reminder while notifications
+  are allowed and it is not turned off, and plays `summaryOpens` as it
+  opens. It shows the measured rows as drawn (the phone's movement and
+  sounds) for everyone, and Building's "Your sounds" row reads "Your
+  first mix" though First mix waits for feature 13.
 - With Health allowed and nights in it, the next step shows the averages
   (time asleep, usual bed and wake time), editable, in place of the time
   wheels; without them the wheels are asked. The bed wheel offers 20:00
