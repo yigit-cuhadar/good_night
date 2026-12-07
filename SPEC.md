@@ -68,7 +68,7 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      simulator; left: its device check (Open › An agent can do now).
 - **Branches**: in the app, no design PR is open; feature 14's shell
   is PR #33 (`feat/onboarding-shell`), checked on the simulator. The
-  forge packages are pinned at v0.95.0 (`7ddaa96`).
+  forge packages are pinned at v0.96.0 (`7d45b32`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
