@@ -1,9 +1,10 @@
+import 'package:good_night/features/night/domain/sleep_targets.dart';
+
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/features/alarm/domain/alarm_plan.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/insights/domain/insights_usecases.dart';
@@ -19,11 +20,7 @@ class _WatchBedTime extends Mock implements WatchTargetBedTime {}
 
 DateTime _d(int month, int day) => DateTime.utc(2026, month, day);
 
-const _targets = SleepTargets(
-  goalMinutes: 480,
-  bedTime: 23 * 60,
-  wakeTime: 7 * 60,
-);
+const _targets = UserTargets(goalMinutes: 480, wakeTime: 7 * 60);
 
 /// A period without nights; only its days matter here.
 PeriodInsights _insights(InsightsPeriod period) => PeriodInsights(

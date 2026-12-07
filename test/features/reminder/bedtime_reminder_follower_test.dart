@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
@@ -27,7 +26,7 @@ void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   late StreamController<ReminderSettings> reminder;
   late StreamController<AlarmSettings> alarm;
-  late StreamController<SleepTargets> targets;
+  late StreamController<UserTargets> targets;
   late _MockRefresh refresh;
   late _MockSync sync;
   late BedtimeReminderFollower follower;
@@ -36,7 +35,7 @@ void main() {
   setUp(() {
     reminder = StreamController<ReminderSettings>();
     alarm = StreamController<AlarmSettings>();
-    targets = StreamController<SleepTargets>();
+    targets = StreamController<UserTargets>();
     refresh = _MockRefresh();
     sync = _MockSync();
     calls = [];
@@ -77,10 +76,10 @@ void main() {
   });
 
   test('plans again when the targets change', () async {
-    targets.add(defaultSleepTargets);
+    targets.add(defaultTargets);
     await pumpEventQueue();
     expect(calls, ['sync']);
-    targets.add(sleepTargets(goalMinutes: 10 * 60, wakeTime: 5 * 60));
+    targets.add(const UserTargets(goalMinutes: 10 * 60, wakeTime: 5 * 60));
     await pumpEventQueue();
     expect(calls, ['sync', 'sync']);
   });

@@ -10,6 +10,7 @@ import 'alarm_plan.dart';
 import 'alarm_repository.dart';
 import 'alarm_settings.dart';
 import 'alarm_settings_repository.dart';
+import '../../night/domain/sleep_targets.dart';
 
 class GetAlarmAccess implements UseCase<AlarmAccess, NoParams> {
   const GetAlarmAccess(this._repository);
@@ -146,7 +147,7 @@ class WatchTargetBedTime {
   final AlarmSettingsRepository _settings;
 
   Stream<int> call() {
-    SleepTargets? targets;
+    UserTargets? targets;
     AlarmSettings? settings;
     final subscriptions = <StreamSubscription<void>>[];
     late final StreamController<int> beds;

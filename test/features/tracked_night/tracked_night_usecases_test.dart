@@ -23,7 +23,6 @@ import '../night/night_fixtures.dart';
 import 'night_logs.dart';
 
 import 'package:good_night/features/night/domain/scoring_targets_reader.dart';
-import 'package:good_night/features/night/domain/sleep_targets.dart';
 
 class _MockCapture extends Mock implements NightCaptureRepository {}
 
@@ -84,8 +83,7 @@ void main() {
     when(() => alarm.status())
         .thenAnswer((_) async => const Ok(AlarmInfo.none));
     when(() => alarm.cancel()).thenAnswer((_) async => const Ok(null));
-    when(() => targets.read())
-        .thenAnswer((_) async => const Ok(defaultSleepTargets));
+    when(() => targets.read()).thenAnswer((_) async => const Ok(scoredTargets));
     when(() => nights.save(any())).thenAnswer((_) async => const Ok(null));
     when(() => nights.deletion(any())).thenAnswer((_) async => const Ok(null));
     // The change over what the day holds, written through save.
@@ -366,7 +364,7 @@ void main() {
       when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
       final first = trackedNight(
         nightLog(),
-        analyseNight(nightLog(), defaultSleepTargets),
+        analyseNight(nightLog(), scoredTargets),
         now,
       );
       dayHolds(first);
@@ -755,7 +753,7 @@ void main() {
       final log = nightLog(epochs: 2400, restlessFrom: 2200);
       final now = trackedNight(
         log,
-        analyseNight(log, defaultSleepTargets),
+        analyseNight(log, scoredTargets),
         DateTime.utc(2026, 12, 7),
       );
       expect(now.day, day);

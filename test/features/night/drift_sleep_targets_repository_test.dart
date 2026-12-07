@@ -1,6 +1,7 @@
+import 'dart:convert';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:forge_sleep/forge_sleep.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/night/data/drift_sleep_targets_repository.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
@@ -8,7 +9,7 @@ import 'package:good_night/features/night/domain/sleep_targets.dart';
 void main() {
   late AppDatabase db;
   late DriftSleepTargetsRepository repository;
-  final early = sleepTargets(goalMinutes: 10 * 60, wakeTime: 5 * 60);
+  const early = UserTargets(goalMinutes: 10 * 60, wakeTime: 5 * 60);
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
@@ -17,51 +18,46 @@ void main() {
 
   tearDown(() => db.close());
 
-  Future<void> writeRaw(String value) => db
+  Future<void> write(String key, String value) => db
       .into(db.settings)
-      .insertOnConflictUpdate(
-        SettingsCompanion.insert(
-          key: DriftSleepTargetsRepository.key,
-          value: value,
-        ),
-      );
+      .insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
 
-  test('the defaults before anything is saved', () async {
-    expect((await repository.get()).valueOrNull, defaultSleepTargets);
+  Future<void> store(UserTargets targets) => write(
+    DriftSleepTargetsRepository.key,
+    jsonEncode({
+      'goalMinutes': targets.goalMinutes,
+      'wakeTime': targets.wakeTime,
+    }),
+  );
+
+  test('the defaults before anything is stored', () async {
+    expect((await repository.get()).valueOrNull, defaultTargets);
   });
 
-  test('saved targets read back with the bed derived from them', () async {
-    expect((await repository.save(early)).isOk, isTrue);
-    expect(
-      (await repository.get()).valueOrNull,
-      const SleepTargets(goalMinutes: 600, bedTime: 19 * 60, wakeTime: 300),
-    );
-  });
-
-  test('only the goal and the wake time are kept', () async {
-    await repository.save(
-      const SleepTargets(goalMinutes: 480, bedTime: 0, wakeTime: 420),
-    );
-    expect((await repository.get()).valueOrNull, defaultSleepTargets);
+  test('stored targets read back', () async {
+    await store(early);
+    expect((await repository.get()).valueOrNull, early);
   });
 
   test('unreadable targets are the defaults', () async {
-    await writeRaw('not json');
-    expect((await repository.get()).valueOrNull, defaultSleepTargets);
-    await writeRaw('{"goalMinutes": "eight"}');
-    expect((await repository.get()).valueOrNull, defaultSleepTargets);
+    await write(DriftSleepTargetsRepository.key, 'not json');
+    expect((await repository.get()).valueOrNull, defaultTargets);
+    await write(DriftSleepTargetsRepository.key, '{"goalMinutes": "eight"}');
+    expect((await repository.get()).valueOrNull, defaultTargets);
   });
 
-  test('watch gives the targets, each change, and unreadable as the '
-      'defaults', () async {
-    final seen = <SleepTargets>[];
+  test('watch gives the targets and each change, unreadable as the '
+      'defaults, and not other settings', () async {
+    final seen = <UserTargets>[];
     final subscription = repository.watch().listen(seen.add);
     await pumpEventQueue();
-    await repository.save(early);
+    await store(early);
     await pumpEventQueue();
-    await writeRaw('not json');
+    await write('alarm', '{}');
+    await pumpEventQueue();
+    await write(DriftSleepTargetsRepository.key, 'not json');
     await pumpEventQueue();
     await subscription.cancel();
-    expect(seen, [defaultSleepTargets, early, defaultSleepTargets]);
+    expect(seen, [defaultTargets, early, defaultTargets]);
   });
 }

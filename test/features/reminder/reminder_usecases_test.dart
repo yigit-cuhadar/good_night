@@ -45,8 +45,7 @@ void main() {
     when(() => reminders.sync(any(), any())).thenAnswer((_) async {
       return const Ok(null);
     });
-    when(() => targets.get())
-        .thenAnswer((_) async => const Ok(defaultSleepTargets));
+    when(() => targets.get()).thenAnswer((_) async => const Ok(defaultTargets));
     when(() => alarm.get()).thenAnswer((_) async => const Ok(AlarmSettings()));
     when(() => capture.session())
         .thenAnswer((_) async => const Ok(CaptureSession.none));

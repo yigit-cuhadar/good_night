@@ -315,7 +315,8 @@ writing to the health store, older OS versions.
   (Decisions): a question for the owner with the release.
 - Feature 14's next slices: onboarding's wheels, limited (D2b A;
   Feature notes › Onboarding), and Settings save the goal and the wake
-  time through `SaveSleepTargets`. Built in slice 1: the stored targets,
+  time (a save on `SleepTargetsRepository`, added with its first
+  caller). Built in slice 1: the stored targets,
   their watch moving the target bed and the reminder at once, the
   computed bed in scores (D2a B) and the evening counted from the wake
   (Feature notes › Design system, › Sleep analysis and › Alarm).
@@ -491,8 +492,8 @@ SQLite on the device, the source of truth:
 - `night_vitals`: per night, what the health store gave (mean and lowest
   heart rate, HRV, breathing rate, oxygen, wrist temperature). Device
   only.
-- `settings`: sleep goal and wake time (`targets`; the bed is derived
-  from them), alarm defaults,
+- `settings`: sleep goal and wake time (`targets`, no bed), alarm
+  defaults,
   capture and clip settings, whether Health is connected and its last
   read, saved sound mixes, onboarding answers. One
   row per group, its value JSON (`alarm`: snooze, snooze limit, window).
@@ -591,8 +592,8 @@ memory and were not tried on a device.
 - The place is the time zone's main city (`forge_sun`'s `zonePlace`),
   looked for as the app opens, until feature 22 asks for location; a zone
   it cannot place has no sun and its moon is lit as seen from the north,
-  as is a scene given no moon. The wake target is read through
-  `GetSleepTargets`, the defaults until onboarding stores the sleeper's
+  as is a scene given no moon. The wake target is followed through
+  `WatchSleepTargets`, the defaults until onboarding stores the sleeper's
   own (feature 14); the scenes' bed is the target bed time, from
   `WatchTargetBedTime`.
 
@@ -673,7 +674,10 @@ become test fixtures.
   − smart window − goal, D2a B, passed to `forge_sleep` by
   `GetScoringTargets` (night's `ScoringTargetsReader`) for tracked,
   manual and Health nights; no
-  rescoring, a night keeps the score of its saving). A manual night scores on duration and
+  rescoring, a night keeps the score of its saving). The app's targets
+  (`UserTargets`) are only the goal and the wake; `forge_sleep`'s
+  `SleepTargets`, which carries a bed, is built only for scoring
+  (`scoringTargets`), so no other bed can be read by mistake. A manual night scores on duration and
   regularity alone, rescaled, and is marked partial. `scoreVersion` lets
   stored scores be recomputed.
 - A score's word: Poor under 60, Fair 60-79, Good 80-89, Great 90 and

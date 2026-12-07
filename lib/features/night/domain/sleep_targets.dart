@@ -1,21 +1,21 @@
-import 'package:forge_sleep/forge_sleep.dart';
+import 'package:forge_core/forge_core.dart';
 
-const _minutesPerDay = 24 * 60;
+/// The user's targets: the sleep goal and the wake time. They hold no bed:
+/// the bed shown, reminded of and scored against is computed with the
+/// smart window (`targetBedTime`), and only scoring builds `forge_sleep`'s
+/// `SleepTargets` with it (`scoringTargets`).
+class UserTargets extends Equatable {
+  const UserTargets({required this.goalMinutes, required this.wakeTime});
 
-/// The user's targets, the sleep goal and the wake time (minutes after
-/// midnight). Their bed is the wake less the goal; the bed shown, reminded
-/// of and scored against counts the smart window too (`targetBedTime`).
-SleepTargets sleepTargets({required int goalMinutes, required int wakeTime}) =>
-    SleepTargets(
-      goalMinutes: goalMinutes,
-      bedTime: (wakeTime - goalMinutes) % _minutesPerDay,
-      wakeTime: wakeTime,
-    );
+  /// Minutes asleep a night.
+  final int goalMinutes;
 
-/// The targets until the user sets their own: eight hours, up at 07:00
-/// (bed at 23:00, as [sleepTargets] derives it).
-const defaultSleepTargets = SleepTargets(
-  goalMinutes: 8 * 60,
-  bedTime: 23 * 60,
-  wakeTime: 7 * 60,
-);
+  /// Minutes after local midnight.
+  final int wakeTime;
+
+  @override
+  List<Object?> get props => [goalMinutes, wakeTime];
+}
+
+/// The targets until the user sets their own: eight hours, up at 07:00.
+const defaultTargets = UserTargets(goalMinutes: 8 * 60, wakeTime: 7 * 60);

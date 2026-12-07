@@ -1,13 +1,12 @@
-import 'package:forge_sleep/forge_sleep.dart';
-
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/night_scene.dart';
 import '../../night/domain/night.dart';
 import '../../sun/domain/sky.dart';
+import '../../night/domain/sleep_targets.dart';
 
 /// The night Tonight speaks of as last night at [now]: today's once it
 /// has ended, or yesterday's until an hour before the wake target.
-Night? lastNight(DateTime now, SleepTargets targets, List<Night> nights) {
+Night? lastNight(DateTime now, UserTargets targets, List<Night> nights) {
   final today = DateTime.utc(now.year, now.month, now.day);
   final ended = nights.where((n) => n.day == today).firstOrNull;
   if (ended != null) return ended;

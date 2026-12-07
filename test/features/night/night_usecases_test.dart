@@ -91,10 +91,16 @@ void main() {
       expect(score.total, 81);
     });
 
-    test('regularity measures against the target bed of the saved targets '
+    test('regularity measures against the target bed of the stored targets '
         'and window', () async {
-      await DriftSleepTargetsRepository(db)
-          .save(sleepTargets(goalMinutes: 7 * 60, wakeTime: 6 * 60 + 45));
+      await db
+          .into(db.settings)
+          .insert(
+            SettingsCompanion.insert(
+              key: DriftSleepTargetsRepository.key,
+              value: '{"goalMinutes": 420, "wakeTime": 405}',
+            ),
+          );
       await DriftAlarmSettingsRepository(db)
           .save(const AlarmSettings(window: Duration(minutes: 45)));
       // 06:45 less 45 minutes and 7 h: 23:00.
@@ -406,7 +412,7 @@ void main() {
     );
     expect(
       (await GetSleepTargets(DriftSleepTargetsRepository(db))()).valueOrNull,
-      defaultSleepTargets,
+      defaultTargets,
     );
   });
 }

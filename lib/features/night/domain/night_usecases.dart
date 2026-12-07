@@ -5,6 +5,7 @@ import 'night.dart';
 import 'night_repository.dart';
 import 'scoring_targets_reader.dart';
 import 'sleep_targets_repository.dart';
+import 'sleep_targets.dart';
 
 /// Bed and wake as the device's local times (not UTC), so their UTC
 /// offsets, daylight saving included, come from the device's time zone.
@@ -182,12 +183,12 @@ class GetNight implements UseCase<Night, DateTime> {
   Future<Result<Night>> call(DateTime params) => _nights.get(params);
 }
 
-class GetSleepTargets implements UseCase<SleepTargets, NoParams> {
+class GetSleepTargets implements UseCase<UserTargets, NoParams> {
   const GetSleepTargets(this._targets);
   final SleepTargetsRepository _targets;
 
   @override
-  Future<Result<SleepTargets>> call([NoParams params = const NoParams()]) =>
+  Future<Result<UserTargets>> call([NoParams params = const NoParams()]) =>
       _targets.get();
 }
 
@@ -195,16 +196,7 @@ class WatchSleepTargets {
   const WatchSleepTargets(this._targets);
   final SleepTargetsRepository _targets;
 
-  Stream<SleepTargets> call() => _targets.watch();
-}
-
-/// Keeps the user's goal and wake time ([SleepTargetsRepository.save]).
-class SaveSleepTargets implements UseCase<void, SleepTargets> {
-  const SaveSleepTargets(this._targets);
-  final SleepTargetsRepository _targets;
-
-  @override
-  Future<Result<void>> call(SleepTargets params) => _targets.save(params);
+  Stream<UserTargets> call() => _targets.watch();
 }
 
 class WatchMonth {

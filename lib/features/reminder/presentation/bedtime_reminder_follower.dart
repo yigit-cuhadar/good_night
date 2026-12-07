@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_sleep/forge_sleep.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../alarm/domain/alarm_settings.dart';
@@ -9,6 +8,7 @@ import '../../alarm/domain/alarm_usecases.dart';
 import '../../night/domain/night_usecases.dart';
 import '../domain/reminder_settings.dart';
 import '../domain/reminder_usecases.dart';
+import '../../night/domain/sleep_targets.dart';
 
 /// Keeps the bedtime reminders planned for the app's lifetime: at
 /// [start], whenever the reminder's or the alarm's settings or the sleep
@@ -33,7 +33,7 @@ class BedtimeReminderFollower {
   final SyncBedtimeReminder _sync;
   StreamSubscription<ReminderSettings>? _reminder;
   StreamSubscription<AlarmSettings>? _alarm;
-  StreamSubscription<SleepTargets>? _targets;
+  StreamSubscription<UserTargets>? _targets;
   AppLifecycleListener? _lifecycle;
 
   /// Each watch gives its settings at once, which plans the reminders.
