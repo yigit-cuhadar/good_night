@@ -10,12 +10,14 @@ import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 /// minutes. [still] makes every epoch motionless (a phone off the bed).
 /// [end] is the `end` line's reason, or null for none; [gap] adds a pause.
 /// From epoch [restlessFrom] on, every epoch moves (light sleep or awake).
+/// [events] are `event` lines' fields after `type`.
 NightLog nightLog({
   int epochs = 960,
   String? end = 'stopped',
   bool still = false,
   bool gap = false,
   int? restlessFrom,
+  List<Map<String, Object?>> events = const [],
 }) {
   final lines = <Object>[
     {
@@ -48,6 +50,9 @@ NightLog nightLog({
   if (gap) {
     lines.add({'type': 'gap', 'fromI': 300, 'toI': 310, 'reason': 'call'});
   }
+  for (final event in events) {
+    lines.add({'type': 'event', ...event});
+  }
   if (end != null) {
     lines.add({
       'type': 'end',
@@ -74,3 +79,21 @@ Night phoneNight({
     DateTime.utc(2026, 12, 6, 7),
   );
 }
+
+/// An `event` line's fields: [kind] at [at] seconds from the start, for
+/// [seconds], with [clip] as its file.
+Map<String, Object?> soundLine(
+  String kind, {
+  double at = 3600,
+  double seconds = 12,
+  double peak = -30,
+  String? clip,
+}) => {
+  'at': at,
+  'seconds': seconds,
+  'kind': kind,
+  'label': kind == 'noise' ? null : kind,
+  'confidence': kind == 'noise' ? null : .8,
+  'peak': peak,
+  'clip': clip,
+};

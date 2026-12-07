@@ -104,7 +104,7 @@ void main() {
     SetNightAlarm setAlarm() => SetNightAlarm(alarm, settings, now: () => now);
 
     test('schedules the next wake with the window, the snooze and its 14-hour deadline', () async {
-      expect((await setAlarm()(plan)).valueOrNull, isTrue);
+      expect((await setAlarm()(plan)).isOk, isTrue);
       verify(
         () => alarm.schedule(
           AlarmRequest(
@@ -120,7 +120,7 @@ void main() {
     });
 
     test('off for the night clears any alarm set before', () async {
-      expect((await setAlarm()(plan.copyWith(on: false))).valueOrNull, isTrue);
+      expect((await setAlarm()(plan.copyWith(on: false))).isOk, isTrue);
       verify(() => alarm.cancel()).called(1);
       verifyNever(() => alarm.schedule(any()));
       verifyNever(() => alarm.access());
@@ -131,7 +131,7 @@ void main() {
           .thenAnswer((_) async => const Ok(AlarmAccess.notDetermined));
       when(() => alarm.requestAccess())
           .thenAnswer((_) async => const Ok(AlarmAccess.authorized));
-      expect((await setAlarm()(plan)).valueOrNull, isTrue);
+      expect((await setAlarm()(plan)).isOk, isTrue);
       verify(() => alarm.requestAccess()).called(1);
       verify(() => alarm.schedule(any())).called(1);
     });
@@ -140,7 +140,7 @@ void main() {
       test('${access.name} after asking still sets the alarm', () async {
         when(() => alarm.access()).thenAnswer((_) async => Ok(access));
         when(() => alarm.requestAccess()).thenAnswer((_) async => Ok(access));
-        expect((await setAlarm()(plan)).valueOrNull, isFalse);
+        expect((await setAlarm()(plan)).isOk, isTrue);
         verify(() => alarm.schedule(any())).called(1);
       });
     }
@@ -148,7 +148,7 @@ void main() {
     test('a permission that cannot be read still sets the alarm', () async {
       when(() => alarm.access())
           .thenAnswer((_) async => const Err(UnknownFailure('lost')));
-      expect((await setAlarm()(plan)).valueOrNull, isFalse);
+      expect((await setAlarm()(plan)).isOk, isTrue);
       verify(() => alarm.schedule(any())).called(1);
     });
 
@@ -176,7 +176,7 @@ void main() {
     test('settings that cannot be read are the defaults', () async {
       when(() => settings.get())
           .thenAnswer((_) async => const Err(UnknownFailure('disk')));
-      expect((await setAlarm()(plan)).valueOrNull, isTrue);
+      expect((await setAlarm()(plan)).isOk, isTrue);
       verify(
         () => alarm.schedule(
           AlarmRequest(

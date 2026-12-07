@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
+import 'package:good_night/core/database/app_database.dart';
+import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
@@ -90,5 +93,32 @@ void main() {
         TonightState(nights: [today]),
       ],
     );
+  });
+
+  // A night recovered at launch, or saved from another screen, is stored
+  // after Tonight has loaded.
+  test('a night saved after Tonight loaded shows at once', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final store = DriftNightRepository(db);
+    final getTargets = _MockGetTargets();
+    when(() => getTargets()).thenAnswer((_) async => const Ok(targets));
+    final cubit = TonightCubit(
+      getTargets,
+      WatchNightsSince(store),
+      now: () => at(1, 8),
+    );
+    addTearDown(cubit.close);
+
+    await cubit.start();
+    await pumpEventQueue();
+    expect(cubit.state.nights, isEmpty);
+
+    final shown = expectLater(
+      cubit.stream,
+      emits(TonightState(nights: [today])),
+    );
+    await store.save(today);
+    await shown;
   });
 }

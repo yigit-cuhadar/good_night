@@ -5,6 +5,7 @@ import 'package:forge_core/forge_core.dart';
 
 import '../../night/domain/night.dart';
 import '../../night/domain/night_usecases.dart';
+import '../../sounds/domain/sound_usecases.dart';
 
 /// One month of the Journal: its nights, newest first, and their averages.
 class JournalMonth extends Equatable {
@@ -68,7 +69,7 @@ class JournalCubit extends Cubit<JournalState> {
 
   final WatchMonths _watchMonths;
   final WatchMonth _watchMonth;
-  final DeleteNight _deleteNight;
+  final DeleteNightAndSounds _deleteNight;
 
   StreamSubscription<List<NightMonth>>? _monthsSubscription;
   final _monthSubscriptions = <NightMonth, StreamSubscription<List<Night>>>{};

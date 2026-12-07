@@ -315,6 +315,48 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _snoringMinutesMeta = const VerificationMeta(
+    'snoringMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> snoringMinutes = GeneratedColumn<int>(
+    'snoring_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _coughsMeta = const VerificationMeta('coughs');
+  @override
+  late final GeneratedColumn<int> coughs = GeneratedColumn<int>(
+    'coughs',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _talkingMeta = const VerificationMeta(
+    'talking',
+  );
+  @override
+  late final GeneratedColumn<int> talking = GeneratedColumn<int>(
+    'talking',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _meanNoiseMeta = const VerificationMeta(
+    'meanNoise',
+  );
+  @override
+  late final GeneratedColumn<double> meanNoise = GeneratedColumn<double>(
+    'mean_noise',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _reportSeenMeta = const VerificationMeta(
     'reportSeen',
   );
@@ -386,6 +428,10 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     alarmWindow,
     alarmRangAt,
     alarmSnoozes,
+    snoringMinutes,
+    coughs,
+    talking,
+    meanNoise,
     reportSeen,
     updatedAt,
     deleted,
@@ -625,6 +671,33 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
         ),
       );
     }
+    if (data.containsKey('snoring_minutes')) {
+      context.handle(
+        _snoringMinutesMeta,
+        snoringMinutes.isAcceptableOrUnknown(
+          data['snoring_minutes']!,
+          _snoringMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('coughs')) {
+      context.handle(
+        _coughsMeta,
+        coughs.isAcceptableOrUnknown(data['coughs']!, _coughsMeta),
+      );
+    }
+    if (data.containsKey('talking')) {
+      context.handle(
+        _talkingMeta,
+        talking.isAcceptableOrUnknown(data['talking']!, _talkingMeta),
+      );
+    }
+    if (data.containsKey('mean_noise')) {
+      context.handle(
+        _meanNoiseMeta,
+        meanNoise.isAcceptableOrUnknown(data['mean_noise']!, _meanNoiseMeta),
+      );
+    }
     if (data.containsKey('report_seen')) {
       context.handle(
         _reportSeenMeta,
@@ -768,6 +841,22 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
         DriftSqlType.int,
         data['${effectivePrefix}alarm_snoozes'],
       ),
+      snoringMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}snoring_minutes'],
+      ),
+      coughs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}coughs'],
+      ),
+      talking: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}talking'],
+      ),
+      meanNoise: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}mean_noise'],
+      ),
       reportSeen: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}report_seen'],
@@ -836,6 +925,13 @@ class NightRow extends DataClass implements Insertable<NightRow> {
   final DateTime? alarmRangAt;
   final int? alarmSnoozes;
 
+  /// The sound summary of a phone night (SoundSummary); all null for a
+  /// night the phone did not listen to.
+  final int? snoringMinutes;
+  final int? coughs;
+  final int? talking;
+  final double? meanNoise;
+
   /// Device only: the report replayed its night once.
   final bool reportSeen;
   final DateTime updatedAt;
@@ -869,6 +965,10 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     this.alarmWindow,
     this.alarmRangAt,
     this.alarmSnoozes,
+    this.snoringMinutes,
+    this.coughs,
+    this.talking,
+    this.meanNoise,
     required this.reportSeen,
     required this.updatedAt,
     required this.deleted,
@@ -934,6 +1034,18 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     if (!nullToAbsent || alarmSnoozes != null) {
       map['alarm_snoozes'] = Variable<int>(alarmSnoozes);
     }
+    if (!nullToAbsent || snoringMinutes != null) {
+      map['snoring_minutes'] = Variable<int>(snoringMinutes);
+    }
+    if (!nullToAbsent || coughs != null) {
+      map['coughs'] = Variable<int>(coughs);
+    }
+    if (!nullToAbsent || talking != null) {
+      map['talking'] = Variable<int>(talking);
+    }
+    if (!nullToAbsent || meanNoise != null) {
+      map['mean_noise'] = Variable<double>(meanNoise);
+    }
     map['report_seen'] = Variable<bool>(reportSeen);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     map['deleted'] = Variable<bool>(deleted);
@@ -992,6 +1104,18 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       alarmSnoozes: alarmSnoozes == null && nullToAbsent
           ? const Value.absent()
           : Value(alarmSnoozes),
+      snoringMinutes: snoringMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(snoringMinutes),
+      coughs: coughs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(coughs),
+      talking: talking == null && nullToAbsent
+          ? const Value.absent()
+          : Value(talking),
+      meanNoise: meanNoise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(meanNoise),
       reportSeen: Value(reportSeen),
       updatedAt: Value(updatedAt),
       deleted: Value(deleted),
@@ -1036,6 +1160,10 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       alarmWindow: serializer.fromJson<int?>(json['alarmWindow']),
       alarmRangAt: serializer.fromJson<DateTime?>(json['alarmRangAt']),
       alarmSnoozes: serializer.fromJson<int?>(json['alarmSnoozes']),
+      snoringMinutes: serializer.fromJson<int?>(json['snoringMinutes']),
+      coughs: serializer.fromJson<int?>(json['coughs']),
+      talking: serializer.fromJson<int?>(json['talking']),
+      meanNoise: serializer.fromJson<double?>(json['meanNoise']),
       reportSeen: serializer.fromJson<bool>(json['reportSeen']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deleted: serializer.fromJson<bool>(json['deleted']),
@@ -1075,6 +1203,10 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       'alarmWindow': serializer.toJson<int?>(alarmWindow),
       'alarmRangAt': serializer.toJson<DateTime?>(alarmRangAt),
       'alarmSnoozes': serializer.toJson<int?>(alarmSnoozes),
+      'snoringMinutes': serializer.toJson<int?>(snoringMinutes),
+      'coughs': serializer.toJson<int?>(coughs),
+      'talking': serializer.toJson<int?>(talking),
+      'meanNoise': serializer.toJson<double?>(meanNoise),
       'reportSeen': serializer.toJson<bool>(reportSeen),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deleted': serializer.toJson<bool>(deleted),
@@ -1110,6 +1242,10 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     Value<int?> alarmWindow = const Value.absent(),
     Value<DateTime?> alarmRangAt = const Value.absent(),
     Value<int?> alarmSnoozes = const Value.absent(),
+    Value<int?> snoringMinutes = const Value.absent(),
+    Value<int?> coughs = const Value.absent(),
+    Value<int?> talking = const Value.absent(),
+    Value<double?> meanNoise = const Value.absent(),
     bool? reportSeen,
     DateTime? updatedAt,
     bool? deleted,
@@ -1144,6 +1280,12 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     alarmWindow: alarmWindow.present ? alarmWindow.value : this.alarmWindow,
     alarmRangAt: alarmRangAt.present ? alarmRangAt.value : this.alarmRangAt,
     alarmSnoozes: alarmSnoozes.present ? alarmSnoozes.value : this.alarmSnoozes,
+    snoringMinutes: snoringMinutes.present
+        ? snoringMinutes.value
+        : this.snoringMinutes,
+    coughs: coughs.present ? coughs.value : this.coughs,
+    talking: talking.present ? talking.value : this.talking,
+    meanNoise: meanNoise.present ? meanNoise.value : this.meanNoise,
     reportSeen: reportSeen ?? this.reportSeen,
     updatedAt: updatedAt ?? this.updatedAt,
     deleted: deleted ?? this.deleted,
@@ -1208,6 +1350,12 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       alarmSnoozes: data.alarmSnoozes.present
           ? data.alarmSnoozes.value
           : this.alarmSnoozes,
+      snoringMinutes: data.snoringMinutes.present
+          ? data.snoringMinutes.value
+          : this.snoringMinutes,
+      coughs: data.coughs.present ? data.coughs.value : this.coughs,
+      talking: data.talking.present ? data.talking.value : this.talking,
+      meanNoise: data.meanNoise.present ? data.meanNoise.value : this.meanNoise,
       reportSeen: data.reportSeen.present
           ? data.reportSeen.value
           : this.reportSeen,
@@ -1247,6 +1395,10 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           ..write('alarmWindow: $alarmWindow, ')
           ..write('alarmRangAt: $alarmRangAt, ')
           ..write('alarmSnoozes: $alarmSnoozes, ')
+          ..write('snoringMinutes: $snoringMinutes, ')
+          ..write('coughs: $coughs, ')
+          ..write('talking: $talking, ')
+          ..write('meanNoise: $meanNoise, ')
           ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted')
@@ -1284,6 +1436,10 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     alarmWindow,
     alarmRangAt,
     alarmSnoozes,
+    snoringMinutes,
+    coughs,
+    talking,
+    meanNoise,
     reportSeen,
     updatedAt,
     deleted,
@@ -1320,6 +1476,10 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           other.alarmWindow == this.alarmWindow &&
           other.alarmRangAt == this.alarmRangAt &&
           other.alarmSnoozes == this.alarmSnoozes &&
+          other.snoringMinutes == this.snoringMinutes &&
+          other.coughs == this.coughs &&
+          other.talking == this.talking &&
+          other.meanNoise == this.meanNoise &&
           other.reportSeen == this.reportSeen &&
           other.updatedAt == this.updatedAt &&
           other.deleted == this.deleted);
@@ -1354,6 +1514,10 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
   final Value<int?> alarmWindow;
   final Value<DateTime?> alarmRangAt;
   final Value<int?> alarmSnoozes;
+  final Value<int?> snoringMinutes;
+  final Value<int?> coughs;
+  final Value<int?> talking;
+  final Value<double?> meanNoise;
   final Value<bool> reportSeen;
   final Value<DateTime> updatedAt;
   final Value<bool> deleted;
@@ -1387,6 +1551,10 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     this.alarmWindow = const Value.absent(),
     this.alarmRangAt = const Value.absent(),
     this.alarmSnoozes = const Value.absent(),
+    this.snoringMinutes = const Value.absent(),
+    this.coughs = const Value.absent(),
+    this.talking = const Value.absent(),
+    this.meanNoise = const Value.absent(),
     this.reportSeen = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deleted = const Value.absent(),
@@ -1421,6 +1589,10 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     this.alarmWindow = const Value.absent(),
     this.alarmRangAt = const Value.absent(),
     this.alarmSnoozes = const Value.absent(),
+    this.snoringMinutes = const Value.absent(),
+    this.coughs = const Value.absent(),
+    this.talking = const Value.absent(),
+    this.meanNoise = const Value.absent(),
     this.reportSeen = const Value.absent(),
     required DateTime updatedAt,
     this.deleted = const Value.absent(),
@@ -1470,6 +1642,10 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Expression<int>? alarmWindow,
     Expression<DateTime>? alarmRangAt,
     Expression<int>? alarmSnoozes,
+    Expression<int>? snoringMinutes,
+    Expression<int>? coughs,
+    Expression<int>? talking,
+    Expression<double>? meanNoise,
     Expression<bool>? reportSeen,
     Expression<DateTime>? updatedAt,
     Expression<bool>? deleted,
@@ -1505,6 +1681,10 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       if (alarmWindow != null) 'alarm_window': alarmWindow,
       if (alarmRangAt != null) 'alarm_rang_at': alarmRangAt,
       if (alarmSnoozes != null) 'alarm_snoozes': alarmSnoozes,
+      if (snoringMinutes != null) 'snoring_minutes': snoringMinutes,
+      if (coughs != null) 'coughs': coughs,
+      if (talking != null) 'talking': talking,
+      if (meanNoise != null) 'mean_noise': meanNoise,
       if (reportSeen != null) 'report_seen': reportSeen,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deleted != null) 'deleted': deleted,
@@ -1541,6 +1721,10 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Value<int?>? alarmWindow,
     Value<DateTime?>? alarmRangAt,
     Value<int?>? alarmSnoozes,
+    Value<int?>? snoringMinutes,
+    Value<int?>? coughs,
+    Value<int?>? talking,
+    Value<double?>? meanNoise,
     Value<bool>? reportSeen,
     Value<DateTime>? updatedAt,
     Value<bool>? deleted,
@@ -1576,6 +1760,10 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       alarmWindow: alarmWindow ?? this.alarmWindow,
       alarmRangAt: alarmRangAt ?? this.alarmRangAt,
       alarmSnoozes: alarmSnoozes ?? this.alarmSnoozes,
+      snoringMinutes: snoringMinutes ?? this.snoringMinutes,
+      coughs: coughs ?? this.coughs,
+      talking: talking ?? this.talking,
+      meanNoise: meanNoise ?? this.meanNoise,
       reportSeen: reportSeen ?? this.reportSeen,
       updatedAt: updatedAt ?? this.updatedAt,
       deleted: deleted ?? this.deleted,
@@ -1674,6 +1862,18 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     if (alarmSnoozes.present) {
       map['alarm_snoozes'] = Variable<int>(alarmSnoozes.value);
     }
+    if (snoringMinutes.present) {
+      map['snoring_minutes'] = Variable<int>(snoringMinutes.value);
+    }
+    if (coughs.present) {
+      map['coughs'] = Variable<int>(coughs.value);
+    }
+    if (talking.present) {
+      map['talking'] = Variable<int>(talking.value);
+    }
+    if (meanNoise.present) {
+      map['mean_noise'] = Variable<double>(meanNoise.value);
+    }
     if (reportSeen.present) {
       map['report_seen'] = Variable<bool>(reportSeen.value);
     }
@@ -1720,6 +1920,10 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
           ..write('alarmWindow: $alarmWindow, ')
           ..write('alarmRangAt: $alarmRangAt, ')
           ..write('alarmSnoozes: $alarmSnoozes, ')
+          ..write('snoringMinutes: $snoringMinutes, ')
+          ..write('coughs: $coughs, ')
+          ..write('talking: $talking, ')
+          ..write('meanNoise: $meanNoise, ')
           ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted, ')
@@ -1937,16 +2141,697 @@ class SettingsCompanion extends UpdateCompanion<SettingRow> {
   }
 }
 
+class $SoundEventsTable extends SoundEvents
+    with TableInfo<$SoundEventsTable, SoundEventRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SoundEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lengthMsMeta = const VerificationMeta(
+    'lengthMs',
+  );
+  @override
+  late final GeneratedColumn<int> lengthMs = GeneratedColumn<int>(
+    'length_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<SoundKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<SoundKind>($SoundEventsTable.$converterkind);
+  static const VerificationMeta _peakMeta = const VerificationMeta('peak');
+  @override
+  late final GeneratedColumn<double> peak = GeneratedColumn<double>(
+    'peak',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _confidenceMeta = const VerificationMeta(
+    'confidence',
+  );
+  @override
+  late final GeneratedColumn<double> confidence = GeneratedColumn<double>(
+    'confidence',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _clipMeta = const VerificationMeta('clip');
+  @override
+  late final GeneratedColumn<String> clip = GeneratedColumn<String>(
+    'clip',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _clipDeletedMeta = const VerificationMeta(
+    'clipDeleted',
+  );
+  @override
+  late final GeneratedColumn<bool> clipDeleted = GeneratedColumn<bool>(
+    'clip_deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("clip_deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _backedUpMeta = const VerificationMeta(
+    'backedUp',
+  );
+  @override
+  late final GeneratedColumn<bool> backedUp = GeneratedColumn<bool>(
+    'backed_up',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("backed_up" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _nightDeletedMeta = const VerificationMeta(
+    'nightDeleted',
+  );
+  @override
+  late final GeneratedColumn<bool> nightDeleted = GeneratedColumn<bool>(
+    'night_deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("night_deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    day,
+    id,
+    at,
+    lengthMs,
+    kind,
+    peak,
+    confidence,
+    clip,
+    clipDeleted,
+    backedUp,
+    nightDeleted,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sound_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SoundEventRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('length_ms')) {
+      context.handle(
+        _lengthMsMeta,
+        lengthMs.isAcceptableOrUnknown(data['length_ms']!, _lengthMsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lengthMsMeta);
+    }
+    if (data.containsKey('peak')) {
+      context.handle(
+        _peakMeta,
+        peak.isAcceptableOrUnknown(data['peak']!, _peakMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_peakMeta);
+    }
+    if (data.containsKey('confidence')) {
+      context.handle(
+        _confidenceMeta,
+        confidence.isAcceptableOrUnknown(data['confidence']!, _confidenceMeta),
+      );
+    }
+    if (data.containsKey('clip')) {
+      context.handle(
+        _clipMeta,
+        clip.isAcceptableOrUnknown(data['clip']!, _clipMeta),
+      );
+    }
+    if (data.containsKey('clip_deleted')) {
+      context.handle(
+        _clipDeletedMeta,
+        clipDeleted.isAcceptableOrUnknown(
+          data['clip_deleted']!,
+          _clipDeletedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('backed_up')) {
+      context.handle(
+        _backedUpMeta,
+        backedUp.isAcceptableOrUnknown(data['backed_up']!, _backedUpMeta),
+      );
+    }
+    if (data.containsKey('night_deleted')) {
+      context.handle(
+        _nightDeletedMeta,
+        nightDeleted.isAcceptableOrUnknown(
+          data['night_deleted']!,
+          _nightDeletedMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {day, id};
+  @override
+  SoundEventRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SoundEventRow(
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+      lengthMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}length_ms'],
+      )!,
+      kind: $SoundEventsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      peak: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}peak'],
+      )!,
+      confidence: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}confidence'],
+      ),
+      clip: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}clip'],
+      ),
+      clipDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}clip_deleted'],
+      )!,
+      backedUp: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}backed_up'],
+      )!,
+      nightDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}night_deleted'],
+      )!,
+    );
+  }
+
+  @override
+  $SoundEventsTable createAlias(String alias) {
+    return $SoundEventsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SoundKind, String, String> $converterkind =
+      const EnumNameConverter<SoundKind>(SoundKind.values);
+}
+
+class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
+  /// `yyyy-mm-dd`, the night's day.
+  final String day;
+  final String id;
+  final DateTime at;
+  final int lengthMs;
+  final SoundKind kind;
+
+  /// dBFS.
+  final double peak;
+
+  /// The classifier's, 0-1; null for noise.
+  final double? confidence;
+
+  /// The clip's file name beside the night log.
+  final String? clip;
+  final bool clipDeleted;
+  final bool backedUp;
+
+  /// Its night was deleted: no night shows it, and it stays, without its
+  /// clip, only until its backup is removed, or, not noted as backed up,
+  /// until a backup run finds the backup off.
+  final bool nightDeleted;
+  const SoundEventRow({
+    required this.day,
+    required this.id,
+    required this.at,
+    required this.lengthMs,
+    required this.kind,
+    required this.peak,
+    this.confidence,
+    this.clip,
+    required this.clipDeleted,
+    required this.backedUp,
+    required this.nightDeleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['id'] = Variable<String>(id);
+    map['at'] = Variable<DateTime>(at);
+    map['length_ms'] = Variable<int>(lengthMs);
+    {
+      map['kind'] = Variable<String>(
+        $SoundEventsTable.$converterkind.toSql(kind),
+      );
+    }
+    map['peak'] = Variable<double>(peak);
+    if (!nullToAbsent || confidence != null) {
+      map['confidence'] = Variable<double>(confidence);
+    }
+    if (!nullToAbsent || clip != null) {
+      map['clip'] = Variable<String>(clip);
+    }
+    map['clip_deleted'] = Variable<bool>(clipDeleted);
+    map['backed_up'] = Variable<bool>(backedUp);
+    map['night_deleted'] = Variable<bool>(nightDeleted);
+    return map;
+  }
+
+  SoundEventsCompanion toCompanion(bool nullToAbsent) {
+    return SoundEventsCompanion(
+      day: Value(day),
+      id: Value(id),
+      at: Value(at),
+      lengthMs: Value(lengthMs),
+      kind: Value(kind),
+      peak: Value(peak),
+      confidence: confidence == null && nullToAbsent
+          ? const Value.absent()
+          : Value(confidence),
+      clip: clip == null && nullToAbsent ? const Value.absent() : Value(clip),
+      clipDeleted: Value(clipDeleted),
+      backedUp: Value(backedUp),
+      nightDeleted: Value(nightDeleted),
+    );
+  }
+
+  factory SoundEventRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SoundEventRow(
+      day: serializer.fromJson<String>(json['day']),
+      id: serializer.fromJson<String>(json['id']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      lengthMs: serializer.fromJson<int>(json['lengthMs']),
+      kind: $SoundEventsTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
+      peak: serializer.fromJson<double>(json['peak']),
+      confidence: serializer.fromJson<double?>(json['confidence']),
+      clip: serializer.fromJson<String?>(json['clip']),
+      clipDeleted: serializer.fromJson<bool>(json['clipDeleted']),
+      backedUp: serializer.fromJson<bool>(json['backedUp']),
+      nightDeleted: serializer.fromJson<bool>(json['nightDeleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'id': serializer.toJson<String>(id),
+      'at': serializer.toJson<DateTime>(at),
+      'lengthMs': serializer.toJson<int>(lengthMs),
+      'kind': serializer.toJson<String>(
+        $SoundEventsTable.$converterkind.toJson(kind),
+      ),
+      'peak': serializer.toJson<double>(peak),
+      'confidence': serializer.toJson<double?>(confidence),
+      'clip': serializer.toJson<String?>(clip),
+      'clipDeleted': serializer.toJson<bool>(clipDeleted),
+      'backedUp': serializer.toJson<bool>(backedUp),
+      'nightDeleted': serializer.toJson<bool>(nightDeleted),
+    };
+  }
+
+  SoundEventRow copyWith({
+    String? day,
+    String? id,
+    DateTime? at,
+    int? lengthMs,
+    SoundKind? kind,
+    double? peak,
+    Value<double?> confidence = const Value.absent(),
+    Value<String?> clip = const Value.absent(),
+    bool? clipDeleted,
+    bool? backedUp,
+    bool? nightDeleted,
+  }) => SoundEventRow(
+    day: day ?? this.day,
+    id: id ?? this.id,
+    at: at ?? this.at,
+    lengthMs: lengthMs ?? this.lengthMs,
+    kind: kind ?? this.kind,
+    peak: peak ?? this.peak,
+    confidence: confidence.present ? confidence.value : this.confidence,
+    clip: clip.present ? clip.value : this.clip,
+    clipDeleted: clipDeleted ?? this.clipDeleted,
+    backedUp: backedUp ?? this.backedUp,
+    nightDeleted: nightDeleted ?? this.nightDeleted,
+  );
+  SoundEventRow copyWithCompanion(SoundEventsCompanion data) {
+    return SoundEventRow(
+      day: data.day.present ? data.day.value : this.day,
+      id: data.id.present ? data.id.value : this.id,
+      at: data.at.present ? data.at.value : this.at,
+      lengthMs: data.lengthMs.present ? data.lengthMs.value : this.lengthMs,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      peak: data.peak.present ? data.peak.value : this.peak,
+      confidence: data.confidence.present
+          ? data.confidence.value
+          : this.confidence,
+      clip: data.clip.present ? data.clip.value : this.clip,
+      clipDeleted: data.clipDeleted.present
+          ? data.clipDeleted.value
+          : this.clipDeleted,
+      backedUp: data.backedUp.present ? data.backedUp.value : this.backedUp,
+      nightDeleted: data.nightDeleted.present
+          ? data.nightDeleted.value
+          : this.nightDeleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SoundEventRow(')
+          ..write('day: $day, ')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('lengthMs: $lengthMs, ')
+          ..write('kind: $kind, ')
+          ..write('peak: $peak, ')
+          ..write('confidence: $confidence, ')
+          ..write('clip: $clip, ')
+          ..write('clipDeleted: $clipDeleted, ')
+          ..write('backedUp: $backedUp, ')
+          ..write('nightDeleted: $nightDeleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    day,
+    id,
+    at,
+    lengthMs,
+    kind,
+    peak,
+    confidence,
+    clip,
+    clipDeleted,
+    backedUp,
+    nightDeleted,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SoundEventRow &&
+          other.day == this.day &&
+          other.id == this.id &&
+          other.at == this.at &&
+          other.lengthMs == this.lengthMs &&
+          other.kind == this.kind &&
+          other.peak == this.peak &&
+          other.confidence == this.confidence &&
+          other.clip == this.clip &&
+          other.clipDeleted == this.clipDeleted &&
+          other.backedUp == this.backedUp &&
+          other.nightDeleted == this.nightDeleted);
+}
+
+class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
+  final Value<String> day;
+  final Value<String> id;
+  final Value<DateTime> at;
+  final Value<int> lengthMs;
+  final Value<SoundKind> kind;
+  final Value<double> peak;
+  final Value<double?> confidence;
+  final Value<String?> clip;
+  final Value<bool> clipDeleted;
+  final Value<bool> backedUp;
+  final Value<bool> nightDeleted;
+  final Value<int> rowid;
+  const SoundEventsCompanion({
+    this.day = const Value.absent(),
+    this.id = const Value.absent(),
+    this.at = const Value.absent(),
+    this.lengthMs = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.peak = const Value.absent(),
+    this.confidence = const Value.absent(),
+    this.clip = const Value.absent(),
+    this.clipDeleted = const Value.absent(),
+    this.backedUp = const Value.absent(),
+    this.nightDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SoundEventsCompanion.insert({
+    required String day,
+    required String id,
+    required DateTime at,
+    required int lengthMs,
+    required SoundKind kind,
+    required double peak,
+    this.confidence = const Value.absent(),
+    this.clip = const Value.absent(),
+    this.clipDeleted = const Value.absent(),
+    this.backedUp = const Value.absent(),
+    this.nightDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       id = Value(id),
+       at = Value(at),
+       lengthMs = Value(lengthMs),
+       kind = Value(kind),
+       peak = Value(peak);
+  static Insertable<SoundEventRow> custom({
+    Expression<String>? day,
+    Expression<String>? id,
+    Expression<DateTime>? at,
+    Expression<int>? lengthMs,
+    Expression<String>? kind,
+    Expression<double>? peak,
+    Expression<double>? confidence,
+    Expression<String>? clip,
+    Expression<bool>? clipDeleted,
+    Expression<bool>? backedUp,
+    Expression<bool>? nightDeleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (id != null) 'id': id,
+      if (at != null) 'at': at,
+      if (lengthMs != null) 'length_ms': lengthMs,
+      if (kind != null) 'kind': kind,
+      if (peak != null) 'peak': peak,
+      if (confidence != null) 'confidence': confidence,
+      if (clip != null) 'clip': clip,
+      if (clipDeleted != null) 'clip_deleted': clipDeleted,
+      if (backedUp != null) 'backed_up': backedUp,
+      if (nightDeleted != null) 'night_deleted': nightDeleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SoundEventsCompanion copyWith({
+    Value<String>? day,
+    Value<String>? id,
+    Value<DateTime>? at,
+    Value<int>? lengthMs,
+    Value<SoundKind>? kind,
+    Value<double>? peak,
+    Value<double?>? confidence,
+    Value<String?>? clip,
+    Value<bool>? clipDeleted,
+    Value<bool>? backedUp,
+    Value<bool>? nightDeleted,
+    Value<int>? rowid,
+  }) {
+    return SoundEventsCompanion(
+      day: day ?? this.day,
+      id: id ?? this.id,
+      at: at ?? this.at,
+      lengthMs: lengthMs ?? this.lengthMs,
+      kind: kind ?? this.kind,
+      peak: peak ?? this.peak,
+      confidence: confidence ?? this.confidence,
+      clip: clip ?? this.clip,
+      clipDeleted: clipDeleted ?? this.clipDeleted,
+      backedUp: backedUp ?? this.backedUp,
+      nightDeleted: nightDeleted ?? this.nightDeleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (lengthMs.present) {
+      map['length_ms'] = Variable<int>(lengthMs.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $SoundEventsTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (peak.present) {
+      map['peak'] = Variable<double>(peak.value);
+    }
+    if (confidence.present) {
+      map['confidence'] = Variable<double>(confidence.value);
+    }
+    if (clip.present) {
+      map['clip'] = Variable<String>(clip.value);
+    }
+    if (clipDeleted.present) {
+      map['clip_deleted'] = Variable<bool>(clipDeleted.value);
+    }
+    if (backedUp.present) {
+      map['backed_up'] = Variable<bool>(backedUp.value);
+    }
+    if (nightDeleted.present) {
+      map['night_deleted'] = Variable<bool>(nightDeleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SoundEventsCompanion(')
+          ..write('day: $day, ')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('lengthMs: $lengthMs, ')
+          ..write('kind: $kind, ')
+          ..write('peak: $peak, ')
+          ..write('confidence: $confidence, ')
+          ..write('clip: $clip, ')
+          ..write('clipDeleted: $clipDeleted, ')
+          ..write('backedUp: $backedUp, ')
+          ..write('nightDeleted: $nightDeleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $NightsTable nights = $NightsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $SoundEventsTable soundEvents = $SoundEventsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [nights, settings];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    nights,
+    settings,
+    soundEvents,
+  ];
   @override
   DriftDatabaseOptions get options =>
       const DriftDatabaseOptions(storeDateTimeAsText: true);
@@ -1981,6 +2866,10 @@ typedef $$NightsTableCreateCompanionBuilder = NightsCompanion Function({
   Value<int?> alarmWindow,
   Value<DateTime?> alarmRangAt,
   Value<int?> alarmSnoozes,
+  Value<int?> snoringMinutes,
+  Value<int?> coughs,
+  Value<int?> talking,
+  Value<double?> meanNoise,
   Value<bool> reportSeen,
   required DateTime updatedAt,
   Value<bool> deleted,
@@ -2015,6 +2904,10 @@ typedef $$NightsTableUpdateCompanionBuilder = NightsCompanion Function({
   Value<int?> alarmWindow,
   Value<DateTime?> alarmRangAt,
   Value<int?> alarmSnoozes,
+  Value<int?> snoringMinutes,
+  Value<int?> coughs,
+  Value<int?> talking,
+  Value<double?> meanNoise,
   Value<bool> reportSeen,
   Value<DateTime> updatedAt,
   Value<bool> deleted,
@@ -2168,6 +3061,26 @@ class $$NightsTableFilterComposer
 
   ColumnFilters<int> get alarmSnoozes => $composableBuilder(
     column: $table.alarmSnoozes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get snoringMinutes => $composableBuilder(
+    column: $table.snoringMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get coughs => $composableBuilder(
+    column: $table.coughs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get talking => $composableBuilder(
+    column: $table.talking,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get meanNoise => $composableBuilder(
+    column: $table.meanNoise,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2336,6 +3249,26 @@ class $$NightsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get snoringMinutes => $composableBuilder(
+    column: $table.snoringMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get coughs => $composableBuilder(
+    column: $table.coughs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get talking => $composableBuilder(
+    column: $table.talking,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get meanNoise => $composableBuilder(
+    column: $table.meanNoise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get reportSeen => $composableBuilder(
     column: $table.reportSeen,
     builder: (column) => ColumnOrderings(column),
@@ -2475,6 +3408,20 @@ class $$NightsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get snoringMinutes => $composableBuilder(
+    column: $table.snoringMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get coughs =>
+      $composableBuilder(column: $table.coughs, builder: (column) => column);
+
+  GeneratedColumn<int> get talking =>
+      $composableBuilder(column: $table.talking, builder: (column) => column);
+
+  GeneratedColumn<double> get meanNoise =>
+      $composableBuilder(column: $table.meanNoise, builder: (column) => column);
+
   GeneratedColumn<bool> get reportSeen => $composableBuilder(
     column: $table.reportSeen,
     builder: (column) => column,
@@ -2543,6 +3490,10 @@ class $$NightsTableTableManager
                 Value<int?> alarmWindow = const Value.absent(),
                 Value<DateTime?> alarmRangAt = const Value.absent(),
                 Value<int?> alarmSnoozes = const Value.absent(),
+                Value<int?> snoringMinutes = const Value.absent(),
+                Value<int?> coughs = const Value.absent(),
+                Value<int?> talking = const Value.absent(),
+                Value<double?> meanNoise = const Value.absent(),
                 Value<bool> reportSeen = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
@@ -2576,6 +3527,10 @@ class $$NightsTableTableManager
                 alarmWindow: alarmWindow,
                 alarmRangAt: alarmRangAt,
                 alarmSnoozes: alarmSnoozes,
+                snoringMinutes: snoringMinutes,
+                coughs: coughs,
+                talking: talking,
+                meanNoise: meanNoise,
                 reportSeen: reportSeen,
                 updatedAt: updatedAt,
                 deleted: deleted,
@@ -2611,6 +3566,10 @@ class $$NightsTableTableManager
                 Value<int?> alarmWindow = const Value.absent(),
                 Value<DateTime?> alarmRangAt = const Value.absent(),
                 Value<int?> alarmSnoozes = const Value.absent(),
+                Value<int?> snoringMinutes = const Value.absent(),
+                Value<int?> coughs = const Value.absent(),
+                Value<int?> talking = const Value.absent(),
+                Value<double?> meanNoise = const Value.absent(),
                 Value<bool> reportSeen = const Value.absent(),
                 required DateTime updatedAt,
                 Value<bool> deleted = const Value.absent(),
@@ -2644,6 +3603,10 @@ class $$NightsTableTableManager
                 alarmWindow: alarmWindow,
                 alarmRangAt: alarmRangAt,
                 alarmSnoozes: alarmSnoozes,
+                snoringMinutes: snoringMinutes,
+                coughs: coughs,
+                talking: talking,
+                meanNoise: meanNoise,
                 reportSeen: reportSeen,
                 updatedAt: updatedAt,
                 deleted: deleted,
@@ -2817,6 +3780,336 @@ typedef $$SettingsTableProcessedTableManager =
       SettingRow,
       PrefetchHooks Function()
     >;
+typedef $$SoundEventsTableCreateCompanionBuilder =
+    SoundEventsCompanion Function({
+      required String day,
+      required String id,
+      required DateTime at,
+      required int lengthMs,
+      required SoundKind kind,
+      required double peak,
+      Value<double?> confidence,
+      Value<String?> clip,
+      Value<bool> clipDeleted,
+      Value<bool> backedUp,
+      Value<bool> nightDeleted,
+      Value<int> rowid,
+    });
+typedef $$SoundEventsTableUpdateCompanionBuilder =
+    SoundEventsCompanion Function({
+      Value<String> day,
+      Value<String> id,
+      Value<DateTime> at,
+      Value<int> lengthMs,
+      Value<SoundKind> kind,
+      Value<double> peak,
+      Value<double?> confidence,
+      Value<String?> clip,
+      Value<bool> clipDeleted,
+      Value<bool> backedUp,
+      Value<bool> nightDeleted,
+      Value<int> rowid,
+    });
+
+class $$SoundEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $SoundEventsTable> {
+  $$SoundEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lengthMs => $composableBuilder(
+    column: $table.lengthMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SoundKind, SoundKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<double> get peak => $composableBuilder(
+    column: $table.peak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clip => $composableBuilder(
+    column: $table.clip,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get clipDeleted => $composableBuilder(
+    column: $table.clipDeleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get backedUp => $composableBuilder(
+    column: $table.backedUp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get nightDeleted => $composableBuilder(
+    column: $table.nightDeleted,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SoundEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SoundEventsTable> {
+  $$SoundEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lengthMs => $composableBuilder(
+    column: $table.lengthMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get peak => $composableBuilder(
+    column: $table.peak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clip => $composableBuilder(
+    column: $table.clip,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get clipDeleted => $composableBuilder(
+    column: $table.clipDeleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get backedUp => $composableBuilder(
+    column: $table.backedUp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get nightDeleted => $composableBuilder(
+    column: $table.nightDeleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SoundEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SoundEventsTable> {
+  $$SoundEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<int> get lengthMs =>
+      $composableBuilder(column: $table.lengthMs, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<SoundKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<double> get peak =>
+      $composableBuilder(column: $table.peak, builder: (column) => column);
+
+  GeneratedColumn<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get clip =>
+      $composableBuilder(column: $table.clip, builder: (column) => column);
+
+  GeneratedColumn<bool> get clipDeleted => $composableBuilder(
+    column: $table.clipDeleted,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get backedUp =>
+      $composableBuilder(column: $table.backedUp, builder: (column) => column);
+
+  GeneratedColumn<bool> get nightDeleted => $composableBuilder(
+    column: $table.nightDeleted,
+    builder: (column) => column,
+  );
+}
+
+class $$SoundEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SoundEventsTable,
+          SoundEventRow,
+          $$SoundEventsTableFilterComposer,
+          $$SoundEventsTableOrderingComposer,
+          $$SoundEventsTableAnnotationComposer,
+          $$SoundEventsTableCreateCompanionBuilder,
+          $$SoundEventsTableUpdateCompanionBuilder,
+          (
+            SoundEventRow,
+            BaseReferences<_$AppDatabase, $SoundEventsTable, SoundEventRow>,
+          ),
+          SoundEventRow,
+          PrefetchHooks Function()
+        > {
+  $$SoundEventsTableTableManager(_$AppDatabase db, $SoundEventsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SoundEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SoundEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SoundEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+                Value<int> lengthMs = const Value.absent(),
+                Value<SoundKind> kind = const Value.absent(),
+                Value<double> peak = const Value.absent(),
+                Value<double?> confidence = const Value.absent(),
+                Value<String?> clip = const Value.absent(),
+                Value<bool> clipDeleted = const Value.absent(),
+                Value<bool> backedUp = const Value.absent(),
+                Value<bool> nightDeleted = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SoundEventsCompanion(
+                day: day,
+                id: id,
+                at: at,
+                lengthMs: lengthMs,
+                kind: kind,
+                peak: peak,
+                confidence: confidence,
+                clip: clip,
+                clipDeleted: clipDeleted,
+                backedUp: backedUp,
+                nightDeleted: nightDeleted,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String day,
+                required String id,
+                required DateTime at,
+                required int lengthMs,
+                required SoundKind kind,
+                required double peak,
+                Value<double?> confidence = const Value.absent(),
+                Value<String?> clip = const Value.absent(),
+                Value<bool> clipDeleted = const Value.absent(),
+                Value<bool> backedUp = const Value.absent(),
+                Value<bool> nightDeleted = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SoundEventsCompanion.insert(
+                day: day,
+                id: id,
+                at: at,
+                lengthMs: lengthMs,
+                kind: kind,
+                peak: peak,
+                confidence: confidence,
+                clip: clip,
+                clipDeleted: clipDeleted,
+                backedUp: backedUp,
+                nightDeleted: nightDeleted,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SoundEventsTable, SoundEventRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SoundEventsTable,
+                    SoundEventRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SoundEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SoundEventsTable,
+      SoundEventRow,
+      $$SoundEventsTableFilterComposer,
+      $$SoundEventsTableOrderingComposer,
+      $$SoundEventsTableAnnotationComposer,
+      $$SoundEventsTableCreateCompanionBuilder,
+      $$SoundEventsTableUpdateCompanionBuilder,
+      (
+        SoundEventRow,
+        BaseReferences<_$AppDatabase, $SoundEventsTable, SoundEventRow>,
+      ),
+      SoundEventRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2825,4 +4118,6 @@ class $AppDatabaseManager {
       $$NightsTableTableManager(_db, _db.nights);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
+  $$SoundEventsTableTableManager get soundEvents =>
+      $$SoundEventsTableTableManager(_db, _db.soundEvents);
 }

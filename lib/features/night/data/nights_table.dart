@@ -49,6 +49,13 @@ class Nights extends Table {
   DateTimeColumn get alarmRangAt => dateTime().nullable()();
   IntColumn get alarmSnoozes => integer().nullable()();
 
+  /// The sound summary of a phone night (SoundSummary); all null for a
+  /// night the phone did not listen to.
+  IntColumn get snoringMinutes => integer().nullable()();
+  IntColumn get coughs => integer().nullable()();
+  IntColumn get talking => integer().nullable()();
+  RealColumn get meanNoise => real().nullable()();
+
   /// Device only: the report replayed its night once.
   BoolColumn get reportSeen => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime()();

@@ -1,11 +1,13 @@
 rules_version = '2';
 
-// Expected results. There is no emulator here, so check changes against this.
+// Expected results. `rules_test/` checks this table on the emulator in CI; keep both in step.
 //
 //   Path                      Who                                   Read  Write
 //   users/{uid}               owner, guests included (writes        allow create
 //                             validated below)                            update
 //   users/{uid}/feedback/{id} owner: create only, validated below   deny  create
+//   users/{uid}/nights/{day}/ owner, guests included (writes        allow create
+//     sounds/{id}             validated below)                            update
 //   anything else             anyone                                deny  deny
 //
 // users/{uid}, as the signed-in user `uid` (anyone else: deny):
@@ -33,6 +35,20 @@ rules_version = '2';
 // | another source; a detail too long or not a string              | deny   |
 // | status other than "open"; createdAt not the server time        | deny   |
 // | read, list, update or delete of the owner's own messages       | deny   |
+//
+// users/{uid}/nights/{day}/sounds/{id}, a kept clip's sound event, as the
+// signed-in user `uid`, guests included (anyone else: deny):
+// | Request                                                        | Result |
+// |----------------------------------------------------------------|--------|
+// | read or list own events                                        | allow  |
+// | create/update: day yyyy-mm-dd, id e and 3-5 digits; at a       | allow  |
+// | timestamp, kind snoring, cough, speech or noise, seconds a     |        |
+// | number over 0 up to 60, peak a number, deleted a boolean       |        |
+// | a field missing or any other field                             | deny   |
+// | another day or id form, kind, or a value of another type       | deny   |
+// | seconds 0 or under, or over 60                                 | deny   |
+// | delete (a deleted clip keeps its event as a tombstone)         | deny   |
+// | any request for another user's events, or signed out           | deny   |
 service cloud.firestore {
   match /databases/{database}/documents {
     // Deny by default. Each feature adds the narrowest rule it needs.
@@ -82,6 +98,21 @@ service cloud.firestore {
         && data.createdAt == request.time;
     }
 
+    // Mirrors FirebaseClipBackupRepository.toMap.
+    function isSound(day, id, data) {
+      return day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && id.matches('e[0-9]{3,5}')
+        && data.keys().hasAll(['at', 'kind', 'seconds', 'peak', 'deleted'])
+        && data.keys().hasOnly(['at', 'kind', 'seconds', 'peak', 'deleted'])
+        && data.at is timestamp
+        && data.kind in ['snoring', 'cough', 'speech', 'noise']
+        && data.seconds is number
+        && data.seconds > 0
+        && data.seconds <= 60
+        && data.peak is number
+        && data.deleted is bool;
+    }
+
     // A user's own data, guest or not.
     match /users/{uid} {
       allow read: if isOwner(uid);
@@ -90,6 +121,13 @@ service cloud.firestore {
       // Sent once, never read back.
       match /feedback/{id} {
         allow create: if isOwner(uid) && isFeedback(uid, request.resource.data);
+      }
+
+      // The cloud backup of the clips the user keeps (feature 9).
+      match /nights/{day}/sounds/{id} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && isSound(day, id, request.resource.data);
       }
     }
   }
