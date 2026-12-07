@@ -9,8 +9,6 @@ class InsightsModule implements FeatureModule {
 
   @override
   void register(GetIt sl) {
-    sl
-      ..registerFactory(() => WatchPeriodSummary(sl(), sl()))
-      ..registerFactory(() => WatchFactors(sl()));
+    sl.registerFactory(() => WatchPeriodSummary(sl(), sl()));
   }
 }

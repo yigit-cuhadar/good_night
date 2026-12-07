@@ -107,6 +107,15 @@ void main() {
       expect(r.spread, closeTo(48.9898, 1e-4));
     });
 
+    test('typical is the circular mean, spread is around it', () {
+      final r = clockRange([22 * 60, 2 * 60, 10 * 60]);
+      expect(r.typical, 2 * 60);
+      expect(r.earliest, 22 * 60);
+      expect(r.latest, 10 * 60);
+      // Distances -240, 0 and 480 minutes from 02:00.
+      expect(r.spread, closeTo(309.8387, 1e-4));
+    });
+
     test('one time has no spread', () {
       expect(
         clockRange([22 * 60]),
@@ -196,6 +205,16 @@ void main() {
         insightsNight(d(11, 9), minutesAsleep: 0),
       ])!;
       expect(s.debtMinutes, 60 + 80 - 40 + 30);
+    });
+
+    test('interrupted and too-short nights add no debt', () {
+      final s = summary([
+        insightsNight(d(10, 30), minutesAsleep: 0, interrupted: true),
+        insightsNight(d(10, 31), bed: 6 * 60 + 50),
+        for (var day = 2; day <= 4; day++)
+          insightsNight(d(11, day), minutesAsleep: 480),
+      ])!;
+      expect(s.debtMinutes, 0);
     });
 
     test('a running period ends its debt today', () {

@@ -3,7 +3,6 @@ import 'package:forge_sleep/forge_sleep.dart';
 
 import '../../night/domain/night_repository.dart';
 import '../../night/domain/sleep_targets_repository.dart';
-import 'factors.dart';
 import 'period_summary.dart';
 
 /// The summary of a period as its nights change; null while it has too
@@ -24,6 +23,8 @@ class WatchPeriodSummary {
       debtDay.day - SleepConstants.sleepDebtDays + 1,
     );
     final from = debtFrom.isBefore(period.first) ? debtFrom : period.first;
+    // The day moves on while the stream is open; a later debt day only
+    // needs nights from [from] on.
     return _nights
         .watchSince(from)
         .asyncMap(
@@ -32,39 +33,8 @@ class WatchPeriodSummary {
               nights,
               period: period,
               goalMinutes: targets.goalMinutes,
-              today: today,
+              today: _today(_now()),
             ),
-          ),
-        );
-  }
-}
-
-/// The factors of the last [InsightsConstants.factorDays] days as the
-/// nights change. Tags and activity are given until they are stored.
-class WatchFactors {
-  WatchFactors(this._nights, {this._now = DateTime.now});
-
-  final NightRepository _nights;
-  final DateTime Function() _now;
-
-  Stream<List<FactorResult>> call({
-    required Map<DateTime, Set<NightTag>> tags,
-    required List<DayActivity> activity,
-  }) {
-    final today = _today(_now());
-    final from = DateTime.utc(
-      today.year,
-      today.month,
-      today.day - InsightsConstants.factorDays + 1,
-    );
-    return _nights
-        .watchSince(from)
-        .map(
-          (nights) => factorResults(
-            nights,
-            tags: tags,
-            activity: activity,
-            today: today,
           ),
         );
   }

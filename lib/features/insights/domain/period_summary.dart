@@ -81,10 +81,11 @@ class ClockRange extends Equatable {
   final int earliest;
   final int latest;
 
-  /// The mean time.
+  /// The circular mean.
   final int typical;
 
-  /// Standard deviation in minutes.
+  /// The root mean square of the times' distances from [typical], in
+  /// minutes.
   final double spread;
 
   @override
@@ -211,13 +212,12 @@ ClockRange clockRange(List<int> minutes) {
   final offsets = [
     for (final m in minutes) (m - centre + day / 2) % day - day / 2,
   ];
-  final mean = _mean(offsets);
-  final variance = _mean(offsets.map((o) => (o - mean) * (o - mean)));
+  final variance = _mean(offsets.map((o) => o * o));
   int clock(double offset) => (centre + offset).round() % day;
   return ClockRange(
     earliest: clock(offsets.reduce(math.min)),
     latest: clock(offsets.reduce(math.max)),
-    typical: clock(mean),
+    typical: clock(0),
     spread: math.sqrt(variance),
   );
 }

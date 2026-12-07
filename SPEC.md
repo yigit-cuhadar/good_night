@@ -41,8 +41,7 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   6. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
 - **Branches**: in the app, `feat/in-app-alarm` (feature 8, with its
-  PR) ← `feat/sound-events-code` (feature 9); `feat/insights-core`
-  (features 11 and 12's core, from `main`). The forge packages are
+  PR) ← `feat/sound-events-code` (feature 9). The forge packages are
   pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
@@ -282,11 +281,13 @@ writing to the health store, older OS versions.
 - Feature 9's code: the report's Sounds card, the sound list and clip
   sheet, Settings' Save clips, and the clip backup to Cloud Storage
   (Feature notes › Sound events, Data model).
-- Features 11 and 12's calculating core (period summaries, factors and
-  their use cases, no storage of tags) is on `feat/insights-core`; their
-  screens, the tags' storage and the health store's steps and workouts
-  wait on their canvas and on feature 10 (Feature notes › Insights and
-  factors).
+- Features 11 and 12: their calculating core (period summaries and
+  factors) is in `lib/features/insights/domain`. The screens wait on the
+  Insights canvas; tag storage comes with feature 12's UI; steps and
+  workouts come from `forge_health`, whose sleep, vitals and activity API
+  is being added on the forge branch `feat/health-sleep`. The factors'
+  use case comes with tag storage and activity (Feature notes › Insights
+  and factors).
 - Feature 22's canvas: the location ask's vignette, the morning light
   line and day length in Insights (Feature notes › Sun times).
 - Onboarding's haptics, before feature 14 is built: a haptic map of the
@@ -781,11 +782,16 @@ become test fixtures.
   worded as what happened on those nights, never as a cause.
 - Insights counts only scored nights: an interrupted night (wake
   unknown) and a too-short phone night count nowhere; a manual night
-  counts with its partial score and has no stages.
+  counts with its partial score and has no stages. So Insights' minutes
+  asleep differ from the Journal's average length, which counts every
+  night; both rules stay.
 - Bed and wake times sit on the 24-hour circle around their circular
-  mean, so 23:30 and 00:30 centre on 00:00. Earliest and latest are the
-  extremes around that mean, typical is the mean, and regularity is the
-  mean of the bed and the wake standard deviations, in minutes.
+  mean, so 23:30 and 00:30 centre on 00:00. Typical is that circular
+  mean; each time is its signed distance from it, within 12 hours;
+  earliest and latest are the extremes of those distances, and the
+  spread is their root mean square around the circular mean (not around
+  their own mean). Regularity is the mean of the bed and the wake
+  spreads, in minutes.
 - Stage shares pool the staged minutes of a period's nights (awake,
   light, deep; REM arrives with feature 10's wearable stages).
 - A period's sleep debt is `forge_sleep`'s: the 14 days ending on the

@@ -18,6 +18,5 @@ void main() {
     const InsightsModule().register(sl);
 
     expect(sl<WatchPeriodSummary>(), isNotNull);
-    expect(sl<WatchFactors>(), isNotNull);
   });
 }

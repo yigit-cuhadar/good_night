@@ -65,6 +65,17 @@ void main() {
       expect(results(nights, tags: tags).single.nightsWith, 5);
     });
 
+    test('a night after today does not count', () {
+      final s = split(5, 5);
+      final tomorrow = DateTime.utc(2026, 12, 8);
+      final nights = [...s.nights, insightsNight(tomorrow)];
+      final tags = {
+        ...s.tags,
+        tomorrow: {NightTag.alcohol},
+      };
+      expect(results(nights, tags: tags).single.nightsWith, 5);
+    });
+
     test('interrupted nights do not count', () {
       final s = split(5, 5);
       final nights = [...s.nights, insightsNight(ago(20), interrupted: true)];
@@ -129,6 +140,30 @@ void main() {
         ),
         {ActivityFactor.workout},
       );
+    });
+
+    test('a workout reaches the results', () {
+      final nights = [
+        for (var i = 0; i < 10; i++)
+          insightsNight(ago(i), score: i < 5 ? 75 : 85),
+      ];
+      final activity = [
+        for (var i = 0; i < 10; i++)
+          DayActivity(
+            day: ago(i + 1),
+            steps: 2000,
+            workouts: [
+              if (i < 5)
+                Workout(
+                  start: nights[i].start.subtract(const Duration(hours: 6)),
+                  end: nights[i].start.subtract(const Duration(hours: 5)),
+                ),
+            ],
+          ),
+      ];
+      final r = results(nights, activity: activity);
+      expect(r.single.factor, ActivityFactor.workout);
+      expect(r.single.scoreDifference, closeTo(-10, 1e-9));
     });
 
     test('nights without activity count neither with nor without', () {
