@@ -76,6 +76,13 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      (Open › An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
+  9. Feature 15, the paywall and entitlement on the fake store, is built
+     on `feat/paywall` (Feature notes › Paywall) and waits for the
+     forge's `forge_purchases` change (its fake kept across launches,
+     paywall impressions) to be tagged and pinned, then its simulator
+     check. The trial reminder, Settings' Subscription row and the
+     deletion's management offer wait on the owner (Open › Waits on the
+     owner).
 - **Branches**: feature 14's onboarding stack lands in order:
   `feat/onboarding-health` (the Health step and the from-Health card),
   checked on the simulator and in its PR, then sign-in; no design PR is
@@ -83,8 +90,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   (`9f08321`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
-  later batches, an Android test phone and an ElevenLabs plan (Open ›
-  Waits on the owner).
+  later batches, an Android test phone, an ElevenLabs plan, prices and
+  the trial with RevenueCat's plan, the trial reminder and the paywall's
+  undrawn parts (Open › Waits on the owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
   outside).
 
@@ -522,9 +530,17 @@ writing to the health store, older OS versions.
   or Xiaomi (feature 18).
 - A paid ElevenLabs plan and its key, `tools/secret.sh set
   ELEVENLABS_API_KEY` (feature 13).
-- Prices and trial length, and the store products (feature 15).
-  Experiments may need a paid RevenueCat plan: its terms are checked
-  before feature 15 and put to the owner if it costs.
+- Prices and trial length, and the store products (feature 15); the
+  fake's are examples ($49.99 a year with 7 days free, $9.99 a month).
+  RevenueCat Experiments are on its Pro plan only: free under $2.5k
+  monthly tracked revenue, then 1 % of it (RevenueCat's pricing and
+  Experiments pages, read 2026-12-07); asked with the products.
+- Feature 15's paywall promises a reminder the day before the trial is
+  charged (the studio's "Day 6"): nothing sends it yet, and its words,
+  and what a user who refused notifications gets, are the owner's.
+- Feature 15's Subscription row in Settings, and account deletion
+  offering the store's subscription management first (Feature notes ›
+  Paywall), are not drawn in the studio: a design pick.
 - Where the privacy policy and terms pages are hosted: the paywall, both
   stores and Health Connect need their URLs (feature 14).
 
@@ -1514,8 +1530,8 @@ manifest.
   (`settings`, key `onboarding`, with its step and answers): its steps,
   the paywall, done. Sign-in ends the steps and moves to the paywall
   stage; only passing the paywall marks it done, so a relaunch between
-  sign-in and the paywall returns to the paywall (feature 15; until then
-  a placeholder whose Continue finishes). The router waits on the splash
+  sign-in and the paywall returns to the paywall, which marks it done
+  once the user is entitled (Feature notes › Paywall). The router waits on the splash
   until auth and the stage are known (an unreadable stage counts as the
   steps), opens a launch check-in first, then home once done, then
   Sleep mode for a night running at launch (installs with nights, D1 B),
@@ -1587,8 +1603,9 @@ manifest.
   launches. The onboarding page starts the bed as it opens, on whichever
   step the flow resumes, and the bed stops as the page goes when the
   steps end for the paywall (a sign-in pushed over the flow keeps it);
-  the studio's music button on the paywall waits for feature 15 (the
-  owner's call, 2026-12-07). The music button's bars move while the bed
+  the onboarding's paywall starts the bed again with its music button
+  (the owner's call, 2026-12-07), not muted even when the flow was.
+  The music button's bars move while the bed
   is heard (not during the listening demo); muted, they go and the
   button dims. Every step shows the bars beside the button, as the
   studio's IconButton defines it, though the tour frames draw the
@@ -1667,6 +1684,32 @@ manifest.
   account says billing continues through the store until the subscription
   is cancelled there, and offers the store's subscription management
   first (Apple's account-deletion guidance).
+- Built (`lib/features/subscription`): the Offering's metadata key
+  `paywall` names the variant, `timeline` (A) or `shield` (C); none or
+  an unknown one is the timeline. The first time the plans show, the
+  paywall records a RevenueCat custom paywall impression, so an
+  Experiment counts its views. Yearly comes first and picked whatever
+  the store's order. The entitlement is `premium`. RevenueCat runs when
+  `--dart-define=REVENUECAT_IOS_KEY` / `REVENUECAT_ANDROID_KEY` is given;
+  otherwise debug and profile builds use the fake, kept on the device
+  across launches (an uninstall clears it), and release builds have no
+  store, so nobody is entitled. Settings' Fake store (debug) picks the
+  variant, makes store calls fail or pend, turns off renewal and ends
+  the subscription.
+- The words follow the selected plan's offer: with a trial, "Try
+  GoodNight free", "Try for" the zero price and the trial's days counted
+  from today (the charge on day N, the reminder on day N − 1, none for
+  a one-day trial); without one, "Get GoodNight" and Subscribe. A user
+  whose trial is used gets no trial from the store, so nothing names one.
+- In onboarding the paywall is the last step ("Last step", the music
+  bed) and marks onboarding done as soon as the user is entitled: a
+  trial, a restore, or an account already subscribed (D8 A). Once done,
+  a user the store says is not entitled is back at the paywall as in
+  that stage, without "Last step" or music; Sleep mode stays open for a
+  night under way, and the launch check-in and the report open as
+  before. An entitlement the store has not answered for blocks nothing,
+  so a lapsed user may see Tonight for a moment at launch.
+- Terms and Privacy do nothing until their pages are hosted (Open).
 
 ### Account and backup
 

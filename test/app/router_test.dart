@@ -16,12 +16,14 @@ void main() {
     String location, {
     AuthState auth = user,
     OnboardingStage? stage = steps,
+    bool? entitled = true,
     DateTime? checkIn,
     bool running = false,
   }) => gateRedirect(
     location,
     auth: auth,
     onboarding: stage,
+    entitled: entitled,
     checkIn: checkIn,
     nightRunning: running,
   );
@@ -140,6 +142,52 @@ void main() {
 
     test('a check-in still comes first', () {
       expect(at(Routes.splash, running: true, checkIn: day), checkInDay);
+    });
+  });
+
+  group('onboarded without the entitlement', () {
+    String? lapsed(
+      String location, {
+      DateTime? checkIn,
+      bool running = false,
+    }) => at(
+      location,
+      stage: done,
+      entitled: false,
+      checkIn: checkIn,
+      running: running,
+    );
+
+    test('only the paywall opens', () {
+      expect(lapsed(Routes.splash), Routes.paywall);
+      expect(lapsed(Routes.home), Routes.paywall);
+      expect(lapsed(Routes.journal), Routes.paywall);
+      expect(lapsed(Routes.settings), Routes.paywall);
+      expect(lapsed(Routes.onboarding), Routes.paywall);
+      expect(lapsed(Routes.paywall), isNull);
+    });
+
+    test("a night's own pages stay open, Sleep mode included", () {
+      expect(lapsed(Routes.splash, checkIn: day), checkInDay);
+      expect(lapsed(Routes.splash, running: true), Routes.sleep);
+      // Lapsed during the night: its Sleep mode is not taken away.
+      expect(lapsed(Routes.sleep), isNull);
+      expect(lapsed(report), isNull);
+    });
+
+    test('with it again, the paywall leads home', () {
+      expect(at(Routes.paywall, stage: done), Routes.home);
+    });
+
+    test('an entitlement not known yet blocks nothing', () {
+      expect(at(Routes.splash, stage: done, entitled: null), Routes.home);
+      expect(at(Routes.settings, stage: done, entitled: null), isNull);
+    });
+
+    test('before onboarding is done, the entitlement changes nothing', () {
+      expect(at(Routes.onboarding, entitled: false), isNull);
+      expect(at(Routes.paywall, stage: paywall, entitled: false), isNull);
+      expect(at(Routes.paywall, stage: paywall, entitled: null), isNull);
     });
   });
 }

@@ -11,7 +11,7 @@ import 'presentation/listening_step_cubit.dart';
 import 'presentation/location_step_cubit.dart';
 import 'presentation/onboarding_cubit.dart';
 import 'presentation/onboarding_gate.dart';
-import 'presentation/paywall_placeholder_cubit.dart';
+import 'presentation/paywall_stage_cubit.dart';
 import 'presentation/smart_wake_cubit.dart';
 
 /// Registers onboarding: its progress and answers in the database, the
@@ -56,7 +56,7 @@ class OnboardingModule implements FeatureModule {
           sl(),
         ),
       )
-      ..registerFactory(() => PaywallPlaceholderCubit(sl()))
+      ..registerFactory(() => PaywallStageCubit(sl()))
       ..registerFactory(() => LocationStepCubit(sl(), sl(), sl()))
       ..registerFactory(
         () => SmartWakeCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl()),

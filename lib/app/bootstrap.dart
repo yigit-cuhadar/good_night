@@ -26,6 +26,8 @@ import '../features/profile/profile_module.dart';
 import '../features/reminder/presentation/bedtime_reminder_follower.dart';
 import '../features/reminder/reminder_module.dart';
 import '../features/sounds/sounds_module.dart';
+import '../features/subscription/presentation/purchaser_session.dart';
+import '../features/subscription/subscription_module.dart';
 import '../features/sun/sun_module.dart';
 import '../features/tracked_night/tracked_night_module.dart';
 import 'app.dart';
@@ -65,6 +67,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     AlarmModule(),
     ReminderModule(),
     OnboardingModule(),
+    SubscriptionModule(),
     SoundsModule(),
     MusicBedModule(),
     TrackedNightModule(),
@@ -77,5 +80,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
   // The player starts as the switch is, before anything can play.
   await sl<HapticsSwitchFollower>().start();
   sl<BedtimeReminderFollower>().start();
+  // The store's user follows the signed-in user from the first auth event.
+  sl<PurchaserSession>();
   runApp(const App());
 }
