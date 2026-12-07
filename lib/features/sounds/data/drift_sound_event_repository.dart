@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_device/forge_device.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../night/domain/night.dart';
@@ -12,12 +13,19 @@ import '../domain/sound_repositories.dart';
 
 /// The events in the `sound_events` table; their clips are files in the
 /// folder [_folder] gives, beside the night logs. [settleDeletedNights]
-/// reads the `nights` table for the days with a phone night.
+/// reads the `nights` table for the days with a phone night. A folder
+/// [keepRestored] makes is left out of the device's own backup, as
+/// capture leaves out the one it makes.
 class DriftSoundEventRepository implements SoundEventRepository {
-  const DriftSoundEventRepository(this._db, {required this._folder});
+  const DriftSoundEventRepository(
+    this._db, {
+    required this._folder,
+    this._backup = const BackupExclusion(),
+  });
 
   final AppDatabase _db;
   final Future<String> Function() _folder;
+  final BackupExclusion _backup;
 
   @override
   Stream<List<SoundEvent>> watchNight(DateTime day) {
@@ -299,7 +307,15 @@ class DriftSoundEventRepository implements SoundEventRepository {
             _db.soundEvents,
           )..where((e) => e.day.equals(key))).get();
           if (held.isNotEmpty) return false;
-          await Directory(folder).create(recursive: true);
+          if (!await Directory(folder).exists()) {
+            await Directory(folder).create(recursive: true);
+            if (await _backup.exclude(folder) case Err(:final failure)) {
+              Log.e(
+                'sounds',
+                'clips folder kept in backup: ${failure.message}',
+              );
+            }
+          }
           final rows = <SoundEventsCompanion>[];
           for (final (:event, :file) in clips) {
             final name = 'restored-$key-${event.id}.m4a';
