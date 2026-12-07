@@ -11,7 +11,7 @@ import 'presentation/capture_debug_cubit.dart';
 
 /// Registers night capture over `forge_night_capture`, with the logs and
 /// clips in [folder]. The tracked night's module ends the logs a killed
-/// app left open.
+/// app left open. [PurgeDeletedNightLogs] needs `NightModule`'s store.
 class CaptureModule implements FeatureModule {
   const CaptureModule();
 
@@ -41,6 +41,7 @@ class CaptureModule implements FeatureModule {
       ..registerFactory(() => CheckClassifier(sl()))
       ..registerFactory(() => ListNightLogs(sl()))
       ..registerFactory(() => ExportNightLog(sl()))
+      ..registerFactory(() => PurgeDeletedNightLogs(sl(), sl()))
       ..registerFactory(
         () => CaptureDebugCubit(
           getMicrophoneAccess: sl(),

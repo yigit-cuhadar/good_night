@@ -44,10 +44,11 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      agent can do now).
   5. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
-- **Branches**: in the app, `feat/shared-sky-2` (the sky picks, with
-  the studio following them, with its PR); feature 22's
-  `feat/sun-times-code` is rebased onto the sky after it. The forge
-  packages are pinned at v0.93.0.
+- **Branches**: in the app, `feat/alarm-notifications-off-2` (A9: the
+  alarm when notifications are off) and `feat/shared-sky-2` (the sky
+  picks), each with its PR; feature 22's `feat/sun-times-code` is
+  rebased onto the sky after it. The forge packages are pinned at
+  v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -303,7 +304,8 @@ writing to the health store, older OS versions.
   `audio_session` are new; the Android build with `flutter_soloud` is
   untried). Not built: the
   soundscape states (feature 13), the list's date subtitle, a clip sheet
-  load error and an empty state per kind chip.
+  load error and an empty state per kind chip. A night's sounds are
+  deleted with the night.
 - Features 11 and 12: their calculating core (period summaries and
   factors) is in `lib/features/insights/domain`. The screens wait on the
   Insights canvas; tag storage comes with feature 12's UI; steps and
@@ -311,6 +313,19 @@ writing to the health store, older OS versions.
   is being added on the forge branch `feat/health-sleep`. The factors'
   use case comes with tag storage and activity (Feature notes › Insights
   and factors).
+- Deleting a night: every night can be deleted, tracked ones included,
+  from the Journal's swipe and the report (Feature notes › Night store), with its sounds and
+  its log; coded with unit tests, reviewed and fixed. Left: its
+  simulator check (delete a tracked night from the report and from the
+  Journal, relaunch, and it stays gone, its log gone from the debug
+  screen). Not settled: a deleted night
+  whose log could not be deleted, or a night not kept whose log could
+  not be deleted, when its day gets a manual night before the next
+  launch. The manual night overwrites the tombstone, so that launch's
+  recovery keeps the log's night in place of the manual night, and the
+  manual night is lost too. Also, a night whose save failed is not
+  recovered if a later tracked night of its wake day was kept and
+  deleted before the next launch.
 - Feature 22's canvas: the location ask's vignette, the morning light
   line and day length in Insights (Feature notes › Sun times).
 - Onboarding's haptics, before feature 14 is built: a haptic map of the
@@ -614,16 +629,26 @@ become test fixtures.
   a second sleep the same day is ignored in v1.
 - Editing a tracked night trims its start or end and recomputes it from
   the kept epochs. The owner's edit wins over any later import.
-- Deleting a night deletes its epochs, events, clips and vitals.
+- Deleting a night deletes its epochs, events, clips and vitals, and a
+  tracked night's log with its sound files. Its tombstone keeps only the
+  day, start and end and source; a log belongs to the deleted phone
+  night with its start. The row goes first; what fails after it is
+  settled at the next launch, which deletes the logs of deleted nights
+  before recovery and never keeps their nights again, and after
+  recovery deletes the sound events of every day without a phone night
+  (Feature notes › Sound events).
 - A manual night is entered as its wake day and its bed and wake clock
   times (defaults: today and the sleep targets). A bed time from noon on
   is on the evening before the wake day, an earlier one on the wake day
   itself, so a bed after that morning's wake is refused. A night lasts at
   most 16 hours and cannot end in the future; the sheet shows these as
   the fields change, and the use cases check again on save.
-- Only a manual night is edited or deleted from the Journal; a new wake
-  day moves it there if that day is free. Deleting asks once, in a
-  dialog, and cannot be undone.
+- Only a manual night is edited from the Journal; a new wake day moves
+  it there if that day is free.
+- Every night can be deleted: by swipe on its Journal row, and from its
+  report (a manual night also from its sheet). Deleting asks once, in a
+  dialog, and cannot be undone; the report then closes. A night not kept
+  has no Delete, and a stored night is never running or finishing.
 - A Journal month's averages are its nights' mean score and mean time
   asleep, rounded; nights without a score are left out of the score's.
   A tracked night's row opens its report.
@@ -661,7 +686,8 @@ become test fixtures.
   first, so it is stored seconds after launch; Tonight and the Journal
   follow the store and show it then.
 - At launch, an ended log started in the last three days whose night
-  is not stored (no phone night of its day with its start) is analysed
+  is not stored (no phone night of its day with its start) and was not
+  deleted is analysed
   and kept by the rule below, so a kill between stopping and saving, or
   a failed save, loses nothing. If ending fails, check-in offers the way
   back to Tonight and the night is finished at the next launch. A night paused by an interruption
@@ -669,7 +695,12 @@ become test fixtures.
   in its stages.
 - A tracked night replaces a manual night of its day. If the day already
   has a tracked or Health night, the new one still goes through check-in
-  and report but is not kept.
+  and report but is not kept, and its log goes with its clips; a log
+  that stays is deleted by the next launch's recovery. Recovery never
+  keeps a log that ended before its day's tracked or Health night was
+  deleted (the tombstone's time), and deletes it: it is that night's, or
+  one not kept beside it. A night that ended after the deletion is
+  recovered as usual.
 - Tonight shows last night's card as soon as today's night has ended
   (even before the wake target) until 18:00; otherwise the evening
   card. Before an hour ahead of the wake target, the evening card's last
@@ -826,9 +857,19 @@ become test fixtures.
   sounds" counting its other rows (with or without a clip, as S5x
   drew); its lane still shows every event.
 - Deleting a night (Journal or report) deletes its events and clip files
-  right after it, then the clips' backup, through `DeleteNightAndSounds`;
-  an event that had a clip stays, without its file, until its backup is
-  removed. A failure there does not fail the deleted night; a file it
+  right after it, then the clips' backup, then its log, through
+  `DeleteNightAndSounds`;
+  an event that had a clip stays, without its file and in no night,
+  until its backup is removed; then it goes. Recovery ends by deleting
+  the same way the events of every day without a phone night (a night
+  deleted while its events could not be), leaving their files to the
+  night's log, and only after keeping its nights; it waits for a night
+  being kept (`NightSoundsLock`, held from its sounds to its save), so a
+  night being kept never loses its own; deleting waits for it too.
+  With someone signed in, a backup run removes every deleted night's
+  events from the backup, on or off, since an upload may have reached it
+  unnoted; with nobody signed in they wait. Feature 10, which keeps a phone night's
+  sounds with a wearable night, changes that rule. A failure there does not fail the deleted night; a file it
   leaves is purged at the next launch.
 - Snoring is shown in minutes, never as a count of segments: one snore
   spans several.
@@ -855,10 +896,15 @@ become test fixtures.
   Night setup says there will be no sound events.
 - Events are kept when the night is saved, before the night itself;
   their ids are `e000` and up in log order (five digits allowed), and a
-  kind the app does not know is a loud noise. With Save clips off the
+  kind the app does not know is a loud noise. A day that still holds a
+  deleted night's events, their backup to be removed, numbers the new
+  night's after them: the backup's paths are by day and id, so an id
+  never names two clips. Writing a night's events again takes the ones
+  it held as a deleted night's. With Save clips off the
   clip files are deleted at once; a night that is not saved (the day
-  has one already) loses its clip files whatever the switch says, until
-  feature 10 merges a phone night's sounds into a wearable's.
+  has one already) loses its log and clip files whatever the switch
+  says, until feature 10 merges a phone night's sounds into a
+  wearable's.
 - A deleted clip is purged (file, then backup) when its Undo snackbar
   ends; its backup is removed even if the upload was never recorded,
   since a failed Firestore write can leave the file in Storage; on iOS, launch purges any left and retries pending backups once
