@@ -4,7 +4,6 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_health/forge_health.dart' show SleepVitals;
-import 'package:forge_sleep/forge_sleep.dart' show SleepTargets;
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
 import 'package:good_night/features/alarm/domain/alarm_plan.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
@@ -40,6 +39,8 @@ class _MockDiscardNight extends Mock implements DiscardNight {}
 class _MockCheckInNight extends Mock implements CheckInNight {}
 
 class _MockGetTargets extends Mock implements GetSleepTargets {}
+
+class _MockWatchTargets extends Mock implements WatchSleepTargets {}
 
 class _MockGetAlarmSettings extends Mock implements GetAlarmSettings {}
 
@@ -108,7 +109,7 @@ void main() {
       when(() => askNotifications()).thenAnswer((_) async => const Ok(false));
       when(() => openSettings()).thenAnswer((_) async => const Ok(null));
       when(() => getTargets())
-          .thenAnswer((_) async => const Ok(defaultSleepTargets));
+          .thenAnswer((_) async => const Ok(defaultTargets));
     });
 
     var evening = DateTime(2026, 12, 5, 22);
@@ -625,7 +626,8 @@ void main() {
     late _MockSmartWake smartWake;
     late _MockSnoozeAlarm snoozeAlarm;
     late _MockMuteNightSounds muteNightSounds;
-    late _MockGetTargets sleepTargets;
+    late _MockWatchTargets sleepTargets;
+    late StreamController<UserTargets> targets;
     late _MockWatchBedTime watchBedTime;
     late StreamController<int> bedTimes;
     late _MockSyncReminder syncReminder;
@@ -641,9 +643,10 @@ void main() {
       smartWake = _MockSmartWake();
       snoozeAlarm = _MockSnoozeAlarm();
       muteNightSounds = _MockMuteNightSounds();
-      sleepTargets = _MockGetTargets();
-      when(() => sleepTargets())
-          .thenAnswer((_) async => const Ok(defaultSleepTargets));
+      sleepTargets = _MockWatchTargets();
+      targets = StreamController();
+      addTearDown(targets.close);
+      when(() => sleepTargets()).thenAnswer((_) => targets.stream);
       watchBedTime = _MockWatchBedTime();
       bedTimes = StreamController();
       addTearDown(bedTimes.close);
@@ -692,14 +695,19 @@ void main() {
     );
 
     blocTest<SleepCubit, SleepState>(
-      "reads the sleeper's own targets for the scene",
-      setUp: () {
-        startedAgo(const Duration(hours: 1));
-        when(() => sleepTargets()).thenAnswer((_) async => const Ok(_own));
-      },
+      "follows the sleeper's own targets for the scene as they change",
+      setUp: () => startedAgo(const Duration(hours: 1)),
       build: build,
-      act: (cubit) => cubit.start(),
-      verify: (cubit) => expect(cubit.state.targets, _own),
+      act: (cubit) async {
+        await cubit.start();
+        expect(cubit.state.targets, defaultTargets);
+        targets.add(_own);
+        await pumpEventQueue();
+        expect(cubit.state.targets, _own);
+        targets.add(defaultTargets);
+        await pumpEventQueue();
+      },
+      verify: (cubit) => expect(cubit.state.targets, defaultTargets),
     );
 
     blocTest<SleepCubit, SleepState>(
@@ -1586,4 +1594,4 @@ void main() {
   });
 }
 
-const _own = SleepTargets(goalMinutes: 420, bedTime: 30, wakeTime: 480);
+const _own = UserTargets(goalMinutes: 420, wakeTime: 480);

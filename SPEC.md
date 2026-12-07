@@ -56,7 +56,9 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      (Open › An agent can do now).
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
-- **Branches**: in the app, no design PR is open; feature 22's
+- **Branches**: feature 14's slice 1, `feat/sleep-targets` (the stored
+  targets, regularity against the computed bed, the evening anchored on
+  the wake), is pushed for its PR; in the app, no design PR is open; feature 22's
   `feat/sun-times-code` is rebased onto main and moves its schema to v8
   next. The forge packages are pinned at v0.95.0 (`7ddaa96`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
@@ -311,20 +313,13 @@ writing to the health store, older OS versions.
   setting of onboarding).
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
-- With feature 14: the user's own targets, from onboarding's answers
-  (O2′). Feature 17 already counts the goal to the smart window's start
-  for the reminder and every target bed shown (Feature notes › Alarm).
-  The score's regularity moves from the stored target bed (23:00 by
-  default) to that computed bed (D2a B), with no `scoreVersion` bump
-  and no rescoring: nights stored before release are test data (the
-  owner's rule). `puffAt` and `scenePhaseAt` count the evening from the
-  wake time instead of 18:00, and onboarding's wheels are limited
-  (D2b A; Feature notes › Design system and Onboarding), so targets
-  such as wake 05:00, goal 10 h, window 30 (bed 18:30) draw right.
-- With feature 14 (editable targets): `SleepTargetsRepository` gets a
-  `watch()` that feeds `WatchTargetBedTime` and
-  `BedtimeReminderFollower`, so a new wake target or goal moves the
-  bedtime reminder at once, not only at the next launch or resume.
+- Feature 14's next slices: onboarding's wheels, limited (D2b A;
+  Feature notes › Onboarding), and Settings save the goal and the wake
+  time (a save on `SleepTargetsRepository`, added with its first
+  caller). Built in slice 1: the stored targets,
+  their watch moving the target bed and the reminder at once, the
+  computed bed in scores (D2a B) and the evening counted from the wake
+  (Feature notes › Design system, › Sleep analysis and › Alarm).
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -496,7 +491,8 @@ SQLite on the device, the source of truth:
 - `night_vitals`: per night, what the health store gave (mean and lowest
   heart rate, HRV, breathing rate, oxygen, wrist temperature). Device
   only.
-- `settings`: sleep goal, target bed and wake time, alarm defaults,
+- `settings`: sleep goal and wake time (`targets`, no bed), alarm
+  defaults,
   capture and clip settings, whether Health is connected and its last
   read, saved sound mixes, onboarding answers. One
   row per group, its value JSON (`alarm`: snooze, snooze limit, window).
@@ -595,8 +591,8 @@ memory and were not tried on a device.
 - The place is the time zone's main city (`forge_sun`'s `zonePlace`),
   looked for as the app opens, until feature 22 asks for location; a zone
   it cannot place has no sun and its moon is lit as seen from the north,
-  as is a scene given no moon. The wake target is read through
-  `GetSleepTargets`, the defaults until onboarding stores the sleeper's
+  as is a scene given no moon. The wake target is followed through
+  `WatchSleepTargets`, the defaults until onboarding stores the sleeper's
   own (feature 14); the scenes' bed is the target bed time, from
   `WatchTargetBedTime`.
 
@@ -674,7 +670,13 @@ become test fixtures.
   after onset, zero at 90), latency 10 (full at 20 minutes, zero at 60),
   regularity 15 (mean distance of bed and wake time from the targets, full
   at 15 minutes, zero at 120; the bed target is the computed one, wake
-  − smart window − goal, D2a B). A manual night scores on duration and
+  − smart window − goal, D2a B, passed to `forge_sleep` by
+  `GetScoringTargets` (night's `ScoringTargetsReader`) for tracked,
+  manual and Health nights; no
+  rescoring, a night keeps the score of its saving). The app's targets
+  (`UserTargets`) are only the goal and the wake; `forge_sleep`'s
+  `SleepTargets`, which carries a bed, is built only for scoring
+  (`scoringTargets`), so no other bed can be read by mistake. A manual night scores on duration and
   regularity alone, rescaled, and is marked partial. `scoreVersion` lets
   stored scores be recomputed.
 - A score's word: Poor under 60, Fair 60-79, Good 80-89, Great 90 and
@@ -834,7 +836,8 @@ become test fixtures.
   the bedtime reminder move earlier by the window, so the goal is kept.
   Built (feature 17): Tonight's card, Puff, the moon of Tonight and Sleep
   mode and a new manual night's bed all take this bed, from Settings'
-  default window and following it; scores keep the stored targets.
+  default window and following it; scores measure regularity against it
+  too (`GetScoringTargets`).
 - Windows of 10, 20, 30 or 45 minutes, 30 by default. A wearable-only
   night has no smart wake: the health store delivers stages after the
   night. A low-signal phone night still uses the window.
@@ -1424,8 +1427,8 @@ Bedtime nudge and Plan summary). Its copy is in
   night could end itself (14 hours after Start), so a night started in
   the evening takes tonight's, and last night's takes none of today's.
   Planned at launch, on every resume (after following the time zone),
-  on each change of the switch, the lead time or the default window,
-  and from Sleep mode when a night is found running, ends or is
+  on each change of the switch, the lead time, the default window or
+  the targets, and from Sleep mode when a night is found running, ends or is
   discarded. Unreadable reminder or alarm settings are the defaults; an
   unknown permission leaves the planned ones as they are.
 - The permission is `forge_notifications`' (iOS and Android); the
@@ -1438,9 +1441,6 @@ Bedtime nudge and Plan summary). Its copy is in
   small icon `res/drawable/ic_notification.xml` (a crescent). The
   manifest declares `USE_EXACT_ALARM`, granted at install, so
   `forge_notifications` schedules the reminders exactly; no prompt.
-- The reminder follows the wake target and the goal only at launch and
-  resume, as they are constant until feature 14 (Open › An agent can do
-  now).
 
 ### Android
 

@@ -10,7 +10,7 @@ import '../../capture/domain/capture_usecases.dart';
 import '../../capture/domain/night_capture_repository.dart';
 import '../../night/domain/night.dart';
 import '../../night/domain/night_repository.dart';
-import '../../night/domain/sleep_targets_repository.dart';
+import '../../night/domain/scoring_targets_reader.dart';
 import '../../sounds/domain/night_sounds_lock.dart';
 import '../../sounds/domain/sound_usecases.dart';
 import 'charging_repository.dart';
@@ -175,12 +175,12 @@ typedef AnalysedNight = ({NightLog log, Night night});
 Future<Result<AnalysedNight>> _analyse(
   String path, {
   required NightCaptureRepository capture,
-  required SleepTargetsRepository targets,
+  required ScoringTargetsReader targets,
   required DateTime now,
 }) async {
   final log = await capture.readLog(path);
   if (log case Err(:final failure)) return Err(failure);
-  final goals = await targets.get();
+  final goals = await targets.read();
   if (goals case Err(:final failure)) return Err(failure);
   final night = log.valueOrNull!;
   return Ok((
@@ -221,7 +221,7 @@ class EndNight implements UseCase<EndedNight, NoParams> {
 
   final NightCaptureRepository _capture;
   final NightRepository _nights;
-  final SleepTargetsRepository _targets;
+  final ScoringTargetsReader _targets;
   final AlarmRepository _alarm;
   final KeepNightSounds _sounds;
   final NightSoundsLock _lock;
@@ -305,7 +305,7 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
 
   final NightCaptureRepository _capture;
   final NightRepository _nights;
-  final SleepTargetsRepository _targets;
+  final ScoringTargetsReader _targets;
   final KeepNightSounds _sounds;
   final NightSoundsLock _lock;
   final PurgeDeletedNightLogs _purgeLogs;
