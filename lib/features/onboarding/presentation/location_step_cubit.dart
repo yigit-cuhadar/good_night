@@ -1,0 +1,97 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:forge_core/forge_core.dart';
+import 'package:forge_sun/sun.dart';
+
+import '../../sun/domain/sky.dart';
+import '../../sun/domain/sun_usecases.dart';
+
+/// How the location ask was answered.
+enum LocationAnswer { allowed, refused }
+
+class LocationStepState extends Equatable {
+  const LocationStepState({
+    this.sky,
+    this.asking = false,
+    this.answer,
+    this.city,
+  });
+
+  /// Null while the place is first looked for.
+  final Sky? sky;
+
+  /// The system's prompt, or its settings, are open.
+  final bool asking;
+
+  /// Null until the ask is answered.
+  final LocationAnswer? answer;
+
+  /// The city the time zone's estimate comes from, once refused; null for
+  /// a zone without one.
+  final String? city;
+
+  LocationStepState copyWith({
+    Sky? sky,
+    bool? asking,
+    LocationAnswer? answer,
+    String? city,
+  }) => LocationStepState(
+    sky: sky ?? this.sky,
+    asking: asking ?? this.asking,
+    answer: answer ?? this.answer,
+    city: city ?? this.city,
+  );
+
+  @override
+  List<Object?> get props => [sky, asking, answer, city];
+}
+
+/// Onboarding's location ask (Studio › G1 A, G3 B): the place for the
+/// sky, the time zone's estimate until location is allowed; asking goes
+/// as Settings › Sun and sky does ([AllowLocation], then [LocateSky]).
+class LocationStepCubit extends Cubit<LocationStepState> {
+  LocationStepCubit(this._locate, this._allow, this._city)
+    : super(const LocationStepState());
+
+  final LocateSky _locate;
+  final AllowLocation _allow;
+  final TimeZoneCity _city;
+
+  Future<void> load() async {
+    if (await _sky() case final sky?) emit(state.copyWith(sky: sky));
+  }
+
+  /// Asks for location; refused, the time zone's city is named.
+  Future<void> allow() async {
+    if (state.asking || state.answer != null) return;
+    emit(state.copyWith(asking: true));
+    if ((await _allow()).failureOrNull case final failure?) {
+      Log.e('onboarding', 'Could not ask for location: ${failure.message}');
+    }
+    final sky = await _sky();
+    if (sky?.access == LocationAccess.allowed) {
+      emit(
+        state.copyWith(sky: sky, asking: false, answer: LocationAnswer.allowed),
+      );
+      return;
+    }
+    final city = await _city();
+    if (city case Err(:final failure)) {
+      Log.e('onboarding', 'Time zone not read: ${failure.message}');
+    }
+    emit(
+      LocationStepState(
+        sky: sky ?? state.sky,
+        answer: LocationAnswer.refused,
+        city: city.valueOrNull,
+      ),
+    );
+  }
+
+  Future<Sky?> _sky() async {
+    final sky = await _locate();
+    if (sky case Err(:final failure)) {
+      Log.e('onboarding', 'No place for the sky: ${failure.message}');
+    }
+    return sky.valueOrNull;
+  }
+}

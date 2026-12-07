@@ -13,11 +13,13 @@ class QuestionStep extends StatelessWidget {
     required this.subtitle,
     required this.children,
     required this.onContinue,
+    this.action = 'Continue',
   });
 
   final String title;
   final String subtitle;
   final List<Widget> children;
+  final String action;
 
   /// Null until the question is answered.
   final VoidCallback? onContinue;
@@ -60,11 +62,7 @@ class QuestionStep extends StatelessWidget {
                 ...children,
                 const Spacer(),
                 const SizedBox(height: 12),
-                GnButton(
-                  label: 'Continue',
-                  fullWidth: true,
-                  onPressed: onContinue,
-                ),
+                GnButton(label: action, fullWidth: true, onPressed: onContinue),
               ],
             ),
           ),

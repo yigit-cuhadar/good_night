@@ -41,6 +41,9 @@ abstract final class GnIcons {
   static const location = GnIconData(
     '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
   );
+  static const globe = GnIconData(
+    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  );
   static const loop = GnIconData(
     '<path d="M7 7h9a4 4 0 0 1 0 8H8a4 4 0 0 1 0-8"/>',
   );
@@ -83,6 +86,11 @@ abstract final class GnIcons {
     '<path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0zM12 17v4"/>',
   );
 
+  /// The music button's speaker.
+  static const music = GnIconData(
+    '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  );
+
   /// Snoring, on a replay's sound chip.
   static const snoring = GnIconData('<path d="M5 6h5l-5 6h5M13 12h4l-4 5h4"/>');
 
@@ -112,6 +120,7 @@ abstract final class GnIcons {
   static const phone = GnIconData(
     '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
   );
+  static const edit = GnIconData('<path d="M4 20h4L19 9l-4-4L4 16z"/>');
   static const watch = GnIconData(
     '<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6l.5-3h5l.5 3M9 18l.5 3h5l.5-3"/>',
   );
@@ -128,5 +137,8 @@ abstract final class GnIcons {
   static const google = GnIconData(
     '<g stroke="none"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z"/></g>',
     ownColors: true,
+  );
+  static const shield = GnIconData(
+    '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/>',
   );
 }

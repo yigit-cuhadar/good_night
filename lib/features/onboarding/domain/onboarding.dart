@@ -28,22 +28,25 @@ enum OnboardingStep {
   signIn,
 }
 
-/// Steps not built yet: First mix comes with the sounds (feature 13); the
-/// location ask (feature 22, whose Settings side has landed) with its own
-/// step. Each leaves this set when its step is built.
-const _notBuilt = {OnboardingStep.firstMix, OnboardingStep.location};
+/// Steps not built yet: First mix comes with the sounds (feature 13).
+/// Each leaves this set when its step is built.
+const _notBuilt = {OnboardingStep.firstMix};
 
 /// The steps shown, in order: Watch is left out when Health found a watch
 /// ([OnboardingAnswers.watchFound]), the bedtime nudge when notifications
-/// are allowed (the reminder is then on by itself; Studio › R5 B).
+/// are allowed (the reminder is then on by itself; Studio › R5 B), the
+/// location ask when location is allowed already (as R5 B; the owner's
+/// call).
 List<OnboardingStep> onboardingSteps({
   required bool watchFound,
   required bool notificationsAllowed,
+  required bool locationAllowed,
 }) => [
   for (final step in OnboardingStep.values)
     if (!_notBuilt.contains(step) &&
         !(step == OnboardingStep.watch && watchFound) &&
-        !(step == OnboardingStep.bedtimeNudge && notificationsAllowed))
+        !(step == OnboardingStep.bedtimeNudge && notificationsAllowed) &&
+        !(step == OnboardingStep.location && locationAllowed))
       step,
 ];
 
@@ -120,6 +123,7 @@ class OnboardingAnswers extends Equatable {
     int? bedMinute,
     int? wakeMinute,
     WatchAnswer? watch,
+    bool? watchFound,
   }) => OnboardingAnswers(
     reasons: reasons ?? this.reasons,
     factors: factors ?? this.factors,
@@ -128,7 +132,7 @@ class OnboardingAnswers extends Equatable {
     bedMinute: bedMinute ?? this.bedMinute,
     wakeMinute: wakeMinute ?? this.wakeMinute,
     watch: watch ?? this.watch,
-    watchFound: watchFound,
+    watchFound: watchFound ?? this.watchFound,
   );
 
   @override

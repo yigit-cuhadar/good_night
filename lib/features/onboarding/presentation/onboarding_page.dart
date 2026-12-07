@@ -6,9 +6,9 @@ import '../../../core/design/design.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/chapter_backdrop.dart';
 import '../../../core/scene/panorama.dart';
-import '../../../core/scene/star_field.dart';
 import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../music_bed/presentation/music_bed_cubit.dart';
 import '../domain/onboarding.dart';
 import '../domain/onboarding_moments.dart';
 import 'onboarding_cubit.dart';
@@ -33,16 +33,21 @@ import 'steps/watch_step.dart';
 import 'steps/welcome_step.dart';
 
 /// The onboarding flow: one step at a time in its chapter's world, with
-/// back and the progress bar, resumed on the step it stopped at. Steps
-/// play their moments through the [OnboardingMoments] above them.
+/// back, the progress bar and the music button, resumed on the step it
+/// stopped at. Steps play their moments through the [OnboardingMoments]
+/// above them. The music bed ([MusicBedCubit]) plays from the flow's
+/// start and stops when the steps end, as the page goes.
 class OnboardingPage extends StatelessWidget {
   const OnboardingPage({super.key});
 
   @override
   Widget build(BuildContext context) => RepositoryProvider<OnboardingMoments>(
     create: (_) => sl(),
-    child: BlocProvider(
-      create: (_) => sl<OnboardingCubit>()..load(),
+    child: MultiBlocProvider(
+      providers: [
+        BlocProvider(lazy: false, create: (_) => sl<MusicBedCubit>()..start()),
+        BlocProvider(create: (_) => sl<OnboardingCubit>()..load()),
+      ],
       child: BlocConsumer<OnboardingCubit, OnboardingState>(
         listenWhen: (before, now) =>
             now.failure != null && before.failure != now.failure,
@@ -75,7 +80,8 @@ class OnboardingPage extends StatelessWidget {
   );
 }
 
-/// Welcome on the dusk end of the panorama, under the night sky.
+/// Welcome's opening over the whole screen, without the bar, the music
+/// button at its top right.
 class _Welcome extends StatelessWidget {
   const _Welcome();
 
@@ -83,17 +89,30 @@ class _Welcome extends StatelessWidget {
   Widget build(BuildContext context) => Stack(
     fit: StackFit.expand,
     children: [
-      const StarField(),
-      // The panorama fills the lower part of the screen (Studio ›
-      // Onboarding · Welcome: 460 of 844).
-      FractionallySizedBox(
-        alignment: Alignment.bottomCenter,
-        heightFactor: 460 / 844,
-        child: Panorama(position: panoramaPosition(1)),
+      const WelcomeStep(),
+      Positioned(
+        top: MediaQuery.paddingOf(context).top + 6,
+        right: 18,
+        child: const _MusicButton(),
       ),
-      const SafeArea(child: WelcomeStep()),
     ],
   );
+}
+
+/// The music button of every step: mutes the bed for the rest of the
+/// flow, or brings it back. Its bars move while the bed is heard.
+class _MusicButton extends StatelessWidget {
+  const _MusicButton();
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<MusicBedCubit, MusicBedState>(
+        builder: (context, bed) => GnMusicButton(
+          playing: bed.audible,
+          muted: bed.muted,
+          onPressed: () => context.read<MusicBedCubit>().setMuted(!bed.muted),
+        ),
+      );
 }
 
 /// How a step stands in its chapter, as the studio draws it: its number
@@ -102,8 +121,9 @@ class _Welcome extends StatelessWidget {
 typedef _Look = ({int at, double header, double puff});
 
 /// A step in its chapter's world ([ChapterBackdrop]): on the panorama at
-/// dusk and dawn, under the stars in the night chapter, with back and the
-/// progress bar on top.
+/// dusk and dawn, under the stars in the night chapter, with back, the
+/// progress bar and the music button on top. A film fills the screen
+/// under them.
 class _Chapter extends StatelessWidget {
   const _Chapter({required this.state, required this.step});
 
@@ -129,12 +149,16 @@ class _Chapter extends StatelessWidget {
   /// dawn steps' place while out of sight.
   static const _night = (at: 9, header: 260.0, puff: 104.0);
 
+  /// The steps that play a film over the whole screen.
+  static bool _film(OnboardingStep step) => step == OnboardingStep.tourNight;
+
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     final look = _look(step);
     final scene = look ?? _night;
     final bar = top + 6 + GnHitArea.size;
+    final film = _film(step);
     return TweenAnimationBuilder<double>(
       tween: Tween(end: look?.header ?? bar + GnSpace.md),
       duration: Panorama.glide,
@@ -153,6 +177,14 @@ class _Chapter extends StatelessWidget {
                 : PuffState.idle,
             puffSize: scene.puff,
           ),
+          Positioned.fill(
+            child: AnimatedSwitcher(
+              duration: GnMotion.blend,
+              child: film
+                  ? KeyedSubtree(key: ValueKey(step), child: _view(step))
+                  : const SizedBox.shrink(),
+            ),
+          ),
           Positioned(
             left: 0,
             right: 0,
@@ -162,7 +194,9 @@ class _Chapter extends StatelessWidget {
               top: false,
               child: AnimatedSwitcher(
                 duration: GnMotion.blend,
-                child: KeyedSubtree(key: ValueKey(step), child: _view(step)),
+                child: film
+                    ? const SizedBox.shrink()
+                    : KeyedSubtree(key: ValueKey(step), child: _view(step)),
               ),
             ),
           ),
@@ -182,7 +216,8 @@ class _Chapter extends StatelessWidget {
                 Expanded(
                   child: GnProgressBar(value: state.progress, onScene: true),
                 ),
-                const SizedBox(width: 12 + GnHitArea.size),
+                const SizedBox(width: 12),
+                const _MusicButton(),
               ],
             ),
           ),

@@ -4,27 +4,37 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
+import 'package:forge_sun/sun.dart';
 
+import '../../health/domain/health_averages.dart';
+import '../../health/domain/health_usecases.dart';
 import '../../night/domain/night_usecases.dart';
 import '../../profile/domain/profile_usecases.dart';
 import '../domain/onboarding.dart';
 import '../domain/onboarding_usecases.dart';
+import '../../sun/domain/sun_usecases.dart';
 
 class OnboardingState extends Equatable {
   const OnboardingState({
     this.step,
     this.answers = const OnboardingAnswers(),
     this.notificationsAllowed = false,
+    this.locationAllowed = false,
     this.completing = false,
     this.failure,
     this.agreeing = false,
     this.agreeFailure,
+    this.connectingHealth = false,
+    this.health,
   });
 
   /// Null while loading.
   final OnboardingStep? step;
   final OnboardingAnswers answers;
   final bool notificationsAllowed;
+
+  /// Read when the flow loads; the step's own answer does not drop it.
+  final bool locationAllowed;
 
   /// Ending the steps for the paywall; the router then moves on.
   final bool completing;
@@ -39,9 +49,17 @@ class OnboardingState extends Equatable {
   /// The consent was not recorded; the step stays.
   final Failure? agreeFailure;
 
+  /// Asking for Health and reading it; the flow moves on once it has.
+  final bool connectingHealth;
+
+  /// Health's usual night for Your sleep so far; null without enough
+  /// nights, refused or not asked yet, and the wheels are asked.
+  final HealthAverages? health;
+
   List<OnboardingStep> get steps => onboardingSteps(
     watchFound: answers.watchFound,
     notificationsAllowed: notificationsAllowed,
+    locationAllowed: locationAllowed,
   );
 
   /// The bar's fill: the paywall after the last step counts as one more.
@@ -56,18 +74,24 @@ class OnboardingState extends Equatable {
     OnboardingStep? step,
     OnboardingAnswers? answers,
     bool? notificationsAllowed,
+    bool? locationAllowed,
     bool? completing,
     Failure? Function()? failure,
     bool? agreeing,
     Failure? Function()? agreeFailure,
+    bool? connectingHealth,
+    HealthAverages? Function()? health,
   }) => OnboardingState(
     step: step ?? this.step,
     answers: answers ?? this.answers,
     notificationsAllowed: notificationsAllowed ?? this.notificationsAllowed,
+    locationAllowed: locationAllowed ?? this.locationAllowed,
     completing: completing ?? this.completing,
     failure: failure != null ? failure() : this.failure,
     agreeing: agreeing ?? this.agreeing,
     agreeFailure: agreeFailure != null ? agreeFailure() : this.agreeFailure,
+    connectingHealth: connectingHealth ?? this.connectingHealth,
+    health: health != null ? health() : this.health,
   );
 
   @override
@@ -75,27 +99,34 @@ class OnboardingState extends Equatable {
     step,
     answers,
     notificationsAllowed,
+    locationAllowed,
     completing,
     failure,
     agreeing,
     agreeFailure,
+    connectingHealth,
+    health,
   ];
 }
 
 /// Walks the flow's steps ([onboardingSteps]) from what is known, keeping
 /// the step reached and the answers so the flow resumes there. Past the
-/// consent only by agreeing ([agree]); leaving Your sleep so far saves the
-/// targets, and once the questions are answered the profile is saved.
+/// consent only by agreeing ([agree]); Health's step moves on through
+/// [connectHealth]. Leaving Your sleep so far saves the targets, and once
+/// the questions are answered the profile is saved.
 class OnboardingCubit extends Cubit<OnboardingState> {
   OnboardingCubit(
     this._get,
     this._saveStep,
     this._reachPaywall,
     this._notificationAccess,
+    this._locationAccess,
     this._currentUser,
     this._recordConsent,
     this._saveTargets,
-    this._saveProfile, {
+    this._saveProfile,
+    this._connectHealth,
+    this._healthAverages, {
     this._now = DateTime.now,
   }) : super(const OnboardingState());
 
@@ -103,10 +134,13 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   final SaveOnboardingStep _saveStep;
   final ReachOnboardingPaywall _reachPaywall;
   final GetNotificationAccess _notificationAccess;
+  final GetLocationAccess _locationAccess;
   final GetCurrentUser _currentUser;
   final RecordConsent _recordConsent;
   final SaveSleepTargets _saveTargets;
   final SaveProfile _saveProfile;
+  final ConnectHealth _connectHealth;
+  final GetHealthAverages _healthAverages;
   final DateTime Function() _now;
 
   /// The guest the flow began with; a sign-in that keeps its uid linked it.
@@ -128,8 +162,16 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final loaded = state.copyWith(
       answers: saved.answers,
       notificationsAllowed: await _allowed(),
+      // Unknown is not allowed: the step then shows.
+      locationAllowed:
+          (await _locationAccess()).valueOrNull == LocationAccess.allowed,
     );
-    emit(loaded.copyWith(step: _from(loaded.steps, saved.progress.step)));
+    final step = _from(loaded.steps, saved.progress.step);
+    // Resumed on Your sleep so far: Health's nights are read again.
+    final health = step == OnboardingStep.sleepSoFar
+        ? await _readHealth()
+        : null;
+    emit(loaded.copyWith(step: step, health: () => health));
   }
 
   /// The next step, with [answers] when the step gave some; after the last
@@ -165,6 +207,23 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     }
     emit(state.copyWith(agreeing: false));
     await _advance(null);
+  }
+
+  /// "Allow Apple Health": asks for Health and waits for the import, as
+  /// iOS never says whether reading was allowed, then reads its usual
+  /// night. A watch among the nights answers the Watch step. Refused, with
+  /// too few nights or failing, Your sleep so far asks the wheels.
+  Future<void> connectHealth() async {
+    if (state.step != OnboardingStep.health || state.connectingHealth) return;
+    emit(state.copyWith(connectingHealth: true));
+    if (await _connectHealth() case Err(:final failure)) {
+      Log.e('onboarding', 'health not connected: ${failure.message}');
+    }
+    final health = await _readHealth();
+    emit(state.copyWith(connectingHealth: false, health: () => health));
+    await _advance(
+      state.answers.copyWith(watchFound: health?.watchFound ?? false),
+    );
   }
 
   Future<void> _advance(OnboardingAnswers? answers) async {
@@ -264,6 +323,17 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         }
       }),
     );
+  }
+
+  /// Null when unreadable, as without enough nights.
+  Future<HealthAverages?> _readHealth() async {
+    switch (await _healthAverages()) {
+      case Ok(:final value):
+        return value;
+      case Err(:final failure):
+        Log.e('onboarding', 'health not read: ${failure.message}');
+        return null;
+    }
   }
 
   /// Unknown is not allowed: the nudge then shows.

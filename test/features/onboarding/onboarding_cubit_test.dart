@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
+import 'package:forge_sun/sun.dart';
+import 'package:good_night/features/health/domain/health_averages.dart';
+import 'package:good_night/features/health/domain/health_usecases.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/onboarding/domain/onboarding.dart';
@@ -10,6 +13,7 @@ import 'package:good_night/features/onboarding/domain/onboarding_usecases.dart';
 import 'package:good_night/features/onboarding/presentation/onboarding_cubit.dart';
 import 'package:good_night/features/profile/domain/profile.dart';
 import 'package:good_night/features/profile/domain/profile_usecases.dart';
+import 'package:good_night/features/sun/domain/sun_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockGet extends Mock implements GetOnboarding {}
@@ -20,6 +24,8 @@ class _MockReachPaywall extends Mock implements ReachOnboardingPaywall {}
 
 class _MockAccess extends Mock implements GetNotificationAccess {}
 
+class _MockLocation extends Mock implements GetLocationAccess {}
+
 class _MockCurrentUser extends Mock implements GetCurrentUser {}
 
 class _MockRecordConsent extends Mock implements RecordConsent {}
@@ -28,15 +34,22 @@ class _MockSaveTargets extends Mock implements SaveSleepTargets {}
 
 class _MockSaveProfile extends Mock implements SaveProfile {}
 
+class _MockConnectHealth extends Mock implements ConnectHealth {}
+
+class _MockHealthAverages extends Mock implements GetHealthAverages {}
+
 void main() {
   late _MockGet get;
   late _MockSaveStep saveStep;
   late _MockReachPaywall reachPaywall;
   late _MockAccess access;
+  late _MockLocation location;
   late _MockCurrentUser currentUser;
   late _MockRecordConsent recordConsent;
   late _MockSaveTargets saveTargets;
   late _MockSaveProfile saveProfile;
+  late _MockConnectHealth connectHealth;
+  late _MockHealthAverages healthAverages;
   const failure = UnknownFailure('disk');
   const user = AuthUser(id: 'u1', isAnonymous: true);
 
@@ -65,18 +78,26 @@ void main() {
     saveStep = _MockSaveStep();
     reachPaywall = _MockReachPaywall();
     access = _MockAccess();
+    location = _MockLocation();
     currentUser = _MockCurrentUser();
     recordConsent = _MockRecordConsent();
     saveTargets = _MockSaveTargets();
     saveProfile = _MockSaveProfile();
+    connectHealth = _MockConnectHealth();
+    healthAverages = _MockHealthAverages();
     when(() => get()).thenAnswer((_) async => const Ok(Onboarding()));
     when(() => saveStep(any())).thenAnswer((_) async => const Ok(null));
     when(() => reachPaywall(any())).thenAnswer((_) async => const Ok(null));
     when(() => access(any())).thenAnswer((_) async => const Ok(false));
+    when(() => location(any()))
+        .thenAnswer((_) async => const Ok(LocationAccess.askable));
     when(() => currentUser()).thenReturn(user);
     when(() => recordConsent(any())).thenAnswer((_) async => const Ok(null));
     when(() => saveTargets(any())).thenAnswer((_) async => const Ok(null));
     when(() => saveProfile(any())).thenAnswer((_) async => const Ok(null));
+    when(() => connectHealth(any()))
+        .thenAnswer((_) async => const Ok(HealthStatus(HealthLink.noData)));
+    when(() => healthAverages(any())).thenAnswer((_) async => const Ok(null));
   });
 
   OnboardingCubit build() => OnboardingCubit(
@@ -84,10 +105,13 @@ void main() {
     saveStep,
     reachPaywall,
     access,
+    location,
     currentUser,
     recordConsent,
     saveTargets,
     saveProfile,
+    connectHealth,
+    healthAverages,
     now: () => DateTime(2026, 12, 7),
   );
 
@@ -102,37 +126,46 @@ void main() {
       );
 
   group('onboardingSteps', () {
-    test('every built step in order; First mix and the location ask wait '
-        'for their features', () {
-      expect(onboardingSteps(watchFound: false, notificationsAllowed: false), [
-        OnboardingStep.welcome,
-        OnboardingStep.reasons,
-        OnboardingStep.factors,
-        OnboardingStep.sex,
-        OnboardingStep.age,
-        OnboardingStep.consent,
-        OnboardingStep.health,
-        OnboardingStep.sleepSoFar,
-        OnboardingStep.watch,
-        OnboardingStep.tourNight,
-        OnboardingStep.listening,
-        OnboardingStep.smartWake,
-        OnboardingStep.tourMorning,
-        OnboardingStep.bedtimeNudge,
-        OnboardingStep.buildingPlan,
-        OnboardingStep.planSummary,
-        OnboardingStep.signIn,
-      ]);
+    test('every built step in order; First mix waits for its feature', () {
+      expect(
+        onboardingSteps(
+          watchFound: false,
+          notificationsAllowed: false,
+          locationAllowed: false,
+        ),
+        [
+          OnboardingStep.welcome,
+          OnboardingStep.reasons,
+          OnboardingStep.factors,
+          OnboardingStep.sex,
+          OnboardingStep.age,
+          OnboardingStep.consent,
+          OnboardingStep.health,
+          OnboardingStep.sleepSoFar,
+          OnboardingStep.watch,
+          OnboardingStep.tourNight,
+          OnboardingStep.listening,
+          OnboardingStep.smartWake,
+          OnboardingStep.tourMorning,
+          OnboardingStep.bedtimeNudge,
+          OnboardingStep.location,
+          OnboardingStep.buildingPlan,
+          OnboardingStep.planSummary,
+          OnboardingStep.signIn,
+        ],
+      );
     });
 
     test('a watch found in Health skips Watch; notifications allowed skip '
-        'the nudge', () {
+        'the nudge; location allowed skips its ask', () {
       final steps = onboardingSteps(
         watchFound: true,
         notificationsAllowed: true,
+        locationAllowed: true,
       );
       expect(steps, isNot(contains(OnboardingStep.watch)));
       expect(steps, isNot(contains(OnboardingStep.bedtimeNudge)));
+      expect(steps, isNot(contains(OnboardingStep.location)));
       expect(steps, hasLength(15));
     });
   });
@@ -167,21 +200,51 @@ void main() {
       },
       build: build,
       act: (cubit) => cubit.load(),
-      verify: (cubit) => expect(cubit.state.step, OnboardingStep.buildingPlan),
+      verify: (cubit) => expect(cubit.state.step, OnboardingStep.location),
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
-      'unreadable, it starts at Welcome; unknown access shows the nudge',
+      'unreadable, it starts at Welcome; unknown access shows the nudge '
+      'and the location ask',
       setUp: () {
         when(() => get()).thenAnswer((_) async => const Err(failure));
         when(() => access(any())).thenAnswer((_) async => const Err(failure));
+        when(() => location(any())).thenAnswer((_) async => const Err(failure));
       },
       build: build,
       act: (cubit) => cubit.load(),
       verify: (cubit) {
         expect(cubit.state.step, OnboardingStep.welcome);
         expect(cubit.state.steps, contains(OnboardingStep.bedtimeNudge));
+        expect(cubit.state.steps, contains(OnboardingStep.location));
       },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'location allowed already: the ask is skipped, a saved one resumes '
+      'on Building your plan',
+      setUp: () {
+        saved(OnboardingStep.location);
+        when(() => location(any()))
+            .thenAnswer((_) async => const Ok(LocationAccess.allowed));
+      },
+      build: build,
+      act: (cubit) => cubit.load(),
+      verify: (cubit) {
+        expect(cubit.state.steps, isNot(contains(OnboardingStep.location)));
+        expect(cubit.state.step, OnboardingStep.buildingPlan);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'location refused: the ask shows, so it is asked from the step',
+      setUp: () =>
+          when(() => location(any()))
+              .thenAnswer((_) async => const Ok(LocationAccess.refused)),
+      build: build,
+      act: (cubit) => cubit.load(),
+      verify: (cubit) =>
+          expect(cubit.state.steps, contains(OnboardingStep.location)),
     );
   });
 
@@ -243,7 +306,7 @@ void main() {
         await cubit.next();
         await cubit.next();
       },
-      verify: (cubit) => expect(cubit.state.step, OnboardingStep.buildingPlan),
+      verify: (cubit) => expect(cubit.state.step, OnboardingStep.location),
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
@@ -294,7 +357,7 @@ void main() {
     test('the bar counts the paywall after the last step', () async {
       final cubit = build();
       await cubit.load();
-      expect(cubit.state.progress, 1 / 18);
+      expect(cubit.state.progress, 1 / 19);
       await cubit.close();
     });
   });
@@ -609,6 +672,205 @@ void main() {
       build: build,
       act: (cubit) => answer(cubit, 23 * 60, 7 * 60),
       verify: (cubit) => expect(cubit.state.step, OnboardingStep.watch),
+    );
+  });
+
+  group('health', () {
+    const averages = HealthAverages(
+      bedMinute: 23 * 60 + 30,
+      wakeMinute: 7 * 60,
+      sourceName: 'Apple Watch',
+      watchFound: false,
+      recent: [],
+    );
+    const watched = HealthAverages(
+      bedMinute: 23 * 60 + 30,
+      wakeMinute: 7 * 60,
+      sourceName: 'Apple Watch',
+      watchFound: true,
+      recent: [],
+    );
+
+    void found(HealthAverages? averages) =>
+        when(() => healthAverages(any())).thenAnswer((_) async => Ok(averages));
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'waits for Health to connect and import, then reads its usual night '
+      'for Your sleep so far',
+      setUp: () {
+        saved(OnboardingStep.health);
+        found(averages);
+      },
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.connectHealth()),
+      expect: () => [
+        const OnboardingState(step: OnboardingStep.health),
+        const OnboardingState(
+          step: OnboardingStep.health,
+          connectingHealth: true,
+        ),
+        const OnboardingState(step: OnboardingStep.health, health: averages),
+        const OnboardingState(
+          step: OnboardingStep.sleepSoFar,
+          health: averages,
+        ),
+      ],
+      verify: (_) => verifyInOrder([
+        () => connectHealth(any()),
+        () => healthAverages(any()),
+      ]),
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'a watch among Health\'s nights answers the Watch step, which is left '
+      'out',
+      setUp: () {
+        saved(OnboardingStep.health);
+        found(watched);
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.connectHealth();
+        expect(cubit.state.answers.watchFound, isTrue);
+        expect(cubit.state.steps, isNot(contains(OnboardingStep.watch)));
+        await cubit.next(
+          answers: cubit.state.answers.copyWith(
+            bedMinute: watched.bedMinute,
+            wakeMinute: watched.wakeMinute,
+          ),
+        );
+      },
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.tourNight);
+        expect(cubit.state.answers.wearable, isTrue);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'Health without a watch leaves the Watch step to ask',
+      setUp: () {
+        saved(OnboardingStep.health, const OnboardingAnswers(watchFound: true));
+        found(averages);
+      },
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.connectHealth()),
+      verify: (cubit) {
+        expect(cubit.state.answers.watchFound, isFalse);
+        expect(cubit.state.steps, contains(OnboardingStep.watch));
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'no nights in Health: Your sleep so far asks the wheels',
+      setUp: () => saved(OnboardingStep.health),
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.connectHealth()),
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.sleepSoFar);
+        expect(cubit.state.health, isNull);
+        expect(cubit.state.answers.watchFound, isFalse);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'refused or failing to connect, Health is still read and the wheels '
+      'follow without its nights',
+      setUp: () {
+        saved(OnboardingStep.health);
+        when(() => connectHealth(any()))
+            .thenAnswer((_) async => const Err(PermissionFailure('refused')));
+        when(() => healthAverages(any()))
+            .thenAnswer((_) async => const Err(failure));
+      },
+      build: build,
+      act: (cubit) => cubit.load().then((_) => cubit.connectHealth()),
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.sleepSoFar);
+        expect(cubit.state.health, isNull);
+        expect(cubit.state.connectingHealth, isFalse);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'a second tap while connecting asks once',
+      setUp: () => saved(OnboardingStep.health),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        await Future.wait([cubit.connectHealth(), cubit.connectHealth()]);
+      },
+      verify: (_) => verify(() => connectHealth(any())).called(1),
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'resumed on Your sleep so far, Health\'s usual night is read again',
+      setUp: () {
+        saved(OnboardingStep.sleepSoFar);
+        found(averages);
+      },
+      build: build,
+      act: (cubit) => cubit.load(),
+      expect: () => [
+        const OnboardingState(
+          step: OnboardingStep.sleepSoFar,
+          health: averages,
+        ),
+      ],
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'Looks right saves Health\'s times as the targets',
+      setUp: () {
+        saved(OnboardingStep.health);
+        found(averages);
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.connectHealth();
+        await cubit.next(
+          answers: cubit.state.answers.copyWith(
+            bedMinute: averages.bedMinute,
+            wakeMinute: averages.wakeMinute,
+          ),
+        );
+      },
+      verify: (cubit) {
+        verify(
+          () => saveTargets(
+            const UserTargets(goalMinutes: 7 * 60 + 30, wakeTime: 7 * 60),
+          ),
+        ).called(1);
+        expect(cubit.state.step, OnboardingStep.watch);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'edited times are saved with the goal held to 4-12 h',
+      setUp: () {
+        saved(OnboardingStep.health);
+        found(averages);
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.connectHealth();
+        await cubit.next(
+          answers: cubit.state.answers.copyWith(
+            bedMinute: 20 * 60,
+            wakeMinute: 12 * 60,
+          ),
+        );
+      },
+      verify: (cubit) {
+        verify(
+          () => saveTargets(
+            const UserTargets(goalMinutes: 12 * 60, wakeTime: 12 * 60),
+          ),
+        ).called(1);
+        expect(cubit.state.answers.bedMinute, 20 * 60);
+      },
     );
   });
 
