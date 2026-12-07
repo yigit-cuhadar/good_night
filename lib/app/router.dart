@@ -82,15 +82,17 @@ List<SocialProvider> get socialProviders => [
 /// (splash while auth or [onboardingDone] is unknown, Could not start
 /// without a user); then, on the way out of the gate, Morning check-in for
 /// [checkIn]'s night (an alarm stopped from its notification,
-/// `CheckInAfterAlarm`); then onboarding until it is done, every install
-/// alike (Studio › D1 B); then home. While onboarding runs, only its own
-/// pages and a launch check-in with its report open. Done, onboarding
-/// moves on to the paywall.
+/// `CheckInAfterAlarm`); then, before onboarding is done, Sleep mode for
+/// a night [nightRunning] at launch; then onboarding until it is done,
+/// every install alike (Studio › D1 B); then home. While onboarding runs,
+/// only its own pages, a launch check-in, Sleep mode while that night
+/// runs, and the report open. Done, onboarding moves on to the paywall.
 String? gateRedirect(
   String location, {
   required AuthState auth,
   required bool? onboardingDone,
   DateTime? checkIn,
+  bool nightRunning = false,
 }) {
   final atGate = location == Routes.startFailed || location == Routes.splash;
   final target = switch (auth) {
@@ -103,9 +105,14 @@ String? gateRedirect(
           ? Routes.checkIn(checkIn)
           : onboardingDone!
           ? Routes.home
+          : nightRunning
+          ? Routes.sleep
           : Routes.onboarding,
     Authenticated() when !onboardingDone! =>
-      _opensDuringOnboarding(location) ? null : Routes.onboarding,
+      _opensDuringOnboarding(location) ||
+              nightRunning && location == Routes.sleep
+          ? null
+          : Routes.onboarding,
     Authenticated() =>
       location.startsWith(Routes.onboarding) ? Routes.paywall : null,
   };
@@ -131,9 +138,13 @@ String? userChangedLocation({required bool? onboardingDone}) =>
 GoRouter buildRouter(
   AuthCubit auth, {
   required Future<DateTime?> checkIn,
+  required Future<bool> nightRunning,
   required ValueListenable<bool?> onboardingDone,
 }) {
-  Future<DateTime?>? launch = checkIn;
+  Future<(DateTime?, bool)>? launch = (checkIn, nightRunning).wait;
+  // Whether a night ran at launch: its Sleep mode stays open before
+  // onboarding is done.
+  var running = false;
   final router = GoRouter(
     initialLocation: Routes.splash,
     // Refresh only when the redirect can change. A refresh re-parses the
@@ -152,6 +163,7 @@ GoRouter buildRouter(
         auth: auth.state,
         onboardingDone: onboardingDone.value,
         checkIn: day,
+        nightRunning: running,
       );
       final leaving =
           auth.state is Authenticated &&
@@ -160,7 +172,10 @@ GoRouter buildRouter(
       if (leaving && launch != null) {
         final pending = launch!;
         launch = null;
-        return pending.then(to);
+        return pending.then((found) {
+          running = found.$2;
+          return to(found.$1);
+        });
       }
       return to(null);
     },

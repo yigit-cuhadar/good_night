@@ -11,11 +11,13 @@ void main() {
       AuthState auth = user,
       bool? done = false,
       DateTime? checkIn,
+      bool running = false,
     }) => gateRedirect(
       location,
       auth: auth,
       onboardingDone: done,
       checkIn: checkIn,
+      nightRunning: running,
     );
 
     test('waits on the splash for auth and for onboarding to be read', () {
@@ -55,6 +57,25 @@ void main() {
       expect(at('/report/2026-12-06'), isNull);
       // Leaving them goes home, which is onboarding until it is done.
       expect(at(Routes.home), Routes.onboarding);
+    });
+
+    test('a night running at launch keeps Sleep mode open before '
+        'onboarding is done', () {
+      expect(at(Routes.splash, running: true), Routes.sleep);
+      expect(at(Routes.sleep, running: true), isNull);
+      // Its end opens the report; leaving goes to onboarding.
+      expect(at('/report/2026-12-06', running: true), isNull);
+      expect(at(Routes.home, running: true), Routes.onboarding);
+      // Without a running night Sleep mode is closed until it is done.
+      expect(at(Routes.sleep), Routes.onboarding);
+      // A check-in still comes first.
+      final day = DateTime.utc(2026, 12, 6);
+      expect(
+        at(Routes.splash, running: true, checkIn: day),
+        '/check-in/2026-12-06',
+      );
+      // Done, the launch goes home as before.
+      expect(at(Routes.splash, done: true, running: true), Routes.home);
     });
 
     test('during onboarding its pages stay, sign-in included', () {
