@@ -35,9 +35,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   2. Feature 8, the alarm the app rings itself with a rising tone
      (`forge_alarm`, forge v0.93.0), is merged and checked on the
      simulator. Left: its device check (Open › An agent can do now).
-  3. Feature 9 is checked on the simulator and its PR is open from
-     `feat/sound-events-code`; on the owner's iPhone clips are loud
-     enough and play with the ringer switch off. Left: the rest of its
+  3. Feature 9 is merged and checked on the simulator; on the owner's
+     iPhone clips are loud enough and play with the ringer switch off. Left: the rest of its
      device check (Open › An agent can do now).
   4. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
@@ -45,8 +44,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      agent can do now).
   5. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
-- **Branches**: in the app, `feat/sound-events-code` (feature 9, with
-  its PR). The forge packages are pinned at v0.93.0.
+- **Branches**: in the app, `feat/shared-sky-2` (the sky picks, with
+  the studio following them, with its PR); feature 22's
+  `feat/sun-times-code` is rebased onto the sky after it. The forge
+  packages are pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -322,12 +323,19 @@ writing to the health store, older OS versions.
   (Decisions, the cloud entry).
 - A Haptics switch in Settings, with feature 14 (Feature notes ›
   Onboarding).
-- One moon and one sun everywhere (owner's request, 2026-12-07). Four
-  places draw them differently: Tonight, a full moon with craters; Sleep
-  mode and the ring, a crescent with a faint halo; Night replay, a plain
-  disc; the dawn sun in the scene header and check-in. The owner picks
-  which moon (asked now); then one shared painter draws it on every
-  screen, the studio included.
+- The sky picks are coded (Feature notes › Design
+  system). Seen on the simulator by day and in rendered scenes (phases,
+  the arc, dusk, first light, dawn); the night scene, Sleep mode and the
+  ring at a real night hour are left for the owner's iPhone, with
+  feature 8's check: that the risen sun at the ring is not hidden by the
+  dimmed scene or the buttons. `feat/sun-times-code` (feature 22) holds
+  the same sky clock and its own `lib/features/sun`; it is rebased onto
+  main once the sky lands, keeping its location place source.
+- With feature 22: whether geolocator's merged Android manifest (its
+  location foreground service) needs a declaration in Play Console. The
+  sky adds `forge_sun` with only the iOS purpose string and no
+  Android location permission; nothing asks for location before
+  feature 22.
 - The studio's published link (Design) belongs to an earlier Claude
   account: a session on another account publishes `design/studio.html`
   as its own artifact and replaces the link; canvases are published
@@ -492,8 +500,30 @@ memory and were not tried on a device.
   them and for `KeyboardDismissal`, which draws nothing.
 - Until feature 7, Tonight shows the scene and Puff for the time of day
   over an empty state, and Journal, Insights and Sounds show their empty
-  states (studio › Kabuk). The scene takes the phase from the time and a
-  23:00 bedtime and 07:00 wake until the plan exists.
+  states (studio › Kabuk).
+- The sky and Puff keep separate clocks (`design/decisions.md`, Sky).
+  The sky follows the real sun of the day: dusk from half an hour before
+  sunset, night from civil dusk, first light from an hour before waking
+  or civil dawn (whichever is earlier), dawn from sunrise, day an hour
+  later; without a sun (no place, polar day or night) it falls back to
+  the targets: dusk from 18:00 to bed, night until an hour before
+  waking, dawn for four hours (one before waking to three after). In
+  Sleep mode the sky is night until first light or the real sunrise,
+  even if the night starts before sunset. Puff follows the targets only: idle
+  until an hour before bed, sleepy until an hour before waking, waking
+  for three hours after.
+- One painter draws the moon and the sun in every scene (Tonight, Sleep
+  mode and the ring, check-in, the report and its replay). The moon is
+  the night's real phase from `forge_sun`, never thinner than 12% lit, so
+  a crescent shows at new moon; the replay shows the replayed night's.
+  It crosses an arc from the bedtime target to the next wake target, in
+  Sleep mode to the alarm; before bed it waits low on the left.
+- The place is the time zone's main city (`forge_sun`'s `zonePlace`),
+  looked for as the app opens, until feature 22 asks for location; a zone
+  it cannot place has no sun and its moon is lit as seen from the north,
+  as is a scene given no moon. Targets are read through
+  `GetSleepTargets`, the defaults until onboarding stores the sleeper's
+  own (feature 14).
 
 ### Night capture
 

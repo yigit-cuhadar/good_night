@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_sleep/forge_sleep.dart' show SleepTargets;
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
 import 'package:good_night/features/alarm/domain/alarm_plan.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
@@ -330,6 +331,7 @@ void main() {
     late _MockSmartWake smartWake;
     late _MockSnoozeAlarm snoozeAlarm;
     late _MockMuteNightSounds muteNightSounds;
+    late _MockGetTargets sleepTargets;
     late StreamController<AlarmInfo> alarm;
     var clock = now;
     final ending = Future.value(Ok<EndedNight>(EndedNight(night, saved: true)));
@@ -342,6 +344,9 @@ void main() {
       smartWake = _MockSmartWake();
       snoozeAlarm = _MockSnoozeAlarm();
       muteNightSounds = _MockMuteNightSounds();
+      sleepTargets = _MockGetTargets();
+      when(() => sleepTargets())
+          .thenAnswer((_) async => const Ok(defaultSleepTargets));
       alarm = StreamController<AlarmInfo>();
       clock = now;
       when(() => muteNightSounds(any()))
@@ -360,12 +365,24 @@ void main() {
       smartWake,
       snoozeAlarm,
       muteNightSounds,
+      sleepTargets,
       now: () => now,
     );
 
     void startedAgo(Duration ago) =>
         when(() => getNightStart())
             .thenAnswer((_) async => Ok(now.subtract(ago)));
+
+    blocTest<SleepCubit, SleepState>(
+      "reads the sleeper's own targets for the scene",
+      setUp: () {
+        startedAgo(const Duration(hours: 1));
+        when(() => sleepTargets()).thenAnswer((_) async => const Ok(_own));
+      },
+      build: build,
+      act: (cubit) => cubit.start(),
+      verify: (cubit) => expect(cubit.state.targets, _own),
+    );
 
     blocTest<SleepCubit, SleepState>(
       'a held night ends and analyses behind the check-in',
@@ -740,6 +757,7 @@ void main() {
         smartWake,
         snoozeAlarm,
         muteNightSounds,
+        sleepTargets,
         now: () => clock,
       ),
       act: (cubit) async {
@@ -1015,3 +1033,5 @@ void main() {
     );
   });
 }
+
+const _own = SleepTargets(goalMinutes: 420, bedTime: 30, wakeTime: 480);

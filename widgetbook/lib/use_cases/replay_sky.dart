@@ -1,5 +1,6 @@
 import 'package:good_night/core/design/design.dart';
 import 'package:good_night/core/scene/replay_sky.dart';
+import 'package:good_night/core/scene/scene_moon.dart';
 import 'package:good_night/core/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -72,6 +73,7 @@ class _ReplayState extends State<_Replay> {
               title: 'Friday night',
               bed: DateTime.utc(2026, 12, 4, 23, 40),
               wake: DateTime.utc(2026, 12, 5, 7, 5),
+              moon: const SceneMoon(lit: .2, litOnRight: false),
               segments: _segments,
               score: 82,
               ringKey: _ring,

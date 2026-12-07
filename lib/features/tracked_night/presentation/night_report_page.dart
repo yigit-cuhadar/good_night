@@ -12,6 +12,7 @@ import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
 import '../../sounds/presentation/sounds_card.dart';
 import '../../sounds/presentation/sounds_card_cubit.dart';
+import '../../sun/presentation/sun_cubit.dart';
 import '../domain/ended_night.dart';
 import 'night_figures.dart';
 import 'night_report_cubit.dart';
@@ -103,6 +104,11 @@ class _ReportState extends State<_Report> {
       title: night.title,
       bed: night.localStart,
       wake: night.localEnd,
+      moon: SceneMoon.of(
+        context.watch<SunCubit>().state.moonAt(
+          night.start.add(night.end.difference(night.start) ~/ 2),
+        ),
+      ),
       segments: night.hasStages ? night.segments : const [],
       score: night.scored ? night.score.total : null,
       ringKey: _ring,
