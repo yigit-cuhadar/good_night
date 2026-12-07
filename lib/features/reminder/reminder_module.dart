@@ -74,7 +74,6 @@ class ReminderModule implements FeatureModule {
       ..registerFactory(() => GetReminderSettings(sl()))
       ..registerFactory(() => SaveReminderSettings(sl()))
       ..registerFactory(() => WatchReminderSettings(sl()))
-      ..registerFactory(() => WatchTargetBedTime(sl(), sl()))
       ..registerFactory(() => RefreshReminderTimeZone(sl()))
       // One for the app, so plans run one after another.
       ..registerLazySingleton(

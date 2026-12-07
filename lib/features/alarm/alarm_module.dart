@@ -12,8 +12,8 @@ import 'domain/alarm_usecases.dart';
 import 'presentation/alarm_settings_cubit.dart';
 
 /// Registers the alarm over `forge_alarm`, the alarm's settings in the
-/// database (after `NightModule`), their use cases and the marker that
-/// the device was asked for notifications.
+/// database (after `NightModule`), their use cases, the target bed time
+/// they move and the marker that the device was asked for notifications.
 class AlarmModule implements FeatureModule {
   const AlarmModule();
 
@@ -53,6 +53,8 @@ class AlarmModule implements FeatureModule {
       ..registerFactory(() => WatchAlarmSettings(sl()))
       ..registerFactory(() => SaveAlarmSettings(sl()))
       ..registerFactory(() => SetNightAlarm(sl(), sl()))
+      ..registerFactory(() => GetTargetBedTime(sl(), sl()))
+      ..registerFactory(() => WatchTargetBedTime(sl(), sl()))
       ..registerFactory(() => AlarmSettingsCubit(sl(), sl()));
   }
 }

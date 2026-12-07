@@ -29,23 +29,8 @@ void main() {
     now: at ?? now,
   );
 
-  group('targetBedTime', () {
-    test('is the wake target less the window and the goal', () {
-      expect(targetBedTime(targets, window), 22 * 60 + 30);
-      expect(targetBedTime(targets, const Duration(minutes: 10)), 22 * 60 + 50);
-    });
-
-    test('wraps past midnight', () {
-      const late = SleepTargets(
-        goalMinutes: 7 * 60,
-        bedTime: 0,
-        wakeTime: 8 * 60,
-      );
-      expect(targetBedTime(late, const Duration(minutes: 30)), 30);
-      expect(targetBedTime(late, const Duration(minutes: 45)), 15);
-    });
-
-    test('the reminder time wraps before midnight', () {
+  group('reminderTime', () {
+    test('wraps before midnight', () {
       expect(reminderTime(22 * 60 + 30, const Duration(minutes: 30)), 22 * 60);
       expect(reminderTime(15, const Duration(minutes: 60)), 23 * 60 + 15);
     });

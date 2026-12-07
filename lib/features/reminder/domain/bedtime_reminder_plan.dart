@@ -13,12 +13,6 @@ const bedtimeReminderEvenings = 14;
 
 const _minutesPerDay = 24 * 60;
 
-/// The target bed time, minutes after midnight: the wake target less the
-/// smart [window] and the sleep goal, which counts to the window's start.
-int targetBedTime(SleepTargets targets, Duration window) =>
-    (targets.wakeTime - window.inMinutes - targets.goalMinutes) %
-    _minutesPerDay;
-
 /// The reminder's clock time, minutes after midnight, [lead] before
 /// [bedTime].
 int reminderTime(int bedTime, Duration lead) =>

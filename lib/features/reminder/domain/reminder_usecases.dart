@@ -33,20 +33,6 @@ class WatchReminderSettings {
   Stream<ReminderSettings> call() => _settings.watch();
 }
 
-/// The target bed time ([targetBedTime]) from the sleep targets and
-/// Settings' smart window, now and whenever the window changes. Targets
-/// that cannot be read give nothing until the next change.
-class WatchTargetBedTime {
-  const WatchTargetBedTime(this._targets, this._alarm);
-  final SleepTargetsRepository _targets;
-  final AlarmSettingsRepository _alarm;
-
-  Stream<int> call() => _alarm.watch().asyncExpand((alarm) async* {
-    final targets = (await _targets.get()).valueOrNull;
-    if (targets != null) yield targetBedTime(targets, alarm.window);
-  });
-}
-
 class RefreshReminderTimeZone implements UseCase<void, NoParams> {
   const RefreshReminderTimeZone(this._reminders);
   final BedtimeReminderRepository _reminders;

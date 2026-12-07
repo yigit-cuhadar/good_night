@@ -58,6 +58,8 @@ class _MockMuteNightSounds extends Mock implements MuteNightSounds {}
 
 class _MockSyncReminder extends Mock implements SyncBedtimeReminder {}
 
+class _MockWatchBedTime extends Mock implements WatchTargetBedTime {}
+
 class _MockWatchNights extends Mock implements WatchNightsSince {}
 
 class _MockMarkReportSeen extends Mock implements MarkReportSeen {}
@@ -620,6 +622,8 @@ void main() {
     late _MockSnoozeAlarm snoozeAlarm;
     late _MockMuteNightSounds muteNightSounds;
     late _MockGetTargets sleepTargets;
+    late _MockWatchBedTime watchBedTime;
+    late StreamController<int> bedTimes;
     late _MockSyncReminder syncReminder;
     late StreamController<AlarmInfo> alarm;
     var clock = now;
@@ -636,6 +640,10 @@ void main() {
       sleepTargets = _MockGetTargets();
       when(() => sleepTargets())
           .thenAnswer((_) async => const Ok(defaultSleepTargets));
+      watchBedTime = _MockWatchBedTime();
+      bedTimes = StreamController();
+      addTearDown(bedTimes.close);
+      when(() => watchBedTime()).thenAnswer((_) => bedTimes.stream);
       syncReminder = _MockSyncReminder();
       when(() => syncReminder()).thenAnswer((_) async => const Ok(null));
       alarm = StreamController<AlarmInfo>();
@@ -657,6 +665,7 @@ void main() {
       snoozeAlarm,
       muteNightSounds,
       sleepTargets,
+      watchBedTime,
       syncReminder,
       now: () => now,
     );
@@ -664,6 +673,19 @@ void main() {
     void startedAgo(Duration ago) =>
         when(() => getNightStart())
             .thenAnswer((_) async => Ok(now.subtract(ago)));
+
+    blocTest<SleepCubit, SleepState>(
+      "the scene's moon starts at the computed bed time as it moves",
+      setUp: () => startedAgo(const Duration(hours: 1)),
+      build: build,
+      act: (cubit) async {
+        await cubit.start();
+        expect(cubit.state.bedTime, 22 * 60 + 30);
+        bedTimes.add(22 * 60 + 50);
+        await pumpEventQueue();
+      },
+      verify: (cubit) => expect(cubit.state.bedTime, 22 * 60 + 50),
+    );
 
     blocTest<SleepCubit, SleepState>(
       "reads the sleeper's own targets for the scene",
@@ -1062,6 +1084,7 @@ void main() {
         snoozeAlarm,
         muteNightSounds,
         sleepTargets,
+        watchBedTime,
         syncReminder,
         now: () => clock,
       ),

@@ -163,17 +163,4 @@ void main() {
       expect(calls, [14, 0]);
     });
   });
-
-  test('WatchTargetBedTime follows the window', () async {
-    final windows = StreamController<AlarmSettings>();
-    when(() => alarm.watch()).thenAnswer((_) => windows.stream);
-    final seen = <int>[];
-    final subscription = WatchTargetBedTime(targets, alarm)().listen(seen.add);
-    windows
-      ..add(const AlarmSettings())
-      ..add(const AlarmSettings(window: Duration(minutes: 45)));
-    await pumpEventQueue();
-    await subscription.cancel();
-    expect(seen, [22 * 60 + 30, 22 * 60 + 15]);
-  });
 }

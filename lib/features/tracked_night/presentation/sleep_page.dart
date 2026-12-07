@@ -35,7 +35,7 @@ class SleepPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) =>
-        SleepCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl())
+        SleepCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl())
           ..start(),
     child: const _Sleep(),
   );
@@ -199,7 +199,7 @@ class _SleepState extends State<_Sleep>
   }
 
   /// The scene at rest now: the sky by [sleepPhaseAt] and the moon's place
-  /// by [moonArcAt] from the bedtime target, both up to the alarm's time,
+  /// by [moonArcAt] from the target bed time, both up to the alarm's time,
   /// or the wake target without one.
   Widget _scene(BuildContext context, SleepState state) {
     final alarm = state.alarm;
@@ -218,7 +218,7 @@ class _SleepState extends State<_Sleep>
       moon: SceneMoon.of(sun.moonAt(_now)),
       arc: moonArcAt(
         _now,
-        bedtime: targets.bedTime,
+        bedtime: state.bedTime,
         wake: targets.wakeTime,
         end: at,
       ),

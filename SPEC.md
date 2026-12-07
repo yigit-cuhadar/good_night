@@ -47,8 +47,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   6. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`); features 11 and 12's screens are
      built next on their core (Open › An agent can do now).
-  7. Feature 17, the bedtime reminder, is coded on
-     `feat/bedtime-reminder`; left: its review and device check (Open ›
+  7. Feature 17, the bedtime reminder, is coded and reviewed on
+     `feat/bedtime-reminder`; its simulator check is under way (Open ›
      An agent can do now).
 - **Branches**: in the app, the PR of reminder rows R8 and R9 (branch
   `design/reminders-more`) is open; feature 22's
@@ -293,23 +293,25 @@ writing to the health store, older OS versions.
   both go after turning them on and coming back.
 - Whether the minimum iOS can drop below 26 now that AlarmKit is gone
   (Decisions): a question for the owner with the release.
-- With features 14 and 17: the sleep goal counts to the smart window's
-  start, so the target bed time and the bedtime reminder move earlier by
-  the window (Feature notes › Alarm); feature 8 left them as they are.
+- With feature 14: the user's own targets, from onboarding's answers
+  (O2′). Feature 17 already counts the goal to the smart window's start
+  for the reminder and every target bed shown (Feature notes › Alarm);
+  the stored target bed time (23:00 by default) is left only to the
+  score's regularity.
 - With feature 14 (editable targets): `SleepTargetsRepository` gets a
   `watch()` that feeds `WatchTargetBedTime` and
   `BedtimeReminderFollower`, so a new wake target or goal moves the
   bedtime reminder at once, not only at the next launch or resume.
-- Feature 17, the bedtime reminder, is coded and unit-tested on
-  `feat/bedtime-reminder` (Feature notes › Reminders); next its review,
-  then a device check on the simulator: Settings' row, sheet and lead
-  times; the refused line and sheet; a reminder a few minutes ahead
-  (wake target or window moved) arriving locked, with the alarm's
-  Snooze and Stop still working beside it; tonight's gone once a night
-  runs. Android's build with `flutter_local_notifications` is untried.
-  Onboarding's refused-at-the-alarm case (R8 A) is built with
-  onboarding (Feature notes › Onboarding); Tonight loses its Bedtime
-  sheet and shows the computed bed time (R9 A).
+- Feature 17, the bedtime reminder, is coded, unit-tested and reviewed
+  on `feat/bedtime-reminder` (Feature notes › Reminders); its check on
+  the simulator is under way: Settings' row, sheet and lead times;
+  Tonight's card, Puff and the moon at the computed bed (22:30), moving
+  with the default window; the refused line and sheet; a reminder a few
+  minutes ahead (wake target or window moved) arriving locked, with the
+  alarm's Snooze and Stop still working beside it; tonight's gone once
+  a night runs. Android's build with `flutter_local_notifications` is
+  untried. Onboarding's refused-at-the-alarm case (R8 A) is built with
+  onboarding (Feature notes › Onboarding).
 - Verify what is marked research before relying on it (Feature notes).
 - Feature 9 is coded and reviewed on `feat/sound-events-code`, merged
   with feature 8, and checked on the simulator (2026-12-07): a short
@@ -661,7 +663,8 @@ become test fixtures.
   recovery deletes the sound events of every day without a phone night
   (Feature notes › Sound events).
 - A manual night is entered as its wake day and its bed and wake clock
-  times (defaults: today and the sleep targets). A bed time from noon on
+  times (defaults: today, the target bed time of Feature notes › Alarm
+  and the wake target). A bed time from noon on
   is on the evening before the wake day, an earlier one on the wake day
   itself, so a bed after that morning's wake is refused. A night lasts at
   most 16 hours and cannot end in the future; the sheet shows these as
@@ -784,6 +787,9 @@ become test fixtures.
   moment"), so an early ring reads as the deadline kept, not sleep lost.
   The sleep goal counts to the window's start: the target bed time and
   the bedtime reminder move earlier by the window, so the goal is kept.
+  Built (feature 17): Tonight's card, Puff, the moon of Tonight and Sleep
+  mode and a new manual night's bed all take this bed, from Settings'
+  default window and following it; scores keep the stored targets.
 - Windows of 10, 20, 30 or 45 minutes, 30 by default. A wearable-only
   night has no smart wake: the health store delivers stages after the
   night. A low-signal phone night still uses the window.
