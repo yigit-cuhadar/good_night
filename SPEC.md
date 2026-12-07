@@ -44,9 +44,14 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      agent can do now).
   5. Feature 22, sun times, is specified; its location ask, morning
      line and Insights card are drawn and asked first.
-- **Branches**: in the app, `feat/shared-sky-2` (the sky picks, with
-  its PR); feature 22's `feat/sun-times-code` is rebased onto the sky
-  after it. The forge packages are pinned at v0.93.0.
+  6. Insights, factors and Health's settings are picked and in the
+     studio (`design/decisions.md`); features 11 and 12's screens are
+     built next on their core (Open › An agent can do now).
+- **Branches**: in the app, the PRs of the reminder picks (branch
+  `design/reminders`) and the haptic map (branch
+  `design/onboarding-haptics`) are open; feature 22's
+  `feat/sun-times-code` is rebased onto main next, now that the sky has
+  merged. The forge packages are pinned at v0.93.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -307,8 +312,10 @@ writing to the health store, older OS versions.
   load error and an empty state per kind chip. A night's sounds are
   deleted with the night.
 - Features 11 and 12: their calculating core (period summaries and
-  factors) is in `lib/features/insights/domain`. The screens wait on the
-  Insights canvas; tag storage comes with feature 12's UI; steps and
+  factors) is in `lib/features/insights/domain`. The Insights canvas is
+  picked and the studio holds its screens (`design/decisions.md`): the
+  core's periods change to the last 7 and 30 nights first; tag storage
+  comes with feature 12's UI; steps and
   workouts come from `forge_health`, whose sleep, vitals and activity API
   is being added on the forge branch `feat/health-sleep`. The factors'
   use case comes with tag storage and activity (Feature notes › Insights
@@ -966,19 +973,31 @@ become test fixtures.
   background delivery in v1. A wearable's night that arrives after the
   phone's upgrades that night and recomputes its score.
 - iOS never says whether read access was granted: read anyway, and an
-  empty answer means no data.
+  empty answer means no data. Settings' Apple Health row says Off until
+  Health was asked, "No data yet" until a night arrives, then "Reading".
 
 ### Insights and factors
 
-- Week and month views need three nights. Charts: score, duration against
-  the goal, bed and wake times as ranges, stage shares, sleep debt.
+- Week and Month are the last 7 and the last 30 nights ending today
+  (I1 A), not calendar weeks and months; ‹ › step back one whole period,
+  and each period is compared with the one before it. The core's
+  `InsightsPeriod` (`week` from a given first day, `month` as a calendar
+  month) changes with the screens. Each needs three scored nights; with
+  fewer, the cards stand faded under a Banner (I2 B).
+- Cards, in order: score, time asleep against the goal, bed and wake
+  times as ranges, regularity, stage shares, sleep debt, factors.
+  Regularity is its own card: the bed and the wake spread, each with its
+  change against the previous period (I6 B).
 - Tags: caffeine late, alcohol, late meal, exercise, stress, screen in
   bed, nap, unwell. Steps and workouts come from `forge_health` as
   automatic factors (an active day, a workout, a workout within three
-  hours of bed).
+  hours of bed). Tags are picked in Night setup before the night and
+  corrected from the report's Tags card the morning after; a workout from
+  Health shows on the report but is not a tag.
 - A factor is shown with at least five nights with it and five without in
-  the last 90 days, as the mean difference in score and minutes asleep,
-  worded as what happened on those nights, never as a cause.
+  the last 90 days, whichever period Insights shows, as the mean
+  difference in score and minutes asleep, worded as what happened on
+  those nights, never as a cause.
 - Insights counts only scored nights: an interrupted night (wake
   unknown) and a too-short phone night count nowhere; a manual night
   counts with its partial score and has no stages. So Insights' minutes
@@ -995,8 +1014,6 @@ become test fixtures.
   light, deep; REM arrives with feature 10's wearable stages).
 - A period's sleep debt is `forge_sleep`'s: the 14 days ending on the
   period's last day, or today while it runs.
-- Week periods start on the day the caller gives; Insights' screen sets
-  which.
 - Automatic factors read the day before the night: an active day is
   10,000 steps or more, a late workout ends within three hours of bed. A
   night with no activity for that day counts neither with nor without
