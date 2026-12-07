@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:good_night/features/capture/domain/capture_entities.dart';
 import 'package:good_night/features/capture/domain/night_capture_repository.dart';
+import 'package:good_night/features/music_bed/data/soundscape_music_bed.dart';
 import 'package:good_night/features/music_bed/domain/music_bed_repository.dart';
 import 'package:good_night/features/music_bed/domain/music_bed_usecases.dart';
 import 'package:good_night/features/music_bed/presentation/music_bed_cubit.dart';
@@ -29,6 +30,16 @@ class _FakeBed implements MusicBedRepository {
 
   @override
   Future<Result<void>> stop() => _call('stop');
+}
+
+class _FakeAudio implements BedAudio {
+  final calls = <String>[];
+
+  @override
+  Future<void> take() async => calls.add('take');
+
+  @override
+  Future<void> giveUp() async => calls.add('giveUp');
 }
 
 void main() {
@@ -63,6 +74,36 @@ void main() {
           .thenAnswer((_) async => const Err(UnknownFailure('x')));
       await PlayMusicBed(bed, capture)();
       expect(bed.calls, isEmpty);
+    });
+  });
+
+  group('MusicBedSession', () {
+    late _FakeAudio audio;
+
+    setUp(() => audio = _FakeAudio());
+
+    test('takes the session and gives it up', () async {
+      final session = MusicBedSession(audio, capture);
+      await session.activate();
+      await session.deactivate();
+      expect(audio.calls, ['take', 'giveUp']);
+    });
+
+    test('leaves the session alone while a night records', () async {
+      final session = MusicBedSession(audio, capture);
+      await session.activate();
+      night(running: true);
+      await session.deactivate();
+      expect(audio.calls, ['take']);
+    });
+
+    test('leaves it alone when the night session cannot be read', () async {
+      when(() => capture.session())
+          .thenAnswer((_) async => const Err(UnknownFailure('x')));
+      final session = MusicBedSession(audio, capture);
+      await session.activate();
+      await session.deactivate();
+      expect(audio.calls, isEmpty);
     });
   });
 
@@ -133,6 +174,45 @@ void main() {
       expect(bed.calls, ['play', 'stop']);
       await cubit.fadeIn();
       expect(bed.calls, ['play', 'stop', 'play']);
+    });
+
+    test('a fade out during a play still starting waits for it', () async {
+      final reading = Completer<Result<CaptureSession>>();
+      when(() => capture.session()).thenAnswer((_) => reading.future);
+      unawaited(cubit.start());
+      await pumpEventQueue();
+      var silent = false;
+      unawaited(cubit.fadeOut().then((_) => silent = true));
+      await pumpEventQueue();
+      expect(bed.calls, isEmpty);
+      expect(silent, isFalse);
+      reading.complete(const Ok(CaptureSession.none));
+      await pumpEventQueue();
+      expect(bed.calls, ['play', 'stop']);
+      expect(silent, isTrue);
+    });
+
+    test('a close during a play still starting stops the bed', () async {
+      final reading = Completer<Result<CaptureSession>>();
+      when(() => capture.session()).thenAnswer((_) => reading.future);
+      unawaited(cubit.start());
+      await pumpEventQueue();
+      final closing = cubit.close();
+      reading.complete(const Ok(CaptureSession.none));
+      await closing;
+      expect(bed.calls, ['play', 'stop']);
+    });
+
+    test('changes made at once ask only for the last', () async {
+      unawaited(cubit.start());
+      await cubit.fadeOut();
+      expect(bed.calls, isEmpty);
+    });
+
+    test('stays silent while a night records', () async {
+      night(running: true);
+      await cubit.start();
+      expect(bed.calls, isEmpty);
     });
 
     test('repeated calls ask nothing more', () async {

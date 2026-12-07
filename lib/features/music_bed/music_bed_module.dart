@@ -18,7 +18,7 @@ class MusicBedModule implements FeatureModule {
     sl
       ..registerLazySingleton<MusicBedRepository>(
         () => SoundscapeMusicBed(
-          SoundscapeEngine(session: const MusicBedSession()),
+          SoundscapeEngine(session: MusicBedSession(const IosBedAudio(), sl())),
         ),
       )
       ..registerFactory(() => PlayMusicBed(sl(), sl()))

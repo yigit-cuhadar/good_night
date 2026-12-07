@@ -57,8 +57,9 @@ class MusicBedCubit extends Cubit<MusicBedState> {
   /// Whether the bed was last asked to play.
   var _playing = false;
 
-  /// The last play or stop asked for.
-  Future<void> _last = Future.value();
+  /// The queue of plays and stops: each runs after the one before has
+  /// finished, so a stop never overtakes a play still starting.
+  Future<void> _queue = Future.value();
 
   /// Fades the bed in, unless muted.
   Future<void> start() => _set(state.copyWith(started: true));
@@ -80,24 +81,26 @@ class MusicBedCubit extends Cubit<MusicBedState> {
   }
 
   Future<void> _set(MusicBedState next) {
-    if (isClosed) return _last;
+    if (isClosed) return _queue;
     emit(next);
     return _sync();
   }
 
-  /// Plays or stops the bed to match the state; the engine runs the calls
-  /// in order.
-  Future<void> _sync() {
+  /// Queues a play or stop that matches the state when its turn comes;
+  /// completes once the bed has followed every change so far.
+  Future<void> _sync() => _queue = _queue.then((_) async {
     final play = state.audible && _foreground && !isClosed;
-    if (play == _playing) return _last;
+    if (play == _playing) return;
     _playing = play;
-    final call = play ? _play() : _stop();
-    return _last = call.then((result) {
-      if (result case Err(:final failure)) {
-        Log.e('music_bed', play ? 'Play' : 'Stop', failure);
+    final what = play ? 'Play' : 'Stop';
+    try {
+      if (await (play ? _play() : _stop()) case Err(:final failure)) {
+        Log.e('music_bed', what, failure);
       }
-    });
-  }
+    } catch (e, s) {
+      Log.e('music_bed', what, e, s);
+    }
+  });
 
   @override
   Future<void> close() async {
