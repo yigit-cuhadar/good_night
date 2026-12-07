@@ -18,21 +18,17 @@ class NightSetupPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => NightSetupCubit(sl(), sl(), sl(), sl())
+    create: (_) => NightSetupCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl())
       ..watchCharger()
-      ..loadAlarm(),
+      ..loadAlarm()
+      ..checkNotifications(),
     child: BlocListener<NightSetupCubit, NightSetupState>(
       listenWhen: (before, now) => before.status != now.status,
       listener: (context, state) {
         switch (state.status) {
+          case NightSetupStatus.confirming:
+            _confirmNotificationsOff(context);
           case NightSetupStatus.started:
-            if (state.notificationsOff) {
-              showGnSnackbar(
-                context,
-                'Notifications are off, so the locked phone shows no Stop. '
-                'The alarm still rings.',
-              );
-            }
             context.go(Routes.sleep);
           case NightSetupStatus.failed:
             showGnSnackbar(context, switch (state.failure) {
@@ -48,10 +44,73 @@ class NightSetupPage extends StatelessWidget {
       child: const _NightSetup(),
     ),
   );
+
+  /// Start with the alarm's notifications refused (Studio › A9 C): Turn on
+  /// opens Settings and does not start; closed, the night does not start.
+  Future<void> _confirmNotificationsOff(BuildContext context) async {
+    final cubit = context.read<NightSetupCubit>();
+    final turnOn = await presentGnSheet<bool>(
+      context,
+      builder: (sheetContext) => GnBottomSheet(
+        title: 'Notifications are off',
+        message:
+            'The alarm still rings, but your locked phone will show no '
+            'Snooze or Stop. Turn them on to stop it from the lock screen.',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
+          children: [
+            GnButton(
+              label: 'Turn on',
+              fullWidth: true,
+              onPressed: () => Navigator.pop(sheetContext, true),
+            ),
+            GnButton(
+              label: 'Start anyway',
+              kind: GnButtonKind.secondary,
+              fullWidth: true,
+              onPressed: () => Navigator.pop(sheetContext, false),
+            ),
+          ],
+        ),
+      ),
+    );
+    switch (turnOn) {
+      case true:
+        await cubit.turnOnNotifications();
+      case false:
+        await cubit.startAnyway();
+      case null:
+        cubit.stayInSetup();
+    }
+  }
 }
 
-class _NightSetup extends StatelessWidget {
+/// Reads the notifications permission again on resume, as Turn on leaves
+/// for Settings.
+class _NightSetup extends StatefulWidget {
   const _NightSetup();
+
+  @override
+  State<_NightSetup> createState() => _NightSetupState();
+}
+
+class _NightSetupState extends State<_NightSetup> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: context.read<NightSetupCubit>().checkNotifications,
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -132,6 +191,11 @@ class _NightSetup extends StatelessWidget {
                             AlarmCard(
                               alarm: alarm,
                               tooLate: state.alarmTooLate,
+                              notificationsOff: state.showNotificationsOff,
+                              onTurnOnNotifications:
+                                  state.status == NightSetupStatus.starting
+                                  ? null
+                                  : cubit.turnOnNotifications,
                               onOn: cubit.setAlarmOn,
                               onWake: cubit.setWake,
                               settleWake: cubit.settleWake,
