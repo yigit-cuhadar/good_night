@@ -7,6 +7,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_device/forge_device.dart';
 import 'package:forge_firebase/forge_firebase.dart';
 import 'package:forge_health/forge_health.dart';
+import 'package:forge_sun/forge_sun.dart';
 
 import '../features/account/account_module.dart';
 import '../features/alarm/alarm_module.dart';
@@ -17,6 +18,7 @@ import '../features/health/health_module.dart';
 import '../features/insights/insights_module.dart';
 import '../features/night/night_module.dart';
 import '../features/sounds/sounds_module.dart';
+import '../features/sun/sun_module.dart';
 import '../features/tracked_night/tracked_night_module.dart';
 import 'app.dart';
 
@@ -46,6 +48,8 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     CaptureModule(),
     NightModule(),
     InsightsModule(),
+    SunModule(),
+    AppSunModule(),
     AlarmModule(),
     SoundsModule(),
     TrackedNightModule(),

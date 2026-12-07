@@ -126,12 +126,71 @@ class DriftNightRepository implements NightRepository {
   Future<Result<void>> delete(DateTime day) =>
       guard(() => _tombstone(day, DateTime.now().toUtc()));
 
+  @override
+  Future<Result<List<DateTime>>> deletedPhoneStarts() => guard(() async {
+    final query = _db.selectOnly(_db.nights)
+      ..addColumns([_db.nights.startAt, _db.nights.phoneStart])
+      ..where(
+        _db.nights.deleted &
+            _db.nights.source.isInValues([
+              NightSource.phone,
+              NightSource.merged,
+            ]),
+      );
+    return [
+      for (final row in await query.get())
+        row.read(_db.nights.phoneStart) ?? row.read(_db.nights.startAt)!,
+    ];
+  });
+
+  @override
+  Future<Result<NightDeletion?>> deletion(DateTime day) => guard(() async {
+    final row = await (_db.select(
+      _db.nights,
+    )..where((n) => n.day.equals(_key(day)) & n.deleted)).getSingleOrNull();
+    return row == null ? null : (source: row.source, at: row.updatedAt);
+  });
+
+  /// Keeps the day, times and source (with a wearable's name and a merged
+  /// night's phone start), which tell the night's log apart, clears
+  /// everything the night measured or the user said, and deletes its
+  /// vitals.
   Future<void> _tombstone(DateTime day, DateTime at) =>
       _db.transaction(() async {
         await (_db.update(
           _db.nights,
         )..where((n) => n.day.equals(_key(day)))).write(
-          NightsCompanion(deleted: const Value(true), updatedAt: Value(at)),
+          NightsCompanion(
+            minutesAsleep: const Value(0),
+            minutesAwakeAfterOnset: const Value(null),
+            latency: const Value(null),
+            awakenings: const Value(null),
+            efficiency: const Value(null),
+            awakeMinutes: const Value(null),
+            lightMinutes: const Value(null),
+            deepMinutes: const Value(null),
+            remMinutes: const Value(null),
+            timeline: const Value('[]'),
+            scoreTotal: const Value(0),
+            scoreParts: const Value('{}'),
+            partial: const Value(false),
+            edited: const Value(false),
+            interrupted: const Value(false),
+            lowSignal: const Value(false),
+            mood: const Value(null),
+            note: const Value(null),
+            alarmAt: const Value(null),
+            alarmWindow: const Value(null),
+            alarmRangAt: const Value(null),
+            alarmSnoozes: const Value(null),
+            snoringMinutes: const Value(null),
+            coughs: const Value(null),
+            talking: const Value(null),
+            meanNoise: const Value(null),
+            reportSeen: const Value(false),
+            updatedAt: Value(at),
+            deleted: const Value(true),
+          ),
         );
         await (_db.delete(
           _db.nightVitals,

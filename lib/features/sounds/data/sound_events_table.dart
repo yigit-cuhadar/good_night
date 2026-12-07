@@ -24,6 +24,11 @@ class SoundEvents extends Table {
   BoolColumn get clipDeleted => boolean().withDefault(const Constant(false))();
   BoolColumn get backedUp => boolean().withDefault(const Constant(false))();
 
+  /// Its night was deleted: no night shows it, and it stays, without its
+  /// clip, only until its backup is removed, or, not noted as backed up,
+  /// until a backup run finds the backup off.
+  BoolColumn get nightDeleted => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {day, id};
 }

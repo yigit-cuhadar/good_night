@@ -69,6 +69,11 @@
 	</dict>
 	<key>NSHealthShareUsageDescription</key>
 	<string>GoodNight reads your sleep, its stages, heart rate, breathing, blood oxygen, wrist temperature, steps and workouts from Apple Health to explain your nights. It never writes to Apple Health.</string>
+	<!-- Approximate location only (feature 22): the sky's sunrise and sunset. -->
+	<key>NSLocationDefaultAccuracyReduced</key>
+	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>GoodNight uses your approximate location to show the real sunrise and sunset in its sky and to suggest morning light.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>GoodNight listens through the night for snoring and other sounds.</string>
 	<!-- The night's recording keeps the app alive while the phone is locked,

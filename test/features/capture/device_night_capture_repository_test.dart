@@ -316,9 +316,38 @@ void main() {
       expect(log.end, NightLogEnd.stopped);
     });
 
+    test('logStarts reads the start line alone', () async {
+      final at =
+          '{"type":"start","version":1,'
+          '"startedAt":"2026-12-05T23:00:00.000+01:00"}\n';
+      final whole = '${folder.path}/night-20261205-230000.jsonl';
+      await write('night-20261205-230000.jsonl', '$at${end('stopped')}');
+      // Only its first line can be read.
+      await File('${folder.path}/night-20261206-230000.jsonl')
+          .writeAsBytes([...at.codeUnits, 0xff, 0xfe, 0x00]);
+      await write('night-20261201-230000.jsonl', start);
+      await write('night-20261202-230000.jsonl', '');
+      // Its start line is second, so it is never read.
+      await write(
+        'night-20261203-230000.jsonl',
+        '{"type":"event","kind":"noise"}\n$at',
+      );
+      await write('night-20261205-230000-s0001.m4a', 'audio');
+      expect((await repository.logStarts()).valueOrNull, {
+        whole: DateTime.utc(2026, 12, 5, 22),
+        '${folder.path}/night-20261206-230000.jsonl': DateTime.utc(
+          2026,
+          12,
+          5,
+          22,
+        ),
+      });
+    });
+
     test('no folder yet is no logs', () async {
       await folder.delete(recursive: true);
       expect((await repository.logs()).valueOrNull, isEmpty);
+      expect((await repository.logStarts()).valueOrNull, isEmpty);
       await folder.create();
     });
   });

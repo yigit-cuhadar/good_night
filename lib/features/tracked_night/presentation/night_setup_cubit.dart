@@ -10,7 +10,9 @@ import '../../night/domain/sleep_targets.dart';
 import '../../night/domain/night_usecases.dart';
 import '../domain/tracked_night_usecases.dart';
 
-enum NightSetupStatus { ready, starting, started, failed }
+/// [confirming]: Start found the alarm's notifications refused and waits
+/// for Start anyway or Turn on.
+enum NightSetupStatus { ready, starting, confirming, started, failed }
 
 class NightSetupState extends Equatable {
   const NightSetupState({
@@ -25,9 +27,12 @@ class NightSetupState extends Equatable {
   final NightSetupStatus status;
   final bool charging;
 
-  /// Started with the alarm's notifications refused: it rings, but the
-  /// locked phone shows no Stop.
+  /// The alarm's notifications are known to be refused: it rings, but the
+  /// locked phone shows no Snooze or Stop. Read again on resume.
   final bool notificationsOff;
+
+  /// Whether the alarm card says that notifications are off.
+  bool get showNotificationsOff => notificationsOff && (alarm?.on ?? false);
 
   /// Tonight's alarm; null until loaded.
   final AlarmPlan? alarm;
@@ -76,7 +81,10 @@ class NightSetupCubit extends Cubit<NightSetupState> {
     this._watchCharging,
     this._startNight,
     this._getTargets,
-    this._getAlarmSettings, {
+    this._getAlarmSettings,
+    this._notificationsRefused,
+    this._askNotifications,
+    this._openAlarmSettings, {
     this._now = DateTime.now,
   }) : super(const NightSetupState());
 
@@ -84,6 +92,9 @@ class NightSetupCubit extends Cubit<NightSetupState> {
   final StartNight _startNight;
   final GetSleepTargets _getTargets;
   final GetAlarmSettings _getAlarmSettings;
+  final AlarmNotificationsRefused _notificationsRefused;
+  final AskAlarmNotifications _askNotifications;
+  final OpenAlarmSettings _openAlarmSettings;
   final DateTime Function() _now;
   StreamSubscription<bool>? _charging;
   Timer? _minute;
@@ -104,6 +115,35 @@ class NightSetupCubit extends Cubit<NightSetupState> {
     if (isClosed) return;
     _setAlarm(AlarmPlan(wake: targets.wakeTime, window: settings.window));
     _tickEachMinute();
+  }
+
+  /// Reads whether the alarm's notifications are refused; at load and on
+  /// resume, as they may have been turned on in Settings meanwhile. Unknown
+  /// keeps what was known.
+  Future<void> checkNotifications() async {
+    final refused = (await _notificationsRefused()).valueOrNull;
+    if (isClosed || refused == null) return;
+    emit(state.copyWith(notificationsOff: refused, failure: state.failure));
+  }
+
+  /// Opens the app's settings, where notifications are turned on, without
+  /// starting the night; from Start's question, leaves it. Nothing while
+  /// the night is starting.
+  Future<void> turnOnNotifications() async {
+    if (isClosed || state.status == NightSetupStatus.starting) return;
+    if (state.status == NightSetupStatus.confirming) {
+      emit(state.copyWith(status: NightSetupStatus.ready));
+    }
+    final opened = await _openAlarmSettings();
+    if (opened.failureOrNull case final failure?) {
+      Log.e('night setup', 'settings not opened: ${failure.message}');
+    }
+  }
+
+  /// Leaves the notifications-off question without starting.
+  void stayInSetup() {
+    if (isClosed || state.status != NightSetupStatus.confirming) return;
+    emit(state.copyWith(status: NightSetupStatus.ready));
   }
 
   /// The wake the "Wake up by" wheel settles on for [wake], on its
@@ -152,20 +192,51 @@ class NightSetupCubit extends Cubit<NightSetupState> {
   }
 
   /// Refused while the alarm is too late, checked again now: the time may
-  /// have passed today since it was set.
+  /// have passed today since it was set. With the alarm on, asks for its
+  /// notifications if never asked; refused, now or before, it waits in
+  /// [NightSetupStatus.confirming] for [startAnyway] or
+  /// [turnOnNotifications].
   Future<void> start() async {
     final alarm = state.alarm;
-    if (alarm == null || state.status == NightSetupStatus.starting) return;
+    if (alarm == null ||
+        state.status == NightSetupStatus.starting ||
+        state.status == NightSetupStatus.confirming) {
+      return;
+    }
     _setAlarm(alarm);
     if (state.alarmTooLate) return;
     emit(state.copyWith(status: NightSetupStatus.starting));
+    if (alarm.on) {
+      // Unknown keeps what was known.
+      final refused =
+          (await _askNotifications()).valueOrNull ?? state.notificationsOff;
+      if (isClosed) return;
+      emit(state.copyWith(notificationsOff: refused));
+      if (refused) {
+        emit(state.copyWith(status: NightSetupStatus.confirming));
+        return;
+      }
+    }
+    await _begin(alarm);
+  }
+
+  /// Starts the night with the alarm's notifications refused.
+  Future<void> startAnyway() async {
+    final alarm = state.alarm;
+    if (isClosed ||
+        alarm == null ||
+        state.status != NightSetupStatus.confirming) {
+      return;
+    }
+    emit(state.copyWith(status: NightSetupStatus.starting));
+    await _begin(alarm);
+  }
+
+  Future<void> _begin(AlarmPlan alarm) async {
     final result = await _startNight(alarm);
     if (isClosed) return;
     emit(switch (result) {
-      Ok(:final value) => state.copyWith(
-        status: NightSetupStatus.started,
-        notificationsOff: !value,
-      ),
+      Ok() => state.copyWith(status: NightSetupStatus.started),
       Err(:final failure) => state.copyWith(
         status: NightSetupStatus.failed,
         failure: failure,

@@ -111,6 +111,24 @@ void main() {
       expect((night.mood, night.note), (4, 'Late tea'));
     });
 
+    test('never brings back a night deleted after it ended', () async {
+      await connected();
+      await import()();
+      await nights.delete(day);
+      expect((await import()()).valueOrNull, 0);
+      expect((await nights.get(day)).failureOrNull, isA<NotFoundFailure>());
+      expect((await nights.vitals(day)).valueOrNull, const SleepVitals());
+      expect(vitalsRead, 1);
+    });
+
+    test('imports over a deleted manual night', () async {
+      await connected();
+      await nights.save(manualNight(day));
+      await nights.delete(day);
+      expect((await import()()).valueOrNull, 1);
+      expect((await nights.get(day)).valueOrNull!.source, NightSource.health);
+    });
+
     test('replaces a manual night but never an edited one', () async {
       await connected();
       await nights.save(manualNight(day));

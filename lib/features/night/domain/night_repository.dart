@@ -4,8 +4,9 @@ import 'package:forge_health/domain.dart' show SleepVitals;
 import 'night.dart';
 
 /// The device's nights and their vitals. Days are UTC midnights
-/// ([Night.day]); a deleted night stays as a tombstone that no read
-/// returns, and its vitals go.
+/// ([Night.day]); a deleted night stays as a tombstone that no read but
+/// [deletedPhoneStarts] and [deletion] returns, and its vitals go. A
+/// tombstone keeps only the night's day, times and source.
 abstract interface class NightRepository {
   /// The nights of [month] (1-12), newest first.
   Stream<List<Night>> watchMonth(int year, int month);
@@ -39,4 +40,14 @@ abstract interface class NightRepository {
   Future<Result<void>> replace(DateTime day, Night night);
 
   Future<Result<void>> delete(DateTime day);
+
+  /// When the phone session of each deleted phone or merged night started:
+  /// its log has the same start.
+  Future<Result<List<DateTime>>> deletedPhoneStarts();
+
+  /// The source of the night [day] holds as a tombstone and when it was
+  /// deleted; null when [day] holds none.
+  Future<Result<NightDeletion?>> deletion(DateTime day);
 }
+
+typedef NightDeletion = ({NightSource source, DateTime at});

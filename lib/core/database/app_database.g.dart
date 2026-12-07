@@ -2970,6 +2970,21 @@ class $SoundEventsTable extends SoundEvents
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _nightDeletedMeta = const VerificationMeta(
+    'nightDeleted',
+  );
+  @override
+  late final GeneratedColumn<bool> nightDeleted = GeneratedColumn<bool>(
+    'night_deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("night_deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     day,
@@ -2982,6 +2997,7 @@ class $SoundEventsTable extends SoundEvents
     clip,
     clipDeleted,
     backedUp,
+    nightDeleted,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3056,6 +3072,15 @@ class $SoundEventsTable extends SoundEvents
         backedUp.isAcceptableOrUnknown(data['backed_up']!, _backedUpMeta),
       );
     }
+    if (data.containsKey('night_deleted')) {
+      context.handle(
+        _nightDeletedMeta,
+        nightDeleted.isAcceptableOrUnknown(
+          data['night_deleted']!,
+          _nightDeletedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3107,6 +3132,10 @@ class $SoundEventsTable extends SoundEvents
         DriftSqlType.bool,
         data['${effectivePrefix}backed_up'],
       )!,
+      nightDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}night_deleted'],
+      )!,
     );
   }
 
@@ -3137,6 +3166,11 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
   final String? clip;
   final bool clipDeleted;
   final bool backedUp;
+
+  /// Its night was deleted: no night shows it, and it stays, without its
+  /// clip, only until its backup is removed, or, not noted as backed up,
+  /// until a backup run finds the backup off.
+  final bool nightDeleted;
   const SoundEventRow({
     required this.day,
     required this.id,
@@ -3148,6 +3182,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
     this.clip,
     required this.clipDeleted,
     required this.backedUp,
+    required this.nightDeleted,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3170,6 +3205,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
     }
     map['clip_deleted'] = Variable<bool>(clipDeleted);
     map['backed_up'] = Variable<bool>(backedUp);
+    map['night_deleted'] = Variable<bool>(nightDeleted);
     return map;
   }
 
@@ -3187,6 +3223,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
       clip: clip == null && nullToAbsent ? const Value.absent() : Value(clip),
       clipDeleted: Value(clipDeleted),
       backedUp: Value(backedUp),
+      nightDeleted: Value(nightDeleted),
     );
   }
 
@@ -3208,6 +3245,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
       clip: serializer.fromJson<String?>(json['clip']),
       clipDeleted: serializer.fromJson<bool>(json['clipDeleted']),
       backedUp: serializer.fromJson<bool>(json['backedUp']),
+      nightDeleted: serializer.fromJson<bool>(json['nightDeleted']),
     );
   }
   @override
@@ -3226,6 +3264,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
       'clip': serializer.toJson<String?>(clip),
       'clipDeleted': serializer.toJson<bool>(clipDeleted),
       'backedUp': serializer.toJson<bool>(backedUp),
+      'nightDeleted': serializer.toJson<bool>(nightDeleted),
     };
   }
 
@@ -3240,6 +3279,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
     Value<String?> clip = const Value.absent(),
     bool? clipDeleted,
     bool? backedUp,
+    bool? nightDeleted,
   }) => SoundEventRow(
     day: day ?? this.day,
     id: id ?? this.id,
@@ -3251,6 +3291,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
     clip: clip.present ? clip.value : this.clip,
     clipDeleted: clipDeleted ?? this.clipDeleted,
     backedUp: backedUp ?? this.backedUp,
+    nightDeleted: nightDeleted ?? this.nightDeleted,
   );
   SoundEventRow copyWithCompanion(SoundEventsCompanion data) {
     return SoundEventRow(
@@ -3268,6 +3309,9 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
           ? data.clipDeleted.value
           : this.clipDeleted,
       backedUp: data.backedUp.present ? data.backedUp.value : this.backedUp,
+      nightDeleted: data.nightDeleted.present
+          ? data.nightDeleted.value
+          : this.nightDeleted,
     );
   }
 
@@ -3283,7 +3327,8 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
           ..write('confidence: $confidence, ')
           ..write('clip: $clip, ')
           ..write('clipDeleted: $clipDeleted, ')
-          ..write('backedUp: $backedUp')
+          ..write('backedUp: $backedUp, ')
+          ..write('nightDeleted: $nightDeleted')
           ..write(')'))
         .toString();
   }
@@ -3300,6 +3345,7 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
     clip,
     clipDeleted,
     backedUp,
+    nightDeleted,
   );
   @override
   bool operator ==(Object other) =>
@@ -3314,7 +3360,8 @@ class SoundEventRow extends DataClass implements Insertable<SoundEventRow> {
           other.confidence == this.confidence &&
           other.clip == this.clip &&
           other.clipDeleted == this.clipDeleted &&
-          other.backedUp == this.backedUp);
+          other.backedUp == this.backedUp &&
+          other.nightDeleted == this.nightDeleted);
 }
 
 class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
@@ -3328,6 +3375,7 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
   final Value<String?> clip;
   final Value<bool> clipDeleted;
   final Value<bool> backedUp;
+  final Value<bool> nightDeleted;
   final Value<int> rowid;
   const SoundEventsCompanion({
     this.day = const Value.absent(),
@@ -3340,6 +3388,7 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
     this.clip = const Value.absent(),
     this.clipDeleted = const Value.absent(),
     this.backedUp = const Value.absent(),
+    this.nightDeleted = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SoundEventsCompanion.insert({
@@ -3353,6 +3402,7 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
     this.clip = const Value.absent(),
     this.clipDeleted = const Value.absent(),
     this.backedUp = const Value.absent(),
+    this.nightDeleted = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : day = Value(day),
        id = Value(id),
@@ -3371,6 +3421,7 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
     Expression<String>? clip,
     Expression<bool>? clipDeleted,
     Expression<bool>? backedUp,
+    Expression<bool>? nightDeleted,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3384,6 +3435,7 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
       if (clip != null) 'clip': clip,
       if (clipDeleted != null) 'clip_deleted': clipDeleted,
       if (backedUp != null) 'backed_up': backedUp,
+      if (nightDeleted != null) 'night_deleted': nightDeleted,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3399,6 +3451,7 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
     Value<String?>? clip,
     Value<bool>? clipDeleted,
     Value<bool>? backedUp,
+    Value<bool>? nightDeleted,
     Value<int>? rowid,
   }) {
     return SoundEventsCompanion(
@@ -3412,6 +3465,7 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
       clip: clip ?? this.clip,
       clipDeleted: clipDeleted ?? this.clipDeleted,
       backedUp: backedUp ?? this.backedUp,
+      nightDeleted: nightDeleted ?? this.nightDeleted,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3451,6 +3505,9 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
     if (backedUp.present) {
       map['backed_up'] = Variable<bool>(backedUp.value);
     }
+    if (nightDeleted.present) {
+      map['night_deleted'] = Variable<bool>(nightDeleted.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3470,6 +3527,7 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
           ..write('clip: $clip, ')
           ..write('clipDeleted: $clipDeleted, ')
           ..write('backedUp: $backedUp, ')
+          ..write('nightDeleted: $nightDeleted, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4792,6 +4850,7 @@ typedef $$SoundEventsTableCreateCompanionBuilder =
       Value<String?> clip,
       Value<bool> clipDeleted,
       Value<bool> backedUp,
+      Value<bool> nightDeleted,
       Value<int> rowid,
     });
 typedef $$SoundEventsTableUpdateCompanionBuilder =
@@ -4806,6 +4865,7 @@ typedef $$SoundEventsTableUpdateCompanionBuilder =
       Value<String?> clip,
       Value<bool> clipDeleted,
       Value<bool> backedUp,
+      Value<bool> nightDeleted,
       Value<int> rowid,
     });
 
@@ -4868,6 +4928,11 @@ class $$SoundEventsTableFilterComposer
     column: $table.backedUp,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<bool> get nightDeleted => $composableBuilder(
+    column: $table.nightDeleted,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$SoundEventsTableOrderingComposer
@@ -4928,6 +4993,11 @@ class $$SoundEventsTableOrderingComposer
     column: $table.backedUp,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get nightDeleted => $composableBuilder(
+    column: $table.nightDeleted,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SoundEventsTableAnnotationComposer
@@ -4972,6 +5042,11 @@ class $$SoundEventsTableAnnotationComposer
 
   GeneratedColumn<bool> get backedUp =>
       $composableBuilder(column: $table.backedUp, builder: (column) => column);
+
+  GeneratedColumn<bool> get nightDeleted => $composableBuilder(
+    column: $table.nightDeleted,
+    builder: (column) => column,
+  );
 }
 
 class $$SoundEventsTableTableManager
@@ -5015,6 +5090,7 @@ class $$SoundEventsTableTableManager
                 Value<String?> clip = const Value.absent(),
                 Value<bool> clipDeleted = const Value.absent(),
                 Value<bool> backedUp = const Value.absent(),
+                Value<bool> nightDeleted = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SoundEventsCompanion(
                 day: day,
@@ -5027,6 +5103,7 @@ class $$SoundEventsTableTableManager
                 clip: clip,
                 clipDeleted: clipDeleted,
                 backedUp: backedUp,
+                nightDeleted: nightDeleted,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5041,6 +5118,7 @@ class $$SoundEventsTableTableManager
                 Value<String?> clip = const Value.absent(),
                 Value<bool> clipDeleted = const Value.absent(),
                 Value<bool> backedUp = const Value.absent(),
+                Value<bool> nightDeleted = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SoundEventsCompanion.insert(
                 day: day,
@@ -5053,6 +5131,7 @@ class $$SoundEventsTableTableManager
                 clip: clip,
                 clipDeleted: clipDeleted,
                 backedUp: backedUp,
+                nightDeleted: nightDeleted,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

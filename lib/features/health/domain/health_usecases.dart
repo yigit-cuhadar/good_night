@@ -147,6 +147,13 @@ class ImportHealthNights implements UseCase<int, NoParams> {
         default:
           break;
       }
+      // A night deleted after it ended stays deleted.
+      final deletion = await _nights.deletion(night.day);
+      if (deletion case Err(:final failure)) return Err(failure);
+      if (deletion.valueOrNull case (:final source, :final at)
+          when source != NightSource.manual && !night.end.isAfter(at)) {
+        continue;
+      }
       final vitals = await _vitals((
         start: sleepNight.start,
         end: sleepNight.end,

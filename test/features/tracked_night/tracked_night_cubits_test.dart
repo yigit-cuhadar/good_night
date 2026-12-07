@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_health/forge_health.dart' show SleepVitals;
+import 'package:forge_sleep/forge_sleep.dart' show SleepTargets;
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
 import 'package:good_night/features/alarm/domain/alarm_plan.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
@@ -13,6 +14,7 @@ import 'package:good_night/features/health/domain/health_usecases.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
+import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
 import 'package:good_night/features/tracked_night/presentation/check_in_cubit.dart';
@@ -40,6 +42,13 @@ class _MockGetTargets extends Mock implements GetSleepTargets {}
 
 class _MockGetAlarmSettings extends Mock implements GetAlarmSettings {}
 
+class _MockNotificationsRefused extends Mock
+    implements AlarmNotificationsRefused {}
+
+class _MockAskNotifications extends Mock implements AskAlarmNotifications {}
+
+class _MockOpenAlarmSettings extends Mock implements OpenAlarmSettings {}
+
 class _MockWatchAlarm extends Mock implements WatchAlarm {}
 
 class _MockSmartWake extends Mock implements SmartWake {}
@@ -53,6 +62,8 @@ class _MockWatchNights extends Mock implements WatchNightsSince {}
 class _MockMarkReportSeen extends Mock implements MarkReportSeen {}
 
 class _MockGetNightVitals extends Mock implements GetNightVitals {}
+
+class _MockDeleteNight extends Mock implements DeleteNightAndSounds {}
 
 void main() {
   final day = DateTime.utc(2026, 12, 6);
@@ -77,12 +88,20 @@ void main() {
     late _MockWatchCharging watchCharging;
     late _MockStartNight startNight;
     late _MockGetTargets getTargets;
+    late _MockNotificationsRefused notificationsRefused;
+    late _MockAskNotifications askNotifications;
+    late _MockOpenAlarmSettings openSettings;
     const plan = AlarmPlan(wake: 7 * 60, window: Duration(minutes: 30));
 
     setUp(() {
       watchCharging = _MockWatchCharging();
       startNight = _MockStartNight();
       getTargets = _MockGetTargets();
+      notificationsRefused = _MockNotificationsRefused();
+      askNotifications = _MockAskNotifications();
+      openSettings = _MockOpenAlarmSettings();
+      when(() => askNotifications()).thenAnswer((_) async => const Ok(false));
+      when(() => openSettings()).thenAnswer((_) async => const Ok(null));
       when(() => getTargets())
           .thenAnswer((_) async => const Ok(defaultSleepTargets));
     });
@@ -94,6 +113,9 @@ void main() {
       startNight,
       getTargets,
       getAlarmSettings,
+      notificationsRefused,
+      askNotifications,
+      openSettings,
       now: () => evening,
     );
 
@@ -157,7 +179,7 @@ void main() {
     blocTest<NightSetupCubit, NightSetupState>(
       'starts the night with tonight\'s alarm',
       setUp: () =>
-          when(() => startNight(any())).thenAnswer((_) async => const Ok(true)),
+          when(() => startNight(any())).thenAnswer((_) async => const Ok(null)),
       build: build,
       act: (cubit) async {
         await cubit.loadAlarm();
@@ -171,25 +193,289 @@ void main() {
       verify: (_) => verify(() => startNight(plan)).called(1),
     );
 
-    blocTest<NightSetupCubit, NightSetupState>(
-      'notes a start with the alarm\'s notifications refused',
-      setUp: () =>
-          when(() => startNight(any()))
-              .thenAnswer((_) async => const Ok(false)),
-      build: build,
-      act: (cubit) async {
-        await cubit.loadAlarm();
+    group('notifications off', () {
+      void refused(Result<bool> result) =>
+          when(() => notificationsRefused()).thenAnswer((_) async => result);
+
+      setUp(
+        () =>
+            when(() => startNight(any()))
+                .thenAnswer((_) async => const Ok(null)),
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'refused, the alarm card says so',
+        setUp: () => refused(const Ok(true)),
+        build: build,
+        act: (cubit) async {
+          await cubit.loadAlarm();
+          await cubit.checkNotifications();
+        },
+        skip: 1,
+        expect: () => [
+          const NightSetupState(alarm: plan, notificationsOff: true),
+        ],
+        verify: (cubit) => expect(cubit.state.showNotificationsOff, isTrue),
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'granted or never asked, it says nothing',
+        setUp: () => refused(const Ok(false)),
+        build: build,
+        act: (cubit) async {
+          await cubit.loadAlarm();
+          await cubit.checkNotifications();
+        },
+        skip: 1,
+        expect: () => <NightSetupState>[],
+        verify: (cubit) => expect(cubit.state.showNotificationsOff, isFalse),
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'unknown keeps what was known',
+        setUp: () => refused(const Err(UnknownFailure('channel'))),
+        build: build,
+        seed: () => const NightSetupState(alarm: plan, notificationsOff: true),
+        act: (cubit) => cubit.checkNotifications(),
+        expect: () => <NightSetupState>[],
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'the alarm turned off hides it',
+        setUp: () => refused(const Ok(true)),
+        build: build,
+        act: (cubit) async {
+          await cubit.loadAlarm();
+          await cubit.checkNotifications();
+          cubit.setAlarmOn(false);
+        },
+        verify: (cubit) {
+          expect(cubit.state.notificationsOff, isTrue);
+          expect(cubit.state.showNotificationsOff, isFalse);
+        },
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'turned on in Settings, it goes on resume',
+        setUp: () => refused(const Ok(true)),
+        build: build,
+        act: (cubit) async {
+          await cubit.loadAlarm();
+          await cubit.checkNotifications();
+          await cubit.turnOnNotifications();
+          refused(const Ok(false));
+          await cubit.checkNotifications();
+        },
+        skip: 1,
+        expect: () => [
+          const NightSetupState(alarm: plan, notificationsOff: true),
+          const NightSetupState(alarm: plan),
+        ],
+        verify: (_) => verify(() => openSettings()).called(1),
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'Start with them refused asks first and does not start',
+        setUp: () =>
+            when(() => askNotifications())
+                .thenAnswer((_) async => const Ok(true)),
+        build: build,
+        seed: () => const NightSetupState(alarm: plan, notificationsOff: true),
+        act: (cubit) => cubit.start(),
+        expect: () => [
+          const NightSetupState(
+            status: NightSetupStatus.starting,
+            alarm: plan,
+            notificationsOff: true,
+          ),
+          const NightSetupState(
+            status: NightSetupStatus.confirming,
+            alarm: plan,
+            notificationsOff: true,
+          ),
+        ],
+        verify: (_) => verifyNever(() => startNight(any())),
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'refused at the first ask, Start asks first too',
+        setUp: () =>
+            when(() => askNotifications())
+                .thenAnswer((_) async => const Ok(true)),
+        build: build,
+        seed: () => const NightSetupState(alarm: plan),
+        act: (cubit) => cubit.start(),
+        expect: () => [
+          const NightSetupState(status: NightSetupStatus.starting, alarm: plan),
+          const NightSetupState(
+            status: NightSetupStatus.starting,
+            alarm: plan,
+            notificationsOff: true,
+          ),
+          const NightSetupState(
+            status: NightSetupStatus.confirming,
+            alarm: plan,
+            notificationsOff: true,
+          ),
+        ],
+        verify: (_) => verifyNever(() => startNight(any())),
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'granted at the first ask, the night starts',
+        build: build,
+        seed: () => const NightSetupState(alarm: plan),
+        act: (cubit) => cubit.start(),
+        expect: () => [
+          const NightSetupState(status: NightSetupStatus.starting, alarm: plan),
+          const NightSetupState(status: NightSetupStatus.started, alarm: plan),
+        ],
+        verify: (_) =>
+            verifyInOrder([() => askNotifications(), () => startNight(plan)]),
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'an unknown answer at Start keeps a refusal known before',
+        setUp: () =>
+            when(() => askNotifications())
+                .thenAnswer((_) async => const Err(UnknownFailure('channel'))),
+        build: build,
+        seed: () => const NightSetupState(alarm: plan, notificationsOff: true),
+        act: (cubit) => cubit.start(),
+        skip: 1,
+        expect: () => [
+          const NightSetupState(
+            status: NightSetupStatus.confirming,
+            alarm: plan,
+            notificationsOff: true,
+          ),
+        ],
+        verify: (_) => verifyNever(() => startNight(any())),
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'an unknown answer at Start, with no refusal known, starts',
+        setUp: () =>
+            when(() => askNotifications())
+                .thenAnswer((_) async => const Err(UnknownFailure('channel'))),
+        build: build,
+        seed: () => const NightSetupState(alarm: plan),
+        act: (cubit) => cubit.start(),
+        skip: 1,
+        expect: () => [
+          const NightSetupState(status: NightSetupStatus.started, alarm: plan),
+        ],
+      );
+
+      test('a second Start while asking does nothing', () async {
+        final answer = Completer<Result<bool>>();
+        when(() => askNotifications()).thenAnswer((_) => answer.future);
+        final cubit = build()..emit(const NightSetupState(alarm: plan));
+        final first = cubit.start();
         await cubit.start();
-      },
-      skip: 2,
-      expect: () => [
-        const NightSetupState(
-          status: NightSetupStatus.started,
+        answer.complete(const Ok(false));
+        await first;
+        verify(() => askNotifications()).called(1);
+        verify(() => startNight(plan)).called(1);
+        expect(cubit.state.status, NightSetupStatus.started);
+        await cubit.close();
+      });
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'Turn on while the night starts neither resets nor starts again',
+        build: build,
+        seed: () => const NightSetupState(
+          status: NightSetupStatus.starting,
           alarm: plan,
           notificationsOff: true,
         ),
-      ],
-    );
+        act: (cubit) async {
+          await cubit.turnOnNotifications();
+          await cubit.start();
+        },
+        expect: () => <NightSetupState>[],
+        verify: (_) {
+          verifyNever(() => openSettings());
+          verifyNever(() => startNight(any()));
+        },
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'Start anyway starts the night',
+        build: build,
+        seed: () => const NightSetupState(
+          status: NightSetupStatus.confirming,
+          alarm: plan,
+          notificationsOff: true,
+        ),
+        act: (cubit) => cubit.startAnyway(),
+        expect: () => [
+          const NightSetupState(
+            status: NightSetupStatus.starting,
+            alarm: plan,
+            notificationsOff: true,
+          ),
+          const NightSetupState(
+            status: NightSetupStatus.started,
+            alarm: plan,
+            notificationsOff: true,
+          ),
+        ],
+        verify: (_) => verify(() => startNight(plan)).called(1),
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'Turn on opens Settings and does not start',
+        build: build,
+        seed: () => const NightSetupState(
+          status: NightSetupStatus.confirming,
+          alarm: plan,
+          notificationsOff: true,
+        ),
+        act: (cubit) => cubit.turnOnNotifications(),
+        expect: () => [
+          const NightSetupState(alarm: plan, notificationsOff: true),
+        ],
+        verify: (_) {
+          verify(() => openSettings()).called(1);
+          verifyNever(() => startNight(any()));
+        },
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'the sheet closed, it stays in setup',
+        build: build,
+        seed: () => const NightSetupState(
+          status: NightSetupStatus.confirming,
+          alarm: plan,
+          notificationsOff: true,
+        ),
+        act: (cubit) => cubit.stayInSetup(),
+        expect: () => [
+          const NightSetupState(alarm: plan, notificationsOff: true),
+        ],
+        verify: (_) => verifyNever(() => startNight(any())),
+      );
+
+      blocTest<NightSetupCubit, NightSetupState>(
+        'with the alarm off, Start does not ask',
+        build: build,
+        seed: () => const NightSetupState(
+          alarm: AlarmPlan(wake: 7 * 60, on: false),
+          notificationsOff: true,
+        ),
+        act: (cubit) => cubit.start(),
+        skip: 1,
+        expect: () => [
+          const NightSetupState(
+            status: NightSetupStatus.started,
+            alarm: AlarmPlan(wake: 7 * 60, on: false),
+            notificationsOff: true,
+          ),
+        ],
+        verify: (_) => verifyNever(() => askNotifications()),
+      );
+    });
 
     group('an alarm more than 14 hours after Start', () {
       setUp(() => evening = DateTime(2026, 12, 5, 16, 55));
@@ -227,7 +513,7 @@ void main() {
         'turned too late as the time passes, Start refuses it',
         setUp: () =>
             when(() => startNight(any()))
-                .thenAnswer((_) async => const Ok(true)),
+                .thenAnswer((_) async => const Ok(null)),
         build: build,
         act: (cubit) async {
           evening = DateTime(2026, 12, 6, 6, 55);
@@ -334,6 +620,7 @@ void main() {
     late _MockSmartWake smartWake;
     late _MockSnoozeAlarm snoozeAlarm;
     late _MockMuteNightSounds muteNightSounds;
+    late _MockGetTargets sleepTargets;
     late StreamController<AlarmInfo> alarm;
     var clock = now;
     final ending = Future.value(Ok<EndedNight>(EndedNight(night, saved: true)));
@@ -346,6 +633,9 @@ void main() {
       smartWake = _MockSmartWake();
       snoozeAlarm = _MockSnoozeAlarm();
       muteNightSounds = _MockMuteNightSounds();
+      sleepTargets = _MockGetTargets();
+      when(() => sleepTargets())
+          .thenAnswer((_) async => const Ok(defaultSleepTargets));
       alarm = StreamController<AlarmInfo>();
       clock = now;
       when(() => muteNightSounds(any()))
@@ -364,12 +654,24 @@ void main() {
       smartWake,
       snoozeAlarm,
       muteNightSounds,
+      sleepTargets,
       now: () => now,
     );
 
     void startedAgo(Duration ago) =>
         when(() => getNightStart())
             .thenAnswer((_) async => Ok(now.subtract(ago)));
+
+    blocTest<SleepCubit, SleepState>(
+      "reads the sleeper's own targets for the scene",
+      setUp: () {
+        startedAgo(const Duration(hours: 1));
+        when(() => sleepTargets()).thenAnswer((_) async => const Ok(_own));
+      },
+      build: build,
+      act: (cubit) => cubit.start(),
+      verify: (cubit) => expect(cubit.state.targets, _own),
+    );
 
     blocTest<SleepCubit, SleepState>(
       'a held night ends and analyses behind the check-in',
@@ -744,6 +1046,7 @@ void main() {
         smartWake,
         snoozeAlarm,
         muteNightSounds,
+        sleepTargets,
         now: () => clock,
       ),
       act: (cubit) async {
@@ -916,6 +1219,7 @@ void main() {
     late _MockWatchNights watchNights;
     late _MockMarkReportSeen markReportSeen;
     late _MockGetNightVitals vitals;
+    late _MockDeleteNight deleteNight;
     late StreamController<List<Night>> nights;
 
     setUp(() {
@@ -924,6 +1228,8 @@ void main() {
       vitals = _MockGetNightVitals();
       when(() => vitals(any()))
           .thenAnswer((_) async => const Ok(SleepVitals(lowestHeartRate: 52)));
+      deleteNight = _MockDeleteNight();
+      when(() => deleteNight(any())).thenAnswer((_) async => const Ok(null));
       nights = StreamController();
       when(() => watchNights(day)).thenAnswer((_) => nights.stream);
       when(() => markReportSeen(any())).thenAnswer((_) async => const Ok(null));
@@ -938,10 +1244,18 @@ void main() {
       updatedAt: tracked.updatedAt,
     );
 
+    NightReportCubit report() => NightReportCubit(
+      day,
+      null,
+      watchNights,
+      markReportSeen,
+      vitals,
+      deleteNight,
+    );
+
     blocTest<NightReportCubit, NightReportState>(
       'a manual night does not replay',
-      build: () =>
-          NightReportCubit(day, null, watchNights, markReportSeen, vitals),
+      build: report,
       act: (cubit) async {
         cubit.start();
         nights.add([night]);
@@ -954,8 +1268,7 @@ void main() {
 
     blocTest<NightReportCubit, NightReportState>(
       'the first opening replays once and marks the night seen',
-      build: () =>
-          NightReportCubit(day, null, watchNights, markReportSeen, vitals),
+      build: report,
       act: (cubit) async {
         cubit.start();
         nights.add([tracked]);
@@ -985,8 +1298,7 @@ void main() {
 
     blocTest<NightReportCubit, NightReportState>(
       'a seen night does not replay',
-      build: () =>
-          NightReportCubit(day, null, watchNights, markReportSeen, vitals),
+      build: report,
       act: (cubit) async {
         cubit.start();
         nights.add([tracked.withReportSeen()]);
@@ -1008,6 +1320,7 @@ void main() {
         watchNights,
         markReportSeen,
         vitals,
+        deleteNight,
       ),
       act: (cubit) => cubit.start(),
       expect: () => [
@@ -1022,8 +1335,7 @@ void main() {
 
     blocTest<NightReportCubit, NightReportState>(
       "a wearable's night replays with its vitals, read again when it changes",
-      build: () =>
-          NightReportCubit(day, null, watchNights, markReportSeen, vitals),
+      build: report,
       act: (cubit) async {
         cubit.start();
         nights.add([wearable]);
@@ -1052,8 +1364,7 @@ void main() {
 
     blocTest<NightReportCubit, NightReportState>(
       "a phone night's vitals are not read",
-      build: () =>
-          NightReportCubit(day, null, watchNights, markReportSeen, vitals),
+      build: report,
       act: (cubit) async {
         cubit.start();
         nights.add([tracked.withReportSeen()]);
@@ -1069,13 +1380,113 @@ void main() {
 
     blocTest<NightReportCubit, NightReportState>(
       'a day without its night is missing',
-      build: () =>
-          NightReportCubit(day, null, watchNights, markReportSeen, vitals),
+      build: report,
       act: (cubit) async {
         cubit.start();
         nights.add([manualNight(DateTime.utc(2026, 12, 7))]);
       },
       expect: () => [const NightReportState(status: NightReportStatus.missing)],
     );
+
+    group('delete', () {
+      final ready = NightReportState(
+        status: NightReportStatus.ready,
+        night: night,
+      );
+
+      Future<void> open(NightReportCubit cubit) async {
+        cubit.start();
+        nights.add([night]);
+        await Future<void>.delayed(Duration.zero);
+      }
+
+      blocTest<NightReportCubit, NightReportState>(
+        'deletes the night and is done with it, ignoring it going away',
+        setUp: () => when(() => deleteNight(day)).thenAnswer((_) async {
+          nights.add(const []);
+          await Future<void>.delayed(Duration.zero);
+          return const Ok(null);
+        }),
+        build: report,
+        act: (cubit) async {
+          await open(cubit);
+          await cubit.delete();
+        },
+        expect: () => [
+          ready,
+          ready.copyWith(status: NightReportStatus.deleting),
+          ready.copyWith(status: NightReportStatus.deleted),
+        ],
+        verify: (_) => verify(() => deleteNight(day)).called(1),
+      );
+
+      blocTest<NightReportCubit, NightReportState>(
+        'a failed delete keeps the night and is counted',
+        setUp: () =>
+            when(() => deleteNight(day))
+                .thenAnswer((_) async => const Err(UnknownFailure('disk'))),
+        build: report,
+        act: (cubit) async {
+          await open(cubit);
+          await cubit.delete();
+        },
+        expect: () => [
+          ready,
+          ready.copyWith(status: NightReportStatus.deleting),
+          ready.copyWith(failedDeletes: 1),
+        ],
+      );
+
+      blocTest<NightReportCubit, NightReportState>(
+        'does nothing before the night is ready',
+        build: report,
+        act: (cubit) async {
+          cubit.start();
+          await cubit.delete();
+        },
+        expect: () => <NightReportState>[],
+        verify: (_) => verifyNever(() => deleteNight(any())),
+      );
+
+      blocTest<NightReportCubit, NightReportState>(
+        'does nothing to a night that was not kept',
+        build: () => NightReportCubit(
+          day,
+          EndedNight(night, saved: false),
+          watchNights,
+          markReportSeen,
+          vitals,
+          deleteNight,
+        ),
+        act: (cubit) async {
+          cubit.start();
+          await cubit.delete();
+        },
+        skip: 1,
+        expect: () => <NightReportState>[],
+        verify: (_) => verifyNever(() => deleteNight(any())),
+      );
+
+      blocTest<NightReportCubit, NightReportState>(
+        'does nothing while a delete is under way',
+        setUp: () {
+          final done = Completer<Result<void>>();
+          when(() => deleteNight(day)).thenAnswer((_) => done.future);
+        },
+        build: report,
+        act: (cubit) async {
+          await open(cubit);
+          unawaited(cubit.delete());
+          await cubit.delete();
+        },
+        expect: () => [
+          ready,
+          ready.copyWith(status: NightReportStatus.deleting),
+        ],
+        verify: (_) => verify(() => deleteNight(day)).called(1),
+      );
+    });
   });
 }
+
+const _own = SleepTargets(goalMinutes: 420, bedTime: 30, wakeTime: 480);

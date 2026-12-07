@@ -7,6 +7,7 @@ import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 
+import '../tracked_night/night_logs.dart';
 import 'night_fixtures.dart';
 
 void main() {
@@ -258,6 +259,93 @@ void main() {
     )..where((n) => n.day.equals('2026-12-04'))).getSingle();
     expect(row.deleted, isTrue);
     expect(row.updatedAt.isAfter(DateTime.utc(2026, 12, 5, 9)), isTrue);
+  });
+
+  test('a tombstone keeps only the day, times and source', () async {
+    final tracked = phoneNight()
+        .withAlarm(WakeAlarm(at: DateTime.utc(2026, 12, 6, 7)))
+        .withCheckIn(
+          mood: 4,
+          note: 'Coffee late',
+          updatedAt: DateTime.utc(2026),
+        )
+        .withReportSeen();
+    expect(tracked.lightMinutes, isNotNull);
+    expect(tracked.sounds, isNotNull);
+    await repository.save(tracked);
+
+    await repository.delete(tracked.day);
+
+    final row = await (db.select(db.nights)).getSingle();
+    expect(row.deleted, isTrue);
+    expect(
+      (row.startAt, row.endAt, row.source),
+      (tracked.start, tracked.end, NightSource.phone),
+    );
+    expect(row.minutesAsleep, 0);
+    expect(row.timeline, '[]');
+    expect((row.scoreTotal, row.scoreParts), (0, '{}'));
+    expect([
+      row.minutesAwakeAfterOnset,
+      row.latency,
+      row.awakenings,
+      row.efficiency,
+      row.awakeMinutes,
+      row.lightMinutes,
+      row.deepMinutes,
+      row.mood,
+      row.note,
+      row.alarmAt,
+      row.alarmWindow,
+      row.alarmRangAt,
+      row.alarmSnoozes,
+      row.snoringMinutes,
+      row.coughs,
+      row.talking,
+      row.meanNoise,
+    ], everyElement(isNull));
+    expect([
+      row.partial,
+      row.edited,
+      row.interrupted,
+      row.lowSignal,
+      row.reportSeen,
+    ], everyElement(isFalse));
+  });
+
+  test('deletedPhoneStarts gives the starts of deleted phone nights', () async {
+    final tracked = phoneNight();
+    final manual = manualNight(DateTime.utc(2026, 12, 4));
+    final kept = manualNight(DateTime.utc(2026, 12, 3));
+    for (final night in [tracked, manual, kept]) {
+      await repository.save(night);
+    }
+    expect((await repository.deletedPhoneStarts()).valueOrNull, isEmpty);
+
+    await repository.delete(tracked.day);
+    await repository.delete(manual.day);
+
+    expect((await repository.deletedPhoneStarts()).valueOrNull, [
+      tracked.start,
+    ]);
+  });
+
+  test('deletion gives a tombstone\'s source and time', () async {
+    final tracked = phoneNight();
+    await repository.save(tracked);
+    expect((await repository.deletion(tracked.day)).valueOrNull, isNull);
+
+    // Stored to the second.
+    final before = DateTime.now().toUtc().subtract(const Duration(seconds: 1));
+    await repository.delete(tracked.day);
+
+    final deletion = (await repository.deletion(tracked.day)).valueOrNull!;
+    expect(deletion.source, NightSource.phone);
+    expect(deletion.at.isBefore(before), isFalse);
+    expect(
+      (await repository.deletion(DateTime.utc(2026, 12, 1))).valueOrNull,
+      isNull,
+    );
   });
 
   test('saving over a tombstone brings the day back', () async {
