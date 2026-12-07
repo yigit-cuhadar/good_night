@@ -22,13 +22,14 @@ import 'package:mocktail/mocktail.dart';
 import '../night/night_fixtures.dart';
 import 'night_logs.dart';
 
+import 'package:good_night/features/night/domain/scoring_targets_reader.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
 
 class _MockCapture extends Mock implements NightCaptureRepository {}
 
 class _MockNights extends Mock implements NightRepository {}
 
-class _MockTargets extends Mock implements GetScoringTargets {}
+class _MockTargets extends Mock implements ScoringTargetsReader {}
 
 class _MockAlarm extends Mock implements AlarmRepository {}
 
@@ -83,7 +84,7 @@ void main() {
     when(() => alarm.status())
         .thenAnswer((_) async => const Ok(AlarmInfo.none));
     when(() => alarm.cancel()).thenAnswer((_) async => const Ok(null));
-    when(() => targets())
+    when(() => targets.read())
         .thenAnswer((_) async => const Ok(defaultSleepTargets));
     when(() => nights.save(any())).thenAnswer((_) async => const Ok(null));
     when(() => nights.deletion(any())).thenAnswer((_) async => const Ok(null));

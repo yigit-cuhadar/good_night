@@ -26,13 +26,15 @@ bool showsLastNight(DateTime now, List<Night> nights) {
 /// Puff's state at [minuteOfDay] by the sleeper's [bedtime] and [wake]
 /// (all minutes after midnight), whatever the sky does: idle until an hour
 /// before bed, sleepy until an hour before waking, waking for three hours
-/// after, then idle. The day is counted from the end of waking, so any
-/// bedtime between then and an hour before waking works.
+/// after, then idle. As [scenePhaseAt], the evening starts [eveningBefore]
+/// the wake; a bedtime less than an hour after it does not work.
 PuffState puffAt(int minuteOfDay, {required int bedtime, required int wake}) {
-  int sinceWaking(int minute) => (minute - wake - 180) % (24 * 60);
-  final now = sinceWaking(minuteOfDay);
-  if (now >= sinceWaking(wake - 60)) return PuffState.waking;
-  if (now >= sinceWaking(bedtime - 60)) return PuffState.sleepy;
+  int sinceEvening(int minute) =>
+      (minute - wake + eveningBefore.inMinutes) % (24 * 60);
+  final now = sinceEvening(minuteOfDay);
+  if (now < sinceEvening(bedtime - 60)) return PuffState.idle;
+  if (now < sinceEvening(wake - 60)) return PuffState.sleepy;
+  if (now < sinceEvening(wake + 180)) return PuffState.waking;
   return PuffState.idle;
 }
 

@@ -36,8 +36,9 @@ void main() {
     final bed = _m(1);
     final wake = _m(8, 30);
 
-    test('dusk runs through midnight', () {
-      expect(at(_m(18), bed: bed, wake: wake), ScenePhase.dusk);
+    test('dusk from 19:30, 13 hours before waking, through midnight', () {
+      expect(at(_m(19, 29), bed: bed, wake: wake), ScenePhase.day);
+      expect(at(_m(19, 30), bed: bed, wake: wake), ScenePhase.dusk);
       expect(at(_m(23, 59), bed: bed, wake: wake), ScenePhase.dusk);
       expect(at(0, bed: bed, wake: wake), ScenePhase.dusk);
       expect(at(_m(0, 59), bed: bed, wake: wake), ScenePhase.dusk);
@@ -49,7 +50,7 @@ void main() {
       expect(at(_m(7, 30), bed: bed, wake: wake), ScenePhase.dawn);
       expect(at(_m(11, 29), bed: bed, wake: wake), ScenePhase.dawn);
       expect(at(_m(11, 30), bed: bed, wake: wake), ScenePhase.day);
-      expect(at(_m(17, 59), bed: bed, wake: wake), ScenePhase.day);
+      expect(at(_m(19, 29), bed: bed, wake: wake), ScenePhase.day);
     });
   });
 
@@ -61,25 +62,19 @@ void main() {
     final bed = _m(18, 30);
     final wake = _m(5);
 
-    test('half an hour of dusk, then night until 04:00', () {
-      expect(at(_m(17, 59), bed: bed, wake: wake), ScenePhase.day);
-      expect(at(_m(18), bed: bed, wake: wake), ScenePhase.dusk);
+    test('dusk from 16:00, 13 hours before waking, to bed', () {
+      expect(at(_m(15, 59), bed: bed, wake: wake), ScenePhase.day);
+      expect(at(_m(16), bed: bed, wake: wake), ScenePhase.dusk);
       expect(at(_m(18, 29), bed: bed, wake: wake), ScenePhase.dusk);
-      expect(at(_m(18, 30), bed: bed, wake: wake), ScenePhase.night);
-      expect(at(_m(3, 59), bed: bed, wake: wake), ScenePhase.night);
     });
 
-    test('dawn from 04:00 to 08:00, then day', () {
+    test('night until 04:00, dawn until 08:00, then day', () {
+      expect(at(_m(18, 30), bed: bed, wake: wake), ScenePhase.night);
+      expect(at(_m(3, 59), bed: bed, wake: wake), ScenePhase.night);
       expect(at(_m(4), bed: bed, wake: wake), ScenePhase.dawn);
       expect(at(_m(7, 59), bed: bed, wake: wake), ScenePhase.dawn);
       expect(at(_m(8), bed: bed, wake: wake), ScenePhase.day);
     });
-  });
-
-  test('a bedtime before 18:00 has day until bed and no dusk', () {
-    expect(at(_m(17, 29), bed: _m(17, 30), wake: _m(4)), ScenePhase.day);
-    expect(at(_m(17, 30), bed: _m(17, 30), wake: _m(4)), ScenePhase.night);
-    expect(at(_m(18), bed: _m(17, 30), wake: _m(4)), ScenePhase.night);
   });
 
   group('under the real sun', () {

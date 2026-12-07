@@ -4,6 +4,7 @@ import 'package:forge_notifications/forge_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../night/domain/scoring_targets_reader.dart';
 import 'data/drift_alarm_settings_repository.dart';
 import 'data/in_app_alarm_repository.dart';
 import 'domain/alarm_repository.dart';
@@ -54,7 +55,9 @@ class AlarmModule implements FeatureModule {
       ..registerFactory(() => WatchAlarmSettings(sl()))
       ..registerFactory(() => SaveAlarmSettings(sl()))
       ..registerFactory(() => SetNightAlarm(sl(), sl()))
-      ..registerFactory(() => GetScoringTargets(sl(), sl()))
+      ..registerFactory<ScoringTargetsReader>(
+        () => GetScoringTargets(sl(), sl()),
+      )
       ..registerFactory(() => GetTargetBedTime(sl(), sl()))
       ..registerFactory(() => WatchTargetBedTime(sl(), sl()))
       ..registerFactory(() => AlarmSettingsCubit(sl(), sl()));

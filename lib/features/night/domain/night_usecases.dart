@@ -1,10 +1,9 @@
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
 
-import '../../alarm/domain/alarm_usecases.dart';
-
 import 'night.dart';
 import 'night_repository.dart';
+import 'scoring_targets_reader.dart';
 import 'sleep_targets_repository.dart';
 
 /// Bed and wake as the device's local times (not UTC), so their UTC
@@ -69,7 +68,7 @@ abstract class _ManualNightUseCase {
   static const maxLength = Duration(hours: 16);
 
   final NightRepository _nights;
-  final GetScoringTargets _targets;
+  final ScoringTargetsReader _targets;
   final DateTime Function() _now;
 
   Future<Result<Night>> _build(
@@ -82,7 +81,7 @@ abstract class _ManualNightUseCase {
     final start = times.bed.toUtc();
     final end = times.wake.toUtc();
     final length = end.difference(start);
-    final targets = await _targets();
+    final targets = await _targets.read();
     return targets.map(
       (targets) => Night(
         day: DateTime.utc(times.wake.year, times.wake.month, times.wake.day),
@@ -116,7 +115,7 @@ class AddManualNight extends _ManualNightUseCase
     implements UseCase<Night, ManualNightTimes> {
   AddManualNight(
     NightRepository nights,
-    GetScoringTargets targets, {
+    ScoringTargetsReader targets, {
     DateTime Function() now = DateTime.now,
   }) : super(nights, targets, now);
 
@@ -138,7 +137,7 @@ class EditManualNight extends _ManualNightUseCase
     implements UseCase<Night, ManualNightEdit> {
   EditManualNight(
     NightRepository nights,
-    GetScoringTargets targets, {
+    ScoringTargetsReader targets, {
     DateTime Function() now = DateTime.now,
   }) : super(nights, targets, now);
 

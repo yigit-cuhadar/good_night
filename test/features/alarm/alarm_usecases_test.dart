@@ -99,7 +99,7 @@ void main() {
         (_) async => const Ok(AlarmSettings(window: Duration(minutes: 45))),
       );
       expect(
-        (await GetScoringTargets(targets, settings)()).valueOrNull,
+        (await GetScoringTargets(targets, settings).read()).valueOrNull,
         const SleepTargets(
           goalMinutes: 7 * 60,
           bedTime: 22 * 60 + 45,
@@ -108,7 +108,7 @@ void main() {
       );
       when(() => targets.get()).thenAnswer((_) async => const Err(failure));
       expect(
-        (await GetScoringTargets(targets, settings)()).failureOrNull,
+        (await GetScoringTargets(targets, settings).read()).failureOrNull,
         failure,
       );
     });

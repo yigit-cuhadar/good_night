@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
 
+import '../../night/domain/scoring_targets_reader.dart';
 import '../../night/domain/sleep_targets_repository.dart';
 import 'alarm_entities.dart';
 import 'alarm_plan.dart';
@@ -107,15 +108,13 @@ class SaveAlarmSettings implements UseCase<void, AlarmSettings> {
 /// The targets nights are scored against ([scoringTargets]): the sleep
 /// targets with Settings' smart window; unreadable alarm settings are the
 /// defaults.
-class GetScoringTargets implements UseCase<SleepTargets, NoParams> {
+class GetScoringTargets implements ScoringTargetsReader {
   const GetScoringTargets(this._targets, this._settings);
   final SleepTargetsRepository _targets;
   final AlarmSettingsRepository _settings;
 
   @override
-  Future<Result<SleepTargets>> call([
-    NoParams params = const NoParams(),
-  ]) async {
+  Future<Result<SleepTargets>> read() async {
     final targets = await _targets.get();
     final window =
         ((await _settings.get()).valueOrNull ?? const AlarmSettings()).window;
