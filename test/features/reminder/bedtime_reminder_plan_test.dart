@@ -43,6 +43,12 @@ void main() {
     }
   });
 
+  test('with the window Off, 30 min before wake − goal: 22:30', () {
+    final notices = plan(window: Duration.zero);
+    expect(notices.first.bed, DateTime(2026, 12, 7, 23));
+    expect(notices.first.at, DateTime(2026, 12, 7, 22, 30));
+  });
+
   test('nothing unless notifications are allowed, even when turned on', () {
     expect(plan(allowed: false), isEmpty);
     expect(

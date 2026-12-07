@@ -132,6 +132,28 @@ void main() {
   );
 
   blocTest<AlarmSettingsCubit, AlarmSettingsState>(
+    'Off is a default window, and a length can be picked again after it',
+    build: build,
+    act: (cubit) async {
+      await cubit.load();
+      await cubit.setWindow(AlarmSettings.off);
+      await cubit.setWindow(const Duration(minutes: 10));
+    },
+    skip: 1,
+    expect: () => [
+      const AlarmSettingsState(settings: AlarmSettings(window: Duration.zero)),
+      const AlarmSettingsState(
+        settings: AlarmSettings(window: Duration(minutes: 10)),
+      ),
+    ],
+    verify: (_) {
+      verify(() => save(const AlarmSettings(window: Duration.zero))).called(1);
+      verify(() => save(const AlarmSettings(window: Duration(minutes: 10))))
+          .called(1);
+    },
+  );
+
+  blocTest<AlarmSettingsCubit, AlarmSettingsState>(
     'picking what is set saves nothing',
     build: build,
     act: (cubit) async {
