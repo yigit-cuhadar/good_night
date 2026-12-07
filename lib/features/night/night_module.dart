@@ -9,7 +9,8 @@ import 'domain/night_usecases.dart';
 import 'domain/sleep_targets_repository.dart';
 
 /// Registers the device's database, the night store, the sleep targets
-/// and their use cases.
+/// and their use cases; the manual nights' use cases also need the sun's
+/// `SunOfDay`.
 class NightModule implements FeatureModule {
   const NightModule();
 
@@ -24,8 +25,8 @@ class NightModule implements FeatureModule {
       ..registerLazySingleton<SleepTargetsRepository>(
         () => DriftSleepTargetsRepository(sl()),
       )
-      ..registerFactory(() => AddManualNight(sl(), sl()))
-      ..registerFactory(() => EditManualNight(sl(), sl()))
+      ..registerFactory(() => AddManualNight(sl(), sl(), sl()))
+      ..registerFactory(() => EditManualNight(sl(), sl(), sl()))
       ..registerFactory(() => DeleteNight(sl()))
       ..registerFactory(() => GetNight(sl()))
       ..registerFactory(() => GetSleepTargets(sl()))

@@ -1,3 +1,5 @@
+import 'package:forge_sun/sun.dart';
+
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/night_scene.dart';
 import '../../night/domain/night.dart';
@@ -20,6 +22,14 @@ Night? lastNight(DateTime now, UserTargets targets, List<Night> nights) {
 bool showsLastNight(DateTime now, List<Night> nights) {
   final today = DateTime.utc(now.year, now.month, now.day);
   return now.hour < 18 && nights.any((n) => n.day == today);
+}
+
+/// Today's sun for Tonight's morning light line at [now]: shown from
+/// waking (today's night has ended) until noon, when the sun rises today;
+/// null otherwise.
+SunDay? morningLight(DateTime now, List<Night> nights, SunDay? sun) {
+  if (now.hour >= 12 || sun == null || sun.polar != null) return null;
+  return showsLastNight(now, nights) ? sun : null;
 }
 
 /// Puff's state at [minuteOfDay] by the sleeper's [bedtime] and [wake]

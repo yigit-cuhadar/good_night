@@ -27,9 +27,9 @@ enum OnboardingStep {
   signIn,
 }
 
-/// Steps whose feature is not built yet: First mix comes with the sounds
-/// (feature 13), the location ask with sun times (feature 22). Each leaves
-/// this set when its feature lands.
+/// Steps not built yet: First mix comes with the sounds (feature 13); the
+/// location ask (feature 22, whose Settings side has landed) with its own
+/// step. Each leaves this set when its step is built.
 const _notBuilt = {OnboardingStep.firstMix, OnboardingStep.location};
 
 /// The steps shown, in order: Watch is left out when Health found a watch

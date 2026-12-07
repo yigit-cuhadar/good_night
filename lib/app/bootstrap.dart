@@ -54,6 +54,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     NightModule(),
     InsightsModule(),
     SunModule(),
+    // Before the tracked night, which keeps nights as it registers.
     AppSunModule(),
     AlarmModule(),
     ReminderModule(),

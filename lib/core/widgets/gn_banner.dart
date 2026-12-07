@@ -6,9 +6,12 @@ import 'gn_tappable.dart';
 
 /// A notice inside a page. The default form is amber-soft with an icon, a
 /// title, a line and an optional small primary action, for something the
-/// user must fix or do. [GnBanner.info] is a plain surface with one line;
-/// its [iconColor] marks a good state (the success colour), and a [link]
-/// after its line, in ink then, opens where the line points.
+/// user must fix or do. [GnBanner.settings] is the same notice as Settings
+/// shows it above a section: one line opening with a bold [lead] and an
+/// amber text action. [GnBanner.info] is a plain surface with one line;
+/// its [iconColor] marks a good state (the success colour), a [link]
+/// after its line, in ink then, opens where the line points, and with a
+/// bold [lead] the icon centres on the text (the morning light).
 class GnBanner extends StatelessWidget {
   const GnBanner({
     super.key,
@@ -18,6 +21,20 @@ class GnBanner extends StatelessWidget {
     this.actionLabel,
     this.onAction,
   }) : iconColor = null,
+       lead = null,
+       link = null,
+       onLink = null,
+       _info = false;
+
+  const GnBanner.settings({
+    super.key,
+    required this.icon,
+    required String this.lead,
+    required this.message,
+    required String this.actionLabel,
+    required this.onAction,
+  }) : title = null,
+       iconColor = null,
        link = null,
        onLink = null,
        _info = false;
@@ -27,6 +44,7 @@ class GnBanner extends StatelessWidget {
     required this.message,
     this.icon = GnIcons.info,
     this.iconColor,
+    this.lead,
     this.link,
     this.onLink,
   }) : assert((link == null) == (onLink == null), 'A link needs both.'),
@@ -37,6 +55,9 @@ class GnBanner extends StatelessWidget {
 
   final GnIconData icon;
   final String? title;
+
+  /// Bold, in the same line before [message].
+  final String? lead;
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
@@ -49,6 +70,9 @@ class GnBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.gn;
     final foreground = _info ? c.inkMuted : c.onAccentSoft;
+    final bold = _text(foreground)
+        .copyWith(color: c.ink, fontWeight: FontWeight.w700);
+    final action = actionLabel;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: _info ? c.surface : c.accentSoft,
@@ -61,7 +85,9 @@ class GnBanner extends StatelessWidget {
           horizontal: _info ? 13 : 14,
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: _info && lead != null
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
           children: [
             GnIcon(icon, size: 20, color: iconColor ?? foreground),
             const SizedBox(width: 12),
@@ -70,11 +96,7 @@ class GnBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (title != null) ...[
-                    Text(
-                      title!,
-                      style: _text(foreground)
-                          .copyWith(color: c.ink, fontWeight: FontWeight.w700),
-                    ),
+                    Text(title!, style: bold),
                     const SizedBox(height: 6),
                   ],
                   if (link case final link?)
@@ -99,14 +121,31 @@ class GnBanner extends StatelessWidget {
                       ),
                     )
                   else
-                    Text(message, style: _text(foreground)),
-                  if (actionLabel != null) ...[
-                    const SizedBox(height: 6),
-                    GnButton(
-                      label: actionLabel!,
-                      onPressed: onAction,
-                      small: true,
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          if (lead != null)
+                            TextSpan(text: '$lead ', style: bold),
+                          TextSpan(text: message),
+                        ],
+                      ),
+                      style: _text(foreground),
                     ),
+                  if (action != null && title == null) ...[
+                    const SizedBox(height: 6),
+                    GnTappable(
+                      onTap: onAction,
+                      child: Text(
+                        action,
+                        style: GnType.button.copyWith(
+                          height: 24 / 17,
+                          color: c.accent,
+                        ),
+                      ),
+                    ),
+                  ] else if (action != null) ...[
+                    const SizedBox(height: 6),
+                    GnButton(label: action, onPressed: onAction, small: true),
                   ],
                 ],
               ),

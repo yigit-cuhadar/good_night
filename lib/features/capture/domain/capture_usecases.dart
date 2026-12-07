@@ -1,6 +1,7 @@
 import 'package:forge_core/forge_core.dart';
 
 import '../../night/domain/night_repository.dart';
+import '../../sun/domain/sun_usecases.dart';
 import 'capture_entities.dart';
 import 'night_capture_repository.dart';
 
@@ -20,6 +21,39 @@ class RequestMicrophone implements UseCase<bool, NoParams> {
   @override
   Future<Result<bool>> call([NoParams params = const NoParams()]) =>
       _repository.requestMicrophone();
+}
+
+/// The microphone was asked for and is not allowed: the system will not
+/// ask again, only its settings can allow it.
+class MicrophoneRefused implements UseCase<bool, NoParams> {
+  const MicrophoneRefused(this._repository);
+  final NightCaptureRepository _repository;
+
+  @override
+  Future<Result<bool>> call([NoParams params = const NoParams()]) async {
+    final asked = await _repository.microphoneAsked();
+    if (asked case Err(:final failure)) return Err(failure);
+    if (asked.valueOrNull != true) return const Ok(false);
+    return (await _repository.microphoneGranted()).map((granted) => !granted);
+  }
+}
+
+/// Asks for the microphone while the system still prompts, else opens
+/// the app's page in the system settings; whether it is allowed now.
+class AllowMicrophone implements UseCase<bool, NoParams> {
+  const AllowMicrophone(this._repository, this._openSettings);
+  final NightCaptureRepository _repository;
+  final OpenAppSettings _openSettings;
+
+  @override
+  Future<Result<bool>> call([NoParams params = const NoParams()]) async {
+    final granted = await _repository.microphoneGranted();
+    if (granted case Err() || Ok(value: true)) return granted;
+    final askable = await _repository.microphoneAskable();
+    if (askable case Err(:final failure)) return Err(failure);
+    if (askable.valueOrNull!) return _repository.requestMicrophone();
+    return (await _openSettings()).map((_) => false);
+  }
 }
 
 class StartCapture implements UseCase<void, NoParams> {

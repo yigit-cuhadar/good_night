@@ -4,8 +4,10 @@ import 'package:drift/drift.dart';
 /// the alarm's ([AlarmSettings]), `sounds` Save clips ([SoundSettings]),
 /// `reminder` the bedtime reminder's ([ReminderSettings]), `health` the
 /// health import's ([HealthImportState]), `targets` the sleep goal and
-/// wake time ([UserTargets]), `onboarding` its progress and answers
-/// ([Onboarding]). Device only.
+/// wake time ([UserTargets]), `sun` the place the sun is taken from,
+/// `location` a location request refused, `microphone` the microphone's
+/// refusals since it was last granted, `onboarding` its progress and
+/// answers ([Onboarding]). Device only.
 @DataClassName('SettingRow')
 class Settings extends Table {
   TextColumn get key => text()();

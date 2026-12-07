@@ -20,6 +20,7 @@ import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.
 import 'package:mocktail/mocktail.dart';
 
 import '../night/night_fixtures.dart';
+import '../sun/sun_fakes.dart';
 import 'night_logs.dart';
 
 import 'package:good_night/features/night/domain/scoring_targets_reader.dart';
@@ -54,6 +55,7 @@ void main() {
   late _MockKeepSounds sounds;
   late _MockSettleSounds settleSounds;
   late NightSoundsLock lock;
+  late MockSunOfDay sun;
   final now = DateTime.utc(2026, 12, 6, 7, 30);
   final day = DateTime.utc(2026, 12, 6);
   const path = '/nights/night-20261205-230000.jsonl';
@@ -80,6 +82,7 @@ void main() {
     when(() => settleSounds()).thenAnswer((_) async => const Ok(null));
     when(() => capture.deleteLog(any()))
         .thenAnswer((_) async => const Ok(null));
+    sun = noSun();
     when(() => alarm.status())
         .thenAnswer((_) async => const Ok(AlarmInfo.none));
     when(() => alarm.cancel()).thenAnswer((_) async => const Ok(null));
@@ -221,8 +224,27 @@ void main() {
   });
 
   group('EndNight', () {
-    EndNight endNight() =>
-        EndNight(capture, nights, targets, alarm, sounds, lock, now: () => now);
+    EndNight endNight() => EndNight(
+      capture,
+      nights,
+      targets,
+      alarm,
+      sounds,
+      lock,
+      sun,
+      now: () => now,
+    );
+
+    test('keeps the night with its day\'s sunrise and sunset', () async {
+      sun = sunAt(lisbon);
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      final ended = (await endNight()()).valueOrNull!;
+      final today = (await sun(day)).valueOrNull!;
+      expect(ended.night.sunrise, today.sunrise);
+      expect(ended.night.sunset, today.sunset);
+      verify(() => nights.save(ended.night)).called(1);
+    });
 
     test('stops, analyses and keeps the night on a free day', () async {
       when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
@@ -652,6 +674,7 @@ void main() {
       lock,
       PurgeDeletedNightLogs(capture, nights),
       settleSounds,
+      sun,
       now: () => now,
     )();
 

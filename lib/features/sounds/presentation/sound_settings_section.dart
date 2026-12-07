@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../capture/presentation/microphone_banner.dart';
 import 'sound_settings_cubit.dart';
 
-/// Settings › Night sounds: the one Save clips switch.
+/// Settings › Night sounds: the one Save clips switch, under the banner
+/// of a refused microphone.
 class SoundSettingsSection extends StatelessWidget {
   const SoundSettingsSection({super.key});
 
@@ -31,6 +33,7 @@ class SoundSettingsSection extends StatelessWidget {
           children: [
             const GnSectionLabel('Night sounds'),
             const SizedBox(height: GnSpace.sm),
+            const MicrophoneBanner(),
             GnListCard(
               children: [
                 GnListRow(
