@@ -5,6 +5,8 @@ import 'package:good_night/core/scene/night_scene.dart';
 import 'package:good_night/features/sun/domain/sky.dart';
 import 'package:good_night/features/tonight/presentation/tonight_moment.dart';
 
+import '../night/night_fixtures.dart';
+
 /// A place at [latitude] on the meridian of the clock the tests run on at
 /// [time], so its sun keeps the same hours by any test machine's clock.
 Place _onTheClock(DateTime time, {double latitude = 51.5}) => Place(
@@ -123,6 +125,31 @@ void main() {
       expect(at(4, 0), PuffState.waking);
       expect(at(7, 59), PuffState.waking);
       expect(at(8, 0), PuffState.idle);
+    });
+  });
+
+  group('morningLight', () {
+    final today = DateTime.utc(2026, 12, 1);
+    final ended = [manualNight(today)];
+    final sun = SunDay(
+      sunrise: DateTime(2026, 12, 1, 8, 9).toUtc(),
+      sunset: DateTime(2026, 12, 1, 16, 37).toUtc(),
+    );
+
+    test('from waking until noon', () {
+      expect(morningLight(DateTime(2026, 12, 1, 7, 12), ended, sun), sun);
+      expect(morningLight(DateTime(2026, 12, 1, 11, 59), ended, sun), sun);
+      expect(morningLight(DateTime(2026, 12, 1, 12), ended, sun), isNull);
+    });
+
+    test('not before today\'s night has ended', () {
+      expect(morningLight(DateTime(2026, 12, 1, 7), const [], sun), isNull);
+    });
+
+    test('hidden in polar day or night and without the sun', () {
+      final at = DateTime(2026, 12, 1, 9);
+      expect(morningLight(at, ended, const SunDay(polar: Polar.day)), isNull);
+      expect(morningLight(at, ended, null), isNull);
     });
   });
 }

@@ -293,6 +293,8 @@ class DriftNightRepository implements NightRepository {
     reportSeen: Value(night.reportSeen),
     sourceName: Value(night.sourceName),
     phoneStart: Value(night.phoneStart),
+    sunriseAt: Value(night.sunrise),
+    sunsetAt: Value(night.sunset),
     updatedAt: night.updatedAt,
     deleted: const Value(false),
   );
@@ -363,6 +365,8 @@ class DriftNightRepository implements NightRepository {
       reportSeen: row.reportSeen,
       sourceName: row.sourceName,
       phoneStart: row.phoneStart,
+      sunrise: row.sunriseAt,
+      sunset: row.sunsetAt,
       updatedAt: row.updatedAt,
     );
   }
