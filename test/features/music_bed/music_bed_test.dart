@@ -114,9 +114,14 @@ void main() {
 
   group('MusicBedCubit', () {
     late MusicBedCubit cubit;
+    late MusicBedMute mute;
+
+    MusicBedCubit create() =>
+        MusicBedCubit(PlayMusicBed(bed, capture), StopMusicBed(bed), mute);
 
     setUp(() {
-      cubit = MusicBedCubit(PlayMusicBed(bed, capture), StopMusicBed(bed));
+      mute = MusicBedMute();
+      cubit = create();
     });
 
     tearDown(() async {
@@ -133,6 +138,25 @@ void main() {
       await cubit.stop();
       expect(cubit.state, const MusicBedState());
       expect(bed.calls, ['play', 'stop', 'play', 'stop']);
+    });
+
+    test('the next cubit, as the paywall creates, keeps the mute', () async {
+      await cubit.start();
+      await cubit.setMuted(true);
+      await cubit.stop();
+      expect(cubit.state, const MusicBedState(muted: true));
+      await cubit.close();
+
+      cubit = create();
+      expect(cubit.state.muted, isTrue);
+      await cubit.start();
+      expect(bed.calls, ['play', 'stop']);
+      await cubit.setMuted(false);
+      expect(bed.calls, ['play', 'stop', 'play']);
+      await cubit.close();
+
+      cubit = create();
+      expect(cubit.state.muted, isFalse);
     });
 
     test('fadeOut completes once the bed is silent', () async {

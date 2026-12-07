@@ -80,18 +80,16 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
   9. Feature 15, the paywall and entitlement on the fake store, is built
-     on `feat/paywall` (Feature notes › Paywall) and waits for the
-     forge's `forge_purchases` change (its fake kept across launches,
-     paywall impressions) to be tagged and pinned, then its simulator
-     check. The trial reminder, Settings' Subscription row and the
+     on `feat/paywall` (Feature notes › Paywall), pinned at forge
+     v0.99.0, and waits for its simulator check. The trial reminder, Settings' Subscription row and the
      deletion's management offer wait on the owner (Open › Waits on the
      owner).
 - **Branches**: feature 14's slice 12, `feat/onboarding-sign-in`
   (sign-in), is checked on the simulator and in its PR, with the plan
-  branch above it; `feat/paywall` (feature 15) waits for its forge tag
-  and simulator check; no design PR is open in the app. The forge
-  packages are pinned at v0.97.0
-  (`9f08321`).
+  branch above it; `feat/paywall` (feature 15) waits for its simulator
+  check; no design PR is open in the app. The forge
+  packages are pinned at v0.99.0
+  (`8ae6593`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, prices and
@@ -1685,7 +1683,7 @@ manifest.
   step the flow resumes, and the bed stops as the page goes when the
   steps end for the paywall (a sign-in pushed over the flow keeps it);
   the onboarding's paywall starts the bed again with its music button
-  (the owner's call, 2026-12-07), not muted even when the flow was.
+  (the owner's call, 2026-12-07), keeping the mute the flow left.
   The music button's bars move while the bed
   is heard (not during the listening demo); muted, they go and the
   button dims. Every step shows the bars beside the button, as the
