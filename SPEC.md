@@ -140,8 +140,9 @@ wake in a light phase, check in and read the report.
   HealthKit stages), the clips and the night logs on both platforms (App
   Review 5.1.3(ii): no health data in iCloud); on Android through
   `android/app/src/main/res/xml/data_extraction_rules.xml`. The settings
-  table is in the database, so it is left out with it; what lives
-  outside it stays in the device backup.
+  table is in the database and is left out with it: settings go to the
+  server with feature 16 and come back with the nights on a new phone
+  (owner, 2026-12-07).
 - Consent: health data is a special category under GDPR. The owner
   chose one mandatory consent in onboarding that covers measurement,
   import and the training store; without it the app cannot be used. The
@@ -487,6 +488,9 @@ writing to the health store, older OS versions.
   backup run (or the merged manifest and the rules it names) shows
   `files/good_night.sqlite*` and `files/nights` left out and the rest
   kept.
+- Feature 16 also syncs the `settings` table to the account, so settings
+  come back with the nights on a new phone (Feature notes › Account and
+  backup).
 - Settings' Sleep section (D10 A, feature 14's slice 13) is checked on
   the simulator (2026-12-07): the defaults, the wheels' ends, and the Bed
   row and Tonight following a new goal or wake at once. Left for the
@@ -607,7 +611,7 @@ SQLite on the device, the source of truth:
   from (`sun`), a location request refused (`location`) and the
   microphone's refusals since it was last granted (`microphone`). One
   row per group, its value JSON (`alarm`: snooze, snooze limit, window).
-  Device only.
+  Synced to the user's account with feature 16.
 - Files, outside the device's own backup: clips and night logs.
 
 Firestore, per user (read and write: owner only):
@@ -1684,6 +1688,9 @@ manifest.
 
 - Backup has no switch: every night and kept clip goes to the server
   while the account exists (Decisions, the cloud entry).
+- To do: the `settings` table syncs to the account too and comes back
+  with the nights on a new phone; the device's own backup leaves it out
+  with the database (Decisions, the cloud entry).
 - Guest cleanup and account deletion delete the user's cloud nights and
   clips (Cloud Storage included); the device keeps its own after guest
   cleanup.
