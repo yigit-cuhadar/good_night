@@ -68,8 +68,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      simulator; left: its device check (Open › An agent can do now).
 - **Branches**: feature 14's slice 13, `feat/sleep-settings` (Settings'
   Sleep section), is checked on the simulator and in its PR; no design
-  PR is open in the app. The forge packages are pinned at v0.95.0
-  (`7ddaa96`).
+  PR is open in the app. The forge packages are pinned at v0.96.0
+  (`7d45b32`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone and an ElevenLabs plan (Open ›
@@ -327,6 +327,13 @@ writing to the health store, older OS versions.
   their watch moving the target bed and the reminder at once, the
   computed bed in scores (D2a B) and the evening counted from the wake
   (Feature notes › Design system, › Sleep analysis and › Alarm).
+  Built in slice 7: the tour films (the O13 A opening, the O14 A night
+  tour, the O15 vignette) as `lib/core/scene` widgets with their
+  Widgetbook cases, and the night's sound chips in the report's replay.
+  They wait for their simulator check and their smoothness on the
+  owner's iPhone, then for the steps that show them. Open for the
+  owner: which chips talking and noise get in the replay (the studio
+  draws only snoring and cough).
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
