@@ -35,7 +35,7 @@ class OnboardingModule implements FeatureModule {
         () => OnboardingGate(sl()),
         dispose: (gate) => gate.dispose(),
       )
-      ..registerFactory(() => OnboardingCubit(sl(), sl(), sl(), sl()))
+      ..registerFactory(() => OnboardingCubit(sl(), sl(), sl(), sl(), sl()))
       ..registerFactory(() => PaywallPlaceholderCubit(sl()))
       ..registerFactory(() => LocationStepCubit(sl(), sl(), sl()));
   }

@@ -346,7 +346,8 @@ writing to the health store, older OS versions.
   location permission first), the "From your time zone" chip shows under
   the sky, the panel's note names the time zone's city, and Continue
   moves on with Settings still on the estimate. Back from Building your
-  plan shows the step again, with the real times once allowed.
+  plan shows the step again, with the real times once allowed; a
+  relaunch with location allowed skips it.
 - Feature 17, the bedtime reminder, is merged and checked on the
   simulator (2026-12-07): Settings' row, sheet and lead times with that
   evening's times; the row following the lead time; Tonight's card at
@@ -1113,6 +1114,9 @@ become test fixtures.
   off), the panel names the time zone's city, the last part of the
   zone's name ("America/New_York" is New York), and Continue moves on;
   a zone without a city leaves the city and the times out of the note.
+  With location allowed already when onboarding loads, the step is
+  skipped, as R5 B skips the nudge (the owner's call); an unreadable
+  access shows it.
 - The morning line shows from waking until noon. In polar day or night
   the line is hidden and the scenes fall back to the user's own times.
 - Approximate location only: on iOS reduced accuracy
@@ -1397,7 +1401,8 @@ manifest.
   steps at once, which is also how a failed end is retried.
   The steps shown follow what is known: Watch is left out when Health
   found a watch, the bedtime nudge when notifications are allowed (read
-  again after the alarm step) and First mix until feature 13. The chapters are `ChapterBackdrop` with
+  again after the alarm step), the location ask when location is
+  allowed, and First mix until feature 13. The chapters are `ChapterBackdrop` with
   each step's panorama place, height and Puff size as the studio draws
   them. Each step is its own file under
   `lib/features/onboarding/presentation/steps/`, a stub until its slice

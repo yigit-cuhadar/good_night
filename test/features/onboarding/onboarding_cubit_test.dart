@@ -2,10 +2,12 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
+import 'package:forge_sun/sun.dart';
 import 'package:good_night/features/onboarding/domain/onboarding.dart';
 import 'package:good_night/features/onboarding/domain/onboarding_usecases.dart';
 import 'package:good_night/features/onboarding/presentation/onboarding_cubit.dart';
 import 'package:good_night/features/profile/domain/profile.dart';
+import 'package:good_night/features/sun/domain/sun_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockGet extends Mock implements GetOnboarding {}
@@ -16,11 +18,14 @@ class _MockReachPaywall extends Mock implements ReachOnboardingPaywall {}
 
 class _MockAccess extends Mock implements GetNotificationAccess {}
 
+class _MockLocation extends Mock implements GetLocationAccess {}
+
 void main() {
   late _MockGet get;
   late _MockSaveStep saveStep;
   late _MockReachPaywall reachPaywall;
   late _MockAccess access;
+  late _MockLocation location;
   const failure = UnknownFailure('disk');
 
   setUpAll(() {
@@ -36,14 +41,17 @@ void main() {
     saveStep = _MockSaveStep();
     reachPaywall = _MockReachPaywall();
     access = _MockAccess();
+    location = _MockLocation();
     when(() => get()).thenAnswer((_) async => const Ok(Onboarding()));
     when(() => saveStep(any())).thenAnswer((_) async => const Ok(null));
     when(() => reachPaywall(any())).thenAnswer((_) async => const Ok(null));
     when(() => access(any())).thenAnswer((_) async => const Ok(false));
+    when(() => location(any()))
+        .thenAnswer((_) async => const Ok(LocationAccess.askable));
   });
 
   OnboardingCubit build() =>
-      OnboardingCubit(get, saveStep, reachPaywall, access);
+      OnboardingCubit(get, saveStep, reachPaywall, access, location);
 
   void saved(OnboardingStep step, [OnboardingAnswers? answers]) =>
       when(() => get()).thenAnswer(
@@ -57,37 +65,46 @@ void main() {
 
   group('onboardingSteps', () {
     test('every built step in order; First mix waits for its feature', () {
-      expect(onboardingSteps(watchFound: false, notificationsAllowed: false), [
-        OnboardingStep.welcome,
-        OnboardingStep.reasons,
-        OnboardingStep.factors,
-        OnboardingStep.sex,
-        OnboardingStep.age,
-        OnboardingStep.consent,
-        OnboardingStep.health,
-        OnboardingStep.sleepSoFar,
-        OnboardingStep.watch,
-        OnboardingStep.tourNight,
-        OnboardingStep.listening,
-        OnboardingStep.smartWake,
-        OnboardingStep.tourMorning,
-        OnboardingStep.bedtimeNudge,
-        OnboardingStep.location,
-        OnboardingStep.buildingPlan,
-        OnboardingStep.planSummary,
-        OnboardingStep.signIn,
-      ]);
+      expect(
+        onboardingSteps(
+          watchFound: false,
+          notificationsAllowed: false,
+          locationAllowed: false,
+        ),
+        [
+          OnboardingStep.welcome,
+          OnboardingStep.reasons,
+          OnboardingStep.factors,
+          OnboardingStep.sex,
+          OnboardingStep.age,
+          OnboardingStep.consent,
+          OnboardingStep.health,
+          OnboardingStep.sleepSoFar,
+          OnboardingStep.watch,
+          OnboardingStep.tourNight,
+          OnboardingStep.listening,
+          OnboardingStep.smartWake,
+          OnboardingStep.tourMorning,
+          OnboardingStep.bedtimeNudge,
+          OnboardingStep.location,
+          OnboardingStep.buildingPlan,
+          OnboardingStep.planSummary,
+          OnboardingStep.signIn,
+        ],
+      );
     });
 
     test('a watch found in Health skips Watch; notifications allowed skip '
-        'the nudge', () {
+        'the nudge; location allowed skips its ask', () {
       final steps = onboardingSteps(
         watchFound: true,
         notificationsAllowed: true,
+        locationAllowed: true,
       );
       expect(steps, isNot(contains(OnboardingStep.watch)));
       expect(steps, isNot(contains(OnboardingStep.bedtimeNudge)));
-      expect(steps, hasLength(16));
+      expect(steps, isNot(contains(OnboardingStep.location)));
+      expect(steps, hasLength(15));
     });
   });
 
@@ -125,17 +142,47 @@ void main() {
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
-      'unreadable, it starts at Welcome; unknown access shows the nudge',
+      'unreadable, it starts at Welcome; unknown access shows the nudge '
+      'and the location ask',
       setUp: () {
         when(() => get()).thenAnswer((_) async => const Err(failure));
         when(() => access(any())).thenAnswer((_) async => const Err(failure));
+        when(() => location(any())).thenAnswer((_) async => const Err(failure));
       },
       build: build,
       act: (cubit) => cubit.load(),
       verify: (cubit) {
         expect(cubit.state.step, OnboardingStep.welcome);
         expect(cubit.state.steps, contains(OnboardingStep.bedtimeNudge));
+        expect(cubit.state.steps, contains(OnboardingStep.location));
       },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'location allowed already: the ask is skipped, a saved one resumes '
+      'on Building your plan',
+      setUp: () {
+        saved(OnboardingStep.location);
+        when(() => location(any()))
+            .thenAnswer((_) async => const Ok(LocationAccess.allowed));
+      },
+      build: build,
+      act: (cubit) => cubit.load(),
+      verify: (cubit) {
+        expect(cubit.state.steps, isNot(contains(OnboardingStep.location)));
+        expect(cubit.state.step, OnboardingStep.buildingPlan);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'location refused: the ask shows, so it is asked from the step',
+      setUp: () =>
+          when(() => location(any()))
+              .thenAnswer((_) async => const Ok(LocationAccess.refused)),
+      build: build,
+      act: (cubit) => cubit.load(),
+      verify: (cubit) =>
+          expect(cubit.state.steps, contains(OnboardingStep.location)),
     );
   });
 

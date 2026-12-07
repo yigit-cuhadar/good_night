@@ -33,15 +33,19 @@ const _notBuilt = {OnboardingStep.firstMix};
 
 /// The steps shown, in order: Watch is left out when Health found a watch
 /// ([OnboardingAnswers.watchFound]), the bedtime nudge when notifications
-/// are allowed (the reminder is then on by itself; Studio › R5 B).
+/// are allowed (the reminder is then on by itself; Studio › R5 B), the
+/// location ask when location is allowed already (as R5 B; the owner's
+/// call).
 List<OnboardingStep> onboardingSteps({
   required bool watchFound,
   required bool notificationsAllowed,
+  required bool locationAllowed,
 }) => [
   for (final step in OnboardingStep.values)
     if (!_notBuilt.contains(step) &&
         !(step == OnboardingStep.watch && watchFound) &&
-        !(step == OnboardingStep.bedtimeNudge && notificationsAllowed))
+        !(step == OnboardingStep.bedtimeNudge && notificationsAllowed) &&
+        !(step == OnboardingStep.location && locationAllowed))
       step,
 ];
 
