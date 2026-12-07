@@ -6,6 +6,7 @@ import '../../../core/design/design.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/chapter_backdrop.dart';
 import '../../../core/scene/panorama.dart';
+import '../../../core/scene/top_bar_fade.dart';
 import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../music_bed/presentation/music_bed_cubit.dart';
@@ -90,6 +91,7 @@ class _Welcome extends StatelessWidget {
     fit: StackFit.expand,
     children: [
       const WelcomeStep(),
+      const Positioned(left: 0, right: 0, top: 0, child: TopBarFade()),
       Positioned(
         top: MediaQuery.paddingOf(context).top + 6,
         right: 18,
@@ -185,6 +187,7 @@ class _Chapter extends StatelessWidget {
                   : const SizedBox.shrink(),
             ),
           ),
+          const Positioned(left: 0, right: 0, top: 0, child: TopBarFade()),
           Positioned(
             left: 0,
             right: 0,

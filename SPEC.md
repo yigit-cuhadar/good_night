@@ -679,6 +679,11 @@ memory and were not tried on a device.
   Screens pass the state; none draws the mascot itself.
 - The living scene takes the time of day, and on Tonight last night's
   score, and moves between dusk, night, dawn and day.
+- Every scene under a top bar has a soft dark fade along its top (TB C,
+  `TopBarFade`): the deep ground at 75% fading to nothing 28 px below
+  the bar's buttons, sized from the safe area, so Back, Settings and
+  the music button read over the sun or moon. It sits in `SceneHeader`
+  and on every onboarding step, above the scene and under the page.
 - Base components come before any screen: buttons, cards, sheets, the tab
   bar, text styles, the score ring, the stage chart, pickers for time and
   duration. Each has its studio card and Widgetbook use cases. The studio

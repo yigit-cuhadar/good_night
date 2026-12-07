@@ -1,7 +1,10 @@
 import 'package:good_night/core/mascot/puff.dart';
+import 'package:good_night/core/design/design.dart';
 import 'package:good_night/core/scene/chapter_backdrop.dart';
 import 'package:good_night/core/scene/panorama.dart';
 import 'package:good_night/core/scene/scene_moon.dart';
+import 'package:good_night/core/scene/top_bar_fade.dart';
+import 'package:good_night/core/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -105,5 +108,52 @@ Widget chapterBackdrop(BuildContext context) {
       puffSize: 104,
     ),
     height: 520,
+  );
+}
+
+/// The top bar over a scene, with its fade on or off: step 8's sun sits
+/// behind Back, step 9's moon near the music button (TB C).
+@widgetbook.UseCase(name: 'Behind the top bar', type: TopBarFade)
+Widget topBarFade(BuildContext context) {
+  final step = context.knobs.object.dropdown<int>(
+    label: 'Step',
+    options: const [7, 8, 9],
+    initialOption: 8,
+    labelBuilder: (step) => '$step',
+  );
+  final fade = context.knobs.boolean(label: 'Fade', initialValue: true);
+  final padding = MediaQuery.paddingOf(context).copyWith(top: 50);
+  return _window(
+    MediaQuery(
+      data: MediaQuery.of(context).copyWith(padding: padding),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Panorama(position: panoramaPosition(step), moon: _moon),
+          if (fade)
+            const Positioned(left: 0, right: 0, top: 0, child: TopBarFade()),
+          Positioned(
+            left: 14,
+            right: 14,
+            top: 56,
+            child: Row(
+              children: [
+                GnIconButton(
+                  icon: GnIcons.back,
+                  semanticLabel: 'Back',
+                  onPressed: () {},
+                  onScene: true,
+                ),
+                const SizedBox(width: 12),
+                const Expanded(child: GnProgressBar(value: .4, onScene: true)),
+                const SizedBox(width: 12),
+                GnMusicButton(playing: true, muted: false, onPressed: () {}),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+    height: step == 9 ? 260 : 170,
   );
 }

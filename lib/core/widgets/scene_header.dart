@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../design/design.dart';
 import '../mascot/puff.dart';
 import '../scene/night_scene.dart';
+import '../scene/top_bar_fade.dart';
 import 'gn_icon_button.dart';
 import 'gn_progress_bar.dart';
 import 'gn_tappable.dart';
@@ -169,6 +170,7 @@ class SceneHeader extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           NightScene(phase: phase, moon: moon, arc: arc),
+          const Positioned(left: 0, right: 0, top: 0, child: TopBarFade()),
           Positioned(left: 0, right: 0, top: top + 6, child: bar),
           if (ring != null)
             Positioned(
