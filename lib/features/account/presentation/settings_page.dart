@@ -10,13 +10,15 @@ import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../alarm/presentation/alarm_settings_section.dart';
+import '../../haptics/presentation/haptics_settings_section.dart';
 import '../../health/presentation/health_settings_section.dart';
+import '../../night/presentation/sleep_settings_section.dart';
 import '../../reminder/presentation/reminder_settings_section.dart';
 import '../../sounds/presentation/sound_settings_section.dart';
 import '../../sun/presentation/sun_settings_section.dart';
 import 'delete_account.dart';
 
-/// Settings (GoodNight Studio › Settings): the alarm, the bedtime
+/// Settings (GoodNight Studio › Settings): the alarm, haptics, the bedtime
 /// reminder, Health, Save clips with a refused microphone's banner, the
 /// sun's times, the account (linking a guest, or signing out), Help and
 /// feedback, the analytics consent switch and the privacy policy, then
@@ -41,7 +43,11 @@ class SettingsPage extends StatelessWidget {
                   GnSpace.lg,
                 ),
                 children: [
+                  const SleepSettingsSection(),
+                  const SizedBox(height: GnSpace.md),
                   const AlarmSettingsSection(),
+                  const SizedBox(height: GnSpace.md),
+                  const HapticsSettingsSection(),
                   const SizedBox(height: GnSpace.md),
                   const ReminderSettingsSection(),
                   const SizedBox(height: GnSpace.md),

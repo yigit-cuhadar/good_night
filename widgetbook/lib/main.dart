@@ -1,5 +1,7 @@
+import 'package:forge_haptics/forge_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:good_night/core/design/design.dart';
+import 'package:good_night/features/haptics/presentation/haptics.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -15,14 +17,20 @@ void main() => runApp(const AppWidgetbook());
 class AppWidgetbook extends StatelessWidget {
   const AppWidgetbook({super.key});
 
+  /// The wheels' and the mood slider's ticks, felt on a device.
+  static final _haptics = Haptics(KitHapticPlayer());
+
   @override
   Widget build(BuildContext context) => Widgetbook(
     directories: withAllForms(directories),
     // Widgetbook's material builder and theme addon still use the
     // deprecated package:flutter/material.dart types; these use material_ui.
-    appBuilder: (context, child) => MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Material(child: child),
+    appBuilder: (context, child) => HapticsScope(
+      haptics: _haptics,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Material(child: child),
+      ),
     ),
     addons: [
       ThemeAddon<ThemeData>(

@@ -5,12 +5,14 @@ import 'package:forge_sleep/forge_sleep.dart';
 
 import '../../night/domain/night.dart';
 import '../../night/domain/night_repository.dart';
+import '../../night/domain/sleep_targets.dart';
 import '../../night/domain/sleep_targets_repository.dart';
 import 'period_summary.dart';
 
 /// The [InsightsSpan] ending [back] whole periods before today, and the one
-/// before it, as their nights change and again when the local day changes,
-/// which moves the periods on.
+/// before it, as their nights or the sleep targets change and again when
+/// the local day changes, which moves the periods on. Targets that cannot
+/// be read are an [Err].
 class WatchInsights {
   WatchInsights(
     this._nights,
@@ -39,15 +41,43 @@ class WatchInsights {
     // A later day moves the periods on, so it only needs nights from [from]
     // on.
     final from = debtFrom.isBefore(previous.first) ? debtFrom : previous.first;
-    return _onEachDay(_nights.watchSince(from)).asyncMap(
-      (nights) async => (await _targets.get()).map(
-        (targets) => periodInsights(
-          nights,
-          period: InsightsPeriod.back(span, _today(_now()), back),
-          targets: targets,
+    final nightLists = _onEachDay(_nights.watchSince(from));
+    List<Night>? nights;
+    UserTargets? targets;
+    final subscriptions = <StreamSubscription<void>>[];
+    late final StreamController<Result<PeriodInsights>> out;
+    void update() {
+      if ((nights, targets) case (final nights?, final targets?)) {
+        out.add(
+          Ok(
+            periodInsights(
+              nights,
+              period: InsightsPeriod.back(span, _today(_now()), back),
+              targets: targets,
+            ),
+          ),
+        );
+      }
+    }
+
+    out = StreamController(
+      onListen: () => subscriptions.addAll([
+        nightLists.listen((list) {
+          nights = list;
+          update();
+        }, onError: out.addError),
+        _targets.watch().listen(
+          (watched) {
+            targets = watched;
+            update();
+          },
+          onError: (Object error) =>
+              out.add(Err(UnknownFailure('targets: $error'))),
         ),
-      ),
+      ]),
+      onCancel: () => Future.wait([for (final s in subscriptions) s.cancel()]),
     );
+    return out.stream;
   }
 
   /// [nights], with its latest list again whenever the local day has

@@ -7,10 +7,12 @@ import 'data/drift_sleep_targets_repository.dart';
 import 'domain/night_repository.dart';
 import 'domain/night_usecases.dart';
 import 'domain/sleep_targets_repository.dart';
+import 'presentation/sleep_settings_cubit.dart';
 
-/// Registers the device's database, the night store, the sleep targets
-/// and their use cases; the manual nights' use cases also need the sun's
-/// `SunOfDay`.
+/// Registers the device's database, the night store, the sleep targets,
+/// their use cases and Settings' Sleep section, which needs `AlarmModule`
+/// for the target bed time; the manual nights' use cases also need the
+/// sun's `SunOfDay`.
 class NightModule implements FeatureModule {
   const NightModule();
 
@@ -33,6 +35,7 @@ class NightModule implements FeatureModule {
       ..registerFactory(() => WatchSleepTargets(sl()))
       ..registerFactory(() => SaveSleepTargets(sl()))
       ..registerFactory(() => WatchMonth(sl()))
-      ..registerFactory(() => WatchMonths(sl()));
+      ..registerFactory(() => WatchMonths(sl()))
+      ..registerFactory(() => SleepSettingsCubit(sl(), sl(), sl()));
   }
 }
