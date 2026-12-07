@@ -35,16 +35,43 @@ class SaveOnboardingStep implements UseCase<void, OnboardingAt> {
   );
 }
 
-/// Marks onboarding done, with the answers it ended on.
-class CompleteOnboarding implements UseCase<void, OnboardingAt> {
-  const CompleteOnboarding(this._repository);
+/// Ends the steps after sign-in: the paywall comes next, also after a
+/// relaunch.
+class ReachOnboardingPaywall implements UseCase<void, OnboardingAt> {
+  const ReachOnboardingPaywall(this._repository);
   final OnboardingRepository _repository;
 
   @override
   Future<Result<void>> call(OnboardingAt params) => _repository.save(
     Onboarding(
-      progress: OnboardingProgress(step: params.step, done: true),
+      progress: OnboardingProgress(
+        step: params.step,
+        stage: OnboardingStage.paywall,
+      ),
       answers: params.answers,
     ),
   );
+}
+
+/// Marks onboarding done once the paywall is passed, keeping its step and
+/// answers.
+class CompleteOnboarding implements UseCase<void, NoParams> {
+  const CompleteOnboarding(this._repository);
+  final OnboardingRepository _repository;
+
+  @override
+  Future<Result<void>> call([NoParams params = const NoParams()]) async {
+    final read = await _repository.get();
+    if (read case Err(:final failure)) return Err(failure);
+    final kept = read.valueOrNull!;
+    return _repository.save(
+      Onboarding(
+        progress: OnboardingProgress(
+          step: kept.progress.step,
+          stage: OnboardingStage.done,
+        ),
+        answers: kept.answers,
+      ),
+    );
+  }
 }

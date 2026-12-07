@@ -12,14 +12,14 @@ class _MockGet extends Mock implements GetOnboarding {}
 
 class _MockSaveStep extends Mock implements SaveOnboardingStep {}
 
-class _MockComplete extends Mock implements CompleteOnboarding {}
+class _MockReachPaywall extends Mock implements ReachOnboardingPaywall {}
 
 class _MockAccess extends Mock implements GetNotificationAccess {}
 
 void main() {
   late _MockGet get;
   late _MockSaveStep saveStep;
-  late _MockComplete complete;
+  late _MockReachPaywall reachPaywall;
   late _MockAccess access;
   const failure = UnknownFailure('disk');
 
@@ -34,15 +34,16 @@ void main() {
   setUp(() {
     get = _MockGet();
     saveStep = _MockSaveStep();
-    complete = _MockComplete();
+    reachPaywall = _MockReachPaywall();
     access = _MockAccess();
     when(() => get()).thenAnswer((_) async => const Ok(Onboarding()));
     when(() => saveStep(any())).thenAnswer((_) async => const Ok(null));
-    when(() => complete(any())).thenAnswer((_) async => const Ok(null));
+    when(() => reachPaywall(any())).thenAnswer((_) async => const Ok(null));
     when(() => access(any())).thenAnswer((_) async => const Ok(false));
   });
 
-  OnboardingCubit build() => OnboardingCubit(get, saveStep, complete, access);
+  OnboardingCubit build() =>
+      OnboardingCubit(get, saveStep, reachPaywall, access);
 
   void saved(OnboardingStep step, [OnboardingAnswers? answers]) =>
       when(() => get()).thenAnswer(
@@ -256,14 +257,14 @@ void main() {
 
   group('finishing', () {
     blocTest<OnboardingCubit, OnboardingState>(
-      'Continue on the last step marks onboarding done',
+      'Continue on the last step ends the steps for the paywall',
       setUp: () => saved(OnboardingStep.signIn),
       build: build,
       act: (cubit) => cubit.load().then((_) => cubit.next()),
       verify: (cubit) {
         expect(cubit.state.step, OnboardingStep.signIn);
         verify(
-          () => complete((
+          () => reachPaywall((
             step: OnboardingStep.signIn,
             answers: const OnboardingAnswers(),
           )),
@@ -272,7 +273,7 @@ void main() {
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
-      'signing in at Welcome skips the questions and marks it done (D8 A)',
+      'signing in at Welcome skips the questions for the paywall (D8 A)',
       build: build,
       act: (cubit) => cubit.load().then((_) => cubit.signedIn()),
       expect: () => [
@@ -281,7 +282,7 @@ void main() {
         const OnboardingState(step: OnboardingStep.welcome),
       ],
       verify: (_) => verify(
-        () => complete((
+        () => reachPaywall((
           step: OnboardingStep.welcome,
           answers: const OnboardingAnswers(),
         )),
@@ -289,15 +290,15 @@ void main() {
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
-      'a failure to mark it done is shown and can be tried again',
+      'a failure to reach the paywall is shown and can be tried again',
       setUp: () =>
-          when(() => complete(any()))
+          when(() => reachPaywall(any()))
               .thenAnswer((_) async => const Err(failure)),
       build: build,
       act: (cubit) async {
         await cubit.load();
         await cubit.signedIn();
-        when(() => complete(any())).thenAnswer((_) async => const Ok(null));
+        when(() => reachPaywall(any())).thenAnswer((_) async => const Ok(null));
         await cubit.signedIn();
       },
       expect: () => [

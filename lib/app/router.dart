@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forge_account/forge_account.dart';
 import 'package:forge_auth/forge_auth.dart';
+import 'package:forge_core/forge_core.dart';
 import 'package:forge_support/forge_support.dart';
 import 'package:go_router/go_router.dart';
 
@@ -17,6 +18,7 @@ import '../features/capture/presentation/capture_debug_page.dart';
 import '../features/feedback/feedback_module.dart';
 import '../features/insights/presentation/insights_page.dart';
 import '../features/journal/presentation/journal_page.dart';
+import '../features/onboarding/domain/onboarding.dart';
 import '../features/onboarding/presentation/onboarding_page.dart';
 import '../features/onboarding/presentation/paywall_placeholder_page.dart';
 import '../features/sounds/presentation/night_sounds_page.dart';
@@ -78,19 +80,20 @@ List<SocialProvider> get socialProviders => [
   SocialProvider.google,
 ];
 
-/// Where the router sends [location], or null to stay. In order: the gate
-/// (splash while auth or [onboardingDone] is unknown, Could not start
-/// without a user); then, on the way out of the gate, Morning check-in for
-/// [checkIn]'s night (an alarm stopped from its notification,
-/// `CheckInAfterAlarm`); then, before onboarding is done, Sleep mode for
-/// a night [nightRunning] at launch; then onboarding until it is done,
-/// every install alike (Studio › D1 B); then home. While onboarding runs,
-/// only its own pages, a launch check-in, Sleep mode while that night
-/// runs, and the report open. Done, onboarding moves on to the paywall.
+/// Where the router sends [location], or null to stay. In order: the
+/// splash while auth or the [onboarding] stage is unknown, wherever the
+/// app opens; Could not start without a user; then, on the way out of
+/// the splash, Morning check-in for [checkIn]'s night (an alarm stopped
+/// from its notification, `CheckInAfterAlarm`); then home once onboarding
+/// is done; then Sleep mode for a night [nightRunning] at launch; then
+/// the stage: onboarding's steps, every install alike (Studio › D1 B), or
+/// the paywall after sign-in. Before it is done only the stage's own
+/// pages open, with a launch check-in, Sleep mode while that night runs,
+/// and the report.
 String? gateRedirect(
   String location, {
   required AuthState auth,
-  required bool? onboardingDone,
+  required OnboardingStage? onboarding,
   DateTime? checkIn,
   bool nightRunning = false,
 }) {
@@ -98,38 +101,48 @@ String? gateRedirect(
   final target = switch (auth) {
     AuthUnknown() => Routes.splash,
     Unauthenticated() => Routes.startFailed,
-    Authenticated() when onboardingDone == null =>
-      atGate ? Routes.splash : null,
+    Authenticated() when onboarding == null => Routes.splash,
     Authenticated() when atGate =>
       checkIn != null
           ? Routes.checkIn(checkIn)
-          : onboardingDone!
+          : onboarding == OnboardingStage.done
           ? Routes.home
           : nightRunning
           ? Routes.sleep
-          : Routes.onboarding,
-    Authenticated() when !onboardingDone! =>
-      _opensDuringOnboarding(location) ||
-              nightRunning && location == Routes.sleep
-          ? null
-          : Routes.onboarding,
+          : _stageHome(onboarding!),
+    Authenticated() when onboarding == OnboardingStage.done =>
+      location == Routes.paywall || location.startsWith(Routes.onboarding)
+          ? Routes.home
+          : null,
     Authenticated() =>
-      location.startsWith(Routes.onboarding) ? Routes.paywall : null,
+      _opensBeforeDone(location, onboarding!, nightRunning: nightRunning)
+          ? null
+          : _stageHome(onboarding),
   };
   return target == location ? null : target;
 }
 
-bool _opensDuringOnboarding(String location) =>
-    location.startsWith(Routes.onboarding) ||
+String _stageHome(OnboardingStage stage) =>
+    stage == OnboardingStage.paywall ? Routes.paywall : Routes.onboarding;
+
+bool _opensBeforeDone(
+  String location,
+  OnboardingStage stage, {
+  required bool nightRunning,
+}) =>
+    (stage == OnboardingStage.paywall
+        ? location == Routes.paywall
+        : location.startsWith(Routes.onboarding)) ||
+    nightRunning && location == Routes.sleep ||
     location.startsWith('/check-in/') ||
     location.startsWith('/report/');
 
 /// Where a new user goes (signing out or deleting starts a new guest;
 /// signing in to an existing account replaces the guest): home once
-/// onboarding is done; during onboarding the flow stays, and its sign-in
-/// finishes it (Studio › D8 A).
-String? userChangedLocation({required bool? onboardingDone}) =>
-    onboardingDone == true ? Routes.home : null;
+/// onboarding is done; before, the flow stays, and its sign-in moves on
+/// to the paywall (Studio › D8 A).
+String? userChangedLocation({required OnboardingStage? onboarding}) =>
+    onboarding == OnboardingStage.done ? Routes.home : null;
 
 /// All routes live here. The app always has a user, a guest at first;
 /// [Routes.startFailed] shows only when the guest could not be created.
@@ -139,9 +152,16 @@ GoRouter buildRouter(
   AuthCubit auth, {
   required Future<DateTime?> checkIn,
   required Future<bool> nightRunning,
-  required ValueListenable<bool?> onboardingDone,
+  required ValueListenable<OnboardingStage?> onboarding,
 }) {
-  Future<(DateTime?, bool)>? launch = (checkIn, nightRunning).wait;
+  // Read once, as the splash is left.
+  Future<(DateTime?, bool)>? launch = (checkIn, nightRunning).wait.catchError((
+    Object error,
+    StackTrace stack,
+  ) {
+    Log.e('router', 'launch not read', error, stack);
+    return (null, false);
+  });
   // Whether a night ran at launch: its Sleep mode stays open before
   // onboarding is done.
   var running = false;
@@ -154,20 +174,20 @@ GoRouter buildRouter(
       _StreamListenable(
         auth.stream.map((state) => state.runtimeType).distinct(),
       ),
-      onboardingDone,
+      onboarding,
     ]),
     redirect: (context, state) {
       final location = state.matchedLocation;
       String? to(DateTime? day) => gateRedirect(
         location,
         auth: auth.state,
-        onboardingDone: onboardingDone.value,
+        onboarding: onboarding.value,
         checkIn: day,
         nightRunning: running,
       );
       final leaving =
           auth.state is Authenticated &&
-          onboardingDone.value != null &&
+          onboarding.value != null &&
           (location == Routes.startFailed || location == Routes.splash);
       if (leaving && launch != null) {
         final pending = launch!;
@@ -341,7 +361,7 @@ GoRouter buildRouter(
     final uid = auth.user?.id;
     if (uid == null) return;
     if (shownUid != null && uid != shownUid) {
-      final to = userChangedLocation(onboardingDone: onboardingDone.value);
+      final to = userChangedLocation(onboarding: onboarding.value);
       if (to != null) router.go(to);
     }
     shownUid = uid;

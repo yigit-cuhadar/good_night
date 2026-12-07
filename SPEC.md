@@ -1288,21 +1288,26 @@ manifest.
   paywall follows (Restore for a subscriber), then Tonight (D8 A).
 - Sign-in comes before the paywall and cannot be skipped: Apple on iOS,
   with email and "I already have an account" in small text.
-- The shell: the router opens a launch check-in first, then onboarding
-  until it is done, then home; while it runs only its own pages and a
-  check-in with its report open, and a new user (sign-in) stays in it.
-  A night running at launch opens Sleep mode first and stays reachable
-  until it ends (installs with nights, D1 B). The chapters are
-  `ChapterBackdrop` with each step's panorama place, height and Puff
-  size as the studio draws them.
-  Its step and answers are kept on the device (`settings`, key
-  `onboarding`), so a sign-in to another account does not restart it.
+- The shell: onboarding has three stages kept on the device
+  (`settings`, key `onboarding`, with its step and answers): its steps,
+  the paywall, done. Sign-in ends the steps and moves to the paywall
+  stage; only passing the paywall marks it done, so a relaunch between
+  sign-in and the paywall returns to the paywall (feature 15; until then
+  a placeholder whose Continue finishes). The router waits on the splash
+  until auth and the stage are known (an unreadable stage counts as the
+  steps), opens a launch check-in first, then home once done, then
+  Sleep mode for a night running at launch (installs with nights, D1 B),
+  then the stage's own page; before done only that page, the check-in,
+  that night's Sleep mode and the report open. A new user stays where
+  they are until done, so a sign-in to another account does not restart
+  it. Already in an account (not a guest), the sign-in buttons end the
+  steps at once, which is also how a failed end is retried.
   The steps shown follow what is known: Watch is left out when Health
   found a watch, the bedtime nudge when notifications are allowed (read
   again after the alarm step), First mix until feature 13 and the
-  location ask until feature 22. Signing in from Welcome or the last
-  step marks it done; done, it goes to the paywall's place (home until
-  feature 15). Each step is its own file under
+  location ask until feature 22. The chapters are `ChapterBackdrop` with
+  each step's panorama place, height and Puff size as the studio draws
+  them. Each step is its own file under
   `lib/features/onboarding/presentation/steps/`, a stub until its slice
   builds it; haptics go through `OnboardingMoments`, silent until
   `forge_haptics`.

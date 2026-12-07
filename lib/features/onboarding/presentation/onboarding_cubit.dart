@@ -19,10 +19,11 @@ class OnboardingState extends Equatable {
   final OnboardingAnswers answers;
   final bool notificationsAllowed;
 
-  /// Marking onboarding done; the router then moves on.
+  /// Ending the steps for the paywall; the router then moves on.
   final bool completing;
 
-  /// Marking onboarding done failed; a new try clears it.
+  /// Ending the steps failed; [OnboardingCubit.signedIn] tries again and
+  /// clears it.
   final Failure? failure;
 
   List<OnboardingStep> get steps => onboardingSteps(
@@ -68,13 +69,13 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   OnboardingCubit(
     this._get,
     this._saveStep,
-    this._complete,
+    this._reachPaywall,
     this._notificationAccess,
   ) : super(const OnboardingState());
 
   final GetOnboarding _get;
   final SaveOnboardingStep _saveStep;
-  final CompleteOnboarding _complete;
+  final ReachOnboardingPaywall _reachPaywall;
   final GetNotificationAccess _notificationAccess;
 
   /// Resumes on the saved step, or on the next one shown when it is left
@@ -96,7 +97,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   }
 
   /// The next step, with [answers] when the step gave some; after the last
-  /// one, onboarding is done.
+  /// one, the paywall.
   Future<void> next({OnboardingAnswers? answers}) async {
     final step = state.step;
     if (step == null || state.completing) return;
@@ -122,8 +123,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   }
 
   /// Signed in to an account ("I already have an account" or the sign-in
-  /// step): the questions left are skipped and onboarding is done
-  /// (Studio › D8 A).
+  /// step), or already in one: the questions left are skipped and the
+  /// paywall follows (Studio › D8 A). Also the retry after a failure.
   Future<void> signedIn() => _finish();
 
   Future<void> _go(OnboardingState moved) async {
@@ -138,8 +139,11 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   Future<void> _finish() async {
     if (state.completing) return;
     emit(state.copyWith(completing: true, failure: () => null));
-    final done = await _complete((step: state.step!, answers: state.answers));
-    emit(state.copyWith(completing: false, failure: () => done.failureOrNull));
+    final ended = await _reachPaywall((
+      step: state.step!,
+      answers: state.answers,
+    ));
+    emit(state.copyWith(completing: false, failure: () => ended.failureOrNull));
   }
 
   /// Unknown is not allowed: the nudge then shows.

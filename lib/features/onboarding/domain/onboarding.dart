@@ -2,45 +2,29 @@ import 'package:forge_core/forge_core.dart';
 
 import '../../profile/domain/profile.dart';
 
-/// The worlds the flow walks through (Studio › O1″ B).
-enum OnboardingChapter {
-  /// The panorama at dusk: the questions.
-  dusk,
-
-  /// The starry sky: the tour, the demos and building the plan.
-  stars,
-
-  /// The panorama at dawn: the plan, sign-in and the paywall.
-  dawn,
-}
-
 /// Every step of onboarding, in the flow's order (SPEC › Feature notes ›
 /// Onboarding). The paywall follows on its own route.
 enum OnboardingStep {
-  welcome(OnboardingChapter.dusk),
-  reasons(OnboardingChapter.dusk),
-  factors(OnboardingChapter.dusk),
-  sex(OnboardingChapter.dusk),
-  age(OnboardingChapter.dusk),
-  consent(OnboardingChapter.dusk),
-  health(OnboardingChapter.dusk),
-  sleepSoFar(OnboardingChapter.dusk),
-  watch(OnboardingChapter.dusk),
-  tourNight(OnboardingChapter.stars),
-  listening(OnboardingChapter.stars),
-  smartWake(OnboardingChapter.stars),
-  tourMorning(OnboardingChapter.stars),
-  firstMix(OnboardingChapter.stars),
-  bedtimeNudge(OnboardingChapter.stars),
+  welcome,
+  reasons,
+  factors,
+  sex,
+  age,
+  consent,
+  health,
+  sleepSoFar,
+  watch,
+  tourNight,
+  listening,
+  smartWake,
+  tourMorning,
+  firstMix,
+  bedtimeNudge,
   // After the nudge, before the plan is built (Studio › G2 B).
-  location(OnboardingChapter.stars),
-  buildingPlan(OnboardingChapter.stars),
-  planSummary(OnboardingChapter.dawn),
-  signIn(OnboardingChapter.dawn);
-
-  const OnboardingStep(this.chapter);
-
-  final OnboardingChapter chapter;
+  location,
+  buildingPlan,
+  planSummary,
+  signIn,
 }
 
 /// Steps whose feature is not built yet: First mix comes with the sounds
@@ -102,21 +86,25 @@ class OnboardingAnswers extends Equatable {
   ];
 }
 
-/// Where the flow stands: the step to resume on, and whether it is done.
+/// How far onboarding is: its steps, then the paywall after sign-in, then
+/// done. A relaunch returns to the stage it stopped in.
+enum OnboardingStage { steps, paywall, done }
+
+/// Where the flow stands: the step to resume on, and the stage.
 class OnboardingProgress extends Equatable {
   const OnboardingProgress({
     this.step = OnboardingStep.welcome,
-    this.done = false,
+    this.stage = OnboardingStage.steps,
   });
 
   final OnboardingStep step;
-  final bool done;
+  final OnboardingStage stage;
 
   @override
-  List<Object?> get props => [step, done];
+  List<Object?> get props => [step, stage];
 }
 
-/// Onboarding as kept on the device. A fresh one, at Welcome and not done,
+/// Onboarding as kept on the device. A fresh one, at Welcome in its steps,
 /// is every install's start, installs that already have nights too
 /// (Studio › D1 B).
 class Onboarding extends Equatable {

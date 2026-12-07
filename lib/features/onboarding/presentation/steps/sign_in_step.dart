@@ -7,7 +7,7 @@ import '../onboarding_cubit.dart';
 import '../onboarding_sign_in.dart';
 
 /// The last step: it cannot be skipped. Linking the guest or signing in to
-/// an existing account both finish onboarding.
+/// an existing account both end the steps; the paywall follows.
 class SignInStep extends StatelessWidget {
   const SignInStep({super.key});
 

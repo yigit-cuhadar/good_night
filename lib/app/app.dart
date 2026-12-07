@@ -25,7 +25,7 @@ class _AppState extends State<App> {
     sl<AuthCubit>(),
     checkIn: sl<LaunchCheckIn>().day,
     nightRunning: sl<GetNightStart>()().then((r) => r.valueOrNull != null),
-    onboardingDone: sl<OnboardingGate>(),
+    onboarding: sl<OnboardingGate>(),
   );
 
   /// The sky's place, looked for as the app opens.

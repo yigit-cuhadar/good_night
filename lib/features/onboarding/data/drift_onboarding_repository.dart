@@ -33,7 +33,9 @@ class DriftOnboardingRepository implements OnboardingRepository {
         step:
             OnboardingStep.values.asNameMap()[json['step']] ??
             OnboardingStep.welcome,
-        done: json['done'] as bool,
+        stage:
+            OnboardingStage.values.asNameMap()[json['stage']] ??
+            OnboardingStage.steps,
       ),
       answers: OnboardingAnswers(
         reasons: named(SleepReason.values, 'reasons'),
@@ -52,7 +54,7 @@ class DriftOnboardingRepository implements OnboardingRepository {
     final a = onboarding.answers;
     return jsonEncode({
       'step': onboarding.progress.step.name,
-      'done': onboarding.progress.done,
+      'stage': onboarding.progress.stage.name,
       'answers': {
         'reasons': [for (final r in a.reasons) r.name],
         'factors': [for (final f in a.factors) f.name],

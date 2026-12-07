@@ -46,9 +46,12 @@ class OnboardingPage extends StatelessWidget {
       child: BlocConsumer<OnboardingCubit, OnboardingState>(
         listenWhen: (before, now) =>
             now.failure != null && before.failure != now.failure,
+        // Signed in already: the retry needs no new sign-in.
         listener: (context, _) => showGnSnackbar(
           context,
-          'Could not finish. Try again.',
+          'Could not finish signing in.',
+          actionLabel: 'Try again',
+          onAction: context.read<OnboardingCubit>().signedIn,
           error: true,
         ),
         builder: (context, state) {

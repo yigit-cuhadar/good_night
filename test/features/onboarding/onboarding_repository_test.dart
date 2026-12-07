@@ -37,11 +37,11 @@ void main() {
       );
 
   test('nothing kept, as on an install from before onboarding: Welcome, '
-      'not done', () async {
+      'in its steps', () async {
     expect((await repository.get()).valueOrNull, const Onboarding());
   });
 
-  test('keeps the step, done and every answer', () async {
+  test('keeps the step, the stage and every answer', () async {
     const at = Onboarding(
       progress: OnboardingProgress(step: OnboardingStep.tourNight),
       answers: answers,
@@ -49,11 +49,14 @@ void main() {
     expect((await repository.save(at)).isOk, isTrue);
     expect((await repository.get()).valueOrNull, at);
 
-    const done = Onboarding(
-      progress: OnboardingProgress(step: OnboardingStep.signIn, done: true),
+    const paywall = Onboarding(
+      progress: OnboardingProgress(
+        step: OnboardingStep.signIn,
+        stage: OnboardingStage.paywall,
+      ),
     );
-    await repository.save(done);
-    expect((await repository.get()).valueOrNull, done);
+    await repository.save(paywall);
+    expect((await repository.get()).valueOrNull, paywall);
   });
 
   test('answers not given stay unanswered', () async {
@@ -67,7 +70,7 @@ void main() {
 
   test('names no longer known read as not there', () async {
     await write(
-      '{"step":"gone","done":false,"answers":{"reasons":["gone",'
+      '{"step":"gone","stage":"gone","answers":{"reasons":["gone",'
       '"snoring"],"factors":[],"sex":"gone","birthYear":null,'
       '"bedMinute":null,"wakeMinute":null,"wearable":null,'
       '"watchFound":false}}',
@@ -88,7 +91,9 @@ void main() {
   test(
     'watch gives what is kept, each change, and unreadable as fresh',
     () async {
-      const done = Onboarding(progress: OnboardingProgress(done: true));
+      const done = Onboarding(
+        progress: OnboardingProgress(stage: OnboardingStage.done),
+      );
       final seen = <Onboarding>[];
       final subscription = repository.watch().listen(seen.add);
       await pumpEventQueue();
