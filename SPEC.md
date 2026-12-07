@@ -52,7 +52,8 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      targets) is merged; its shell (state, steps as stubs, the router's
      gate) is checked on the simulator and in PR #33; the steps are built
      next, one file each. Slice 5, the questions and consent, is checked on
-     the simulator (Open › An agent can do now).
+     the simulator; slice 6, the Health step and the from-Health card, is
+     built and waits for its checks (Open › An agent can do now).
   6. Feature 22, sun times, is merged and checked on the simulator
      (2026-12-07): the v7 to v8 migration on existing data, the refused
      notifications' banner above Alarm (L3′ A), Sun and sky estimated
@@ -331,10 +332,24 @@ writing to the health store, older OS versions.
   (2026-12-07, a clean install against `goodnight-dev`). Left: the Watch
   step's Android wording ("A watch or band", Health Connect) on the
   emulator, and the profile written after Watch seen in the dev
-  project's `users/{uid}`. Not built: the from-Health card and its
-  no-history banner (with the Health step), a retry of a profile write
+  project's `users/{uid}`. Not built: a retry of a profile write
   that failed (logged; the answers stay on the device), and the privacy
   policy link (inert until its address, Waits on the owner).
+- Feature 14's slice 6, the Health step and Your sleep so far from
+  Health (the averages card, its wheel sheets, the last 14 nights, the
+  no-history banner over the wheels), is built and unit-tested. Left: a
+  simulator check with sleep samples in HealthKit. The iOS 27
+  simulator's Health app stays black and the app must not gain a seeding
+  path or HealthKit write access, so the samples need a way in from
+  outside the app (a question for the owner: a small seeder app of its
+  own on the simulator, or the check on the iPhone only); without them,
+  the no-history path (Allow, iOS's ask, the banner and the wheels).
+  Then the owner's iPhone with Apple Watch nights: the card's averages
+  and source, the bars, editing a time, Watch left out, and the targets
+  in Settings' Sleep section. On Android the step connects Health
+  Connect the same way; with Health Connect missing or refused it moves
+  on to the wheels, with no offer to install it (the emulator check
+  with feature 19).
 - Feature 14's slice 1 built the stored targets,
   their watch moving the target bed and the reminder at once, the
   computed bed in scores (D2a B) and the evening counted from the wake
@@ -1344,9 +1359,25 @@ manifest.
   (time asleep, usual bed and wake time), editable, in place of the time
   wheels; without them the wheels are asked. The bed wheel offers 20:00
   to 03:00 and the wake wheel 04:00 to 12:00 (D2b A). A watch found as
-  the nights' source answers the watch question. With a watch, phone
+  the nights' source answers the watch question (the Health step
+  below). With a watch, phone
   measurement is on by default: stages from the watch, sounds from the
   phone, Start sleep stays (D9 A); a refused microphone turns it off.
+- The Health step has only "Allow Apple Health" ("Allow Health Connect"
+  on Android): it runs `ConnectHealth` and waits for its import, as iOS
+  never says whether reading was allowed, then `GetHealthAverages`
+  reads the imported nights (health or merged) of the last 30 wake days
+  that Insights counts. With fewer than Insights' three, refused, or
+  failing, Your sleep so far shows the wheels under the no-history
+  banner. Bed and wake are circular means (Insights' `clockRange`)
+  rounded to the wheels' five minutes; a mean outside the wheels' times
+  shows at the nearer end, and its sheet still says what Health gave.
+  "In bed on average" is the gap between the bed and wake shown, the
+  goal that is saved, so it follows an edit. A night with stages (light,
+  deep or REM, which only a watch or band records) is a watch found;
+  connecting again without one asks the Watch step again. The chip
+  names the newest night's source. Resumed on Your sleep so far, the
+  averages are read again.
 - What affects your sleep (stress, snoring, late screens, irregular
   schedule, racing thoughts, temperature, partner, children, pet, noise,
   bathroom breaks, caffeine, alcohol) puts the picked tags first in Night
