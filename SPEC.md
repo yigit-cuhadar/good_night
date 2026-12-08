@@ -101,21 +101,23 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      next night's events recorded its id; emptying the value went back to
      `apple-sound-v1`). Left: its device check (Open › An agent can do
      now).
-  12. Feature 13, soundscapes, is built on `feat/soundscapes`; its
-     simulator check is next. Built with stand-in layers: the Sounds tab,
-     the mixer and its timer sheet, the First mix step, the music bed as
-     Night garden, Night setup's Sounds card, Sleep mode's sound control
-     and the report's soundscape states (NS A, SM A, TP A), with drift
-     v14, the sounds played backed up with the night (SB B) and shown on
-     a restored night (RS A), and the saved mix backed up (MX B). Left after that: its device check and the generated library
+  12. Feature 13, soundscapes, is on `feat/soundscapes` with its PR
+     open, checked on the simulator (2026-12-08). Built with stand-in
+     layers: the Sounds tab, the mixer and its timer sheet, the First mix
+     step, the music bed as Night garden, Night setup's Sounds card,
+     Sleep mode's sound control and the report's soundscape states (NS A,
+     SM A, TP A), with drift v14, the sounds played backed up with the
+     night (SB B) and shown on a restored night (RS A), and the saved mix
+     backed up (MX B). Left: its device check and the generated library
      (Open › An agent can do now, › Waits on the owner).
-- **Branches**: `feat/training-store` (feature 21's upload half,
-  checked on the simulator) has its PR open (Open › An agent can do
-  now); `feat/soundscapes` (feature 13, merged with it and main) waits
-  for its simulator check; no design PR is open in the app. main is
-  pinned at forge v0.100.0 (`1c13b00`); `feat/soundscapes` pins v0.101.0
-  (`b38fe5d`), with `forge_soundscape`'s Android playback service; both
-  branches' `functions/` use `forge_functions` v0.101.0.
+  13. Feature 21's upload half is merged (PR #70) and checked on the
+     simulator (2026-12-08); left: its device check and the training
+     half (Open › An agent can do now).
+- **Branches**: only `feat/soundscapes` (feature 13) is open, its PR
+  set to merge itself; no design PR is open in the app. main is pinned
+  at forge v0.100.0 (`1c13b00`), its `functions/` on `forge_functions`
+  v0.101.0; `feat/soundscapes` pins v0.101.0 (`b38fe5d`), with
+  `forge_soundscape`'s Android playback service.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
@@ -516,8 +518,8 @@ writing to the health store, older OS versions.
   refused-at-the-alarm case (R8 A) is built in feature 14's slice 10
   (above).
 - Verify what is marked research before relying on it (Feature notes).
-- Feature 21's upload half (Feature notes › Training store) is on
-  `feat/training-store` (drift v13), with `forge_functions` v0.101.0
+- Feature 21's upload half (Feature notes › Training store) is merged
+  (PR #70; drift v13), with `forge_functions` v0.101.0
   for `otherFiles`. Rules and functions are deployed to `goodnight-dev`.
   Checked on the simulator (2026-12-08): the v12 to v13 migration, an
   old night queued without segments and its manifest uploaded, a label
@@ -638,6 +640,12 @@ writing to the health store, older OS versions.
   ring at a real night hour are left for the owner's iPhone, with
   feature 8's check: that the risen sun at the ring is not hidden by the
   dimmed scene or the buttons.
+- Feature 13 is checked on the simulator (2026-12-08): First mix, the
+  Sounds tab (themes, drag, pinch, the timer sheet, Save mix across a
+  relaunch, the new icons), Night setup's card and its sheet, Sleep
+  mode's control, the report's shaded band, RS A on a restored night,
+  `soundsPlayed` and the `soundscape` mix in dev's Firestore, and the
+  training uploads beside it. Left: its device check.
 - Feature 13's device check, on the iPhone (Feature notes ›
   Soundscapes): a theme plays on with the phone locked and the silent
   switch on; a 15-minute timer fades out over 30 s and stops; loop takes
