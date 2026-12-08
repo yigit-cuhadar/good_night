@@ -113,4 +113,22 @@ void main() {
 
     expect(result.failureOrNull, isA<Failure>());
   });
+
+  test('fetch reads the consent and the profile back; no document has '
+      'neither', () async {
+    expect((await repository.fetch('u1')).valueOrNull, (
+      consented: false,
+      profile: null,
+    ));
+    await repository.recordHealthConsent('u1', 1);
+    await repository.saveProfile('u1', _profile);
+    expect((await repository.fetch('u1')).valueOrNull, (
+      consented: true,
+      profile: _profile,
+    ));
+    expect((await repository.fetch('nobody')).valueOrNull, (
+      consented: false,
+      profile: null,
+    ));
+  });
 }

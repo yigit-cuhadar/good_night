@@ -20,6 +20,23 @@ class FirestoreProfileRepository implements ProfileRepository {
   final FirestoreCollection<Map<String, dynamic>> _users;
 
   @override
+  Future<Result<StoredProfile>> fetch(String uid) => guard(() async {
+    final Map<String, dynamic> data;
+    try {
+      data = await _users.get(uid);
+    } on NotFoundFailure {
+      return (consented: false, profile: null);
+    }
+    return (
+      consented: data['healthConsent'] != null,
+      profile: switch (data['profile']) {
+        final Map<String, dynamic> profile => fromMap(profile),
+        _ => null,
+      },
+    );
+  }, mapper: mapFirebaseError);
+
+  @override
   Future<Result<void>> recordHealthConsent(String uid, int version) => guard(
     () => _users.update(uid, {
       'healthConsent': {'version': version, 'at': FieldValue.serverTimestamp()},
@@ -32,6 +49,23 @@ class FirestoreProfileRepository implements ProfileRepository {
     () => _users.update(uid, {'profile': toMap(profile)}),
     mapper: mapFirebaseError,
   );
+
+  /// A name no longer known is left out.
+  static Profile fromMap(Map<String, dynamic> map) {
+    Set<T> named<T extends Enum>(List<T> values, String field) => {
+      for (final name in map[field] as List<dynamic>) ?values.asNameMap()[name],
+    };
+    return Profile(
+      sleepGoalMinutes: map['sleepGoalMinutes'] as int,
+      bedMinute: map['bedMinute'] as int,
+      wakeMinute: map['wakeMinute'] as int,
+      reasons: named(SleepReason.values, 'reasons'),
+      factors: named(SleepFactor.values, 'factors'),
+      wearable: map['wearable'] as bool,
+      sex: Sex.values.asNameMap()[map['sex']],
+      birthYear: map['birthYear'] as int?,
+    );
+  }
 
   /// A field not said is left out.
   static Map<String, Object> toMap(Profile profile) => {

@@ -34,6 +34,10 @@ class _FakeFiles implements ClipFiles {
 
   @override
   Future<void> delete(String path) async => deletes.add(path);
+
+  @override
+  Future<void> download(String path, String file) async =>
+      File(file).writeAsStringSync(path);
 }
 
 void main() {
@@ -603,6 +607,66 @@ void main() {
       );
     });
 
+    test('keepRestored moves the files beside the logs and keeps their '
+        'events backed up, on a day holding none', () async {
+      final restored = [
+        for (final id in ['e002', 'e005'])
+          (
+            event: sound(id, clip: null),
+            file: (File('${folder.path}/tmp-$id')..writeAsStringSync(id)).path,
+          ),
+      ];
+      expect((await events.holdsDay(soundDay)).valueOrNull, isFalse);
+      expect((await events.keepRestored(soundDay, restored)).valueOrNull, true);
+
+      final kept = await night();
+      expect([for (final e in kept) e.id], ['e002', 'e005']);
+      expect(kept.every((e) => e.backedUp && e.playable), isTrue);
+      expect(
+        File('${folder.path}/${kept.first.clip}').readAsStringSync(),
+        'e002',
+      );
+      expect(File(restored.first.file).existsSync(), isFalse);
+      expect((await events.backupsDue()).valueOrNull, isEmpty);
+      expect((await events.holdsDay(soundDay)).valueOrNull, isTrue);
+    });
+
+    test('keepRestored keeps nothing on a day that holds events, and '
+        'deletes the downloads', () async {
+      await events.replaceNight(soundDay, [sound('e000')]);
+      final file = File('${folder.path}/tmp')..writeAsStringSync('aac');
+      final kept = await events.keepRestored(soundDay, [
+        (event: sound('e000', clip: null), file: file.path),
+      ]);
+      expect(kept.valueOrNull, isFalse);
+      expect(file.existsSync(), isFalse);
+      expect((await night()).single.clip, 'clip.m4a');
+    });
+
+    test('forgetBackups makes every kept clip due for upload and drops what '
+        'was due for removal', () async {
+      await events.replaceNight(soundDay, [
+        sound('e000', backedUp: true),
+        sound('e001', clip: null, clipDeleted: true, backedUp: true),
+      ]);
+      final other = DateTime.utc(2026, 12, 7);
+      await events.replaceNight(other, [
+        sound('e000', day: other, backedUp: true),
+      ]);
+      await events.deleteNight(other);
+      expect((await events.backupsDue()).valueOrNull, hasLength(2));
+
+      expect((await events.forgetBackups()).isOk, isTrue);
+      final due = (await events.backupsDue()).valueOrNull!;
+      expect([for (final e in due) (e.day, e.id)], [(soundDay, 'e000')]);
+      expect(due.single.backedUp, isFalse);
+      expect((await events.holdsDay(other)).valueOrNull, isFalse);
+      expect(
+        [for (final e in await night()) (e.id, e.clipDeleted, e.backedUp)],
+        [('e000', false, false), ('e001', false, false)],
+      );
+    });
+
     test('deleteClipFiles deletes what is there', () async {
       final file = File('${folder.path}/a.m4a')..writeAsStringSync('aac');
       expect(
@@ -628,16 +692,24 @@ void main() {
   group('FirebaseClipBackupRepository', () {
     late FakeFirebaseFirestore firestore;
     late _FakeFiles files;
+    late Directory temporary;
     String? uid;
 
-    setUp(() {
+    setUp(() async {
       firestore = FakeFirebaseFirestore();
       files = _FakeFiles();
+      temporary = await Directory.systemTemp.createTemp('restore');
       uid = 'u1';
     });
 
-    FirebaseClipBackupRepository backup() =>
-        FirebaseClipBackupRepository(firestore, files, uid: () => uid);
+    tearDown(() => temporary.delete(recursive: true));
+
+    FirebaseClipBackupRepository backup() => FirebaseClipBackupRepository(
+      firestore,
+      files,
+      uid: () => uid,
+      temporary: () async => temporary.path,
+    );
 
     test('with nobody signed in there is no backup', () async {
       expect(backup().signedIn, isTrue);
@@ -674,6 +746,24 @@ void main() {
           .doc('users/u1/nights/2026-12-06/sounds/e000')
           .get();
       expect(doc.data()?['deleted'], isTrue);
+    });
+
+    test('restore downloads the kept clips of a night with their events, '
+        'not the deleted ones', () async {
+      final kept = sound('e001', kind: SoundKind.cough, clip: null);
+      await backup().upload(kept, '/clips/a.m4a');
+      await backup().upload(sound('e000'), '/clips/b.m4a');
+      await backup().remove(sound('e000'));
+      await firestore.doc('users/u1/nights/2026-12-06/sounds/e002').set({
+        'kind': 'music',
+      });
+
+      final restored = (await backup().restore(soundDay)).valueOrNull!;
+      expect(restored.single.event, kept);
+      expect(
+        File(restored.single.file).readAsStringSync(),
+        'users/u1/clips/2026-12-06/e001',
+      );
     });
   });
 

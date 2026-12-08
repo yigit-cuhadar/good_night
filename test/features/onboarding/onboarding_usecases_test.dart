@@ -36,6 +36,56 @@ void main() {
     ).called(1);
   });
 
+  test("restoring takes the profile's answers and keeps the progress and a "
+      'watch answer that agrees', () async {
+    const progress = OnboardingProgress(stage: OnboardingStage.paywall);
+    when(() => repository.get()).thenAnswer(
+      (_) async => const Ok(
+        Onboarding(
+          progress: progress,
+          answers: OnboardingAnswers(watch: WatchAnswer.appleWatch),
+        ),
+      ),
+    );
+    const profile = Profile(
+      sleepGoalMinutes: 480,
+      bedMinute: 23 * 60,
+      wakeMinute: 7 * 60,
+      reasons: {SleepReason.snoring},
+      factors: {SleepFactor.stress},
+      wearable: true,
+      birthYear: 1990,
+    );
+
+    expect((await RestoreOnboardingAnswers(repository)(profile)).isOk, isTrue);
+    verify(
+      () => repository.save(
+        const Onboarding(
+          progress: progress,
+          answers: OnboardingAnswers(
+            reasons: {SleepReason.snoring},
+            factors: {SleepFactor.stress},
+            sex: SexAnswer.notSaid,
+            birthYear: 1990,
+            bedMinute: 23 * 60,
+            wakeMinute: 7 * 60,
+            watch: WatchAnswer.appleWatch,
+          ),
+        ),
+      ),
+    ).called(1);
+    expect(
+      const OnboardingAnswers(watchFound: true).restoring(profile).profile,
+      profile,
+    );
+    expect(
+      const OnboardingAnswers(watch: WatchAnswer.appleWatch)
+          .restoring(_unworn(profile))
+          .watch,
+      WatchAnswer.phoneOnly,
+    );
+  });
+
   test('completing keeps what was kept and marks it done', () async {
     when(() => repository.get()).thenAnswer(
       (_) async => const Ok(
@@ -68,3 +118,13 @@ void main() {
     verifyNever(() => repository.save(any()));
   });
 }
+
+Profile _unworn(Profile p) => Profile(
+  sleepGoalMinutes: p.sleepGoalMinutes,
+  bedMinute: p.bedMinute,
+  wakeMinute: p.wakeMinute,
+  reasons: p.reasons,
+  factors: p.factors,
+  wearable: false,
+  birthYear: p.birthYear,
+);

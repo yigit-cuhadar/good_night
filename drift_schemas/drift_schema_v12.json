@@ -450,6 +450,20 @@
             "dsl_features": []
           },
           {
+            "name": "restored",
+            "getter_name": "restored",
+            "moor_type": "bool",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"restored\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"restored\" IN (0, 1))"
+            },
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
             "name": "updated_at",
             "getter_name": "updatedAt",
             "moor_type": "dateTime",
@@ -783,6 +797,54 @@
           "id"
         ]
       }
+    },
+    {
+      "id": 4,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "cloud_copies",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "kind",
+            "getter_name": "kind",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "key",
+            "getter_name": "key",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "copy",
+            "getter_name": "copy",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "kind",
+          "key"
+        ]
+      }
     }
   ],
   "fixed_sql": [
@@ -791,7 +853,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"nights\" (\"day\" TEXT NOT NULL, \"start_at\" TEXT NOT NULL, \"start_offset\" INTEGER NOT NULL, \"end_at\" TEXT NOT NULL, \"end_offset\" INTEGER NOT NULL, \"source\" TEXT NOT NULL, \"minutes_asleep\" INTEGER NOT NULL, \"minutes_awake_after_onset\" INTEGER NULL, \"latency\" INTEGER NULL, \"awakenings\" INTEGER NULL, \"efficiency\" REAL NULL, \"awake_minutes\" INTEGER NULL, \"light_minutes\" INTEGER NULL, \"deep_minutes\" INTEGER NULL, \"rem_minutes\" INTEGER NULL, \"timeline\" TEXT NOT NULL, \"score_total\" INTEGER NOT NULL, \"score_parts\" TEXT NOT NULL, \"score_version\" INTEGER NOT NULL, \"partial\" INTEGER NOT NULL CHECK (\"partial\" IN (0, 1)), \"edited\" INTEGER NOT NULL CHECK (\"edited\" IN (0, 1)), \"interrupted\" INTEGER NOT NULL CHECK (\"interrupted\" IN (0, 1)), \"low_signal\" INTEGER NOT NULL CHECK (\"low_signal\" IN (0, 1)), \"mood\" INTEGER NULL, \"note\" TEXT NULL, \"alarm_at\" TEXT NULL, \"alarm_window\" INTEGER NULL, \"alarm_rang_at\" TEXT NULL, \"alarm_snoozes\" INTEGER NULL, \"snoring_minutes\" INTEGER NULL, \"coughs\" INTEGER NULL, \"talking\" INTEGER NULL, \"mean_noise\" REAL NULL, \"source_name\" TEXT NULL, \"phone_start\" TEXT NULL, \"sunrise_at\" TEXT NULL, \"sunset_at\" TEXT NULL, \"civil_dawn_at\" TEXT NULL, \"civil_dusk_at\" TEXT NULL, \"tags\" TEXT NOT NULL DEFAULT '[]', \"report_seen\" INTEGER NOT NULL DEFAULT 0 CHECK (\"report_seen\" IN (0, 1)), \"updated_at\" TEXT NOT NULL, \"deleted\" INTEGER NOT NULL DEFAULT 0 CHECK (\"deleted\" IN (0, 1)), PRIMARY KEY (\"day\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"nights\" (\"day\" TEXT NOT NULL, \"start_at\" TEXT NOT NULL, \"start_offset\" INTEGER NOT NULL, \"end_at\" TEXT NOT NULL, \"end_offset\" INTEGER NOT NULL, \"source\" TEXT NOT NULL, \"minutes_asleep\" INTEGER NOT NULL, \"minutes_awake_after_onset\" INTEGER NULL, \"latency\" INTEGER NULL, \"awakenings\" INTEGER NULL, \"efficiency\" REAL NULL, \"awake_minutes\" INTEGER NULL, \"light_minutes\" INTEGER NULL, \"deep_minutes\" INTEGER NULL, \"rem_minutes\" INTEGER NULL, \"timeline\" TEXT NOT NULL, \"score_total\" INTEGER NOT NULL, \"score_parts\" TEXT NOT NULL, \"score_version\" INTEGER NOT NULL, \"partial\" INTEGER NOT NULL CHECK (\"partial\" IN (0, 1)), \"edited\" INTEGER NOT NULL CHECK (\"edited\" IN (0, 1)), \"interrupted\" INTEGER NOT NULL CHECK (\"interrupted\" IN (0, 1)), \"low_signal\" INTEGER NOT NULL CHECK (\"low_signal\" IN (0, 1)), \"mood\" INTEGER NULL, \"note\" TEXT NULL, \"alarm_at\" TEXT NULL, \"alarm_window\" INTEGER NULL, \"alarm_rang_at\" TEXT NULL, \"alarm_snoozes\" INTEGER NULL, \"snoring_minutes\" INTEGER NULL, \"coughs\" INTEGER NULL, \"talking\" INTEGER NULL, \"mean_noise\" REAL NULL, \"source_name\" TEXT NULL, \"phone_start\" TEXT NULL, \"sunrise_at\" TEXT NULL, \"sunset_at\" TEXT NULL, \"civil_dawn_at\" TEXT NULL, \"civil_dusk_at\" TEXT NULL, \"tags\" TEXT NOT NULL DEFAULT '[]', \"report_seen\" INTEGER NOT NULL DEFAULT 0 CHECK (\"report_seen\" IN (0, 1)), \"restored\" INTEGER NOT NULL DEFAULT 0 CHECK (\"restored\" IN (0, 1)), \"updated_at\" TEXT NOT NULL, \"deleted\" INTEGER NOT NULL DEFAULT 0 CHECK (\"deleted\" IN (0, 1)), PRIMARY KEY (\"day\"));"
         }
       ]
     },
@@ -819,6 +881,15 @@
         {
           "dialect": "sqlite",
           "sql": "CREATE TABLE IF NOT EXISTS \"sound_events\" (\"day\" TEXT NOT NULL, \"id\" TEXT NOT NULL, \"at\" TEXT NOT NULL, \"length_ms\" INTEGER NOT NULL, \"kind\" TEXT NOT NULL, \"peak\" REAL NOT NULL, \"confidence\" REAL NULL, \"model\" TEXT NULL, \"label\" TEXT NULL, \"clip\" TEXT NULL, \"clip_deleted\" INTEGER NOT NULL DEFAULT 0 CHECK (\"clip_deleted\" IN (0, 1)), \"backed_up\" INTEGER NOT NULL DEFAULT 0 CHECK (\"backed_up\" IN (0, 1)), \"night_deleted\" INTEGER NOT NULL DEFAULT 0 CHECK (\"night_deleted\" IN (0, 1)), PRIMARY KEY (\"day\", \"id\"));"
+        }
+      ]
+    },
+    {
+      "name": "cloud_copies",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"cloud_copies\" (\"kind\" TEXT NOT NULL, \"key\" TEXT NOT NULL, \"copy\" TEXT NOT NULL, PRIMARY KEY (\"kind\", \"key\"));"
         }
       ]
     }

@@ -210,6 +210,46 @@ class SettleDeletedNightSounds implements UseCase<void, NoParams> {
   }
 }
 
+/// Brings back the kept clips of a night restored from the backup, with
+/// their events, unless the day holds sound events already (the night was
+/// heard on this device, or a deleted night's wait for their backup's
+/// removal). It waits for a night being kept ([NightSoundsLock]).
+class RestoreNightClips implements UseCase<void, DateTime> {
+  const RestoreNightClips(this._events, this._backup, this._lock);
+  final SoundEventRepository _events;
+  final ClipBackupRepository _backup;
+  final NightSoundsLock _lock;
+
+  @override
+  Future<Result<void>> call(DateTime params) async {
+    final held = await _events.holdsDay(params);
+    if (held case Err(:final failure)) return Err(failure);
+    if (held.valueOrNull!) return const Ok(null);
+    final clips = await _backup.restore(params);
+    if (clips case Err(:final failure)) return Err(failure);
+    if (clips.valueOrNull!.isEmpty) return const Ok(null);
+    final kept = await _lock.hold(
+      () => _events.keepRestored(params, clips.valueOrNull!),
+    );
+    return kept.map((_) {});
+  }
+}
+
+/// Forgets the backup of the user before: the kept clips go to the new
+/// user's backup.
+class ForgetClipBackups implements UseCase<void, NoParams> {
+  const ForgetClipBackups(this._events, this._backUp);
+  final SoundEventRepository _events;
+  final BackUpClips _backUp;
+
+  @override
+  Future<Result<void>> call([NoParams params = const NoParams()]) async {
+    final forgotten = await _events.forgetBackups();
+    if (forgotten.isOk) unawaited(_backUp());
+    return forgotten;
+  }
+}
+
 class WatchNightSounds {
   const WatchNightSounds(this._events);
   final SoundEventRepository _events;

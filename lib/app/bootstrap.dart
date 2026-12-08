@@ -14,6 +14,8 @@ import 'package:forge_remote_config/forge_remote_config.dart';
 import 'package:forge_sun/forge_sun.dart';
 
 import '../features/account/account_module.dart';
+import '../features/backup/backup_module.dart';
+import '../features/backup/presentation/backup_follower.dart';
 import '../features/alarm/alarm_module.dart';
 import '../features/alarm_debug/alarm_debug_module.dart';
 import '../features/capture/capture_module.dart';
@@ -88,6 +90,9 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     // Health Connect, imported after the tracked night's recovery starts.
     HealthModule(readsSleep: true),
     HealthImportModule(),
+    // The nights' and settings' cloud backup, over the night store and
+    // the clips' backup.
+    BackupModule(),
     AlarmDebugModule(),
   ]);
   await sl<RemoteConfigRepository>().initialize();
@@ -95,6 +100,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
   // The player starts as the switch is, before anything can play.
   await sl<HapticsSwitchFollower>().start();
   sl<BedtimeReminderFollower>().start();
+  sl<BackupFollower>().start();
   // The store's user follows the signed-in user from the first auth event.
   sl<PurchaserSession>();
   sl<TrialReminderFollower>().start();

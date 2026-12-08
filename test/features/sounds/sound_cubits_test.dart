@@ -732,6 +732,16 @@ void main() {
       expect(soundsCardKind(withSounds(heard), []), SoundsCardKind.counts);
     });
 
+    test('a restored night shows counts, its kept clips without a lane', () {
+      final restored = withSounds(heard).onDevice(null);
+      expect(restored.restored, isTrue);
+      expect(soundsCardKind(restored, [sound('e000')]), SoundsCardKind.counts);
+      expect(
+        soundsCardKind(withSounds(quiet).onDevice(null), []),
+        SoundsCardKind.counts,
+      );
+    });
+
     test('a wearable night suggests the phone; others have no card', () {
       final manual = manualNight(soundDay);
       expect(soundsCardKind(manual, []), isNull);
