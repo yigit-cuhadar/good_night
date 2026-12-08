@@ -19,3 +19,10 @@ forge; follow the forge's `AGENTS.md`.
 - Run: `flutter run` (debug and profile use the dev Firebase project, release uses prod)
 - Check before every commit: `dart format lib test && flutter analyze && flutter test`
 - Widgetbook of the app's components: `cd widgetbook && dart run build_runner build -d && flutter run -d chrome`
+- Sound model training (the forge's `forge_sound_training`): the Training
+  workflow (`.github/workflows/training.yml`) runs on dev each Monday and
+  by hand (`gh workflow run training.yml -f project=dev`); its config is
+  `training/config.json`. Access once per project:
+  `tools/training_access.sh dev|prod`. Ship an approved run:
+  `tools/ship_sound_model.sh dev|prod <run id>`. Gold-set page: SPEC ›
+  Feature notes › Training store.

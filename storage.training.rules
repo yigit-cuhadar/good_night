@@ -35,12 +35,18 @@ service firebase.storage {
                 && request.resource.size < 10 * 1024 * 1024);
       }
 
-      allow create: if isOwner() && isNight();
-      // A manifest is written again as labels and a wearable's night
-      // arrive (TrainingUpload.manifestOpen).
-      allow update: if isOwner() && isNight()
-        && file == 'night.json.gz'
-        && request.time < resource.timeCreated + duration.value(7, 'd');
+      function manifestOpen() {
+        return file == 'night.json.gz'
+          && request.time < resource.timeCreated + duration.value(7, 'd');
+      }
+
+      // segments.zip is written once; a manifest is written again as
+      // labels and a wearable's night arrive (TrainingUpload.manifestOpen),
+      // for 7 days. The emulator takes an overwrite as a create, so create
+      // checks it too.
+      allow create: if isOwner() && isNight()
+        && (resource == null || manifestOpen());
+      allow update: if isOwner() && isNight() && manifestOpen();
     }
   }
 }
