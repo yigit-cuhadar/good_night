@@ -72,8 +72,10 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      (feature 14's slice 11) is checked on the simulator, refusal
      left. Day length in Insights (G7 A, G8 A), with the twilight band
      from each night's civil dawn and dusk (TW A, the v9 to v10
-     migration), is coded with unit tests, not yet checked on the
-     simulator (Open › An agent can do now).
+     migration), is checked on the simulator (2026-12-08): the
+     migration on existing data, and a week of nights with the band only
+     on those kept after it. Left: a month's day-length line on real
+     nights (Open › An agent can do now).
   7. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`). Feature 11's Insights screens are
      merged and checked on the simulator (2026-12-07); left: their device
@@ -535,10 +537,11 @@ writing to the health store, older OS versions.
 - Feature 22's parts that wait: the onboarding location step (G1-G3,
   L1) is built in feature 14's slice 11 and checked on the simulator,
   refusal left (above). Day length on NightsChart in Insights (G7 A,
-  G8 A, TW A) is coded with unit tests (Feature notes › Sun times);
-  left: its simulator check, the v9 to v10 migration on existing data
-  and a week and a month of nights kept after it, so they carry civil
-  dawn and dusk; nights kept before show daylight without the band.
+  G8 A, TW A) is checked on the simulator (2026-12-08, Feature notes ›
+  Sun times): the v9 to v10 migration on existing data, a week whose
+  last nights carry civil dawn and dusk and show the paler band at
+  both ends, and older nights with daylight and no band. Left: the
+  Month view's "Days are … than on …" line over weeks of real nights.
 - Settings' banners still to come on the same pattern (L3 A): the
   Apple Health banner with feature 10, if it can be built at all, as
   iOS does not report a refused read.
