@@ -207,7 +207,7 @@ UserTargets targetsFrom({required int bedMinute, required int wakeMinute}) =>
 
 /// The ages the wheel offers, and the one it starts on (Studio ›
 /// Onboarding · Age).
-const youngestAge = 18;
+const youngestAge = 16;
 const oldestAge = 99;
 const defaultAge = 31;
 

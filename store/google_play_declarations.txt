@@ -1,0 +1,211 @@
+Google Play Console declarations for GoodNight 1.0 (Policy › App content).
+DRAFT: nothing here is entered yet. Each answer says where in the code or
+SPEC it comes from; a line marked OWNER waits on a question in SPEC Open ›
+Waits on the owner. The privacy policy (legal/privacy.html) must say the
+same. Store answers match store/app_store_declarations.txt.
+
+==========================================================================
+DATA SAFETY
+==========================================================================
+
+Does your app collect or share any of the required user data types? Yes.
+Is all of the user data collected by your app encrypted in transit? Yes
+(Firebase and RevenueCat over HTTPS).
+Which account creation methods does your app support? Username and
+password (email), OAuth (Google sign-in). The app starts as a guest, and
+an account is required before the paywall.
+Delete account URL: [URL TBD]/privacy#delete, the policy's section on
+deleting your data (in-app path and email request). Play requires a web
+link for this.
+Can users request that some data be deleted without deleting the account?
+Yes: Delete all nights (Settings › Data and privacy) deletes the nights and
+their clips from the backup; a single night or clip can be deleted too.
+The training store's copy is kept until the account is deleted.
+
+Shared: none. Every recipient below is a service provider processing for
+the developer (Google Firebase, RevenueCat, GitHub for training runs),
+which Play does not count as sharing.
+
+Collected (type: purposes; optional or required):
+
+Location
+- Approximate location: App functionality, Analytics; optional.
+  Each backed-up night keeps its day's sunrise, sunset and civil
+  twilight, worked out on the phone from approximate location (or the
+  time zone); Analytics derives a city from the IP address. Fine location
+  is never asked for (ACCESS_COARSE_LOCATION only).
+
+Personal info
+- Name: Account management; optional (Google sign-in only).
+- Email address: Account management, App functionality (support
+  replies); required for an account.
+- User IDs: Account management, App functionality, Analytics; required.
+- Other info: App functionality; optional. Sex and birth year from
+  onboarding's questions ("Prefer not to say" leaves sex out).
+
+Financial info
+- Purchase history: App functionality, Analytics; required (RevenueCat).
+
+Health and fitness
+- Health info: App functionality, Analytics (training the app's sound
+  and sleep models); required. Night summaries (stages, score, mood, note,
+  tags, snoring minutes), movement and sound-level epochs, and a
+  wearable's stages and vitals from Health Connect (training store).
+  Required because the consent is mandatory (SPEC Decisions, consent);
+  it becomes optional only if the consent does.
+- Fitness info: not collected (steps and exercise from Health Connect
+  stay on the device).
+
+Audio
+- Voice or sound recordings: App functionality, Analytics (training);
+  required for phone measurement. Clips the user keeps (backup) and every
+  tracked night's loud sound segments (training store), which can
+  include speech.
+
+App activity
+- App interactions: Analytics; optional (Settings › Share usage
+  analytics turns it off).
+- Other user-generated content: App functionality; optional. Night notes,
+  clip labels, Help and feedback messages.
+
+App info and performance
+- Crash logs: Analytics; optional (same switch).
+- Diagnostics: App functionality, Analytics; optional. Device model, OS
+  and app version with crash reports and feedback.
+
+Device or other IDs
+- Device or other IDs: App functionality (App Check, Remote Config),
+  Analytics; required. Firebase installation ID and Analytics' app
+  instance ID. Advertising ID and Android ID collection are off
+  (AndroidManifest.xml meta-data).
+
+Not collected: Messages, Photos and videos, Music files, Files and docs,
+Calendar, Contacts, Web browsing, Installed apps, Other actions, precise
+location, Race and ethnicity, Political or religious beliefs, Sexual
+orientation, Address, Phone number, Credit score, Payment info, Other
+financial info, Fitness info.
+
+==========================================================================
+CONTENT RATING (IARC questionnaire)
+==========================================================================
+
+Category: All other app types (not a game, not social, not a reference or
+news app).
+- Violence, fear, sexuality, crude humour, language: No.
+- Controlled substances: No. The "Alcohol" factor and "late caffeine"
+  tag are neutral logging tags (decided 2026-12-08, as on the App Store).
+- Gambling or simulated gambling: No.
+- Users can interact or exchange content with other users: No.
+- Shares the user's current physical location with other users: No.
+- Allows users to purchase digital goods: Yes (subscription).
+- Unrestricted internet access (a browser): No.
+- Promotes or sells age-restricted products: No.
+Expected result: IARC Everyone / PEGI 3 / ESRB Everyone.
+
+TARGET AUDIENCE AND CONTENT
+- Target age groups: 16-17 and 18 and over (the terms' minimum age is 16,
+  owner 2026-12-08; the age question offers 16 to 99).
+- Appeals to children: No. Not in the Families programme.
+
+OTHER APP CONTENT ANSWERS
+- Ads: No ads.
+- App access: restricted. Give a test account with instructions: the app
+  needs an account and a subscription; the test account needs a license
+  tester entry so the trial runs without a charge.
+- Government app: No. Financial features: None. News app: No.
+- Health apps declaration: see below.
+
+==========================================================================
+FOREGROUND SERVICE DECLARATIONS
+==========================================================================
+
+Both come from forge packages merged into the app's manifest. The
+microphone one exists only once the app is on a forge ref with #200
+(forge_night_capture on Android); main is on b3510f5, before it (SPEC Now ›
+Branches).
+
+FOREGROUND_SERVICE_MICROPHONE (forge_night_capture, type microphone)
+- Task: Sleep tracking through the night.
+- Description: When the user starts a night with Start sleep, GoodNight
+  keeps measuring until the morning with the screen off. A foreground
+  service with a visible notification keeps the microphone and the motion
+  sensor running so the app can estimate sleep stages from movement and
+  record loud sounds (snoring, coughing, talking) for the morning report.
+  The user starts it in the app, it shows a notification all night, and
+  it stops when the user ends the night in the morning, or by itself
+  after 14 hours. It never starts from the background or at boot.
+- Impact if deferred or interrupted: the night has gaps or is lost, and
+  smart wake cannot find a light phase to ring in.
+- Video: [link TBD: Start sleep, the notification, screen off, the
+  morning report]. Recorded on the Android test phone (SPEC Open ›
+  Waits on the owner).
+
+FOREGROUND_SERVICE_MEDIA_PLAYBACK (forge_soundscape, type mediaPlayback)
+- Task: Playing sleep sounds.
+- Description: The user picks a sound mix (rain, wind, ocean, noise and
+  the like) to fall asleep to. A media playback service with a "Your
+  sounds are playing" notification keeps it playing with the screen off,
+  until the user's timer fades it out or the user stops it. When a night
+  is being measured, the microphone service above plays the sounds
+  instead.
+- Impact if deferred or interrupted: the sounds stop while the user is
+  falling asleep.
+- Video: [link TBD].
+
+==========================================================================
+OTHER PERMISSION DECLARATIONS
+==========================================================================
+
+USE_EXACT_ALARM (android/app/src/main/AndroidManifest.xml)
+- Core functionality: Alarm clock. GoodNight's smart wake alarm must ring
+  at the user's lightest moment within their window and never later than
+  the set time; the bedtime reminder fires at the time the user chose.
+  Inexact alarms could ring late.
+
+RECORD_AUDIO: no Play form; the in-app ask explains it before the system
+prompt (onboarding's listening demo).
+
+ACCESS_COARSE_LOCATION: no Play form for foreground, approximate access.
+
+==========================================================================
+HEALTH CONNECT
+==========================================================================
+
+Health apps declaration
+- Health features: sleep tracking (main), and activity context for sleep
+  (steps and workouts as sleep factors). Pick the closest categories the
+  form offers (sleep management; fitness tracking is not the app's
+  purpose).
+- The app reads only; it writes nothing to Health Connect (SPEC
+  Decisions).
+- Privacy policy: [URL TBD]/privacy. Health Connect's permission screen
+  links to it through the ViewPermissionUsageActivity alias, which opens
+  MainActivity; the app shows no policy there yet (the manifest's
+  comment, feature 14).
+
+Health Connect data types and why each is read (one request asks for all,
+so each is declared; forge_health's library docs):
+- Sleep (READ_SLEEP): a wearable's sleep sessions and stages, shown as the
+  night's report and merged with the phone's night of the same sleep.
+- Heart rate (READ_HEART_RATE): the night's lowest and mean heart rate
+  in the report; a workout's heart rate.
+- Heart rate variability (READ_HEART_RATE_VARIABILITY): the night's heart
+  rate variability in the report.
+- Respiratory rate (READ_RESPIRATORY_RATE): the night's breathing rate.
+- Oxygen saturation (READ_OXYGEN_SATURATION): the night's blood oxygen.
+- Steps (READ_STEPS): whether a day was active, a sleep factor in
+  Insights.
+- Exercise (READ_EXERCISE): whether a day had a workout, and one late in
+  the evening, as sleep factors in Insights.
+- Distance (READ_DISTANCE) and Total calories burned
+  (READ_TOTAL_CALORIES_BURNED): read with exercise as part of a workout.
+  To check in the Android pass (feature 19): Insights' factors use only
+  that a workout happened and when, so Play may ask why distance and
+  calories are read; forge_health asks for them with workouts.
+
+Data use (Health Connect's policy): health data is used only to show the
+user their sleep and to improve the app's sleep and sound models; never
+for advertising, never sold, never shared beyond the service providers in
+the privacy policy. A wearable night's stages and vitals do leave the
+device: the night summary to the backup, stages and vitals to the
+training store (store/app_store_declarations.txt, Health).

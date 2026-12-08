@@ -5,7 +5,7 @@ import 'profile_repository.dart';
 
 /// The version of the health data consent's text; raise it when the text
 /// changes, so who agreed to which is known.
-const healthConsentVersion = 1;
+const healthConsentVersion = 2;
 
 typedef ProfileAnswer = ({String uid, Profile profile});
 

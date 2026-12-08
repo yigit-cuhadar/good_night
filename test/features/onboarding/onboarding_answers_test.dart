@@ -56,6 +56,13 @@ void main() {
     expect(ageFor(2020, 2026), youngestAge);
   });
 
+  test('the wheel offers 16 to 99, the terms\' minimum age', () {
+    expect(youngestAge, 16);
+    expect(oldestAge, 99);
+    expect(ageFor(2010, 2026), 16);
+    expect(birthYearFor(youngestAge, 2026), 2010);
+  });
+
   group('profile', () {
     const asked = OnboardingAnswers(
       bedMinute: 23 * 60,

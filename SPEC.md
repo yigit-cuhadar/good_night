@@ -115,9 +115,10 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      simulator. The training half (TR1-TR4) is built: the forge's
      `forge_sound_training`, the Training workflow, the gold-set page
      and `tools/ship_sound_model.sh` (Feature notes › Training store).
-     Left: the keyless access the owner approved
-     (`tools/training_access.sh dev`), the gold set from the owner's
-     nights, the first run and shipping (Open › An agent can do now).
+     The keyless access is made on dev and the Training workflow ran
+     green there with no gold set (2026-12-08). Left: the gold set from
+     the owner's nights, a run with it and shipping (Open › An agent can
+     do now).
   14. Feature 18: the app is on forge v0.103.0, whose
      `forge_night_capture` records nights on Android, and starts,
      recovers and settles nights there as on iOS (Feature notes › Night
@@ -131,7 +132,9 @@ Updated 2026-12-08. Keep this block and Open true with every change.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
-  products and their prices with RevenueCat Pro (Open › Waits on the
+  products and their prices with RevenueCat Pro, the release drafts'
+  legal review and the controller's name and address, and Google
+  Analytics linked to both Firebase projects (Open › Waits on the
   owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
   outside).
@@ -142,7 +145,7 @@ GoodNight measures a night's sleep, with the phone on the bed or from a
 wearable through Apple Health and Health Connect, and explains it in the
 morning: a score, stages, the sounds of the night and, over weeks, trends
 and what moves them. A drawn mascot and living scenes carry the app. For
-adults who want to understand and improve their sleep. Core loop: in the
+people aged 16 and over who want to understand and improve their sleep. Core loop: in the
 evening set the alarm and the sounds and start the night; in the morning
 wake in a light phase, check in and read the report.
 
@@ -204,9 +207,11 @@ wake in a light phase, check in and read the report.
   they accept the risk of rejection under App Review 5.1.1(ii) and (iv)
   until the legal review (Open › Waits on the owner); the requirement is
   one switch, so it can become optional. The consent is one "Agree and
-  continue" button, no checkbox, and the same button agrees to anonymous
-  usage analytics: also the owner's call, against the same advice. Analytics never carry a sleep
-  value. No copy says a night or its sound stays on the phone, and none
+  continue" button, no checkbox, and the same button agrees to usage
+  analytics and crash reports: also the owner's call, against the same
+  advice. They are linked to a random ID (the uid), never the user's
+  name, and never carry a sleep value; the consent says so, and claims
+  nothing about screens, which the app does not log (owner, 2026-12-08). No copy says a night or its sound stays on the phone, and none
   advertises what is sent (owner's call); the consent names the training
   store in one line, since consent must be informed, and the privacy
   policy says the rest.
@@ -404,14 +409,25 @@ writing to the health store, older OS versions.
   with REM, its source name, and a tracked night merged with the
   watch's night of the same day.
 - Tonight without phone measurement (WT A; Feature notes › Tracked
-  night) is unit-tested. Left on the simulator: with Apple Watch
-  answered and the microphone refused in the listening demo, Tonight's
-  evening shows "Apple Watch · via Apple Health" and the note in place
-  of Start sleep; Allow the microphone opens iOS Settings, and allowing
-  it there and coming back brings Start sleep back. With Phone only
-  answered and the microphone refused, the Journal note with no source
-  line. On the Android emulator after the iOS check, "Your watch · via
-  Health Connect" and the first tap asking again.
+  night) is checked on the simulator from a clean install (2026-12-08):
+  with Apple Watch answered and the microphone refused in the listening
+  demo, Tonight shows "Apple Watch · via Apple Health" and the note in
+  place of Start sleep; Allow the microphone opens iOS Settings (its
+  first page on the simulator, not the app's); allowing it there brings
+  Start sleep back. iOS ends the app when a permission changes in
+  Settings, so the return is a relaunch and the foreground check runs
+  only on Android. With Phone only and the microphone refused, the
+  Journal note with no source line. The same install wrote the profile
+  to `users/{uid}` with no `profilePending` row left. Left: on the
+  Android emulator, "Your watch · via Health Connect", the first tap
+  asking again and the foreground check; on the owner's iPhone, which
+  Settings page the link opens.
+- A reinstall starts fresh (RI A, `design/decisions.md`): on the first
+  launch after an install, sign out a session left in the iOS Keychain
+  before the guest starts, in `forge_auth`, so a returning user signs
+  in from Welcome's "I already have an account" as on a new phone. Seen
+  on the simulator (2026-12-08): a reinstall came back as the old guest
+  with its nights.
 - A night's time axis (`gnNightAxis`) drops the middle label when its
   nearest 10 minutes fall outside the night (#57): checked on the
   simulator (2026-12-07), a one-minute night's replay and Sounds card
@@ -558,18 +574,14 @@ writing to the health store, older OS versions.
   `training/{uid}/`. Left: the device check on the owner's iPhone (a
   real night on Wi-Fi).
 - Feature 21's training half (Feature notes › Training store), in order:
-  run `tools/training_access.sh dev` (the owner said yes on 2026-12-08;
-  it makes the read-only service account, the pool and the repo
-  variables); once the owner has recorded nights, add them to the gold
-  set and have the owner label them on the page; dispatch the Training
-  workflow on dev; show the owner its report; after their yes, ship with
-  `tools/ship_sound_model.sh dev <run id>` and check the next night
-  records the new id. `tools/training_access.sh` was tightened after
-  review (only the Training workflow on main, by repo id): run it again
-  on dev if it ran before that. Never checked against the real bucket: the
-  workflow, the access script and the ship script ran nowhere yet; the
-  package's run is tested on synthetic nights and its export through
-  SoundAnalysis on this Mac. Prod at release:
+  `tools/training_access.sh dev` has run (2026-12-08: the read-only
+  service account, the pool and the repo variables) and the Training
+  workflow ran green on dev with no gold set, ending without a
+  candidate. Left: once the owner has recorded nights, add them to the
+  gold set and have the owner label them on the page; dispatch the
+  Training workflow on dev; show the owner its report; after their yes,
+  ship with `tools/ship_sound_model.sh dev <run id>` (never run yet) and
+  check the next night records the new id. Prod at release:
   `tools/training_access.sh prod`, then `tools/ship_sound_model.sh prod
   <dev run id>` with the model live on dev.
 - At release, for feature 21: create `goodnight-prod-training` in
@@ -777,6 +789,31 @@ writing to the health store, older OS versions.
   month).
 - Where the privacy policy and terms pages are hosted: the paywall, both
   stores and Health Connect need their URLs (feature 14).
+- The release drafts with the legal review above: the listings
+  (`store/app_store_en.txt`, `store/google_play_en.txt`), the store
+  declarations (`store/app_store_declarations.txt`,
+  `store/google_play_declarations.txt`) and the privacy policy and terms
+  (`legal/privacy.html`, `legal/terms.html`). Q1-Q6 are answered
+  (2026-12-08): support email goodnight.support@gmail.com; the consent
+  says analytics and crash reports are linked to a random ID; minimum age
+  16 (Play: 16-17 and 18+); Alcohol and late caffeine rated None and No;
+  Analytics keeps events 14 months; governing law left to the lawyer,
+  only the consumer clause kept. The review still checks: the
+  controller's name and postal address (placeholders), the mandatory
+  consent, the transfer safeguards per provider, that no backups of the
+  database or storage are kept, and governing law and courts. The store
+  name, prices and URLs stay TBD until set.
+- Google Analytics is not linked to `goodnight-dev` or `goodnight-prod`
+  (2026-12-08: Firebase's `analyticsDetails` answers NOT_FOUND for
+  both), so analytics events reach no property and the policy's 14
+  months is set nowhere yet. Linking (the Firebase Management API's
+  `projects.addGoogleAnalytics`) creates or picks a Google Analytics
+  account and property under Google's terms: the owner decides which,
+  then an agent links both and sets each property's event data retention
+  to `FOURTEEN_MONTHS` (`properties.updateDataRetentionSettings`). The
+  token of the forge's `tools/google_token.sh` lacks the
+  `analytics.edit` scope the Admin API needs (it answered "insufficient
+  authentication scopes"), so that step needs a token with it.
 
 ### Waits outside
 
@@ -2114,8 +2151,9 @@ manifest.
   three back to back). Once skipped, the tour plays no more haptics.
 - Building the plan is a short animation while the targets and the smart
   window are really computed; it never waits for show.
-- Sex (female, male, not said) and age (a wheel, or not said; kept as
-  the birth year so it stays true) compare the user with people of the
+- Sex (female, male, not said) and age (a wheel of 16 to 99, the
+  terms' minimum age, or not said; kept as the birth year so it stays
+  true) compare the user with people of the
   same sex and age band in Insights; they are kept in `profile` and never
   leave the user's own data.
 - "Agree and continue" saves analytics consent through forge_account
@@ -2346,7 +2384,11 @@ manifest.
   paywall, nothing else. Data on the device stays and is back with the
   entitlement. A system alarm already set still rings.
 - The entitlement follows the Firebase uid. A guest keeps the uid when
-  linking. A reinstall is a new guest: Restore moves the subscription.
+  linking. A reinstall is a new guest (RI A): Restore moves the
+  subscription. iOS keeps Firebase's session in the Keychain across an
+  uninstall, so the first launch after an install signs out a session
+  it finds; until that is built a reinstall on iOS comes back as the
+  same user with its nights (Open › An agent can do now).
 - Until the store products exist the fake backend stands in. Deleting an
   account says billing continues through the store until the subscription
   is cancelled there, and offers the store's subscription management
