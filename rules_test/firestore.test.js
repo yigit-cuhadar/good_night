@@ -288,6 +288,8 @@ describe('users/{uid}/nights/{day}', () => {
     phoneStart: at('2026-12-05T23:05:00Z'),
     sunrise: at('2026-12-06T07:39:00Z'),
     sunset: at('2026-12-06T16:14:00Z'),
+    civilDawn: at('2026-12-06T07:03:00Z'),
+    civilDusk: at('2026-12-06T16:50:00Z'),
     tags: ['caffeineLate', 'stress'],
   });
   const tombstone = () => ({
@@ -375,6 +377,8 @@ describe('users/{uid}/nights/{day}', () => {
       { note: 'x'.repeat(2001) },
       { sourceName: 7 },
       { sunrise: '07:39' },
+      { civilDawn: '07:03' },
+      { civilDusk: 1 },
       { tags: ['coffee'] },
       { tags: 'stress' },
       { alarm: { at: at('2026-12-06T07:00:00Z'), snoozes: -1 } },

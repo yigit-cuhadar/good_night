@@ -73,6 +73,8 @@ abstract final class CloudNightMap {
       'phoneStart': ?_maybeTime(night.phoneStart),
       'sunrise': ?_maybeTime(night.sunrise),
       'sunset': ?_maybeTime(night.sunset),
+      'civilDawn': ?_maybeTime(night.civilDawn),
+      'civilDusk': ?_maybeTime(night.civilDusk),
       'tags': [
         for (final t in NightTag.values)
           if (night.tags.contains(t)) t.name,
@@ -162,6 +164,8 @@ abstract final class CloudNightMap {
           phoneStart: _maybeDate(data['phoneStart']),
           sunrise: _maybeDate(data['sunrise']),
           sunset: _maybeDate(data['sunset']),
+          civilDawn: _maybeDate(data['civilDawn']),
+          civilDusk: _maybeDate(data['civilDusk']),
           tags: {
             for (final name in data['tags'] as List<dynamic>)
               ?NightTag.values.asNameMap()[name],

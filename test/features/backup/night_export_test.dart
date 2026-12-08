@@ -101,6 +101,8 @@ void main() {
     });
     expect(nights[1]['start'], full.start.toIso8601String());
     expect(nights[1]['score']['total'], 84);
+    expect(nights[1]['civilDawn'], full.civilDawn!.toIso8601String());
+    expect(nights[1]['civilDusk'], full.civilDusk!.toIso8601String());
     expect(nights[1]['sounds']['coughs'], 2);
     expect(nights[1]['timeline'], hasLength(2));
     expect(nights[1].containsKey('deleted'), isFalse);

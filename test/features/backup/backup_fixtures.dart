@@ -61,6 +61,8 @@ Night fullNight(DateTime day, {DateTime? updatedAt}) {
     phoneStart: start.add(const Duration(minutes: 5)),
     sunrise: day.add(const Duration(hours: 7, minutes: 39)),
     sunset: day.add(const Duration(hours: 16, minutes: 14)),
+    civilDawn: day.add(const Duration(hours: 7, minutes: 3)),
+    civilDusk: day.add(const Duration(hours: 16, minutes: 50)),
     tags: const {NightTag.caffeineLate, NightTag.stress},
     updatedAt: updatedAt ?? day.add(const Duration(hours: 8, milliseconds: 5)),
   );

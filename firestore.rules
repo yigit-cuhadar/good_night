@@ -73,11 +73,11 @@ rules_version = '2';
 // | awakeMinutes, lightMinutes, deepMinutes, remMinutes ints       |        |
 // | 0-1440; efficiency a number 0-1; mood an int 1-5; note a       |        |
 // | string of at most 2000; sourceName a string of at most 100;    |        |
-// | phoneStart, sunrise, sunset timestamps; alarm a map of at      |        |
-// | (timestamp) and snoozes (int 0 or more), with window (int      |        |
-// | 0-1440) and rangAt (timestamp) if given; sounds a map of       |        |
-// | snoringMinutes, coughs and talking (ints 0 or more), with      |        |
-// | meanNoise (number) if given                                    |        |
+// | phoneStart, sunrise, sunset, civilDawn, civilDusk timestamps;  |        |
+// | alarm a map of at (timestamp) and snoozes (int 0 or more),     |        |
+// | with window (int 0-1440) and rangAt (timestamp) if given;      |        |
+// | sounds a map of snoringMinutes, coughs and talking (ints 0 or  |        |
+// | more), with meanNoise (number) if given                        |        |
 // | create/update a tombstone: day yyyy-mm-dd; source, start, end, | allow  |
 // | updatedAt as above; deleted true; nothing else                 |        |
 // | a field missing or any other field; a value out of its range   | deny   |
@@ -269,7 +269,8 @@ service cloud.firestore {
           'awakenings', 'efficiency', 'awakeMinutes', 'lightMinutes',
           'deepMinutes', 'remMinutes', 'timeline', 'score', 'scoreVersion',
           'edited', 'interrupted', 'lowSignal', 'alarm', 'sounds', 'mood',
-          'note', 'sourceName', 'phoneStart', 'sunrise', 'sunset', 'tags',
+          'note', 'sourceName', 'phoneStart', 'sunrise', 'sunset',
+          'civilDawn', 'civilDusk', 'tags',
           'updatedAt', 'deleted'])
         && isOffset(data.startOffset)
         && isOffset(data.endOffset)
@@ -305,6 +306,8 @@ service cloud.firestore {
         && data.get('phoneStart', request.time) is timestamp
         && data.get('sunrise', request.time) is timestamp
         && data.get('sunset', request.time) is timestamp
+        && data.get('civilDawn', request.time) is timestamp
+        && data.get('civilDusk', request.time) is timestamp
         && data.tags is list
         && data.tags.size() <= 8
         && data.tags.hasOnly(['caffeineLate', 'alcohol', 'lateMeal',

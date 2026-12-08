@@ -35,6 +35,8 @@ void main() {
       final map = CloudNightMap.toMap(LiveNight(night));
       expect(map.containsKey('reportSeen'), isFalse);
       expect(map.containsKey('restored'), isFalse);
+      expect(map['civilDawn'], Timestamp.fromDate(night.civilDawn!));
+      expect(map['civilDusk'], Timestamp.fromDate(night.civilDusk!));
       expect(CloudNightMap.fromMap(day, map), LiveNight(night));
       final seen = fullNight(day).withReportSeen().onDevice(null);
       expect(CloudNightMap.toMap(LiveNight(seen)), map);
