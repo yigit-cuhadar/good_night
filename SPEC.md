@@ -1595,10 +1595,11 @@ manifest.
 - Night setup's Sounds card (NS A) shows the mix's theme with its timer
   while the sounds play, Off otherwise; it opens the same mixer as a
   sheet that neither scrolls nor closes by a swipe, so the orbs take
-  drags. Start does not start or stop the sounds. Sleep mode's control
-  (SM A) shows once the sounds played while it is open: pause, or play
-  the mix again with the saved timer, and the minutes left or All
-  night. The timer is a sheet of its five lengths (TP A).
+  drags. Start does not start or stop the sounds: they are played from
+  the sheet (Architect, 2026-12-08). Sleep mode's control (SM A) shows
+  once the sounds played while it is open, so a night started without
+  them does not offer them (Architect, 2026-12-08): pause, or play the
+  mix again with the saved timer, and the minutes left or All night. The timer is a sheet of its five lengths (TP A).
 - When the sounds play during a night is kept for that night's log in
   the settings row `nightSounds` (`{log, spans: [{from, to}]}`, an open
   span without `to`): `HoldNightSoundsWhilePlaying` opens a span as the
