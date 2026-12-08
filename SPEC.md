@@ -90,9 +90,9 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      left: what the simulator did not show (Open › An agent can do now).
   10. Feature 16 (AD1-AD4) is built on `feat/account-backup`: backup,
      export, Delete all nights, the phone's clearing and Account deleted,
-     and the account screens the owner approved; left: the simulator
-     check and the PR (Open › An agent can do now), and the sign-in page
-     for an existing account (Open › Waits on the owner).
+     the account screens the owner approved and the sign-in page for an
+     existing account (SI3 A); left: the simulator check and the PR
+     (Open › An agent can do now).
 - **Branches**: `feat/account-backup` (feature 16), pushed,
   its PR opened after the simulator check; no design PR is open in the
   app. The forge packages are pinned at v0.99.0 (`8ae6593`).
@@ -590,7 +590,10 @@ writing to the health store, older OS versions.
   The screens against the studio: the Keep your nights sheet (Cancel on
   Apple's sheet changes nothing), Create account with email (field
   errors, Check your email with its Resend countdown, Use another
-  email's sheet), Help and feedback (empty message error, sent snackbar
+  email's sheet), Sign in from Welcome's "I already have an account"
+  and from Settings (Sign in with Apple, Continue with Google, "or with
+  email" and the form; Google signing in to an account that exists asks
+  "Use your existing account?"), Help and feedback (empty message error, sent snackbar
   on Settings), and Delete account (confirm dialog, offline snackbar). Export my nights opens the share sheet with the zip; Delete all
   nights asks once and empties the Journal.
 - Settings' Sleep section (D10 A, feature 14's slice 13) is checked on
@@ -628,11 +631,6 @@ writing to the health store, older OS versions.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
 - The design picks of each later batch.
-- Signing in to an existing account (Welcome's "I already have an
-  account", Settings' Sign in): the studio draws only the email form, but
-  that page also offers Apple and Google. Until it is decided and drawn,
-  forge_auth's page serves, in `forge_ui` (Feature notes › Design
-  system).
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
@@ -804,11 +802,9 @@ memory and were not tried on a device.
 - Feature 3 replaces the template's Home and Settings with Tonight and
   Settings in the app's components, and the app's Widgetbook drops
   `forge_ui`. Feature 16 rebuilds the link sheet, email sign-up and its
-  verification, feedback and account deletion on the packages' cubits;
-  only signing in to an existing account (Welcome's "I already have an
-  account", Settings' Sign in) is still forge_auth's page in `forge_ui`
-  under Forge's dark theme (Open › Waits on the owner). The app keeps the
-  dependency only for it and for `KeyboardDismissal`, which draws
+  verification, signing in to an existing account (SI3 A), feedback and
+  account deletion on the packages' cubits, so no forge screen is left.
+  The app keeps `forge_ui` only for `KeyboardDismissal`, which draws
   nothing.
 - Until feature 7, Tonight shows the scene and Puff for the time of day
   over an empty state, and Journal, Insights and Sounds show their empty
@@ -1724,9 +1720,9 @@ manifest.
   the step itself, Google the only main button on Android (SI1 B); an
   Apple or Google ID that already has an account asks before signing in
   to it instead ("Use your existing account?", the app's wording, also
-  in `AuthPage`). Email opens forge_auth's `AuthPage` until feature 16
-  (creating an account links the guest; "I already have an account"
-  opens it in sign-in mode, with Apple and Google too). Whether a sign-in linked
+  on the email page). Email opens the app's email page (creating an
+  account links the guest; "I already have an account" opens it in
+  sign-in mode, with Apple and Google above the form, SI3 A). Whether a sign-in linked
   the guest is told by the uid: the same uid as the guest the flow began
   with, now in an account. A link writes the profile again under that
   uid (once, not on a retry); a sign-in to another account writes
@@ -2013,8 +2009,9 @@ manifest.
 - The account screens (AD3 A) were approved by the owner as drawn on
   2026-12-08 and are built on the forge packages' cubits: the Keep your
   nights sheet (`AuthFormCubit`; an ID with an account asks "Use your
-  existing account?"), the email page (`EmailAuthPage`: create an account
-  or sign in, Forgot password?, and Check your email while the address is
+  existing account?"), the email page (`EmailAuthPage`: create an account,
+  or sign in with Apple (iOS and macOS), Google or email, the owner's SI3
+  A of 2026-12-08; Forgot password?, and Check your email while the address is
   not verified, on `EmailVerificationCubit`), Help and feedback
   (`FeedbackCubit`) and Delete account (`DeleteAccountCubit`).
 - Creating an account with email shows Check your email on the same page

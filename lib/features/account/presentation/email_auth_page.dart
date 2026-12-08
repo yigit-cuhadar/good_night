@@ -10,10 +10,10 @@ import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/widgets.dart';
 import 'keep_your_nights_sheet.dart';
 
-/// Creating an account with email, or signing in with one (GoodNight
-/// Studio › Account · email), over forge_auth's [AuthFormCubit]: creating
-/// one links the guest in place; signing in to an existing account asks
-/// first ([confirmReplaceGuest]). An address not verified yet shows Check
+/// Creating an account with email, or signing in to an existing one with
+/// Apple, Google or email (GoodNight Studio › Account · email), over
+/// forge_auth's [AuthFormCubit]: creating one links the guest in place;
+/// signing in to an existing account asks first ([confirmReplaceGuest]). An address not verified yet shows Check
 /// your email until it is. [onSignedIn] runs once a verified account is
 /// signed in while the page is open.
 class EmailAuthPage extends StatelessWidget {
@@ -74,6 +74,9 @@ class _EmailFormState extends State<_EmailForm> {
   String? _emailError;
   String? _passwordError;
 
+  /// The provider of the sign-in under way; null for email.
+  SocialProvider? _provider;
+
   static const _s = authStrings;
 
   AuthFormCubit get _cubit => context.read<AuthFormCubit>();
@@ -96,6 +99,7 @@ class _EmailFormState extends State<_EmailForm> {
       _passwordError = password.length >= 6 ? null : _s.shortPassword;
     });
     if (_emailError != null || _passwordError != null) return;
+    _provider = null;
     _signUp ? _cubit.signUp(email, password) : _cubit.signIn(email, password);
   }
 
@@ -107,6 +111,13 @@ class _EmailFormState extends State<_EmailForm> {
     });
     if (_emailError == null) _cubit.resetPassword(email);
   }
+
+  VoidCallback? _signInWith(SocialProvider provider, bool busy) => busy
+      ? null
+      : () {
+          setState(() => _provider = provider);
+          _cubit.signInWith(provider);
+        };
 
   void _switch() => setState(() {
     _signUp = !_signUp;
@@ -164,6 +175,7 @@ class _EmailFormState extends State<_EmailForm> {
       },
       builder: (context, state) {
         final busy = state.isLoading;
+        final emailBusy = busy && _provider == null;
         return Scaffold(
           body: SafeArea(
             child: Column(
@@ -181,6 +193,30 @@ class _EmailFormState extends State<_EmailForm> {
                       GnSpace.lg,
                     ),
                     children: [
+                      if (!_signUp) ...[
+                        if (socialProviders.contains(SocialProvider.apple)) ...[
+                          GnButton(
+                            label: 'Sign in with Apple',
+                            kind: GnButtonKind.ink,
+                            icon: GnIcons.apple,
+                            fullWidth: true,
+                            busy: busy && _provider == SocialProvider.apple,
+                            onPressed: _signInWith(SocialProvider.apple, busy),
+                          ),
+                          const SizedBox(height: GnSpace.sm),
+                        ],
+                        GnButton(
+                          label: s.continueWithGoogle,
+                          kind: GnButtonKind.secondary,
+                          icon: GnIcons.google,
+                          fullWidth: true,
+                          busy: busy && _provider == SocialProvider.google,
+                          onPressed: _signInWith(SocialProvider.google, busy),
+                        ),
+                        const SizedBox(height: GnSpace.md),
+                        const _OrWithEmail(),
+                        const SizedBox(height: GnSpace.md),
+                      ],
                       GnTextField(
                         label: s.email,
                         hint: 'you@example.com',
@@ -219,11 +255,11 @@ class _EmailFormState extends State<_EmailForm> {
                         ),
                       const SizedBox(height: GnSpace.md),
                       GnButton(
-                        label: busy
+                        label: emailBusy
                             ? s.signingIn
                             : (_signUp ? s.signUp : s.signIn),
                         fullWidth: true,
-                        busy: busy,
+                        busy: emailBusy,
                         onPressed: busy ? null : _submit,
                       ),
                       Center(
@@ -255,6 +291,28 @@ class _EmailFormState extends State<_EmailForm> {
           ),
         );
       },
+    );
+  }
+}
+
+/// The line between the providers and the email form.
+class _OrWithEmail extends StatelessWidget {
+  const _OrWithEmail();
+
+  @override
+  Widget build(BuildContext context) {
+    final gn = context.gn;
+    final line = Expanded(child: Divider(height: 1, color: gn.line));
+    return Row(
+      spacing: GnSpace.sm,
+      children: [
+        line,
+        Text(
+          'or with email',
+          style: GnType.bodySm.copyWith(color: gn.inkMuted),
+        ),
+        line,
+      ],
     );
   }
 }

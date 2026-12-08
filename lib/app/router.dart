@@ -32,7 +32,6 @@ import '../features/tracked_night/presentation/night_setup_page.dart';
 import '../features/tracked_night/presentation/sleep_page.dart';
 import 'app_shell.dart';
 import 'empty_tab_page.dart';
-import 'forge_theme.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
@@ -311,7 +310,6 @@ GoRouter buildRouter(
           GoRoute(
             path: 'auth',
             builder: (context, state) => _authPage(
-              context,
               state,
               // Pops with whether it signed in, for the flow to finish.
               onSignedIn: () {
@@ -369,7 +367,6 @@ GoRouter buildRouter(
           GoRoute(
             path: 'auth',
             builder: (context, state) => _authPage(
-              context,
               state,
               // A sign-in to another account may have gone home already.
               onSignedIn: () {
@@ -414,28 +411,14 @@ GoRouter buildRouter(
   return router;
 }
 
-/// Creating an account links the guest by email on the app's own page
-/// (Studio › Account · email); signing in (`mode=sign-in`) to an existing
-/// account, with Apple, Google or email, is still forge_auth's page, whose
-/// mark, name and legal pages are placeholders.
-Widget _authPage(
-  BuildContext context,
-  GoRouterState state, {
-  required VoidCallback onSignedIn,
-}) => state.uri.queryParameters['mode'] == 'sign-in'
-    ? ForgeThemed(
-        child: AuthPage(
-          mark: const Icon(Icons.bedtime),
-          name: 'GoodNight',
-          tagline: '',
-          onTerms: () {},
-          onPrivacy: () {},
-          strings: authStrings,
-          providers: socialProviders,
-          onSignedIn: onSignedIn,
-        ),
-      )
-    : EmailAuthPage(signUp: true, onSignedIn: onSignedIn);
+/// The email page (Studio › Account · email): creating an account links
+/// the guest; `mode=sign-in` signs in to an existing one, with Apple and
+/// Google above the form.
+Widget _authPage(GoRouterState state, {required VoidCallback onSignedIn}) =>
+    EmailAuthPage(
+      signUp: state.uri.queryParameters['mode'] != 'sign-in',
+      onSignedIn: onSignedIn,
+    );
 
 StatefulShellBranch _emptyTab(
   String path, {
