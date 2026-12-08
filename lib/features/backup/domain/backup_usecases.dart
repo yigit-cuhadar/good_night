@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:forge_core/forge_core.dart';
 
 import '../../night/domain/night_repository.dart';
+import '../../onboarding/domain/onboarding_usecases.dart';
+import '../../profile/domain/profile_usecases.dart';
 import '../../sounds/domain/sound_usecases.dart';
 import 'backup_repositories.dart';
 
@@ -30,9 +32,10 @@ typedef BackupRun = ({String uid, bool pull});
 /// The first run for a user who is not the one the device last backed
 /// up (a new install, a sign-in to another account, a new guest after
 /// signing out) always pulls: the account's settings replace the device's,
-/// and every night and kept clip goes to the new user's backup. Without
-/// [BackupRun.pull], a run only sends what changed. Nothing is sent for a
-/// held user ([BackupHold]).
+/// its profile gives the onboarding answers, and every night and kept clip
+/// goes to the new user's backup. Without [BackupRun.pull], a run only
+/// sends what changed. Nothing is sent for a held user ([BackupHold]), nor
+/// before the user agreed to the health data consent.
 ///
 /// One run at a time: a call during a run makes it go round once more,
 /// for the latest user, pulling if any call asked to. Fails with the first
@@ -48,6 +51,8 @@ class SyncBackup implements UseCase<void, BackupRun> {
     this._deleteNight,
     this._restoreClips,
     this._forgetClips,
+    this._storedProfile,
+    this._restoreAnswers,
   );
 
   final NightRepository _nights;
@@ -59,6 +64,11 @@ class SyncBackup implements UseCase<void, BackupRun> {
   final DeleteNightAndSounds _deleteNight;
   final RestoreNightClips _restoreClips;
   final ForgetClipBackups _forgetClips;
+  final GetStoredProfile _storedProfile;
+  final RestoreOnboardingAnswers _restoreAnswers;
+
+  /// The users known to have agreed; a consent is never withdrawn.
+  final _consented = <String>{};
   Future<Result<void>>? _running;
   BackupRun? _next;
 
@@ -103,12 +113,24 @@ class SyncBackup implements UseCase<void, BackupRun> {
         Log.e('backup', 'clip backups not forgotten: ${failure.message}');
       }
     }
+    if (fresh || !_consented.contains(uid)) {
+      final stored = await _storedProfile(uid);
+      if (stored case Err(:final failure)) return Err(failure);
+      final (:consented, :profile) = stored.valueOrNull!;
+      if (consented) _consented.add(uid);
+      if (fresh && profile != null) {
+        if (await _restoreAnswers(profile) case Err(:final failure)) {
+          Log.e('backup', 'answers not restored: ${failure.message}');
+        }
+      }
+    }
+    final send = _consented.contains(uid);
     final pull = run.pull || fresh;
     final due = <DateTime>{};
     final results = [
       if (pull) await _pullNights(uid, due),
-      await _pushNights(uid, due),
-      await _syncSettings(uid, pull: pull),
+      if (send) await _pushNights(uid, due),
+      await _syncSettings(uid, pull: pull, send: send),
     ];
     return results.firstWhere((r) => !r.isOk, orElse: () => const Ok(null));
   }
@@ -196,8 +218,12 @@ class SyncBackup implements UseCase<void, BackupRun> {
 
   /// With [pull], takes each setting the cloud changed and the device did
   /// not, or that the device never agreed on (the account's replace the
-  /// device's); then sends each one the device changed.
-  Future<Result<void>> _syncSettings(String uid, {required bool pull}) async {
+  /// device's); then, with [send], sends each one the device changed.
+  Future<Result<void>> _syncSettings(
+    String uid, {
+    required bool pull,
+    required bool send,
+  }) async {
     final local = await _settings.read();
     if (local case Err(:final failure)) return Err(failure);
     final copies = await _copies.settings();
@@ -226,7 +252,7 @@ class SyncBackup implements UseCase<void, BackupRun> {
         done = written.isOk
             ? await _copies.agreeSetting(group, cloud)
             : written;
-      } else if (mine != null && mine != copy) {
+      } else if (send && mine != null && mine != copy) {
         final sent = await _cloudSettings.put(uid, group, mine);
         done = sent.isOk ? await _copies.agreeSetting(group, mine) : sent;
       } else {

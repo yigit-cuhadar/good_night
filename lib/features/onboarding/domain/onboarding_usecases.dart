@@ -6,6 +6,7 @@ import '../../alarm/domain/alarm_settings_repository.dart';
 import '../../capture/domain/night_capture_repository.dart';
 import '../../night/domain/sleep_targets.dart';
 import '../../night/domain/sleep_targets_repository.dart';
+import '../../profile/domain/profile.dart';
 import '../../reminder/domain/reminder_repositories.dart';
 import '../../reminder/domain/reminder_settings.dart';
 import 'onboarding.dart';
@@ -80,6 +81,26 @@ class CompleteOnboarding implements UseCase<void, NoParams> {
           stage: OnboardingStage.done,
         ),
         answers: kept.answers,
+      ),
+    );
+  }
+}
+
+/// Takes the answers of the account's profile, from another install,
+/// keeping the progress.
+class RestoreOnboardingAnswers implements UseCase<void, Profile> {
+  const RestoreOnboardingAnswers(this._repository);
+  final OnboardingRepository _repository;
+
+  @override
+  Future<Result<void>> call(Profile params) async {
+    final read = await _repository.get();
+    if (read case Err(:final failure)) return Err(failure);
+    final kept = read.valueOrNull!;
+    return _repository.save(
+      Onboarding(
+        progress: kept.progress,
+        answers: kept.answers.restoring(params),
       ),
     );
   }

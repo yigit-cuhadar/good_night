@@ -17,6 +17,9 @@ import 'package:good_night/features/backup/domain/backup_usecases.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_repository.dart';
+import 'package:good_night/features/onboarding/domain/onboarding_usecases.dart';
+import 'package:good_night/features/profile/domain/profile.dart';
+import 'package:good_night/features/profile/domain/profile_usecases.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -28,6 +31,10 @@ class _MockDeleteNight extends Mock implements DeleteNightAndSounds {}
 class _MockRestoreClips extends Mock implements RestoreNightClips {}
 
 class _MockForgetClips extends Mock implements ForgetClipBackups {}
+
+class _MockStoredProfile extends Mock implements GetStoredProfile {}
+
+class _MockRestoreAnswers extends Mock implements RestoreOnboardingAnswers {}
 
 /// The Firestore nights, counting what is sent and able to hold a send.
 class _CountingCloud implements CloudNightRepository {
@@ -63,9 +70,14 @@ void main() {
   late _MockDeleteNight deleteNight;
   late _MockRestoreClips restoreClips;
   late _MockForgetClips forgetClips;
+  late _MockStoredProfile storedProfile;
+  late _MockRestoreAnswers restoreAnswers;
   late SyncBackup sync;
 
-  setUpAll(() => registerFallbackValue(DateTime(2026)));
+  setUpAll(() {
+    registerFallbackValue(DateTime(2026));
+    registerFallbackValue(_profile);
+  });
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
@@ -78,6 +90,11 @@ void main() {
     deleteNight = _MockDeleteNight();
     restoreClips = _MockRestoreClips();
     forgetClips = _MockForgetClips();
+    storedProfile = _MockStoredProfile();
+    restoreAnswers = _MockRestoreAnswers();
+    when(() => storedProfile(any()))
+        .thenAnswer((_) async => const Ok((consented: true, profile: null)));
+    when(() => restoreAnswers(any())).thenAnswer((_) async => const Ok(null));
     when(() => deleteNight(any())).thenAnswer((call) async {
       return nights.delete(call.positionalArguments.single as DateTime);
     });
@@ -93,6 +110,8 @@ void main() {
       deleteNight,
       restoreClips,
       forgetClips,
+      storedProfile,
+      restoreAnswers,
     );
   });
 
@@ -327,6 +346,8 @@ void main() {
         deleteNight,
         restoreClips,
         forgetClips,
+        storedProfile,
+        restoreAnswers,
       );
       expect(
         (await failing((uid: 'u1', pull: true))).failureOrNull,
@@ -337,6 +358,52 @@ void main() {
         isA<NetworkFailure>(),
       );
     });
+  });
+
+  test('nothing is sent before the consent, and all of it once given; '
+      'the cloud is still read', () async {
+    when(() => storedProfile('u1'))
+        .thenAnswer((_) async => const Ok((consented: false, profile: null)));
+    await nights.save(manualNight(monday));
+    await settings.write('targets', '{}');
+    await firestore.doc('users/u1/settings/alarm').set({
+      'value': '{"on":true}',
+    });
+
+    expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
+    expect(cloud.sent, isEmpty);
+    expect(
+      (await firestore.collection('users/u1/settings').get()).docs.map(
+        (d) => d.id,
+      ),
+      ['alarm'],
+    );
+    expect((await settings.read()).valueOrNull!['alarm'], '{"on":true}');
+
+    when(() => storedProfile('u1'))
+        .thenAnswer((_) async => const Ok((consented: true, profile: null)));
+    await sync((uid: 'u1', pull: false));
+    await sync((uid: 'u1', pull: false));
+    expect(cloud.sent, [monday]);
+    expect(
+      (await firestore.collection('users/u1/settings').get()).docs.map(
+        (d) => d.id,
+      ),
+      unorderedEquals(['alarm', 'targets']),
+    );
+    // Once agreed, the consent is not read again.
+    verify(() => storedProfile('u1')).called(2);
+  });
+
+  test("the account's profile gives the answers on the first run for a "
+      'new user only', () async {
+    when(
+      () => storedProfile(any()),
+    ).thenAnswer((_) async => const Ok((consented: true, profile: _profile)));
+
+    await sync((uid: 'u1', pull: true));
+    await sync((uid: 'u1', pull: true));
+    verify(() => restoreAnswers(_profile)).called(1);
   });
 
   test('DeleteAllNights deletes every night the device holds', () async {
@@ -415,5 +482,14 @@ class _FailingCloud implements CloudNightRepository {
   Future<Result<void>> put(String uid, NightEntry entry) async =>
       const Err(NetworkFailure());
 }
+
+const _profile = Profile(
+  sleepGoalMinutes: 480,
+  bedMinute: 23 * 60,
+  wakeMinute: 7 * 60,
+  reasons: {SleepReason.snoring},
+  factors: {},
+  wearable: false,
+);
 
 String _key(DateTime day) => FirestoreCloudNightRepository.dayKey(day);

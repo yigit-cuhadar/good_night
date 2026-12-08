@@ -1915,7 +1915,16 @@ manifest.
   account's settings over the device's, as the "Use your existing
   account?" dialog says, sends every night the cloud does not hold later,
   and sends the kept clips again (the clips' backup of the user before
-  is forgotten, left to guest cleanup).
+  is forgotten, left to guest cleanup). The account's profile
+  (`users/{uid}.profile`) gives onboarding's answers then, the progress
+  kept, so an account signed in from Welcome has its answers with its
+  targets. Onboarding saves its own answers at the paywall stage right
+  after the sign-in; the run, reading the cloud first, comes later.
+- Nothing is sent, nights or settings, before the user agreed to the
+  health data consent (`users/{uid}.healthConsent`): a guest still in
+  onboarding's first steps only reads the cloud. Once the consent is
+  read, it is not read again for that user; the next change sends all
+  the device holds.
 - A cloud night on a day the device has none, or only a tombstone, is
   restored (`restored`, device only): its report shows the summary's
   counts and "Listen to the night" for its kept clips, without the lane
@@ -1929,7 +1938,11 @@ manifest.
 - Deleting an account holds the backup (`BackupHold`) and waits for a
   run under way, so nothing reaches the server after the function
   deleted it; the clips' backup sends nothing for a held user either.
-  The device keeps its nights, and the next guest's backup takes them.
+  Once the server deleted it, the phone is cleared too (Studio › AD4 A):
+  every table and the night logs and clips, so the app starts again at
+  Welcome and nothing goes to the next guest. The rows noting the
+  system's microphone and location prompts stay, as the prompts will not
+  show again. A night recording at that moment is not stopped.
 - `DeleteAllNights` deletes every night through `DeleteNightAndSounds`:
   tombstones reach the backup, the clips' backup goes, the account and
   settings stay.

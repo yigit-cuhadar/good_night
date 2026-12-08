@@ -12,7 +12,8 @@ import 'presentation/backup_follower.dart';
 
 /// Registers the cloud backup of the nights and synced settings, its hold
 /// for an account being deleted and the follower `bootstrap` starts. Needs
-/// `AuthModule`, `NightModule` and `SoundsModule`.
+/// `AuthModule`, `ProfileModule`, `NightModule`, `OnboardingModule` and
+/// `SoundsModule`.
 class BackupModule implements FeatureModule {
   const BackupModule();
 
@@ -34,7 +35,19 @@ class BackupModule implements FeatureModule {
       ..registerLazySingleton(BackupHold.new)
       // One, so its runs never overlap.
       ..registerLazySingleton(
-        () => SyncBackup(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+        () => SyncBackup(
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+        ),
       )
       ..registerFactory(() => DeleteAllNights(sl(), sl()))
       ..registerFactory(() => WatchBackupChanges(sl(), sl()))

@@ -40,6 +40,7 @@ class OnboardingModule implements FeatureModule {
       ..registerFactory(() => SaveOnboardingStep(sl()))
       ..registerFactory(() => ReachOnboardingPaywall(sl()))
       ..registerFactory(() => CompleteOnboarding(sl()))
+      ..registerFactory(() => RestoreOnboardingAnswers(sl()))
       ..registerFactory(() => GetSleepPlan(sl(), sl(), sl(), sl(), sl(), sl()))
       ..registerLazySingleton(
         () => OnboardingGate(sl()),
