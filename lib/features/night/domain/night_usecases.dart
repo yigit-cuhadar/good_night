@@ -110,7 +110,12 @@ abstract class _ManualNightUseCase {
         updatedAt: _now().toUtc(),
       ).withSun(
         existing != null && existing.day == day
-            ? SunDay(sunrise: existing.sunrise, sunset: existing.sunset)
+            ? SunDay(
+                sunrise: existing.sunrise,
+                sunset: existing.sunset,
+                civilDawn: existing.civilDawn,
+                civilDusk: existing.civilDusk,
+              )
             : await sunOfNight(_sun, day),
       ),
     );

@@ -145,6 +145,8 @@ class Night extends Equatable {
     this.phoneStart,
     this.sunrise,
     this.sunset,
+    this.civilDawn,
+    this.civilDusk,
     this.tags = const {},
     required this.updatedAt,
   });
@@ -213,6 +215,12 @@ class Night extends Equatable {
   /// null in polar day or night or before any place was known.
   final DateTime? sunrise;
   final DateTime? sunset;
+
+  /// The civil dawn and dusk of [day] where the night was kept, in UTC;
+  /// null when the sun never gets that low or high, before any place was
+  /// known, or for a night kept before they were.
+  final DateTime? civilDawn;
+  final DateTime? civilDusk;
 
   /// What the user said went with the night.
   final Set<NightTag> tags;
@@ -286,6 +294,8 @@ class Night extends Equatable {
     phoneStart: kept.source == NightSource.phone ? kept.start : kept.phoneStart,
     sunrise: kept.sunrise ?? sunrise,
     sunset: kept.sunset ?? sunset,
+    civilDawn: kept.sunrise == null ? civilDawn : kept.civilDawn,
+    civilDusk: kept.sunrise == null ? civilDusk : kept.civilDusk,
     tags: {...tags, ...kept.tags},
     updatedAt: updatedAt,
   );
@@ -316,18 +326,18 @@ class Night extends Equatable {
     updatedAt: updatedAt,
   );
 
-  /// This night with [sun]'s sunrise and sunset.
+  /// This night with [sun]'s sunrise, sunset, civil dawn and civil dusk.
   Night withSun(SunDay? sun) => _copy(
     mood: mood,
     note: note,
     reportSeen: reportSeen,
     updatedAt: updatedAt,
-    sun: () => (sun?.sunrise, sun?.sunset),
+    sun: () => sun,
   );
 
   Night _copy({
     WakeAlarm? Function()? alarm,
-    (DateTime?, DateTime?) Function()? sun,
+    SunDay? Function()? sun,
     Set<NightTag>? tags,
     required int? mood,
     required String? note,
@@ -362,8 +372,10 @@ class Night extends Equatable {
     reportSeen: reportSeen,
     sourceName: sourceName,
     phoneStart: phoneStart,
-    sunrise: sun == null ? sunrise : sun().$1,
-    sunset: sun == null ? sunset : sun().$2,
+    sunrise: sun == null ? sunrise : sun()?.sunrise,
+    sunset: sun == null ? sunset : sun()?.sunset,
+    civilDawn: sun == null ? civilDawn : sun()?.civilDawn,
+    civilDusk: sun == null ? civilDusk : sun()?.civilDusk,
     tags: tags ?? this.tags,
     updatedAt: updatedAt,
   );
@@ -400,6 +412,8 @@ class Night extends Equatable {
     phoneStart,
     sunrise,
     sunset,
+    civilDawn,
+    civilDusk,
     tags,
     updatedAt,
   ];
