@@ -74,76 +74,90 @@ class _HelpFeedbackViewState extends State<_HelpFeedbackView> {
             child: Column(
               children: [
                 GnTopBar(title: _s.title, onLeading: context.pop),
+                // Send sits at the bottom while there is room and follows
+                // the note when the keyboard leaves none, so the note is
+                // never cut under it.
                 Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(
-                      GnSpace.gutter,
-                      GnSpace.md,
-                      GnSpace.gutter,
-                      GnSpace.lg,
-                    ),
-                    children: [
-                      GnTextField(
-                        label: _s.message,
-                        hint: _s.messageHint,
-                        controller: _message,
-                        lines: 7,
-                        autofocus: true,
-                        enabled: !sending,
-                        keyboardType: TextInputType.multiline,
-                        inputFormatters: [
-                          LengthLimitingTextInputFormatter(
-                            FeedbackLimits.message,
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            GnSpace.gutter,
+                            GnSpace.md,
+                            GnSpace.gutter,
+                            GnSpace.md,
                           ),
-                        ],
-                        errorText:
-                            problems.contains(FeedbackProblem.emptyMessage)
-                            ? _s.emptyMessage
-                            : null,
-                        onChanged: _cubit.setMessage,
-                      ),
-                      const SizedBox(height: GnSpace.md),
-                      GnTextField(
-                        label: _s.email,
-                        hint: 'you@example.com',
-                        controller: _email,
-                        enabled: !sending,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const [AutofillHints.email],
-                        inputFormatters: [
-                          LengthLimitingTextInputFormatter(
-                            FeedbackLimits.email,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              GnTextField(
+                                label: _s.message,
+                                hint: _s.messageHint,
+                                controller: _message,
+                                lines: 7,
+                                autofocus: true,
+                                enabled: !sending,
+                                keyboardType: TextInputType.multiline,
+                                inputFormatters: [
+                                  LengthLimitingTextInputFormatter(
+                                    FeedbackLimits.message,
+                                  ),
+                                ],
+                                errorText:
+                                    problems.contains(
+                                      FeedbackProblem.emptyMessage,
+                                    )
+                                    ? _s.emptyMessage
+                                    : null,
+                                onChanged: _cubit.setMessage,
+                              ),
+                              const SizedBox(height: GnSpace.md),
+                              GnTextField(
+                                label: _s.email,
+                                hint: 'you@example.com',
+                                controller: _email,
+                                enabled: !sending,
+                                keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.done,
+                                autofillHints: const [AutofillHints.email],
+                                inputFormatters: [
+                                  LengthLimitingTextInputFormatter(
+                                    FeedbackLimits.email,
+                                  ),
+                                ],
+                                errorText:
+                                    problems.contains(FeedbackProblem.badEmail)
+                                    ? _s.badEmail
+                                    : null,
+                                onChanged: _cubit.setEmail,
+                              ),
+                              const SizedBox(height: GnSpace.md),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
+                                child: Text(
+                                  _s.note,
+                                  style: GnType.bodySm.copyWith(
+                                    color: gn.inkMuted,
+                                  ),
+                                ),
+                              ),
+                              const Spacer(),
+                              const SizedBox(height: GnSpace.lg),
+                              GnButton(
+                                label: _s.send,
+                                fullWidth: true,
+                                busy: sending,
+                                onPressed: sending ? null : _cubit.send,
+                              ),
+                            ],
                           ),
-                        ],
-                        errorText: problems.contains(FeedbackProblem.badEmail)
-                            ? _s.badEmail
-                            : null,
-                        onChanged: _cubit.setEmail,
-                      ),
-                      const SizedBox(height: GnSpace.md),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: Text(
-                          _s.note,
-                          style: GnType.bodySm.copyWith(color: gn.inkMuted),
                         ),
                       ),
                     ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    GnSpace.gutter,
-                    0,
-                    GnSpace.gutter,
-                    GnSpace.md,
-                  ),
-                  child: GnButton(
-                    label: _s.send,
-                    fullWidth: true,
-                    busy: sending,
-                    onPressed: sending ? null : _cubit.send,
                   ),
                 ),
               ],
