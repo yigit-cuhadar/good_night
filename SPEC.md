@@ -115,9 +115,10 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      simulator. The training half (TR1-TR4) is built: the forge's
      `forge_sound_training`, the Training workflow, the gold-set page
      and `tools/ship_sound_model.sh` (Feature notes › Training store).
-     Left: the keyless access the owner approved
-     (`tools/training_access.sh dev`), the gold set from the owner's
-     nights, the first run and shipping (Open › An agent can do now).
+     The keyless access is made on dev and the Training workflow ran
+     green there with no gold set (2026-12-08). Left: the gold set from
+     the owner's nights, a run with it and shipping (Open › An agent can
+     do now).
 - **Branches**: no feature PR is open. main is pinned at forge v0.102.2
   (`b3510f5`, failed sound classifications marked `unclassified`);
   `functions/` uses `forge_functions` v0.101.0 (`otherFiles`); the
@@ -389,14 +390,25 @@ writing to the health store, older OS versions.
   with REM, its source name, and a tracked night merged with the
   watch's night of the same day.
 - Tonight without phone measurement (WT A; Feature notes › Tracked
-  night) is unit-tested. Left on the simulator: with Apple Watch
-  answered and the microphone refused in the listening demo, Tonight's
-  evening shows "Apple Watch · via Apple Health" and the note in place
-  of Start sleep; Allow the microphone opens iOS Settings, and allowing
-  it there and coming back brings Start sleep back. With Phone only
-  answered and the microphone refused, the Journal note with no source
-  line. On the Android emulator after the iOS check, "Your watch · via
-  Health Connect" and the first tap asking again.
+  night) is checked on the simulator from a clean install (2026-12-08):
+  with Apple Watch answered and the microphone refused in the listening
+  demo, Tonight shows "Apple Watch · via Apple Health" and the note in
+  place of Start sleep; Allow the microphone opens iOS Settings (its
+  first page on the simulator, not the app's); allowing it there brings
+  Start sleep back. iOS ends the app when a permission changes in
+  Settings, so the return is a relaunch and the foreground check runs
+  only on Android. With Phone only and the microphone refused, the
+  Journal note with no source line. The same install wrote the profile
+  to `users/{uid}` with no `profilePending` row left. Left: on the
+  Android emulator, "Your watch · via Health Connect", the first tap
+  asking again and the foreground check; on the owner's iPhone, which
+  Settings page the link opens.
+- A reinstall starts fresh (RI A, `design/decisions.md`): on the first
+  launch after an install, sign out a session left in the iOS Keychain
+  before the guest starts, in `forge_auth`, so a returning user signs
+  in from Welcome's "I already have an account" as on a new phone. Seen
+  on the simulator (2026-12-08): a reinstall came back as the old guest
+  with its nights.
 - A night's time axis (`gnNightAxis`) drops the middle label when its
   nearest 10 minutes fall outside the night (#57): checked on the
   simulator (2026-12-07), a one-minute night's replay and Sounds card
@@ -543,18 +555,14 @@ writing to the health store, older OS versions.
   `training/{uid}/`. Left: the device check on the owner's iPhone (a
   real night on Wi-Fi).
 - Feature 21's training half (Feature notes › Training store), in order:
-  run `tools/training_access.sh dev` (the owner said yes on 2026-12-08;
-  it makes the read-only service account, the pool and the repo
-  variables); once the owner has recorded nights, add them to the gold
-  set and have the owner label them on the page; dispatch the Training
-  workflow on dev; show the owner its report; after their yes, ship with
-  `tools/ship_sound_model.sh dev <run id>` and check the next night
-  records the new id. `tools/training_access.sh` was tightened after
-  review (only the Training workflow on main, by repo id): run it again
-  on dev if it ran before that. Never checked against the real bucket: the
-  workflow, the access script and the ship script ran nowhere yet; the
-  package's run is tested on synthetic nights and its export through
-  SoundAnalysis on this Mac. Prod at release:
+  `tools/training_access.sh dev` has run (2026-12-08: the read-only
+  service account, the pool and the repo variables) and the Training
+  workflow ran green on dev with no gold set, ending without a
+  candidate. Left: once the owner has recorded nights, add them to the
+  gold set and have the owner label them on the page; dispatch the
+  Training workflow on dev; show the owner its report; after their yes,
+  ship with `tools/ship_sound_model.sh dev <run id>` (never run yet) and
+  check the next night records the new id. Prod at release:
   `tools/training_access.sh prod`, then `tools/ship_sound_model.sh prod
   <dev run id>` with the model live on dev.
 - At release, for feature 21: create `goodnight-prod-training` in
@@ -2311,7 +2319,11 @@ manifest.
   paywall, nothing else. Data on the device stays and is back with the
   entitlement. A system alarm already set still rings.
 - The entitlement follows the Firebase uid. A guest keeps the uid when
-  linking. A reinstall is a new guest: Restore moves the subscription.
+  linking. A reinstall is a new guest (RI A): Restore moves the
+  subscription. iOS keeps Firebase's session in the Keychain across an
+  uninstall, so the first launch after an install signs out a session
+  it finds; until that is built a reinstall on iOS comes back as the
+  same user with its nights (Open › An agent can do now).
 - Until the store products exist the fake backend stands in. Deleting an
   account says billing continues through the store until the subscription
   is cancelled there, and offers the store's subscription management
