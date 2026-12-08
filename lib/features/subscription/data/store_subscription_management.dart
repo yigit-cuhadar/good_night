@@ -26,18 +26,14 @@ class StoreSubscriptionManagement implements SubscriptionManagementRepository {
     if ((await _purchases.presentCustomerCenter()).valueOrNull ?? false) {
       return const Ok(null);
     }
-    final Uri url;
-    switch (await _purchases.managementUrl()) {
-      case Ok(:final value):
-        url = value;
-      case Err(:final failure):
-        return Err(failure);
-    }
+    // Written without a definite-assignment switch or a switch expression:
+    // Dart 3.14's AOT compiler crashed allocating registers for them here.
+    final management = await _purchases.managementUrl();
+    if (management is Err<Uri>) return Err(management.failure);
+    final url = (management as Ok<Uri>).value;
     final opened = await guard(() => _openUrl(url));
-    return switch (opened) {
-      Ok(value: true) => const Ok(null),
-      Ok() => Err(UnknownFailure('Could not open $url')),
-      Err(:final failure) => Err(failure),
-    };
+    if (opened is Err<bool>) return Err(opened.failure);
+    if ((opened as Ok<bool>).value) return const Ok(null);
+    return Err(UnknownFailure('Could not open $url'));
   }
 }
