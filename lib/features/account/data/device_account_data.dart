@@ -12,11 +12,12 @@ import 'drift_account_deleted_repository.dart';
 /// What this device keeps and sends of a user. The cloud backup is held
 /// while the account is deleted, once a run under way ends; once the
 /// server deleted it, the phone is cleared too (Studio › AD4 A): every
-/// table and the [_folder] of night logs and clips. Account deleted shows
+/// table and the [_folders]: the night logs and clips, and what waited
+/// for the training store, which the server deleted with the account. Account deleted shows
 /// until the user starts again ([DriftAccountDeletedRepository]); with the
 /// onboarding row gone, that is at Welcome.
 class DeviceAccountData implements LocalAccountData {
-  const DeviceAccountData(this._hold, this._sync, this._db, this._folder);
+  const DeviceAccountData(this._hold, this._sync, this._db, this._folders);
 
   /// Rows that mirror what the system remembers of its permission prompts,
   /// not the user's data: they stay, as the prompts will not show again.
@@ -28,7 +29,7 @@ class DeviceAccountData implements LocalAccountData {
   final BackupHold _hold;
   final SyncBackup _sync;
   final AppDatabase _db;
-  final Future<String> Function() _folder;
+  final List<Future<String> Function()> _folders;
 
   @override
   Future<void> holdWrites(String uid) async {
@@ -61,7 +62,9 @@ class DeviceAccountData implements LocalAccountData {
             ),
           );
     });
-    final folder = Directory(await _folder());
-    if (await folder.exists()) await folder.delete(recursive: true);
+    for (final path in _folders) {
+      final folder = Directory(await path());
+      if (await folder.exists()) await folder.delete(recursive: true);
+    }
   });
 }

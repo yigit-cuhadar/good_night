@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../app/functions_region.dart';
 import '../capture/capture_module.dart';
+import '../training/training_module.dart';
 import 'data/device_account_data.dart';
 import 'data/drift_account_deleted_repository.dart';
 import 'domain/account_deleted.dart';
@@ -40,7 +41,10 @@ class AppAccountModule implements FeatureModule {
     ).register(sl);
     sl
       ..registerLazySingleton<LocalAccountData>(
-        () => DeviceAccountData(sl(), sl(), sl(), CaptureModule.folder),
+        () => DeviceAccountData(sl(), sl(), sl(), [
+          CaptureModule.folder,
+          TrainingModule.folder,
+        ]),
       )
       ..registerLazySingleton<AccountDeletedRepository>(
         () => DriftAccountDeletedRepository(sl()),

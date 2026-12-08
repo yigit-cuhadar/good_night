@@ -4209,6 +4209,398 @@ class CloudCopiesCompanion extends UpdateCompanion<CloudCopyRow> {
   }
 }
 
+class $TrainingUploadsTable extends TrainingUploads
+    with TableInfo<$TrainingUploadsTable, TrainingUploadRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TrainingUploadsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _queuedAtMeta = const VerificationMeta(
+    'queuedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> queuedAt = GeneratedColumn<DateTime>(
+    'queued_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<TrainingAudio, String> audio =
+      GeneratedColumn<String>(
+        'audio',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<TrainingAudio>($TrainingUploadsTable.$converteraudio);
+  static const VerificationMeta _manifestUploadedAtMeta =
+      const VerificationMeta('manifestUploadedAt');
+  @override
+  late final GeneratedColumn<DateTime> manifestUploadedAt =
+      GeneratedColumn<DateTime>(
+        'manifest_uploaded_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _manifestHashMeta = const VerificationMeta(
+    'manifestHash',
+  );
+  @override
+  late final GeneratedColumn<String> manifestHash = GeneratedColumn<String>(
+    'manifest_hash',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    day,
+    queuedAt,
+    audio,
+    manifestUploadedAt,
+    manifestHash,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'training_uploads';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TrainingUploadRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('queued_at')) {
+      context.handle(
+        _queuedAtMeta,
+        queuedAt.isAcceptableOrUnknown(data['queued_at']!, _queuedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_queuedAtMeta);
+    }
+    if (data.containsKey('manifest_uploaded_at')) {
+      context.handle(
+        _manifestUploadedAtMeta,
+        manifestUploadedAt.isAcceptableOrUnknown(
+          data['manifest_uploaded_at']!,
+          _manifestUploadedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('manifest_hash')) {
+      context.handle(
+        _manifestHashMeta,
+        manifestHash.isAcceptableOrUnknown(
+          data['manifest_hash']!,
+          _manifestHashMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {day};
+  @override
+  TrainingUploadRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TrainingUploadRow(
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day'],
+      )!,
+      queuedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}queued_at'],
+      )!,
+      audio: $TrainingUploadsTable.$converteraudio.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}audio'],
+        )!,
+      ),
+      manifestUploadedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}manifest_uploaded_at'],
+      ),
+      manifestHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}manifest_hash'],
+      ),
+    );
+  }
+
+  @override
+  $TrainingUploadsTable createAlias(String alias) {
+    return $TrainingUploadsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<TrainingAudio, String, String> $converteraudio =
+      const EnumNameConverter<TrainingAudio>(TrainingAudio.values);
+}
+
+class TrainingUploadRow extends DataClass
+    implements Insertable<TrainingUploadRow> {
+  /// `yyyy-mm-dd`, the night's day.
+  final String day;
+  final DateTime queuedAt;
+  final TrainingAudio audio;
+  final DateTime? manifestUploadedAt;
+  final String? manifestHash;
+  const TrainingUploadRow({
+    required this.day,
+    required this.queuedAt,
+    required this.audio,
+    this.manifestUploadedAt,
+    this.manifestHash,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['queued_at'] = Variable<DateTime>(queuedAt);
+    {
+      map['audio'] = Variable<String>(
+        $TrainingUploadsTable.$converteraudio.toSql(audio),
+      );
+    }
+    if (!nullToAbsent || manifestUploadedAt != null) {
+      map['manifest_uploaded_at'] = Variable<DateTime>(manifestUploadedAt);
+    }
+    if (!nullToAbsent || manifestHash != null) {
+      map['manifest_hash'] = Variable<String>(manifestHash);
+    }
+    return map;
+  }
+
+  TrainingUploadsCompanion toCompanion(bool nullToAbsent) {
+    return TrainingUploadsCompanion(
+      day: Value(day),
+      queuedAt: Value(queuedAt),
+      audio: Value(audio),
+      manifestUploadedAt: manifestUploadedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(manifestUploadedAt),
+      manifestHash: manifestHash == null && nullToAbsent
+          ? const Value.absent()
+          : Value(manifestHash),
+    );
+  }
+
+  factory TrainingUploadRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TrainingUploadRow(
+      day: serializer.fromJson<String>(json['day']),
+      queuedAt: serializer.fromJson<DateTime>(json['queuedAt']),
+      audio: $TrainingUploadsTable.$converteraudio.fromJson(
+        serializer.fromJson<String>(json['audio']),
+      ),
+      manifestUploadedAt: serializer.fromJson<DateTime?>(
+        json['manifestUploadedAt'],
+      ),
+      manifestHash: serializer.fromJson<String?>(json['manifestHash']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'queuedAt': serializer.toJson<DateTime>(queuedAt),
+      'audio': serializer.toJson<String>(
+        $TrainingUploadsTable.$converteraudio.toJson(audio),
+      ),
+      'manifestUploadedAt': serializer.toJson<DateTime?>(manifestUploadedAt),
+      'manifestHash': serializer.toJson<String?>(manifestHash),
+    };
+  }
+
+  TrainingUploadRow copyWith({
+    String? day,
+    DateTime? queuedAt,
+    TrainingAudio? audio,
+    Value<DateTime?> manifestUploadedAt = const Value.absent(),
+    Value<String?> manifestHash = const Value.absent(),
+  }) => TrainingUploadRow(
+    day: day ?? this.day,
+    queuedAt: queuedAt ?? this.queuedAt,
+    audio: audio ?? this.audio,
+    manifestUploadedAt: manifestUploadedAt.present
+        ? manifestUploadedAt.value
+        : this.manifestUploadedAt,
+    manifestHash: manifestHash.present ? manifestHash.value : this.manifestHash,
+  );
+  TrainingUploadRow copyWithCompanion(TrainingUploadsCompanion data) {
+    return TrainingUploadRow(
+      day: data.day.present ? data.day.value : this.day,
+      queuedAt: data.queuedAt.present ? data.queuedAt.value : this.queuedAt,
+      audio: data.audio.present ? data.audio.value : this.audio,
+      manifestUploadedAt: data.manifestUploadedAt.present
+          ? data.manifestUploadedAt.value
+          : this.manifestUploadedAt,
+      manifestHash: data.manifestHash.present
+          ? data.manifestHash.value
+          : this.manifestHash,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrainingUploadRow(')
+          ..write('day: $day, ')
+          ..write('queuedAt: $queuedAt, ')
+          ..write('audio: $audio, ')
+          ..write('manifestUploadedAt: $manifestUploadedAt, ')
+          ..write('manifestHash: $manifestHash')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(day, queuedAt, audio, manifestUploadedAt, manifestHash);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TrainingUploadRow &&
+          other.day == this.day &&
+          other.queuedAt == this.queuedAt &&
+          other.audio == this.audio &&
+          other.manifestUploadedAt == this.manifestUploadedAt &&
+          other.manifestHash == this.manifestHash);
+}
+
+class TrainingUploadsCompanion extends UpdateCompanion<TrainingUploadRow> {
+  final Value<String> day;
+  final Value<DateTime> queuedAt;
+  final Value<TrainingAudio> audio;
+  final Value<DateTime?> manifestUploadedAt;
+  final Value<String?> manifestHash;
+  final Value<int> rowid;
+  const TrainingUploadsCompanion({
+    this.day = const Value.absent(),
+    this.queuedAt = const Value.absent(),
+    this.audio = const Value.absent(),
+    this.manifestUploadedAt = const Value.absent(),
+    this.manifestHash = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TrainingUploadsCompanion.insert({
+    required String day,
+    required DateTime queuedAt,
+    required TrainingAudio audio,
+    this.manifestUploadedAt = const Value.absent(),
+    this.manifestHash = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       queuedAt = Value(queuedAt),
+       audio = Value(audio);
+  static Insertable<TrainingUploadRow> custom({
+    Expression<String>? day,
+    Expression<DateTime>? queuedAt,
+    Expression<String>? audio,
+    Expression<DateTime>? manifestUploadedAt,
+    Expression<String>? manifestHash,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (queuedAt != null) 'queued_at': queuedAt,
+      if (audio != null) 'audio': audio,
+      if (manifestUploadedAt != null)
+        'manifest_uploaded_at': manifestUploadedAt,
+      if (manifestHash != null) 'manifest_hash': manifestHash,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TrainingUploadsCompanion copyWith({
+    Value<String>? day,
+    Value<DateTime>? queuedAt,
+    Value<TrainingAudio>? audio,
+    Value<DateTime?>? manifestUploadedAt,
+    Value<String?>? manifestHash,
+    Value<int>? rowid,
+  }) {
+    return TrainingUploadsCompanion(
+      day: day ?? this.day,
+      queuedAt: queuedAt ?? this.queuedAt,
+      audio: audio ?? this.audio,
+      manifestUploadedAt: manifestUploadedAt ?? this.manifestUploadedAt,
+      manifestHash: manifestHash ?? this.manifestHash,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (queuedAt.present) {
+      map['queued_at'] = Variable<DateTime>(queuedAt.value);
+    }
+    if (audio.present) {
+      map['audio'] = Variable<String>(
+        $TrainingUploadsTable.$converteraudio.toSql(audio.value),
+      );
+    }
+    if (manifestUploadedAt.present) {
+      map['manifest_uploaded_at'] = Variable<DateTime>(
+        manifestUploadedAt.value,
+      );
+    }
+    if (manifestHash.present) {
+      map['manifest_hash'] = Variable<String>(manifestHash.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrainingUploadsCompanion(')
+          ..write('day: $day, ')
+          ..write('queuedAt: $queuedAt, ')
+          ..write('audio: $audio, ')
+          ..write('manifestUploadedAt: $manifestUploadedAt, ')
+          ..write('manifestHash: $manifestHash, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4217,6 +4609,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SettingsTable settings = $SettingsTable(this);
   late final $SoundEventsTable soundEvents = $SoundEventsTable(this);
   late final $CloudCopiesTable cloudCopies = $CloudCopiesTable(this);
+  late final $TrainingUploadsTable trainingUploads = $TrainingUploadsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4227,6 +4622,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     settings,
     soundEvents,
     cloudCopies,
+    trainingUploads,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -6173,6 +6569,226 @@ typedef $$CloudCopiesTableProcessedTableManager =
       CloudCopyRow,
       PrefetchHooks Function()
     >;
+typedef $$TrainingUploadsTableCreateCompanionBuilder =
+    TrainingUploadsCompanion Function({
+      required String day,
+      required DateTime queuedAt,
+      required TrainingAudio audio,
+      Value<DateTime?> manifestUploadedAt,
+      Value<String?> manifestHash,
+      Value<int> rowid,
+    });
+typedef $$TrainingUploadsTableUpdateCompanionBuilder =
+    TrainingUploadsCompanion Function({
+      Value<String> day,
+      Value<DateTime> queuedAt,
+      Value<TrainingAudio> audio,
+      Value<DateTime?> manifestUploadedAt,
+      Value<String?> manifestHash,
+      Value<int> rowid,
+    });
+
+class $$TrainingUploadsTableFilterComposer
+    extends Composer<_$AppDatabase, $TrainingUploadsTable> {
+  $$TrainingUploadsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get queuedAt => $composableBuilder(
+    column: $table.queuedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TrainingAudio, TrainingAudio, String>
+  get audio => $composableBuilder(
+    column: $table.audio,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get manifestUploadedAt => $composableBuilder(
+    column: $table.manifestUploadedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get manifestHash => $composableBuilder(
+    column: $table.manifestHash,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TrainingUploadsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TrainingUploadsTable> {
+  $$TrainingUploadsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get queuedAt => $composableBuilder(
+    column: $table.queuedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get audio => $composableBuilder(
+    column: $table.audio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get manifestUploadedAt => $composableBuilder(
+    column: $table.manifestUploadedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get manifestHash => $composableBuilder(
+    column: $table.manifestHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TrainingUploadsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TrainingUploadsTable> {
+  $$TrainingUploadsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get queuedAt =>
+      $composableBuilder(column: $table.queuedAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TrainingAudio, String> get audio =>
+      $composableBuilder(column: $table.audio, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get manifestUploadedAt => $composableBuilder(
+    column: $table.manifestUploadedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get manifestHash => $composableBuilder(
+    column: $table.manifestHash,
+    builder: (column) => column,
+  );
+}
+
+class $$TrainingUploadsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TrainingUploadsTable,
+          TrainingUploadRow,
+          $$TrainingUploadsTableFilterComposer,
+          $$TrainingUploadsTableOrderingComposer,
+          $$TrainingUploadsTableAnnotationComposer,
+          $$TrainingUploadsTableCreateCompanionBuilder,
+          $$TrainingUploadsTableUpdateCompanionBuilder,
+          (
+            TrainingUploadRow,
+            BaseReferences<
+              _$AppDatabase,
+              $TrainingUploadsTable,
+              TrainingUploadRow
+            >,
+          ),
+          TrainingUploadRow,
+          PrefetchHooks Function()
+        > {
+  $$TrainingUploadsTableTableManager(
+    _$AppDatabase db,
+    $TrainingUploadsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TrainingUploadsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TrainingUploadsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TrainingUploadsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<DateTime> queuedAt = const Value.absent(),
+                Value<TrainingAudio> audio = const Value.absent(),
+                Value<DateTime?> manifestUploadedAt = const Value.absent(),
+                Value<String?> manifestHash = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrainingUploadsCompanion(
+                day: day,
+                queuedAt: queuedAt,
+                audio: audio,
+                manifestUploadedAt: manifestUploadedAt,
+                manifestHash: manifestHash,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String day,
+                required DateTime queuedAt,
+                required TrainingAudio audio,
+                Value<DateTime?> manifestUploadedAt = const Value.absent(),
+                Value<String?> manifestHash = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrainingUploadsCompanion.insert(
+                day: day,
+                queuedAt: queuedAt,
+                audio: audio,
+                manifestUploadedAt: manifestUploadedAt,
+                manifestHash: manifestHash,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TrainingUploadsTable, TrainingUploadRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $TrainingUploadsTable,
+                    TrainingUploadRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TrainingUploadsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TrainingUploadsTable,
+      TrainingUploadRow,
+      $$TrainingUploadsTableFilterComposer,
+      $$TrainingUploadsTableOrderingComposer,
+      $$TrainingUploadsTableAnnotationComposer,
+      $$TrainingUploadsTableCreateCompanionBuilder,
+      $$TrainingUploadsTableUpdateCompanionBuilder,
+      (
+        TrainingUploadRow,
+        BaseReferences<_$AppDatabase, $TrainingUploadsTable, TrainingUploadRow>,
+      ),
+      TrainingUploadRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6187,4 +6803,6 @@ class $AppDatabaseManager {
       $$SoundEventsTableTableManager(_db, _db.soundEvents);
   $$CloudCopiesTableTableManager get cloudCopies =>
       $$CloudCopiesTableTableManager(_db, _db.cloudCopies);
+  $$TrainingUploadsTableTableManager get trainingUploads =>
+      $$TrainingUploadsTableTableManager(_db, _db.trainingUploads);
 }

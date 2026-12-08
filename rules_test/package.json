@@ -6,7 +6,7 @@
     "node": "24"
   },
   "scripts": {
-    "test": "firebase emulators:exec --only firestore,storage --project demo-goodnight \"node --test --test-force-exit\""
+    "test": "firebase emulators:exec --only firestore,storage --project demo-goodnight \"node --test --test-concurrency=1 --test-force-exit\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",

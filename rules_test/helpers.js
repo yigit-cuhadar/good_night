@@ -3,9 +3,9 @@ import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { collection, deleteDoc, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
 import { ref, uploadBytes } from 'firebase/storage';
 
-// `service` is 'firestore' or 'storage'; its rules are ../<service>.rules.
-export function initEnv(service) {
-  const rules = readFileSync(new URL(`../${service}.rules`, import.meta.url), 'utf8');
+// `service` is 'firestore' or 'storage'; its rules are ../<file>.rules.
+export function initEnv(service, file = service) {
+  const rules = readFileSync(new URL(`../${file}.rules`, import.meta.url), 'utf8');
   return initializeTestEnvironment({
     projectId: 'demo-goodnight',
     [service]: { rules },
@@ -35,12 +35,12 @@ export function seed(env, docs) {
   });
 }
 
-// Uploads a small clip to each path with the rules off.
-export function seedFiles(env, paths) {
+// Uploads a small file of `contentType` to each path with the rules off.
+export function seedFiles(env, paths, contentType = 'audio/mp4') {
   return env.withSecurityRulesDisabled(async (context) => {
     const storage = context.storage();
     for (const path of paths) {
-      await uploadBytes(ref(storage, path), bytes(16), { contentType: 'audio/mp4' });
+      await uploadBytes(ref(storage, path), bytes(16), { contentType });
     }
   });
 }

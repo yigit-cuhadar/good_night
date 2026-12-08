@@ -11,10 +11,23 @@ import {
  */
 export const REGION = "europe-west1";
 
-/** Everything of a user's, as `deleteAccount` deletes it. */
+/**
+ * The training store's bucket in the project the functions run in
+ * (`FirebaseTrainingStoreRepository.bucket` in the app).
+ */
+export const trainingBucket = (): string =>
+  `${process.env.GCLOUD_PROJECT}-training`;
+
+/**
+ * Everything of a user's, as `deleteAccount` deletes it: the training
+ * store's copy of their nights included, which nothing else deletes.
+ */
 const account: AccountData = {
   userDocument: (uid) => `users/${uid}`,
   userFiles: (uid) => `users/${uid}/`,
+  otherFiles: (uid) => [
+    { bucket: trainingBucket(), prefix: `training/${uid}/` },
+  ],
   // Where forge_purchases' webhook would write; empty until the app sells.
   entitlements: "entitlements",
   revenueEvents: "revenueEvents",
