@@ -35,7 +35,8 @@ service firebase.storage {
                 && request.resource.size < 10 * 1024 * 1024);
       }
 
-      allow create: if isOwner() && isNight();
+      // Only a file not there yet: segments.zip is written once.
+      allow create: if isOwner() && isNight() && resource == null;
       // A manifest is written again as labels and a wearable's night
       // arrive (TrainingUpload.manifestOpen).
       allow update: if isOwner() && isNight()
