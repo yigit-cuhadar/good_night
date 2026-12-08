@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:battery_plus/battery_plus.dart';
 import 'package:forge_core/forge_core.dart';
@@ -12,7 +11,7 @@ import 'domain/tonight_tags_repository.dart';
 import 'domain/tracked_night_usecases.dart';
 
 /// Registers the tracked night over capture, the night store, the sun and
-/// the alarm, which register first. On iOS, once at registration, finds the
+/// the alarm, which register first. Once at registration, finds the
 /// night to check in on after an alarm stopped from its notification
 /// ([CheckInAfterAlarm], which the router waits for through
 /// [LaunchCheckIn]), and otherwise keeps the nights whose logs have no
@@ -71,10 +70,7 @@ class TrackedNightModule implements FeatureModule {
       ..registerFactory(() => MarkReportSeen(sl()))
       ..registerFactory(() => WatchNightsSince(sl()))
       ..registerFactory(() => WatchCharging(sl()));
-    // Capture is iOS only until feature 18.
-    sl.registerSingleton(
-      LaunchCheckIn(Platform.isIOS ? _launch(sl(), sl()) : Future.value()),
-    );
+    sl.registerSingleton(LaunchCheckIn(_launch(sl(), sl())));
   }
 
   static Future<DateTime?> _launch(

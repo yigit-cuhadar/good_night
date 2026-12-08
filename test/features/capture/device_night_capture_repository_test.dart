@@ -15,7 +15,11 @@ class _MockNightCapture extends Mock implements NightCapture {}
 
 class _MockSoundModels extends Mock implements SoundModelRepository {}
 
+const notification = CaptureNotification(channelName: 'Night', title: 'T');
+
 void main() {
+  setUpAll(() => registerFallbackValue(notification));
+
   late _MockNightCapture capture;
   late _MockSoundModels soundModels;
   late Directory folder;
@@ -30,6 +34,7 @@ void main() {
         db,
         soundModels,
         folder: () async => folder.path,
+        notification: notification,
         share: (path) async {
           if (shareError != null) throw shareError!;
           shared.add(path);
@@ -122,10 +127,16 @@ void main() {
 
   group('start', () {
     test('starts in the folder', () async {
-      when(() => capture.start(folder: any(named: 'folder')))
-          .thenAnswer((_) async => '${folder.path}/night-1.jsonl');
+      when(
+        () => capture.start(
+          folder: any(named: 'folder'),
+          notification: any(named: 'notification'),
+        ),
+      ).thenAnswer((_) async => '${folder.path}/night-1.jsonl');
       expect((await repository.start()).isOk, isTrue);
-      verify(() => capture.start(folder: folder.path)).called(1);
+      verify(
+        () => capture.start(folder: folder.path, notification: notification),
+      ).called(1);
     });
 
     const reasons = {
@@ -135,8 +146,12 @@ void main() {
     };
     for (final MapEntry(key: code, value: reason) in reasons.entries) {
       test('${code.name} is a CaptureFailure', () async {
-        when(() => capture.start(folder: any(named: 'folder')))
-            .thenThrow(NightCaptureException(code, 'why'));
+        when(
+          () => capture.start(
+            folder: any(named: 'folder'),
+            notification: any(named: 'notification'),
+          ),
+        ).thenThrow(NightCaptureException(code, 'why'));
         final failure = (await repository.start()).failureOrNull;
         expect(
           failure,
@@ -148,8 +163,12 @@ void main() {
     }
 
     test('anything else is an UnknownFailure', () async {
-      when(() => capture.start(folder: any(named: 'folder')))
-          .thenThrow(StateError('boom'));
+      when(
+        () => capture.start(
+          folder: any(named: 'folder'),
+          notification: any(named: 'notification'),
+        ),
+      ).thenThrow(StateError('boom'));
       expect((await repository.start()).failureOrNull, isA<UnknownFailure>());
     });
   });
@@ -192,8 +211,12 @@ void main() {
 
     setUp(() {
       when(() => capture.setSoundsMuted(any())).thenAnswer((_) async {});
-      when(() => capture.start(folder: any(named: 'folder')))
-          .thenAnswer((_) async => '${folder.path}/night-2.jsonl');
+      when(
+        () => capture.start(
+          folder: any(named: 'folder'),
+          notification: any(named: 'notification'),
+        ),
+      ).thenAnswer((_) async => '${folder.path}/night-2.jsonl');
       when(() => capture.stop()).thenAnswer((_) async {});
       when(() => capture.recover(any())).thenAnswer((_) async => const []);
     });
@@ -225,8 +248,12 @@ void main() {
     const alarm = #alarm;
     final started = Completer<String>();
     when(() => capture.setSoundsMuted(any())).thenAnswer((_) async {});
-    when(() => capture.start(folder: any(named: 'folder')))
-        .thenAnswer((_) => started.future);
+    when(
+      () => capture.start(
+        folder: any(named: 'folder'),
+        notification: any(named: 'notification'),
+      ),
+    ).thenAnswer((_) => started.future);
     final start = repository.start();
     await pumpEventQueue();
     await repository.setSoundsMuted(alarm, true);
@@ -242,7 +269,12 @@ void main() {
 
     setUp(() {
       when(() => capture.setSoundsMuted(any())).thenAnswer((_) async {});
-      when(() => capture.start(folder: any(named: 'folder'))).thenThrow(
+      when(
+        () => capture.start(
+          folder: any(named: 'folder'),
+          notification: any(named: 'notification'),
+        ),
+      ).thenThrow(
         const NightCaptureException(NightCaptureError.alreadyRunning),
       );
       when(() => capture.stop()).thenThrow(StateError('boom'));
@@ -309,8 +341,12 @@ void main() {
           path: any(named: 'path'),
         ),
       ).thenAnswer((_) async {});
-      when(() => capture.start(folder: any(named: 'folder')))
-          .thenAnswer((_) async => '${folder.path}/night-2.jsonl');
+      when(
+        () => capture.start(
+          folder: any(named: 'folder'),
+          notification: any(named: 'notification'),
+        ),
+      ).thenAnswer((_) async => '${folder.path}/night-2.jsonl');
       when(() => capture.stop()).thenAnswer((_) async {});
       when(() => capture.recover(any())).thenAnswer((_) async => const []);
     });
@@ -328,7 +364,10 @@ void main() {
         verifyInOrder([
           () => capture.setSoundModel(id: 'gn-2', path: '/c/gn-2.mlmodel'),
           () => switch (name) {
-            'start' => capture.start(folder: folder.path),
+            'start' => capture.start(
+              folder: folder.path,
+              notification: notification,
+            ),
             'stop' => capture.stop(),
             _ => capture.recover(folder.path),
           },
@@ -363,8 +402,12 @@ void main() {
       when(() => capture.recover(any())).thenAnswer((_) => recovering.future);
       when(() => capture.status())
           .thenAnswer((_) async => const CaptureStatus(running: false));
-      when(() => capture.start(folder: any(named: 'folder')))
-          .thenAnswer((_) async => '${folder.path}/night-1.jsonl');
+      when(
+        () => capture.start(
+          folder: any(named: 'folder'),
+          notification: any(named: 'notification'),
+        ),
+      ).thenAnswer((_) async => '${folder.path}/night-1.jsonl');
     });
 
     test('the session is finishing', () async {
@@ -381,11 +424,18 @@ void main() {
       final start = repository.start().then((_) => started = true);
       await pumpEventQueue();
       expect(started, isFalse);
-      verifyNever(() => capture.start(folder: any(named: 'folder')));
+      verifyNever(
+        () => capture.start(
+          folder: any(named: 'folder'),
+          notification: any(named: 'notification'),
+        ),
+      );
       recovering.complete([]);
       await recovered;
       await start;
-      verify(() => capture.start(folder: folder.path)).called(1);
+      verify(
+        () => capture.start(folder: folder.path, notification: notification),
+      ).called(1);
     });
 
     test('a failed recovery lets start go on', () async {

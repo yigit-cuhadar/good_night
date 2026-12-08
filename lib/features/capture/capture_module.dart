@@ -36,6 +36,12 @@ class CaptureModule implements FeatureModule {
   static Future<Directory> soundModelFolder() async =>
       Directory('${(await getApplicationCacheDirectory()).path}/sound_model');
 
+  /// The night's notification on Android, in its own quiet channel.
+  static const notification = CaptureNotification(
+    channelName: 'Night',
+    title: 'Tracking your night',
+  );
+
   static Future<void> _share(String path) =>
       SharePlus.instance.share(ShareParams(files: [XFile(path)]));
 
@@ -58,6 +64,7 @@ class CaptureModule implements FeatureModule {
           sl(),
           sl(),
           folder: folder,
+          notification: notification,
           share: _share,
           android: Platform.isAndroid,
         ),
