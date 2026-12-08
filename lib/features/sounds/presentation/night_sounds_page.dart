@@ -114,7 +114,8 @@ class _List extends StatelessWidget {
           child: Text(
             state.clipDeleted
                 ? '$title · $clips ${clips == 1 ? 'clip' : 'clips'}'
-                : '$title · ${state.groups.length} sounds',
+                : '$title · ${state.groups.length} '
+                      '${state.groups.length == 1 ? 'sound' : 'sounds'}',
             style: muted,
           ),
         ),

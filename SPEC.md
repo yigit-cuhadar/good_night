@@ -567,12 +567,11 @@ writing to the health store, older OS versions.
   after a night (playback, not measurement mode), and that a clip played
   during a night is not cut into it (`flutter_soloud` and
   `audio_session` are new; the Android build with `flutter_soloud` is
-  untried). Built since, unit-tested only: the list's dated subtitle
-  for an older night, the clip sheet's error line and the empty kind
-  chip's line (Feature notes › Sound events); left for the simulator:
-  open an older night's list (more than six days back) for its date, a
-  kind chip with no row for its line, and a clip whose file is gone
-  for the sheet's error. A night's sounds are deleted with the night.
+  untried). Checked on the simulator since (2026-12-08, a seeded night
+  two weeks back): its list reads "Wednesday 25 Nov · 1 sound", Cough
+  with no row reads "No coughing heard.", and a clip whose file is gone
+  shows "Could not play this clip." in the sheet. A night's sounds are
+  deleted with the night.
 - Feature 11's Insights tab is merged and checked on the simulator
   (2026-12-07): the fewer than three nights state, Week with its
   comparison, every card, Month, and stepping back to the first period.
@@ -694,12 +693,11 @@ writing to the health store, older OS versions.
   kHz) until the library is generated (`workflow/sounds.md`; the
   ElevenLabs plan under Waits on the owner).
 - Each theme's scene behind the Sounds tab's ring (TS A, without Puff)
-  is built: check on the simulator all seven scenes behind the ring and
-  orbs, the 600 ms crossfade on a theme change, Storm's soft flash only
-  while Thunder is in the mix and playing (the first 3 to 20 s after
-  play), the ground on a small phone (iPhone SE) and the tab's frame
-  rate. The studio's claude.ai copy is behind the file until a Claude
-  session republishes it.
+  is checked on the simulator (2026-12-08): all seven scenes behind the
+  ring and orbs with readable labels, the crossfade on a theme change,
+  and Storm's soft flash with its bolt while Thunder plays (none while
+  stopped). Left for the owner's iPhone: the tab's frame rate, and the
+  ground on a small phone (iPhone SE).
 - Feature 13's `firestore.rules` with the night's `soundsPlayed` (SB
   B) and the `soundscape` setting (MX B) is deployed to dev
   (2026-12-08); it goes to prod with the release; `rules_test/` runs in
