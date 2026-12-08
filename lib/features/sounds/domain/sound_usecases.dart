@@ -274,6 +274,15 @@ class FinishDeleteClip implements UseCase<void, List<SoundEvent>> {
   }
 }
 
+/// The file of a playable clip, to play without its waveform.
+class GetClipFile implements UseCase<String, SoundEvent> {
+  const GetClipFile(this._events);
+  final SoundEventRepository _events;
+
+  @override
+  Future<Result<String>> call(SoundEvent params) => _events.clipFile(params);
+}
+
 typedef LoadedClip = ({String file, List<double> waveform});
 
 /// The file of a playable clip and its waveform in [bars] levels; a

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:good_night/features/night/domain/night.dart';
@@ -49,6 +50,8 @@ class _MockWatchPlayback extends Mock implements WatchClipPlayback {}
 class _MockWatchQuestions extends Mock implements WatchSoundQuestions {}
 
 class _MockLabel extends Mock implements LabelSound {}
+
+class _MockClipFile extends Mock implements GetClipFile {}
 
 void main() {
   const failure = UnknownFailure('x');
@@ -286,68 +289,235 @@ void main() {
   group('SoundQuestionsCubit', () {
     late _MockWatchQuestions watch;
     late _MockLabel label;
-    late StreamController<List<SoundEvent>> questions;
-    final asked = sound('e000', confidence: .62);
-    final next = sound('e001', minute: 90, confidence: .7);
+    late _MockClipFile clipFile;
+    late _MockPlay play;
+    late _MockStop stop;
+    late _MockWatchPlayback playback;
+    late StreamController<List<SoundEvent>> open;
+    late StreamController<ClipPlayback> playing;
+    var asked = <SoundEvent>[];
+    void ask(List<SoundEvent> events) => open.add(asked = events);
+    final snore = sound('e000', confidence: .62);
+    final cough = sound(
+      'e001',
+      kind: SoundKind.cough,
+      minute: 90,
+      confidence: .7,
+    );
 
     setUp(() {
       watch = _MockWatchQuestions();
       label = _MockLabel();
-      questions = StreamController();
-      when(() => watch(any())).thenAnswer((_) => questions.stream);
+      clipFile = _MockClipFile();
+      play = _MockPlay();
+      stop = _MockStop();
+      playback = _MockWatchPlayback();
+      open = StreamController();
+      playing = StreamController();
+      when(() => watch(any())).thenAnswer((_) => open.stream);
+      when(() => playback()).thenAnswer((_) => playing.stream);
+      when(() => stop()).thenAnswer((_) async => const Ok(null));
+      // Saved: the sound leaves the questions, as the database does.
+      when(() => label(any())).thenAnswer((call) async {
+        final answered =
+            (call.positionalArguments.single
+                    as ({SoundEvent event, SoundKind label}))
+                .event;
+        ask([
+          for (final e in asked)
+            if (e.id != answered.id) e,
+        ]);
+        return const Ok(null);
+      });
     });
 
-    tearDown(() => unawaited(questions.close()));
+    tearDown(() {
+      unawaited(open.close());
+      unawaited(playing.close());
+    });
+
+    SoundQuestionsCubit build() => SoundQuestionsCubit(
+      soundDay,
+      watch,
+      label,
+      clipFile,
+      play,
+      stop,
+      playback,
+    );
+
+    SoundQuestionsState rows(List<SoundQuestion> questions) =>
+        SoundQuestionsState(questions: questions);
+
+    test('No offers the other kinds, then something else', () {
+      expect(SoundQuestion(snore).otherKinds, [
+        SoundKind.cough,
+        SoundKind.speech,
+        SoundKind.noise,
+      ]);
+      expect(SoundQuestion(cough).otherKinds, [
+        SoundKind.snoring,
+        SoundKind.speech,
+        SoundKind.noise,
+      ]);
+    });
 
     blocTest<SoundQuestionsCubit, SoundQuestionsState>(
-      'follows the questions as answers are saved',
-      setUp: () => when(() => label(any())).thenAnswer((_) async {
-        questions.add([next]);
-        return const Ok(null);
-      }),
-      build: () => SoundQuestionsCubit(soundDay, watch, label),
+      'Yes labels the sound its kind and thanks in its row',
+      build: build,
       act: (cubit) async {
         cubit.start();
-        questions.add([asked, next]);
+        ask([snore, cough]);
         await pumpEventQueue();
-        await cubit.answer(asked, SoundKind.cough);
+        await cubit.yes(SoundQuestion(snore));
         await pumpEventQueue();
       },
       expect: () => [
-        SoundQuestionsState(questions: [asked, next]),
-        SoundQuestionsState(questions: [next]),
+        rows([SoundQuestion(snore), SoundQuestion(cough)]),
+        rows([
+          SoundQuestion(snore, SoundQuestionStep.thanked),
+          SoundQuestion(cough),
+        ]),
       ],
       verify: (_) {
         verify(() => watch(soundDay)).called(1);
-        verify(() => label((event: asked, label: SoundKind.cough))).called(1);
+        verify(() => label((event: snore, label: SoundKind.snoring))).called(1);
       },
     );
 
     blocTest<SoundQuestionsCubit, SoundQuestionsState>(
-      'an answer not saved keeps the question and says so',
-      setUp: () =>
-          when(() => label(any())).thenAnswer((_) async => const Err(failure)),
-      build: () => SoundQuestionsCubit(soundDay, watch, label),
+      'No asks what it was, and the pick is the label',
+      build: build,
       act: (cubit) async {
         cubit.start();
-        questions.add([asked]);
+        ask([snore]);
         await pumpEventQueue();
-        await cubit.answer(asked, SoundKind.snoring);
+        cubit.no(SoundQuestion(snore));
+        await cubit.wasIt(
+          SoundQuestion(snore, SoundQuestionStep.whatWasIt),
+          SoundKind.noise,
+        );
       },
       expect: () => [
-        SoundQuestionsState(questions: [asked]),
-        SoundQuestionsState(questions: [asked], failed: true),
+        rows([SoundQuestion(snore)]),
+        rows([SoundQuestion(snore, SoundQuestionStep.whatWasIt)]),
+        rows([SoundQuestion(snore, SoundQuestionStep.thanked)]),
+      ],
+      verify: (_) =>
+          verify(() => label((event: snore, label: SoundKind.noise))).called(1),
+    );
+
+    test('all answered: the card thanks, then goes', () {
+      fakeAsync((async) {
+        final cubit = build()..start();
+        ask([snore]);
+        async.flushMicrotasks();
+        unawaited(cubit.yes(SoundQuestion(snore)));
+        async.flushMicrotasks();
+        expect(cubit.state.questions, [
+          SoundQuestion(snore, SoundQuestionStep.thanked),
+        ]);
+        async.elapse(SoundQuestionsCubit.thanksFor);
+        expect(cubit.state.questions, isEmpty);
+        unawaited(cubit.close());
+        async.flushMicrotasks();
+      });
+    });
+
+    blocTest<SoundQuestionsCubit, SoundQuestionsState>(
+      'an answer not saved leaves its row asking and says so',
+      setUp: () =>
+          when(() => label(any())).thenAnswer((_) async => const Err(failure)),
+      build: build,
+      act: (cubit) async {
+        cubit.start();
+        ask([snore]);
+        await pumpEventQueue();
+        cubit.no(SoundQuestion(snore));
+        await cubit.wasIt(
+          SoundQuestion(snore, SoundQuestionStep.whatWasIt),
+          SoundKind.cough,
+        );
+      },
+      skip: 2,
+      expect: () => [
+        rows([SoundQuestion(snore, SoundQuestionStep.thanked)]),
+        rows([SoundQuestion(snore, SoundQuestionStep.whatWasIt)]),
+        SoundQuestionsState(
+          questions: [SoundQuestion(snore, SoundQuestionStep.whatWasIt)],
+          failedAnswers: 1,
+        ),
+      ],
+    );
+
+    blocTest<SoundQuestionsCubit, SoundQuestionsState>(
+      'a sound whose clip goes leaves the card',
+      build: build,
+      act: (cubit) async {
+        cubit.start();
+        ask([snore, cough]);
+        await pumpEventQueue();
+        ask([cough]);
+      },
+      expect: () => [
+        rows([SoundQuestion(snore), SoundQuestion(cough)]),
+        rows([SoundQuestion(cough)]),
       ],
     );
 
     blocTest<SoundQuestionsCubit, SoundQuestionsState>(
       'questions that cannot be read are none',
-      build: () => SoundQuestionsCubit(soundDay, watch, label),
+      build: build,
       act: (cubit) async {
         cubit.start();
-        questions.addError(failure);
+        open.addError(failure);
       },
       expect: () => [const SoundQuestionsState()],
+    );
+
+    blocTest<SoundQuestionsCubit, SoundQuestionsState>(
+      'the play button plays the clip, and stops it',
+      setUp: () {
+        when(() => clipFile(any()))
+            .thenAnswer((_) async => const Ok('/n/clip.m4a'));
+        when(() => play(any())).thenAnswer((_) async => const Ok(null));
+      },
+      build: build,
+      seed: () => rows([SoundQuestion(snore)]),
+      act: (cubit) async {
+        await cubit.play(SoundQuestion(snore));
+        await cubit.play(SoundQuestion(snore));
+      },
+      expect: () => [
+        SoundQuestionsState(questions: [SoundQuestion(snore)], playing: 'e000'),
+        rows([SoundQuestion(snore)]),
+      ],
+      verify: (_) {
+        verify(() => play('/n/clip.m4a')).called(1);
+        verify(() => stop()).called(2);
+      },
+    );
+
+    blocTest<SoundQuestionsCubit, SoundQuestionsState>(
+      'the clip ending clears the play button',
+      setUp: () {
+        when(() => clipFile(any()))
+            .thenAnswer((_) async => const Ok('/n/clip.m4a'));
+        when(() => play(any())).thenAnswer((_) async => const Ok(null));
+      },
+      build: build,
+      act: (cubit) async {
+        cubit.start();
+        ask([snore]);
+        await pumpEventQueue();
+        await cubit.play(SoundQuestion(snore));
+        playing.add(const ClipPlayback());
+      },
+      expect: () => [
+        rows([SoundQuestion(snore)]),
+        SoundQuestionsState(questions: [SoundQuestion(snore)], playing: 'e000'),
+        rows([SoundQuestion(snore)]),
+      ],
     );
   });
 

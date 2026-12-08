@@ -88,12 +88,12 @@ Updated 2026-12-08. Keep this block and Open true with every change.
   9. Feature 15, the paywall and entitlement on the fake store (P1-P4 A
      included), is checked on the simulator (2026-12-07) and in its PR;
      left: what the simulator did not show (Open › An agent can do now).
-  10. Feature 20, sound labels and model updates, is on
+  10. Feature 20, sound labels and model updates, is built on
      `feat/sound-labels`: each event's model and label (v12), the
-     questions' choice and cubit, and the downloaded model
-     (`forge_remote_model`, Feature notes › Sound events). Left: its
-     screen, which the studio draws only as a placeholder (Open › Waits
-     on the owner), and its checks (Open › An agent can do now).
+     report's Help Puff learn card (L1 A, L2 A, drawn in the studio),
+     and the downloaded model (`forge_remote_model`, Feature notes ›
+     Sound events). Left: its simulator check (Open › An agent can do
+     now).
 - **Branches**: `feat/paywall` (feature 15) is checked on the simulator
   and in its PR; `feat/sound-labels` (feature 20) is pushed, its PR not
   open yet; no design PR is open in the app. The forge packages are
@@ -214,6 +214,10 @@ wake in a light phase, check in and read the report.
   guest cleanup. No purchase webhook: nothing on the server depends on the
   entitlement.
 - Notifications: local only (the bedtime reminder). No remote push.
+- Sound models ship through Remote Config (`sound_model`) and Storage
+  (`forge_remote_model`), not Firebase ML's downloader: free on the
+  existing project and format-free, where Firebase ML takes only
+  TFLite and iOS classifies with Core ML.
 - Sounds: generated once with ElevenLabs under a paid plan and shipped
   inside the app, so they play offline and cost nothing per user.
 - UI: the app has its own design system from the start and no screen uses
@@ -603,15 +607,20 @@ writing to the health store, older OS versions.
 
 - Feature 20 (Feature notes › Sound events), pinned at forge v0.100.0
   (`forge_remote_config` and `forge_remote_model` are new, so the first
-  iOS build resolves their native parts): deploy `storage.rules` to dev
-  (models' read rule);
-  `rules_test/` runs in CI only. On the simulator: v9 data migrated to
-  v12 opens, and a short night's events record `apple-sound-v1`. A
-  release end to end: a Create ML sound classifier uploaded to dev's
-  `models/`, `sound_model` set for the iOS app, two launches, then the
-  next night's events record its id; emptying the value goes back.
-  Remote Config's API on both projects is unchecked. Not built: the
-  question's screen (Waits on the owner), and uploading a release
+  iOS build resolves their native parts). `storage.rules` with the
+  models' read rule is deployed to dev's default bucket (2026-12-08),
+  to prod with the release; `rules_test/` runs in CI only. On the
+  simulator: v10 data migrated to v12 opens; a short night with speech
+  or coughs near the microphone shows Help Puff learn under Sounds (the
+  studio's Night report · help Puff learn): ▶ plays and stops the clip,
+  Yes thanks in the row, No shows What was it? with the other kinds and
+  Something else, leaving and reopening the report asks the unanswered
+  ones again and not the answered, and all answered the card goes after
+  its thanks; its events record `apple-sound-v1`. A release end to end:
+  a Create ML sound classifier uploaded to dev's `models/`,
+  `sound_model` set for the iOS app, two launches, then the next night's
+  events record its id; emptying the value goes back. Remote Config's
+  API on both projects is unchecked. Not built: uploading a release
   (feature 21).
 
 ### Waits on the owner
@@ -622,11 +631,6 @@ writing to the health store, older OS versions.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
 - The design picks of each later batch.
-- Feature 20's question in the Night report: the studio draws only a
-  dashed placeholder row ("Was this snoring?"), so how the one to three
-  questions look, play their clip, what can be answered (the label's
-  values: yes or no, or the kind it was) and whether one can be skipped
-  wait for drawings and the owner's pick.
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
@@ -1255,8 +1259,13 @@ become test fixtures.
   and of them the ones not answered. Answered ones still count, so a
   night asks three at most, ever. Noise records no confidence and is
   never asked about. The answer is the event's `label`: the kind the user
-  says it was, `noise` for none of them (Open › Waits on the owner: the
-  question's screen). Feature 16's sync takes the label and the model
+  says it was, `noise` for none of them. The report asks in its Help
+  Puff learn card under Sounds (L1 A, L2 A): one row per question with
+  ▶ for its clip and "Was this snoring?" / "a cough?" / "talking?"; Yes
+  labels it that kind, No asks what it was (the other two kinds or
+  Something else, which is `noise`). Not answering skips it, so the next
+  opening asks it again; an answered row says thanks and the card goes
+  two seconds after the last answer. A night not kept has no card. Feature 16's sync takes the label and the model
   to the server with the event; nothing sends them yet.
 - Every event records its model (`model`): `apple-sound-v1` for iOS's
   built-in classifier, else the downloaded model's id; null for sounds
