@@ -125,6 +125,9 @@ abstract final class GnMotion {
   /// The scene crossfading between dusk, night, dawn and day.
   static const phase = Duration(seconds: 2);
 
+  /// A Sounds theme's scene crossfading into the next.
+  static const theme = Duration(milliseconds: 600);
+
   /// Presses, toggles, a sheet rising.
   static const quick = Duration(milliseconds: 180);
 }

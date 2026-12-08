@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/scene/theme_scene.dart';
 import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/soundscape.dart';
@@ -24,6 +25,18 @@ GnIconData layerIcon(String id) => switch (id) {
   'wind' => GnIcons.wind,
   'thunder' => GnIcons.thunder,
   _ => GnIcons.noiseLayer,
+};
+
+/// A theme's scene behind the Sounds tab's ring; Night garden's for a
+/// theme without its own.
+SceneTheme themeScene(String? theme) => switch (theme) {
+  'rainy_cabin' => SceneTheme.rainyCabin,
+  'storm' => SceneTheme.storm,
+  'fireside' => SceneTheme.fireside,
+  'forest_night' => SceneTheme.forestNight,
+  'ocean' => SceneTheme.ocean,
+  'noise' => SceneTheme.noise,
+  _ => SceneTheme.nightGarden,
 };
 
 /// The [SoundMixCubit]'s mix as [SoundOrbs], scaled down to fit a narrow
@@ -68,7 +81,8 @@ class MixOrbs extends StatelessWidget {
 class ThemeChips extends StatelessWidget {
   const ThemeChips({super.key, this.onScene = false});
 
-  /// Outlined in white, over the night chapter's stars.
+  /// Outlined in white, over the night chapter's stars or the Sounds
+  /// tab's scene.
   final bool onScene;
 
   @override
@@ -100,7 +114,10 @@ class ThemeChips extends StatelessWidget {
 
 /// The mixer's timer, play or stop, and Save mix.
 class MixControls extends StatelessWidget {
-  const MixControls({super.key});
+  const MixControls({super.key, this.onScene = false});
+
+  /// The chips outlined in white, over the Sounds tab's scene.
+  final bool onScene;
 
   @override
   Widget build(BuildContext context) {
@@ -116,6 +133,7 @@ class MixControls extends StatelessWidget {
           GnChip.action(
             soundTimerLabel(state.timer),
             icon: GnIcons.timer,
+            onScene: onScene,
             onTap: () => pickSoundTimer(context),
           ),
           GnTappable(
@@ -148,6 +166,7 @@ class MixControls extends StatelessWidget {
           GnChip.action(
             'Save mix',
             icon: GnIcons.heart,
+            onScene: onScene,
             onTap: ready ? cubit.save : null,
           ),
         ],

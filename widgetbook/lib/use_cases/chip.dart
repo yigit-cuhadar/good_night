@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:good_night/core/design/design.dart';
+import 'package:good_night/core/scene/theme_scene.dart';
 import 'package:good_night/core/widgets/widgets.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -49,3 +50,36 @@ Widget pickedChips(BuildContext context) => _wrap(const [
   GnChip.picked('Stress'),
   GnChip.status('Workout 18:30', icon: GnIcons.heart),
 ]);
+
+@widgetbook.UseCase(name: 'Themes and actions over a scene', type: GnChip)
+Widget sceneChips(BuildContext context) => SizedBox(
+  width: 390,
+  height: 160,
+  child: Stack(
+    fit: StackFit.expand,
+    children: [
+      const ThemeScene(theme: SceneTheme.fireside),
+      _wrap([
+        GnChip.tag(
+          'Night garden',
+          selected: false,
+          onScene: true,
+          onTap: () {},
+        ),
+        GnChip.tag('Fireside', selected: true, onScene: true, onTap: () {}),
+        GnChip.action(
+          '45 min',
+          icon: GnIcons.timer,
+          onScene: true,
+          onTap: () {},
+        ),
+        GnChip.action(
+          'Save mix',
+          icon: GnIcons.heart,
+          onScene: true,
+          onTap: () {},
+        ),
+      ]),
+    ],
+  ),
+);
