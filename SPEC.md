@@ -85,10 +85,11 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      included), is checked on the simulator (2026-12-07) and in its PR;
      left: what the simulator did not show (Open › An agent can do now).
 - **Branches**: `feat/paywall` (feature 15) is checked on the simulator
-  and in its PR; `feat/training-store` (feature 21's upload half) and
-  the forge's `feat/forge-functions-other-buckets` are pushed, waiting
-  for review, the forge tag and the pin (Open › An agent can do now); no design PR is open in the app. The forge packages are
-  pinned at v0.99.0 (`8ae6593`).
+  and in its PR; `feat/training-store` (feature 21's upload half) is
+  pushed, waiting for review (Open › An agent can do now); no design PR
+  is open in the app. The forge's Dart packages are pinned at v0.99.0
+  (`8ae6593`); on `feat/training-store` `functions/` uses
+  `forge_functions` v0.101.0 (`otherFiles`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
@@ -486,11 +487,9 @@ writing to the health store, older OS versions.
   (above).
 - Verify what is marked research before relying on it (Feature notes).
 - Feature 21's upload half (Feature notes › Training store) is on
-  `feat/training-store` (drift v13; v10 to v12 are other branches'). It
-  needs `forge_functions`' `otherFiles` (forge branch
-  `feat/forge-functions-other-buckets`): merge, tag, then pin
-  `functions/package.json` to the tag's asset before the app PR. Rules
-  are deployed to `goodnight-dev`. Left: when feature 20 merges,
+  `feat/training-store` (drift v13; v10 to v12 are other branches'),
+  with `forge_functions` v0.101.0 for `otherFiles`. Rules are deployed
+  to `goodnight-dev`; its functions are deployed with the app PR. Left: when feature 20 merges,
   `EventTrainingSoundsReader` passes the events' `model` and `label`;
   a device check on the owner's iPhone (a night kept, its zip in the
   training folder, uploaded on Wi-Fi, the zip gone, both objects in
