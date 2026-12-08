@@ -526,7 +526,6 @@ writing to the health store, older OS versions.
   with `flutter_local_notifications` is untried. Onboarding's
   refused-at-the-alarm case (R8 A) is built in feature 14's slice 10
   (above).
-- Verify what is marked research before relying on it (Feature notes).
 - Feature 21's upload half (Feature notes › Training store) is merged
   (PR #70, drift v13), with `forge_functions` v0.101.0
   for `otherFiles`. Rules and functions are deployed to `goodnight-dev`.
