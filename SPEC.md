@@ -5,7 +5,7 @@ Open, then only the sections they point to.
 
 ## Now
 
-Updated 2026-12-07. Keep this block and Open true with every change.
+Updated 2026-12-08. Keep this block and Open true with every change.
 
 - **State**: features 1 to 3, 6 and 7 are done: the owner picked Night
   Garden with Puff the cloud sheep and approved the studio. Both
@@ -86,11 +86,17 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   8. Feature 17, the bedtime reminder, is merged and checked on the
      simulator; left: its device check (Open › An agent can do now).
   9. Feature 15, the paywall and entitlement on the fake store (P1-P4 A
-     included), is checked on the simulator (2026-12-07) and in its PR;
+     included), is merged and checked on the simulator (2026-12-07);
      left: what the simulator did not show (Open › An agent can do now).
-- **Branches**: `feat/paywall` (feature 15) is checked on the simulator
-  and in its PR; no design PR is open in the app. The forge packages are
-  pinned at v0.99.0 (`8ae6593`).
+  10. Feature 16 (AD1-AD4) is built on `feat/account-backup` and checked
+     on the simulator (2026-12-08): backup, export, Delete all nights,
+     the phone's clearing and Account deleted, the account screens the
+     owner approved and the sign-in page for an existing account (SI3
+     A); left: its PR, then Apple and Google on the owner's iPhone (Open
+     › An agent can do now).
+- **Branches**: `feat/account-backup` (feature 16), pushed and
+  checked on the simulator, its PR next; no design PR is open in the
+  app. The forge packages are pinned at v0.99.0 (`8ae6593`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
@@ -563,9 +569,18 @@ writing to the health store, older OS versions.
   backup run (or the merged manifest and the rules it names) shows
   `files/good_night.sqlite*` and `files/nights` left out and the rest
   kept.
-- Feature 16 also syncs the `settings` table to the account, so settings
-  come back with the nights on a new phone (Feature notes › Account and
-  backup).
+- Feature 16 (Feature notes › Account and backup) is checked on the
+  simulator against `goodnight-dev` (2026-12-08): the v10 to v11
+  migration, a guest's sync and tombstones, the Sign in page with its
+  errors and the Create one switch, Google's cancel, Export my nights,
+  Delete all nights, a guest's deletion to Account deleted (also after a
+  relaunch) and Welcome, an email account created and verified with the
+  card's backup line, a reinstall restoring its nights with their civil
+  dawn and dusk, its deletion removing the auth user and `users/{uid}`,
+  and Help and feedback with the keyboard up. Left for the owner's
+  iPhone: linking and signing in with Apple and Google with real IDs
+  (an ID with an account asking "Use your existing account?"), and
+  deleting an Apple account (Open › Waits on the owner).
 - Settings' Sleep section (D10 A, feature 14's slice 13) is checked on
   the simulator (2026-12-07): the defaults, the wheels' ends, and the Bed
   row and Tonight following a new goal or wake at once. Left for the
@@ -687,9 +702,14 @@ SQLite on the device, the source of truth:
   capture and clip settings, whether Health is connected and its last
   read, saved sound mixes, onboarding answers, the place the sun is taken
   from (`sun`), a location request refused (`location`) and the
-  microphone's refusals since it was last granted (`microphone`). One
+  microphone's refusals since it was last granted (`microphone`), and
+  that Account deleted still shows (`accountDeleted`). One
   row per group, its value JSON (`alarm`: snooze, snooze limit, window).
-  Synced to the user's account with feature 16.
+  The user's choices sync to the account: `targets`, `alarm`, `sounds`,
+  `reminder` and `haptics`; the rest belong to the device.
+- `cloud_copies`: what the device and the backup last agreed on, for one
+  user, and when its last full backup ended (Feature notes › Account and
+  backup). Device only.
 - Files, outside the device's own backup: clips and night logs.
 
 Firestore, per user (read and write: owner only):
@@ -699,7 +719,11 @@ Firestore, per user (read and write: owner only):
   onboarding answers).
 - `users/{uid}/feedback/{id}`: forge_support's message; owner creates only.
 - `users/{uid}/nights/{day}`: the `nights` row as listed above, id
-  `yyyy-mm-dd`. No epochs or vitals.
+  `yyyy-mm-dd`, without the device's flags (report seen, restored). No
+  epochs or vitals. A tombstone keeps its source, start, end and
+  `updatedAt`.
+- `users/{uid}/settings/{group}`: a synced `settings` row, its JSON in
+  `value`.
 - `users/{uid}/nights/{day}/sounds/{id}`: a `sound_events` row whose
   clip is kept, with `deleted`.
 
@@ -762,10 +786,11 @@ memory and were not tried on a device.
   morning, Night report, one onboarding step).
 - Feature 3 replaces the template's Home and Settings with Tonight and
   Settings in the app's components, and the app's Widgetbook drops
-  `forge_ui`. The pages forge packages ship (sign-in, the link sheet,
-  feedback, account deletion) stay in `forge_ui` under Forge's dark theme
-  until feature 16 rebuilds them; the app keeps the dependency only for
-  them and for `KeyboardDismissal`, which draws nothing.
+  `forge_ui`. Feature 16 rebuilds the link sheet, email sign-up and its
+  verification, signing in to an existing account (SI3 A), feedback and
+  account deletion on the packages' cubits, so no forge screen is left.
+  The app keeps `forge_ui` only for `KeyboardDismissal`, which draws
+  nothing.
 - Until feature 7, Tonight shows the scene and Puff for the time of day
   over an empty state, and Journal, Insights and Sounds show their empty
   states (studio › Kabuk).
@@ -1680,9 +1705,9 @@ manifest.
   the step itself, Google the only main button on Android (SI1 B); an
   Apple or Google ID that already has an account asks before signing in
   to it instead ("Use your existing account?", the app's wording, also
-  in `AuthPage`). Email opens forge_auth's `AuthPage` until feature 16
-  (creating an account links the guest; "I already have an account"
-  opens it in sign-in mode, with Apple and Google too). Whether a sign-in linked
+  on the email page). Email opens the app's email page (creating an
+  account links the guest; "I already have an account" opens it in
+  sign-in mode, with Apple and Google above the form, SI3 A). Whether a sign-in linked
   the guest is told by the uid: the same uid as the guest the flow began
   with, now in an account. A link writes the profile again under that
   uid (once, not on a retry); a sign-in to another account writes
@@ -1899,16 +1924,92 @@ manifest.
 
 - Backup has no switch: every night and kept clip goes to the server
   while the account exists (Decisions, the cloud entry).
-- To do: the `settings` table syncs to the account too and comes back
-  with the nights on a new phone; the device's own backup leaves it out
-  with the database (Decisions, the cloud entry).
+- `SyncBackup` runs once for each user that signs in, the launch's
+  included, reading the cloud first, and 2 s after the device's nights or
+  synced settings change, then only sending. A night goes whichever way
+  is later by `updatedAt`, to the millisecond, a tombstone included; a
+  cloud tombstone later than a live night deletes it with its sounds,
+  and the device's own, newer tombstone goes back once. What was last
+  sent or taken is kept per user in `cloud_copies`, so only changes go;
+  a cloud night older than the device's is sent again.
+- Settings: the user's choices (Data model, `settings`) sync; permission
+  refusals, Health's connection, onboarding's progress and answers,
+  tonight's tags and the sun's place stay on the device. A group the
+  cloud changed is taken unless the device changed it too. The first run
+  for a user the device has not backed up before (a sign-in to another
+  account, a new install, a new guest after signing out) takes the
+  account's settings over the device's, as the "Use your existing
+  account?" dialog says, sends every night the cloud does not hold later,
+  and sends the kept clips again (the clips' backup of the user before
+  is forgotten, left to guest cleanup). The account's profile
+  (`users/{uid}.profile`) gives onboarding's answers then, the progress
+  kept, so an account signed in from Welcome has its answers with its
+  targets. Onboarding saves its own answers at the paywall stage right
+  after the sign-in; the run, reading the cloud first, comes later.
+- Nothing is sent, nights or settings, before the user agreed to the
+  health data consent (`users/{uid}.healthConsent`): a guest still in
+  onboarding's first steps only reads the cloud. Once the consent is
+  read, it is not read again for that user; the next change sends all
+  the device holds.
+- A cloud night on a day the device has none, or only a tombstone, is
+  restored (`restored`, device only): its report shows the summary's
+  counts and "Listen to the night" for its kept clips, without the lane
+  (S5r). Its kept clips download from Storage, with their events, only
+  when the day holds no sound events; a failed download is not retried.
+  A cloud night later than the device's live one replaces its summary
+  only: the device's events and flags stay.
+- Two phones measuring the same day under one account share the
+  sounds' ids in the backup (by day and `e000` up); the later night wins
+  and the clips may mix. Not handled in v1.
+- Deleting an account holds the backup (`BackupHold`) and waits for a
+  run under way, so nothing reaches the server after the function
+  deleted it; the clips' backup sends nothing for a held user either.
+  Once the server deleted it, the phone is cleared too (Studio › AD4 A):
+  every table and the night logs and clips, so nothing goes to the next
+  guest. Account deleted then shows, over every other page and again
+  after a relaunch, until Start again leads to Welcome (a `settings` row,
+  `accountDeleted`, written in the same transaction). The rows noting the
+  system's microphone and location prompts stay, as the prompts will not
+  show again. A night recording at that moment is not stopped.
+- `DeleteAllNights` deletes every night through `DeleteNightAndSounds`:
+  tombstones reach the backup, the clips' backup goes, the account and
+  settings stay.
 - Guest cleanup and account deletion delete the user's cloud nights and
   clips (Cloud Storage included); the device keeps its own after guest
   cleanup.
-- Export shares the nights as a file; delete-everything clears the device
-  and the cloud nights and clips and keeps the account.
+- Export my nights (Studio › AD1 C) shares `goodnight-export.zip`:
+  `nights.csv`, one row per live night, bedtime and wake on the night's
+  own clock, unscored nights without a score; and `nights.json`, each
+  night as the backup keeps it, times in UTC with their offsets, plus its
+  vitals. No clips. A failure shows a snackbar.
+- Delete all nights (Studio › AD2 A) asks once and ends on an "All nights
+  deleted" snackbar; a failure shows one too.
+- The signed-in Account card names the sign-in method and when the last
+  backup run that sent all it had to ended ("Backed up · 2 min ago",
+  "Not backed up yet" before the first), kept in `cloud_copies` per
+  user, so another account starts without one. A run before the consent
+  or one that failed does not count.
 - Security rules are tested in the emulator in CI (`rules_test`), as in
   the forge's other apps.
+- The account screens (AD3 A) were approved by the owner as drawn on
+  2026-12-08 and are built on the forge packages' cubits: the Keep your
+  nights sheet (`AuthFormCubit`; an ID with an account asks "Use your
+  existing account?"), the email page (`EmailAuthPage`: create an account,
+  or sign in with Apple (iOS and macOS), Google or email, the owner's SI3
+  A of 2026-12-08; Forgot password?, and Check your email while the address is
+  not verified, on `EmailVerificationCubit`), Help and feedback
+  (`FeedbackCubit`) and Delete account (`DeleteAccountCubit`).
+- Creating an account with email shows Check your email on the same page
+  until the link is opened; only then does the flow move on (onboarding
+  to the paywall, Settings back). Use another email opens a sheet for the
+  new address (the forge's, not drawn); Sign out instead starts a new
+  guest. Leaving the page leaves the account linked and unverified.
+- Delete account: an account with Apple confirms, then signs in with
+  Apple again (its sign-in is revoked first); one whose sign-in is too
+  old signs in again in a sheet (password, Apple or Google). While a
+  deletion runs (forge_account's `DeletionUnderway`) the router keeps the
+  page, so the phone is cleared under it and a deletion that left only
+  the sign-in offers Try again there; once done, Account deleted.
 
 ### Reminders
 

@@ -498,6 +498,48 @@ void main() {
     });
   });
 
+  group('RestoreNightClips', () {
+    final clips = [(event: sound('e000', clip: null), file: '/tmp/e000')];
+
+    setUp(() {
+      when(() => events.holdsDay(any()))
+          .thenAnswer((_) async => const Ok(false));
+      when(() => backup.restore(any())).thenAnswer((_) async => Ok(clips));
+      when(() => events.keepRestored(any(), any()))
+          .thenAnswer((_) async => const Ok(true));
+    });
+
+    RestoreNightClips restore() =>
+        RestoreNightClips(events, backup, NightSoundsLock());
+
+    test('keeps the downloaded clips on a day without events', () async {
+      expect((await restore()(soundDay)).isOk, isTrue);
+      verify(() => events.keepRestored(soundDay, clips)).called(1);
+    });
+
+    test('downloads nothing for a day that holds events', () async {
+      when(() => events.holdsDay(any()))
+          .thenAnswer((_) async => const Ok(true));
+      expect((await restore()(soundDay)).isOk, isTrue);
+      verifyNever(() => backup.restore(any()));
+    });
+
+    test('fails when the download does', () async {
+      when(() => backup.restore(any()))
+          .thenAnswer((_) async => const Err(failure));
+      expect((await restore()(soundDay)).failureOrNull, failure);
+      verifyNever(() => events.keepRestored(any(), any()));
+    });
+  });
+
+  test('ForgetClipBackups forgets the backups, then backs up', () async {
+    final backUp = _MockBackUp();
+    when(backUp.call).thenAnswer((_) async => const Ok(null));
+    when(events.forgetBackups).thenAnswer((_) async => const Ok(null));
+    expect((await ForgetClipBackups(events, backUp)()).isOk, isTrue);
+    verifyInOrder([events.forgetBackups, backUp.call]);
+  });
+
   group('deleting a clip', () {
     final clip = [sound('e000'), sound('e001')];
 

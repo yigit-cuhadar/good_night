@@ -39,3 +39,12 @@ class SaveProfile implements UseCase<void, ProfileAnswer> {
   Future<Result<void>> call(ProfileAnswer params) =>
       _repository.saveProfile(params.uid, params.profile);
 }
+
+/// What the user's document holds of them.
+class GetStoredProfile implements UseCase<StoredProfile, String> {
+  const GetStoredProfile(this._repository);
+  final ProfileRepository _repository;
+
+  @override
+  Future<Result<StoredProfile>> call(String uid) => _repository.fetch(uid);
+}

@@ -19,6 +19,7 @@ class ProfileModule implements FeatureModule {
         () => FirestoreProfileRepository(FirebaseFirestore.instance),
       )
       ..registerFactory(() => RecordConsent(sl(), sl<SaveAnalyticsConsent>()))
-      ..registerFactory(() => SaveProfile(sl()));
+      ..registerFactory(() => SaveProfile(sl()))
+      ..registerFactory(() => GetStoredProfile(sl()));
   }
 }

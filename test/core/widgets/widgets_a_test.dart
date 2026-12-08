@@ -103,6 +103,22 @@ void main() {
       expect(taps, 1);
     });
 
+    testWidgets('a single-line title ends with an ellipsis', (tester) async {
+      const address = 'a.very.long.address.for.testing@example.com';
+      await tester.pumpWidget(
+        _app(
+          const GnListCard(
+            children: [
+              GnListRow(title: address, value: 'Email', singleLine: true),
+            ],
+          ),
+        ),
+      );
+      final text = tester.widget<Text>(find.text(address));
+      expect(text.maxLines, 1);
+      expect(text.overflow, TextOverflow.ellipsis);
+    });
+
     testWidgets('disabled ignores taps', (tester) async {
       var taps = 0;
       await tester.pumpWidget(

@@ -199,6 +199,19 @@ void main() {
       expect(typed, 'sam@');
     });
 
+    testWidgets('several lines wrap and keep a new line', (tester) async {
+      String? typed;
+      await tester.pumpWidget(
+        gnHarness(
+          GnTextField(label: 'Message', lines: 7, onChanged: (v) => typed = v),
+        ),
+      );
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect((field.minLines, field.maxLines), (7, 7));
+      await tester.enterText(find.byType(TextField), 'One\nTwo');
+      expect(typed, 'One\nTwo');
+    });
+
     testWidgets('disabled shows its reason and takes no input', (tester) async {
       await tester.pumpWidget(
         gnHarness(
