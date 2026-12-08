@@ -5,15 +5,18 @@ import 'gn_tappable.dart';
 
 /// A small pill. [GnChip.status] is amber-soft and not tappable, with an
 /// optional [icon] before its label (a source, a workout's heart);
-/// [GnChip.tag] is outlined while off and amber while on; [GnChip.picked] is
-/// a tag shown on and not tappable; [GnChip.add] is the outlined one with a
-/// plus. A [wide] tag fills its width with the label
-/// centred, as the alarm's window chips do in a row of equal chips.
+/// [GnChip.tag] is outlined while off and amber while on, outlined in
+/// white [onScene]; [GnChip.picked] is a tag shown on and not tappable;
+/// [GnChip.add] is the outlined one with a plus, [GnChip.action] with
+/// another icon (the Sounds page's timer and Save mix). A [wide] tag
+/// fills its width with the label centred, as the alarm's window chips do
+/// in a row of equal chips.
 class GnChip extends StatelessWidget {
   const GnChip.status(this.label, {super.key, this.icon})
     : selected = false,
       onTap = null,
       wide = false,
+      onScene = false,
       _kind = _Kind.status;
 
   const GnChip.picked(this.label, {super.key})
@@ -21,6 +24,7 @@ class GnChip extends StatelessWidget {
       onTap = null,
       wide = false,
       icon = null,
+      onScene = false,
       _kind = _Kind.picked;
 
   const GnChip.tag(
@@ -29,6 +33,7 @@ class GnChip extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.wide = false,
+    this.onScene = false,
   }) : icon = null,
        _kind = _Kind.tag;
 
@@ -36,13 +41,25 @@ class GnChip extends StatelessWidget {
     : selected = false,
       icon = GnIcons.add,
       wide = false,
+      onScene = false,
       _kind = _Kind.add;
+
+  const GnChip.action(
+    this.label, {
+    super.key,
+    required GnIconData this.icon,
+    required this.onTap,
+  }) : selected = false,
+       wide = false,
+       onScene = false,
+       _kind = _Kind.add;
 
   final String label;
   final GnIconData? icon;
   final bool selected;
   final VoidCallback? onTap;
   final bool wide;
+  final bool onScene;
   final _Kind _kind;
 
   @override
@@ -52,6 +69,7 @@ class GnChip extends StatelessWidget {
     final (Color? fill, Color foreground, Color? line) = switch (_kind) {
       _Kind.status => (c.accentSoft, c.onAccentSoft, null),
       _ when on => (c.accent, c.onAccent, c.accent),
+      _ when onScene => (null, _white, _white.withValues(alpha: .35)),
       _ => (null, c.ink, c.lineStrong),
     };
     final chip = DecoratedBox(
@@ -99,5 +117,7 @@ class GnChip extends StatelessWidget {
     );
   }
 }
+
+const _white = Color(0xFFFFFFFF);
 
 enum _Kind { status, tag, picked, add }

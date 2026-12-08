@@ -1,0 +1,43 @@
+import 'package:forge_core/forge_core.dart';
+
+import 'soundscape.dart';
+
+/// The sounds shipped with the app (`assets/sounds/manifest.json`).
+abstract interface class SoundLibraryRepository {
+  Future<Result<SoundLibrary>> library();
+}
+
+/// The mix and timer kept on the device, in the `settings` table.
+abstract interface class SavedSoundsRepository {
+  /// No mix and the default timer when nothing is saved.
+  Future<Result<SavedSounds>> saved();
+
+  Future<Result<void>> saveMix(SoundMix mix);
+
+  Future<Result<void>> saveTimer(Duration? timer);
+}
+
+/// The one player of the app's sounds: the Sounds tab, onboarding's music
+/// bed and the night share it. Playing takes the audio session (with the
+/// silent switch on, the phone locked) unless a night records, whose
+/// session it then plays through.
+abstract interface class SoundscapePlayer {
+  SoundPlayback get playback;
+
+  /// [playback] on every change.
+  Stream<SoundPlayback> get playbacks;
+
+  /// Plays [mix] with [timer] (null: until stopped), or turns the playing
+  /// mix into it, counting the timer again from now.
+  Future<Result<void>> play(SoundMix mix, Duration? timer);
+
+  /// Turns the playing mix into [mix] at once: layers kept play on, added
+  /// ones fade in, removed ones fade out. Stopped, nothing plays.
+  Future<Result<void>> change(SoundMix mix);
+
+  /// The timer, counted from now while playing.
+  Future<Result<void>> setTimer(Duration? timer);
+
+  /// Fades out briefly and stops.
+  Future<Result<void>> stop();
+}

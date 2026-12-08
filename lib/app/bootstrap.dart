@@ -26,6 +26,8 @@ import '../features/profile/profile_module.dart';
 import '../features/reminder/presentation/bedtime_reminder_follower.dart';
 import '../features/reminder/reminder_module.dart';
 import '../features/sounds/sounds_module.dart';
+import '../features/soundscape/presentation/night_sounds_hold.dart';
+import '../features/soundscape/soundscape_module.dart';
 import '../features/subscription/presentation/purchaser_session.dart';
 import '../features/subscription/presentation/trial_reminder_follower.dart';
 import '../features/subscription/subscription_module.dart';
@@ -70,6 +72,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     OnboardingModule(),
     SubscriptionModule(),
     SoundsModule(),
+    SoundscapeModule(),
     MusicBedModule(),
     TrackedNightModule(),
     // Sleep, its stages and the night's vitals from Apple Health or
@@ -84,5 +87,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
   // The store's user follows the signed-in user from the first auth event.
   sl<PurchaserSession>();
   sl<TrialReminderFollower>().start();
+  // Sound cutting waits while the sounds play in a night.
+  sl<NightSoundsHold>().start();
   runApp(const App());
 }

@@ -1,0 +1,166 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_core/forge_core.dart';
+import 'package:good_night/features/capture/domain/capture_entities.dart';
+import 'package:good_night/features/capture/domain/night_capture_repository.dart';
+import 'package:good_night/features/soundscape/domain/soundscape.dart';
+import 'package:good_night/features/soundscape/domain/soundscape_usecases.dart';
+import 'package:good_night/features/soundscape/presentation/night_sounds_hold.dart';
+import 'package:mocktail/mocktail.dart';
+
+import 'fakes.dart';
+
+class _MockCapture extends Mock implements NightCaptureRepository {}
+
+void main() {
+  group('SoundMix', () {
+    final mix = nightGarden.mix;
+
+    test('adds a layer at half volume, once', () {
+      final added = mix.adding('owl');
+      expect(added.layers.last, (id: 'owl', volume: .5));
+      expect(added.adding('owl'), added);
+    });
+
+    test('removes a layer, keeping the theme', () {
+      expect(mix.removing('light_rain').layers, [
+        (id: 'ambient_pad', volume: .85),
+      ]);
+      expect(mix.removing('light_rain').theme, 'night_garden');
+    });
+
+    test('holds a volume between a tenth and full', () {
+      expect(mix.withVolume('light_rain', 0).layers.last.volume, .1);
+      expect(mix.withVolume('light_rain', 2).layers.last.volume, 1);
+      expect(mix.withVolume('light_rain', .7).layers.last.volume, .7);
+    });
+  });
+
+  group('SoundLibrary.known', () {
+    test('drops layers the library no longer has', () {
+      const mix = SoundMix(
+        theme: 'storm',
+        layers: [(id: 'snow', volume: 1), (id: 'owl', volume: .3)],
+      );
+      expect(
+        testLibrary.known(mix),
+        const SoundMix(theme: 'storm', layers: [(id: 'owl', volume: .3)]),
+      );
+    });
+
+    test('a mix with nothing left is the default theme', () {
+      const mix = SoundMix(theme: 'storm', layers: [(id: 'snow', volume: 1)]);
+      expect(testLibrary.known(mix), nightGarden.mix);
+    });
+
+    test('an unknown theme becomes the default theme', () {
+      const mix = SoundMix(theme: 'gone', layers: [(id: 'owl', volume: .3)]);
+      expect(testLibrary.known(mix).theme, 'night_garden');
+    });
+  });
+
+  group('GetSavedSounds', () {
+    late FakeLibrary sounds;
+    late FakeSaved saved;
+
+    setUp(() {
+      sounds = FakeLibrary();
+      saved = FakeSaved();
+    });
+
+    test('Night garden and 45 minutes before anything is saved', () async {
+      final result = (await GetSavedSounds(sounds, saved)()).valueOrNull!;
+      expect(result.mix, nightGarden.mix);
+      expect(result.timer, defaultSoundTimer);
+      expect(result.library, testLibrary);
+    });
+
+    test('the saved mix and timer', () async {
+      const mix = SoundMix(theme: 'storm', layers: [(id: 'owl', volume: .3)]);
+      saved.result = const Ok((mix: mix, timer: null));
+      final result = (await GetSavedSounds(sounds, saved)()).valueOrNull!;
+      expect(result.mix, mix);
+      expect(result.timer, isNull);
+    });
+
+    test('an unreadable save is the defaults', () async {
+      saved.result = const Err(UnknownFailure('x'));
+      final result = (await GetSavedSounds(sounds, saved)()).valueOrNull!;
+      expect(result.mix, nightGarden.mix);
+    });
+
+    test('fails without the library', () async {
+      sounds.result = const Err(UnknownFailure('x'));
+      expect((await GetSavedSounds(sounds, saved)()).isOk, isFalse);
+    });
+  });
+
+  test('SetSoundTimer keeps it and applies it, even unsaved', () async {
+    final player = FakePlayer();
+    final saved = FakeSaved()..saveResult = const Err(UnknownFailure('x'));
+    expect((await SetSoundTimer(player, saved)(null)).isOk, isTrue);
+    expect(saved.timers, [null]);
+    expect(player.timers, [null]);
+  });
+
+  group('HoldNightSoundsWhilePlaying', () {
+    late FakePlayer player;
+    late _MockCapture capture;
+
+    void night({required bool running}) =>
+        when(() => capture.session())
+            .thenAnswer((_) async => Ok(CaptureSession(running: running)));
+
+    setUp(() {
+      player = FakePlayer();
+      capture = _MockCapture();
+      when(() => capture.setSoundsMuted(any(), any()))
+          .thenAnswer((_) async => const Ok(null));
+      night(running: true);
+    });
+
+    HoldNightSoundsWhilePlaying hold() =>
+        HoldNightSoundsWhilePlaying(player, capture);
+
+    test('mutes cutting while sounds play in a night', () async {
+      player.playback = const SoundPlayback(
+        status: SoundPlaybackStatus.fadingOut,
+      );
+      await hold()();
+      verify(() => capture.setSoundsMuted(#soundscape, true)).called(1);
+    });
+
+    test('releases it once they have stopped', () async {
+      await hold()();
+      verify(() => capture.setSoundsMuted(#soundscape, false)).called(1);
+      verifyNever(() => capture.session());
+    });
+
+    test('holds nothing without a night', () async {
+      night(running: false);
+      player.playback = const SoundPlayback(
+        status: SoundPlaybackStatus.playing,
+      );
+      await hold()();
+      verify(() => capture.setSoundsMuted(#soundscape, false)).called(1);
+    });
+
+    test('NightSoundsHold follows each start and stop', () async {
+      NightSoundsHold(WatchSounds(player), hold()).start();
+      player.playback = const SoundPlayback(
+        status: SoundPlaybackStatus.playing,
+      );
+      await pumpEventQueue();
+      player.playback = const SoundPlayback(
+        status: SoundPlaybackStatus.fadingOut,
+      );
+      await pumpEventQueue();
+      player.playback = const SoundPlayback();
+      await pumpEventQueue();
+      verifyInOrder([
+        () => capture.setSoundsMuted(#soundscape, true),
+        () => capture.setSoundsMuted(#soundscape, false),
+      ]);
+      verifyNever(() => capture.setSoundsMuted(any(), any()));
+    });
+  });
+}

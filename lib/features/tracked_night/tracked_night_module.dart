@@ -30,7 +30,7 @@ class TrackedNightModule implements FeatureModule {
       ..registerLazySingleton<TonightTagsRepository>(
         () => DriftTonightTagsRepository(sl()),
       )
-      ..registerFactory(() => StartNight(sl(), sl(), sl(), sl()))
+      ..registerFactory(() => StartNight(sl(), sl(), sl(), sl(), sl()))
       ..registerFactory(() => AlarmNotificationsRefused(sl()))
       ..registerFactory(() => AskAlarmNotifications(sl()))
       ..registerFactory(() => GetNightStart(sl()))

@@ -14,6 +14,7 @@ import '../../night/domain/night_tag.dart';
 import '../../night/domain/scoring_targets_reader.dart';
 import '../../sounds/domain/night_sounds_lock.dart';
 import '../../sounds/domain/sound_usecases.dart';
+import '../../soundscape/domain/soundscape_usecases.dart';
 import '../../sun/domain/sun_usecases.dart';
 import 'charging_repository.dart';
 import 'ended_night.dart';
@@ -27,13 +28,22 @@ typedef NightPlan = ({AlarmPlan alarm, Set<NightTag> tags});
 /// alarm ([SetNightAlarm]; the night does not start when that fails), then
 /// starts capture, taking the alarm back if capture fails. Keeps the tags
 /// with the session's log, for the night it is kept as; tags that cannot
-/// be kept do not hold the night back.
+/// be kept do not hold the night back. Sounds playing already mute its
+/// sound cutting until they stop ([HoldNightSoundsWhilePlaying]), which
+/// does not hold the night back either.
 class StartNight implements UseCase<void, NightPlan> {
-  const StartNight(this._capture, this._setAlarm, this._alarm, this._tags);
+  const StartNight(
+    this._capture,
+    this._setAlarm,
+    this._alarm,
+    this._tags,
+    this._holdSounds,
+  );
   final NightCaptureRepository _capture;
   final SetNightAlarm _setAlarm;
   final AlarmRepository _alarm;
   final TonightTagsRepository _tags;
+  final HoldNightSoundsWhilePlaying _holdSounds;
 
   @override
   Future<Result<void>> call(NightPlan params) async {
@@ -55,6 +65,9 @@ class StartNight implements UseCase<void, NightPlan> {
         : await _tags.save((log: logName(path), tags: params.tags));
     if (kept case Err(:final failure)) {
       Log.d('tracked night', 'Tags not kept: ${failure.message}');
+    }
+    if (await _holdSounds() case Err(:final failure)) {
+      Log.e('tracked night', 'Sounds not held', failure);
     }
     return const Ok(null);
   }

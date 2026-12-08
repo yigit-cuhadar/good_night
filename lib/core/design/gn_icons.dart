@@ -152,4 +152,37 @@ abstract final class GnIcons {
   static const shield = GnIconData(
     '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/>',
   );
+
+  // The soundscape layers' orbs (GoodNight Studio › SoundOrbs).
+  static const pad = GnIconData(
+    '<path d="M3 15c3-6 6-6 9 0s6 6 9 0"/><path d="M3 9.5c3-4 6-4 9 0s6 4 9 0" opacity=".5"/>',
+  );
+  static const rain = GnIconData(
+    '<path d="M7 14a4.5 4.5 0 0 1-.5-9 5.5 5.5 0 0 1 10.5 1.5A3.8 3.8 0 0 1 17 14z"/><path d="M8 17.5l-1 2.5M12 17.5l-1 2.5M16 17.5l-1 2.5"/>',
+  );
+  static const forest = GnIconData(
+    '<path d="M8 3l5 8h-3l4 6H2l4-6H3zM8 17v4"/><path d="M17 8l4 7h-8zM17 15v6"/>',
+  );
+  static const piano = GnIconData(
+    '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 13v6M12 13v6M16.5 13v6"/><path d="M6 5v8h3V5M10.5 5v8h3V5M15 5v8h3V5"/>',
+  );
+  static const kalimba = GnIconData(
+    '<path d="M6 21h12l1.5-10L12 3 4.5 11z"/><path d="M9 10v6M12 8v8M15 10v6"/><circle cx="12" cy="18.5" r="1"/>',
+  );
+  static const fire = GnIconData(
+    '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6 0-3.3 2.6-5 3.5-8.5 1.9 1.4 2.4 3.3 2.2 5 1-.6 1.8-1.9 2-3.2 2.3 1.8 3.3 4.3 3.3 6.7 0 3.4-2.6 6-4.5 6z"/>',
+  );
+  static const waves = GnIconData(
+    '<path d="M3 9c2 0 2-1.5 4.5-1.5S10 9 12 9s2-1.5 4.5-1.5S19 9 21 9M3 14c2 0 2-1.5 4.5-1.5S10 14 12 14s2-1.5 4.5-1.5S19 14 21 14M3 19c2 0 2-1.5 4.5-1.5S10 19 12 19s2-1.5 4.5-1.5S19 19 21 19"/>',
+  );
+  static const owl = GnIconData(
+    '<path d="M6 4l2 3h8l2-3v10a6 6 0 0 1-12 0z"/><circle cx="9.5" cy="11" r="1.6"/><circle cx="14.5" cy="11" r="1.6"/>',
+  );
+  static const noiseLayer = GnIconData(
+    '<path d="M3 12h2l2-6 3 12 3-9 2 6 2-3h4"/>',
+  );
+  static const wind = GnIconData(
+    '<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/>',
+  );
+  static const thunder = GnIconData('<path d="M13 3L6 13h5l-1 8 7-10h-5z"/>');
 }

@@ -16,6 +16,7 @@ import 'package:good_night/features/night/domain/night_tag.dart';
 import 'package:good_night/features/sounds/domain/night_sounds_lock.dart';
 import 'package:good_night/features/sounds/domain/sound_repositories.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
+import 'package:good_night/features/soundscape/domain/soundscape_usecases.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 import 'package:good_night/features/tracked_night/domain/tonight_tags_repository.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
@@ -34,6 +35,8 @@ class _MockNights extends Mock implements NightRepository {}
 class _MockTargets extends Mock implements ScoringTargetsReader {}
 
 class _MockAlarm extends Mock implements AlarmRepository {}
+
+class _MockHoldSounds extends Mock implements HoldNightSoundsWhilePlaying {}
 
 class _MockSetAlarm extends Mock implements SetNightAlarm {}
 
@@ -161,10 +164,13 @@ void main() {
 
   group('StartNight', () {
     late _MockSetAlarm setAlarm;
+    late _MockHoldSounds holdSounds;
     const plan = AlarmPlan(wake: 7 * 60, window: Duration(minutes: 30));
 
     setUp(() {
       setAlarm = _MockSetAlarm();
+      holdSounds = _MockHoldSounds();
+      when(() => holdSounds()).thenAnswer((_) async => const Ok(null));
       when(() => setAlarm(any())).thenAnswer((_) async => const Ok(null));
       when(() => capture.requestMicrophone())
           .thenAnswer((_) async => const Ok(true));
@@ -172,12 +178,26 @@ void main() {
     });
 
     StartNight startNight() =>
-        StartNight(capture, setAlarm, alarm, tonightTags);
+        StartNight(capture, setAlarm, alarm, tonightTags, holdSounds);
 
     test('sets the alarm, then starts capture', () async {
       expect((await startNight()((alarm: plan, tags: {}))).isOk, isTrue);
       verifyInOrder([() => setAlarm(plan), () => capture.start()]);
       verifyNever(() => alarm.cancel());
+    });
+
+    test('then holds sound cutting for sounds playing already', () async {
+      when(() => holdSounds())
+          .thenAnswer((_) async => const Err(UnknownFailure('x')));
+      expect((await startNight()((alarm: plan, tags: {}))).isOk, isTrue);
+      verifyInOrder([() => capture.start(), () => holdSounds()]);
+    });
+
+    test('a night that does not start holds nothing', () async {
+      when(() => capture.start())
+          .thenAnswer((_) async => const Err(UnknownFailure('audio')));
+      await startNight()((alarm: plan, tags: {}));
+      verifyNever(() => holdSounds());
     });
 
     test("keeps the tags with the session's log name", () async {
