@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_device/forge_device.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../night/domain/night.dart';
@@ -12,12 +13,19 @@ import '../domain/sound_repositories.dart';
 
 /// The events in the `sound_events` table; their clips are files in the
 /// folder [_folder] gives, beside the night logs. [settleDeletedNights]
-/// reads the `nights` table for the days with a phone night.
+/// reads the `nights` table for the days with a phone night. A folder
+/// [keepRestored] makes is left out of the device's own backup, as
+/// capture leaves out the one it makes.
 class DriftSoundEventRepository implements SoundEventRepository {
-  const DriftSoundEventRepository(this._db, {required this._folder});
+  const DriftSoundEventRepository(
+    this._db, {
+    required this._folder,
+    this._backup = const BackupExclusion(),
+  });
 
   final AppDatabase _db;
   final Future<String> Function() _folder;
+  final BackupExclusion _backup;
 
   @override
   Stream<List<SoundEvent>> watchNight(DateTime day) {
@@ -278,6 +286,79 @@ class DriftSoundEventRepository implements SoundEventRepository {
     }
     return path;
   });
+
+  @override
+  Future<Result<bool>> holdsDay(DateTime day) => guard(() async {
+    final row =
+        await (_db.select(_db.soundEvents)
+              ..where((e) => e.day.equals(_key(day)))
+              ..limit(1))
+            .getSingleOrNull();
+    return row != null;
+  });
+
+  @override
+  Future<Result<bool>> keepRestored(DateTime day, List<RestoredClip> clips) =>
+      guard(() async {
+        final key = _key(day);
+        final folder = await _folder();
+        final kept = await _db.transaction(() async {
+          final held = await (_db.select(
+            _db.soundEvents,
+          )..where((e) => e.day.equals(key))).get();
+          if (held.isNotEmpty) return false;
+          if (!await Directory(folder).exists()) {
+            await Directory(folder).create(recursive: true);
+            if (await _backup.exclude(folder) case Err(:final failure)) {
+              Log.e(
+                'sounds',
+                'clips folder kept in backup: ${failure.message}',
+              );
+            }
+          }
+          final rows = <SoundEventsCompanion>[];
+          for (final (:event, :file) in clips) {
+            final name = 'restored-$key-${event.id}.m4a';
+            await File(file).rename('$folder/$name');
+            rows.add(
+              _toRow(
+                event.copyWith(
+                  clip: () => name,
+                  clipDeleted: false,
+                  backedUp: true,
+                ),
+              ),
+            );
+          }
+          await _db.batch((batch) => batch.insertAll(_db.soundEvents, rows));
+          return true;
+        });
+        if (!kept) {
+          for (final (:file, event: _) in clips) {
+            await _deleteFile(file);
+          }
+        }
+        return kept;
+      });
+
+  @override
+  Future<Result<void>> forgetBackups() => guard(
+    () => _db.transaction(() async {
+      await (_db.delete(_db.soundEvents)..where((e) => e.nightDeleted)).go();
+      // A deleted clip whose file is gone has nothing left to remove.
+      await (_db.update(
+        _db.soundEvents,
+      )..where((e) => e.clip.isNull() & e.clipDeleted & e.backedUp)).write(
+        const SoundEventsCompanion(
+          clipDeleted: Value(false),
+          backedUp: Value(false),
+        ),
+      );
+      await (_db.update(_db.soundEvents)..where((e) => e.backedUp)).write(
+        const SoundEventsCompanion(backedUp: Value(false)),
+      );
+    }),
+  );
 
   static Future<void> _deleteFile(String path) async {
     final file = File(path);

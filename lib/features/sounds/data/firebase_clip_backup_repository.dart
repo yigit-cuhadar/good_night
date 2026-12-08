@@ -14,6 +14,9 @@ abstract interface class ClipFiles {
 
   /// Deletes the file at [path]; one already gone is fine.
   Future<void> delete(String path);
+
+  /// Writes the file at [path] to [file].
+  Future<void> download(String path, String file);
 }
 
 /// [ClipFiles] in Cloud Storage; only their owner may read or write them
@@ -36,6 +39,11 @@ class StorageClipFiles implements ClipFiles {
       if (error.code != 'object-not-found') rethrow;
     }
   }
+
+  @override
+  Future<void> download(String path, String file) async {
+    await _storage.ref(path).writeToFile(File(file));
+  }
 }
 
 /// The clip at `users/{uid}/clips/{day}/{id}` and its event at
@@ -46,11 +54,15 @@ class FirebaseClipBackupRepository implements ClipBackupRepository {
     this._firestore,
     this._files, {
     required this._uid,
+    required this._temporary,
   });
 
   final FirebaseFirestore _firestore;
   final ClipFiles _files;
   final String? Function() _uid;
+
+  /// A folder for downloads on their way to the device's clips.
+  final Future<String> Function() _temporary;
 
   @override
   bool get signedIn => _uid() != null;
@@ -69,6 +81,26 @@ class FirebaseClipBackupRepository implements ClipBackupRepository {
     await _firestore
         .doc(eventPath(uid, event))
         .set(toMap(event, deleted: true));
+  }, mapper: mapFirebaseError);
+
+  @override
+  Future<Result<List<RestoredClip>>> restore(DateTime day) => guard(() async {
+    final uid = _signedIn();
+    final key = _day(day);
+    final sounds = await _firestore
+        .collection('users/$uid/nights/$key/sounds')
+        .where('deleted', isEqualTo: false)
+        .get();
+    final folder = await _temporary();
+    final restored = <RestoredClip>[];
+    for (final doc in sounds.docs) {
+      final event = fromMap(day, doc.id, doc.data());
+      if (event == null) continue;
+      final file = '$folder/restore-$key-${doc.id}.m4a';
+      await _files.download(clipPath(uid, event), file);
+      restored.add((event: event, file: file));
+    }
+    return restored;
   }, mapper: mapFirebaseError);
 
   String _signedIn() =>
@@ -94,4 +126,28 @@ class FirebaseClipBackupRepository implements ClipBackupRepository {
         'peak': event.peak,
         'deleted': deleted,
       };
+
+  /// The event [toMap] wrote, without a clip yet; null when it cannot be
+  /// read.
+  static SoundEvent? fromMap(
+    DateTime day,
+    String id,
+    Map<String, dynamic> data,
+  ) {
+    try {
+      return SoundEvent(
+        day: day,
+        id: id,
+        at: (data['at'] as Timestamp).toDate().toUtc(),
+        length: Duration(
+          milliseconds: ((data['seconds'] as num) * 1000).round(),
+        ),
+        kind: SoundKind.values.byName(data['kind'] as String),
+        peak: (data['peak'] as num).toDouble(),
+      );
+    } catch (error, stack) {
+      Log.e('backup', 'unreadable sound $id', error, stack);
+      return null;
+    }
+  }
 }

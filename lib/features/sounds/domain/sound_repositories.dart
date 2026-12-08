@@ -66,7 +66,23 @@ abstract interface class SoundEventRepository {
 
   /// The clip file of a [SoundEvent.playable] event.
   Future<Result<String>> clipFile(SoundEvent event);
+
+  /// Whether the day holds any event, a deleted night's included.
+  Future<Result<bool>> holdsDay(DateTime day);
+
+  /// Keeps [clips], the kept clips of a night restored from the backup,
+  /// as the night of [day]'s events, backed up, moving their files beside
+  /// the night logs; unless the day holds events by then, when their files
+  /// are deleted. Whether they were kept.
+  Future<Result<bool>> keepRestored(DateTime day, List<RestoredClip> clips);
+
+  /// Forgets what the backup of another user held: every kept clip is due
+  /// for upload, and nothing is due for removal any more.
+  Future<Result<void>> forgetBackups();
 }
+
+/// A kept clip's event from the backup and its downloaded file.
+typedef RestoredClip = ({SoundEvent event, String file});
 
 abstract interface class SoundSettingsRepository {
   /// The saved settings, or the defaults when none were saved.
@@ -84,6 +100,10 @@ abstract interface class ClipBackupRepository {
 
   /// Deletes the clip of [event] and marks the event deleted.
   Future<Result<void>> remove(SoundEvent event);
+
+  /// Downloads the kept clips of the night of [day], each with its event,
+  /// to temporary files.
+  Future<Result<List<RestoredClip>>> restore(DateTime day);
 }
 
 /// Plays one clip at a time.

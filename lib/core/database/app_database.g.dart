@@ -459,6 +459,21 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _restoredMeta = const VerificationMeta(
+    'restored',
+  );
+  @override
+  late final GeneratedColumn<bool> restored = GeneratedColumn<bool>(
+    'restored',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("restored" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -528,6 +543,7 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
     civilDuskAt,
     tags,
     reportSeen,
+    restored,
     updatedAt,
     deleted,
   ];
@@ -853,6 +869,12 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
         reportSeen.isAcceptableOrUnknown(data['report_seen']!, _reportSeenMeta),
       );
     }
+    if (data.containsKey('restored')) {
+      context.handle(
+        _restoredMeta,
+        restored.isAcceptableOrUnknown(data['restored']!, _restoredMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -1042,6 +1064,10 @@ class $NightsTable extends Nights with TableInfo<$NightsTable, NightRow> {
         DriftSqlType.bool,
         data['${effectivePrefix}report_seen'],
       )!,
+      restored: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}restored'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -1137,6 +1163,10 @@ class NightRow extends DataClass implements Insertable<NightRow> {
 
   /// Device only: the report replayed its night once.
   final bool reportSeen;
+
+  /// Device only: the night came from the cloud backup, so its sound
+  /// events are not on this device, only its kept clips.
+  final bool restored;
   final DateTime updatedAt;
   final bool deleted;
   const NightRow({
@@ -1181,6 +1211,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     this.civilDuskAt,
     required this.tags,
     required this.reportSeen,
+    required this.restored,
     required this.updatedAt,
     required this.deleted,
   });
@@ -1280,6 +1311,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     }
     map['tags'] = Variable<String>(tags);
     map['report_seen'] = Variable<bool>(reportSeen);
+    map['restored'] = Variable<bool>(restored);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     map['deleted'] = Variable<bool>(deleted);
     return map;
@@ -1372,6 +1404,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           : Value(civilDuskAt),
       tags: Value(tags),
       reportSeen: Value(reportSeen),
+      restored: Value(restored),
       updatedAt: Value(updatedAt),
       deleted: Value(deleted),
     );
@@ -1428,6 +1461,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       civilDuskAt: serializer.fromJson<DateTime?>(json['civilDuskAt']),
       tags: serializer.fromJson<String>(json['tags']),
       reportSeen: serializer.fromJson<bool>(json['reportSeen']),
+      restored: serializer.fromJson<bool>(json['restored']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deleted: serializer.fromJson<bool>(json['deleted']),
     );
@@ -1479,6 +1513,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       'civilDuskAt': serializer.toJson<DateTime?>(civilDuskAt),
       'tags': serializer.toJson<String>(tags),
       'reportSeen': serializer.toJson<bool>(reportSeen),
+      'restored': serializer.toJson<bool>(restored),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deleted': serializer.toJson<bool>(deleted),
     };
@@ -1526,6 +1561,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     Value<DateTime?> civilDuskAt = const Value.absent(),
     String? tags,
     bool? reportSeen,
+    bool? restored,
     DateTime? updatedAt,
     bool? deleted,
   }) => NightRow(
@@ -1574,6 +1610,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     civilDuskAt: civilDuskAt.present ? civilDuskAt.value : this.civilDuskAt,
     tags: tags ?? this.tags,
     reportSeen: reportSeen ?? this.reportSeen,
+    restored: restored ?? this.restored,
     updatedAt: updatedAt ?? this.updatedAt,
     deleted: deleted ?? this.deleted,
   );
@@ -1664,6 +1701,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
       reportSeen: data.reportSeen.present
           ? data.reportSeen.value
           : this.reportSeen,
+      restored: data.restored.present ? data.restored.value : this.restored,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
     );
@@ -1713,6 +1751,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           ..write('civilDuskAt: $civilDuskAt, ')
           ..write('tags: $tags, ')
           ..write('reportSeen: $reportSeen, ')
+          ..write('restored: $restored, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted')
           ..write(')'))
@@ -1762,6 +1801,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
     civilDuskAt,
     tags,
     reportSeen,
+    restored,
     updatedAt,
     deleted,
   ]);
@@ -1810,6 +1850,7 @@ class NightRow extends DataClass implements Insertable<NightRow> {
           other.civilDuskAt == this.civilDuskAt &&
           other.tags == this.tags &&
           other.reportSeen == this.reportSeen &&
+          other.restored == this.restored &&
           other.updatedAt == this.updatedAt &&
           other.deleted == this.deleted);
 }
@@ -1856,6 +1897,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
   final Value<DateTime?> civilDuskAt;
   final Value<String> tags;
   final Value<bool> reportSeen;
+  final Value<bool> restored;
   final Value<DateTime> updatedAt;
   final Value<bool> deleted;
   final Value<int> rowid;
@@ -1901,6 +1943,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     this.civilDuskAt = const Value.absent(),
     this.tags = const Value.absent(),
     this.reportSeen = const Value.absent(),
+    this.restored = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deleted = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1947,6 +1990,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     this.civilDuskAt = const Value.absent(),
     this.tags = const Value.absent(),
     this.reportSeen = const Value.absent(),
+    this.restored = const Value.absent(),
     required DateTime updatedAt,
     this.deleted = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2008,6 +2052,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Expression<DateTime>? civilDuskAt,
     Expression<String>? tags,
     Expression<bool>? reportSeen,
+    Expression<bool>? restored,
     Expression<DateTime>? updatedAt,
     Expression<bool>? deleted,
     Expression<int>? rowid,
@@ -2055,6 +2100,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       if (civilDuskAt != null) 'civil_dusk_at': civilDuskAt,
       if (tags != null) 'tags': tags,
       if (reportSeen != null) 'report_seen': reportSeen,
+      if (restored != null) 'restored': restored,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deleted != null) 'deleted': deleted,
       if (rowid != null) 'rowid': rowid,
@@ -2103,6 +2149,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     Value<DateTime?>? civilDuskAt,
     Value<String>? tags,
     Value<bool>? reportSeen,
+    Value<bool>? restored,
     Value<DateTime>? updatedAt,
     Value<bool>? deleted,
     Value<int>? rowid,
@@ -2150,6 +2197,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
       civilDuskAt: civilDuskAt ?? this.civilDuskAt,
       tags: tags ?? this.tags,
       reportSeen: reportSeen ?? this.reportSeen,
+      restored: restored ?? this.restored,
       updatedAt: updatedAt ?? this.updatedAt,
       deleted: deleted ?? this.deleted,
       rowid: rowid ?? this.rowid,
@@ -2286,6 +2334,9 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
     if (reportSeen.present) {
       map['report_seen'] = Variable<bool>(reportSeen.value);
     }
+    if (restored.present) {
+      map['restored'] = Variable<bool>(restored.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -2342,6 +2393,7 @@ class NightsCompanion extends UpdateCompanion<NightRow> {
           ..write('civilDuskAt: $civilDuskAt, ')
           ..write('tags: $tags, ')
           ..write('reportSeen: $reportSeen, ')
+          ..write('restored: $restored, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted, ')
           ..write('rowid: $rowid')
@@ -3791,6 +3843,266 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventRow> {
   }
 }
 
+class $CloudCopiesTable extends CloudCopies
+    with TableInfo<$CloudCopiesTable, CloudCopyRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CloudCopiesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _copyMeta = const VerificationMeta('copy');
+  @override
+  late final GeneratedColumn<String> copy = GeneratedColumn<String>(
+    'copy',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [kind, key, copy];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cloud_copies';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CloudCopyRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('copy')) {
+      context.handle(
+        _copyMeta,
+        copy.isAcceptableOrUnknown(data['copy']!, _copyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_copyMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kind, key};
+  @override
+  CloudCopyRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CloudCopyRow(
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      copy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}copy'],
+      )!,
+    );
+  }
+
+  @override
+  $CloudCopiesTable createAlias(String alias) {
+    return $CloudCopiesTable(attachedDatabase, alias);
+  }
+}
+
+class CloudCopyRow extends DataClass implements Insertable<CloudCopyRow> {
+  final String kind;
+  final String key;
+  final String copy;
+  const CloudCopyRow({
+    required this.kind,
+    required this.key,
+    required this.copy,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['kind'] = Variable<String>(kind);
+    map['key'] = Variable<String>(key);
+    map['copy'] = Variable<String>(copy);
+    return map;
+  }
+
+  CloudCopiesCompanion toCompanion(bool nullToAbsent) {
+    return CloudCopiesCompanion(
+      kind: Value(kind),
+      key: Value(key),
+      copy: Value(copy),
+    );
+  }
+
+  factory CloudCopyRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CloudCopyRow(
+      kind: serializer.fromJson<String>(json['kind']),
+      key: serializer.fromJson<String>(json['key']),
+      copy: serializer.fromJson<String>(json['copy']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'kind': serializer.toJson<String>(kind),
+      'key': serializer.toJson<String>(key),
+      'copy': serializer.toJson<String>(copy),
+    };
+  }
+
+  CloudCopyRow copyWith({String? kind, String? key, String? copy}) =>
+      CloudCopyRow(
+        kind: kind ?? this.kind,
+        key: key ?? this.key,
+        copy: copy ?? this.copy,
+      );
+  CloudCopyRow copyWithCompanion(CloudCopiesCompanion data) {
+    return CloudCopyRow(
+      kind: data.kind.present ? data.kind.value : this.kind,
+      key: data.key.present ? data.key.value : this.key,
+      copy: data.copy.present ? data.copy.value : this.copy,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CloudCopyRow(')
+          ..write('kind: $kind, ')
+          ..write('key: $key, ')
+          ..write('copy: $copy')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(kind, key, copy);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CloudCopyRow &&
+          other.kind == this.kind &&
+          other.key == this.key &&
+          other.copy == this.copy);
+}
+
+class CloudCopiesCompanion extends UpdateCompanion<CloudCopyRow> {
+  final Value<String> kind;
+  final Value<String> key;
+  final Value<String> copy;
+  final Value<int> rowid;
+  const CloudCopiesCompanion({
+    this.kind = const Value.absent(),
+    this.key = const Value.absent(),
+    this.copy = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CloudCopiesCompanion.insert({
+    required String kind,
+    required String key,
+    required String copy,
+    this.rowid = const Value.absent(),
+  }) : kind = Value(kind),
+       key = Value(key),
+       copy = Value(copy);
+  static Insertable<CloudCopyRow> custom({
+    Expression<String>? kind,
+    Expression<String>? key,
+    Expression<String>? copy,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (kind != null) 'kind': kind,
+      if (key != null) 'key': key,
+      if (copy != null) 'copy': copy,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CloudCopiesCompanion copyWith({
+    Value<String>? kind,
+    Value<String>? key,
+    Value<String>? copy,
+    Value<int>? rowid,
+  }) {
+    return CloudCopiesCompanion(
+      kind: kind ?? this.kind,
+      key: key ?? this.key,
+      copy: copy ?? this.copy,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (copy.present) {
+      map['copy'] = Variable<String>(copy.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CloudCopiesCompanion(')
+          ..write('kind: $kind, ')
+          ..write('key: $key, ')
+          ..write('copy: $copy, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3798,6 +4110,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $NightVitalsTable nightVitals = $NightVitalsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   late final $SoundEventsTable soundEvents = $SoundEventsTable(this);
+  late final $CloudCopiesTable cloudCopies = $CloudCopiesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3807,6 +4120,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     nightVitals,
     settings,
     soundEvents,
+    cloudCopies,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -3855,6 +4169,7 @@ typedef $$NightsTableCreateCompanionBuilder = NightsCompanion Function({
   Value<DateTime?> civilDuskAt,
   Value<String> tags,
   Value<bool> reportSeen,
+  Value<bool> restored,
   required DateTime updatedAt,
   Value<bool> deleted,
   Value<int> rowid,
@@ -3901,6 +4216,7 @@ typedef $$NightsTableUpdateCompanionBuilder = NightsCompanion Function({
   Value<DateTime?> civilDuskAt,
   Value<String> tags,
   Value<bool> reportSeen,
+  Value<bool> restored,
   Value<DateTime> updatedAt,
   Value<bool> deleted,
   Value<int> rowid,
@@ -4118,6 +4434,11 @@ class $$NightsTableFilterComposer
 
   ColumnFilters<bool> get reportSeen => $composableBuilder(
     column: $table.reportSeen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get restored => $composableBuilder(
+    column: $table.restored,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4346,6 +4667,11 @@ class $$NightsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get restored => $composableBuilder(
+    column: $table.restored,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -4533,6 +4859,9 @@ class $$NightsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get restored =>
+      $composableBuilder(column: $table.restored, builder: (column) => column);
+
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
@@ -4609,6 +4938,7 @@ class $$NightsTableTableManager
                 Value<DateTime?> civilDuskAt = const Value.absent(),
                 Value<String> tags = const Value.absent(),
                 Value<bool> reportSeen = const Value.absent(),
+                Value<bool> restored = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -4654,6 +4984,7 @@ class $$NightsTableTableManager
                 civilDuskAt: civilDuskAt,
                 tags: tags,
                 reportSeen: reportSeen,
+                restored: restored,
                 updatedAt: updatedAt,
                 deleted: deleted,
                 rowid: rowid,
@@ -4701,6 +5032,7 @@ class $$NightsTableTableManager
                 Value<DateTime?> civilDuskAt = const Value.absent(),
                 Value<String> tags = const Value.absent(),
                 Value<bool> reportSeen = const Value.absent(),
+                Value<bool> restored = const Value.absent(),
                 required DateTime updatedAt,
                 Value<bool> deleted = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -4746,6 +5078,7 @@ class $$NightsTableTableManager
                 civilDuskAt: civilDuskAt,
                 tags: tags,
                 reportSeen: reportSeen,
+                restored: restored,
                 updatedAt: updatedAt,
                 deleted: deleted,
                 rowid: rowid,
@@ -5524,6 +5857,177 @@ typedef $$SoundEventsTableProcessedTableManager =
       SoundEventRow,
       PrefetchHooks Function()
     >;
+typedef $$CloudCopiesTableCreateCompanionBuilder =
+    CloudCopiesCompanion Function({
+      required String kind,
+      required String key,
+      required String copy,
+      Value<int> rowid,
+    });
+typedef $$CloudCopiesTableUpdateCompanionBuilder =
+    CloudCopiesCompanion Function({
+      Value<String> kind,
+      Value<String> key,
+      Value<String> copy,
+      Value<int> rowid,
+    });
+
+class $$CloudCopiesTableFilterComposer
+    extends Composer<_$AppDatabase, $CloudCopiesTable> {
+  $$CloudCopiesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get copy => $composableBuilder(
+    column: $table.copy,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CloudCopiesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CloudCopiesTable> {
+  $$CloudCopiesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get copy => $composableBuilder(
+    column: $table.copy,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CloudCopiesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CloudCopiesTable> {
+  $$CloudCopiesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get copy =>
+      $composableBuilder(column: $table.copy, builder: (column) => column);
+}
+
+class $$CloudCopiesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CloudCopiesTable,
+          CloudCopyRow,
+          $$CloudCopiesTableFilterComposer,
+          $$CloudCopiesTableOrderingComposer,
+          $$CloudCopiesTableAnnotationComposer,
+          $$CloudCopiesTableCreateCompanionBuilder,
+          $$CloudCopiesTableUpdateCompanionBuilder,
+          (
+            CloudCopyRow,
+            BaseReferences<_$AppDatabase, $CloudCopiesTable, CloudCopyRow>,
+          ),
+          CloudCopyRow,
+          PrefetchHooks Function()
+        > {
+  $$CloudCopiesTableTableManager(_$AppDatabase db, $CloudCopiesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CloudCopiesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CloudCopiesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CloudCopiesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> kind = const Value.absent(),
+                Value<String> key = const Value.absent(),
+                Value<String> copy = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CloudCopiesCompanion(
+                kind: kind,
+                key: key,
+                copy: copy,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String kind,
+                required String key,
+                required String copy,
+                Value<int> rowid = const Value.absent(),
+              }) => CloudCopiesCompanion.insert(
+                kind: kind,
+                key: key,
+                copy: copy,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CloudCopiesTable, CloudCopyRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CloudCopiesTable,
+                    CloudCopyRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CloudCopiesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CloudCopiesTable,
+      CloudCopyRow,
+      $$CloudCopiesTableFilterComposer,
+      $$CloudCopiesTableOrderingComposer,
+      $$CloudCopiesTableAnnotationComposer,
+      $$CloudCopiesTableCreateCompanionBuilder,
+      $$CloudCopiesTableUpdateCompanionBuilder,
+      (
+        CloudCopyRow,
+        BaseReferences<_$AppDatabase, $CloudCopiesTable, CloudCopyRow>,
+      ),
+      CloudCopyRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5536,4 +6040,6 @@ class $AppDatabaseManager {
       $$SettingsTableTableManager(_db, _db.settings);
   $$SoundEventsTableTableManager get soundEvents =>
       $$SoundEventsTableTableManager(_db, _db.soundEvents);
+  $$CloudCopiesTableTableManager get cloudCopies =>
+      $$CloudCopiesTableTableManager(_db, _db.cloudCopies);
 }

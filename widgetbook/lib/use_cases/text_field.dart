@@ -51,6 +51,15 @@ Widget textFieldDisabled(BuildContext context) => frame(
   ),
 );
 
+@widgetbook.UseCase(name: 'Message, several lines', type: GnTextField)
+Widget textFieldLines(BuildContext context) => frame(
+  const GnTextField(
+    label: 'Message',
+    hint: 'Tell us what happened or what you would like…',
+    lines: 7,
+  ),
+);
+
 @widgetbook.UseCase(name: 'Error line', type: GnFieldError)
 Widget fieldError(BuildContext context) => frame(
   Column(
