@@ -55,7 +55,7 @@ RELEASE NOTES (1.0)
 The first version of GoodNight.
 
 CONTACT DETAILS
-Email: [support email TBD]
+Email: goodnight.support@gmail.com
 Website: [URL TBD, optional]
 Privacy policy: [URL TBD]/privacy (legal/privacy.html)
 

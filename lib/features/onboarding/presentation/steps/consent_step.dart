@@ -38,10 +38,10 @@ class _ConsentStepState extends State<ConsentStep> {
     ),
     StoryRow(
       icon: GnIcons.insights,
-      title: 'Anonymous usage, same button',
+      title: 'Usage analytics, same button',
       body:
-          'Agreeing also shares which screens get used, without your name. '
-          'Never a sleep value.',
+          'Agreeing also shares app usage and crash reports, linked to a '
+          'random ID, not your name. Never a sleep value.',
     ),
   ];
 

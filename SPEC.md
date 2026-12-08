@@ -127,8 +127,10 @@ Updated 2026-12-08. Keep this block and Open true with every change.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
-  products and their prices with RevenueCat Pro, and a review of the
-  release drafts in `store/` and `legal/` (Open › Waits on the owner).
+  products and their prices with RevenueCat Pro, the release drafts'
+  legal review and the controller's name and address, and Google
+  Analytics linked to both Firebase projects (Open › Waits on the
+  owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
   outside).
 
@@ -138,7 +140,7 @@ GoodNight measures a night's sleep, with the phone on the bed or from a
 wearable through Apple Health and Health Connect, and explains it in the
 morning: a score, stages, the sounds of the night and, over weeks, trends
 and what moves them. A drawn mascot and living scenes carry the app. For
-adults who want to understand and improve their sleep. Core loop: in the
+people aged 16 and over who want to understand and improve their sleep. Core loop: in the
 evening set the alarm and the sounds and start the night; in the morning
 wake in a light phase, check in and read the report.
 
@@ -200,9 +202,11 @@ wake in a light phase, check in and read the report.
   they accept the risk of rejection under App Review 5.1.1(ii) and (iv)
   until the legal review (Open › Waits on the owner); the requirement is
   one switch, so it can become optional. The consent is one "Agree and
-  continue" button, no checkbox, and the same button agrees to anonymous
-  usage analytics: also the owner's call, against the same advice. Analytics never carry a sleep
-  value. No copy says a night or its sound stays on the phone, and none
+  continue" button, no checkbox, and the same button agrees to usage
+  analytics and crash reports: also the owner's call, against the same
+  advice. They are linked to a random ID (the uid), never the user's
+  name, and never carry a sleep value; the consent says so, and claims
+  nothing about screens, which the app does not log (owner, 2026-12-08). No copy says a night or its sound stays on the phone, and none
   advertises what is sent (owner's call); the consent names the training
   store in one line, since consent must be informed, and the privacy
   policy says the rest.
@@ -770,17 +774,31 @@ writing to the health store, older OS versions.
   month).
 - Where the privacy policy and terms pages are hosted: the paywall, both
   stores and Health Connect need their URLs (feature 14).
-- Review the release drafts: the listings (`store/app_store_en.txt`,
-  `store/google_play_en.txt`), the store declarations
-  (`store/app_store_declarations.txt`, `store/google_play_declarations.txt`:
-  App Privacy, Data safety, age and content ratings, foreground services,
-  Health Connect) and the privacy policy and terms (`legal/privacy.html`,
-  `legal/terms.html`), with the legal review above. Marked in them: Q1 the
-  controller's name, address and support email; Q2 the consent's
-  "Anonymous usage" while analytics carry the uid; Q3 the minimum age
-  (the age question starts at 18); Q4 the Alcohol and late-caffeine tags
-  in the age and content ratings; Q5 Analytics' retention; Q6 the terms'
-  governing law. The store name, prices and URLs stay TBD until set.
+- The release drafts with the legal review above: the listings
+  (`store/app_store_en.txt`, `store/google_play_en.txt`), the store
+  declarations (`store/app_store_declarations.txt`,
+  `store/google_play_declarations.txt`) and the privacy policy and terms
+  (`legal/privacy.html`, `legal/terms.html`). Q1-Q6 are answered
+  (2026-12-08): support email goodnight.support@gmail.com; the consent
+  says analytics and crash reports are linked to a random ID; minimum age
+  16 (Play: 16-17 and 18+); Alcohol and late caffeine rated None and No;
+  Analytics keeps events 14 months; governing law left to the lawyer,
+  only the consumer clause kept. The review still checks: the
+  controller's name and postal address (placeholders), the mandatory
+  consent, the transfer safeguards per provider, that no backups of the
+  database or storage are kept, and governing law and courts. The store
+  name, prices and URLs stay TBD until set.
+- Google Analytics is not linked to `goodnight-dev` or `goodnight-prod`
+  (2026-12-08: Firebase's `analyticsDetails` answers NOT_FOUND for
+  both), so analytics events reach no property and the policy's 14
+  months is set nowhere yet. Linking (the Firebase Management API's
+  `projects.addGoogleAnalytics`) creates or picks a Google Analytics
+  account and property under Google's terms: the owner decides which,
+  then an agent links both and sets each property's event data retention
+  to `FOURTEEN_MONTHS` (`properties.updateDataRetentionSettings`). The
+  token of the forge's `tools/google_token.sh` lacks the
+  `analytics.edit` scope the Admin API needs (it answered "insufficient
+  authentication scopes"), so that step needs a token with it.
 
 ### Waits outside
 
@@ -2098,8 +2116,9 @@ manifest.
   three back to back). Once skipped, the tour plays no more haptics.
 - Building the plan is a short animation while the targets and the smart
   window are really computed; it never waits for show.
-- Sex (female, male, not said) and age (a wheel, or not said; kept as
-  the birth year so it stays true) compare the user with people of the
+- Sex (female, male, not said) and age (a wheel of 16 to 99, the
+  terms' minimum age, or not said; kept as the birth year so it stays
+  true) compare the user with people of the
   same sex and age band in Insights; they are kept in `profile` and never
   leave the user's own data.
 - "Agree and continue" saves analytics consent through forge_account
