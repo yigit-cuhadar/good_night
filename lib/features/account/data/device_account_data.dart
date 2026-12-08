@@ -1,17 +1,33 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
 import 'package:forge_account/forge_account.dart';
 import 'package:forge_core/forge_core.dart';
 
+import '../../../core/database/app_database.dart';
 import '../../backup/domain/backup_usecases.dart';
+import '../../capture/data/device_night_capture_repository.dart';
+import '../../sun/data/device_sun_repository.dart';
 
-/// What this device sends of a user: the cloud backup of the nights,
-/// settings and clips, held while the account is deleted and once a run
-/// under way ends. The device's own nights stay; the next user's backup
-/// takes them.
+/// What this device keeps and sends of a user. The cloud backup is held
+/// while the account is deleted, once a run under way ends; once the
+/// server deleted it, the phone is cleared too (Studio › AD4 A): every
+/// table and the [_folder] of night logs and clips. With the onboarding
+/// row gone the app starts again at Welcome.
 class DeviceAccountData implements LocalAccountData {
-  const DeviceAccountData(this._hold, this._sync);
+  const DeviceAccountData(this._hold, this._sync, this._db, this._folder);
+
+  /// Rows that mirror what the system remembers of its permission prompts,
+  /// not the user's data: they stay, as the prompts will not show again.
+  static const kept = {
+    DeviceNightCaptureRepository.askedKey,
+    DeviceSunRepository.refusedKey,
+  };
 
   final BackupHold _hold;
   final SyncBackup _sync;
+  final AppDatabase _db;
+  final Future<String> Function() _folder;
 
   @override
   Future<void> holdWrites(String uid) async {
@@ -22,6 +38,21 @@ class DeviceAccountData implements LocalAccountData {
   @override
   Future<void> releaseWrites(String uid) async => _hold.release(uid);
 
+  /// The hold on [uid] stays: nothing of the deleted user goes out again.
   @override
-  Future<Result<void>> clear(String uid) async => const Ok(null);
+  Future<Result<void>> clear(String uid) => guard(() async {
+    await _db.transaction(() async {
+      for (final table in _db.allTables) {
+        if (table == _db.settings) {
+          await (_db.delete(
+            _db.settings,
+          )..where((s) => s.key.isNotIn(kept))).go();
+        } else {
+          await _db.delete(table).go();
+        }
+      }
+    });
+    final folder = Directory(await _folder());
+    if (await folder.exists()) await folder.delete(recursive: true);
+  });
 }

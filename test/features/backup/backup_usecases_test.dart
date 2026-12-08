@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -356,7 +357,7 @@ void main() {
     cloud.gate = Completer<void>();
     final running = sync((uid: 'u1', pull: false));
     await pumpEventQueue();
-    final data = DeviceAccountData(hold, sync);
+    final data = DeviceAccountData(hold, sync, db, () async => '');
     var held = false;
     final holding = data.holdWrites('u1').then((_) => held = true);
     await pumpEventQueue();
@@ -367,6 +368,41 @@ void main() {
     expect(held, isTrue);
     await data.releaseWrites('u1');
     expect(hold.holds('u1'), isFalse);
+  });
+
+  test('DeviceAccountData clears the phone but the prompts it noted, and '
+      'sends nothing of the deleted user', () async {
+    final folder = Directory.systemTemp.createTempSync('nights');
+    File('${folder.path}/night.jsonl').writeAsStringSync('{}');
+    await nights.save(manualNight(monday));
+    await sync((uid: 'u1', pull: true));
+    for (final key in ['onboarding', 'targets', 'microphone', 'location']) {
+      await db
+          .into(db.settings)
+          .insert(SettingsCompanion.insert(key: key, value: '{}'));
+    }
+    final data = DeviceAccountData(hold, sync, db, () async => folder.path);
+
+    await data.holdWrites('u1');
+    expect((await data.clear('u1')).isOk, isTrue);
+
+    expect(await db.select(db.nights).get(), isEmpty);
+    expect(await db.select(db.cloudCopies).get(), isEmpty);
+    expect(
+      (await db.select(db.settings).get()).map((s) => s.key),
+      unorderedEquals(['microphone', 'location']),
+    );
+    expect(folder.existsSync(), isFalse);
+    expect(hold.holds('u1'), isTrue);
+    expect(
+      (await DeviceAccountData(
+        hold,
+        sync,
+        db,
+        () async => folder.path,
+      ).clear('u1')).isOk,
+      isTrue,
+    );
   });
 }
 

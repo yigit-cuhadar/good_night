@@ -3,12 +3,13 @@ import 'package:forge_core/forge_core.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../app/functions_region.dart';
+import '../capture/capture_module.dart';
 import 'data/device_account_data.dart';
 import 'data/telemetry_account_events.dart';
 
 /// Registers `forge_account` over `settings.analyticsConsent` of
 /// `users/{uid}` and the callable `deleteAccount`. Needs `AuthModule`,
-/// `BackupModule` and the [Telemetry] `bootstrap` registers.
+/// `BackupModule`, the database and the [Telemetry] `bootstrap` registers.
 class AppAccountModule implements FeatureModule {
   const AppAccountModule();
 
@@ -36,7 +37,7 @@ class AppAccountModule implements FeatureModule {
     ).register(sl);
     sl
       ..registerLazySingleton<LocalAccountData>(
-        () => DeviceAccountData(sl(), sl()),
+        () => DeviceAccountData(sl(), sl(), sl(), CaptureModule.folder),
       )
       ..registerLazySingleton<AccountEvents>(
         () => TelemetryAccountEvents(sl()),
