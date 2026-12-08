@@ -575,14 +575,8 @@ writing to the health store, older OS versions.
   simulator (2026-12-07): a tracked night deleted from the report left
   the Journal empty and stayed gone after a relaunch, its tombstone
   kept and its log folder empty. Left: deleting a tracked night from
-  the Journal's swipe. Not settled: a deleted night
-  whose log could not be deleted, or a night not kept whose log could
-  not be deleted, when its day gets a manual night before the next
-  launch. The manual night overwrites the tombstone, so that launch's
-  recovery keeps the log's night in place of the manual night, and the
-  manual night is lost too. Also, a night whose save failed is not
-  recovered if a later tracked night of its wake day was kept and
-  deleted before the next launch.
+  the Journal's swipe, and a manual night added on a deleted tracked
+  night's day staying after a relaunch (Feature notes › Tracked night).
 - Feature 22's device check on the owner's iPhone: Tonight's morning
   light line before and after sunrise (it shows only in the morning),
   the microphone banner once refused, the first light scene from a real
@@ -1028,7 +1022,8 @@ become test fixtures.
   day, start and end and source; a log belongs to the deleted phone
   night with its start. The row goes first; what fails after it is
   settled at the next launch, which deletes the logs of deleted nights
-  before recovery and never keeps their nights again, and after
+  before recovery and never keeps their nights again, even under a
+  manual night added since (Feature notes › Tracked night), and after
   recovery deletes the sound events of every day without a phone or
   merged night (Feature notes › Sound events).
 - A manual night is entered as its wake day and its bed and wake clock
@@ -1101,7 +1096,12 @@ become test fixtures.
   before its day's tracked, merged or Health night was deleted (the
   tombstone's time), and deletes it: it is that night's, or one not kept
   beside it. A night that ended after the deletion is recovered as
-  usual.
+  usual, and so is one that ended before a deleted tracked or merged
+  night began: it came first, so its save failed. Recovery never
+  replaces a manual night written after the log ended, and deletes the
+  log: a manual night overwrites the tombstone, so the log may be a
+  deleted night's or one not kept, and after a failed save the user's
+  later entry wins.
 - Tonight shows last night's card as soon as today's night has ended
   (even before the wake target) until 18:00; otherwise the evening
   card. Before an hour ahead of the wake target, the evening card's last
