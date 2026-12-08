@@ -88,13 +88,14 @@ Updated 2026-12-08. Keep this block and Open true with every change.
   9. Feature 15, the paywall and entitlement on the fake store (P1-P4 A
      included), is merged and checked on the simulator (2026-12-07);
      left: what the simulator did not show (Open › An agent can do now).
-  10. Feature 16 (AD1-AD4) is built on `feat/account-backup`: backup,
-     export, Delete all nights, the phone's clearing and Account deleted,
-     the account screens the owner approved and the sign-in page for an
-     existing account (SI3 A); left: the simulator check and the PR
-     (Open › An agent can do now).
-- **Branches**: `feat/account-backup` (feature 16), pushed,
-  its PR opened after the simulator check; no design PR is open in the
+  10. Feature 16 (AD1-AD4) is built on `feat/account-backup` and checked
+     on the simulator (2026-12-08): backup, export, Delete all nights,
+     the phone's clearing and Account deleted, the account screens the
+     owner approved and the sign-in page for an existing account (SI3
+     A); left: its PR, then Apple and Google on the owner's iPhone (Open
+     › An agent can do now).
+- **Branches**: `feat/account-backup` (feature 16), pushed and
+  checked on the simulator, its PR next; no design PR is open in the
   app. The forge packages are pinned at v0.99.0 (`8ae6593`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
@@ -568,34 +569,18 @@ writing to the health store, older OS versions.
   backup run (or the merged manifest and the rules it names) shows
   `files/good_night.sqlite*` and `files/nights` left out and the rest
   kept.
-- Feature 16's backup (Feature notes › Account and backup) is built on
-  `feat/account-backup`: nights and the user's settings both ways, held
-  until the consent, onboarding's answers from the account's profile, a
-  restored night with its kept clips, the hold while an account is
-  deleted and the phone cleared after it, Export my nights, Delete all
-  nights, and the rules for `nights/{day}` and `settings/{group}`,
-  deployed to `goodnight-dev`, with the Account card's backup line,
-  Account deleted and the account screens (AD3 A, approved 2026-12-08). Left: its
-  simulator check, then the PR. Over a build of `main` with
-  nights: the v10 to v11 migration keeps them, none restored. As a guest: a manual night, a check-in, a deleted
-  night and a changed alarm setting reach `users/{uid}` in the dev
-  Firestore, and a relaunch sends nothing more. With an account (the
-  owner's yes and a throwaway address): delete the app, install again,
-  sign in from Settings; the nights come back (a tracked one with counts
-  and its kept clips, no lane), the alarm setting with them; a night
-  edited on the device goes back up. Then delete the account and see
-  `users/{uid}` and its clips gone, Account deleted shown (also after a
-  relaunch), and Start again at Welcome with no night. The Account card
-  says "Backed up · just now" after a change, with the sign-in's icon.
-  The screens against the studio: the Keep your nights sheet (Cancel on
-  Apple's sheet changes nothing), Create account with email (field
-  errors, Check your email with its Resend countdown, Use another
-  email's sheet), Sign in from Welcome's "I already have an account"
-  and from Settings (Sign in with Apple, Continue with Google, "or with
-  email" and the form; Google signing in to an account that exists asks
-  "Use your existing account?"), Help and feedback (empty message error, sent snackbar
-  on Settings), and Delete account (confirm dialog, offline snackbar). Export my nights opens the share sheet with the zip; Delete all
-  nights asks once and empties the Journal.
+- Feature 16 (Feature notes › Account and backup) is checked on the
+  simulator against `goodnight-dev` (2026-12-08): the v10 to v11
+  migration, a guest's sync and tombstones, the Sign in page with its
+  errors and the Create one switch, Google's cancel, Export my nights,
+  Delete all nights, a guest's deletion to Account deleted (also after a
+  relaunch) and Welcome, an email account created and verified with the
+  card's backup line, a reinstall restoring its nights with their civil
+  dawn and dusk, its deletion removing the auth user and `users/{uid}`,
+  and Help and feedback with the keyboard up. Left for the owner's
+  iPhone: linking and signing in with Apple and Google with real IDs
+  (an ID with an account asking "Use your existing account?"), and
+  deleting an Apple account (Open › Waits on the owner).
 - Settings' Sleep section (D10 A, feature 14's slice 13) is checked on
   the simulator (2026-12-07): the defaults, the wheels' ends, and the Bed
   row and Tonight following a new goal or wake at once. Left for the
