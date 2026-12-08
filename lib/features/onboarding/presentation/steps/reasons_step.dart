@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/design/design.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../profile/domain/profile.dart';
-import '../../domain/onboarding_moments.dart';
 import '../onboarding_cubit.dart';
 import 'question_step.dart';
 
@@ -59,12 +58,7 @@ class _ReasonsStepState extends State<ReasonsStep> {
         GnChoiceList<SleepReason>.multi(
           options: _options,
           values: _picked,
-          onChanged: (picked) {
-            context.read<OnboardingMoments>().play(
-              OnboardingMoment.selectionTick,
-            );
-            setState(() => _picked = picked);
-          },
+          onChanged: (picked) => setState(() => _picked = picked),
         ),
       ],
     );
