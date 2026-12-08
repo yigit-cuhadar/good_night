@@ -402,9 +402,12 @@ writing to the health store, older OS versions.
   (2026-12-07, a clean install against `goodnight-dev`). Left: the Watch
   step's Android wording ("A watch or band", Health Connect) on the
   emulator, and the profile written after Watch seen in the dev
-  project's `users/{uid}`. Not built: a retry of a profile write
-  that failed (logged; the answers stay on the device), and the privacy
-  policy link (inert until its address, Waits on the owner).
+  project's `users/{uid}`. Not built: the privacy policy link (inert
+  until its address, Waits on the owner). The profile write's retry
+  (Feature notes › Onboarding) is unit-tested; left on the simulator:
+  after Watch, the profile in dev's `users/{uid}` and no
+  `profilePending` row left in the app's database (a failed write
+  cannot be forced there, so the retry itself stays unit-tested).
 - Feature 14's slice 6, the Health step and Your sleep so far from
   Health (the averages card, its wheel sheets, the last 14 nights, the
   no-history banner over the wheels), is checked on the simulator
@@ -2048,6 +2051,14 @@ manifest.
   once the watch is known (the Watch step, or Your sleep so far when
   Health found a watch), without holding the flow, as offline the write
   waits for the network; the consent write does hold it.
+- A profile write is marked due on the device (`settings`, key
+  `profilePending`, the uid) before it starts and unmarked once it
+  succeeds, so one that fails or never ends (the app killed offline) is
+  retried at launch once someone is signed in and at every return to the
+  foreground, from the answers on the device, until it succeeds. A mark
+  for another uid (a sign-in to another account) or answers that make no
+  profile drop it. The mark is the device's: not backed up, cleared with
+  the phone when the account is deleted.
 - Chips and choices tick through `OnboardingMoments`; the wheels tick
   through `GnWheelColumn`'s own `SelectionTick` on the app's haptics,
   so the Haptics switch covers both.

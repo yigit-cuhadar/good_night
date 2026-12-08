@@ -18,3 +18,15 @@ abstract interface class ProfileRepository {
   /// Replaces the stored profile whole.
   Future<Result<void>> saveProfile(String uid, Profile profile);
 }
+
+/// The user whose profile write is still due, kept on the device so that a
+/// write that failed is tried again; the answers on the device are what
+/// is written.
+abstract interface class PendingProfileRepository {
+  /// Null when no write is due.
+  Future<Result<String?>> get();
+
+  Future<Result<void>> mark(String uid);
+
+  Future<Result<void>> clear();
+}
