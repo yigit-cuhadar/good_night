@@ -24,6 +24,7 @@ class AlarmModule implements FeatureModule {
     title: 'Good morning',
     snooze: 'Snooze',
     stop: 'Stop',
+    channel: 'Alarm',
   );
 
   /// Rising over a minute, a dawn rather than a bell.

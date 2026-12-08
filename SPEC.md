@@ -119,13 +119,16 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      green there with no gold set (2026-12-08). Left: the gold set from
      the owner's nights, a run with it and shipping (Open › An agent can
      do now).
-  14. Feature 18: the app is on forge v0.103.0, whose
-     `forge_night_capture` records nights on Android, and starts,
-     recovers and settles nights there as on iOS (Feature notes › Night
-     capture). Left: the emulator check, then the eight-hour night on the
-     test phone (Open › An agent can do now, › Waits on the owner).
-- **Branches**: no feature PR is open. main is pinned at forge v0.104.0
-  (`df12e26`, a reinstall can start fresh);
+  14. Feature 18: `forge_night_capture` records nights on Android, and
+     the app starts, recovers and settles nights there as on iOS
+     (Feature notes › Night capture); the emulator check passed, with
+     sounds after a call fixed in forge v0.104.1. Left: the eight-hour
+     night on the test phone (Open › Waits on the owner).
+  15. Feature 19: `forge_alarm` rings on Android 14 and later (forge
+     v0.105.0, an alarm clock of the system and a foreground service).
+     Left: its emulator check (Open › An agent can do now).
+- **Branches**: no feature PR is open. main is pinned at forge v0.105.0
+  (`4680c63`, `forge_alarm` on Android);
   `functions/` uses `forge_functions` v0.101.0 (`otherFiles`); the
   Training workflow installs `forge_sound_training` at the same commit
   (its `FORGE_REF`).
@@ -382,16 +385,33 @@ writing to the health store, older OS versions.
   wave opening (O19 B), the listening step on the earlier ring with the
   level alone (L5 A) and the plan step's answer-to-result rows (P2 A)
   wait to be drawn in the studio and built.
-- Feature 18's emulator check (forge v0.103.0, Feature notes › Night
-  capture), against `goodnight-dev`: Start sleep from the visible app
-  shows the "Tracking your night" notification and a log whose start
-  line has `"platform":"android"`; a start from the background is
-  refused with Night setup's failure line; a few minutes with the screen
-  locked give about two epochs a minute and sounds on loud bursts; Hold
-  to end writes the stop line, one unclassified noise event per sound
-  with its clip, and the end line; the report reads that log; a night
-  killed mid-way is recovered and reported interrupted at the next
-  launch; a call during the night leaves a gap.
+- Feature 18's emulator check (Feature notes › Night capture), against
+  `goodnight-dev`, done on 2026-12-08 except two points: Start sleep
+  from the visible app shows the "Tracking your night" notification in
+  the Night channel and a log whose start line has
+  `"platform":"android"`; with the screen locked the log gets two epochs
+  a minute; Hold to end writes the stop and end lines and the report
+  reads the log; a night killed mid-way is recovered at the next launch
+  and reported Partial, stopped at its last epoch, with its sounds; a
+  call leaves a gap line and capture resumes after it. After that call
+  the sounds were timed inside the gap: forge's Android capture now
+  puts its audio clock back on the wall clock when hearing resumes
+  (forge v0.104.1, pinned): on the emulator the sounds after a call
+  start where hearing resumed. Left: a start from the background
+  refused (no path to it from the UI). The emulator hears the Mac's
+  microphone only after `adb emu avd hostmicon`, and after a call it
+  hears a full-scale tone.
+- Feature 19's emulator check (forge v0.105.0, Feature notes › Alarm):
+  Night setup's Start with the alarm on asks for notifications once and
+  starts; at the set time, with the screen locked, the alarm rings
+  over the lock screen with the screen on, its tone rising on the alarm
+  stream; Snooze rings again after the snooze, until the snooze
+  deadline; Stop stops it and opens the app; with the app swiped away
+  it still rings; after a force stop it does not, and the next launch
+  finds it stopped; in Doze (`adb shell dumpsys deviceidle force-idle`)
+  it rings on time; with a night being captured the capture goes on;
+  while the phone is in use it shows as a heads-up; `adb shell dumpsys
+  alarm` lists the alarm clock.
 - Feature 8's in-app alarm (Feature notes › Alarm): `forge_alarm` rings
   its own rising tone through the capture's audio session with a
   time-sensitive notification (Snooze, Stop) in place of AlarmKit; the
@@ -428,10 +448,12 @@ writing to the health store, older OS versions.
   Settings, so the return is a relaunch and the foreground check runs
   only on Android. With Phone only and the microphone refused, the
   Journal note with no source line. The same install wrote the profile
-  to `users/{uid}` with no `profilePending` row left. Left: on the
-  Android emulator, "Your watch · via Health Connect", the first tap
-  asking again and the foreground check; on the owner's iPhone, which
-  Settings page the link opens.
+  to `users/{uid}` with no `profilePending` row left. On the Android
+  emulator (2026-12-08) Tonight shows "Your watch · via Health Connect";
+  the link asks for the microphone twice, then opens the app's App info;
+  allowing it there brings Start sleep back on return, in the same
+  process. Left: on the owner's iPhone, which Settings page the link
+  opens.
 - A reinstall starts fresh (RI A, `design/decisions.md`): built
   (forge v0.104.0, `AuthModule(signOutAfterReinstall: true)`); the first
   launch after an install signs out a session left in the iOS Keychain
@@ -1282,6 +1304,9 @@ become test fixtures.
 ### Alarm
 
 `forge_alarm` holds one alarm: a time, or a time with a wake window.
+On Android (14 and later) each ring is a system alarm clock rung from a
+foreground service, so it rings with the app swiped away but not after a
+force stop or a reboot; its notification channel is named Alarm.
 
 - The app rings the alarm itself, never the system's alarm (the owner's
   call, 2026-12-05): it is awake all night for the capture, so at the
