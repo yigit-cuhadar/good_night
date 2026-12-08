@@ -622,10 +622,12 @@ writing to the health store, older OS versions.
   `com.apple.metadata:com_apple_backup_excludeItem` on
   `Library/Application Support/good_night.sqlite`.
 - Android's backup exclusion (`data_extraction_rules.xml`, Decisions,
-  the cloud entry) is merged. Left: on the emulator, an `adb shell bmgr`
-  backup run (or the merged manifest and the rules it names) shows
-  `files/good_night.sqlite*` and `files/nights` left out and the rest
-  kept.
+  the cloud entry) is checked on the emulator (2026-12-08): the merged
+  manifest names the rules, and a `bmgr backupnow` run on the local
+  transport measured every file under `files/` but `good_night.sqlite`
+  (`nights/` and `training/` were not there yet). The debug build's run
+  ended "Size quota exceeded", from its `app_flutter` snapshots; a
+  release build's size is left for the Android test phone.
 - Feature 16 (Feature notes › Account and backup) is checked on the
   simulator against `goodnight-dev` (2026-12-08): the v10 to v11
   migration, a guest's sync and tombstones, the Sign in page with its
