@@ -117,12 +117,11 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      Left: the keyless access the owner approved
      (`tools/training_access.sh dev`), the gold set from the owner's
      nights, the first run and shipping (Open › An agent can do now).
-- **Branches**: only `feat/soundscapes` (feature 13) is open, its PR
-  set to merge itself. main is pinned at forge v0.100.0 (`1c13b00`);
+- **Branches**: no feature PR is open. main is pinned at forge v0.101.0
+  (`b38fe5d`, with `forge_soundscape`'s Android playback service);
   `functions/` uses `forge_functions` v0.101.0 (`otherFiles`); the
-  Training workflow installs `forge_sound_training` at forge v0.102.0
-  (`9727909`, its `FORGE_REF`). `feat/soundscapes` pins v0.101.0
-  (`b38fe5d`), with `forge_soundscape`'s Android playback service.
+  Training workflow installs `forge_sound_training` at forge v0.102.1
+  (`f41b453`, its `FORGE_REF`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
@@ -540,11 +539,14 @@ writing to the health store, older OS versions.
   set and have the owner label them on the page; dispatch the Training
   workflow on dev; show the owner its report; after their yes, ship with
   `tools/ship_sound_model.sh dev <run id>` and check the next night
-  records the new id. Never checked against the real bucket: the
+  records the new id. `tools/training_access.sh` was tightened after
+  review (only the Training workflow on main, by repo id): run it again
+  on dev if it ran before that. Never checked against the real bucket: the
   workflow, the access script and the ship script ran nowhere yet; the
   package's run is tested on synthetic nights and its export through
-  SoundAnalysis on this Mac. Prod: `tools/training_access.sh prod` and
-  shipping at release.
+  SoundAnalysis on this Mac. Prod at release:
+  `tools/training_access.sh prod`, then `tools/ship_sound_model.sh prod
+  <dev run id>` with the model live on dev.
 - At release, for feature 21: create `goodnight-prod-training` in
   europe-west1 as the dev one was (Operations), link it to Firebase,
   deploy `firebase deploy --only storage,functions --project
@@ -620,10 +622,12 @@ writing to the health store, older OS versions.
   `com.apple.metadata:com_apple_backup_excludeItem` on
   `Library/Application Support/good_night.sqlite`.
 - Android's backup exclusion (`data_extraction_rules.xml`, Decisions,
-  the cloud entry) is merged. Left: on the emulator, an `adb shell bmgr`
-  backup run (or the merged manifest and the rules it names) shows
-  `files/good_night.sqlite*` and `files/nights` left out and the rest
-  kept.
+  the cloud entry) is checked on the emulator (2026-12-08): the merged
+  manifest names the rules, and a `bmgr backupnow` run on the local
+  transport measured every file under `files/` but `good_night.sqlite`
+  (`nights/` and `training/` were not there yet). The debug build's run
+  ended "Size quota exceeded", from its `app_flutter` snapshots; a
+  release build's size is left for the Android test phone.
 - Feature 16 (Feature notes › Account and backup) is checked on the
   simulator against `goodnight-dev` (2026-12-08): the v10 to v11
   migration, a guest's sync and tombstones, the Sign in page with its
@@ -794,8 +798,11 @@ Reference: read only what the work at hand needs.
 - Training job access, made per project by `tools/training_access.sh`:
   service account `training-reader@<project>.iam.gserviceaccount.com`
   with Storage Object Viewer on the training bucket only; Workload
-  Identity pool `github`, provider `good-night` (this repo's `main`
-  only); repo variables `TRAINING_WIF_PROVIDER_<DEV|PROD>` and
+  Identity pool `github`, provider `good-night`, whose condition admits
+  only this repo by its numeric id (`assertion.repository_id`) running
+  `.github/workflows/training.yml` on `refs/heads/main`
+  (`assertion.job_workflow_ref`), and the account trusts
+  `attribute.repository_id`; repo variables `TRAINING_WIF_PROVIDER_<DEV|PROD>` and
   `TRAINING_SERVICE_ACCOUNT_<DEV|PROD>`. Not made yet on either project.
 
 ## Data model
@@ -1518,14 +1525,23 @@ Training runs (the forge's `forge_sound_training`; the app holds
   added and labelled on the page, with the owner's token:
   `GOOGLE_ACCESS_TOKEN="$(../../tools/google_token.sh)" python -m
   forge_sound_training label --config training/config.json --store
-  gs://goodnight-dev-training --add training/<uid>/<day>`, then
-  http://127.0.0.1:8765/ (keys 1-4 answer, space plays). Deleting the
+  gs://goodnight-dev-training --add training/<uid>/<day>`, then the URL
+  it prints (keys 1-4 answer, space plays). The page answers only on
+  127.0.0.1 or localhost by that port, and every call carries the URL's
+  per-session token, so another site open in the browser can neither
+  play a clip nor write a label. Deleting the
   owner's account would take its nights out of the gold set's audio.
 - The Training workflow runs every Monday at 03:00 UTC on dev and by
   hand (dev or prod), on macOS: the comparison runs both models through
   SoundAnalysis as the phone does (Apple's built-in one, or the live
-  release). It signs in keyless (Workload Identity Federation, only this
-  repo's main) as `training-reader`, which may only view the training
+  release), on the same clips: those both classified (the report counts
+  the dropped). A night, label or clip that cannot be read is left out
+  and counted, never stopping the run. Nothing it runs is fetched
+  unpinned (actions by commit, the forge by commit, Python packages by
+  the forge's hashed `requirements.lock`), and all of it is installed
+  before it signs in. It signs in keyless (Workload Identity Federation,
+  only this workflow on this repo's main, Operations) as
+  `training-reader`, which may only view the training
   bucket's objects; it copies the store into the runner's temp folder
   and writes nothing back. The repo is public: its log and artifact
   (`sound-model-<project>`, 30 days) hold the two model files and the
@@ -1533,11 +1549,22 @@ Training runs (the forge's `forge_sound_training`; the app holds
   night or audio. Errors print only a safe message or their type.
 - A candidate beats the live model when its macro F1 on the gold set is
   higher. Nothing ships by itself (TR4 A): after the owner approves the
-  report, `tools/ship_sound_model.sh <dev|prod> <run id>` uploads the
+  report, `tools/ship_sound_model.sh dev <run id>` uploads the
   `.mlmodel` to `models/`, sets `sound_model` for iOS (Remote Config's
-  `ios` condition) and records it in the training bucket's `live/` as
-  the next run's live model. Rolled back from the console, `live/` still
-  names the shipped one.
+  `ios` condition) and then records it in the training bucket's `live/`
+  as the next run's live model. It takes only a successful scheduled or
+  dispatched Training run of this repo's main, and refuses a candidate
+  that did not beat, or was compared with another model than dev's live
+  one. Rolled back from the console, `live/` still names the shipped
+  one.
+- Prod ships what the owner approved on dev (the Architect's call): the
+  owner's labelled nights, the gold set, are on dev, and prod has none
+  before release. `tools/ship_sound_model.sh prod <dev run id>` takes
+  that dev run's artifact, with the same checks, and requires its
+  candidate to be dev's live model; it uploads the same file to prod's
+  `models/` and its training bucket's `live/` and sets prod's Remote
+  Config. A prod Training run's comparison is not needed to ship until
+  prod has a gold set.
 
 ### Sun times
 

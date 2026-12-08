@@ -24,5 +24,5 @@ forge; follow the forge's `AGENTS.md`.
   by hand (`gh workflow run training.yml -f project=dev`); its config is
   `training/config.json`. Access once per project:
   `tools/training_access.sh dev|prod`. Ship an approved run:
-  `tools/ship_sound_model.sh dev|prod <run id>`. Gold-set page: SPEC ›
+  `tools/ship_sound_model.sh dev|prod <dev run id>`. Gold-set page: SPEC ›
   Feature notes › Training store.
