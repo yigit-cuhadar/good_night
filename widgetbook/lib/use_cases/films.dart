@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:good_night/core/design/design.dart';
 import 'package:good_night/core/scene/film.dart';
-import 'package:good_night/core/scene/firefly_wordmark.dart';
 import 'package:good_night/core/scene/mattress_cut.dart';
 import 'package:good_night/core/scene/night_tour_film.dart';
 import 'package:good_night/core/scene/opening_film.dart';
+import 'package:good_night/core/scene/opening_wave.dart';
 import 'package:good_night/core/scene/scene_moon.dart';
 import 'package:good_night/core/scene/tour_vignette.dart';
 import 'package:good_night/core/widgets/widgets.dart';
@@ -81,51 +81,64 @@ class _AgainState extends State<_Again> {
   );
 }
 
+/// Welcome's subtitle, as the step shows it.
+Widget _subtitle(BuildContext context) => Column(
+  spacing: 6,
+  children: [
+    Text(
+      'Sleep, gently measured',
+      textAlign: TextAlign.center,
+      style: GnType.title.copyWith(
+        fontSize: 22,
+        height: 28 / 22,
+        color: context.gn.ink,
+      ),
+    ),
+    Text(
+      'Puff will learn your nights with you. A few questions, and you '
+      'start tonight.',
+      textAlign: TextAlign.center,
+      style: GnType.body.copyWith(color: context.gn.inkMuted),
+    ),
+  ],
+);
+
+/// Welcome's buttons, as the step shows them.
+Widget _actions() => Column(
+  mainAxisSize: MainAxisSize.min,
+  spacing: 6,
+  children: [
+    GnButton(label: 'Get started', fullWidth: true, onPressed: () {}),
+    GnButton(
+      label: 'I already have an account',
+      kind: GnButtonKind.text,
+      fullWidth: true,
+      onPressed: () {},
+    ),
+  ],
+);
+
 @widgetbook.UseCase(name: 'Plays', type: OpeningFilm)
 Widget openingFilm(BuildContext context) => _Again(
   (onDone, _) => OpeningFilm(
-    subtitle: Column(
-      spacing: 6,
-      children: [
-        Text(
-          'Sleep, gently measured',
-          textAlign: TextAlign.center,
-          style: GnType.dataLg.copyWith(color: context.gn.ink),
-        ),
-        Text(
-          'Puff will learn your nights with you. A few questions, and you '
-          'start tonight.',
-          textAlign: TextAlign.center,
-          style: GnType.body.copyWith(color: context.gn.inkMuted),
-        ),
-      ],
-    ),
-    actions: Column(
-      spacing: 6,
-      children: [
-        GnButton(label: 'Get started', onPressed: () {}),
-        GnButton(
-          label: 'I already have an account',
-          kind: GnButtonKind.text,
-          onPressed: () {},
-        ),
-      ],
-    ),
+    subtitle: _subtitle(context),
+    actions: _actions(),
     onDone: onDone,
   ),
 );
 
-@widgetbook.UseCase(name: 'At a moment', type: FireflyWordmark)
-Widget fireflyWordmark(BuildContext context) {
+@widgetbook.UseCase(name: 'At a moment', type: OpeningWave)
+Widget openingWave(BuildContext context) {
   final t = context.knobs.double.slider(
     label: 'Seconds',
-    initialValue: 3.6,
+    initialValue: 1.6,
     max: OpeningFilm.length.inMilliseconds / 1000,
   );
   return _phone(
-    DecoratedBox(
-      decoration: const BoxDecoration(gradient: openingDusk),
-      child: FireflyWordmark(seconds: AlwaysStoppedAnimation(t)),
+    OpeningFrame(
+      seconds: AlwaysStoppedAnimation(t),
+      subtitle: _subtitle(context),
+      actions: _actions(),
     ),
   );
 }

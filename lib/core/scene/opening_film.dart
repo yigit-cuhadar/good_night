@@ -1,14 +1,15 @@
-import 'dart:math' as math;
+import 'dart:ui' show ImageFilter, lerpDouble;
 
+import 'package:forge_sun/sun.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
 import '../mascot/puff.dart';
-import '../mascot/puff_motion.dart' show PuffKeys;
 import '../widgets/bottom_actions.dart';
 import 'film.dart';
-import 'firefly_wordmark.dart';
+import 'opening_wave.dart';
 import 'panorama.dart';
+import 'scene_moon.dart';
 import 'star_field.dart';
 
 /// The dusk sky over the opening's garden, darkest at the top.
@@ -19,75 +20,57 @@ const openingDusk = LinearGradient(
   stops: [0, .3, .46],
 );
 
-const _puffX = PuffKeys([
-  (2.2, -330),
-  (2.8, -230),
-  (3.4, -140),
-  (4, -50),
-  (4.5, 10),
-  (5, 0),
-]);
-const _puffY = PuffKeys([
-  (2.2, -70),
-  (2.8, -30),
-  (3.4, -62),
-  (4, -14),
-  (4.5, 8),
-  (5, 0),
-]);
-const _puffTurn = PuffKeys([
-  (2.2, -14),
-  (2.8, -8),
-  (3.4, 5),
-  (4, -4),
-  (4.5, 3),
-  (5, 0),
-]);
+/// The dark the opening starts on.
+const openingDark = Color(0xFF05040C);
 
-/// Puff [t] seconds into the opening: it appears at 2.1 s 330 px left of
-/// its place and 70 up, tilted -14°, rides the breeze home by 5.0 s, idle
-/// until 4.65 s and happy after.
-({Offset offset, double turn, double opacity, PuffState state}) openingPuffAt(
-  double t,
-) => (
-  offset: Offset(_puffX.at(t), _puffY.at(t)),
-  turn: _puffTurn.at(t),
-  opacity: filmSpan(t, 2.1, 2.2),
-  state: t < 4.65 ? PuffState.idle : PuffState.happy,
-);
+const _wordmarkGlow = Color(0xFFFFD48A);
 
-/// Breeze stroke [i] (of three, 0.3 s apart) [t] seconds into the opening:
-/// how far right of the left edge it is and how strong. It fades in to 50%
-/// from 1.9 s to 2.2 s, crosses to x 300 by 3.8 s and is gone by 4.2 s.
-({double x, double opacity}) breezeAt(int i, double t) {
-  final s = t - .3 * i;
+/// How much of the opening's dark is left [t] seconds in: all of it until
+/// 1.2 s, none from 2.8 s.
+double openingDarkAt(double t) =>
+    1 - filmSpan(t, 1.2, 2.8, Curves.fastOutSlowIn);
+
+/// Puff [t] seconds into the opening: it appears in its place at 3.0 s,
+/// fading in and rising 6 px from 90% of its size in 0.7 s.
+({double opacity, double rise, double scale}) openingPuffAt(double t) {
+  final f = filmSpan(t, 3, 3.7, Curves.easeOutExpo);
+  return (opacity: f, rise: 6 * (1 - f), scale: lerpDouble(.9, 1, f)!);
+}
+
+/// The wordmark [t] seconds into the opening: hidden, blurred 10 px and
+/// spaced 0.2 em until 3.2 s, formed by 4.4 s.
+({double opacity, double blur, double spacing}) wordmarkAt(double t) {
+  final formed = filmSpan(t, 3.2, 4.4);
   return (
-    x: const PuffKeys([
-      (1.9, -180),
-      (2.2, -60),
-      (3.8, 300),
-      (4.2, 420),
-    ], curve: Curves.linear).at(s),
-    opacity: const PuffKeys([
-      (1.9, 0),
-      (2.2, .5),
-      (3.8, .4),
-      (4.2, 0),
-    ], curve: Curves.linear).at(s),
+    opacity: formed,
+    blur: 10 * (1 - formed),
+    spacing: lerpDouble(.2, -.01, formed)!,
   );
 }
 
 /// How far the subtitle and the buttons have come in [t] seconds into the
 /// opening (0 hidden, 1 in place).
 ({double subtitle, double actions}) openingTextAt(double t) =>
-    (subtitle: filmSpan(t, 4.8, 5.5), actions: filmSpan(t, 5.6, 6.3));
+    (subtitle: filmSpan(t, 3.7, 4.4), actions: filmSpan(t, 4.2, 4.9));
 
-/// Onboarding's opening (GoodNight Studio › FireflyWordmark, O13 A): on
-/// the dusk garden the fireflies become GoodNight, a breeze carries Puff
-/// in, then [subtitle] and [actions] follow, 6.3 s in all. A tap does
-/// nothing to it; [onDone] follows its end, and [actions] work from then.
-/// Fills its box; [actions] sit above the bottom inset, where every
-/// onboarding step's buttons are pinned ([BottomActions]).
+/// [seconds] mapped through [from]..[to] onto 0..1 by [filmSpan].
+class _Span extends Animatable<double> {
+  const _Span(this.from, this.to);
+
+  final double from;
+  final double to;
+
+  @override
+  double transform(double t) => filmSpan(t, from, to);
+}
+
+/// Onboarding's opening (GoodNight Studio › OpeningWave, O19 B): in the
+/// dark a line comes alive as a sound wave, calms and settles on the
+/// garden's back hill as the night opens around it, its sparks becoming
+/// stars; then Puff, the wordmark, [subtitle] and [actions], 4.9 s in all.
+/// A tap does nothing to it; [onDone] follows its end, and [actions] work
+/// from then. Fills its box; [actions] sit above the bottom inset, where
+/// every onboarding step's buttons are pinned ([BottomActions]).
 class OpeningFilm extends StatelessWidget {
   const OpeningFilm({
     super.key,
@@ -100,158 +83,229 @@ class OpeningFilm extends StatelessWidget {
   final Widget actions;
   final VoidCallback onDone;
 
-  static const length = Duration(milliseconds: 6300);
+  static const length = Duration(milliseconds: 4900);
 
   @override
   Widget build(BuildContext context) => FilmPlayer(
     length: length,
     onDone: onDone,
-    builder: (context, seconds) => LayoutBuilder(
-      builder: (context, box) {
-        final sx = box.maxWidth / filmFrame.width;
-        final sy = box.maxHeight / filmFrame.height;
-        Widget rising(
-          double Function(double t) shown,
-          double rise,
-          Widget child,
-        ) => AnimatedBuilder(
-          animation: seconds,
-          child: child,
-          builder: (context, child) {
-            final f = shown(seconds.value);
-            return Opacity(
-              opacity: f,
-              child: Transform.translate(
-                offset: Offset(0, rise * (1 - f)),
-                child: child,
-              ),
-            );
-          },
-        );
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            const DecoratedBox(
-              decoration: BoxDecoration(gradient: openingDusk),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              height: 400 * sy,
-              child: const StarField(sky: false),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              top: 384 * sy,
-              bottom: 0,
-              child: Panorama(position: panoramaPosition(1)),
-            ),
-            // The dusk sky running down into the panorama's.
-            Positioned(
-              left: 0,
-              right: 0,
-              top: 383 * sy,
-              height: 110,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      openingDusk.colors.last,
-                      openingDusk.colors.last.withValues(alpha: 0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            RepaintBoundary(
-              child: CustomPaint(
-                painter: _BreezePainter(
-                  seconds,
-                  Offset(sx, sy),
-                  context.gn.ink,
-                ),
-              ),
-            ),
-            Positioned(
-              left: 130 * sx,
-              top: 372 * sy,
-              child: AnimatedBuilder(
-                animation: seconds,
-                builder: (context, _) {
-                  final p = openingPuffAt(seconds.value);
-                  if (p.opacity == 0) return const SizedBox.shrink();
-                  return Transform.translate(
-                    offset: p.offset,
-                    child: Transform.rotate(
-                      angle: p.turn * math.pi / 180,
-                      child: Opacity(
-                        opacity: p.opacity,
-                        child: Puff(state: p.state, size: 130),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            FireflyWordmark(seconds: seconds),
-            Positioned(
-              left: 30,
-              right: 30,
-              top: 244 * sy,
-              child: rising((t) => openingTextAt(t).subtitle, 10, subtitle),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: rising(
-                (t) => openingTextAt(t).actions,
-                40,
-                BottomActions(children: [actions]),
-              ),
-            ),
-          ],
-        );
-      },
-    ),
+    builder: (context, seconds) =>
+        OpeningFrame(seconds: seconds, subtitle: subtitle, actions: actions),
   );
 }
 
-/// The three breeze strokes that carry Puff in.
-class _BreezePainter extends CustomPainter {
-  _BreezePainter(this.seconds, this.scale, this.ink) : super(repaint: seconds);
+/// The opening [seconds] in, on its box, with [subtitle] and [actions]
+/// ([OpeningFilm]).
+class OpeningFrame extends StatelessWidget {
+  const OpeningFrame({
+    super.key,
+    required this.seconds,
+    required this.subtitle,
+    required this.actions,
+  });
 
   final Animation<double> seconds;
-  final Offset scale;
-  final Color ink;
-
-  static final _stroke = Path()
-    ..moveTo(2, 14)
-    ..cubicTo(30, 2, 60, 22, 90, 12)
-    ..cubicTo(120, 2, 126, 6, 138, 10);
+  final Widget subtitle;
+  final Widget actions;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final t = seconds.value;
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-    for (final (i, top) in const [390.0, 430.0, 470.0].indexed) {
-      final b = breezeAt(i, t);
-      if (b.opacity <= 0) continue;
-      canvas.drawPath(
-        _stroke.shift(Offset(b.x * scale.dx, top * scale.dy)),
-        paint..color = ink.withValues(alpha: .6 * b.opacity),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final sx = box.maxWidth / filmFrame.width;
+      final sy = box.maxHeight / filmFrame.height;
+      final hillsTop = openingHillsTop * sy;
+      final window = panoramaWindow(
+        Size(box.maxWidth, box.maxHeight - hillsTop),
+        panoramaPosition(1),
       );
-    }
-  }
+      final moon = SceneMoon.of(MoonPhase.at(DateTime.now(), latitude: 0));
+      Widget fading(double from, double to, Widget child) =>
+          FadeTransition(opacity: seconds.drive(_Span(from, to)), child: child);
+      Widget panorama(PanoramaLayer layer) => Positioned(
+        left: 0,
+        right: 0,
+        top: hillsTop,
+        bottom: 0,
+        child: RepaintBoundary(
+          child: ClipRect(
+            child: CustomPaint(
+              painter: PanoramaPainter(
+                window: window,
+                moon: moon,
+                layer: layer,
+              ),
+            ),
+          ),
+        ),
+      );
+      Widget rising(
+        double Function(double t) shown,
+        double rise,
+        Widget child,
+      ) => AnimatedBuilder(
+        animation: seconds,
+        child: child,
+        builder: (context, child) {
+          final f = shown(seconds.value);
+          return Opacity(
+            opacity: f,
+            child: Transform.translate(
+              offset: Offset(0, rise * (1 - f)),
+              child: child,
+            ),
+          );
+        },
+      );
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          const DecoratedBox(decoration: BoxDecoration(gradient: openingDusk)),
+          fading(
+            1.4,
+            2.8,
+            Stack(
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: 400 * sy,
+                  child: const StarField(sky: false),
+                ),
+              ],
+            ),
+          ),
+          // The horizon's glow: the panorama's sky, and the dusk sky
+          // running down into it.
+          fading(
+            2.6,
+            3.8,
+            Stack(
+              children: [
+                panorama(PanoramaLayer.sky),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: hillsTop - 1,
+                  height: 110,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          openingDusk.colors.last,
+                          openingDusk.colors.last.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          fading(2.75, 3.45, Stack(children: [panorama(PanoramaLayer.hills)])),
+          AnimatedBuilder(
+            animation: seconds,
+            builder: (context, _) {
+              final dark = openingDarkAt(seconds.value);
+              if (dark == 0) return const SizedBox.shrink();
+              return ColoredBox(color: openingDark.withValues(alpha: dark));
+            },
+          ),
+          OpeningWave(seconds: seconds),
+          Positioned(
+            left: 130 * sx,
+            top: 372 * sy,
+            child: AnimatedBuilder(
+              animation: seconds,
+              child: const Puff(state: PuffState.happy, size: 130),
+              builder: (context, child) {
+                final p = openingPuffAt(seconds.value);
+                if (p.opacity == 0) return const SizedBox.shrink();
+                return Opacity(
+                  opacity: p.opacity,
+                  child: Transform.translate(
+                    offset: Offset(0, p.rise),
+                    child: Transform.scale(scale: p.scale, child: child),
+                  ),
+                );
+              },
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 160 * sy,
+            child: _Wordmark(seconds: seconds),
+          ),
+          Positioned(
+            left: 30,
+            right: 30,
+            top: 244 * sy,
+            child: rising((t) => openingTextAt(t).subtitle, 10, subtitle),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: rising(
+              (t) => openingTextAt(t).actions,
+              40,
+              BottomActions(children: [actions]),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// GoodNight, coming into focus from a blur ([wordmarkAt]).
+class _Wordmark extends StatelessWidget {
+  const _Wordmark({required this.seconds});
+
+  final Animation<double> seconds;
+
+  static const text = 'GoodNight';
 
   @override
-  bool shouldRepaint(_BreezePainter old) =>
-      old.seconds != seconds || old.scale != scale || old.ink != ink;
+  Widget build(BuildContext context) {
+    final ink = context.gn.ink;
+    return AnimatedBuilder(
+      animation: seconds,
+      builder: (context, _) {
+        final w = wordmarkAt(seconds.value);
+        if (w.opacity == 0) return const SizedBox(height: 56);
+        final mark = Text(
+          text,
+          textAlign: TextAlign.center,
+          style: GnType.hero.copyWith(
+            fontSize: 48,
+            height: 56 / 48,
+            letterSpacing: 48 * w.spacing,
+            color: ink,
+            shadows: [
+              Shadow(
+                color: _wordmarkGlow.withValues(alpha: .5),
+                blurRadius: 24,
+              ),
+            ],
+          ),
+        );
+        return Opacity(
+          opacity: w.opacity,
+          child: w.blur < .05
+              ? mark
+              : ImageFiltered(
+                  imageFilter: ImageFilter.blur(
+                    sigmaX: w.blur / 2,
+                    sigmaY: w.blur / 2,
+                  ),
+                  child: mark,
+                ),
+        );
+      },
+    );
+  }
 }

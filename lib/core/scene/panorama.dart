@@ -45,6 +45,15 @@ double panoramaPosition(int step) {
   };
 }
 
+/// The top of the panorama's back hill at [u], in its units: its ridge is
+/// a point every 15 units joined by straight lines.
+double panoramaRidge(double u) {
+  final ys = _hills.first;
+  final at = (u / 15).clamp(0, ys.length - 1).toDouble();
+  final i = math.min(at.floor(), ys.length - 2);
+  return lerpDouble(ys[i], ys[i + 1], at - i)!;
+}
+
 /// Puff's walk at [t] (0 to 1 of its 1.2 s loop): how far it lifts, in
 /// pixels, and its tilt in degrees.
 ({double lift, double tilt}) puffWalkAt(double t) {
@@ -248,13 +257,19 @@ class _WalkingState extends State<_Walking>
   );
 }
 
+/// What a [PanoramaPainter] draws: the sky with its stars, sun and moon,
+/// or the hills with their fireflies.
+enum PanoramaLayer { sky, hills }
+
 /// The panorama's [window] (in [panoramaSize] units) drawn to fill the
-/// canvas.
+/// canvas, both layers unless [layer] names one (the opening fades them in
+/// one after the other).
 class PanoramaPainter extends CustomPainter {
-  const PanoramaPainter({required this.window, required this.moon});
+  const PanoramaPainter({required this.window, required this.moon, this.layer});
 
   final Rect window;
   final SceneMoon moon;
+  final PanoramaLayer? layer;
 
   static final _all = Offset.zero & panoramaSize;
 
@@ -288,8 +303,13 @@ class PanoramaPainter extends CustomPainter {
     final scale = size.width / window.width;
     canvas
       ..scale(scale)
-      ..translate(-window.left, -window.top)
-      ..drawRect(_all, Paint()..shader = _across(_skyTop));
+      ..translate(-window.left, -window.top);
+    if (layer != PanoramaLayer.hills) _paintSky(canvas);
+    if (layer != PanoramaLayer.sky) _paintHills(canvas);
+  }
+
+  void _paintSky(Canvas canvas) {
+    canvas.drawRect(_all, Paint()..shader = _across(_skyTop));
     _fadedIn(canvas, _skyMiddle, .1, .55);
     _fadedIn(canvas, _skyLow, .5, .95);
 
@@ -304,7 +324,9 @@ class PanoramaPainter extends CustomPainter {
     paintSun(canvas, const Offset(190, 196), 26);
     paintMoon(canvas, const Offset(600, 124), 22, moon);
     paintSun(canvas, const Offset(1010, 200), 26);
+  }
 
+  void _paintHills(Canvas canvas) {
     for (final (i, ys) in _hills.indexed) {
       final hill = Path()..moveTo(0, panoramaSize.height);
       for (final (j, y) in ys.indexed) {
@@ -348,7 +370,7 @@ class PanoramaPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(PanoramaPainter old) =>
-      old.window != window || old.moon != moon;
+      old.window != window || old.moon != moon || old.layer != layer;
 }
 
 /// The studio's stars: x, y, radius, opacity.
