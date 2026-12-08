@@ -38,13 +38,15 @@ double Function(double x) openingRidge(Size box) {
 /// whose crest it leaves from, and the star it becomes.
 typedef OpeningSpark = ({double at, double near, Offset star});
 
-/// The opening's five sparks, on [filmFrame].
+/// The opening's five sparks, on [filmFrame]. Their stars are in clear
+/// sky beside the wordmark, above it and beside Puff, down to a 375 × 667
+/// screen.
 const openingSparks = <OpeningSpark>[
-  (at: .9, near: 70, star: Offset(64, 118)),
-  (at: 1.25, near: 320, star: Offset(318, 190)),
-  (at: 1.6, near: 140, star: Offset(132, 262)),
-  (at: 1.95, near: 250, star: Offset(250, 96)),
-  (at: 2.3, near: 190, star: Offset(190, 330)),
+  (at: .9, near: 70, star: Offset(40, 176)),
+  (at: 1.25, near: 320, star: Offset(352, 196)),
+  (at: 1.6, near: 140, star: Offset(78, 400)),
+  (at: 1.95, near: 250, star: Offset(250, 132)),
+  (at: 2.3, near: 190, star: Offset(318, 430)),
 ];
 
 /// How long a spark takes to reach its star.

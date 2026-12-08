@@ -64,6 +64,16 @@ class _Span extends Animatable<double> {
   double transform(double t) => filmSpan(t, from, to);
 }
 
+/// The colour over the opening's hills: the dusk ground they stand on
+/// until 2.75 s, gone by 3.45 s.
+class _HillsVeil extends Animatable<Color> {
+  const _HillsVeil();
+
+  @override
+  Color transform(double t) =>
+      openingDusk.colors.last.withValues(alpha: 1 - filmSpan(t, 2.75, 3.45));
+}
+
 /// Onboarding's opening (GoodNight Studio › OpeningWave, O19 B): in the
 /// dark a line comes alive as a sound wave, calms and settles on the
 /// garden's back hill as the night opens around it, its sparks becoming
@@ -121,23 +131,25 @@ class OpeningFrame extends StatelessWidget {
       final moon = SceneMoon.of(MoonPhase.at(DateTime.now(), latitude: 0));
       Widget fading(double from, double to, Widget child) =>
           FadeTransition(opacity: seconds.drive(_Span(from, to)), child: child);
-      Widget panorama(PanoramaLayer layer) => Positioned(
-        left: 0,
-        right: 0,
-        top: hillsTop,
-        bottom: 0,
-        child: RepaintBoundary(
-          child: ClipRect(
-            child: CustomPaint(
-              painter: PanoramaPainter(
-                window: window,
-                moon: moon,
-                layer: layer,
+      Widget panorama(PanoramaLayer layer, [Animation<Color>? veil]) =>
+          Positioned(
+            left: 0,
+            right: 0,
+            top: hillsTop,
+            bottom: 0,
+            child: RepaintBoundary(
+              child: ClipRect(
+                child: CustomPaint(
+                  painter: PanoramaPainter(
+                    window: window,
+                    moon: moon,
+                    layer: layer,
+                    hillsVeil: veil,
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-      );
+          );
       Widget rising(
         double Function(double t) shown,
         double rise,
@@ -204,7 +216,9 @@ class OpeningFrame extends StatelessWidget {
               ],
             ),
           ),
-          fading(2.75, 3.45, Stack(children: [panorama(PanoramaLayer.hills)])),
+          // The hills stay opaque, so nothing behind them shows through:
+          // they come out of the dusk ground's colour instead.
+          panorama(PanoramaLayer.hills, seconds.drive(const _HillsVeil())),
           AnimatedBuilder(
             animation: seconds,
             builder: (context, _) {

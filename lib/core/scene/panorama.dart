@@ -263,13 +263,20 @@ enum PanoramaLayer { sky, hills }
 
 /// The panorama's [window] (in [panoramaSize] units) drawn to fill the
 /// canvas, both layers unless [layer] names one (the opening fades them in
-/// one after the other).
+/// one after the other). [hillsVeil] covers each hill with a colour, so
+/// the hills stay opaque while they come out of the dark.
 class PanoramaPainter extends CustomPainter {
-  const PanoramaPainter({required this.window, required this.moon, this.layer});
+  const PanoramaPainter({
+    required this.window,
+    required this.moon,
+    this.layer,
+    this.hillsVeil,
+  }) : super(repaint: hillsVeil);
 
   final Rect window;
   final SceneMoon moon;
   final PanoramaLayer? layer;
+  final Animation<Color>? hillsVeil;
 
   static final _all = Offset.zero & panoramaSize;
 
@@ -327,6 +334,8 @@ class PanoramaPainter extends CustomPainter {
   }
 
   void _paintHills(Canvas canvas) {
+    final veil = hillsVeil?.value ?? const Color(0x00000000);
+    final veilPaint = Paint()..color = veil;
     for (final (i, ys) in _hills.indexed) {
       final hill = Path()..moveTo(0, panoramaSize.height);
       for (final (j, y) in ys.indexed) {
@@ -336,11 +345,15 @@ class PanoramaPainter extends CustomPainter {
         ..lineTo(panoramaSize.width, panoramaSize.height)
         ..close();
       canvas.drawPath(hill, Paint()..shader = _across(_hillColours[i]));
+      if (veil.a > 0) canvas.drawPath(hill, veilPaint);
     }
 
+    final lit = 1 - veil.a;
+    if (lit == 0) return;
     final glow = Paint()
-      ..color = const Color(0xFFF4B56A).withValues(alpha: .16);
-    final core = Paint()..color = const Color(0xFFFFD48A);
+      ..color = const Color(0xFFF4B56A).withValues(alpha: .16 * lit);
+    final core = Paint()
+      ..color = const Color(0xFFFFD48A).withValues(alpha: lit);
     for (final (x, y) in _fireflies) {
       canvas
         ..drawCircle(Offset(x, y), 6, glow)
@@ -370,7 +383,10 @@ class PanoramaPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(PanoramaPainter old) =>
-      old.window != window || old.moon != moon || old.layer != layer;
+      old.window != window ||
+      old.moon != moon ||
+      old.layer != layer ||
+      old.hillsVeil != hillsVeil;
 }
 
 /// The studio's stars: x, y, radius, opacity.
