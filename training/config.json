@@ -1,0 +1,15 @@
+{
+  "labels": ["snoring", "cough", "speech", "noise"],
+  "other": "noise",
+  "threshold": 0.6,
+  "aliases": {"whispering": "speech"},
+  "builtin": "apple-sound-v1",
+  "modelPrefix": "gn-sound",
+  "layout": {
+    "nights": "training/",
+    "segments": "segments.zip",
+    "manifest": "night.json.gz",
+    "gold": "gold/labels.json",
+    "live": "live/release.json"
+  }
+}
