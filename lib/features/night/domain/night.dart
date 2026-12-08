@@ -323,7 +323,7 @@ class Night extends Equatable {
 
   /// The most [soundsPlayed] spans a night keeps; `firestore.rules` checks
   /// as many.
-  static const maxSoundsPlayed = 12;
+  static const maxSoundsPlayed = 8;
 
   Night withReportSeen() =>
       _copy(mood: mood, note: note, reportSeen: true, updatedAt: updatedAt);

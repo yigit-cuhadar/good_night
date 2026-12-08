@@ -1771,8 +1771,8 @@ manifest.
   in order: Save mix stores the mix, a timer pick stores itself. It is
   backed up with the other synced settings (MX B, owner, 2026-12-08),
   as the document's own fields (`theme`, `layers`, `timerMinutes`) so
-  `firestore.rules` checks them; a mix holds at most 12 layers
-  (`SoundMix.maxLayers`), past any theme's 9. Without a row the tab opens on Night garden with
+  `firestore.rules` checks them; a mix holds at most 9 layers
+  (`SoundMix.maxLayers`), as many as a theme's page offers. Without a row the tab opens on Night garden with
   45 minutes; a saved layer the manifest no longer has drops the mix to
   its theme's.
 - One `SoundscapeEngine` plays for the Sounds tab, the First mix step
@@ -1807,7 +1807,7 @@ manifest.
   2026-12-08): the cloud night's `soundsPlayed`, a list of `{from, to}`
   left out when empty, so a night changed only by them is sent like any
   other change. A document without it reads as none, and a restored
-  night takes the cloud's. A night keeps at most 12 spans
+  night takes the cloud's. A night keeps at most 8 spans
   (`Night.maxSoundsPlayed`, as `firestore.rules` checks each one); past
   that the two closest join.
 - First mix (onboarding): the same mixer, opened on the saved mix;

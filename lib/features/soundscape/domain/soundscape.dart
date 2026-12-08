@@ -82,9 +82,9 @@ class SoundMix extends Equatable {
   /// Pinching stops at this volume, so a layer in the ring is heard.
   static const minVolume = .1;
 
-  /// The most layers a mix holds, as `firestore.rules` checks the backed
-  /// up mix; a theme's page offers 9 at most.
-  static const maxLayers = 12;
+  /// The most layers a mix holds, as many as a theme's page offers at
+  /// most; `firestore.rules` checks as many in the backed up mix.
+  static const maxLayers = 9;
 
   final String theme;
   final List<LayerVolume> layers;

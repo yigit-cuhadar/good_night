@@ -78,7 +78,7 @@ rules_version = '2';
 // | with window (int 0-1440) and rangAt (timestamp) if given;      |        |
 // | sounds a map of snoringMinutes, coughs and talking (ints 0 or  |        |
 // | more), with meanNoise (number) if given; soundsPlayed a list   |        |
-// | of at most 12 maps of from and to (timestamps)                 |        |
+// | of at most 8 maps of from and to (timestamps)                  |        |
 // | create/update a tombstone: day yyyy-mm-dd; source, start, end, | allow  |
 // | updatedAt as above; deleted true; nothing else                 |        |
 // | a field missing or any other field; a value out of its range   | deny   |
@@ -94,13 +94,13 @@ rules_version = '2';
 // | create/update: group targets, alarm, sounds, reminder or       | allow  |
 // | haptics; value a string of at most 4000, nothing else          |        |
 // | create/update: group soundscape; theme a string of 1-64 with   | allow  |
-// | layers a list of at most 12 maps of id (a string of 1-64) and  |        |
+// | layers a list of at most 9 maps of id (a string of 1-64) and   |        |
 // | volume (a number 0-1), timerMinutes an int 0-1440 or null;     |        |
 // | either the mix or the timer or both, nothing else              |        |
 // | another group; value missing, not a string or too long; any    | deny   |
 // | other field                                                    |        |
 // | soundscape: theme without layers or layers without theme; a    | deny   |
-// | value of another type or out of its range; 13 layers or more   |        |
+// | value of another type or out of its range; 10 layers or more   |        |
 // | delete                                                         | deny   |
 // | any request for another user's settings, or signed out         | deny   |
 //
@@ -333,24 +333,26 @@ service cloud.firestore {
     }
 
     // When the app's sounds played: at most Night.maxSoundsPlayed spans,
-    // each checked, as rules have no loops.
+    // each checked, as rules have no loops. Kept cheap: a night's write
+    // may evaluate 1000 expressions in all.
     function isSoundsPlayed(played) {
       return played is list
-        && played.size() <= 12
-        && isPlayed(played, 0) && isPlayed(played, 1) && isPlayed(played, 2)
-        && isPlayed(played, 3) && isPlayed(played, 4) && isPlayed(played, 5)
-        && isPlayed(played, 6) && isPlayed(played, 7) && isPlayed(played, 8)
-        && isPlayed(played, 9) && isPlayed(played, 10)
-        && isPlayed(played, 11);
+        && played.size() <= 8
+        && (played.size() < 1 || isSpan(played[0]))
+        && (played.size() < 2 || isSpan(played[1]))
+        && (played.size() < 3 || isSpan(played[2]))
+        && (played.size() < 4 || isSpan(played[3]))
+        && (played.size() < 5 || isSpan(played[4]))
+        && (played.size() < 6 || isSpan(played[5]))
+        && (played.size() < 7 || isSpan(played[6]))
+        && (played.size() < 8 || isSpan(played[7]));
     }
 
-    function isPlayed(played, i) {
-      return played.size() <= i
-        || (played[i] is map
-          && played[i].keys().hasAll(['from', 'to'])
-          && played[i].keys().hasOnly(['from', 'to'])
-          && played[i].from is timestamp
-          && played[i].to is timestamp);
+    // A missing field, or an item that is not a map, fails as an error.
+    function isSpan(span) {
+      return span.keys().hasOnly(['from', 'to'])
+        && span.from is timestamp
+        && span.to is timestamp;
     }
 
     function isScore(score) {
@@ -427,23 +429,27 @@ service cloud.firestore {
     // At most SoundMix.maxLayers, each checked, as rules have no loops.
     function isLayers(layers) {
       return layers is list
-        && layers.size() <= 12
-        && isLayer(layers, 0) && isLayer(layers, 1) && isLayer(layers, 2)
-        && isLayer(layers, 3) && isLayer(layers, 4) && isLayer(layers, 5)
-        && isLayer(layers, 6) && isLayer(layers, 7) && isLayer(layers, 8)
-        && isLayer(layers, 9) && isLayer(layers, 10)
-        && isLayer(layers, 11);
+        && layers.size() <= 9
+        && (layers.size() < 1 || isLayer(layers[0]))
+        && (layers.size() < 2 || isLayer(layers[1]))
+        && (layers.size() < 3 || isLayer(layers[2]))
+        && (layers.size() < 4 || isLayer(layers[3]))
+        && (layers.size() < 5 || isLayer(layers[4]))
+        && (layers.size() < 6 || isLayer(layers[5]))
+        && (layers.size() < 7 || isLayer(layers[6]))
+        && (layers.size() < 8 || isLayer(layers[7]))
+        && (layers.size() < 9 || isLayer(layers[8]));
     }
 
-    function isLayer(layers, i) {
-      return layers.size() <= i
-        || (layers[i] is map
-          && layers[i].keys().hasAll(['id', 'volume'])
-          && layers[i].keys().hasOnly(['id', 'volume'])
-          && isName(layers[i].id)
-          && layers[i].volume is number
-          && layers[i].volume >= 0
-          && layers[i].volume <= 1);
+    // A missing field, or an item that is not a map, fails as an error.
+    function isLayer(layer) {
+      return layer.keys().hasOnly(['id', 'volume'])
+        && layer.id is string
+        && layer.id.size() >= 1
+        && layer.id.size() <= 64
+        && layer.volume is number
+        && layer.volume >= 0
+        && layer.volume <= 1;
     }
 
     // A user's own data, guest or not.

@@ -233,21 +233,26 @@ void main() {
       expect(short.withSoundsPlayed([until(115)]).soundsPlayedAllNight, isTrue);
     });
 
-    test('past twelve spans of sounds played, the closest two join', () {
-      final night = phoneNight();
-      final m = const Duration(minutes: 1);
-      SoundsPlayed span(int minute) => (
-        from: night.start.add(m * minute),
-        to: night.start.add(m * (minute + 5)),
-      );
-      final spans = [for (var i = 0; i < 13; i++) span(i * 20)];
-      // Spans 4 and 5 are 1 minute apart, the others 15.
-      spans[4] = (from: spans[4].from, to: spans[5].from.subtract(m));
-      final kept = night.withSoundsPlayed(spans).soundsPlayed;
-      expect(kept, hasLength(Night.maxSoundsPlayed));
-      expect(kept[4], (from: spans[4].from, to: spans[5].to));
-      expect(kept.sublist(5), spans.sublist(6));
-    });
+    test(
+      'past maxSoundsPlayed spans of sounds played, the closest two join',
+      () {
+        final night = phoneNight();
+        final m = const Duration(minutes: 1);
+        SoundsPlayed span(int minute) => (
+          from: night.start.add(m * minute),
+          to: night.start.add(m * (minute + 5)),
+        );
+        final spans = [
+          for (var i = 0; i <= Night.maxSoundsPlayed; i++) span(i * 20),
+        ];
+        // Spans 4 and 5 are 1 minute apart, the others 15.
+        spans[4] = (from: spans[4].from, to: spans[5].from.subtract(m));
+        final kept = night.withSoundsPlayed(spans).soundsPlayed;
+        expect(kept, hasLength(Night.maxSoundsPlayed));
+        expect(kept[4], (from: spans[4].from, to: spans[5].to));
+        expect(kept.sublist(5), spans.sublist(6));
+      },
+    );
 
     test('a merged night has the tags of both', () {
       final kept = keepOver(

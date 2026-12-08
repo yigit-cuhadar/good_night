@@ -336,7 +336,7 @@ describe('users/{uid}/nights/{day}', () => {
     await assertSucceeds(set(db.alice, path, { ...full(), efficiency: 1, note: 'x'.repeat(2000) }));
     await assertSucceeds(set(db.alice, path, { ...full(), soundsPlayed: [] }));
     await assertSucceeds(
-      set(db.alice, path, { ...full(), soundsPlayed: [...Array(12).keys()].map(played) }),
+      set(db.alice, path, { ...full(), soundsPlayed: [...Array(8).keys()].map(played) }),
     );
   });
 
@@ -400,8 +400,8 @@ describe('users/{uid}/nights/{day}', () => {
       { soundsPlayed: [{ ...played(0), volume: 1 }] },
       { soundsPlayed: [{ ...played(0), to: '23:45' }] },
       { soundsPlayed: [played(0), 'later'] },
-      { soundsPlayed: [...Array(11).keys()].map(played).concat([{ from: 1, to: 2 }]) },
-      { soundsPlayed: [...Array(13).keys()].map(played) },
+      { soundsPlayed: [...Array(7).keys()].map(played).concat([{ from: 1, to: 2 }]) },
+      { soundsPlayed: [...Array(9).keys()].map(played) },
       { deleted: 'false' },
     ]) {
       await assertFails(set(db.alice, path, { ...night(), ...bad }));
@@ -475,11 +475,11 @@ describe('users/{uid}/settings/{group}', () => {
     await assertSucceeds(set(db.alice, mixPath, mixOnly));
     await assertSucceeds(set(db.alice, mixPath, { ...mix(), layers: [] }));
     await assertSucceeds(
-      set(db.alice, mixPath, { ...mix(), layers: [...Array(12).keys()].map(layer) }),
+      set(db.alice, mixPath, { ...mix(), layers: [...Array(9).keys()].map(layer) }),
     );
   });
 
-  test('soundscape: half a mix, a value of another type or out of its range, 13 layers: deny', async () => {
+  test('soundscape: half a mix, a value of another type or out of its range, 10 layers: deny', async () => {
     const { layers, ...themeOnly } = mix();
     const { theme, ...layersOnly } = mix();
     for (const bad of [
@@ -498,8 +498,8 @@ describe('users/{uid}/settings/{group}', () => {
       { ...mix(), layers: [{ id: 'rain', volume: '1' }] },
       { ...mix(), layers: [{ id: '', volume: 1 }] },
       { ...mix(), layers: [{ id: 'rain', volume: 1, pan: 0 }] },
-      { ...mix(), layers: [...Array(11).keys()].map(layer).concat(['rain']) },
-      { ...mix(), layers: [...Array(13).keys()].map(layer) },
+      { ...mix(), layers: [...Array(8).keys()].map(layer).concat(['rain']) },
+      { ...mix(), layers: [...Array(10).keys()].map(layer) },
       { ...mix(), timerMinutes: 1441 },
       { ...mix(), timerMinutes: 7.5 },
       { ...mix(), timerMinutes: '45' },
