@@ -632,10 +632,6 @@ writing to the health store, older OS versions.
 - With feature 22: whether geolocator's merged Android manifest (its
   location foreground service) needs a declaration in Play Console. The
   app declares only `ACCESS_COARSE_LOCATION`.
-- The studio's published link (Design) belongs to an earlier Claude
-  account: a session on another account publishes `design/studio.html`
-  as its own artifact and replaces the link; canvases are published
-  from `design/canvas/` the same way.
 
 - Feature 20 (Feature notes › Sound events), pinned at forge v0.100.0
   (`forge_remote_config` and `forge_remote_model` are new, so the first
@@ -816,7 +812,7 @@ epochs.
 ## Design
 
 Studio: `design/studio.html`, published at
-https://claude.ai/artifact/M6sAc5kS3da1skUpY4Vast. Direction: Night
+https://claude.ai/artifact/67sVmM5aLkqdYvn68YmZx7. Direction: Night
 Garden with Puff, the cloud sheep (`design/decisions.md`). Rules the
 studio will not show:
 
