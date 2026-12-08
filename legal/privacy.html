@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Privacy Policy · GoodNight</title>
+<style>
+  :root {
+    --bg: #f6f5f8; --surface: #ffffff; --text: #1d1c24; --muted: #66647a;
+    --line: #e1dfe8; --accent: #4b4a8f; --draft: #fff4d6; --draft-line: #e0b84f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14132a; --surface: #1d1c38; --text: #e9e8f2; --muted: #a3a1bd;
+      --line: #33325a; --accent: #f2b45a; --draft: #3a2f12; --draft-line: #a7802a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+  header { margin-bottom: 24px; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1rem; margin: 20px 0 4px; }
+  p, ul { margin: 0 0 12px; }
+  ul { padding-left: 1.25rem; }
+  li { margin-bottom: 4px; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .9rem; margin: 0; }
+  .draft { background: var(--draft); border: 1px solid var(--draft-line); padding: 12px 16px; margin: 0 0 24px; }
+  .draft p { margin: 0 0 6px; }
+  .tbd { background: var(--draft); padding: 0 4px; }
+  .table-wrap { overflow-x: auto; margin: 0 0 12px; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: .92rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  nav.toc { background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+  nav.toc ol { margin: 0; padding-left: 1.25rem; }
+  footer { margin-top: 40px; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+<div class="draft" role="note">
+  <p><strong>DRAFT, awaiting the owner's legal review. Not in force and not published.</strong></p>
+  <p>Written from the app's code and SPEC.md as they stand. Text marked <span class="tbd">like this</span> waits on a decision (SPEC, Open › Waits on the owner). Remove this box, the <code>noindex</code> tag and every mark before publishing.</p>
+</div>
+
+<header>
+  <h1>Privacy Policy</h1>
+  <p class="meta">GoodNight · Effective <span class="tbd">[date of publication]</span></p>
+</header>
+
+<p>This policy explains what the GoodNight app ("the app", "we") collects, why, who processes it for us, how long it is kept and what you can do about it. It covers the iOS and Android apps.</p>
+
+<nav class="toc" aria-label="Contents">
+<ol>
+  <li><a href="#who">Who we are</a></li>
+  <li><a href="#summary">The short version</a></li>
+  <li><a href="#consent">Your consent</a></li>
+  <li><a href="#data">What we collect and why</a></li>
+  <li><a href="#night">How a night is measured</a></li>
+  <li><a href="#training">The training store and our models</a></li>
+  <li><a href="#health">Apple Health and Health Connect</a></li>
+  <li><a href="#location">Location</a></li>
+  <li><a href="#analytics">Usage analytics and crash reports</a></li>
+  <li><a href="#processors">Who processes your data</a></li>
+  <li><a href="#retention">How long we keep it</a></li>
+  <li><a href="#delete">Deleting your data</a></li>
+  <li><a href="#rights">Your rights</a></li>
+  <li><a href="#transfers">International transfers</a></li>
+  <li><a href="#children">Age</a></li>
+  <li><a href="#security">Security</a></li>
+  <li><a href="#changes">Changes</a></li>
+  <li><a href="#contact">Contact</a></li>
+</ol>
+</nav>
+
+<h2 id="who">1. Who we are</h2>
+<p>GoodNight is provided by <span class="tbd">[controller's name]</span>, <span class="tbd">[postal address]</span> (the "data controller" under the GDPR). Contact: <span class="tbd">[support email]</span>.</p>
+
+<h2 id="summary">2. The short version</h2>
+<ul>
+  <li>GoodNight measures your sleep with your phone's movement sensor and microphone, and, if you allow it, reads your sleep from Apple Health or Health Connect. This is data about your health, and we process it only with your explicit consent.</li>
+  <li>Every night's summary, and every sound clip you keep, is backed up to your account on our servers, so a new phone gets them back. There is no switch for this; deleting your account removes it.</li>
+  <li>Every night also goes to our training store, which we use to make the app's sound and sleep models better: its loud sound recordings, its movement and sound levels, its sounds and your answers about them, and, for a watch night, its stages and vitals. This happens even for clips or nights you later delete, and is kept until you delete your account.</li>
+  <li>Usage analytics and crash reports are collected once you agree in the app, linked to a random user ID, never to your name or email, and never with a sleep value. You can turn them off in <strong>Settings › Data and privacy</strong>.</li>
+  <li>Your location, if you allow it, stays on your phone. Only each day's sunrise, sunset and twilight times are kept with your nights.</li>
+  <li>We do not sell your data, show ads or track you across other apps.</li>
+  <li>You can export your nights, delete them, or delete your account from inside the app. Section 12 lists what remains afterwards.</li>
+</ul>
+
+<h2 id="consent">3. Your consent</h2>
+<p>Before you can use GoodNight, the app asks you to agree, with one button ("Agree and continue"), to two things:</p>
+<ul>
+  <li>the processing of your sleep and health data described in this policy: measuring your nights, importing nights from Apple Health or Health Connect if you allow it, backing them up to your account and sending them to the training store; and</li>
+  <li>usage analytics and crash reports (section 9).</li>
+</ul>
+<p>The app cannot be used without this consent. We record when you agreed and to which version of the consent text. You can turn analytics off at any time in Settings. You can withdraw your consent to the processing of your health data at any time by deleting your account (section 12); because measuring and backing up your nights is what the app does, there is no way to keep using it without that processing. Withdrawing does not affect processing done before.</p>
+
+<h2 id="data">4. What we collect and why</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Data</th><th>Why</th><th>Legal basis (GDPR)</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Account</strong>: a random user ID. The app starts as a guest with no name or email. If you create an account: your email address, or what Apple or Google share when you sign in with them. Google shares your name, email and a link to your profile picture. Apple shares an identifier and, if it gives one, an email address, which can be a private relay address; we do not ask Apple for your name. Your password is handled by Firebase Authentication; we never see it. Firebase sends the emails that verify your address and reset your password.</td>
+      <td>Signing in, keeping your nights in your account, restoring them on a new phone, your subscription.</td>
+      <td>Performance of our contract with you</td>
+    </tr>
+    <tr>
+      <td><strong>Your answers</strong> from the first questions: what brings you to the app, what affects your sleep (for example stress, snoring, caffeine or alcohol), your sex and birth year if you give them, your usual bed and wake times, your sleep goal and whether you wear a watch to bed. The time you gave your consent and the version of its text.</td>
+      <td>Shaping your plan, targets and tips; comparing your sleep with typical sleep for your age and sex; proof of your consent.</td>
+      <td>Explicit consent (health data); legal obligation (the consent record)</td>
+    </tr>
+    <tr>
+      <td><strong>Your nights</strong>, as summaries: bed and wake times with their time zone, where the night came from (the phone, Apple Health or Health Connect, both, or added by hand) and the name of the watch or app that measured it, time asleep and awake, time to fall asleep, awakenings, sleep stages and their timeline, the score, your alarm (its time, window, when it rang, snoozes), your morning check-in (how you feel), your note and tags (late caffeine, alcohol, late meal, exercise, stress, screen in bed, nap, unwell), snoring minutes and counts of coughs and talking, the room's mean noise level, when the app's sounds played, and that day's sunrise, sunset, civil dawn and civil dusk.</td>
+      <td>Your reports, Journal and Insights; the backup of your nights.</td>
+      <td>Explicit consent (health data)</td>
+    </tr>
+    <tr>
+      <td><strong>Sound clips you keep</strong>: short recordings of loud sounds from your nights (snoring, coughing, talking and other noise), with each sound's time, kind, length, loudness, how sure the app was, which model labelled it and, if you answered, what you said it was.</td>
+      <td>Listening back in your report; the backup of your clips.</td>
+      <td>Explicit consent (health data)</td>
+    </tr>
+    <tr>
+      <td><strong>The training store</strong>: see section 6.</td>
+      <td>Improving the app's sound and sleep models.</td>
+      <td>Explicit consent (health data)</td>
+    </tr>
+    <tr>
+      <td><strong>Settings you choose</strong>: your sleep and wake targets, alarm defaults (smart window, snooze), sound settings, bedtime reminder, haptics and your saved sound mix with its timer.</td>
+      <td>Keeping your choices across phones.</td>
+      <td>Performance of our contract with you</td>
+    </tr>
+    <tr>
+      <td><strong>Subscription</strong>: whether you subscribe, to which plan, your trial and renewal dates and your purchase history from Apple or Google, held by RevenueCat with your user ID, and which version of the subscription page you saw. Payment details are handled by Apple or Google; we never see them.</td>
+      <td>Unlocking the app; testing which subscription page works better.</td>
+      <td>Performance of our contract with you; legitimate interest (the page test)</td>
+    </tr>
+    <tr>
+      <td><strong>Help and feedback</strong>: your message, a reply email address if you give one, and the app version, platform, OS version, device model and language of your device.</td>
+      <td>Answering you and fixing what you report.</td>
+      <td>Performance of our contract with you; legitimate interest</td>
+    </tr>
+    <tr>
+      <td><strong>Usage analytics and crash reports</strong>: see section 9.</td>
+      <td>Understanding how the app is used; finding and fixing bugs.</td>
+      <td>Consent</td>
+    </tr>
+    <tr>
+      <td><strong>Firebase installation ID</strong> (all users): a random ID for this installation, sent with app version, platform and language when the app fetches its configuration from Firebase Remote Config, which tells it whether a newer sound model is available; the model itself is downloaded from our storage.</td>
+      <td>Delivering configuration and new sound models without an app update.</td>
+      <td>Legitimate interest</td>
+    </tr>
+    <tr>
+      <td><strong>App Check</strong> (all users): with each request to our Firebase services, a proof from Apple's App Attest (or DeviceCheck) on iPhone, or Google Play Integrity on Android, that the request comes from a genuine copy of the app.</td>
+      <td>Keeping others from reaching our servers and your data with fake apps or scripts.</td>
+      <td>Legitimate interest</td>
+    </tr>
+    <tr>
+      <td><strong>Technical logs</strong>: our server functions record your user ID when your account is deleted, and when deleting an account or an unused guest account fails.</td>
+      <td>Running and debugging the service.</td>
+      <td>Legitimate interest</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p>We do not use your data for advertising and do not sell or rent it. The app never asks for tracking permission, does not read the advertising identifier on iPhone, and has the advertising ID and Android ID turned off in analytics on Android.</p>
+<p><strong>Who sees your data.</strong> Security rules let only your own signed-in account read your account data in the app. The training store cannot be read by the app at all, only by our server and our training job (section 6). We (the developer) can see your data in our Firebase console, and we look at it only to run the service, to train and check our models, and to answer you.</p>
+
+<h3>Device permissions</h3>
+<ul>
+  <li><strong>Microphone</strong>: to measure your nights (section 5) and, once during setup, to show your room's loudness. Without it the phone does not measure; nights from a watch and nights you add still work.</li>
+  <li><strong>Motion</strong>: the phone's movement sensor during a night, which needs no permission.</li>
+  <li><strong>Health</strong>: section 7.</li>
+  <li><strong>Location</strong>: approximate only, section 8.</li>
+  <li><strong>Notifications</strong>: the alarm's Snooze and Stop, the bedtime reminder and the reminder before a free trial ends. All are created on your phone; we send no push notifications.</li>
+</ul>
+
+<h2 id="night">5. How a night is measured</h2>
+<p>When you start a night, the app keeps the microphone and the movement sensor on until you end it (or for at most 14 hours). Every 30 seconds it notes how much the phone moved and how loud the room was. It does not record the whole night: it saves a short recording (up to 15 seconds, with a second before) only when a sound is clearly louder than the room's background. When the night ends, with the microphone off, the app works out on your phone what each recording was: snoring, a cough, talking, or other noise.</p>
+<p>Recordings of quiet noise are deleted from the phone once the night is analysed. The others are kept as clips in your report until you delete them; with <strong>Save clips</strong> off in Settings, they are deleted right away. Every night's recordings also go to the training store (section 6), whatever this setting says.</p>
+<p><strong>Other people.</strong> The microphone hears everyone in the room, so recordings can include a partner's snoring or voice. Please tell the people you share a room with.</p>
+<p>The sleep stages the phone shows (awake, light and deep) are an estimate made on your phone from movement and sound.</p>
+
+<h2 id="training">6. The training store and our models</h2>
+<p>GoodNight learns from every night so that its sound recognition and sleep estimate get better. After each night, when you are on Wi-Fi (or on mobile data once a night has waited three days), the app sends to a separate storage area of ours (the "training store"), under your user ID:</p>
+<ul>
+  <li>the night's sound recordings, as recorded, including those of quiet noise and those you deleted from the report, and including nights with Save clips off; once sent, they are deleted from your phone (the clips you keep stay);</li>
+  <li>the night's log: its 30-second movement and loudness readings and its sounds;</li>
+  <li>for each sound, its time, kind, length, loudness, how sure the model was, which model labelled it, and your answer if you told the app what it was;</li>
+  <li>the night's times, stages and source and, for a night from Apple Health or Health Connect, its stages, heart rate, heart rate variability, breathing rate and blood oxygen.</li>
+</ul>
+<p>The training store does not take your score, check-in, note, tags or alarm. Nights you add by hand and watch-only nights send their summary without recordings. Deleting a night, a clip or all your nights in the app does not remove them from the training store; deleting your account does (section 12).</p>
+<p><strong>How we use it.</strong> We train new versions of the app's sound model on these recordings and labels, and check the sleep estimate against watch nights. Training runs on computers rented from GitHub (section 10), which copy the data for the run and discard it afterwards; the results we keep contain no recordings and no user IDs. A new model is checked against a fixed set of the developer's own nights and is sent to the app only if it does better. A trained model contains no recordings, but what it learned from your recordings stays in models already trained even after you delete your account.</p>
+
+<h2 id="health">7. Apple Health and Health Connect</h2>
+<p>If you connect it, the app reads from Apple Health (iOS) or Health Connect (Android):</p>
+<ul>
+  <li>your sleep and its stages, and the night's heart rate, heart rate variability, breathing rate, blood oxygen and (iOS only) wrist temperature, to show your nights from a watch or band;</li>
+  <li>steps and workouts (with their heart rate, distance and calories), to show in Insights whether an active day or a late workout goes with how you slept.</li>
+</ul>
+<p>The app <strong>never writes</strong> to Apple Health or Health Connect. Steps and workouts stay on your phone. A watch night's summary, including its stages, is backed up with your other nights (section 4), and its stages and vitals except wrist temperature go to the training store (section 6). Health data is never used for advertising, never sold and never shared beyond the providers in section 10. It is kept out of your phone's own backups (iCloud, Android backup). You can stop access at any time in the Health app (iOS) or Health Connect (Android).</p>
+
+<h2 id="location">8. Location</h2>
+<p>If you allow it, the app reads your approximate location (never your precise one) when it opens, to work out sunrise and sunset on your phone: the scene's sky, the morning daylight suggestion and day length in Insights. The location stays on your phone and is never sent to us. Without it, the app estimates sunrise and sunset from your time zone. Each night keeps that day's sunrise, sunset, civil dawn and civil dusk and is backed up with them; together with the date, those times can show roughly where on Earth you were.</p>
+
+<h2 id="analytics">9. Usage analytics and crash reports</h2>
+<p>When you agree in the app, Google Analytics for Firebase records how the app is used: when it is first opened, sessions and time in the app, app updates, purchases recorded by the store, sending feedback and deleting an account, with your device model, OS and app version, language and approximate location (country, region and city, from your IP address). Firebase Crashlytics records crashes and errors the app recovered from, where in the code they happened, and the device model, OS and app version. Both are linked to your random user ID, not to your name or email, and never carry a sleep value or anything you typed.</p>
+<p>The <strong>Share usage analytics</strong> switch in <strong>Settings › Data and privacy</strong> turns both off. Your choice is saved with your account and applies on every phone you sign in to. Nothing is sent before you agree or after you turn it off; crash reports recorded while it was off are never sent. The Firebase installation ID and App Check (section 4) are not covered by the switch.</p>
+
+<h2 id="processors">10. Who processes your data</h2>
+<p>These service providers process data on our behalf, under their own terms:</p>
+<ul>
+  <li><strong>Google Firebase and Google Cloud</strong> (Google Ireland Ltd. / Google LLC): Authentication (accounts and sign-in), Cloud Firestore (your account data and night summaries), Cloud Storage (your clips, the training store and our sound models), Cloud Functions (account deletion and guest cleanup), Remote Config, App Check, and, with your consent, Google Analytics for Firebase and Crashlytics. <a href="https://firebase.google.com/support/privacy">firebase.google.com/support/privacy</a></li>
+  <li><strong>GitHub</strong> (GitHub, Inc., a Microsoft company, USA): runs our training job, which copies the training store's data into a temporary machine for each run and discards it afterwards. <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a></li>
+  <li><strong>RevenueCat</strong> (RevenueCat, Inc., USA): manages subscriptions and tests subscription pages. It receives your user ID, your purchase history from Apple or Google, which subscription page you saw, your device model, OS and app version, language and IP address. <a href="https://www.revenuecat.com/privacy">revenuecat.com/privacy</a></li>
+  <li><strong>Apple</strong> (Apple Inc.): Sign in with Apple, App Store purchases, App Attest and DeviceCheck, under its own privacy policy.</li>
+  <li><strong>Google</strong>: Google sign-in, Google Play purchases and Play Integrity, under its own privacy policy.</li>
+</ul>
+<p>The app's sounds and its built-in sound model run on your phone and send nothing anywhere. We may disclose data if the law requires it.</p>
+
+<h2 id="retention">11. How long we keep it</h2>
+<ul>
+  <li><strong>Account, answers, night summaries, clips, settings and feedback messages</strong>: until you delete them or your account; then deleted right away (section 12).</li>
+  <li><strong>The training store</strong>: until you delete your account, with no other time limit.</li>
+  <li><strong>Guest accounts</strong>: a guest (no email, Apple or Google sign-in) unused for 90 days is deleted automatically with all its data on our servers, training store included. What is on the phone stays there.</li>
+  <li><strong>Analytics</strong>: event data is kept in Google Analytics for <span class="tbd">[14 months]</span>. Deleting your account resets the analytics ID on your phone.</li>
+  <li><strong>Crash reports</strong>: kept by Crashlytics for up to 90 days.</li>
+  <li><strong>Technical logs</strong>: about 30 days.</li>
+  <li><strong>Backups</strong>: <span class="tbd">[we keep no backups of our database or storage, so deleted data cannot be restored: to confirm on both Firebase projects]</span>.</li>
+  <li><strong>RevenueCat</strong>: keeps purchase records under its own retention policy; we can ask it to delete yours.</li>
+  <li><strong>On your phone</strong>: until you delete it in the app, delete your account or uninstall the app.</li>
+</ul>
+
+<h2 id="delete">12. Deleting your data</h2>
+<p>In the app, under <strong>Settings › Data and privacy</strong>:</p>
+<ul>
+  <li><strong>Delete all nights</strong> deletes every night and its clips from your phone and from the backup. Your account, your settings and the training store are kept.</li>
+  <li><strong>Delete account</strong> (for a guest: <strong>Delete my data</strong>) permanently deletes, right away, everything we hold under your user ID: your account and sign-in, answers and consent record, night summaries, clips, settings, feedback messages and your nights in the training store. Then the app clears your phone: every night, clip and setting. If you signed in with Apple, the app also revokes its access to your Apple ID.</li>
+  <li><strong>Export my nights</strong> gives you your nights as a CSV and a JSON file, without clips.</li>
+</ul>
+<p>Deleting a single night or clip deletes it from your phone and the backup, but not from the training store.</p>
+<p>Some data is <strong>not</strong> deleted with your account:</p>
+<ul>
+  <li><strong>Usage analytics and crash reports</strong> already sent stay in Google Analytics and Crashlytics until they expire (section 11).</li>
+  <li><strong>Your RevenueCat record</strong> (your user ID and purchase history) stays with RevenueCat. Ask us and we will request its deletion.</li>
+  <li><strong>Models already trained</strong> keep what they learned (section 6); they contain no recordings.</li>
+</ul>
+<p>Deleting your account does <strong>not</strong> cancel a subscription. Cancel it in your App Store or Google Play subscription settings; the app offers to open them before you delete.</p>
+<p>Without the app, you can ask us to delete your account and data by writing to <span class="tbd">[support email]</span> from the email address of your account, or with your user ID. We delete it within 30 days and confirm.</p>
+
+<h2 id="rights">13. Your rights</h2>
+<p>Depending on where you live (for example under the GDPR in the European Economic Area, the UK GDPR, or the privacy laws of some US states), you have the right to:</p>
+<ul>
+  <li>know whether we process your data and get a copy of it (Export my nights gives your nights at once; ask us for the rest);</li>
+  <li>have incorrect data corrected (most of it you can edit in the app);</li>
+  <li>have your data deleted (section 12);</li>
+  <li>restrict or object to processing, including processing based on legitimate interest;</li>
+  <li>withdraw consent at any time: analytics in Settings, health data by deleting your account (section 3), Health, location, microphone and notifications in your phone's settings; this does not affect processing done before;</li>
+  <li>data portability;</li>
+  <li>complain to a data protection authority, in particular where you live or work.</li>
+</ul>
+<p>Write to <span class="tbd">[support email]</span>. We answer within 30 days.</p>
+
+<h2 id="transfers">14. International transfers</h2>
+<p>Your account data, night summaries, clips and the training store are stored by Google in the European Union (Belgium, europe-west1), and our server functions run there. Some processing happens outside the EU:</p>
+<ul>
+  <li><strong>Google</strong>: Analytics, Crashlytics, Remote Config, App Check and Authentication, in the United States and other countries where Google runs its services;</li>
+  <li><strong>GitHub</strong>: the training job, in the United States;</li>
+  <li><strong>RevenueCat</strong>: in the United States;</li>
+  <li><strong>Apple</strong>: in the United States and other countries where Apple runs its services.</li>
+</ul>
+<p>Where data leaves the EU, these transfers rely on the safeguards in each provider's terms, <span class="tbd">[such as the EU-US Data Privacy Framework or the European Commission's standard contractual clauses: to confirm per provider in the legal review]</span>.</p>
+
+<h2 id="children">15. Age</h2>
+<p>GoodNight is for adults. Do not use it if you are under <span class="tbd">[18]</span>. If you believe someone under that age has given us data, contact us and we will delete it.</p>
+
+<h2 id="security">16. Security</h2>
+<p>Data is encrypted in transit (HTTPS) and at rest by Google. Security rules limit your account data on our servers to your own signed-in account; the app cannot read the training store at all, and our training job may only read it. Your nights, clips and imported health data are kept out of your phone's own backups. No system is completely secure; if a breach affects you, we will tell you and the authorities as the law requires.</p>
+
+<h2 id="changes">17. Changes</h2>
+<p>We will post changes on this page and update the effective date. If a change is significant, we will tell you in the app before it applies, and ask for your consent again where the law requires it.</p>
+
+<h2 id="contact">18. Contact</h2>
+<p><span class="tbd">[controller's name]</span><br><span class="tbd">[postal address]</span><br><span class="tbd">[support email]</span></p>
+
+<footer>
+  <p><a href="terms.html">Terms of Use</a> · <a href="privacy.html">Privacy Policy</a></p>
+</footer>
+</main>
+</body>
+</html>

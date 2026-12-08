@@ -127,8 +127,8 @@ Updated 2026-12-08. Keep this block and Open true with every change.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
-  products and their prices with RevenueCat Pro (Open › Waits on the
-  owner).
+  products and their prices with RevenueCat Pro, and a review of the
+  release drafts in `store/` and `legal/` (Open › Waits on the owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
   outside).
 
@@ -770,6 +770,17 @@ writing to the health store, older OS versions.
   month).
 - Where the privacy policy and terms pages are hosted: the paywall, both
   stores and Health Connect need their URLs (feature 14).
+- Review the release drafts: the listings (`store/app_store_en.txt`,
+  `store/google_play_en.txt`), the store declarations
+  (`store/app_store_declarations.txt`, `store/google_play_declarations.txt`:
+  App Privacy, Data safety, age and content ratings, foreground services,
+  Health Connect) and the privacy policy and terms (`legal/privacy.html`,
+  `legal/terms.html`), with the legal review above. Marked in them: Q1 the
+  controller's name, address and support email; Q2 the consent's
+  "Anonymous usage" while analytics carry the uid; Q3 the minimum age
+  (the age question starts at 18); Q4 the Alcohol and late-caffeine tags
+  in the age and content ratings; Q5 Analytics' retention; Q6 the terms'
+  governing law. The store name, prices and URLs stay TBD until set.
 
 ### Waits outside
 

@@ -1,0 +1,72 @@
+Google Play listing, English (en-US). DRAFT: nothing here is entered in
+Play Console yet. Placeholders are in [brackets]. Data safety, content
+rating and the permission declarations are in
+store/google_play_declarations.txt.
+
+Limits: title 30, short description 80, full description 4000.
+
+TITLE
+[TBD: the store name waits outside (SPEC, Open › Waits outside); Google
+Play was not checked for the name.]
+
+SHORT DESCRIPTION
+Sleep tracker with smart wake, snoring clips and calm sounds for falling asleep.
+
+FULL DESCRIPTION
+GoodNight measures your night and explains it in the morning.
+
+Put your phone on the mattress, or wear your watch or band to bed. Wake in a light phase, check in, and read what happened: when you fell asleep, how you slept and what the room sounded like. Over the weeks, see your patterns and what moves them.
+
+THE NIGHT
+- Phone on the bed: its movement sensor and microphone give an estimate of awake, light and deep sleep. It is labelled as an estimate, and "How we measure" explains the method.
+- With a watch or band: Health Connect brings in its stages, REM included, with heart rate, heart rate variability, breathing rate and blood oxygen. With both, the stages come from the wearable and the sounds from the phone.
+- Sounds: snoring, coughing and talking land on the night's timeline, with clips to listen to. Puff asks about the few clips it is least sure of and learns from your answers.
+
+THE MORNING
+- Smart wake: set a time and a window. The alarm rings with a rising tone at your lightest moment in the window, never later than your time.
+- A short replay of the night, then the report: a score, stages, time asleep, how long you took to fall asleep, awakenings and the night's sounds.
+- A quick check-in on how you feel.
+
+OVER THE WEEKS
+- Insights for the week and the month: score, sleep against your goal, regularity, sleep debt and stage shares.
+- Tags such as late caffeine, alcohol, exercise or stress show, once there are enough nights, how your nights differ with and without them.
+- With location allowed, sunrise and sunset come from roughly where you are: the morning suggests daylight, and Insights sets the length of your days beside your sleep.
+- The Journal keeps every night by month. Add or edit a night by hand.
+
+FALLING ASLEEP
+- Layered sounds: rain, wind, thunder, fireplace, ocean, stream, night forest, fan, white, pink and brown noise, and soft melodic loops. Mix your own, balance each layer and set a timer that fades out.
+- A bedtime reminder, at the time you pick before bed.
+
+PUFF
+A small cloud sheep and a living night garden carry the app. The scene sets with your sunset and wakes with your sunrise.
+
+YOUR NIGHTS
+Your nights are backed up to your account, so a new phone gets them back. Export them as CSV and JSON, delete them, or delete your account, all from Settings.
+
+GoodNight is not a medical device and does not diagnose any condition. If you are worried about your sleep, talk to a doctor.
+
+SUBSCRIPTION
+GoodNight needs a subscription to use. Choose a monthly or a yearly plan; the yearly plan starts with a 7-day free trial, and with notifications on, GoodNight reminds you the day before it ends. Payment is charged to your Google Play account when you confirm the purchase or, with the trial, when the trial ends. The subscription renews automatically unless it is cancelled before the current period ends. Manage or cancel it any time in Google Play's Subscriptions.
+
+Privacy Policy: [URL TBD]/privacy
+Terms of Use: [URL TBD]/terms
+
+RELEASE NOTES (1.0)
+The first version of GoodNight.
+
+CONTACT DETAILS
+Email: [support email TBD]
+Website: [URL TBD, optional]
+Privacy policy: [URL TBD]/privacy (legal/privacy.html)
+
+CATEGORY
+Health & Fitness. Tags: sleep tracking, alarm clock, sounds.
+
+NOTES
+- Android differs from iOS: Health Connect instead of Apple Health, no
+  wrist temperature (forge_health reads it on iOS only), "watch or band".
+- Phone measurement on Android is feature 18, not built yet; the
+  description assumes it ships in 1.0 (SPEC Features).
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now), and the soundscape library is still stand-ins:
+  check every line against the build that ships.

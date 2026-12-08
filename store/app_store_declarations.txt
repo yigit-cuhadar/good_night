@@ -1,0 +1,172 @@
+App Store Connect declarations for GoodNight 1.0. DRAFT: nothing here is
+entered yet. Each answer says where in the code or SPEC it comes from; a
+line marked OWNER waits on a question in SPEC Open › Waits on the owner.
+The privacy policy (legal/privacy.html) must say the same.
+
+==========================================================================
+APP PRIVACY ("nutrition label")
+==========================================================================
+
+Do you or your third-party partners collect data from this app? Yes.
+
+Tracking: No data is used to track. The app never asks for tracking
+permission, reads no IDFA, and Analytics has IDFV collection and ad
+personalisation signals off (ios/Runner/Info.plist); no AdServices
+attribution is recorded (the app never calls forge_purchases'
+recordAdAttribution).
+
+Every type below is "linked to the user": it is stored under, or sent with,
+the Firebase user ID, which an account links to an email address.
+
+CONTACT INFO
+- Email Address. Purposes: App Functionality.
+  Sign-in with email, Google, or Apple (Firebase Authentication); the
+  optional reply address in Help and feedback (forge_support).
+- Name. Purposes: App Functionality.
+  Google sign-in gives Firebase Authentication the account's name and
+  photo link. Apple sign-in asks for no name (forge_auth requests no
+  scopes).
+
+HEALTH & FITNESS
+- Health. Purposes: App Functionality, Other Purposes (training the app's
+  sound and sleep models).
+  Every night's summary in Firestore (users/{uid}/nights): times, stages
+  and stage timeline (a watch's from Apple Health included), score,
+  metrics, check-in mood, note, tags (late caffeine, alcohol, unwell...),
+  snoring minutes and sound counts. The training store (feature 21):
+  stages, the 30-second movement and sound-level epochs, and a watch
+  night's heart rate, heart rate variability, breathing rate and blood
+  oxygen. Profile answers on sleep (reasons, what affects sleep, sleep
+  goal, bed and wake targets, whether a watch is worn).
+- Fitness: NOT collected. Steps and workouts are read from Apple Health
+  for Insights' factors and never leave the device.
+
+LOCATION
+- Coarse Location. Purposes: App Functionality, Analytics.
+  The location itself stays on the device (SPEC Feature notes › Sun
+  times), but each backed-up night keeps its day's sunrise, sunset, civil
+  dawn and civil dusk, from which a rough location can be worked out; and
+  Google Analytics derives country, region and city from the IP address.
+- Precise Location: NOT collected (NSLocationDefaultAccuracyReduced).
+
+USER CONTENT
+- Audio Data. Purposes: App Functionality, Other Purposes (training).
+  The sound clips the user keeps are backed up to Cloud Storage
+  (users/{uid}/clips). Every tracked night's loud sound segments go to the
+  training store, also with Save clips off and also when the clip or the
+  night was deleted before upload (SPEC Feature notes › Training store).
+- Customer Support. Purposes: App Functionality.
+  Help and feedback messages (users/{uid}/feedback) with app version,
+  platform, OS version, device model and locale.
+- Other User Content. Purposes: App Functionality.
+  Night notes, and the user's labels for clips (Help Puff learn).
+
+IDENTIFIERS
+- User ID. Purposes: App Functionality, Analytics.
+  The Firebase uid: Firestore, Storage, RevenueCat's app user ID, and,
+  with analytics consent, Analytics' user ID and Crashlytics' identifier
+  (forge_firebase FirebaseTelemetry).
+- Device ID. Purposes: App Functionality, Analytics.
+  The Firebase installation ID (Remote Config, App Check) and Analytics'
+  app instance ID.
+
+PURCHASES
+- Purchase History. Purposes: App Functionality, Analytics.
+  RevenueCat keeps the store's purchases per app user ID and counts
+  trials and revenue per paywall variant (Experiments); Analytics records
+  in-app purchases automatically when analytics consent is given.
+
+USAGE DATA
+- Product Interaction. Purposes: Analytics.
+  With analytics consent: Google Analytics' automatic events (first open,
+  sessions, engagement, app updates, purchases) and the app's own
+  feedback_send and account_delete. RevenueCat records paywall
+  impressions for Experiments.
+
+DIAGNOSTICS
+- Crash Data. Purposes: App Functionality, Analytics.
+  Crashlytics, with analytics consent (the same switch).
+- Other Diagnostic Data. Purposes: App Functionality, Analytics.
+  Device model, OS and app version with crash reports and feedback.
+
+OTHER DATA
+- Other Data Types. Purposes: App Functionality.
+  Sex (female or male, if given) and birth year (from the age question),
+  kept in the profile (users/{uid}.profile) for sleep norms by age and
+  sex; the time of the health data consent and its version.
+
+NOT COLLECTED: Phone Number, Physical Address, Other Contact Info,
+Payment Info, Credit Info, Other Financial Info, Sensitive Info, Contacts,
+Emails or Text Messages, Photos or Videos, Gameplay Content, Browsing
+History, Search History, Advertising Data, Performance Data, Fitness,
+Precise Location, Environment Scanning, Hands, Head.
+
+ALSO CHECK BEFORE SUBMITTING
+- ios/Runner has no PrivacyInfo.xcprivacy. The app's own privacy manifest
+  should list the collected types above and any required-reason API the
+  app's own code uses (UserDefaults through shared_preferences, file
+  timestamps); the plugins bring their own.
+- Settings' "Privacy policy" row and the paywall's Terms and Privacy do
+  nothing until the pages are hosted (SPEC Feature notes › Paywall).
+
+==========================================================================
+AGE RATING (the questionnaire as App Store Connect asks it since 2025)
+==========================================================================
+
+Features
+- Parental controls: No
+- Age assurance: No
+- Unrestricted web access: No (links open the system browser: privacy
+  policy, terms, store subscription pages)
+- User-generated content shared with others: No (feedback goes only to
+  the developer; nothing is shown to other users)
+- Messaging and chat: No
+- Advertising: No
+
+Mature themes
+- Profanity or crude humor: None
+- Horror or fear themes: None
+- Mature or suggestive themes: None
+- Alcohol, tobacco, or drug use or references: None
+  OWNER (Q4): the app has an "Alcohol" sleep factor and a "late
+  caffeine" tag the user sets on a night. Recommended None: a neutral
+  logging tag, not a depiction of use.
+
+Medical or wellness
+- Medical or treatment information: None (no diagnosis, apnea never
+  named; SPEC Decisions)
+- Health or wellness topics: Yes (sleep tracking)
+
+Sexuality or nudity: None. Violence (cartoon, realistic, prolonged,
+graphic, sadistic): None. Guns or other weapons: None.
+
+Chance-based activities
+- Simulated gambling: None. Contests: None. Gambling: No. Loot boxes: No.
+
+Expected result: 4+. Take the rating App Store Connect computes. The
+Terms set a minimum age of their own (OWNER, Q3).
+
+==========================================================================
+OTHER APP STORE CONNECT ANSWERS
+==========================================================================
+
+- Regulated medical device (EU and others; website only, the owner sets
+  it): No. GoodNight reports sleep and sounds and diagnoses nothing.
+- Encryption (export compliance): only the system's HTTPS; no custom
+  encryption. ios/Runner/Info.plist has no ITSAppUsesNonExemptEncryption
+  yet: add it as NO, or answer in App Store Connect for each build.
+- Content rights: the app ships its own sounds (generated under a paid
+  ElevenLabs plan, SPEC Decisions), the Nunito font (OFL) and Puff, drawn
+  in code. Answer "does not contain third-party content you lack rights
+  to" once the sounds are generated under the paid plan.
+- Sign-in for App Review: the app starts as a guest, and an account is
+  needed before the paywall, which a trial must pass. Give App Review a
+  test account, and say in the review notes that the yearly plan's free
+  trial is how to reach the app (sandbox).
+- Review notes should also say: the phone stages are an estimate of awake,
+  light and deep sleep, labelled as such (1.4.1); Apple Health is read
+  only, never written (5.1.3); the microphone records through the night
+  for sound events, which is what keeps the session alive (background
+  audio mode).
+- Availability: the owner picks the countries. English only (SPEC
+  Decisions).
