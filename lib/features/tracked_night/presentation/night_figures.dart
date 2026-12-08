@@ -42,6 +42,21 @@ extension NightFigures on Night {
   /// "Friday night", from the evening it began.
   String get title => nightTitle(localStart);
 
+  /// [title] for a night begun in the six days before [now] or on its
+  /// day; "Tuesday 24 Nov" for an older one, whose weekday alone would
+  /// not say which.
+  String titleOn(DateTime now) {
+    final began = localStart;
+    final daysAgo = DateTime.utc(
+      now.year,
+      now.month,
+      now.day,
+    ).difference(DateTime.utc(began.year, began.month, began.day)).inDays;
+    return daysAgo < 7
+        ? title
+        : '${_weekdays[began.weekday - 1]} ${gnFormatShortDate(began)}';
+  }
+
   /// Good nights make Puff happy; a poor, broken or short one concerned.
   PuffState get puff => scored && ScoreBand.of(score.total) != ScoreBand.poor
       ? PuffState.happy
@@ -86,7 +101,17 @@ String get healthSourceName => switch (defaultTargetPlatform) {
 
 /// "Friday night", for a night that began at [localStart].
 String nightTitle(DateTime localStart) =>
-    '${const ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][localStart.weekday - 1]} night';
+    '${_weekdays[localStart.weekday - 1]} night';
+
+const _weekdays = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
 
 TimeOfDay clockOf(DateTime local) =>
     TimeOfDay(hour: local.hour, minute: local.minute);

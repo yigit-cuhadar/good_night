@@ -8,13 +8,15 @@ import 'gn_button.dart';
 import 'gn_icon_button.dart';
 import 'gn_tappable.dart';
 import 'sound_glyph.dart';
+import 'text_field.dart';
 
 /// The face of a clip playing in a bottom sheet: the sound's glyph, its
 /// name and a line ("02:40 · 3 of 20"), a close button, the clip's
 /// waveform filling amber as it plays with the time played and the
 /// length under it, previous, play or pause and next, then Delete (or
 /// [deleteLabel]). A null [onPrevious] or [onNext] is the first or last
-/// clip.
+/// clip. A clip that cannot play shows [error] as a field's error line in
+/// place of its times.
 class GnClipSheet extends StatelessWidget {
   const GnClipSheet({
     super.key,
@@ -31,6 +33,7 @@ class GnClipSheet extends StatelessWidget {
     required this.onDelete,
     required this.onClose,
     this.deleteLabel = 'Delete',
+    this.error,
   });
 
   /// How many bars the waveform has.
@@ -45,6 +48,9 @@ class GnClipSheet extends StatelessWidget {
   final Duration position;
   final Duration length;
   final bool playing;
+
+  /// Why the clip cannot play; null while it can.
+  final String? error;
   final VoidCallback onPlayPause;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
@@ -85,13 +91,16 @@ class GnClipSheet extends StatelessWidget {
               ),
             ),
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(_clock(position), style: small),
-              Text(_clock(length), style: small),
-            ],
-          ),
+          if (error case final error?)
+            GnFieldError(error)
+          else
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(_clock(position), style: small),
+                Text(_clock(length), style: small),
+              ],
+            ),
           const SizedBox(height: 14),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
