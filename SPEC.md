@@ -110,14 +110,19 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      night (SB B) and shown on a restored night (RS A), and the saved mix
      backed up (MX B). Left: its device check and the generated library
      (Open › An agent can do now, › Waits on the owner).
-  13. Feature 21's upload half is merged (PR #70) and checked on the
-     simulator (2026-12-08); left: its device check and the training
-     half (Open › An agent can do now).
+  13. Feature 21: the upload half is merged (PR #70) and checked on the
+     simulator. The training half (TR1-TR4) is built: the forge's
+     `forge_sound_training`, the Training workflow, the gold-set page
+     and `tools/ship_sound_model.sh` (Feature notes › Training store).
+     Left: the keyless access the owner approved
+     (`tools/training_access.sh dev`), the gold set from the owner's
+     nights, the first run and shipping (Open › An agent can do now).
 - **Branches**: only `feat/soundscapes` (feature 13) is open, its PR
-  set to merge itself; no design PR is open in the app. main is pinned
-  at forge v0.100.0 (`1c13b00`), its `functions/` on `forge_functions`
-  v0.101.0; `feat/soundscapes` pins v0.101.0 (`b38fe5d`), with
-  `forge_soundscape`'s Android playback service.
+  set to merge itself. main is pinned at forge v0.100.0 (`1c13b00`);
+  `functions/` uses `forge_functions` v0.101.0 (`otherFiles`); the
+  Training workflow installs `forge_sound_training` at forge v0.102.0
+  (`9727909`, its `FORGE_REF`). `feat/soundscapes` pins v0.101.0
+  (`b38fe5d`), with `forge_soundscape`'s Android playback service.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
@@ -519,7 +524,7 @@ writing to the health store, older OS versions.
   (above).
 - Verify what is marked research before relying on it (Feature notes).
 - Feature 21's upload half (Feature notes › Training store) is merged
-  (PR #70; drift v13), with `forge_functions` v0.101.0
+  (PR #70, drift v13), with `forge_functions` v0.101.0
   for `otherFiles`. Rules and functions are deployed to `goodnight-dev`.
   Checked on the simulator (2026-12-08): the v12 to v13 migration, an
   old night queued without segments and its manifest uploaded, a label
@@ -527,7 +532,19 @@ writing to the health store, older OS versions.
   uploaded and deleted from the phone, both objects in
   `goodnight-dev-training`, and deleting the account emptying its
   `training/{uid}/`. Left: the device check on the owner's iPhone (a
-  real night on Wi-Fi), then the training half of feature 21.
+  real night on Wi-Fi).
+- Feature 21's training half (Feature notes › Training store), in order:
+  run `tools/training_access.sh dev` (the owner said yes on 2026-12-08;
+  it makes the read-only service account, the pool and the repo
+  variables); once the owner has recorded nights, add them to the gold
+  set and have the owner label them on the page; dispatch the Training
+  workflow on dev; show the owner its report; after their yes, ship with
+  `tools/ship_sound_model.sh dev <run id>` and check the next night
+  records the new id. Never checked against the real bucket: the
+  workflow, the access script and the ship script ran nowhere yet; the
+  package's run is tested on synthetic nights and its export through
+  SoundAnalysis on this Mac. Prod: `tools/training_access.sh prod` and
+  shipping at release.
 - At release, for feature 21: create `goodnight-prod-training` in
   europe-west1 as the dev one was (Operations), link it to Firebase,
   deploy `firebase deploy --only storage,functions --project
@@ -675,10 +692,6 @@ writing to the health store, older OS versions.
 - With feature 22: whether geolocator's merged Android manifest (its
   location foreground service) needs a declaration in Play Console. The
   app declares only `ACCESS_COARSE_LOCATION`.
-- The studio's published link (Design) belongs to an earlier Claude
-  account: a session on another account publishes `design/studio.html`
-  as its own artifact and replaces the link; canvases are published
-  from `design/canvas/` the same way.
 
 - Feature 20 (Feature notes › Sound events), pinned at forge v0.100.0
   (`forge_remote_config` and `forge_remote_model` are new, so the first
@@ -697,8 +710,8 @@ writing to the health store, older OS versions.
   day; the app fetches Remote Config at most every 12 hours, so on the
   simulator clear `Library/Application Support/Google/RemoteConfig` and
   the `group.<bundle>.firebase` preferences to fetch at once. Left: the
-  same on the iPhone, and Remote Config's API on prod. Not built:
-  uploading a release (feature 21).
+  same on the iPhone, and Remote Config's API on prod. Uploading a
+  release: feature 21's ship script.
 
 ### Waits on the owner
 
@@ -774,6 +787,12 @@ Reference: read only what the work at hand needs.
   deploy by target (`.firebaserc`): `firebase deploy --only storage
   --project <id>` releases `storage.rules` to the default bucket and
   `storage.training.rules` to the training bucket.
+- Training job access, made per project by `tools/training_access.sh`:
+  service account `training-reader@<project>.iam.gserviceaccount.com`
+  with Storage Object Viewer on the training bucket only; Workload
+  Identity pool `github`, provider `good-night` (this repo's `main`
+  only); repo variables `TRAINING_WIF_PROVIDER_<DEV|PROD>` and
+  `TRAINING_SERVICE_ACCOUNT_<DEV|PROD>`. Not made yet on either project.
 
 ## Data model
 
@@ -864,7 +883,7 @@ epochs.
 ## Design
 
 Studio: `design/studio.html`, published at
-https://claude.ai/artifact/M6sAc5kS3da1skUpY4Vast. Direction: Night
+https://claude.ai/artifact/67sVmM5aLkqdYvn68YmZx7. Direction: Night
 Garden with Puff, the cloud sheep (`design/decisions.md`). Rules the
 studio will not show:
 
@@ -974,7 +993,8 @@ scores. Its output is the night log, the interface to `forge_sleep`.
   floor: what the list shows is the app's choice (Sound events).
   iOS's built-in classifier has snoring, cough and speech on the owner's
   iPhone; on a short run it named three coughs at 0.67-0.99. Android's
-  model is settled by feature 21's comparison (YAMNet or EfficientAT).
+  model is feature 21's, trained from YAMNet (Feature notes › Training
+  store); it is produced as TFLite but not shipped until feature 18.
 - Feature 21 keeps a night's segments until they are uploaded to the
   training store: they are packed apart as the night is kept, before
   anything can delete them (Feature notes › Training store), so the
@@ -1403,7 +1423,8 @@ become test fixtures.
   that fails to load falls back to Apple's, recorded as such. Emptying
   the value goes back to the built-in model. A value for iOS only
   (Remote Config's platform condition) until Android classifies
-  (feature 18). Uploading a release is feature 21's.
+  (feature 18). Uploading a release is feature 21's
+  (`tools/ship_sound_model.sh`).
 - Each project's default Storage bucket is in `europe-west1`
   (`<project>.firebasestorage.app`, created 2026-12-06); `storage.rules`
   is deployed to dev, to prod with the release. `rules_test/` checks
@@ -1411,9 +1432,8 @@ become test fixtures.
 
 ### Training store
 
-Feature 21's upload half; the training runs come later. Picks TS1-TS5
-are in `design/decisions.md` (owner, 2026-12-08); the rest are build
-calls.
+Feature 21. Picks TS1-TS5 and TR1-TR4 are in `design/decisions.md`
+(owner, 2026-12-08); the rest are build calls.
 
 - The store is a second bucket per project, `<project>-training`
   (TS1 A), with its own rules (`storage.training.rules`). A night is
@@ -1458,6 +1478,48 @@ calls.
   what waits still goes (TS3 A).
 - Each sound's model and the user's label come from feature 20, which
   keeps them on the events (`EventTrainingSoundsReader`).
+
+Training runs (the forge's `forge_sound_training`; the app holds
+`training/config.json`, the Training workflow and two `tools/` scripts):
+
+- The model is Google's YAMNet (weights Apache 2.0, trained on AudioSet)
+  with a new head over its frozen embeddings, for `snoring`, `cough`,
+  `speech` and `noise`. Exported as a Core ML sound classifier (one
+  `.mlmodel`, input 15600 samples that SoundAnalysis reads as 0.975 s at
+  16 kHz, Apple's label names, half-precision weights, about 7 MB) and
+  as TFLite (Android, not shipped until feature 18). A clip is judged as
+  the phone judges it: each label's highest confidence across windows,
+  a kind from 0.6.
+- Learnt from: the user's Help Puff learn answers (weight 1), and the
+  phone's own labels at a quarter weight, noise and kinds at 0.9 or
+  more, so the many unasked clips count without outvoting the answers.
+  The gold set is never trained on.
+- The gold set is `gold/labels.json` in the training bucket: the nights
+  chosen for it (`training/<uid>/<day>`) and a label per clip, kept out
+  of the public repo since it names a uid. It only grows. Nights are
+  added and labelled on the page, with the owner's token:
+  `GOOGLE_ACCESS_TOKEN="$(../../tools/google_token.sh)" python -m
+  forge_sound_training label --config training/config.json --store
+  gs://goodnight-dev-training --add training/<uid>/<day>`, then
+  http://127.0.0.1:8765/ (keys 1-4 answer, space plays). Deleting the
+  owner's account would take its nights out of the gold set's audio.
+- The Training workflow runs every Monday at 03:00 UTC on dev and by
+  hand (dev or prod), on macOS: the comparison runs both models through
+  SoundAnalysis as the phone does (Apple's built-in one, or the live
+  release). It signs in keyless (Workload Identity Federation, only this
+  repo's main) as `training-reader`, which may only view the training
+  bucket's objects; it copies the store into the runner's temp folder
+  and writes nothing back. The repo is public: its log and artifact
+  (`sound-model-<project>`, 30 days) hold the two model files and the
+  report, per-class precision, recall and F1 and counts, never a uid, a
+  night or audio. Errors print only a safe message or their type.
+- A candidate beats the live model when its macro F1 on the gold set is
+  higher. Nothing ships by itself (TR4 A): after the owner approves the
+  report, `tools/ship_sound_model.sh <dev|prod> <run id>` uploads the
+  `.mlmodel` to `models/`, sets `sound_model` for iOS (Remote Config's
+  `ios` condition) and records it in the training bucket's `live/` as
+  the next run's live model. Rolled back from the console, `live/` still
+  names the shipped one.
 
 ### Sun times
 
