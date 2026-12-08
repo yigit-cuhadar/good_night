@@ -685,8 +685,8 @@ writing to the health store, older OS versions.
 - Feature 13's stand-in layers: every layer but white, pink and brown
   noise is synthesized by `tools/synth_sounds.py` (two 10 s takes, 16
   kHz) until the library is generated (`workflow/sounds.md`; the
-  ElevenLabs plan under Waits on the owner). Each theme's scene is not
-  drawn yet; the Sounds tab shows Night garden's sky for all.
+  ElevenLabs plan under Waits on the owner). The Sounds tab keeps one
+  glow behind every theme, with no scene of its own (TS, owner).
 - Feature 13's `firestore.rules` with the night's `soundsPlayed` (SB
   B) and the `soundscape` setting (MX B) is deployed to dev
   (2026-12-08); it goes to prod with the release; `rules_test/` runs in
