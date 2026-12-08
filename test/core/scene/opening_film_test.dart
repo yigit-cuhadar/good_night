@@ -11,6 +11,12 @@ void main() {
     expect(openingDarkAt(2.8), closeTo(0, 1e-5));
   });
 
+  test('the hills come out of the dusk ground 2.75-3.45 s', () {
+    expect(hillsVeilAt(2.75), openingDusk.colors.last);
+    expect(hillsVeilAt(3.1).a, allOf(greaterThan(0), lessThan(1)));
+    expect(hillsVeilAt(3.45).a, closeTo(0, 1e-5));
+  });
+
   test('Puff appears in place from 3.0 s, rising 6 px from 90%', () {
     final hidden = openingPuffAt(3);
     expect((hidden.opacity, hidden.rise, hidden.scale), (0, 6, .9));
@@ -62,6 +68,17 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Get started'));
       expect(log, ['done', 'started']);
+    });
+
+    testWidgets('Get started does nothing at 2 s', (tester) async {
+      final log = <String>[];
+      await tester.pumpWidget(film(log));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.tap(find.text('Get started'), warnIfMissed: false);
+      await tester.pump();
+      expect(log, isEmpty);
+      await tester.pump(const Duration(seconds: 3));
+      expect(log, ['done']);
     });
 
     testWidgets('a tap does nothing to it', (tester) async {

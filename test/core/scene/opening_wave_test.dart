@@ -74,10 +74,21 @@ void main() {
       }
     });
 
-    test('the crest nearest the first spark’s place is taken', () {
-      final x = flat.crestNear(70, .9);
-      // The wave's main swing repeats every 2π / 0.034 ≈ 185.
-      expect((x - 70).abs(), lessThan(185 / 2));
+    test('of all the crests, the one nearest each spark’s place is taken', () {
+      for (final s in openingSparks) {
+        final crests = [
+          for (var p = -5.0; p < 396; p++)
+            if (flat.y(p, s.at) < flat.y(p - 1, s.at) &&
+                flat.y(p, s.at) <= flat.y(p + 1, s.at))
+              p,
+        ];
+        expect(crests.length, greaterThan(1));
+        final x = flat.crestNear(s.near, s.at);
+        expect(crests, contains(x));
+        for (final c in crests) {
+          expect((x - s.near).abs(), lessThanOrEqualTo((c - s.near).abs()));
+        }
+      }
     });
 
     test('a still line has no crest', () {
@@ -96,12 +107,26 @@ void main() {
       expect(flat.sparkAt(0, 9).at, s.star);
     });
 
-    test('halfway it bends toward a point 140 above where it left', () {
+    test('it flies a curve bent toward halfway across, 140 above', () {
       final s = openingSparks[2];
       final from = flat.sparkAt(2, s.at).at;
-      final mid = flat.sparkAt(2, s.at + sparkFlight / 2).at;
-      final straight = (from.dy + s.star.dy) / 2;
-      expect(mid.dy, lessThan(straight));
+      final bend = Offset((from.dx + s.star.dx) / 2, from.dy - 140);
+      for (final f in const [.25, .5, .75]) {
+        final p = const Cubic(.2, 0, .2, 1).transform(f);
+        final q = 1 - p;
+        final expected = from * (q * q) + bend * (2 * q * p) + s.star * (p * p);
+        final at = flat.sparkAt(2, s.at + sparkFlight * f).at;
+        expect(at.dx, closeTo(expected.dx, 1e-9));
+        expect(at.dy, closeTo(expected.dy, 1e-9));
+      }
+    });
+
+    test('nothing changes once the last spark is home', () {
+      expect(openingWaveStill, closeTo(3.9, 1e-9));
+      final last = openingSparks.length - 1;
+      expect(flat.sparkAt(last, openingWaveStill).at, openingSparks.last.star);
+      expect(OpeningWaveShape.look(openingWaveStill), OpeningWaveShape.look(9));
+      expect(flat.y(100, openingWaveStill), flat.y(100, 9));
     });
   });
 
@@ -119,12 +144,26 @@ void main() {
       );
     });
 
-    test('it follows the screen, back on the frame', () {
-      final ridge = openingRidge(const Size(430, 932));
-      for (final x in const [0.0, 100.0, 390.0]) {
-        expect(ridge(x), inInclusiveRange(600, 844));
-      }
-    });
+    for (final screen in const [Size(375, 667), Size(430, 932)]) {
+      test('settled on $screen, the line is on the drawn back hill', () {
+        final sx = screen.width / 390, sy = screen.height / 844;
+        final (:top, :window) = openingWindow(screen);
+        // As PanoramaPainter draws it: scaled to the box's width, the
+        // window's corner at the box's.
+        final scale = screen.width / window.width;
+        final shape = OpeningWaveShape(openingRidge(screen));
+        var seen = 0;
+        for (var j = 0; j < 80; j++) {
+          final u = j * 15.0;
+          final onScreen = (u - window.left) * scale;
+          if (onScreen < 0 || onScreen > screen.width) continue;
+          seen++;
+          final hill = top + (panoramaRidge(u) - window.top) * scale;
+          expect(shape.y(onScreen / sx, 5) * sy, closeTo(hill, 1e-6));
+        }
+        expect(seen, greaterThan(10));
+      });
+    }
   });
 
   test('panoramaRidge joins the back hill’s points', () {

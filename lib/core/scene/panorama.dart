@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:forge_sun/sun.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
 import '../mascot/puff.dart';
@@ -276,7 +277,7 @@ class PanoramaPainter extends CustomPainter {
   final Rect window;
   final SceneMoon moon;
   final PanoramaLayer? layer;
-  final Animation<Color>? hillsVeil;
+  final ValueListenable<Color>? hillsVeil;
 
   static final _all = Offset.zero & panoramaSize;
 

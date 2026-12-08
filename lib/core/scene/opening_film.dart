@@ -1,6 +1,7 @@
 import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:forge_sun/sun.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
@@ -11,6 +12,7 @@ import 'opening_wave.dart';
 import 'panorama.dart';
 import 'scene_moon.dart';
 import 'star_field.dart';
+import 'top_bar_fade.dart';
 
 /// The dusk sky over the opening's garden, darkest at the top.
 const openingDusk = LinearGradient(
@@ -64,14 +66,65 @@ class _Span extends Animatable<double> {
   double transform(double t) => filmSpan(t, from, to);
 }
 
-/// The colour over the opening's hills: the dusk ground they stand on
-/// until 2.75 s, gone by 3.45 s.
-class _HillsVeil extends Animatable<Color> {
-  const _HillsVeil();
+/// The colour over the opening's hills [t] seconds in: the dusk ground
+/// they stand on until 2.75 s, gone by 3.45 s.
+Color hillsVeilAt(double t) =>
+    openingDusk.colors.last.withValues(alpha: 1 - filmSpan(t, 2.75, 3.45));
+
+/// How much of the scene the dark has let through ([openingDarkAt]).
+class _Lit extends Animatable<double> {
+  const _Lit();
 
   @override
-  Color transform(double t) =>
-      openingDusk.colors.last.withValues(alpha: 1 - filmSpan(t, 2.75, 3.45));
+  double transform(double t) => 1 - openingDarkAt(t);
+}
+
+/// [builder] given a notifier of [value] at [seconds], which notifies only
+/// when that value changes, so what it drives repaints only then.
+class _Following<T> extends StatefulWidget {
+  const _Following({
+    required this.seconds,
+    required this.value,
+    required this.builder,
+  });
+
+  final Animation<double> seconds;
+  final T Function(double t) value;
+  final Widget Function(ValueListenable<T> value) builder;
+
+  @override
+  State<_Following<T>> createState() => _FollowingState<T>();
+}
+
+class _FollowingState<T> extends State<_Following<T>> {
+  late final _value = ValueNotifier<T>(widget.value(widget.seconds.value));
+
+  void _tick() => _value.value = widget.value(widget.seconds.value);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.seconds.addListener(_tick);
+  }
+
+  @override
+  void didUpdateWidget(_Following<T> old) {
+    super.didUpdateWidget(old);
+    if (old.seconds == widget.seconds) return;
+    old.seconds.removeListener(_tick);
+    widget.seconds.addListener(_tick);
+    _tick();
+  }
+
+  @override
+  void dispose() {
+    widget.seconds.removeListener(_tick);
+    _value.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_value);
 }
 
 /// Onboarding's opening (GoodNight Studio › OpeningWave, O19 B): in the
@@ -123,15 +176,11 @@ class OpeningFrame extends StatelessWidget {
     builder: (context, box) {
       final sx = box.maxWidth / filmFrame.width;
       final sy = box.maxHeight / filmFrame.height;
-      final hillsTop = openingHillsTop * sy;
-      final window = panoramaWindow(
-        Size(box.maxWidth, box.maxHeight - hillsTop),
-        panoramaPosition(1),
-      );
+      final (top: hillsTop, :window) = openingWindow(box.biggest);
       final moon = SceneMoon.of(MoonPhase.at(DateTime.now(), latitude: 0));
       Widget fading(double from, double to, Widget child) =>
           FadeTransition(opacity: seconds.drive(_Span(from, to)), child: child);
-      Widget panorama(PanoramaLayer layer, [Animation<Color>? veil]) =>
+      Widget panorama(PanoramaLayer layer, [ValueListenable<Color>? veil]) =>
           Positioned(
             left: 0,
             right: 0,
@@ -218,7 +267,11 @@ class OpeningFrame extends StatelessWidget {
           ),
           // The hills stay opaque, so nothing behind them shows through:
           // they come out of the dusk ground's colour instead.
-          panorama(PanoramaLayer.hills, seconds.drive(const _HillsVeil())),
+          _Following(
+            seconds: seconds,
+            value: hillsVeilAt,
+            builder: (veil) => panorama(PanoramaLayer.hills, veil),
+          ),
           AnimatedBuilder(
             animation: seconds,
             builder: (context, _) {
@@ -245,6 +298,17 @@ class OpeningFrame extends StatelessWidget {
                   ),
                 );
               },
+            ),
+          ),
+          // The top bar's fade comes in with the scene, never over the
+          // dark it starts on.
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            child: FadeTransition(
+              opacity: seconds.drive(const _Lit()),
+              child: const TopBarFade(),
             ),
           ),
           Positioned(

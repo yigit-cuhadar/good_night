@@ -82,7 +82,7 @@ class OnboardingPage extends StatelessWidget {
 }
 
 /// Welcome's opening over the whole screen, without the bar, the music
-/// button at its top right.
+/// button at its top right (the opening draws its own top fade).
 class _Welcome extends StatelessWidget {
   const _Welcome();
 
@@ -91,7 +91,6 @@ class _Welcome extends StatelessWidget {
     fit: StackFit.expand,
     children: [
       const WelcomeStep(),
-      const Positioned(left: 0, right: 0, top: 0, child: TopBarFade()),
       Positioned(
         top: MediaQuery.paddingOf(context).top + 6,
         right: 18,

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
 import 'film.dart';
@@ -15,18 +16,27 @@ double smoothstep(double from, double to, double t) {
 /// How far down [filmFrame] the opening's hills start.
 const openingHillsTop = 384.0;
 
+/// Where the opening's panorama sits on a [box] the size of the screen:
+/// how far down its hills start, and the window on it they show.
+({double top, Rect window}) openingWindow(Size box) {
+  final top = openingHillsTop * box.height / filmFrame.height;
+  return (
+    top: top,
+    window: panoramaWindow(
+      Size(box.width, box.height - top),
+      panoramaPosition(1),
+    ),
+  );
+}
+
 /// The top of the back hill under the opening on a [box] the size of the
 /// screen, as a height on [filmFrame] at a place on it: where the panorama
-/// the opening stands on draws it, scaled back to the frame as the film
-/// scales each axis.
+/// the opening stands on draws it ([openingWindow]), scaled back to the
+/// frame as the film scales each axis.
 double Function(double x) openingRidge(Size box) {
   final sx = box.width / filmFrame.width;
   final sy = box.height / filmFrame.height;
-  final top = openingHillsTop * sy;
-  final window = panoramaWindow(
-    Size(box.width, box.height - top),
-    panoramaPosition(1),
-  );
+  final (:top, :window) = openingWindow(box);
   final scale = box.width / window.width;
   return (x) =>
       (top +
@@ -51,6 +61,10 @@ const openingSparks = <OpeningSpark>[
 
 /// How long a spark takes to reach its star.
 const sparkFlight = 1.6;
+
+/// When the wave and its sparks stop changing: the last spark is home and
+/// the line has dimmed to the ridge's rim.
+final openingWaveStill = openingSparks.last.at + sparkFlight;
 
 /// The wave's line colour as it begins, and as it ends as the ridge's rim.
 const waveCool = Color.fromRGBO(207, 198, 255, 1);
@@ -119,7 +133,7 @@ class OpeningWaveShape {
   /// Where each spark leaves the wave.
   late final List<Offset> _launches = [
     for (final s in openingSparks)
-      Offset(crestNear(s.near, s.at), y(crestNear(s.near, s.at), s.at)),
+      if (crestNear(s.near, s.at) case final x) Offset(x, y(x, s.at)),
   ];
 
   /// Spark [i] at [t]: where it is and how bright. It fades in over
@@ -149,10 +163,45 @@ class OpeningWaveShape {
 /// drawn on [filmFrame] scaled to its box per axis, [seconds] into the
 /// opening. The line ends on the back hill of the panorama the opening
 /// stands on, so the box is the whole screen.
-class OpeningWave extends StatelessWidget {
+class OpeningWave extends StatefulWidget {
   const OpeningWave({super.key, required this.seconds});
 
   final Animation<double> seconds;
+
+  @override
+  State<OpeningWave> createState() => _OpeningWaveState();
+}
+
+class _OpeningWaveState extends State<OpeningWave> {
+  /// The film's clock held at [openingWaveStill], so the painter stops
+  /// repainting once nothing changes.
+  late final _clock = ValueNotifier(_held);
+
+  double get _held => math.min(widget.seconds.value, openingWaveStill);
+
+  void _tick() => _clock.value = _held;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.seconds.addListener(_tick);
+  }
+
+  @override
+  void didUpdateWidget(OpeningWave old) {
+    super.didUpdateWidget(old);
+    if (old.seconds == widget.seconds) return;
+    old.seconds.removeListener(_tick);
+    widget.seconds.addListener(_tick);
+    _tick();
+  }
+
+  @override
+  void dispose() {
+    widget.seconds.removeListener(_tick);
+    _clock.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -161,7 +210,7 @@ class OpeningWave extends StatelessWidget {
         child: CustomPaint(
           size: box.biggest,
           painter: _WavePainter(
-            seconds,
+            _clock,
             OpeningWaveShape(openingRidge(box.biggest)),
             Offset(
               box.maxWidth / filmFrame.width,
@@ -177,7 +226,7 @@ class OpeningWave extends StatelessWidget {
 class _WavePainter extends CustomPainter {
   _WavePainter(this.seconds, this.shape, this.scale) : super(repaint: seconds);
 
-  final Animation<double> seconds;
+  final ValueListenable<double> seconds;
   final OpeningWaveShape shape;
 
   /// From [filmFrame] to the box, per axis.
