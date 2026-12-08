@@ -116,3 +116,18 @@ class FakePlayer implements SoundscapePlayer {
     return result;
   }
 }
+
+class FakeNightPlays implements NightPlaysRepository {
+  NightPlays? kept;
+  bool failing = false;
+
+  @override
+  Future<Result<NightPlays?>> get() async =>
+      failing ? const Err(UnknownFailure('read')) : Ok(kept);
+
+  @override
+  Future<Result<void>> save(NightPlays plays) async {
+    kept = plays;
+    return const Ok(null);
+  }
+}

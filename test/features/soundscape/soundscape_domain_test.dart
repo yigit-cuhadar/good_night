@@ -105,21 +105,77 @@ void main() {
   group('HoldNightSoundsWhilePlaying', () {
     late FakePlayer player;
     late _MockCapture capture;
+    late FakeNightPlays plays;
+    late DateTime now;
 
-    void night({required bool running}) =>
-        when(() => capture.session())
-            .thenAnswer((_) async => Ok(CaptureSession(running: running)));
+    void night({required bool running, String log = 'night-a.jsonl'}) =>
+        when(() => capture.session()).thenAnswer(
+          (_) async =>
+              Ok(CaptureSession(running: running, logPath: '/nights/$log')),
+        );
+
+    const playing = SoundPlayback(status: SoundPlaybackStatus.playing);
 
     setUp(() {
       player = FakePlayer();
       capture = _MockCapture();
+      plays = FakeNightPlays();
+      now = DateTime.utc(2026, 12, 7, 23);
       when(() => capture.setSoundsMuted(any(), any()))
           .thenAnswer((_) async => const Ok(null));
       night(running: true);
     });
 
     HoldNightSoundsWhilePlaying hold() =>
-        HoldNightSoundsWhilePlaying(player, capture);
+        HoldNightSoundsWhilePlaying(player, capture, plays, now: () => now);
+
+    test('keeps when sounds played in a night, span by span', () async {
+      player.playback = playing;
+      await hold()();
+      now = now.add(const Duration(minutes: 5));
+      await hold()();
+      now = now.add(const Duration(minutes: 40));
+      player.playback = const SoundPlayback();
+      await hold()();
+      now = now.add(const Duration(hours: 1));
+      player.playback = playing;
+      await hold()();
+      expect(plays.kept?.log, 'night-a.jsonl');
+      expect(plays.kept?.spans, <({DateTime from, DateTime? to})>[
+        (
+          from: DateTime.utc(2026, 12, 7, 23),
+          to: DateTime.utc(2026, 12, 7, 23, 45),
+        ),
+        (from: DateTime.utc(2026, 12, 8, 0, 45), to: null),
+      ]);
+    });
+
+    test("a new night's sounds replace the last night's", () async {
+      plays.kept = (
+        log: 'night-old.jsonl',
+        spans: [(from: DateTime.utc(2026, 12, 6, 23), to: null)],
+      );
+      player.playback = playing;
+      await hold()();
+      expect(plays.kept?.log, 'night-a.jsonl');
+      expect(plays.kept?.spans, <({DateTime from, DateTime? to})>[
+        (from: now, to: null),
+      ]);
+    });
+
+    test('keeps nothing without a night', () async {
+      night(running: false);
+      player.playback = playing;
+      await hold()();
+      expect(plays.kept, isNull);
+    });
+
+    test('mutes even when the plays cannot be read', () async {
+      plays.failing = true;
+      player.playback = playing;
+      expect((await hold()()).isOk, isTrue);
+      verify(() => capture.setSoundsMuted(#soundscape, true)).called(1);
+    });
 
     test('mutes cutting while sounds play in a night', () async {
       player.playback = const SoundPlayback(

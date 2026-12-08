@@ -41,3 +41,18 @@ abstract interface class SoundscapePlayer {
   /// Fades out briefly and stops.
   Future<Result<void>> stop();
 }
+
+/// When the sounds played during the night of the log named [log]; an
+/// open span ([to] null) plays still.
+typedef NightPlays = ({
+  String log,
+  List<({DateTime from, DateTime? to})> spans,
+});
+
+/// The last night's [NightPlays], kept until the next night's replace them.
+abstract interface class NightPlaysRepository {
+  /// Null when none were kept.
+  Future<Result<NightPlays?>> get();
+
+  Future<Result<void>> save(NightPlays plays);
+}

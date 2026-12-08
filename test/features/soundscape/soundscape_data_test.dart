@@ -9,6 +9,7 @@ import 'package:forge_soundscape/forge_soundscape.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/capture/domain/capture_entities.dart';
 import 'package:good_night/features/capture/domain/night_capture_repository.dart';
+import 'package:good_night/features/soundscape/data/drift_night_plays_repository.dart';
 import 'package:good_night/features/soundscape/data/drift_saved_sounds_repository.dart';
 import 'package:good_night/features/soundscape/data/engine_soundscape_player.dart';
 import 'package:good_night/features/soundscape/data/sound_manifest.dart';
@@ -164,6 +165,27 @@ void main() {
     });
     expect((await manifest.library()).isOk, isFalse);
     expect((await manifest.library()).isOk, isTrue);
+  });
+
+  test('DriftNightPlaysRepository keeps open and closed spans', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repository = DriftNightPlaysRepository(db);
+    expect((await repository.get()).valueOrNull, isNull);
+    final from = DateTime.utc(2026, 12, 7, 23);
+    await repository.save((
+      log: 'night-a.jsonl',
+      spans: [
+        (from: from, to: from.add(const Duration(minutes: 45))),
+        (from: from.add(const Duration(hours: 2)), to: null),
+      ],
+    ));
+    final read = (await repository.get()).valueOrNull!;
+    expect(read.log, 'night-a.jsonl');
+    expect(read.spans, <({DateTime from, DateTime? to})>[
+      (from: from, to: from.add(const Duration(minutes: 45))),
+      (from: from.add(const Duration(hours: 2)), to: null),
+    ]);
   });
 
   group('DriftSavedSoundsRepository', () {

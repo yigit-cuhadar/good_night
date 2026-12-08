@@ -230,6 +230,7 @@ class DriftNightRepository implements NightRepository {
             meanNoise: const Value(null),
             reportSeen: const Value(false),
             tags: const Value('[]'),
+            soundsPlayed: const Value('[]'),
             updatedAt: Value(at),
             deleted: const Value(true),
           ),
@@ -303,6 +304,15 @@ class DriftNightRepository implements NightRepository {
       jsonEncode([
         for (final t in NightTag.values)
           if (night.tags.contains(t)) t.name,
+      ]),
+    ),
+    soundsPlayed: Value(
+      jsonEncode([
+        for (final p in night.soundsPlayed)
+          {
+            'from': p.from.toUtc().toIso8601String(),
+            'to': p.to.toUtc().toIso8601String(),
+          },
       ]),
     ),
     updatedAt: night.updatedAt,
@@ -384,6 +394,15 @@ class DriftNightRepository implements NightRepository {
         for (final name in jsonDecode(row.tags) as List<dynamic>)
           ?NightTag.values.asNameMap()[name],
       },
+      soundsPlayed: [
+        for (final p in (jsonDecode(
+          row.soundsPlayed,
+        ) as List<dynamic>).cast<Map<String, dynamic>>())
+          (
+            from: DateTime.parse(p['from'] as String),
+            to: DateTime.parse(p['to'] as String),
+          ),
+      ],
       updatedAt: row.updatedAt,
     );
   }

@@ -137,3 +137,7 @@ const roomDbOffset = 94.0;
 /// The room's approximate level in dB for a microphone level of [dbfs];
 /// never below 0.
 double roomDb(double dbfs) => math.max(0, dbfs + roomDbOffset);
+
+/// The file name of the night log at [path], which stays when the app's
+/// folder moves.
+String logName(String path) => path.split('/').last;

@@ -111,6 +111,9 @@ class SoundSummary extends Equatable {
 /// A month that holds at least one night.
 typedef NightMonth = ({int year, int month});
 
+/// When the app's sounds played during a night, in UTC, as cut to it.
+typedef SoundsPlayed = ({DateTime from, DateTime to});
+
 /// One night's summary. A manual night has only its times, duration and
 /// a partial score; the other values are null and its timeline is empty.
 class Night extends Equatable {
@@ -148,6 +151,7 @@ class Night extends Equatable {
     this.civilDawn,
     this.civilDusk,
     this.tags = const {},
+    this.soundsPlayed = const [],
     required this.updatedAt,
   });
 
@@ -224,11 +228,28 @@ class Night extends Equatable {
 
   /// What the user said went with the night.
   final Set<NightTag> tags;
+
+  /// When the app's sounds played during a tracked night, in order: the
+  /// night's sounds were not listened for then.
+  final List<SoundsPlayed> soundsPlayed;
   final DateTime updatedAt;
 
   /// Whether the night shows its score: not when the app was killed during
   /// it (its wake time is unknown) nor when a phone night was too short.
   bool get scored => !interrupted && !short;
+
+  /// Whether the app's sounds played through the whole night, give or
+  /// take a minute, so nothing was listened for.
+  bool get soundsPlayedAllNight {
+    var heardFrom = start;
+    for (final p in soundsPlayed) {
+      if (p.from.difference(heardFrom) > _soundsSlack) return false;
+      if (p.to.isAfter(heardFrom)) heardFrom = p.to;
+    }
+    return end.difference(heardFrom) <= _soundsSlack;
+  }
+
+  static const _soundsSlack = Duration(minutes: 1);
 
   /// A phone night under [shortest]: kept only by its times.
   bool get short =>
@@ -257,6 +278,22 @@ class Night extends Equatable {
     reportSeen: reportSeen,
     updatedAt: updatedAt,
     tags: tags,
+  );
+
+  /// This night with when the app's sounds played, cut to it.
+  Night withSoundsPlayed(List<SoundsPlayed> played) => _copy(
+    mood: mood,
+    note: note,
+    reportSeen: reportSeen,
+    updatedAt: updatedAt,
+    soundsPlayed: [
+      for (final p in played)
+        if (p.to.isAfter(start) && p.from.isBefore(end))
+          (
+            from: p.from.isBefore(start) ? start : p.from,
+            to: p.to.isAfter(end) ? end : p.to,
+          ),
+    ],
   );
 
   Night withReportSeen() =>
@@ -297,6 +334,7 @@ class Night extends Equatable {
     civilDawn: kept.sunrise == null ? civilDawn : kept.civilDawn,
     civilDusk: kept.sunrise == null ? civilDusk : kept.civilDusk,
     tags: {...tags, ...kept.tags},
+    soundsPlayed: kept.soundsPlayed,
     updatedAt: updatedAt,
   );
 
@@ -339,6 +377,7 @@ class Night extends Equatable {
     WakeAlarm? Function()? alarm,
     SunDay? Function()? sun,
     Set<NightTag>? tags,
+    List<SoundsPlayed>? soundsPlayed,
     required int? mood,
     required String? note,
     required bool reportSeen,
@@ -377,6 +416,7 @@ class Night extends Equatable {
     civilDawn: sun == null ? civilDawn : sun()?.civilDawn,
     civilDusk: sun == null ? civilDusk : sun()?.civilDusk,
     tags: tags ?? this.tags,
+    soundsPlayed: soundsPlayed ?? this.soundsPlayed,
     updatedAt: updatedAt,
   );
 
@@ -415,6 +455,7 @@ class Night extends Equatable {
     civilDawn,
     civilDusk,
     tags,
+    soundsPlayed,
     updatedAt,
   ];
 }

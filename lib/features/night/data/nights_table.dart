@@ -78,6 +78,10 @@ class Nights extends Table {
   /// JSON list of the night's tags' names ([NightTag]).
   TextColumn get tags => text().withDefault(const Constant('[]'))();
 
+  /// JSON list of `{from, to}`: when the app's sounds played during a
+  /// tracked night ([SoundsPlayed]).
+  TextColumn get soundsPlayed => text().withDefault(const Constant('[]'))();
+
   /// Device only: the report replayed its night once.
   BoolColumn get reportSeen => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime()();

@@ -3,6 +3,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_soundscape/forge_soundscape.dart';
 import 'package:get_it/get_it.dart';
 
+import 'data/drift_night_plays_repository.dart';
 import 'data/drift_saved_sounds_repository.dart';
 import 'data/engine_soundscape_player.dart';
 import 'data/sound_manifest.dart';
@@ -41,7 +42,10 @@ class SoundscapeModule implements FeatureModule {
       ..registerFactory(() => ChangeSounds(sl()))
       ..registerFactory(() => StopSounds(sl()))
       ..registerFactory(() => WatchSounds(sl()))
-      ..registerFactory(() => HoldNightSoundsWhilePlaying(sl(), sl()))
+      ..registerLazySingleton<NightPlaysRepository>(
+        () => DriftNightPlaysRepository(sl()),
+      )
+      ..registerFactory(() => HoldNightSoundsWhilePlaying(sl(), sl(), sl()))
       ..registerLazySingleton(() => NightSoundsHold(sl(), sl()))
       ..registerFactoryParam<SoundMixCubit, bool, void>(
         (firstMix, _) => SoundMixCubit(

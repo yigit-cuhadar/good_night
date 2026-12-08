@@ -166,6 +166,49 @@ void main() {
       expect(importOver(watch, mistake, null, now), isNull);
     });
 
+    test('a merged night keeps when the sounds played', () {
+      final played = [
+        (
+          from: tracked.start,
+          to: tracked.start.add(const Duration(minutes: 30)),
+        ),
+      ];
+      final kept = keepOver(
+        tracked.withSoundsPlayed(played),
+        watch,
+        null,
+        now,
+      )!;
+      expect(kept.soundsPlayed, played);
+    });
+
+    test('sounds played all night, give or take a minute', () {
+      final night = phoneNight();
+      expect(night.soundsPlayedAllNight, isFalse);
+      final m = const Duration(minutes: 1);
+      final mid = night.start.add(const Duration(hours: 3));
+      expect(
+        night.withSoundsPlayed([
+          (from: night.start.add(m), to: mid),
+          (from: mid, to: night.end.subtract(m)),
+        ]).soundsPlayedAllNight,
+        isTrue,
+      );
+      expect(
+        night.withSoundsPlayed([
+          (from: night.start, to: mid),
+          (from: mid.add(m * 5), to: night.end),
+        ]).soundsPlayedAllNight,
+        isFalse,
+      );
+      expect(
+        night.withSoundsPlayed([
+          (from: night.start, to: night.end.subtract(m * 5)),
+        ]).soundsPlayedAllNight,
+        isFalse,
+      );
+    });
+
     test('a merged night has the tags of both', () {
       final kept = keepOver(
         tracked.withTags({NightTag.alcohol}, updatedAt: now),

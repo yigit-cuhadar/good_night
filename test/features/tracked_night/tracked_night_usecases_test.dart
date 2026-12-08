@@ -24,6 +24,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../night/night_fixtures.dart';
 import '../sun/sun_fakes.dart';
+import '../soundscape/fakes.dart';
 import 'night_logs.dart';
 
 import 'package:good_night/features/night/domain/scoring_targets_reader.dart';
@@ -76,6 +77,7 @@ void main() {
   late NightSoundsLock lock;
   late MockSunOfDay sun;
   late _TonightTags tonightTags;
+  late FakeNightPlays plays;
   final now = DateTime.utc(2026, 12, 6, 7, 30);
   final day = DateTime.utc(2026, 12, 6);
   const path = '/nights/night-20261205-230000.jsonl';
@@ -100,6 +102,7 @@ void main() {
     settleSounds = _MockSettleSounds();
     lock = NightSoundsLock();
     tonightTags = _TonightTags();
+    plays = FakeNightPlays();
     when(() => settleSounds()).thenAnswer((_) async => const Ok(null));
     when(() => capture.deleteLog(any()))
         .thenAnswer((_) async => const Ok(null));
@@ -296,6 +299,7 @@ void main() {
       lock,
       sun,
       tonightTags,
+      plays,
       now: () => now,
     );
 
@@ -307,6 +311,41 @@ void main() {
         tags: {NightTag.stress},
       );
       expect((await endNight()()).valueOrNull!.night.tags, {NightTag.stress});
+    });
+
+    test('keeps when sounds played for its log, cut to the night', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      plays.kept = (
+        log: 'night-20261205-230000.jsonl',
+        spans: [
+          (
+            from: DateTime.utc(2026, 12, 5, 22, 50),
+            to: DateTime.utc(2026, 12, 5, 23, 40),
+          ),
+          (from: DateTime.utc(2026, 12, 6, 6, 30), to: null),
+        ],
+      );
+      expect((await endNight()()).valueOrNull!.night.soundsPlayed, [
+        (
+          from: DateTime.utc(2026, 12, 5, 23),
+          to: DateTime.utc(2026, 12, 5, 23, 40),
+        ),
+        (
+          from: DateTime.utc(2026, 12, 6, 6, 30),
+          to: DateTime.utc(2026, 12, 6, 7),
+        ),
+      ]);
+    });
+
+    test("does not take another night's sounds played", () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      plays.kept = (
+        log: 'night-older.jsonl',
+        spans: [(from: DateTime.utc(2026, 12, 5, 23), to: null)],
+      );
+      expect((await endNight()()).valueOrNull!.night.soundsPlayed, isEmpty);
     });
 
     test("does not take another night's tags", () async {
@@ -770,6 +809,7 @@ void main() {
       settleSounds,
       sun,
       tonightTags,
+      plays,
       now: () => now,
     )();
 
