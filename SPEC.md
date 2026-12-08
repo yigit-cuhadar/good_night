@@ -117,11 +117,11 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      Left: the keyless access the owner approved
      (`tools/training_access.sh dev`), the gold set from the owner's
      nights, the first run and shipping (Open › An agent can do now).
-- **Branches**: no feature PR is open. main is pinned at forge v0.101.0
-  (`b38fe5d`, with `forge_soundscape`'s Android playback service);
+- **Branches**: no feature PR is open. main is pinned at forge v0.102.2
+  (`b3510f5`, failed sound classifications marked `unclassified`);
   `functions/` uses `forge_functions` v0.101.0 (`otherFiles`); the
-  Training workflow installs `forge_sound_training` at forge v0.102.1
-  (`f41b453`, its `FORGE_REF`).
+  Training workflow installs `forge_sound_training` at the same commit
+  (its `FORGE_REF`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
@@ -1450,6 +1450,9 @@ become test fixtures.
   (Remote Config's platform condition) until Android classifies
   (feature 18). Uploading a release is feature 21's
   (`tools/ship_sound_model.sh`).
+- A sound whose file failed to classify is noise whose log event line
+  carries `"unclassified":true` (forge v0.102.2); the app reads it as
+  noise and keeps no such field on its events.
 - Each project's default Storage bucket is in `europe-west1`
   (`<project>.firebasestorage.app`, created 2026-12-06); `storage.rules`
   is deployed to dev, to prod with the release. `rules_test/` checks
@@ -1503,6 +1506,9 @@ Feature 21. Picks TS1-TS5 and TR1-TR4 are in `design/decisions.md`
   what waits still goes (TS3 A).
 - Each sound's model and the user's label come from feature 20, which
   keeps them on the events (`EventTrainingSoundsReader`).
+- A failed classification reaches training only through the log's event
+  line (`unclassified`), which training reads; the manifest's `sounds`
+  have no such field.
 
 Training runs (the forge's `forge_sound_training`; the app holds
 `training/config.json`, the Training workflow and two `tools/` scripts):
@@ -1519,6 +1525,9 @@ Training runs (the forge's `forge_sound_training`; the app holds
   phone's own labels at a quarter weight, noise and kinds at 0.9 or
   more, so the many unasked clips count without outvoting the answers.
   The gold set is never trained on.
+- A clip the phone failed to classify gives no example of the model's (a
+  user's label still counts); the report counts it in
+  `skipped.unclassified`.
 - The gold set is `gold/labels.json` in the training bucket: the nights
   chosen for it (`training/<uid>/<day>`) and a label per clip, kept out
   of the public repo since it names a uid. It only grows. Nights are
@@ -1536,7 +1545,10 @@ Training runs (the forge's `forge_sound_training`; the app holds
   SoundAnalysis as the phone does (Apple's built-in one, or the live
   release), on the same clips: those both classified (the report counts
   the dropped). A night, label or clip that cannot be read is left out
-  and counted, never stopping the run. Nothing it runs is fetched
+  and counted, never stopping the run. Without a gold set or anything to
+  train on it makes no model and succeeds, its summary saying why with
+  the nights read and the examples they hold; no artifact is uploaded.
+  Nothing it runs is fetched
   unpinned (actions by commit, the forge by commit, Python packages by
   the forge's hashed `requirements.lock`), and all of it is installed
   before it signs in. It signs in keyless (Workload Identity Federation,
