@@ -25,7 +25,12 @@ enum SoundsCardKind {
 
   /// The summary's counts, with no lane: a night whose events are not on
   /// this device (restored, with the way to its kept clips; or not kept).
+  /// A restored night's sounds played show above them, on a lane of their
+  /// own.
   counts,
+
+  /// The app's sounds played all night, so nothing was listened for.
+  playedAllNight,
 }
 
 /// The card [night] gets with the device's [events]; null for none (a
@@ -37,11 +42,20 @@ SoundsCardKind? soundsCardKind(Night night, List<SoundEvent> events) {
   final summary = night.sounds;
   if (night.source == NightSource.manual || summary == null) return null;
   if (night.restored) return SoundsCardKind.counts;
+  if (playedAllNight(night, events)) return SoundsCardKind.playedAllNight;
   if (groupSounds(events).isNotEmpty) return SoundsCardKind.heard;
-  return summary.snoringMinutes + summary.coughs + summary.talking == 0
-      ? SoundsCardKind.quiet
-      : SoundsCardKind.counts;
+  return _quiet(summary) ? SoundsCardKind.quiet : SoundsCardKind.counts;
 }
+
+/// Whether [night]'s card says the sounds played all night: they did, and
+/// nothing was heard, neither in the device's [events] nor the summary.
+bool playedAllNight(Night night, List<SoundEvent> events) =>
+    night.soundsPlayedAllNight &&
+    events.isEmpty &&
+    (night.sounds == null || _quiet(night.sounds!));
+
+bool _quiet(SoundSummary summary) =>
+    summary.snoringMinutes + summary.coughs + summary.talking == 0;
 
 /// Night report's Sounds card. A night that was not [kept] shows its
 /// summary only: the device's events of its day are another night's. A
@@ -76,10 +90,48 @@ class _Card extends StatelessWidget {
     // Counted as the sounds list lists them; the lane marks every event.
     final groups = groupSounds(events);
     final clips = groups.where((g) => g.playable).length;
-    final lane = GnSoundLane(
-      marks: [for (final e in events) GnSoundMark(e.glyph, e.placeIn(night))],
+    double place(DateTime at) {
+      final span = night.end.difference(night.start).inMilliseconds;
+      return span <= 0 ? 0 : at.difference(night.start).inMilliseconds / span;
+    }
+
+    GnSoundLane laneOf(List<GnSoundMark> marks) => GnSoundLane(
+      marks: marks,
+      shaded: [
+        for (final p in night.soundsPlayed) (place(p.from), place(p.to)),
+      ],
       start: clockOf(night.localStart),
       length: night.end.difference(night.start),
+    );
+    final lane = laneOf([
+      for (final e in events) GnSoundMark(e.glyph, e.placeIn(night)),
+    ]);
+    String clock(DateTime at) =>
+        formatClock(context, at.add(night.startOffset));
+    final played = night.soundsPlayed.isEmpty
+        ? null
+        : Text(
+            'Shaded: your sounds were playing, '
+            '${night.soundsPlayed.map((p) => '${clock(p.from)} – ${clock(p.to)}').join(', ')}.',
+            style: GnType.bodySm.copyWith(
+              fontSize: 12,
+              height: 16 / 12,
+              color: c.inkMuted,
+            ),
+          );
+    final allNight = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: [
+        GnIcon(GnIcons.note, size: 22, color: c.inkSubtle),
+        Expanded(
+          child: Text(
+            "Your sounds played all night, so the night's sounds were not "
+            'listened for.',
+            style: note,
+          ),
+        ),
+      ],
     );
     final listen = DecoratedBox(
       decoration: BoxDecoration(
@@ -129,8 +181,10 @@ class _Card extends StatelessWidget {
                 ],
               ),
             ],
+            SoundsCardKind.playedAllNight => [allNight],
             SoundsCardKind.quiet => [
               lane,
+              ?played,
               Row(
                 spacing: 10,
                 children: [
@@ -145,11 +199,17 @@ class _Card extends StatelessWidget {
               ),
             ],
             SoundsCardKind.counts => [
+              // A restored night's sounds played, without its events (RS A).
+              if (night.restored && night.soundsPlayed.isNotEmpty) ...[
+                laneOf(const []),
+                if (playedAllNight(night, events)) allNight else ?played,
+              ],
               _Counts(night: night),
               if (clips > 0) listen,
             ],
             SoundsCardKind.heard => [
               lane,
+              ?played,
               _Counts(night: night, groups: groups),
               listen,
             ],

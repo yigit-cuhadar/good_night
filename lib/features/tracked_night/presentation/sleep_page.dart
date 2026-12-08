@@ -12,6 +12,7 @@ import '../../../core/mascot/puff.dart';
 import '../../../core/scene/night_scene.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../alarm/domain/alarm_entities.dart';
+import '../../soundscape/presentation/sleep_sounds_control.dart';
 import '../../sun/presentation/sun_cubit.dart';
 import '../domain/ended_night.dart';
 import '../domain/tracked_night_usecases.dart';
@@ -21,7 +22,7 @@ import 'night_figures.dart';
 import 'sleep_cubit.dart';
 
 /// Sleep mode, dark and nearly still: the clock with tonight's alarm and
-/// the dim night scene over the pill that ends the night. The night's moon
+/// the sounds playing, and the dim night scene over the pill that ends the night. The night's moon
 /// crosses from bedtime to the alarm (or the wake target); with the real
 /// sun the scene rests on first light from an hour before waking or civil
 /// dawn, and on the risen sun from sunrise ([sleepPhaseAt]). Holding it sets
@@ -310,6 +311,7 @@ class _SleepState extends State<_Sleep>
                           _RingingLine(alarm: ringing)
                         else if (alarm != null)
                           _AlarmLine(alarm: alarm),
+                        if (ringing == null) SleepSoundsControl(now: _now),
                       ],
                     ),
                   ),

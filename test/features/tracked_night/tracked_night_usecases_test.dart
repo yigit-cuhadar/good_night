@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
+import 'package:drift/native.dart';
+import 'package:good_night/core/database/app_database.dart';
+import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
 import 'package:good_night/features/alarm/domain/alarm_plan.dart';
 import 'package:good_night/features/alarm/domain/alarm_repository.dart';
@@ -16,6 +19,7 @@ import 'package:good_night/features/night/domain/night_tag.dart';
 import 'package:good_night/features/sounds/domain/night_sounds_lock.dart';
 import 'package:good_night/features/sounds/domain/sound_repositories.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
+import 'package:good_night/features/soundscape/domain/soundscape_usecases.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 import 'package:good_night/features/tracked_night/domain/tonight_tags_repository.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
@@ -24,6 +28,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../night/night_fixtures.dart';
 import '../sun/sun_fakes.dart';
+import '../soundscape/fakes.dart';
 import 'night_logs.dart';
 
 import 'package:good_night/features/night/domain/scoring_targets_reader.dart';
@@ -35,6 +40,8 @@ class _MockNights extends Mock implements NightRepository {}
 class _MockTargets extends Mock implements ScoringTargetsReader {}
 
 class _MockAlarm extends Mock implements AlarmRepository {}
+
+class _MockHoldSounds extends Mock implements HoldNightSoundsWhilePlaying {}
 
 class _MockSetAlarm extends Mock implements SetNightAlarm {}
 
@@ -76,6 +83,7 @@ void main() {
   late NightSoundsLock lock;
   late MockSunOfDay sun;
   late _TonightTags tonightTags;
+  late FakeNightPlays plays;
   late _MockTrainingHold training;
   final now = DateTime.utc(2026, 12, 6, 7, 30);
   final day = DateTime.utc(2026, 12, 6);
@@ -101,6 +109,7 @@ void main() {
     settleSounds = _MockSettleSounds();
     lock = NightSoundsLock();
     tonightTags = _TonightTags();
+    plays = FakeNightPlays();
     training = _MockTrainingHold();
     when(() => training.hold(any(), any())).thenAnswer((_) async {});
     when(() => training.release(any())).thenAnswer((_) async {});
@@ -168,10 +177,13 @@ void main() {
 
   group('StartNight', () {
     late _MockSetAlarm setAlarm;
+    late _MockHoldSounds holdSounds;
     const plan = AlarmPlan(wake: 7 * 60, window: Duration(minutes: 30));
 
     setUp(() {
       setAlarm = _MockSetAlarm();
+      holdSounds = _MockHoldSounds();
+      when(() => holdSounds()).thenAnswer((_) async => const Ok(null));
       when(() => setAlarm(any())).thenAnswer((_) async => const Ok(null));
       when(() => capture.requestMicrophone())
           .thenAnswer((_) async => const Ok(true));
@@ -179,12 +191,26 @@ void main() {
     });
 
     StartNight startNight() =>
-        StartNight(capture, setAlarm, alarm, tonightTags);
+        StartNight(capture, setAlarm, alarm, tonightTags, holdSounds);
 
     test('sets the alarm, then starts capture', () async {
       expect((await startNight()((alarm: plan, tags: {}))).isOk, isTrue);
       verifyInOrder([() => setAlarm(plan), () => capture.start()]);
       verifyNever(() => alarm.cancel());
+    });
+
+    test('then holds sound cutting for sounds playing already', () async {
+      when(() => holdSounds())
+          .thenAnswer((_) async => const Err(UnknownFailure('x')));
+      expect((await startNight()((alarm: plan, tags: {}))).isOk, isTrue);
+      verifyInOrder([() => capture.start(), () => holdSounds()]);
+    });
+
+    test('a night that does not start holds nothing', () async {
+      when(() => capture.start())
+          .thenAnswer((_) async => const Err(UnknownFailure('audio')));
+      await startNight()((alarm: plan, tags: {}));
+      verifyNever(() => holdSounds());
     });
 
     test("keeps the tags with the session's log name", () async {
@@ -283,6 +309,7 @@ void main() {
       lock,
       sun,
       tonightTags,
+      plays,
       training,
       now: () => now,
     );
@@ -323,6 +350,41 @@ void main() {
         tags: {NightTag.stress},
       );
       expect((await endNight()()).valueOrNull!.night.tags, {NightTag.stress});
+    });
+
+    test('keeps when sounds played for its log, cut to the night', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      plays.kept = (
+        log: 'night-20261205-230000.jsonl',
+        spans: [
+          (
+            from: DateTime.utc(2026, 12, 5, 22, 50),
+            to: DateTime.utc(2026, 12, 5, 23, 40),
+          ),
+          (from: DateTime.utc(2026, 12, 6, 6, 30), to: null),
+        ],
+      );
+      expect((await endNight()()).valueOrNull!.night.soundsPlayed, [
+        (
+          from: DateTime.utc(2026, 12, 5, 23),
+          to: DateTime.utc(2026, 12, 5, 23, 40),
+        ),
+        (
+          from: DateTime.utc(2026, 12, 6, 6, 30),
+          to: DateTime.utc(2026, 12, 6, 7),
+        ),
+      ]);
+    });
+
+    test("does not take another night's sounds played", () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      plays.kept = (
+        log: 'night-older.jsonl',
+        spans: [(from: DateTime.utc(2026, 12, 5, 23), to: null)],
+      );
+      expect((await endNight()()).valueOrNull!.night.soundsPlayed, isEmpty);
     });
 
     test("does not take another night's tags", () async {
@@ -787,6 +849,7 @@ void main() {
       settleSounds,
       sun,
       tonightTags,
+      plays,
       training,
       now: () => now,
     )();
@@ -989,6 +1052,131 @@ void main() {
       verify(() => capture.deleteLog(path)).called(1);
     });
 
+    group('on a day holding a manual night', () {
+      setUp(() {
+        when(() => capture.logs()).thenAnswer(
+          (_) async => Ok([
+            file(path, NightLogEnd.stopped, DateTime.utc(2026, 12, 5, 23)),
+          ]),
+        );
+        when(() => capture.readLog(path))
+            .thenAnswer((_) async => Ok(nightLog()));
+      });
+
+      test('keeps one written after the log ended and deletes the log: '
+          'it may be over the tombstone of the log\'s night', () async {
+        dayHolds(manualNight(day, updatedAt: DateTime.utc(2026, 12, 6, 10)));
+        expect(await record(), isEmpty);
+        verifyNever(() => nights.save(any()));
+        verifyNever(() => sounds(any()));
+        verify(() => capture.deleteLog(path)).called(1);
+      });
+
+      test('replaces one written before the log ended', () async {
+        dayHolds(manualNight(day));
+        final kept = await record();
+        expect(kept.single.night.source, NightSource.phone);
+        verify(() => nights.save(kept.single.night)).called(1);
+      });
+    });
+
+    group('with the night store', () {
+      late AppDatabase db;
+      late DriftNightRepository store;
+      final logStart = DateTime.utc(2026, 12, 5, 23);
+
+      setUp(() async {
+        db = AppDatabase(NativeDatabase.memory());
+        store = DriftNightRepository(db);
+        when(() => capture.logs()).thenAnswer(
+          (_) async => Ok([file(path, NightLogEnd.stopped, logStart)]),
+        );
+        when(() => capture.logStarts())
+            .thenAnswer((_) async => Ok({path: logStart}));
+        when(() => capture.readLog(path))
+            .thenAnswer((_) async => Ok(nightLog()));
+        // The log stays, whatever deletes it.
+        when(() => capture.deleteLog(path))
+            .thenAnswer((_) async => const Err(UnknownFailure('disk')));
+      });
+
+      tearDown(() => db.close());
+
+      Future<List<EndedNight>> recordInto() async =>
+          (await RecordRecoveredNights(
+            capture,
+            store,
+            targets,
+            sounds,
+            lock,
+            PurgeDeletedNightLogs(capture, store),
+            settleSounds,
+            sun,
+            tonightTags,
+            plays,
+            training,
+            now: () => now,
+          )()).valueOrNull!;
+
+      /// A phone night of [day] from [from] to [to].
+      Night tracked(DateTime from, DateTime to) {
+        final manual = manualNight(day);
+        return Night(
+          day: day,
+          start: from,
+          startOffset: Duration.zero,
+          end: to,
+          endOffset: Duration.zero,
+          source: NightSource.phone,
+          minutesAsleep: to.difference(from).inMinutes,
+          score: manual.score,
+          scoreVersion: manual.scoreVersion,
+          updatedAt: to,
+        );
+      }
+
+      test('a manual night over a deleted night whose log stayed is not '
+          'replaced by it', () async {
+        await store.save(tracked(logStart, DateTime.utc(2026, 12, 6, 7)));
+        await store.delete(day);
+        final manual = manualNight(
+          day,
+          updatedAt: DateTime.utc(2026, 12, 6, 9),
+        );
+        await store.save(manual);
+        expect(await recordInto(), isEmpty);
+        expect((await store.get(day)).valueOrNull, manual);
+        verify(() => capture.deleteLog(path)).called(1);
+      });
+
+      test('nor by a night not kept beside a deleted one', () async {
+        // The kept night began first; the log's night was not kept beside
+        // it.
+        await store.save(
+          tracked(DateTime.utc(2026, 12, 5, 21), DateTime.utc(2026, 12, 5, 22)),
+        );
+        await store.delete(day);
+        final manual = manualNight(
+          day,
+          updatedAt: DateTime.utc(2026, 12, 6, 9),
+        );
+        await store.save(manual);
+        expect(await recordInto(), isEmpty);
+        expect((await store.get(day)).valueOrNull, manual);
+      });
+
+      test('a night whose save failed is kept after a later tracked night of '
+          'its day was kept and deleted', () async {
+        await store.save(
+          tracked(DateTime.utc(2026, 12, 6, 8), DateTime.utc(2026, 12, 6, 9)),
+        );
+        await store.delete(day);
+        final kept = await recordInto();
+        expect(kept.single.night.start, logStart);
+        expect((await store.get(day)).valueOrNull?.start, logStart);
+      });
+    });
+
     test('leaves running and old logs alone', () async {
       when(() => capture.logs()).thenAnswer(
         (_) async => Ok([
@@ -1045,15 +1233,19 @@ void main() {
 
     group('on a day whose tracked night was deleted', () {
       // The log's night ends at 07:00.
-      void deletedAt(DateTime at, {NightSource source = NightSource.phone}) =>
-          when(() => nights.deletion(day)).thenAnswer(
-            (_) async => Ok((
-              source: source,
-              at: at,
-              start: DateTime.utc(2026, 12, 5, 23),
-              end: DateTime.utc(2026, 12, 6, 7),
-            )),
-          );
+      void deletedAt(
+        DateTime at, {
+        NightSource source = NightSource.phone,
+        DateTime? start,
+        DateTime? end,
+      }) => when(() => nights.deletion(day)).thenAnswer(
+        (_) async => Ok((
+          source: source,
+          at: at,
+          start: start ?? DateTime.utc(2026, 12, 5, 23),
+          end: end ?? DateTime.utc(2026, 12, 6, 7),
+        )),
+      );
 
       setUp(() {
         when(() => capture.logs()).thenAnswer(
@@ -1087,6 +1279,30 @@ void main() {
         expect(kept.single.night.day, day);
         verify(() => nights.save(kept.single.night)).called(1);
         verifyNever(() => capture.deleteLog(any()));
+      });
+
+      test('keeps a night whose save failed before a later tracked night of '
+          'its day was kept and deleted', () async {
+        deletedAt(
+          DateTime.utc(2026, 12, 6, 10),
+          start: DateTime.utc(2026, 12, 6, 8),
+          end: DateTime.utc(2026, 12, 6, 9),
+        );
+        final kept = await record();
+        expect(kept.single.night.day, day);
+        verify(() => nights.save(kept.single.night)).called(1);
+        verifyNever(() => capture.deleteLog(any()));
+      });
+
+      test('but not before a later Health night was deleted', () async {
+        deletedAt(
+          DateTime.utc(2026, 12, 6, 10),
+          source: NightSource.health,
+          start: DateTime.utc(2026, 12, 6, 8),
+          end: DateTime.utc(2026, 12, 6, 9),
+        );
+        expect(await record(), isEmpty);
+        verify(() => capture.deleteLog(path)).called(1);
       });
 
       test('a deleted manual night holds nothing back', () async {

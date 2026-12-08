@@ -45,6 +45,20 @@ Widget quietSoundLane(BuildContext context) => frame(
   ),
 );
 
+@widgetbook.UseCase(name: 'Sounds on a timer', type: GnSoundLane)
+Widget timerSoundLane(BuildContext context) => frame(
+  const GnSoundLane(
+    marks: [
+      GnSoundMark(GnSound.snoring, .2),
+      GnSoundMark(GnSound.cough, .31),
+      GnSoundMark(GnSound.snoring, .55),
+    ],
+    shaded: [(0, .1)],
+    start: TimeOfDay(hour: 23, minute: 10),
+    length: Duration(hours: 7, minutes: 52),
+  ),
+);
+
 @widgetbook.UseCase(name: 'Playing', type: GnClipSheet)
 Widget clipSheet(BuildContext context) => SizedBox(
   width: 390,

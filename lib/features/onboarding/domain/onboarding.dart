@@ -28,10 +28,6 @@ enum OnboardingStep {
   signIn,
 }
 
-/// Steps not built yet: First mix comes with the sounds (feature 13).
-/// Each leaves this set when its step is built.
-const _notBuilt = {OnboardingStep.firstMix};
-
 /// The steps shown, in order: Watch is left out when Health found a watch
 /// ([OnboardingAnswers.watchFound]), the bedtime nudge when notifications
 /// are allowed (the reminder is then on by itself; Studio › R5 B), the
@@ -43,8 +39,7 @@ List<OnboardingStep> onboardingSteps({
   required bool locationAllowed,
 }) => [
   for (final step in OnboardingStep.values)
-    if (!_notBuilt.contains(step) &&
-        !(step == OnboardingStep.watch && watchFound) &&
+    if (!(step == OnboardingStep.watch && watchFound) &&
         !(step == OnboardingStep.bedtimeNudge && notificationsAllowed) &&
         !(step == OnboardingStep.location && locationAllowed))
       step,

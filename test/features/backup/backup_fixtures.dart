@@ -64,6 +64,13 @@ Night fullNight(DateTime day, {DateTime? updatedAt}) {
     civilDawn: day.add(const Duration(hours: 7, minutes: 3)),
     civilDusk: day.add(const Duration(hours: 16, minutes: 50)),
     tags: const {NightTag.caffeineLate, NightTag.stress},
+    soundsPlayed: [
+      (from: start, to: start.add(const Duration(minutes: 45))),
+      (
+        from: start.add(const Duration(hours: 2)),
+        to: start.add(const Duration(hours: 2, minutes: 20)),
+      ),
+    ],
     updatedAt: updatedAt ?? day.add(const Duration(hours: 8, milliseconds: 5)),
   );
 }

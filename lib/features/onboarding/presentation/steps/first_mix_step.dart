@@ -1,11 +1,83 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'stub_step.dart';
+import '../../../../core/design/design.dart';
+import '../../../../core/widgets/widgets.dart';
+import '../../../soundscape/presentation/sound_mix_cubit.dart';
+import '../../../soundscape/presentation/sound_mix_widgets.dart';
+import '../onboarding_cubit.dart';
 
+/// First mix (Studio › Onboarding · First mix): the Sounds tab's mixer on
+/// the stars, opening on what the music bed has been playing, Night
+/// garden. A change is heard at once through the bed, plays on for the
+/// rest of onboarding and is saved as the first mix.
 class FirstMixStep extends StatelessWidget {
   const FirstMixStep({super.key});
 
+  /// How far the orbs' canvas reaches above the step, so the ring sits
+  /// where the studio draws it under the chips.
+  static const _orbsTop = -64.0;
+
+  /// Room left under the orbs for the text and Continue.
+  static const _textRoom = 150.0;
+
   @override
-  Widget build(BuildContext context) =>
-      const StubStep(title: "This is what's been playing.");
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => sl<SoundMixCubit>(param1: true)..load(),
+    child: Builder(
+      builder: (context) {
+        final c = context.gn;
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: _orbsTop,
+              bottom: _textRoom,
+              child: MixOrbs(),
+            ),
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: ThemeChips(onScene: true),
+            ),
+            Positioned(
+              left: 18,
+              right: 18,
+              bottom: GnSpace.md,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    "This is what's been playing.",
+                    style: GnType.heading.copyWith(
+                      color: c.ink,
+                      fontSize: 24,
+                      height: 30 / 24,
+                    ),
+                  ),
+                  const SizedBox(height: GnSpace.sm),
+                  Text(
+                    "Make it yours: drag a sound in or out, pinch it to set "
+                    "its volume. You hear it at once, and it's saved as your "
+                    'first mix.',
+                    style: GnType.body.copyWith(color: c.inkMuted),
+                  ),
+                  const SizedBox(height: GnSpace.sm),
+                  GnButton(
+                    label: 'Continue',
+                    fullWidth: true,
+                    onPressed: () => context.read<OnboardingCubit>().next(),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }

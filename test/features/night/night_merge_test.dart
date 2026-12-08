@@ -166,6 +166,94 @@ void main() {
       expect(importOver(watch, mistake, null, now), isNull);
     });
 
+    test('a merged night keeps when the sounds played', () {
+      final played = [
+        (
+          from: tracked.start,
+          to: tracked.start.add(const Duration(minutes: 30)),
+        ),
+      ];
+      final kept = keepOver(
+        tracked.withSoundsPlayed(played),
+        watch,
+        null,
+        now,
+      )!;
+      expect(kept.soundsPlayed, played);
+    });
+
+    test('sounds played all night, give or take a minute', () {
+      final night = phoneNight();
+      expect(night.soundsPlayedAllNight, isFalse);
+      final m = const Duration(minutes: 1);
+      final mid = night.start.add(const Duration(hours: 3));
+      expect(
+        night.withSoundsPlayed([
+          (from: night.start.add(m), to: mid),
+          (from: mid, to: night.end.subtract(m)),
+        ]).soundsPlayedAllNight,
+        isTrue,
+      );
+      expect(
+        night.withSoundsPlayed([
+          (from: night.start, to: mid),
+          (from: mid.add(m * 5), to: night.end),
+        ]).soundsPlayedAllNight,
+        isFalse,
+      );
+      expect(
+        night.withSoundsPlayed([
+          (from: night.start, to: night.end.subtract(m * 5)),
+        ]).soundsPlayedAllNight,
+        isFalse,
+      );
+    });
+
+    test('on a short night the slack is a twentieth of it', () {
+      final night = phoneNight();
+      final short = Night(
+        day: night.day,
+        start: night.start,
+        startOffset: night.startOffset,
+        end: night.start.add(const Duration(minutes: 2)),
+        endOffset: night.endOffset,
+        source: night.source,
+        minutesAsleep: 0,
+        score: night.score,
+        scoreVersion: night.scoreVersion,
+        updatedAt: night.updatedAt,
+      );
+      SoundsPlayed until(int seconds) =>
+          (from: short.start, to: short.start.add(Duration(seconds: seconds)));
+      expect(short.withSoundsPlayed([until(52)]).soundsPlayedAllNight, isFalse);
+      expect(
+        short.withSoundsPlayed([until(100)]).soundsPlayedAllNight,
+        isFalse,
+      );
+      expect(short.withSoundsPlayed([until(115)]).soundsPlayedAllNight, isTrue);
+    });
+
+    test(
+      'past maxSoundsPlayed spans of sounds played, the closest two join',
+      () {
+        final night = phoneNight();
+        final m = const Duration(minutes: 1);
+        SoundsPlayed span(int minute) => (
+          from: night.start.add(m * minute),
+          to: night.start.add(m * (minute + 5)),
+        );
+        final spans = [
+          for (var i = 0; i <= Night.maxSoundsPlayed; i++) span(i * 20),
+        ];
+        // Spans 4 and 5 are 1 minute apart, the others 15.
+        spans[4] = (from: spans[4].from, to: spans[5].from.subtract(m));
+        final kept = night.withSoundsPlayed(spans).soundsPlayed;
+        expect(kept, hasLength(Night.maxSoundsPlayed));
+        expect(kept[4], (from: spans[4].from, to: spans[5].to));
+        expect(kept.sublist(5), spans.sublist(6));
+      },
+    );
+
     test('a merged night has the tags of both', () {
       final kept = keepOver(
         tracked.withTags({NightTag.alcohol}, updatedAt: now),
@@ -246,6 +334,36 @@ void main() {
         keepOver(tracked, null, deleted(NightSource.manual, -1, 7), now),
         tracked,
       );
+    });
+
+    test('keeps a tracked night that ended before a deleted tracked night '
+        'began: its save failed', () {
+      final failed = night(NightSource.phone, -0.5, 5);
+      for (final source in [NightSource.phone, NightSource.merged]) {
+        expect(keepOver(failed, null, deleted(source, 6, 8), now), failed);
+      }
+      expect(
+        keepOver(failed, null, deleted(NightSource.health, 6, 8), now),
+        isNull,
+      );
+    });
+  });
+
+  group('recoverOver', () {
+    final tracked = night(NightSource.phone, -0.5, 7.5);
+
+    test('keeps a manual night written after the tracked night ended', () {
+      final later = manualNight(
+        day,
+        updatedAt: day.add(const Duration(hours: 9)),
+      );
+      expect(recoverOver(tracked, later, null, now), isNull);
+    });
+
+    test('otherwise keeps as keepOver does', () {
+      expect(recoverOver(tracked, manualNight(day), null, now), tracked);
+      expect(recoverOver(tracked, null, null, now), tracked);
+      expect(recoverOver(tracked, tracked, null, now), isNull);
     });
   });
 }
