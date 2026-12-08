@@ -31,7 +31,7 @@ permissions:
   id-token: write
 env:
   # forge_sound_training from this Forge tag's commit; upgrade deliberately.
-  FORGE_REF: f41b45353f827bf79d4d37b69aa54a50af074e70 # v0.102.1
+  FORGE_REF: b3510f533ecc57da0e8c5ca93265b2eb6d7990cb # v0.102.2
   PROJECT: ${{ inputs.project || 'dev' }}
 jobs:
   train:
@@ -84,11 +84,18 @@ jobs:
           python -I -m forge_sound_training fetch --config training/config.json \
             --store "gs://$BUCKET" --to "$RUNNER_TEMP/store"
       - name: Train and compare
+        id: train
+        # Without a gold set or anything to train on, the run makes no
+        # model; its report says why, and nothing is uploaded.
         run: |
           python -I -m forge_sound_training run --config training/config.json \
             --store "$RUNNER_TEMP/store" --out "$RUNNER_TEMP/out" --cache "$RUNNER_TEMP/weights"
           cat "$RUNNER_TEMP/out/report.txt" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          if ls "$RUNNER_TEMP"/out/*.mlmodel >/dev/null 2>&1; then
+            echo "model=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.train.outputs.model == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sound-model-${{ env.PROJECT }}
           path: |
