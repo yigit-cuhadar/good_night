@@ -470,7 +470,7 @@ void main() {
     cloud.gate = Completer<void>();
     final running = sync((uid: 'u1', pull: false));
     await pumpEventQueue();
-    final data = DeviceAccountData(hold, sync, db, () async => '');
+    final data = DeviceAccountData(hold, sync, db, const []);
     var held = false;
     final holding = data.holdWrites('u1').then((_) => held = true);
     await pumpEventQueue();
@@ -483,10 +483,15 @@ void main() {
     expect(hold.holds('u1'), isFalse);
   });
 
-  test('DeviceAccountData clears the phone but the prompts it noted, and '
-      'sends nothing of the deleted user', () async {
+  test('DeviceAccountData clears the phone, what waited for the training '
+      'store too, but the prompts it noted, and sends nothing of the '
+      'deleted user', () async {
     final folder = Directory.systemTemp.createTempSync('nights');
     File('${folder.path}/night.jsonl').writeAsStringSync('{}');
+    final training = Directory.systemTemp.createTempSync('training');
+    Directory('${training.path}/2026-12-08').createSync();
+    File('${training.path}/2026-12-08/log.jsonl').writeAsStringSync('{}');
+    final folders = [() async => folder.path, () async => training.path];
     await nights.save(manualNight(monday));
     await sync((uid: 'u1', pull: true));
     for (final key in ['onboarding', 'targets', 'microphone', 'location']) {
@@ -494,7 +499,7 @@ void main() {
           .into(db.settings)
           .insert(SettingsCompanion.insert(key: key, value: '{}'));
     }
-    final data = DeviceAccountData(hold, sync, db, () async => folder.path);
+    final data = DeviceAccountData(hold, sync, db, folders);
 
     await data.holdWrites('u1');
     expect((await data.clear('u1')).isOk, isTrue);
@@ -506,14 +511,10 @@ void main() {
       unorderedEquals(['microphone', 'location', 'accountDeleted']),
     );
     expect(folder.existsSync(), isFalse);
+    expect(training.existsSync(), isFalse);
     expect(hold.holds('u1'), isTrue);
     expect(
-      (await DeviceAccountData(
-        hold,
-        sync,
-        db,
-        () async => folder.path,
-      ).clear('u1')).isOk,
+      (await DeviceAccountData(hold, sync, db, folders).clear('u1')).isOk,
       isTrue,
     );
   });

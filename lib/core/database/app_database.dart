@@ -11,6 +11,8 @@ import '../../features/night/data/nights_table.dart';
 import '../../features/night/domain/night.dart';
 import '../../features/sounds/data/sound_events_table.dart';
 import '../../features/sounds/domain/sound_event.dart';
+import '../../features/training/data/training_uploads_table.dart';
+import '../../features/training/domain/training_entities.dart';
 import 'settings_table.dart';
 
 part 'app_database.g.dart';
@@ -18,7 +20,14 @@ part 'app_database.g.dart';
 /// The device's database, the source of truth. Features add their tables
 /// here with a migration.
 @DriftDatabase(
-  tables: [Nights, NightVitals, Settings, SoundEvents, CloudCopies],
+  tables: [
+    Nights,
+    NightVitals,
+    Settings,
+    SoundEvents,
+    CloudCopies,
+    TrainingUploads,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
@@ -116,6 +125,10 @@ class AppDatabase extends _$AppDatabase {
         // Each sound's model and the user's label (feature 20).
         await m.addColumn(soundEvents, soundEvents.model);
         await m.addColumn(soundEvents, soundEvents.label);
+      }
+      if (from < 13) {
+        // The nights queued for the training store (feature 21).
+        await m.createTable(trainingUploads);
       }
       if (from < 14) {
         // When the app's sounds played during a night (feature 13).

@@ -753,6 +753,9 @@ void main() {
           [],
         ),
         SoundsCardKind.quiet,
+      );
+    });
+
     test('a restored night shows counts, its kept clips without a lane', () {
       final restored = withSounds(heard).onDevice(null);
       expect(restored.restored, isTrue);

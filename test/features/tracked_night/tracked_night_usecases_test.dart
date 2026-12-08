@@ -20,6 +20,7 @@ import 'package:good_night/features/soundscape/domain/soundscape_usecases.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 import 'package:good_night/features/tracked_night/domain/tonight_tags_repository.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
+import 'package:good_night/features/training/domain/training_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../night/night_fixtures.dart';
@@ -53,6 +54,8 @@ class _MockEvents extends Mock implements SoundEventRepository {}
 
 class _MockBackUp extends Mock implements BackUpClips {}
 
+class _MockTrainingHold extends Mock implements NightTrainingHold {}
+
 /// Tonight's tags in memory.
 class _TonightTags implements TonightTagsRepository {
   TonightTags? kept;
@@ -78,6 +81,7 @@ void main() {
   late MockSunOfDay sun;
   late _TonightTags tonightTags;
   late FakeNightPlays plays;
+  late _MockTrainingHold training;
   final now = DateTime.utc(2026, 12, 6, 7, 30);
   final day = DateTime.utc(2026, 12, 6);
   const path = '/nights/night-20261205-230000.jsonl';
@@ -103,6 +107,9 @@ void main() {
     lock = NightSoundsLock();
     tonightTags = _TonightTags();
     plays = FakeNightPlays();
+    training = _MockTrainingHold();
+    when(() => training.hold(any(), any())).thenAnswer((_) async {});
+    when(() => training.release(any())).thenAnswer((_) async {});
     when(() => settleSounds()).thenAnswer((_) async => const Ok(null));
     when(() => capture.deleteLog(any()))
         .thenAnswer((_) async => const Ok(null));
@@ -300,7 +307,36 @@ void main() {
       sun,
       tonightTags,
       plays,
+      training,
       now: () => now,
+    );
+
+    test('holds the segments for training before keeping the sounds, '
+        'which can delete them', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      expect((await endNight()()).valueOrNull!.saved, isTrue);
+      verifyInOrder([() => training.hold(day, path), () => sounds(any())]);
+      verifyNever(() => training.release(any()));
+    });
+
+    test(
+      'a night not kept at its write takes its training hold back',
+      () async {
+        when(() => capture.readLog(path))
+            .thenAnswer((_) async => Ok(nightLog()));
+        dayHolds(null);
+        when(() => nights.deletion(any())).thenAnswer(
+          (_) async => Ok((
+            source: NightSource.health,
+            at: DateTime.utc(2026, 12, 6, 9),
+            start: DateTime.utc(2026, 12, 5, 23),
+            end: DateTime.utc(2026, 12, 6, 7),
+          )),
+        );
+        expect((await endNight()()).valueOrNull!.saved, isFalse);
+        verify(() => training.release(day)).called(1);
+      },
     );
 
     test('keeps the night with the tags picked for its log', () async {
@@ -527,6 +563,7 @@ void main() {
       expect(ended.saved, isFalse);
       verifyNever(() => nights.save(any()));
       verifyNever(() => sounds(any()));
+      verifyNever(() => training.hold(any(), any()));
       verify(() => capture.deleteLog(path)).called(1);
     });
 
@@ -810,6 +847,7 @@ void main() {
       sun,
       tonightTags,
       plays,
+      training,
       now: () => now,
     )();
 

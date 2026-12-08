@@ -40,6 +40,7 @@ import '../features/subscription/presentation/trial_reminder_follower.dart';
 import '../features/subscription/subscription_module.dart';
 import '../features/sun/sun_module.dart';
 import '../features/tracked_night/tracked_night_module.dart';
+import '../features/training/training_module.dart';
 import 'app.dart';
 
 /// Composition root: every feature module is registered here.
@@ -87,6 +88,8 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     SubscriptionModule(),
     SoundsModule(),
     SoundscapeModule(),
+    // Before the tracked night, which keeps nights through its hold.
+    TrainingModule(),
     MusicBedModule(),
     TrackedNightModule(),
     // Sleep, its stages and the night's vitals from Apple Health or

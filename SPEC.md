@@ -94,12 +94,13 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      approved and the sign-in page for an existing account (SI3 A);
      left: Apple and Google on the owner's iPhone (Open › An agent can do
      now).
-  11. Feature 20, sound labels and model updates, is merged (PR #69):
-     each event's model and label (v12, backed up with the event), the
-     report's Help Puff learn card (L1 A, L2 A, drawn in the studio), and
-     the downloaded model (`forge_remote_model`, Feature notes › Sound
-     events). The card is checked on the simulator (2026-12-08); left: a
-     model release end to end (Open › An agent can do now).
+  11. Feature 20, sound labels and model updates, is merged (PR #69) and
+     checked on the simulator (2026-12-08): the Help Puff learn card end
+     to end, and a model release end to end (a test Create ML classifier
+     in dev's `models/` set through dev's Remote Config `sound_model`; the
+     next night's events recorded its id; emptying the value went back to
+     `apple-sound-v1`). Left: its device check (Open › An agent can do
+     now).
   12. Feature 13, soundscapes, is built on `feat/soundscapes`; its
      simulator check is next. Built with stand-in layers: the Sounds tab,
      the mixer and its timer sheet, the First mix step, the music bed as
@@ -107,11 +108,13 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      and the report's soundscape states (NS A, SM A, TP A), with drift
      v14. Left after that: its device check and the generated library
      (Open › An agent can do now, › Waits on the owner).
-- **Branches**: `feat/soundscapes` (feature 13) waits for its simulator
-  check; no design PR is open in the app. The forge packages are pinned
-  at v0.100.0 (`1c13b00`) on main; `feat/soundscapes` pins v0.101.0
-  (`b38fe5d`), with `forge_soundscape`'s Android playback service, and
-  `forge_functions` v0.101.0.
+- **Branches**: `feat/training-store` (feature 21's upload half,
+  checked on the simulator) has its PR open (Open › An agent can do
+  now); `feat/soundscapes` (feature 13, merged with it and main) waits
+  for its simulator check; no design PR is open in the app. main is
+  pinned at forge v0.100.0 (`1c13b00`); `feat/soundscapes` pins v0.101.0
+  (`b38fe5d`), with `forge_soundscape`'s Android playback service; both
+  branches' `functions/` use `forge_functions` v0.101.0.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
@@ -166,8 +169,10 @@ wake in a light phase, check in and read the report.
   account. Every night also goes to a training store in `europe-west1`
   (feature 21): its sound segments, epochs, events, the user's labels
   and, for a wearable night, the health store's stages and vitals, the
-  ground truth for the phone's estimates. Nothing else leaves the
-  device. The device's own backup (iCloud, Android Auto Backup and
+  ground truth for the phone's estimates. It is a second Storage bucket
+  in each project, kept until the account is deleted, with no time
+  limit (TS1 A, TS2 B, owner, 2026-12-08, `design/decisions.md`; Feature
+  notes › Training store). Nothing else leaves the device. The device's own backup (iCloud, Android Auto Backup and
   device transfer) leaves out the drift database (it holds imported
   HealthKit stages), the clips and the night logs on both platforms (App
   Review 5.1.3(ii): no health data in iCloud); on Android through
@@ -510,6 +515,20 @@ writing to the health store, older OS versions.
   refused-at-the-alarm case (R8 A) is built in feature 14's slice 10
   (above).
 - Verify what is marked research before relying on it (Feature notes).
+- Feature 21's upload half (Feature notes › Training store) is on
+  `feat/training-store` (drift v13), with `forge_functions` v0.101.0
+  for `otherFiles`. Rules and functions are deployed to `goodnight-dev`.
+  Checked on the simulator (2026-12-08): the v12 to v13 migration, an
+  old night queued without segments and its manifest uploaded, a label
+  answer sending the manifest again, a new night's segments packed,
+  uploaded and deleted from the phone, both objects in
+  `goodnight-dev-training`, and deleting the account emptying its
+  `training/{uid}/`. Left: the device check on the owner's iPhone (a
+  real night on Wi-Fi), then the training half of feature 21.
+- At release, for feature 21: create `goodnight-prod-training` in
+  europe-west1 as the dev one was (Operations), link it to Firebase,
+  deploy `firebase deploy --only storage,functions --project
+  goodnight-prod`.
 - Feature 9 is merged and checked on the simulator (2026-12-07): a short
   night with speech played near the microphone gave the report's Sounds
   card, the grouped list, playback, deleting a row with Undo and Save
@@ -664,12 +683,12 @@ writing to the health store, older OS versions.
   kinds and Something else; reopening the report asks the unanswered
   question again and not the answered; the answer reaches the event's
   doc in dev's Firestore with its `label` and `model`; events record
-  `apple-sound-v1`. Left, a release end to end:
-  a Create ML sound classifier uploaded to dev's `models/`,
-  `sound_model` set for the iOS app, two launches, then the next night's
-  events record its id; emptying the value goes back. Remote Config's
-  API on both projects is unchecked. Not built: uploading a release
-  (feature 21).
+  `apple-sound-v1`. A release end to end is checked on dev the same
+  day; the app fetches Remote Config at most every 12 hours, so on the
+  simulator clear `Library/Application Support/Google/RemoteConfig` and
+  the `group.<bundle>.firebase` preferences to fetch at once. Left: the
+  same on the iPhone, and Remote Config's API on prod. Not built:
+  uploading a release (feature 21).
 
 ### Waits on the owner
 
@@ -683,9 +702,10 @@ writing to the health store, older OS versions.
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
 - A legal review of the mandatory consent, the bundled analytics and the
-  training store, including a deleted clip's training copy, by a privacy
-  lawyer for the app's markets, GDPR included, before release
-  (Decisions, the consent entry).
+  training store, including a deleted clip's training copy and that the
+  store keeps nights with no time limit until the account is deleted
+  (TS2 B), by a privacy lawyer for the app's markets, GDPR included,
+  before release (Decisions, the consent entry).
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi (feature 18).
 - A paid ElevenLabs plan and its key, the forge's `tools/secret.sh set
@@ -735,6 +755,15 @@ Reference: read only what the work at hand needs.
   `ELEVENLABS_API_KEY`, not set yet.
 - Device checks: capture, alarm and background sound need a real phone; a
   night's test is one of the owner's nights.
+- Training bucket: `goodnight-dev-training` (europe-west1, uniform
+  access, public access prevented, no soft delete, so an account's
+  deletion is final), created and linked to Firebase on 2026-12-08 with
+  the owner's Firebase CLI token (the forge's `tools/google_token.sh`)
+  through the Storage and Firebase Storage APIs; `goodnight-prod-training` is made
+  the same way at release (Open › An agent can do now). Storage rules
+  deploy by target (`.firebaserc`): `firebase deploy --only storage
+  --project <id>` releases `storage.rules` to the default bucket and
+  `storage.training.rules` to the training bucket.
 
 ## Data model
 
@@ -763,6 +792,10 @@ SQLite on the device, the source of truth:
 - `night_vitals`: per night, what the health store gave (mean and lowest
   heart rate, HRV, breathing rate, oxygen, wrist temperature). Device
   only.
+- `training_uploads`: the nights queued for the training store, one per
+  day: when queued, whether its segments wait or went up, when its
+  manifest first went up and the hash of the last one. Kept once done,
+  so a day is never queued twice. Device only.
 - `settings`: sleep goal and wake time (`targets`, no bed), alarm
   defaults,
   capture and clip settings, whether Health is connected and its last
@@ -779,7 +812,8 @@ SQLite on the device, the source of truth:
 - `cloud_copies`: what the device and the backup last agreed on, for one
   user, and when its last full backup ended (Feature notes › Account and
   backup). Device only.
-- Files, outside the device's own backup: clips and night logs.
+- Files, outside the device's own backup: clips and night logs, and
+  what waits for the training store (`training/<day>/`).
 
 Firestore, per user (read and write: owner only):
 
@@ -799,6 +833,14 @@ Firestore, per user (read and write: owner only):
 Cloud Storage, per user (read and write: owner only):
 
 - `users/{uid}/clips/{day}/{id}`: the clip file of that sound.
+
+The training bucket, `<project>-training` (create only: the owner; read
+and delete: the server only):
+
+- `training/{uid}/{day}/segments.zip`: the night's segments, written
+  once.
+- `training/{uid}/{day}/night.json.gz`: its manifest, written again for
+  7 days after its creation.
 
 Sync is last write wins per night by `updatedAt`; a deleted night keeps a
 tombstone. Every user syncs, guest or not, always; only a linked account
@@ -922,8 +964,10 @@ scores. Its output is the night log, the interface to `forge_sleep`.
   iOS's built-in classifier has snoring, cough and speech on the owner's
   iPhone; on a short run it named three coughs at 0.67-0.99. Android's
   model is settled by feature 21's comparison (YAMNet or EfficientAT).
-- Feature 21 changes the deletion: a night's segments stay until they are
-  uploaded to the training store.
+- Feature 21 keeps a night's segments until they are uploaded to the
+  training store: they are packed apart as the night is kept, before
+  anything can delete them (Feature notes › Training store), so the
+  deletions above are unchanged.
 - When a night ends (stop or the 14-hour limit) the audio session is
   deactivated and set back to the system's start (`soloAmbient`, default
   mode), so nothing after it inherits play-and-record measurement mode,
@@ -1353,6 +1397,56 @@ become test fixtures.
   (`<project>.firebasestorage.app`, created 2026-12-06); `storage.rules`
   is deployed to dev, to prod with the release. `rules_test/` checks
   both rules files on the emulator in CI.
+
+### Training store
+
+Feature 21's upload half; the training runs come later. Picks TS1-TS5
+are in `design/decisions.md` (owner, 2026-12-08); the rest are build
+calls.
+
+- The store is a second bucket per project, `<project>-training`
+  (TS1 A), with its own rules (`storage.training.rules`). A night is
+  `training/{uid}/{day}/`: `segments.zip`, the segments as recorded (AAC,
+  stored, not compressed again), written once, and `night.json.gz`, the
+  manifest (`trainingManifest`): the night's times, stages, source and
+  flags, the vitals, each sound with its model and label, and the night
+  log as written (epochs, segments, events). No score, check-in, note,
+  tags or alarm. Keyed by uid; the client can never read, and only the
+  server deletes: account deletion and guest cleanup, through
+  `forge_functions`' `otherFiles` (`functions/src/config.ts`). It is
+  kept until then (TS2 B).
+- Every night goes (TS5 B): wearable-only and manual nights with a
+  manifest alone (the owner, 2026-12-08).
+  A night or clip deleted before upload still goes (TS3 A); Delete all
+  nights leaves the store alone, and only deleting the account clears
+  it. Nights with Save clips off still send their segments (TS4 A).
+- A tracked night's segments are packed into the training folder
+  (`<application support>/training/<day>/`, out of the device's own
+  backup) as it is kept, before its sounds are, which may delete files
+  (`NightTrainingHold`); with a copy of its log. A night then not kept
+  takes the hold back. The store takes one set of segments per day: a
+  second phone night of a day whose segments wait or went up sends none.
+  Until a night is uploaded, the folder holds a second copy of the clips
+  the user keeps (some 25 MB a night); both calls were confirmed by the
+  owner on 2026-12-08.
+- `UploadTrainingNights` runs at launch once someone is signed in and
+  at every return to the foreground, one run at a time, and only once
+  onboarding is past the consent. It first queues every night of the
+  last 30 days not queued yet. Wi-Fi only; over cellular once a
+  night has waited 3 days. Each run builds a night's manifest again from
+  the night as it is now and uploads it when it changed, while the store
+  lets it be written again (7 days after it was created; then the night
+  is closed): labels and a wearable's night merged in arrive that way.
+  A deleted night keeps its last manifest, or gets one of its log alone.
+  The segments go once and their file is deleted at once; a refusal
+  (written already) is not tried again. A night closed with nothing
+  waiting has its folder deleted by the next run, as is a folder of a
+  day not queued (a leftover). Clearing the phone when the account is
+  deleted deletes the whole training folder (the server deleted the
+  store's copy); Delete all nights leaves it and the queue alone, so
+  what waits still goes (TS3 A).
+- Each sound's model and the user's label come from feature 20, which
+  keeps them on the events (`EventTrainingSoundsReader`).
 
 ### Sun times
 
@@ -2120,8 +2214,8 @@ manifest.
   tombstones reach the backup, the clips' backup goes, the account and
   settings stay.
 - Guest cleanup and account deletion delete the user's cloud nights and
-  clips (Cloud Storage included); the device keeps its own after guest
-  cleanup.
+  clips (Cloud Storage included) and their nights in the training store;
+  the device keeps its own after guest cleanup.
 - Export my nights (Studio › AD1 C) shares `goodnight-export.zip`:
   `nights.csv`, one row per live night, bedtime and wake on the night's
   own clock, unscored nights without a score; and `nights.json`, each
