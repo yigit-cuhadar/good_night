@@ -290,7 +290,7 @@ class Night extends Equatable {
 
   /// This night with when the app's sounds played, cut to it. Past
   /// [maxSoundsPlayed] spans, the two with the shortest gap between them
-  /// join, so the backup's rules can check each one.
+  /// join, as `firestore.rules` allows no more.
   Night withSoundsPlayed(List<SoundsPlayed> played) {
     final kept = [
       for (final p in played)

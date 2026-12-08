@@ -1870,7 +1870,7 @@ manifest.
   left out when empty, so a night changed only by them is sent like any
   other change. A document without it reads as none, and a restored
   night takes the cloud's. A night keeps at most 8 spans
-  (`Night.maxSoundsPlayed`, as `firestore.rules` checks each one); past
+  (`Night.maxSoundsPlayed`, the most `firestore.rules` allows); past
   that the two closest join.
 - First mix (onboarding): the same mixer, opened on the saved mix;
   every change is heard at once and saved, a volume after 0.4 s at rest,

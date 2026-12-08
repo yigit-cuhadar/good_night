@@ -78,7 +78,7 @@ rules_version = '2';
 // | with window (int 0-1440) and rangAt (timestamp) if given;      |        |
 // | sounds a map of snoringMinutes, coughs and talking (ints 0 or  |        |
 // | more), with meanNoise (number) if given; soundsPlayed a list   |        |
-// | of at most 8 maps of from and to (timestamps)                  |        |
+// | of at most 8 (its items unchecked, as the timeline's)          |        |
 // | create/update a tombstone: day yyyy-mm-dd; source, start, end, | allow  |
 // | updatedAt as above; deleted true; nothing else                 |        |
 // | a field missing or any other field; a value out of its range   | deny   |
@@ -332,27 +332,11 @@ service cloud.firestore {
         && isSoundsPlayed(data.get('soundsPlayed', []));
     }
 
-    // When the app's sounds played: at most Night.maxSoundsPlayed spans,
-    // each checked, as rules have no loops. Kept cheap: a night's write
-    // may evaluate 1000 expressions in all.
+    // When the app's sounds played: at most Night.maxSoundsPlayed spans.
+    // Like the timeline, its items are not checked one by one: the
+    // summary leaves too little of a write's 1000 expressions for that.
     function isSoundsPlayed(played) {
-      return played is list
-        && played.size() <= 8
-        && (played.size() < 1 || isSpan(played[0]))
-        && (played.size() < 2 || isSpan(played[1]))
-        && (played.size() < 3 || isSpan(played[2]))
-        && (played.size() < 4 || isSpan(played[3]))
-        && (played.size() < 5 || isSpan(played[4]))
-        && (played.size() < 6 || isSpan(played[5]))
-        && (played.size() < 7 || isSpan(played[6]))
-        && (played.size() < 8 || isSpan(played[7]));
-    }
-
-    // A missing field, or an item that is not a map, fails as an error.
-    function isSpan(span) {
-      return span.keys().hasOnly(['from', 'to'])
-        && span.from is timestamp
-        && span.to is timestamp;
+      return played is list && played.size() <= 8;
     }
 
     function isScore(score) {

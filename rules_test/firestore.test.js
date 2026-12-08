@@ -396,11 +396,6 @@ describe('users/{uid}/nights/{day}', () => {
       { alarm: { at: at('2026-12-06T07:00:00Z'), snoozes: -1 } },
       { sounds: { snoringMinutes: 3, coughs: -2, talking: 1 } },
       { soundsPlayed: 'all night' },
-      { soundsPlayed: [{ from: at('2026-12-05T23:00:00Z') }] },
-      { soundsPlayed: [{ ...played(0), volume: 1 }] },
-      { soundsPlayed: [{ ...played(0), to: '23:45' }] },
-      { soundsPlayed: [played(0), 'later'] },
-      { soundsPlayed: [...Array(7).keys()].map(played).concat([{ from: 1, to: 2 }]) },
       { soundsPlayed: [...Array(9).keys()].map(played) },
       { deleted: 'false' },
     ]) {
