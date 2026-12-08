@@ -118,8 +118,13 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      Left: the keyless access the owner approved
      (`tools/training_access.sh dev`), the gold set from the owner's
      nights, the first run and shipping (Open › An agent can do now).
-- **Branches**: no feature PR is open. main is pinned at forge v0.102.2
-  (`b3510f5`, failed sound classifications marked `unclassified`);
+  14. Feature 18: the app is on forge v0.103.0, whose
+     `forge_night_capture` records nights on Android, and starts,
+     recovers and settles nights there as on iOS (Feature notes › Night
+     capture). Left: the emulator check, then the eight-hour night on the
+     test phone (Open › An agent can do now, › Waits on the owner).
+- **Branches**: no feature PR is open. main is pinned at forge v0.103.0
+  (`b7d77d5`, night capture on Android);
   `functions/` uses `forge_functions` v0.101.0 (`otherFiles`); the
   Training workflow installs `forge_sound_training` at the same commit
   (its `FORGE_REF`).
@@ -362,6 +367,16 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
+- Feature 18's emulator check (forge v0.103.0, Feature notes › Night
+  capture), against `goodnight-dev`: Start sleep from the visible app
+  shows the "Tracking your night" notification and a log whose start
+  line has `"platform":"android"`; a start from the background is
+  refused with Night setup's failure line; a few minutes with the screen
+  locked give about two epochs a minute and sounds on loud bursts; Hold
+  to end writes the stop line, one unclassified noise event per sound
+  with its clip, and the end line; the report reads that log; a night
+  killed mid-way is recovered and reported interrupted at the next
+  launch; a call during the night leaves a gap.
 - Feature 8's in-app alarm (Feature notes › Alarm): `forge_alarm` rings
   its own rising tone through the capture's audio session with a
   time-sensitive notification (Snooze, Stop) in place of AlarmKit; the
@@ -999,8 +1014,18 @@ scores. Its output is the night log, the interface to `forge_sleep`.
 - The session is native and keeps running without the Flutter engine. iOS:
   an audio session in play-and-record with the audio background mode, an
   input tap for level and classification, the accelerometer while the
-  session lives. Android (feature 18): a microphone foreground service
-  with its notification, started from the visible app. A manual partial wake lock
+  session lives. Android (feature 18, forge v0.103.0): a `microphone`
+  foreground service with its notification, started from the visible app;
+  the package's manifest merges `FOREGROUND_SERVICE` and
+  `FOREGROUND_SERVICE_MICROPHONE` with the service, and Play's foreground
+  service declaration lists `microphone` (Open › Waits outside). The
+  notification sits in a quiet channel named "Night" and reads "Tracking
+  your night" with no text (`CaptureModule.notification`). Android 13
+  and later hide it until notifications are allowed; Night setup asks
+  for them only with the alarm on, and the night records either way.
+  Started from the background, `start` throws `audioUnavailable`, which
+  Night setup shows as "Could not start the night. Try again.". No wake
+  lock: the recording keeps the CPU awake. A manual partial wake lock
   only if the test phone shows capture stalling without one: Android
   vitals sums a session's non-exempt partial wake locks, a foreground
   service's included (those of the audio, location and JobScheduler
@@ -1023,7 +1048,17 @@ scores. Its output is the night log, the interface to `forge_sleep`.
   iOS's built-in classifier has snoring, cough and speech on the owner's
   iPhone; on a short run it named three coughs at 0.67-0.99. Android's
   model is feature 21's, trained from YAMNet (Feature notes › Training
-  store); it is produced as TFLite but not shipped until feature 18.
+  store); it is produced as TFLite but not shipped: the Android plugin
+  has no classifier yet.
+- On Android (forge v0.103.0) clips are mono AAC at 16 kHz, 64 kbps
+  (about 8 KB a second), and every sound is a noise event with
+  `"unclassified":true` and `"model":"none"` that keeps its clip: the app
+  reads it as noise, as an iOS sound that failed to classify, so every
+  Android sound shows as noise and training takes no example of the
+  phone's from it. `soundLabels` is empty there and
+  `setSoundModel` is ignored; the start line has `"platform":"android"`
+  and the maker and model as `device`. The night folder is outside
+  Android's backup and transfer (`data_extraction_rules.xml`).
 - Feature 21 keeps a night's segments until they are uploaded to the
   training store: they are packed apart as the night is kept, before
   anything can delete them (Feature notes › Training store), so the
@@ -2528,8 +2563,10 @@ Bedtime nudge and Plan summary). Its copy is in
 
 ### Android
 
-- Feature 18 is the Kotlin half of capture, tested only on the phone.
-  Before the phone exists, every other feature is checked on the emulator.
+- Feature 18 is the Kotlin half of capture, in `forge_night_capture`
+  since forge v0.103.0. It is checked on the emulator first, then for a
+  whole night on the test phone. Before the phone exists, every other
+  feature is checked on the emulator.
 - Health Connect is read through `forge_health`; test data is written into
   the emulator's Health Connect by hand.
 - Play asks for declarations for health data (the Health apps

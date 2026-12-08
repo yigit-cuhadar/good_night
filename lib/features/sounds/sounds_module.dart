@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -22,7 +21,7 @@ import 'presentation/sound_settings_cubit.dart';
 /// Registers the night's sounds: their events in the database (after
 /// `NightModule`), clips in capture's folder, the clip backup and the clip
 /// player, which sends nothing for a held account (`BackupModule`'s
-/// [BackupHold]). On iOS, once there is a user, settles the clips a past
+/// [BackupHold]). Once there is a user, settles the clips a past
 /// launch left ([SettleClips]).
 class SoundsModule implements FeatureModule {
   const SoundsModule();
@@ -91,8 +90,7 @@ class SoundsModule implements FeatureModule {
       ..registerFactory(() => GetSoundSettings(sl()))
       ..registerFactory(() => SaveSoundSettings(sl()))
       ..registerFactory(() => SoundSettingsCubit(sl(), sl()));
-    // Clips come from capture, iOS only until feature 18.
-    if (Platform.isIOS) unawaited(_settle(sl));
+    unawaited(_settle(sl));
   }
 
   static Future<void> _settle(GetIt sl) async {
