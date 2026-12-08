@@ -584,9 +584,13 @@ writing to the health store, older OS versions.
   its log; coded with unit tests, reviewed and fixed. Checked on the
   simulator (2026-12-07): a tracked night deleted from the report left
   the Journal empty and stayed gone after a relaunch, its tombstone
-  kept and its log folder empty. Left: deleting a tracked night from
-  the Journal's swipe, and a manual night added on a deleted tracked
-  night's day staying after a relaunch (Feature notes › Tracked night).
+  kept and its log folder empty. Checked on the simulator (2026-12-08)
+  after PR #80: a tracked night deleted by the Journal's swipe left the
+  Journal empty, its tombstone kept and its log folder empty; a manual
+  night then added on that day stayed after a relaunch and the tracked
+  night did not come back; a night killed in Sleep mode was recovered at
+  the next launch beside it (Feature notes › Tracked night). The cases
+  that need a failed save or a failed log deletion rest on unit tests.
 - Feature 22's device check on the owner's iPhone: Tonight's morning
   light line before and after sunrise (it shows only in the morning),
   the microphone banner once refused, the first light scene from a real
@@ -610,11 +614,11 @@ writing to the health store, older OS versions.
   notes), the wheel and mood slider ticks with the switch on and off,
   then an Android phone with touch feedback off.
 - The drift database file's iCloud backup exclusion (Decisions, the
-  cloud entry; Feature notes › Night store) is merged, through
-  forge_device's `BackupExclusion` (v0.98.0). Left: its simulator
-  check: after a launch, and again after a relaunch, `xattr -l` on
-  `Library/Application Support/good_night.sqlite` in the app's data
-  container shows `com.apple.metadata:com_apple_backup_excludeItem`.
+  cloud entry; Feature notes › Night store), through forge_device's
+  `BackupExclusion` (v0.98.0), is checked on the simulator (2026-12-08):
+  with the attribute removed, a launch and again a relaunch set
+  `com.apple.metadata:com_apple_backup_excludeItem` on
+  `Library/Application Support/good_night.sqlite`.
 - Android's backup exclusion (`data_extraction_rules.xml`, Decisions,
   the cloud entry) is merged. Left: on the emulator, an `adb shell bmgr`
   backup run (or the merged manifest and the rules it names) shows
@@ -710,10 +714,6 @@ writing to the health store, older OS versions.
   the `group.<bundle>.firebase` preferences to fetch at once. Left: the
   same on the iPhone, and Remote Config's API on prod. Uploading a
   release: feature 21's ship script.
-
-- Still to verify, stated as fact but not checked: Android vitals' wake-lock
-  rule (Feature notes › Night capture) and Health Connect's 30-day history
-  with `READ_HEALTH_DATA_HISTORY` (Feature notes › Health import).
 
 ### Waits on the owner
 
@@ -979,9 +979,11 @@ scores. Its output is the night log, the interface to `forge_sleep`.
   session lives. Android (feature 18): a microphone foreground service
   with its notification, started from the visible app. A manual partial wake lock
   only if the test phone shows capture stalling without one: Android
-  vitals counts one held 2 h or more with the screen off, even in a
-  foreground service (audio framework wake locks are exempt), and Play
-  lowers visibility above 5% of sessions (from March 2026).
+  vitals sums a session's non-exempt partial wake locks, a foreground
+  service's included (those of the audio, location and JobScheduler
+  user-initiated APIs are exempt); 2 h or more in 24 h is excessive, and
+  from March 1, 2026 an app with more than 5% excessive sessions over 28
+  days may lose Play's discovery surfaces.
 - Every 30 seconds an epoch: activity (the sum of high-passed acceleration
   magnitude), movement count, mean and peak sound level. Epochs are
   appended to the log file every minute, so a kill loses at most that.
@@ -1643,8 +1645,10 @@ Training runs (the forge's `forge_sound_training`; the app holds
   taken whole; sources are never added together.
 - Stages map to awake, light (Apple's core), deep and REM; unstaged sleep
   stays "asleep".
-- Health Connect only gives the 30 days before the first permission
-  grant, unless the app asks for `READ_HEALTH_DATA_HISTORY`.
+- Health Connect only gives the 30 days before the app's first
+  permission grant, unless the app also asks for
+  `READ_HEALTH_DATA_HISTORY`, with the other read permissions and only
+  where `FEATURE_READ_HEALTH_DATA_HISTORY` is available.
 - Import runs at launch and each time the app returns to the
   foreground, one run at a time, and once right after the user connects
   (`HealthImportTrigger`); there is no background delivery in v1. Runs
