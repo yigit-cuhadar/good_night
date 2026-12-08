@@ -7,6 +7,7 @@ import '../../capture/domain/night_capture_repository.dart';
 import '../../night/domain/sleep_targets.dart';
 import '../../night/domain/sleep_targets_repository.dart';
 import '../../profile/domain/profile.dart';
+import '../../profile/domain/profile_repository.dart';
 import '../../reminder/domain/reminder_repositories.dart';
 import '../../reminder/domain/reminder_settings.dart';
 import 'onboarding.dart';
@@ -103,6 +104,40 @@ class RestoreOnboardingAnswers implements UseCase<void, Profile> {
         answers: kept.answers.restoring(params),
       ),
     );
+  }
+}
+
+/// Writes the profile again when a write for the signed-in [uid] is due
+/// (`SaveProfile` marks it), from the answers on the device, and unmarks
+/// it once written; the write replaces the profile whole, so it may run
+/// any number of times. A write due for another uid is dropped: a sign-in
+/// to another account writes nothing to it, and the guest is gone; so is
+/// one whose answers make no profile. Gives whether it wrote.
+class RetryProfile implements UseCase<bool, String> {
+  const RetryProfile(this._pending, this._onboarding, this._profiles);
+
+  final PendingProfileRepository _pending;
+  final OnboardingRepository _onboarding;
+  final ProfileRepository _profiles;
+
+  @override
+  Future<Result<bool>> call(String uid) async {
+    final due = await _pending.get();
+    if (due case Err(:final failure)) return Err(failure);
+    if (due.valueOrNull == null) return const Ok(false);
+    Profile? profile;
+    if (due.valueOrNull == uid) {
+      final read = await _onboarding.get();
+      if (read case Err(:final failure)) return Err(failure);
+      profile = read.valueOrNull!.answers.profile;
+      if (profile != null) {
+        final saved = await _profiles.saveProfile(uid, profile);
+        if (saved case Err(:final failure)) return Err(failure);
+      }
+    }
+    final cleared = await _pending.clear();
+    if (cleared case Err(:final failure)) return Err(failure);
+    return Ok(profile != null);
   }
 }
 

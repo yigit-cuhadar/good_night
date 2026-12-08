@@ -4,9 +4,14 @@ import 'package:good_night/features/onboarding/domain/onboarding.dart';
 import 'package:good_night/features/onboarding/domain/onboarding_repository.dart';
 import 'package:good_night/features/onboarding/domain/onboarding_usecases.dart';
 import 'package:good_night/features/profile/domain/profile.dart';
+import 'package:good_night/features/profile/domain/profile_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockRepository extends Mock implements OnboardingRepository {}
+
+class _MockPending extends Mock implements PendingProfileRepository {}
+
+class _MockProfiles extends Mock implements ProfileRepository {}
 
 void main() {
   late _MockRepository repository;
@@ -116,6 +121,98 @@ void main() {
     when(() => repository.get()).thenAnswer((_) async => const Err(failure));
     expect((await CompleteOnboarding(repository)()).failureOrNull, failure);
     verifyNever(() => repository.save(any()));
+  });
+  group('RetryProfile', () {
+    late _MockPending pending;
+    late _MockProfiles profiles;
+    const answered = OnboardingAnswers(
+      reasons: {SleepReason.snoring},
+      bedMinute: 23 * 60,
+      wakeMinute: 7 * 60,
+      watch: WatchAnswer.phoneOnly,
+    );
+
+    setUpAll(() => registerFallbackValue(answered.profile!));
+
+    setUp(() {
+      pending = _MockPending();
+      profiles = _MockProfiles();
+      when(() => pending.get()).thenAnswer((_) async => const Ok('u1'));
+      when(() => pending.clear()).thenAnswer((_) async => const Ok(null));
+      when(() => repository.get())
+          .thenAnswer((_) async => const Ok(Onboarding(answers: answered)));
+      when(() => profiles.saveProfile(any(), any()))
+          .thenAnswer((_) async => const Ok(null));
+    });
+
+    Future<Result<bool>> retry(String uid) =>
+        RetryProfile(pending, repository, profiles)(uid);
+
+    test('nothing due writes nothing', () async {
+      when(() => pending.get()).thenAnswer((_) async => const Ok(null));
+
+      expect((await retry('u1')).valueOrNull, isFalse);
+      verifyNever(() => profiles.saveProfile(any(), any()));
+      verifyNever(() => pending.clear());
+    });
+
+    test("writes the device's answers for the user, then unmarks it", () async {
+      expect((await retry('u1')).valueOrNull, isTrue);
+      verifyInOrder([
+        () => profiles.saveProfile('u1', answered.profile!),
+        () => pending.clear(),
+      ]);
+    });
+
+    test('a failed write stays due for the next run', () async {
+      const offline = NetworkFailure('offline');
+      when(() => profiles.saveProfile(any(), any()))
+          .thenAnswer((_) async => const Err(offline));
+
+      expect((await retry('u1')).failureOrNull, offline);
+      verifyNever(() => pending.clear());
+    });
+
+    test('runs again after a success without harm: nothing is due', () async {
+      await retry('u1');
+      when(() => pending.get()).thenAnswer((_) async => const Ok(null));
+
+      expect((await retry('u1')).valueOrNull, isFalse);
+      verify(() => profiles.saveProfile(any(), any())).called(1);
+    });
+
+    test("another account's sign-in drops the guest's write", () async {
+      expect((await retry('u2')).valueOrNull, isFalse);
+      verifyNever(() => profiles.saveProfile(any(), any()));
+      verify(() => pending.clear()).called(1);
+    });
+
+    test('answers that make no profile drop the write', () async {
+      when(() => repository.get()).thenAnswer(
+        (_) async => const Ok(
+          Onboarding(answers: OnboardingAnswers(bedMinute: 23 * 60)),
+        ),
+      );
+
+      expect((await retry('u1')).valueOrNull, isFalse);
+      verifyNever(() => profiles.saveProfile(any(), any()));
+      verify(() => pending.clear()).called(1);
+    });
+
+    test('unreadable answers keep it due', () async {
+      when(() => repository.get()).thenAnswer((_) async => const Err(failure));
+
+      expect((await retry('u1')).failureOrNull, failure);
+      verifyNever(() => profiles.saveProfile(any(), any()));
+      verifyNever(() => pending.clear());
+    });
+
+    test('an unreadable mark writes nothing', () async {
+      when(() => pending.get()).thenAnswer((_) async => const Err(failure));
+
+      expect((await retry('u1')).failureOrNull, failure);
+      verifyNever(() => profiles.saveProfile(any(), any()));
+    });
   });
 }
 

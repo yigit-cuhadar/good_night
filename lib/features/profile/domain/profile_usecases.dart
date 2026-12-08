@@ -30,14 +30,31 @@ class RecordConsent implements UseCase<void, String> {
   }
 }
 
-/// Needs the consent recorded first ([RecordConsent]).
+/// Needs the consent recorded first ([RecordConsent]). The write is
+/// marked due first and unmarked once done, so one that fails, or never
+/// ends, is tried again (`RetryProfile`); marked again when it fails, as a
+/// write that ended meanwhile unmarked it.
 class SaveProfile implements UseCase<void, ProfileAnswer> {
-  const SaveProfile(this._repository);
+  const SaveProfile(this._repository, this._pending);
   final ProfileRepository _repository;
+  final PendingProfileRepository _pending;
 
   @override
-  Future<Result<void>> call(ProfileAnswer params) =>
-      _repository.saveProfile(params.uid, params.profile);
+  Future<Result<void>> call(ProfileAnswer params) async {
+    _logMark(await _pending.mark(params.uid));
+    final saved = await _repository.saveProfile(params.uid, params.profile);
+    _logMark(
+      saved.isOk ? await _pending.clear() : await _pending.mark(params.uid),
+    );
+    return saved;
+  }
+}
+
+/// A mark not kept only loses the retry; the write goes on.
+void _logMark(Result<void> marked) {
+  if (marked case Err(:final failure)) {
+    Log.e('profile', 'retry mark not kept: ${failure.message}');
+  }
 }
 
 /// What the user's document holds of them.

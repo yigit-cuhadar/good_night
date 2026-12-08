@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:get_it/get_it.dart';
 
@@ -13,6 +16,7 @@ import 'presentation/location_step_cubit.dart';
 import 'presentation/onboarding_cubit.dart';
 import 'presentation/onboarding_gate.dart';
 import 'presentation/paywall_stage_cubit.dart';
+import 'presentation/profile_retry_trigger.dart';
 import 'presentation/provider_sign_in_cubit.dart';
 import 'presentation/sleep_plan_cubit.dart';
 import 'presentation/smart_wake_cubit.dart';
@@ -23,6 +27,8 @@ import 'presentation/smart_wake_cubit.dart';
 /// (notification access), `AppSunModule` (location), `ProfileModule`
 /// (consent and the profile), `HealthImportModule` (Health's step),
 /// `AppHapticsModule` (the moments' haptics) and forge_auth's `AuthModule`.
+/// A profile write still due is retried once someone is signed in and at
+/// every return to the foreground ([ProfileRetryTrigger]).
 class OnboardingModule implements FeatureModule {
   const OnboardingModule();
 
@@ -41,6 +47,11 @@ class OnboardingModule implements FeatureModule {
       ..registerFactory(() => ReachOnboardingPaywall(sl()))
       ..registerFactory(() => CompleteOnboarding(sl()))
       ..registerFactory(() => RestoreOnboardingAnswers(sl()))
+      ..registerFactory(() => RetryProfile(sl(), sl(), sl()))
+      ..registerLazySingleton(
+        () => ProfileRetryTrigger(sl(), sl()),
+        dispose: (trigger) => trigger.dispose(),
+      )
       ..registerFactory(() => GetSleepPlan(sl(), sl(), sl(), sl(), sl(), sl()))
       ..registerLazySingleton(
         () => OnboardingGate(sl()),
@@ -73,5 +84,11 @@ class OnboardingModule implements FeatureModule {
       )
       ..registerFactory(() => BedtimeNudgeCubit(sl(), sl(), sl(), sl(), sl()))
       ..registerFactory(() => SleepPlanCubit(sl()));
+    unawaited(_start(sl));
+  }
+
+  static Future<void> _start(GetIt sl) async {
+    await sl<WatchAuthUser>()().firstWhere((user) => user != null);
+    sl<ProfileRetryTrigger>().start();
   }
 }
