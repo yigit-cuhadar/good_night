@@ -73,6 +73,7 @@ void main() {
   late _MockStoredProfile storedProfile;
   late _MockRestoreAnswers restoreAnswers;
   late SyncBackup sync;
+  final clock = DateTime.utc(2026, 12, 9, 7);
 
   setUpAll(() {
     registerFallbackValue(DateTime(2026));
@@ -112,6 +113,7 @@ void main() {
       forgetClips,
       storedProfile,
       restoreAnswers,
+      now: () => clock,
     );
   });
 
@@ -360,6 +362,50 @@ void main() {
     });
   });
 
+  test('a run that sent all it had to notes when it ended; one that sent '
+      'nothing or failed does not', () async {
+    final copies = DriftCloudCopyRepository(db);
+    final last = <DateTime?>[];
+    final watching = copies.watchBackedUp().listen(last.add);
+    addTearDown(watching.cancel);
+    when(() => storedProfile('u1'))
+        .thenAnswer((_) async => const Ok((consented: false, profile: null)));
+    await sync((uid: 'u1', pull: true));
+    await pumpEventQueue();
+    expect(last.last, isNull);
+
+    when(() => storedProfile('u1'))
+        .thenAnswer((_) async => const Ok((consented: true, profile: null)));
+    await nights.save(manualNight(monday));
+    await sync((uid: 'u1', pull: false));
+    await pumpEventQueue();
+    expect(last.last, clock);
+
+    final failing = SyncBackup(
+      nights,
+      _FailingCloud(),
+      settings,
+      cloudSettings,
+      copies,
+      hold,
+      deleteNight,
+      restoreClips,
+      forgetClips,
+      storedProfile,
+      restoreAnswers,
+      now: () => clock.add(const Duration(hours: 1)),
+    );
+    await nights.save(manualNight(tuesday));
+    await failing((uid: 'u1', pull: false));
+    await pumpEventQueue();
+    expect(last.last, clock);
+
+    // Another user's backup starts with none.
+    await sync((uid: 'u2', pull: false));
+    await pumpEventQueue();
+    expect(last, contains(null));
+  });
+
   test('nothing is sent before the consent, and all of it once given; '
       'the cloud is still read', () async {
     when(() => storedProfile('u1'))
@@ -457,7 +503,7 @@ void main() {
     expect(await db.select(db.cloudCopies).get(), isEmpty);
     expect(
       (await db.select(db.settings).get()).map((s) => s.key),
-      unorderedEquals(['microphone', 'location']),
+      unorderedEquals(['microphone', 'location', 'accountDeleted']),
     );
     expect(folder.existsSync(), isFalse);
     expect(hold.holds('u1'), isTrue);

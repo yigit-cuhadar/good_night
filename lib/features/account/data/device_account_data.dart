@@ -7,12 +7,14 @@ import '../../../core/database/app_database.dart';
 import '../../backup/domain/backup_usecases.dart';
 import '../../capture/data/device_night_capture_repository.dart';
 import '../../sun/data/device_sun_repository.dart';
+import 'drift_account_deleted_repository.dart';
 
 /// What this device keeps and sends of a user. The cloud backup is held
 /// while the account is deleted, once a run under way ends; once the
 /// server deleted it, the phone is cleared too (Studio › AD4 A): every
-/// table and the [_folder] of night logs and clips. With the onboarding
-/// row gone the app starts again at Welcome.
+/// table and the [_folder] of night logs and clips. Account deleted shows
+/// until the user starts again ([DriftAccountDeletedRepository]); with the
+/// onboarding row gone, that is at Welcome.
 class DeviceAccountData implements LocalAccountData {
   const DeviceAccountData(this._hold, this._sync, this._db, this._folder);
 
@@ -50,6 +52,14 @@ class DeviceAccountData implements LocalAccountData {
           await _db.delete(table).go();
         }
       }
+      await _db
+          .into(_db.settings)
+          .insertOnConflictUpdate(
+            SettingsCompanion.insert(
+              key: DriftAccountDeletedRepository.key,
+              value: 'true',
+            ),
+          );
     });
     final folder = Directory(await _folder());
     if (await folder.exists()) await folder.delete(recursive: true);

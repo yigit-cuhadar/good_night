@@ -19,6 +19,7 @@ void main() {
     bool? entitled = true,
     DateTime? checkIn,
     bool running = false,
+    bool? deleted = false,
   }) => gateRedirect(
     location,
     auth: auth,
@@ -26,6 +27,7 @@ void main() {
     entitled: entitled,
     checkIn: checkIn,
     nightRunning: running,
+    accountDeleted: deleted,
   );
 
   group('before the gate knows', () {
@@ -188,6 +190,30 @@ void main() {
       expect(at(Routes.onboarding, entitled: false), isNull);
       expect(at(Routes.paywall, stage: paywall, entitled: false), isNull);
       expect(at(Routes.paywall, stage: paywall, entitled: null), isNull);
+    });
+  });
+
+  group('account deleted', () {
+    test('before the mark is read: the splash', () {
+      expect(at(Routes.splash, deleted: null), isNull);
+      expect(at(Routes.home, stage: done, deleted: null), Routes.splash);
+    });
+
+    test('Account deleted, wherever the app is, launch check-in and '
+        'onboarding included', () {
+      expect(at(Routes.splash, deleted: true), Routes.accountDeleted);
+      expect(at(Routes.accountDelete, deleted: true), Routes.accountDeleted);
+      expect(at(Routes.onboarding, deleted: true), Routes.accountDeleted);
+      expect(
+        at(Routes.splash, deleted: true, checkIn: day),
+        Routes.accountDeleted,
+      );
+      expect(at(Routes.accountDeleted, deleted: true), isNull);
+    });
+
+    test('Start again leads to Welcome', () {
+      expect(at(Routes.accountDeleted), Routes.onboarding);
+      expect(at(Routes.accountDeleted, stage: done), Routes.home);
     });
   });
 }

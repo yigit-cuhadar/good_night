@@ -7,6 +7,8 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_ui/forge_ui.dart' show KeyboardDismissal;
 
 import '../core/design/design.dart';
+import '../features/account/domain/account_deleted.dart';
+import '../features/account/presentation/account_deleted_gate.dart';
 import '../features/haptics/presentation/haptics.dart';
 import '../features/onboarding/presentation/onboarding_gate.dart';
 import '../features/subscription/presentation/entitlement_gate.dart';
@@ -30,7 +32,15 @@ class _AppState extends State<App> {
     nightRunning: sl<GetNightStart>()().then((r) => r.valueOrNull != null),
     onboarding: sl<OnboardingGate>(),
     entitled: sl<EntitlementGate>(),
+    accountDeleted: sl<AccountDeletedGate>(),
+    onStartAgain: _startAgain,
   );
+
+  static Future<void> _startAgain() async {
+    if (await sl<StartAgain>()() case Err(:final failure)) {
+      Log.e('account', 'not started again: ${failure.message}');
+    }
+  }
 
   /// The sun's place, looked for as the app opens and each time it
   /// comes back.

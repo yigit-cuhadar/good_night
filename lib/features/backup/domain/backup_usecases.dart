@@ -36,6 +36,7 @@ typedef BackupRun = ({String uid, bool pull});
 /// goes to the new user's backup. Without [BackupRun.pull], a run only
 /// sends what changed. Nothing is sent for a held user ([BackupHold]), nor
 /// before the user agreed to the health data consent.
+/// A run that sent all it had to notes when it ended ([WatchLastBackup]).
 ///
 /// One run at a time: a call during a run makes it go round once more,
 /// for the latest user, pulling if any call asked to. Fails with the first
@@ -52,8 +53,9 @@ class SyncBackup implements UseCase<void, BackupRun> {
     this._restoreClips,
     this._forgetClips,
     this._storedProfile,
-    this._restoreAnswers,
-  );
+    this._restoreAnswers, {
+    this._now = DateTime.now,
+  });
 
   final NightRepository _nights;
   final CloudNightRepository _cloudNights;
@@ -66,6 +68,7 @@ class SyncBackup implements UseCase<void, BackupRun> {
   final ForgetClipBackups _forgetClips;
   final GetStoredProfile _storedProfile;
   final RestoreOnboardingAnswers _restoreAnswers;
+  final DateTime Function() _now;
 
   /// The users known to have agreed; a consent is never withdrawn.
   final _consented = <String>{};
@@ -132,7 +135,10 @@ class SyncBackup implements UseCase<void, BackupRun> {
       if (send) await _pushNights(uid, due),
       await _syncSettings(uid, pull: pull, send: send),
     ];
-    return results.firstWhere((r) => !r.isOk, orElse: () => const Ok(null));
+    final failed = results.where((r) => !r.isOk).firstOrNull;
+    if (failed != null) return failed;
+    if (!send || _hold.holds(uid)) return const Ok(null);
+    return _copies.backedUp(_now());
   }
 
   /// Takes each cloud night later than the device's; notes in [due] the
@@ -307,6 +313,15 @@ class ExportNights implements UseCase<void, NoParams> {
     }
     return _export.share(nights);
   }
+}
+
+/// When the last backup run that sent all it had to ended for the device's
+/// user; null before the first.
+class WatchLastBackup {
+  const WatchLastBackup(this._copies);
+  final CloudCopyRepository _copies;
+
+  Stream<DateTime?> call() => _copies.watchBackedUp();
 }
 
 /// Fires whenever a night or a synced setting is written on the device.

@@ -568,9 +568,11 @@ writing to the health store, older OS versions.
   restored night with its kept clips, the hold while an account is
   deleted and the phone cleared after it, Export my nights, Delete all
   nights, and the rules for `nights/{day}` and `settings/{group}`,
-  deployed to `goodnight-dev`. Its account screens (AD3 A) are drawn in
-  the studio (Account, Account · email, Help and feedback, Delete
-  account) and are built once the owner has seen them. Left: its
+  deployed to `goodnight-dev`, with the Account card's backup line and
+  Account deleted. Its account screens (AD3 A) are drawn in the studio
+  (Account, Account · email, Help and feedback, Delete account); the
+  card's line and Account deleted are built, the rest once the owner has
+  seen them. Left: its
   simulator check, then the PR. As a guest: a manual night, a check-in, a deleted
   night and a changed alarm setting reach `users/{uid}` in the dev
   Firestore, and a relaunch sends nothing more. With an account (the
@@ -578,8 +580,9 @@ writing to the health store, older OS versions.
   sign in from Settings; the nights come back (a tracked one with counts
   and its kept clips, no lane), the alarm setting with them; a night
   edited on the device goes back up. Then delete the account and see
-  `users/{uid}` and its clips gone, the app back at Welcome with no
-  night. Export my nights opens the share sheet with the zip; Delete all
+  `users/{uid}` and its clips gone, Account deleted shown (also after a
+  relaunch), and Start again at Welcome with no night. The Account card
+  says "Backed up · just now" after a change. Export my nights opens the share sheet with the zip; Delete all
   nights asks once and empties the Journal.
 - Settings' Sleep section (D10 A, feature 14's slice 13) is checked on
   the simulator (2026-12-07): the defaults, the wheels' ends, and the Bed
@@ -705,12 +708,14 @@ SQLite on the device, the source of truth:
   capture and clip settings, whether Health is connected and its last
   read, saved sound mixes, onboarding answers, the place the sun is taken
   from (`sun`), a location request refused (`location`) and the
-  microphone's refusals since it was last granted (`microphone`). One
+  microphone's refusals since it was last granted (`microphone`), and
+  that Account deleted still shows (`accountDeleted`). One
   row per group, its value JSON (`alarm`: snooze, snooze limit, window).
   The user's choices sync to the account: `targets`, `alarm`, `sounds`,
   `reminder` and `haptics`; the rest belong to the device.
 - `cloud_copies`: what the device and the backup last agreed on, for one
-  user (Feature notes › Account and backup). Device only.
+  user, and when its last full backup ended (Feature notes › Account and
+  backup). Device only.
 - Files, outside the device's own backup: clips and night logs.
 
 Firestore, per user (read and write: owner only):
@@ -1947,8 +1952,10 @@ manifest.
   run under way, so nothing reaches the server after the function
   deleted it; the clips' backup sends nothing for a held user either.
   Once the server deleted it, the phone is cleared too (Studio › AD4 A):
-  every table and the night logs and clips, so the app starts again at
-  Welcome and nothing goes to the next guest. The rows noting the
+  every table and the night logs and clips, so nothing goes to the next
+  guest. Account deleted then shows, over every other page and again
+  after a relaunch, until Start again leads to Welcome (a `settings` row,
+  `accountDeleted`, written in the same transaction). The rows noting the
   system's microphone and location prompts stay, as the prompts will not
   show again. A night recording at that moment is not stopped.
 - `DeleteAllNights` deletes every night through `DeleteNightAndSounds`:
@@ -1962,8 +1969,13 @@ manifest.
   own clock, unscored nights without a score; and `nights.json`, each
   night as the backup keeps it, times in UTC with their offsets, plus its
   vitals. No clips. A failure shows a snackbar.
-- Delete all nights (Studio › AD2 A) asks once; a failure shows a
-  snackbar.
+- Delete all nights (Studio › AD2 A) asks once and ends on an "All nights
+  deleted" snackbar; a failure shows one too.
+- The signed-in Account card names the sign-in method and when the last
+  backup run that sent all it had to ended ("Backed up · 2 min ago",
+  "Not backed up yet" before the first), kept in `cloud_copies` per
+  user, so another account starts without one. A run before the consent
+  or one that failed does not count.
 - Security rules are tested in the emulator in CI (`rules_test`), as in
   the forge's other apps.
 

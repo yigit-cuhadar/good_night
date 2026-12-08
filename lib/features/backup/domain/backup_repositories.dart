@@ -55,6 +55,13 @@ abstract interface class CloudCopyRepository {
   Future<Result<Map<String, String>>> settings();
 
   Future<Result<void>> agreeSetting(String group, String value);
+
+  /// Notes a run that sent all it had to, at [at].
+  Future<Result<void>> backedUp(DateTime at);
+
+  /// When the last such run ended for the user, then on every change;
+  /// null before the first, or when unreadable.
+  Stream<DateTime?> watchBackedUp();
 }
 
 /// The user's own copy of their nights (Studio › AD1 C).

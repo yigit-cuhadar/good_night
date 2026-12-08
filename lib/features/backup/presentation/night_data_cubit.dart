@@ -6,9 +6,14 @@ import '../domain/backup_usecases.dart';
 enum NightDataAction { export, deleteAll }
 
 class NightDataState extends Equatable {
-  const NightDataState({this.running, this.failed, this.failures = 0});
+  const NightDataState({
+    this.running,
+    this.failed,
+    this.failures = 0,
+    this.deletions = 0,
+  });
 
-  /// What runs now; null while idle. Another waits for it.
+  /// What runs now; null while idle. Nothing else starts meanwhile.
   final NightDataAction? running;
 
   /// What failed last and how many times anything failed, so each failure
@@ -16,8 +21,23 @@ class NightDataState extends Equatable {
   final NightDataAction? failed;
   final int failures;
 
+  /// How many times every night was deleted, so each says so once.
+  final int deletions;
+
+  NightDataState _with({
+    NightDataAction? running,
+    NightDataAction? failed,
+    int? failures,
+    int? deletions,
+  }) => NightDataState(
+    running: running,
+    failed: failed ?? this.failed,
+    failures: failures ?? this.failures,
+    deletions: deletions ?? this.deletions,
+  );
+
   @override
-  List<Object?> get props => [running, failed, failures];
+  List<Object?> get props => [running, failed, failures, deletions];
 }
 
 /// Settings' Export my nights and Delete all nights (Studio › AD1 C,
@@ -38,20 +58,16 @@ class NightDataCubit extends Cubit<NightDataState> {
     UseCase<void, NoParams> useCase,
   ) async {
     if (state.running != null) return;
-    emit(
-      NightDataState(
-        running: action,
-        failed: state.failed,
-        failures: state.failures,
-      ),
-    );
+    emit(state._with(running: action));
     final result = await useCase(const NoParams());
     if (isClosed) return;
     if (result case Err(:final failure)) {
       Log.e('backup', '${action.name} failed: ${failure.message}');
-      emit(NightDataState(failed: action, failures: state.failures + 1));
+      emit(state._with(failed: action, failures: state.failures + 1));
+    } else if (action == NightDataAction.deleteAll) {
+      emit(state._with(deletions: state.deletions + 1));
     } else {
-      emit(NightDataState(failed: state.failed, failures: state.failures));
+      emit(state._with());
     }
   }
 }

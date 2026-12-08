@@ -8,7 +8,8 @@ import 'night_data_cubit.dart';
 
 /// Settings' Data and privacy rows over the nights (GoodNight Studio ›
 /// Settings): Export my nights and the red Delete all nights, which asks
-/// once. A failure shows a snackbar ([NightDataListener]). Need
+/// once. A failure, and the deletion, show a snackbar
+/// ([NightDataListener]). Need
 /// [NightDataCubit] above them.
 class ExportNightsRow extends StatelessWidget {
   const ExportNightsRow({super.key});
@@ -73,23 +74,33 @@ class DeleteAllNightsRow extends StatelessWidget {
       false;
 }
 
-/// Says once when an export or the deletion failed.
+/// Says once when an export or the deletion failed, and when every night
+/// was deleted.
 class NightDataListener extends StatelessWidget {
   const NightDataListener({super.key, required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) =>
+  Widget build(BuildContext context) => MultiBlocListener(
+    listeners: [
       BlocListener<NightDataCubit, NightDataState>(
         listenWhen: (previous, current) =>
             current.failures != previous.failures,
-        listener: (context, state) =>
-            showGnSnackbar(context, switch (state.failed) {
-              NightDataAction.deleteAll =>
-                "Couldn't delete all nights. Try again.",
-              _ => "Couldn't export your nights. Try again.",
-            }, error: true),
-        child: child,
-      );
+        listener: (context, state) => showGnSnackbar(
+          context,
+          state.failed == NightDataAction.deleteAll
+              ? "Couldn't delete all nights. Try again."
+              : "Couldn't export your nights. Try again.",
+          error: true,
+        ),
+      ),
+      BlocListener<NightDataCubit, NightDataState>(
+        listenWhen: (previous, current) =>
+            current.deletions != previous.deletions,
+        listener: (context, _) => showGnSnackbar(context, 'All nights deleted'),
+      ),
+    ],
+    child: child,
+  );
 }

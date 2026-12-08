@@ -125,6 +125,19 @@ void main() {
     });
 
     blocTest<NightDataCubit, NightDataState>(
+      'counts each deletion of every night',
+      setUp: () {
+        when(() => deleteAll(any())).thenAnswer((_) async => const Ok(null));
+      },
+      build: () => NightDataCubit(export, deleteAll),
+      act: (cubit) => cubit.deleteAll(),
+      expect: () => const [
+        NightDataState(running: NightDataAction.deleteAll),
+        NightDataState(deletions: 1),
+      ],
+    );
+
+    blocTest<NightDataCubit, NightDataState>(
       'runs one action at a time and counts each failure',
       setUp: () {
         when(() => export(any())).thenAnswer((_) async => const Ok(null));

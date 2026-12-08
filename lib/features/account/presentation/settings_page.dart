@@ -12,6 +12,7 @@ import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../alarm/presentation/alarm_settings_section.dart';
+import '../../backup/presentation/last_backup_cubit.dart';
 import '../../backup/presentation/night_data_cubit.dart';
 import '../../backup/presentation/night_data_rows.dart';
 import '../../haptics/presentation/haptics_settings_section.dart';
@@ -147,8 +148,8 @@ class _Settings extends StatelessWidget {
 }
 
 /// A guest is offered to keep their nights in an account or to sign in to
-/// one they have; a signed-in user sees their email and can sign out, which
-/// starts a new guest.
+/// one they have; a signed-in user sees their email, how they signed in and
+/// when the last backup ran, and can sign out, which starts a new guest.
 class _AccountCard extends StatelessWidget {
   const _AccountCard();
 
@@ -184,13 +185,33 @@ class _AccountCard extends StatelessWidget {
         ],
       );
     }
+    final method = [
+      for (final (method, name) in _methods)
+        if (user.signInMethods.contains(method)) name,
+    ].firstOrNull;
     return GnListCard(
       children: [
-        GnListRow(icon: GnIcons.mail, title: user.email ?? 'Signed in'),
+        BlocProvider(
+          create: (_) => sl<LastBackupCubit>(),
+          child: BlocBuilder<LastBackupCubit, LastBackupState>(
+            builder: (context, backup) => GnListRow(
+              icon: GnIcons.mail,
+              title: user.email ?? 'Signed in',
+              subtitle: backup.text,
+              value: method,
+            ),
+          ),
+        ),
         GnListRow(title: 'Sign out', onTap: context.read<AuthCubit>().signOut),
       ],
     );
   }
+
+  static const _methods = [
+    (SignInMethod.apple, 'Apple'),
+    (SignInMethod.google, 'Google'),
+    (SignInMethod.email, 'Email'),
+  ];
 }
 
 /// The analytics consent switch and the privacy policy. The switch waits for

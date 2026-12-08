@@ -12,6 +12,7 @@ import 'data/zip_night_export_repository.dart';
 import 'domain/backup_repositories.dart';
 import 'domain/backup_usecases.dart';
 import 'presentation/backup_follower.dart';
+import 'presentation/last_backup_cubit.dart';
 import 'presentation/night_data_cubit.dart';
 
 /// Registers the cloud backup of the nights and synced settings, its hold
@@ -64,6 +65,8 @@ class BackupModule implements FeatureModule {
       ..registerFactory(() => DeleteAllNights(sl(), sl()))
       ..registerFactory(() => ExportNights(sl(), sl()))
       ..registerFactory(() => NightDataCubit(sl(), sl()))
+      ..registerFactory(() => WatchLastBackup(sl()))
+      ..registerFactory(() => LastBackupCubit(sl()))
       ..registerFactory(() => WatchBackupChanges(sl(), sl()))
       ..registerLazySingleton(() => BackupFollower(sl(), sl(), sl()));
   }

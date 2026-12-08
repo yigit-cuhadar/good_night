@@ -8,8 +8,8 @@ import 'cloud_night_map.dart';
 import 'firestore_cloud_night_repository.dart';
 
 /// The copies in the `cloud_copies` table: a night's as its
-/// [CloudNightMap.fingerprint], a setting's as its value, and the owner's
-/// uid.
+/// [CloudNightMap.fingerprint], a setting's as its value, the owner's
+/// uid and when the last run sent all it had to (ISO 8601, UTC).
 class DriftCloudCopyRepository implements CloudCopyRepository {
   const DriftCloudCopyRepository(this._db);
 
@@ -18,6 +18,7 @@ class DriftCloudCopyRepository implements CloudCopyRepository {
   static const _owner = 'owner';
   static const _night = 'night';
   static const _setting = 'setting';
+  static const _backedUp = 'backedUp';
 
   @override
   Future<Result<String?>> owner() =>
@@ -53,6 +54,18 @@ class DriftCloudCopyRepository implements CloudCopyRepository {
   @override
   Future<Result<void>> agreeSetting(String group, String value) =>
       guard(() => _write(_setting, group, value));
+
+  @override
+  Future<Result<void>> backedUp(DateTime at) =>
+      guard(() => _write(_backedUp, '', at.toUtc().toIso8601String()));
+
+  @override
+  Stream<DateTime?> watchBackedUp() => _row(_backedUp, '')
+      .watchSingleOrNull()
+      .map((row) => row == null ? null : DateTime.tryParse(row.copy))
+      .handleError((Object error, StackTrace stack) {
+        Log.e('backup', 'last backup not read', error, stack);
+      });
 
   SimpleSelectStatement<$CloudCopiesTable, CloudCopyRow> _row(
     String kind,
