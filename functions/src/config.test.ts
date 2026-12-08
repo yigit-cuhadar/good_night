@@ -18,6 +18,13 @@ describe("config", () => {
     assert.equal(guestCleanupConfig.account, account);
   });
 
+  test("deletion removes the user's nights in the training bucket", () => {
+    process.env.GCLOUD_PROJECT = "goodnight-dev";
+    assert.deepEqual(deleteAccountConfig.account.otherFiles?.("u1"), [
+      { bucket: "goodnight-dev-training", prefix: "training/u1/" },
+    ]);
+  });
+
   test("Apple revocation signs with the APPLE_SIGN_IN_KEY secret", () => {
     assert.equal(deleteAccountConfig.apple.keySecret, "APPLE_SIGN_IN_KEY");
   });

@@ -1,0 +1,16 @@
+{
+  "targets": {
+    "goodnight-dev": {
+      "storage": {
+        "main": ["goodnight-dev.firebasestorage.app"],
+        "training": ["goodnight-dev-training"]
+      }
+    },
+    "goodnight-prod": {
+      "storage": {
+        "main": ["goodnight-prod.firebasestorage.app"],
+        "training": ["goodnight-prod-training"]
+      }
+    }
+  }
+}

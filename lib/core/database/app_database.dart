@@ -10,13 +10,17 @@ import '../../features/night/data/nights_table.dart';
 import '../../features/night/domain/night.dart';
 import '../../features/sounds/data/sound_events_table.dart';
 import '../../features/sounds/domain/sound_event.dart';
+import '../../features/training/data/training_uploads_table.dart';
+import '../../features/training/domain/training_entities.dart';
 import 'settings_table.dart';
 
 part 'app_database.g.dart';
 
 /// The device's database, the source of truth. Features add their tables
 /// here with a migration.
-@DriftDatabase(tables: [Nights, NightVitals, Settings, SoundEvents])
+@DriftDatabase(
+  tables: [Nights, NightVitals, Settings, SoundEvents, TrainingUploads],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -47,7 +51,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -98,6 +102,11 @@ class AppDatabase extends _$AppDatabase {
       if (from < 9) {
         // The night's tags (feature 12).
         await m.addColumn(nights, nights.tags);
+      }
+      // 10 to 12 are taken by features in flight.
+      if (from < 13) {
+        // The nights queued for the training store (feature 21).
+        await m.createTable(trainingUploads);
       }
     },
   );

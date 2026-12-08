@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// The training bucket (`<project>-training`, feature 21). Expected results.
+// `rules_test/` checks this table on the emulator in CI; keep both in step.
+//
+// training/{uid}/{day}/{file}, a night's segments.zip and night.json.gz:
+// | Request                                                          | Result |
+// |------------------------------------------------------------------|--------|
+// | create as `uid` (guests included): day yyyy-mm-dd, and           | allow  |
+// | segments.zip as application/zip under 1 GB, or                   |        |
+// | night.json.gz as application/gzip under 10 MB                    |        |
+// | update night.json.gz as `uid`, as above, within 7 days of its    | allow  |
+// | creation                                                         |        |
+// | update segments.zip; night.json.gz after 7 days                  | deny   |
+// | another day form, file name, type or size                        | deny   |
+// | read or delete, by anyone                                        | deny   |
+// | any request by anyone else, or signed out                        | deny   |
+// | any other path                                                   | deny   |
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Mirrors FirebaseTrainingStoreRepository; only the server deletes
+    // (forge_functions' account deletion and guest cleanup).
+    match /training/{uid}/{day}/{file} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      function isNight() {
+        return day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && (file == 'segments.zip'
+                && request.resource.contentType == 'application/zip'
+                && request.resource.size < 1024 * 1024 * 1024
+            || file == 'night.json.gz'
+                && request.resource.contentType == 'application/gzip'
+                && request.resource.size < 10 * 1024 * 1024);
+      }
+
+      allow create: if isOwner() && isNight();
+      // A manifest is written again as labels and a wearable's night
+      // arrive (TrainingUpload.manifestOpen).
+      allow update: if isOwner() && isNight()
+        && file == 'night.json.gz'
+        && request.time < resource.timeCreated + duration.value(7, 'd');
+    }
+  }
+}

@@ -9,6 +9,7 @@ import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/sounds/data/drift_sound_event_repository.dart';
 import 'package:good_night/features/sounds/domain/sound_event.dart';
+import 'package:good_night/features/training/data/drift_training_queue_repository.dart';
 
 import '../../features/night/night_fixtures.dart';
 import 'generated/schema.dart';
@@ -20,6 +21,7 @@ import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
+import 'generated/schema_v9.dart' as v9;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -64,7 +66,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 9);
+    await verifier.migrateAndValidate(db, 13);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -107,7 +109,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 9);
+    await verifier.migrateAndValidate(db, 13);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -150,7 +152,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 9);
+    await verifier.migrateAndValidate(db, 13);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -181,7 +183,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 9);
+    await verifier.migrateAndValidate(db, 13);
     final events = await DriftSoundEventRepository(
       db,
       folder: () async => '/none',
@@ -209,7 +211,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 9);
+    await verifier.migrateAndValidate(db, 13);
     final events = await DriftSoundEventRepository(
       db,
       folder: () async => '/none',
@@ -249,7 +251,7 @@ void main() {
       await old.close();
 
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 9);
+      await verifier.migrateAndValidate(db, 13);
       final nights = DriftNightRepository(db);
       final migrated = (await nights.get(night.day)).valueOrNull!;
       expect(migrated, night);
@@ -290,7 +292,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 9);
+    await verifier.migrateAndValidate(db, 13);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -319,11 +321,35 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 9);
+    await verifier.migrateAndValidate(db, 13);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
     expect(migrated.tags, isEmpty);
+    await db.close();
+  });
+
+  test('v9 to v13 keeps a night and adds an empty training queue', () async {
+    final night = manualNight(DateTime.utc(2026, 12, 6));
+    final today = AppDatabase(NativeDatabase.memory());
+    await DriftNightRepository(today).save(night);
+    final row =
+        (await today.customSelect('SELECT * FROM nights').getSingle()).data;
+    await today.close();
+
+    final schema = await verifier.schemaAt(9);
+    final old = v9.DatabaseAtV9(schema.newConnection());
+    await old.customInsert(
+      'INSERT INTO nights (${row.keys.join(', ')}) '
+      'VALUES (${List.filled(row.length, '?').join(', ')})',
+      variables: [for (final value in row.values) Variable(value)],
+    );
+    await old.close();
+
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 13);
+    expect((await DriftNightRepository(db).get(night.day)).valueOrNull, night);
+    expect((await DriftTrainingQueueRepository(db).all()).valueOrNull, isEmpty);
     await db.close();
   });
 }
