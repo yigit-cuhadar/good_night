@@ -124,8 +124,8 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      recovers and settles nights there as on iOS (Feature notes › Night
      capture). Left: the emulator check, then the eight-hour night on the
      test phone (Open › An agent can do now, › Waits on the owner).
-- **Branches**: no feature PR is open. main is pinned at forge v0.103.0
-  (`b7d77d5`, night capture on Android);
+- **Branches**: no feature PR is open. main is pinned at forge v0.104.0
+  (`df12e26`, a reinstall can start fresh);
   `functions/` uses `forge_functions` v0.101.0 (`otherFiles`); the
   Training workflow installs `forge_sound_training` at the same commit
   (its `FORGE_REF`).
@@ -133,9 +133,8 @@ Updated 2026-12-08. Keep this block and Open true with every change.
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
   products and their prices with RevenueCat Pro, the release drafts'
-  legal review and the controller's name and address, and Google
-  Analytics linked to both Firebase projects (Open › Waits on the
-  owner).
+  legal review and the controller's name and address (Open › Waits on
+  the owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
   outside).
 
@@ -422,12 +421,12 @@ writing to the health store, older OS versions.
   Android emulator, "Your watch · via Health Connect", the first tap
   asking again and the foreground check; on the owner's iPhone, which
   Settings page the link opens.
-- A reinstall starts fresh (RI A, `design/decisions.md`): on the first
-  launch after an install, sign out a session left in the iOS Keychain
-  before the guest starts, in `forge_auth`, so a returning user signs
-  in from Welcome's "I already have an account" as on a new phone. Seen
-  on the simulator (2026-12-08): a reinstall came back as the old guest
-  with its nights.
+- A reinstall starts fresh (RI A, `design/decisions.md`): built
+  (forge v0.104.0, `AuthModule(signOutAfterReinstall: true)`); the first
+  launch after an install signs out a session left in the iOS Keychain
+  before the guest starts. Left: the simulator check (install, link or
+  stay guest, delete the app, reinstall → a new guest uid, Welcome; and
+  Welcome's I already have an account bringing the nights back).
 - A night's time axis (`gnNightAxis`) drops the middle label when its
   nearest 10 minutes fall outside the night (#57): checked on the
   simulator (2026-12-07), a one-minute night's replay and Sounds card
@@ -797,23 +796,12 @@ writing to the health store, older OS versions.
   (2026-12-08): support email goodnight.support@gmail.com; the consent
   says analytics and crash reports are linked to a random ID; minimum age
   16 (Play: 16-17 and 18+); Alcohol and late caffeine rated None and No;
-  Analytics keeps events 14 months; governing law left to the lawyer,
-  only the consumer clause kept. The review still checks: the
-  controller's name and postal address (placeholders), the mandatory
+  Analytics keeps events 14 months (set, Operations); governing law left
+  to the lawyer, only the consumer clause kept. The review still checks:
+  the controller's name and postal address (placeholders), the mandatory
   consent, the transfer safeguards per provider, that no backups of the
   database or storage are kept, and governing law and courts. The store
   name, prices and URLs stay TBD until set.
-- Google Analytics is not linked to `goodnight-dev` or `goodnight-prod`
-  (2026-12-08: Firebase's `analyticsDetails` answers NOT_FOUND for
-  both), so analytics events reach no property and the policy's 14
-  months is set nowhere yet. Linking (the Firebase Management API's
-  `projects.addGoogleAnalytics`) creates or picks a Google Analytics
-  account and property under Google's terms: the owner decides which,
-  then an agent links both and sets each property's event data retention
-  to `FOURTEEN_MONTHS` (`properties.updateDataRetentionSettings`). The
-  token of the forge's `tools/google_token.sh` lacks the
-  `analytics.edit` scope the Admin API needs (it answered "insufficient
-  authentication scopes"), so that step needs a token with it.
 
 ### Waits outside
 
@@ -843,6 +831,9 @@ Reference: read only what the work at hand needs.
   a config outside the repo, as its support email is the owner's account
   and the repo is public. The emulator's debug SHA-1 is on the dev
   Android app; release and Play keys are added at release.
+- Google Analytics is linked to both Firebase projects; each property
+  keeps event and user data 14 months, as the privacy policy says (set
+  2026-12-08).
 - iOS simulator: an iPhone on the iOS 27.0 runtime (the forge's
   `LOCAL.md`), never the iPhone Duo.
 - Apple: App ID `com.goodnightsleep.app` (`H75398M4WZ`) with Sign in
@@ -2387,8 +2378,7 @@ manifest.
   linking. A reinstall is a new guest (RI A): Restore moves the
   subscription. iOS keeps Firebase's session in the Keychain across an
   uninstall, so the first launch after an install signs out a session
-  it finds; until that is built a reinstall on iOS comes back as the
-  same user with its nights (Open › An agent can do now).
+  it finds (`AuthModule(signOutAfterReinstall: true)`).
 - Until the store products exist the fake backend stands in. Deleting an
   account says billing continues through the store until the subscription
   is cancelled there, and offers the store's subscription management

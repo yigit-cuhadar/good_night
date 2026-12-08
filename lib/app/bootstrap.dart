@@ -69,7 +69,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
       ),
     ),
     // Everyone starts as a guest; linking is offered in Settings.
-    AuthModule(guestStart: true),
+    AuthModule(guestStart: true, signOutAfterReinstall: true),
     DeviceModule(),
     HapticsModule(),
     AppHapticsModule(),
