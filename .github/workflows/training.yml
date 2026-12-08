@@ -3,6 +3,16 @@
 # public: this job keeps nothing of a night. Its log and artifact hold only
 # the two model files and the report (counts and scores); the store is read
 # into the runner's temp folder, which goes with the runner.
+#
+# Shipping takes a dev run (tools/ship_sound_model.sh): prod has no gold set
+# before release, so a prod run's comparison is not needed to ship until it
+# has one; prod gets the model the owner approved on dev.
+#
+# The job alone can read users' audio, so nothing it runs is fetched
+# unpinned: actions by commit, the forge by commit, Python packages by
+# version and hash. Everything is installed before the Google sign-in, whose
+# token only the fetch step gets, run isolated (`python -I`) from the
+# workspace and the environment.
 name: Training
 on:
   schedule:
@@ -21,31 +31,47 @@ permissions:
   id-token: write
 env:
   # forge_sound_training from this Forge tag's commit; upgrade deliberately.
-  FORGE_REF: 9727909b5895eb1a7c41f1a0feaf564d66e0775a # v0.102.0
+  FORGE_REF: f41b45353f827bf79d4d37b69aa54a50af074e70 # v0.102.1
   PROJECT: ${{ inputs.project || 'dev' }}
 jobs:
   train:
     # SoundAnalysis, which compares the models as the phone runs them, is
-    # macOS only. Skipped until tools/training_access.sh has set the
+    # macOS only. Skipped until tools/training_access.sh has set the chosen
     # project's variables.
     runs-on: macos-latest
     timeout-minutes: 240
-    if: vars.TRAINING_SERVICE_ACCOUNT_DEV != ''
+    if: vars[inputs.project == 'prod' && 'TRAINING_SERVICE_ACCOUNT_PROD' || 'TRAINING_SERVICE_ACCOUNT_DEV'] != ''
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: yigit-cuhadar/MobileAppForge
+          ref: ${{ env.FORGE_REF }}
+          path: forge
+          sparse-checkout: packages/forge_sound_training
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
       - name: Install forge_sound_training
         run: |
-          pip install -q "forge-sound-training[export] @ git+https://github.com/yigit-cuhadar/MobileAppForge@${FORGE_REF}#subdirectory=packages/forge_sound_training"
+          python -m pip install -q --require-hashes \
+            -r forge/packages/forge_sound_training/requirements.lock
+          python -m pip install -q --no-deps --no-build-isolation \
+            ./forge/packages/forge_sound_training
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/weights
+          key: yamnet-13c3308955bbfaef
       - name: Pick the project
         run: |
           upper="$(echo "$PROJECT" | tr '[:lower:]' '[:upper:]')"
           echo "UPPER=$upper" >> "$GITHUB_ENV"
           echo "BUCKET=goodnight-$PROJECT-training" >> "$GITHUB_ENV"
       - id: auth
-        uses: google-github-actions/auth@v3
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           workload_identity_provider: ${{ vars[format('TRAINING_WIF_PROVIDER_{0}', env.UPPER)] }}
           service_account: ${{ vars[format('TRAINING_SERVICE_ACCOUNT_{0}', env.UPPER)] }}
@@ -55,18 +81,14 @@ jobs:
         env:
           GOOGLE_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: |
-          python -m forge_sound_training fetch --config training/config.json \
+          python -I -m forge_sound_training fetch --config training/config.json \
             --store "gs://$BUCKET" --to "$RUNNER_TEMP/store"
-      - uses: actions/cache@v6
-        with:
-          path: ${{ runner.temp }}/weights
-          key: yamnet-13c3308955bbfaef
       - name: Train and compare
         run: |
-          python -m forge_sound_training run --config training/config.json \
+          python -I -m forge_sound_training run --config training/config.json \
             --store "$RUNNER_TEMP/store" --out "$RUNNER_TEMP/out" --cache "$RUNNER_TEMP/weights"
           cat "$RUNNER_TEMP/out/report.txt" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sound-model-${{ env.PROJECT }}
           path: |

@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Lets the Training workflow read one project's training bucket, keyless:
 # a service account that may only view that bucket's objects, and a
-# Workload Identity pool whose GitHub provider admits only this repo's main
-# branch to it; then sets the repo variables the workflow reads.
+# Workload Identity pool whose GitHub provider admits only the Training
+# workflow of this repo's main branch to it; then sets the repo variables
+# the workflow reads.
 #
 #   tools/training_access.sh dev|prod
 #
 # Runs with the owner's Firebase CLI login (the forge's tools/google_token.sh)
-# and gh; never gcloud. Run again, it changes nothing.
+# and gh; never gcloud. Run again, it brings an existing provider and the
+# account's policy to what is written here.
 set -euo pipefail
 
 env="${1:?Usage: tools/training_access.sh dev|prod}"
@@ -34,20 +36,25 @@ ensure() { # url create body
     call POST "$2" "$3" >/dev/null
   fi
 }
-# Adds [member] to [role] in the IAM policy at [get] / [set].
-grant() { # get set role member method
+# Adds [member] to [role] in the IAM policy at [get] / [set], and takes
+# [old] (when given) out of it.
+grant() { # get set role member method [old]
   policy="$(call "$5" "$1" "$([ "$5" = POST ] && echo '{}')")"
   policy="$(python3 -c '
 import json, sys
-policy, role, member = json.loads(sys.argv[1]), sys.argv[2], sys.argv[3]
+policy, role, member, method, old = json.loads(sys.argv[1]), *sys.argv[2:]
 bindings = policy.setdefault("bindings", [])
 binding = next((b for b in bindings if b["role"] == role and "condition" not in b), None)
 if binding is None:
     bindings.append({"role": role, "members": [member]})
 elif member not in binding["members"]:
     binding["members"].append(member)
-print(json.dumps({"policy": policy} if sys.argv[4] == "POST" else policy))
-' "$policy" "$3" "$4" "$5")"
+for b in bindings:
+    if old in b["members"]:
+        b["members"].remove(old)
+policy["bindings"] = [b for b in bindings if b["members"]]
+print(json.dumps({"policy": policy} if method == "POST" else policy))
+' "$policy" "$3" "$4" "$5" "${6:-}")"
   call "$([ "$5" = POST ] && echo POST || echo PUT)" "$2" "$policy" >/dev/null
 }
 wait_for() { # url: until the resource exists
@@ -89,27 +96,37 @@ pools="https://iam.googleapis.com/v1/projects/$project/locations/global/workload
 ensure "$pools/$pool" "$pools?workloadIdentityPoolId=$pool" \
   '{"displayName":"GitHub Actions"}'
 wait_for "$pools/$pool"
-condition="assertion.repository == '$repo' && assertion.ref == 'refs/heads/main'"
-ensure "$pools/$pool/providers/$provider" \
-  "$pools/$pool/providers?workloadIdentityPoolProviderId=$provider" \
-  "$(python3 -c '
+# Only this workflow file on main, in this repo by its id (a name can be
+# taken again by another repo once this one is renamed or deleted).
+repository_id="$(gh api "repos/$repo" --jq .id)"
+workflow="$repo/.github/workflows/training.yml@refs/heads/main"
+condition="assertion.repository_id == '$repository_id' && assertion.job_workflow_ref == '$workflow'"
+body="$(python3 -c '
 import json, sys
 print(json.dumps({
-    "displayName": "good_night main",
+    "displayName": "good_night Training",
     "oidc": {"issuerUri": "https://token.actions.githubusercontent.com"},
     "attributeMapping": {
         "google.subject": "assertion.sub",
-        "attribute.repository": "assertion.repository",
-        "attribute.ref": "assertion.ref",
+        "attribute.repository_id": "assertion.repository_id",
     },
     "attributeCondition": sys.argv[1],
 }))' "$condition")"
-wait_for "$pools/$pool/providers/$provider"
+providers="$pools/$pool/providers"
+if curl -sS --fail -o /dev/null "$providers/$provider" \
+  -H "Authorization: Bearer $token" -H "X-Goog-User-Project: $project"; then
+  call PATCH "$providers/$provider?updateMask=displayName,attributeCondition,attributeMapping" \
+    "$body" >/dev/null
+else
+  call POST "$providers?workloadIdentityPoolProviderId=$provider" "$body" >/dev/null
+fi
+wait_for "$providers/$provider"
 
-echo "== The repo's workflows may act as $email"
-principal="principalSet://iam.googleapis.com/projects/$number/locations/global/workloadIdentityPools/$pool/attribute.repository/$repo"
+echo "== The Training workflow may act as $email"
+principal="principalSet://iam.googleapis.com/projects/$number/locations/global/workloadIdentityPools/$pool/attribute.repository_id/$repository_id"
+old="principalSet://iam.googleapis.com/projects/$number/locations/global/workloadIdentityPools/$pool/attribute.repository/$repo"
 grant "$iam/serviceAccounts/$email:getIamPolicy" "$iam/serviceAccounts/$email:setIamPolicy" \
-  roles/iam.workloadIdentityUser "$principal" POST
+  roles/iam.workloadIdentityUser "$principal" POST "$old"
 
 echo "== Repo variables"
 upper="$(echo "$env" | tr '[:lower:]' '[:upper:]')"
