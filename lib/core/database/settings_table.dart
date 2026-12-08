@@ -9,7 +9,8 @@ import 'package:drift/drift.dart';
 /// refusals since it was last granted, `onboarding` its progress and
 /// answers ([Onboarding]), `haptics` the Haptics switch, `tonightTags` the
 /// tags picked in Night setup ([TonightTags]), `soundscape` the saved mix
-/// and sleep timer ([SavedSounds]). Device only.
+/// and sleep timer ([SavedSounds]), `nightSounds` when the sounds played
+/// during the last night ([NightPlays]). Device only.
 @DataClassName('SettingRow')
 class Settings extends Table {
   TextColumn get key => text()();
