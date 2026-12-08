@@ -101,9 +101,9 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      next night's events recorded its id; emptying the value went back to
      `apple-sound-v1`). Left: its device check (Open › An agent can do
      now).
-- **Branches**: `feat/training-store` (feature 21's upload half) is
-  pushed, waiting for its simulator check and review (Open › An agent can
-  do now); no design PR is open in the app. main is pinned at forge
+- **Branches**: `feat/training-store` (feature 21's upload half,
+  checked on the simulator) has its PR open (Open › An agent can do
+  now); no design PR is open in the app. main is pinned at forge
   v0.100.0 (`1c13b00`); on `feat/training-store` `functions/` uses
   `forge_functions` v0.101.0 (`otherFiles`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
