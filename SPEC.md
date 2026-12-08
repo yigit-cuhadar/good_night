@@ -70,8 +70,12 @@ Updated 2026-12-07. Keep this block and Open true with every change.
      Left: its device check (the morning light line, the microphone
      banner, first light from a real place). The onboarding step
      (feature 14's slice 11) is checked on the simulator, refusal
-     left; day length in Insights can follow on feature 11's charts
-     (Open › An agent can do now).
+     left. Day length in Insights (G7 A, G8 A), with the twilight band
+     from each night's civil dawn and dusk (TW A, the v9 to v10
+     migration), is checked on the simulator (2026-12-08): the
+     migration on existing data, and a week of nights with the band only
+     on those kept after it. Left: a month's day-length line on real
+     nights (Open › An agent can do now).
   7. Insights, factors and Health's settings are picked and in the
      studio (`design/decisions.md`). Feature 11's Insights screens are
      merged and checked on the simulator (2026-12-07); left: their device
@@ -540,9 +544,12 @@ writing to the health store, older OS versions.
   place (Feature notes › Sun times).
 - Feature 22's parts that wait: the onboarding location step (G1-G3,
   L1) is built in feature 14's slice 11 and checked on the simulator,
-  refusal left (above); day length on NightsChart in Insights (G7, G8), now
-  that feature 11's charts are merged, from the sunrise and sunset each
-  night keeps.
+  refusal left (above). Day length on NightsChart in Insights (G7 A,
+  G8 A, TW A) is checked on the simulator (2026-12-08, Feature notes ›
+  Sun times): the v9 to v10 migration on existing data, a week whose
+  last nights carry civil dawn and dusk and show the paler band at
+  both ends, and older nights with daylight and no band. Left: the
+  Month view's "Days are … than on …" line over weeks of real nights.
 - Settings' banners still to come on the same pattern (L3 A): the
   Apple Health banner with feature 10, if it can be built at all, as
   iOS does not report a refused read.
@@ -692,7 +699,8 @@ SQLite on the device, the source of truth:
   time, window, rang at, snoozes), check-in mood (1-5), note, factor tags,
   sound summary (snoring minutes, coughs, talking, mean noise), the
   day's sunrise and sunset (feature 22; null in polar day or night or
-  with no place known), flags
+  with no place known) and civil dawn and dusk (TW A; null as those, or
+  for a night kept before v10), flags
   (edited, interrupted, low signal; report seen, device only),
   `updatedAt`, `deleted`.
 - `night_epochs`: per night, 30-second epochs of activity and sound level.
@@ -1259,7 +1267,8 @@ become test fixtures.
   Insights. Refused, the time zone gives an estimate; Settings asks
   again.
 - The location is read when the app opens, kept on the device and never
-  sent; only the day's sunrise and sunset are stored with a night.
+  sent; only the day's sunrise, sunset, civil dawn and civil dusk are
+  stored with a night.
 - Without location, sunrise and sunset come from the time zone: the
   coordinates of the zone's main city in the time zone database's own
   list (`zone.tab`, tzdb 2026f), bundled in `forge_sun` (the owner's
@@ -1273,8 +1282,9 @@ become test fixtures.
   back: with location allowed a fresh approximate fix, else the last fix
   while location stays allowed, else the time zone. The place found is
   kept, and a night saved (tracked, manual or imported from Health)
-  takes its day's sunrise and sunset from it; a merged night keeps the
-  phone night's, and a manual night edited on its own day keeps its own.
+  takes its day's sunrise, sunset, civil dawn and civil dusk from it; a
+  merged night keeps the phone night's, and a manual night edited on its
+  own day keeps its own.
 - Settings › Sun and sky asks again while location is not allowed:
   the system's prompt while it still shows, else the app's page in the
   system settings, or the location settings when location services are
@@ -1322,6 +1332,22 @@ become test fixtures.
   (`NSLocationDefaultAccuracyReduced`) and while using; on Android
   `ACCESS_COARSE_LOCATION` only.
 - Insights words day length as what happened, never as a cause.
+- Day length in Insights (G7 A, G8 A) is the Bed and wake card's
+  daylight form, "Bed, wake and the sun", shown when a counted night of
+  the period kept its day's sunrise and sunset; otherwise the card stays
+  Bed and wake with its targets. Each column takes its night's own day,
+  the wake date: that day's sunrise below and that evening's sunset
+  above (the evening before the night differs by minutes); a day
+  without them is drawn on the line between its neighbours. The scale
+  stretches past 15:00-11:00 to every sunset and sunrise. The paler
+  twilight band runs on to civil dusk and from civil dawn (TW A) on the
+  nights that kept them; a night kept before v10 has none, and nothing
+  is backfilled. The title's
+  day length and the edge times are the period's newest night with sun
+  (today's on the newest period). Waking against sunrise is the mean
+  over those nights, rounded to 5 minutes ("around sunrise" at 0); the
+  month adds the newest day's length against the oldest's, "than on 6
+  November".
 
 ### Health import
 

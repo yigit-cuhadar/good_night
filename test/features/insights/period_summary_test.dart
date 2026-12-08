@@ -299,6 +299,102 @@ void main() {
     });
   });
 
+  group('daylight', () {
+    const lisbon = (sunrise: 7 * 60 + 12, sunset: 17 * 60 + 31);
+
+    test('is null when no counted night kept its sun', () {
+      expect(
+        summary([
+          for (final day in [2, 3, 4]) insightsNight(d(11, day)),
+          insightsNight(d(11, 5), interrupted: true, sun: lisbon),
+        ])!.daylight,
+        isNull,
+      );
+    });
+
+    test('gives each night its sun as local clock times at waking', () {
+      final s = summary([
+        insightsNight(d(11, 2), offset: const Duration(hours: 1)),
+        insightsNight(d(11, 3), offset: const Duration(hours: 1), sun: lisbon),
+        insightsNight(
+          d(11, 4),
+          offset: const Duration(hours: 1),
+          sun: lisbon,
+          twilight: (dawn: 6 * 60 + 43, dusk: 18 * 60),
+        ),
+      ])!;
+      expect(s.nights.map((n) => n.sun), [
+        null,
+        (
+          sunrise: lisbon.sunrise,
+          sunset: lisbon.sunset,
+          civilDawn: null,
+          civilDusk: null,
+        ),
+        (
+          sunrise: lisbon.sunrise,
+          sunset: lisbon.sunset,
+          civilDawn: 6 * 60 + 43,
+          civilDusk: 18 * 60,
+        ),
+      ]);
+    });
+
+    test('compares the oldest and newest day with sun, and waking', () {
+      final s = summary([
+        insightsNight(d(11, 2)),
+        insightsNight(
+          d(11, 3),
+          wake: 6 * 60 + 30,
+          sun: (sunrise: 7 * 60 + 10, sunset: 17 * 60 + 30),
+        ),
+        insightsNight(
+          d(11, 6),
+          wake: 7 * 60 + 30,
+          sun: (sunrise: 7 * 60 + 14, sunset: 17 * 60 + 26),
+        ),
+        insightsNight(
+          d(11, 8),
+          wake: 6 * 60 + 50,
+          sun: (sunrise: 7 * 60 + 16, sunset: 17 * 60 + 24),
+        ),
+      ])!;
+      expect(
+        s.daylight,
+        DaylightSummary(
+          firstDay: d(11, 3),
+          firstMinutes: 10 * 60 + 20,
+          lastDay: d(11, 8),
+          lastMinutes: 10 * 60 + 8,
+          // −40, +16 and −26 minutes.
+          wakeAfterSunrise: -50 / 3,
+        ),
+      );
+    });
+
+    test('measures waking against sunrise across a clock change', () {
+      // The clocks went back overnight: waking at 07:00 in UTC+0 is an
+      // hour after a 06:00 sunrise in the same zone.
+      final s = summary([
+        for (final day in [2, 3])
+          insightsNight(
+            d(11, day),
+            offset: const Duration(hours: 1),
+            wakeOffset: Duration.zero,
+            sun: (sunrise: 6 * 60, sunset: 17 * 60),
+          ),
+        insightsNight(d(11, 4), sun: (sunrise: 6 * 60, sunset: 17 * 60)),
+      ])!;
+      expect(s.daylight!.wakeAfterSunrise, 60);
+      expect(s.nights.first.sun, (
+        sunrise: 6 * 60,
+        sunset: 17 * 60,
+        civilDawn: null,
+        civilDusk: null,
+      ));
+    });
+  });
+
   group('periodInsights', () {
     const targets = UserTargets(goalMinutes: 480, wakeTime: 7 * 60);
 

@@ -141,10 +141,16 @@ void main() {
         SunDay(
           sunrise: DateTime.utc(2026, 12, 6, 7, 39),
           sunset: DateTime.utc(2026, 12, 6, 17, 14),
+          civilDawn: DateTime.utc(2026, 12, 6, 7, 8),
+          civilDusk: DateTime.utc(2026, 12, 6, 17, 45),
         ),
       );
       final kept = keepOver(sunny, watch, null, now)!;
       expect((kept.sunrise, kept.sunset), (sunny.sunrise, sunny.sunset));
+      expect(
+        (kept.civilDawn, kept.civilDusk),
+        (sunny.civilDawn, sunny.civilDusk),
+      );
       expect(importOver(watch, sunny, null, now), kept);
     });
 

@@ -297,6 +297,8 @@ class DriftNightRepository implements NightRepository {
     phoneStart: Value(night.phoneStart),
     sunriseAt: Value(night.sunrise),
     sunsetAt: Value(night.sunset),
+    civilDawnAt: Value(night.civilDawn),
+    civilDuskAt: Value(night.civilDusk),
     tags: Value(
       jsonEncode([
         for (final t in NightTag.values)
@@ -375,6 +377,8 @@ class DriftNightRepository implements NightRepository {
       phoneStart: row.phoneStart,
       sunrise: row.sunriseAt,
       sunset: row.sunsetAt,
+      civilDawn: row.civilDawnAt,
+      civilDusk: row.civilDuskAt,
       // A name no longer known reads as no tag.
       tags: {
         for (final name in jsonDecode(row.tags) as List<dynamic>)

@@ -5,7 +5,8 @@ import 'package:good_night/features/night/domain/night.dart';
 /// at [bed] the evening before (from noon on) or that morning, both
 /// minutes after local midnight, in [offset] (and [wakeOffset] when the
 /// clocks changed overnight). Phone nights have stages unless they are
-/// null.
+/// null. [sun] is the day's sunrise and sunset, and [twilight] its civil
+/// dawn and dusk, local minutes at waking.
 Night insightsNight(
   DateTime day, {
   int bed = 23 * 60,
@@ -17,7 +18,12 @@ Night insightsNight(
   (int, int, int)? stages = (30, 300, 90),
   Duration offset = Duration.zero,
   Duration? wakeOffset,
+  ({int sunrise, int sunset})? sun,
+  ({int dawn, int dusk})? twilight,
 }) {
+  DateTime? at(int? minute) => minute == null
+      ? null
+      : day.add(Duration(minutes: minute)).subtract(wakeOffset ?? offset);
   final localBed = DateTime.utc(
     day.year,
     day.month,
@@ -49,6 +55,10 @@ Night insightsNight(
     ),
     scoreVersion: SleepConstants.scoreVersion,
     interrupted: interrupted,
+    sunrise: at(sun?.sunrise),
+    sunset: at(sun?.sunset),
+    civilDawn: at(twilight?.dawn),
+    civilDusk: at(twilight?.dusk),
     updatedAt: DateTime.utc(2026, 12, 1),
   );
 }
