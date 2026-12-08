@@ -5,9 +5,12 @@ import 'package:forge_core/forge_core.dart';
 
 import '../../alarm/domain/alarm_plan.dart';
 import '../../alarm/domain/alarm_usecases.dart';
+import '../../capture/domain/capture_usecases.dart';
 import '../../night/domain/night.dart';
 import '../../night/domain/night_usecases.dart';
 import '../../night/domain/sleep_targets.dart';
+import '../../onboarding/domain/onboarding_usecases.dart';
+import '../../onboarding/domain/sleep_plan.dart';
 import '../../tracked_night/domain/tracked_night_usecases.dart';
 
 class TonightState extends Equatable {
@@ -15,6 +18,7 @@ class TonightState extends Equatable {
     this.targets = defaultTargets,
     int? bedTime,
     this.nights = const [],
+    this.measurement = (watch: PlanWatch.none, measured: Measured.phone),
   }) : bedTime = bedTime ?? defaultTargetBedTime;
 
   final UserTargets targets;
@@ -25,34 +29,50 @@ class TonightState extends Equatable {
   /// Yesterday's and today's nights, newest first.
   final List<Night> nights;
 
+  /// What measures tonight; the phone until it is read.
+  final Measurement measurement;
+
+  /// Start sleep shows only while the phone can measure: a refused
+  /// microphone leaves the watch or the Journal (WT A).
+  bool get phoneMeasures => switch (measurement.measured) {
+    Measured.phone || Measured.watchAndPhone => true,
+    Measured.watch || Measured.journal => false,
+  };
+
   TonightState copyWith({
     UserTargets? targets,
     int? bedTime,
     List<Night>? nights,
+    Measurement? measurement,
   }) => TonightState(
     targets: targets ?? this.targets,
     bedTime: bedTime ?? this.bedTime,
     nights: nights ?? this.nights,
+    measurement: measurement ?? this.measurement,
   );
 
   @override
-  List<Object?> get props => [targets, bedTime, nights];
+  List<Object?> get props => [targets, bedTime, nights, measurement];
 }
 
 /// What Tonight needs: the sleep targets and the target bed time, both
 /// followed as they or Settings' window change, and the last two days'
-/// nights.
+/// nights; and what measures tonight, read again by [checkMeasurement].
 class TonightCubit extends Cubit<TonightState> {
   TonightCubit(
     this._watchTargets,
     this._watchBedTime,
-    this._watchNights, {
+    this._watchNights,
+    this._measurement,
+    this._allowMicrophone, {
     this._now = DateTime.now,
   }) : super(TonightState());
 
   final WatchSleepTargets _watchTargets;
   final WatchTargetBedTime _watchBedTime;
   final WatchNightsSince _watchNights;
+  final GetMeasurement _measurement;
+  final AllowMicrophone _allowMicrophone;
   final DateTime Function() _now;
   StreamSubscription<List<Night>>? _nights;
   StreamSubscription<int>? _bedTime;
@@ -77,6 +97,26 @@ class TonightCubit extends Cubit<TonightState> {
           (nights) => emit(state.copyWith(nights: nights)),
           onError: (Object _) {},
         );
+    await checkMeasurement();
+  }
+
+  /// Reads what measures tonight again, as on a return to the app after
+  /// the microphone was allowed in the system settings.
+  Future<void> checkMeasurement() async {
+    final read = await _measurement();
+    if (isClosed) return;
+    if (read case Ok(:final value) when value != state.measurement) {
+      emit(state.copyWith(measurement: value));
+    }
+  }
+
+  /// "Allow the microphone": asks for it, or opens the system settings once
+  /// refused; allowed here, Start sleep comes back at once.
+  Future<void> allowMicrophone() async {
+    if (await _allowMicrophone() case Err(:final failure)) {
+      Log.e('tonight', 'microphone not asked: ${failure.message}');
+    }
+    await checkMeasurement();
   }
 
   @override

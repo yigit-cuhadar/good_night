@@ -6,10 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
+import 'package:good_night/features/capture/domain/capture_usecases.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
+import 'package:good_night/features/onboarding/domain/onboarding_usecases.dart';
+import 'package:good_night/features/onboarding/domain/sleep_plan.dart';
 import 'package:good_night/features/tonight/presentation/tonight_cubit.dart';
 import 'package:good_night/features/tonight/presentation/tonight_moment.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
@@ -22,6 +25,20 @@ class _MockWatchTargets extends Mock implements WatchSleepTargets {}
 class _MockWatchBedTime extends Mock implements WatchTargetBedTime {}
 
 class _MockWatchNights extends Mock implements WatchNightsSince {}
+
+class _MockMeasurement extends Mock implements GetMeasurement {}
+
+class _MockAllowMicrophone extends Mock implements AllowMicrophone {}
+
+const Measurement _phone = (watch: PlanWatch.none, measured: Measured.phone);
+const Measurement _watchOnly = (
+  watch: PlanWatch.appleWatch,
+  measured: Measured.watch,
+);
+const Measurement _both = (
+  watch: PlanWatch.appleWatch,
+  measured: Measured.watchAndPhone,
+);
 
 void main() {
   const targets = defaultTargets; // Wake at 07:00.
@@ -56,8 +73,13 @@ void main() {
     late StreamController<UserTargets> targets;
     late StreamController<int> bedTimes;
     late StreamController<List<Night>> nights;
+    late _MockMeasurement measurement;
+    late _MockAllowMicrophone allowMicrophone;
 
     setUp(() {
+      measurement = _MockMeasurement();
+      when(() => measurement()).thenAnswer((_) async => const Ok(_phone));
+      allowMicrophone = _MockAllowMicrophone();
       watchTargets = _MockWatchTargets();
       targets = StreamController();
       when(() => watchTargets()).thenAnswer((_) => targets.stream);
@@ -80,6 +102,8 @@ void main() {
       watchTargets,
       watchBedTime,
       watchNights,
+      measurement,
+      allowMicrophone,
       now: () => at(7, 0),
     );
 
@@ -133,6 +157,97 @@ void main() {
         TonightState(nights: [today]),
       ],
     );
+
+    group('measurement (WT A)', () {
+      test('Start sleep shows while the phone measures, alone or with a '
+          'watch, and not for the watch alone or the Journal', () {
+        for (final (measured, shows) in [
+          (Measured.phone, true),
+          (Measured.watchAndPhone, true),
+          (Measured.watch, false),
+          (Measured.journal, false),
+        ]) {
+          expect(
+            TonightState(
+              measurement: (watch: PlanWatch.none, measured: measured),
+            ).phoneMeasures,
+            shows,
+            reason: '$measured',
+          );
+        }
+      });
+
+      test('the phone measures until it is read', () {
+        expect(TonightState().phoneMeasures, isTrue);
+      });
+
+      blocTest<TonightCubit, TonightState>(
+        'a watch with the microphone refused hides Start sleep',
+        setUp: () =>
+            when(() => measurement())
+                .thenAnswer((_) async => const Ok(_watchOnly)),
+        build: build,
+        act: (cubit) => cubit.start(),
+        expect: () => [TonightState(measurement: _watchOnly)],
+        verify: (cubit) => expect(cubit.state.phoneMeasures, isFalse),
+      );
+
+      blocTest<TonightCubit, TonightState>(
+        'reads it again on return, as after allowing the microphone in '
+        'the system settings',
+        setUp: () =>
+            when(() => measurement())
+                .thenAnswer((_) async => const Ok(_watchOnly)),
+        build: build,
+        act: (cubit) async {
+          await cubit.start();
+          when(() => measurement()).thenAnswer((_) async => const Ok(_both));
+          await cubit.checkMeasurement();
+        },
+        expect: () => [
+          TonightState(measurement: _watchOnly),
+          TonightState(measurement: _both),
+        ],
+      );
+
+      blocTest<TonightCubit, TonightState>(
+        'Allow the microphone asks for it, then reads it again',
+        setUp: () {
+          when(() => measurement())
+              .thenAnswer((_) async => const Ok(_watchOnly));
+          when(() => allowMicrophone()).thenAnswer((_) async {
+            when(() => measurement()).thenAnswer((_) async => const Ok(_both));
+            return const Ok(true);
+          });
+        },
+        build: build,
+        act: (cubit) async {
+          await cubit.start();
+          await cubit.allowMicrophone();
+        },
+        expect: () => [
+          TonightState(measurement: _watchOnly),
+          TonightState(measurement: _both),
+        ],
+        verify: (_) => verify(() => allowMicrophone()).called(1),
+      );
+
+      blocTest<TonightCubit, TonightState>(
+        'a failed ask keeps the note',
+        setUp: () {
+          when(() => measurement())
+              .thenAnswer((_) async => const Ok(_watchOnly));
+          when(() => allowMicrophone())
+              .thenAnswer((_) async => const Err(UnknownFailure('x')));
+        },
+        build: build,
+        act: (cubit) async {
+          await cubit.start();
+          await cubit.allowMicrophone();
+        },
+        expect: () => [TonightState(measurement: _watchOnly)],
+      );
+    });
   });
 
   // A night recovered at launch, or saved from another screen, is stored
@@ -145,10 +260,14 @@ void main() {
     when(() => watchTargets()).thenAnswer((_) => Stream.value(targets));
     final watchBedTime = _MockWatchBedTime();
     when(() => watchBedTime()).thenAnswer((_) => const Stream.empty());
+    final measurement = _MockMeasurement();
+    when(() => measurement()).thenAnswer((_) async => const Ok(_phone));
     final cubit = TonightCubit(
       watchTargets,
       watchBedTime,
       WatchNightsSince(store),
+      measurement,
+      _MockAllowMicrophone(),
       now: () => at(1, 8),
     );
     addTearDown(cubit.close);

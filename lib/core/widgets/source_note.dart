@@ -4,22 +4,22 @@ import '../design/design.dart';
 import 'gn_tappable.dart';
 
 /// One line: an icon, where the night came from, and a link that explains
-/// ([onLink]) with an amber underline. [interrupted] draws the line in the
-/// danger colour.
+/// ([onLink]) with an amber underline, or none when [link] is null (on
+/// Tonight, WT A). [interrupted] draws the line in the danger colour.
 class GnSourceNote extends StatelessWidget {
   const GnSourceNote({
     super.key,
     required this.icon,
     required this.text,
-    required this.link,
-    required this.onLink,
+    this.link,
+    this.onLink,
     this.interrupted = false,
   });
 
   final GnIconData icon;
   final String text;
-  final String link;
-  final VoidCallback onLink;
+  final String? link;
+  final VoidCallback? onLink;
   final bool interrupted;
 
   @override
@@ -33,30 +33,31 @@ class GnSourceNote extends StatelessWidget {
         Expanded(
           child: Text(text, style: GnType.bodySm.copyWith(color: color)),
         ),
-        Semantics(
-          link: true,
-          label: link,
-          excludeSemantics: true,
-          onTap: onLink,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
+        if (link case final link?)
+          Semantics(
+            link: true,
+            label: link,
+            excludeSemantics: true,
             onTap: onLink,
-            child: GnHitArea(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: gn.accent)),
-                ),
-                child: Text(
-                  link,
-                  style: GnType.bodySm.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: gn.ink,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onLink,
+              child: GnHitArea(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: gn.accent)),
+                  ),
+                  child: Text(
+                    link,
+                    style: GnType.bodySm.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: gn.ink,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
       ],
     );
   }

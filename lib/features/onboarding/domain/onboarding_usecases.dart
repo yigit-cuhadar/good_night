@@ -180,22 +180,42 @@ class GetSleepPlan implements UseCase<SleepPlan, NoParams> {
         window: alarm.window,
         lead: reminder.lead,
         reminderOn: allowed && reminder.onWhen(allowed: allowed),
-        watch: switch (answers) {
-          OnboardingAnswers(watchFound: true) ||
-          OnboardingAnswers(
-            watch: WatchAnswer.appleWatch,
-          ) => PlanWatch.appleWatch,
-          OnboardingAnswers(watch: WatchAnswer.other) => PlanWatch.other,
-          _ => PlanWatch.none,
-        },
-        microphoneRefused: await _microphoneRefused(),
+        watch: planWatchOf(answers),
+        microphoneRefused: await _microphoneRefused(_capture),
       ),
     );
   }
+}
 
-  /// Asked for and not granted, as `MicrophoneRefused` reads it.
-  Future<bool> _microphoneRefused() async {
-    if ((await _capture.microphoneAsked()).valueOrNull != true) return false;
-    return (await _capture.microphoneGranted()).valueOrNull == false;
+/// Asked for and not granted, as `MicrophoneRefused` reads it; unknown is
+/// not refused.
+Future<bool> _microphoneRefused(NightCaptureRepository capture) async {
+  if ((await capture.microphoneAsked()).valueOrNull != true) return false;
+  return (await capture.microphoneGranted()).valueOrNull == false;
+}
+
+/// What measures tonight, derived each time and never stored (D9 A): the
+/// watch from onboarding's answers, the phone unless the microphone was
+/// refused. Unreadable answers are no watch and an unknown microphone is
+/// not refused, so the phone measures; one is always given.
+class GetMeasurement implements UseCase<Measurement, NoParams> {
+  const GetMeasurement(this._onboarding, this._capture);
+
+  final OnboardingRepository _onboarding;
+  final NightCaptureRepository _capture;
+
+  @override
+  Future<Result<Measurement>> call([NoParams params = const NoParams()]) async {
+    final answers =
+        (await _onboarding.get()).valueOrNull?.answers ??
+        const OnboardingAnswers();
+    final watch = planWatchOf(answers);
+    return Ok((
+      watch: watch,
+      measured: measuredBy(
+        watch,
+        microphoneRefused: await _microphoneRefused(_capture),
+      ),
+    ));
   }
 }

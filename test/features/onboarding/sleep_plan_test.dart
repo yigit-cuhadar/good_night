@@ -196,6 +196,94 @@ void main() {
     });
   });
 
+  group('GetMeasurement', () {
+    late _MockOnboarding onboarding;
+    late _MockCapture capture;
+
+    void answered(OnboardingAnswers answers) =>
+        when(() => onboarding.get())
+            .thenAnswer((_) async => Ok(Onboarding(answers: answers)));
+
+    void microphone({required bool asked, required bool granted}) {
+      when(() => capture.microphoneAsked()).thenAnswer((_) async => Ok(asked));
+      when(() => capture.microphoneGranted())
+          .thenAnswer((_) async => Ok(granted));
+    }
+
+    setUp(() {
+      onboarding = _MockOnboarding();
+      capture = _MockCapture();
+      answered(const OnboardingAnswers(watch: WatchAnswer.phoneOnly));
+      microphone(asked: true, granted: true);
+    });
+
+    Future<Measurement> read() async =>
+        (await GetMeasurement(onboarding, capture)()).valueOrNull!;
+
+    for (final (answers, refused, expected) in [
+      (
+        const OnboardingAnswers(watch: WatchAnswer.phoneOnly),
+        false,
+        (watch: PlanWatch.none, measured: Measured.phone),
+      ),
+      (
+        const OnboardingAnswers(watch: WatchAnswer.phoneOnly),
+        true,
+        (watch: PlanWatch.none, measured: Measured.journal),
+      ),
+      (
+        const OnboardingAnswers(watch: WatchAnswer.appleWatch),
+        false,
+        (watch: PlanWatch.appleWatch, measured: Measured.watchAndPhone),
+      ),
+      (
+        const OnboardingAnswers(watch: WatchAnswer.appleWatch),
+        true,
+        (watch: PlanWatch.appleWatch, measured: Measured.watch),
+      ),
+      (
+        const OnboardingAnswers(watchFound: true),
+        true,
+        (watch: PlanWatch.appleWatch, measured: Measured.watch),
+      ),
+      (
+        const OnboardingAnswers(watch: WatchAnswer.other),
+        true,
+        (watch: PlanWatch.other, measured: Measured.watch),
+      ),
+    ]) {
+      test('${answers.watch ?? 'found in Health'}, microphone refused '
+          '$refused: $expected (D9 A)', () async {
+        answered(answers);
+        microphone(asked: true, granted: !refused);
+        expect(await read(), expected);
+      });
+    }
+
+    test('allowing the microphone later turns the phone back on, as '
+        'nothing is stored', () async {
+      answered(const OnboardingAnswers(watch: WatchAnswer.appleWatch));
+      microphone(asked: true, granted: false);
+      expect((await read()).measured, Measured.watch);
+      microphone(asked: true, granted: true);
+      expect((await read()).measured, Measured.watchAndPhone);
+    });
+
+    test('a microphone never asked is not refused', () async {
+      answered(const OnboardingAnswers(watch: WatchAnswer.appleWatch));
+      microphone(asked: false, granted: false);
+      expect((await read()).measured, Measured.watchAndPhone);
+    });
+
+    test('unreadable answers are no watch, an unreadable microphone is not '
+        'refused: the phone measures', () async {
+      when(() => onboarding.get()).thenAnswer((_) async => const Err(failure));
+      when(() => capture.microphoneAsked())
+          .thenAnswer((_) async => const Err(failure));
+      expect(await read(), (watch: PlanWatch.none, measured: Measured.phone));
+    });
+  });
+
   group('SleepPlanCubit', () {
     late _MockGetPlan get;
 
