@@ -62,8 +62,9 @@ bool trainingConsented(Onboarding onboarding) =>
     onboarding.progress.step.index > OnboardingStep.consent.index;
 
 /// Uploads the queued nights to the training store, once someone is
-/// signed in and the consent is given: first it queues every measured
-/// night of the last [days] not queued yet (a wearable's has no segments).
+/// signed in and the consent is given: first it queues every night of the
+/// last [days] not queued yet (a wearable's or a manual one has no
+/// segments).
 /// A night goes up over Wi-Fi, or over cellular once it waited
 /// [TrainingUpload.wifiWait]. Its manifest is built again from the night
 /// as it is now, and written again while the store lets it
@@ -150,7 +151,6 @@ class UploadTrainingNights implements UseCase<int, NoParams> {
       return Err(UnknownFailure('Nights not read', error));
     }
     for (final night in nights) {
-      if (night.source == NightSource.manual) continue;
       final queued = await _queue.queue(night.day, audio: false, at: now);
       if (queued case Err(:final failure)) return Err(failure);
     }

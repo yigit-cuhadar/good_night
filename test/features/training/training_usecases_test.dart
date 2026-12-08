@@ -254,7 +254,7 @@ void main() {
     });
 
     test(
-      'queues measured nights, wearable ones included, never manual',
+      'queues every night, wearable and manual ones without segments',
       () async {
         final watch = DateTime.utc(2026, 12, 5);
         final manual = DateTime.utc(2026, 12, 4);
@@ -263,9 +263,12 @@ void main() {
         await upload()();
         final rows = (await queue.all()).valueOrNull!;
         expect(rows.map((r) => (r.day, r.audio)), [
+          (manual, TrainingAudio.none),
           (watch, TrainingAudio.none),
         ]);
         verify(() => store.uploadManifest(watch, any())).called(1);
+        verify(() => store.uploadManifest(manual, any())).called(1);
+        expect((files.manifests[manual]!['night']! as Map)['source'], 'manual');
         verifyNever(() => store.uploadSegments(any(), any()));
       },
     );

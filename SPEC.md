@@ -1279,8 +1279,8 @@ calls.
   server deletes: account deletion and guest cleanup, through
   `forge_functions`' `otherFiles` (`functions/src/config.ts`). It is
   kept until then (TS2 B).
-- Every measured night goes, wearable-only ones included with a
-  manifest alone (TS5 B); manual nights do not, having nothing measured.
+- Every night goes (TS5 B): wearable-only and manual nights with a
+  manifest alone (the owner, 2026-12-08).
   A night or clip deleted before upload still goes (TS3 A); Delete all
   nights leaves the store alone, and only deleting the account clears
   it. Nights with Save clips off still send their segments (TS4 A).
@@ -1290,10 +1290,13 @@ calls.
   (`NightTrainingHold`); with a copy of its log. A night then not kept
   takes the hold back. The store takes one set of segments per day: a
   second phone night of a day whose segments wait or went up sends none.
+  Until a night is uploaded, the folder holds a second copy of the clips
+  the user keeps (some 25 MB a night); both calls were confirmed by the
+  owner on 2026-12-08.
 - `UploadTrainingNights` runs at launch once someone is signed in and
   at every return to the foreground, one run at a time, and only once
-  onboarding is past the consent. It first queues every measured night
-  of the last 30 days not queued yet. Wi-Fi only; over cellular once a
+  onboarding is past the consent. It first queues every night of the
+  last 30 days not queued yet. Wi-Fi only; over cellular once a
   night has waited 3 days. Each run builds a night's manifest again from
   the night as it is now and uploads it when it changed, while the store
   lets it be written again (7 days after it was created; then the night
