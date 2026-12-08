@@ -182,5 +182,65 @@ void main() {
       await _scrollRows(tester, 0, 5);
       expect(age, 99);
     });
+
+    testWidgets('a drag beside the column turns it, not the page', (
+      tester,
+    ) async {
+      var age = 30;
+      final page = ScrollController();
+      addTearDown(page.dispose);
+      await tester.pumpWidget(
+        gnHarness(
+          SizedBox(
+            height: 600,
+            child: ListView(
+              controller: page,
+              children: [
+                StatefulBuilder(
+                  builder: (context, setState) => GnNumberWheel(
+                    value: age,
+                    min: 18,
+                    max: 99,
+                    unit: 'years',
+                    onChanged: (v) => setState(() => age = v),
+                  ),
+                ),
+                const SizedBox(height: 1000),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final wheel = tester.getRect(find.byType(GnWheelFrame));
+      await tester.dragFrom(
+        Offset(wheel.left + 8, wheel.center.dy),
+        const Offset(0, -80),
+      );
+      await tester.pumpAndSettle();
+      expect(age, 32);
+      expect(page.offset, 0);
+    });
+  });
+
+  testWidgets('a drag between time columns turns the nearer one', (
+    tester,
+  ) async {
+    TimeOfDay? chosen;
+    await tester.pumpWidget(
+      gnHarness(
+        GnTimeWheel(
+          value: const TimeOfDay(hour: 21, minute: 30),
+          onChanged: (t) => chosen = t,
+        ),
+      ),
+    );
+    final wheel = tester.getRect(find.byType(GnWheelFrame));
+    await tester.dragFrom(
+      Offset(wheel.right - 8, wheel.center.dy),
+      const Offset(0, -40),
+    );
+    await tester.pumpAndSettle();
+    expect(chosen, const TimeOfDay(hour: 21, minute: 35));
   });
 }

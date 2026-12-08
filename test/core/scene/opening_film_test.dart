@@ -71,8 +71,6 @@ void main() {
     expect(openingTextAt(5.5).subtitle, closeTo(1, 1e-5));
     expect(openingTextAt(5.6).actions, 0);
     expect(openingTextAt(6.3).actions, closeTo(1, 1e-5));
-    expect(openingTextAt(1).skipHint, 1);
-    expect(openingTextAt(5.35).skipHint, closeTo(0, 1e-5));
   });
 
   group('OpeningFilm', () {
@@ -85,7 +83,6 @@ void main() {
             onPressed: () => log.add('started'),
             child: const Text('Get started'),
           ),
-          onSkip: () => log.add('skip'),
           onDone: () => log.add('done'),
         ),
       ),
@@ -104,16 +101,15 @@ void main() {
       expect(log, ['done', 'started']);
     });
 
-    testWidgets('a tap jumps to the settled frame', (tester) async {
+    testWidgets('a tap does nothing to it', (tester) async {
       final log = <String>[];
       await tester.pumpWidget(film(log));
       await tester.pump(const Duration(seconds: 1));
-      await tester.tap(find.byType(OpeningFilm));
+      await tester.tap(find.byType(OpeningFilm), warnIfMissed: false);
       await tester.pump();
-      expect(log, ['skip', 'done']);
-      await tester.pump();
-      await tester.tap(find.text('Get started'));
-      expect(log, ['skip', 'done', 'started']);
+      expect(log, isEmpty);
+      await tester.pump(const Duration(milliseconds: 5400));
+      expect(log, ['done']);
     });
   });
 }

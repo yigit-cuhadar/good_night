@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../design/design.dart';
 import '../mascot/puff.dart';
 import '../mascot/puff_motion.dart' show PuffKeys;
+import '../widgets/bottom_actions.dart';
 import 'film.dart';
 import 'firefly_wordmark.dart';
 import 'panorama.dart';
@@ -77,33 +78,26 @@ const _puffTurn = PuffKeys([
 }
 
 /// How far the subtitle and the buttons have come in [t] seconds into the
-/// opening (0 hidden, 1 in place), and how strongly "Tap to skip" shows.
-({double subtitle, double actions, double skipHint}) openingTextAt(double t) =>
-    (
-      subtitle: filmSpan(t, 4.8, 5.5),
-      actions: filmSpan(t, 5.6, 6.3),
-      skipHint:
-          filmSpan(t, 0, .1, Curves.linear) *
-          (1 - filmSpan(t, 5.2, 5.35, Curves.linear)),
-    );
+/// opening (0 hidden, 1 in place).
+({double subtitle, double actions}) openingTextAt(double t) =>
+    (subtitle: filmSpan(t, 4.8, 5.5), actions: filmSpan(t, 5.6, 6.3));
 
 /// Onboarding's opening (GoodNight Studio › FireflyWordmark, O13 A): on
 /// the dusk garden the fireflies become GoodNight, a breeze carries Puff
-/// in, then [subtitle] and [actions] follow, 6.3 s in all. A tap calls
-/// [onSkip] and jumps to the settled frame; [onDone] follows either, and
-/// [actions] work from then. Fills its box.
+/// in, then [subtitle] and [actions] follow, 6.3 s in all. A tap does
+/// nothing to it; [onDone] follows its end, and [actions] work from then.
+/// Fills its box; [actions] sit above the bottom inset, where every
+/// onboarding step's buttons are pinned ([BottomActions]).
 class OpeningFilm extends StatelessWidget {
   const OpeningFilm({
     super.key,
     required this.subtitle,
     required this.actions,
-    required this.onSkip,
     required this.onDone,
   });
 
   final Widget subtitle;
   final Widget actions;
-  final VoidCallback onSkip;
   final VoidCallback onDone;
 
   static const length = Duration(milliseconds: 6300);
@@ -111,7 +105,6 @@ class OpeningFilm extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FilmPlayer(
     length: length,
-    onSkip: onSkip,
     onDone: onDone,
     builder: (context, seconds) => LayoutBuilder(
       builder: (context, box) {
@@ -212,19 +205,13 @@ class OpeningFilm extends StatelessWidget {
               child: rising((t) => openingTextAt(t).subtitle, 10, subtitle),
             ),
             Positioned(
-              left: 18,
-              right: 18,
-              bottom: 26,
-              child: rising((t) => openingTextAt(t).actions, 40, actions),
-            ),
-            Positioned(
               left: 0,
               right: 0,
-              bottom: 40,
+              bottom: 0,
               child: rising(
-                (t) => openingTextAt(t).skipHint,
-                0,
-                const FilmSkipHint(),
+                (t) => openingTextAt(t).actions,
+                40,
+                BottomActions(children: [actions]),
               ),
             ),
           ],

@@ -2,8 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../design/design.dart';
-
 /// A beat of a film where onboarding's haptic map puts a haptic
 /// (design/decisions.md, Onboarding haptics, H2 A).
 enum FilmMoment {
@@ -55,18 +53,15 @@ const filmMomentLate = .05;
 
 /// Plays a film of [length] once, building each frame from its clock in
 /// seconds ([builder]). It calls [onMoment] as the clock passes each of
-/// [moments], unless it is passed later than [filmMomentLate]. A tap calls
-/// [onSkip] and jumps to [skipTo] of the second it came at (the end
-/// unless named), passing the moments in between silently. At the end it
-/// calls [onDone] and lets taps through to what it shows.
+/// [moments], unless it is passed later than [filmMomentLate]. A tap does
+/// nothing to it. At the end it calls [onDone] and lets taps through to
+/// what it shows.
 class FilmPlayer extends StatefulWidget {
   const FilmPlayer({
     super.key,
     required this.length,
     required this.builder,
-    required this.onSkip,
     required this.onDone,
-    this.skipTo,
     this.moments = const [],
     this.onMoment,
   });
@@ -74,9 +69,7 @@ class FilmPlayer extends StatefulWidget {
   final Duration length;
   final Widget Function(BuildContext context, Animation<double> seconds)
   builder;
-  final VoidCallback onSkip;
   final VoidCallback onDone;
-  final double Function(double seconds)? skipTo;
   final List<(double, FilmMoment)> moments;
   final ValueChanged<FilmMoment>? onMoment;
 
@@ -122,22 +115,6 @@ class _FilmPlayerState extends State<FilmPlayer>
     widget.onDone();
   }
 
-  void _skip() {
-    widget.onSkip();
-    final end = widget.length.inMicroseconds / 1e6;
-    final to = (widget.skipTo?.call(_seconds.value) ?? end).clamp(0.0, end);
-    // The moments skipped over stay silent.
-    _last = to;
-    if (to >= end) {
-      _clock.value = 1;
-      _finish();
-    } else {
-      _clock
-        ..value = to / end
-        ..forward();
-    }
-  }
-
   @override
   void dispose() {
     _clock.dispose();
@@ -145,26 +122,6 @@ class _FilmPlayerState extends State<FilmPlayer>
   }
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTap: _done ? null : _skip,
-    child: IgnorePointer(
-      ignoring: !_done,
-      child: widget.builder(context, _seconds),
-    ),
-  );
-}
-
-/// "Tap to skip", under a film; taps go through it.
-class FilmSkipHint extends StatelessWidget {
-  const FilmSkipHint({super.key});
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: Text(
-      'Tap to skip',
-      textAlign: TextAlign.center,
-      style: GnType.bodySm.copyWith(color: context.gn.inkMuted),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      IgnorePointer(ignoring: !_done, child: widget.builder(context, _seconds));
 }

@@ -5,7 +5,8 @@ import '../design/design.dart';
 /// A card-like row to pick: square mark when many can be picked, round when
 /// one, with an optional muted [detail] before the mark (a lead time's
 /// clock time). Picked is an amber border, a soft amber fill and a filled
-/// mark. A null [onTap] disables it.
+/// mark. A null [onTap] disables it. A [large] row, onboarding's answers,
+/// is 60 high with larger text, icon and mark.
 class GnChoice extends StatelessWidget {
   const GnChoice({
     super.key,
@@ -15,6 +16,7 @@ class GnChoice extends StatelessWidget {
     this.multi = false,
     this.icon,
     this.detail,
+    this.large = false,
   });
 
   final String label;
@@ -25,6 +27,7 @@ class GnChoice extends StatelessWidget {
   /// Many can be picked: the mark is square.
   final bool multi;
   final GnIconData? icon;
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
@@ -44,8 +47,11 @@ class GnChoice extends StatelessWidget {
           opacity: onTap == null ? .45 : 1,
           child: AnimatedContainer(
             duration: GnMotion.quick,
-            constraints: const BoxConstraints(minHeight: 52),
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            constraints: BoxConstraints(minHeight: large ? 60 : 52),
+            padding: EdgeInsets.symmetric(
+              horizontal: large ? 16 : 14,
+              vertical: large ? 10 : 0,
+            ),
             decoration: BoxDecoration(
               color: picked
                   ? Color.alphaBlend(
@@ -65,13 +71,17 @@ class GnChoice extends StatelessWidget {
                 if (icon != null)
                   GnIcon(
                     icon!,
-                    size: 20,
+                    size: large ? 24 : 20,
                     color: picked ? gn.accent : gn.inkMuted,
                   ),
                 Expanded(
                   child: Text(
                     label,
-                    style: GnType.body.copyWith(color: gn.ink),
+                    style: GnType.body.copyWith(
+                      fontSize: large ? 17 : null,
+                      height: large ? 23 / 17 : null,
+                      color: gn.ink,
+                    ),
                   ),
                 ),
                 if (detail != null)
@@ -82,7 +92,7 @@ class GnChoice extends StatelessWidget {
                       color: gn.inkMuted,
                     ),
                   ),
-                _Mark(picked: picked, multi: multi),
+                _Mark(picked: picked, multi: multi, large: large),
               ],
             ),
           ),
@@ -93,18 +103,19 @@ class GnChoice extends StatelessWidget {
 }
 
 class _Mark extends StatelessWidget {
-  const _Mark({required this.picked, required this.multi});
+  const _Mark({required this.picked, required this.multi, required this.large});
 
   final bool picked;
   final bool multi;
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
     return AnimatedContainer(
       duration: GnMotion.quick,
-      width: 24,
-      height: 24,
+      width: large ? 28 : 24,
+      height: large ? 28 : 24,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: picked ? gn.accent : null,
@@ -115,7 +126,7 @@ class _Mark extends StatelessWidget {
         ),
       ),
       child: picked
-          ? GnIcon(GnIcons.check, size: 16, color: gn.onAccent)
+          ? GnIcon(GnIcons.check, size: large ? 18 : 16, color: gn.onAccent)
           : null,
     );
   }
@@ -138,12 +149,14 @@ class GnChoiceOption<T> {
 
 /// A column of [GnChoice] rows with the selection logic: [GnChoiceList.single]
 /// picks one (a picked row stays picked), [GnChoiceList.multi] toggles each.
+/// [large] makes them [GnChoice.large].
 class GnChoiceList<T> extends StatelessWidget {
   const GnChoiceList.single({
     super.key,
     required this.options,
     required T? value,
     required ValueChanged<T> onChanged,
+    this.large = false,
   }) : multi = false,
        _picked = null,
        _single = value,
@@ -155,6 +168,7 @@ class GnChoiceList<T> extends StatelessWidget {
     required this.options,
     required Set<T> values,
     required ValueChanged<Set<T>> onChanged,
+    this.large = false,
   }) : multi = true,
        _picked = values,
        _single = null,
@@ -163,6 +177,7 @@ class GnChoiceList<T> extends StatelessWidget {
 
   final List<GnChoiceOption<T>> options;
   final bool multi;
+  final bool large;
   final Set<T>? _picked;
   final T? _single;
   final ValueChanged<T>? _onSingle;
@@ -186,13 +201,14 @@ class GnChoiceList<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 9,
+    spacing: large ? 10 : 9,
     children: [
       for (final option in options)
         GnChoice(
           label: option.label,
           icon: option.icon,
           multi: multi,
+          large: large,
           picked: _isPicked(option.value),
           onTap: option.enabled ? () => _tap(option.value) : null,
         ),

@@ -371,6 +371,12 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
+- The owner's onboarding findings (no tap to skip, one header height
+  per group, larger chips, wheels that turn from anywhere on them,
+  pinned buttons above the bottom inset; Feature notes › Onboarding)
+  wait for the simulator check on a 402 × 874 iPhone and a 375 × 667
+  one: every step from Welcome to the paywall, its content scrolling
+  under its pinned buttons and none of them inside the bottom inset.
 - Feature 18's emulator check (forge v0.103.0, Feature notes › Night
   capture), against `goodnight-dev`: Start sleep from the visible app
   shows the "Tracking your night" notification and a log whose start
@@ -2134,12 +2140,20 @@ manifest.
   setup and their factors first in Insights; a partner, child or pet lets
   the report say a sound may not be the user's.
 - The opening, the measuring tour and smart wake are short films that
-  advance by themselves and skip on a tap.
-  Welcome's opening plays each time Welcome shows; its buttons work once
-  it ends or is skipped. The night tour fills the screen under the bar;
-  its first tap jumps to the sounds act and the next ends it, and its
+  advance by themselves; nothing in onboarding skips on a tap and no
+  copy mentions skipping (the owner's call, 2026-12-09; the tour's
+  small replay hides its "Tap to skip", the report's own replay keeps
+  it). Welcome's opening plays each time Welcome shows; its buttons work
+  once it ends. The night tour fills the screen under the bar, and its
   end moves straight on to the listening demo (the studio plays the
-  three back to back). Once skipped, the tour plays no more haptics.
+  three back to back).
+- The dusk panorama has one height per group, so it holds still within
+  it and glides only between groups: 230 with Puff at 96 for the five
+  questions, 150 with Puff at 72 for consent, Health and Your sleep so
+  far. Every step's content scrolls and its buttons stay pinned at the
+  bottom, 16 above the bottom inset (`BottomActions`), as do the
+  paywall's button, billed amount and links; an ask panel reaches the
+  screen's bottom with its buttons in that place.
 - Building the plan is a short animation while the targets and the smart
   window are really computed; it never waits for show.
 - Sex (female, male, not said) and age (a wheel of 16 to 99, the
@@ -2263,8 +2277,7 @@ manifest.
   so the tick's own vibration is not read as sound.
   On an Android phone without amplitude control a continuous pattern
   plays as one tap at its start (a `forge_haptics` fallback), not a
-  flat buzz. The onboarding's mute button silences the music only;
-  a film's haptics stop when it is skipped.
+  flat buzz. The onboarding's mute button silences the music only.
 - The haptic map is coded as `HapticMoment`s
   (`lib/features/haptics/domain/haptic_moments.dart`), each played by
   `Haptics` as `design/canvas/onboarding.html` (Desenler) draws it; a

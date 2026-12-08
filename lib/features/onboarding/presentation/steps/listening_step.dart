@@ -58,7 +58,7 @@ abstract final class _Arrival {
       Interval(at(span.from), at(span.to), curve: Curves.easeInOut);
 }
 
-/// The story, then the microphone's ask; a tap jumps to the ask.
+/// The story, then the microphone's ask.
 class _Ask extends StatefulWidget {
   const _Ask({required this.state});
 
@@ -101,11 +101,6 @@ class _AskState extends State<_Ask> with SingleTickerProviderStateMixin {
     unawaited(HapticsScope.of(context).play(const AskSlidesUp()));
   }
 
-  void _skip() {
-    final panel = _Arrival.at(_Arrival.panel.from);
-    if (_arrival.value < panel) _arrival.forward(from: panel);
-  }
-
   @override
   void dispose() {
     _arrival.dispose();
@@ -118,87 +113,83 @@ class _AskState extends State<_Ask> with SingleTickerProviderStateMixin {
     final state = widget.state;
     final cubit = context.read<ListeningStepCubit>();
     final ios = Theme.of(context).platform == TargetPlatform.iOS;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _skip,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: GnSpace.gutter),
-            child: Column(
-              children: [
-                const SizedBox(height: 18),
-                Flexible(
-                  child: AnimatedBuilder(
-                    animation: _ring,
-                    builder: (context, child) => Opacity(
-                      opacity: _ring.value,
-                      child: Transform.scale(
-                        scale: 1.7 - .7 * _ring.value,
-                        child: child,
-                      ),
-                    ),
-                    child: const _Fit(
-                      ListeningRing(pulsing: true, readout: false),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                AnimatedBuilder(
-                  animation: _text,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: GnSpace.gutter),
+          child: Column(
+            children: [
+              const SizedBox(height: 18),
+              Flexible(
+                child: AnimatedBuilder(
+                  animation: _ring,
                   builder: (context, child) => Opacity(
-                    opacity: _text.value,
-                    child: Transform.translate(
-                      offset: Offset(0, 12 * (1 - _text.value)),
+                    opacity: _ring.value,
+                    child: Transform.scale(
+                      scale: 1.7 - .7 * _ring.value,
                       child: child,
                     ),
                   ),
-                  child: Column(
-                    children: [
-                      Text(
-                        "Let's listen to your room",
-                        textAlign: TextAlign.center,
-                        style: GnType.heading.copyWith(color: gn.ink),
-                      ),
-                      const SizedBox(height: 6),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        child: Text(
-                          'Try it now: say something, or clap. Watch the '
-                          'level rise.',
-                          textAlign: TextAlign.center,
-                          style: GnType.body.copyWith(color: gn.inkMuted),
-                        ),
-                      ),
-                    ],
+                  child: const _Fit(
+                    ListeningRing(pulsing: true, readout: false),
                   ),
                 ),
-              ],
+              ),
+              const SizedBox(height: 12),
+              AnimatedBuilder(
+                animation: _text,
+                builder: (context, child) => Opacity(
+                  opacity: _text.value,
+                  child: Transform.translate(
+                    offset: Offset(0, 12 * (1 - _text.value)),
+                    child: child,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      "Let's listen to your room",
+                      textAlign: TextAlign.center,
+                      style: GnType.heading.copyWith(color: gn.ink),
+                    ),
+                    const SizedBox(height: 6),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Text(
+                        'Try it now: say something, or clap. Watch the '
+                        'level rise.',
+                        textAlign: TextAlign.center,
+                        style: GnType.body.copyWith(color: gn.inkMuted),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: AnimatedBuilder(
+            animation: _panel,
+            builder: (context, child) => Transform.translate(
+              offset: Offset(0, 300 * (1 - _panel.value)),
+              child: child,
+            ),
+            child: _AskPanel(
+              busy: state.phase == ListeningPhase.asking,
+              onAllow: cubit.allow,
+              note: ios ? 'iOS asks next.' : 'Android asks next.',
+              onContinue: state.phase == ListeningPhase.failed
+                  ? context.read<OnboardingCubit>().next
+                  : null,
             ),
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: AnimatedBuilder(
-              animation: _panel,
-              builder: (context, child) => Transform.translate(
-                offset: Offset(0, 300 * (1 - _panel.value)),
-                child: child,
-              ),
-              child: _AskPanel(
-                busy: state.phase == ListeningPhase.asking,
-                onAllow: cubit.allow,
-                note: ios ? 'iOS asks next.' : 'Android asks next.',
-                onContinue: state.phase == ListeningPhase.failed
-                    ? context.read<OnboardingCubit>().next
-                    : null,
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -221,7 +212,6 @@ class _AskPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
-    final bottom = MediaQuery.paddingOf(context).bottom;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: gn.surface,
@@ -235,7 +225,12 @@ class _AskPanel extends StatelessWidget {
         ],
       ),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(18, 18, 18, 30 + bottom),
+        padding: EdgeInsets.fromLTRB(
+          GnSpace.gutter,
+          GnSpace.gutter,
+          GnSpace.gutter,
+          BottomActions.bottom(context),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -300,73 +295,78 @@ class _Listening extends StatelessWidget {
       _ => ('Listening…', 'Quiet so far. Try a cough, or say hello.'),
     };
     final listening = state.phase == ListeningPhase.listening;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        GnSpace.gutter,
-        0,
-        GnSpace.gutter,
-        GnSpace.md,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: 18),
-          Flexible(
-            child: _Fit(
-              ListeningRing(
-                level: state.level,
-                pulsing: state.phase != ListeningPhase.done,
-                puff: listening && !state.loud
-                    ? PuffState.idle
-                    : PuffState.happy,
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: GnSpace.gutter),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 18),
+                Flexible(
+                  child: _Fit(
+                    ListeningRing(
+                      level: state.level,
+                      pulsing: state.phase != ListeningPhase.done,
+                      puff: listening && !state.loud
+                          ? PuffState.idle
+                          : PuffState.happy,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: GnType.heading.copyWith(color: gn.ink),
+                ),
+                if (listening) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    _clock(state.elapsed),
+                    textAlign: TextAlign.center,
+                    style: GnType.bodySm.copyWith(
+                      color: gn.inkMuted,
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text(
+                    line,
+                    textAlign: TextAlign.center,
+                    style: GnType.body.copyWith(color: gn.inkMuted),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: GnType.heading.copyWith(color: gn.ink),
-          ),
-          if (listening) ...[
-            const SizedBox(height: 12),
-            Text(
-              _clock(state.elapsed),
-              textAlign: TextAlign.center,
-              style: GnType.bodySm.copyWith(
-                color: gn.inkMuted,
-                fontWeight: FontWeight.w800,
-                fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+        BottomActions(
+          children: [
+            if (listening)
+              GnButton(
+                label: 'Done listening',
+                kind: GnButtonKind.secondary,
+                fullWidth: true,
+                onPressed: state.level == null ? null : cubit.done,
+              )
+            else
+              GnButton(label: 'Continue', fullWidth: true, onPressed: next),
+            if (state.phase == ListeningPhase.refused)
+              GnButton(
+                label: 'Open Settings',
+                kind: GnButtonKind.text,
+                onPressed: cubit.openSettings,
               ),
-            ),
           ],
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Text(
-              line,
-              textAlign: TextAlign.center,
-              style: GnType.body.copyWith(color: gn.inkMuted),
-            ),
-          ),
-          const Spacer(),
-          if (listening)
-            GnButton(
-              label: 'Done listening',
-              kind: GnButtonKind.secondary,
-              fullWidth: true,
-              onPressed: state.level == null ? null : cubit.done,
-            )
-          else
-            GnButton(label: 'Continue', fullWidth: true, onPressed: next),
-          if (state.phase == ListeningPhase.refused)
-            GnButton(
-              label: 'Open Settings',
-              kind: GnButtonKind.text,
-              onPressed: cubit.openSettings,
-            ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

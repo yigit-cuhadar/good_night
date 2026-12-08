@@ -80,6 +80,7 @@ class _TourVignetteState extends State<TourVignette> {
               ringKey: _ring,
               chartKey: _chart,
               onDone: _replayed,
+              skippable: false,
               child: report,
             )
           : report,

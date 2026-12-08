@@ -122,6 +122,14 @@ class _MusicButton extends StatelessWidget {
 /// Puff's size walking on it.
 typedef _Look = ({int at, double header, double puff});
 
+/// The header of the five questions (reasons, factors, sex, age, watch):
+/// one height and one Puff, so the page holds still between them.
+const _question = (header: 230.0, puff: 96.0);
+
+/// The header of the three data steps (consent, Health, your sleep so
+/// far), lower for their stories and cards.
+const _data = (header: 150.0, puff: 72.0);
+
 /// A step in its chapter's world ([ChapterBackdrop]): on the panorama at
 /// dusk and dawn, under the stars in the night chapter, with back, the
 /// progress bar and the music button on top. A film fills the screen
@@ -134,22 +142,25 @@ class _Chapter extends StatelessWidget {
 
   /// Null in the night chapter, which has no panorama.
   static _Look? _look(OnboardingStep step) => switch (step) {
-    OnboardingStep.reasons => (at: 2, header: 260, puff: 104),
-    OnboardingStep.factors => (at: 3, header: 230, puff: 96),
-    OnboardingStep.sex => (at: 4, header: 250, puff: 100),
-    OnboardingStep.age => (at: 5, header: 230, puff: 96),
-    OnboardingStep.consent => (at: 6, header: 150, puff: 72),
-    OnboardingStep.health => (at: 7, header: 150, puff: 72),
-    OnboardingStep.sleepSoFar => (at: 8, header: 170, puff: 80),
-    OnboardingStep.watch => (at: 9, header: 260, puff: 104),
+    OnboardingStep.reasons => _at(2, _question),
+    OnboardingStep.factors => _at(3, _question),
+    OnboardingStep.sex => _at(4, _question),
+    OnboardingStep.age => _at(5, _question),
+    OnboardingStep.consent => _at(6, _data),
+    OnboardingStep.health => _at(7, _data),
+    OnboardingStep.sleepSoFar => _at(8, _data),
+    OnboardingStep.watch => _at(9, _question),
     OnboardingStep.planSummary => (at: 17, header: 250, puff: 104),
     OnboardingStep.signIn => (at: 18, header: 420, puff: 140),
     _ => null,
   };
 
-  /// Where the hidden panorama waits in the night chapter: it jumps to the
-  /// dawn steps' place while out of sight.
-  static const _night = (at: 9, header: 260.0, puff: 104.0);
+  static _Look _at(int at, ({double header, double puff}) size) =>
+      (at: at, header: size.header, puff: size.puff);
+
+  /// Where the hidden panorama waits in the night chapter, the watch
+  /// step's place: it jumps to the dawn steps' place while out of sight.
+  static final _night = _at(9, _question);
 
   /// The steps that play a film over the whole screen.
   static bool _film(OnboardingStep step) => step == OnboardingStep.tourNight;
@@ -188,19 +199,18 @@ class _Chapter extends StatelessWidget {
             ),
           ),
           const Positioned(left: 0, right: 0, top: 0, child: TopBarFade()),
+          // Down to the screen's bottom: each step keeps its own content
+          // and buttons above the inset (BottomActions).
           Positioned(
             left: 0,
             right: 0,
             top: content,
             bottom: 0,
-            child: SafeArea(
-              top: false,
-              child: AnimatedSwitcher(
-                duration: GnMotion.blend,
-                child: film
-                    ? const SizedBox.shrink()
-                    : KeyedSubtree(key: ValueKey(step), child: _view(step)),
-              ),
+            child: AnimatedSwitcher(
+              duration: GnMotion.blend,
+              child: film
+                  ? const SizedBox.shrink()
+                  : KeyedSubtree(key: ValueKey(step), child: _view(step)),
             ),
           ),
           Positioned(

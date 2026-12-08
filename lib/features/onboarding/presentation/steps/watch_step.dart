@@ -71,6 +71,7 @@ class _WatchStepState extends State<WatchStep> {
           options: android ? _android : _apple,
           value: picked,
           onChanged: (watch) => setState(() => _picked = watch),
+          large: true,
         ),
         const SizedBox(height: 12),
         Padding(

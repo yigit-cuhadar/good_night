@@ -66,6 +66,7 @@ class _FactorsStepState extends State<FactorsStep> {
                   _labels[factor]!,
                   selected: _picked.contains(factor),
                   onTap: () => _toggle(factor),
+                  large: true,
                 ),
             ],
           ),

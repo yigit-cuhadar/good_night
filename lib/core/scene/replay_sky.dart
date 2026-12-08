@@ -25,7 +25,8 @@ class ReplaySound {
 /// [sounds] pop up at their times as amber chips; at
 /// sunrise the score ring fills, then the ring and the bands glide to the
 /// report's own ([ringKey], [chartKey]) and the sky fades away. 8.82 s in
-/// all; a tap jumps to the settled report. [onDone] follows either.
+/// all; when [skippable], "Tap to skip" shows and a tap jumps to the
+/// settled report. [onDone] follows either.
 class ReplaySky extends StatefulWidget {
   const ReplaySky({
     super.key,
@@ -40,6 +41,7 @@ class ReplaySky extends StatefulWidget {
     required this.chartKey,
     required this.onDone,
     required this.child,
+    this.skippable = true,
   });
 
   /// "Friday night".
@@ -65,6 +67,9 @@ class ReplaySky extends StatefulWidget {
   final GlobalKey chartKey;
   final VoidCallback onDone;
   final Widget child;
+
+  /// False where it only illustrates a replay, as onboarding's tour does.
+  final bool skippable;
 
   static const length = Duration(milliseconds: 8820);
 
@@ -127,7 +132,7 @@ class _ReplaySkyState extends State<ReplaySky>
     return GestureDetector(
       key: _box,
       behavior: HitTestBehavior.opaque,
-      onTap: _finish,
+      onTap: widget.skippable ? _finish : null,
       child: AnimatedBuilder(
         animation: _clock,
         child: widget.child,
@@ -189,6 +194,7 @@ class _ReplaySkyState extends State<ReplaySky>
                         title: widget.title,
                         bed: widget.bed,
                         wake: widget.wake,
+                        skippable: widget.skippable,
                       ),
                     ),
                   ),
@@ -279,6 +285,7 @@ class _Words extends StatelessWidget {
     required this.title,
     required this.bed,
     required this.wake,
+    required this.skippable,
   });
 
   final double t;
@@ -286,6 +293,7 @@ class _Words extends StatelessWidget {
   final String title;
   final DateTime bed;
   final DateTime wake;
+  final bool skippable;
 
   /// Nine clock times from bed to wake, a step every 0.81 s from 1.03 s.
   String _clock(bool use24h) {
@@ -343,19 +351,20 @@ class _Words extends StatelessWidget {
               style: small,
             ),
           ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 40,
-          child: Opacity(
-            opacity: _span(t, .58, .73) * (1 - _span(t, 7.25, 7.4)),
-            child: Text(
-              'Tap to skip',
-              textAlign: TextAlign.center,
-              style: GnType.bodySm.copyWith(color: c.inkMuted),
+        if (skippable)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 40,
+            child: Opacity(
+              opacity: _span(t, .58, .73) * (1 - _span(t, 7.25, 7.4)),
+              child: Text(
+                'Tap to skip',
+                textAlign: TextAlign.center,
+                style: GnType.bodySm.copyWith(color: c.inkMuted),
+              ),
             ),
           ),
-        ),
       ],
     );
   }

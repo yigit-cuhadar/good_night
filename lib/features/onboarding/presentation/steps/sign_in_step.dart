@@ -9,6 +9,7 @@ import '../../../../core/widgets/widgets.dart';
 import '../onboarding_cubit.dart';
 import '../onboarding_sign_in.dart';
 import '../provider_sign_in_cubit.dart';
+import 'step_layout.dart';
 
 /// "Keep your nights", the last step: it cannot be skipped. Sign in with
 /// Apple (iOS) and Continue with Google link the guest (SI1 B: Google is
@@ -87,33 +88,27 @@ class _SignInView extends StatelessWidget {
         ),
         _ => null,
       },
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          GnSpace.gutter,
-          GnSpace.md,
-          GnSpace.gutter,
-          12,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Keep your nights',
+      child: StepLayout(
+        content: [
+          Text(
+            'Keep your nights',
+            textAlign: TextAlign.center,
+            style: GnType.heading.copyWith(color: gn.ink),
+          ),
+          const SizedBox(height: GnSpace.sm),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Text(
+              'Your nights and your subscription stay with your account, '
+              'on this phone and the next.',
               textAlign: TextAlign.center,
-              style: GnType.heading.copyWith(color: gn.ink),
+              style: GnType.body.copyWith(color: gn.inkMuted),
             ),
-            const SizedBox(height: GnSpace.sm),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Text(
-                'Your nights and your subscription stay with your account, '
-                'on this phone and the next.',
-                textAlign: TextAlign.center,
-                style: GnType.body.copyWith(color: gn.inkMuted),
-              ),
-            ),
-            const Spacer(),
-            if (socialProviders.contains(SocialProvider.apple)) ...[
+          ),
+        ],
+        actions: BottomActions(
+          children: [
+            if (socialProviders.contains(SocialProvider.apple))
               GnButton(
                 label: 'Sign in with Apple',
                 kind: GnButtonKind.ink,
@@ -127,8 +122,6 @@ class _SignInView extends StatelessWidget {
                   completing,
                 ),
               ),
-              const SizedBox(height: GnSpace.sm),
-            ],
             GnButton(
               label: 'Continue with Google',
               kind: GnButtonKind.secondary,
@@ -142,7 +135,6 @@ class _SignInView extends StatelessWidget {
                 completing,
               ),
             ),
-            const SizedBox(height: GnSpace.sm),
             Wrap(
               alignment: WrapAlignment.center,
               spacing: 2,

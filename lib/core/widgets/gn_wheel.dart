@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show Drag;
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/haptics/domain/haptic_moments.dart';
@@ -12,12 +13,33 @@ const double gnWheelHeight = 200;
 const double gnWheelRow = 40;
 
 /// The look shared by the time and duration wheels: columns centred on a
-/// sunken band that marks the chosen row.
-class GnWheelFrame extends StatelessWidget {
+/// sunken band that marks the chosen row. A vertical drag anywhere on it
+/// turns the column nearest the finger, never the page around it.
+class GnWheelFrame extends StatefulWidget {
   const GnWheelFrame({super.key, required this.children});
 
   /// Columns, [GnWheelColumn]s and [GnWheelText] separators.
   final List<Widget> children;
+
+  @override
+  State<GnWheelFrame> createState() => _GnWheelFrameState();
+}
+
+class _GnWheelFrameState extends State<GnWheelFrame> {
+  final _columns = <_GnWheelColumnState>{};
+  Drag? _drag;
+
+  /// A drag beside the columns moves the nearest one.
+  void _start(DragStartDetails details) {
+    final x = details.globalPosition.dx;
+    _GnWheelColumnState? nearest;
+    var distance = double.infinity;
+    for (final column in _columns) {
+      final d = (column._centreX - x).abs();
+      if (d < distance) (nearest, distance) = (column, d);
+    }
+    _drag = nearest?._dragFrom(details, () => _drag = null);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,10 +61,20 @@ class GnWheelFrame extends StatelessWidget {
               ),
             ),
           ),
+          // Under the columns, so it gets only the drags beside them.
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onVerticalDragStart: _start,
+              onVerticalDragUpdate: (details) => _drag?.update(details),
+              onVerticalDragEnd: (details) => _drag?.end(details),
+              onVerticalDragCancel: () => _drag?.cancel(),
+            ),
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 6,
-            children: children,
+            children: widget.children,
           ),
         ],
       ),
@@ -62,14 +94,17 @@ class GnWheelText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
-    return ExcludeSemantics(
-      child: SizedBox(
-        width: unit ? 34 : null,
-        child: Text(
-          text,
-          style: unit
-              ? gnWheelUnitStyle(gn)
-              : GnType.heading.copyWith(fontSize: 28, color: gn.ink),
+    // Drags on it go to the frame under it.
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: SizedBox(
+          width: unit ? 34 : null,
+          child: Text(
+            text,
+            style: unit
+                ? gnWheelUnitStyle(gn)
+                : GnType.heading.copyWith(fontSize: 28, color: gn.ink),
+          ),
         ),
       ),
     );
@@ -130,12 +165,34 @@ class _GnWheelColumnState extends State<GnWheelColumn> {
       FixedExtentScrollController(initialItem: widget.selected);
   bool _scrolling = false;
   bool _moving = false;
+  _GnWheelFrameState? _frame;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _frame?._columns.remove(this);
+    _frame = context.findAncestorStateOfType<_GnWheelFrameState>()
+      ?.._columns.add(this);
+  }
 
   @override
   void dispose() {
+    _frame?._columns.remove(this);
     _controller.dispose();
     super.dispose();
   }
+
+  /// The column's middle across the screen.
+  double get _centreX {
+    final box = context.findRenderObject()! as RenderBox;
+    return box.localToGlobal(box.size.center(Offset.zero)).dx;
+  }
+
+  /// Turns the column with a drag that began beside it on the frame.
+  Drag? _dragFrom(DragStartDetails details, VoidCallback onGone) =>
+      _controller.hasClients
+      ? _controller.position.drag(details, onGone)
+      : null;
 
   @override
   void didUpdateWidget(GnWheelColumn old) {

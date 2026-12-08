@@ -9,8 +9,8 @@ import '../film_haptics.dart';
 import '../onboarding_cubit.dart';
 
 /// The tour's first beat, the night measured and heard (O14 A): the night
-/// tour plays over the whole screen, its rings and landings felt (H2 A)
-/// until a tap skips, and its end moves on to the listening demo.
+/// tour plays over the whole screen, its rings and landings felt (H2 A),
+/// and its end moves on to the listening demo.
 class TourNightStep extends StatefulWidget {
   const TourNightStep({super.key});
 
@@ -28,7 +28,6 @@ class _TourNightStepState extends State<TourNightStep> {
   Widget build(BuildContext context) => NightTourFilm(
     moon: _moon,
     onMoment: _haptics.moment,
-    onSkip: _haptics.skip,
     onDone: () => context.read<OnboardingCubit>().next(),
   );
 }

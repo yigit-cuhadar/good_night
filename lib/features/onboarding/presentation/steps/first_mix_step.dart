@@ -21,46 +21,49 @@ class FirstMixStep extends StatelessWidget {
   /// where the studio draws it under the chips.
   static const _orbsTop = -64.0;
 
-  /// Room left under the orbs for the text and Continue.
-  static const _textRoom = 150.0;
-
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => sl<SoundMixCubit>(param1: true)..load(),
     child: Builder(
       builder: (context) {
         final c = context.gn;
-        return Stack(
-          clipBehavior: Clip.none,
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Positioned(
-              left: 0,
-              right: 0,
-              top: _orbsTop,
-              bottom: _textRoom,
-              child: MixOrbs(),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              child: BlocListener<SoundMixCubit, SoundMixState>(
-                listenWhen: (previous, current) =>
-                    previous.mix != null &&
-                    current.mix != null &&
-                    previous.mix!.theme != current.mix!.theme,
-                listener: (context, _) => context
-                    .read<OnboardingMoments>()
-                    .play(OnboardingMoment.selectionTick),
-                child: const ThemeChips(onScene: true),
+            Expanded(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    top: _orbsTop,
+                    bottom: 0,
+                    child: MixOrbs(),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    child: BlocListener<SoundMixCubit, SoundMixState>(
+                      listenWhen: (previous, current) =>
+                          previous.mix != null &&
+                          current.mix != null &&
+                          previous.mix!.theme != current.mix!.theme,
+                      listener: (context, _) => context
+                          .read<OnboardingMoments>()
+                          .play(OnboardingMoment.selectionTick),
+                      child: const ThemeChips(onScene: true),
+                    ),
+                  ),
+                ],
               ),
             ),
-            Positioned(
-              left: 18,
-              right: 18,
-              bottom: GnSpace.md,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: GnSpace.gutter),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: GnSpace.sm,
                 children: [
                   Text(
                     "This is what's been playing.",
@@ -70,21 +73,23 @@ class FirstMixStep extends StatelessWidget {
                       height: 30 / 24,
                     ),
                   ),
-                  const SizedBox(height: GnSpace.sm),
                   Text(
                     "Make it yours: drag a sound in or out, pinch it to set "
                     "its volume. You hear it at once, and it's saved as your "
                     'first mix.',
                     style: GnType.body.copyWith(color: c.inkMuted),
                   ),
-                  const SizedBox(height: GnSpace.sm),
-                  GnButton(
-                    label: 'Continue',
-                    fullWidth: true,
-                    onPressed: () => context.read<OnboardingCubit>().next(),
-                  ),
                 ],
               ),
+            ),
+            BottomActions(
+              children: [
+                GnButton(
+                  label: 'Continue',
+                  fullWidth: true,
+                  onPressed: () => context.read<OnboardingCubit>().next(),
+                ),
+              ],
             ),
           ],
         );

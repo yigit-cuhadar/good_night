@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
@@ -69,7 +67,7 @@ class _SmartWakeState extends State<_SmartWake> {
           final targets = state.targets;
           if (targets == null) return const SizedBox.expand();
           return _FullScreen(
-            builder: (context, bottomInset) => Stack(
+            child: Stack(
               fit: StackFit.expand,
               children: [
                 SleepWave(
@@ -86,7 +84,7 @@ class _SmartWakeState extends State<_SmartWake> {
                     offset: _choosing ? Offset.zero : const Offset(0, 1),
                     duration: GnMotion.blend,
                     curve: Curves.easeOut,
-                    child: _Panel(state: state, bottomInset: bottomInset),
+                    child: _Panel(state: state),
                   ),
                 ),
               ],
@@ -96,14 +94,13 @@ class _SmartWakeState extends State<_SmartWake> {
       );
 }
 
-/// Lays [builder]'s scene over the whole screen, behind the back button
-/// and the bar, though the step's own box starts under them;
-/// [builder] gets how far the screen reaches below the box. Taps reach it
-/// only inside the box.
+/// Lays [child], a scene, over the whole screen, behind the back button
+/// and the bar, though the step's own box starts under them. Taps reach
+/// it only inside the box.
 class _FullScreen extends StatefulWidget {
-  const _FullScreen({required this.builder});
+  const _FullScreen({required this.child});
 
-  final Widget Function(BuildContext context, double bottomInset) builder;
+  final Widget child;
 
   @override
   State<_FullScreen> createState() => _FullScreenState();
@@ -123,33 +120,28 @@ class _FullScreenState extends State<_FullScreen> {
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback(_measure);
     final screen = MediaQuery.sizeOf(context).height;
-    return LayoutBuilder(
-      builder: (context, box) => Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
-            left: 0,
-            right: 0,
-            top: -_top,
-            height: screen,
-            child: widget.builder(
-              context,
-              math.max(0, screen - _top - box.maxHeight),
-            ),
-          ),
-        ],
-      ),
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: 0,
+          right: 0,
+          top: -_top,
+          height: screen,
+          child: widget.child,
+        ),
+      ],
     );
   }
 }
 
 /// The ask: "Wake up by" and its wheel, the window chips and what they
-/// mean for the morning and the bed, and Set alarm.
+/// mean for the morning and the bed, and Set alarm, pinned where every
+/// step's buttons are ([BottomActions]).
 class _Panel extends StatelessWidget {
-  const _Panel({required this.state, required this.bottomInset});
+  const _Panel({required this.state});
 
   final SmartWakeState state;
-  final double bottomInset;
 
   String _clock(BuildContext context, int minutes) => gnFormatTime(
     TimeOfDay(
@@ -195,7 +187,7 @@ class _Panel extends StatelessWidget {
           GnSpace.gutter,
           GnSpace.gutter,
           GnSpace.gutter,
-          math.max(30, bottomInset + GnSpace.sm),
+          BottomActions.bottom(context),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -249,6 +241,7 @@ class _Panel extends StatelessWidget {
                           : '${option.inMinutes} min',
                       selected: option == state.window,
                       wide: true,
+                      large: true,
                       onTap: () {
                         if (option == state.window) return;
                         context.read<OnboardingMoments>().play(

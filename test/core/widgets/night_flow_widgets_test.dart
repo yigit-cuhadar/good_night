@@ -174,7 +174,10 @@ void main() {
   });
 
   group('ReplaySky', () {
-    Future<List<String>> pump(WidgetTester tester) async {
+    Future<List<String>> pump(
+      WidgetTester tester, {
+      bool skippable = true,
+    }) async {
       final done = <String>[];
       await tester.pumpWidget(
         gnHarness(
@@ -204,6 +207,7 @@ void main() {
               ringKey: GlobalKey(),
               chartKey: GlobalKey(),
               onDone: () => done.add('done'),
+              skippable: skippable,
               child: const Text('report'),
             ),
           ),
@@ -242,6 +246,19 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.tap(find.byType(ReplaySky));
       await tester.pump(const Duration(seconds: 9));
+      expect(done, ['done']);
+    });
+
+    testWidgets('one not skippable says nothing of skipping and plays on', (
+      tester,
+    ) async {
+      final done = await pump(tester, skippable: false);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Tap to skip'), findsNothing);
+      await tester.tap(find.byType(ReplaySky));
+      await tester.pump();
+      expect(done, isEmpty);
+      await tester.pump(const Duration(seconds: 8));
       expect(done, ['done']);
     });
   });

@@ -270,11 +270,11 @@ double sleepWaveCaption(double t, double inAt, double? outAt, double fade) =>
     (outAt == null ? 1 : 1 - _span(t, outAt, outAt + fade));
 
 /// Smart wake's scene (GoodNight Studio › SleepWave): the night as one
-/// wave, played in two acts that a tap skips, then held at dawn for the
-/// window to be picked, answering [window] (zero is Off). [wake] is
-/// minutes after midnight. [onBeat] plays the show's moments, never when
-/// skipped; [onChoice] follows the show once. Fills its box, which is the
-/// whole screen.
+/// wave, played in two acts that a tap does nothing to, then held at dawn
+/// for the window to be picked, answering [window] (zero is Off). [wake]
+/// is minutes after midnight. [onBeat] plays the show's moments;
+/// [onChoice] follows the show once. Fills its box, which is the whole
+/// screen.
 class SleepWave extends StatefulWidget {
   const SleepWave({
     super.key,
@@ -341,12 +341,6 @@ class _SleepWaveState extends State<SleepWave>
     if (act == SleepWaveAct.choice) widget.onChoice();
   }
 
-  void _skip() => switch (_act) {
-    SleepWaveAct.night => _begin(SleepWaveAct.show, _now.value),
-    SleepWaveAct.show => _begin(SleepWaveAct.choice, _now.value),
-    SleepWaveAct.choice => null,
-  };
-
   @override
   void dispose() {
     _ticker.dispose();
@@ -363,40 +357,36 @@ class _SleepWaveState extends State<SleepWave>
   Widget build(BuildContext context) {
     final choosing = _act == SleepWaveAct.choice;
     final window = choosing ? widget.window : _filmWindow;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: choosing ? null : _skip,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(end: (window.inMinutes > 0 ? 1 : 0).toDouble()),
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: (window.inMinutes > 0 ? 1 : 0).toDouble()),
+      duration: const Duration(milliseconds: 270),
+      curve: Curves.easeInOut,
+      builder: (context, smart, _) => TweenAnimationBuilder<double>(
+        tween: Tween(end: window.inMinutes.toDouble()),
         duration: const Duration(milliseconds: 270),
         curve: Curves.easeInOut,
-        builder: (context, smart, _) => TweenAnimationBuilder<double>(
-          tween: Tween(end: window.inMinutes.toDouble()),
-          duration: const Duration(milliseconds: 270),
-          curve: Curves.easeInOut,
-          builder: (context, minutes, _) => ListenableBuilder(
-            listenable: _now,
-            builder: (context, _) => LayoutBuilder(
-              builder: (context, box) {
-                final t = _now.value - _actStart;
-                final frame = switch (_act) {
-                  SleepWaveAct.night => SleepWaveFrame.night(t),
-                  SleepWaveAct.show => SleepWaveFrame.show(t),
-                  SleepWaveAct.choice => SleepWaveFrame.choice(smart),
-                };
-                return _Scene(
-                  size: box.biggest,
-                  act: _act,
-                  t: t,
-                  now: _now.value,
-                  frame: frame,
-                  wake: widget.wake,
-                  windowMinutes: minutes,
-                  smart: smart,
-                  clock: _clock,
-                );
-              },
-            ),
+        builder: (context, minutes, _) => ListenableBuilder(
+          listenable: _now,
+          builder: (context, _) => LayoutBuilder(
+            builder: (context, box) {
+              final t = _now.value - _actStart;
+              final frame = switch (_act) {
+                SleepWaveAct.night => SleepWaveFrame.night(t),
+                SleepWaveAct.show => SleepWaveFrame.show(t),
+                SleepWaveAct.choice => SleepWaveFrame.choice(smart),
+              };
+              return _Scene(
+                size: box.biggest,
+                act: _act,
+                t: t,
+                now: _now.value,
+                frame: frame,
+                wake: widget.wake,
+                windowMinutes: minutes,
+                smart: smart,
+                clock: _clock,
+              );
+            },
           ),
         ),
       ),
@@ -601,17 +591,6 @@ class _Scene extends StatelessWidget {
                 ),
               ),
             ),
-        if (act != SleepWaveAct.choice)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 40,
-            child: Text(
-              'Tap to skip',
-              textAlign: TextAlign.center,
-              style: GnType.bodySm.copyWith(color: c.inkMuted),
-            ),
-          ),
       ],
     );
   }
