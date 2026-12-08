@@ -8,6 +8,7 @@ import '../../../../core/widgets/widgets.dart';
 import '../../domain/onboarding_moments.dart';
 import '../bedtime_nudge_cubit.dart';
 import '../onboarding_cubit.dart';
+import 'step_layout.dart';
 
 /// A nudge before bed (Studio › Onboarding · Bedtime nudge): the story of
 /// the reminder at its real time, then the ask. Refused at Smart wake,
@@ -72,134 +73,114 @@ class _NudgeViewState extends State<_NudgeView> {
         );
         final at = clock(plan.reminderAt);
         final cubit = context.read<BedtimeNudgeCubit>();
-        return Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                GnSpace.gutter,
-                GnSpace.md,
-                GnSpace.gutter,
-                GnSpace.md,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  PermissionVignette(
-                    PermissionPicture.bedtimeNudge,
-                    time: at,
-                    refused: ask == NudgeAsk.declined
-                        ? 'Bedtime nudge off'
-                        : null,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'A nudge before bed',
-                    textAlign: TextAlign.center,
-                    style: GnType.heading.copyWith(color: gn.ink),
-                  ),
-                  const SizedBox(height: 12),
-                  StoryRows(
-                    rows: [
-                      StoryRow(
-                        icon: GnIcons.bell,
-                        title: 'A quiet note at $at',
-                        body:
-                            '${leadBefore(plan.lead)} before your '
-                            '${clock(plan.bedTime)} bed time.',
-                      ),
-                      const StoryRow(
-                        icon: GnIcons.moon,
-                        title: 'Only this one',
-                        body: 'No news and no offers. Just the nudge you set.',
-                      ),
-                      const StoryRow(
-                        icon: GnIcons.timer,
-                        title: 'Yours to change',
-                        body: 'Move it or turn it off any time in Settings.',
-                      ),
-                    ],
-                    onTold: _tell,
-                  ),
-                ],
-              ),
+        return StepLayout(
+          content: [
+            PermissionVignette(
+              PermissionPicture.bedtimeNudge,
+              time: at,
+              refused: ask == NudgeAsk.declined ? 'Bedtime nudge off' : null,
             ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: AskPanel(
-                shown: _told || ask != NudgeAsk.allow,
-                children: switch (ask) {
-                  NudgeAsk.allow => [
-                    GnButton(
-                      label: 'Allow notifications',
-                      fullWidth: true,
-                      busy: state.asking,
-                      onPressed: cubit.allow,
-                    ),
-                    Text(
-                      '${_system()} asks next.',
-                      textAlign: TextAlign.center,
-                      style: GnType.bodySm.copyWith(color: gn.inkMuted),
-                    ),
-                  ],
-                  NudgeAsk.declined => [
-                    const GnBanner.info(
-                      message:
-                          'No nudge for now. Turn it on any time in '
-                          'Settings › Notifications.',
-                    ),
-                    GnButton(
-                      label: 'Continue',
-                      fullWidth: true,
-                      onPressed: cubit.notNow,
-                    ),
-                  ],
-                  NudgeAsk.refusedAtAlarm => [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 4,
-                        children: [
-                          Text(
-                            'Notifications are off',
-                            style: GnType.title.copyWith(
-                              fontSize: 20,
-                              height: 26 / 20,
-                              color: gn.ink,
-                            ),
-                          ),
-                          Text(
-                            'You turned them off at the alarm. Turn them on '
-                            'in ${_system()} Settings and the nudge comes at '
-                            '$at.',
-                            style: GnType.bodySm.copyWith(
-                              fontSize: 14,
-                              height: 20 / 14,
-                              color: gn.inkMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    GnButton(
-                      label: 'Turn on',
-                      fullWidth: true,
-                      onPressed: cubit.openSettings,
-                    ),
-                    Center(
-                      child: GnButton(
-                        label: 'Not now',
-                        kind: GnButtonKind.text,
-                        onPressed: cubit.notNow,
-                      ),
-                    ),
-                  ],
-                },
-              ),
+            const SizedBox(height: 12),
+            Text(
+              'A nudge before bed',
+              textAlign: TextAlign.center,
+              style: GnType.heading.copyWith(color: gn.ink),
+            ),
+            const SizedBox(height: 12),
+            StoryRows(
+              rows: [
+                StoryRow(
+                  icon: GnIcons.bell,
+                  title: 'A quiet note at $at',
+                  body:
+                      '${leadBefore(plan.lead)} before your '
+                      '${clock(plan.bedTime)} bed time.',
+                ),
+                const StoryRow(
+                  icon: GnIcons.moon,
+                  title: 'Only this one',
+                  body: 'No news and no offers. Just the nudge you set.',
+                ),
+                const StoryRow(
+                  icon: GnIcons.timer,
+                  title: 'Yours to change',
+                  body: 'Move it or turn it off any time in Settings.',
+                ),
+              ],
+              onTold: _tell,
             ),
           ],
+          actions: AskPanel(
+            shown: _told || ask != NudgeAsk.allow,
+            children: switch (ask) {
+              NudgeAsk.allow => [
+                GnButton(
+                  label: 'Allow notifications',
+                  fullWidth: true,
+                  busy: state.asking,
+                  onPressed: cubit.allow,
+                ),
+                Text(
+                  '${_system()} asks next.',
+                  textAlign: TextAlign.center,
+                  style: GnType.bodySm.copyWith(color: gn.inkMuted),
+                ),
+              ],
+              NudgeAsk.declined => [
+                const GnBanner.info(
+                  message:
+                      'No nudge for now. Turn it on any time in '
+                      'Settings › Notifications.',
+                ),
+                GnButton(
+                  label: 'Continue',
+                  fullWidth: true,
+                  onPressed: cubit.notNow,
+                ),
+              ],
+              NudgeAsk.refusedAtAlarm => [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 4,
+                    children: [
+                      Text(
+                        'Notifications are off',
+                        style: GnType.title.copyWith(
+                          fontSize: 20,
+                          height: 26 / 20,
+                          color: gn.ink,
+                        ),
+                      ),
+                      Text(
+                        'You turned them off at the alarm. Turn them on '
+                        'in ${_system()} Settings and the nudge comes at '
+                        '$at.',
+                        style: GnType.bodySm.copyWith(
+                          fontSize: 14,
+                          height: 20 / 14,
+                          color: gn.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                GnButton(
+                  label: 'Turn on',
+                  fullWidth: true,
+                  onPressed: cubit.openSettings,
+                ),
+                Center(
+                  child: GnButton(
+                    label: 'Not now',
+                    kind: GnButtonKind.text,
+                    onPressed: cubit.notNow,
+                  ),
+                ),
+              ],
+            },
+          ),
         );
       },
     );

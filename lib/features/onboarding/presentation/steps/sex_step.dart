@@ -42,6 +42,7 @@ class _SexStepState extends State<SexStep> {
           options: _options,
           value: picked,
           onChanged: (sex) => setState(() => _picked = sex),
+          large: true,
         ),
       ],
     );

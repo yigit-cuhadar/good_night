@@ -94,7 +94,6 @@ void main() {
         child: NightTourFilm(
           moon: const SceneMoon(lit: .5, litOnRight: true),
           onMoment: (moment) => log.add(moment.name),
-          onSkip: () => log.add('skip'),
           onDone: () => log.add('done'),
         ),
       ),
@@ -116,38 +115,15 @@ void main() {
       ]);
     });
 
-    testWidgets('a skip before the stages card hands over no card', (
-      tester,
-    ) async {
-      final log = <String>[];
-      await tester.pumpWidget(film(log));
-      await play(tester, const Duration(seconds: 1));
-      await tester.tap(find.byType(NightTourFilm));
-      for (var i = 0; i < 10; i++) {
-        await play(tester, const Duration(milliseconds: 100));
-        expect(find.text('Breathing, movement'), findsNothing);
-      }
-    });
-
-    testWidgets('a tap skips to the sounds, a second ends the film', (
-      tester,
-    ) async {
+    testWidgets('a tap does nothing to it', (tester) async {
       final log = <String>[];
       await tester.pumpWidget(film(log));
       await play(tester, const Duration(milliseconds: 1400));
-      await tester.tap(find.byType(NightTourFilm));
-      await tester.pump();
-      // The second ring, at 1.52 s, was skipped with the act.
-      expect(log, ['phoneRing', 'skip']);
-      await play(tester, const Duration(seconds: 2));
-      expect(log, ['phoneRing', 'skip']);
-      expect(find.text('The microphone hears the night, too.'), findsOneWidget);
-      await tester.tap(find.byType(NightTourFilm));
-      await tester.pump();
-      expect(log, ['phoneRing', 'skip', 'skip', 'done']);
-      // The sounds still to land stay silent.
-      await play(tester, const Duration(seconds: 12));
-      expect(log, ['phoneRing', 'skip', 'skip', 'done']);
+      await tester.tap(find.byType(NightTourFilm), warnIfMissed: false);
+      await play(tester, const Duration(milliseconds: 200));
+      // The second ring, at 1.52 s, still plays in the measuring act.
+      expect(log, ['phoneRing', 'phoneRing']);
+      expect(find.text('The microphone hears the night, too.'), findsNothing);
     });
   });
 }

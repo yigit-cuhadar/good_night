@@ -40,6 +40,46 @@ Widget wideChips(BuildContext context) => Row(
   ],
 );
 
+@widgetbook.UseCase(name: 'Large tags (onboarding)', type: GnChip)
+Widget largeChips(BuildContext context) => Column(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    _wrap([
+      for (final (label, on) in [
+        ('Stress', true),
+        ('Late screens', false),
+        ('Racing thoughts', false),
+        ('Caffeine', true),
+      ])
+        GnChip.tag(label, selected: on, onTap: () {}, large: true),
+    ]),
+    Padding(
+      padding: const EdgeInsets.symmetric(horizontal: GnSpace.md),
+      child: Row(
+        spacing: 6,
+        children: [
+          for (final (label, on) in [
+            ('Off', false),
+            ('10 min', false),
+            ('20 min', false),
+            ('30 min', true),
+            ('45 min', false),
+          ])
+            Expanded(
+              child: GnChip.tag(
+                label,
+                selected: on,
+                onTap: () {},
+                wide: true,
+                large: true,
+              ),
+            ),
+        ],
+      ),
+    ),
+  ],
+);
+
 @widgetbook.UseCase(name: 'Add', type: GnChip)
 Widget addChip(BuildContext context) =>
     _wrap([GnChip.add('Add tag', onTap: () {})]);

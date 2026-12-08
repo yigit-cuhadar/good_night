@@ -81,7 +81,7 @@ class _AgainState extends State<_Again> {
   );
 }
 
-@widgetbook.UseCase(name: 'Plays (tap to skip)', type: OpeningFilm)
+@widgetbook.UseCase(name: 'Plays', type: OpeningFilm)
 Widget openingFilm(BuildContext context) => _Again(
   (onDone, _) => OpeningFilm(
     subtitle: Column(
@@ -111,7 +111,6 @@ Widget openingFilm(BuildContext context) => _Again(
         ),
       ],
     ),
-    onSkip: () {},
     onDone: onDone,
   ),
 );
@@ -131,14 +130,10 @@ Widget fireflyWordmark(BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Plays (tap for the next act)', type: NightTourFilm)
+@widgetbook.UseCase(name: 'Plays', type: NightTourFilm)
 Widget nightTourFilm(BuildContext context) => _Again(
-  (onDone, onMoment) => NightTourFilm(
-    moon: _moon,
-    onMoment: onMoment,
-    onSkip: () {},
-    onDone: onDone,
-  ),
+  (onDone, onMoment) =>
+      NightTourFilm(moon: _moon, onMoment: onMoment, onDone: onDone),
 );
 
 @widgetbook.UseCase(name: 'The measuring, at a moment', type: MattressCut)

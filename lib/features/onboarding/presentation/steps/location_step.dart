@@ -11,6 +11,7 @@ import '../../../tracked_night/presentation/night_figures.dart';
 import '../../domain/onboarding_moments.dart';
 import '../location_step_cubit.dart';
 import '../onboarding_cubit.dart';
+import 'step_layout.dart';
 
 /// Your own sky (Studio › Onboarding · Your own sky): the sky and the
 /// year's day lengths of the time zone's estimate, its story, then the
@@ -76,79 +77,57 @@ class _LocationViewState extends State<_LocationView> {
       },
       builder: (context, state) {
         final refused = state.answer == LocationAnswer.refused;
-        return Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                GnSpace.gutter,
-                GnSpace.md,
-                GnSpace.gutter,
-                GnSpace.md,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  PermissionVignette(
-                    PermissionPicture.sunTimes,
-                    sky: _vignetteSky(context, state.sky, DateTime.now()),
-                  ),
-                  if (refused) ...[
-                    const SizedBox(height: 6),
-                    const Center(
-                      child: VignetteChip(
-                        'From your time zone',
-                        icon: GnIcons.globe,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ] else
-                    const SizedBox(height: 18),
-                  Text(
-                    'Your own sky',
-                    textAlign: TextAlign.center,
-                    style: GnType.heading.copyWith(color: gn.ink),
-                  ),
-                  const SizedBox(height: 12),
-                  StoryRows(rows: _rows, onTold: _tell),
-                ],
-              ),
+        return StepLayout(
+          content: [
+            PermissionVignette(
+              PermissionPicture.sunTimes,
+              sky: _vignetteSky(context, state.sky, DateTime.now()),
             ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: AskPanel(
-                shown: _told,
-                children: refused
-                    ? [
-                        GnBanner.info(
-                          icon: GnIcons.globe,
-                          message: refusedNote(state.city),
-                        ),
-                        GnButton(
-                          label: 'Continue',
-                          fullWidth: true,
-                          onPressed: () =>
-                              context.read<OnboardingCubit>().next(),
-                        ),
-                      ]
-                    : [
-                        GnButton(
-                          label: 'Allow location',
-                          fullWidth: true,
-                          busy: state.asking,
-                          onPressed: context.read<LocationStepCubit>().allow,
-                        ),
-                        Text(
-                          'Only roughly where you are, and it stays on this '
-                          'phone. ${_system()} asks next.',
-                          textAlign: TextAlign.center,
-                          style: GnType.bodySm.copyWith(color: gn.inkMuted),
-                        ),
-                      ],
+            if (refused) ...[
+              const SizedBox(height: 6),
+              const Center(
+                child: VignetteChip('From your time zone', icon: GnIcons.globe),
               ),
+              const SizedBox(height: 16),
+            ] else
+              const SizedBox(height: 18),
+            Text(
+              'Your own sky',
+              textAlign: TextAlign.center,
+              style: GnType.heading.copyWith(color: gn.ink),
             ),
+            const SizedBox(height: 12),
+            StoryRows(rows: _rows, onTold: _tell),
           ],
+          actions: AskPanel(
+            shown: _told,
+            children: refused
+                ? [
+                    GnBanner.info(
+                      icon: GnIcons.globe,
+                      message: refusedNote(state.city),
+                    ),
+                    GnButton(
+                      label: 'Continue',
+                      fullWidth: true,
+                      onPressed: () => context.read<OnboardingCubit>().next(),
+                    ),
+                  ]
+                : [
+                    GnButton(
+                      label: 'Allow location',
+                      fullWidth: true,
+                      busy: state.asking,
+                      onPressed: context.read<LocationStepCubit>().allow,
+                    ),
+                    Text(
+                      'Only roughly where you are, and it stays on this '
+                      'phone. ${_system()} asks next.',
+                      textAlign: TextAlign.center,
+                      style: GnType.bodySm.copyWith(color: gn.inkMuted),
+                    ),
+                  ],
+          ),
         );
       },
     );

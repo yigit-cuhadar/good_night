@@ -60,8 +60,11 @@ class _GnNumberWheelState extends State<GnNumberWheel>
             onSelected: (i) => widget.onChanged(widget.min + i),
           ),
         ),
-        ExcludeSemantics(
-          child: Text(widget.unit, style: gnWheelUnitStyle(context.gn)),
+        // Drags on it go to the frame under it.
+        IgnorePointer(
+          child: ExcludeSemantics(
+            child: Text(widget.unit, style: gnWheelUnitStyle(context.gn)),
+          ),
         ),
       ],
     ),

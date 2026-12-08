@@ -183,20 +183,18 @@ const _soundsCaptions = [
 /// measuring: the camera dives into the mattress, the phone by the pillow
 /// feels each of Puff's breaths as rings and the stages draw above. The
 /// sounds: the night's sounds rise from Puff and land on its timeline.
-/// [moon] stands in the window. A tap calls [onSkip] and jumps to the next
-/// act, or ends the film in the second; [onDone] follows its end.
-/// [onMoment] marks each ring and each landing, for their haptics.
-class NightTourFilm extends StatefulWidget {
+/// [moon] stands in the window. A tap does nothing to it; [onDone] follows
+/// its end. [onMoment] marks each ring and each landing, for their
+/// haptics.
+class NightTourFilm extends StatelessWidget {
   const NightTourFilm({
     super.key,
     required this.moon,
-    required this.onSkip,
     required this.onDone,
     this.onMoment,
   });
 
   final SceneMoon moon;
-  final VoidCallback onSkip;
   final VoidCallback onDone;
   final ValueChanged<FilmMoment>? onMoment;
 
@@ -205,27 +203,11 @@ class NightTourFilm extends StatefulWidget {
   );
 
   @override
-  State<NightTourFilm> createState() => _NightTourFilmState();
-}
-
-class _NightTourFilmState extends State<NightTourFilm> {
-  /// Where the measuring stopped when a tap skipped it.
-  double? _skippedAt;
-
-  double _skipTo(double t) {
-    if (t >= measuringLength) return double.infinity;
-    _skippedAt = t;
-    return measuringLength;
-  }
-
-  @override
   Widget build(BuildContext context) => FilmPlayer(
     length: NightTourFilm.length,
-    onSkip: widget.onSkip,
-    onDone: widget.onDone,
-    skipTo: _skipTo,
+    onDone: onDone,
     moments: nightTourMoments,
-    onMoment: widget.onMoment,
+    onMoment: onMoment,
     builder: (context, seconds) => LayoutBuilder(
       builder: (context, box) => AnimatedBuilder(
         animation: seconds,
@@ -238,30 +220,15 @@ class _NightTourFilmState extends State<NightTourFilm> {
             children: [
               if (secondIn < 1)
                 _Measuring(
-                  t: math.min(t, _skippedAt ?? measuringLength),
+                  t: math.min(t, measuringLength),
                   box: box.biggest,
-                  moon: widget.moon,
+                  moon: moon,
                 ),
               if (second >= 0)
                 Opacity(
                   opacity: secondIn,
-                  child: _Sounds(
-                    t: second,
-                    box: box.biggest,
-                    moon: widget.moon,
-                    // A skipped measuring hands over its card as it was.
-                    card: _skippedAt == null ? null : stagesCardAt(_skippedAt!),
-                  ),
+                  child: _Sounds(t: second, box: box.biggest, moon: moon),
                 ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 40,
-                child: Opacity(
-                  opacity: filmSpan(t, 0, .12, Curves.linear),
-                  child: const FilmSkipHint(),
-                ),
-              ),
             ],
           );
         },
@@ -301,27 +268,15 @@ class _Measuring extends StatelessWidget {
 }
 
 class _Sounds extends StatelessWidget {
-  const _Sounds({
-    required this.t,
-    required this.box,
-    required this.moon,
-    required this.card,
-  });
+  const _Sounds({required this.t, required this.box, required this.moon});
 
   final double t;
   final Size box;
   final SceneMoon moon;
 
-  /// The card as far as it had come, when the measuring was skipped.
-  final ({double opacity, double drawn})? card;
-
   @override
   Widget build(BuildContext context) {
-    final own = stagesCardAt(measuringLength + t);
-    final card = (
-      opacity: math.min(own.opacity, this.card?.opacity ?? 1),
-      drawn: math.min(own.drawn, this.card?.drawn ?? 1),
-    );
+    final card = stagesCardAt(measuringLength + t);
     final fit = filmFit(box);
     return Stack(
       fit: StackFit.expand,

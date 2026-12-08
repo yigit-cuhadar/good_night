@@ -6,6 +6,7 @@ import '../../../../core/design/design.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/onboarding_moments.dart';
 import '../onboarding_cubit.dart';
+import 'step_layout.dart';
 
 /// Apple Health: the story of what is read, then the ask slides up with
 /// "Allow Apple Health" (Studio › Onboarding · Apple Health). The flow
@@ -53,64 +54,39 @@ class _HealthStepState extends State<HealthStep> {
     return BlocBuilder<OnboardingCubit, OnboardingState>(
       buildWhen: (before, now) =>
           before.connectingHealth != now.connectingHealth,
-      builder: (context, state) => Stack(
-        fit: StackFit.expand,
-        children: [
-          SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              GnSpace.gutter,
-              GnSpace.md,
-              GnSpace.gutter,
-              GnSpace.md,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
-              children: [
-                const Center(
-                  child: PermissionVignette(PermissionPicture.health),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
-                  child: Text(
-                    store,
-                    style: GnType.heading.copyWith(color: gn.ink),
-                  ),
-                ),
-                StoryRows(
-                  rows: _story(android: android),
-                  onTold: () {
-                    context.read<OnboardingMoments>().play(
-                      OnboardingMoment.askPanel,
-                    );
-                    setState(() => _told = true);
-                  },
-                ),
-              ],
-            ),
+      builder: (context, state) => StepLayout(
+        content: [
+          const Center(child: PermissionVignette(PermissionPicture.health)),
+          const SizedBox(height: 14),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
+            child: Text(store, style: GnType.heading.copyWith(color: gn.ink)),
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: AskPanel(
-              shown: _told,
-              children: [
-                GnButton(
-                  label: 'Allow $store',
-                  fullWidth: true,
-                  busy: state.connectingHealth,
-                  onPressed: context.read<OnboardingCubit>().connectHealth,
-                ),
-                Text(
-                  android ? 'Android asks next.' : 'iOS asks next.',
-                  textAlign: TextAlign.center,
-                  style: GnType.bodySm.copyWith(color: gn.inkMuted),
-                ),
-              ],
-            ),
+          const SizedBox(height: 14),
+          StoryRows(
+            rows: _story(android: android),
+            onTold: () {
+              context.read<OnboardingMoments>().play(OnboardingMoment.askPanel);
+              setState(() => _told = true);
+            },
           ),
         ],
+        actions: AskPanel(
+          shown: _told,
+          children: [
+            GnButton(
+              label: 'Allow $store',
+              fullWidth: true,
+              busy: state.connectingHealth,
+              onPressed: context.read<OnboardingCubit>().connectHealth,
+            ),
+            Text(
+              android ? 'Android asks next.' : 'iOS asks next.',
+              textAlign: TextAlign.center,
+              style: GnType.bodySm.copyWith(color: gn.inkMuted),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -9,6 +9,7 @@ import '../design/design.dart';
 import '../mascot/puff.dart';
 import '../mascot/puff_motion.dart' show PuffKeys;
 import '../scene/star_field.dart' show starTwinkle;
+import 'bottom_actions.dart';
 
 /// What a [PermissionVignette] shows.
 enum PermissionPicture {
@@ -830,7 +831,10 @@ class _VignettePainter extends CustomPainter {
 
 /// The ask under a consent or permission's story (GoodNight Studio ›
 /// Onboarding, O11 B): a panel at the bottom of the page that slides up
-/// when [shown], holding the step's button and its line.
+/// when [shown], holding the step's button and its line. Placed under the
+/// story in a column that reaches the screen's bottom, it takes its room
+/// from the story as it rises, so the story scrolls above it; its buttons
+/// sit where [BottomActions] pins every step's.
 class AskPanel extends StatefulWidget {
   const AskPanel({super.key, required this.shown, required this.children});
 
@@ -880,7 +884,12 @@ class _AskPanelState extends State<AskPanel>
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 30),
+        padding: EdgeInsets.fromLTRB(
+          GnSpace.gutter,
+          GnSpace.gutter,
+          GnSpace.gutter,
+          BottomActions.bottom(context),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -898,9 +907,10 @@ class _AskPanelState extends State<AskPanel>
           maintainState: true,
           child: IgnorePointer(
             ignoring: up < 1,
-            child: FractionalTranslation(
-              // From just below its own height.
-              translation: Offset(0, 1.1 * (1 - up)),
+            // Rising from the bottom edge, the rest still below it.
+            child: Align(
+              alignment: Alignment.topCenter,
+              heightFactor: up,
               child: panel,
             ),
           ),

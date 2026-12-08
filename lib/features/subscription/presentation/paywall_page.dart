@@ -139,29 +139,21 @@ class _Paywall extends StatelessWidget {
           music: onboarding,
         ),
         Expanded(
-          child: SafeArea(
-            top: false,
-            child: CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-                  sliver: SliverFillRemaining(
-                    hasScrollBody: false,
-                    // A restore after a failed load keeps the failure.
-                    child: switch ((text, state.loadFailure)) {
-                      (final text?, _) => _Plans(
-                        state: state,
-                        text: text,
-                        variant: paywallVariantOf(state.metadata),
-                      ),
-                      (null, null) => const _Links(),
-                      (null, _?) => const _LoadFailed(),
-                    },
-                  ),
-                ),
+          // A restore after a failed load keeps the failure.
+          child: switch ((text, state.loadFailure)) {
+            (final text?, _) => _Plans(
+              state: state,
+              text: text,
+              variant: paywallVariantOf(state.metadata),
+            ),
+            (null, null) => const Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                BottomActions(children: [_Links()]),
               ],
             ),
-          ),
+            (null, _?) => const _LoadFailed(),
+          },
         ),
       ],
     );
@@ -262,8 +254,9 @@ class _MusicButton extends StatelessWidget {
       );
 }
 
-/// The story of the variant, the plans, the button with the billed amount
-/// under it, and the links.
+/// The story of the variant and the plans, which scroll when the screen
+/// is too short, then the button with the billed amount under it and the
+/// links, pinned at the bottom as onboarding's buttons are.
 class _Plans extends StatelessWidget {
   const _Plans({
     required this.state,
@@ -285,62 +278,81 @@ class _Plans extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ...switch (variant) {
-          PaywallVariant.timeline => [
-            if (elsewhere != null) ...[
-              GnBanner.info(message: elsewhere),
-              const SizedBox(height: 12),
-            ],
-            TrialTimeline(
-              steps: [
-                for (final node in text.timeline)
-                  (
-                    icon: switch (node.kind) {
-                      TimelineKind.today => GnIcons.unlock,
-                      TimelineKind.reminder => GnIcons.bell,
-                      TimelineKind.charge => GnIcons.star,
-                    },
-                    title: node.title,
-                    line: node.line,
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              GnSpace.gutter,
+              GnSpace.md,
+              GnSpace.gutter,
+              0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ...switch (variant) {
+                  PaywallVariant.timeline => [
+                    if (elsewhere != null) ...[
+                      GnBanner.info(message: elsewhere),
+                      const SizedBox(height: 12),
+                    ],
+                    TrialTimeline(
+                      steps: [
+                        for (final node in text.timeline)
+                          (
+                            icon: switch (node.kind) {
+                              TimelineKind.today => GnIcons.unlock,
+                              TimelineKind.reminder => GnIcons.bell,
+                              TimelineKind.charge => GnIcons.star,
+                            },
+                            title: node.title,
+                            line: node.line,
+                          ),
+                      ],
+                      sentence: text.timelineSentence,
+                    ),
+                  ],
+                  PaywallVariant.shield => [
+                    TrialShield(
+                      title: text.shield.title,
+                      line: text.shield.line,
+                      below: _bold(text.shieldBelow, const TextStyle()),
+                    ),
+                  ],
+                },
+                const SizedBox(height: 12),
+                for (final (i, plan) in state.plans.indexed) ...[
+                  if (i > 0) const SizedBox(height: 8),
+                  GnPlanOption(
+                    name: planName(plan),
+                    chip: text.planChip(plan),
+                    price: text.planLine(plan),
+                    picked: plan == state.selected,
+                    onTap: busy ? null : () => cubit.select(plan),
                   ),
+                ],
               ],
-              sentence: text.timelineSentence,
             ),
-          ],
-          PaywallVariant.shield => [
-            TrialShield(
-              title: text.shield.title,
-              line: text.shield.line,
-              below: _bold(text.shieldBelow, const TextStyle()),
-            ),
-          ],
-        },
-        const Spacer(),
-        const SizedBox(height: 12),
-        for (final (i, plan) in state.plans.indexed) ...[
-          if (i > 0) const SizedBox(height: 8),
-          GnPlanOption(
-            name: planName(plan),
-            chip: text.planChip(plan),
-            price: text.planLine(plan),
-            picked: plan == state.selected,
-            onTap: busy ? null : () => cubit.select(plan),
           ),
-        ],
-        const SizedBox(height: 12),
-        GnButton(
-          label: text.action,
-          fullWidth: true,
-          busy: state.status == PaywallStatus.purchasing,
-          onPressed: busy ? null : cubit.purchase,
         ),
-        const SizedBox(height: 8),
-        _bold(
-          terms,
-          GnType.bodySm.copyWith(color: gn.ink, fontWeight: FontWeight.w700),
-          prominent: true,
+        BottomActions(
+          children: [
+            GnButton(
+              label: text.action,
+              fullWidth: true,
+              busy: state.status == PaywallStatus.purchasing,
+              onPressed: busy ? null : cubit.purchase,
+            ),
+            _bold(
+              terms,
+              GnType.bodySm.copyWith(
+                color: gn.ink,
+                fontWeight: FontWeight.w700,
+              ),
+              prominent: true,
+            ),
+            const _Links(),
+          ],
         ),
-        const _Links(),
       ],
     );
   }
@@ -380,15 +392,20 @@ class _LoadFailed extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const Spacer(),
-      GnStatusView.error(
-        title: "Couldn't load the plans",
-        message: 'Check your connection and try again.',
-        actionLabel: 'Try again',
-        onAction: context.read<AppPaywallCubit>().load,
+      Expanded(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: GnSpace.gutter),
+            child: GnStatusView.error(
+              title: "Couldn't load the plans",
+              message: 'Check your connection and try again.',
+              actionLabel: 'Try again',
+              onAction: context.read<AppPaywallCubit>().load,
+            ),
+          ),
+        ),
       ),
-      const Spacer(),
-      const _Links(),
+      const BottomActions(children: [_Links()]),
     ],
   );
 }

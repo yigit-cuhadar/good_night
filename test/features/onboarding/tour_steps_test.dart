@@ -44,16 +44,6 @@ void main() {
       verify(() => moments.play(OnboardingMoment.phoneRing)).called(6);
       verify(() => moments.play(OnboardingMoment.soundLands)).called(4);
     });
-
-    test('plays nothing once the film is skipped', () {
-      haptics
-        ..moment(FilmMoment.phoneRing)
-        ..skip()
-        ..moment(FilmMoment.phoneRing)
-        ..moment(FilmMoment.soundLands);
-      verify(() => moments.play(OnboardingMoment.phoneRing)).called(1);
-      verifyNoMoreInteractions(moments);
-    });
   });
 
   group("the flow's music bed", () {

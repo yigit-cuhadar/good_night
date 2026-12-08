@@ -11,6 +11,7 @@ import '../../domain/sleep_plan.dart';
 import '../onboarding_cubit.dart';
 import '../sleep_plan_cubit.dart';
 import 'reasons_step.dart';
+import 'step_layout.dart';
 
 /// Your plan (Studio › Onboarding · Plan summary, O7): the reasons picked,
 /// bed and "Wake up by" with the smart window (none when Off), the goal,
@@ -39,79 +40,65 @@ class _PlanSummaryStepState extends State<PlanSummaryStep> {
         final reasons = context.select(
           (OnboardingCubit c) => c.state.answers.reasons,
         );
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(
-            GnSpace.gutter,
-            GnSpace.md,
-            GnSpace.gutter,
-            GnSpace.md,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
+        return StepLayout(
+          content: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: GnSpace.xs),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: GnSpace.xs,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: 2,
-                          children: [
-                            Text(
-                              'CHAPTER 3 · YOUR PLAN',
-                              style: GnType.label.copyWith(
-                                color: gn.inkMuted,
-                                letterSpacing: 1,
-                              ),
-                            ),
-                            Text(
-                              'Your plan',
-                              style: GnType.heading.copyWith(color: gn.ink),
-                            ),
-                          ],
+                      Text(
+                        'CHAPTER 3 · YOUR PLAN',
+                        style: GnType.label.copyWith(
+                          color: gn.inkMuted,
+                          letterSpacing: 1,
                         ),
                       ),
-                      if (reasons.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: GnSpace.xs,
-                          ),
-                          child: Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final reason in SleepReason.values)
-                                if (reasons.contains(reason))
-                                  GnChip.status(reasonLabel(reason)),
-                            ],
-                          ),
-                        ),
-                      if (plan != null) ...[
-                        _EveryNight(plan: plan),
-                        GnListCard(
-                          children: [
-                            ..._measuredRows(plan),
-                            if (plan.reminderOn)
-                              GnListRow(
-                                icon: GnIcons.bell,
-                                title:
-                                    'Bedtime reminder at '
-                                    '${_clock(context, plan.reminderAt)}',
-                              ),
-                          ],
-                        ),
-                      ],
+                      Text(
+                        'Your plan',
+                        style: GnType.heading.copyWith(color: gn.ink),
+                      ),
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
+                if (reasons.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: GnSpace.xs),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final reason in SleepReason.values)
+                          if (reasons.contains(reason))
+                            GnChip.status(reasonLabel(reason)),
+                      ],
+                    ),
+                  ),
+                if (plan != null) ...[
+                  _EveryNight(plan: plan),
+                  GnListCard(
+                    children: [
+                      ..._measuredRows(plan),
+                      if (plan.reminderOn)
+                        GnListRow(
+                          icon: GnIcons.bell,
+                          title:
+                              'Bedtime reminder at '
+                              '${_clock(context, plan.reminderAt)}',
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ],
+          actions: BottomActions(
+            children: [
               GnButton(
                 label: 'Continue',
                 fullWidth: true,

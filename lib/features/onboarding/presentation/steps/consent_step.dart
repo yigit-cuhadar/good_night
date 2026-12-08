@@ -5,6 +5,7 @@ import '../../../../core/design/design.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/onboarding_moments.dart';
 import '../onboarding_cubit.dart';
+import 'step_layout.dart';
 
 /// Your sleep data: the story of what is processed and where it goes,
 /// then the ask slides up with its one "Agree and continue" (O5′ A, O11
@@ -65,77 +66,57 @@ class _ConsentStepState extends State<ConsentStep> {
         );
       },
       buildWhen: (before, now) => before.agreeing != now.agreeing,
-      builder: (context, state) => Stack(
-        fit: StackFit.expand,
-        children: [
-          SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              GnSpace.gutter,
-              GnSpace.md,
-              GnSpace.gutter,
-              GnSpace.md,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
-              children: [
-                Center(
-                  child: PermissionVignette(
-                    PermissionPicture.consent,
-                    agreed: _agreed,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
-                  child: Text(
-                    'Your sleep data',
-                    style: GnType.heading.copyWith(color: gn.ink),
-                  ),
-                ),
-                StoryRows(
-                  rows: _story,
-                  onTold: () {
-                    context.read<OnboardingMoments>().play(
-                      OnboardingMoment.askPanel,
-                    );
-                    setState(() => _told = true);
-                  },
-                ),
-              ],
+      builder: (context, state) => StepLayout(
+        content: [
+          Center(
+            child: PermissionVignette(
+              PermissionPicture.consent,
+              agreed: _agreed,
             ),
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: AskPanel(
-              shown: _told,
-              children: [
-                GnButton(
-                  label: 'Agree and continue',
-                  fullWidth: true,
-                  busy: state.agreeing,
-                  onPressed: _agree,
-                ),
-                // Opens the privacy policy once its address is known (SPEC
-                // › Open › Waits on the owner).
-                Center(
-                  child: GnButton(
-                    label: 'Read the privacy policy',
-                    kind: GnButtonKind.text,
-                    small: true,
-                    onPressed: () {},
-                  ),
-                ),
-                Text(
-                  'Not ready? Nothing is saved until you agree.',
-                  textAlign: TextAlign.center,
-                  style: GnType.bodySm.copyWith(color: gn.inkMuted),
-                ),
-              ],
+          const SizedBox(height: 14),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
+            child: Text(
+              'Your sleep data',
+              style: GnType.heading.copyWith(color: gn.ink),
             ),
+          ),
+          const SizedBox(height: 14),
+          StoryRows(
+            rows: _story,
+            onTold: () {
+              context.read<OnboardingMoments>().play(OnboardingMoment.askPanel);
+              setState(() => _told = true);
+            },
           ),
         ],
+        actions: AskPanel(
+          shown: _told,
+          children: [
+            GnButton(
+              label: 'Agree and continue',
+              fullWidth: true,
+              busy: state.agreeing,
+              onPressed: _agree,
+            ),
+            // Opens the privacy policy once its address is known (SPEC
+            // › Open › Waits on the owner).
+            Center(
+              child: GnButton(
+                label: 'Read the privacy policy',
+                kind: GnButtonKind.text,
+                small: true,
+                onPressed: () {},
+              ),
+            ),
+            Text(
+              'Not ready? Nothing is saved until you agree.',
+              textAlign: TextAlign.center,
+              style: GnType.bodySm.copyWith(color: gn.inkMuted),
+            ),
+          ],
+        ),
       ),
     );
   }

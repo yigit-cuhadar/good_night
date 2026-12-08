@@ -52,3 +52,34 @@ Widget oneChoice(BuildContext context) {
     ),
   );
 }
+
+@widgetbook.UseCase(name: 'Large (onboarding)', type: GnChoiceList)
+Widget largeChoices(BuildContext context) {
+  var values = <String>{'sleep'};
+  return frame(
+    StatefulBuilder(
+      builder: (context, setState) => GnChoiceList<String>.multi(
+        values: values,
+        onChanged: (v) => setState(() => values = v),
+        large: true,
+        options: const [
+          GnChoiceOption(
+            value: 'sleep',
+            label: 'Falling asleep',
+            icon: GnIcons.moon,
+          ),
+          GnChoiceOption(
+            value: 'through',
+            label: 'Sleeping through the night',
+            icon: GnIcons.bed,
+          ),
+          GnChoiceOption(
+            value: 'rested',
+            label: 'Waking up rested',
+            icon: GnIcons.sun,
+          ),
+        ],
+      ),
+    ),
+  );
+}

@@ -53,7 +53,6 @@ class WelcomeStep extends StatelessWidget {
       ],
     ),
     // The opening is silent (H9 B) and its buttons wait for its end.
-    onSkip: () {},
     onDone: () {},
   );
 }

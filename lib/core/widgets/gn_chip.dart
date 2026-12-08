@@ -11,12 +11,14 @@ import 'gn_tappable.dart';
 /// another icon (the Sounds page's timer and Save mix), outlined in white
 /// [onScene] too. A [wide] tag
 /// fills its width with the label centred, as the alarm's window chips do
-/// in a row of equal chips.
+/// in a row of equal chips. A [large] tag, onboarding's answers, is 44
+/// high with body-sized text.
 class GnChip extends StatelessWidget {
   const GnChip.status(this.label, {super.key, this.icon})
     : selected = false,
       onTap = null,
       wide = false,
+      large = false,
       onScene = false,
       _kind = _Kind.status;
 
@@ -24,6 +26,7 @@ class GnChip extends StatelessWidget {
     : selected = true,
       onTap = null,
       wide = false,
+      large = false,
       icon = null,
       onScene = false,
       _kind = _Kind.picked;
@@ -34,6 +37,7 @@ class GnChip extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.wide = false,
+    this.large = false,
     this.onScene = false,
   }) : icon = null,
        _kind = _Kind.tag;
@@ -42,6 +46,7 @@ class GnChip extends StatelessWidget {
     : selected = false,
       icon = GnIcons.add,
       wide = false,
+      large = false,
       onScene = false,
       _kind = _Kind.add;
 
@@ -53,6 +58,7 @@ class GnChip extends StatelessWidget {
     this.onScene = false,
   }) : selected = false,
        wide = false,
+       large = false,
        _kind = _Kind.add;
 
   final String label;
@@ -60,6 +66,7 @@ class GnChip extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
   final bool wide;
+  final bool large;
   final bool onScene;
   final _Kind _kind;
 
@@ -80,12 +87,18 @@ class GnChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Padding(
-        padding: wide
-            ? const EdgeInsets.symmetric(vertical: 7)
-            : EdgeInsets.symmetric(
-                vertical: line == null ? 4 : 3,
-                horizontal: line == null ? 10 : 9,
-              ),
+        padding: switch ((large, wide)) {
+          (true, true) => const EdgeInsets.symmetric(vertical: 11),
+          (true, false) => const EdgeInsets.symmetric(
+            vertical: 11,
+            horizontal: 16,
+          ),
+          (false, true) => const EdgeInsets.symmetric(vertical: 7),
+          _ => EdgeInsets.symmetric(
+            vertical: line == null ? 4 : 3,
+            horizontal: line == null ? 10 : 9,
+          ),
+        },
         child: Row(
           mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -102,8 +115,16 @@ class GnChip extends StatelessWidget {
               label,
               style: GnType.label.copyWith(
                 color: foreground,
-                fontSize: wide ? 13 : null,
-                height: wide ? 18 / 13 : null,
+                fontSize: large
+                    ? 16
+                    : wide
+                    ? 13
+                    : null,
+                height: large
+                    ? 20 / 16
+                    : wide
+                    ? 18 / 13
+                    : null,
               ),
             ),
           ],

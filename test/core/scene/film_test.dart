@@ -40,22 +40,17 @@ void main() {
   });
 
   group('FilmPlayer', () {
-    Widget player({
-      required List<String> log,
-      double Function(double)? skipTo,
-    }) => gnHarness(
+    Widget player({required List<String> log}) => gnHarness(
       SizedBox(
         height: 400,
         child: FilmPlayer(
           length: const Duration(seconds: 4),
-          skipTo: skipTo,
           moments: const [
             (1.0, FilmMoment.phoneRing),
             (2.5, FilmMoment.phoneRing),
             (3.5, FilmMoment.soundLands),
           ],
           onMoment: (moment) => log.add(moment.name),
-          onSkip: () => log.add('skip'),
           onDone: () => log.add('done'),
           builder: (context, seconds) => TextButton(
             onPressed: () => log.add('pressed'),
@@ -76,34 +71,19 @@ void main() {
       expect(log, ['phoneRing', 'phoneRing', 'soundLands', 'done']);
     });
 
-    testWidgets('a tap skips to its end silently; what it shows works then', (
+    testWidgets('a tap does nothing until it ends; what it shows works then', (
       tester,
     ) async {
       final log = <String>[];
       await tester.pumpWidget(player(log: log));
       await play(tester, const Duration(milliseconds: 1100));
-      await tester.tap(find.byType(FilmPlayer));
+      await tester.tap(find.byType(FilmPlayer), warnIfMissed: false);
       await tester.pump();
-      expect(log, ['phoneRing', 'skip', 'done']);
-      await tester.pump(const Duration(seconds: 4));
-      expect(log, ['phoneRing', 'skip', 'done']);
+      expect(log, ['phoneRing']);
+      await play(tester, const Duration(seconds: 3));
+      expect(log, ['phoneRing', 'phoneRing', 'soundLands', 'done']);
       await tester.tap(find.text('Go'));
       expect(log.last, 'pressed');
-    });
-
-    testWidgets('a tap jumps to where skipTo says and plays on from there', (
-      tester,
-    ) async {
-      final log = <String>[];
-      await tester.pumpWidget(player(log: log, skipTo: (_) => 3));
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.tap(find.byType(FilmPlayer));
-      await tester.pump();
-      expect(log, ['skip']);
-      await play(tester, const Duration(milliseconds: 600));
-      expect(log, ['skip', 'soundLands']);
-      await play(tester, const Duration(milliseconds: 500));
-      expect(log, ['skip', 'soundLands', 'done']);
     });
 
     testWidgets('moments passed while the app was away stay silent', (

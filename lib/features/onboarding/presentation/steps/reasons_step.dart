@@ -59,6 +59,7 @@ class _ReasonsStepState extends State<ReasonsStep> {
           options: _options,
           values: _picked,
           onChanged: (picked) => setState(() => _picked = picked),
+          large: true,
         ),
       ],
     );

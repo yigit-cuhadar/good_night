@@ -11,6 +11,7 @@ import '../../domain/sleep_plan.dart';
 import '../onboarding_cubit.dart';
 import '../plan_rows.dart';
 import '../sleep_plan_cubit.dart';
+import 'step_layout.dart';
 
 /// Building your plan (Studio › Onboarding · Building your plan): the plan
 /// as saved gathers out of the stars and its three rows are ticked in
@@ -23,27 +24,21 @@ class BuildingPlanStep extends StatelessWidget {
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => sl<SleepPlanCubit>()..load(),
     child: BlocBuilder<SleepPlanCubit, SleepPlan?>(
-      builder: (context, plan) => Padding(
-        padding: const EdgeInsets.fromLTRB(
-          GnSpace.gutter,
-          GnSpace.md,
-          GnSpace.gutter,
-          GnSpace.md,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+      builder: (context, plan) => StepLayout(
+        content: [
+          const SizedBox(height: 20),
+          const Center(child: Puff(state: PuffState.happy, size: 110)),
+          const SizedBox(height: 12),
+          Text(
+            'Putting your plan together',
+            textAlign: TextAlign.center,
+            style: GnType.heading.copyWith(color: context.gn.ink),
+          ),
+          const SizedBox(height: 12),
+          if (plan != null) _PlanRows(plan: plan),
+        ],
+        actions: BottomActions(
           children: [
-            const SizedBox(height: 20),
-            const Center(child: Puff(state: PuffState.happy, size: 110)),
-            const SizedBox(height: 12),
-            Text(
-              'Putting your plan together',
-              textAlign: TextAlign.center,
-              style: GnType.heading.copyWith(color: context.gn.ink),
-            ),
-            const SizedBox(height: 12),
-            if (plan != null) _PlanRows(plan: plan),
-            const Spacer(),
             GnButton(
               label: 'See my plan',
               fullWidth: true,
