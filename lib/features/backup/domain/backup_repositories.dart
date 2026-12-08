@@ -1,6 +1,11 @@
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_health/domain.dart' show SleepVitals;
 
+import '../../night/domain/night.dart';
 import '../../night/domain/night_repository.dart';
+
+/// A night as exported, with the vitals the device read for it.
+typedef ExportedNight = ({Night night, SleepVitals? vitals});
 
 /// A user's nights in the cloud backup, tombstones included.
 abstract interface class CloudNightRepository {
@@ -50,4 +55,11 @@ abstract interface class CloudCopyRepository {
   Future<Result<Map<String, String>>> settings();
 
   Future<Result<void>> agreeSetting(String group, String value);
+}
+
+/// The user's own copy of their nights (Studio › AD1 C).
+abstract interface class NightExportRepository {
+  /// Opens the share sheet with one file of [nights], oldest first: each
+  /// night's summary as a table and in full, without clips.
+  Future<Result<void>> share(List<ExportedNight> nights);
 }

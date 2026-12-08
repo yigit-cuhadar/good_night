@@ -84,10 +84,13 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   9. Feature 15, the paywall and entitlement on the fake store (P1-P4 A
      included), is merged and checked on the simulator (2026-12-07);
      left: what the simulator did not show (Open › An agent can do now).
-  10. Feature 16's backup is built on `feat/account-backup`; left: its
-     simulator check and PR (Open › An agent can do now). Its undrawn
-     pieces wait on the owner (Open › Waits on the owner).
-- **Branches**: `feat/account-backup` (feature 16's backup), pushed,
+  10. Feature 16's backup, export, Delete all nights and the phone's
+     clearing on account deletion (AD1-AD4) are built on
+     `feat/account-backup`, and its account screens are drawn in the
+     studio; left: the owner's look at those drawings, building them,
+     the simulator check and the PR (Open › An agent can do now, Waits
+     on the owner).
+- **Branches**: `feat/account-backup` (feature 16), pushed,
   its PR opened after the simulator check; no design PR is open in the
   app. The forge packages are pinned at v0.99.0 (`8ae6593`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
@@ -560,18 +563,24 @@ writing to the health store, older OS versions.
   `files/good_night.sqlite*` and `files/nights` left out and the rest
   kept.
 - Feature 16's backup (Feature notes › Account and backup) is built on
-  `feat/account-backup`: nights and the user's settings both ways, a
+  `feat/account-backup`: nights and the user's settings both ways, held
+  until the consent, onboarding's answers from the account's profile, a
   restored night with its kept clips, the hold while an account is
-  deleted, `DeleteAllNights`, and the rules for `nights/{day}` and
-  `settings/{group}`, deployed to `goodnight-dev`. Left: its simulator
-  check, then the PR. As a guest: a manual night, a check-in, a deleted
+  deleted and the phone cleared after it, Export my nights, Delete all
+  nights, and the rules for `nights/{day}` and `settings/{group}`,
+  deployed to `goodnight-dev`. Its account screens (AD3 A) are drawn in
+  the studio (Account, Account · email, Help and feedback, Delete
+  account) and are built once the owner has seen them. Left: its
+  simulator check, then the PR. As a guest: a manual night, a check-in, a deleted
   night and a changed alarm setting reach `users/{uid}` in the dev
   Firestore, and a relaunch sends nothing more. With an account (the
   owner's yes and a throwaway address): delete the app, install again,
   sign in from Settings; the nights come back (a tracked one with counts
   and its kept clips, no lane), the alarm setting with them; a night
   edited on the device goes back up. Then delete the account and see
-  `users/{uid}` and its clips gone.
+  `users/{uid}` and its clips gone, the app back at Welcome with no
+  night. Export my nights opens the share sheet with the zip; Delete all
+  nights asks once and empties the Journal.
 - Settings' Sleep section (D10 A, feature 14's slice 13) is checked on
   the simulator (2026-12-07): the defaults, the wheels' ends, and the Bed
   row and Tonight following a new goal or wake at once. Left for the
@@ -607,11 +616,10 @@ writing to the health store, older OS versions.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
 - The design picks of each later batch.
-- Feature 16's pieces the studio does not draw: export (its format and
-  contents, and its row), Delete everything (its row and confirmation),
-  the signed-in Account card, and the app's own link-account sheet,
-  email sign-in, feedback and delete-account pages, which still use
-  `forge_ui` (Feature notes › Design system).
+- A look at feature 16's account screens drawn in the studio (AD3 A:
+  Account, Account · email, Help and feedback, Delete account); until
+  they are built the forge's pages serve, in `forge_ui` (Feature notes ›
+  Design system).
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
@@ -1949,9 +1957,13 @@ manifest.
 - Guest cleanup and account deletion delete the user's cloud nights and
   clips (Cloud Storage included); the device keeps its own after guest
   cleanup.
-- Export shares the nights as a file; delete-everything clears the device
-  and the cloud nights and clips and keeps the account. Their rows and
-  flows are not drawn yet (Open › Waits on the owner).
+- Export my nights (Studio › AD1 C) shares `goodnight-export.zip`:
+  `nights.csv`, one row per live night, bedtime and wake on the night's
+  own clock, unscored nights without a score; and `nights.json`, each
+  night as the backup keeps it, times in UTC with their offsets, plus its
+  vitals. No clips. A failure shows a snackbar.
+- Delete all nights (Studio › AD2 A) asks once; a failure shows a
+  snackbar.
 - Security rules are tested in the emulator in CI (`rules_test`), as in
   the forge's other apps.
 

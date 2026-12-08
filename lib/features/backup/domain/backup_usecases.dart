@@ -287,6 +287,28 @@ class DeleteAllNights implements UseCase<void, NoParams> {
   }
 }
 
+/// Shares every night on the device with its vitals, oldest first
+/// ([NightExportRepository]).
+class ExportNights implements UseCase<void, NoParams> {
+  const ExportNights(this._nights, this._export);
+  final NightRepository _nights;
+  final NightExportRepository _export;
+
+  @override
+  Future<Result<void>> call([NoParams params = const NoParams()]) async {
+    final entries = await _nights.entries();
+    if (entries case Err(:final failure)) return Err(failure);
+    final nights = <ExportedNight>[];
+    for (final entry in entries.valueOrNull!) {
+      if (entry is! LiveNight) continue;
+      final vitals = await _nights.vitals(entry.day);
+      if (vitals case Err(:final failure)) return Err(failure);
+      nights.add((night: entry.night, vitals: vitals.valueOrNull));
+    }
+    return _export.share(nights);
+  }
+}
+
 /// Fires whenever a night or a synced setting is written on the device.
 class WatchBackupChanges {
   const WatchBackupChanges(this._nights, this._settings);

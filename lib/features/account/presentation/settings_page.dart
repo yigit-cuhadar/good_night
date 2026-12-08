@@ -12,6 +12,8 @@ import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../alarm/presentation/alarm_settings_section.dart';
+import '../../backup/presentation/night_data_cubit.dart';
+import '../../backup/presentation/night_data_rows.dart';
 import '../../haptics/presentation/haptics_settings_section.dart';
 import '../../health/presentation/health_settings_section.dart';
 import '../../night/presentation/sleep_settings_section.dart';
@@ -26,7 +28,8 @@ import 'delete_account.dart';
 /// reminder, Health, Save clips with a refused microphone's banner, the
 /// sun's times, the account (linking a guest, or signing out), the
 /// subscription, Help and feedback, the analytics consent switch and the
-/// privacy policy, then deleting the account, which a renewing subscriber
+/// privacy policy, exporting the nights, then deleting every night or the
+/// account, which a renewing subscriber
 /// is first told does not cancel the subscription. Needs `ConsentCubit`, `AuthCubit` and `SunCubit`
 /// above it.
 class SettingsPage extends StatelessWidget {
@@ -37,8 +40,9 @@ class SettingsPage extends StatelessWidget {
     providers: [
       BlocProvider.value(value: sl<EntitlementCubit>()),
       BlocProvider(create: (_) => sl<SubscriptionSettingsCubit>()..load()),
+      BlocProvider(create: (_) => sl<NightDataCubit>()),
     ],
-    child: const _Settings(),
+    child: const NightDataListener(child: _Settings()),
   );
 }
 
@@ -121,6 +125,7 @@ class _Settings extends StatelessWidget {
                   const SizedBox(height: GnSpace.md),
                   GnListCard(
                     children: [
+                      const DeleteAllNightsRow(),
                       DeleteAccountRow(
                         onTap: () async {
                           if (await confirmDeleteWithSubscription(context) &&
@@ -220,6 +225,7 @@ class _PrivacyCard extends StatelessWidget {
           ),
           // Placeholder until the app has its privacy policy.
           GnListRow(icon: GnIcons.info, title: _strings.policy, onTap: () {}),
+          const ExportNightsRow(),
         ],
       );
     },
