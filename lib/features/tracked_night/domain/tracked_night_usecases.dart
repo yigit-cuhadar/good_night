@@ -133,24 +133,32 @@ class MuteNightSounds implements UseCase<void, bool> {
       _capture.setSoundsMuted(#alarm, params);
 }
 
+/// Whether the tracked [night] is held out by its day's [deletion]: a
+/// measured night deleted after [night] ended, which [night] was, or was
+/// not kept beside. A tracked night that ended before a deleted phone or
+/// merged night began came first, so its save failed, and it is not held
+/// out.
+bool _deletedBeside(Night night, NightDeletion? deletion) => switch (deletion) {
+  (:final source, :final at, :final start, end: _) =>
+    source != NightSource.manual &&
+        !night.end.isAfter(at) &&
+        (source == NightSource.health || night.end.isAfter(start)),
+  null => false,
+};
+
 /// What keeping the tracked [night] writes over the night [existing] its
 /// day holds: it replaces a manual night, keeping its tags, and merges
 /// into a wearable's night of the same sleep (merged: the wearable's
 /// stages, the phone's sounds, alarm and check-in, the tags of both). Null, nothing written, when the day holds
 /// a tracked or merged night, or a wearable's night of other sleep, or
-/// when its [deletion] is of a measured night deleted after [night] ended.
+/// when its [deletion] holds it out ([_deletedBeside]).
 Night? keepOver(
   Night night,
   Night? existing,
   NightDeletion? deletion,
   DateTime now,
 ) => switch (existing) {
-  null => switch (deletion) {
-    (:final source, :final at, start: _, end: _)
-        when source != NightSource.manual && !night.end.isAfter(at) =>
-      null,
-    _ => night,
-  },
+  null => _deletedBeside(night, deletion) ? null : night,
   Night(source: NightSource.manual) => night.withTags({
     ...existing.tags,
     ...night.tags,
@@ -160,9 +168,33 @@ Night? keepOver(
   _ => null,
 };
 
+/// As [keepOver] for a night recovered at launch, which never replaces a
+/// manual night written after it ended: the user's own entry since, over
+/// a tombstone that no longer tells whether the log's night was deleted,
+/// or after its save failed.
+Night? recoverOver(
+  Night night,
+  Night? existing,
+  NightDeletion? deletion,
+  DateTime now,
+) => switch (existing) {
+  Night(source: NightSource.manual, :final updatedAt)
+      when updatedAt.isAfter(night.end) =>
+    null,
+  _ => keepOver(night, existing, deletion, now),
+};
+
+/// [keepOver] or [recoverOver].
+typedef _KeepRule = Night? Function(
+  Night night,
+  Night? existing,
+  NightDeletion? deletion,
+  DateTime now,
+);
+
 /// Saves the tracked night of the log at [path], with its day's sun, the
 /// tags picked for it and when the app's sounds played, and its sounds by
-/// [keepOver]. Sounds that cannot be kept do not hold the night back.
+/// [over]. Sounds that cannot be kept do not hold the night back.
 /// The sounds go first: recovery keeps a log again only while its night is not
 /// saved. They are written and the night saved under [lock], so the settling of
 /// deleted nights' sounds cannot take them in between. Its segments are
@@ -182,6 +214,7 @@ Future<Result<EndedNight>> _keep(
   String path,
   AnalysedNight analysed,
   DateTime now,
+  _KeepRule over,
 ) async {
   final log = analysed.log;
   final night = analysed.night
@@ -197,7 +230,7 @@ Future<Result<EndedNight>> _keep(
 
   switch (await nights.get(night.day)) {
     case Ok(value: final existing)
-        when keepOver(night, existing, null, now) == null:
+        when over(night, existing, null, now) == null:
       return notKept();
     case Err(:final failure) when failure is! NotFoundFailure:
       return Err(failure);
@@ -212,7 +245,7 @@ Future<Result<EndedNight>> _keep(
     // Decided again with the write, so an import in between is not lost.
     return nights.upsert(
       night.day,
-      (existing, deletion) => keepOver(night, existing, deletion, now),
+      (existing, deletion) => over(night, existing, deletion, now),
     );
   });
   return switch (kept) {
@@ -318,6 +351,7 @@ class EndNight implements UseCase<EndedNight, NoParams> {
         path,
         (log: log, night: night.withAlarm(alarm)),
         _now(),
+        keepOver,
       ),
       Err(:final failure) => Err(failure),
     };
@@ -352,7 +386,9 @@ class DiscardNight implements UseCase<void, NoParams> {
 /// Nor is a log that ended before its day's tracked or Health night was
 /// deleted: it is that night's, or one not kept beside it whose log
 /// could not be deleted, and it is deleted now; a night that ended after
-/// the deletion is kept as usual. Once the nights are kept, the sounds deleted nights left go
+/// the deletion, or before a deleted tracked night began, is kept as
+/// usual. A manual night written after a log ended stays and the log is
+/// deleted ([recoverOver]). Once the nights are kept, the sounds deleted nights left go
 /// ([SettleDeletedNightSounds]); before, a night being kept would lose
 /// its own.
 class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
@@ -452,8 +488,7 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
     }
     final deletion = await _nights.deletion(night.day);
     if (deletion case Err(:final failure)) return Err(failure);
-    if (deletion.valueOrNull case (:final source, :final at, start: _, end: _)
-        when source != NightSource.manual && !night.end.isAfter(at)) {
+    if (_deletedBeside(night, deletion.valueOrNull)) {
       return (await _capture.deleteLog(path)).map((_) => null);
     }
     return _keep(
@@ -468,6 +503,7 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
       path,
       analysed.valueOrNull!,
       _now(),
+      recoverOver,
     );
   }
 }

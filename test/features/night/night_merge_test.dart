@@ -335,5 +335,35 @@ void main() {
         tracked,
       );
     });
+
+    test('keeps a tracked night that ended before a deleted tracked night '
+        'began: its save failed', () {
+      final failed = night(NightSource.phone, -0.5, 5);
+      for (final source in [NightSource.phone, NightSource.merged]) {
+        expect(keepOver(failed, null, deleted(source, 6, 8), now), failed);
+      }
+      expect(
+        keepOver(failed, null, deleted(NightSource.health, 6, 8), now),
+        isNull,
+      );
+    });
+  });
+
+  group('recoverOver', () {
+    final tracked = night(NightSource.phone, -0.5, 7.5);
+
+    test('keeps a manual night written after the tracked night ended', () {
+      final later = manualNight(
+        day,
+        updatedAt: day.add(const Duration(hours: 9)),
+      );
+      expect(recoverOver(tracked, later, null, now), isNull);
+    });
+
+    test('otherwise keeps as keepOver does', () {
+      expect(recoverOver(tracked, manualNight(day), null, now), tracked);
+      expect(recoverOver(tracked, null, null, now), tracked);
+      expect(recoverOver(tracked, tracked, null, now), isNull);
+    });
   });
 }
