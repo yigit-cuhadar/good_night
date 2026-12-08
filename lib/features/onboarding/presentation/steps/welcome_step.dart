@@ -7,9 +7,9 @@ import '../../../../core/widgets/widgets.dart';
 import '../onboarding_cubit.dart';
 import '../onboarding_sign_in.dart';
 
-/// The first step, the opening (O13 A) over the whole screen: the
-/// fireflies become GoodNight, Puff floats in, then Get started, or sign
-/// in to an account the user already has.
+/// The first step, the opening (O19 B) over the whole screen: a sound
+/// wave calms into the garden's hill, Puff and GoodNight appear, then Get
+/// started, or sign in to an account the user already has.
 class WelcomeStep extends StatelessWidget {
   const WelcomeStep({super.key});
 
@@ -52,7 +52,7 @@ class WelcomeStep extends StatelessWidget {
         ),
       ],
     ),
-    // The opening is silent (H9 B) and its buttons wait for its end.
+    // The opening has no haptics (H9 B) and its buttons wait for its end.
     onDone: () {},
   );
 }

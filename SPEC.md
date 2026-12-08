@@ -2177,6 +2177,17 @@ manifest.
   once it ends. The night tour fills the screen under the bar, and its
   end moves straight on to the listening demo (the studio plays the
   three back to back).
+- Welcome's opening (O19 B, studio › OpeningWave) is 4.9 s: in the
+  dark a line becomes a sound wave, calms, warms and settles on the
+  back hill's ridge as the dusk opens; five sparks leave its crests and
+  stay as stars; then Puff, the wordmark, the subtitle and the buttons,
+  ending on Welcome's usual frame. The ridge is read from the
+  panorama's own hill (`panoramaRidge`) through the window the opening
+  shows, so the line lands on the hill on any screen; the 390 × 844
+  layout scales per axis. It has no haptics (H9 B); the music bed
+  plays under it. The top bar's fade comes in as the dark lifts, never
+  over the dark it starts on. It plays in full whatever the system's
+  reduce-motion setting, as the other films do.
 - The dusk panorama has one height per group, so it holds still within
   it and glides only between groups: 230 with Puff at 96 for the five
   questions, 150 with Puff at 72 for consent, Health and Your sleep so
