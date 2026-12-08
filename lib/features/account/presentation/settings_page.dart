@@ -188,6 +188,7 @@ class _AccountCard extends StatelessWidget {
             builder: (context, backup) => GnListRow(
               icon: method?.$3 ?? GnIcons.mail,
               title: user.email ?? 'Signed in',
+              singleLine: true,
               subtitle: backup.text,
               value: method?.$2,
             ),

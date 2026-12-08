@@ -11,7 +11,8 @@ import 'gn_tappable.dart';
 ///
 /// [destructive] is red without a chevron; [muted] greys the title (a loud
 /// noise of unknown kind); [valueError] turns the value red;
-/// [enabled] false fades the row to 45% and ignores taps.
+/// [enabled] false fades the row to 45% and ignores taps; [singleLine]
+/// keeps the title on one line, ending it with an ellipsis (an address).
 class GnListRow extends StatelessWidget {
   const GnListRow({
     super.key,
@@ -28,6 +29,7 @@ class GnListRow extends StatelessWidget {
     this.destructive = false,
     this.muted = false,
     this.enabled = true,
+    this.singleLine = false,
   }) : assert(icon == null || leading == null, 'An icon or a leading widget.');
 
   final String title;
@@ -43,6 +45,7 @@ class GnListRow extends StatelessWidget {
   final bool destructive;
   final bool muted;
   final bool enabled;
+  final bool singleLine;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +58,8 @@ class GnListRow extends StatelessWidget {
     );
     final titleText = Text(
       title,
+      maxLines: singleLine ? 1 : null,
+      overflow: singleLine ? TextOverflow.ellipsis : null,
       style: GnType.body.copyWith(color: tint ?? (muted ? c.inkMuted : c.ink)),
     );
     final row = ConstrainedBox(
