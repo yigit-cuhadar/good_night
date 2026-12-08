@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/design/design.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/onboarding.dart';
-import '../../domain/onboarding_moments.dart';
 import '../onboarding_cubit.dart';
 import 'question_step.dart';
 
@@ -71,12 +70,7 @@ class _WatchStepState extends State<WatchStep> {
         GnChoiceList<WatchAnswer>.single(
           options: android ? _android : _apple,
           value: picked,
-          onChanged: (watch) {
-            context.read<OnboardingMoments>().play(
-              OnboardingMoment.selectionTick,
-            );
-            setState(() => _picked = watch);
-          },
+          onChanged: (watch) => setState(() => _picked = watch),
         ),
         const SizedBox(height: 12),
         Padding(

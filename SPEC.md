@@ -2046,10 +2046,11 @@ manifest.
   once the watch is known (the Watch step, or Your sleep so far when
   Health found a watch), without holding the flow, as offline the write
   waits for the network; the consent write does hold it.
-- Chips and choices tick through `OnboardingMoments` (First mix's theme
-  chips when the picked theme changes); the wheels tick through
-  `GnWheelColumn`'s own `SelectionTick` on the app's haptics, so the
-  Haptics switch covers both.
+- Chips tick through `OnboardingMoments` (First mix's theme chips when
+  the picked theme changes); the wheels tick through `GnWheelColumn`'s
+  own `SelectionTick` on the app's haptics, so the Haptics switch covers
+  both. Choice rows (What brings you here, Sex, Watch) are silent, as
+  the studio draws them.
 - Answers set the targets and the default source, and are kept in
   `settings` and the user's `profile`. The sleep goal is the time between
   the usual bed and wake times, so it is not asked. Settings opens with

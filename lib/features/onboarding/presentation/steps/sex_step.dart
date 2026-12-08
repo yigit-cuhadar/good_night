@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/onboarding.dart';
-import '../../domain/onboarding_moments.dart';
 import '../onboarding_cubit.dart';
 import 'question_step.dart';
 
@@ -42,12 +41,7 @@ class _SexStepState extends State<SexStep> {
         GnChoiceList<SexAnswer>.single(
           options: _options,
           value: picked,
-          onChanged: (sex) {
-            context.read<OnboardingMoments>().play(
-              OnboardingMoment.selectionTick,
-            );
-            setState(() => _picked = sex);
-          },
+          onChanged: (sex) => setState(() => _picked = sex),
         ),
       ],
     );
