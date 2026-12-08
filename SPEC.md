@@ -683,9 +683,13 @@ writing to the health store, older OS versions.
   B) and the `soundscape` setting (MX B) is deployed to dev
   (2026-12-08); it goes to prod with the release; `rules_test/` runs in
   CI only.
-- With feature 22: whether geolocator's merged Android manifest (its
-  location foreground service) needs a declaration in Play Console. The
-  app declares only `ACCESS_COARSE_LOCATION`.
+- Feature 22's Android manifest: `geolocator_android` 5.2.x merges only a
+  `GeolocatorLocationService` with `foregroundServiceType="location"` and
+  no foreground service permission, and `forge_sun` only calls
+  `getCurrentPosition`, so Play needs no location foreground service
+  declaration. Check the release build's merged manifest before upload (a
+  later geolocator adding `FOREGROUND_SERVICE_LOCATION` would change
+  that).
 
 - Feature 20 (Feature notes › Sound events), pinned at forge v0.100.0
   (`forge_remote_config` and `forge_remote_model` are new, so the first
@@ -706,6 +710,10 @@ writing to the health store, older OS versions.
   the `group.<bundle>.firebase` preferences to fetch at once. Left: the
   same on the iPhone, and Remote Config's API on prod. Uploading a
   release: feature 21's ship script.
+
+- Still to verify, stated as fact but not checked: Android vitals' wake-lock
+  rule (Feature notes › Night capture) and Health Connect's 30-day history
+  with `READ_HEALTH_DATA_HISTORY` (Feature notes › Health import).
 
 ### Waits on the owner
 
@@ -745,7 +753,9 @@ writing to the health store, older OS versions.
   12 testers for 14 days before production, the Health apps declaration
   (each type the manifest reads: steps, exercise, distance, calories,
   heart rate, sleep, HRV, respiratory rate, oxygen saturation), the
-  microphone foreground service declaration and the `USE_EXACT_ALARM`
+  foreground service declaration listing `mediaPlayback` (`forge_soundscape`,
+  once the app is on a forge ref after #195) and `microphone` (feature 18),
+  not location, and the `USE_EXACT_ALARM`
   declaration (an alarm clock app: smart wake and the bedtime reminder).
 
 Reference: read only what the work at hand needs.
@@ -1003,10 +1013,11 @@ scores. Its output is the night log, the interface to `forge_sleep`.
   launch an unfinished log is recovered and flagged interrupted.
 - Swift and Kotlin compute epochs from the same recorded sample fixture
   with the same expected output, so the two cannot drift.
-- Research: on Android the six-hour foreground service limit covers data
-  sync and media processing, not the microphone type; the service cannot
-  start from boot. Makers' battery savers may still kill it: that is what
-  the test phone is for.
+- On Android the six-hour foreground service limit covers data sync and
+  media processing, not the microphone type; since Android 15 neither the
+  microphone service nor a `mediaPlayback` one can start from boot.
+  Makers' battery savers may still kill the service: untried, that is
+  what the test phone is for.
 - Feature 4 records the battery used by an eight-hour night, plugged and
   unplugged; Night setup asks for the charger either way.
 
@@ -1190,11 +1201,16 @@ become test fixtures.
 - The tone starts near silence and rises over about a minute to full
   volume, a dawn rather than a bell, again after each snooze (the
   owner's call), and smart wake rings with it inside
-  the window at the lightest moment. Research: the media volume sets the
-  ceiling and an app cannot raise it; headphones take the sound; Focus
-  lets the notification through only as time-sensitive; the capture's
-  measurement mode may quiet the speaker (if so, `mode: .default` in
-  `forge_night_capture`). All untried.
+  the window at the lightest moment. The media volume sets the ceiling and an
+  app cannot raise it. Wired headphones take the alarm; while capture
+  runs (`playAndRecord`, `.mixWithOthers`, `.defaultToSpeaker`, no
+  `.allowBluetoothA2DP`) Bluetooth headphones do not and the speaker plays
+  it; without capture (`.playback`) Bluetooth takes it (to try on the
+  owner's iPhone). Focus: the time-sensitive notification breaks through
+  unless the user turns that off for the app; critical alerts need an
+  entitlement the app does not have. Measurement mode lowers the playback
+  level (Apple); only the size of the drop is untried (if it is too
+  large, `mode: .default` in `forge_night_capture`).
 - While the alarm is alerting, capture cuts no sounds (Sleep mode mutes
   `forge_night_capture`'s segmenting, unmuting on snooze; movement and
   level go on), so its tone is not kept and classified as a night sound.
@@ -1616,8 +1632,11 @@ Training runs (the forge's `forge_sound_training`; the app holds
 ### Health import
 
 - `forge_health` gains sleep sessions with stages and the night's vitals,
-  with its fake. Research: its `health` plugin (14.x) has the sleep types
-  on both platforms; unverified here.
+  with its fake. The `health` plugin (14.0.0) types per platform:
+  `SLEEP_IN_BED` iOS only; `SLEEP_SESSION`, `AWAKE_IN_BED` and
+  `OUT_OF_BED` Android only; asleep, awake, deep, light, REM and unknown
+  on both. HRV is SDNN on iOS and RMSSD on Android, so the two are not
+  comparable. Untried on a device.
 - The night is the longest run of sleep between 18:00 the day before and
   18:00 that day, joining pieces less than an hour apart. When several
   sources wrote the same night, the one with the most staged minutes is
@@ -1811,18 +1830,20 @@ manifest.
   visible: the night's microphone service, or a media playback service
   when sounds play without capture; Android 17 silences background
   audio otherwise.
-- Research: `flutter_soloud` 5.x has gapless loops, many voices and mixing
-  busses; how it behaves beside a recording audio session on iOS is
-  untried and is the first thing feature 13 checks.
+- `flutter_soloud` 5.5.x has gapless loops, many voices and busses. It
+  never sets the iOS audio session, so it plays inside the capture's
+  session.
 - Loops are OGG or FLAC: MP3 and AAC pad their ends and break a gapless
   loop.
 - The content is a batch with its own procedure, the app's
   `workflow/sounds.md`, written with feature 13: prompts per layer,
   generation with the loop option, loudness matched across layers,
-  trimming, the manifest. Research: ElevenLabs generates at most 30
-  seconds a call at 40 credits a second, and commercial use needs a paid
-  plan; whether the rights outlast the plan is read in its terms before
-  anything is generated.
+  trimming, the manifest. An ElevenLabs call makes 0.5 to 30 seconds, with
+  a `loop` option, at 40 credits a second on app plans (the API is
+  priced at $0.12 a minute). Commercial use needs the Starter plan or
+  above; sounds made during a paid subscription keep their commercial
+  licence after it ends, sounds made outside one or with Beta features
+  cannot be used commercially.
 - `assets/sounds/manifest.json` lists the layers (loop takes or scatter
   shots with their gaps) and the themes: each theme's ring layers with
   their volumes and the six layers it offers besides. The Sounds tab
@@ -2075,10 +2096,10 @@ manifest.
   play through `forge_haptics`, a thin forge package over haptic_kit
   that plays the moments an app names (the owner's call); it is checked
   on both platforms first: the system haptics setting, timing, and the
-  fallback on a budget Android phone. Research: recording silences
-  haptics unless the audio session allows them, and a vibration may be
-  heard by the listening demo's microphone as noise; checked on the
-  phone, and the level readout holds for about 300 ms after each tick
+  fallback on a budget Android phone. Recording silences haptics unless
+  the audio session allows them (`allowHapticsAndSystemSoundsDuringRecording`
+  defaults to false; the app sets it true), and Apple's HIG warns that
+  vibrations can disturb the microphone; the level readout holds for about 300 ms after each tick
   so the tick's own vibration is not read as sound.
   On an Android phone without amplitude control a continuous pattern
   plays as one tap at its start (a `forge_haptics` fallback), not a
