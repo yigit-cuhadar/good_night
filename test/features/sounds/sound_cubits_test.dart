@@ -756,6 +756,67 @@ void main() {
       );
     });
 
+    test('a short night with sounds heard after a pause was listened '
+        'for', () {
+      // 15:42:08 to 15:44:08, the sounds playing until 15:43:00.
+      final start = DateTime.utc(2026, 12, 6, 15, 42, 8);
+      final short =
+          Night(
+            day: phone.day,
+            start: start,
+            startOffset: phone.startOffset,
+            end: start.add(const Duration(minutes: 2)),
+            endOffset: phone.endOffset,
+            source: phone.source,
+            minutesAsleep: 0,
+            score: phone.score,
+            scoreVersion: phone.scoreVersion,
+            sounds: const SoundSummary(
+              snoringMinutes: 0,
+              coughs: 0,
+              talking: 6,
+            ),
+            updatedAt: phone.updatedAt,
+          ).withSoundsPlayed([
+            (from: start, to: DateTime.utc(2026, 12, 6, 15, 43)),
+          ]);
+      expect(short.soundsPlayedAllNight, isFalse);
+      final talking = [
+        for (var i = 0; i < 6; i++)
+          sound('e00$i', kind: SoundKind.speech, minute: 16 * 60 + 43),
+      ];
+      expect(
+        soundsCardKind(short, talking),
+        isNot(SoundsCardKind.playedAllNight),
+      );
+      // Even were the spans read as all night, what was heard wins.
+      final played = short.withSoundsPlayed([
+        (from: short.start, to: short.end),
+      ]);
+      expect(played.soundsPlayedAllNight, isTrue);
+      expect(playedAllNight(played, talking), isFalse);
+      expect(playedAllNight(played, []), isFalse);
+      expect(
+        playedAllNight(
+          Night(
+            day: played.day,
+            start: played.start,
+            startOffset: played.startOffset,
+            end: played.end,
+            endOffset: played.endOffset,
+            source: played.source,
+            minutesAsleep: 0,
+            score: played.score,
+            scoreVersion: played.scoreVersion,
+            sounds: quiet,
+            updatedAt: played.updatedAt,
+          ).withSoundsPlayed(played.soundsPlayed),
+          [],
+        ),
+        isTrue,
+      );
+    });
+
     test('a restored night shows counts, its kept clips without a lane', () {
       final restored = withSounds(heard).onDevice(null);
       expect(restored.restored, isTrue);

@@ -244,14 +244,17 @@ class Night extends Equatable {
   bool get scored => !interrupted && !short;
 
   /// Whether the app's sounds played through the whole night, give or
-  /// take a minute, so nothing was listened for.
+  /// take a minute or, on a night under 20 minutes, a twentieth of it.
+  /// The Sounds card also asks that nothing was heard.
   bool get soundsPlayedAllNight {
+    final length = end.difference(start);
+    final slack = length ~/ 20 < _soundsSlack ? length ~/ 20 : _soundsSlack;
     var heardFrom = start;
     for (final p in soundsPlayed) {
-      if (p.from.difference(heardFrom) > _soundsSlack) return false;
+      if (p.from.difference(heardFrom) > slack) return false;
       if (p.to.isAfter(heardFrom)) heardFrom = p.to;
     }
-    return end.difference(heardFrom) <= _soundsSlack;
+    return end.difference(heardFrom) <= slack;
   }
 
   static const _soundsSlack = Duration(minutes: 1);

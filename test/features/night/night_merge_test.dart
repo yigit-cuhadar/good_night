@@ -209,6 +209,30 @@ void main() {
       );
     });
 
+    test('on a short night the slack is a twentieth of it', () {
+      final night = phoneNight();
+      final short = Night(
+        day: night.day,
+        start: night.start,
+        startOffset: night.startOffset,
+        end: night.start.add(const Duration(minutes: 2)),
+        endOffset: night.endOffset,
+        source: night.source,
+        minutesAsleep: 0,
+        score: night.score,
+        scoreVersion: night.scoreVersion,
+        updatedAt: night.updatedAt,
+      );
+      SoundsPlayed until(int seconds) =>
+          (from: short.start, to: short.start.add(Duration(seconds: seconds)));
+      expect(short.withSoundsPlayed([until(52)]).soundsPlayedAllNight, isFalse);
+      expect(
+        short.withSoundsPlayed([until(100)]).soundsPlayedAllNight,
+        isFalse,
+      );
+      expect(short.withSoundsPlayed([until(115)]).soundsPlayedAllNight, isTrue);
+    });
+
     test('past twelve spans of sounds played, the closest two join', () {
       final night = phoneNight();
       final m = const Duration(minutes: 1);

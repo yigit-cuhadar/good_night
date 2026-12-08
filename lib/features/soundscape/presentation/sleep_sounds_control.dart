@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,7 +52,7 @@ class _ControlState extends State<_Control> {
     final left = switch (state.endsAt) {
       _ when !state.playing => null,
       null => 'All night',
-      final end => '${_minutesLeft(end)} min left',
+      final end => '${_minutesLeft(end, state.timer)} min left',
     };
     return GnTappable(
       onTap: context.read<SoundMixCubit>().togglePlay,
@@ -79,8 +81,11 @@ class _ControlState extends State<_Control> {
   }
 
   /// Whole minutes to [end], rounded up, from the minute shown.
-  int _minutesLeft(DateTime end) {
+  /// Rounded up, but never past the [timer]'s length: [SleepSoundsControl.now]
+  /// ticks once a minute, so just after play it lags behind.
+  int _minutesLeft(DateTime end, Duration? timer) {
     final seconds = end.difference(widget.now).inSeconds;
-    return seconds <= 0 ? 0 : (seconds + 59) ~/ 60;
+    final minutes = seconds <= 0 ? 0 : (seconds + 59) ~/ 60;
+    return timer == null ? minutes : min(minutes, timer.inMinutes);
   }
 }

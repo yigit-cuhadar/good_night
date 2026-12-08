@@ -42,12 +42,20 @@ SoundsCardKind? soundsCardKind(Night night, List<SoundEvent> events) {
   final summary = night.sounds;
   if (night.source == NightSource.manual || summary == null) return null;
   if (night.restored) return SoundsCardKind.counts;
-  if (night.soundsPlayedAllNight) return SoundsCardKind.playedAllNight;
+  if (playedAllNight(night, events)) return SoundsCardKind.playedAllNight;
   if (groupSounds(events).isNotEmpty) return SoundsCardKind.heard;
-  return summary.snoringMinutes + summary.coughs + summary.talking == 0
-      ? SoundsCardKind.quiet
-      : SoundsCardKind.counts;
+  return _quiet(summary) ? SoundsCardKind.quiet : SoundsCardKind.counts;
 }
+
+/// Whether [night]'s card says the sounds played all night: they did, and
+/// nothing was heard, neither in the device's [events] nor the summary.
+bool playedAllNight(Night night, List<SoundEvent> events) =>
+    night.soundsPlayedAllNight &&
+    events.isEmpty &&
+    (night.sounds == null || _quiet(night.sounds!));
+
+bool _quiet(SoundSummary summary) =>
+    summary.snoringMinutes + summary.coughs + summary.talking == 0;
 
 /// Night report's Sounds card. A night that was not [kept] shows its
 /// summary only: the device's events of its day are another night's. A
@@ -194,7 +202,7 @@ class _Card extends StatelessWidget {
               // A restored night's sounds played, without its events (RS A).
               if (night.restored && night.soundsPlayed.isNotEmpty) ...[
                 laneOf(const []),
-                if (night.soundsPlayedAllNight) allNight else ?played,
+                if (playedAllNight(night, events)) allNight else ?played,
               ],
               _Counts(night: night),
               if (clips > 0) listen,
