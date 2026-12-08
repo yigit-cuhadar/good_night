@@ -6,12 +6,14 @@ import '../../../../core/design/design.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../soundscape/presentation/sound_mix_cubit.dart';
 import '../../../soundscape/presentation/sound_mix_widgets.dart';
+import '../../domain/onboarding_moments.dart';
 import '../onboarding_cubit.dart';
 
 /// First mix (Studio › Onboarding · First mix): the Sounds tab's mixer on
 /// the stars, opening on what the music bed has been playing, Night
 /// garden. A change is heard at once through the bed, plays on for the
-/// rest of onboarding and is saved as the first mix.
+/// rest of onboarding and is saved as the first mix. The orbs play their
+/// own haptics (H5 C); a theme picked from the chips ticks (H6 B).
 class FirstMixStep extends StatelessWidget {
   const FirstMixStep({super.key});
 
@@ -38,11 +40,20 @@ class FirstMixStep extends StatelessWidget {
               bottom: _textRoom,
               child: MixOrbs(),
             ),
-            const Positioned(
+            Positioned(
               left: 0,
               right: 0,
               top: 0,
-              child: ThemeChips(onScene: true),
+              child: BlocListener<SoundMixCubit, SoundMixState>(
+                listenWhen: (previous, current) =>
+                    previous.mix != null &&
+                    current.mix != null &&
+                    previous.mix!.theme != current.mix!.theme,
+                listener: (context, _) => context
+                    .read<OnboardingMoments>()
+                    .play(OnboardingMoment.selectionTick),
+                child: const ThemeChips(onScene: true),
+              ),
             ),
             Positioned(
               left: 18,

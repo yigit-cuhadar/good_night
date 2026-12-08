@@ -44,9 +44,8 @@ Updated 2026-12-08. Keep this block and Open true with every change.
   5. Onboarding, sounds and trial are picked and in the studio
      (`design/decisions.md`); they are built with features 13 to 15.
      Onboarding's haptic map (H9 B, H4′ A) is coded as moments, with
-     Settings' Haptics switch; the onboarding's steps bind them as they
-     are built, and its device checks wait for the owner's iPhone (Open ›
-     An agent can do now). Feature 14's build
+     Settings' Haptics switch, and every step plays its own; the device
+     checks wait for the owner's iPhone (Open › An agent can do now). Feature 14's build
      decisions are picked too (`design/decisions.md`, Onboarding build;
      Feature notes › Onboarding). Feature 14's slice 1 (the stored
      targets) is merged; its shell (state, steps as stubs, the router's
@@ -608,11 +607,10 @@ writing to the health store, older OS versions.
 - Settings' banners still to come on the same pattern (L3 A): the
   Apple Health banner with feature 10, if it can be built at all, as
   iOS does not report a refused read.
-- Onboarding's haptics, with feature 14: the moments are coded and
-  Settings' Haptics switch is built (Feature notes › Onboarding); the
-  steps' moments play through it; left:
-  binding each moment where its step is built, and the device checks,
-  which wait for the owner's iPhone: `forge_haptics`' list (its library
+- Onboarding's haptics, with feature 14: the moments are coded,
+  Settings' Haptics switch is built (Feature notes › Onboarding), and
+  every moment the studio gives a step plays there through it; left:
+  the device checks, which wait for the owner's iPhone: `forge_haptics`' list (its library
   notes), the wheel and mood slider ticks with the switch on and off,
   then an Android phone with touch feedback off.
 - The drift database file's iCloud backup exclusion (Decisions, the
@@ -2048,9 +2046,10 @@ manifest.
   once the watch is known (the Watch step, or Your sleep so far when
   Health found a watch), without holding the flow, as offline the write
   waits for the network; the consent write does hold it.
-- Chips and choices tick through `OnboardingMoments`; the wheels tick
-  through `GnWheelColumn`'s own `SelectionTick` on the app's haptics,
-  so the Haptics switch covers both.
+- Chips and choices tick through `OnboardingMoments` (First mix's theme
+  chips when the picked theme changes); the wheels tick through
+  `GnWheelColumn`'s own `SelectionTick` on the app's haptics, so the
+  Haptics switch covers both.
 - Answers set the targets and the default source, and are kept in
   `settings` and the user's `profile`. The sleep goal is the time between
   the usual bed and wake times, so it is not asked. Settings opens with
