@@ -7,6 +7,7 @@ import '../../haptics/data/drift_haptics_settings_repository.dart';
 import '../../night/data/drift_sleep_targets_repository.dart';
 import '../../reminder/data/drift_reminder_settings_repository.dart';
 import '../../sounds/data/drift_sound_settings_repository.dart';
+import '../../soundscape/data/drift_saved_sounds_repository.dart';
 import '../domain/backup_repositories.dart';
 
 /// The rows of the `settings` table in [groups], as their features wrote
@@ -15,13 +16,15 @@ class DriftSyncedSettingsRepository implements SyncedSettingsRepository {
   const DriftSyncedSettingsRepository(this._db);
 
   /// The user's choices: the sleep goal and wake time, the alarm's
-  /// defaults, Save clips, the bedtime reminder and the Haptics switch.
+  /// defaults, Save clips, the bedtime reminder, the Haptics switch and
+  /// the saved mix with its timer.
   static const groups = {
     DriftSleepTargetsRepository.key,
     DriftAlarmSettingsRepository.key,
     DriftSoundSettingsRepository.key,
     DriftReminderSettingsRepository.key,
     DriftHapticsSettingsRepository.key,
+    DriftSavedSoundsRepository.key,
   };
 
   final AppDatabase _db;

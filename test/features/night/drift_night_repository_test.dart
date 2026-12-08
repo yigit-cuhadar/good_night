@@ -128,6 +128,33 @@ void main() {
     expect((await repository.get(night.day)).valueOrNull?.alarm, isNull);
   });
 
+  test('when sounds played reads back, cut to the night', () async {
+    // 23:00 to 07:00 UTC.
+    final night = phoneNight().withSoundsPlayed([
+      (
+        from: DateTime.utc(2026, 12, 5, 22),
+        to: DateTime.utc(2026, 12, 5, 23, 45),
+      ),
+      (
+        from: DateTime.utc(2026, 12, 6, 6, 40),
+        to: DateTime.utc(2026, 12, 6, 8),
+      ),
+      (from: DateTime.utc(2026, 12, 6, 9), to: DateTime.utc(2026, 12, 6, 10)),
+    ]);
+    expect(night.soundsPlayed, [
+      (
+        from: DateTime.utc(2026, 12, 5, 23),
+        to: DateTime.utc(2026, 12, 5, 23, 45),
+      ),
+      (
+        from: DateTime.utc(2026, 12, 6, 6, 40),
+        to: DateTime.utc(2026, 12, 6, 7),
+      ),
+    ]);
+    await repository.save(night);
+    expect((await repository.get(night.day)).valueOrNull, night);
+  });
+
   test('watchSince gives the nights from a day on, newest first', () async {
     for (final day in [3, 4, 5]) {
       await repository.save(manualNight(DateTime.utc(2026, 12, day)));

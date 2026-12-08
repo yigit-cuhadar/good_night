@@ -22,6 +22,7 @@ import '../features/journal/presentation/journal_page.dart';
 import '../features/onboarding/domain/onboarding.dart';
 import '../features/onboarding/presentation/onboarding_page.dart';
 import '../features/sounds/presentation/night_sounds_page.dart';
+import '../features/soundscape/presentation/sounds_page.dart';
 import '../features/subscription/presentation/fake_store_page.dart';
 import '../features/subscription/presentation/paywall_page.dart';
 import '../features/tonight/presentation/tonight_page.dart';
@@ -31,7 +32,6 @@ import '../features/tracked_night/presentation/night_report_page.dart';
 import '../features/tracked_night/presentation/night_setup_page.dart';
 import '../features/tracked_night/presentation/sleep_page.dart';
 import 'app_shell.dart';
-import 'empty_tab_page.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
@@ -294,12 +294,13 @@ GoRouter buildRouter(
               ),
             ],
           ),
-          // A placeholder until feature 13 fills this tab.
-          _emptyTab(
-            Routes.sounds,
-            title: 'Sounds',
-            empty: 'No sounds yet',
-            message: 'Sounds to fall asleep to are on their way.',
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.sounds,
+                builder: (_, _) => const SoundsPage(),
+              ),
+            ],
           ),
         ],
       ),
@@ -419,21 +420,6 @@ Widget _authPage(GoRouterState state, {required VoidCallback onSignedIn}) =>
       signUp: state.uri.queryParameters['mode'] != 'sign-in',
       onSignedIn: onSignedIn,
     );
-
-StatefulShellBranch _emptyTab(
-  String path, {
-  required String title,
-  required String empty,
-  required String message,
-}) => StatefulShellBranch(
-  routes: [
-    GoRoute(
-      path: path,
-      builder: (_, _) =>
-          EmptyTabPage(title: title, empty: empty, message: message),
-    ),
-  ],
-);
 
 class _StreamListenable extends ChangeNotifier {
   _StreamListenable(Stream<Object?> stream) {

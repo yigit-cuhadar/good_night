@@ -291,6 +291,14 @@ describe('users/{uid}/nights/{day}', () => {
     civilDawn: at('2026-12-06T07:03:00Z'),
     civilDusk: at('2026-12-06T16:50:00Z'),
     tags: ['caffeineLate', 'stress'],
+    soundsPlayed: [
+      { from: at('2026-12-05T23:00:00Z'), to: at('2026-12-05T23:45:00Z') },
+    ],
+  });
+  // A span of the app's sounds playing.
+  const played = (minute) => ({
+    from: at(`2026-12-06T01:${String(minute).padStart(2, '0')}:00Z`),
+    to: at(`2026-12-06T01:${String(minute).padStart(2, '0')}:30Z`),
   });
   const tombstone = () => ({
     source: 'phone',
@@ -326,6 +334,10 @@ describe('users/{uid}/nights/{day}', () => {
       await assertSucceeds(set(db.alice, path, { ...full(), mood }));
     }
     await assertSucceeds(set(db.alice, path, { ...full(), efficiency: 1, note: 'x'.repeat(2000) }));
+    await assertSucceeds(set(db.alice, path, { ...full(), soundsPlayed: [] }));
+    await assertSucceeds(
+      set(db.alice, path, { ...full(), soundsPlayed: [...Array(8).keys()].map(played) }),
+    );
   });
 
   test('create/update a tombstone: allow', async () => {
@@ -383,6 +395,8 @@ describe('users/{uid}/nights/{day}', () => {
       { tags: 'stress' },
       { alarm: { at: at('2026-12-06T07:00:00Z'), snoozes: -1 } },
       { sounds: { snoringMinutes: 3, coughs: -2, talking: 1 } },
+      { soundsPlayed: 'all night' },
+      { soundsPlayed: [...Array(9).keys()].map(played) },
       { deleted: 'false' },
     ]) {
       await assertFails(set(db.alice, path, { ...night(), ...bad }));
@@ -438,6 +452,56 @@ describe('users/{uid}/settings/{group}', () => {
     ]) {
       await assertFails(set(db.alice, path, bad));
     }
+  });
+
+  const mixPath = `${settings}/soundscape`;
+  const layer = (i) => ({ id: `layer_${i}`, volume: 0.5 });
+  const mix = () => ({
+    theme: 'rainy_cabin',
+    layers: [{ id: 'rain', volume: 1 }, { id: 'thunder', volume: 0.1 }],
+    timerMinutes: 45,
+  });
+
+  test('create/update: soundscape, the mix or the timer or both: allow', async () => {
+    await assertSucceeds(set(db.alice, mixPath, mix()));
+    await assertSucceeds(set(db.alice, mixPath, { timerMinutes: 0 }));
+    await assertSucceeds(set(db.alice, mixPath, { timerMinutes: null }));
+    const { timerMinutes, ...mixOnly } = mix();
+    await assertSucceeds(set(db.alice, mixPath, mixOnly));
+    await assertSucceeds(set(db.alice, mixPath, { ...mix(), layers: [] }));
+    await assertSucceeds(
+      set(db.alice, mixPath, { ...mix(), layers: [...Array(9).keys()].map(layer) }),
+    );
+  });
+
+  test('soundscape: half a mix, a value of another type or out of its range, 10 layers: deny', async () => {
+    const { layers, ...themeOnly } = mix();
+    const { theme, ...layersOnly } = mix();
+    for (const bad of [
+      {},
+      themeOnly,
+      layersOnly,
+      { value: '{"theme":"storm"}' },
+      { ...mix(), volume: 1 },
+      { ...mix(), theme: '' },
+      { ...mix(), theme: 'x'.repeat(65) },
+      { ...mix(), theme: 7 },
+      { ...mix(), layers: 'rain' },
+      { ...mix(), layers: [{ id: 'rain' }] },
+      { ...mix(), layers: [{ id: 'rain', volume: 1.5 }] },
+      { ...mix(), layers: [{ id: 'rain', volume: -0.1 }] },
+      { ...mix(), layers: [{ id: 'rain', volume: '1' }] },
+      { ...mix(), layers: [{ id: '', volume: 1 }] },
+      { ...mix(), layers: [{ id: 'rain', volume: 1, pan: 0 }] },
+      { ...mix(), layers: [...Array(8).keys()].map(layer).concat(['rain']) },
+      { ...mix(), layers: [...Array(10).keys()].map(layer) },
+      { ...mix(), timerMinutes: 1441 },
+      { ...mix(), timerMinutes: 7.5 },
+      { ...mix(), timerMinutes: '45' },
+    ]) {
+      await assertFails(set(db.alice, mixPath, bad));
+    }
+    await assertFails(set(db.alice, path, mix()));
   });
 
   test('delete: deny', async () => {

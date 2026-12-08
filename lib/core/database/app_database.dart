@@ -59,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -129,6 +129,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 13) {
         // The nights queued for the training store (feature 21).
         await m.createTable(trainingUploads);
+      }
+      if (from < 14) {
+        // When the app's sounds played during a night (feature 13).
+        await m.addColumn(nights, nights.soundsPlayed);
       }
     },
   );
