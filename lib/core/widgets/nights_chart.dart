@@ -10,8 +10,9 @@ import 'gn_time_format.dart';
 /// One night's bed and wake, in minutes after local midnight.
 typedef GnNightSpan = ({int bed, int wake});
 
-/// One day's sunrise and sunset, in minutes after local midnight.
-typedef GnSunSpan = ({int sunrise, int sunset});
+/// One day's sunrise and sunset, and its civil dawn and dusk when known,
+/// in minutes after local midnight.
+typedef GnSunSpan = ({int sunrise, int sunset, int? civilDawn, int? civilDusk});
 
 /// Where [night] sits on [GnNightsChart]'s scale, in minutes after noon:
 /// bed on the 24 hours from noon, wake that much later than bed, so a night
@@ -30,8 +31,8 @@ typedef GnSunSpan = ({int sunrise, int sunset});
 /// [GnNightsChart.history] is the bars and the hours alone, as onboarding's
 /// Your sleep so far shows Health's last nights.
 /// [GnNightsChart.daylight] widens the scale to 15:00 → 11:00 and shades the
-/// day after sunset and before sunrise, with the newest day's times at the
-/// right, in place of the targets.
+/// day after sunset and before sunrise, the civil twilight paler, with the
+/// newest day's times at the right, in place of the targets.
 class GnNightsChart extends StatefulWidget {
   /// [nights] has one entry per day of [days], null for a day without a
   /// night; [bedTarget] and [wakeTarget] are minutes after midnight.
@@ -45,7 +46,8 @@ class GnNightsChart extends StatefulWidget {
   }) : sun = null;
 
   /// [nights] and [sun] have one entry per day of [days], null for a day
-  /// without one; a day without sun is drawn between its neighbours'.
+  /// without one; a day without sun is drawn between its neighbours', and
+  /// a day without civil dawn and dusk has no twilight band.
   const GnNightsChart.daylight({
     super.key,
     required List<DateTime> this.days,
@@ -207,16 +209,37 @@ class _NightsChartPainter extends CustomPainter {
             for (final s in sun)
               s == null ? null : (s.sunrise - 12 * 60) % (24 * 60),
           ]);
+    // Civil dusk and dawn; sunset and sunrise where unknown, so no band.
+    final dusks = sun == null
+        ? null
+        : gnFillGaps([
+            for (final s in sun)
+              if (s == null)
+                null
+              else
+                ((s.civilDusk ?? s.sunset) - 12 * 60) % (24 * 60),
+          ]);
+    final dawns = sun == null
+        ? null
+        : gnFillGaps([
+            for (final s in sun)
+              if (s == null)
+                null
+              else
+                ((s.civilDawn ?? s.sunrise) - 12 * 60) % (24 * 60),
+          ]);
     final start = [
       sun == null ? 10 * 60 : 3 * 60,
       for (final n in spans.nonNulls) n.bed ~/ 60 * 60,
       for (final s in [...?sunsets]) s ~/ 60 * 60,
+      for (final s in [...?dusks]) s ~/ 60 * 60,
       ?target?.bed,
     ].reduce(math.min);
     final end = [
       sun == null ? 20 * 60 : 23 * 60,
       for (final n in spans.nonNulls) (n.wake + 59) ~/ 60 * 60,
       for (final s in [...?sunrises]) (s + 59) ~/ 60 * 60,
+      for (final s in [...?dawns]) (s + 59) ~/ 60 * 60,
       ?target?.wake,
     ].reduce(math.max);
     final plot = sun == null ? _plot : _daylightPlot;
@@ -242,7 +265,8 @@ class _NightsChartPainter extends CustomPainter {
               ], gap: _labelGap);
     final slot = (plotRight - left) / nights.length;
 
-    if ((sunsets, sunrises) case (final sunsets?, final sunrises?)
+    if ((sunsets, sunrises, dusks, dawns)
+        case (final sunsets?, final sunrises?, final dusks?, final dawns?)
         when sunsets.isNotEmpty) {
       _paintDaylight(
         canvas,
@@ -253,6 +277,8 @@ class _NightsChartPainter extends CustomPainter {
         bottom: plot,
         sunsets: [for (final s in sunsets) y(s)],
         sunrises: [for (final s in sunrises) y(s)],
+        dusks: [for (final s in dusks) y(s)],
+        dawns: [for (final s in dawns) y(s)],
         labels: (
           sunset: clockAt(sunsets.last),
           sunrise: clockAt(sunrises.last),
@@ -340,7 +366,8 @@ class _NightsChartPainter extends CustomPainter {
   }
 
   /// The day shaded above [sunsets] and below [sunrises] (a y per slot),
-  /// with their lines and the newest day's times at the right.
+  /// the civil twilight on to [dusks] and from [dawns] paler, with the
+  /// sun's lines and the newest day's times at the right.
   void _paintDaylight(
     Canvas canvas,
     Size size, {
@@ -350,6 +377,8 @@ class _NightsChartPainter extends CustomPainter {
     required double bottom,
     required List<double> sunsets,
     required List<double> sunrises,
+    required List<double> dusks,
+    required List<double> dawns,
     required ({String sunset, String sunrise}) labels,
   }) {
     // Through each slot's centre, flat to the plot's edges.
@@ -360,16 +389,17 @@ class _NightsChartPainter extends CustomPainter {
     ];
     final sunset = line(sunsets);
     final sunrise = line(sunrises);
-    for (final (points, edge) in [(sunset, 0.0), (sunrise, bottom)]) {
-      final day = Path()
-        ..addPolygon([
-          Offset(left, edge),
-          ...points,
-          Offset(right, edge),
-        ], true);
-      for (final alpha in [.1, .26]) {
+    for (final (points, twilight, edge) in [
+      (sunset, line(dusks), 0.0),
+      (sunrise, line(dawns), bottom),
+    ]) {
+      for (final (to, alpha) in [(twilight, .1), (points, .26)]) {
         canvas.drawPath(
-          day,
+          Path()..addPolygon([
+            Offset(left, edge),
+            ...to,
+            Offset(right, edge),
+          ], true),
           Paint()..color = colors.accent.withValues(alpha: alpha),
         );
       }

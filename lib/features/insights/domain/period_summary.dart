@@ -107,9 +107,10 @@ class InsightsNight extends Equatable {
   final int bed;
   final int wake;
 
-  /// The sunrise and sunset of [day] where the night was kept, as local
-  /// clock times at waking in minutes after midnight; null without them.
-  final ({int sunrise, int sunset})? sun;
+  /// The sunrise and sunset of [day] where the night was kept, with its
+  /// civil dawn and dusk when the night kept them, as local clock times at
+  /// waking in minutes after midnight; null without sunrise and sunset.
+  final ({int sunrise, int sunset, int? civilDawn, int? civilDusk})? sun;
 
   @override
   List<Object?> get props => [
@@ -409,6 +410,14 @@ InsightsNight _insightsNight(Night n) => InsightsNight(
     (final sunrise?, final sunset?) => (
       sunrise: _minuteOfDay(sunrise.add(n.endOffset)),
       sunset: _minuteOfDay(sunset.add(n.endOffset)),
+      civilDawn: switch (n.civilDawn) {
+        final dawn? => _minuteOfDay(dawn.add(n.endOffset)),
+        null => null,
+      },
+      civilDusk: switch (n.civilDusk) {
+        final dusk? => _minuteOfDay(dusk.add(n.endOffset)),
+        null => null,
+      },
     ),
     _ => null,
   },

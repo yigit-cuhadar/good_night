@@ -101,11 +101,18 @@ Widget nightsChartWeek(BuildContext context) => frame(
 );
 
 /// Lisbon's sun from 6 November to 5 December, in minutes after midnight:
-/// sunset drawing in from 17:31 to 17:14, sunrise from 07:12 to 07:39.
-GnSunSpan _lisbon(int day) => (
-  sunrise: 7 * 60 + 12 + (day * 27 / 29).round(),
-  sunset: 17 * 60 + 31 - (day * 17 / 29).round(),
-);
+/// sunset drawing in from 17:31 to 17:14, sunrise from 07:12 to 07:39,
+/// civil twilight about half an hour each side.
+GnSunSpan _lisbon(int day) {
+  final sunrise = 7 * 60 + 12 + (day * 27 / 29).round();
+  final sunset = 17 * 60 + 31 - (day * 17 / 29).round();
+  return (
+    sunrise: sunrise,
+    sunset: sunset,
+    civilDawn: sunrise - 29,
+    civilDusk: sunset + 29,
+  );
+}
 
 @widgetbook.UseCase(name: 'Daylight · week', type: GnNightsChart)
 Widget nightsChartDaylightWeek(BuildContext context) => frame(
@@ -143,6 +150,31 @@ Widget nightsChartDaylightMonth(BuildContext context) => frame(
   ),
 );
 
+/// Nights kept before civil dawn and dusk were: no twilight band on the
+/// first four.
+@widgetbook.UseCase(name: 'Daylight · older nights', type: GnNightsChart)
+Widget nightsChartDaylightOlder(BuildContext context) => frame(
+  GnNightsChart.daylight(
+    days: _days(7),
+    nights: [
+      for (var i = 0; i < 7; i++)
+        (bed: 23 * 60 + (i * 13) % 40, wake: 6 * 60 + 45 + (i * 17) % 40),
+    ],
+    sun: [
+      for (var i = 23; i < 30; i++)
+        i < 27
+            ? (
+                sunrise: _lisbon(i).sunrise,
+                sunset: _lisbon(i).sunset,
+                civilDawn: null,
+                civilDusk: null,
+              )
+            : _lisbon(i),
+    ],
+    semanticLabel: 'Bed and wake times per night against daylight',
+  ),
+);
+
 @widgetbook.UseCase(name: 'Daylight · Reykjavik', type: GnNightsChart)
 Widget nightsChartDaylightNorth(BuildContext context) => frame(
   GnNightsChart.daylight(
@@ -153,7 +185,12 @@ Widget nightsChartDaylightNorth(BuildContext context) => frame(
     ],
     sun: [
       for (var i = 0; i < 7; i++)
-        (sunrise: 11 * 60 + 9 + i * 2, sunset: 15 * 60 + 40 - i),
+        (
+          sunrise: 11 * 60 + 9 + i * 2,
+          sunset: 15 * 60 + 40 - i,
+          civilDawn: 10 * 60 + 2 + i * 2,
+          civilDusk: 16 * 60 + 47 - i,
+        ),
     ],
     semanticLabel: 'Bed and wake times per night against daylight',
   ),

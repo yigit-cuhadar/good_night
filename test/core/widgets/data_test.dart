@@ -338,16 +338,29 @@ void main() {
     ]);
   });
 
-  testWidgets('the daylight form draws a day without sun', (tester) async {
+  testWidgets('the daylight form draws days without sun or twilight', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       gnHarness(
         GnNightsChart.daylight(
-          days: [for (var i = 1; i <= 3; i++) DateTime.utc(2026, 12, i)],
-          nights: const [(bed: 23 * 60, wake: 7 * 60), null, null],
+          days: [for (var i = 1; i <= 4; i++) DateTime.utc(2026, 12, i)],
+          nights: const [(bed: 23 * 60, wake: 7 * 60), null, null, null],
           sun: const [
             null,
-            (sunrise: 11 * 60 + 10, sunset: 15 * 60 + 40),
+            (
+              sunrise: 11 * 60 + 10,
+              sunset: 15 * 60 + 40,
+              civilDawn: 10 * 60 + 5,
+              civilDusk: 16 * 60 + 45,
+            ),
             null,
+            (
+              sunrise: 11 * 60 + 12,
+              sunset: 15 * 60 + 39,
+              civilDawn: null,
+              civilDusk: null,
+            ),
           ],
           semanticLabel: 'Bed, wake and the sun',
         ),

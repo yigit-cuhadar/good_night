@@ -314,11 +314,30 @@ void main() {
 
     test('gives each night its sun as local clock times at waking', () {
       final s = summary([
-        for (final day in [2, 3])
-          insightsNight(d(11, day), offset: const Duration(hours: 1)),
-        insightsNight(d(11, 4), offset: const Duration(hours: 1), sun: lisbon),
+        insightsNight(d(11, 2), offset: const Duration(hours: 1)),
+        insightsNight(d(11, 3), offset: const Duration(hours: 1), sun: lisbon),
+        insightsNight(
+          d(11, 4),
+          offset: const Duration(hours: 1),
+          sun: lisbon,
+          twilight: (dawn: 6 * 60 + 43, dusk: 18 * 60),
+        ),
       ])!;
-      expect(s.nights.map((n) => n.sun), [null, null, lisbon]);
+      expect(s.nights.map((n) => n.sun), [
+        null,
+        (
+          sunrise: lisbon.sunrise,
+          sunset: lisbon.sunset,
+          civilDawn: null,
+          civilDusk: null,
+        ),
+        (
+          sunrise: lisbon.sunrise,
+          sunset: lisbon.sunset,
+          civilDawn: 6 * 60 + 43,
+          civilDusk: 18 * 60,
+        ),
+      ]);
     });
 
     test('compares the oldest and newest day with sun, and waking', () {
@@ -367,7 +386,12 @@ void main() {
         insightsNight(d(11, 4), sun: (sunrise: 6 * 60, sunset: 17 * 60)),
       ])!;
       expect(s.daylight!.wakeAfterSunrise, 60);
-      expect(s.nights.first.sun, (sunrise: 6 * 60, sunset: 17 * 60));
+      expect(s.nights.first.sun, (
+        sunrise: 6 * 60,
+        sunset: 17 * 60,
+        civilDawn: null,
+        civilDusk: null,
+      ));
     });
   });
 
