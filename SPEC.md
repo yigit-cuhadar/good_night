@@ -94,16 +94,17 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      approved and the sign-in page for an existing account (SI3 A);
      left: Apple and Google on the owner's iPhone (Open › An agent can do
      now).
-  11. Feature 20, sound labels and model updates, is built on
+  11. Feature 20, sound labels and model updates, is in review on
      `feat/sound-labels`: each event's model and label (v12, backed up
      with the event), the report's Help Puff learn card (L1 A, L2 A,
      drawn in the studio), and the downloaded model
-     (`forge_remote_model`, Feature notes › Sound events). Left: its
-     simulator check (Open › An agent can do now).
-- **Branches**: `feat/sound-labels` (feature 20) is pushed, its PR not
-  open yet; no design PR is open in the app. The forge packages are
-  pinned at v0.100.0 (`1c13b00`) on `feat/sound-labels`, v0.99.0
-  (`8ae6593`) on main.
+     (`forge_remote_model`, Feature notes › Sound events). The card is
+     checked on the simulator (2026-12-08); left: a model release end to
+     end (Open › An agent can do now).
+- **Branches**: `feat/sound-labels` (feature 20) has its PR open; no
+  design PR is open in the app. The forge packages are pinned at
+  v0.100.0 (`1c13b00`) on `feat/sound-labels`, v0.99.0 (`8ae6593`) on
+  main.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
@@ -624,15 +625,15 @@ writing to the health store, older OS versions.
   iOS build resolves their native parts). `storage.rules` with the
   models' read rule is deployed to dev's default bucket (2026-12-08),
   and `firestore.rules` with the sounds' `model` and `label` to dev
-  (2026-12-08); both go to prod with the release; `rules_test/` runs in CI only. On the
-  simulator: v10 data migrated to v12 opens; a short night with speech
-  or coughs near the microphone shows Help Puff learn under Sounds (the
-  studio's Night report · help Puff learn): ▶ plays and stops the clip,
-  Yes thanks in the row, No shows What was it? with the other kinds and
-  Something else, leaving and reopening the report asks the unanswered
-  ones again and not the answered, an answer reaches the event's doc in
-  dev's Firestore with its `label` and `model`, and all answered the card goes after
-  its thanks; its events record `apple-sound-v1`. A release end to end:
+  (2026-12-08); both go to prod with the release; `rules_test/` runs in
+  CI only. Checked on the simulator (2026-12-08): v10 data migrated to
+  v12 opens; a short night with speech shows Help Puff learn under
+  Sounds; ▶ plays and stops the clip; Yes thanks in the row for about
+  two seconds, then the card goes; No shows What was it? with the other
+  kinds and Something else; reopening the report asks the unanswered
+  question again and not the answered; the answer reaches the event's
+  doc in dev's Firestore with its `label` and `model`; events record
+  `apple-sound-v1`. Left, a release end to end:
   a Create ML sound classifier uploaded to dev's `models/`,
   `sound_model` set for the iOS app, two launches, then the next night's
   events record its id; emptying the value goes back. Remote Config's
