@@ -162,6 +162,27 @@ void main() {
       expect((await events.backupsDue()).valueOrNull, isEmpty);
     });
 
+    test('a label makes a backed-up kept clip due again; a label set during '
+        'its upload keeps it due', () async {
+      final kept = sound('e000', backedUp: true);
+      final purged = sound('e001', clip: null, clipDeleted: true);
+      await events.replaceNight(soundDay, [kept, purged]);
+      await events.setLabel(kept, SoundKind.cough);
+      await events.setLabel(purged, SoundKind.cough);
+      final due = (await events.backupsDue()).valueOrNull!;
+      expect(due.map((e) => e.id), ['e000']);
+
+      // Uploaded with cough, but answered speech meanwhile.
+      await events.setLabel(kept, SoundKind.speech);
+      await events.setBackedUp(due.single, true);
+      expect(
+        (await events.backupsDue()).valueOrNull!.single.label,
+        SoundKind.speech,
+      );
+      await events.setBackedUp(kept.copyWith(label: SoundKind.speech), true);
+      expect((await events.backupsDue()).valueOrNull, isEmpty);
+    });
+
     test('a purged clip never noted as backed up is due for removal: its '
         'upload may have reached Storage', () async {
       final clip = sound('e000', clipDeleted: true);
@@ -735,6 +756,29 @@ void main() {
         'peak': -30.0,
         'deleted': false,
       });
+    });
+
+    test('the event carries its model and label, and comes back with '
+        'them', () async {
+      final clip = SoundEvent(
+        day: soundDay,
+        id: 'e005',
+        at: DateTime.utc(2026, 12, 6, 1),
+        length: const Duration(seconds: 3),
+        kind: SoundKind.snoring,
+        peak: -30,
+        model: 'apple-sound-v1',
+        label: SoundKind.speech,
+      );
+      await backup().upload(clip, '/clips/a.m4a');
+      final doc = await firestore
+          .doc('users/u1/nights/2026-12-06/sounds/e005')
+          .get();
+      expect(doc.data()?['model'], 'apple-sound-v1');
+      expect(doc.data()?['label'], 'speech');
+      final restored = (await backup().restore(soundDay)).valueOrNull!;
+      expect(restored.single.event.model, 'apple-sound-v1');
+      expect(restored.single.event.label, SoundKind.speech);
     });
 
     test('removing deletes the clip and leaves a tombstone', () async {

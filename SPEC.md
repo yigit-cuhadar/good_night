@@ -623,13 +623,15 @@ writing to the health store, older OS versions.
   (`forge_remote_config` and `forge_remote_model` are new, so the first
   iOS build resolves their native parts). `storage.rules` with the
   models' read rule is deployed to dev's default bucket (2026-12-08),
-  to prod with the release; `rules_test/` runs in CI only. On the
+  and `firestore.rules` with the sounds' `model` and `label` to dev
+  (2026-12-08); both go to prod with the release; `rules_test/` runs in CI only. On the
   simulator: v10 data migrated to v12 opens; a short night with speech
   or coughs near the microphone shows Help Puff learn under Sounds (the
   studio's Night report · help Puff learn): ▶ plays and stops the clip,
   Yes thanks in the row, No shows What was it? with the other kinds and
   Something else, leaving and reopening the report asks the unanswered
-  ones again and not the answered, and all answered the card goes after
+  ones again and not the answered, an answer reaches the event's doc in
+  dev's Firestore with its `label` and `model`, and all answered the card goes after
   its thanks; its events record `apple-sound-v1`. A release end to end:
   a Create ML sound classifier uploaded to dev's `models/`,
   `sound_model` set for the iOS app, two launches, then the next night's
@@ -723,8 +725,8 @@ SQLite on the device, the source of truth:
 - `sound_events`: per night, time, kind (snoring, cough, speech, noise),
   length, peak level, the classifier's confidence and model, the user's
   label (feature 20), clip file. Device only, but for what the backup
-  and the training store take (feature 16 carries the model and the
-  label with each event).
+  and the training store take (the clip backup carries the model and
+  the label with each kept clip's event).
 - `night_vitals`: per night, what the health store gave (mean and lowest
   heart rate, HRV, breathing rate, oxygen, wrist temperature). Device
   only.
@@ -756,7 +758,7 @@ Firestore, per user (read and write: owner only):
 - `users/{uid}/settings/{group}`: a synced `settings` row, its JSON in
   `value`.
 - `users/{uid}/nights/{day}/sounds/{id}`: a `sound_events` row whose
-  clip is kept, with `deleted`.
+  clip is kept, with `deleted`, and its `model` and `label` when set.
 
 Cloud Storage, per user (read and write: owner only):
 
@@ -1289,8 +1291,10 @@ become test fixtures.
   labels it that kind, No asks what it was (the other two kinds or
   Something else, which is `noise`). Not answering skips it, so the next
   opening asks it again; an answered row says thanks and the card goes
-  two seconds after the last answer. A night not kept has no card. Feature 16's sync takes the label and the model
-  to the server with the event; nothing sends them yet.
+  two seconds after the last answer. A night not kept has no card. The
+  clip backup sends the model and the label with a kept clip's event;
+  answering makes the event due again, and an upload that raced a newer
+  answer leaves it due.
 - Every event records its model (`model`): `apple-sound-v1` for iOS's
   built-in classifier, else the downloaded model's id; null for sounds
   kept before (v12). A model is released without an app update through

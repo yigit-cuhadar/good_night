@@ -268,16 +268,21 @@ class WatchSoundQuestions {
 }
 
 /// Notes the user's answer about a sound: what it was, [SoundKind.noise]
-/// for none of the kinds. The night's sync takes it to the server with the
-/// event (feature 16).
+/// for none of the kinds; then backs up its event again, with the label.
 class LabelSound
     implements UseCase<void, ({SoundEvent event, SoundKind label})> {
-  const LabelSound(this._events);
+  const LabelSound(this._events, this._backUp);
   final SoundEventRepository _events;
+  final BackUpClips _backUp;
 
   @override
-  Future<Result<void>> call(({SoundEvent event, SoundKind label}) params) =>
-      _events.setLabel(params.event, params.label);
+  Future<Result<void>> call(
+    ({SoundEvent event, SoundKind label}) params,
+  ) async {
+    final labelled = await _events.setLabel(params.event, params.label);
+    if (labelled.isOk) unawaited(_backUp());
+    return labelled;
+  }
 }
 
 /// Deletes the clips of a row of the list (a sound group's) at once;

@@ -77,7 +77,7 @@ class SoundsModule implements FeatureModule {
       ..registerFactory(() => SettleDeletedNightSounds(sl(), sl(), sl()))
       ..registerFactory(() => WatchNightSounds(sl()))
       ..registerFactory(() => WatchSoundQuestions(sl()))
-      ..registerFactory(() => LabelSound(sl()))
+      ..registerFactory(() => LabelSound(sl(), sl()))
       ..registerFactory(() => GetClipFile(sl()))
       ..registerFactory(() => DeleteClip(sl()))
       ..registerFactory(() => UndoDeleteClip(sl()))

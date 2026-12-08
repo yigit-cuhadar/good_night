@@ -97,15 +97,16 @@ void main() {
     );
   });
 
-  test('LabelSound notes the answer on the event', () async {
+  test('LabelSound notes the answer on the event and backs it up', () async {
+    final backUp = _MockBackUp();
+    when(() => backUp()).thenAnswer((_) async => const Ok(null));
     when(() => events.setLabel(any(), any()))
         .thenAnswer((_) async => const Ok(null));
     final event = sound('e000', confidence: .7);
-    expect(
-      (await LabelSound(events)((event: event, label: SoundKind.cough))).isOk,
-      isTrue,
-    );
+    final label = LabelSound(events, backUp);
+    expect((await label((event: event, label: SoundKind.cough))).isOk, isTrue);
     verify(() => events.setLabel(event, SoundKind.cough)).called(1);
+    verify(() => backUp()).called(1);
   });
 
   test('soundEvents marks only quiet noise\'s clips deleted', () {
