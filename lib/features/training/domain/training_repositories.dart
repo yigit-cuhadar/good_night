@@ -59,6 +59,9 @@ abstract interface class TrainingFilesRepository {
   /// The manifest last written; null without one.
   Future<Result<TrainingManifestFile?>> manifest(DateTime day);
 
+  /// The days something is held for.
+  Future<Result<List<DateTime>>> days();
+
   /// Deletes everything held for [day].
   Future<Result<void>> delete(DateTime day);
 }

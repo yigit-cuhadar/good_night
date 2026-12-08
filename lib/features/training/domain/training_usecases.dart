@@ -6,6 +6,7 @@ import '../../night/domain/night.dart';
 import '../../night/domain/night_repository.dart';
 import '../../onboarding/domain/onboarding.dart';
 import '../../onboarding/domain/onboarding_repository.dart';
+import '../../sounds/domain/night_sounds_lock.dart';
 import 'training_entities.dart';
 import 'training_manifest.dart';
 import 'training_repositories.dart';
@@ -72,7 +73,8 @@ bool trainingConsented(Onboarding onboarding) =>
 /// night merged in); a deleted night keeps its last one, or gets one of
 /// its log alone. Its segments go
 /// once, and their file is deleted. Once a night is done, the next run
-/// deletes what the phone held of it. Runs one at a time; a call during one gets a
+/// deletes what the phone held of it, as it does a day held with no night
+/// queued (one left by a failure). Runs one at a time; a call during one gets a
 /// single run after it. The number of files uploaded.
 class UploadTrainingNights implements UseCase<int, NoParams> {
   UploadTrainingNights(
@@ -82,7 +84,8 @@ class UploadTrainingNights implements UseCase<int, NoParams> {
     this._network,
     this._sounds,
     this._nights,
-    this._onboarding, {
+    this._onboarding,
+    this._lock, {
     this._now = DateTime.now,
   });
 
@@ -95,6 +98,10 @@ class UploadTrainingNights implements UseCase<int, NoParams> {
   final TrainingSoundsReader _sounds;
   final NightRepository _nights;
   final OnboardingRepository _onboarding;
+
+  /// Held while a night is kept, so a day packed but not yet queued
+  /// ([NightTrainingHold.hold]) is not taken for one left behind.
+  final NightSoundsLock _lock;
   final DateTime Function() _now;
   Future<Result<int>>? _running;
   Future<Result<int>>? _next;
@@ -118,6 +125,9 @@ class UploadTrainingNights implements UseCase<int, NoParams> {
     if (!trainingConsented(onboarding.valueOrNull!)) return const Ok(0);
     final now = _now().toUtc();
     if (await _queueNights(now) case Err(:final failure)) return Err(failure);
+    if (await _lock.hold(_dropUnqueued) case Err(:final failure)) {
+      Log.d('training', 'Leftovers not deleted: ${failure.message}');
+    }
     final rows = await _queue.all();
     if (rows case Err(:final failure)) return Err(failure);
     final network = (await _network.kind()).valueOrNull ?? NetworkKind.none;
@@ -153,6 +163,22 @@ class UploadTrainingNights implements UseCase<int, NoParams> {
     for (final night in nights) {
       final queued = await _queue.queue(night.day, audio: false, at: now);
       if (queued case Err(:final failure)) return Err(failure);
+    }
+    return const Ok(null);
+  }
+
+  /// Deletes what the phone holds for days not queued.
+  Future<Result<void>> _dropUnqueued() async {
+    final held = await _files.days();
+    if (held case Err(:final failure)) return Err(failure);
+    final rows = await _queue.all();
+    if (rows case Err(:final failure)) return Err(failure);
+    final queued = {for (final row in rows.valueOrNull!) row.day};
+    for (final day in held.valueOrNull!) {
+      if (queued.contains(day)) continue;
+      if (await _files.delete(day) case Err(:final failure)) {
+        return Err(failure);
+      }
     }
     return const Ok(null);
   }

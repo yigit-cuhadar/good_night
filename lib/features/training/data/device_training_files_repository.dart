@@ -77,6 +77,27 @@ class DeviceTrainingFilesRepository implements TrainingFilesRepository {
       });
 
   @override
+  Future<Result<List<DateTime>>> days() => guard(() async {
+    final root = Directory(await _folder());
+    if (!root.existsSync()) return const <DateTime>[];
+    return [
+      await for (final entry in root.list())
+        if (entry is Directory)
+          ?_day(entry.uri.pathSegments.lastWhere((s) => s.isNotEmpty)),
+    ];
+  });
+
+  /// The day a folder named `yyyy-mm-dd` is for; null for any other name.
+  static DateTime? _day(String name) {
+    final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(name);
+    if (match == null) return null;
+    final [year, month, day] = [
+      for (var i = 1; i <= 3; i++) int.parse(match[i]!),
+    ];
+    return DateTime.utc(year, month, day);
+  }
+
+  @override
   Future<Result<void>> delete(DateTime day) => guard(() async {
     final dir = await _dayDir(day);
     if (dir.existsSync()) await dir.delete(recursive: true);

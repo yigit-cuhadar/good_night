@@ -508,12 +508,14 @@ writing to the health store, older OS versions.
 - Verify what is marked research before relying on it (Feature notes).
 - Feature 21's upload half (Feature notes › Training store) is on
   `feat/training-store` (drift v13), with `forge_functions` v0.101.0
-  for `otherFiles`. Rules are deployed to `goodnight-dev`; its functions
-  are deployed with the app PR. Left: a check on the simulator, then a
-  device check on the owner's iPhone (a night kept, its zip in the
-  training folder, uploaded on Wi-Fi, the zip gone, both objects in
-  `goodnight-dev-training`; deleting a test account empties its
-  `training/{uid}/`); then the training half of feature 21.
+  for `otherFiles`. Rules and functions are deployed to `goodnight-dev`.
+  Checked on the simulator (2026-12-08): the v12 to v13 migration, an
+  old night queued without segments and its manifest uploaded, a label
+  answer sending the manifest again, a new night's segments packed,
+  uploaded and deleted from the phone, both objects in
+  `goodnight-dev-training`, and deleting the account emptying its
+  `training/{uid}/`. Left: the device check on the owner's iPhone (a
+  real night on Wi-Fi), then the training half of feature 21.
 - At release, for feature 21: create `goodnight-prod-training` in
   europe-west1 as the dev one was (Operations), link it to Firebase,
   deploy `firebase deploy --only storage,functions --project
@@ -1398,7 +1400,11 @@ calls.
   A deleted night keeps its last manifest, or gets one of its log alone.
   The segments go once and their file is deleted at once; a refusal
   (written already) is not tried again. A night closed with nothing
-  waiting has its folder deleted by the next run.
+  waiting has its folder deleted by the next run, as is a folder of a
+  day not queued (a leftover). Clearing the phone when the account is
+  deleted deletes the whole training folder (the server deleted the
+  store's copy); Delete all nights leaves it and the queue alone, so
+  what waits still goes (TS3 A).
 - Each sound's model and the user's label come from feature 20, which
   keeps them on the events (`EventTrainingSoundsReader`).
 

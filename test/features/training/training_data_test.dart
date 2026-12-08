@@ -173,6 +173,13 @@ void main() {
       },
     );
 
+    test('names the days it holds', () async {
+      expect((await files.days()).valueOrNull, isEmpty);
+      await files.writeManifest(day, {'a': 1});
+      Directory('${temp.path}/training/other').createSync();
+      expect((await files.days()).valueOrNull, [day]);
+    });
+
     test('deletes all it held for a day', () async {
       await files.take(day, writeLog());
       await files.writeManifest(day, {'a': 1});

@@ -62,7 +62,16 @@ class TrainingModule implements FeatureModule {
       ..registerLazySingleton(() => NightTrainingHold(sl(), sl()))
       // One, so its runs never overlap.
       ..registerLazySingleton(
-        () => UploadTrainingNights(sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+        () => UploadTrainingNights(
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+        ),
       )
       ..registerLazySingleton(
         () => TrainingUploadTrigger(sl()),

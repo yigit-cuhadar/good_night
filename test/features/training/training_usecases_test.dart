@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +10,7 @@ import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_repository.dart';
 import 'package:good_night/features/onboarding/domain/onboarding.dart';
 import 'package:good_night/features/onboarding/domain/onboarding_repository.dart';
+import 'package:good_night/features/sounds/domain/night_sounds_lock.dart';
 import 'package:good_night/features/training/data/drift_training_queue_repository.dart';
 import 'package:good_night/features/training/domain/training_entities.dart';
 import 'package:good_night/features/training/domain/training_repositories.dart';
@@ -72,6 +75,10 @@ class _FakeFiles implements TrainingFilesRepository {
 
   static TrainingManifestFile _file(DateTime day, Map<String, Object?> m) =>
       (file: 'manifest ${trainingDay(day)}', hash: m.toString());
+
+  @override
+  Future<Result<List<DateTime>>> days() async =>
+      Ok({...logs.keys, ...segmentFiles.keys, ...manifests.keys}.toList());
 
   @override
   Future<Result<void>> delete(DateTime day) async {
@@ -169,6 +176,7 @@ void main() {
     late _MockOnboarding onboarding;
     late DateTime now;
     late Map<DateTime, Night> stored;
+    late NightSoundsLock lock;
 
     setUp(() {
       store = _MockStore();
@@ -178,6 +186,7 @@ void main() {
       onboarding = _MockOnboarding();
       now = queuedAt.add(const Duration(hours: 1));
       stored = {};
+      lock = NightSoundsLock();
       when(() => store.signedIn).thenReturn(true);
       when(() => store.uploadManifest(any(), any()))
           .thenAnswer((_) async => const Ok(null));
@@ -211,6 +220,7 @@ void main() {
       sounds,
       nights,
       onboarding,
+      lock,
       now: () => now,
     );
 
@@ -361,6 +371,36 @@ void main() {
         expect(files.segmentFiles, isNotEmpty);
       },
     );
+
+    test('deletes what the phone holds for a day not queued', () async {
+      final left = DateTime.utc(2026, 12, 1);
+      files.logs[left] = 'log';
+      files.manifests[left] = {'night': null};
+      await upload()();
+      expect(files.logs.keys, isNot(contains(left)));
+      expect(files.manifests.keys, isNot(contains(left)));
+      verifyNever(() => store.uploadManifest(left, any()));
+    });
+
+    test('a night being kept, packed but not queued yet, is not taken for '
+        'a leftover', () async {
+      final keeping = Completer<void>();
+      final kept = lock.hold(() async {
+        await files.take(day, logPath);
+        await keeping.future;
+        await queue.queue(day, audio: true, at: queuedAt);
+      });
+      stored[day] = measuredNight(day, NightSource.phone);
+      final run = upload()();
+      await pumpEventQueue();
+      keeping.complete();
+      await Future.wait([kept, run]);
+      expect(
+        (await queue.get(day)).valueOrNull!.audio,
+        isNot(TrainingAudio.none),
+      );
+      verify(() => store.uploadSegments(day, 'zip of $logPath')).called(1);
+    });
 
     test('runs one at a time', () async {
       await phoneNightHeld();
