@@ -67,6 +67,24 @@ test('any request by anyone else, or signed out: deny', async () => {
   }
 });
 
+const model = 'models/gn-sound-2.mlmodel';
+
+test('read as any signed-in user (guests included): allow', async () => {
+  await seedFiles(env, [model]);
+  await assertSucceeds(read(storage.alice, model));
+  await assertSucceeds(read(storage.guest, model));
+});
+
+test('read signed out; create, update or delete by anyone: deny', async () => {
+  await assertFails(upload(storage.alice, 'models/new.mlmodel', { contentType: 'application/octet-stream' }));
+  await seedFiles(env, [model]);
+  await assertFails(read(storage.signedOut, model));
+  for (const client of [storage.alice, storage.guest, storage.signedOut]) {
+    await assertFails(upload(client, model, { contentType: 'application/octet-stream' }));
+    await assertFails(remove(client, model));
+  }
+});
+
 test('any other path: deny', async () => {
   const paths = [
     'users/alice/clip',
@@ -74,6 +92,7 @@ test('any other path: deny', async () => {
     'users/alice/clips/2026-12-06/e000/x',
     'users/alice/logs/night.jsonl',
     'clips/2026-12-06/e000',
+    'models/sounds/gn-sound-2.mlmodel',
   ];
   await seedFiles(env, paths);
   for (const path of paths) {

@@ -76,13 +76,34 @@ class DriftSoundEventRepository implements SoundEventRepository {
       );
 
   @override
-  Future<Result<void>> setBackedUp(SoundEvent event, bool backedUp) => guard(
+  Future<Result<void>> setLabel(SoundEvent event, SoundKind label) => guard(
     () => _db.transaction(() async {
       Expression<bool> row($SoundEventsTable e) =>
           e.day.equals(_key(event.day)) & e.id.equals(event.id);
       await (_db.update(
         _db.soundEvents,
-      )..where(row)).write(SoundEventsCompanion(backedUp: Value(backedUp)));
+      )..where(row)).write(SoundEventsCompanion(label: Value(label)));
+      // A kept clip's event is backed up again, now with its label.
+      await (_db.update(_db.soundEvents)
+            ..where((e) => row(e) & e.clip.isNotNull() & e.clipDeleted.not()))
+          .write(const SoundEventsCompanion(backedUp: Value(false)));
+    }),
+  );
+
+  @override
+  Future<Result<void>> setBackedUp(SoundEvent event, bool backedUp) => guard(
+    () => _db.transaction(() async {
+      Expression<bool> row($SoundEventsTable e) =>
+          e.day.equals(_key(event.day)) & e.id.equals(event.id);
+      // Not when the label changed since [event] was read: the backup
+      // holds the old one, so it stays due.
+      Expression<bool> same($SoundEventsTable e) => switch (event.label) {
+        final label? => e.label.equalsValue(label),
+        null => e.label.isNull(),
+      };
+      await (_db.update(_db.soundEvents)
+            ..where((e) => backedUp ? row(e) & same(e) : row(e)))
+          .write(SoundEventsCompanion(backedUp: Value(backedUp)));
       // A deleted night's event has nothing left to keep.
       if (!backedUp) {
         await (_db.delete(
@@ -379,6 +400,8 @@ class DriftSoundEventRepository implements SoundEventRepository {
         kind: e.kind,
         peak: e.peak,
         confidence: Value(e.confidence),
+        model: Value(e.model),
+        label: Value(e.label),
         clip: Value(e.clip),
         clipDeleted: Value(e.clipDeleted),
         backedUp: Value(e.backedUp),
@@ -392,6 +415,8 @@ class DriftSoundEventRepository implements SoundEventRepository {
     kind: row.kind,
     peak: row.peak,
     confidence: row.confidence,
+    model: row.model,
+    label: row.label,
     clip: row.clip,
     clipDeleted: row.clipDeleted,
     backedUp: row.backedUp,

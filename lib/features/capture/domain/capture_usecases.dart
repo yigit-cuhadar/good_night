@@ -4,6 +4,7 @@ import '../../night/domain/night_repository.dart';
 import '../../sun/domain/sun_usecases.dart';
 import 'capture_entities.dart';
 import 'night_capture_repository.dart';
+import 'sound_model_repository.dart';
 
 class GetMicrophoneAccess implements UseCase<bool, NoParams> {
   const GetMicrophoneAccess(this._repository);
@@ -98,6 +99,18 @@ class StopCapture implements UseCase<void, NoParams> {
   @override
   Future<Result<void>> call([NoParams params = const NoParams()]) =>
       _repository.stop();
+}
+
+/// Downloads the sound model released since the last launch, or goes
+/// back to the built-in one when the release is taken away; the next
+/// morning pass uses it.
+class UpdateSoundModel implements UseCase<SoundModel?, NoParams> {
+  const UpdateSoundModel(this._models);
+  final SoundModelRepository _models;
+
+  @override
+  Future<Result<SoundModel?>> call([NoParams params = const NoParams()]) =>
+      _models.update();
 }
 
 class GetCaptureSession implements UseCase<CaptureSession, NoParams> {

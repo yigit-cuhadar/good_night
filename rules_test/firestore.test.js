@@ -488,6 +488,29 @@ describe('users/{uid}/nights/{day}/sounds/{id}', () => {
     await assertSucceeds(set(db.guest, 'users/guest/nights/2026-12-06/sounds/e000', sound()));
   });
 
+  test('model (a string of 1-64 characters) and label (snoring, cough, speech or noise), each optional: allow', async () => {
+    await assertSucceeds(set(db.alice, path, { ...sound(), model: 'apple-sound-v1' }));
+    await assertSucceeds(set(db.alice, path, { ...sound(), model: 'm'.repeat(64) }));
+    for (const label of ['snoring', 'cough', 'speech', 'noise']) {
+      await assertSucceeds(set(db.alice, path, { ...sound(), model: 'gn-2', label }));
+    }
+    await assertSucceeds(set(db.alice, path, { ...sound(), label: 'cough' }));
+  });
+
+  test('a model of another type or length, or another label: deny', async () => {
+    for (const bad of [
+      { model: '' },
+      { model: 'm'.repeat(65) },
+      { model: 2 },
+      { model: null },
+      { label: 'music' },
+      { label: 'Snoring' },
+      { label: null },
+    ]) {
+      await assertFails(set(db.alice, path, { ...sound(), ...bad }));
+    }
+  });
+
   test('a field missing or any other field: deny', async () => {
     for (const key of Object.keys(sound())) {
       await assertFails(set(db.alice, path, without(sound(), key)));

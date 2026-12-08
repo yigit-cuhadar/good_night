@@ -50,7 +50,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -111,6 +111,11 @@ class AppDatabase extends _$AppDatabase {
         // The cloud backup's copies and restored nights (feature 16).
         await m.addColumn(nights, nights.restored);
         await m.createTable(cloudCopies);
+      }
+      if (from >= 4 && from < 12) {
+        // Each sound's model and the user's label (feature 20).
+        await m.addColumn(soundEvents, soundEvents.model);
+        await m.addColumn(soundEvents, soundEvents.label);
       }
     },
   );

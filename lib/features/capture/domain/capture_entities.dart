@@ -137,3 +137,17 @@ const roomDbOffset = 94.0;
 /// The room's approximate level in dB for a microphone level of [dbfs];
 /// never below 0.
 double roomDb(double dbfs) => math.max(0, dbfs + roomDbOffset);
+
+/// A downloaded sound classifier the morning pass uses in place of the
+/// built-in one; each event records its [id].
+class SoundModel extends Equatable {
+  const SoundModel({required this.id, required this.path});
+
+  final String id;
+
+  /// The model file's absolute path.
+  final String path;
+
+  @override
+  List<Object?> get props => [id, path];
+}

@@ -125,6 +125,8 @@ class FirebaseClipBackupRepository implements ClipBackupRepository {
         'seconds': event.length.inMilliseconds / 1000,
         'peak': event.peak,
         'deleted': deleted,
+        'model': ?event.model,
+        'label': ?event.label?.name,
       };
 
   /// The event [toMap] wrote, without a clip yet; null when it cannot be
@@ -144,6 +146,11 @@ class FirebaseClipBackupRepository implements ClipBackupRepository {
         ),
         kind: SoundKind.values.byName(data['kind'] as String),
         peak: (data['peak'] as num).toDouble(),
+        model: data['model'] as String?,
+        label: switch (data['label']) {
+          final String label => SoundKind.values.byName(label),
+          _ => null,
+        },
       );
     } catch (error, stack) {
       Log.e('backup', 'unreadable sound $id', error, stack);

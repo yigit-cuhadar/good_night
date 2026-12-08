@@ -88,15 +88,23 @@ Updated 2026-12-08. Keep this block and Open true with every change.
   9. Feature 15, the paywall and entitlement on the fake store (P1-P4 A
      included), is merged and checked on the simulator (2026-12-07);
      left: what the simulator did not show (Open › An agent can do now).
-  10. Feature 16 (AD1-AD4) is built on `feat/account-backup` and checked
-     on the simulator (2026-12-08): backup, export, Delete all nights,
-     the phone's clearing and Account deleted, the account screens the
-     owner approved and the sign-in page for an existing account (SI3
-     A); left: its PR, then Apple and Google on the owner's iPhone (Open
-     › An agent can do now).
-- **Branches**: `feat/account-backup` (feature 16), pushed and
-  checked on the simulator, its PR next; no design PR is open in the
-  app. The forge packages are pinned at v0.99.0 (`8ae6593`).
+  10. Feature 16 (AD1-AD4) is merged (PR #68) and checked on the
+     simulator (2026-12-08): backup, export, Delete all nights, the
+     phone's clearing and Account deleted, the account screens the owner
+     approved and the sign-in page for an existing account (SI3 A);
+     left: Apple and Google on the owner's iPhone (Open › An agent can do
+     now).
+  11. Feature 20, sound labels and model updates, is in review on
+     `feat/sound-labels`: each event's model and label (v12, backed up
+     with the event), the report's Help Puff learn card (L1 A, L2 A,
+     drawn in the studio), and the downloaded model
+     (`forge_remote_model`, Feature notes › Sound events). The card is
+     checked on the simulator (2026-12-08); left: a model release end to
+     end (Open › An agent can do now).
+- **Branches**: `feat/sound-labels` (feature 20) has its PR open; no
+  design PR is open in the app. The forge packages are pinned at
+  v0.100.0 (`1c13b00`) on `feat/sound-labels`, v0.99.0 (`8ae6593`) on
+  main.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
@@ -212,6 +220,10 @@ wake in a light phase, check in and read the report.
   guest cleanup. No purchase webhook: nothing on the server depends on the
   entitlement.
 - Notifications: local only (the bedtime reminder). No remote push.
+- Sound models ship through Remote Config (`sound_model`) and Storage
+  (`forge_remote_model`), not Firebase ML's downloader: free on the
+  existing project and format-free, where Firebase ML takes only
+  TFLite and iOS classifies with Core ML.
 - Sounds: generated once with ElevenLabs under a paid plan and shipped
   inside the app, so they play offline and cost nothing per user.
 - UI: the app has its own design system from the start and no screen uses
@@ -608,6 +620,26 @@ writing to the health store, older OS versions.
   as its own artifact and replaces the link; canvases are published
   from `design/canvas/` the same way.
 
+- Feature 20 (Feature notes › Sound events), pinned at forge v0.100.0
+  (`forge_remote_config` and `forge_remote_model` are new, so the first
+  iOS build resolves their native parts). `storage.rules` with the
+  models' read rule is deployed to dev's default bucket (2026-12-08),
+  and `firestore.rules` with the sounds' `model` and `label` to dev
+  (2026-12-08); both go to prod with the release; `rules_test/` runs in
+  CI only. Checked on the simulator (2026-12-08): v10 data migrated to
+  v12 opens; a short night with speech shows Help Puff learn under
+  Sounds; ▶ plays and stops the clip; Yes thanks in the row for about
+  two seconds, then the card goes; No shows What was it? with the other
+  kinds and Something else; reopening the report asks the unanswered
+  question again and not the answered; the answer reaches the event's
+  doc in dev's Firestore with its `label` and `model`; events record
+  `apple-sound-v1`. Left, a release end to end:
+  a Create ML sound classifier uploaded to dev's `models/`,
+  `sound_model` set for the iOS app, two launches, then the next night's
+  events record its id; emptying the value goes back. Remote Config's
+  API on both projects is unchecked. Not built: uploading a release
+  (feature 21).
+
 ### Waits on the owner
 
 - Deleting an Apple account on the simulator, which asks Apple for a
@@ -692,8 +724,10 @@ SQLite on the device, the source of truth:
 - `night_epochs`: per night, 30-second epochs of activity and sound level.
   Device only.
 - `sound_events`: per night, time, kind (snoring, cough, speech, noise),
-  length, peak level, the classifier's confidence, clip file. Device
-  only.
+  length, peak level, the classifier's confidence and model, the user's
+  label (feature 20), clip file. Device only, but for what the backup
+  and the training store take (the clip backup carries the model and
+  the label with each kept clip's event).
 - `night_vitals`: per night, what the health store gave (mean and lowest
   heart rate, HRV, breathing rate, oxygen, wrist temperature). Device
   only.
@@ -725,7 +759,7 @@ Firestore, per user (read and write: owner only):
 - `users/{uid}/settings/{group}`: a synced `settings` row, its JSON in
   `value`.
 - `users/{uid}/nights/{day}/sounds/{id}`: a `sound_events` row whose
-  clip is kept, with `deleted`.
+  clip is kept, with `deleted`, and its `model` and `label` when set.
 
 Cloud Storage, per user (read and write: owner only):
 
@@ -1246,6 +1280,37 @@ become test fixtures.
   stopping or recovering a night drops them once it succeeds (a native
   session starts unmuted), so a hold never released does not mute the
   next night; one that fails keeps them, so their release still unmutes.
+- The report asks about the sounds its model is least sure of
+  (`soundQuestions`): of each listed row with a kind, its playable sound
+  of lowest confidence; of those the three least sure, least sure first,
+  and of them the ones not answered. Answered ones still count, so a
+  night asks three at most, ever. Noise records no confidence and is
+  never asked about. The answer is the event's `label`: the kind the user
+  says it was, `noise` for none of them. The report asks in its Help
+  Puff learn card under Sounds (L1 A, L2 A): one row per question with
+  ▶ for its clip and "Was this snoring?" / "a cough?" / "talking?"; Yes
+  labels it that kind, No asks what it was (the other two kinds or
+  Something else, which is `noise`). Not answering skips it, so the next
+  opening asks it again; an answered row says thanks and the card goes
+  two seconds after the last answer. A night not kept has no card. The
+  clip backup sends the model and the label with a kept clip's event;
+  answering makes the event due again, and an upload that raced a newer
+  answer leaves it due.
+- Every event records its model (`model`): `apple-sound-v1` for iOS's
+  built-in classifier, else the downloaded model's id; null for sounds
+  kept before (v12). A model is released without an app update through
+  Remote Config's `sound_model` (`forge_remote_model`'s
+  `{"id","path","sha256"}`, empty for none) and its file in Storage at
+  `models/<file>`, readable by any signed-in user (`storage.rules`):
+  a Core ML sound classifier (`.mlmodel`) whose labels are Apple's
+  (`snoring`, `cough`, `speech`). Each launch applies the value fetched
+  at the one before, downloads a new release into the cache folder and
+  checks its SHA-256; capture gives the kept model to the plugin before
+  every start, stop and recovery, so the next morning pass uses it; one
+  that fails to load falls back to Apple's, recorded as such. Emptying
+  the value goes back to the built-in model. A value for iOS only
+  (Remote Config's platform condition) until Android classifies
+  (feature 18). Uploading a release is feature 21's.
 - Each project's default Storage bucket is in `europe-west1`
   (`<project>.firebasestorage.app`, created 2026-12-06); `storage.rules`
   is deployed to dev, to prod with the release. `rules_test/` checks
