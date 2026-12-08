@@ -25,6 +25,8 @@ enum SoundsCardKind {
 
   /// The summary's counts, with no lane: a night whose events are not on
   /// this device (restored, with the way to its kept clips; or not kept).
+  /// A restored night's sounds played show above them, on a lane of their
+  /// own.
   counts,
 
   /// The app's sounds played all night, so nothing was listened for.
@@ -85,14 +87,17 @@ class _Card extends StatelessWidget {
       return span <= 0 ? 0 : at.difference(night.start).inMilliseconds / span;
     }
 
-    final lane = GnSoundLane(
-      marks: [for (final e in events) GnSoundMark(e.glyph, e.placeIn(night))],
+    GnSoundLane laneOf(List<GnSoundMark> marks) => GnSoundLane(
+      marks: marks,
       shaded: [
         for (final p in night.soundsPlayed) (place(p.from), place(p.to)),
       ],
       start: clockOf(night.localStart),
       length: night.end.difference(night.start),
     );
+    final lane = laneOf([
+      for (final e in events) GnSoundMark(e.glyph, e.placeIn(night)),
+    ]);
     String clock(DateTime at) =>
         formatClock(context, at.add(night.startOffset));
     final played = night.soundsPlayed.isEmpty
@@ -106,6 +111,20 @@ class _Card extends StatelessWidget {
               color: c.inkMuted,
             ),
           );
+    final allNight = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: [
+        GnIcon(GnIcons.note, size: 22, color: c.inkSubtle),
+        Expanded(
+          child: Text(
+            "Your sounds played all night, so the night's sounds were not "
+            'listened for.',
+            style: note,
+          ),
+        ),
+      ],
+    );
     final listen = DecoratedBox(
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: c.line)),
@@ -154,22 +173,7 @@ class _Card extends StatelessWidget {
                 ],
               ),
             ],
-            SoundsCardKind.playedAllNight => [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 10,
-                children: [
-                  GnIcon(GnIcons.note, size: 22, color: c.inkSubtle),
-                  Expanded(
-                    child: Text(
-                      "Your sounds played all night, so the night's sounds "
-                      'were not listened for.',
-                      style: note,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            SoundsCardKind.playedAllNight => [allNight],
             SoundsCardKind.quiet => [
               lane,
               ?played,
@@ -187,6 +191,11 @@ class _Card extends StatelessWidget {
               ),
             ],
             SoundsCardKind.counts => [
+              // A restored night's sounds played, without its events (RS A).
+              if (night.restored && night.soundsPlayed.isNotEmpty) ...[
+                laneOf(const []),
+                if (night.soundsPlayedAllNight) allNight else ?played,
+              ],
               _Counts(night: night),
               if (clips > 0) listen,
             ],

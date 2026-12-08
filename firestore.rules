@@ -93,8 +93,14 @@ rules_version = '2';
 // | read or list own settings                                      | allow  |
 // | create/update: group targets, alarm, sounds, reminder or       | allow  |
 // | haptics; value a string of at most 4000, nothing else          |        |
+// | create/update: group soundscape; theme a string of 1-64 with   | allow  |
+// | layers a list of at most 12 maps of id (a string of 1-64) and  |        |
+// | volume (a number 0-1), timerMinutes an int 0-1440 or null;     |        |
+// | either the mix or the timer or both, nothing else              |        |
 // | another group; value missing, not a string or too long; any    | deny   |
 // | other field                                                    |        |
+// | soundscape: theme without layers or layers without theme; a    | deny   |
+// | value of another type or out of its range; 13 layers or more   |        |
 // | delete                                                         | deny   |
 // | any request for another user's settings, or signed out         | deny   |
 //
@@ -391,11 +397,53 @@ service cloud.firestore {
     // Mirrors DriftSyncedSettingsRepository.groups and
     // FirestoreCloudSettingsRepository.
     function isSetting(group, data) {
-      return group in ['targets', 'alarm', 'sounds', 'reminder', 'haptics']
-        && data.keys().hasAll(['value'])
+      return group in ['targets', 'alarm', 'sounds', 'reminder', 'haptics',
+          'soundscape']
+        && (group == 'soundscape' ? isSavedSounds(data) : isValue(data));
+    }
+
+    function isValue(data) {
+      return data.keys().hasAll(['value'])
         && data.keys().hasOnly(['value'])
         && data.value is string
         && data.value.size() <= 4000;
+    }
+
+    // The saved mix and its timer, either one or both.
+    function isSavedSounds(data) {
+      return data.keys().hasAny(['theme', 'layers', 'timerMinutes'])
+        && data.keys().hasOnly(['theme', 'layers', 'timerMinutes'])
+        && ('theme' in data) == ('layers' in data)
+        && isName(data.get('theme', 'x'))
+        && isLayers(data.get('layers', []))
+        && (data.get('timerMinutes', null) == null
+          || isMinutes(data.timerMinutes));
+    }
+
+    function isName(name) {
+      return name is string && name.size() >= 1 && name.size() <= 64;
+    }
+
+    // At most SoundMix.maxLayers, each checked, as rules have no loops.
+    function isLayers(layers) {
+      return layers is list
+        && layers.size() <= 12
+        && isLayer(layers, 0) && isLayer(layers, 1) && isLayer(layers, 2)
+        && isLayer(layers, 3) && isLayer(layers, 4) && isLayer(layers, 5)
+        && isLayer(layers, 6) && isLayer(layers, 7) && isLayer(layers, 8)
+        && isLayer(layers, 9) && isLayer(layers, 10)
+        && isLayer(layers, 11);
+    }
+
+    function isLayer(layers, i) {
+      return layers.size() <= i
+        || (layers[i] is map
+          && layers[i].keys().hasAll(['id', 'volume'])
+          && layers[i].keys().hasOnly(['id', 'volume'])
+          && isName(layers[i].id)
+          && layers[i].volume is number
+          && layers[i].volume >= 0
+          && layers[i].volume <= 1);
     }
 
     // A user's own data, guest or not.

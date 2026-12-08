@@ -21,6 +21,14 @@ void main() {
       expect(added.adding('owl'), added);
     });
 
+    test('holds at most maxLayers layers', () {
+      var full = const SoundMix(theme: 'noise', layers: []);
+      for (var i = 0; i < SoundMix.maxLayers; i++) {
+        full = full.adding('layer_$i');
+      }
+      expect(full.adding('one_more'), full);
+    });
+
     test('removes a layer, keeping the theme', () {
       expect(mix.removing('light_rain').layers, [
         (id: 'ambient_pad', volume: .85),

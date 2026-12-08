@@ -106,7 +106,8 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      the mixer and its timer sheet, the First mix step, the music bed as
      Night garden, Night setup's Sounds card, Sleep mode's sound control
      and the report's soundscape states (NS A, SM A, TP A), with drift
-     v14 and the sounds played backed up with the night (SB B). Left after that: its device check and the generated library
+     v14, the sounds played backed up with the night (SB B) and shown on
+     a restored night (RS A), and the saved mix backed up (MX B). Left after that: its device check and the generated library
      (Open › An agent can do now, › Waits on the owner).
 - **Branches**: `feat/training-store` (feature 21's upload half,
   checked on the simulator) has its PR open (Open › An agent can do
@@ -660,8 +661,9 @@ writing to the health store, older OS versions.
   ElevenLabs plan under Waits on the owner). Each theme's scene is not
   drawn yet; the Sounds tab shows Night garden's sky for all.
 - Feature 13's `firestore.rules` with the night's `soundsPlayed` (SB
-  B) is deployed to dev (2026-12-08); it goes to prod with the release;
-  `rules_test/` runs in CI only.
+  B) and the `soundscape` setting (MX B) is deployed to dev
+  (2026-12-08); it goes to prod with the release; `rules_test/` runs in
+  CI only.
 - With feature 22: whether geolocator's merged Android manifest (its
   location foreground service) needs a declaration in Play Console. The
   app declares only `ACCESS_COARSE_LOCATION`.
@@ -808,7 +810,8 @@ SQLite on the device, the source of truth:
   last night (`nightSounds`). One
   row per group, its value JSON (`alarm`: snooze, snooze limit, window).
   The user's choices sync to the account: `targets`, `alarm`, `sounds`,
-  `reminder` and `haptics`; the rest belong to the device.
+  `reminder`, `haptics` and `soundscape` (MX B); the rest belong to the
+  device.
 - `cloud_copies`: what the device and the backup last agreed on, for one
   user, and when its last full backup ended (Feature notes › Account and
   backup). Device only.
@@ -1756,9 +1759,12 @@ manifest.
   shows the mix in the ring and, floating, the theme's own layers left
   out of the mix and then its offers not in the mix. A layer
   dragged in starts at 0.5; a pinch keeps 0.1 to 1.
-- The mix and the timer are the `soundscape` row of `settings`, synced
-  with the rest of it by feature 16: Save mix stores the mix, a timer
-  pick stores itself. Without a row the tab opens on Night garden with
+- The mix and the timer are the `soundscape` row of `settings`, its keys
+  in order: Save mix stores the mix, a timer pick stores itself. It is
+  backed up with the other synced settings (MX B, owner, 2026-12-08),
+  as the document's own fields (`theme`, `layers`, `timerMinutes`) so
+  `firestore.rules` checks them; a mix holds at most 12 layers
+  (`SoundMix.maxLayers`), past any theme's 9. Without a row the tab opens on Night garden with
   45 minutes; a saved layer the manifest no longer has drops the mix to
   its theme's.
 - One `SoundscapeEngine` plays for the Sounds tab, the First mix step
@@ -2200,7 +2206,9 @@ manifest.
 - A cloud night on a day the device has none, or only a tombstone, is
   restored (`restored`, device only): its report shows the summary's
   counts and "Listen to the night" for its kept clips, without the lane
-  (S5r). Its kept clips download from Storage, with their events, only
+  (S5r), and, above them, a lane of only the shaded bands of its sounds
+  played with their line, or the played-all-night line (RS A, owner,
+  2026-12-08). Its kept clips download from Storage, with their events, only
   when the day holds no sound events; a failed download is not retried.
   A cloud night later than the device's live one replaces its summary
   only: the device's events and flags stay.

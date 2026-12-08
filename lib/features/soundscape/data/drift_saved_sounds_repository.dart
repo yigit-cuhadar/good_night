@@ -63,10 +63,12 @@ class DriftSavedSoundsRepository implements SavedSoundsRepository {
         : jsonDecode(row.value) as Map<String, dynamic>;
   }
 
-  /// Writes [fields] over the row's, in one transaction.
+  /// Writes [fields] over the row's, in one transaction, its keys in
+  /// order as the cloud backup gives the mix back.
   Future<Result<void>> _update(Map<String, Object> fields) => guard(
     () => _db.transaction(() async {
-      final json = {...await _row(), ...fields};
+      final row = {...await _row(), ...fields};
+      final json = {for (final k in row.keys.toList()..sort()) k: row[k]};
       await _db
           .into(_db.settings)
           .insertOnConflictUpdate(

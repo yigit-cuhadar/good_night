@@ -459,6 +459,56 @@ describe('users/{uid}/settings/{group}', () => {
     }
   });
 
+  const mixPath = `${settings}/soundscape`;
+  const layer = (i) => ({ id: `layer_${i}`, volume: 0.5 });
+  const mix = () => ({
+    theme: 'rainy_cabin',
+    layers: [{ id: 'rain', volume: 1 }, { id: 'thunder', volume: 0.1 }],
+    timerMinutes: 45,
+  });
+
+  test('create/update: soundscape, the mix or the timer or both: allow', async () => {
+    await assertSucceeds(set(db.alice, mixPath, mix()));
+    await assertSucceeds(set(db.alice, mixPath, { timerMinutes: 0 }));
+    await assertSucceeds(set(db.alice, mixPath, { timerMinutes: null }));
+    const { timerMinutes, ...mixOnly } = mix();
+    await assertSucceeds(set(db.alice, mixPath, mixOnly));
+    await assertSucceeds(set(db.alice, mixPath, { ...mix(), layers: [] }));
+    await assertSucceeds(
+      set(db.alice, mixPath, { ...mix(), layers: [...Array(12).keys()].map(layer) }),
+    );
+  });
+
+  test('soundscape: half a mix, a value of another type or out of its range, 13 layers: deny', async () => {
+    const { layers, ...themeOnly } = mix();
+    const { theme, ...layersOnly } = mix();
+    for (const bad of [
+      {},
+      themeOnly,
+      layersOnly,
+      { value: '{"theme":"storm"}' },
+      { ...mix(), volume: 1 },
+      { ...mix(), theme: '' },
+      { ...mix(), theme: 'x'.repeat(65) },
+      { ...mix(), theme: 7 },
+      { ...mix(), layers: 'rain' },
+      { ...mix(), layers: [{ id: 'rain' }] },
+      { ...mix(), layers: [{ id: 'rain', volume: 1.5 }] },
+      { ...mix(), layers: [{ id: 'rain', volume: -0.1 }] },
+      { ...mix(), layers: [{ id: 'rain', volume: '1' }] },
+      { ...mix(), layers: [{ id: '', volume: 1 }] },
+      { ...mix(), layers: [{ id: 'rain', volume: 1, pan: 0 }] },
+      { ...mix(), layers: [...Array(11).keys()].map(layer).concat(['rain']) },
+      { ...mix(), layers: [...Array(13).keys()].map(layer) },
+      { ...mix(), timerMinutes: 1441 },
+      { ...mix(), timerMinutes: 7.5 },
+      { ...mix(), timerMinutes: '45' },
+    ]) {
+      await assertFails(set(db.alice, mixPath, bad));
+    }
+    await assertFails(set(db.alice, path, mix()));
+  });
+
   test('delete: deny', async () => {
     await seed(env, { [path]: setting });
     await assertFails(del(db.alice, path));

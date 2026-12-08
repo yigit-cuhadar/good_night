@@ -21,6 +21,8 @@ import 'package:good_night/features/onboarding/domain/onboarding_usecases.dart';
 import 'package:good_night/features/profile/domain/profile.dart';
 import 'package:good_night/features/profile/domain/profile_usecases.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
+import 'package:good_night/features/soundscape/data/drift_saved_sounds_repository.dart';
+import 'package:good_night/features/soundscape/domain/soundscape.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../night/night_fixtures.dart';
@@ -307,6 +309,56 @@ void main() {
       await sync((uid: 'u1', pull: true));
       expect(cloud.sent, [monday]);
       expect(await deviceNight(monday), manualNight(monday));
+    });
+
+    test('the saved mix goes to the backup and comes back on a new phone, '
+        'unchanged by the trip', () async {
+      const mix = SoundMix(
+        theme: 'rainy_cabin',
+        layers: [(id: 'rain', volume: 1.0), (id: 'thunder', volume: .35)],
+      );
+      final saved = DriftSavedSoundsRepository(db);
+      await saved.saveTimer(null);
+      await saved.saveMix(mix);
+      expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
+      expect(
+        (await firestore.doc('users/u1/settings/soundscape').get()).data(),
+        {
+          'layers': [
+            {'id': 'rain', 'volume': 1.0},
+            {'id': 'thunder', 'volume': .35},
+          ],
+          'theme': 'rainy_cabin',
+          'timerMinutes': 0,
+        },
+      );
+      // Read back, the cloud's mix is the device's: nothing is taken.
+      final before = (await settings.read()).valueOrNull;
+      expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
+      expect((await settings.read()).valueOrNull, before);
+
+      // A new phone signs in to the account.
+      final phone = AppDatabase(NativeDatabase.memory());
+      addTearDown(phone.close);
+      final restore = SyncBackup(
+        DriftNightRepository(phone),
+        cloud,
+        DriftSyncedSettingsRepository(phone),
+        cloudSettings,
+        DriftCloudCopyRepository(phone),
+        hold,
+        deleteNight,
+        restoreClips,
+        forgetClips,
+        storedProfile,
+        restoreAnswers,
+        now: () => clock,
+      );
+      expect((await restore((uid: 'u1', pull: true))).isOk, isTrue);
+      expect((await DriftSavedSoundsRepository(phone).saved()).valueOrNull, (
+        mix: mix,
+        timer: null,
+      ));
     });
 
     test('a setting changed in the cloud is taken unless the device changed '
