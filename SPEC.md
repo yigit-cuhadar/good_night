@@ -563,9 +563,12 @@ writing to the health store, older OS versions.
   after a night (playback, not measurement mode), and that a clip played
   during a night is not cut into it (`flutter_soloud` and
   `audio_session` are new; the Android build with `flutter_soloud` is
-  untried). Not built: the list's date subtitle, a clip sheet
-  load error and an empty state per kind chip. A night's sounds are
-  deleted with the night.
+  untried). Built since, unit-tested only: the list's dated subtitle
+  for an older night, the clip sheet's error line and the empty kind
+  chip's line (Feature notes › Sound events); left for the simulator:
+  open an older night's list (more than six days back) for its date, a
+  kind chip with no row for its line, and a clip whose file is gone
+  for the sheet's error. A night's sounds are deleted with the night.
 - Feature 11's Insights tab is merged and checked on the simulator
   (2026-12-07): the fewer than three nights state, Week with its
   comparison, every card, Month, and stepping back to the first period.
@@ -1370,6 +1373,15 @@ become test fixtures.
   the analysis (owner's call). The kind filter picks among the rows; the
   list's and the card's counts are rows. Each event keeps the
   classifier's confidence for this (device only, not in the backup).
+- The list's subtitle names a night begun in the six days before today,
+  or today, by its weekday ("Tuesday night · 20 sounds"), as S5x drew;
+  an older one by its date ("Tuesday 24 Nov · 1 clip"). A kind chip
+  with no row says so under the chips in the quiet card's words ("No
+  coughing heard."), or "No cough clips left." when its rows lost
+  their clips. A clip that cannot load or play shows "Could not play
+  this clip." in place of its times, a field's error line; previous
+  and next still move on. The studio draws neither state, so both are
+  built from the app's existing ones.
 - Clips play at one loudness, raised by at most +36 dB and never past a
   -1 dBFS peak; the files stay raw for training (owner's call). The
   loudness is the mean power of the waveform's 10 ms peaks, read from

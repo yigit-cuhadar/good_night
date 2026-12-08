@@ -53,6 +53,14 @@ class NightSoundsState extends Equatable {
         g,
   ];
 
+  /// The [filter]'s kind when it lists no row.
+  SoundKind? get emptyFilter =>
+      filter != null && listed.isEmpty ? filter : null;
+
+  /// The night has a row of the [filter]'s kind, listed or not: an
+  /// [emptyFilter] then lost its clips rather than heard none.
+  bool get filterHeard => groups.any((g) => g.kind == filter);
+
   /// The clips the list can play, one per row, in its order.
   List<SoundEvent> get clips => [for (final g in listed) ?g.best];
 

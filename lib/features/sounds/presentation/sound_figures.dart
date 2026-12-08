@@ -58,6 +58,18 @@ String kindName(SoundKind kind) => switch (kind) {
 String chipName(SoundKind kind) =>
     kind == SoundKind.noise ? 'Noise' : kindName(kind);
 
+/// What the list says when its chip of [kind] lists no row: none
+/// [heard], in the words of the quiet night's card, or none with a clip
+/// left.
+String noRowsOf(SoundKind kind, {required bool heard}) => heard
+    ? 'No ${kindName(kind).toLowerCase()} clips left.'
+    : switch (kind) {
+        SoundKind.snoring => 'No snoring heard.',
+        SoundKind.cough => 'No coughing heard.',
+        SoundKind.speech => 'No talking heard.',
+        SoundKind.noise => 'No loud noises heard.',
+      };
+
 /// "02:40" on the phone's clock.
 String soundClock(BuildContext context, SoundEvent event, Night night) =>
     formatClock(context, event.localAt(night));
