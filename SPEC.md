@@ -381,10 +381,13 @@ writing to the health store, older OS versions.
   one: every step from Welcome to the paywall, its content scrolling
   under its pinned buttons and none of them inside the bottom inset.
 - The owner's onboarding pass picks (the Onboarding pass row of
-  `design/decisions.md`, drawn in `design/canvas/onboarding_pass.html`): Welcome's calming
-  wave opening (O19 B), the listening step on the earlier ring with the
-  level alone (L5 A) and the plan step's answer-to-result rows (P2 A)
-  wait to be drawn in the studio and built.
+  `design/decisions.md`): Welcome's calming wave opening (O19 B, PR
+  #103), the listening step on the earlier ring with the level alone
+  (L5 A) and the plan step's answer-to-result rows (P2 A) are built and
+  wait for the simulator check on both phone sizes and a profile-mode
+  check of the opening on the owner's iPhone. On iOS Snoring, Cough and
+  Talking light once `forge_night_capture`'s listening classifies live
+  again (LC, a forge change in progress); until then only Noise lights.
 - Feature 18's emulator check (Feature notes › Night capture), against
   `goodnight-dev`, done on 2026-12-08 except two points: Start sleep
   from the visible app shows the "Tracking your night" notification in
