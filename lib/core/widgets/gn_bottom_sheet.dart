@@ -153,13 +153,17 @@ Future<bool> showGnSheet(
 /// Raises the [GnBottomSheet] that [builder] makes over the scrim, for a
 /// sheet that keeps its own state and closes itself with
 /// `Navigator.pop(context, value)`; a swipe or tap outside resolves to null.
+/// A [fixed] sheet, whose content takes drags itself (the mixer), neither
+/// scrolls nor closes by a swipe.
 Future<T?> presentGnSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
+  bool fixed = false,
 }) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
+  enableDrag: !fixed,
   backgroundColor: Colors.transparent,
   elevation: 0,
   barrierColor: context.gn.scrim,
@@ -168,6 +172,8 @@ Future<T?> presentGnSheet<T>(
     padding: EdgeInsets.only(
       bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
     ),
-    child: SingleChildScrollView(child: builder(sheetContext)),
+    child: fixed
+        ? builder(sheetContext)
+        : SingleChildScrollView(child: builder(sheetContext)),
   ),
 );

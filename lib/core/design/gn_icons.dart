@@ -185,4 +185,21 @@ abstract final class GnIcons {
     '<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/>',
   );
   static const thunder = GnIconData('<path d="M13 3L6 13h5l-1 8 7-10h-5z"/>');
+
+  /// A night the app's sounds played through (the report's Sounds card).
+  static const note = GnIconData(
+    '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  );
+  static const heavyRain = GnIconData(
+    '<path d="M7 14a4.5 4.5 0 0 1-.5-9 5.5 5.5 0 0 1 10.5 1.5A3.8 3.8 0 0 1 17 14z"/><path d="M7 16.5l-1.5 4M10.5 16.5l-1.5 4M14 16.5l-1.5 4M17.5 16.5l-1.5 4"/>',
+  );
+  static const fan = GnIconData(
+    '<circle cx="12" cy="12" r="1.8"/><path d="M12 10.2C11.6 6 13 3.6 15.6 4.1c2.2.5 1.6 3.6-2.2 6.9M13.6 12.9c3.6 2.1 4.9 4.8 3.2 6.6-1.6 1.6-4.1-.3-5.1-4.8M10.4 12.9c-3.8 1.8-6.6 1.5-7.1-.9-.4-2.2 2.7-3 6.9-1.4"/>',
+  );
+  static const whiteNoise = GnIconData(
+    '<path d="M3 12L4.6 6L6.3 18L7.9 6L9.5 18L11.2 6L12.8 18L14.5 6L16.1 18L17.7 6L19.4 18L21 12"/>',
+  );
+  static const pinkNoise = GnIconData(
+    '<path d="M3 12L4.6 5L6.3 18.2L7.9 6.6L9.5 16.7L11.2 8L12.8 15.4L14.5 9.2L16.1 14.2L17.7 10.3L19.4 13.2L21 12"/>',
+  );
 }

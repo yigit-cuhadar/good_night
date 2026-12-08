@@ -216,5 +216,22 @@ void main() {
       expect(cubit.state.playing, isFalse);
       await cubit.close();
     });
+
+    test('follows when the timer ends the sounds', () async {
+      final cubit = create();
+      await cubit.load();
+      final end = DateTime.utc(2026, 12, 7, 23, 45);
+      player.playback = SoundPlayback(
+        status: SoundPlaybackStatus.playing,
+        mix: nightGarden.mix,
+        endsAt: end,
+      );
+      await pumpEventQueue();
+      expect(cubit.state.endsAt, end);
+      player.playback = const SoundPlayback();
+      await pumpEventQueue();
+      expect(cubit.state.endsAt, isNull);
+      await cubit.close();
+    });
   });
 }

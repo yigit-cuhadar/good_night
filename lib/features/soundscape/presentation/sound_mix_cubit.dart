@@ -15,6 +15,7 @@ class SoundMixState extends Equatable {
     this.mix,
     this.timer = defaultSoundTimer,
     this.status = SoundPlaybackStatus.stopped,
+    this.endsAt,
     this.failed = false,
     this.notice,
     this.notices = 0,
@@ -27,6 +28,10 @@ class SoundMixState extends Equatable {
   /// Null: all night.
   final Duration? timer;
   final SoundPlaybackStatus status;
+
+  /// When the timer ends the sounds playing; null when stopped or playing
+  /// all night.
+  final DateTime? endsAt;
 
   /// The library could not be read.
   final bool failed;
@@ -54,6 +59,7 @@ class SoundMixState extends Equatable {
     SoundMix? mix,
     Duration? Function()? timer,
     SoundPlaybackStatus? status,
+    DateTime? Function()? endsAt,
     bool? failed,
     SoundMixNotice? notice,
   }) => SoundMixState(
@@ -61,6 +67,7 @@ class SoundMixState extends Equatable {
     mix: mix ?? this.mix,
     timer: timer == null ? this.timer : timer(),
     status: status ?? this.status,
+    endsAt: endsAt == null ? this.endsAt : endsAt(),
     failed: failed ?? this.failed,
     notice: notice ?? this.notice,
     notices: notice == null ? notices : notices + 1,
@@ -72,6 +79,7 @@ class SoundMixState extends Equatable {
     mix,
     timer,
     status,
+    endsAt,
     failed,
     notice,
     notices,
@@ -114,7 +122,9 @@ class SoundMixCubit extends Cubit<SoundMixState> {
 
   Future<void> load() async {
     _playbacks ??= _watch().listen((p) {
-      if (!isClosed) emit(state.copyWith(status: p.status));
+      if (!isClosed) {
+        emit(state.copyWith(status: p.status, endsAt: () => p.endsAt));
+      }
     });
     final sounds = await _saved();
     if (isClosed) return;
@@ -127,6 +137,7 @@ class SoundMixCubit extends Cubit<SoundMixState> {
             mix: !firstMix && now.playing ? now.mix ?? mix : mix,
             timer: () => timer,
             status: now.status,
+            endsAt: () => now.endsAt,
           ),
         );
       case Err():

@@ -44,6 +44,30 @@ Widget soundOrbsFull(BuildContext context) => frame(
   width: SoundOrbsGeometry.size.width,
 );
 
+@widgetbook.UseCase(name: 'Noise · every noise layer', type: SoundOrbs)
+Widget soundOrbsNoise(BuildContext context) => frame(
+  const _Mixer(
+    ring: [
+      SoundOrb(
+        id: 'brown',
+        label: 'Brown noise',
+        icon: GnIcons.noiseLayer,
+        volume: .8,
+      ),
+      SoundOrb(id: 'fan', label: 'Fan', icon: GnIcons.fan, volume: .4),
+    ],
+    others: [
+      SoundOrb(id: 'white', label: 'White noise', icon: GnIcons.whiteNoise),
+      SoundOrb(id: 'pink', label: 'Pink noise', icon: GnIcons.pinkNoise),
+      SoundOrb(id: 'heavy', label: 'Heavy rain', icon: GnIcons.heavyRain),
+      SoundOrb(id: 'rain', label: 'Light rain', icon: GnIcons.rain),
+      SoundOrb(id: 'ocean', label: 'Ocean', icon: GnIcons.waves),
+      SoundOrb(id: 'wind', label: 'Wind', icon: GnIcons.wind),
+    ],
+  ),
+  width: SoundOrbsGeometry.size.width,
+);
+
 /// [SoundOrbs] that keep what is dragged and pinched, as the mixer does.
 class _Mixer extends StatefulWidget {
   const _Mixer({required this.ring, required this.others});

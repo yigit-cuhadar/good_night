@@ -488,6 +488,30 @@ void main() {
       expect(soundsCardKind(withSounds(heard), []), SoundsCardKind.counts);
     });
 
+    test('sounds played all night: nothing was listened for', () {
+      final night = withSounds(quiet);
+      expect(
+        soundsCardKind(
+          night.withSoundsPlayed([(from: night.start, to: night.end)]),
+          [],
+        ),
+        SoundsCardKind.playedAllNight,
+      );
+      // On a timer the lane shows when they played.
+      expect(
+        soundsCardKind(
+          night.withSoundsPlayed([
+            (
+              from: night.start,
+              to: night.start.add(const Duration(minutes: 45)),
+            ),
+          ]),
+          [],
+        ),
+        SoundsCardKind.quiet,
+      );
+    });
+
     test('a wearable night suggests the phone; others have no card', () {
       final manual = manualNight(soundDay);
       expect(soundsCardKind(manual, []), isNull);

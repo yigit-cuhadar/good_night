@@ -4,9 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
 import '../../../core/mascot/puff.dart';
-import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
-import '../domain/soundscape.dart';
 import 'sound_mix_cubit.dart';
 import 'sound_mix_widgets.dart';
 
@@ -101,7 +99,7 @@ class SoundsPage extends StatelessWidget {
                       left: 0,
                       right: 0,
                       bottom: 0,
-                      child: _Controls(),
+                      child: MixControls(),
                     ),
                   ],
                 ),
@@ -109,70 +107,4 @@ class SoundsPage extends StatelessWidget {
       },
     ),
   );
-}
-
-/// The timer, play or stop, and Save mix.
-class _Controls extends StatelessWidget {
-  const _Controls();
-
-  static String timerLabel(Duration? timer) =>
-      timer == null ? 'All night' : '${timer.inMinutes} min';
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gn;
-    final cubit = context.read<SoundMixCubit>();
-    final state = context.watch<SoundMixCubit>().state;
-    final ready = state.mix != null;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          GnChip.action(
-            timerLabel(state.timer),
-            icon: GnIcons.timer,
-            // Until the owner picks how the timer is chosen: each tap
-            // takes the next length.
-            onTap: () => cubit.setTimer(
-              soundTimers[(soundTimers.indexOf(state.timer) + 1) %
-                  soundTimers.length],
-            ),
-          ),
-          GnTappable(
-            onTap: ready ? cubit.togglePlay : null,
-            semanticLabel: state.playing
-                ? 'Stop the sounds'
-                : 'Play the sounds',
-            child: Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: c.accent,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: c.accent.withValues(alpha: .35),
-                    blurRadius: 24,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              alignment: Alignment.center,
-              child: GnIcon(
-                state.playing ? GnIcons.pause : GnIcons.play,
-                size: 28,
-                color: c.onAccent,
-              ),
-            ),
-          ),
-          GnChip.action(
-            'Save mix',
-            icon: GnIcons.heart,
-            onTap: ready ? cubit.save : null,
-          ),
-        ],
-      ),
-    );
-  }
 }

@@ -26,6 +26,9 @@ enum SoundsCardKind {
   /// The summary's counts alone: a night whose events are not on this
   /// device (restored, or not kept).
   counts,
+
+  /// The app's sounds played all night, so nothing was listened for.
+  playedAllNight,
 }
 
 /// The card [night] gets with the device's [events]; null for none (a
@@ -35,6 +38,7 @@ SoundsCardKind? soundsCardKind(Night night, List<SoundEvent> events) {
   if (night.source == NightSource.health) return SoundsCardKind.wearable;
   final summary = night.sounds;
   if (night.source == NightSource.manual || summary == null) return null;
+  if (night.soundsPlayedAllNight) return SoundsCardKind.playedAllNight;
   if (groupSounds(events).isNotEmpty) return SoundsCardKind.heard;
   return summary.snoringMinutes + summary.coughs + summary.talking == 0
       ? SoundsCardKind.quiet
@@ -74,11 +78,32 @@ class _Card extends StatelessWidget {
     // Counted as the sounds list lists them; the lane marks every event.
     final groups = groupSounds(events);
     final clips = groups.where((g) => g.playable).length;
+    double place(DateTime at) {
+      final span = night.end.difference(night.start).inMilliseconds;
+      return span <= 0 ? 0 : at.difference(night.start).inMilliseconds / span;
+    }
+
     final lane = GnSoundLane(
       marks: [for (final e in events) GnSoundMark(e.glyph, e.placeIn(night))],
+      shaded: [
+        for (final p in night.soundsPlayed) (place(p.from), place(p.to)),
+      ],
       start: clockOf(night.localStart),
       length: night.end.difference(night.start),
     );
+    String clock(DateTime at) =>
+        formatClock(context, at.add(night.startOffset));
+    final played = night.soundsPlayed.isEmpty
+        ? null
+        : Text(
+            'Shaded: your sounds were playing, '
+            '${night.soundsPlayed.map((p) => '${clock(p.from)} – ${clock(p.to)}').join(', ')}.',
+            style: GnType.bodySm.copyWith(
+              fontSize: 12,
+              height: 16 / 12,
+              color: c.inkMuted,
+            ),
+          );
     return GnCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,8 +141,25 @@ class _Card extends StatelessWidget {
                 ],
               ),
             ],
+            SoundsCardKind.playedAllNight => [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 10,
+                children: [
+                  GnIcon(GnIcons.note, size: 22, color: c.inkSubtle),
+                  Expanded(
+                    child: Text(
+                      "Your sounds played all night, so the night's sounds "
+                      'were not listened for.',
+                      style: note,
+                    ),
+                  ),
+                ],
+              ),
+            ],
             SoundsCardKind.quiet => [
               lane,
+              ?played,
               Row(
                 spacing: 10,
                 children: [
@@ -134,6 +176,7 @@ class _Card extends StatelessWidget {
             SoundsCardKind.counts => [_Counts(night: night)],
             SoundsCardKind.heard => [
               lane,
+              ?played,
               _Counts(night: night, groups: groups),
               DecoratedBox(
                 decoration: BoxDecoration(
