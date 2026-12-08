@@ -99,7 +99,12 @@ class AppDatabase extends _$AppDatabase {
         // The night's tags (feature 12).
         await m.addColumn(nights, nights.tags);
       }
-      // 10 and 11 are taken by other branches (day length, account backup).
+      if (from < 10) {
+        // The day's civil dawn and dusk (TW A).
+        await m.addColumn(nights, nights.civilDawnAt);
+        await m.addColumn(nights, nights.civilDuskAt);
+      }
+      // 11 is taken by feature 16's branch (account backup).
       if (from >= 4 && from < 12) {
         // Each sound's model and the user's label (feature 20).
         await m.addColumn(soundEvents, soundEvents.model);
