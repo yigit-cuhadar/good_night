@@ -2141,7 +2141,7 @@ manifest.
   the report say a sound may not be the user's.
 - The opening, the measuring tour and smart wake are short films that
   advance by themselves; nothing in onboarding skips on a tap and no
-  copy mentions skipping (the owner's call, 2026-12-09; the tour's
+  copy mentions skipping (the owner's call, 2026-12-08; the tour's
   small replay hides its "Tap to skip", the report's own replay keeps
   it). Welcome's opening plays each time Welcome shows; its buttons work
   once it ends. The night tour fills the screen under the bar, and its
