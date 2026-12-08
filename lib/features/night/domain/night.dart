@@ -111,6 +111,9 @@ class SoundSummary extends Equatable {
 /// A month that holds at least one night.
 typedef NightMonth = ({int year, int month});
 
+/// When the app's sounds played during a night, in UTC, as cut to it.
+typedef SoundsPlayed = ({DateTime from, DateTime to});
+
 /// One night's summary. A manual night has only its times, duration and
 /// a partial score; the other values are null and its timeline is empty.
 class Night extends Equatable {
@@ -149,6 +152,7 @@ class Night extends Equatable {
     this.civilDawn,
     this.civilDusk,
     this.tags = const {},
+    this.soundsPlayed = const [],
     required this.updatedAt,
   });
 
@@ -229,11 +233,31 @@ class Night extends Equatable {
 
   /// What the user said went with the night.
   final Set<NightTag> tags;
+
+  /// When the app's sounds played during a tracked night, in order: the
+  /// night's sounds were not listened for then.
+  final List<SoundsPlayed> soundsPlayed;
   final DateTime updatedAt;
 
   /// Whether the night shows its score: not when the app was killed during
   /// it (its wake time is unknown) nor when a phone night was too short.
   bool get scored => !interrupted && !short;
+
+  /// Whether the app's sounds played through the whole night, give or
+  /// take a minute or, on a night under 20 minutes, a twentieth of it.
+  /// The Sounds card also asks that nothing was heard.
+  bool get soundsPlayedAllNight {
+    final length = end.difference(start);
+    final slack = length ~/ 20 < _soundsSlack ? length ~/ 20 : _soundsSlack;
+    var heardFrom = start;
+    for (final p in soundsPlayed) {
+      if (p.from.difference(heardFrom) > slack) return false;
+      if (p.to.isAfter(heardFrom)) heardFrom = p.to;
+    }
+    return end.difference(heardFrom) <= slack;
+  }
+
+  static const _soundsSlack = Duration(minutes: 1);
 
   /// A phone night under [shortest]: kept only by its times.
   bool get short =>
@@ -264,11 +288,48 @@ class Night extends Equatable {
     tags: tags,
   );
 
+  /// This night with when the app's sounds played, cut to it. Past
+  /// [maxSoundsPlayed] spans, the two with the shortest gap between them
+  /// join, as `firestore.rules` allows no more.
+  Night withSoundsPlayed(List<SoundsPlayed> played) {
+    final kept = [
+      for (final p in played)
+        if (p.to.isAfter(start) && p.from.isBefore(end))
+          (
+            from: p.from.isBefore(start) ? start : p.from,
+            to: p.to.isAfter(end) ? end : p.to,
+          ),
+    ];
+    while (kept.length > maxSoundsPlayed) {
+      var join = 0;
+      for (var i = 1; i < kept.length - 1; i++) {
+        if (kept[i + 1].from.difference(kept[i].to) <
+            kept[join + 1].from.difference(kept[join].to)) {
+          join = i;
+        }
+      }
+      kept.replaceRange(join, join + 2, [
+        (from: kept[join].from, to: kept[join + 1].to),
+      ]);
+    }
+    return _copy(
+      mood: mood,
+      note: note,
+      reportSeen: reportSeen,
+      updatedAt: updatedAt,
+      soundsPlayed: kept,
+    );
+  }
+
+  /// The most [soundsPlayed] spans a night keeps; `firestore.rules` checks
+  /// as many.
+  static const maxSoundsPlayed = 8;
+
   Night withReportSeen() =>
       _copy(mood: mood, note: note, reportSeen: true, updatedAt: updatedAt);
 
   /// This night, as the cloud backup gave it, with what only the device
-  /// knows of its day's night [local]: the report's flag, and whether it
+  /// knows of its day's night [local]: the report's flag and whether it
   /// was restored. Without one it is a restored night.
   Night onDevice(Night? local) => _copy(
     mood: mood,
@@ -314,6 +375,7 @@ class Night extends Equatable {
     civilDawn: kept.sunrise == null ? civilDawn : kept.civilDawn,
     civilDusk: kept.sunrise == null ? civilDusk : kept.civilDusk,
     tags: {...tags, ...kept.tags},
+    soundsPlayed: kept.soundsPlayed,
     updatedAt: updatedAt,
   );
 
@@ -356,6 +418,7 @@ class Night extends Equatable {
     WakeAlarm? Function()? alarm,
     SunDay? Function()? sun,
     Set<NightTag>? tags,
+    List<SoundsPlayed>? soundsPlayed,
     required int? mood,
     required String? note,
     required bool reportSeen,
@@ -396,6 +459,7 @@ class Night extends Equatable {
     civilDawn: sun == null ? civilDawn : sun()?.civilDawn,
     civilDusk: sun == null ? civilDusk : sun()?.civilDusk,
     tags: tags ?? this.tags,
+    soundsPlayed: soundsPlayed ?? this.soundsPlayed,
     updatedAt: updatedAt,
   );
 
@@ -435,6 +499,7 @@ class Night extends Equatable {
     civilDawn,
     civilDusk,
     tags,
+    soundsPlayed,
     updatedAt,
   ];
 }

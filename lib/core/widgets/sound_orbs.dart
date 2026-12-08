@@ -1,0 +1,406 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../features/haptics/domain/haptic_moments.dart';
+import '../../features/haptics/presentation/haptics.dart';
+import '../design/design.dart';
+
+/// One sound of [SoundOrbs]: its [volume] (above 0 to 1) sizes it while
+/// in the ring.
+class SoundOrb {
+  const SoundOrb({
+    required this.id,
+    required this.label,
+    required this.icon,
+    this.volume = 0,
+  });
+
+  final String id;
+  final String label;
+  final GnIconData icon;
+  final double volume;
+}
+
+/// [SoundOrbs]' measures (GoodNight Studio › SoundOrbs), in logical pixels.
+abstract final class SoundOrbsGeometry {
+  static const size = Size(390, 580);
+  static const ringCenter = Offset(195, 350);
+  static const ringRadius = 120.0;
+
+  /// Where the ring's orbs stand around its centre, two or more of them.
+  static const ringSpread = 60.0;
+
+  /// The floating orbs' centres around the ring, and their sizes.
+  static const slots = [
+    (at: Offset(93, 178), size: 56.0),
+    (at: Offset(295, 170), size: 52.0),
+    (at: Offset(76, 458), size: 50.0),
+    (at: Offset(307, 464), size: 48.0),
+    (at: Offset(186, 112), size: 44.0),
+    (at: Offset(203, 530), size: 46.0),
+  ];
+
+  /// An orb in the ring: 40 at the quietest a layer plays, 76 at full.
+  static double orbSize(double volume) => 36 + 40 * volume;
+
+  /// The centre of the ring's orb [i] of [count].
+  static Offset ringAt(int i, int count) {
+    if (count == 1) return ringCenter;
+    final angle = -math.pi / 2 + 2 * math.pi * i / count;
+    return ringCenter +
+        Offset(math.cos(angle), math.sin(angle)) *
+            (count > 4 ? ringSpread + 12 : ringSpread);
+  }
+
+  static bool inRing(Offset point) =>
+      (point - ringCenter).distance <= ringRadius;
+
+  /// One float: 4 px right and 10 px up at half of [floatLoop], back at
+  /// its end, orb n [floatDelay] × n into its loop.
+  static const floatLoop = Duration(seconds: 5);
+  static const floatDelay = Duration(milliseconds: 700);
+
+  static Offset floatAt(int n, double t) {
+    final phase = (t + n * floatDelay.inMilliseconds / 5000) % 1;
+    final eased = Curves.easeInOut.transform(
+      phase < .5 ? phase * 2 : 2 - phase * 2,
+    );
+    return const Offset(4, -10) * eased;
+  }
+}
+
+/// A mix as glowing orbs in a ring (GoodNight Studio › SoundOrbs): the
+/// [ring]'s orbs play, amber and sized by volume; the [floating] ones
+/// around it are violet and can be added. Dragging a floating orb into
+/// the ring adds it ([onAdd]), a ring orb out of it removes it
+/// ([onRemove]); pinching with two fingers sets the volume of the ring's
+/// orb nearest them ([onVolume], at every step). Every orb floats slowly.
+/// Landing, leaving and pinching are felt (H5 C); a landing feels as
+/// strong as [addedVolume], the volume an added layer starts at.
+class SoundOrbs extends StatefulWidget {
+  const SoundOrbs({
+    super.key,
+    required this.ring,
+    required this.floating,
+    required this.addedVolume,
+    required this.onAdd,
+    required this.onRemove,
+    required this.onVolume,
+  });
+
+  final List<SoundOrb> ring;
+
+  /// At most as many as [SoundOrbsGeometry.slots]; the rest are not shown.
+  final List<SoundOrb> floating;
+  final double addedVolume;
+  final ValueChanged<String> onAdd;
+  final ValueChanged<String> onRemove;
+  final void Function(String id, double volume) onVolume;
+
+  /// How far a pinch step moves the volume before it is felt again.
+  static const pinchStep = .05;
+
+  /// An orb settling into its place after a drop.
+  static const settle = Duration(milliseconds: 300);
+
+  @override
+  State<SoundOrbs> createState() => _SoundOrbsState();
+}
+
+typedef _Placed = ({SoundOrb orb, Offset at, double size, bool inRing, int n});
+
+class _SoundOrbsState extends State<SoundOrbs>
+    with SingleTickerProviderStateMixin {
+  late final _float = AnimationController(
+    vsync: this,
+    duration: SoundOrbsGeometry.floatLoop,
+  )..repeat();
+
+  /// The orb a finger holds, how far it was dragged, and the volume a
+  /// pinch started from.
+  String? _held;
+  var _drag = Offset.zero;
+  var _pinching = false;
+  var _pinchFrom = 0.0;
+  var _felt = 0.0;
+
+  @override
+  void dispose() {
+    _float.dispose();
+    super.dispose();
+  }
+
+  List<_Placed> get _placed {
+    final ring = widget.ring;
+    return [
+      for (final (i, orb) in ring.indexed)
+        (
+          orb: orb,
+          at: SoundOrbsGeometry.ringAt(i, ring.length),
+          size: SoundOrbsGeometry.orbSize(orb.volume),
+          inRing: true,
+          n: i,
+        ),
+      for (final (i, orb)
+          in widget.floating.take(SoundOrbsGeometry.slots.length).indexed)
+        (
+          orb: orb,
+          at: SoundOrbsGeometry.slots[i].at,
+          size: SoundOrbsGeometry.slots[i].size,
+          inRing: false,
+          n: ring.length + i,
+        ),
+    ];
+  }
+
+  _Placed? _hit(Offset point) {
+    for (final placed in _placed.reversed) {
+      if ((point - placed.at).distance <= placed.size / 2 + 10) return placed;
+    }
+    return null;
+  }
+
+  _Placed? _nearestInRing(Offset point) {
+    final ring = _placed.where((p) => p.inRing).toList()
+      ..sort(
+        (a, b) => (a.at - point).distance.compareTo((b.at - point).distance),
+      );
+    return ring.firstOrNull;
+  }
+
+  void _start(ScaleStartDetails details) {
+    if (details.pointerCount >= 2) {
+      final placed = _held == null
+          ? _nearestInRing(details.localFocalPoint)
+          : _placed.where((p) => p.orb.id == _held && p.inRing).firstOrNull ??
+                _nearestInRing(details.localFocalPoint);
+      setState(() {
+        _held = placed?.orb.id;
+        _drag = Offset.zero;
+        _pinching = placed != null;
+        _pinchFrom = placed?.orb.volume ?? 0;
+        _felt = _pinchFrom;
+      });
+      return;
+    }
+    setState(() {
+      _held = _hit(details.localFocalPoint)?.orb.id;
+      _drag = Offset.zero;
+      _pinching = false;
+    });
+  }
+
+  void _update(ScaleUpdateDetails details) {
+    final held = _held;
+    if (held == null) return;
+    if (_pinching) {
+      final volume = (_pinchFrom * details.scale).clamp(.1, 1).toDouble();
+      widget.onVolume(held, volume);
+      if ((volume - _felt).abs() >= SoundOrbs.pinchStep) {
+        _felt = volume;
+        _play(PinchStep(volume));
+      }
+      return;
+    }
+    if (details.pointerCount == 1) {
+      setState(() => _drag += details.focalPointDelta);
+    }
+  }
+
+  void _end(ScaleEndDetails details) {
+    final held = _held;
+    final placed = _placed.where((p) => p.orb.id == held).firstOrNull;
+    if (placed != null && !_pinching) {
+      final inside = SoundOrbsGeometry.inRing(placed.at + _drag);
+      if (!placed.inRing && inside) {
+        _play(OrbLands(widget.addedVolume));
+        widget.onAdd(placed.orb.id);
+      } else if (placed.inRing && !inside) {
+        _play(const OrbLeaves());
+        widget.onRemove(placed.orb.id);
+      }
+    }
+    setState(() {
+      _held = null;
+      _drag = Offset.zero;
+      _pinching = false;
+    });
+  }
+
+  void _play(HapticMoment moment) =>
+      unawaited(HapticsScope.of(context).play(moment));
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onScaleStart: _start,
+      onScaleUpdate: _update,
+      onScaleEnd: _end,
+      child: SizedBox.fromSize(
+        size: SoundOrbsGeometry.size,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fromRect(
+              rect: Rect.fromCircle(
+                center: SoundOrbsGeometry.ringCenter,
+                radius: SoundOrbsGeometry.ringRadius,
+              ),
+              child: CustomPaint(painter: _RingPainter(c.accent)),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top:
+                  SoundOrbsGeometry.ringCenter.dy +
+                  SoundOrbsGeometry.ringRadius +
+                  6,
+              child: Text(
+                'Your mix',
+                textAlign: TextAlign.center,
+                style: GnType.bodySm.copyWith(
+                  color: c.inkMuted,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            for (final placed in _placed) _orb(placed),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _orb(_Placed placed) {
+    final held = placed.orb.id == _held;
+    final at = placed.at + (held ? _drag : Offset.zero);
+    const labelWidth = 110.0;
+    return AnimatedPositioned(
+      key: ValueKey(placed.orb.id),
+      duration: held ? Duration.zero : SoundOrbs.settle,
+      curve: Curves.easeOut,
+      left: at.dx - labelWidth / 2,
+      top: at.dy - placed.size / 2,
+      width: labelWidth,
+      child: AnimatedBuilder(
+        animation: _float,
+        builder: (context, orb) => Transform.translate(
+          offset: held
+              ? Offset.zero
+              : SoundOrbsGeometry.floatAt(placed.n, _float.value),
+          child: orb,
+        ),
+        child: _Orb(placed: placed),
+      ),
+    );
+  }
+}
+
+class _Orb extends StatelessWidget {
+  const _Orb({required this.placed});
+
+  final _Placed placed;
+
+  static const _amber = [Color(0xFFFFE2A8), Color(0xFFB9783A)];
+  static const _violet = [
+    Color(0xFFB9B1F0),
+    Color(0xFF6658A2),
+    Color(0xFF3A2F78),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    final ring = placed.inRing;
+    final size = placed.size;
+    return Semantics(
+      label: '${placed.orb.label}, ${ring ? 'in your mix' : 'not in your mix'}',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedContainer(
+            duration: GnMotion.quick,
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                center: const Alignment(-.3, -.4),
+                colors: ring ? [_amber[0], c.accent, _amber[1]] : _violet,
+                stops: ring ? const [0, .55, 1] : const [0, .6, 1],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: ring
+                      ? c.accent.withValues(alpha: .45)
+                      : _violet[1].withValues(alpha: .55),
+                  blurRadius: size / 2,
+                ),
+              ],
+            ),
+            alignment: Alignment.center,
+            child: GnIcon(
+              placed.orb.icon,
+              size: size * .4,
+              color: ring ? c.onAccent : Colors.white,
+            ),
+          ),
+          const SizedBox(height: GnSpace.xs),
+          Text(
+            placed.orb.label,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.visible,
+            style: GnType.label.copyWith(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              color: ring ? c.ink : c.inkMuted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The ring: an amber glow fading out from its centre inside a dashed
+/// circle.
+class _RingPainter extends CustomPainter {
+  const _RingPainter(this.accent);
+
+  final Color accent;
+
+  static const _dash = 5.0;
+  static const _gap = 5.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.width / 2 - .75;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [accent.withValues(alpha: .12), accent.withValues(alpha: 0)],
+          stops: const [0, .7],
+        ).createShader(rect),
+    );
+    final dash = Paint()
+      ..color = accent.withValues(alpha: .5)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final step = (_dash + _gap) / radius;
+    for (var a = -math.pi / 2; a < 3 * math.pi / 2; a += step) {
+      canvas.drawArc(rect, a, _dash / radius, false, dash);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.accent != accent;
+}

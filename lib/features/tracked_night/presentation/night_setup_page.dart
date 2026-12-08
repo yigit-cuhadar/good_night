@@ -8,12 +8,13 @@ import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../alarm/domain/alarm_entities.dart';
 import '../../capture/domain/capture_entities.dart';
+import '../../soundscape/presentation/night_sounds_card.dart';
 import 'alarm_card.dart';
 import 'night_setup_cubit.dart';
 import 'night_tags.dart';
 
 /// Before the night: where the phone goes, the charger (asked for, never
-/// required), tonight's alarm and tags, and Start.
+/// required), tonight's alarm, sounds and tags, and Start.
 class NightSetupPage extends StatelessWidget {
   const NightSetupPage({super.key});
 
@@ -204,6 +205,7 @@ class _NightSetupState extends State<_NightSetup> {
                               settleWake: cubit.settleWake,
                               onWindow: cubit.setWindow,
                             ),
+                          const NightSoundsCard(),
                           TonightTagsCard(
                             order: state.tagOrder,
                             picked: state.tags,

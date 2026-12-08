@@ -1,0 +1,96 @@
+import 'dart:async';
+
+import 'package:forge_core/forge_core.dart';
+import 'package:forge_soundscape/forge_soundscape.dart';
+
+import '../domain/soundscape.dart';
+import '../domain/soundscape_repositories.dart';
+import 'sound_manifest.dart';
+
+/// [SoundscapePlayer] over one [SoundscapeEngine], with the manifest's
+/// files. The engine knows layers only; the player keeps the theme they
+/// were picked from.
+class EngineSoundscapePlayer implements SoundscapePlayer {
+  EngineSoundscapePlayer(this._engine, this._manifest) {
+    _engine.states.listen(_follow);
+  }
+
+  final SoundscapeEngine _engine;
+  final SoundManifest _manifest;
+  final _playbacks = StreamController<SoundPlayback>.broadcast();
+  var _playback = const SoundPlayback();
+  SoundMix? _mix;
+
+  @override
+  SoundPlayback get playback => _playback;
+
+  @override
+  Stream<SoundPlayback> get playbacks => _playbacks.stream;
+
+  @override
+  Future<Result<void>> play(SoundMix mix, Duration? timer) async {
+    final layers = await guard(() => _manifest.layers(mix));
+    if (layers case Err(:final failure)) return Err(failure);
+    final timed = await _engine.setTimer(timer);
+    if (timed case Err(:final failure)) return Err(failure);
+    _mix = mix;
+    final played = await _engine.play(layers.valueOrNull!);
+    // Not played: the engine's mix is still the one before.
+    if (played is Err) _mix = _playback.mix;
+    _follow(_engine.state);
+    return played;
+  }
+
+  /// Layer by layer, so a change during the timer's fade does not bring
+  /// the sounds back.
+  @override
+  Future<Result<void>> change(SoundMix mix) async {
+    if (!_engine.state.isPlaying) return const Ok(null);
+    final layers = await guard(() => _manifest.layers(mix));
+    if (layers case Err(:final failure)) return Err(failure);
+    final before = {for (final l in _engine.state.mix) l.id: l};
+    final after = {for (final l in layers.valueOrNull!) l.id: l};
+    _mix = mix;
+    for (final id in before.keys) {
+      if (after.containsKey(id)) continue;
+      if (await _engine.remove(id) case Err(:final failure)) {
+        return Err(failure);
+      }
+    }
+    for (final layer in after.values) {
+      final was = before[layer.id];
+      final changed = switch (was) {
+        null => await _engine.add(layer),
+        _ when was.volume != layer.volume => await _engine.setVolume(
+          layer.id,
+          layer.volume,
+        ),
+        _ => const Ok<void>(null),
+      };
+      if (changed case Err(:final failure)) return Err(failure);
+    }
+    _follow(_engine.state);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void>> setTimer(Duration? timer) => _engine.setTimer(timer);
+
+  @override
+  Future<Result<void>> stop() => _engine.stop();
+
+  void _follow(SoundscapeState state) {
+    final next = SoundPlayback(
+      status: switch (state.status) {
+        SoundscapeStatus.stopped => SoundPlaybackStatus.stopped,
+        SoundscapeStatus.playing => SoundPlaybackStatus.playing,
+        SoundscapeStatus.fadingOut => SoundPlaybackStatus.fadingOut,
+      },
+      mix: _mix,
+      endsAt: state.endsAt,
+    );
+    if (next == _playback) return;
+    _playback = next;
+    _playbacks.add(next);
+  }
+}

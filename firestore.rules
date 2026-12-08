@@ -77,7 +77,8 @@ rules_version = '2';
 // | alarm a map of at (timestamp) and snoozes (int 0 or more),     |        |
 // | with window (int 0-1440) and rangAt (timestamp) if given;      |        |
 // | sounds a map of snoringMinutes, coughs and talking (ints 0 or  |        |
-// | more), with meanNoise (number) if given                        |        |
+// | more), with meanNoise (number) if given; soundsPlayed a list   |        |
+// | of at most 8 (its items unchecked, as the timeline's)          |        |
 // | create/update a tombstone: day yyyy-mm-dd; source, start, end, | allow  |
 // | updatedAt as above; deleted true; nothing else                 |        |
 // | a field missing or any other field; a value out of its range   | deny   |
@@ -92,8 +93,14 @@ rules_version = '2';
 // | read or list own settings                                      | allow  |
 // | create/update: group targets, alarm, sounds, reminder or       | allow  |
 // | haptics; value a string of at most 4000, nothing else          |        |
+// | create/update: group soundscape; theme a string of 1-64 with   | allow  |
+// | layers a list of at most 9 maps of id (a string of 1-64) and   |        |
+// | volume (a number 0-1), timerMinutes an int 0-1440 or null;     |        |
+// | either the mix or the timer or both, nothing else              |        |
 // | another group; value missing, not a string or too long; any    | deny   |
 // | other field                                                    |        |
+// | soundscape: theme without layers or layers without theme; a    | deny   |
+// | value of another type or out of its range; 10 layers or more   |        |
 // | delete                                                         | deny   |
 // | any request for another user's settings, or signed out         | deny   |
 //
@@ -280,7 +287,7 @@ service cloud.firestore {
           'deepMinutes', 'remMinutes', 'timeline', 'score', 'scoreVersion',
           'edited', 'interrupted', 'lowSignal', 'alarm', 'sounds', 'mood',
           'note', 'sourceName', 'phoneStart', 'sunrise', 'sunset',
-          'civilDawn', 'civilDusk', 'tags',
+          'civilDawn', 'civilDusk', 'tags', 'soundsPlayed',
           'updatedAt', 'deleted'])
         && isOffset(data.startOffset)
         && isOffset(data.endOffset)
@@ -321,7 +328,15 @@ service cloud.firestore {
         && data.tags is list
         && data.tags.size() <= 8
         && data.tags.hasOnly(['caffeineLate', 'alcohol', 'lateMeal',
-          'exercise', 'stress', 'screenInBed', 'nap', 'unwell']);
+          'exercise', 'stress', 'screenInBed', 'nap', 'unwell'])
+        && isSoundsPlayed(data.get('soundsPlayed', []));
+    }
+
+    // When the app's sounds played: at most Night.maxSoundsPlayed spans.
+    // Like the timeline, its items are not checked one by one: the
+    // summary leaves too little of a write's 1000 expressions for that.
+    function isSoundsPlayed(played) {
+      return played is list && played.size() <= 8;
     }
 
     function isScore(score) {
@@ -368,11 +383,57 @@ service cloud.firestore {
     // Mirrors DriftSyncedSettingsRepository.groups and
     // FirestoreCloudSettingsRepository.
     function isSetting(group, data) {
-      return group in ['targets', 'alarm', 'sounds', 'reminder', 'haptics']
-        && data.keys().hasAll(['value'])
+      return group in ['targets', 'alarm', 'sounds', 'reminder', 'haptics',
+          'soundscape']
+        && (group == 'soundscape' ? isSavedSounds(data) : isValue(data));
+    }
+
+    function isValue(data) {
+      return data.keys().hasAll(['value'])
         && data.keys().hasOnly(['value'])
         && data.value is string
         && data.value.size() <= 4000;
+    }
+
+    // The saved mix and its timer, either one or both.
+    function isSavedSounds(data) {
+      return data.keys().hasAny(['theme', 'layers', 'timerMinutes'])
+        && data.keys().hasOnly(['theme', 'layers', 'timerMinutes'])
+        && ('theme' in data) == ('layers' in data)
+        && isName(data.get('theme', 'x'))
+        && isLayers(data.get('layers', []))
+        && (data.get('timerMinutes', null) == null
+          || isMinutes(data.timerMinutes));
+    }
+
+    function isName(name) {
+      return name is string && name.size() >= 1 && name.size() <= 64;
+    }
+
+    // At most SoundMix.maxLayers, each checked, as rules have no loops.
+    function isLayers(layers) {
+      return layers is list
+        && layers.size() <= 9
+        && (layers.size() < 1 || isLayer(layers[0]))
+        && (layers.size() < 2 || isLayer(layers[1]))
+        && (layers.size() < 3 || isLayer(layers[2]))
+        && (layers.size() < 4 || isLayer(layers[3]))
+        && (layers.size() < 5 || isLayer(layers[4]))
+        && (layers.size() < 6 || isLayer(layers[5]))
+        && (layers.size() < 7 || isLayer(layers[6]))
+        && (layers.size() < 8 || isLayer(layers[7]))
+        && (layers.size() < 9 || isLayer(layers[8]));
+    }
+
+    // A missing field, or an item that is not a map, fails as an error.
+    function isLayer(layer) {
+      return layer.keys().hasOnly(['id', 'volume'])
+        && layer.id is string
+        && layer.id.size() >= 1
+        && layer.id.size() <= 64
+        && layer.volume is number
+        && layer.volume >= 0
+        && layer.volume <= 1;
     }
 
     // A user's own data, guest or not.

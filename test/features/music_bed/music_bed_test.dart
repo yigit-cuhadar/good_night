@@ -5,105 +5,63 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:good_night/features/capture/domain/capture_entities.dart';
 import 'package:good_night/features/capture/domain/night_capture_repository.dart';
-import 'package:good_night/features/music_bed/data/soundscape_music_bed.dart';
-import 'package:good_night/features/music_bed/domain/music_bed_repository.dart';
 import 'package:good_night/features/music_bed/domain/music_bed_usecases.dart';
 import 'package:good_night/features/music_bed/presentation/music_bed_cubit.dart';
+import 'package:good_night/features/soundscape/domain/soundscape.dart';
+import 'package:good_night/features/soundscape/domain/soundscape_usecases.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../soundscape/fakes.dart';
 
 class _MockCapture extends Mock implements NightCaptureRepository {}
 
-/// Records the calls; each completes when [hold] lets it.
-class _FakeBed implements MusicBedRepository {
-  final calls = <String>[];
-  Completer<void>? hold;
-  Result<void> result = const Ok(null);
-
-  Future<Result<void>> _call(String name) async {
-    calls.add(name);
-    await hold?.future;
-    return result;
-  }
-
-  @override
-  Future<Result<void>> play() => _call('play');
-
-  @override
-  Future<Result<void>> stop() => _call('stop');
-}
-
-class _FakeAudio implements BedAudio {
-  final calls = <String>[];
-
-  @override
-  Future<void> take() async => calls.add('take');
-
-  @override
-  Future<void> giveUp() async => calls.add('giveUp');
-}
-
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
-  late _FakeBed bed;
+  late FakePlayer bed;
+  late FakeSaved saved;
   late _MockCapture capture;
+
+  PlayMusicBed play() =>
+      PlayMusicBed(GetSavedSounds(FakeLibrary(), saved), bed, capture);
 
   void night({required bool running}) =>
       when(() => capture.session())
           .thenAnswer((_) async => Ok(CaptureSession(running: running)));
 
   setUp(() {
-    bed = _FakeBed();
+    bed = FakePlayer();
+    saved = FakeSaved();
     capture = _MockCapture();
     night(running: false);
   });
 
   group('PlayMusicBed', () {
-    test('plays with no night recording', () async {
-      expect(await PlayMusicBed(bed, capture)(), isA<Ok<void>>());
-      expect(bed.calls, ['play']);
+    test('plays Night garden with no timer before a mix is saved', () async {
+      expect(await play()(), isA<Ok<void>>());
+      expect(bed.played, [(mix: nightGarden.mix, timer: null)]);
+    });
+
+    test('plays the saved mix, the first mix', () async {
+      const mix = SoundMix(
+        theme: 'storm',
+        layers: [(id: 'thunder', volume: .3)],
+      );
+      saved.result = const Ok((mix: mix, timer: Duration(minutes: 15)));
+      await play()();
+      expect(bed.played, [(mix: mix, timer: null)]);
     });
 
     test('stays silent while a night records', () async {
       night(running: true);
-      expect(await PlayMusicBed(bed, capture)(), isA<Ok<void>>());
+      expect(await play()(), isA<Ok<void>>());
       expect(bed.calls, isEmpty);
     });
 
     test('stays silent when the night session cannot be read', () async {
       when(() => capture.session())
           .thenAnswer((_) async => const Err(UnknownFailure('x')));
-      await PlayMusicBed(bed, capture)();
+      await play()();
       expect(bed.calls, isEmpty);
-    });
-  });
-
-  group('MusicBedSession', () {
-    late _FakeAudio audio;
-
-    setUp(() => audio = _FakeAudio());
-
-    test('takes the session and gives it up', () async {
-      final session = MusicBedSession(audio, capture);
-      await session.activate();
-      await session.deactivate();
-      expect(audio.calls, ['take', 'giveUp']);
-    });
-
-    test('leaves the session alone while a night records', () async {
-      final session = MusicBedSession(audio, capture);
-      await session.activate();
-      night(running: true);
-      await session.deactivate();
-      expect(audio.calls, ['take']);
-    });
-
-    test('leaves it alone when the night session cannot be read', () async {
-      when(() => capture.session())
-          .thenAnswer((_) async => const Err(UnknownFailure('x')));
-      final session = MusicBedSession(audio, capture);
-      await session.activate();
-      await session.deactivate();
-      expect(audio.calls, isEmpty);
     });
   });
 
@@ -116,8 +74,7 @@ void main() {
     late MusicBedCubit cubit;
     late MusicBedMute mute;
 
-    MusicBedCubit create() =>
-        MusicBedCubit(PlayMusicBed(bed, capture), StopMusicBed(bed), mute);
+    MusicBedCubit create() => MusicBedCubit(play(), StopMusicBed(bed), mute);
 
     setUp(() {
       mute = MusicBedMute();
