@@ -202,35 +202,38 @@ class _Body extends StatelessWidget {
             ),
           ],
         ),
-        _InsightsCard(
-          title: 'Bed and wake',
-          note:
-              'targets ${clock(bedTime)} – '
-              '${clock(insights.targets.wakeTime)}',
-          figure:
-              '${clock(summary.bed.typical)} – ${clock(summary.wake.typical)}',
-          change: 'on average',
-          children: [
-            GnNightsChart(
-              // A new period grows its bars again.
-              key: ValueKey(insights.period),
-              days: insights.period.days,
-              nights: [
-                for (final day in insights.period.days)
-                  switch (_night(summary.nights, day)) {
-                    final n? => (bed: n.bed, wake: n.wake),
-                    null => null,
-                  },
-              ],
-              bedTarget: bedTime,
-              wakeTarget: insights.targets.wakeTime,
-              semanticLabel:
-                  'Bed and wake times per night, on average '
-                  '${clock(summary.bed.typical)} to '
-                  '${clock(summary.wake.typical)}',
-            ),
-          ],
-        ),
+        if (summary.daylight case final daylight?)
+          _daylightCard(insights, summary, daylight, clock)
+        else
+          _InsightsCard(
+            title: 'Bed and wake',
+            note:
+                'targets ${clock(bedTime)} – '
+                '${clock(insights.targets.wakeTime)}',
+            figure:
+                '${clock(summary.bed.typical)} – ${clock(summary.wake.typical)}',
+            change: 'on average',
+            children: [
+              GnNightsChart(
+                // A new period grows its bars again.
+                key: ValueKey(insights.period),
+                days: insights.period.days,
+                nights: [
+                  for (final day in insights.period.days)
+                    switch (_night(summary.nights, day)) {
+                      final n? => (bed: n.bed, wake: n.wake),
+                      null => null,
+                    },
+                ],
+                bedTarget: bedTime,
+                wakeTarget: insights.targets.wakeTime,
+                semanticLabel:
+                    'Bed and wake times per night, on average '
+                    '${clock(summary.bed.typical)} to '
+                    '${clock(summary.wake.typical)}',
+              ),
+            ],
+          ),
         _InsightsCard(
           title: 'Regularity',
           note: nightsLabel(summary.nights.length),
@@ -302,6 +305,50 @@ class _Body extends StatelessWidget {
         const _FactorsCard(),
       ]) ...[card, const SizedBox(height: 14)],
     ]..removeLast();
+  }
+
+  /// Bed and wake against the day's light (G7 A, G8 A): the newest day's
+  /// length, and in a month how it changed over the period.
+  Widget _daylightCard(
+    PeriodInsights insights,
+    PeriodSummary summary,
+    DaylightSummary daylight,
+    String Function(int minute) clock,
+  ) {
+    final days = insights.period.days;
+    final length = gnFormatDuration(Duration(minutes: daylight.lastMinutes));
+    final sun = [for (final day in days) _night(summary.nights, day)?.sun];
+    final newest = sun.nonNulls.last;
+    return _InsightsCard(
+      title: 'Bed, wake and the sun',
+      note: 'Daylight $length',
+      children: [
+        GnNightsChart.daylight(
+          // A new period grows its bars again.
+          key: ValueKey(insights.period),
+          days: days,
+          nights: [
+            for (final day in days)
+              switch (_night(summary.nights, day)) {
+                final n? => (bed: n.bed, wake: n.wake),
+                null => null,
+              },
+          ],
+          sun: sun,
+          semanticLabel:
+              'Bed and wake times per night against daylight, sunset '
+              '${clock(newest.sunset)}, sunrise ${clock(newest.sunrise)}',
+        ),
+        const _DaylightLegend(),
+        _Ink(
+          [
+            if (insights.period.days.length > InsightsSpan.week.days)
+              ?dayLengthChange(daylight),
+            wakeAgainstSunrise(daylight.wakeAfterSunrise),
+          ].join(' '),
+        ),
+      ],
+    );
   }
 
   Widget _scoreBars(PeriodInsights insights, {required int? average}) =>
@@ -492,6 +539,57 @@ class _Spread extends StatelessWidget {
       better: previous == null || spread == previous ? null : spread < previous,
     );
   }
+}
+
+/// Asleep and Daylight, as the daylight chart draws them.
+class _DaylightLegend extends StatelessWidget {
+  const _DaylightLegend();
+
+  @override
+  Widget build(BuildContext context) {
+    final gn = context.gn;
+    return Wrap(
+      spacing: 10,
+      runSpacing: 4,
+      children: [
+        for (final (color, label) in [
+          (gn.stageLight.withValues(alpha: .85), 'Asleep'),
+          (gn.accent.withValues(alpha: .5), 'Daylight'),
+        ])
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 5,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+                child: const SizedBox.square(dimension: 9),
+              ),
+              Text(
+                label,
+                style: GnType.label.copyWith(
+                  fontWeight: FontWeight.w400,
+                  color: gn.inkMuted,
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// A line in the body's small type, in ink.
+class _Ink extends StatelessWidget {
+  const _Ink(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(text, style: GnType.bodySm.copyWith(color: context.gn.ink));
 }
 
 class _Muted extends StatelessWidget {

@@ -70,6 +70,11 @@ class Nights extends Table {
   DateTimeColumn get sunriseAt => dateTime().nullable()();
   DateTimeColumn get sunsetAt => dateTime().nullable()();
 
+  /// The day's civil dawn and dusk there (the twilight band, TW A); null
+  /// as the sun's times are, and for nights kept before them.
+  DateTimeColumn get civilDawnAt => dateTime().nullable()();
+  DateTimeColumn get civilDuskAt => dateTime().nullable()();
+
   /// JSON list of the night's tags' names ([NightTag]).
   TextColumn get tags => text().withDefault(const Constant('[]'))();
 

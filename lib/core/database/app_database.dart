@@ -50,7 +50,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -103,6 +103,11 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(nights, nights.tags);
       }
       if (from < 10) {
+        // The day's civil dawn and dusk (TW A).
+        await m.addColumn(nights, nights.civilDawnAt);
+        await m.addColumn(nights, nights.civilDuskAt);
+      }
+      if (from < 11) {
         // The cloud backup's copies and restored nights (feature 16).
         await m.addColumn(nights, nights.restored);
         await m.createTable(cloudCopies);

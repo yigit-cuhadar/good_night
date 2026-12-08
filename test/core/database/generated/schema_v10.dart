@@ -305,6 +305,22 @@ class Nights extends Table with TableInfo<Nights, NightsData> {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<String> civilDawnAt = GeneratedColumn<String>(
+    'civil_dawn_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
+  late final GeneratedColumn<String> civilDuskAt = GeneratedColumn<String>(
+    'civil_dusk_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
   late final GeneratedColumn<String> tags = GeneratedColumn<String>(
     'tags',
     aliasedName,
@@ -321,15 +337,6 @@ class Nights extends Table with TableInfo<Nights, NightsData> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
     $customConstraints: 'NOT NULL DEFAULT 0 CHECK (report_seen IN (0, 1))',
-    defaultValue: const CustomExpression('0'),
-  );
-  late final GeneratedColumn<int> restored = GeneratedColumn<int>(
-    'restored',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (restored IN (0, 1))',
     defaultValue: const CustomExpression('0'),
   );
   late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
@@ -388,9 +395,10 @@ class Nights extends Table with TableInfo<Nights, NightsData> {
     phoneStart,
     sunriseAt,
     sunsetAt,
+    civilDawnAt,
+    civilDuskAt,
     tags,
     reportSeen,
-    restored,
     updatedAt,
     deleted,
   ];
@@ -553,6 +561,14 @@ class Nights extends Table with TableInfo<Nights, NightsData> {
         DriftSqlType.string,
         data['${effectivePrefix}sunset_at'],
       ),
+      civilDawnAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}civil_dawn_at'],
+      ),
+      civilDuskAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}civil_dusk_at'],
+      ),
       tags: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}tags'],
@@ -560,10 +576,6 @@ class Nights extends Table with TableInfo<Nights, NightsData> {
       reportSeen: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}report_seen'],
-      )!,
-      restored: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}restored'],
       )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -625,9 +637,10 @@ class NightsData extends DataClass implements Insertable<NightsData> {
   final String? phoneStart;
   final String? sunriseAt;
   final String? sunsetAt;
+  final String? civilDawnAt;
+  final String? civilDuskAt;
   final String tags;
   final int reportSeen;
-  final int restored;
   final String updatedAt;
   final int deleted;
   const NightsData({
@@ -668,9 +681,10 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     this.phoneStart,
     this.sunriseAt,
     this.sunsetAt,
+    this.civilDawnAt,
+    this.civilDuskAt,
     required this.tags,
     required this.reportSeen,
-    required this.restored,
     required this.updatedAt,
     required this.deleted,
   });
@@ -758,9 +772,14 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     if (!nullToAbsent || sunsetAt != null) {
       map['sunset_at'] = Variable<String>(sunsetAt);
     }
+    if (!nullToAbsent || civilDawnAt != null) {
+      map['civil_dawn_at'] = Variable<String>(civilDawnAt);
+    }
+    if (!nullToAbsent || civilDuskAt != null) {
+      map['civil_dusk_at'] = Variable<String>(civilDuskAt);
+    }
     map['tags'] = Variable<String>(tags);
     map['report_seen'] = Variable<int>(reportSeen);
-    map['restored'] = Variable<int>(restored);
     map['updated_at'] = Variable<String>(updatedAt);
     map['deleted'] = Variable<int>(deleted);
     return map;
@@ -845,9 +864,14 @@ class NightsData extends DataClass implements Insertable<NightsData> {
       sunsetAt: sunsetAt == null && nullToAbsent
           ? const Value.absent()
           : Value(sunsetAt),
+      civilDawnAt: civilDawnAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(civilDawnAt),
+      civilDuskAt: civilDuskAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(civilDuskAt),
       tags: Value(tags),
       reportSeen: Value(reportSeen),
-      restored: Value(restored),
       updatedAt: Value(updatedAt),
       deleted: Value(deleted),
     );
@@ -898,9 +922,10 @@ class NightsData extends DataClass implements Insertable<NightsData> {
       phoneStart: serializer.fromJson<String?>(json['phoneStart']),
       sunriseAt: serializer.fromJson<String?>(json['sunriseAt']),
       sunsetAt: serializer.fromJson<String?>(json['sunsetAt']),
+      civilDawnAt: serializer.fromJson<String?>(json['civilDawnAt']),
+      civilDuskAt: serializer.fromJson<String?>(json['civilDuskAt']),
       tags: serializer.fromJson<String>(json['tags']),
       reportSeen: serializer.fromJson<int>(json['reportSeen']),
-      restored: serializer.fromJson<int>(json['restored']),
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
       deleted: serializer.fromJson<int>(json['deleted']),
     );
@@ -946,9 +971,10 @@ class NightsData extends DataClass implements Insertable<NightsData> {
       'phoneStart': serializer.toJson<String?>(phoneStart),
       'sunriseAt': serializer.toJson<String?>(sunriseAt),
       'sunsetAt': serializer.toJson<String?>(sunsetAt),
+      'civilDawnAt': serializer.toJson<String?>(civilDawnAt),
+      'civilDuskAt': serializer.toJson<String?>(civilDuskAt),
       'tags': serializer.toJson<String>(tags),
       'reportSeen': serializer.toJson<int>(reportSeen),
-      'restored': serializer.toJson<int>(restored),
       'updatedAt': serializer.toJson<String>(updatedAt),
       'deleted': serializer.toJson<int>(deleted),
     };
@@ -992,9 +1018,10 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     Value<String?> phoneStart = const Value.absent(),
     Value<String?> sunriseAt = const Value.absent(),
     Value<String?> sunsetAt = const Value.absent(),
+    Value<String?> civilDawnAt = const Value.absent(),
+    Value<String?> civilDuskAt = const Value.absent(),
     String? tags,
     int? reportSeen,
-    int? restored,
     String? updatedAt,
     int? deleted,
   }) => NightsData(
@@ -1039,9 +1066,10 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     phoneStart: phoneStart.present ? phoneStart.value : this.phoneStart,
     sunriseAt: sunriseAt.present ? sunriseAt.value : this.sunriseAt,
     sunsetAt: sunsetAt.present ? sunsetAt.value : this.sunsetAt,
+    civilDawnAt: civilDawnAt.present ? civilDawnAt.value : this.civilDawnAt,
+    civilDuskAt: civilDuskAt.present ? civilDuskAt.value : this.civilDuskAt,
     tags: tags ?? this.tags,
     reportSeen: reportSeen ?? this.reportSeen,
-    restored: restored ?? this.restored,
     updatedAt: updatedAt ?? this.updatedAt,
     deleted: deleted ?? this.deleted,
   );
@@ -1122,11 +1150,16 @@ class NightsData extends DataClass implements Insertable<NightsData> {
           : this.phoneStart,
       sunriseAt: data.sunriseAt.present ? data.sunriseAt.value : this.sunriseAt,
       sunsetAt: data.sunsetAt.present ? data.sunsetAt.value : this.sunsetAt,
+      civilDawnAt: data.civilDawnAt.present
+          ? data.civilDawnAt.value
+          : this.civilDawnAt,
+      civilDuskAt: data.civilDuskAt.present
+          ? data.civilDuskAt.value
+          : this.civilDuskAt,
       tags: data.tags.present ? data.tags.value : this.tags,
       reportSeen: data.reportSeen.present
           ? data.reportSeen.value
           : this.reportSeen,
-      restored: data.restored.present ? data.restored.value : this.restored,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
     );
@@ -1172,9 +1205,10 @@ class NightsData extends DataClass implements Insertable<NightsData> {
           ..write('phoneStart: $phoneStart, ')
           ..write('sunriseAt: $sunriseAt, ')
           ..write('sunsetAt: $sunsetAt, ')
+          ..write('civilDawnAt: $civilDawnAt, ')
+          ..write('civilDuskAt: $civilDuskAt, ')
           ..write('tags: $tags, ')
           ..write('reportSeen: $reportSeen, ')
-          ..write('restored: $restored, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted')
           ..write(')'))
@@ -1220,9 +1254,10 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     phoneStart,
     sunriseAt,
     sunsetAt,
+    civilDawnAt,
+    civilDuskAt,
     tags,
     reportSeen,
-    restored,
     updatedAt,
     deleted,
   ]);
@@ -1267,9 +1302,10 @@ class NightsData extends DataClass implements Insertable<NightsData> {
           other.phoneStart == this.phoneStart &&
           other.sunriseAt == this.sunriseAt &&
           other.sunsetAt == this.sunsetAt &&
+          other.civilDawnAt == this.civilDawnAt &&
+          other.civilDuskAt == this.civilDuskAt &&
           other.tags == this.tags &&
           other.reportSeen == this.reportSeen &&
-          other.restored == this.restored &&
           other.updatedAt == this.updatedAt &&
           other.deleted == this.deleted);
 }
@@ -1312,9 +1348,10 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
   final Value<String?> phoneStart;
   final Value<String?> sunriseAt;
   final Value<String?> sunsetAt;
+  final Value<String?> civilDawnAt;
+  final Value<String?> civilDuskAt;
   final Value<String> tags;
   final Value<int> reportSeen;
-  final Value<int> restored;
   final Value<String> updatedAt;
   final Value<int> deleted;
   final Value<int> rowid;
@@ -1356,9 +1393,10 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     this.phoneStart = const Value.absent(),
     this.sunriseAt = const Value.absent(),
     this.sunsetAt = const Value.absent(),
+    this.civilDawnAt = const Value.absent(),
+    this.civilDuskAt = const Value.absent(),
     this.tags = const Value.absent(),
     this.reportSeen = const Value.absent(),
-    this.restored = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deleted = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1401,9 +1439,10 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     this.phoneStart = const Value.absent(),
     this.sunriseAt = const Value.absent(),
     this.sunsetAt = const Value.absent(),
+    this.civilDawnAt = const Value.absent(),
+    this.civilDuskAt = const Value.absent(),
     this.tags = const Value.absent(),
     this.reportSeen = const Value.absent(),
-    this.restored = const Value.absent(),
     required String updatedAt,
     this.deleted = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1461,9 +1500,10 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     Expression<String>? phoneStart,
     Expression<String>? sunriseAt,
     Expression<String>? sunsetAt,
+    Expression<String>? civilDawnAt,
+    Expression<String>? civilDuskAt,
     Expression<String>? tags,
     Expression<int>? reportSeen,
-    Expression<int>? restored,
     Expression<String>? updatedAt,
     Expression<int>? deleted,
     Expression<int>? rowid,
@@ -1507,9 +1547,10 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
       if (phoneStart != null) 'phone_start': phoneStart,
       if (sunriseAt != null) 'sunrise_at': sunriseAt,
       if (sunsetAt != null) 'sunset_at': sunsetAt,
+      if (civilDawnAt != null) 'civil_dawn_at': civilDawnAt,
+      if (civilDuskAt != null) 'civil_dusk_at': civilDuskAt,
       if (tags != null) 'tags': tags,
       if (reportSeen != null) 'report_seen': reportSeen,
-      if (restored != null) 'restored': restored,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deleted != null) 'deleted': deleted,
       if (rowid != null) 'rowid': rowid,
@@ -1554,9 +1595,10 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     Value<String?>? phoneStart,
     Value<String?>? sunriseAt,
     Value<String?>? sunsetAt,
+    Value<String?>? civilDawnAt,
+    Value<String?>? civilDuskAt,
     Value<String>? tags,
     Value<int>? reportSeen,
-    Value<int>? restored,
     Value<String>? updatedAt,
     Value<int>? deleted,
     Value<int>? rowid,
@@ -1600,9 +1642,10 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
       phoneStart: phoneStart ?? this.phoneStart,
       sunriseAt: sunriseAt ?? this.sunriseAt,
       sunsetAt: sunsetAt ?? this.sunsetAt,
+      civilDawnAt: civilDawnAt ?? this.civilDawnAt,
+      civilDuskAt: civilDuskAt ?? this.civilDuskAt,
       tags: tags ?? this.tags,
       reportSeen: reportSeen ?? this.reportSeen,
-      restored: restored ?? this.restored,
       updatedAt: updatedAt ?? this.updatedAt,
       deleted: deleted ?? this.deleted,
       rowid: rowid ?? this.rowid,
@@ -1725,14 +1768,17 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     if (sunsetAt.present) {
       map['sunset_at'] = Variable<String>(sunsetAt.value);
     }
+    if (civilDawnAt.present) {
+      map['civil_dawn_at'] = Variable<String>(civilDawnAt.value);
+    }
+    if (civilDuskAt.present) {
+      map['civil_dusk_at'] = Variable<String>(civilDuskAt.value);
+    }
     if (tags.present) {
       map['tags'] = Variable<String>(tags.value);
     }
     if (reportSeen.present) {
       map['report_seen'] = Variable<int>(reportSeen.value);
-    }
-    if (restored.present) {
-      map['restored'] = Variable<int>(restored.value);
     }
     if (updatedAt.present) {
       map['updated_at'] = Variable<String>(updatedAt.value);
@@ -1786,9 +1832,10 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
           ..write('phoneStart: $phoneStart, ')
           ..write('sunriseAt: $sunriseAt, ')
           ..write('sunsetAt: $sunsetAt, ')
+          ..write('civilDawnAt: $civilDawnAt, ')
+          ..write('civilDuskAt: $civilDuskAt, ')
           ..write('tags: $tags, ')
           ..write('reportSeen: $reportSeen, ')
-          ..write('restored: $restored, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted, ')
           ..write('rowid: $rowid')
@@ -2989,240 +3036,12 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventsData> {
   }
 }
 
-class CloudCopies extends Table with TableInfo<CloudCopies, CloudCopiesData> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  CloudCopies(this.attachedDatabase, [this._alias]);
-  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
-    'kind',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<String> key = GeneratedColumn<String>(
-    'key',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<String> copy = GeneratedColumn<String>(
-    'copy',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  @override
-  List<GeneratedColumn> get $columns => [kind, key, copy];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'cloud_copies';
-  @override
-  Set<GeneratedColumn> get $primaryKey => {kind, key};
-  @override
-  CloudCopiesData map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return CloudCopiesData(
-      kind: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}kind'],
-      )!,
-      key: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}key'],
-      )!,
-      copy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}copy'],
-      )!,
-    );
-  }
-
-  @override
-  CloudCopies createAlias(String alias) {
-    return CloudCopies(attachedDatabase, alias);
-  }
-
-  @override
-  List<String> get customConstraints => const ['PRIMARY KEY(kind, "key")'];
-  @override
-  bool get dontWriteConstraints => true;
-}
-
-class CloudCopiesData extends DataClass implements Insertable<CloudCopiesData> {
-  final String kind;
-  final String key;
-  final String copy;
-  const CloudCopiesData({
-    required this.kind,
-    required this.key,
-    required this.copy,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['kind'] = Variable<String>(kind);
-    map['key'] = Variable<String>(key);
-    map['copy'] = Variable<String>(copy);
-    return map;
-  }
-
-  CloudCopiesCompanion toCompanion(bool nullToAbsent) {
-    return CloudCopiesCompanion(
-      kind: Value(kind),
-      key: Value(key),
-      copy: Value(copy),
-    );
-  }
-
-  factory CloudCopiesData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return CloudCopiesData(
-      kind: serializer.fromJson<String>(json['kind']),
-      key: serializer.fromJson<String>(json['key']),
-      copy: serializer.fromJson<String>(json['copy']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'kind': serializer.toJson<String>(kind),
-      'key': serializer.toJson<String>(key),
-      'copy': serializer.toJson<String>(copy),
-    };
-  }
-
-  CloudCopiesData copyWith({String? kind, String? key, String? copy}) =>
-      CloudCopiesData(
-        kind: kind ?? this.kind,
-        key: key ?? this.key,
-        copy: copy ?? this.copy,
-      );
-  CloudCopiesData copyWithCompanion(CloudCopiesCompanion data) {
-    return CloudCopiesData(
-      kind: data.kind.present ? data.kind.value : this.kind,
-      key: data.key.present ? data.key.value : this.key,
-      copy: data.copy.present ? data.copy.value : this.copy,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('CloudCopiesData(')
-          ..write('kind: $kind, ')
-          ..write('key: $key, ')
-          ..write('copy: $copy')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(kind, key, copy);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is CloudCopiesData &&
-          other.kind == this.kind &&
-          other.key == this.key &&
-          other.copy == this.copy);
-}
-
-class CloudCopiesCompanion extends UpdateCompanion<CloudCopiesData> {
-  final Value<String> kind;
-  final Value<String> key;
-  final Value<String> copy;
-  final Value<int> rowid;
-  const CloudCopiesCompanion({
-    this.kind = const Value.absent(),
-    this.key = const Value.absent(),
-    this.copy = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  CloudCopiesCompanion.insert({
-    required String kind,
-    required String key,
-    required String copy,
-    this.rowid = const Value.absent(),
-  }) : kind = Value(kind),
-       key = Value(key),
-       copy = Value(copy);
-  static Insertable<CloudCopiesData> custom({
-    Expression<String>? kind,
-    Expression<String>? key,
-    Expression<String>? copy,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (kind != null) 'kind': kind,
-      if (key != null) 'key': key,
-      if (copy != null) 'copy': copy,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  CloudCopiesCompanion copyWith({
-    Value<String>? kind,
-    Value<String>? key,
-    Value<String>? copy,
-    Value<int>? rowid,
-  }) {
-    return CloudCopiesCompanion(
-      kind: kind ?? this.kind,
-      key: key ?? this.key,
-      copy: copy ?? this.copy,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (kind.present) {
-      map['kind'] = Variable<String>(kind.value);
-    }
-    if (key.present) {
-      map['key'] = Variable<String>(key.value);
-    }
-    if (copy.present) {
-      map['copy'] = Variable<String>(copy.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('CloudCopiesCompanion(')
-          ..write('kind: $kind, ')
-          ..write('key: $key, ')
-          ..write('copy: $copy, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class DatabaseAtV10 extends GeneratedDatabase {
   DatabaseAtV10(QueryExecutor e) : super(e);
   late final Nights nights = Nights(this);
   late final NightVitals nightVitals = NightVitals(this);
   late final Settings settings = Settings(this);
   late final SoundEvents soundEvents = SoundEvents(this);
-  late final CloudCopies cloudCopies = CloudCopies(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3232,7 +3051,6 @@ class DatabaseAtV10 extends GeneratedDatabase {
     nightVitals,
     settings,
     soundEvents,
-    cloudCopies,
   ];
   @override
   int get schemaVersion => 10;

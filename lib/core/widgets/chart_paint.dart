@@ -90,4 +90,17 @@ abstract final class GnChartPaint {
       else
         null,
   ];
+
+  /// "M" … "S" for a week's days; for a longer run, its first day and
+  /// every seventh day after the sixth ("6 Nov", "12 Nov", "19 Nov"), with
+  /// null between.
+  static List<String?> weekLabels(List<DateTime> days) => [
+    for (final (i, day) in days.indexed)
+      if (days.length <= 7)
+        'MTWTFSS'[day.weekday - 1]
+      else if (i == 0 || (i + 1) % 7 == 0)
+        gnFormatShortDate(day)
+      else
+        null,
+  ];
 }

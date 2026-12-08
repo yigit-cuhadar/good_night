@@ -72,6 +72,11 @@ void main() {
       final day = (await sun(DateTime.utc(2026, 12, 4))).valueOrNull!;
       expect(night.sunrise, day.sunrise);
       expect(night.sunset, day.sunset);
+      expect(
+        (night.civilDawn, night.civilDusk),
+        (day.civilDawn, day.civilDusk),
+      );
+      expect(night.civilDawn, isNotNull);
       expect((await nights.get(night.day)).valueOrNull, night);
     });
 
@@ -289,6 +294,8 @@ void main() {
           SunDay(
             sunrise: DateTime.utc(2026, 12, 4, 7, 39),
             sunset: DateTime.utc(2026, 12, 4, 17, 14),
+            civilDawn: DateTime.utc(2026, 12, 4, 7, 8),
+            civilDusk: DateTime.utc(2026, 12, 4, 17, 45),
           ),
         );
         await nights.save(sunny);
@@ -301,6 +308,10 @@ void main() {
           wake: DateTime(2026, 12, 4, 8),
         ))).valueOrNull!;
         expect((same.sunrise, same.sunset), (sunny.sunrise, sunny.sunset));
+        expect(
+          (same.civilDawn, same.civilDusk),
+          (sunny.civilDawn, sunny.civilDusk),
+        );
         verifyNever(() => sun(any()));
 
         final moved = (await editing((
@@ -310,6 +321,7 @@ void main() {
         ))).valueOrNull!;
         final there = (await sun(DateTime.utc(2026, 12, 3))).valueOrNull!;
         expect((moved.sunrise, moved.sunset), (there.sunrise, there.sunset));
+        expect(moved.civilDusk, there.civilDusk);
       },
     );
 
