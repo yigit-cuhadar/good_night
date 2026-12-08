@@ -84,12 +84,11 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   9. Feature 15, the paywall and entitlement on the fake store (P1-P4 A
      included), is merged and checked on the simulator (2026-12-07);
      left: what the simulator did not show (Open › An agent can do now).
-  10. Feature 16's backup, export, Delete all nights and the phone's
-     clearing on account deletion (AD1-AD4) are built on
-     `feat/account-backup`, and its account screens are drawn in the
-     studio; left: the owner's look at those drawings, building them,
-     the simulator check and the PR (Open › An agent can do now, Waits
-     on the owner).
+  10. Feature 16 (AD1-AD4) is built on `feat/account-backup`: backup,
+     export, Delete all nights, the phone's clearing and Account deleted,
+     and the account screens the owner approved; left: the simulator
+     check and the PR (Open › An agent can do now), and the sign-in page
+     for an existing account (Open › Waits on the owner).
 - **Branches**: `feat/account-backup` (feature 16), pushed,
   its PR opened after the simulator check; no design PR is open in the
   app. The forge packages are pinned at v0.99.0 (`8ae6593`).
@@ -568,11 +567,8 @@ writing to the health store, older OS versions.
   restored night with its kept clips, the hold while an account is
   deleted and the phone cleared after it, Export my nights, Delete all
   nights, and the rules for `nights/{day}` and `settings/{group}`,
-  deployed to `goodnight-dev`, with the Account card's backup line and
-  Account deleted. Its account screens (AD3 A) are drawn in the studio
-  (Account, Account · email, Help and feedback, Delete account); the
-  card's line and Account deleted are built, the rest once the owner has
-  seen them. Left: its
+  deployed to `goodnight-dev`, with the Account card's backup line,
+  Account deleted and the account screens (AD3 A, approved 2026-12-08). Left: its
   simulator check, then the PR. As a guest: a manual night, a check-in, a deleted
   night and a changed alarm setting reach `users/{uid}` in the dev
   Firestore, and a relaunch sends nothing more. With an account (the
@@ -582,7 +578,12 @@ writing to the health store, older OS versions.
   edited on the device goes back up. Then delete the account and see
   `users/{uid}` and its clips gone, Account deleted shown (also after a
   relaunch), and Start again at Welcome with no night. The Account card
-  says "Backed up · just now" after a change. Export my nights opens the share sheet with the zip; Delete all
+  says "Backed up · just now" after a change, with the sign-in's icon.
+  The screens against the studio: the Keep your nights sheet (Cancel on
+  Apple's sheet changes nothing), Create account with email (field
+  errors, Check your email with its Resend countdown, Use another
+  email's sheet), Help and feedback (empty message error, sent snackbar
+  on Settings), and Delete account (confirm dialog, offline snackbar). Export my nights opens the share sheet with the zip; Delete all
   nights asks once and empties the Journal.
 - Settings' Sleep section (D10 A, feature 14's slice 13) is checked on
   the simulator (2026-12-07): the defaults, the wheels' ends, and the Bed
@@ -619,10 +620,11 @@ writing to the health store, older OS versions.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
 - The design picks of each later batch.
-- A look at feature 16's account screens drawn in the studio (AD3 A:
-  Account, Account · email, Help and feedback, Delete account); until
-  they are built the forge's pages serve, in `forge_ui` (Feature notes ›
-  Design system).
+- Signing in to an existing account (Welcome's "I already have an
+  account", Settings' Sign in): the studio draws only the email form, but
+  that page also offers Apple and Google. Until it is decided and drawn,
+  forge_auth's page serves, in `forge_ui` (Feature notes › Design
+  system).
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
@@ -792,10 +794,13 @@ memory and were not tried on a device.
   morning, Night report, one onboarding step).
 - Feature 3 replaces the template's Home and Settings with Tonight and
   Settings in the app's components, and the app's Widgetbook drops
-  `forge_ui`. The pages forge packages ship (sign-in, the link sheet,
-  feedback, account deletion) stay in `forge_ui` under Forge's dark theme
-  until feature 16 rebuilds them; the app keeps the dependency only for
-  them and for `KeyboardDismissal`, which draws nothing.
+  `forge_ui`. Feature 16 rebuilds the link sheet, email sign-up and its
+  verification, feedback and account deletion on the packages' cubits;
+  only signing in to an existing account (Welcome's "I already have an
+  account", Settings' Sign in) is still forge_auth's page in `forge_ui`
+  under Forge's dark theme (Open › Waits on the owner). The app keeps the
+  dependency only for it and for `KeyboardDismissal`, which draws
+  nothing.
 - Until feature 7, Tonight shows the scene and Puff for the time of day
   over an empty state, and Journal, Insights and Sounds show their empty
   states (studio › Kabuk).
@@ -1978,6 +1983,24 @@ manifest.
   or one that failed does not count.
 - Security rules are tested in the emulator in CI (`rules_test`), as in
   the forge's other apps.
+- The account screens (AD3 A) were approved by the owner as drawn on
+  2026-12-08 and are built on the forge packages' cubits: the Keep your
+  nights sheet (`AuthFormCubit`; an ID with an account asks "Use your
+  existing account?"), the email page (`EmailAuthPage`: create an account
+  or sign in, Forgot password?, and Check your email while the address is
+  not verified, on `EmailVerificationCubit`), Help and feedback
+  (`FeedbackCubit`) and Delete account (`DeleteAccountCubit`).
+- Creating an account with email shows Check your email on the same page
+  until the link is opened; only then does the flow move on (onboarding
+  to the paywall, Settings back). Use another email opens a sheet for the
+  new address (the forge's, not drawn); Sign out instead starts a new
+  guest. Leaving the page leaves the account linked and unverified.
+- Delete account: an account with Apple confirms, then signs in with
+  Apple again (its sign-in is revoked first); one whose sign-in is too
+  old signs in again in a sheet (password, Apple or Google). While a
+  deletion runs (forge_account's `DeletionUnderway`) the router keeps the
+  page, so the phone is cleared under it and a deletion that left only
+  the sign-in offers Try again there; once done, Account deleted.
 
 ### Reminders
 

@@ -20,6 +20,7 @@ void main() {
     DateTime? checkIn,
     bool running = false,
     bool? deleted = false,
+    bool deleting = false,
   }) => gateRedirect(
     location,
     auth: auth,
@@ -28,6 +29,7 @@ void main() {
     checkIn: checkIn,
     nightRunning: running,
     accountDeleted: deleted,
+    deleting: deleting,
   );
 
   group('before the gate knows', () {
@@ -209,6 +211,13 @@ void main() {
         Routes.accountDeleted,
       );
       expect(at(Routes.accountDeleted, deleted: true), isNull);
+    });
+
+    test('while the account is being deleted the page stays, the phone '
+        'cleared or only the sign-in left', () {
+      expect(at(Routes.accountDelete, deleting: true), isNull);
+      expect(at(Routes.accountDelete, deleting: true, deleted: true), isNull);
+      expect(at(Routes.accountDelete, deleted: true), Routes.accountDeleted);
     });
 
     test('Start again leads to Welcome', () {

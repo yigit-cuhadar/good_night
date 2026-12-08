@@ -2,21 +2,21 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:forge_account/forge_account.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_support/forge_support.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/design/design.dart';
 import '../core/mascot/puff.dart';
 import '../core/widgets/widgets.dart';
 import '../features/account/presentation/account_deleted_page.dart';
-import '../features/account/presentation/delete_account.dart';
+import '../features/account/presentation/delete_account_page.dart';
+import '../features/account/presentation/email_auth_page.dart';
 import '../features/alarm_debug/presentation/alarm_debug_page.dart';
 import '../features/account/presentation/settings_page.dart';
 import '../features/capture/presentation/capture_debug_page.dart';
 import '../features/feedback/feedback_module.dart';
+import '../features/feedback/presentation/help_feedback_page.dart';
 import '../features/insights/presentation/insights_page.dart';
 import '../features/journal/presentation/journal_page.dart';
 import '../features/onboarding/domain/onboarding.dart';
@@ -93,7 +93,10 @@ const authStrings = AuthStrings(
       'from now on.',
 );
 
-/// Where the router sends [location], or null to stay. In order: the
+/// Where the router sends [location], or null to stay: nowhere while an
+/// account is being [deleting] (forge_account's `DeletionUnderway`), so its
+/// page stays while the phone is cleared and if only the sign-in is left.
+/// Else, in order: the
 /// splash while auth or the [onboarding] stage is unknown, wherever the
 /// app opens; Could not start without a user; then, on the way out of
 /// the splash, Morning check-in for [checkIn]'s night (an alarm stopped
@@ -115,7 +118,9 @@ String? gateRedirect(
   DateTime? checkIn,
   bool nightRunning = false,
   bool? accountDeleted = false,
+  bool deleting = false,
 }) {
+  if (deleting) return null;
   final atGate = location == Routes.startFailed || location == Routes.splash;
   final lapsed = onboarding == OnboardingStage.done && entitled == false;
   final stage = lapsed ? OnboardingStage.paywall : onboarding;
@@ -180,6 +185,7 @@ GoRouter buildRouter(
   required ValueListenable<OnboardingStage?> onboarding,
   required ValueListenable<bool?> entitled,
   required ValueListenable<bool?> accountDeleted,
+  required ValueListenable<bool> deleting,
   required VoidCallback onStartAgain,
 }) {
   // Read once, as the splash is left.
@@ -205,6 +211,7 @@ GoRouter buildRouter(
       onboarding,
       entitled,
       accountDeleted,
+      deleting,
     ]),
     redirect: (context, state) {
       final location = state.matchedLocation;
@@ -216,6 +223,7 @@ GoRouter buildRouter(
         checkIn: day,
         nightRunning: running,
         accountDeleted: accountDeleted.value,
+        deleting: deleting.value,
       );
       final leaving =
           auth.state is Authenticated &&
@@ -371,9 +379,8 @@ GoRouter buildRouter(
           ),
           GoRoute(
             path: 'feedback',
-            builder: (_, _) => const ForgeThemed(
-              child: FeedbackPage(source: FeedbackModule.settingsSource),
-            ),
+            builder: (_, _) =>
+                const HelpFeedbackPage(source: FeedbackModule.settingsSource),
           ),
           GoRoute(
             path: 'capture-debug',
@@ -381,9 +388,7 @@ GoRouter buildRouter(
           ),
           GoRoute(
             path: 'delete',
-            builder: (_, _) => const ForgeThemed(
-              child: DeleteAccountPage(strings: deleteAccountStrings),
-            ),
+            builder: (_, _) => const AccountDeletionPage(),
           ),
           GoRoute(
             path: 'alarm-debug',
@@ -409,25 +414,28 @@ GoRouter buildRouter(
   return router;
 }
 
-/// Email links the guest in create mode; sign-in (`mode=sign-in`) replaces
-/// it. Placeholders until the app has its mark, name and legal pages.
+/// Creating an account links the guest by email on the app's own page
+/// (Studio › Account · email); signing in (`mode=sign-in`) to an existing
+/// account, with Apple, Google or email, is still forge_auth's page, whose
+/// mark, name and legal pages are placeholders.
 Widget _authPage(
   BuildContext context,
   GoRouterState state, {
   required VoidCallback onSignedIn,
-}) => ForgeThemed(
-  child: AuthPage(
-    mark: const Icon(Icons.bedtime),
-    name: 'GoodNight',
-    tagline: '',
-    onTerms: () {},
-    onPrivacy: () {},
-    strings: authStrings,
-    providers: socialProviders,
-    initialSignUp: state.uri.queryParameters['mode'] != 'sign-in',
-    onSignedIn: onSignedIn,
-  ),
-);
+}) => state.uri.queryParameters['mode'] == 'sign-in'
+    ? ForgeThemed(
+        child: AuthPage(
+          mark: const Icon(Icons.bedtime),
+          name: 'GoodNight',
+          tagline: '',
+          onTerms: () {},
+          onPrivacy: () {},
+          strings: authStrings,
+          providers: socialProviders,
+          onSignedIn: onSignedIn,
+        ),
+      )
+    : EmailAuthPage(signUp: true, onSignedIn: onSignedIn);
 
 StatefulShellBranch _emptyTab(
   String path, {

@@ -7,7 +7,6 @@ import 'package:forge_purchases/forge_purchases.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/forge_theme.dart';
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
@@ -24,6 +23,7 @@ import '../../subscription/presentation/subscription_settings_cubit.dart';
 import '../../subscription/presentation/subscription_settings_section.dart';
 import '../../sun/presentation/sun_settings_section.dart';
 import 'delete_account.dart';
+import 'keep_your_nights_sheet.dart';
 
 /// Settings (GoodNight Studio › Settings): the alarm, haptics, the bedtime
 /// reminder, Health, Save clips with a refused microphone's banner, the
@@ -160,21 +160,13 @@ class _AccountCard extends StatelessWidget {
     if (user.isAnonymous) {
       return GnListCard(
         children: [
-          // The link sheet is the package's, in Forge's theme (feature 16).
-          ForgeThemed(
-            child: Builder(
-              builder: (forgeContext) => GnListRow(
-                icon: GnIcons.lock,
-                title: 'Create an account',
-                subtitle: 'Keep your nights if you change phones',
-                onTap: () => showLinkAccountSheet(
-                  forgeContext,
-                  title: 'Keep your nights',
-                  message: 'An account keeps your nights if you change phones.',
-                  onUseEmail: () => context.push(Routes.auth),
-                  providers: socialProviders,
-                ),
-              ),
+          GnListRow(
+            icon: GnIcons.lock,
+            title: 'Create an account',
+            subtitle: 'Keep your nights if you change phones',
+            onTap: () => showKeepYourNightsSheet(
+              context,
+              onUseEmail: () => context.push(Routes.auth),
             ),
           ),
           GnListRow(
@@ -185,20 +177,19 @@ class _AccountCard extends StatelessWidget {
         ],
       );
     }
-    final method = [
-      for (final (method, name) in _methods)
-        if (user.signInMethods.contains(method)) name,
-    ].firstOrNull;
+    final method = _methods
+        .where((m) => user.signInMethods.contains(m.$1))
+        .firstOrNull;
     return GnListCard(
       children: [
         BlocProvider(
           create: (_) => sl<LastBackupCubit>(),
           child: BlocBuilder<LastBackupCubit, LastBackupState>(
             builder: (context, backup) => GnListRow(
-              icon: GnIcons.mail,
+              icon: method?.$3 ?? GnIcons.mail,
               title: user.email ?? 'Signed in',
               subtitle: backup.text,
-              value: method,
+              value: method?.$2,
             ),
           ),
         ),
@@ -208,9 +199,9 @@ class _AccountCard extends StatelessWidget {
   }
 
   static const _methods = [
-    (SignInMethod.apple, 'Apple'),
-    (SignInMethod.google, 'Google'),
-    (SignInMethod.email, 'Email'),
+    (SignInMethod.apple, 'Apple', GnIcons.apple),
+    (SignInMethod.google, 'Google', GnIcons.google),
+    (SignInMethod.email, 'Email', GnIcons.mail),
   ];
 }
 

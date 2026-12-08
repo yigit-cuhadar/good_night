@@ -33,6 +33,7 @@ class _AppState extends State<App> {
     onboarding: sl<OnboardingGate>(),
     entitled: sl<EntitlementGate>(),
     accountDeleted: sl<AccountDeletedGate>(),
+    deleting: sl<DeletionUnderway>(),
     onStartAgain: _startAgain,
   );
 
