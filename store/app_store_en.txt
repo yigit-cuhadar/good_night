@@ -67,8 +67,9 @@ WHAT'S NEW (1.0)
 The first version of GoodNight.
 
 SUPPORT URL
-[URL TBD]/support (a page with the support email; the hosting is not
-chosen yet, SPEC Open › Waits on the owner)
+[URL TBD]/support (a page with the support email,
+goodnight.support@gmail.com; the hosting is not chosen yet, SPEC Open ›
+Waits on the owner)
 
 MARKETING URL
 [URL TBD, optional]
