@@ -15,6 +15,8 @@ import '../../night/domain/night.dart';
 import '../../night/domain/night_tag.dart';
 import '../../sounds/domain/sound_event.dart';
 import '../../sounds/presentation/sound_figures.dart';
+import '../../sounds/presentation/sound_questions_card.dart';
+import '../../sounds/presentation/sound_questions_cubit.dart';
 import '../../sounds/presentation/sounds_card.dart';
 import '../../sounds/presentation/sounds_card_cubit.dart';
 import '../../sun/presentation/sun_cubit.dart';
@@ -54,6 +56,12 @@ class NightReportPage extends StatelessWidget {
       ),
       if (_kept)
         BlocProvider(create: (_) => SoundsCardCubit(day, sl())..start()),
+      if (_kept)
+        BlocProvider(
+          create: (_) =>
+              SoundQuestionsCubit(day, sl(), sl(), sl(), sl(), sl(), sl())
+                ..start(),
+        ),
     ],
     child: MultiBlocListener(
       listeners: [
@@ -71,6 +79,16 @@ class NightReportPage extends StatelessWidget {
             error: true,
           ),
         ),
+        if (_kept)
+          BlocListener<SoundQuestionsCubit, SoundQuestionsState>(
+            listenWhen: (before, now) =>
+                now.failedAnswers > before.failedAnswers,
+            listener: (context, _) => showGnSnackbar(
+              context,
+              'Could not save your answer. Try again.',
+              error: true,
+            ),
+          ),
         BlocListener<NightReportCubit, NightReportState>(
           listenWhen: (before, now) =>
               now.failedTagSaves > before.failedTagSaves,
@@ -307,6 +325,7 @@ class _ReportState extends State<_Report> {
                       ),
                     ),
                     SoundsCard(night: night, kept: widget.kept),
+                    if (widget.kept) SoundQuestionsCard(night: night),
                     _Metrics(
                       night: night,
                       stopped: stopped,
@@ -321,6 +340,7 @@ class _ReportState extends State<_Report> {
                       ),
                     ),
                     SoundsCard(night: night, kept: widget.kept),
+                    if (widget.kept) SoundQuestionsCard(night: night),
                   ],
                   NightTagsCard(
                     order: widget.tagOrder,

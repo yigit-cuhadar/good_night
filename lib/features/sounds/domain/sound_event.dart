@@ -13,6 +13,8 @@ class SoundEvent extends Equatable {
     required this.kind,
     required this.peak,
     this.confidence,
+    this.model,
+    this.label,
     this.clip,
     this.clipDeleted = false,
     this.backedUp = false,
@@ -36,6 +38,15 @@ class SoundEvent extends Equatable {
   /// How sure the classifier was of [kind], 0-1; null for noise.
   final double? confidence;
 
+  /// The id of the model that named [kind] (`apple-sound-v1`, iOS's
+  /// built-in one, or a downloaded one); null for sounds kept before
+  /// events recorded it.
+  final String? model;
+
+  /// What the user said it was, answering the report's question; [noise]
+  /// for none of the kinds. Null until answered.
+  final SoundKind? label;
+
   /// The clip's file name beside the night log; null when none was kept
   /// (clips were off, or its file was missing) or the deleted clip's file
   /// is gone.
@@ -55,6 +66,7 @@ class SoundEvent extends Equatable {
 
   SoundEvent copyWith({
     String? id,
+    SoundKind? label,
     String? Function()? clip,
     bool? clipDeleted,
     bool? backedUp,
@@ -66,6 +78,8 @@ class SoundEvent extends Equatable {
     kind: kind,
     peak: peak,
     confidence: confidence,
+    model: model,
+    label: label ?? this.label,
     clip: clip == null ? this.clip : clip(),
     clipDeleted: clipDeleted ?? this.clipDeleted,
     backedUp: backedUp ?? this.backedUp,
@@ -80,6 +94,8 @@ class SoundEvent extends Equatable {
     kind,
     peak,
     confidence,
+    model,
+    label,
     clip,
     clipDeleted,
     backedUp,

@@ -144,6 +144,7 @@ class Night extends Equatable {
     this.mood,
     this.note,
     this.reportSeen = false,
+    this.restored = false,
     this.sourceName,
     this.phoneStart,
     this.sunrise,
@@ -206,6 +207,10 @@ class Night extends Equatable {
 
   /// The report was opened once, so it no longer replays the night.
   final bool reportSeen;
+
+  /// The night came from the cloud backup: its sound events are not on
+  /// this device, only its kept clips. Device only.
+  final bool restored;
 
   /// What measured a health or merged night, as the health store names
   /// it ("Apple Watch"); null for the phone's and manual nights.
@@ -299,6 +304,19 @@ class Night extends Equatable {
   Night withReportSeen() =>
       _copy(mood: mood, note: note, reportSeen: true, updatedAt: updatedAt);
 
+  /// This night, as the cloud backup gave it, with what only the device
+  /// knows of its day's night [local]: the report's flag, whether it was
+  /// restored and when the app's sounds played. Without one it is a
+  /// restored night.
+  Night onDevice(Night? local) => _copy(
+    mood: mood,
+    note: note,
+    reportSeen: local?.reportSeen ?? false,
+    restored: local?.restored ?? true,
+    soundsPlayed: local?.soundsPlayed ?? const [],
+    updatedAt: updatedAt,
+  );
+
   /// This wearable night (source health) with what [kept], the night its
   /// day held, adds to a measurement: the alarm, sounds, check-in and
   /// report flag, its day's sun and its tags, with this night's. Merged
@@ -327,6 +345,7 @@ class Night extends Equatable {
     mood: kept.mood ?? mood,
     note: kept.mood == null ? note : kept.note,
     reportSeen: kept.reportSeen || reportSeen,
+    restored: kept.restored,
     sourceName: sourceName,
     phoneStart: kept.source == NightSource.phone ? kept.start : kept.phoneStart,
     sunrise: kept.sunrise ?? sunrise,
@@ -381,6 +400,7 @@ class Night extends Equatable {
     required int? mood,
     required String? note,
     required bool reportSeen,
+    bool? restored,
     required DateTime updatedAt,
   }) => Night(
     day: day,
@@ -409,6 +429,7 @@ class Night extends Equatable {
     mood: mood,
     note: note,
     reportSeen: reportSeen,
+    restored: restored ?? this.restored,
     sourceName: sourceName,
     phoneStart: phoneStart,
     sunrise: sun == null ? sunrise : sun()?.sunrise,
@@ -448,6 +469,7 @@ class Night extends Equatable {
     mood,
     note,
     reportSeen,
+    restored,
     sourceName,
     phoneStart,
     sunrise,

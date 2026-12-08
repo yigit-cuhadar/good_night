@@ -138,6 +138,20 @@ const roomDbOffset = 94.0;
 /// never below 0.
 double roomDb(double dbfs) => math.max(0, dbfs + roomDbOffset);
 
+/// A downloaded sound classifier the morning pass uses in place of the
+/// built-in one; each event records its [id].
+class SoundModel extends Equatable {
+  const SoundModel({required this.id, required this.path});
+
+  final String id;
+
+  /// The model file's absolute path.
+  final String path;
+
+  @override
+  List<Object?> get props => [id, path];
+}
+
 /// The file name of the night log at [path], which stays when the app's
 /// folder moves.
 String logName(String path) => path.split('/').last;

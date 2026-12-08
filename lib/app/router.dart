@@ -2,20 +2,21 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:forge_account/forge_account.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
-import 'package:forge_support/forge_support.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/design/design.dart';
 import '../core/mascot/puff.dart';
 import '../core/widgets/widgets.dart';
-import '../features/account/presentation/delete_account.dart';
+import '../features/account/presentation/account_deleted_page.dart';
+import '../features/account/presentation/delete_account_page.dart';
+import '../features/account/presentation/email_auth_page.dart';
 import '../features/alarm_debug/presentation/alarm_debug_page.dart';
 import '../features/account/presentation/settings_page.dart';
 import '../features/capture/presentation/capture_debug_page.dart';
 import '../features/feedback/feedback_module.dart';
+import '../features/feedback/presentation/help_feedback_page.dart';
 import '../features/insights/presentation/insights_page.dart';
 import '../features/journal/presentation/journal_page.dart';
 import '../features/onboarding/domain/onboarding.dart';
@@ -31,7 +32,6 @@ import '../features/tracked_night/presentation/night_report_page.dart';
 import '../features/tracked_night/presentation/night_setup_page.dart';
 import '../features/tracked_night/presentation/sleep_page.dart';
 import 'app_shell.dart';
-import 'forge_theme.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
@@ -49,6 +49,7 @@ abstract final class Routes {
   static const signIn = '$auth?mode=sign-in';
   static const feedback = '$settings/feedback';
   static const accountDelete = '$settings/delete';
+  static const accountDeleted = '/account-deleted';
   static const captureDebug = '$settings/capture-debug';
   static const alarmDebug = '$settings/alarm-debug';
   static const fakeStore = '$settings/fake-store';
@@ -91,12 +92,17 @@ const authStrings = AuthStrings(
       'from now on.',
 );
 
-/// Where the router sends [location], or null to stay. In order: the
+/// Where the router sends [location], or null to stay: nowhere while an
+/// account is being [deleting] (forge_account's `DeletionUnderway`), so its
+/// page stays while the phone is cleared and if only the sign-in is left.
+/// Else, in order: the
 /// splash while auth or the [onboarding] stage is unknown, wherever the
 /// app opens; Could not start without a user; then, on the way out of
 /// the splash, Morning check-in for [checkIn]'s night (an alarm stopped
 /// from its notification, `CheckInAfterAlarm`); then home once onboarding
-/// is done; then Sleep mode for a night [nightRunning] at launch; then
+/// is done; Account deleted while [accountDeleted], before anything but
+/// the splash (null: not read yet, which keeps the splash); then Sleep
+/// mode for a night [nightRunning] at launch; then
 /// the stage: onboarding's steps, every install alike (Studio › D1 B), or
 /// the paywall after sign-in. Before it is done only the stage's own
 /// pages open, with a launch check-in, Sleep mode while that night runs,
@@ -110,14 +116,19 @@ String? gateRedirect(
   bool? entitled,
   DateTime? checkIn,
   bool nightRunning = false,
+  bool? accountDeleted = false,
+  bool deleting = false,
 }) {
+  if (deleting) return null;
   final atGate = location == Routes.startFailed || location == Routes.splash;
   final lapsed = onboarding == OnboardingStage.done && entitled == false;
   final stage = lapsed ? OnboardingStage.paywall : onboarding;
   final target = switch (auth) {
     AuthUnknown() => Routes.splash,
     Unauthenticated() => Routes.startFailed,
-    Authenticated() when stage == null => Routes.splash,
+    Authenticated() when stage == null || accountDeleted == null =>
+      Routes.splash,
+    Authenticated() when accountDeleted! => Routes.accountDeleted,
     Authenticated() when atGate =>
       checkIn != null
           ? Routes.checkIn(checkIn)
@@ -127,7 +138,9 @@ String? gateRedirect(
           ? Routes.sleep
           : _stageHome(stage!),
     Authenticated() when stage == OnboardingStage.done =>
-      location == Routes.paywall || location.startsWith(Routes.onboarding)
+      location == Routes.paywall ||
+              location.startsWith(Routes.onboarding) ||
+              location == Routes.accountDeleted
           ? Routes.home
           : null,
     Authenticated() =>
@@ -170,6 +183,9 @@ GoRouter buildRouter(
   required Future<bool> nightRunning,
   required ValueListenable<OnboardingStage?> onboarding,
   required ValueListenable<bool?> entitled,
+  required ValueListenable<bool?> accountDeleted,
+  required ValueListenable<bool> deleting,
+  required VoidCallback onStartAgain,
 }) {
   // Read once, as the splash is left.
   Future<(DateTime?, bool)>? launch = (checkIn, nightRunning).wait.catchError((
@@ -193,6 +209,8 @@ GoRouter buildRouter(
       ),
       onboarding,
       entitled,
+      accountDeleted,
+      deleting,
     ]),
     redirect: (context, state) {
       final location = state.matchedLocation;
@@ -203,10 +221,13 @@ GoRouter buildRouter(
         entitled: entitled.value,
         checkIn: day,
         nightRunning: running,
+        accountDeleted: accountDeleted.value,
+        deleting: deleting.value,
       );
       final leaving =
           auth.state is Authenticated &&
           onboarding.value != null &&
+          accountDeleted.value != null &&
           (location == Routes.startFailed || location == Routes.splash);
       if (leaving && launch != null) {
         final pending = launch!;
@@ -224,6 +245,10 @@ GoRouter buildRouter(
         // The plain ground for the moment auth takes to start; an app
         // with its own SplashScreen puts it here.
         builder: (_, _) => const Scaffold(),
+      ),
+      GoRoute(
+        path: Routes.accountDeleted,
+        builder: (_, _) => AccountDeletedPage(onStartAgain: onStartAgain),
       ),
       GoRoute(
         path: Routes.startFailed,
@@ -286,7 +311,6 @@ GoRouter buildRouter(
           GoRoute(
             path: 'auth',
             builder: (context, state) => _authPage(
-              context,
               state,
               // Pops with whether it signed in, for the flow to finish.
               onSignedIn: () {
@@ -344,7 +368,6 @@ GoRouter buildRouter(
           GoRoute(
             path: 'auth',
             builder: (context, state) => _authPage(
-              context,
               state,
               // A sign-in to another account may have gone home already.
               onSignedIn: () {
@@ -354,9 +377,8 @@ GoRouter buildRouter(
           ),
           GoRoute(
             path: 'feedback',
-            builder: (_, _) => const ForgeThemed(
-              child: FeedbackPage(source: FeedbackModule.settingsSource),
-            ),
+            builder: (_, _) =>
+                const HelpFeedbackPage(source: FeedbackModule.settingsSource),
           ),
           GoRoute(
             path: 'capture-debug',
@@ -364,9 +386,7 @@ GoRouter buildRouter(
           ),
           GoRoute(
             path: 'delete',
-            builder: (_, _) => const ForgeThemed(
-              child: DeleteAccountPage(strings: deleteAccountStrings),
-            ),
+            builder: (_, _) => const AccountDeletionPage(),
           ),
           GoRoute(
             path: 'alarm-debug',
@@ -392,25 +412,14 @@ GoRouter buildRouter(
   return router;
 }
 
-/// Email links the guest in create mode; sign-in (`mode=sign-in`) replaces
-/// it. Placeholders until the app has its mark, name and legal pages.
-Widget _authPage(
-  BuildContext context,
-  GoRouterState state, {
-  required VoidCallback onSignedIn,
-}) => ForgeThemed(
-  child: AuthPage(
-    mark: const Icon(Icons.bedtime),
-    name: 'GoodNight',
-    tagline: '',
-    onTerms: () {},
-    onPrivacy: () {},
-    strings: authStrings,
-    providers: socialProviders,
-    initialSignUp: state.uri.queryParameters['mode'] != 'sign-in',
-    onSignedIn: onSignedIn,
-  ),
-);
+/// The email page (Studio › Account · email): creating an account links
+/// the guest; `mode=sign-in` signs in to an existing one, with Apple and
+/// Google above the form.
+Widget _authPage(GoRouterState state, {required VoidCallback onSignedIn}) =>
+    EmailAuthPage(
+      signUp: state.uri.queryParameters['mode'] != 'sign-in',
+      onSignedIn: onSignedIn,
+    );
 
 class _StreamListenable extends ChangeNotifier {
   _StreamListenable(Stream<Object?> stream) {

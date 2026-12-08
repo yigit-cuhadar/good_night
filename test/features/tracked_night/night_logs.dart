@@ -95,6 +95,7 @@ Map<String, Object?> soundLine(
   'confidence': kind == 'noise' ? null : .8,
   'peak': peak,
   'clip': clip,
+  'model': 'apple-sound-v1',
 };
 
 /// The default targets as scored, with a fixed bed of 23:00.

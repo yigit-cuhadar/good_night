@@ -41,6 +41,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.13.2"
+  archive:
+    dependency: "direct main"
+    description:
+      name: archive
+      sha256: "2fda90592c0afd219c5e285618a98da835cd10df38372666093d25dfe457a2d0"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.7.1"
   args:
     dependency: transitive
     description:
@@ -553,6 +561,30 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.10.0"
+  firebase_remote_config:
+    dependency: transitive
+    description:
+      name: firebase_remote_config
+      sha256: "730f6df2b2eefe505504e616ad4669584402c515ed5ed73bcc963801ec2fb23f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "7.1.0"
+  firebase_remote_config_platform_interface:
+    dependency: transitive
+    description:
+      name: firebase_remote_config_platform_interface
+      sha256: "00f8674b3b2ab991228169bc341ebe30c61878061ef7d1fcf7407e7c538b7c56"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.1.0"
+  firebase_remote_config_web:
+    dependency: transitive
+    description:
+      name: firebase_remote_config_web
+      sha256: d4f64dd4c3753505c8ef26ba45e65d9d5510059bf93a3159e310fb08da1c0c46
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.11.0"
   firebase_storage:
     dependency: "direct main"
     description:
@@ -779,6 +811,24 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/forge_purchases"
+      ref: b38fe5da924c84e0d18a901734b9031fd0497b3d
+      resolved-ref: b38fe5da924c84e0d18a901734b9031fd0497b3d
+      url: "https://github.com/yigit-cuhadar/MobileAppForge.git"
+    source: git
+    version: "0.1.0"
+  forge_remote_config:
+    dependency: "direct main"
+    description:
+      path: "packages/forge_remote_config"
+      ref: b38fe5da924c84e0d18a901734b9031fd0497b3d
+      resolved-ref: b38fe5da924c84e0d18a901734b9031fd0497b3d
+      url: "https://github.com/yigit-cuhadar/MobileAppForge.git"
+    source: git
+    version: "0.1.0"
+  forge_remote_model:
+    dependency: "direct main"
+    description:
+      path: "packages/forge_remote_model"
       ref: b38fe5da924c84e0d18a901734b9031fd0497b3d
       resolved-ref: b38fe5da924c84e0d18a901734b9031fd0497b3d
       url: "https://github.com/yigit-cuhadar/MobileAppForge.git"
@@ -1365,6 +1415,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.5.3"
+  posix:
+    dependency: transitive
+    description:
+      name: posix
+      sha256: "613646d076944f3acc125830af935b48d4b8a57a388691547bbfd25b434f4d63"
+      url: "https://pub.dev"
+    source: hosted
+    version: "6.5.4"
   process:
     dependency: transitive
     description:

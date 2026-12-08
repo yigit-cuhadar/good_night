@@ -10,6 +10,7 @@ import 'package:good_night/features/capture/data/device_night_capture_repository
 import 'package:good_night/features/capture/domain/capture_entities.dart';
 import 'package:good_night/features/capture/domain/capture_usecases.dart';
 import 'package:good_night/features/capture/domain/night_capture_repository.dart';
+import 'package:good_night/features/capture/domain/sound_model_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockNightCapture extends Mock implements NightCapture {}
@@ -48,6 +49,7 @@ void main() {
       repository = DeviceNightCaptureRepository(
         capture,
         db,
+        _NoSoundModels(),
         folder: () async => '',
         share: (_) async {},
         android: false,
@@ -103,4 +105,12 @@ extension on Stream<Listening> {
     yield* this;
     yield* next;
   }
+}
+
+class _NoSoundModels implements SoundModelRepository {
+  @override
+  Future<Result<SoundModel?>> kept() async => const Ok(null);
+
+  @override
+  Future<Result<SoundModel?>> update() async => const Ok(null);
 }

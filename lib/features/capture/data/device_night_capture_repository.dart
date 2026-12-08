@@ -9,6 +9,7 @@ import 'package:forge_sleep/forge_sleep.dart';
 import '../../../core/database/app_database.dart';
 import '../domain/capture_entities.dart';
 import '../domain/night_capture_repository.dart';
+import '../domain/sound_model_repository.dart';
 
 /// Opens the share sheet with one file.
 typedef ShareFile = Future<void> Function(String path);
@@ -25,10 +26,15 @@ typedef ShareFile = Future<void> Function(String path);
 /// [stop] and [recover] drop them once the native call succeeds, and a
 /// holder that never released does not mute the next night. A call that
 /// fails keeps them, so their release still unmutes a session left running.
+///
+/// Before [start], [stop] and [recover] it gives the plugin the sound
+/// model kept then ([SoundModelRepository.kept]), so every morning pass,
+/// the one at the 14-hour limit too, classifies with the newest one.
 class DeviceNightCaptureRepository implements NightCaptureRepository {
   DeviceNightCaptureRepository(
     this._capture,
-    this._db, {
+    this._db,
+    this._soundModels, {
     required this._folder,
     required this._share,
     required this._android,
@@ -38,6 +44,7 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
 
   final NightCapture _capture;
   final AppDatabase _db;
+  final SoundModelRepository _soundModels;
   final Future<String> Function() _folder;
   final ShareFile _share;
   final bool _android;
@@ -129,11 +136,28 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   @override
   Future<Result<void>> start() => _guard(() async {
     await _recovering;
+    await _useSoundModel();
     await _dropHolds(() async => _capture.start(folder: await _folder()));
   });
 
   @override
-  Future<Result<void>> stop() => _guard(() => _dropHolds(_capture.stop));
+  Future<Result<void>> stop() => _guard(() async {
+    await _useSoundModel();
+    await _dropHolds(_capture.stop);
+  });
+
+  /// A model that cannot be given leaves the plugin with the one it has;
+  /// the events record which one classified them.
+  Future<void> _useSoundModel() async {
+    try {
+      final model = (await _soundModels.kept()).valueOrNull;
+      model == null
+          ? await _capture.useBuiltInSoundModel()
+          : await _capture.setSoundModel(id: model.id, path: model.path);
+    } on Object catch (error) {
+      Log.e('capture', 'Sound model not given: $error');
+    }
+  }
 
   /// Runs [end] and then drops the holds held before it. A hold taken
   /// while it ran stays, so its release still unmutes.
@@ -270,9 +294,10 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
     final done = Completer<void>();
     _recovering = done.future;
     try {
-      return await _guard(
-        () => _dropHolds(() async => _capture.recover(await _folder())),
-      );
+      return await _guard(() async {
+        await _useSoundModel();
+        return _dropHolds(() async => _capture.recover(await _folder()));
+      });
     } finally {
       _recovering = null;
       done.complete();
