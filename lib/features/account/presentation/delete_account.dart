@@ -7,8 +7,15 @@ import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 
 /// The delete-account page's text: the package's defaults, with what this
-/// app's server deletes.
-const deleteAccountStrings = DeleteAccountStrings(removes: _removes, notes: []);
+/// app's server deletes and that the store keeps billing (SPEC › Feature
+/// notes › Paywall).
+const deleteAccountStrings = DeleteAccountStrings(
+  removes: _removes,
+  notes: [
+    "Your subscription isn't cancelled by this: billing continues through "
+        'your app store until you cancel it there.',
+  ],
+);
 
 List<String> _removes(String? email) => [
   'Your data in the app',

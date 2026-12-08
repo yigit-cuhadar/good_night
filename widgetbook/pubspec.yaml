@@ -12,7 +12,7 @@ dependencies:
   forge_haptics:
     git:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git
-      ref: a27baceab488aa57d146a542d008364e6c022acb
+      ref: 8ae6593977b782ba43bf5164433c22328c25c549
       path: packages/forge_haptics
   good_night:
     path: ..
