@@ -7,6 +7,7 @@ import '../../capture/domain/capture_usecases.dart';
 import '../../night/domain/night_usecases.dart';
 import 'night_sounds_lock.dart';
 import 'sound_event.dart';
+import 'sound_questions.dart';
 import 'sound_groups.dart';
 import 'sound_repositories.dart';
 
@@ -27,6 +28,7 @@ List<SoundEvent> soundEvents(
         kind: SoundKind.values.asNameMap()[e.kind] ?? SoundKind.noise,
         peak: e.peak,
         confidence: e.confidence,
+        model: e.model,
         clip: clips ? e.clip : null,
       ),
     ),
@@ -208,11 +210,79 @@ class SettleDeletedNightSounds implements UseCase<void, NoParams> {
   }
 }
 
+/// Brings back the kept clips of a night restored from the backup, with
+/// their events, unless the day holds sound events already (the night was
+/// heard on this device, or a deleted night's wait for their backup's
+/// removal). It waits for a night being kept ([NightSoundsLock]).
+class RestoreNightClips implements UseCase<void, DateTime> {
+  const RestoreNightClips(this._events, this._backup, this._lock);
+  final SoundEventRepository _events;
+  final ClipBackupRepository _backup;
+  final NightSoundsLock _lock;
+
+  @override
+  Future<Result<void>> call(DateTime params) async {
+    final held = await _events.holdsDay(params);
+    if (held case Err(:final failure)) return Err(failure);
+    if (held.valueOrNull!) return const Ok(null);
+    final clips = await _backup.restore(params);
+    if (clips case Err(:final failure)) return Err(failure);
+    if (clips.valueOrNull!.isEmpty) return const Ok(null);
+    final kept = await _lock.hold(
+      () => _events.keepRestored(params, clips.valueOrNull!),
+    );
+    return kept.map((_) {});
+  }
+}
+
+/// Forgets the backup of the user before: the kept clips go to the new
+/// user's backup.
+class ForgetClipBackups implements UseCase<void, NoParams> {
+  const ForgetClipBackups(this._events, this._backUp);
+  final SoundEventRepository _events;
+  final BackUpClips _backUp;
+
+  @override
+  Future<Result<void>> call([NoParams params = const NoParams()]) async {
+    final forgotten = await _events.forgetBackups();
+    if (forgotten.isOk) unawaited(_backUp());
+    return forgotten;
+  }
+}
+
 class WatchNightSounds {
   const WatchNightSounds(this._events);
   final SoundEventRepository _events;
 
   Stream<List<SoundEvent>> call(DateTime day) => _events.watchNight(day);
+}
+
+/// The sounds of the night of a day the report asks about
+/// ([soundQuestions]), as they change.
+class WatchSoundQuestions {
+  const WatchSoundQuestions(this._events);
+  final SoundEventRepository _events;
+
+  Stream<List<SoundEvent>> call(DateTime day) =>
+      _events.watchNight(day).map(soundQuestions);
+}
+
+/// Notes the user's answer about a sound: what it was, [SoundKind.noise]
+/// for none of the kinds; then backs up its event again, with the label.
+class LabelSound
+    implements UseCase<void, ({SoundEvent event, SoundKind label})> {
+  const LabelSound(this._events, this._backUp);
+  final SoundEventRepository _events;
+  final BackUpClips _backUp;
+
+  @override
+  Future<Result<void>> call(
+    ({SoundEvent event, SoundKind label}) params,
+  ) async {
+    final labelled = await _events.setLabel(params.event, params.label);
+    if (labelled.isOk) unawaited(_backUp());
+    return labelled;
+  }
 }
 
 /// Deletes the clips of a row of the list (a sound group's) at once;
@@ -247,6 +317,15 @@ class FinishDeleteClip implements UseCase<void, List<SoundEvent>> {
     if (purged.isOk) unawaited(_backUp());
     return purged;
   }
+}
+
+/// The file of a playable clip, to play without its waveform.
+class GetClipFile implements UseCase<String, SoundEvent> {
+  const GetClipFile(this._events);
+  final SoundEventRepository _events;
+
+  @override
+  Future<Result<String>> call(SoundEvent params) => _events.clipFile(params);
 }
 
 typedef LoadedClip = ({String file, List<double> waveform});

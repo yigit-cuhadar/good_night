@@ -11,6 +11,13 @@ rules_version = '2';
 // | contentType audio/mp4, under 2 MB                              |        |
 // | another day or id form, another type, 2 MB or more             | deny   |
 // | any request by anyone else, or signed out                      | deny   |
+// models/{file}, a sound model's file, released through Remote Config's
+// `sound_model` and uploaded with admin access:
+// | Request                                                        | Result |
+// |----------------------------------------------------------------|--------|
+// | read as any signed-in user (guests included)                   | allow  |
+// | read signed out; create, update or delete by anyone            | deny   |
+//
 // | any other path                                                 | deny   |
 service firebase.storage {
   match /b/{bucket}/o {
@@ -27,6 +34,12 @@ service firebase.storage {
         && id.matches('e[0-9]{3,5}')
         && request.resource.contentType == 'audio/mp4'
         && request.resource.size < 2 * 1024 * 1024;
+    }
+
+    // Mirrors forge_remote_model's StorageModelFiles; the release names the
+    // path.
+    match /models/{file} {
+      allow read: if request.auth != null;
     }
   }
 }

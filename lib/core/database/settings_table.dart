@@ -8,7 +8,8 @@ import 'package:drift/drift.dart';
 /// `location` a location request refused, `microphone` the microphone's
 /// refusals since it was last granted, `onboarding` its progress and
 /// answers ([Onboarding]), `haptics` the Haptics switch, `tonightTags` the
-/// tags picked in Night setup ([TonightTags]). Device only.
+/// tags picked in Night setup ([TonightTags]). The user's choices among
+/// them follow the account (`DriftSyncedSettingsRepository.groups`).
 @DataClassName('SettingRow')
 class Settings extends Table {
   TextColumn get key => text()();

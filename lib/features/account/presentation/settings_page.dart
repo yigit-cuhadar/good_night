@@ -7,11 +7,13 @@ import 'package:forge_purchases/forge_purchases.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/forge_theme.dart';
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../alarm/presentation/alarm_settings_section.dart';
+import '../../backup/presentation/last_backup_cubit.dart';
+import '../../backup/presentation/night_data_cubit.dart';
+import '../../backup/presentation/night_data_rows.dart';
 import '../../haptics/presentation/haptics_settings_section.dart';
 import '../../health/presentation/health_settings_section.dart';
 import '../../night/presentation/sleep_settings_section.dart';
@@ -21,12 +23,14 @@ import '../../subscription/presentation/subscription_settings_cubit.dart';
 import '../../subscription/presentation/subscription_settings_section.dart';
 import '../../sun/presentation/sun_settings_section.dart';
 import 'delete_account.dart';
+import 'keep_your_nights_sheet.dart';
 
 /// Settings (GoodNight Studio › Settings): the alarm, haptics, the bedtime
 /// reminder, Health, Save clips with a refused microphone's banner, the
 /// sun's times, the account (linking a guest, or signing out), the
 /// subscription, Help and feedback, the analytics consent switch and the
-/// privacy policy, then deleting the account, which a renewing subscriber
+/// privacy policy, exporting the nights, then deleting every night or the
+/// account, which a renewing subscriber
 /// is first told does not cancel the subscription. Needs `ConsentCubit`, `AuthCubit` and `SunCubit`
 /// above it.
 class SettingsPage extends StatelessWidget {
@@ -37,8 +41,9 @@ class SettingsPage extends StatelessWidget {
     providers: [
       BlocProvider.value(value: sl<EntitlementCubit>()),
       BlocProvider(create: (_) => sl<SubscriptionSettingsCubit>()..load()),
+      BlocProvider(create: (_) => sl<NightDataCubit>()),
     ],
-    child: const _Settings(),
+    child: const NightDataListener(child: _Settings()),
   );
 }
 
@@ -121,6 +126,7 @@ class _Settings extends StatelessWidget {
                   const SizedBox(height: GnSpace.md),
                   GnListCard(
                     children: [
+                      const DeleteAllNightsRow(),
                       DeleteAccountRow(
                         onTap: () async {
                           if (await confirmDeleteWithSubscription(context) &&
@@ -142,8 +148,8 @@ class _Settings extends StatelessWidget {
 }
 
 /// A guest is offered to keep their nights in an account or to sign in to
-/// one they have; a signed-in user sees their email and can sign out, which
-/// starts a new guest.
+/// one they have; a signed-in user sees their email, how they signed in and
+/// when the last backup ran, and can sign out, which starts a new guest.
 class _AccountCard extends StatelessWidget {
   const _AccountCard();
 
@@ -154,21 +160,13 @@ class _AccountCard extends StatelessWidget {
     if (user.isAnonymous) {
       return GnListCard(
         children: [
-          // The link sheet is the package's, in Forge's theme (feature 16).
-          ForgeThemed(
-            child: Builder(
-              builder: (forgeContext) => GnListRow(
-                icon: GnIcons.lock,
-                title: 'Create an account',
-                subtitle: 'Keep your nights if you change phones',
-                onTap: () => showLinkAccountSheet(
-                  forgeContext,
-                  title: 'Keep your nights',
-                  message: 'An account keeps your nights if you change phones.',
-                  onUseEmail: () => context.push(Routes.auth),
-                  providers: socialProviders,
-                ),
-              ),
+          GnListRow(
+            icon: GnIcons.lock,
+            title: 'Create an account',
+            subtitle: 'Keep your nights if you change phones',
+            onTap: () => showKeepYourNightsSheet(
+              context,
+              onUseEmail: () => context.push(Routes.auth),
             ),
           ),
           GnListRow(
@@ -179,13 +177,33 @@ class _AccountCard extends StatelessWidget {
         ],
       );
     }
+    final method = _methods
+        .where((m) => user.signInMethods.contains(m.$1))
+        .firstOrNull;
     return GnListCard(
       children: [
-        GnListRow(icon: GnIcons.mail, title: user.email ?? 'Signed in'),
+        BlocProvider(
+          create: (_) => sl<LastBackupCubit>(),
+          child: BlocBuilder<LastBackupCubit, LastBackupState>(
+            builder: (context, backup) => GnListRow(
+              icon: method?.$3 ?? GnIcons.mail,
+              title: user.email ?? 'Signed in',
+              singleLine: true,
+              subtitle: backup.text,
+              value: method?.$2,
+            ),
+          ),
+        ),
         GnListRow(title: 'Sign out', onTap: context.read<AuthCubit>().signOut),
       ],
     );
   }
+
+  static const _methods = [
+    (SignInMethod.apple, 'Apple', GnIcons.apple),
+    (SignInMethod.google, 'Google', GnIcons.google),
+    (SignInMethod.email, 'Email', GnIcons.mail),
+  ];
 }
 
 /// The analytics consent switch and the privacy policy. The switch waits for
@@ -220,6 +238,7 @@ class _PrivacyCard extends StatelessWidget {
           ),
           // Placeholder until the app has its privacy policy.
           GnListRow(icon: GnIcons.info, title: _strings.policy, onTap: () {}),
+          const ExportNightsRow(),
         ],
       );
     },

@@ -8,6 +8,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../backup/domain/backup_usecases.dart';
 import '../capture/capture_module.dart';
 import 'data/audio_clip_player.dart';
 import 'data/drift_sound_event_repository.dart';
@@ -20,8 +21,9 @@ import 'presentation/sound_settings_cubit.dart';
 
 /// Registers the night's sounds: their events in the database (after
 /// `NightModule`), clips in capture's folder, the clip backup and the clip
-/// player. On iOS, once there is a user, settles the clips a past launch
-/// left ([SettleClips]).
+/// player, which sends nothing for a held account (`BackupModule`'s
+/// [BackupHold]). On iOS, once there is a user, settles the clips a past
+/// launch left ([SettleClips]).
 class SoundsModule implements FeatureModule {
   const SoundsModule();
 
@@ -45,7 +47,12 @@ class SoundsModule implements FeatureModule {
               ..setMaxUploadRetryTime(_retryTime)
               ..setMaxOperationRetryTime(_retryTime),
           ),
-          uid: () => sl<GetCurrentUser>()()?.id,
+          // Nothing goes to an account being deleted.
+          uid: () => switch (sl<GetCurrentUser>()()?.id) {
+            final uid? when !sl<BackupHold>().holds(uid) => uid,
+            _ => null,
+          },
+          temporary: () async => (await getTemporaryDirectory()).path,
         ),
       )
       ..registerLazySingleton<ClipPlayerRepository>(
@@ -64,9 +71,14 @@ class SoundsModule implements FeatureModule {
         () => DeleteNightAndSounds(sl(), sl(), sl(), sl(), sl()),
       )
       ..registerFactory(() => SettleClips(sl(), sl()))
+      ..registerFactory(() => RestoreNightClips(sl(), sl(), sl()))
+      ..registerFactory(() => ForgetClipBackups(sl(), sl()))
       ..registerLazySingleton(NightSoundsLock.new)
       ..registerFactory(() => SettleDeletedNightSounds(sl(), sl(), sl()))
       ..registerFactory(() => WatchNightSounds(sl()))
+      ..registerFactory(() => WatchSoundQuestions(sl()))
+      ..registerFactory(() => LabelSound(sl(), sl()))
+      ..registerFactory(() => GetClipFile(sl()))
       ..registerFactory(() => DeleteClip(sl()))
       ..registerFactory(() => UndoDeleteClip(sl()))
       ..registerFactory(() => FinishDeleteClip(sl(), sl()))

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_device/forge_device.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../night/domain/night.dart';
@@ -12,12 +13,19 @@ import '../domain/sound_repositories.dart';
 
 /// The events in the `sound_events` table; their clips are files in the
 /// folder [_folder] gives, beside the night logs. [settleDeletedNights]
-/// reads the `nights` table for the days with a phone night.
+/// reads the `nights` table for the days with a phone night. A folder
+/// [keepRestored] makes is left out of the device's own backup, as
+/// capture leaves out the one it makes.
 class DriftSoundEventRepository implements SoundEventRepository {
-  const DriftSoundEventRepository(this._db, {required this._folder});
+  const DriftSoundEventRepository(
+    this._db, {
+    required this._folder,
+    this._backup = const BackupExclusion(),
+  });
 
   final AppDatabase _db;
   final Future<String> Function() _folder;
+  final BackupExclusion _backup;
 
   @override
   Stream<List<SoundEvent>> watchNight(DateTime day) {
@@ -68,13 +76,34 @@ class DriftSoundEventRepository implements SoundEventRepository {
       );
 
   @override
-  Future<Result<void>> setBackedUp(SoundEvent event, bool backedUp) => guard(
+  Future<Result<void>> setLabel(SoundEvent event, SoundKind label) => guard(
     () => _db.transaction(() async {
       Expression<bool> row($SoundEventsTable e) =>
           e.day.equals(_key(event.day)) & e.id.equals(event.id);
       await (_db.update(
         _db.soundEvents,
-      )..where(row)).write(SoundEventsCompanion(backedUp: Value(backedUp)));
+      )..where(row)).write(SoundEventsCompanion(label: Value(label)));
+      // A kept clip's event is backed up again, now with its label.
+      await (_db.update(_db.soundEvents)
+            ..where((e) => row(e) & e.clip.isNotNull() & e.clipDeleted.not()))
+          .write(const SoundEventsCompanion(backedUp: Value(false)));
+    }),
+  );
+
+  @override
+  Future<Result<void>> setBackedUp(SoundEvent event, bool backedUp) => guard(
+    () => _db.transaction(() async {
+      Expression<bool> row($SoundEventsTable e) =>
+          e.day.equals(_key(event.day)) & e.id.equals(event.id);
+      // Not when the label changed since [event] was read: the backup
+      // holds the old one, so it stays due.
+      Expression<bool> same($SoundEventsTable e) => switch (event.label) {
+        final label? => e.label.equalsValue(label),
+        null => e.label.isNull(),
+      };
+      await (_db.update(_db.soundEvents)
+            ..where((e) => backedUp ? row(e) & same(e) : row(e)))
+          .write(SoundEventsCompanion(backedUp: Value(backedUp)));
       // A deleted night's event has nothing left to keep.
       if (!backedUp) {
         await (_db.delete(
@@ -279,6 +308,79 @@ class DriftSoundEventRepository implements SoundEventRepository {
     return path;
   });
 
+  @override
+  Future<Result<bool>> holdsDay(DateTime day) => guard(() async {
+    final row =
+        await (_db.select(_db.soundEvents)
+              ..where((e) => e.day.equals(_key(day)))
+              ..limit(1))
+            .getSingleOrNull();
+    return row != null;
+  });
+
+  @override
+  Future<Result<bool>> keepRestored(DateTime day, List<RestoredClip> clips) =>
+      guard(() async {
+        final key = _key(day);
+        final folder = await _folder();
+        final kept = await _db.transaction(() async {
+          final held = await (_db.select(
+            _db.soundEvents,
+          )..where((e) => e.day.equals(key))).get();
+          if (held.isNotEmpty) return false;
+          if (!await Directory(folder).exists()) {
+            await Directory(folder).create(recursive: true);
+            if (await _backup.exclude(folder) case Err(:final failure)) {
+              Log.e(
+                'sounds',
+                'clips folder kept in backup: ${failure.message}',
+              );
+            }
+          }
+          final rows = <SoundEventsCompanion>[];
+          for (final (:event, :file) in clips) {
+            final name = 'restored-$key-${event.id}.m4a';
+            await File(file).rename('$folder/$name');
+            rows.add(
+              _toRow(
+                event.copyWith(
+                  clip: () => name,
+                  clipDeleted: false,
+                  backedUp: true,
+                ),
+              ),
+            );
+          }
+          await _db.batch((batch) => batch.insertAll(_db.soundEvents, rows));
+          return true;
+        });
+        if (!kept) {
+          for (final (:file, event: _) in clips) {
+            await _deleteFile(file);
+          }
+        }
+        return kept;
+      });
+
+  @override
+  Future<Result<void>> forgetBackups() => guard(
+    () => _db.transaction(() async {
+      await (_db.delete(_db.soundEvents)..where((e) => e.nightDeleted)).go();
+      // A deleted clip whose file is gone has nothing left to remove.
+      await (_db.update(
+        _db.soundEvents,
+      )..where((e) => e.clip.isNull() & e.clipDeleted & e.backedUp)).write(
+        const SoundEventsCompanion(
+          clipDeleted: Value(false),
+          backedUp: Value(false),
+        ),
+      );
+      await (_db.update(_db.soundEvents)..where((e) => e.backedUp)).write(
+        const SoundEventsCompanion(backedUp: Value(false)),
+      );
+    }),
+  );
+
   static Future<void> _deleteFile(String path) async {
     final file = File(path);
     if (await file.exists()) await file.delete();
@@ -298,6 +400,8 @@ class DriftSoundEventRepository implements SoundEventRepository {
         kind: e.kind,
         peak: e.peak,
         confidence: Value(e.confidence),
+        model: Value(e.model),
+        label: Value(e.label),
         clip: Value(e.clip),
         clipDeleted: Value(e.clipDeleted),
         backedUp: Value(e.backedUp),
@@ -311,6 +415,8 @@ class DriftSoundEventRepository implements SoundEventRepository {
     kind: row.kind,
     peak: row.peak,
     confidence: row.confidence,
+    model: row.model,
+    label: row.label,
     clip: row.clip,
     clipDeleted: row.clipDeleted,
     backedUp: row.backedUp,

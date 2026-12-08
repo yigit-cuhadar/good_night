@@ -55,6 +55,52 @@ abstract interface class NightRepository {
   /// The source and times of the night [day] holds as a tombstone and when
   /// it was deleted; null when [day] holds none.
   Future<Result<NightDeletion?>> deletion(DateTime day);
+
+  /// Every day's night, tombstones included, oldest first.
+  Future<Result<List<NightEntry>>> entries();
+
+  /// Fires whenever a night is written or deleted.
+  Stream<void> watchChanges();
+}
+
+/// A day's night or its tombstone, as the device and the cloud backup
+/// hold it.
+sealed class NightEntry extends Equatable {
+  const NightEntry();
+
+  DateTime get day;
+
+  /// When it was last written; the later of two wins.
+  DateTime get updatedAt;
+}
+
+final class LiveNight extends NightEntry {
+  const LiveNight(this.night);
+
+  final Night night;
+
+  @override
+  DateTime get day => night.day;
+
+  @override
+  DateTime get updatedAt => night.updatedAt;
+
+  @override
+  List<Object?> get props => [night];
+}
+
+final class DeletedNight extends NightEntry {
+  const DeletedNight(this.day, this.deletion);
+
+  @override
+  final DateTime day;
+  final NightDeletion deletion;
+
+  @override
+  DateTime get updatedAt => deletion.at;
+
+  @override
+  List<Object?> get props => [day, deletion];
 }
 
 typedef NightDeletion = ({

@@ -115,6 +115,27 @@ class OnboardingAnswers extends Equatable {
     );
   }
 
+  /// The answers [profile] keeps, from another install of the account. The
+  /// watch answers stay while they agree with its wearable.
+  OnboardingAnswers restoring(Profile profile) => OnboardingAnswers(
+    reasons: profile.reasons,
+    factors: profile.factors,
+    sex: switch (profile.sex) {
+      Sex.female => SexAnswer.female,
+      Sex.male => SexAnswer.male,
+      null => SexAnswer.notSaid,
+    },
+    birthYear: profile.birthYear,
+    bedMinute: profile.bedMinute,
+    wakeMinute: profile.wakeMinute,
+    watch: wearable == profile.wearable
+        ? watch
+        : profile.wearable
+        ? WatchAnswer.other
+        : WatchAnswer.phoneOnly,
+    watchFound: wearable == profile.wearable && watchFound,
+  );
+
   OnboardingAnswers copyWith({
     Set<SleepReason>? reasons,
     Set<SleepFactor>? factors,

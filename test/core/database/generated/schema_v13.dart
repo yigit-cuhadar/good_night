@@ -339,6 +339,15 @@ class Nights extends Table with TableInfo<Nights, NightsData> {
     $customConstraints: 'NOT NULL DEFAULT 0 CHECK (report_seen IN (0, 1))',
     defaultValue: const CustomExpression('0'),
   );
+  late final GeneratedColumn<int> restored = GeneratedColumn<int>(
+    'restored',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (restored IN (0, 1))',
+    defaultValue: const CustomExpression('0'),
+  );
   late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
     'updated_at',
     aliasedName,
@@ -399,6 +408,7 @@ class Nights extends Table with TableInfo<Nights, NightsData> {
     civilDuskAt,
     tags,
     reportSeen,
+    restored,
     updatedAt,
     deleted,
   ];
@@ -577,6 +587,10 @@ class Nights extends Table with TableInfo<Nights, NightsData> {
         DriftSqlType.int,
         data['${effectivePrefix}report_seen'],
       )!,
+      restored: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}restored'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}updated_at'],
@@ -641,6 +655,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
   final String? civilDuskAt;
   final String tags;
   final int reportSeen;
+  final int restored;
   final String updatedAt;
   final int deleted;
   const NightsData({
@@ -685,6 +700,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     this.civilDuskAt,
     required this.tags,
     required this.reportSeen,
+    required this.restored,
     required this.updatedAt,
     required this.deleted,
   });
@@ -780,6 +796,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     }
     map['tags'] = Variable<String>(tags);
     map['report_seen'] = Variable<int>(reportSeen);
+    map['restored'] = Variable<int>(restored);
     map['updated_at'] = Variable<String>(updatedAt);
     map['deleted'] = Variable<int>(deleted);
     return map;
@@ -872,6 +889,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
           : Value(civilDuskAt),
       tags: Value(tags),
       reportSeen: Value(reportSeen),
+      restored: Value(restored),
       updatedAt: Value(updatedAt),
       deleted: Value(deleted),
     );
@@ -926,6 +944,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
       civilDuskAt: serializer.fromJson<String?>(json['civilDuskAt']),
       tags: serializer.fromJson<String>(json['tags']),
       reportSeen: serializer.fromJson<int>(json['reportSeen']),
+      restored: serializer.fromJson<int>(json['restored']),
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
       deleted: serializer.fromJson<int>(json['deleted']),
     );
@@ -975,6 +994,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
       'civilDuskAt': serializer.toJson<String?>(civilDuskAt),
       'tags': serializer.toJson<String>(tags),
       'reportSeen': serializer.toJson<int>(reportSeen),
+      'restored': serializer.toJson<int>(restored),
       'updatedAt': serializer.toJson<String>(updatedAt),
       'deleted': serializer.toJson<int>(deleted),
     };
@@ -1022,6 +1042,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     Value<String?> civilDuskAt = const Value.absent(),
     String? tags,
     int? reportSeen,
+    int? restored,
     String? updatedAt,
     int? deleted,
   }) => NightsData(
@@ -1070,6 +1091,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     civilDuskAt: civilDuskAt.present ? civilDuskAt.value : this.civilDuskAt,
     tags: tags ?? this.tags,
     reportSeen: reportSeen ?? this.reportSeen,
+    restored: restored ?? this.restored,
     updatedAt: updatedAt ?? this.updatedAt,
     deleted: deleted ?? this.deleted,
   );
@@ -1160,6 +1182,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
       reportSeen: data.reportSeen.present
           ? data.reportSeen.value
           : this.reportSeen,
+      restored: data.restored.present ? data.restored.value : this.restored,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
     );
@@ -1209,6 +1232,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
           ..write('civilDuskAt: $civilDuskAt, ')
           ..write('tags: $tags, ')
           ..write('reportSeen: $reportSeen, ')
+          ..write('restored: $restored, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted')
           ..write(')'))
@@ -1258,6 +1282,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     civilDuskAt,
     tags,
     reportSeen,
+    restored,
     updatedAt,
     deleted,
   ]);
@@ -1306,6 +1331,7 @@ class NightsData extends DataClass implements Insertable<NightsData> {
           other.civilDuskAt == this.civilDuskAt &&
           other.tags == this.tags &&
           other.reportSeen == this.reportSeen &&
+          other.restored == this.restored &&
           other.updatedAt == this.updatedAt &&
           other.deleted == this.deleted);
 }
@@ -1352,6 +1378,7 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
   final Value<String?> civilDuskAt;
   final Value<String> tags;
   final Value<int> reportSeen;
+  final Value<int> restored;
   final Value<String> updatedAt;
   final Value<int> deleted;
   final Value<int> rowid;
@@ -1397,6 +1424,7 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     this.civilDuskAt = const Value.absent(),
     this.tags = const Value.absent(),
     this.reportSeen = const Value.absent(),
+    this.restored = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deleted = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1443,6 +1471,7 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     this.civilDuskAt = const Value.absent(),
     this.tags = const Value.absent(),
     this.reportSeen = const Value.absent(),
+    this.restored = const Value.absent(),
     required String updatedAt,
     this.deleted = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1504,6 +1533,7 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     Expression<String>? civilDuskAt,
     Expression<String>? tags,
     Expression<int>? reportSeen,
+    Expression<int>? restored,
     Expression<String>? updatedAt,
     Expression<int>? deleted,
     Expression<int>? rowid,
@@ -1551,6 +1581,7 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
       if (civilDuskAt != null) 'civil_dusk_at': civilDuskAt,
       if (tags != null) 'tags': tags,
       if (reportSeen != null) 'report_seen': reportSeen,
+      if (restored != null) 'restored': restored,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deleted != null) 'deleted': deleted,
       if (rowid != null) 'rowid': rowid,
@@ -1599,6 +1630,7 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     Value<String?>? civilDuskAt,
     Value<String>? tags,
     Value<int>? reportSeen,
+    Value<int>? restored,
     Value<String>? updatedAt,
     Value<int>? deleted,
     Value<int>? rowid,
@@ -1646,6 +1678,7 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
       civilDuskAt: civilDuskAt ?? this.civilDuskAt,
       tags: tags ?? this.tags,
       reportSeen: reportSeen ?? this.reportSeen,
+      restored: restored ?? this.restored,
       updatedAt: updatedAt ?? this.updatedAt,
       deleted: deleted ?? this.deleted,
       rowid: rowid ?? this.rowid,
@@ -1780,6 +1813,9 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     if (reportSeen.present) {
       map['report_seen'] = Variable<int>(reportSeen.value);
     }
+    if (restored.present) {
+      map['restored'] = Variable<int>(restored.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<String>(updatedAt.value);
     }
@@ -1836,6 +1872,7 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
           ..write('civilDuskAt: $civilDuskAt, ')
           ..write('tags: $tags, ')
           ..write('reportSeen: $reportSeen, ')
+          ..write('restored: $restored, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted, ')
           ..write('rowid: $rowid')
@@ -2553,6 +2590,22 @@ class SoundEvents extends Table with TableInfo<SoundEvents, SoundEventsData> {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<String> model = GeneratedColumn<String>(
+    'model',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
   late final GeneratedColumn<String> clip = GeneratedColumn<String>(
     'clip',
     aliasedName,
@@ -2597,6 +2650,8 @@ class SoundEvents extends Table with TableInfo<SoundEvents, SoundEventsData> {
     kind,
     peak,
     confidence,
+    model,
+    label,
     clip,
     clipDeleted,
     backedUp,
@@ -2641,6 +2696,14 @@ class SoundEvents extends Table with TableInfo<SoundEvents, SoundEventsData> {
         DriftSqlType.double,
         data['${effectivePrefix}confidence'],
       ),
+      model: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}model'],
+      ),
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      ),
       clip: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}clip'],
@@ -2679,6 +2742,8 @@ class SoundEventsData extends DataClass implements Insertable<SoundEventsData> {
   final String kind;
   final double peak;
   final double? confidence;
+  final String? model;
+  final String? label;
   final String? clip;
   final int clipDeleted;
   final int backedUp;
@@ -2691,6 +2756,8 @@ class SoundEventsData extends DataClass implements Insertable<SoundEventsData> {
     required this.kind,
     required this.peak,
     this.confidence,
+    this.model,
+    this.label,
     this.clip,
     required this.clipDeleted,
     required this.backedUp,
@@ -2707,6 +2774,12 @@ class SoundEventsData extends DataClass implements Insertable<SoundEventsData> {
     map['peak'] = Variable<double>(peak);
     if (!nullToAbsent || confidence != null) {
       map['confidence'] = Variable<double>(confidence);
+    }
+    if (!nullToAbsent || model != null) {
+      map['model'] = Variable<String>(model);
+    }
+    if (!nullToAbsent || label != null) {
+      map['label'] = Variable<String>(label);
     }
     if (!nullToAbsent || clip != null) {
       map['clip'] = Variable<String>(clip);
@@ -2728,6 +2801,12 @@ class SoundEventsData extends DataClass implements Insertable<SoundEventsData> {
       confidence: confidence == null && nullToAbsent
           ? const Value.absent()
           : Value(confidence),
+      model: model == null && nullToAbsent
+          ? const Value.absent()
+          : Value(model),
+      label: label == null && nullToAbsent
+          ? const Value.absent()
+          : Value(label),
       clip: clip == null && nullToAbsent ? const Value.absent() : Value(clip),
       clipDeleted: Value(clipDeleted),
       backedUp: Value(backedUp),
@@ -2748,6 +2827,8 @@ class SoundEventsData extends DataClass implements Insertable<SoundEventsData> {
       kind: serializer.fromJson<String>(json['kind']),
       peak: serializer.fromJson<double>(json['peak']),
       confidence: serializer.fromJson<double?>(json['confidence']),
+      model: serializer.fromJson<String?>(json['model']),
+      label: serializer.fromJson<String?>(json['label']),
       clip: serializer.fromJson<String?>(json['clip']),
       clipDeleted: serializer.fromJson<int>(json['clipDeleted']),
       backedUp: serializer.fromJson<int>(json['backedUp']),
@@ -2765,6 +2846,8 @@ class SoundEventsData extends DataClass implements Insertable<SoundEventsData> {
       'kind': serializer.toJson<String>(kind),
       'peak': serializer.toJson<double>(peak),
       'confidence': serializer.toJson<double?>(confidence),
+      'model': serializer.toJson<String?>(model),
+      'label': serializer.toJson<String?>(label),
       'clip': serializer.toJson<String?>(clip),
       'clipDeleted': serializer.toJson<int>(clipDeleted),
       'backedUp': serializer.toJson<int>(backedUp),
@@ -2780,6 +2863,8 @@ class SoundEventsData extends DataClass implements Insertable<SoundEventsData> {
     String? kind,
     double? peak,
     Value<double?> confidence = const Value.absent(),
+    Value<String?> model = const Value.absent(),
+    Value<String?> label = const Value.absent(),
     Value<String?> clip = const Value.absent(),
     int? clipDeleted,
     int? backedUp,
@@ -2792,6 +2877,8 @@ class SoundEventsData extends DataClass implements Insertable<SoundEventsData> {
     kind: kind ?? this.kind,
     peak: peak ?? this.peak,
     confidence: confidence.present ? confidence.value : this.confidence,
+    model: model.present ? model.value : this.model,
+    label: label.present ? label.value : this.label,
     clip: clip.present ? clip.value : this.clip,
     clipDeleted: clipDeleted ?? this.clipDeleted,
     backedUp: backedUp ?? this.backedUp,
@@ -2808,6 +2895,8 @@ class SoundEventsData extends DataClass implements Insertable<SoundEventsData> {
       confidence: data.confidence.present
           ? data.confidence.value
           : this.confidence,
+      model: data.model.present ? data.model.value : this.model,
+      label: data.label.present ? data.label.value : this.label,
       clip: data.clip.present ? data.clip.value : this.clip,
       clipDeleted: data.clipDeleted.present
           ? data.clipDeleted.value
@@ -2829,6 +2918,8 @@ class SoundEventsData extends DataClass implements Insertable<SoundEventsData> {
           ..write('kind: $kind, ')
           ..write('peak: $peak, ')
           ..write('confidence: $confidence, ')
+          ..write('model: $model, ')
+          ..write('label: $label, ')
           ..write('clip: $clip, ')
           ..write('clipDeleted: $clipDeleted, ')
           ..write('backedUp: $backedUp, ')
@@ -2846,6 +2937,8 @@ class SoundEventsData extends DataClass implements Insertable<SoundEventsData> {
     kind,
     peak,
     confidence,
+    model,
+    label,
     clip,
     clipDeleted,
     backedUp,
@@ -2862,6 +2955,8 @@ class SoundEventsData extends DataClass implements Insertable<SoundEventsData> {
           other.kind == this.kind &&
           other.peak == this.peak &&
           other.confidence == this.confidence &&
+          other.model == this.model &&
+          other.label == this.label &&
           other.clip == this.clip &&
           other.clipDeleted == this.clipDeleted &&
           other.backedUp == this.backedUp &&
@@ -2876,6 +2971,8 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventsData> {
   final Value<String> kind;
   final Value<double> peak;
   final Value<double?> confidence;
+  final Value<String?> model;
+  final Value<String?> label;
   final Value<String?> clip;
   final Value<int> clipDeleted;
   final Value<int> backedUp;
@@ -2889,6 +2986,8 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventsData> {
     this.kind = const Value.absent(),
     this.peak = const Value.absent(),
     this.confidence = const Value.absent(),
+    this.model = const Value.absent(),
+    this.label = const Value.absent(),
     this.clip = const Value.absent(),
     this.clipDeleted = const Value.absent(),
     this.backedUp = const Value.absent(),
@@ -2903,6 +3002,8 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventsData> {
     required String kind,
     required double peak,
     this.confidence = const Value.absent(),
+    this.model = const Value.absent(),
+    this.label = const Value.absent(),
     this.clip = const Value.absent(),
     this.clipDeleted = const Value.absent(),
     this.backedUp = const Value.absent(),
@@ -2922,6 +3023,8 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventsData> {
     Expression<String>? kind,
     Expression<double>? peak,
     Expression<double>? confidence,
+    Expression<String>? model,
+    Expression<String>? label,
     Expression<String>? clip,
     Expression<int>? clipDeleted,
     Expression<int>? backedUp,
@@ -2936,6 +3039,8 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventsData> {
       if (kind != null) 'kind': kind,
       if (peak != null) 'peak': peak,
       if (confidence != null) 'confidence': confidence,
+      if (model != null) 'model': model,
+      if (label != null) 'label': label,
       if (clip != null) 'clip': clip,
       if (clipDeleted != null) 'clip_deleted': clipDeleted,
       if (backedUp != null) 'backed_up': backedUp,
@@ -2952,6 +3057,8 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventsData> {
     Value<String>? kind,
     Value<double>? peak,
     Value<double?>? confidence,
+    Value<String?>? model,
+    Value<String?>? label,
     Value<String?>? clip,
     Value<int>? clipDeleted,
     Value<int>? backedUp,
@@ -2966,6 +3073,8 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventsData> {
       kind: kind ?? this.kind,
       peak: peak ?? this.peak,
       confidence: confidence ?? this.confidence,
+      model: model ?? this.model,
+      label: label ?? this.label,
       clip: clip ?? this.clip,
       clipDeleted: clipDeleted ?? this.clipDeleted,
       backedUp: backedUp ?? this.backedUp,
@@ -2998,6 +3107,12 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventsData> {
     if (confidence.present) {
       map['confidence'] = Variable<double>(confidence.value);
     }
+    if (model.present) {
+      map['model'] = Variable<String>(model.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
     if (clip.present) {
       map['clip'] = Variable<String>(clip.value);
     }
@@ -3026,10 +3141,239 @@ class SoundEventsCompanion extends UpdateCompanion<SoundEventsData> {
           ..write('kind: $kind, ')
           ..write('peak: $peak, ')
           ..write('confidence: $confidence, ')
+          ..write('model: $model, ')
+          ..write('label: $label, ')
           ..write('clip: $clip, ')
           ..write('clipDeleted: $clipDeleted, ')
           ..write('backedUp: $backedUp, ')
           ..write('nightDeleted: $nightDeleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class CloudCopies extends Table with TableInfo<CloudCopies, CloudCopiesData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  CloudCopies(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<String> copy = GeneratedColumn<String>(
+    'copy',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [kind, key, copy];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cloud_copies';
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kind, key};
+  @override
+  CloudCopiesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CloudCopiesData(
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      copy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}copy'],
+      )!,
+    );
+  }
+
+  @override
+  CloudCopies createAlias(String alias) {
+    return CloudCopies(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const ['PRIMARY KEY(kind, "key")'];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class CloudCopiesData extends DataClass implements Insertable<CloudCopiesData> {
+  final String kind;
+  final String key;
+  final String copy;
+  const CloudCopiesData({
+    required this.kind,
+    required this.key,
+    required this.copy,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['kind'] = Variable<String>(kind);
+    map['key'] = Variable<String>(key);
+    map['copy'] = Variable<String>(copy);
+    return map;
+  }
+
+  CloudCopiesCompanion toCompanion(bool nullToAbsent) {
+    return CloudCopiesCompanion(
+      kind: Value(kind),
+      key: Value(key),
+      copy: Value(copy),
+    );
+  }
+
+  factory CloudCopiesData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CloudCopiesData(
+      kind: serializer.fromJson<String>(json['kind']),
+      key: serializer.fromJson<String>(json['key']),
+      copy: serializer.fromJson<String>(json['copy']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'kind': serializer.toJson<String>(kind),
+      'key': serializer.toJson<String>(key),
+      'copy': serializer.toJson<String>(copy),
+    };
+  }
+
+  CloudCopiesData copyWith({String? kind, String? key, String? copy}) =>
+      CloudCopiesData(
+        kind: kind ?? this.kind,
+        key: key ?? this.key,
+        copy: copy ?? this.copy,
+      );
+  CloudCopiesData copyWithCompanion(CloudCopiesCompanion data) {
+    return CloudCopiesData(
+      kind: data.kind.present ? data.kind.value : this.kind,
+      key: data.key.present ? data.key.value : this.key,
+      copy: data.copy.present ? data.copy.value : this.copy,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CloudCopiesData(')
+          ..write('kind: $kind, ')
+          ..write('key: $key, ')
+          ..write('copy: $copy')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(kind, key, copy);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CloudCopiesData &&
+          other.kind == this.kind &&
+          other.key == this.key &&
+          other.copy == this.copy);
+}
+
+class CloudCopiesCompanion extends UpdateCompanion<CloudCopiesData> {
+  final Value<String> kind;
+  final Value<String> key;
+  final Value<String> copy;
+  final Value<int> rowid;
+  const CloudCopiesCompanion({
+    this.kind = const Value.absent(),
+    this.key = const Value.absent(),
+    this.copy = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CloudCopiesCompanion.insert({
+    required String kind,
+    required String key,
+    required String copy,
+    this.rowid = const Value.absent(),
+  }) : kind = Value(kind),
+       key = Value(key),
+       copy = Value(copy);
+  static Insertable<CloudCopiesData> custom({
+    Expression<String>? kind,
+    Expression<String>? key,
+    Expression<String>? copy,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (kind != null) 'kind': kind,
+      if (key != null) 'key': key,
+      if (copy != null) 'copy': copy,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CloudCopiesCompanion copyWith({
+    Value<String>? kind,
+    Value<String>? key,
+    Value<String>? copy,
+    Value<int>? rowid,
+  }) {
+    return CloudCopiesCompanion(
+      kind: kind ?? this.kind,
+      key: key ?? this.key,
+      copy: copy ?? this.copy,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (copy.present) {
+      map['copy'] = Variable<String>(copy.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CloudCopiesCompanion(')
+          ..write('kind: $kind, ')
+          ..write('key: $key, ')
+          ..write('copy: $copy, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3367,6 +3711,7 @@ class DatabaseAtV13 extends GeneratedDatabase {
   late final NightVitals nightVitals = NightVitals(this);
   late final Settings settings = Settings(this);
   late final SoundEvents soundEvents = SoundEvents(this);
+  late final CloudCopies cloudCopies = CloudCopies(this);
   late final TrainingUploads trainingUploads = TrainingUploads(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -3377,6 +3722,7 @@ class DatabaseAtV13 extends GeneratedDatabase {
     nightVitals,
     settings,
     soundEvents,
+    cloudCopies,
     trainingUploads,
   ];
   @override

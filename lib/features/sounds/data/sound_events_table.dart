@@ -19,6 +19,12 @@ class SoundEvents extends Table {
   /// The classifier's, 0-1; null for noise.
   RealColumn get confidence => real().nullable()();
 
+  /// The classifier's id; null for events kept before v12.
+  TextColumn get model => text().nullable()();
+
+  /// The user's answer to the report's question; null until answered.
+  TextColumn get label => textEnum<SoundKind>().nullable()();
+
   /// The clip's file name beside the night log.
   TextColumn get clip => text().nullable()();
   BoolColumn get clipDeleted => boolean().withDefault(const Constant(false))();

@@ -9,14 +9,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_device/forge_device.dart';
 import 'package:good_night/core/database/app_database.dart';
+import 'package:good_night/features/sounds/domain/sound_event.dart';
+import 'package:good_night/features/sounds/domain/sound_repositories.dart';
 import 'package:good_night/features/training/data/connectivity_network_repository.dart';
 import 'package:good_night/features/training/data/device_training_files_repository.dart';
 import 'package:good_night/features/training/data/drift_training_queue_repository.dart';
+import 'package:good_night/features/training/data/event_training_sounds_reader.dart';
 import 'package:good_night/features/training/data/firebase_training_store_repository.dart';
 import 'package:good_night/features/training/domain/training_entities.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../sounds/sound_fixtures.dart';
+
 class _MockBackup extends Mock implements BackupExclusion {}
+
+class _MockEvents extends Mock implements SoundEventRepository {}
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -201,4 +208,27 @@ void main() {
       );
     },
   );
+
+  test('passes on each sound with its model and the user\'s label', () async {
+    final events = _MockEvents();
+    final labelled = SoundEvent(
+      day: day,
+      id: 'e000',
+      at: DateTime.utc(2026, 12, 6, 1),
+      length: const Duration(seconds: 3),
+      kind: SoundKind.speech,
+      peak: -30,
+      confidence: 0.7,
+      model: 'apple-sound-v1',
+      label: SoundKind.cough,
+    );
+    when(() => events.watchNight(day))
+        .thenAnswer((_) => Stream.value([labelled, sound('e001')]));
+    final sounds = (await EventTrainingSoundsReader(events).sounds(day))
+        .valueOrNull!;
+    expect(sounds.map((s) => (s.event.id, s.model, s.label)), [
+      ('e000', 'apple-sound-v1', SoundKind.cough),
+      ('e001', null, null),
+    ]);
+  });
 }

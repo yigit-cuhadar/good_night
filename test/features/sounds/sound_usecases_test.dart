@@ -36,6 +36,7 @@ void main() {
     registerFallbackValue(sound('e000'));
     registerFallbackValue(<SoundEvent>[]);
     registerFallbackValue(DateTime.utc(2026));
+    registerFallbackValue(SoundKind.noise);
   });
 
   setUp(() {
@@ -62,6 +63,7 @@ void main() {
         kind: SoundKind.cough,
         peak: -30,
         confidence: .8,
+        model: 'apple-sound-v1',
         clip: 'a.m4a',
       ),
       SoundEvent(
@@ -73,12 +75,38 @@ void main() {
         kind: SoundKind.noise,
         peak: -30,
         confidence: .8,
+        model: 'apple-sound-v1',
       ),
     ]);
     expect(soundEvents(soundDay, log, clips: false).map((e) => e.clip), [
       null,
       null,
     ]);
+  });
+
+  test('WatchSoundQuestions asks about the least sure sounds', () async {
+    when(() => events.watchNight(soundDay)).thenAnswer(
+      (_) => Stream.value([
+        sound('e000', confidence: .9),
+        sound('e001', kind: SoundKind.cough, minute: 90, confidence: .65),
+      ]),
+    );
+    expect(
+      (await WatchSoundQuestions(events)(soundDay).first).map((e) => e.id),
+      ['e001', 'e000'],
+    );
+  });
+
+  test('LabelSound notes the answer on the event and backs it up', () async {
+    final backUp = _MockBackUp();
+    when(() => backUp()).thenAnswer((_) async => const Ok(null));
+    when(() => events.setLabel(any(), any()))
+        .thenAnswer((_) async => const Ok(null));
+    final event = sound('e000', confidence: .7);
+    final label = LabelSound(events, backUp);
+    expect((await label((event: event, label: SoundKind.cough))).isOk, isTrue);
+    verify(() => events.setLabel(event, SoundKind.cough)).called(1);
+    verify(() => backUp()).called(1);
   });
 
   test('soundEvents marks only quiet noise\'s clips deleted', () {
@@ -496,6 +524,48 @@ void main() {
       verify(() => events.purgeDeletedClips()).called(1);
       verify(() => backUp()).called(1);
     });
+  });
+
+  group('RestoreNightClips', () {
+    final clips = [(event: sound('e000', clip: null), file: '/tmp/e000')];
+
+    setUp(() {
+      when(() => events.holdsDay(any()))
+          .thenAnswer((_) async => const Ok(false));
+      when(() => backup.restore(any())).thenAnswer((_) async => Ok(clips));
+      when(() => events.keepRestored(any(), any()))
+          .thenAnswer((_) async => const Ok(true));
+    });
+
+    RestoreNightClips restore() =>
+        RestoreNightClips(events, backup, NightSoundsLock());
+
+    test('keeps the downloaded clips on a day without events', () async {
+      expect((await restore()(soundDay)).isOk, isTrue);
+      verify(() => events.keepRestored(soundDay, clips)).called(1);
+    });
+
+    test('downloads nothing for a day that holds events', () async {
+      when(() => events.holdsDay(any()))
+          .thenAnswer((_) async => const Ok(true));
+      expect((await restore()(soundDay)).isOk, isTrue);
+      verifyNever(() => backup.restore(any()));
+    });
+
+    test('fails when the download does', () async {
+      when(() => backup.restore(any()))
+          .thenAnswer((_) async => const Err(failure));
+      expect((await restore()(soundDay)).failureOrNull, failure);
+      verifyNever(() => events.keepRestored(any(), any()));
+    });
+  });
+
+  test('ForgetClipBackups forgets the backups, then backs up', () async {
+    final backUp = _MockBackUp();
+    when(backUp.call).thenAnswer((_) async => const Ok(null));
+    when(events.forgetBackups).thenAnswer((_) async => const Ok(null));
+    expect((await ForgetClipBackups(events, backUp)()).isOk, isTrue);
+    verifyInOrder([events.forgetBackups, backUp.call]);
   });
 
   group('deleting a clip', () {
