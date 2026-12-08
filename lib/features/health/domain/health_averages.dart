@@ -12,6 +12,8 @@ class HealthAverages extends Equatable {
     required this.sourceName,
     required this.watchFound,
     required this.recent,
+    required this.nights,
+    required this.asleepMinutes,
   });
 
   /// The circular means of the nights' bed and wake times, to the nearest
@@ -29,6 +31,12 @@ class HealthAverages extends Equatable {
   /// first, null for a day without a night.
   final List<({int bed, int wake})?> recent;
 
+  /// The nights averaged, one a wake day.
+  final int nights;
+
+  /// Their mean time asleep, to the minute.
+  final int asleepMinutes;
+
   /// Wake days averaged, today included: as many as the import reads
   /// (`ImportHealthNights.days`).
   static const days = 30;
@@ -41,6 +49,8 @@ class HealthAverages extends Equatable {
     sourceName,
     watchFound,
     recent,
+    nights,
+    asleepMinutes,
   ];
 }
 
@@ -87,5 +97,10 @@ HealthAverages? healthAverages(List<Night> nights, DateTime today) {
           null => null,
         },
     ],
+    nights: counted.length,
+    asleepMinutes:
+        (counted.values.fold(0, (sum, n) => sum + n.minutesAsleep) /
+                counted.length)
+            .round(),
   );
 }

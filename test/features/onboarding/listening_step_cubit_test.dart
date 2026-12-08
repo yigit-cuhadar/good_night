@@ -9,6 +9,7 @@ import 'package:good_night/features/haptics/domain/haptic_moments.dart';
 import 'package:good_night/features/haptics/presentation/haptics.dart';
 import 'package:good_night/features/music_bed/presentation/music_bed_cubit.dart';
 import 'package:good_night/features/onboarding/presentation/listening_step_cubit.dart';
+import 'package:good_night/features/sounds/domain/sound_event.dart';
 import 'package:good_night/features/sun/domain/sun_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -200,39 +201,47 @@ void main() {
   });
 
   group('the readout', () {
-    test('shows the level in whole dB, with the time listened', () async {
+    test('shows the level in whole dB and the resting level so far', () async {
       await listening();
-      await hear(41.6, ms: 6300);
+      await hear(41.6, ms: 300);
       expect(
         cubit.state,
         const ListeningStepState(
           phase: ListeningPhase.listening,
           level: 42,
-          elapsed: Duration(milliseconds: 6300),
+          rest: 42,
         ),
       );
+      await hear(36, ms: 600);
+      expect(cubit.state.level, 36);
+      expect(cubit.state.rest, 36);
+      await hear(50, ms: 900);
+      expect(cubit.state.level, 50);
+      expect(cubit.state.rest, 36);
     });
 
-    test('is loud for 3 s after the level reached 60 dB', () async {
-      await listening();
-      await hear(64, ms: 1000);
-      expect(cubit.state.loud, isTrue);
-      await hear(34, ms: 2400);
-      expect(cubit.state.loud, isTrue);
-      await hear(34, ms: 4000);
-      expect(cubit.state.loud, isFalse);
-    });
-
-    test('done, keeps the room\'s quiet level', () async {
+    test('the resting level is the lowest tenth of the readings', () async {
       await listening();
       // 34 dB is the lowest tenth of these ten readings.
       for (final (i, db) in [36, 34, 50, 38, 70, 40, 35, 37, 39, 41].indexed) {
         await hear(db.toDouble(), ms: 2500 * i);
       }
+      expect(cubit.state.rest, 34);
+    });
+
+    test('done keeps the last level and the resting level', () async {
+      await listening();
+      await hear(36, ms: 0);
+      await hear(34, ms: 400);
+      await hear(40, ms: 800);
       await cubit.done();
       expect(
         cubit.state,
-        const ListeningStepState(phase: ListeningPhase.done, level: 34),
+        const ListeningStepState(
+          phase: ListeningPhase.done,
+          level: 40,
+          rest: 34,
+        ),
       );
     });
 
@@ -241,6 +250,45 @@ void main() {
       await cubit.done();
       expect(cubit.state.phase, ListeningPhase.listening);
       verifyNever(() => bed.fadeIn());
+    });
+  });
+
+  group('the kinds heard (L5 A)', () {
+    test('noise lights at 15 dB over the resting level, as nights note '
+        'sounds', () async {
+      await listening();
+      await hear(34, ms: 0);
+      await hear(48, ms: 300);
+      expect(cubit.state.heard, isEmpty);
+      await hear(49, ms: 600);
+      expect(cubit.state.heard, {SoundKind.noise});
+    });
+
+    test('a kind stays lit for 2 s after it was last heard', () async {
+      await listening();
+      await hear(34, ms: 0);
+      await hear(55, ms: 300);
+      await hear(35, ms: 2200);
+      expect(cubit.state.heard, {SoundKind.noise});
+      await hear(35, ms: 2300);
+      expect(cubit.state.heard, isEmpty);
+    });
+
+    test('only noise lights: the microphone gives levels only', () async {
+      await listening();
+      await hear(30, ms: 0);
+      for (var ms = 300; ms < 3000; ms += 300) {
+        await hear(80, ms: ms);
+        expect(cubit.state.heard, {SoundKind.noise});
+      }
+    });
+
+    test('done lights nothing', () async {
+      await listening();
+      await hear(34, ms: 0);
+      await hear(55, ms: 300);
+      await cubit.done();
+      expect(cubit.state.heard, isEmpty);
     });
   });
 
@@ -260,7 +308,6 @@ void main() {
       expect(cubit.state.level, 64);
       await hear(74, ms: 650);
       expect(cubit.state.level, 64);
-      expect(cubit.state.elapsed, const Duration(milliseconds: 650));
       await hear(74, ms: 700);
       expect(cubit.state.level, 74);
     });

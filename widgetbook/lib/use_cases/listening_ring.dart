@@ -6,34 +6,41 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import 'frame.dart';
 
-Widget _ring(ListeningRing ring) =>
-    frame(Center(child: ring), width: ListeningRingGeometry.size);
+Widget _ring(ListeningRing ring, {bool kinds = true}) => frame(
+  Center(child: ring),
+  width: kinds ? ListeningRingGeometry.kindsWidth : ListeningRingGeometry.size,
+);
 
-@widgetbook.UseCase(name: 'Listening · 42 dB', type: ListeningRing)
-Widget listeningRingQuiet(BuildContext context) => _ring(
+@widgetbook.UseCase(name: 'Listening', type: ListeningRing)
+Widget listeningRingListening(BuildContext context) => _ring(
   ListeningRing(
-    level: context.knobs.int.slider(
-      label: 'Level (dB)',
-      initialValue: 42,
-      min: 0,
-      max: 100,
-    ),
     pulsing: true,
+    resting: context.knobs.boolean(label: 'Resting level', initialValue: true),
+    kinds: {
+      for (final sound in GnSound.values)
+        if (context.knobs.boolean(
+          label: '${sound.name} heard',
+          initialValue: sound == GnSound.cough,
+        ))
+          sound,
+    },
   ),
 );
 
-@widgetbook.UseCase(name: 'A loud sound · 68 dB', type: ListeningRing)
-Widget listeningRingLoud(BuildContext context) =>
-    _ring(const ListeningRing(level: 68, pulsing: true, puff: PuffState.happy));
-
-@widgetbook.UseCase(name: "Done · the room's quiet level", type: ListeningRing)
-Widget listeningRingDone(BuildContext context) =>
-    _ring(const ListeningRing(level: 34, puff: PuffState.happy));
+@widgetbook.UseCase(name: 'A sound heard · noise', type: ListeningRing)
+Widget listeningRingNoise(BuildContext context) => _ring(
+  const ListeningRing(
+    pulsing: true,
+    resting: true,
+    puff: PuffState.happy,
+    kinds: {GnSound.noise},
+  ),
+);
 
 @widgetbook.UseCase(name: 'Refused', type: ListeningRing)
 Widget listeningRingRefused(BuildContext context) =>
-    _ring(const ListeningRing(pulsing: true, puff: PuffState.happy));
+    _ring(const ListeningRing(pulsing: true, puff: PuffState.happy, kinds: {}));
 
 @widgetbook.UseCase(name: 'Before the ask', type: ListeningRing)
 Widget listeningRingBeforeAsk(BuildContext context) =>
-    _ring(const ListeningRing(pulsing: true, readout: false));
+    _ring(const ListeningRing(pulsing: true), kinds: false);

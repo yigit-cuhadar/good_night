@@ -16,6 +16,7 @@ import 'presentation/location_step_cubit.dart';
 import 'presentation/onboarding_cubit.dart';
 import 'presentation/onboarding_gate.dart';
 import 'presentation/paywall_stage_cubit.dart';
+import 'presentation/plan_lines_cubit.dart';
 import 'presentation/profile_retry_trigger.dart';
 import 'presentation/provider_sign_in_cubit.dart';
 import 'presentation/sleep_plan_cubit.dart';
@@ -54,6 +55,7 @@ class OnboardingModule implements FeatureModule {
       )
       ..registerFactory(() => GetSleepPlan(sl(), sl(), sl(), sl(), sl(), sl()))
       ..registerFactory(() => GetMeasurement(sl(), sl()))
+      ..registerFactory(() => GetPlanLines(sl(), sl(), sl(), sl()))
       ..registerLazySingleton(
         () => OnboardingGate(sl()),
         dispose: (gate) => gate.dispose(),
@@ -84,7 +86,8 @@ class OnboardingModule implements FeatureModule {
             ListeningStepCubit(sl(), sl(), sl(), sl(), sl(), sl(), bed: bed),
       )
       ..registerFactory(() => BedtimeNudgeCubit(sl(), sl(), sl(), sl(), sl()))
-      ..registerFactory(() => SleepPlanCubit(sl()));
+      ..registerFactory(() => SleepPlanCubit(sl()))
+      ..registerFactory(() => PlanLinesCubit(sl()));
     unawaited(_start(sl));
   }
 

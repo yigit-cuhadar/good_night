@@ -18,6 +18,7 @@ void main() {
     wakeMinute: 7 * 60,
     watch: WatchAnswer.other,
     watchFound: true,
+    roomRestDb: 31,
   );
 
   setUp(() {

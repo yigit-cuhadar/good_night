@@ -106,16 +106,8 @@ void main() {
       );
     });
 
-    test('each plan row taps harder, then rises to the next row', () async {
-      final rows = [
-        for (var row = 0; row < PlanRow.rows; row++)
-          await played(PlanRow(row)) as HapticPattern,
-      ];
-      expect(rows.map((p) => p.events.first.intensity), [.35, .5, .7]);
-      expect(rows.every((p) => p.events.first.sharpness == .9), isTrue);
-      expect(rows.map((p) => p.length.inMilliseconds), [800, 800, 20]);
-      expect(rows[0].events.last.intensity, closeTo(.3, .01));
-      expect(rows[1].events.last.intensity, closeTo(.5, .01));
+    test('a plan line ticked is a light tap (P2 A)', () async {
+      expect(await played(const PlanRow()), HapticTap.light);
     });
 
     test('the summary opens on a 700 ms swell', () async {
@@ -128,10 +120,9 @@ void main() {
       expect(peak.intensity, closeTo(.5, .03));
     });
 
-    test('a volume outside 0 to 1 or an unknown plan row throws', () {
+    test('a volume outside 0 to 1 throws', () {
       expect(() => haptics.play(const PinchStep(1.5)), throwsArgumentError);
       expect(() => haptics.play(const OrbLands(-.1)), throwsArgumentError);
-      expect(() => haptics.play(const PlanRow(3)), throwsArgumentError);
       expect(player.played, isEmpty);
     });
 

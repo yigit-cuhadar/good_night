@@ -46,6 +46,7 @@ class DriftOnboardingRepository implements OnboardingRepository {
         wakeMinute: answers['wakeMinute'] as int?,
         watch: WatchAnswer.values.asNameMap()[answers['watch']],
         watchFound: answers['watchFound'] as bool,
+        roomRestDb: answers['roomRestDb'] as int?,
       ),
     );
   }
@@ -64,6 +65,7 @@ class DriftOnboardingRepository implements OnboardingRepository {
         'wakeMinute': a.wakeMinute,
         'watch': a.watch?.name,
         'watchFound': a.watchFound,
+        'roomRestDb': a.roomRestDb,
       },
     });
   }

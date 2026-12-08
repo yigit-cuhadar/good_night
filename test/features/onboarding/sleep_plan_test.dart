@@ -321,39 +321,61 @@ void main() {
     late _MockMoments moments;
     late PlanRowTicks ticks;
 
+    setUpAll(() => registerFallbackValue(OnboardingMoment.planRow));
+
     setUp(() {
       moments = _MockMoments();
-      ticks = PlanRowTicks(moments);
+      ticks = PlanRowTicks(moments, 3);
     });
 
-    test('plays each row once as its tick lands, in order (H7 C)', () {
+    test('plays a light tap once as each line is ticked (P2 A)', () {
       ticks.at(0);
-      verifyNever(() => moments.planRow(any()));
+      verifyNever(() => moments.play(any()));
       ticks.at(planRowTickAt(0));
-      verify(() => moments.planRow(0)).called(1);
+      verify(() => moments.play(OnboardingMoment.planRow)).called(1);
       ticks
         ..at(planRowTickAt(0) + .1)
         ..at(planRowTickAt(1))
-        ..at(planRowsDone)
-        ..at(planRowsDone + 1);
-      verifyInOrder([() => moments.planRow(1), () => moments.planRow(2)]);
+        ..at(planRowsDone(3))
+        ..at(planRowsDone(3) + 1);
+      verify(() => moments.play(OnboardingMoment.planRow)).called(2);
       verifyNoMoreInteractions(moments);
     });
 
-    test('a late frame plays every row passed, in order', () {
-      ticks.at(planRowsDone);
-      verifyInOrder([
-        () => moments.planRow(0),
-        () => moments.planRow(1),
-        () => moments.planRow(2),
-      ]);
-      verifyNoMoreInteractions(moments);
+    test('a late frame plays every line passed', () {
+      ticks.at(planRowsDone(3));
+      verify(() => moments.play(OnboardingMoment.planRow)).called(3);
+    });
+  });
+
+  group('the lines\' timing', () {
+    test('five lines take five to six seconds', () {
+      expect(planRowsDone(5), inInclusiveRange(5, 6));
     });
 
-    test('rows tick 0.8 s apart once the card has formed', () {
-      expect(planRowTickAt(1) - planRowTickAt(0), closeTo(.8, 1e-9));
+    test('each line arrives, works 0.8 s, then is ticked; the next '
+        'arrives after it', () {
+      expect(planRowTickAt(0) - planRowArrivesAt(0), closeTo(.8, 1e-9));
+      expect(planRowArrivesAt(1), greaterThan(planRowTickAt(0)));
+      expect(planRowWorked(1, planRowArrivesAt(1)), 0);
+      expect(planRowWorked(1, planRowTickAt(1)), closeTo(1, 1e-9));
       expect(planRowTicked(0, planRowTickAt(0)), 0);
-      expect(planRowTicked(2, planRowsDone), 1);
+      expect(planRowTicked(2, planRowsDone(3)), 1);
+    });
+  });
+
+  group('rollingDigits', () {
+    test('lands on the text, and leaves what is not a digit', () {
+      expect(rollingDigits('bed at 11:00 PM', 1), 'bed at 11:00 PM');
+      final rolling = rollingDigits('bed at 11:00 PM', .3);
+      expect(rolling.length, 'bed at 11:00 PM'.length);
+      expect(rolling.replaceAll(RegExp(r'\d'), '#'), 'bed at ##:## PM');
+    });
+
+    test('the first digits settle first', () {
+      final half = rollingDigits('41 dB', .6);
+      expect(half[0], '4');
+      expect(half[1], isNot('1'));
     });
   });
 }

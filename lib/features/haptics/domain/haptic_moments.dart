@@ -72,17 +72,9 @@ final class OrbLeaves extends HapticMoment {
   const OrbLeaves();
 }
 
-/// Building the plan: [row] (0 to 2) is confirmed, and the wave rising to
-/// the next row follows it, except after the last (H7 C).
+/// Building the plan: a line is ticked (Studio › P2 A).
 final class PlanRow extends HapticMoment {
-  const PlanRow(this.row);
-
-  static const rows = 3;
-
-  final int row;
-
-  @override
-  List<Object> get props => [row];
+  const PlanRow();
 }
 
 /// The plan summary opening (H7 C).

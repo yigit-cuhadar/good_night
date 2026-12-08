@@ -11,6 +11,7 @@ import '../../haptics/domain/haptic_moments.dart';
 import '../../haptics/domain/loud_tick_gate.dart';
 import '../../haptics/presentation/haptics.dart';
 import '../../music_bed/presentation/music_bed_cubit.dart';
+import '../../sounds/domain/sound_event.dart';
 import '../../sun/domain/sun_usecases.dart';
 
 enum ListeningPhase {
@@ -23,7 +24,7 @@ enum ListeningPhase {
   /// The room's level shows live.
   listening,
 
-  /// Done listening: the room's quiet level stays.
+  /// Done listening: the microphone is closed, the levels stay.
   done,
 
   /// The microphone is not allowed.
@@ -37,33 +38,34 @@ class ListeningStepState extends Equatable {
   const ListeningStepState({
     this.phase = ListeningPhase.ask,
     this.level,
-    this.elapsed = Duration.zero,
-    this.loud = false,
+    this.rest,
+    this.heard = const {},
     this.failure,
   });
 
   final ListeningPhase phase;
 
-  /// The readout in whole dB: live while listening, the room's quiet level
-  /// once done; null before the first reading and when refused.
+  /// The live readout in whole dB; null before the first reading and when
+  /// refused.
   final int? level;
 
-  /// Since listening started.
-  final Duration elapsed;
+  /// The room's resting level so far in whole dB, from the readings shown
+  /// ([ListeningStepCubit.quietShare]); null before the first reading.
+  final int? rest;
 
-  /// The room was loud (at [LoudTickGate.threshold] or above) within
-  /// [ListeningStepCubit.loudFor].
-  final bool loud;
+  /// The kinds of sound heard within [ListeningStepCubit.litFor].
+  final Set<SoundKind> heard;
   final Failure? failure;
 
   @override
-  List<Object?> get props => [phase, level, elapsed, loud, failure];
+  List<Object?> get props => [phase, level, rest, heard, failure];
 }
 
-/// Onboarding's listening demo (D4): asks for the microphone, fades the
+/// Onboarding's listening demo (L5 A): asks for the microphone, fades the
 /// music bed out and only then opens the microphone (D5 A), shows the
-/// room's level and ticks softly through [LoudTickGate] (H4′ A). Done, it
-/// shows the room's quiet level. The microphone closes, and the bed comes
+/// room's level and its resting level, lights the kinds of sound heard and
+/// ticks softly through [LoudTickGate] (H4′ A). The microphone closes, and
+/// the bed comes
 /// back, once the demo is done, refused or failed, or the cubit closes;
 /// the microphone also closes while the app is in the background and
 /// opens again on its return.
@@ -81,8 +83,8 @@ class ListeningStepCubit extends Cubit<ListeningStepState> {
     _lifecycle = AppLifecycleListener(onHide: _hidden, onShow: _shown);
   }
 
-  /// How long "loud" lasts after the last loud reading.
-  static const loudFor = Duration(seconds: 3);
+  /// How long a kind stays lit after it was last heard.
+  static const litFor = Duration(seconds: 2);
 
   /// The share of the readings at or under the room's quiet level, as the
   /// nights' noise floor counts it.
@@ -101,8 +103,9 @@ class ListeningStepCubit extends Cubit<ListeningStepState> {
   StreamSubscription<double>? _subscription;
   var _gate = LoudTickGate();
   DateTime? _startedAt;
-  Duration? _loudAt;
+  final _heardAt = <SoundKind, Duration>{};
   final _levels = <int>[];
+  int? _rest;
 
   /// The bed was faded out and not brought back yet.
   var _bedOut = false;
@@ -145,12 +148,18 @@ class ListeningStepCubit extends Cubit<ListeningStepState> {
     }
   }
 
-  /// Ends the demo on the room's quiet level.
+  /// Ends the demo, keeping the last level and the resting level.
   Future<void> done() async {
     if (state.phase != ListeningPhase.listening || state.level == null) return;
     await _close();
     if (isClosed) return;
-    emit(ListeningStepState(phase: ListeningPhase.done, level: _quiet()));
+    emit(
+      ListeningStepState(
+        phase: ListeningPhase.done,
+        level: state.level,
+        rest: _rest,
+      ),
+    );
     await _bringBedBack();
   }
 
@@ -160,8 +169,9 @@ class ListeningStepCubit extends Cubit<ListeningStepState> {
     if (isClosed) return;
     _gate = LoudTickGate();
     _startedAt = _now();
-    _loudAt = null;
+    _heardAt.clear();
     _levels.clear();
+    _rest = null;
     emit(const ListeningStepState(phase: ListeningPhase.listening));
     _open();
   }
@@ -187,17 +197,25 @@ class ListeningStepCubit extends Cubit<ListeningStepState> {
       return;
     }
     if (step == LevelStep.tick) unawaited(_haptics.play(const LoudTick()));
-    if (db >= LoudTickGate.threshold) _loudAt = at;
     final level = db.round();
     _levels.add(level);
+    final rest = _rest = _quiet();
+    // The microphone gives levels only, on iOS and Android, so a sound
+    // that rises as far above the room as a night notes is lit as noise;
+    // snoring, a cough and talking light once a live classifier names
+    // them.
+    if (level >= rest + nightSoundsAbove) _heardAt[SoundKind.noise] = at;
     emit(_listening(level, at));
   }
 
   ListeningStepState _listening(int? level, Duration at) => ListeningStepState(
     phase: ListeningPhase.listening,
     level: level,
-    elapsed: at,
-    loud: _loudAt != null && at - _loudAt! < loudFor,
+    rest: _rest,
+    heard: {
+      for (final MapEntry(key: kind, value: heardAt) in _heardAt.entries)
+        if (at - heardAt < litFor) kind,
+    },
   );
 
   Future<void> _ended(Object error) async {

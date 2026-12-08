@@ -1,30 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:good_night/core/design/design.dart';
 import 'package:good_night/core/widgets/listening_ring.dart';
+import 'package:good_night/core/widgets/sound_glyph.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef G = ListeningRingGeometry;
 
 void main() {
-  group('the level ring', () {
-    test("sits at Puff's edge at 30 dB and on the dashed ring at 90", () {
-      expect(G.levelDiameter(30), G.puffEdge);
-      expect(G.levelDiameter(90), G.size);
+  group('the kinds', () {
+    test('sit centred on the dashed ring, the label under the lowest', () {
+      expect(G.kindsWidth, G.size + G.kind);
+      expect(G.kindsHeight, G.size + G.kind + G.kindGap + G.kindLabel);
     });
 
-    test("grows evenly between, as the studio's figures draw it", () {
-      expect(G.levelDiameter(34), closeTo(143, 1));
-      expect(G.levelDiameter(42), closeTo(166, 1));
-      expect(G.levelDiameter(68), closeTo(238, 1));
-    });
-
-    test('stays within Puff and the dashed ring', () {
-      expect(G.levelDiameter(0), G.puffEdge);
-      expect(G.levelDiameter(120), G.size);
-    });
-
-    test("is wider than Puff and fits the component's width", () {
-      expect(G.puffEdge, greaterThan(G.puff));
-      expect(G.readoutTop, greaterThanOrEqualTo(G.size));
-      expect(G.height, greaterThan(G.readoutTop));
+    test("the resting level's ring lies between Puff and the dashed ring", () {
+      expect(G.resting, greaterThan(G.puff));
+      expect(G.resting, lessThan(G.size));
     });
   });
 
@@ -47,6 +38,39 @@ void main() {
 
     test('ease out: most of the growth comes first', () {
       expect(G.pulseAt(0, .5).scale, greaterThan(1.5));
+    });
+  });
+
+  group('ListeningRing', () {
+    Future<void> pump(WidgetTester tester, ListeningRing ring) =>
+        tester.pumpWidget(
+          MaterialApp(
+            theme: gnTheme(),
+            home: Center(child: ring),
+          ),
+        );
+
+    testWidgets('alone before the ask, without kinds', (tester) async {
+      await pump(tester, const ListeningRing());
+      expect(
+        tester.getSize(find.byType(ListeningRing)),
+        const Size(G.size, G.size),
+      );
+      expect(find.text('Snoring'), findsNothing);
+    });
+
+    testWidgets('with kinds, names the four and tells which are heard', (
+      tester,
+    ) async {
+      await pump(tester, const ListeningRing(kinds: {GnSound.noise}));
+      expect(
+        tester.getSize(find.byType(ListeningRing)),
+        const Size(G.kindsWidth, G.kindsHeight),
+      );
+      for (final name in ['Snoring', 'Cough', 'Talking']) {
+        expect(find.bySemanticsLabel(name), findsOneWidget);
+      }
+      expect(find.bySemanticsLabel('Noise, heard'), findsOneWidget);
     });
   });
 }

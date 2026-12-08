@@ -20,6 +20,7 @@ class HapticOnboardingMoments implements OnboardingMoments {
     OnboardingMoment.dawnCurtain => const DawnOpens(),
     OnboardingMoment.puffWakes => const PuffWakes(),
     OnboardingMoment.selectionTick => const SelectionTick(),
+    OnboardingMoment.planRow => const PlanRow(),
     OnboardingMoment.summaryOpens => const SummaryOpens(),
     OnboardingMoment.askPanel => const AskSlidesUp(),
   };
@@ -27,7 +28,4 @@ class HapticOnboardingMoments implements OnboardingMoments {
   @override
   void play(OnboardingMoment moment) =>
       unawaited(_haptics.play(hapticOf(moment)));
-
-  @override
-  void planRow(int row) => unawaited(_haptics.play(PlanRow(row)));
 }

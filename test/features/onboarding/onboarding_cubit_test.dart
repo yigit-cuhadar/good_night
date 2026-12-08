@@ -721,6 +721,8 @@ void main() {
       sourceName: 'Apple Watch',
       watchFound: false,
       recent: [],
+      nights: 3,
+      asleepMinutes: 420,
     );
     const watched = HealthAverages(
       bedMinute: 23 * 60 + 30,
@@ -728,6 +730,8 @@ void main() {
       sourceName: 'Apple Watch',
       watchFound: true,
       recent: [],
+      nights: 3,
+      asleepMinutes: 420,
     );
 
     void found(HealthAverages? averages) =>

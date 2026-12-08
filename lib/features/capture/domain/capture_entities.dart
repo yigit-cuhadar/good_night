@@ -155,3 +155,8 @@ class SoundModel extends Equatable {
 /// The file name of the night log at [path], which stays when the app's
 /// folder moves.
 String logName(String path) => path.split('/').last;
+
+/// How far above the room's resting level a sound is noted at night, in
+/// dB: forge_night_capture cuts a sound where the level is at least this
+/// much over the night's noise floor.
+const nightSoundsAbove = 15;

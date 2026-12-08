@@ -2128,19 +2128,15 @@ manifest.
   defaults. The nudge's story tells the reminder's real time and bed.
   Allowed on the nudge, or back from Settings with notifications
   allowed (checked on every resume), the step moves on and Back leaves
-  it out; Not now and Continue store nothing. Building's rows tick half
-  a second after the card gathers out of the stars, then every 0.8 s,
-  each playing `planRow`; See my plan works as soon as the plan is read.
-  With the window Off the smart row reads "Off" and the summary has no
-  "Smart from" line. The summary lists the reminder while notifications
+  it out; Not now and Continue store nothing. With the window Off the
+  summary has no "Smart from" line. The summary lists the reminder while notifications
   are allowed and it is not turned off, and plays `summaryOpens` as it
   opens. Its measured rows follow the watch answer (or a watch found in
   Health) and the microphone asked and not granted (PS1 A): movement
   and sounds from the phone; stages from the watch and sounds from the
   phone; the watch alone; or, with neither, "Nights you add in the
   Journal". The watch is "your Apple Watch" on iOS (answered, or found
-  in Health) and "your watch" otherwise. Building's "Your sounds" row
-  reads "Your first mix" (PS2 A).
+  in Health) and "your watch" otherwise.
 - With Health allowed and nights in it, the next step shows the averages
   (time asleep, usual bed and wake time), editable, in place of the time
   wheels; without them the wheels are asked. The bed wheel offers 20:00
@@ -2195,8 +2191,26 @@ manifest.
   bottom, 16 above the bottom inset (`BottomActions`), as do the
   paywall's button, billed amount and links; an ask panel reaches the
   screen's bottom with its buttons in that place.
-- Building the plan is a short animation while the targets and the smart
-  window are really computed; it never waits for show.
+- Building your plan (P2 A, `GetPlanLines`, `planLines`) turns the
+  person's own answers into the plan, one line at a time, every value
+  computed from their data: wake and goal → the bed (wake − window −
+  goal) and the lights out 15 minutes before it; the reasons and
+  factors picked → "your report watches" them ("Understanding my
+  sleep" is no concern; snoring picked twice is named once; three are
+  named, the rest counted); the room's resting level → sounds noted
+  above it + 15 dB, the margin forge_night_capture cuts a night's sounds
+  at (`nightSoundsAbove`; the canvas drew +10 as an example); Health's
+  nights with stages → their count, mean time asleep and what is left
+  to the goal ("Apple Watch" on iOS, "Health Connect" on Android); the
+  sunrise of the next wake at a place found by location → the smart
+  window, or the wake with the window Off. Only the lines the person
+  has show: no room line without a measured level or with the
+  microphone refused, no watch line without staged nights, no sunrise
+  line at the time zone's estimate or in polar day or night. A line
+  arrives every 1.05 s from 0.4 s, works 0.8 s (its digits roll into
+  place, its bar fills, an arc turns), then is ticked with a light tap
+  (`PlanRow`): five lines take about 5.7 s. See my plan works once the
+  last line is ticked, at once when nothing could be read.
 - Sex (female, male, not said) and age (a wheel of 16 to 99, the
   terms' minimum age, or not said; kept as the birth year so it stays
   true) compare the user with people of the
@@ -2297,13 +2311,13 @@ manifest.
   `lib/features/onboarding/presentation/steps/`, a stub until its slice
   builds it; haptics go through `OnboardingMoments`, which plays each
   moment as its `HapticMoment` on `Haptics` (`HapticOnboardingMoments`),
-  so the Haptics switch covers them; building the plan plays its rows
-  through `planRow`.
+  so the Haptics switch covers them; building the plan plays a light
+  tap as each line is ticked (`OnboardingMoment.planRow`, P2 A).
 - Haptics carry the flow's moments, sparingly and in time with what is
   seen and heard: the films' key beats (the rings from the phone, Puff
   waking in light sleep), a soft tick when the listening demo's level
   crosses 60 dB (at most every 2 s; H4′ A), an orb landing in the
-  sounds ring, wheel ticks, the plan when it is built.
+  sounds ring, wheel ticks, each line of the plan as it is ticked.
   Never on every tap; off with the system's haptics setting on Android,
   and with the app's own Haptics switch in Settings (Apple's HIG asks for
   one; Core Haptics is not documented to follow System Haptics).
@@ -2325,7 +2339,8 @@ manifest.
   step binds one with `haptics.play(...)`. Ready-made taps: selection
   for wheel rows, chips, the mood slider's stops and the listening
   demo's soft tick (H4′ A, timed by `LoudTickGate`); light for the
-  tour's rings and landing sounds and each ask sliding up. The Haptics
+  tour's rings and landing sounds, each ask sliding up and each plan
+  line ticked. The Haptics
   switch is the `haptics` row of `settings`, on until switched off and
   when unreadable; `HapticsSwitchFollower` turns the player on and off
   with it, read once before the app shows, so it silences the wheels and
@@ -2366,22 +2381,30 @@ manifest.
   2.2 kHz, over band-passed noise and soft drops 16 dB under them; its
   last 8 s crossfade into its start, RMS −20 dBFS, peak under −6 dBFS.
   The owner listened to it and approved it as the draft.
-- A listening step asks for the microphone in context and shows only the
-  room's live level: a ring around Puff grows with it and a large
-  readout gives whole decibels with each reading; no sound kinds, no
-  percentages, alike on iOS and Android (D4, the owner's own pick). The
-  decibels are the microphone's level as an approximate dB, not a
-  calibrated measurement. Done, it shows the room's quiet level;
-  refused, the ring stays still with a dash.
+- A listening step asks for the microphone in context, then (L5 A, the
+  owner's pick over D4) shows "Let's listen to your room" over the ring
+  of O14 A: Puff, the pulses and the four sounds a night tells apart on
+  the ring (Snoring above, Cough right, Talking below, Noise left), each
+  lit while it is heard; under it the live level alone ("52 dB", 46 pt)
+  and the card "Your room rests at 31 dB", the room's resting level,
+  also drawn as a green dashed ring around Puff. No line names the
+  sound: the lit kind tells it. The decibels are the microphone's level
+  as an approximate dB, not a calibrated measurement. Refused, the line
+  says so, the kinds stay dark and the level is a dash.
 - The listening demo (`ListeningStepCubit`, `ListeningRing`): dB is the
   microphone's dBFS + 94 (`roomDbOffset`), never below 0, an estimate
   chosen so the nights' default noise floor (-60 dBFS) reads as a quiet
   bedroom's 34 dB and speech nearby as about 60. The readout follows
-  `NightCapture.listen()`, about three times a second. The room's quiet
-  level, shown once done, is the lowest tenth of the readings shown (as
-  the nights' noise floor counts it); Done listening waits for a first
-  reading. "That was loud!" shows for 3 s after a reading at 60 dB or
-  more. The step awaits `MusicBedCubit.fadeOut` (the flow's, read from
+  `NightCapture.listen()`, about three times a second. The room's
+  resting level is the lowest tenth of the readings shown (as the
+  nights' noise floor counts it), live once there is a reading. A kind
+  stays lit 2 s after it was last heard. The microphone gives levels
+  only, on iOS and Android, so only Noise lights: at a reading
+  `nightSoundsAbove` (15 dB) over the resting level, as a night notes a
+  sound; Snoring, Cough and Talking wait for a live classifier.
+  Continue is always there, pinned under the scrolling content
+  (`StepLayout`): it closes the microphone and keeps the resting level
+  in the answers (`roomRestDb`) for Building your plan. The step awaits `MusicBedCubit.fadeOut` (the flow's, read from
   the widget tree; none, no hand-off) before `listen()`, and fades the
   bed in once the listening's cancel has completed: done, refused,
   failed or the step left. The microphone also closes in the

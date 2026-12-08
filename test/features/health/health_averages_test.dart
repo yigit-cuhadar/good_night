@@ -92,6 +92,17 @@ void main() {
       expect(averages.wakeMinute, 7 * 60);
     });
 
+    test('the nights counted and their mean time asleep', () {
+      final averages = healthAverages([
+        night(1, bed: 23 * 60, wake: 7 * 60),
+        night(2, bed: 23 * 60 + 30, wake: 6 * 60),
+        night(3, bed: 0, wake: 6 * 60 + 41),
+      ], today)!;
+      expect(averages.nights, 3);
+      // 480, 390 and 401 minutes.
+      expect(averages.asleepMinutes, 424);
+    });
+
     test('too few nights give none', () {
       expect(healthAverages([night(1), night(2)], today), isNull);
       expect(healthAverages(const [], today), isNull);
