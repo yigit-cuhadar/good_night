@@ -1,1 +1,5 @@
 node_modules/
+# Copied from the app root by `npm test`: the emulator reads rules only
+# inside its own directory.
+/firestore.rules
+/storage.rules
