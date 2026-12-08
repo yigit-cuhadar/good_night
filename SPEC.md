@@ -108,8 +108,10 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      Sleep mode's sound control and the report's soundscape states (NS A,
      SM A, TP A), with drift v14, the sounds played backed up with the
      night (SB B) and shown on a restored night (RS A), and the saved mix
-     backed up (MX B). Left: its device check and the generated library
-     (Open › An agent can do now, › Waits on the owner).
+     backed up (MX B), and each theme's scene behind the ring (TS A).
+     Left: the scenes' simulator check, its device check and the
+     generated library (Open › An agent can do now, › Waits on the
+     owner).
   13. Feature 21: the upload half is merged (PR #70) and checked on the
      simulator. The training half (TR1-TR4) is built: the forge's
      `forge_sound_training`, the Training workflow, the gold-set page
@@ -691,8 +693,14 @@ writing to the health store, older OS versions.
 - Feature 13's stand-in layers: every layer but white, pink and brown
   noise is synthesized by `tools/synth_sounds.py` (two 10 s takes, 16
   kHz) until the library is generated (`workflow/sounds.md`; the
-  ElevenLabs plan under Waits on the owner). Each theme's scene (TS A,
-  without Puff) is drawn in the studio and built next.
+  ElevenLabs plan under Waits on the owner).
+- Each theme's scene behind the Sounds tab's ring (TS A, without Puff)
+  is built: check on the simulator all seven scenes behind the ring and
+  orbs, the 600 ms crossfade on a theme change, Storm's soft flash only
+  while Thunder is in the mix and playing (the first 3 to 20 s after
+  play), the ground on a small phone (iPhone SE) and the tab's frame
+  rate. The studio's claude.ai copy is behind the file until a Claude
+  session republishes it.
 - Feature 13's `firestore.rules` with the night's `soundsPlayed` (SB
   B) and the `soundscape` setting (MX B) is deployed to dev
   (2026-12-08); it goes to prod with the release; `rules_test/` runs in
@@ -1939,6 +1947,13 @@ manifest.
   night takes the cloud's. A night keeps at most 8 spans
   (`Night.maxSoundsPlayed`, the most `firestore.rules` allows); past
   that the two closest join.
+- The Sounds tab draws the mix's theme's own scene behind the ring
+  (`ThemeScene`, TS A, without Puff); a theme the app has no scene for
+  gets Night garden's. Night setup's mixer sheet and First mix keep their
+  own backdrops. Storm flashes softly only while thunder is in the mix
+  and playing. `forge_soundscape` does not tell when a rumble plays, so
+  the flashes keep the thunder layer's pace instead (`StormFlashes`: the
+  first 3 to 20 s in, then 20 to 60 s apart, as the manifest's gaps).
 - First mix (onboarding): the same mixer, opened on the saved mix;
   every change is heard at once and saved, a volume after 0.4 s at rest,
   so the bed and the Sounds tab follow it.

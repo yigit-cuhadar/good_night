@@ -6,6 +6,9 @@ import 'package:forge_core/forge_core.dart';
 import '../domain/soundscape.dart';
 import '../domain/soundscape_usecases.dart';
 
+/// The thunder layer's id in the manifest.
+const thunderLayer = 'thunder';
+
 /// Something to tell once, in a snackbar.
 enum SoundMixNotice { saved, notSaved, notPlayed }
 
@@ -41,6 +44,9 @@ class SoundMixState extends Equatable {
   final int notices;
 
   bool get playing => status != SoundPlaybackStatus.stopped;
+
+  /// Thunder is in the mix and playing, so its rumbles are heard.
+  bool get thundering => playing && (mix?.has(thunderLayer) ?? false);
 
   SoundTheme? get theme => switch ((library, mix)) {
     (final library?, final mix?) => library.theme(mix.theme),

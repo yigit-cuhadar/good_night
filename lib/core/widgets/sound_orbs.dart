@@ -359,6 +359,14 @@ class _Orb extends StatelessWidget {
               fontSize: 11,
               fontWeight: FontWeight.w800,
               color: ring ? c.ink : c.inkMuted,
+              // Reads over the brightest part of any theme's scene.
+              shadows: [
+                Shadow(
+                  color: c.groundDeep.withValues(alpha: .8),
+                  offset: const Offset(0, 1),
+                  blurRadius: 6,
+                ),
+              ],
             ),
           ),
         ],
