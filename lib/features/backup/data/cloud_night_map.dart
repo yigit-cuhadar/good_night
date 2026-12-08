@@ -10,8 +10,9 @@ import '../../night/domain/night_tag.dart';
 
 /// A night at `users/{uid}/nights/{day}`, as `firestore.rules` checks it:
 /// the summary without what only the device keeps (the report's flag,
-/// whether it was restored, the vitals). A field without a value is left
-/// out. A tombstone keeps its source, times and when it was deleted.
+/// whether it was restored, the vitals). A field without a value, and an
+/// empty list of when the app's sounds played, are left out. A tombstone
+/// keeps its source, times and when it was deleted.
 abstract final class CloudNightMap {
   static Map<String, Object> toMap(NightEntry entry) => switch (entry) {
     DeletedNight(:final deletion) => {
@@ -79,13 +80,19 @@ abstract final class CloudNightMap {
         for (final t in NightTag.values)
           if (night.tags.contains(t)) t.name,
       ],
+      if (night.soundsPlayed.isNotEmpty)
+        'soundsPlayed': [
+          for (final p in night.soundsPlayed)
+            {'from': _time(p.from), 'to': _time(p.to)},
+        ],
       'updatedAt': _time(night.updatedAt),
       'deleted': false,
     },
   };
 
   /// The night [toMap] wrote on [day]; null when it cannot be read. A tag
-  /// no longer known reads as no tag.
+  /// no longer known reads as no tag; a document without sounds played,
+  /// from before they were backed up, as none.
   static NightEntry? fromMap(DateTime day, Map<String, dynamic> data) {
     try {
       if (data['deleted'] == true) {
@@ -170,6 +177,12 @@ abstract final class CloudNightMap {
             for (final name in data['tags'] as List<dynamic>)
               ?NightTag.values.asNameMap()[name],
           },
+          soundsPlayed: [
+            for (final p
+                in (data['soundsPlayed'] as List<dynamic>? ?? const [])
+                    .cast<Map<String, dynamic>>())
+              (from: _date(p['from']), to: _date(p['to'])),
+          ],
           updatedAt: _date(data['updatedAt']),
         ),
       );

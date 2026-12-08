@@ -101,17 +101,28 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      next night's events recorded its id; emptying the value went back to
      `apple-sound-v1`). Left: its device check (Open › An agent can do
      now).
-  12. Feature 21: the upload half is merged (PR #70) and checked on the
+  12. Feature 13, soundscapes, is on `feat/soundscapes` with its PR
+     open, checked on the simulator (2026-12-08). Built with stand-in
+     layers: the Sounds tab, the mixer and its timer sheet, the First mix
+     step, the music bed as Night garden, Night setup's Sounds card,
+     Sleep mode's sound control and the report's soundscape states (NS A,
+     SM A, TP A), with drift v14, the sounds played backed up with the
+     night (SB B) and shown on a restored night (RS A), and the saved mix
+     backed up (MX B). Left: its device check and the generated library
+     (Open › An agent can do now, › Waits on the owner).
+  13. Feature 21: the upload half is merged (PR #70) and checked on the
      simulator. The training half (TR1-TR4) is built: the forge's
      `forge_sound_training`, the Training workflow, the gold-set page
      and `tools/ship_sound_model.sh` (Feature notes › Training store).
      Left: the keyless access the owner approved
      (`tools/training_access.sh dev`), the gold set from the owner's
      nights, the first run and shipping (Open › An agent can do now).
-- **Branches**: no feature PR is open. main is pinned at forge
-  v0.100.0 (`1c13b00`); `functions/` uses `forge_functions` v0.101.0
-  (`otherFiles`); the Training workflow installs `forge_sound_training`
-  at forge v0.102.0 (`9727909`, its `FORGE_REF`).
+- **Branches**: only `feat/soundscapes` (feature 13) is open, its PR
+  set to merge itself. main is pinned at forge v0.100.0 (`1c13b00`);
+  `functions/` uses `forge_functions` v0.101.0 (`otherFiles`); the
+  Training workflow installs `forge_sound_training` at forge v0.102.0
+  (`9727909`, its `FORGE_REF`). `feat/soundscapes` pins v0.101.0
+  (`b38fe5d`), with `forge_soundscape`'s Android playback service.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
@@ -550,8 +561,7 @@ writing to the health store, older OS versions.
   after a night (playback, not measurement mode), and that a clip played
   during a night is not cut into it (`flutter_soloud` and
   `audio_session` are new; the Android build with `flutter_soloud` is
-  untried). Not built: the
-  soundscape states (feature 13), the list's date subtitle, a clip sheet
+  untried). Not built: the list's date subtitle, a clip sheet
   load error and an empty state per kind chip. A night's sounds are
   deleted with the night.
 - Feature 11's Insights tab is merged and checked on the simulator
@@ -641,6 +651,38 @@ writing to the health store, older OS versions.
   ring at a real night hour are left for the owner's iPhone, with
   feature 8's check: that the risen sun at the ring is not hidden by the
   dimmed scene or the buttons.
+- Feature 13 is checked on the simulator (2026-12-08): First mix, the
+  Sounds tab (themes, drag, pinch, the timer sheet, Save mix across a
+  relaunch, the new icons), Night setup's card and its sheet, Sleep
+  mode's control, the report's shaded band, RS A on a restored night,
+  `soundsPlayed` and the `soundscape` mix in dev's Firestore, and the
+  training uploads beside it. Left: its device check.
+- Feature 13's device check, on the iPhone (Feature notes ›
+  Soundscapes): a theme plays on with the phone locked and the silent
+  switch on; a 15-minute timer fades out over 30 s and stops; loop takes
+  crossfade without a click; thunder never repeats back to back; the
+  First mix step changes the bed at once and its pick is the Sounds
+  tab's after onboarding. Then `flutter_soloud` beside a recording
+  session: sounds started before a night and a night started while
+  sounds play both keep recording with a sane noise level and no sound
+  events while sounds play, cutting resumes after the timer's fade, and
+  ending the night while sounds play leaves them playing. On the
+  emulator later: the media playback service's notification while
+  sounds play without a night, and none left after Stop. With feature
+  13's night parts: Night setup's Sounds card and its mixer sheet
+  (orbs dragged in the sheet, not closing it), Sleep mode's control
+  pausing and playing again with the time left, and the next morning's
+  report shading the lane where the sounds played, or saying they
+  played all night.
+- Feature 13's stand-in layers: every layer but white, pink and brown
+  noise is synthesized by `tools/synth_sounds.py` (two 10 s takes, 16
+  kHz) until the library is generated (`workflow/sounds.md`; the
+  ElevenLabs plan under Waits on the owner). Each theme's scene is not
+  drawn yet; the Sounds tab shows Night garden's sky for all.
+- Feature 13's `firestore.rules` with the night's `soundsPlayed` (SB
+  B) and the `soundscape` setting (MX B) is deployed to dev
+  (2026-12-08); it goes to prod with the release; `rules_test/` runs in
+  CI only.
 - With feature 22: whether geolocator's merged Android manifest (its
   location foreground service) needs a declaration in Play Console. The
   app declares only `ACCESS_COARSE_LOCATION`.
@@ -683,7 +725,7 @@ writing to the health store, older OS versions.
   before release (Decisions, the consent entry).
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi (feature 18).
-- A paid ElevenLabs plan and its key, `tools/secret.sh set
+- A paid ElevenLabs plan and its key, the forge's `tools/secret.sh set
   ELEVENLABS_API_KEY` (feature 13).
 - The RevenueCat project on its Pro plan (free under $2.5k monthly
   tracked revenue, then 1 % of it), and the store products with their
@@ -760,7 +802,8 @@ SQLite on the device, the source of truth:
   day's sunrise and sunset (feature 22; null in polar day or night or
   with no place known) and civil dawn and dusk (TW A; null as those, or
   for a night kept before v10), flags
-  (edited, interrupted, low signal; report seen, device only),
+  (edited, interrupted, low signal; report seen, device only), when the
+  app's sounds played (feature 13; backed up with the night, SB B),
   `updatedAt`, `deleted`.
 - `night_epochs`: per night, 30-second epochs of activity and sound level.
   Device only.
@@ -780,12 +823,16 @@ SQLite on the device, the source of truth:
   defaults,
   capture and clip settings, whether Health is connected and its last
   read, saved sound mixes, onboarding answers, the place the sun is taken
-  from (`sun`), a location request refused (`location`) and the
-  microphone's refusals since it was last granted (`microphone`), and
-  that Account deleted still shows (`accountDeleted`). One
+  from (`sun`), a location request refused (`location`), the
+  microphone's refusals since it was last granted (`microphone`), that
+  Account deleted still shows (`accountDeleted`), the saved mix with its
+  sleep timer (`soundscape`: theme, layers with volumes, `timerMinutes`,
+  0 for all night), and, device only, when the sounds played during the
+  last night (`nightSounds`). One
   row per group, its value JSON (`alarm`: snooze, snooze limit, window).
   The user's choices sync to the account: `targets`, `alarm`, `sounds`,
-  `reminder` and `haptics`; the rest belong to the device.
+  `reminder`, `haptics` and `soundscape` (MX B); the rest belong to the
+  device.
 - `cloud_copies`: what the device and the backup last agreed on, for one
   user, and when its last full backup ended (Feature notes › Account and
   backup). Device only.
@@ -1307,8 +1354,9 @@ become test fixtures.
   clips, with no lane and no explanation. A wearable-only night shows a card
   suggesting the phone, for its sounds.
 - While a soundscape plays, segment cutting waits and movement goes on; it
-  starts when the sounds fade out. With sounds set to play all night,
-  Night setup says there will be no sound events.
+  starts when the sounds fade out. With sounds playing all night,
+  Night setup's Sounds card says the night's sounds will not be
+  listened for.
 - Events are kept when the night is saved, before the night itself;
   their ids are `e000` and up in log order (five digits allowed), and a
   kind the app does not know is a loud noise. A day that still holds a
@@ -1325,9 +1373,11 @@ become test fixtures.
   since a failed Firestore write can leave the file in Storage; on iOS, launch purges any left and retries pending backups once
   a user is signed in.
 - The card's states: wearable (suggest the phone), quiet, heard (lane,
-  counts, Listen), counts only (a restored night). The soundscape states
-  wait for feature 13, which adds the night's play window (the owner's
-  call).
+  counts, Listen), counts only (a restored night), and the soundscape
+  states: played all night (one line, no lane), within a minute at each
+  end and between spans; and on a timer, the lane shaded where the
+  sounds played (`Night.soundsPlayed`) with "Shaded: your sounds were
+  playing, 23:10 – 23:55." under it.
 - Clips play with `flutter_soloud` (as `forge_soundscape` does), which
   takes volumes over 1, and their waveform comes from `just_waveform`,
   in the app; they move to a forge package when a second app needs clip
@@ -1773,6 +1823,58 @@ manifest.
   seconds a call at 40 credits a second, and commercial use needs a paid
   plan; whether the rights outlast the plan is read in its terms before
   anything is generated.
+- `assets/sounds/manifest.json` lists the layers (loop takes or scatter
+  shots with their gaps) and the themes: each theme's ring layers with
+  their volumes and the six layers it offers besides. The Sounds tab
+  shows the mix in the ring and, floating, the theme's own layers left
+  out of the mix and then its offers not in the mix. A layer
+  dragged in starts at 0.5; a pinch keeps 0.1 to 1.
+- The mix and the timer are the `soundscape` row of `settings`, its keys
+  in order: Save mix stores the mix, a timer pick stores itself. It is
+  backed up with the other synced settings (MX B, owner, 2026-12-08),
+  as the document's own fields (`theme`, `layers`, `timerMinutes`) so
+  `firestore.rules` checks them; a mix holds at most 9 layers
+  (`SoundMix.maxLayers`), as many as a theme's page offers. Without a row the tab opens on Night garden with
+  45 minutes; a saved layer the manifest no longer has drops the mix to
+  its theme's.
+- One `SoundscapeEngine` plays for the Sounds tab, the First mix step
+  and onboarding's bed (`SoundscapePlayer`). Changes while playing go to
+  the engine layer by layer, so they never restart the timer's fade. The
+  Sounds tab's timer applies at play; the bed plays with none.
+- The audio session: iOS `playback` while sounds play, given up to
+  `soloAmbient` after; Android starts `forge_soundscape`'s
+  `PlaybackService` ("Your sounds are playing", channel "Sounds") and
+  stops it after. While a night records (or its state cannot be read)
+  the session is the capture's and neither is touched; the night's
+  microphone service keeps Android's sound alive.
+- While sounds play during a night the capture holds segment cutting
+  (`setSoundsMuted`, holder `#soundscape`): `NightSoundsHold` follows the
+  player for the app's life, and `StartNight` sets the hold as a night
+  starts with sounds already playing.
+- Night setup's Sounds card (NS A) shows the mix's theme with its timer
+  while the sounds play, Off otherwise; it opens the same mixer as a
+  sheet that neither scrolls nor closes by a swipe, so the orbs take
+  drags. Start does not start or stop the sounds: they are played from
+  the sheet (Architect, 2026-12-08). Sleep mode's control (SM A) shows
+  once the sounds played while it is open, so a night started without
+  them does not offer them (Architect, 2026-12-08): pause, or play the
+  mix again with the saved timer, and the minutes left or All night. The timer is a sheet of its five lengths (TP A).
+- When the sounds play during a night is kept for that night's log in
+  the settings row `nightSounds` (`{log, spans: [{from, to}]}`, an open
+  span without `to`): `HoldNightSoundsWhilePlaying` opens a span as the
+  sounds play in a running night and closes it as they stop. The night
+  is kept with its spans cut to its times, an open one ending with it,
+  in `nights.sounds_played`; a merged night keeps the phone's.
+- A night's sounds played are backed up with it (SB B, owner,
+  2026-12-08): the cloud night's `soundsPlayed`, a list of `{from, to}`
+  left out when empty, so a night changed only by them is sent like any
+  other change. A document without it reads as none, and a restored
+  night takes the cloud's. A night keeps at most 8 spans
+  (`Night.maxSoundsPlayed`, the most `firestore.rules` allows); past
+  that the two closest join.
+- First mix (onboarding): the same mixer, opened on the saved mix;
+  every change is heard at once and saved, a volume after 0.4 s at rest,
+  so the bed and the Sounds tab follow it.
 
 ### Onboarding
 
@@ -1783,8 +1885,7 @@ manifest.
   time; whether a watch or band is worn to bed; the tour's three beats
   (the night measured and heard, smart wake, the morning report and
   trends), each followed by what it lets the user do: the listening demo,
-  tonight's alarm with its smart window, the first mix (with feature
-  13; until then the step is left out, D7 C); the bedtime reminder; building the plan; the plan summary; sign-in; the paywall,
+  tonight's alarm with its smart window, the first mix; the bedtime reminder; building the plan; the plan summary; sign-in; the paywall,
   last because the trial is required.
 - Everyone goes through the whole onboarding once, installs that
   already have nights too (D1 B): a launch without the onboarding done
@@ -1833,7 +1934,7 @@ manifest.
   phone; the watch alone; or, with neither, "Nights you add in the
   Journal". The watch is "your Apple Watch" on iOS (answered, or found
   in Health) and "your watch" otherwise. Building's "Your sounds" row
-  keeps "Your first mix" until feature 13 fills it (PS2 A).
+  reads "Your first mix" (PS2 A).
 - With Health allowed and nights in it, the next step shows the averages
   (time asleep, usual bed and wake time), editable, in place of the time
   wheels; without them the wheels are asked. The bed wheel offers 20:00
@@ -1954,7 +2055,7 @@ manifest.
   The steps shown follow what is known: Watch is left out when Health
   found a watch, the bedtime nudge when notifications are allowed (read
   again after the alarm step), the location ask when location is
-  allowed, and First mix until feature 13. The chapters are `ChapterBackdrop` with
+  allowed. The chapters are `ChapterBackdrop` with
   each step's panorama place, height and Puff size as the studio draws
   them. Each step is its own file under
   `lib/features/onboarding/presentation/steps/`, a stub until its slice
@@ -1999,8 +2100,8 @@ manifest.
   on its own, plays even with the silent switch on (D6 B, the owner's
   call against Apple's HIG), and has a mute button on every step. It
   fades out as the listening demo's microphone opens and back when the
-  step ends (D5 A). Until feature 13's sounds exist the bed is a
-  synthesized draft, replaced by the Night garden theme then (D7 C).
+  step ends (D5 A). The bed is the saved mix, Night garden until one is
+  saved (D7 C).
 - The bed is `MusicBedCubit` (`lib/features/music_bed`), one for the
   whole flow: `start`, `fadeOut` and `fadeIn` around the listening demo
   (await `fadeOut` before the microphone opens), `setMuted`, `stop`.
@@ -2020,10 +2121,11 @@ manifest.
   is heard (not during the listening demo); muted, they go and the
   button dims. Every step shows the bars beside the button, as the
   studio's IconButton defines it, though the tour frames draw the
-  speaker alone (the owner's call, 2026-12-07). Feature 13 swaps
-  `SoundscapeMusicBed.bed` for Night garden and shares one engine with
-  the Sounds tab.
-- The draft, `assets/sounds/onboarding_draft_bed.flac`, is a 72 s mono
+  speaker alone (the owner's call, 2026-12-07). `PlayMusicBed` plays
+  the saved mix with no timer through the Sounds tab's one
+  `SoundscapePlayer`.
+- The former draft bed is Night garden's ambient pad,
+  `assets/sounds/ambient_pad_1.flac`, a 72 s mono
   22.05 kHz FLAC loop made with numpy: Fmaj9, Am7, Dm9 and Bbmaj7 pads
   of three detuned sines, 18 s each with slow swells, low-passed at
   2.2 kHz, over band-passed noise and soft drops 16 dB under them; its
@@ -2174,7 +2276,9 @@ manifest.
 - A cloud night on a day the device has none, or only a tombstone, is
   restored (`restored`, device only): its report shows the summary's
   counts and "Listen to the night" for its kept clips, without the lane
-  (S5r). Its kept clips download from Storage, with their events, only
+  (S5r), and, above them, a lane of only the shaded bands of its sounds
+  played with their line, or the played-all-night line (RS A, owner,
+  2026-12-08). Its kept clips download from Storage, with their events, only
   when the day holds no sound events; a failed download is not retried.
   A cloud night later than the device's live one replaces its summary
   only: the device's events and flags stay.

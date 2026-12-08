@@ -42,10 +42,31 @@ void main() {
       expect(CloudNightMap.toMap(LiveNight(seen)), map);
     });
 
+    test('when the sounds played goes both ways; a document from before '
+        'it was backed up reads as none', () {
+      final night = fullNight(day);
+      final map = CloudNightMap.toMap(LiveNight(night));
+      expect(map['soundsPlayed'], [
+        for (final p in night.soundsPlayed)
+          {'from': Timestamp.fromDate(p.from), 'to': Timestamp.fromDate(p.to)},
+      ]);
+      final back = CloudNightMap.fromMap(day, map)! as LiveNight;
+      expect(back.night.soundsPlayed, night.soundsPlayed);
+      final old = CloudNightMap.fromMap(day, {...map}..remove('soundsPlayed'));
+      expect((old! as LiveNight).night.soundsPlayed, isEmpty);
+    });
+
     test('a manual night leaves out the fields it has no value for', () {
       final night = manualNight(day);
       final map = CloudNightMap.toMap(LiveNight(night));
-      for (final key in ['latency', 'efficiency', 'alarm', 'sounds', 'mood']) {
+      for (final key in [
+        'latency',
+        'efficiency',
+        'alarm',
+        'sounds',
+        'mood',
+        'soundsPlayed',
+      ]) {
         expect(map.containsKey(key), isFalse, reason: key);
       }
       expect((map['score']! as Map).containsKey('efficiency'), isFalse);
@@ -140,6 +161,33 @@ void main() {
     });
   });
 
+  test('FirestoreCloudSettingsRepository keeps the saved mix as fields, '
+      'read back as the device wrote it', () async {
+    final firestore = FakeFirebaseFirestore();
+    final cloud = FirestoreCloudSettingsRepository(firestore);
+    const json =
+        '{"layers":[{"id":"rain","volume":0.5}],"theme":"rainy_cabin",'
+        '"timerMinutes":45}';
+    await cloud.put('u1', 'soundscape', json);
+    expect((await firestore.doc('users/u1/settings/soundscape').get()).data(), {
+      'layers': [
+        {'id': 'rain', 'volume': .5},
+      ],
+      'theme': 'rainy_cabin',
+      'timerMinutes': 45,
+    });
+    expect((await cloud.fetch('u1')).valueOrNull, {'soundscape': json});
+    // Fields in another order read as the same string.
+    await firestore.doc('users/u2/settings/soundscape').set({
+      'timerMinutes': 45,
+      'theme': 'rainy_cabin',
+      'layers': [
+        {'volume': .5, 'id': 'rain'},
+      ],
+    });
+    expect((await cloud.fetch('u2')).valueOrNull, {'soundscape': json});
+  });
+
   group('on the device', () {
     late AppDatabase db;
 
@@ -175,7 +223,9 @@ void main() {
         for (final g in DriftSyncedSettingsRepository.groups) "'$g'",
       ].join(', ');
       expect(
-        File('firestore.rules').readAsStringSync(),
+        File('firestore.rules')
+            .readAsStringSync()
+            .replaceAll(RegExp(r'\s+'), ' '),
         contains('return group in [$groups]'),
       );
     });

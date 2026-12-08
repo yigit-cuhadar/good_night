@@ -151,3 +151,7 @@ class SoundModel extends Equatable {
   @override
   List<Object?> get props => [id, path];
 }
+
+/// The file name of the night log at [path], which stays when the app's
+/// folder moves.
+String logName(String path) => path.split('/').last;

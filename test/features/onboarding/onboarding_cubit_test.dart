@@ -126,7 +126,7 @@ void main() {
       );
 
   group('onboardingSteps', () {
-    test('every built step in order; First mix waits for its feature', () {
+    test('every step in order', () {
       expect(
         onboardingSteps(
           watchFound: false,
@@ -147,6 +147,7 @@ void main() {
           OnboardingStep.listening,
           OnboardingStep.smartWake,
           OnboardingStep.tourMorning,
+          OnboardingStep.firstMix,
           OnboardingStep.bedtimeNudge,
           OnboardingStep.location,
           OnboardingStep.buildingPlan,
@@ -166,7 +167,7 @@ void main() {
       expect(steps, isNot(contains(OnboardingStep.watch)));
       expect(steps, isNot(contains(OnboardingStep.bedtimeNudge)));
       expect(steps, isNot(contains(OnboardingStep.location)));
-      expect(steps, hasLength(15));
+      expect(steps, hasLength(16));
     });
   });
 
@@ -305,6 +306,7 @@ void main() {
         when(() => access(any())).thenAnswer((_) async => const Ok(true));
         await cubit.next();
         await cubit.next();
+        await cubit.next();
       },
       verify: (cubit) => expect(cubit.state.step, OnboardingStep.location),
     );
@@ -338,14 +340,19 @@ void main() {
         await cubit.next();
         await cubit.back();
       },
-      verify: (cubit) => expect(cubit.state.step, OnboardingStep.tourMorning),
+      verify: (cubit) => expect(cubit.state.step, OnboardingStep.firstMix),
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
       'refused at the alarm, the nudge shows (R8 A)',
       setUp: () => saved(OnboardingStep.tourMorning),
       build: build,
-      act: (cubit) => cubit.load().then((_) => cubit.next()),
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.next();
+        expect(cubit.state.step, OnboardingStep.firstMix);
+        await cubit.next();
+      },
       verify: (cubit) => expect(cubit.state.step, OnboardingStep.bedtimeNudge),
     );
 
@@ -389,7 +396,7 @@ void main() {
     test('the bar counts the paywall after the last step', () async {
       final cubit = build();
       await cubit.load();
-      expect(cubit.state.progress, 1 / 19);
+      expect(cubit.state.progress, 1 / 20);
       await cubit.close();
     });
   });

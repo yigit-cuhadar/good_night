@@ -41,6 +41,7 @@ export 'score_ring.dart';
 export 'segmented.dart';
 export 'sound_glyph.dart';
 export 'sound_lane.dart';
+export 'sound_orbs.dart';
 export 'source_note.dart';
 export 'stage_chart.dart';
 export 'stage_shares.dart';

@@ -1,18 +1,25 @@
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_firebase/forge_firebase.dart';
 
+import '../../soundscape/data/drift_saved_sounds_repository.dart';
 import '../domain/backup_repositories.dart';
 
 /// Each synced setting at `users/{uid}/settings/{group}`, its value the
-/// device's JSON in `value`; only their owner may read or write them
-/// (`firestore.rules`).
+/// device's JSON in `value`; the saved mix's JSON is the document itself,
+/// so `firestore.rules` can check it. Only their owner may read or write
+/// them.
 class FirestoreCloudSettingsRepository implements CloudSettingsRepository {
   const FirestoreCloudSettingsRepository(this._firestore);
 
   final FirebaseFirestore _firestore;
 
-  /// A value that is not a string is none.
+  /// The groups whose JSON object is the document.
+  static const _asFields = {DriftSavedSoundsRepository.key};
+
+  /// A value that is not a string, or a mix that is not one, is none.
   FirestoreCollection<({String group, String? value})> _settings(String uid) =>
       FirestoreCollection(
         firestore: _firestore,
@@ -21,11 +28,28 @@ class FirestoreCloudSettingsRepository implements CloudSettingsRepository {
           group: group,
           value: switch (data['value']) {
             final String value => value,
+            _ when _asFields.contains(group) => jsonEncode(_sorted(data)),
             _ => null,
           },
         ),
-        toMap: (setting) => {'value': setting.value},
+        toMap: (setting) => _asFields.contains(setting.group)
+            ? jsonDecode(setting.value!) as Map<String, dynamic>
+            : {'value': setting.value},
       );
+
+  /// [map] with its keys, and its maps' keys, in order: the device writes
+  /// the mix that way, so an unchanged mix reads back as the same string.
+  static Map<String, Object?> _sorted(Map<String, dynamic> map) => {
+    for (final key in map.keys.toList()..sort())
+      key: switch (map[key]) {
+        final List<dynamic> list => [
+          for (final item in list)
+            item is Map<String, dynamic> ? _sorted(item) : item,
+        ],
+        final Map<String, dynamic> inner => _sorted(inner),
+        final value => value,
+      },
+  };
 
   @override
   Future<Result<Map<String, String>>> fetch(String uid) => guard(
