@@ -10,6 +10,8 @@ class _MockRepository extends Mock implements ProfileRepository {}
 
 class _MockSaveAnalyticsConsent extends Mock implements SaveAnalyticsConsent {}
 
+class _MockPending extends Mock implements PendingProfileRepository {}
+
 const _profile = Profile(
   sleepGoalMinutes: 480,
   bedMinute: 23 * 60,
@@ -22,10 +24,14 @@ const _profile = Profile(
 void main() {
   late _MockRepository repository;
   late _MockSaveAnalyticsConsent saveAnalytics;
+  late _MockPending pending;
 
   setUp(() {
     repository = _MockRepository();
     saveAnalytics = _MockSaveAnalyticsConsent();
+    pending = _MockPending();
+    when(() => pending.mark(any())).thenAnswer((_) async => const Ok(null));
+    when(() => pending.clear()).thenAnswer((_) async => const Ok(null));
   });
 
   group('RecordConsent', () {
@@ -68,16 +74,53 @@ void main() {
     });
   });
 
-  test('SaveProfile saves the profile for the user', () async {
-    when(() => repository.saveProfile('u1', _profile))
-        .thenAnswer((_) async => const Ok(null));
+  group('SaveProfile', () {
+    test('marks the write due, saves the profile, then unmarks it', () async {
+      when(() => repository.saveProfile('u1', _profile))
+          .thenAnswer((_) async => const Ok(null));
 
-    final result = await SaveProfile(repository)((
-      uid: 'u1',
-      profile: _profile,
-    ));
+      final result = await SaveProfile(repository, pending)((
+        uid: 'u1',
+        profile: _profile,
+      ));
 
-    expect(result.isOk, isTrue);
-    verify(() => repository.saveProfile('u1', _profile)).called(1);
+      expect(result.isOk, isTrue);
+      verifyInOrder([
+        () => pending.mark('u1'),
+        () => repository.saveProfile('u1', _profile),
+        () => pending.clear(),
+      ]);
+    });
+
+    test('a failed write stays due, marked again, and returns the '
+        'failure', () async {
+      const failure = NetworkFailure('offline');
+      when(() => repository.saveProfile('u1', _profile))
+          .thenAnswer((_) async => const Err(failure));
+
+      final result = await SaveProfile(repository, pending)((
+        uid: 'u1',
+        profile: _profile,
+      ));
+
+      expect(result.failureOrNull, failure);
+      verify(() => pending.mark('u1')).called(2);
+      verifyNever(() => pending.clear());
+    });
+
+    test('a mark not kept still writes the profile', () async {
+      when(() => pending.mark('u1'))
+          .thenAnswer((_) async => const Err(UnknownFailure('disk')));
+      when(() => repository.saveProfile('u1', _profile))
+          .thenAnswer((_) async => const Ok(null));
+
+      final result = await SaveProfile(repository, pending)((
+        uid: 'u1',
+        profile: _profile,
+      ));
+
+      expect(result.isOk, isTrue);
+      verify(() => repository.saveProfile('u1', _profile)).called(1);
+    });
   });
 }

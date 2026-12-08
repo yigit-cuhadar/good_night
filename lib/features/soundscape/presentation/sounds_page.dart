@@ -4,17 +4,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
 import '../../../core/mascot/puff.dart';
+import '../../../core/scene/theme_scene.dart';
+import '../../../core/scene/top_bar_fade.dart';
 import '../../../core/widgets/widgets.dart';
 import 'sound_mix_cubit.dart';
 import 'sound_mix_widgets.dart';
 
-/// The Sounds tab (GoodNight Studio › Sounds): the theme chips, the mix
-/// as orbs, and the timer, play or stop, and Save mix under them.
+/// The Sounds tab (GoodNight Studio › Sounds): the theme's scene, the
+/// theme chips, the mix as orbs, and the timer, play or stop, and Save mix
+/// under them.
 class SoundsPage extends StatelessWidget {
   const SoundsPage({super.key});
-
-  /// The page's glow behind the ring, as the studio draws it.
-  static const _glow = Color(0xFF2A2060);
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -40,69 +40,66 @@ class SoundsPage extends StatelessWidget {
       builder: (context, state) {
         final c = context.gn;
         final top = MediaQuery.paddingOf(context).top;
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: const Alignment(0, -.2),
-              radius: 1.2,
-              colors: [_glow, c.groundDeep],
-              stops: const [0, .7],
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            ThemeScene(
+              theme: themeScene(state.mix?.theme),
+              thunder: state.thundering,
             ),
-          ),
-          child: state.failed
-              ? const Center(
-                  child: GnStatusView.empty(
-                    art: Puff(state: PuffState.idle, size: 120),
-                    title: 'Sounds could not open',
-                    message: 'Close the app and open it again.',
-                  ),
-                )
-              : Stack(
-                  fit: StackFit.expand,
+            const Positioned(left: 0, right: 0, top: 0, child: TopBarFade()),
+            if (state.failed)
+              const Center(
+                child: GnStatusView.empty(
+                  art: Puff(state: PuffState.idle, size: 120),
+                  title: 'Sounds could not open',
+                  message: 'Close the app and open it again.',
+                ),
+              )
+            else ...[
+              Positioned(
+                left: 0,
+                right: 0,
+                top: top + 34,
+                bottom: 0,
+                child: const MixOrbs(),
+              ),
+              Positioned(
+                left: 22,
+                right: 18,
+                top: top + 6,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: top + 34,
-                      bottom: 0,
-                      child: const MixOrbs(),
-                    ),
-                    Positioned(
-                      left: 22,
-                      right: 18,
-                      top: top + 6,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'SOUNDS',
-                            style: GnType.label.copyWith(
-                              color: c.inkMuted,
-                              letterSpacing: 1,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            state.theme?.name ?? '',
-                            style: GnType.hero.copyWith(color: c.ink),
-                          ),
-                        ],
+                    Text(
+                      'SOUNDS',
+                      style: GnType.label.copyWith(
+                        color: c.inkMuted,
+                        letterSpacing: 1,
                       ),
                     ),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: top + 76,
-                      child: const ThemeChips(),
-                    ),
-                    const Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: MixControls(),
+                    const SizedBox(height: 2),
+                    Text(
+                      state.theme?.name ?? '',
+                      style: GnType.hero.copyWith(color: c.ink),
                     ),
                   ],
                 ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: top + 76,
+                child: const ThemeChips(onScene: true),
+              ),
+              const Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: MixControls(onScene: true),
+              ),
+            ],
+          ],
         );
       },
     ),

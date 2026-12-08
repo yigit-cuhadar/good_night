@@ -141,4 +141,12 @@ void main() {
       );
     });
   });
+
+  test('a night of the past week is titled by its weekday, an older one '
+      'by its date', () {
+    // Began on Saturday 5 December, 23:00.
+    expect(manual.titleOn(DateTime(2026, 12, 6, 8)), 'Saturday night');
+    expect(manual.titleOn(DateTime(2026, 12, 11, 23, 59)), 'Saturday night');
+    expect(manual.titleOn(DateTime(2026, 12, 12)), 'Saturday 5 Dec');
+  });
 }

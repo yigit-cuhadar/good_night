@@ -313,7 +313,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   /// Saves the profile once the questions have made it, without holding
   /// the flow: offline, the write waits for the network. Not saved, the
-  /// answers stay on the device.
+  /// answers stay on the device and the write is retried
+  /// (`ProfileRetryTrigger`).
   void _keepProfile(OnboardingAnswers answers) {
     final profile = answers.profile;
     final uid = _currentUser()?.id;

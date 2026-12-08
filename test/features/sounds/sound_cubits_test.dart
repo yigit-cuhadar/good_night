@@ -171,6 +171,43 @@ void main() {
       await cubit.close();
     });
 
+    blocTest<NightSoundsCubit, NightSoundsState>(
+      'a kind chip with no row is empty, the kind heard or not',
+      build: build,
+      act: (cubit) async {
+        await cubit.start();
+        events.add([snore, cough.copyWith(clipDeleted: true)]);
+        await pumpEventQueue();
+        cubit
+          ..filter(SoundKind.speech)
+          ..filter(SoundKind.cough)
+          ..filter(SoundKind.snoring);
+      },
+      skip: 2,
+      expect: () => [
+        isA<NightSoundsState>()
+            .having((s) => s.emptyFilter, 'emptyFilter', SoundKind.speech)
+            .having((s) => s.filterHeard, 'filterHeard', isFalse),
+        // Its only row lost its clip.
+        isA<NightSoundsState>()
+            .having((s) => s.emptyFilter, 'emptyFilter', SoundKind.cough)
+            .having((s) => s.filterHeard, 'filterHeard', isTrue),
+        isA<NightSoundsState>()
+            .having((s) => s.listed, 'listed', [row(snore)])
+            .having((s) => s.emptyFilter, 'emptyFilter', isNull),
+      ],
+    );
+
+    test('All is never an empty kind', () async {
+      final cubit = build();
+      await cubit.start();
+      events.add([]);
+      await pumpEventQueue();
+      expect(cubit.state.listed, isEmpty);
+      expect(cubit.state.emptyFilter, isNull);
+      await cubit.close();
+    });
+
     test('close sounds of a kind are one row, playing its best clip', () async {
       final first = sound('e000', minute: 30, confidence: .7);
       final best = sound('e001', minute: 31, confidence: .9);
@@ -613,6 +650,25 @@ void main() {
       verify(() => play('/clips/e000.m4a')).called(2);
       await cubit.close();
     });
+
+    blocTest<ClipSheetCubit, ClipSheetState>(
+      'a clip that cannot play says why, and the next one plays',
+      build: () => build(0),
+      setUp: () =>
+          when(() => play('/clips/e000.m4a'))
+              .thenAnswer((_) async => const Err(failure)),
+      act: (cubit) async {
+        await cubit.start();
+        await cubit.next();
+      },
+      expect: () => [
+        const ClipSheetState(index: 0),
+        const ClipSheetState(index: 0, file: '/clips/e000.m4a', waveform: [.5]),
+        const ClipSheetState(index: 0, failure: failure),
+        const ClipSheetState(index: 1),
+        const ClipSheetState(index: 1, file: '/clips/e001.m4a', waveform: [.5]),
+      ],
+    );
 
     test('a clip that cannot load says why and does not play', () async {
       when(() => load(any()))

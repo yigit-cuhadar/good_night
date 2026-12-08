@@ -234,4 +234,26 @@ void main() {
       await cubit.close();
     });
   });
+
+  group('thundering', () {
+    test('only while thunder is in the mix and playing', () {
+      const stopped = SoundMixState(mix: stormMix);
+      expect(stopped.thundering, isFalse);
+      expect(
+        stopped.copyWith(status: SoundPlaybackStatus.playing).thundering,
+        isTrue,
+      );
+      expect(
+        stopped.copyWith(status: SoundPlaybackStatus.fadingOut).thundering,
+        isTrue,
+      );
+      expect(
+        SoundMixState(
+          mix: stormMix.removing('thunder'),
+          status: SoundPlaybackStatus.playing,
+        ).thundering,
+        isFalse,
+      );
+    });
+  });
 }

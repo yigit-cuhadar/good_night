@@ -99,6 +99,8 @@ class _List extends StatelessWidget {
     final rows = state.listed;
     final clips = state.playableClips;
     final more = state.moreSounds;
+    final title = night.titleOn(DateTime.now());
+    final empty = state.emptyFilter;
     return ListView(
       padding: EdgeInsets.fromLTRB(
         GnSpace.gutter,
@@ -111,8 +113,8 @@ class _List extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
             state.clipDeleted
-                ? '${night.title} · $clips ${clips == 1 ? 'clip' : 'clips'}'
-                : '${night.title} · ${state.groups.length} sounds',
+                ? '$title · $clips ${clips == 1 ? 'clip' : 'clips'}'
+                : '$title · ${state.groups.length} sounds',
             style: muted,
           ),
         ),
@@ -148,6 +150,15 @@ class _List extends StatelessWidget {
         if (rows.isNotEmpty)
           GnListCard(
             children: [for (final group in rows) _row(context, group)],
+          ),
+        if (empty != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
+            child: Text(
+              noRowsOf(empty, heard: state.filterHeard),
+              style: muted,
+              textAlign: TextAlign.center,
+            ),
           ),
         if (more > 0)
           Padding(
@@ -259,6 +270,7 @@ Future<SoundGroup?> showClipSheet(
               ? clip.length
               : state.playback.length,
           playing: state.playback.playing,
+          error: state.failure == null ? null : 'Could not play this clip.',
           onPlayPause: cubit.playPause,
           onPrevious: cubit.hasPrevious ? cubit.previous : null,
           onNext: cubit.hasNext ? cubit.next : null,

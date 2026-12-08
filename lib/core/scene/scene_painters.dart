@@ -50,6 +50,12 @@ const _skies = {
   ]),
 };
 
+/// The night sky's colours, top to bottom at [nightSkyStops], and its
+/// hills, back to front.
+List<Color> get nightSkyColors => _skies[ScenePhase.night]!.colors;
+List<double> get nightSkyStops => _skies[ScenePhase.night]!.stops;
+List<Color> get nightHills => _skies[ScenePhase.night]!.hills;
+
 /// Where the moon stands at [arc] (0 to 1) on a path from [left] to
 /// [right] across, rising from [base] to [top] at the middle.
 Offset _onArc(
@@ -113,9 +119,9 @@ class SceneBackdropPainter extends CustomPainter {
         _cloud(canvas, 260, 86, .8);
     }
     final hills = sky.hills;
-    _hill(canvas, w, h, h * .70, 22, .4, 2.2, hills[0]);
-    _hill(canvas, w, h, h * .80, 16, 2.1, 1.6, hills[1]);
-    _hill(canvas, w, h, h * .90, 10, 4.0, 2.8, hills[2]);
+    paintHill(canvas, w, h, h * .70, 22, .4, 2.2, hills[0]);
+    paintHill(canvas, w, h, h * .80, 16, 2.1, 1.6, hills[1]);
+    paintHill(canvas, w, h, h * .90, 10, 4.0, 2.8, hills[2]);
   }
 
   @override
@@ -175,7 +181,9 @@ void _cloud(Canvas canvas, double x, double y, double scale) {
     ..restore();
 }
 
-void _hill(
+/// A hill of [color] across [w], its crest waving [amp] about [base],
+/// filled down to [h].
+void paintHill(
   Canvas canvas,
   double w,
   double h,
@@ -273,9 +281,9 @@ class SceneRisePainter extends CustomPainter {
     final hills = [
       for (var i = 0; i < 3; i++) Color.lerp(start.hills[i], dawn.hills[i], t)!,
     ];
-    _hill(canvas, w, h, h * .70, 22, .4, 2.2, hills[0]);
-    _hill(canvas, w, h, h * .80, 16, 2.1, 1.6, hills[1]);
-    _hill(canvas, w, h, h * .90, 10, 4.0, 2.8, hills[2]);
+    paintHill(canvas, w, h, h * .70, 22, .4, 2.2, hills[0]);
+    paintHill(canvas, w, h, h * .80, 16, 2.1, 1.6, hills[1]);
+    paintHill(canvas, w, h, h * .90, 10, 4.0, 2.8, hills[2]);
   }
 
   @override
@@ -354,6 +362,55 @@ double _starWeight(ScenePhase phase, int i) => switch (phase) {
   ScenePhase.firstLight => i < _firstLightStars ? .8 : 0,
   _ => 0,
 };
+
+/// The night's stars over [area], twinkling [seconds] into [sceneLoop],
+/// drawn with [paint], which they recolour.
+void paintSceneStars(Canvas canvas, Rect area, double seconds, Paint paint) {
+  for (final s in _stars) {
+    final twinkle = .6 + .4 * _wave(seconds, s.period, s.offset);
+    canvas.drawCircle(
+      Offset(area.left + s.u * area.width, area.top + s.v * area.height),
+      s.r,
+      paint..color = _starlight.withValues(alpha: (s.o * twinkle).clamp(0, 1)),
+    );
+  }
+}
+
+/// The night's fireflies drifting over [area], [seconds] into
+/// [sceneLoop], drawn with [glow] and [core], which they recolour.
+void paintSceneFireflies(
+  Canvas canvas,
+  Rect area,
+  double seconds,
+  Paint glow,
+  Paint core,
+) {
+  for (final f in _fireflies) {
+    final pulse = .5 + .5 * _wave(seconds, f.pulse, f.o);
+    final c = Offset(
+      area.left + f.u * area.width + 7 * _wave(seconds, f.driftX, f.o),
+      area.top + f.v * area.height + 5 * _wave(seconds, f.driftY, f.u),
+    );
+    canvas
+      ..drawCircle(
+        c,
+        6,
+        glow..color = _fireflyGlow.withValues(alpha: .18 * (.4 + .6 * pulse)),
+      )
+      ..drawCircle(
+        c,
+        1.8,
+        core..color = _fireflyCore.withValues(alpha: .45 + .55 * pulse),
+      );
+  }
+}
+
+const _starlight = Color(0xFFFFF4D8);
+const _fireflyGlow = Color(0xFFF4B56A);
+const _fireflyCore = Color(0xFFFFD48A);
+
+double _wave(double seconds, double period, double offset) =>
+    math.sin(2 * math.pi * (seconds / period + offset));
 
 double _fireflyWeight(ScenePhase phase) => phase == ScenePhase.night ? 1 : 0;
 

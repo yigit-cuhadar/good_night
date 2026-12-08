@@ -69,6 +69,8 @@ import json, os, re, sys
 
 report_path, live_path, env, builtin = sys.argv[1:]
 report = json.load(open(report_path))
+if report.get("candidate") is None:
+    sys.exit(f"The run made no model: {report.get('reason')}.")
 candidate, compared = report["candidate"], report["live"]["id"]
 model_id, file, sha = candidate["id"], candidate["file"], candidate["sha256"]
 plain = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")

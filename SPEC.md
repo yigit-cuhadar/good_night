@@ -107,8 +107,10 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      Sleep mode's sound control and the report's soundscape states (NS A,
      SM A, TP A), with drift v14, the sounds played backed up with the
      night (SB B) and shown on a restored night (RS A), and the saved mix
-     backed up (MX B). Left: its device check and the generated library
-     (Open › An agent can do now, › Waits on the owner).
+     backed up (MX B), and each theme's scene behind the ring (TS A).
+     Left: the scenes' simulator check, its device check and the
+     generated library (Open › An agent can do now, › Waits on the
+     owner).
   13. Feature 21: the upload half is merged (PR #70) and checked on the
      simulator. The training half (TR1-TR4) is built: the forge's
      `forge_sound_training`, the Training workflow, the gold-set page
@@ -116,11 +118,11 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      Left: the keyless access the owner approved
      (`tools/training_access.sh dev`), the gold set from the owner's
      nights, the first run and shipping (Open › An agent can do now).
-- **Branches**: no feature PR is open. main is pinned at forge v0.101.0
-  (`b38fe5d`, with `forge_soundscape`'s Android playback service);
+- **Branches**: no feature PR is open. main is pinned at forge v0.102.2
+  (`b3510f5`, failed sound classifications marked `unclassified`);
   `functions/` uses `forge_functions` v0.101.0 (`otherFiles`); the
-  Training workflow installs `forge_sound_training` at forge v0.102.1
-  (`f41b453`, its `FORGE_REF`).
+  Training workflow installs `forge_sound_training` at the same commit
+  (its `FORGE_REF`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
@@ -401,9 +403,12 @@ writing to the health store, older OS versions.
   (2026-12-07, a clean install against `goodnight-dev`). Left: the Watch
   step's Android wording ("A watch or band", Health Connect) on the
   emulator, and the profile written after Watch seen in the dev
-  project's `users/{uid}`. Not built: a retry of a profile write
-  that failed (logged; the answers stay on the device), and the privacy
-  policy link (inert until its address, Waits on the owner).
+  project's `users/{uid}`. Not built: the privacy policy link (inert
+  until its address, Waits on the owner). The profile write's retry
+  (Feature notes › Onboarding) is unit-tested; left on the simulator:
+  after Watch, the profile in dev's `users/{uid}` and no
+  `profilePending` row left in the app's database (a failed write
+  cannot be forced there, so the retry itself stays unit-tested).
 - Feature 14's slice 6, the Health step and Your sleep so far from
   Health (the averages card, its wheel sheets, the last 14 nights, the
   no-history banner over the wheels), is checked on the simulator
@@ -520,7 +525,6 @@ writing to the health store, older OS versions.
   with `flutter_local_notifications` is untried. Onboarding's
   refused-at-the-alarm case (R8 A) is built in feature 14's slice 10
   (above).
-- Verify what is marked research before relying on it (Feature notes).
 - Feature 21's upload half (Feature notes › Training store) is merged
   (PR #70, drift v13), with `forge_functions` v0.101.0
   for `otherFiles`. Rules and functions are deployed to `goodnight-dev`.
@@ -562,9 +566,12 @@ writing to the health store, older OS versions.
   after a night (playback, not measurement mode), and that a clip played
   during a night is not cut into it (`flutter_soloud` and
   `audio_session` are new; the Android build with `flutter_soloud` is
-  untried). Not built: the list's date subtitle, a clip sheet
-  load error and an empty state per kind chip. A night's sounds are
-  deleted with the night.
+  untried). Built since, unit-tested only: the list's dated subtitle
+  for an older night, the clip sheet's error line and the empty kind
+  chip's line (Feature notes › Sound events); left for the simulator:
+  open an older night's list (more than six days back) for its date, a
+  kind chip with no row for its line, and a clip whose file is gone
+  for the sheet's error. A night's sounds are deleted with the night.
 - Feature 11's Insights tab is merged and checked on the simulator
   (2026-12-07): the fewer than three nights state, Week with its
   comparison, every card, Month, and stepping back to the first period.
@@ -683,8 +690,14 @@ writing to the health store, older OS versions.
 - Feature 13's stand-in layers: every layer but white, pink and brown
   noise is synthesized by `tools/synth_sounds.py` (two 10 s takes, 16
   kHz) until the library is generated (`workflow/sounds.md`; the
-  ElevenLabs plan under Waits on the owner). Each theme's scene (TS A,
-  without Puff) is drawn in the studio and built next.
+  ElevenLabs plan under Waits on the owner).
+- Each theme's scene behind the Sounds tab's ring (TS A, without Puff)
+  is built: check on the simulator all seven scenes behind the ring and
+  orbs, the 600 ms crossfade on a theme change, Storm's soft flash only
+  while Thunder is in the mix and playing (the first 3 to 20 s after
+  play), the ground on a small phone (iPhone SE) and the tab's frame
+  rate. The studio's claude.ai copy is behind the file until a Claude
+  session republishes it.
 - Feature 13's `firestore.rules` with the night's `soundsPlayed` (SB
   B) and the `soundscape` setting (MX B) is deployed to dev
   (2026-12-08); it goes to prod with the release; `rules_test/` runs in
@@ -1368,6 +1381,15 @@ become test fixtures.
   the analysis (owner's call). The kind filter picks among the rows; the
   list's and the card's counts are rows. Each event keeps the
   classifier's confidence for this (device only, not in the backup).
+- The list's subtitle names a night begun in the six days before today,
+  or today, by its weekday ("Tuesday night · 20 sounds"), as S5x drew;
+  an older one by its date ("Tuesday 24 Nov · 1 clip"). A kind chip
+  with no row says so under the chips in the quiet card's words ("No
+  coughing heard."), or "No cough clips left." when its rows lost
+  their clips. A clip that cannot load or play shows "Could not play
+  this clip." in place of its times, a field's error line; previous
+  and next still move on. The studio draws neither state, so both are
+  built from the app's existing ones.
 - Clips play at one loudness, raised by at most +36 dB and never past a
   -1 dBFS peak; the files stay raw for training (owner's call). The
   loudness is the mean power of the waveform's 10 ms peaks, read from
@@ -1448,6 +1470,9 @@ become test fixtures.
   (Remote Config's platform condition) until Android classifies
   (feature 18). Uploading a release is feature 21's
   (`tools/ship_sound_model.sh`).
+- A sound whose file failed to classify is noise whose log event line
+  carries `"unclassified":true` (forge v0.102.2); the app reads it as
+  noise and keeps no such field on its events.
 - Each project's default Storage bucket is in `europe-west1`
   (`<project>.firebasestorage.app`, created 2026-12-06); `storage.rules`
   is deployed to dev, to prod with the release. `rules_test/` checks
@@ -1501,6 +1526,9 @@ Feature 21. Picks TS1-TS5 and TR1-TR4 are in `design/decisions.md`
   what waits still goes (TS3 A).
 - Each sound's model and the user's label come from feature 20, which
   keeps them on the events (`EventTrainingSoundsReader`).
+- A failed classification reaches training only through the log's event
+  line (`unclassified`), which training reads; the manifest's `sounds`
+  have no such field.
 
 Training runs (the forge's `forge_sound_training`; the app holds
 `training/config.json`, the Training workflow and two `tools/` scripts):
@@ -1517,6 +1545,9 @@ Training runs (the forge's `forge_sound_training`; the app holds
   phone's own labels at a quarter weight, noise and kinds at 0.9 or
   more, so the many unasked clips count without outvoting the answers.
   The gold set is never trained on.
+- A clip the phone failed to classify gives no example of the model's (a
+  user's label still counts); the report counts it in
+  `skipped.unclassified`.
 - The gold set is `gold/labels.json` in the training bucket: the nights
   chosen for it (`training/<uid>/<day>`) and a label per clip, kept out
   of the public repo since it names a uid. It only grows. Nights are
@@ -1534,7 +1565,10 @@ Training runs (the forge's `forge_sound_training`; the app holds
   SoundAnalysis as the phone does (Apple's built-in one, or the live
   release), on the same clips: those both classified (the report counts
   the dropped). A night, label or clip that cannot be read is left out
-  and counted, never stopping the run. Nothing it runs is fetched
+  and counted, never stopping the run. Without a gold set or anything to
+  train on it makes no model and succeeds, its summary saying why with
+  the nights read and the examples they hold; no artifact is uploaded.
+  Nothing it runs is fetched
   unpinned (actions by commit, the forge by commit, Python packages by
   the forge's hashed `requirements.lock`), and all of it is installed
   before it signs in. It signs in keyless (Workload Identity Federation,
@@ -1922,6 +1956,13 @@ manifest.
   night takes the cloud's. A night keeps at most 8 spans
   (`Night.maxSoundsPlayed`, the most `firestore.rules` allows); past
   that the two closest join.
+- The Sounds tab draws the mix's theme's own scene behind the ring
+  (`ThemeScene`, TS A, without Puff); a theme the app has no scene for
+  gets Night garden's. Night setup's mixer sheet and First mix keep their
+  own backdrops. Storm flashes softly only while thunder is in the mix
+  and playing. `forge_soundscape` does not tell when a rumble plays, so
+  the flashes keep the thunder layer's pace instead (`StormFlashes`: the
+  first 3 to 20 s in, then 20 to 60 s apart, as the manifest's gaps).
 - First mix (onboarding): the same mixer, opened on the saved mix;
   every change is heard at once and saved, a volume after 0.4 s at rest,
   so the bed and the Sounds tab follow it.
@@ -2046,6 +2087,14 @@ manifest.
   once the watch is known (the Watch step, or Your sleep so far when
   Health found a watch), without holding the flow, as offline the write
   waits for the network; the consent write does hold it.
+- A profile write is marked due on the device (`settings`, key
+  `profilePending`, the uid) before it starts and unmarked once it
+  succeeds, so one that fails or never ends (the app killed offline) is
+  retried at launch once someone is signed in and at every return to the
+  foreground, from the answers on the device, until it succeeds. A mark
+  for another uid (a sign-in to another account) or answers that make no
+  profile drop it. The mark is the device's: not backed up, cleared with
+  the phone when the account is deleted.
 - Chips tick through `OnboardingMoments` (First mix's theme chips when
   the picked theme changes); the wheels tick through `GnWheelColumn`'s
   own `SelectionTick` on the app's haptics, so the Haptics switch covers

@@ -8,7 +8,8 @@ import 'gn_tappable.dart';
 /// [GnChip.tag] is outlined while off and amber while on, outlined in
 /// white [onScene]; [GnChip.picked] is a tag shown on and not tappable;
 /// [GnChip.add] is the outlined one with a plus, [GnChip.action] with
-/// another icon (the Sounds page's timer and Save mix). A [wide] tag
+/// another icon (the Sounds page's timer and Save mix), outlined in white
+/// [onScene] too. A [wide] tag
 /// fills its width with the label centred, as the alarm's window chips do
 /// in a row of equal chips.
 class GnChip extends StatelessWidget {
@@ -49,9 +50,9 @@ class GnChip extends StatelessWidget {
     super.key,
     required GnIconData this.icon,
     required this.onTap,
+    this.onScene = false,
   }) : selected = false,
        wide = false,
-       onScene = false,
        _kind = _Kind.add;
 
   final String label;
