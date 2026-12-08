@@ -305,6 +305,22 @@ class Nights extends Table with TableInfo<Nights, NightsData> {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<String> civilDawnAt = GeneratedColumn<String>(
+    'civil_dawn_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
+  late final GeneratedColumn<String> civilDuskAt = GeneratedColumn<String>(
+    'civil_dusk_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
   late final GeneratedColumn<String> tags = GeneratedColumn<String>(
     'tags',
     aliasedName,
@@ -379,6 +395,8 @@ class Nights extends Table with TableInfo<Nights, NightsData> {
     phoneStart,
     sunriseAt,
     sunsetAt,
+    civilDawnAt,
+    civilDuskAt,
     tags,
     reportSeen,
     updatedAt,
@@ -543,6 +561,14 @@ class Nights extends Table with TableInfo<Nights, NightsData> {
         DriftSqlType.string,
         data['${effectivePrefix}sunset_at'],
       ),
+      civilDawnAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}civil_dawn_at'],
+      ),
+      civilDuskAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}civil_dusk_at'],
+      ),
       tags: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}tags'],
@@ -611,6 +637,8 @@ class NightsData extends DataClass implements Insertable<NightsData> {
   final String? phoneStart;
   final String? sunriseAt;
   final String? sunsetAt;
+  final String? civilDawnAt;
+  final String? civilDuskAt;
   final String tags;
   final int reportSeen;
   final String updatedAt;
@@ -653,6 +681,8 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     this.phoneStart,
     this.sunriseAt,
     this.sunsetAt,
+    this.civilDawnAt,
+    this.civilDuskAt,
     required this.tags,
     required this.reportSeen,
     required this.updatedAt,
@@ -742,6 +772,12 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     if (!nullToAbsent || sunsetAt != null) {
       map['sunset_at'] = Variable<String>(sunsetAt);
     }
+    if (!nullToAbsent || civilDawnAt != null) {
+      map['civil_dawn_at'] = Variable<String>(civilDawnAt);
+    }
+    if (!nullToAbsent || civilDuskAt != null) {
+      map['civil_dusk_at'] = Variable<String>(civilDuskAt);
+    }
     map['tags'] = Variable<String>(tags);
     map['report_seen'] = Variable<int>(reportSeen);
     map['updated_at'] = Variable<String>(updatedAt);
@@ -828,6 +864,12 @@ class NightsData extends DataClass implements Insertable<NightsData> {
       sunsetAt: sunsetAt == null && nullToAbsent
           ? const Value.absent()
           : Value(sunsetAt),
+      civilDawnAt: civilDawnAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(civilDawnAt),
+      civilDuskAt: civilDuskAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(civilDuskAt),
       tags: Value(tags),
       reportSeen: Value(reportSeen),
       updatedAt: Value(updatedAt),
@@ -880,6 +922,8 @@ class NightsData extends DataClass implements Insertable<NightsData> {
       phoneStart: serializer.fromJson<String?>(json['phoneStart']),
       sunriseAt: serializer.fromJson<String?>(json['sunriseAt']),
       sunsetAt: serializer.fromJson<String?>(json['sunsetAt']),
+      civilDawnAt: serializer.fromJson<String?>(json['civilDawnAt']),
+      civilDuskAt: serializer.fromJson<String?>(json['civilDuskAt']),
       tags: serializer.fromJson<String>(json['tags']),
       reportSeen: serializer.fromJson<int>(json['reportSeen']),
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
@@ -927,6 +971,8 @@ class NightsData extends DataClass implements Insertable<NightsData> {
       'phoneStart': serializer.toJson<String?>(phoneStart),
       'sunriseAt': serializer.toJson<String?>(sunriseAt),
       'sunsetAt': serializer.toJson<String?>(sunsetAt),
+      'civilDawnAt': serializer.toJson<String?>(civilDawnAt),
+      'civilDuskAt': serializer.toJson<String?>(civilDuskAt),
       'tags': serializer.toJson<String>(tags),
       'reportSeen': serializer.toJson<int>(reportSeen),
       'updatedAt': serializer.toJson<String>(updatedAt),
@@ -972,6 +1018,8 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     Value<String?> phoneStart = const Value.absent(),
     Value<String?> sunriseAt = const Value.absent(),
     Value<String?> sunsetAt = const Value.absent(),
+    Value<String?> civilDawnAt = const Value.absent(),
+    Value<String?> civilDuskAt = const Value.absent(),
     String? tags,
     int? reportSeen,
     String? updatedAt,
@@ -1018,6 +1066,8 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     phoneStart: phoneStart.present ? phoneStart.value : this.phoneStart,
     sunriseAt: sunriseAt.present ? sunriseAt.value : this.sunriseAt,
     sunsetAt: sunsetAt.present ? sunsetAt.value : this.sunsetAt,
+    civilDawnAt: civilDawnAt.present ? civilDawnAt.value : this.civilDawnAt,
+    civilDuskAt: civilDuskAt.present ? civilDuskAt.value : this.civilDuskAt,
     tags: tags ?? this.tags,
     reportSeen: reportSeen ?? this.reportSeen,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -1100,6 +1150,12 @@ class NightsData extends DataClass implements Insertable<NightsData> {
           : this.phoneStart,
       sunriseAt: data.sunriseAt.present ? data.sunriseAt.value : this.sunriseAt,
       sunsetAt: data.sunsetAt.present ? data.sunsetAt.value : this.sunsetAt,
+      civilDawnAt: data.civilDawnAt.present
+          ? data.civilDawnAt.value
+          : this.civilDawnAt,
+      civilDuskAt: data.civilDuskAt.present
+          ? data.civilDuskAt.value
+          : this.civilDuskAt,
       tags: data.tags.present ? data.tags.value : this.tags,
       reportSeen: data.reportSeen.present
           ? data.reportSeen.value
@@ -1149,6 +1205,8 @@ class NightsData extends DataClass implements Insertable<NightsData> {
           ..write('phoneStart: $phoneStart, ')
           ..write('sunriseAt: $sunriseAt, ')
           ..write('sunsetAt: $sunsetAt, ')
+          ..write('civilDawnAt: $civilDawnAt, ')
+          ..write('civilDuskAt: $civilDuskAt, ')
           ..write('tags: $tags, ')
           ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')
@@ -1196,6 +1254,8 @@ class NightsData extends DataClass implements Insertable<NightsData> {
     phoneStart,
     sunriseAt,
     sunsetAt,
+    civilDawnAt,
+    civilDuskAt,
     tags,
     reportSeen,
     updatedAt,
@@ -1242,6 +1302,8 @@ class NightsData extends DataClass implements Insertable<NightsData> {
           other.phoneStart == this.phoneStart &&
           other.sunriseAt == this.sunriseAt &&
           other.sunsetAt == this.sunsetAt &&
+          other.civilDawnAt == this.civilDawnAt &&
+          other.civilDuskAt == this.civilDuskAt &&
           other.tags == this.tags &&
           other.reportSeen == this.reportSeen &&
           other.updatedAt == this.updatedAt &&
@@ -1286,6 +1348,8 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
   final Value<String?> phoneStart;
   final Value<String?> sunriseAt;
   final Value<String?> sunsetAt;
+  final Value<String?> civilDawnAt;
+  final Value<String?> civilDuskAt;
   final Value<String> tags;
   final Value<int> reportSeen;
   final Value<String> updatedAt;
@@ -1329,6 +1393,8 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     this.phoneStart = const Value.absent(),
     this.sunriseAt = const Value.absent(),
     this.sunsetAt = const Value.absent(),
+    this.civilDawnAt = const Value.absent(),
+    this.civilDuskAt = const Value.absent(),
     this.tags = const Value.absent(),
     this.reportSeen = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -1373,6 +1439,8 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     this.phoneStart = const Value.absent(),
     this.sunriseAt = const Value.absent(),
     this.sunsetAt = const Value.absent(),
+    this.civilDawnAt = const Value.absent(),
+    this.civilDuskAt = const Value.absent(),
     this.tags = const Value.absent(),
     this.reportSeen = const Value.absent(),
     required String updatedAt,
@@ -1432,6 +1500,8 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     Expression<String>? phoneStart,
     Expression<String>? sunriseAt,
     Expression<String>? sunsetAt,
+    Expression<String>? civilDawnAt,
+    Expression<String>? civilDuskAt,
     Expression<String>? tags,
     Expression<int>? reportSeen,
     Expression<String>? updatedAt,
@@ -1477,6 +1547,8 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
       if (phoneStart != null) 'phone_start': phoneStart,
       if (sunriseAt != null) 'sunrise_at': sunriseAt,
       if (sunsetAt != null) 'sunset_at': sunsetAt,
+      if (civilDawnAt != null) 'civil_dawn_at': civilDawnAt,
+      if (civilDuskAt != null) 'civil_dusk_at': civilDuskAt,
       if (tags != null) 'tags': tags,
       if (reportSeen != null) 'report_seen': reportSeen,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -1523,6 +1595,8 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     Value<String?>? phoneStart,
     Value<String?>? sunriseAt,
     Value<String?>? sunsetAt,
+    Value<String?>? civilDawnAt,
+    Value<String?>? civilDuskAt,
     Value<String>? tags,
     Value<int>? reportSeen,
     Value<String>? updatedAt,
@@ -1568,6 +1642,8 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
       phoneStart: phoneStart ?? this.phoneStart,
       sunriseAt: sunriseAt ?? this.sunriseAt,
       sunsetAt: sunsetAt ?? this.sunsetAt,
+      civilDawnAt: civilDawnAt ?? this.civilDawnAt,
+      civilDuskAt: civilDuskAt ?? this.civilDuskAt,
       tags: tags ?? this.tags,
       reportSeen: reportSeen ?? this.reportSeen,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -1692,6 +1768,12 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
     if (sunsetAt.present) {
       map['sunset_at'] = Variable<String>(sunsetAt.value);
     }
+    if (civilDawnAt.present) {
+      map['civil_dawn_at'] = Variable<String>(civilDawnAt.value);
+    }
+    if (civilDuskAt.present) {
+      map['civil_dusk_at'] = Variable<String>(civilDuskAt.value);
+    }
     if (tags.present) {
       map['tags'] = Variable<String>(tags.value);
     }
@@ -1750,6 +1832,8 @@ class NightsCompanion extends UpdateCompanion<NightsData> {
           ..write('phoneStart: $phoneStart, ')
           ..write('sunriseAt: $sunriseAt, ')
           ..write('sunsetAt: $sunsetAt, ')
+          ..write('civilDawnAt: $civilDawnAt, ')
+          ..write('civilDuskAt: $civilDuskAt, ')
           ..write('tags: $tags, ')
           ..write('reportSeen: $reportSeen, ')
           ..write('updatedAt: $updatedAt, ')

@@ -125,3 +125,26 @@ String? gatheringLine(List<NightTag> tags) {
   };
   return '$subject ${tags.length == 1 ? 'is' : 'are'} still gathering nights.';
 }
+
+/// Where waking fell against sunrise, to the nearest 5 minutes: "You wake
+/// about 45 min before sunrise.", "You wake around sunrise."
+String wakeAgainstSunrise(double minutesAfter) {
+  final rounded = (minutesAfter / 5).round() * 5;
+  if (rounded == 0) return 'You wake around sunrise.';
+  final by = gnFormatDuration(Duration(minutes: rounded.abs()));
+  return 'You wake about $by ${rounded < 0 ? 'before' : 'after'} sunrise.';
+}
+
+/// How the newest day's length compares with the oldest's: "Days are 47
+/// min shorter than on 6 November."; null when they are the same day.
+String? dayLengthChange(DaylightSummary daylight) {
+  final DaylightSummary(:firstDay, :lastDay) = daylight;
+  if (firstDay == lastDay) return null;
+  final on = firstDay.year == lastDay.year
+      ? gnFormatDate(firstDay)
+      : '${gnFormatDate(firstDay)} ${firstDay.year}';
+  final change = daylight.lastMinutes - daylight.firstMinutes;
+  if (change == 0) return 'Days are as long as on $on.';
+  final by = gnFormatDuration(Duration(minutes: change.abs()));
+  return 'Days are $by ${change < 0 ? 'shorter' : 'longer'} than on $on.';
+}

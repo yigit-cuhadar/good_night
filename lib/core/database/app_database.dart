@@ -103,7 +103,12 @@ class AppDatabase extends _$AppDatabase {
         // The night's tags (feature 12).
         await m.addColumn(nights, nights.tags);
       }
-      // 10 to 12 are taken by features in flight.
+      if (from < 10) {
+        // The day's civil dawn and dusk (TW A).
+        await m.addColumn(nights, nights.civilDawnAt);
+        await m.addColumn(nights, nights.civilDuskAt);
+      }
+      // 11 and 12 are taken by features in flight.
       if (from < 13) {
         // The nights queued for the training store (feature 21).
         await m.createTable(trainingUploads);

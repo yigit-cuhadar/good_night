@@ -81,6 +81,8 @@ void main() {
       reportSeen: true,
       sunrise: DateTime.utc(2026, 12, 4, 5, 12, 41, 500),
       sunset: DateTime.utc(2026, 12, 4, 14, 36, 2),
+      civilDawn: DateTime.utc(2026, 12, 4, 4, 25, 10),
+      civilDusk: DateTime.utc(2026, 12, 4, 15, 23, 40),
       tags: const {NightTag.screenInBed, NightTag.caffeineLate},
       updatedAt: DateTime.utc(2026, 12, 4, 6, 0, 0, 123),
     );
@@ -99,6 +101,8 @@ void main() {
       SunDay(
         sunrise: DateTime.utc(2026, 12, 4, 5, 12),
         sunset: DateTime.utc(2026, 12, 4, 14, 36),
+        civilDawn: DateTime.utc(2026, 12, 4, 4, 25),
+        civilDusk: DateTime.utc(2026, 12, 4, 15, 23),
       ),
     );
     final checkedIn = night.withCheckIn(
@@ -107,10 +111,12 @@ void main() {
       updatedAt: DateTime.utc(2026, 12, 4, 8),
     );
     expect(checkedIn.sunrise, night.sunrise);
+    expect(checkedIn.civilDusk, night.civilDusk);
     await repository.save(checkedIn.withSun(const SunDay(polar: Polar.night)));
     final read = (await repository.get(night.day)).valueOrNull!;
     expect(read.sunrise, isNull);
     expect(read.sunset, isNull);
+    expect((read.civilDawn, read.civilDusk), (null, null));
   });
 
   test('an alarm without a window or a ring reads back', () async {
