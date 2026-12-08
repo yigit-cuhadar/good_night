@@ -123,10 +123,12 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      the app starts, recovers and settles nights there as on iOS
      (Feature notes › Night capture); the emulator check passed, with
      sounds after a call fixed in forge v0.104.1. Left: the eight-hour
-     night on the test phone (Open › Waits on the owner). On Android the alarm is not
-     built yet (feature 19).
-- **Branches**: no feature PR is open. main is pinned at forge v0.104.1
-  (`8143826`, Android sound times after a pause);
+     night on the test phone (Open › Waits on the owner).
+  15. Feature 19: `forge_alarm` rings on Android 14 and later (forge
+     v0.105.0, an alarm clock of the system and a foreground service).
+     Left: its emulator check (Open › An agent can do now).
+- **Branches**: no feature PR is open. main is pinned at forge v0.105.0
+  (`4680c63`, `forge_alarm` on Android);
   `functions/` uses `forge_functions` v0.101.0 (`otherFiles`); the
   Training workflow installs `forge_sound_training` at the same commit
   (its `FORGE_REF`).
@@ -399,11 +401,17 @@ writing to the health store, older OS versions.
   refused (no path to it from the UI). The emulator hears the Mac's
   microphone only after `adb emu avd hostmicon`, and after a call it
   hears a full-scale tone.
-- Feature 19: `forge_alarm` has no Android side, so on Android Start
-  with the alarm on says "This phone cannot set the alarm. Turn it off
-  tonight." (seen on the emulator 2026-12-08). Build the alarm-clock
-  alarm with its full-screen intent (Feature notes › Alarm) in
-  `forge_alarm`.
+- Feature 19's emulator check (forge v0.105.0, Feature notes › Alarm):
+  Night setup's Start with the alarm on asks for notifications once and
+  starts; at the set time, with the screen locked, the alarm rings
+  over the lock screen with the screen on, its tone rising on the alarm
+  stream; Snooze rings again after the snooze, until the snooze
+  deadline; Stop stops it and opens the app; with the app swiped away
+  it still rings; after a force stop it does not, and the next launch
+  finds it stopped; in Doze (`adb shell dumpsys deviceidle force-idle`)
+  it rings on time; with a night being captured the capture goes on;
+  while the phone is in use it shows as a heads-up; `adb shell dumpsys
+  alarm` lists the alarm clock.
 - Feature 8's in-app alarm (Feature notes › Alarm): `forge_alarm` rings
   its own rising tone through the capture's audio session with a
   time-sensitive notification (Snooze, Stop) in place of AlarmKit; the
@@ -1296,6 +1304,9 @@ become test fixtures.
 ### Alarm
 
 `forge_alarm` holds one alarm: a time, or a time with a wake window.
+On Android (14 and later) each ring is a system alarm clock rung from a
+foreground service, so it rings with the app swiped away but not after a
+force stop or a reboot; its notification channel is named Alarm.
 
 - The app rings the alarm itself, never the system's alarm (the owner's
   call, 2026-12-05): it is awake all night for the capture, so at the
