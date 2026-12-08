@@ -67,6 +67,8 @@ class SoundsModule implements FeatureModule {
       ..registerLazySingleton(NightSoundsLock.new)
       ..registerFactory(() => SettleDeletedNightSounds(sl(), sl(), sl()))
       ..registerFactory(() => WatchNightSounds(sl()))
+      ..registerFactory(() => WatchSoundQuestions(sl()))
+      ..registerFactory(() => LabelSound(sl()))
       ..registerFactory(() => DeleteClip(sl()))
       ..registerFactory(() => UndoDeleteClip(sl()))
       ..registerFactory(() => FinishDeleteClip(sl(), sl()))

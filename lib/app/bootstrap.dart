@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -8,12 +10,15 @@ import 'package:forge_device/forge_device.dart';
 import 'package:forge_firebase/forge_firebase.dart';
 import 'package:forge_haptics/forge_haptics.dart';
 import 'package:forge_health/forge_health.dart';
+import 'package:forge_remote_config/forge_remote_config.dart';
 import 'package:forge_sun/forge_sun.dart';
 
 import '../features/account/account_module.dart';
 import '../features/alarm/alarm_module.dart';
 import '../features/alarm_debug/alarm_debug_module.dart';
 import '../features/capture/capture_module.dart';
+import '../features/capture/data/remote_sound_model_repository.dart';
+import '../features/capture/domain/capture_usecases.dart';
 import '../features/feedback/feedback_module.dart';
 import '../features/haptics/haptics_module.dart';
 import '../features/haptics/presentation/haptics_switch_follower.dart';
@@ -51,6 +56,13 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     ..registerSingleton<AppEnv>(env)
     ..registerSingleton<Telemetry>(telemetry);
   registerModules(const [
+    // Values fetched in a session apply from the next launch.
+    RemoteConfigModule(
+      defaults: {RemoteSoundModelRepository.key: ''},
+      backend: FirebaseRemoteConfigBackend(
+        minimumFetchInterval: Duration(hours: 12),
+      ),
+    ),
     // Everyone starts as a guest; linking is offered in Settings.
     AuthModule(guestStart: true),
     DeviceModule(),
@@ -78,6 +90,8 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     HealthImportModule(),
     AlarmDebugModule(),
   ]);
+  await sl<RemoteConfigRepository>().initialize();
+  unawaited(_updateSoundModel());
   // The player starts as the switch is, before anything can play.
   await sl<HapticsSwitchFollower>().start();
   sl<BedtimeReminderFollower>().start();
@@ -85,4 +99,12 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
   sl<PurchaserSession>();
   sl<TrialReminderFollower>().start();
   runApp(const App());
+}
+
+/// The sound model released since the last launch; the next night uses it.
+Future<void> _updateSoundModel() async {
+  final updated = await sl<UpdateSoundModel>()();
+  if (updated.failureOrNull case final failure?) {
+    Log.e('bootstrap', 'Sound model not updated: ${failure.message}');
+  }
 }

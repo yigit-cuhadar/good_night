@@ -68,6 +68,15 @@ class DriftSoundEventRepository implements SoundEventRepository {
       );
 
   @override
+  Future<Result<void>> setLabel(SoundEvent event, SoundKind label) => guard(
+    () =>
+        (_db.update(_db.soundEvents)..where(
+              (e) => e.day.equals(_key(event.day)) & e.id.equals(event.id),
+            ))
+            .write(SoundEventsCompanion(label: Value(label))),
+  );
+
+  @override
   Future<Result<void>> setBackedUp(SoundEvent event, bool backedUp) => guard(
     () => _db.transaction(() async {
       Expression<bool> row($SoundEventsTable e) =>
@@ -298,6 +307,8 @@ class DriftSoundEventRepository implements SoundEventRepository {
         kind: e.kind,
         peak: e.peak,
         confidence: Value(e.confidence),
+        model: Value(e.model),
+        label: Value(e.label),
         clip: Value(e.clip),
         clipDeleted: Value(e.clipDeleted),
         backedUp: Value(e.backedUp),
@@ -311,6 +322,8 @@ class DriftSoundEventRepository implements SoundEventRepository {
     kind: row.kind,
     peak: row.peak,
     confidence: row.confidence,
+    model: row.model,
+    label: row.label,
     clip: row.clip,
     clipDeleted: row.clipDeleted,
     backedUp: row.backedUp,

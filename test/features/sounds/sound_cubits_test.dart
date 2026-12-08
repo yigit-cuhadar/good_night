@@ -10,6 +10,7 @@ import 'package:good_night/features/sounds/domain/sound_groups.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:good_night/features/sounds/presentation/clip_sheet_cubit.dart';
 import 'package:good_night/features/sounds/presentation/night_sounds_cubit.dart';
+import 'package:good_night/features/sounds/presentation/sound_questions_cubit.dart';
 import 'package:good_night/features/sounds/presentation/sound_settings_cubit.dart';
 import 'package:good_night/features/sounds/presentation/sounds_card.dart';
 import 'package:good_night/features/sounds/presentation/sounds_card_cubit.dart';
@@ -45,6 +46,10 @@ class _MockStop extends Mock implements StopClip {}
 
 class _MockWatchPlayback extends Mock implements WatchClipPlayback {}
 
+class _MockWatchQuestions extends Mock implements WatchSoundQuestions {}
+
+class _MockLabel extends Mock implements LabelSound {}
+
 void main() {
   const failure = UnknownFailure('x');
 
@@ -54,6 +59,7 @@ void main() {
     registerFallbackValue(DateTime.utc(2026));
     registerFallbackValue(const SoundSettings());
     registerFallbackValue((event: sound('e000'), bars: 1));
+    registerFallbackValue((event: sound('e000'), label: SoundKind.noise));
   });
 
   group('NightSoundsCubit', () {
@@ -274,6 +280,74 @@ void main() {
         events.addError(failure);
       },
       expect: () => [<SoundEvent>[]],
+    );
+  });
+
+  group('SoundQuestionsCubit', () {
+    late _MockWatchQuestions watch;
+    late _MockLabel label;
+    late StreamController<List<SoundEvent>> questions;
+    final asked = sound('e000', confidence: .62);
+    final next = sound('e001', minute: 90, confidence: .7);
+
+    setUp(() {
+      watch = _MockWatchQuestions();
+      label = _MockLabel();
+      questions = StreamController();
+      when(() => watch(any())).thenAnswer((_) => questions.stream);
+    });
+
+    tearDown(() => unawaited(questions.close()));
+
+    blocTest<SoundQuestionsCubit, SoundQuestionsState>(
+      'follows the questions as answers are saved',
+      setUp: () => when(() => label(any())).thenAnswer((_) async {
+        questions.add([next]);
+        return const Ok(null);
+      }),
+      build: () => SoundQuestionsCubit(soundDay, watch, label),
+      act: (cubit) async {
+        cubit.start();
+        questions.add([asked, next]);
+        await pumpEventQueue();
+        await cubit.answer(asked, SoundKind.cough);
+        await pumpEventQueue();
+      },
+      expect: () => [
+        SoundQuestionsState(questions: [asked, next]),
+        SoundQuestionsState(questions: [next]),
+      ],
+      verify: (_) {
+        verify(() => watch(soundDay)).called(1);
+        verify(() => label((event: asked, label: SoundKind.cough))).called(1);
+      },
+    );
+
+    blocTest<SoundQuestionsCubit, SoundQuestionsState>(
+      'an answer not saved keeps the question and says so',
+      setUp: () =>
+          when(() => label(any())).thenAnswer((_) async => const Err(failure)),
+      build: () => SoundQuestionsCubit(soundDay, watch, label),
+      act: (cubit) async {
+        cubit.start();
+        questions.add([asked]);
+        await pumpEventQueue();
+        await cubit.answer(asked, SoundKind.snoring);
+      },
+      expect: () => [
+        SoundQuestionsState(questions: [asked]),
+        SoundQuestionsState(questions: [asked], failed: true),
+      ],
+    );
+
+    blocTest<SoundQuestionsCubit, SoundQuestionsState>(
+      'questions that cannot be read are none',
+      build: () => SoundQuestionsCubit(soundDay, watch, label),
+      act: (cubit) async {
+        cubit.start();
+        questions.addError(failure);
+      },
+      expect: () => [const SoundQuestionsState()],
     );
   });
 

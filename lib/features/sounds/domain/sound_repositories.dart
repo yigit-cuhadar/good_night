@@ -21,6 +21,9 @@ abstract interface class SoundEventRepository {
   /// back.
   Future<Result<void>> setClipDeleted(List<SoundEvent> events, bool deleted);
 
+  /// Notes what the user said [event] was ([SoundEvent.label]).
+  Future<Result<void>> setLabel(SoundEvent event, SoundKind label);
+
   /// Notes whether an event and its clip are in the cloud backup; a
   /// deleted night's event out of it is gone.
   Future<Result<void>> setBackedUp(SoundEvent event, bool backedUp);

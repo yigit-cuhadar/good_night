@@ -47,7 +47,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -98,6 +98,12 @@ class AppDatabase extends _$AppDatabase {
       if (from < 9) {
         // The night's tags (feature 12).
         await m.addColumn(nights, nights.tags);
+      }
+      // 10 and 11 are taken by other branches (day length, account backup).
+      if (from >= 4 && from < 12) {
+        // Each sound's model and the user's label (feature 20).
+        await m.addColumn(soundEvents, soundEvents.model);
+        await m.addColumn(soundEvents, soundEvents.label);
       }
     },
   );

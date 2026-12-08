@@ -7,6 +7,7 @@ import '../../capture/domain/capture_usecases.dart';
 import '../../night/domain/night_usecases.dart';
 import 'night_sounds_lock.dart';
 import 'sound_event.dart';
+import 'sound_questions.dart';
 import 'sound_groups.dart';
 import 'sound_repositories.dart';
 
@@ -27,6 +28,7 @@ List<SoundEvent> soundEvents(
         kind: SoundKind.values.asNameMap()[e.kind] ?? SoundKind.noise,
         peak: e.peak,
         confidence: e.confidence,
+        model: e.model,
         clip: clips ? e.clip : null,
       ),
     ),
@@ -213,6 +215,29 @@ class WatchNightSounds {
   final SoundEventRepository _events;
 
   Stream<List<SoundEvent>> call(DateTime day) => _events.watchNight(day);
+}
+
+/// The sounds of the night of a day the report asks about
+/// ([soundQuestions]), as they change.
+class WatchSoundQuestions {
+  const WatchSoundQuestions(this._events);
+  final SoundEventRepository _events;
+
+  Stream<List<SoundEvent>> call(DateTime day) =>
+      _events.watchNight(day).map(soundQuestions);
+}
+
+/// Notes the user's answer about a sound: what it was, [SoundKind.noise]
+/// for none of the kinds. The night's sync takes it to the server with the
+/// event (feature 16).
+class LabelSound
+    implements UseCase<void, ({SoundEvent event, SoundKind label})> {
+  const LabelSound(this._events);
+  final SoundEventRepository _events;
+
+  @override
+  Future<Result<void>> call(({SoundEvent event, SoundKind label}) params) =>
+      _events.setLabel(params.event, params.label);
 }
 
 /// Deletes the clips of a row of the list (a sound group's) at once;

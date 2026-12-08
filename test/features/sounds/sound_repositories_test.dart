@@ -74,6 +74,24 @@ void main() {
       );
     });
 
+    test('a sound keeps its model, and the user\'s label', () async {
+      final event = SoundEvent(
+        day: soundDay,
+        id: 'e000',
+        at: DateTime.utc(2026, 12, 6, 1),
+        length: const Duration(seconds: 3),
+        kind: SoundKind.snoring,
+        peak: -30,
+        confidence: .64,
+        model: 'apple-sound-v1',
+      );
+      final other = sound('e001', minute: 180);
+      await events.replaceNight(soundDay, [event, other]);
+      expect((await night()).first, event);
+      expect((await events.setLabel(event, SoundKind.cough)).isOk, isTrue);
+      expect(await night(), [event.copyWith(label: SoundKind.cough), other]);
+    });
+
     test(
       'a deleted clip waits for its purge, which deletes the file',
       () async {

@@ -8,12 +8,16 @@ import 'package:forge_night_capture/forge_night_capture.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/capture/data/device_night_capture_repository.dart';
 import 'package:good_night/features/capture/domain/capture_entities.dart';
+import 'package:good_night/features/capture/domain/sound_model_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockNightCapture extends Mock implements NightCapture {}
 
+class _MockSoundModels extends Mock implements SoundModelRepository {}
+
 void main() {
   late _MockNightCapture capture;
+  late _MockSoundModels soundModels;
   late Directory folder;
   late List<String> shared;
   late Object? shareError;
@@ -24,6 +28,7 @@ void main() {
       DeviceNightCaptureRepository(
         capture,
         db,
+        soundModels,
         folder: () async => folder.path,
         share: (path) async {
           if (shareError != null) throw shareError!;
@@ -34,6 +39,9 @@ void main() {
 
   setUp(() async {
     capture = _MockNightCapture();
+    soundModels = _MockSoundModels();
+    when(() => soundModels.kept()).thenAnswer((_) async => const Ok(null));
+    when(() => capture.useBuiltInSoundModel()).thenAnswer((_) async {});
     db = AppDatabase(NativeDatabase.memory());
     folder = await Directory.systemTemp.createTemp('capture_repo_test');
     shared = [];
@@ -291,6 +299,56 @@ void main() {
     );
   });
 
+  group('every night end gives the plugin the kept sound model', () {
+    const model = SoundModel(id: 'gn-2', path: '/c/gn-2.mlmodel');
+
+    setUp(() {
+      when(
+        () => capture.setSoundModel(
+          id: any(named: 'id'),
+          path: any(named: 'path'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => capture.start(folder: any(named: 'folder')))
+          .thenAnswer((_) async => '${folder.path}/night-2.jsonl');
+      when(() => capture.stop()).thenAnswer((_) async {});
+      when(() => capture.recover(any())).thenAnswer((_) async => const []);
+    });
+
+    final calls =
+        <String, Future<Object> Function(DeviceNightCaptureRepository)>{
+          'start': (r) => r.start(),
+          'stop': (r) => r.stop(),
+          'recover': (r) => r.recover(),
+        };
+    for (final MapEntry(key: name, value: call) in calls.entries) {
+      test('$name: the downloaded one, before the plugin call', () async {
+        when(() => soundModels.kept()).thenAnswer((_) async => const Ok(model));
+        await call(repository);
+        verifyInOrder([
+          () => capture.setSoundModel(id: 'gn-2', path: '/c/gn-2.mlmodel'),
+          () => switch (name) {
+            'start' => capture.start(folder: folder.path),
+            'stop' => capture.stop(),
+            _ => capture.recover(folder.path),
+          },
+        ]);
+      });
+
+      test('$name: the built-in one without a download', () async {
+        await call(repository);
+        verify(() => capture.useBuiltInSoundModel()).called(1);
+      });
+
+      test('$name: goes on when the model cannot be given', () async {
+        when(() => soundModels.kept())
+            .thenAnswer((_) async => const Err(UnknownFailure()));
+        when(() => capture.useBuiltInSoundModel()).thenThrow(StateError('x'));
+        expect(((await call(repository)) as Result).isOk, isTrue);
+      });
+    }
+  });
+
   test('recover runs in the folder', () async {
     when(() => capture.recover(any())).thenAnswer((_) async => ['a']);
     expect((await repository.recover()).valueOrNull, ['a']);
@@ -332,6 +390,8 @@ void main() {
 
     test('a failed recovery lets start go on', () async {
       final recovered = repository.recover();
+      // Once the plugin's recovery is under way, after the sound model.
+      await pumpEventQueue();
       recovering.completeError(StateError('boom'));
       expect((await recovered).failureOrNull, isA<UnknownFailure>());
       expect((await repository.start()).isOk, isTrue);

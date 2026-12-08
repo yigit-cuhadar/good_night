@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show Variable, driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, Variable, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +20,7 @@ import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
+import 'generated/schema_v9.dart' as v9;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -64,7 +65,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 9);
+    await verifier.migrateAndValidate(db, 12);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -107,7 +108,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 9);
+    await verifier.migrateAndValidate(db, 12);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -150,7 +151,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 9);
+    await verifier.migrateAndValidate(db, 12);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -181,7 +182,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 9);
+    await verifier.migrateAndValidate(db, 12);
     final events = await DriftSoundEventRepository(
       db,
       folder: () async => '/none',
@@ -209,7 +210,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 9);
+    await verifier.migrateAndValidate(db, 12);
     final events = await DriftSoundEventRepository(
       db,
       folder: () async => '/none',
@@ -249,7 +250,7 @@ void main() {
       await old.close();
 
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 9);
+      await verifier.migrateAndValidate(db, 12);
       final nights = DriftNightRepository(db);
       final migrated = (await nights.get(night.day)).valueOrNull!;
       expect(migrated, night);
@@ -290,7 +291,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 9);
+    await verifier.migrateAndValidate(db, 12);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
@@ -298,7 +299,7 @@ void main() {
     await db.close();
   });
 
-  test('v8 to v9 keeps a night and adds no tags to it', () async {
+  test('v8 to now keeps a night and adds no tags to it', () async {
     final night = manualNight(DateTime.utc(2026, 12, 6));
 
     // The night's v8 row: today's row without the column v9 added.
@@ -319,11 +320,40 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 9);
+    await verifier.migrateAndValidate(db, 12);
     final migrated = (await DriftNightRepository(db).get(night.day))
         .valueOrNull!;
     expect(migrated, night);
     expect(migrated.tags, isEmpty);
+    await db.close();
+  });
+
+  test('v9 to v12 keeps the sounds, without a model or a label', () async {
+    final schema = await verifier.schemaAt(9);
+    final old = v9.DatabaseAtV9(schema.newConnection());
+    await old
+        .into(old.soundEvents)
+        .insert(
+          v9.SoundEventsCompanion.insert(
+            day: '2026-12-06',
+            id: 'e000',
+            at: DateTime.utc(2026, 12, 6, 1).toIso8601String(),
+            lengthMs: 3000,
+            kind: 'snoring',
+            peak: -40,
+            confidence: const Value(0.7),
+          ),
+        );
+    await old.close();
+
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 12);
+    final event = (await DriftSoundEventRepository(
+      db,
+      folder: () async => '/none',
+    ).watchNight(DateTime.utc(2026, 12, 6)).first).single;
+    expect((event.kind, event.confidence), (SoundKind.snoring, 0.7));
+    expect((event.model, event.label), (null, null));
     await db.close();
   });
 }

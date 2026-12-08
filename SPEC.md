@@ -5,7 +5,7 @@ Open, then only the sections they point to.
 
 ## Now
 
-Updated 2026-12-07. Keep this block and Open true with every change.
+Updated 2026-12-08. Keep this block and Open true with every change.
 
 - **State**: features 1 to 3, 6 and 7 are done: the owner picked Night
   Garden with Puff the cloud sheep and approved the studio. Both
@@ -84,9 +84,17 @@ Updated 2026-12-07. Keep this block and Open true with every change.
   9. Feature 15, the paywall and entitlement on the fake store (P1-P4 A
      included), is checked on the simulator (2026-12-07) and in its PR;
      left: what the simulator did not show (Open › An agent can do now).
+  10. Feature 20, sound labels and model updates, is on
+     `feat/sound-labels`: each event's model and label (v12), the
+     questions' choice and cubit, and the downloaded model
+     (`forge_remote_model`, Feature notes › Sound events). Left: its
+     screen, which the studio draws only as a placeholder (Open › Waits
+     on the owner), and its checks (Open › An agent can do now).
 - **Branches**: `feat/paywall` (feature 15) is checked on the simulator
-  and in its PR; no design PR is open in the app. The forge packages are
-  pinned at v0.99.0 (`8ae6593`).
+  and in its PR; `feat/sound-labels` (feature 20) is pushed, its PR not
+  open yet; no design PR is open in the app. The forge packages are
+  pinned at v0.100.0 (`1c13b00`) on `feat/sound-labels`, v0.99.0
+  (`8ae6593`) on main.
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, an ElevenLabs plan, the store
@@ -586,6 +594,19 @@ writing to the health store, older OS versions.
   as its own artifact and replaces the link; canvases are published
   from `design/canvas/` the same way.
 
+- Feature 20 (Feature notes › Sound events), pinned at forge v0.100.0
+  (`forge_remote_config` and `forge_remote_model` are new, so the first
+  iOS build resolves their native parts): deploy `storage.rules` to dev
+  (models' read rule);
+  `rules_test/` runs in CI only. On the simulator: v9 data migrated to
+  v12 opens, and a short night's events record `apple-sound-v1`. A
+  release end to end: a Create ML sound classifier uploaded to dev's
+  `models/`, `sound_model` set for the iOS app, two launches, then the
+  next night's events record its id; emptying the value goes back.
+  Remote Config's API on both projects is unchecked. Not built: the
+  question's screen (Waits on the owner), and uploading a release
+  (feature 21).
+
 ### Waits on the owner
 
 - Deleting an Apple account on the simulator, which asks Apple for a
@@ -594,6 +615,11 @@ writing to the health store, older OS versions.
   iOS's own Apple ID sheet failed with "Could Not Connect" on the iOS
   27.0 simulator; on the owner's iPhone if it fails again.
 - The design picks of each later batch.
+- Feature 20's question in the Night report: the studio draws only a
+  dashed placeholder row ("Was this snoring?"), so how the one to three
+  questions look, play their clip, what can be answered (the label's
+  values: yes or no, or the kind it was) and whether one can be skipped
+  wait for drawings and the owner's pick.
 - Nights: at least five with the phone on the bed, each with the bed and
   wake time noted (feature 5). Their clips, labelled by the owner, start
   the gold set (feature 21).
@@ -669,8 +695,10 @@ SQLite on the device, the source of truth:
 - `night_epochs`: per night, 30-second epochs of activity and sound level.
   Device only.
 - `sound_events`: per night, time, kind (snoring, cough, speech, noise),
-  length, peak level, the classifier's confidence, clip file. Device
-  only.
+  length, peak level, the classifier's confidence and model, the user's
+  label (feature 20), clip file. Device only, but for what the backup
+  and the training store take (feature 16 carries the model and the
+  label with each event).
 - `night_vitals`: per night, what the health store gave (mean and lowest
   heart rate, HRV, breathing rate, oxygen, wrist temperature). Device
   only.
@@ -1213,6 +1241,30 @@ become test fixtures.
   stopping or recovering a night drops them once it succeeds (a native
   session starts unmuted), so a hold never released does not mute the
   next night; one that fails keeps them, so their release still unmutes.
+- The report asks about the sounds its model is least sure of
+  (`soundQuestions`): of each listed row with a kind, its playable sound
+  of lowest confidence; of those the three least sure, least sure first,
+  and of them the ones not answered. Answered ones still count, so a
+  night asks three at most, ever. Noise records no confidence and is
+  never asked about. The answer is the event's `label`: the kind the user
+  says it was, `noise` for none of them (Open › Waits on the owner: the
+  question's screen). Feature 16's sync takes the label and the model
+  to the server with the event; nothing sends them yet.
+- Every event records its model (`model`): `apple-sound-v1` for iOS's
+  built-in classifier, else the downloaded model's id; null for sounds
+  kept before (v12). A model is released without an app update through
+  Remote Config's `sound_model` (`forge_remote_model`'s
+  `{"id","path","sha256"}`, empty for none) and its file in Storage at
+  `models/<file>`, readable by any signed-in user (`storage.rules`):
+  a Core ML sound classifier (`.mlmodel`) whose labels are Apple's
+  (`snoring`, `cough`, `speech`). Each launch applies the value fetched
+  at the one before, downloads a new release into the cache folder and
+  checks its SHA-256; capture gives the kept model to the plugin before
+  every start, stop and recovery, so the next morning pass uses it; one
+  that fails to load falls back to Apple's, recorded as such. Emptying
+  the value goes back to the built-in model. A value for iOS only
+  (Remote Config's platform condition) until Android classifies
+  (feature 18). Uploading a release is feature 21's.
 - Each project's default Storage bucket is in `europe-west1`
   (`<project>.firebasestorage.app`, created 2026-12-06); `storage.rules`
   is deployed to dev, to prod with the release. `rules_test/` checks
