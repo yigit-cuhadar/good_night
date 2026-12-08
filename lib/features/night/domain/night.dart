@@ -285,35 +285,54 @@ class Night extends Equatable {
     tags: tags,
   );
 
-  /// This night with when the app's sounds played, cut to it.
-  Night withSoundsPlayed(List<SoundsPlayed> played) => _copy(
-    mood: mood,
-    note: note,
-    reportSeen: reportSeen,
-    updatedAt: updatedAt,
-    soundsPlayed: [
+  /// This night with when the app's sounds played, cut to it. Past
+  /// [maxSoundsPlayed] spans, the two with the shortest gap between them
+  /// join, so the backup's rules can check each one.
+  Night withSoundsPlayed(List<SoundsPlayed> played) {
+    final kept = [
       for (final p in played)
         if (p.to.isAfter(start) && p.from.isBefore(end))
           (
             from: p.from.isBefore(start) ? start : p.from,
             to: p.to.isAfter(end) ? end : p.to,
           ),
-    ],
-  );
+    ];
+    while (kept.length > maxSoundsPlayed) {
+      var join = 0;
+      for (var i = 1; i < kept.length - 1; i++) {
+        if (kept[i + 1].from.difference(kept[i].to) <
+            kept[join + 1].from.difference(kept[join].to)) {
+          join = i;
+        }
+      }
+      kept.replaceRange(join, join + 2, [
+        (from: kept[join].from, to: kept[join + 1].to),
+      ]);
+    }
+    return _copy(
+      mood: mood,
+      note: note,
+      reportSeen: reportSeen,
+      updatedAt: updatedAt,
+      soundsPlayed: kept,
+    );
+  }
+
+  /// The most [soundsPlayed] spans a night keeps; `firestore.rules` checks
+  /// as many.
+  static const maxSoundsPlayed = 12;
 
   Night withReportSeen() =>
       _copy(mood: mood, note: note, reportSeen: true, updatedAt: updatedAt);
 
   /// This night, as the cloud backup gave it, with what only the device
-  /// knows of its day's night [local]: the report's flag, whether it was
-  /// restored and when the app's sounds played. Without one it is a
-  /// restored night.
+  /// knows of its day's night [local]: the report's flag and whether it
+  /// was restored. Without one it is a restored night.
   Night onDevice(Night? local) => _copy(
     mood: mood,
     note: note,
     reportSeen: local?.reportSeen ?? false,
     restored: local?.restored ?? true,
-    soundsPlayed: local?.soundsPlayed ?? const [],
     updatedAt: updatedAt,
   );
 

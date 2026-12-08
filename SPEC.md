@@ -106,7 +106,7 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      the mixer and its timer sheet, the First mix step, the music bed as
      Night garden, Night setup's Sounds card, Sleep mode's sound control
      and the report's soundscape states (NS A, SM A, TP A), with drift
-     v14. Left after that: its device check and the generated library
+     v14 and the sounds played backed up with the night (SB B). Left after that: its device check and the generated library
      (Open › An agent can do now, › Waits on the owner).
 - **Branches**: `feat/training-store` (feature 21's upload half,
   checked on the simulator) has its PR open (Open › An agent can do
@@ -659,9 +659,9 @@ writing to the health store, older OS versions.
   kHz) until the library is generated (`workflow/sounds.md`; the
   ElevenLabs plan under Waits on the owner). Each theme's scene is not
   drawn yet; the Sounds tab shows Night garden's sky for all.
-- Feature 13's drift v14 (`nights.sounds_played`) is numbered past
-  v10 to v13, which other branches take; the number is set again when
-  they merge.
+- Feature 13's `firestore.rules` with the night's `soundsPlayed` (SB
+  B) is deployed to dev (2026-12-08); it goes to prod with the release;
+  `rules_test/` runs in CI only.
 - With feature 22: whether geolocator's merged Android manifest (its
   location foreground service) needs a declaration in Play Console. The
   app declares only `ACCESS_COARSE_LOCATION`.
@@ -780,7 +780,7 @@ SQLite on the device, the source of truth:
   with no place known) and civil dawn and dusk (TW A; null as those, or
   for a night kept before v10), flags
   (edited, interrupted, low signal; report seen, device only), when the
-  app's sounds played (feature 13; device only, not backed up),
+  app's sounds played (feature 13; backed up with the night, SB B),
   `updatedAt`, `deleted`.
 - `night_epochs`: per night, 30-second epochs of activity and sound level.
   Device only.
@@ -1789,6 +1789,13 @@ manifest.
   sounds play in a running night and closes it as they stop. The night
   is kept with its spans cut to its times, an open one ending with it,
   in `nights.sounds_played`; a merged night keeps the phone's.
+- A night's sounds played are backed up with it (SB B, owner,
+  2026-12-08): the cloud night's `soundsPlayed`, a list of `{from, to}`
+  left out when empty, so a night changed only by them is sent like any
+  other change. A document without it reads as none, and a restored
+  night takes the cloud's. A night keeps at most 12 spans
+  (`Night.maxSoundsPlayed`, as `firestore.rules` checks each one); past
+  that the two closest join.
 - First mix (onboarding): the same mixer, opened on the saved mix;
   every change is heard at once and saved, a volume after 0.4 s at rest,
   so the bed and the Sounds tab follow it.

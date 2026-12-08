@@ -291,6 +291,14 @@ describe('users/{uid}/nights/{day}', () => {
     civilDawn: at('2026-12-06T07:03:00Z'),
     civilDusk: at('2026-12-06T16:50:00Z'),
     tags: ['caffeineLate', 'stress'],
+    soundsPlayed: [
+      { from: at('2026-12-05T23:00:00Z'), to: at('2026-12-05T23:45:00Z') },
+    ],
+  });
+  // A span of the app's sounds playing.
+  const played = (minute) => ({
+    from: at(`2026-12-06T01:${String(minute).padStart(2, '0')}:00Z`),
+    to: at(`2026-12-06T01:${String(minute).padStart(2, '0')}:30Z`),
   });
   const tombstone = () => ({
     source: 'phone',
@@ -326,6 +334,10 @@ describe('users/{uid}/nights/{day}', () => {
       await assertSucceeds(set(db.alice, path, { ...full(), mood }));
     }
     await assertSucceeds(set(db.alice, path, { ...full(), efficiency: 1, note: 'x'.repeat(2000) }));
+    await assertSucceeds(set(db.alice, path, { ...full(), soundsPlayed: [] }));
+    await assertSucceeds(
+      set(db.alice, path, { ...full(), soundsPlayed: [...Array(12).keys()].map(played) }),
+    );
   });
 
   test('create/update a tombstone: allow', async () => {
@@ -383,6 +395,13 @@ describe('users/{uid}/nights/{day}', () => {
       { tags: 'stress' },
       { alarm: { at: at('2026-12-06T07:00:00Z'), snoozes: -1 } },
       { sounds: { snoringMinutes: 3, coughs: -2, talking: 1 } },
+      { soundsPlayed: 'all night' },
+      { soundsPlayed: [{ from: at('2026-12-05T23:00:00Z') }] },
+      { soundsPlayed: [{ ...played(0), volume: 1 }] },
+      { soundsPlayed: [{ ...played(0), to: '23:45' }] },
+      { soundsPlayed: [played(0), 'later'] },
+      { soundsPlayed: [...Array(11).keys()].map(played).concat([{ from: 1, to: 2 }]) },
+      { soundsPlayed: [...Array(13).keys()].map(played) },
       { deleted: 'false' },
     ]) {
       await assertFails(set(db.alice, path, { ...night(), ...bad }));

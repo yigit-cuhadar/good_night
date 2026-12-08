@@ -42,10 +42,31 @@ void main() {
       expect(CloudNightMap.toMap(LiveNight(seen)), map);
     });
 
+    test('when the sounds played goes both ways; a document from before '
+        'it was backed up reads as none', () {
+      final night = fullNight(day);
+      final map = CloudNightMap.toMap(LiveNight(night));
+      expect(map['soundsPlayed'], [
+        for (final p in night.soundsPlayed)
+          {'from': Timestamp.fromDate(p.from), 'to': Timestamp.fromDate(p.to)},
+      ]);
+      final back = CloudNightMap.fromMap(day, map)! as LiveNight;
+      expect(back.night.soundsPlayed, night.soundsPlayed);
+      final old = CloudNightMap.fromMap(day, {...map}..remove('soundsPlayed'));
+      expect((old! as LiveNight).night.soundsPlayed, isEmpty);
+    });
+
     test('a manual night leaves out the fields it has no value for', () {
       final night = manualNight(day);
       final map = CloudNightMap.toMap(LiveNight(night));
-      for (final key in ['latency', 'efficiency', 'alarm', 'sounds', 'mood']) {
+      for (final key in [
+        'latency',
+        'efficiency',
+        'alarm',
+        'sounds',
+        'mood',
+        'soundsPlayed',
+      ]) {
         expect(map.containsKey(key), isFalse, reason: key);
       }
       expect((map['score']! as Map).containsKey('efficiency'), isFalse);

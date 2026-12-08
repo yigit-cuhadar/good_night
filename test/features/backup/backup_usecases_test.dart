@@ -211,6 +211,7 @@ void main() {
         restored.withReportSeen(),
         fullNight(monday).onDevice(null).withReportSeen(),
       );
+      expect(restored.soundsPlayed, fullNight(monday).soundsPlayed);
       verify(() => restoreClips(monday)).called(1);
       // The account's Wednesday is later: taken, the device's flags kept.
       final taken = await deviceNight(wednesday);
@@ -272,6 +273,25 @@ void main() {
       expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
       verifyNever(() => deleteNight(any()));
       expect(cloud.sent, isEmpty);
+    });
+
+    test('a night changed only by when the sounds played is sent', () async {
+      await nights.save(fullNight(monday).withSoundsPlayed(const []));
+      await sync((uid: 'u1', pull: true));
+      cloud.sent.clear();
+      final played = fullNight(monday).soundsPlayed;
+      await nights.upsert(
+        monday,
+        (night, _) => night!.withSoundsPlayed(played),
+      );
+
+      expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
+      expect(cloud.sent, [monday]);
+      final sent = CloudNightMap.fromMap(
+        monday,
+        (await cloudNight('u1', monday))!,
+      );
+      expect((sent! as LiveNight).night.soundsPlayed, played);
     });
 
     test('a night the cloud holds older than the device\'s is sent again, '
