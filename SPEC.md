@@ -377,8 +377,8 @@ writing to the health store, older OS versions.
   wait for the simulator check on a 402 × 874 iPhone and a 375 × 667
   one: every step from Welcome to the paywall, its content scrolling
   under its pinned buttons and none of them inside the bottom inset.
-- The owner's onboarding pass picks (`design/decisions.md` › Onboarding
-  pass, drawn in `design/canvas/onboarding_pass.html`): Welcome's calming
+- The owner's onboarding pass picks (the Onboarding pass row of
+  `design/decisions.md`, drawn in `design/canvas/onboarding_pass.html`): Welcome's calming
   wave opening (O19 B), the listening step on the earlier ring with the
   level alone (L5 A) and the plan step's answer-to-result rows (P2 A)
   wait to be drawn in the studio and built.
