@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:go_router/go_router.dart';
@@ -7,9 +8,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
+import '../../../core/on_resume.dart';
 import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
+import '../../onboarding/domain/sleep_plan.dart';
 import '../../sun/presentation/morning_light_line.dart';
 import '../../sun/presentation/sun_cubit.dart';
 import '../../tracked_night/presentation/night_figures.dart';
@@ -18,15 +21,22 @@ import 'tonight_moment.dart';
 
 /// The Tonight tab: the scene and Puff for the time of day over tonight's
 /// plan and Start sleep, or, in the morning, last night's card and the
-/// morning light line. The sky follows the app's [SunCubit], Puff the
+/// morning light line. Without phone measurement the plan names where the
+/// nights come from in place of Start sleep (WT A), read again on every
+/// return to the app. The sky follows the app's [SunCubit], Puff the
 /// sleeper's targets.
 class TonightPage extends StatelessWidget {
   const TonightPage({super.key});
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => TonightCubit(sl(), sl(), sl())..start(),
-    child: const _Tonight(),
+    create: (_) => TonightCubit(sl(), sl(), sl(), sl(), sl())..start(),
+    child: Builder(
+      builder: (context) => OnResume(
+        onResume: context.read<TonightCubit>().checkMeasurement,
+        child: const _Tonight(),
+      ),
+    ),
   );
 }
 
@@ -124,12 +134,19 @@ class _TonightState extends State<_Tonight> {
                         bedTime: state.bedTime,
                         wakeTime: state.targets.wakeTime,
                         lastNight: last,
+                        source: _source(state.measurement),
                       ),
-                      GnButton(
-                        label: 'Start sleep',
-                        fullWidth: true,
-                        onPressed: () => context.push(Routes.nightSetup),
-                      ),
+                      if (state.phoneMeasures)
+                        GnButton(
+                          label: 'Start sleep',
+                          fullWidth: true,
+                          onPressed: () => context.push(Routes.nightSetup),
+                        )
+                      else
+                        _NoPhoneNote(
+                          watch: state.measurement.measured == Measured.watch,
+                          onAllow: context.read<TonightCubit>().allowMicrophone,
+                        ),
                     ],
             ),
           ),
@@ -139,19 +156,34 @@ class _TonightState extends State<_Tonight> {
   }
 }
 
-/// Tonight's plan: the target bed and wake times, and last night's score
-/// beside the title.
+/// The source line of nights from the watch alone: "Apple Watch · via
+/// Apple Health" on iOS, "Your watch · via Health Connect" otherwise; null
+/// while the phone measures or with no watch.
+String? _source(Measurement measurement) {
+  if (measurement.measured != Measured.watch) return null;
+  final watch =
+      measurement.watch == PlanWatch.appleWatch &&
+          defaultTargetPlatform == TargetPlatform.iOS
+      ? 'Apple Watch'
+      : 'Your watch';
+  return '$watch · via $healthSourceName';
+}
+
+/// Tonight's plan: the target bed and wake times, last night's score
+/// beside the title, and [source] under a hairline when given.
 class _TonightCard extends StatelessWidget {
   const _TonightCard({
     required this.bedTime,
     required this.wakeTime,
     required this.lastNight,
+    required this.source,
   });
 
   /// Minutes after midnight.
   final int bedTime;
   final int wakeTime;
   final Night? lastNight;
+  final String? source;
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +208,65 @@ class _TonightCard extends StatelessWidget {
             ],
           ),
           GnNightTimes(bed: clock(bedTime), wake: clock(wakeTime)),
+          if (source case final source?)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: context.gn.line)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: GnSourceNote(icon: GnIcons.watch, text: source),
+              ),
+            ),
         ],
+      ),
+    );
+  }
+}
+
+/// In place of Start sleep while the microphone is refused: where the
+/// nights come from ([watch], or the Journal) and "Allow the microphone",
+/// which asks for it or opens the system settings (WT A).
+class _NoPhoneNote extends StatelessWidget {
+  const _NoPhoneNote({required this.watch, required this.onAllow});
+
+  final bool watch;
+  final VoidCallback onAllow;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    final lead = watch
+        ? 'Your nights come from your watch.'
+        : 'Your nights come from the Journal.';
+    final tail = watch
+        ? 'to measure with the phone too.'
+        : 'to measure with the phone.';
+    const link = 'Allow the microphone';
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: GnTappable(
+        onTap: onAllow,
+        semanticLabel: '$lead $link $tail',
+        child: Text.rich(
+          TextSpan(
+            text: '$lead ',
+            children: [
+              TextSpan(
+                text: link,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: c.ink,
+                  decoration: TextDecoration.underline,
+                  decorationColor: c.accent,
+                ),
+              ),
+              TextSpan(text: ' $tail'),
+            ],
+          ),
+          textAlign: TextAlign.center,
+          style: GnType.bodySm.copyWith(color: c.inkMuted),
+        ),
       ),
     );
   }

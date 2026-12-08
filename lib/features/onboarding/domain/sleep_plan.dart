@@ -4,6 +4,7 @@ import '../../alarm/domain/alarm_plan.dart';
 import '../../alarm/domain/alarm_settings.dart';
 import '../../night/domain/sleep_targets.dart';
 import '../../reminder/domain/bedtime_reminder_plan.dart';
+import 'onboarding.dart';
 
 /// The watch worn to bed, as onboarding learned it.
 enum PlanWatch {
@@ -15,6 +16,27 @@ enum PlanWatch {
   /// Another watch or band.
   other,
 }
+
+/// The watch [answers] give: found in Health, or answered.
+PlanWatch planWatchOf(OnboardingAnswers answers) => switch (answers) {
+  OnboardingAnswers(watchFound: true) ||
+  OnboardingAnswers(watch: WatchAnswer.appleWatch) => PlanWatch.appleWatch,
+  OnboardingAnswers(watch: WatchAnswer.other) => PlanWatch.other,
+  _ => PlanWatch.none,
+};
+
+/// What measures the nights (Studio › PS1 A, D9 A): phone measurement is
+/// never stored, it is on unless the microphone was refused.
+Measured measuredBy(PlanWatch watch, {required bool microphoneRefused}) =>
+    switch ((watch, microphoneRefused)) {
+      (PlanWatch.none, false) => Measured.phone,
+      (PlanWatch.none, true) => Measured.journal,
+      (_, false) => Measured.watchAndPhone,
+      (_, true) => Measured.watch,
+    };
+
+/// The watch worn and what measures the nights with it.
+typedef Measurement = ({PlanWatch watch, Measured measured});
 
 /// What the summary says measures the nights (Studio › PS1 A).
 enum Measured {
@@ -63,12 +85,8 @@ class SleepPlan extends Equatable {
   /// nothing (D9 A).
   final bool microphoneRefused;
 
-  Measured get measured => switch ((watch, microphoneRefused)) {
-    (PlanWatch.none, false) => Measured.phone,
-    (PlanWatch.none, true) => Measured.journal,
-    (_, false) => Measured.watchAndPhone,
-    (_, true) => Measured.watch,
-  };
+  Measured get measured =>
+      measuredBy(watch, microphoneRefused: microphoneRefused);
 
   bool get smart => window != AlarmSettings.off;
 

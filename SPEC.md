@@ -388,9 +388,16 @@ writing to the health store, older OS versions.
   Apple was). On the owner's iPhone and Apple Watch: a real night in the
   Journal and its report (REM lane, Sources, vitals), Insights' Stages
   with REM, its source name, and a tracked night merged with the
-  watch's night of the same day. Not built: Tonight hiding Start sleep
-  for a wearable user (Tracked night; it needs the phone-measurement
-  setting of onboarding).
+  watch's night of the same day.
+- Tonight without phone measurement (WT A; Feature notes › Tracked
+  night) is unit-tested. Left on the simulator: with Apple Watch
+  answered and the microphone refused in the listening demo, Tonight's
+  evening shows "Apple Watch · via Apple Health" and the note in place
+  of Start sleep; Allow the microphone opens iOS Settings, and allowing
+  it there and coming back brings Start sleep back. With Phone only
+  answered and the microphone refused, the Journal note with no source
+  line. On the Android emulator after the iOS check, "Your watch · via
+  Health Connect" and the first tap asking again.
 - A night's time axis (`gnNightAxis`) drops the middle label when its
   nearest 10 minutes fall outside the night (#57): checked on the
   simulator (2026-12-07), a one-minute night's replay and Sounds card
@@ -1130,8 +1137,19 @@ become test fixtures.
 ### Tracked night
 
 - Tonight changes with the hour: in the evening the plan for tonight and
-  Start sleep; in the morning last night's card. A wearable user sees no
-  Start sleep unless phone measurement is on (on by default, D9 A).
+  Start sleep; in the morning last night's card. Start sleep shows only
+  while the phone measures (D9 A, WT A): with the microphone refused, a
+  watch wearer's plan card ends with the source line ("Apple Watch · via
+  Apple Health" for an Apple Watch on iOS, else "Your watch · via"
+  the platform's health store) and under it, in place of Start sleep,
+  "Your nights come from your watch. Allow the microphone to measure
+  with the phone too."; without a watch, no source line and "Your nights
+  come from the Journal. Allow the microphone to measure with the
+  phone." (the owner's call, 2026-12-08). The note's link runs
+  `AllowMicrophone` (the system's ask while it still asks, else the
+  app's page in the system settings); Tonight reads the measurement
+  again after it and on every return to the app, so an allowed
+  microphone brings Start sleep back.
 - Night setup holds the alarm, the sounds and today's tags, then starts
   the session. It asks for the charger and shows where to put the phone:
   on the mattress by the pillow, face down.
@@ -2263,7 +2281,7 @@ manifest.
   `requestMicrophone()` (`RECORD_AUDIO`), as on iOS.
 - Phone measurement (D9 A) is not stored: it is on when a watch is worn
   and the microphone is not refused (`MicrophoneRefused`), derived where
-  Tracked night needs it, so a refusal in the listening demo or later
+  Tracked night needs it (`GetMeasurement`, read by Tonight), so a refusal in the listening demo or later
   turns it off and allowing the microphone turns it back on.
 - A sounds step lets the person build a mix by touching layers in the
   scene; the same interaction is the Sounds tab's main page.

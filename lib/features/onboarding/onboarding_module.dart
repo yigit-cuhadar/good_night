@@ -53,6 +53,7 @@ class OnboardingModule implements FeatureModule {
         dispose: (trigger) => trigger.dispose(),
       )
       ..registerFactory(() => GetSleepPlan(sl(), sl(), sl(), sl(), sl(), sl()))
+      ..registerFactory(() => GetMeasurement(sl(), sl()))
       ..registerLazySingleton(
         () => OnboardingGate(sl()),
         dispose: (gate) => gate.dispose(),
