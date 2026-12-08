@@ -1,0 +1,77 @@
+# Trains a sound model on the training store and compares it with the live
+# one on the gold set (SPEC › Feature notes › Training store). The repo is
+# public: this job keeps nothing of a night. Its log and artifact hold only
+# the two model files and the report (counts and scores); the store is read
+# into the runner's temp folder, which goes with the runner.
+name: Training
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Firebase project
+        type: choice
+        options: [dev, prod]
+        default: dev
+concurrency:
+  group: training
+permissions:
+  contents: read
+  id-token: write
+env:
+  # forge_sound_training from this Forge tag's commit; upgrade deliberately.
+  FORGE_REF: 9727909b5895eb1a7c41f1a0feaf564d66e0775a # v0.102.0
+  PROJECT: ${{ inputs.project || 'dev' }}
+jobs:
+  train:
+    # SoundAnalysis, which compares the models as the phone runs them, is
+    # macOS only. Skipped until tools/training_access.sh has set the
+    # project's variables.
+    runs-on: macos-latest
+    timeout-minutes: 240
+    if: vars.TRAINING_SERVICE_ACCOUNT_DEV != ''
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install forge_sound_training
+        run: |
+          pip install -q "forge-sound-training[export] @ git+https://github.com/yigit-cuhadar/MobileAppForge@${FORGE_REF}#subdirectory=packages/forge_sound_training"
+      - name: Pick the project
+        run: |
+          upper="$(echo "$PROJECT" | tr '[:lower:]' '[:upper:]')"
+          echo "UPPER=$upper" >> "$GITHUB_ENV"
+          echo "BUCKET=goodnight-$PROJECT-training" >> "$GITHUB_ENV"
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars[format('TRAINING_WIF_PROVIDER_{0}', env.UPPER)] }}
+          service_account: ${{ vars[format('TRAINING_SERVICE_ACCOUNT_{0}', env.UPPER)] }}
+          token_format: access_token
+          create_credentials_file: false
+      - name: Read the store
+        env:
+          GOOGLE_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          python -m forge_sound_training fetch --config training/config.json \
+            --store "gs://$BUCKET" --to "$RUNNER_TEMP/store"
+      - uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/weights
+          key: yamnet-13c3308955bbfaef
+      - name: Train and compare
+        run: |
+          python -m forge_sound_training run --config training/config.json \
+            --store "$RUNNER_TEMP/store" --out "$RUNNER_TEMP/out" --cache "$RUNNER_TEMP/weights"
+          cat "$RUNNER_TEMP/out/report.txt" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sound-model-${{ env.PROJECT }}
+          path: |
+            ${{ runner.temp }}/out/*.mlmodel
+            ${{ runner.temp }}/out/*.tflite
+            ${{ runner.temp }}/out/report.json
+            ${{ runner.temp }}/out/report.txt
+          retention-days: 30
