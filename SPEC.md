@@ -5,7 +5,7 @@ Open, then only the sections they point to.
 
 ## Now
 
-Updated 2026-12-09. Keep this block and Open true with every change.
+Updated 2026-12-08. Keep this block and Open true with every change.
 
 - **State**: features 1 to 3, 6 and 7 are done: the owner picked Night
   Garden with Puff the cloud sheep and approved the studio. Both
