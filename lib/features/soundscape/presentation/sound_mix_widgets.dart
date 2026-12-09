@@ -126,9 +126,6 @@ class MixOrbs extends StatefulWidget {
 }
 
 class _MixOrbsState extends State<MixOrbs> {
-  /// The room the bar takes at the box's bottom, its gap above included.
-  static const _barRoom = SoundLevelBar.height + 2 * GnSpace.sm;
-
   String? _selected;
 
   void _select(String? id) => setState(() => _selected = id);
@@ -166,13 +163,7 @@ class _MixOrbsState extends State<MixOrbs> {
                 behavior: HitTestBehavior.opaque,
                 onTap: selected == null ? null : () => _select(null),
               ),
-              AnimatedPositioned(
-                duration: GnMotion.quick,
-                curve: Curves.easeOut,
-                left: 0,
-                right: 0,
-                top: 0,
-                bottom: selected == null ? 0 : _barRoom,
+              Positioned.fill(
                 child: SoundOrbs(
                   ring: [
                     for (final l in mix.layers) orb(l.id, l.volume),
