@@ -20,7 +20,7 @@
          for the alarm and the bedtime reminders. Declared to Play. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
     <application
-        android:label="good_night"
+        android:label="GoodNight"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:dataExtractionRules="@xml/data_extraction_rules">

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,20 +20,6 @@ class FirstMixStep extends StatelessWidget {
   /// Where the orbs may begin: under the theme chips, with a gap.
   static const _chipsClear = 36.0;
 
-  /// The orbs' canvas reaches above the step by its empty headroom, so
-  /// the ring sits high, yet its highest orb floats clear of the chips at
-  /// whatever scale the canvas fits the step.
-  static double _orbsTop(BoxConstraints box) {
-    const size = SoundOrbsGeometry.size;
-    final headroom = SoundOrbsGeometry.headroom;
-    final scale = [
-      1.0,
-      box.maxWidth / size.width,
-      (box.maxHeight - _chipsClear) / (size.height - headroom),
-    ].reduce(math.min);
-    return _chipsClear - headroom * scale;
-  }
-
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => sl<SoundMixCubit>(param1: true)..load(),
@@ -53,7 +37,7 @@ class FirstMixStep extends StatelessWidget {
                     Positioned(
                       left: 0,
                       right: 0,
-                      top: _orbsTop(box),
+                      top: MixOrbs.topIn(box, _chipsClear),
                       bottom: 0,
                       child: const MixOrbs(),
                     ),

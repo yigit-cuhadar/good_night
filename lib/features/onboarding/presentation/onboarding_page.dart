@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -157,6 +159,21 @@ class _Chapter extends StatelessWidget {
   static _Look _at(int at, ({double header, double puff}) size) =>
       (at: at, header: size.header, puff: size.puff);
 
+  /// The least a step's words and buttons need under the panorama.
+  static const _stepRoom = 360.0;
+
+  /// On a short screen a tall header gives up height, Puff shrinking with
+  /// it, so the step under it keeps [_stepRoom] (sign in on an iPhone SE).
+  static _Look? _fit(_Look? look, double screen) {
+    if (look == null) return null;
+    final header = math.min(look.header, screen - _stepRoom);
+    return (
+      at: look.at,
+      header: header,
+      puff: look.puff * header / look.header,
+    );
+  }
+
   /// Where the hidden panorama waits in the night chapter, the watch
   /// step's place: it jumps to the dawn steps' place while out of sight.
   static final _night = _at(9, _question);
@@ -167,7 +184,7 @@ class _Chapter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
-    final look = _look(step);
+    final look = _fit(_look(step), MediaQuery.sizeOf(context).height);
     final scene = look ?? _night;
     final bar = top + 6 + GnHitArea.size;
     final film = _film(step);

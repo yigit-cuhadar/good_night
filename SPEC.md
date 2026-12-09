@@ -5,7 +5,7 @@ Open, then only the sections they point to.
 
 ## Now
 
-Updated 2026-12-08. Keep this block and Open true with every change.
+Updated 2026-12-09. Keep this block and Open true with every change.
 
 - **State**: features 1 to 3, 6 and 7 are done: the owner picked Night
   Garden with Puff the cloud sheep and approved the studio. Both
@@ -125,8 +125,10 @@ Updated 2026-12-08. Keep this block and Open true with every change.
      sounds after a call fixed in forge v0.104.1. Left: the eight-hour
      night on the test phone (Open › Waits on the owner).
   15. Feature 19: `forge_alarm` rings on Android 14 and later (forge
-     v0.105.0, an alarm clock of the system and a foreground service).
-     Left: its emulator check (Open › An agent can do now).
+     v0.105.0, an alarm clock of the system and a foreground service),
+     checked on the emulator (2026-12-09, Feature notes › Alarm). Left:
+     the app's icon and its notifications' small icon (Open › An agent
+     can do now), and the phone (Open › Waits on the owner).
 - **Branches**: no feature PR is open. main is pinned at forge v0.106.0
   (`e1455c4`, iOS listening names sounds);
   `functions/` uses `forge_functions` v0.101.0 (`otherFiles`); the
@@ -155,8 +157,8 @@ wake in a light phase, check in and read the report.
 
 - Name: GoodNight, the owner's choice; repo `good_night`, bundle id and
   Android application id `com.goodnightsleep.app`, as another team holds
-  `com.goodnight.app`. The store name is not
-  settled (Open › Waits outside).
+  `com.goodnight.app`. The home-screen name is GoodNight on both
+  platforms. The store name is not settled (Open › Waits outside).
 - Platforms: iOS and Android, both in v1 and both stores. Each feature is
   built and checked on iOS first.
 - Minimum OS: iOS 26, chosen for AlarmKit, which the alarm no longer
@@ -374,12 +376,15 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- The owner's onboarding findings (no tap to skip, one header height
-  per group, larger chips, wheels that turn from anywhere on them,
-  pinned buttons above the bottom inset; Feature notes › Onboarding)
-  passed the simulator check on a 402 × 874 and a 375 × 667 iPhone on
-  2026-12-09, from Welcome to Sign in. Left: the steps after an account
-  (none was made), on both sizes.
+- The app's icon: the launcher icon on both platforms, and so Android's
+  splash, is still Flutter's. Options drawn in the studio for the
+  owner's pick (the forge's `workflow/design.md`), then the icon sets.
+- The notifications' small icon on Android: `forge_alarm`,
+  `forge_night_capture` and `forge_soundscape` use the launcher icon,
+  which Android draws as a white shape (now Flutter's logo). They take
+  the app's monochrome `res/drawable/ic_notification.xml`, as
+  `forge_notifications` does (a forge change, the forge's
+  `workflow/build.md` › Changing a Forge package).
 - The owner's onboarding pass picks (the Onboarding pass row of
   `design/decisions.md`): Welcome's calming wave opening (O19 B, PR
   #103), the listening step on the earlier ring with the level alone
@@ -405,17 +410,6 @@ writing to the health store, older OS versions.
   refused (no path to it from the UI). The emulator hears the Mac's
   microphone only after `adb emu avd hostmicon`, and after a call it
   hears a full-scale tone.
-- Feature 19's emulator check (forge v0.105.0, Feature notes › Alarm):
-  Night setup's Start with the alarm on asks for notifications once and
-  starts; at the set time, with the screen locked, the alarm rings
-  over the lock screen with the screen on, its tone rising on the alarm
-  stream; Snooze rings again after the snooze, until the snooze
-  deadline; Stop stops it and opens the app; with the app swiped away
-  it still rings; after a force stop it does not, and the next launch
-  finds it stopped; in Doze (`adb shell dumpsys deviceidle force-idle`)
-  it rings on time; with a night being captured the capture goes on;
-  while the phone is in use it shows as a heads-up; `adb shell dumpsys
-  alarm` lists the alarm clock.
 - Feature 8's in-app alarm (Feature notes › Alarm): `forge_alarm` rings
   its own rising tone through the capture's audio session with a
   time-sensitive notification (Snooze, Stop) in place of AlarmKit; the
@@ -458,12 +452,6 @@ writing to the health store, older OS versions.
   allowing it there brings Start sleep back on return, in the same
   process. Left: on the owner's iPhone, which Settings page the link
   opens.
-- A reinstall starts fresh (RI A, `design/decisions.md`): built
-  (forge v0.104.0, `AuthModule(signOutAfterReinstall: true)`); the first
-  launch after an install signs out a session left in the iOS Keychain
-  before the guest starts. Left: the simulator check (install, link or
-  stay guest, delete the app, reinstall → a new guest uid, Welcome; and
-  Welcome's I already have an account bringing the nights back).
 - A night's time axis (`gnNightAxis`) drops the middle label when its
   nearest 10 minutes fall outside the night (#57): checked on the
   simulator (2026-12-07), a one-minute night's replay and Sounds card
@@ -749,8 +737,9 @@ writing to the health store, older OS versions.
   sounds play both keep recording with a sane noise level and no sound
   events while sounds play, cutting resumes after the timer's fade, and
   ending the night while sounds play leaves them playing. On the
-  emulator later: the media playback service's notification while
-  sounds play without a night, and none left after Stop. With feature
+  emulator (2026-12-09) sounds played without a night run the media
+  playback service with its silent "Your sounds are playing", and Stop
+  leaves neither. With feature
   13's night parts: Night setup's Sounds card and its mixer sheet
   (orbs dragged in the sheet, not closing it), Sleep mode's control
   pausing and playing again with the time left, and the next morning's
@@ -764,8 +753,10 @@ writing to the health store, older OS versions.
   is checked on the simulator (2026-12-08): all seven scenes behind the
   ring and orbs with readable labels, the crossfade on a theme change,
   and Storm's soft flash with its bolt while Thunder plays (none while
-  stopped). Left for the owner's iPhone: the tab's frame rate, and the
-  ground on a small phone (iPhone SE).
+  stopped). On the iPhone SE simulator (2026-12-09) the ground and
+  every orb show: the orbs' canvas ends above the controls and keeps
+  its highest orb under the chips, shrinking on a short screen (as First
+  mix does). Left for the owner's iPhone: the tab's frame rate.
 - Feature 13's `firestore.rules` with the night's `soundsPlayed` (SB
   B) and the `soundscape` setting (MX B) is deployed to dev
   (2026-12-08); it goes to prod with the release; `rules_test/` runs in
@@ -1311,6 +1302,20 @@ become test fixtures.
 On Android (14 and later) each ring is a system alarm clock rung from a
 foreground service, so it rings with the app swiped away but not after a
 force stop or a reboot; its notification channel is named Alarm.
+Checked on the emulator (Android 36, 2026-12-09): Night setup's Start
+with the alarm on asks for notifications once and starts; at the set
+time, the screen off, it rings over the lock screen with the screen on,
+on the alarm stream, while the night's capture goes on; Snooze, in the
+app or the notification, rings again after five minutes, and at a
+snooze limit of 1 the second ring offers only Stop; Stop from the
+notification silences it and opens Morning check-in; with the app swiped
+away it rings, as a heads-up while the phone is in use; after a force
+stop the system drops it, and a launch more than two minutes past its
+time finds it stopped (one sooner still rings, `LATE_LIMIT`); `dumpsys
+alarm` lists it as the next alarm clock. Deep Doze cannot be forced
+while an alarm clock is due within the hour (the system's
+`min_time_to_alarm`); in forced light Doze, unplugged, it rang on time.
+The 14-hour snooze deadline was not waited out.
 
 - The app rings the alarm itself, never the system's alarm (the owner's
   call, 2026-12-05): it is awake all night for the capture, so at the
@@ -2191,7 +2196,12 @@ manifest.
 - The dusk panorama has one height per group, so it holds still within
   it and glides only between groups: 230 with Puff at 96 for the five
   questions, 150 with Puff at 72 for consent, Health and Your sleep so
-  far. Every step's content scrolls and its buttons stay pinned at the
+  far. On a short screen a taller header gives up height, Puff shrinking
+  with it, so 360 stay for the step under it: Sign in's 420 is 307 on a
+  667-high iPhone SE, its title and line shown. The owner's onboarding
+  findings and the steps after an account passed the simulator check on
+  a 402 × 874 and a 375 × 667 iPhone (2026-12-09), the paywall
+  scrolling its plans on the SE. Every step's content scrolls and its buttons stay pinned at the
   bottom, 16 above the bottom inset (`BottomActions`), as do the
   paywall's button, billed amount and links; an ask panel reaches the
   screen's bottom with its buttons in that place.
@@ -2462,7 +2472,13 @@ manifest.
   linking. A reinstall is a new guest (RI A): Restore moves the
   subscription. iOS keeps Firebase's session in the Keychain across an
   uninstall, so the first launch after an install signs out a session
-  it finds (`AuthModule(signOutAfterReinstall: true)`).
+  it finds (`AuthModule(signOutAfterReinstall: true)`). Checked on the
+  simulator (2026-12-09, a test email account on `goodnight-dev`): a
+  guest links email and keeps its uid; after deleting the app the
+  reinstall is a new guest on Welcome, and Welcome's I already have an
+  account → Use your existing account skips the questions to the
+  paywall (the fake store asks for the trial again) and the Journal
+  shows the account's night.
 - Until the store products exist the fake backend stands in. Deleting an
   account says billing continues through the store until the subscription
   is cancelled there, and offers the store's subscription management
