@@ -36,7 +36,8 @@
    "kind": "loop",
    "batch": 1,
    "suffix": "ambience",
-   "prompt": "Soft summer night crickets in a garden, distant and even, a gentle steady chirping texture, no birds, no frogs"
+   "prompt": "Soft summer night crickets in a garden, distant and even, a gentle steady chirping texture, no birds, no frogs",
+   "candidates": 7
   },
   {
    "id": "leaf_breeze",
@@ -44,7 +45,27 @@
    "kind": "loop",
    "batch": 1,
    "suffix": "ambience",
-   "prompt": "A light breeze rustling the leaves of garden shrubs and trees at night, soft and airy, slow gentle movement, no gusts, no whistling"
+   "prompt": "Calm gentle night wind in distant trees, a soft natural field recording, smooth low and steady, peaceful, no distortion, no rumble, no hiss, no rustling close by, no footsteps, no gusts, no whistling"
+  },
+  {
+   "id": "garden_fountain",
+   "name": "Garden fountain",
+   "kind": "loop",
+   "batch": 1,
+   "suffix": "ambience",
+   "prompt": "A small stone garden fountain at night, a gentle soft trickle of water into a shallow basin, close, calm and steady, natural recording, no splashing, no hiss",
+   "candidates": 2,
+   "trial": true
+  },
+  {
+   "id": "pond_frogs",
+   "name": "Pond frogs",
+   "kind": "loop",
+   "batch": 1,
+   "suffix": "ambience",
+   "prompt": "Distant frogs by a garden pond on a warm night, soft mellow sparse croaks far away, calm and quiet, natural field recording, no close frogs, no insects, no hiss",
+   "candidates": 2,
+   "trial": true
   },
   {
    "id": "wind_chimes",
@@ -56,7 +77,8 @@
    "minGapSeconds": 25,
    "maxGapSeconds": 70,
    "suffix": "shot",
-   "prompt": "One soft wind chime phrase, a few gentle bamboo and metal tones touched by a breeze, ringing out and fading away"
+   "prompt": "A small wind chime outdoors in the open night air, one or two soft clear tones moved by a light breeze, close and dry, no reverb, no echo, no room, ringing out naturally and fading",
+   "candidates": 16
   },
   {
    "id": "roof_rain",
@@ -64,7 +86,8 @@
    "kind": "loop",
    "batch": 1,
    "suffix": "ambience",
-   "prompt": "Steady rain on a wooden cabin roof heard from inside, soft even drumming, warm and close, no thunder, no dripping"
+   "prompt": "Gentle steady rain heard from inside a cozy wooden cabin, soft low muffled patter of many drops on a shingle roof, warm, deep and round, natural recording, no hiss, no static, no white noise, no thunder",
+   "candidates": 5
   },
   {
    "id": "fireplace",
@@ -104,7 +127,8 @@
    "kind": "loop",
    "batch": 1,
    "synth": true,
-   "takes": 2
+   "takes": 2,
+   "gainDb": -4
   },
   {
    "id": "pink_noise",
@@ -112,7 +136,8 @@
    "kind": "loop",
    "batch": 1,
    "synth": true,
-   "takes": 2
+   "takes": 2,
+   "gainDb": -4
   },
   {
    "id": "white_noise",
@@ -120,7 +145,8 @@
    "kind": "loop",
    "batch": 1,
    "synth": true,
-   "takes": 2
+   "takes": 2,
+   "gainDb": -4
   },
   {
    "id": "slow_waves",
@@ -300,11 +326,12 @@
    "name": "Rainy cabin",
    "layers": {
     "roof_rain": 0.9,
-    "fireplace": 0.5,
-    "eave_drips": 0.25,
-    "far_thunder": 0.35
+    "fireplace": 1.0,
+    "eave_drips": 0.25
    },
-   "inactive": []
+   "inactive": [
+    "far_thunder"
+   ]
   },
   {
    "id": "still_room",
@@ -324,10 +351,11 @@
    "layers": {
     "slow_waves": 0.9,
     "sea_breeze": 0.4,
-    "harbour_creaks": 0.2,
-    "buoy_bell": 0.2
+    "harbour_creaks": 0.2
    },
-   "inactive": []
+   "inactive": [
+    "buoy_bell"
+   ]
   },
   {
    "id": "forest_night",
@@ -335,10 +363,11 @@
    "layers": {
     "forest_stream": 0.6,
     "pine_wind": 0.35,
-    "frog_pond": 0.4,
-    "owl": 0.3
+    "frog_pond": 0.4
    },
-   "inactive": []
+   "inactive": [
+    "owl"
+   ]
   },
   {
    "id": "storm",
@@ -346,10 +375,11 @@
    "layers": {
     "heavy_rain": 0.9,
     "gale_wind": 0.45,
-    "near_thunder": 0.6,
-    "window_rattle": 0.25
+    "near_thunder": 0.6
    },
-   "inactive": []
+   "inactive": [
+    "window_rattle"
+   ]
   },
   {
    "id": "night_train",
@@ -357,10 +387,11 @@
    "layers": {
     "cabin_rumble": 0.8,
     "rain_on_glass": 0.5,
-    "rail_clack": 0.35,
-    "far_horn": 0.2
+    "rail_clack": 0.35
    },
-   "inactive": []
+   "inactive": [
+    "far_horn"
+   ]
   }
  ],
  "alarmTones": [

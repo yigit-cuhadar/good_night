@@ -111,7 +111,7 @@ Updated 2026-12-09. Keep this block and Open true with every change.
      Left: the scenes' simulator check, its device check and the
      generated library (Open › An agent can do now, › Waits on the
      owner). The library's tool is built (`tools/make_sounds.py`,
-     `workflow/sounds.md`): monthly batches published to Storage's
+     `workflow/sounds.md`): batches published to Storage's
      `sounds/`, not bundled; batch 1 waits on the paid plan, and the app
      does not download the library yet.
   13. Feature 21: the upload half is merged (PR #70) and checked on the
@@ -746,7 +746,7 @@ writing to the health store, older OS versions.
   ElevenLabs plan under Waits on the owner).
 - The downloaded library: `content/sounds.json` is a new catalog
   (themes Night garden, the main one, Rainy cabin, Still room, Ocean
-  shore, Forest night, Storm and Night train, in three monthly batches)
+  shore, Forest night, Storm and Night train, in three batches)
   and `tools/make_sounds.py` makes and publishes it to Storage's
   `sounds/`; its alarm tones are bundled (`pick` writes
   `assets/alarm/<id>.wav`). Left: batch 1 once the account is on
@@ -2043,8 +2043,8 @@ manifest.
   `workflow/sounds.md`, written with feature 13: prompts per layer,
   generation with the loop option, loudness matched across layers,
   trimming, the manifest. An ElevenLabs call makes 0.5 to 30 seconds, with
-  a `loop` option, at 40 credits a second on app plans (the API is
-  priced at $0.12 a minute). Commercial use needs the Starter plan or
+  a `loop` option, at 10 credits a second as measured
+  (`workflow/sounds.md` › Licence and plan). Commercial use needs the Starter plan or
   above; sounds made during a paid subscription keep their commercial
   licence after it ends, sounds made outside one or with Beta features
   cannot be used commercially.

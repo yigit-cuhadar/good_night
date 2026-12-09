@@ -77,6 +77,9 @@ OGG_QUALITY = 0.5
 LOOP_LUFS = -24.0
 LOOP_PEAK_DB = -3.0
 SHOT_PEAK_DB = -6.0
+# A scatter layer's shots are matched to each other by loudness (the
+# engine varies their volume itself); one too peaky stops at the ceiling.
+SHOT_LUFS = -26.0
 ALARM_PEAK_DB = -1.0
 
 # The seam: the tail is crossfaded into the head over CROSSFADE_S, at the
@@ -108,8 +111,12 @@ ALARM_FADE_IN_S = 0.3
 ALARM_FADE_OUT_S = 1.5
 
 API = 'https://api.elevenlabs.io/v1/sound-generation'
-CREDITS_PER_SECOND = 40
-BUDGET = 30000
+# Measured, not documented (ElevenLabs' pages disagree: 11, 20, 40): batch 1
+# was 669 s of sound effects and the account's character_count rose by
+# 6,690, all of it Sound Effects in /v1/usage/character-stats (2026-12-09).
+CREDITS_PER_SECOND = 10
+# Starter's month: 40,000 credits, about 4,000 s of sound effects.
+BUDGET = 40000
 # Starter allows 4 sound-effects calls at once.
 JOBS = 4
 RETRIES = 5
@@ -123,6 +130,7 @@ CHAINS = {
                 for f in ('wav_48000', 'pcm_48000', 'mp3_44100_128')],
 }
 CHAINS['alarm'] = CHAINS['scatter']
+MODELS = {'v2': 'eleven_text_to_sound_v2', 'v3': 'eleven_text_to_sound_v3'}
 CATALOG_OBJECT = 'sounds/catalog.json'
 # A theme the app draws no scene for brings a still picture.
 SCENE_TYPES = {'.png': 'image/png', '.webp': 'image/webp'}
@@ -149,8 +157,12 @@ def load_catalog(path=CATALOG):
 
 
 def validate(catalog):
-    """Raises unless every layer belongs to exactly one theme, in its ring or its inactive."""
+    """Raises unless every layer belongs to exactly one theme, in its ring or its inactive.
+
+    A layer marked `trial` belongs to none: it is made and auditioned, never released.
+    """
     ids = [layer['id'] for layer in catalog['layers']]
+    trials = {layer['id'] for layer in catalog['layers'] if layer.get('trial')}
     owners = {}
     for theme in catalog['themes']:
         ring, inactive = set(theme['layers']), set(theme['inactive'])
@@ -159,10 +171,12 @@ def validate(catalog):
         for layer in ring | inactive:
             if layer not in ids:
                 raise ValueError(f"{theme['id']} names {layer}, which is not a layer")
+            if layer in trials:
+                raise ValueError(f"{theme['id']} names {layer}, which is a trial")
             if layer in owners:
                 raise ValueError(f"{layer} belongs to both {owners[layer]} and {theme['id']}")
             owners[layer] = theme['id']
-    unowned = [i for i in ids if i not in owners]
+    unowned = [i for i in ids if i not in owners and i not in trials]
     if unowned:
         raise ValueError(f"{', '.join(unowned)} belong to no theme")
     if catalog['main'] not in {t['id'] for t in catalog['themes']}:
@@ -170,7 +184,11 @@ def validate(catalog):
 
 
 def groups_of(catalog):
-    """Every layer and alarm tone as a group: {id: {kind, text, seconds, takes, batch, ...}}."""
+    """Every layer and alarm tone as a group: {id: {kind, text, seconds, candidates, takes, ...}}.
+
+    `candidates` is how many generate makes (files <id>_1..N), `takes`
+    how many a release aims to keep.
+    """
     groups = {}
     for layer in catalog['layers']:
         groups[layer['id']] = _group(layer['id'], layer, catalog)
@@ -182,7 +200,8 @@ def groups_of(catalog):
 
 
 def _group(group_id, entry, catalog):
-    group = {**catalog['defaults'][entry['kind']], **entry, 'id': group_id}
+    group = {'gainDb': 0, **catalog['defaults'][entry['kind']], **entry, 'id': group_id}
+    group.setdefault('candidates', group['takes'])
     if group.get('synth'):
         group['seconds'] = SYNTH_SECONDS
         group['text'] = None
@@ -199,15 +218,26 @@ def select(groups, names, batch=None):
             if (not names or k in names) and (batch is None or g['batch'] == batch)}
 
 
-def takes(group):
+def candidates(group):
     """The raw files a group needs: (name, n), numbered from 1."""
-    return [(f"{group['id']}_{n}", n) for n in range(1, group['takes'] + 1)]
+    return [(f"{group['id']}_{n}", n) for n in range(1, group['candidates'] + 1)]
 
 
 def credits(group, count=None):
     if group.get('synth'):
         return 0
-    return (group['takes'] if count is None else count) * group['seconds'] * CREDITS_PER_SECOND
+    return (group['candidates'] if count is None else count) * group['seconds'] * CREDITS_PER_SECOND
+
+
+def chain(group):
+    """The models and formats a group's call tries, its own model first."""
+    default = CHAINS[group['kind']]
+    model = MODELS.get(group.get('model'), group.get('model'))
+    if not model:
+        return default
+    formats = list(dict.fromkeys(f for _, f in default))
+    others = [m for m in dict.fromkeys(m for m, _ in default) if m != model]
+    return [(m, f) for m in [model, *others] for f in formats]
 
 
 def raw_file(cache, name):
@@ -221,18 +251,18 @@ def raw_file(cache, name):
 
 def cmd_plan(groups, cache=CACHE, budget=BUDGET, over_budget=False, out=sys.stdout):
     """Prints the calls and credits; returns the total, or exits above the budget."""
-    print(f"{'group':<22}{'kind':<8}{'batch':>6}{'takes':>6}{'sec':>5}{'credits':>9}{'redo 1':>8}"
-          f"  first ask", file=out)
+    print(f"{'group':<22}{'kind':<8}{'batch':>6}{'cand':>5}{'keep':>5}{'sec':>5}{'credits':>9}"
+          f"{'one more':>9}  first ask", file=out)
     for g in groups.values():
-        ask = 'synthesized' if g.get('synth') else ', '.join(CHAINS[g['kind']][0])
-        print(f"{g['id']:<22}{g['kind']:<8}{g['batch']:>6}{g['takes']:>6}{g['seconds']:>5}"
-              f"{credits(g):>9}{credits(g, 1):>8}  {ask}", file=out)
+        ask = 'synthesized' if g.get('synth') else ', '.join(chain(g)[0])
+        print(f"{g['id']:<22}{g['kind']:<8}{g['batch']:>6}{g['candidates']:>5}{g['takes']:>5}{g['seconds']:>5}"
+              f"{credits(g):>9}{credits(g, 1):>9}  {ask}", file=out)
     paid = [g for g in groups.values() if not g.get('synth')]
-    seconds = sum(g['takes'] * g['seconds'] for g in paid)
+    seconds = sum(g['candidates'] * g['seconds'] for g in paid)
     total = sum(credits(g) for g in groups.values())
-    missing = sum(credits(g, 1) for g in groups.values() for name, _ in takes(g)
+    missing = sum(credits(g, 1) for g in groups.values() for name, _ in candidates(g)
                   if not raw_file(cache, name))
-    print(f"\n{sum(g['takes'] for g in paid)} calls, {seconds} s, {total} credits "
+    print(f"\n{sum(g['candidates'] for g in paid)} calls, {seconds} s, {total} credits "
           f"({CREDITS_PER_SECOND} a second); budget {budget}, left {budget - total} "
           f"({(budget - total) / CREDITS_PER_SECOND:g} s).", file=out)
     spent = Ledger(cache).month_spent()
@@ -287,10 +317,14 @@ class Ledger:
             write_json(self.path, entries)
 
     def month_spent(self, now=None):
-        """Credits spent or maybe spent in the calendar month of `now`."""
+        """Credits spent or maybe spent in the calendar month of `now`.
+
+        Counted from each call's seconds at today's rate: entries written
+        before the rate was measured stored 40 a second.
+        """
         month = (now or datetime.datetime.now()).strftime('%Y-%m')
-        return sum(e.get('credits', 0) + e.get('maybeCredits', 0)
-                   for e in read_json(self.path, []) if e['time'].startswith(month))
+        return sum(e['seconds'] * CREDITS_PER_SECOND for e in read_json(self.path, [])
+                   if e['time'].startswith(month) and (e.get('credits') or e.get('maybeCredits')))
 
 
 def request(key, group, model, fmt):
@@ -357,7 +391,7 @@ SENT_ERRORS = (TimeoutError, ConnectionError, http.client.HTTPException, ssl.SSL
 
 def generate_one(key, group, name, cache, ledger, tier):
     """Generates one raw file down the group's chain; whether it was made."""
-    for model, fmt in CHAINS[group['kind']]:
+    for model, fmt in chain(group):
         for attempt in range(1, RETRIES + 1):
             entry = {
                 'time': datetime.datetime.now().isoformat(timespec='seconds'),
@@ -438,11 +472,11 @@ def cmd_generate(groups, cache=CACHE, jobs=JOBS, budget=BUDGET, over_budget=Fals
                  key=None):
     if not 1 <= jobs <= JOBS:
         sys.exit(f'--jobs is 1 to {JOBS}, the plan\'s concurrency.')
-    by_name = {name: g for g in groups.values() for name, _ in takes(g)}
+    by_name = {name: g for g in groups.values() for name, _ in candidates(g)}
     unknown = [r for r in redo if r not in by_name]
     if unknown:
         sys.exit(f"Not a take: {', '.join(unknown)} (names are <group>_<n>).")
-    todo = [(g, name, n) for g in groups.values() for name, n in takes(g)
+    todo = [(g, name, n) for g in groups.values() for name, n in candidates(g)
             if (not redo or name in redo) and (name in redo or not raw_file(cache, name))]
     if not todo:
         print('Everything is in the cache already.')
@@ -634,7 +668,7 @@ def seam(x, sr):
             'seam': round(score, 3)}
 
 
-def loop_level(x, sr, target=LOOP_LUFS, peak_db=LOOP_PEAK_DB):
+def level(x, sr, target, peak_db):
     """x at the target loudness, or quieter if its peak would pass peak_db."""
     gain_db = min(target - lufs(x, sr), peak_db - true_peak_db(x))
     return x * 10 ** (gain_db / 20)
@@ -735,10 +769,12 @@ def finish_one(group, raw):
     x, sr = decode(raw)
     if group['kind'] == 'loop':
         y = make_loop(channels(x, LOOP_CHANNELS), sr)
-        return loop_level(resample_loop(y, sr, LOOP_RATE), LOOP_RATE), LOOP_RATE, LOOP_PEAK_DB
+        y = level(resample_loop(y, sr, LOOP_RATE), LOOP_RATE, LOOP_LUFS + group['gainDb'], LOOP_PEAK_DB)
+        return y, LOOP_RATE, LOOP_PEAK_DB
     if group['kind'] == 'scatter':
         y = trim_shot(channels(x, SHOT_CHANNELS), sr)
-        return peak_level(resample_shot(y, sr, SHOT_RATE), SHOT_PEAK_DB), SHOT_RATE, SHOT_PEAK_DB
+        y = level(resample_shot(y, sr, SHOT_RATE), SHOT_RATE, SHOT_LUFS + group['gainDb'], SHOT_PEAK_DB)
+        return y, SHOT_RATE, SHOT_PEAK_DB
     y = trim_shot(channels(x, 1), sr)
     y = resample_shot(y[:int(ALARM_MAX_S * sr)], sr, ALARM_RATE)
     y = peak_level(fade_ends(y, ALARM_RATE, ALARM_FADE_IN_S, ALARM_FADE_OUT_S), ALARM_PEAK_DB)
@@ -766,44 +802,72 @@ def judge(group, y, sr, before):
     return m
 
 
-def cmd_finish(groups, cache=CACHE, force=False):
+def cmd_finish(groups, cache=CACHE, force=False, out=sys.stdout):
     """Finishes every raw take not finished yet (all with force).
 
     Vorbis streams carry a random serial number, so encoding again changes
-    a file's hash and so its released name: finished files are kept.
+    a file's hash and so its released name: a take finished again whose
+    audio comes out the same keeps its old file, and one whose audio
+    changed while it is in the release is named, as its next pick renames it.
     """
-    out = os.path.join(cache, 'finished')
-    os.makedirs(out, exist_ok=True)
+    finished = os.path.join(cache, 'finished')
+    os.makedirs(finished, exist_ok=True)
     metrics_path = os.path.join(cache, 'metrics.json')
     metrics = read_json(metrics_path, {})
+    released = {f['sha256'] for f in release_entries(
+        read_json(os.path.join(cache, 'release', 'sounds', 'catalog.json'), {'layers': [], 'themes': []}))}
+    renamed = []
     for group in groups.values():
-        for name, _ in takes(group):
+        for name, _ in candidates(group):
             raw = raw_file(cache, name)
             if not raw:
                 continue
-            path = os.path.join(out, finished_name(group, name))
+            path = os.path.join(finished, finished_name(group, name))
             if not force and os.path.exists(path) and name in metrics:
                 continue
+            new = path + '.new' + os.path.splitext(path)[1]
             try:
                 y, sr, peak_db = finish_one(group, raw)
-                m = judge(group, *encode_under(y, sr, path, peak_db), y)
+                m = judge(group, *encode_under(y, sr, new, peak_db), y)
                 m['file'] = os.path.basename(path)
+                if os.path.exists(path) and np.array_equal(decode(path)[0], decode(new)[0]):
+                    os.remove(new)
+                else:
+                    if os.path.exists(path) and sha256_of(path) in released:
+                        renamed.append(name)
+                    os.replace(new, path)
             except (ValueError, RuntimeError) as e:
+                if os.path.exists(new):
+                    os.remove(new)
                 m = {'pass': False, 'error': str(e), 'file': None}
             m['source'] = os.path.basename(raw)
             metrics[name] = m
             shown = ('seam', 'lufs', 'peakDb', 'crestDb', 'width', 'seconds', 'error')
             print(f"{'ok  ' if m['pass'] else 'FAIL'} {name}: "
-                  + ', '.join(f'{k} {m[k]}' for k in shown if k in m))
+                  + ', '.join(f'{k} {m[k]}' for k in shown if k in m), file=out)
     write_json(metrics_path, metrics)
+    if renamed:
+        print(f"Released takes whose audio changed, renamed by their next pick: {', '.join(renamed)}",
+              file=out)
 
 
 # ---------------------------------------------------------------- pick
 
+# The fewest kept takes a group is released with.
+MIN_KEPT = {'loop': 1, 'scatter': 2, 'alarm': 1}
+
+
 def auto_picks(groups, metrics):
-    """Every take that passed; a group with a failed take stays incomplete."""
-    return {g['id']: [n for name, n in takes(g) if metrics.get(name, {}).get('pass')]
-            for g in groups.values()}
+    """The best candidates that passed, up to each group's `takes`, best first.
+
+    Loops rank by their seam, shots and tones by how gently they start.
+    """
+    picks = {}
+    for g in groups.values():
+        passed = [(m.get('seam', m.get('startDb', 0)), n) for name, n in candidates(g)
+                  if (m := metrics.get(name, {})).get('pass')]
+        picks[g['id']] = [n for _, n in sorted(passed)[:g['takes']]]
+    return picks
 
 
 def sha256_of(path):
@@ -825,7 +889,7 @@ def assemble(catalog, files, scenes):
     """
     layers = []
     for layer in catalog['layers']:
-        if layer['id'] in files:
+        if layer['id'] in files and not layer.get('trial'):
             entry = {'id': layer['id'], 'name': layer['name'], 'kind': layer['kind'],
                      'files': files[layer['id']]}
             if layer['kind'] == 'scatter':
@@ -870,8 +934,12 @@ def content_sha(built):
 def cmd_pick(catalog, picks, metrics, cache=CACHE, root=ROOT, out=sys.stdout):
     """Builds release/sounds/ (the layers' files and catalog.json) and the alarm tones.
 
-    A group is released when all its takes are picked; one picked again
-    replaces its files, and groups not picked keep the previous release's.
+    A group is released with the takes its picks keep, in pick order (a
+    loop at least 1, a scatter layer at least 2, an alarm tone exactly 1);
+    one picked again replaces its files, and groups not picked keep the
+    previous release's. A file is named by its candidate number and its
+    content's hash, so the same take keeps its name whatever else is kept.
+    Trial layers are never released.
     Alarm tones go into the app's assets/alarm/, not the release. Nothing
     is copied unless the main theme is complete; the version moves only
     when the catalog's content changes.
@@ -887,16 +955,21 @@ def cmd_pick(catalog, picks, metrics, cache=CACHE, root=ROOT, out=sys.stdout):
         if group is None:
             print(f'{gid}: not in the catalog, skipped', file=out)
             continue
-        kept = sorted(set(kept))
+        kept = list(dict.fromkeys(kept))
         if not kept:
             continue
-        if kept != [n for _, n in takes(group)] or any(
-                not metrics.get(f'{gid}_{n}', {}).get('file') for n in kept):
-            print(f"{gid}: {len(kept)} of {group['takes']} takes picked and finished, not released",
-                  file=out)
+        if group.get('trial'):
+            print(f'{gid}: a trial layer, not released', file=out)
+            continue
+        least = MIN_KEPT[group['kind']]
+        unfinished = [n for n in kept if not metrics.get(f'{gid}_{n}', {}).get('file')]
+        if unfinished or len(kept) < least or (group['kind'] == 'alarm' and len(kept) > 1):
+            print(f"{gid}: {len(kept)} kept, {len(unfinished)} of them not finished; it needs "
+                  f"{'exactly' if group['kind'] == 'alarm' else 'at least'} {least}: not released", file=out)
             continue
         entries = []
-        for name, n in takes(group):
+        for n in kept:
+            name = f'{gid}_{n}'
             source = os.path.join(cache, 'finished', metrics[name]['file'])
             if group['kind'] == 'alarm':
                 copies.append((source, os.path.join(root, 'assets', 'alarm', f"{group['tone']}.wav")))
@@ -1156,7 +1229,7 @@ def main(argv):
     audition.add_argument('--port', type=int, default=8765)
     audition.add_argument('--no-browser', action='store_true')
     pick = sub.add_parser('pick')
-    pick.add_argument('--auto', action='store_true', help='pick every take that passed')
+    pick.add_argument('--auto', action='store_true', help="keep the best passing candidates, up to each group's takes")
     publish = sub.add_parser('publish')
     publish.add_argument('--project', required=True, choices=PROJECTS)
     publish.add_argument('--dry-run', action='store_true')

@@ -49,14 +49,14 @@ class LoudnessTest(unittest.TestCase):
 
     def test_a_loop_lands_on_the_target_under_the_peak(self):
         x = np.random.default_rng(2).standard_normal(SR * 10) * 0.02
-        y = ms.loop_level(x, SR)
+        y = ms.level(x, SR, ms.LOOP_LUFS, ms.LOOP_PEAK_DB)
         self.assertAlmostEqual(ms.lufs(y, SR), ms.LOOP_LUFS, delta=0.05)
         self.assertLessEqual(ms.true_peak_db(y), ms.LOOP_PEAK_DB + 0.01)
 
     def test_a_spiky_loop_stops_at_the_peak(self):
         x = np.random.default_rng(3).standard_normal(SR * 10) * 0.001
         x[SR] = 0.9
-        y = ms.loop_level(x, SR)
+        y = ms.level(x, SR, ms.LOOP_LUFS, ms.LOOP_PEAK_DB)
         self.assertAlmostEqual(ms.true_peak_db(y), ms.LOOP_PEAK_DB, delta=0.01)
         self.assertLess(ms.lufs(y, SR), ms.LOOP_LUFS)
 
@@ -133,8 +133,29 @@ class CatalogTest(unittest.TestCase):
         out = io.StringIO()
         with tempfile.TemporaryDirectory() as cache:
             total = ms.cmd_plan(ms.select(self.groups, [], 1), cache=cache, out=out)
-        self.assertEqual(total, 669 * ms.CREDITS_PER_SECOND)
-        self.assertIn('26760 credits', out.getvalue())
+        self.assertEqual(total, 1009 * ms.CREDITS_PER_SECOND)
+        self.assertIn('10090 credits (10 a second)', out.getvalue())
+
+    def test_candidates_default_to_the_takes_kept(self):
+        self.assertEqual((self.groups['crickets']['candidates'], self.groups['crickets']['takes']), (7, 3))
+        self.assertEqual((self.groups['wind_chimes']['candidates'], self.groups['wind_chimes']['takes']), (16, 8))
+        self.assertEqual(self.groups['eave_drips']['candidates'], 6)
+        self.assertEqual([n for _, n in ms.candidates(self.groups['roof_rain'])], [1, 2, 3, 4, 5])
+
+    def test_a_layers_model_goes_first_and_the_rest_stay_behind_it(self):
+        loop = dict(self.groups['crickets'])
+        self.assertEqual(ms.chain(loop), ms.CHAINS['loop'])
+        loop['model'] = 'v3'
+        self.assertEqual(ms.chain(loop)[:3], [('eleven_text_to_sound_v3', f) for f in
+                                              ('wav_48000', 'pcm_48000', 'mp3_44100_128')])
+        self.assertEqual(ms.chain(loop)[3:], ms.CHAINS['loop'])
+        shot = dict(self.groups['eave_drips'], model='eleven_text_to_sound_v2')
+        self.assertEqual([m for m, _ in ms.chain(shot)][::3],
+                         ['eleven_text_to_sound_v2', 'eleven_text_to_sound_v3'])
+
+    def test_noise_is_made_quieter_than_the_other_loops(self):
+        self.assertEqual({g['id']: g['gainDb'] for g in self.groups.values() if g['gainDb']},
+                         {'brown_noise': -4, 'pink_noise': -4, 'white_noise': -4})
 
     def test_a_batch_over_the_budget_is_refused(self):
         with tempfile.TemporaryDirectory() as cache, self.assertRaises(SystemExit):
@@ -143,7 +164,8 @@ class CatalogTest(unittest.TestCase):
     def test_every_layer_belongs_to_exactly_one_theme(self):
         ms.validate(self.catalog)
         owned = [i for t in self.catalog['themes'] for i in [*t['layers'], *t['inactive']]]
-        self.assertEqual(sorted(owned), sorted(layer['id'] for layer in self.catalog['layers']))
+        self.assertEqual(sorted(owned), sorted(layer['id'] for layer in self.catalog['layers']
+                                               if not layer.get('trial')))
         still = next(t for t in self.catalog['themes'] if t['id'] == 'still_room')
         self.assertEqual((still['layers'], still['inactive']),
                          ({'brown_noise': 0.8}, ['pink_noise', 'white_noise', 'room_fan']))
@@ -164,11 +186,13 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('both on and off',
                       self.broken(lambda t: t['still_room']['inactive'].append('brown_noise')))
         self.assertIn('not a layer', self.broken(lambda t: t['storm']['inactive'].append('snow')))
+        self.assertIn('garden_fountain, which is a trial',
+                      self.broken(lambda t: t['storm']['inactive'].append('garden_fountain')))
 
 
 class EncodeTest(unittest.TestCase):
     def test_the_decoded_ogg_keeps_its_true_peak_under_the_ceiling(self):
-        x = ms.loop_level(brown(np.random.default_rng(10), 6), SR)
+        x = ms.level(brown(np.random.default_rng(10), 6), SR, ms.LOOP_LUFS, ms.LOOP_PEAK_DB)
         with tempfile.TemporaryDirectory() as tmp:
             y, sr = ms.encode_under(x, SR, os.path.join(tmp, 'a.ogg'), ms.LOOP_PEAK_DB)
         self.assertEqual(sr, SR)
@@ -197,7 +221,7 @@ class GenerateTest(unittest.TestCase):
         sleep.start()
         self.addCleanup(sleep.stop)
         self.sub = {'tier': 'starter', 'status': 'active', 'character_count': 1000,
-                    'character_limit': 30000, 'next_character_count_reset_unix': 1799272932}
+                    'character_limit': 40000, 'next_character_count_reset_unix': 1799272932}
         acct = mock.patch.object(ms, 'account', side_effect=lambda key: dict(self.sub))
         acct.start()
         self.addCleanup(acct.stop)
@@ -235,7 +259,7 @@ class GenerateTest(unittest.TestCase):
         ledger = self.ledger()
         self.assertEqual([e['status'] for e in ledger], ['http 422', 'http 400', 'ok'])
         self.assertEqual(ledger[0]['detail'], 'invalid: loop wav')
-        self.assertEqual([e['credits'] + e['maybeCredits'] for e in ledger], [0, 0, 1000])
+        self.assertEqual([e['credits'] + e['maybeCredits'] for e in ledger], [0, 0, 250])
         self.assertNotIn('detail', ledger[2])
         self.assertTrue(os.path.exists(os.path.join(self.cache, 'raw', 'alarm_dawn_chime_1.mp3')))
 
@@ -249,15 +273,15 @@ class GenerateTest(unittest.TestCase):
         self.generate(['alarm_dawn_chime'])
         ledger = self.ledger()
         self.assertEqual([e['attempt'] for e in ledger], [1, 2, 3, 4, 5])
-        self.assertEqual([e['maybeCredits'] for e in ledger], [1000, 1000, 1000, 0, 0])
-        self.assertEqual([e['credits'] for e in ledger], [0, 0, 0, 0, 1000])
+        self.assertEqual([e['maybeCredits'] for e in ledger], [250, 250, 250, 0, 0])
+        self.assertEqual([e['credits'] for e in ledger], [0, 0, 0, 0, 250])
         self.assertEqual(len({c[1:] for c in self.calls}), 1, 'retried, not fallen back')
 
     def test_a_timeout_inside_urlopen_is_maybe_billed_a_refused_connection_is_not(self):
         self.answers = [urllib.error.URLError(TimeoutError('timed out')),
                         urllib.error.URLError(OSError('no route'))]
         self.generate(['alarm_dawn_chime'])
-        self.assertEqual([e['maybeCredits'] for e in self.ledger()], [1000, 0, 0])
+        self.assertEqual([e['maybeCredits'] for e in self.ledger()], [250, 0, 0])
 
     def test_a_401_stops_with_the_apis_words(self):
         self.answers = [http_error(401, {'detail': {'status': 'quota_exceeded', 'message': 'no credits left'}})]
@@ -275,7 +299,7 @@ class GenerateTest(unittest.TestCase):
                 self.generate(['alarm_dawn_chime'])
         finally:
             os.chmod(raw, 0o700)
-        self.assertEqual([(e['status'], e['credits']) for e in self.ledger()], [('ok', 1000)])
+        self.assertEqual([(e['status'], e['credits']) for e in self.ledger()], [('ok', 250)])
 
     def test_the_cache_costs_nothing(self):
         self.generate(['eave_drips'])
@@ -307,14 +331,17 @@ class GenerateTest(unittest.TestCase):
     def test_the_budget_counts_this_months_ledger(self):
         now = datetime.datetime.now()
         last_month = (now.replace(day=1) - datetime.timedelta(days=1)).isoformat(timespec='seconds')
+        today = now.isoformat(timespec='seconds')
+        # Spends count at today's rate from their seconds, whatever rate they stored.
         ms.write_json(os.path.join(self.cache, 'ledger.json'), [
-            {'time': now.isoformat(timespec='seconds'), 'credits': 28000, 'maybeCredits': 0},
-            {'time': now.isoformat(timespec='seconds'), 'credits': 0, 'maybeCredits': 1200},
-            {'time': last_month, 'credits': 29000, 'maybeCredits': 0}])
-        self.assertEqual(ms.Ledger(self.cache).month_spent(), 29200)
+            {'time': today, 'seconds': 3970, 'credits': 39700, 'maybeCredits': 0},
+            {'time': today, 'seconds': 10, 'credits': 0, 'maybeCredits': 400},
+            {'time': today, 'seconds': 25, 'credits': 0, 'maybeCredits': 0},
+            {'time': last_month, 'seconds': 3990, 'credits': 39900, 'maybeCredits': 0}])
+        self.assertEqual(ms.Ledger(self.cache).month_spent(), 39800)
         with self.assertRaises(SystemExit) as stop:
             self.generate(['eave_drips'])
-        self.assertIn('29200 credits spent this month and 960', str(stop.exception.code))
+        self.assertIn('39800 credits spent this month and 240', str(stop.exception.code))
         self.assertEqual(self.calls, [])
         with self.assertRaises(SystemExit):
             ms.cmd_plan(ms.select(self.groups, ['eave_drips']), cache=self.cache, out=io.StringIO())
@@ -331,10 +358,10 @@ class GenerateTest(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.cache, 'raw')))
 
     def test_too_few_credits_on_the_account_generates_nothing(self):
-        self.sub['character_count'] = 29500
+        self.sub['character_count'] = 39800
         with self.assertRaises(SystemExit) as stop:
             self.generate(['eave_drips'], over_budget=True)
-        self.assertIn('500 credits left on the account, 960 needed', str(stop.exception.code))
+        self.assertIn('200 credits left on the account, 240 needed', str(stop.exception.code))
         self.assertEqual(self.calls, [])
 
     def test_a_paid_plan_generates_and_every_entry_names_its_tier(self):
@@ -373,7 +400,7 @@ class Release(unittest.TestCase):
     def finish(self, *gids, passing=True, tag=''):
         for gid in gids:
             group = self.groups[gid]
-            for name, _ in ms.takes(group):
+            for name, _ in ms.candidates(group):
                 file = ms.finished_name(group, name)
                 with open(os.path.join(self.cache, 'finished', file), 'wb') as f:
                     f.write(f'{name}-{passing}{tag}'.encode())
@@ -439,6 +466,101 @@ class PickTest(Release):
         self.assertEqual(second['version'], 2)
         self.assertEqual(len(second['layers']), 4)
         self.assertFalse(os.path.exists(self.path(old)))
+
+
+    def test_any_kept_takes_go_out_in_pick_order_under_their_own_names(self):
+        self.finish(*GARDEN)
+        first = self.pick({**ms.auto_picks(self.groups, self.metrics), 'crickets': [3, 1, 2]})
+        files = next(layer for layer in first['layers'] if layer['id'] == 'crickets')['files']
+        self.assertEqual([f['path'].split('.')[0] for f in files],
+                         [f'sounds/crickets/crickets_{n}' for n in (3, 1, 2)])
+        second = self.pick({'crickets': [7, 2]})
+        kept = next(layer for layer in second['layers'] if layer['id'] == 'crickets')['files']
+        self.assertEqual(kept[1], files[2], 'take 2 keeps its released name')
+        self.assertEqual(kept[0]['path'].split('.')[0], 'sounds/crickets/crickets_7')
+        self.assertEqual(set(first) ^ set(second), set())
+        self.assertEqual({layer['id']: set(layer) for layer in first['layers']},
+                         {layer['id']: set(layer) for layer in second['layers']})
+
+    def test_too_few_kept_and_trial_layers_are_not_released(self):
+        self.finish(*GARDEN, 'garden_fountain')
+        out = io.StringIO()
+        built = ms.cmd_pick(self.catalog, {**ms.auto_picks(self.groups, self.metrics), 'eave_drips': [1]},
+                            self.metrics, cache=self.cache, root=self.root, out=out)
+        self.assertNotIn('garden_fountain', {layer['id'] for layer in built['layers']})
+        self.assertIn('garden_fountain: a trial layer, not released', out.getvalue())
+        self.assertIn('eave_drips: 1 kept, 1 of them not finished', out.getvalue())
+        self.finish('eave_drips')
+        out = io.StringIO()
+        ms.cmd_pick(self.catalog, {'eave_drips': [4]}, self.metrics, cache=self.cache, root=self.root, out=out)
+        self.assertIn('eave_drips: 1 kept, 0 of them not finished; it needs at least 2', out.getvalue())
+
+    def test_auto_keeps_the_best_passing_up_to_the_target(self):
+        self.finish('crickets', 'eave_drips')
+        for n, seam in enumerate((0.9, 0.2, 0.5, 0.1, 0.3, 0.8, 0.4), 1):
+            self.metrics[f'crickets_{n}']['seam'] = seam
+        self.metrics['crickets_4']['pass'] = False
+        for n, start in enumerate((3, -1, 2, -4, 0, 1), 1):
+            self.metrics[f'eave_drips_{n}']['startDb'] = start
+        picks = ms.auto_picks(self.groups, self.metrics)
+        self.assertEqual(picks['crickets'], [2, 5, 7])
+        self.assertEqual(picks['eave_drips'], [4, 2, 5, 6, 3, 1])
+
+
+class FinishTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.cache = self.tmp.name
+        self.groups = ms.groups_of(ms.load_catalog())
+        os.makedirs(os.path.join(self.cache, 'raw'))
+        rng = np.random.default_rng(20)
+        t = np.arange(SR) / SR
+        for n, gain in ((1, 0.5), (2, 0.05)):
+            burst = np.cos(2 * np.pi * 300 * t) * np.exp(-t / 0.3) * gain
+            burst += rng.standard_normal(len(t)) * 0.002 * gain
+            ms.encode(np.concatenate([np.zeros(SR // 4), burst, np.zeros(SR // 2)]), SR,
+                      os.path.join(self.cache, 'raw', f'eave_drips_{n}.wav'))
+        ms.encode(brown(rng, 25), SR, os.path.join(self.cache, 'raw', 'brown_noise_1.wav'))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def finish(self, *gids, force=False):
+        out = io.StringIO()
+        ms.cmd_finish(ms.select(self.groups, list(gids)), cache=self.cache, force=force, out=out)
+        return ms.read_json(os.path.join(self.cache, 'metrics.json'), {}), out.getvalue()
+
+    def test_a_layers_shots_come_out_equally_loud_under_the_ceiling(self):
+        metrics, _ = self.finish('eave_drips')
+        loud, quiet = metrics['eave_drips_1'], metrics['eave_drips_2']
+        self.assertAlmostEqual(loud['lufs'], quiet['lufs'], delta=0.3)
+        self.assertAlmostEqual(loud['lufs'], ms.SHOT_LUFS, delta=0.3)
+        self.assertLessEqual(max(loud['peakDb'], quiet['peakDb']), ms.SHOT_PEAK_DB)
+
+    def test_noise_lands_its_gain_below_the_loops_target(self):
+        metrics, _ = self.finish('brown_noise')
+        self.assertAlmostEqual(metrics['brown_noise_1']['lufs'], ms.LOOP_LUFS - 4, delta=0.3)
+
+    def test_finishing_again_keeps_a_file_whose_audio_is_the_same(self):
+        self.finish('eave_drips')
+        path = os.path.join(self.cache, 'finished', 'eave_drips_1.ogg')
+        before = ms.sha256_of(path)
+        _, out = self.finish('eave_drips', force=True)
+        self.assertEqual(ms.sha256_of(path), before)
+        self.assertEqual(sorted(os.listdir(os.path.join(self.cache, 'finished'))),
+                         ['eave_drips_1.ogg', 'eave_drips_2.ogg'])
+        self.assertNotIn('renamed', out)
+
+    def test_a_released_take_whose_audio_changes_is_named(self):
+        self.finish('eave_drips')
+        path = os.path.join(self.cache, 'finished', 'eave_drips_1.ogg')
+        release = os.path.join(self.cache, 'release', 'sounds')
+        os.makedirs(release)
+        ms.write_json(os.path.join(release, 'catalog.json'), {'layers': [{'files': [
+            {'path': 'x', 'bytes': 1, 'sha256': ms.sha256_of(path)}]}], 'themes': []})
+        self.groups['eave_drips']['gainDb'] = -3
+        _, out = self.finish('eave_drips', force=True)
+        self.assertIn('renamed by their next pick: eave_drips_1\n', out)
 
 
 class SceneTest(Release):
