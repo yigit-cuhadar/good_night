@@ -105,7 +105,10 @@ class MixNotices extends StatelessWidget {
 /// the selected sound leaving the ring or another theme clears the
 /// selection.
 class MixOrbs extends StatefulWidget {
-  const MixOrbs({super.key});
+  const MixOrbs({super.key, this.below = 0});
+
+  /// The bottom of the box the orbs leave to the bar.
+  final double below;
 
   /// Where the orbs begin in a [box] whose top [clear] they keep off (the
   /// theme chips): the canvas reaches above by its empty headroom, so the
@@ -178,6 +181,7 @@ class _MixOrbsState extends State<MixOrbs> {
                 onTap: selected == null ? null : () => _select(null),
               ),
               Positioned.fill(
+                bottom: widget.below,
                 child: SoundOrbs(
                   ring: [
                     for (final l in mix.layers) orb(l.id, l.volume),
@@ -377,7 +381,10 @@ Future<void> showMixerSheet(BuildContext context, SoundMixCubit cubit) =>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ThemeChips(),
-                SizedBox(height: mixerSheetOrbs, child: MixOrbs()),
+                SizedBox(
+                  height: mixerSheetOrbs + _sheetBarRoom,
+                  child: MixOrbs(below: _sheetBarRoom),
+                ),
                 MixControls(),
               ],
             ),
@@ -467,3 +474,7 @@ class _Library extends StatelessWidget {
 
 /// The height of the orbs in the mixer's sheet.
 const mixerSheetOrbs = 380.0;
+
+// The sheet's orbs are small: the frequency row would cover the ring's
+// lowest orb.
+const _sheetBarRoom = SoundLevelBar.tallHeight - SoundLevelBar.height;

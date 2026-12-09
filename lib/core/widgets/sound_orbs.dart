@@ -832,10 +832,11 @@ class SoundLevelBar extends StatelessWidget {
         ),
         Expanded(
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               for (var n = 1; n <= frequencies; n++)
-                _numberButton(context, n, picked: n == frequency),
+                Expanded(
+                  child: _numberButton(context, n, picked: n == frequency),
+                ),
             ],
           ),
         ),

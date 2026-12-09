@@ -121,10 +121,10 @@ Updated 2026-12-09. Keep this block and Open true with every change.
      mix: select, the slider, a pinch on the selected orb, closing on an
      empty tap. Left: the Sounds tab and Night setup's sheet, tap
      against drag by hand, and the pinch's feel on the iPhone. A scatter
-     sound's frequency (FQ1 A, FQ2 C, FQ3 A) is on `feat/sound-frequency`,
-     waiting for `forge_soundscape`'s gap scale to be tagged and pinned;
-     left: its simulator check and deploying its `firestore.rules` to dev
-     (Open › An agent can do now).
+     sound's frequency (FQ1 A, FQ2 C, FQ3 A) is built and checked on the
+     simulator in First mix (2026-12-10): the second row for a scatter
+     sound, a number tapped; left: the Sounds tab and Night setup's
+     sheet (Open › An agent can do now).
   13. Feature 21: the upload half is merged (PR #70) and checked on the
      simulator. The training half (TR1-TR4) is built: the forge's
      `forge_sound_training`, the Training workflow, the gold-set page
@@ -811,12 +811,12 @@ writing to the health store, older OS versions.
   against drag by hand with All sounds still opening, and the pinch's
   feel on the iPhone.
 - A scatter sound's frequency (FQ1 A, FQ2 C, FQ3 A, Feature notes ›
-  Soundscapes) on `feat/sound-frequency`: pin `forge_soundscape` once
-  its gap scale (`MixLayer.gapScale`, `SoundscapeEngine.setGapScale`)
-  is tagged, then check it on the simulator: the two-row bar for a
-  scatter sound only, the ring and orbs unmoved, a tap heard at its
-  next gap. Its `firestore.rules` (a layer's optional `frequency`) is
-  not deployed to dev yet; it goes to prod with the release.
+  Soundscapes), checked on the simulator in First mix (2026-12-10):
+  left, behind sign-in, the Sounds tab and Night setup's sheet (the
+  two-row bar clear of the ring's lowest orb), a loop's bar still one
+  row, and by ear the gaps at 1 and at 5. Its `firestore.rules` (a
+  layer's optional `frequency`) is deployed to dev (2026-12-10); it
+  goes to prod with the release.
 - Each theme's scene behind the Sounds tab's ring (TS A, without Puff)
   is checked on the simulator (2026-12-08): all seven scenes behind the
   ring and orbs with readable labels, the crossfade on a theme change,
@@ -2195,7 +2195,9 @@ and the catalog's layers.
 - A scatter layer's frequency (FQ1 A, FQ2 C, FQ3 A, owner, 2026-12-09):
   with a scatter sound selected the level bar grows a second row, "How
   often", with buttons 1 to 5, the current one filled; a loop's bar
-  stays one row, and the bar grows upward without moving the ring. A
+  stays one row, and the bar grows upward without moving the ring;
+  Night setup's sheet, whose orbs are small, keeps the row's height
+  free under them. A
   tap sets it at once, heard and saved as a layer added is. A theme's
   mix and an added layer start at 3, the catalog's gaps; the gaps are
   multiplied by 2.5^((3 - n) / 2) (`SoundMixLayer.gapScale`: 2.5 at 1,
