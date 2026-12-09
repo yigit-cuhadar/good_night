@@ -23,7 +23,8 @@ const _keys = [(0.0, 0.0), (.09, 1.0), (.225, .2), (.36, .7), (1.0, 0.0)];
 /// When the Storm scene flashes while thunder plays. The sound engine
 /// tells no one when a rumble plays, so the flashes keep the thunder
 /// layer's own rhythm instead: the first within [minGap] of the start,
-/// the rest [minGap] to [maxGap] apart (`assets/sounds/manifest.json`).
+/// the rest [minGap] to [maxGap] apart (near_thunder's gaps in
+/// `content/sounds.json`).
 class StormFlashes {
   StormFlashes(this._random);
 

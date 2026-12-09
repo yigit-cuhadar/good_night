@@ -67,7 +67,7 @@ final _catalogJson = {
       'id': 'night_garden',
       'name': 'Night garden',
       'layers': {'garden_pad': .8},
-      'inactive': ['owl'],
+      'inactive': ['owl', 'next_month'],
     },
     {
       'id': 'snowfall',
@@ -139,6 +139,7 @@ void main() {
     });
 
     test('reads the layers, themes, inactive layers and main theme', () async {
+      // An inactive layer not published yet is left out.
       final read = (await library.library()).valueOrNull!;
       expect(read.layers.map((l) => l.id), ['garden_pad', 'owl', 'roof_rain']);
       expect(read.defaultTheme.id, 'night_garden');

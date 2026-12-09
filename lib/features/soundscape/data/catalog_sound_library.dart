@@ -187,10 +187,11 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
                 in (t['layers'] as Map<String, dynamic>).entries)
               (id: _known(layers, key), volume: (value as num).toDouble()),
           ],
+          // A layer of a batch not published yet is left out.
           inactive: [
             for (final id
                 in ((t['inactive'] as List?) ?? const []).cast<String>())
-              _known(layers, id),
+              if (layers.containsKey(id)) id,
           ],
           hasScene: scenes.containsKey(id),
         ),
