@@ -181,6 +181,10 @@ def validate(catalog):
         raise ValueError(f"{', '.join(unowned)} belong to no theme")
     if catalog['main'] not in {t['id'] for t in catalog['themes']}:
         raise ValueError(f"the main theme {catalog['main']} is not a theme")
+    for layer in catalog['layers']:
+        if 'derive' in layer and not (layer['kind'] == 'scatter'
+                                      and 1 <= layer['derive']['from'] <= layer.get('candidates', layer['takes'])):
+            raise ValueError(f"{layer['id']} derives from a shot it does not generate")
 
 
 def groups_of(catalog):
@@ -206,7 +210,7 @@ def _group(group_id, entry, catalog):
         group['seconds'] = SYNTH_SECONDS
         group['text'] = None
     else:
-        group['text'] = f"{entry['prompt']}. {catalog['suffixes'][entry['suffix']]}"
+        group['text'] = f"{entry['prompt']}. {catalog['suffixes'][entry['suffix']]}".strip()
     return group
 
 
@@ -221,6 +225,13 @@ def select(groups, names, batch=None):
 def candidates(group):
     """The raw files a group needs: (name, n), numbered from 1."""
     return [(f"{group['id']}_{n}", n) for n in range(1, group['candidates'] + 1)]
+
+
+def derived(group):
+    """The shots finish makes from one finished shot: (name, n, semitones), after the generated ones."""
+    derive = group.get('derive', {'semitones': []})
+    first = group['candidates'] + 1
+    return [(f"{group['id']}_{n}", n, st) for n, st in enumerate(derive['semitones'], first)]
 
 
 def credits(group, count=None):
@@ -781,6 +792,12 @@ def finish_one(group, raw):
     return y, ALARM_RATE, ALARM_PEAK_DB
 
 
+def transpose(x, semitones):
+    """x played back faster or slower: pitch and length change together, like a smaller or larger instrument."""
+    ratio = 2 ** (semitones / 12)
+    return signal.resample(two_d(x), max(1, round(len(x) / ratio)), axis=0)
+
+
 def judge(group, y, sr, before):
     """Metrics of a finished file as decoded.
 
@@ -802,13 +819,25 @@ def judge(group, y, sr, before):
     return m
 
 
+def keep_or_replace(path, new, released, name, renamed):
+    """Keeps the old file when the new one decodes the same; notes a released one that changes."""
+    if os.path.exists(path) and np.array_equal(decode(path)[0], decode(new)[0]):
+        os.remove(new)
+        return
+    if os.path.exists(path) and sha256_of(path) in released:
+        renamed.append(name)
+    os.replace(new, path)
+
+
 def cmd_finish(groups, cache=CACHE, force=False, out=sys.stdout):
     """Finishes every raw take not finished yet (all with force).
 
-    Vorbis streams carry a random serial number, so encoding again changes
-    a file's hash and so its released name: a take finished again whose
-    audio comes out the same keeps its old file, and one whose audio
-    changed while it is in the release is named, as its next pick renames it.
+    A scatter layer's `derive` makes further shots from one generated
+    shot, transposed, numbered after the generated ones. Vorbis streams
+    carry a random serial number, so encoding again changes a file's
+    hash and so its released name: a take finished again whose audio
+    comes out the same keeps its old file, and one whose audio changed
+    while it is in the release is named, as its next pick renames it.
     """
     finished = os.path.join(cache, 'finished')
     os.makedirs(finished, exist_ok=True)
@@ -817,11 +846,19 @@ def cmd_finish(groups, cache=CACHE, force=False, out=sys.stdout):
     released = {f['sha256'] for f in release_entries(
         read_json(os.path.join(cache, 'release', 'sounds', 'catalog.json'), {'layers': [], 'themes': []}))}
     renamed = []
+
+    def show(name, m):
+        shown = ('seam', 'lufs', 'peakDb', 'crestDb', 'width', 'seconds', 'derived', 'error')
+        print(f"{'ok  ' if m['pass'] else 'FAIL'} {name}: "
+              + ', '.join(f'{k} {m[k]}' for k in shown if k in m), file=out)
+
     for group in groups.values():
         for name, _ in candidates(group):
             raw = raw_file(cache, name)
             if not raw:
                 continue
+            if metrics.get(name, {}).get('derived'):
+                sys.exit(f"{name} is a derived shot in the cache: the numbers moved. Put `candidates` back.")
             path = os.path.join(finished, finished_name(group, name))
             if not force and os.path.exists(path) and name in metrics:
                 continue
@@ -830,21 +867,38 @@ def cmd_finish(groups, cache=CACHE, force=False, out=sys.stdout):
                 y, sr, peak_db = finish_one(group, raw)
                 m = judge(group, *encode_under(y, sr, new, peak_db), y)
                 m['file'] = os.path.basename(path)
-                if os.path.exists(path) and np.array_equal(decode(path)[0], decode(new)[0]):
-                    os.remove(new)
-                else:
-                    if os.path.exists(path) and sha256_of(path) in released:
-                        renamed.append(name)
-                    os.replace(new, path)
+                keep_or_replace(path, new, released, name, renamed)
             except (ValueError, RuntimeError) as e:
                 if os.path.exists(new):
                     os.remove(new)
                 m = {'pass': False, 'error': str(e), 'file': None}
             m['source'] = os.path.basename(raw)
             metrics[name] = m
-            shown = ('seam', 'lufs', 'peakDb', 'crestDb', 'width', 'seconds', 'error')
-            print(f"{'ok  ' if m['pass'] else 'FAIL'} {name}: "
-                  + ', '.join(f'{k} {m[k]}' for k in shown if k in m), file=out)
+            show(name, m)
+        for name, n, semitones in derived(group):
+            source = f"{group['id']}_{group['derive']['from']}"
+            raw = raw_file(cache, source)
+            expected = {'from': group['derive']['from'], 'semitones': semitones}
+            if metrics.get(name, {}).get('derived', expected) != expected:
+                sys.exit(f"{name} was derived otherwise ({metrics[name]['derived']}): the numbers moved. "
+                         f"Put `candidates` back, or drop {name} from the cache and picks.")
+            path = os.path.join(finished, finished_name(group, name))
+            if not raw or (not force and os.path.exists(path) and name in metrics):
+                continue
+            new = path + '.new' + os.path.splitext(path)[1]
+            try:
+                y, sr, peak_db = finish_one(group, raw)
+                y = level(transpose(y, semitones), sr, SHOT_LUFS + group['gainDb'], peak_db)
+                m = judge(group, *encode_under(y, sr, new, peak_db), y)
+                m['file'] = os.path.basename(path)
+                keep_or_replace(path, new, released, name, renamed)
+            except (ValueError, RuntimeError) as e:
+                if os.path.exists(new):
+                    os.remove(new)
+                m = {'pass': False, 'error': str(e), 'file': None}
+            m.update(source=os.path.basename(raw), derived=expected)
+            metrics[name] = m
+            show(name, m)
     write_json(metrics_path, metrics)
     if renamed:
         print(f"Released takes whose audio changed, renamed by their next pick: {', '.join(renamed)}",
@@ -864,7 +918,8 @@ def auto_picks(groups, metrics):
     """
     picks = {}
     for g in groups.values():
-        passed = [(m.get('seam', m.get('startDb', 0)), n) for name, n in candidates(g)
+        names = [(name, n) for name, n in candidates(g)] + [(name, n) for name, n, _ in derived(g)]
+        passed = [(m.get('seam', m.get('startDb', 0)), n) for name, n in names
                   if (m := metrics.get(name, {})).get('pass')]
         picks[g['id']] = [n for _, n in sorted(passed)[:g['takes']]]
     return picks

@@ -23,7 +23,13 @@ anything was ever downloaded.
   or a full model id) asked first instead of the kind's default, and
   `gainDb` added to the kind's loudness target (the noise layers −4, so
   they sit under the natural loops). A layer marked `trial: true` is
-  made and auditioned, belongs to no theme and is never released.
+  made and auditioned, belongs to no theme and is never released. A
+  scatter layer's `derive` (`{"from": n, "semitones": [...]}`) has
+  `finish` make further shots from its finished candidate `n`, played
+  faster or slower (pitch and length change together, like a smaller or
+  larger chime), numbered after the generated candidates: no call, no
+  credits. Once derived shots exist, `candidates` stays put: raising it
+  would renumber them, and `finish` stops if it was.
 - `themes`: `layers` (the ring, with volumes), `inactive` (the
   theme's own layers that are off by default) and an optional `scene`: for a theme the app draws no scene for, the path of a still
   picture committed as `content/scenes/<theme>.png` or `.webp`, under
@@ -36,7 +42,7 @@ anything was ever downloaded.
 - `alarmTones`: one 25 s candidate each.
 - `suffixes`: the ending shared by every prompt of a sort (an ambience
   asks for nothing that begins or ends within the clip; every prompt
-  asks for no voices and no sudden peaks).
+  asks for no voices and no sudden peaks); `none` adds nothing.
 
 An id never changes once published: saved mixes name layers by id. A
 replaced take keeps its layer's id and gets a new file.
@@ -172,6 +178,22 @@ Batches are release groups, not months: several can fit one month.
 8. **Publish to prod**: `publish --project goodnight-prod`. It refuses a
    catalog whose content differs from the one last published to dev.
 
+## What the audition taught
+
+From batch 1 (its prompts are in `content/sounds.json`):
+
+- Short prompts did no better than long ones for this owner: both were
+  rejected for the same faults.
+- The model often renders ambiences too close or hissy, wind most of
+  all: Leaf breeze was dropped after nine takes from three prompts, and
+  ten of eleven cricket takes were rejected as too close or hissy.
+- Wind chimes came out as if played by someone or in an empty room:
+  one of 24 shots was kept.
+- So generate 2-3 times a layer's target and pick.
+- A liked shot can be multiplied with `derive`: the chimes' one kept
+  shot is transposed by −5, −3, +2, +4 and +7 semitones, steps of the
+  major pentatonic around the original, so any two sound well together.
+
 ## The cache
 
 `~/Library/Caches/good_night_sounds/`: `raw/`, `finished/`,
@@ -184,7 +206,8 @@ the live catalog's layers.
 
 `cd tools && python3 -m unittest test_make_sounds`: loudness, the seam
 on noise and on tones, encoding under the peak, shot trimming and
-matching, finish keeping unchanged files, generate against a mocked API
+matching, derived shots (pitch, length, loudness, numbering), finish
+keeping unchanged files, generate against a mocked API
 (fallbacks, a layer's model, retries, the ledger, the budget, redo),
 pick (kept subsets, names, auto), publish against a fake Storage,
 scenes and the audition server. CI does not run them; run them after changing the tool.

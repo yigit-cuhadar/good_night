@@ -133,14 +133,18 @@ class CatalogTest(unittest.TestCase):
         out = io.StringIO()
         with tempfile.TemporaryDirectory() as cache:
             total = ms.cmd_plan(ms.select(self.groups, [], 1), cache=cache, out=out)
-        self.assertEqual(total, 1009 * ms.CREDITS_PER_SECOND)
-        self.assertIn('10090 credits (10 a second)', out.getvalue())
+        self.assertEqual(total, 1139 * ms.CREDITS_PER_SECOND)
+        self.assertIn('11390 credits (10 a second)', out.getvalue())
 
     def test_candidates_default_to_the_takes_kept(self):
-        self.assertEqual((self.groups['crickets']['candidates'], self.groups['crickets']['takes']), (7, 3))
-        self.assertEqual((self.groups['wind_chimes']['candidates'], self.groups['wind_chimes']['takes']), (16, 8))
-        self.assertEqual(self.groups['eave_drips']['candidates'], 6)
-        self.assertEqual([n for _, n in ms.candidates(self.groups['roof_rain'])], [1, 2, 3, 4, 5])
+        self.assertEqual((self.groups['crickets']['candidates'], self.groups['crickets']['takes']), (11, 1))
+        self.assertEqual((self.groups['eave_drips']['candidates'], self.groups['eave_drips']['takes']), (6, 6))
+        self.assertEqual([n for _, n in ms.candidates(self.groups['roof_rain'])], [1, 2, 3, 4, 5, 6, 7])
+        chimes = self.groups['wind_chimes']
+        self.assertEqual(len(ms.candidates(chimes)), 24)
+        self.assertEqual([(n, st) for _, n, st in ms.derived(chimes)],
+                         [(25, -5), (26, -3), (27, 2), (28, 4), (29, 7)])
+        self.assertEqual(self.groups['crickets']['text'], 'Distant crickets on a quiet summer night.')
 
     def test_a_layers_model_goes_first_and_the_rest_stay_behind_it(self):
         loop = dict(self.groups['crickets'])
@@ -186,8 +190,10 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('both on and off',
                       self.broken(lambda t: t['still_room']['inactive'].append('brown_noise')))
         self.assertIn('not a layer', self.broken(lambda t: t['storm']['inactive'].append('snow')))
-        self.assertIn('garden_fountain, which is a trial',
-                      self.broken(lambda t: t['storm']['inactive'].append('garden_fountain')))
+        self.catalog['layers'].append(TRIAL)
+        ms.validate(self.catalog)
+        self.assertIn('tide_pool, which is a trial',
+                      self.broken(lambda t: t['storm']['inactive'].append('tide_pool')))
 
 
 class EncodeTest(unittest.TestCase):
@@ -415,7 +421,9 @@ class Release(unittest.TestCase):
         return os.path.join(self.cache, 'release', *parts)
 
 
-GARDEN = ('garden_pad', 'crickets', 'leaf_breeze', 'wind_chimes')
+GARDEN = ('garden_pad', 'crickets', 'garden_fountain', 'wind_chimes')
+TRIAL = {'id': 'tide_pool', 'name': 'Tide pool', 'kind': 'loop', 'batch': 1, 'suffix': 'none',
+         'prompt': 'A tide pool', 'trial': True}
 
 
 class PickTest(Release):
@@ -436,7 +444,7 @@ class PickTest(Release):
                          {*GARDEN, 'brown_noise', 'pink_noise', 'white_noise'})
         chimes = next(layer for layer in built['layers'] if layer['id'] == 'wind_chimes')
         self.assertEqual((chimes['kind'], chimes['minGapSeconds'], chimes['maxGapSeconds']), ('scatter', 25, 70))
-        self.assertEqual(len(chimes['files']), 8)
+        self.assertEqual(len(chimes['files']), 6)
         first = chimes['files'][0]
         self.assertRegex(first['path'], r'^sounds/wind_chimes/wind_chimes_1\.[0-9a-f]{6}\.ogg$')
         self.assertTrue(first['sha256'].startswith(first['path'].split('.')[-2]))
@@ -483,12 +491,14 @@ class PickTest(Release):
                          {layer['id']: set(layer) for layer in second['layers']})
 
     def test_too_few_kept_and_trial_layers_are_not_released(self):
-        self.finish(*GARDEN, 'garden_fountain')
+        self.catalog['layers'].append(TRIAL)
+        self.groups = ms.groups_of(self.catalog)
+        self.finish(*GARDEN, 'tide_pool')
         out = io.StringIO()
         built = ms.cmd_pick(self.catalog, {**ms.auto_picks(self.groups, self.metrics), 'eave_drips': [1]},
                             self.metrics, cache=self.cache, root=self.root, out=out)
-        self.assertNotIn('garden_fountain', {layer['id'] for layer in built['layers']})
-        self.assertIn('garden_fountain: a trial layer, not released', out.getvalue())
+        self.assertNotIn('tide_pool', {layer['id'] for layer in built['layers']})
+        self.assertIn('tide_pool: a trial layer, not released', out.getvalue())
         self.assertIn('eave_drips: 1 kept, 1 of them not finished', out.getvalue())
         self.finish('eave_drips')
         out = io.StringIO()
@@ -496,14 +506,14 @@ class PickTest(Release):
         self.assertIn('eave_drips: 1 kept, 0 of them not finished; it needs at least 2', out.getvalue())
 
     def test_auto_keeps_the_best_passing_up_to_the_target(self):
-        self.finish('crickets', 'eave_drips')
+        self.finish('roof_rain', 'eave_drips')
         for n, seam in enumerate((0.9, 0.2, 0.5, 0.1, 0.3, 0.8, 0.4), 1):
-            self.metrics[f'crickets_{n}']['seam'] = seam
-        self.metrics['crickets_4']['pass'] = False
+            self.metrics[f'roof_rain_{n}']['seam'] = seam
+        self.metrics['roof_rain_4']['pass'] = False
         for n, start in enumerate((3, -1, 2, -4, 0, 1), 1):
             self.metrics[f'eave_drips_{n}']['startDb'] = start
         picks = ms.auto_picks(self.groups, self.metrics)
-        self.assertEqual(picks['crickets'], [2, 5, 7])
+        self.assertEqual(picks['roof_rain'], [2, 5, 7, 3])
         self.assertEqual(picks['eave_drips'], [4, 2, 5, 6, 3, 1])
 
 
@@ -550,6 +560,41 @@ class FinishTest(unittest.TestCase):
         self.assertEqual(sorted(os.listdir(os.path.join(self.cache, 'finished'))),
                          ['eave_drips_1.ogg', 'eave_drips_2.ogg'])
         self.assertNotIn('renamed', out)
+
+    def test_derived_shots_are_transposed_loudness_matched_and_keep_their_files(self):
+        drips = self.groups['eave_drips']
+        drips.update(candidates=2, derive={'from': 1, 'semitones': [-12, 7]})
+        metrics, _ = self.finish('eave_drips')
+        source = metrics['eave_drips_1']
+        finished = os.path.join(self.cache, 'finished')
+
+        def pitch(name):
+            y, sr = ms.decode(os.path.join(finished, f'{name}.ogg'))
+            spectrum = np.abs(np.fft.rfft(y[:, 0]))
+            return np.fft.rfftfreq(len(y), 1 / sr)[np.argmax(spectrum)]
+
+        for name, n, semitones in ms.derived(drips):
+            ratio = 2 ** (semitones / 12)
+            m = metrics[name]
+            self.assertEqual((n, m['derived']), ({-12: 3, 7: 4}[semitones], {'from': 1, 'semitones': semitones}))
+            self.assertAlmostEqual(pitch(name) / pitch('eave_drips_1'), ratio, delta=0.01)
+            self.assertAlmostEqual(m['seconds'], source['seconds'] / ratio, delta=0.001)
+            self.assertAlmostEqual(m['lufs'], source['lufs'], delta=0.3)
+            self.assertLessEqual(m['peakDb'], ms.SHOT_PEAK_DB)
+        hashes = {n: ms.sha256_of(os.path.join(finished, n)) for n in os.listdir(finished)}
+        self.finish('eave_drips', force=True)
+        self.assertEqual({n: ms.sha256_of(os.path.join(finished, n)) for n in os.listdir(finished)}, hashes)
+        self.assertEqual(sorted(ms.auto_picks({'eave_drips': drips}, ms.read_json(
+            os.path.join(self.cache, 'metrics.json'), {}))['eave_drips']), [1, 2, 3, 4])
+
+    def test_raising_candidates_under_derived_shots_stops(self):
+        drips = self.groups['eave_drips']
+        drips.update(candidates=1, derive={'from': 1, 'semitones': [2]})
+        self.finish('eave_drips')
+        drips['candidates'] = 2
+        with self.assertRaises(SystemExit) as stop:
+            self.finish('eave_drips')
+        self.assertIn('the numbers moved', str(stop.exception.code))
 
     def test_a_released_take_whose_audio_changes_is_named(self):
         self.finish('eave_drips')
@@ -630,7 +675,7 @@ class PublishTest(Release):
         self.pick()
         dev = FakeStorage(objects=['sounds/garden_pad/x.ogg'])
         built = self.publish('goodnight-dev', dev)
-        self.assertEqual(len(dev.uploads), 3 * 3 + 8 + 1)
+        self.assertEqual(len(dev.uploads), 3 + 1 + 2 + 6 + 1)
         self.assertEqual(dev.uploads[-1], ms.CATALOG_OBJECT)
         self.assertEqual(built['version'], 2)
         record = self.records()['goodnight-dev']

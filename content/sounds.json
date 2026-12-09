@@ -4,7 +4,8 @@
   "ambience": "Continuous and even from the first second to the last, nothing begins or ends within the clip, no sudden loud sounds, no voices, no music.",
   "melodic": "Quiet, slow and sustained throughout at one steady level, no drums, no rhythm, no vocals, nothing begins or ends abruptly.",
   "shot": "One isolated sound, then clean silence, no other sounds, no voices, no music.",
-  "alarm": "Begins very softly and grows gently, warm and pleasant, no harsh or sudden sounds, no voices."
+  "alarm": "Begins very softly and grows gently, warm and pleasant, no harsh or sudden sounds, no voices.",
+  "none": ""
  },
  "defaults": {
   "loop": {
@@ -35,17 +36,10 @@
    "name": "Crickets",
    "kind": "loop",
    "batch": 1,
-   "suffix": "ambience",
-   "prompt": "Soft summer night crickets in a garden, distant and even, a gentle steady chirping texture, no birds, no frogs",
-   "candidates": 7
-  },
-  {
-   "id": "leaf_breeze",
-   "name": "Leaf breeze",
-   "kind": "loop",
-   "batch": 1,
-   "suffix": "ambience",
-   "prompt": "Calm gentle night wind in distant trees, a soft natural field recording, smooth low and steady, peaceful, no distortion, no rumble, no hiss, no rustling close by, no footsteps, no gusts, no whistling"
+   "suffix": "none",
+   "prompt": "Distant crickets on a quiet summer night",
+   "candidates": 11,
+   "takes": 1
   },
   {
    "id": "garden_fountain",
@@ -55,7 +49,7 @@
    "suffix": "ambience",
    "prompt": "A small stone garden fountain at night, a gentle soft trickle of water into a shallow basin, close, calm and steady, natural recording, no splashing, no hiss",
    "candidates": 2,
-   "trial": true
+   "takes": 2
   },
   {
    "id": "pond_frogs",
@@ -65,29 +59,40 @@
    "suffix": "ambience",
    "prompt": "Distant frogs by a garden pond on a warm night, soft mellow sparse croaks far away, calm and quiet, natural field recording, no close frogs, no insects, no hiss",
    "candidates": 2,
-   "trial": true
+   "takes": 2
   },
   {
    "id": "wind_chimes",
    "name": "Wind chimes",
    "kind": "scatter",
    "batch": 1,
-   "takes": 8,
+   "takes": 6,
    "seconds": 5,
    "minGapSeconds": 25,
    "maxGapSeconds": 70,
-   "suffix": "shot",
-   "prompt": "A small wind chime outdoors in the open night air, one or two soft clear tones moved by a light breeze, close and dry, no reverb, no echo, no room, ringing out naturally and fading",
-   "candidates": 16
+   "suffix": "none",
+   "prompt": "Soft wind chimes in a gentle breeze",
+   "candidates": 24,
+   "derive": {
+    "from": 1,
+    "semitones": [
+     -5,
+     -3,
+     2,
+     4,
+     7
+    ]
+   }
   },
   {
    "id": "roof_rain",
    "name": "Roof rain",
    "kind": "loop",
    "batch": 1,
-   "suffix": "ambience",
-   "prompt": "Gentle steady rain heard from inside a cozy wooden cabin, soft low muffled patter of many drops on a shingle roof, warm, deep and round, natural recording, no hiss, no static, no white noise, no thunder",
-   "candidates": 5
+   "suffix": "none",
+   "prompt": "Soft steady rain on a cabin roof",
+   "candidates": 7,
+   "takes": 4
   },
   {
    "id": "fireplace",
@@ -316,10 +321,12 @@
    "layers": {
     "garden_pad": 0.8,
     "crickets": 0.4,
-    "leaf_breeze": 0.35,
+    "garden_fountain": 0.35,
     "wind_chimes": 0.3
    },
-   "inactive": []
+   "inactive": [
+    "pond_frogs"
+   ]
   },
   {
    "id": "rainy_cabin",
