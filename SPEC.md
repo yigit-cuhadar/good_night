@@ -396,8 +396,8 @@ writing to the health store, older OS versions.
   Onboarding · Smart wake) still draws the night act at 11.28 s with
   its stop before the show; the app plays 8 s and one movement
   (Feature notes › Onboarding). Redraw it once the owner has seen the
-  new timing on a phone. The same pass checks on the simulator: Not
-  now on Health and location, and Allow location moving on at once.
+  new timing on a phone; the film, Not now on Health and location and
+  Allow location moving on at once are checked on the simulator.
 - The owner's onboarding pass picks (the Onboarding pass row of
   `design/decisions.md`): Welcome's calming wave opening (O19 B, PR
   #103), the listening step on the earlier ring with the level alone
