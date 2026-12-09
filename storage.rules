@@ -17,6 +17,13 @@ rules_version = '2';
 // |----------------------------------------------------------------|--------|
 // | read as any signed-in user (guests included)                   | allow  |
 // | read signed out; create, update or delete by anyone            | deny   |
+// sounds/{path=**}, the sound library: sounds/catalog.json and the files
+// it names, published with admin access by tools/make_sounds.py; every
+// user has a guest account before the onboarding downloads it:
+// | Request                                                        | Result |
+// |----------------------------------------------------------------|--------|
+// | read as any signed-in user (guests included)                   | allow  |
+// | read signed out; create, update or delete by anyone            | deny   |
 //
 // | any other path                                                 | deny   |
 service firebase.storage {
@@ -39,6 +46,12 @@ service firebase.storage {
     // Mirrors forge_remote_model's StorageModelFiles; the release names the
     // path.
     match /models/{file} {
+      allow read: if request.auth != null;
+    }
+
+    // Mirrors forge_remote_assets' StorageAssetFiles and
+    // CatalogSoundLibrary.catalog.
+    match /sounds/{path=**} {
       allow read: if request.auth != null;
     }
   }

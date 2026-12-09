@@ -43,9 +43,9 @@ class _ControlState extends State<_Control> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<SoundMixCubit>().state;
-    final theme = state.theme;
+    final title = state.title;
     _shown |= state.playing;
-    if (!_shown || theme == null) return const SizedBox.shrink();
+    if (!_shown || title == null) return const SizedBox.shrink();
     final color = context.gn.inkMuted.withValues(alpha: .42);
     final style = GnType.bodySm.copyWith(
       fontSize: 14,
@@ -60,10 +60,10 @@ class _ControlState extends State<_Control> {
     return GnTappable(
       onTap: state.starting ? null : context.read<SoundMixCubit>().togglePlay,
       semanticLabel: state.starting
-          ? 'Getting ${theme.name}'
+          ? 'Getting $title'
           : state.playing
-          ? 'Pause ${theme.name}'
-          : 'Play ${theme.name}',
+          ? 'Pause $title'
+          : 'Play $title',
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
         child: Row(
@@ -78,10 +78,7 @@ class _ControlState extends State<_Control> {
                 size: 16,
                 color: color,
               ),
-            Text(
-              left == null ? theme.name : '${theme.name} · $left',
-              style: style,
-            ),
+            Text(left == null ? title : '$title · $left', style: style),
           ],
         ),
       ),

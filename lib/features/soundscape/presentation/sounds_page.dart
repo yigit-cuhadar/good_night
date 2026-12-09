@@ -83,7 +83,7 @@ class SoundsPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        state.theme?.name ?? '',
+                        state.title ?? '',
                         style: GnType.hero.copyWith(color: c.ink),
                       ),
                     ],

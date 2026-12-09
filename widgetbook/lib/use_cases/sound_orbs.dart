@@ -6,23 +6,18 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'frame.dart';
 
 const _gardenRing = [
-  SoundOrb(id: 'pad', label: 'Ambient pad', icon: GnIcons.pad, volume: .85),
-  SoundOrb(id: 'rain', label: 'Light rain', icon: GnIcons.rain, volume: .45),
+  SoundOrb(id: 'pad', label: 'Garden pad', icon: GnIcons.pad, volume: .85),
   SoundOrb(
-    id: 'forest',
-    label: 'Night forest',
+    id: 'crickets',
+    label: 'Crickets',
     icon: GnIcons.forest,
-    volume: .4,
+    volume: .45,
   ),
+  SoundOrb(id: 'breeze', label: 'Leaf breeze', icon: GnIcons.wind, volume: .4),
 ];
 
 const _gardenOthers = [
-  SoundOrb(id: 'piano', label: 'Soft piano', icon: GnIcons.piano),
-  SoundOrb(id: 'kalimba', label: 'Kalimba', icon: GnIcons.kalimba),
-  SoundOrb(id: 'fire', label: 'Fireplace', icon: GnIcons.fire),
-  SoundOrb(id: 'ocean', label: 'Ocean', icon: GnIcons.waves),
-  SoundOrb(id: 'owl', label: 'Owl', icon: GnIcons.owl),
-  SoundOrb(id: 'noise', label: 'Brown noise', icon: GnIcons.noiseLayer),
+  SoundOrb(id: 'chimes', label: 'Wind chimes', icon: GnIcons.kalimba),
 ];
 
 @widgetbook.UseCase(name: 'Night garden · drag and pinch', type: SoundOrbs)
@@ -31,21 +26,11 @@ Widget soundOrbsGarden(BuildContext context) => frame(
   width: SoundOrbsGeometry.size.width,
 );
 
-@widgetbook.UseCase(name: 'Six layers in the ring', type: SoundOrbs)
-Widget soundOrbsFull(BuildContext context) => frame(
-  _Mixer(
-    ring: [
-      ..._gardenRing,
-      for (final orb in _gardenOthers.take(3))
-        SoundOrb(id: orb.id, label: orb.label, icon: orb.icon, volume: .6),
-    ],
-    others: _gardenOthers.skip(3).toList(),
-  ),
-  width: SoundOrbsGeometry.size.width,
-);
-
-@widgetbook.UseCase(name: 'Noise · every noise layer', type: SoundOrbs)
-Widget soundOrbsNoise(BuildContext context) => frame(
+@widgetbook.UseCase(
+  name: 'Still room · its own sounds off by default, and All sounds',
+  type: SoundOrbs,
+)
+Widget soundOrbsStillRoom(BuildContext context) => frame(
   const _Mixer(
     ring: [
       SoundOrb(
@@ -54,19 +39,79 @@ Widget soundOrbsNoise(BuildContext context) => frame(
         icon: GnIcons.noiseLayer,
         volume: .8,
       ),
-      SoundOrb(id: 'fan', label: 'Fan', icon: GnIcons.fan, volume: .4),
     ],
     others: [
-      SoundOrb(id: 'white', label: 'White noise', icon: GnIcons.whiteNoise),
       SoundOrb(id: 'pink', label: 'Pink noise', icon: GnIcons.pinkNoise),
-      SoundOrb(id: 'heavy', label: 'Heavy rain', icon: GnIcons.heavyRain),
-      SoundOrb(id: 'rain', label: 'Light rain', icon: GnIcons.rain),
-      SoundOrb(id: 'ocean', label: 'Ocean', icon: GnIcons.waves),
-      SoundOrb(id: 'wind', label: 'Wind', icon: GnIcons.wind),
+      SoundOrb(id: 'white', label: 'White noise', icon: GnIcons.whiteNoise),
+      SoundOrb(id: 'fan', label: 'Room fan', icon: GnIcons.fan),
     ],
   ),
   width: SoundOrbsGeometry.size.width,
 );
+
+@widgetbook.UseCase(
+  name: 'the library · in the mix, not, one downloading',
+  type: LibraryOrb,
+)
+Widget libraryOrbs(BuildContext context) =>
+    frame(_library(full: false), width: SoundOrbsGeometry.size.width);
+
+@widgetbook.UseCase(name: 'the library · the mix full', type: LibraryOrb)
+Widget libraryOrbsFull(BuildContext context) =>
+    frame(_library(full: true), width: SoundOrbsGeometry.size.width);
+
+Widget _library({required bool full}) {
+  LibraryOrb orb(
+    String label,
+    GnIconData icon, {
+    bool inMix = false,
+    double? waiting,
+  }) => LibraryOrb(
+    label: label,
+    icon: icon,
+    inMix: inMix,
+    waiting: waiting,
+    dimmed: full && !inMix,
+    onTap: () {},
+  );
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 14,
+    children: [
+      if (full)
+        const GnBanner.info(
+          lead: 'Your mix is full.',
+          message:
+              'It holds 9 sounds: take one out of the ring to add another.',
+        ),
+      const GnSectionLabel('Ocean shore'),
+      Wrap(
+        spacing: 4,
+        runSpacing: 12,
+        children: [
+          orb('Slow waves', GnIcons.waves, inMix: true),
+          orb('Sea breeze', GnIcons.wind, inMix: full),
+          if (full)
+            orb('Harbour creaks', GnIcons.noiseLayer)
+          else
+            orb('Harbour creaks', GnIcons.noiseLayer, waiting: .45),
+          orb('Buoy bell', GnIcons.kalimba),
+        ],
+      ),
+      const GnSectionLabel('Still room'),
+      Wrap(
+        spacing: 4,
+        runSpacing: 12,
+        children: [
+          orb('Brown noise', GnIcons.noiseLayer, inMix: full),
+          orb('Pink noise', GnIcons.pinkNoise),
+          orb('White noise', GnIcons.whiteNoise),
+          orb('Room fan', GnIcons.fan),
+        ],
+      ),
+    ],
+  );
+}
 
 /// [SoundOrbs] that keep what is dragged and pinched, as the mixer does.
 class _Mixer extends StatefulWidget {
@@ -104,5 +149,6 @@ class _MixerState extends State<_Mixer> {
     onVolume: (id, volume) => setState(() {
       _ring = [for (final orb in _ring) orb.id == id ? _at(orb, volume) : orb];
     }),
+    onAllSounds: () {},
   );
 }

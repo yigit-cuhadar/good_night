@@ -10,8 +10,14 @@ import 'soundscape_repositories.dart';
 
 /// The mix to show or play and the timer: the saved mix as the library
 /// has it ([SoundLibrary.known]), or the main theme's before one is saved
-/// or when the saved one cannot be read.
-typedef SoundsToPlay = ({SoundLibrary library, SoundMix mix, Duration? timer});
+/// or when the saved one cannot be read; and My mix, while the library
+/// still makes it one.
+typedef SoundsToPlay = ({
+  SoundLibrary library,
+  SoundMix mix,
+  SoundMix? myMix,
+  Duration? timer,
+});
 
 class GetSavedSounds implements UseCase<SoundsToPlay, NoParams> {
   const GetSavedSounds(this._library, this._saved);
@@ -29,22 +35,31 @@ class GetSavedSounds implements UseCase<SoundsToPlay, NoParams> {
     if (saved case Err(:final failure)) {
       Log.e('soundscape', 'Saved sounds not read', failure);
     }
-    final (:mix, :timer) =
-        saved.valueOrNull ?? (mix: null, timer: defaultSoundTimer);
+    final (:mix, :myMix, :timer) =
+        saved.valueOrNull ?? (mix: null, myMix: null, timer: defaultSoundTimer);
+    final mine = myMix == null ? null : sounds.known(myMix);
     return Ok((
       library: sounds,
       mix: mix == null ? sounds.defaultTheme.mix : sounds.known(mix),
+      myMix: mine != null && sounds.isCustom(mine) ? mine : null,
       timer: timer,
     ));
   }
 }
 
+/// Keeps the mix to open on next time, as My mix too when it is custom
+/// (AS5 A).
 class SaveMix implements UseCase<void, SoundMix> {
-  const SaveMix(this._saved);
+  const SaveMix(this._library, this._saved);
+  final SoundLibraryRepository _library;
   final SavedSoundsRepository _saved;
 
   @override
-  Future<Result<void>> call(SoundMix params) => _saved.saveMix(params);
+  Future<Result<void>> call(SoundMix params) async {
+    final library = await _library.library();
+    if (library case Err(:final failure)) return Err(failure);
+    return _saved.saveMix(params, mine: library.valueOrNull!.isCustom(params));
+  }
 }
 
 /// Keeps the timer for the next time and applies it to the sounds
@@ -150,13 +165,21 @@ class PrepareMainTheme {
   }
 }
 
-/// An event each time the device connects to a network.
+/// An event each time the device connects again after having no network.
 class WatchConnectionBack {
   const WatchConnectionBack(this._network);
   final NetworkRepository _network;
 
-  Stream<void> call() =>
-      _network.changes().where((kind) => kind != NetworkKind.none);
+  /// Only a move from no connection to one counts: a platform that tells
+  /// the current connection on listening does not retry at once.
+  Stream<void> call() {
+    var offline = false;
+    return _network.changes().where((kind) {
+      final back = offline && kind != NetworkKind.none;
+      offline = kind == NetworkKind.none;
+      return back;
+    });
+  }
 }
 
 /// Turns the sounds playing into [SoundMix] at once; nothing when stopped.

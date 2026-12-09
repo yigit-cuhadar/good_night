@@ -7,8 +7,10 @@ import '../domain/soundscape.dart';
 import '../domain/soundscape_repositories.dart';
 
 /// The saved mix and the timer, one row of the `settings` table under
-/// [key]: `{"theme", "layers": [{"id", "volume"}], "timerMinutes"}`, the
-/// timer 0 for all night. A row without a mix or a timer has none saved.
+/// [key]: `{"theme", "layers": [{"id", "volume"}], "myMix": {"theme",
+/// "layers"}, "timerMinutes"}`, the timer 0 for all night; `myMix` is My
+/// mix, written with the mix when it is custom and left as it was when
+/// it is not. A row without a mix, My mix or a timer has none saved.
 class DriftSavedSoundsRepository implements SavedSoundsRepository {
   const DriftSavedSoundsRepository(this._db);
 
@@ -19,21 +21,14 @@ class DriftSavedSoundsRepository implements SavedSoundsRepository {
   @override
   Future<Result<SavedSounds>> saved() => guard(() async {
     final json = await _row();
-    final layers = json['layers'] as List?;
     final minutes = json['timerMinutes'] as int?;
     return (
-      mix: layers == null
-          ? null
-          : SoundMix(
-              theme: json['theme'] as String,
-              layers: [
-                for (final l in layers.cast<Map<String, dynamic>>())
-                  (
-                    id: l['id'] as String,
-                    volume: (l['volume'] as num).toDouble(),
-                  ),
-              ],
-            ),
+      mix: _mix(json),
+      myMix: switch (json['myMix']) {
+        null => null,
+        final Map<String, dynamic> mine => _mix(mine),
+        final other => throw FormatException('Not a mix', other),
+      },
       timer: switch (minutes) {
         null => defaultSoundTimer,
         0 => null,
@@ -42,13 +37,29 @@ class DriftSavedSoundsRepository implements SavedSoundsRepository {
     );
   });
 
-  @override
-  Future<Result<void>> saveMix(SoundMix mix) => _update({
-    'theme': mix.theme,
+  static SoundMix? _mix(Map<String, dynamic> json) =>
+      switch (json['layers'] as List?) {
+        null => null,
+        final layers => SoundMix(
+          theme: json['theme'] as String,
+          layers: [
+            for (final l in layers.cast<Map<String, dynamic>>())
+              (id: l['id'] as String, volume: (l['volume'] as num).toDouble()),
+          ],
+        ),
+      };
+
+  /// Its keys in order, as the backup's copy comes back from the cloud.
+  static Map<String, Object> _json(SoundMix mix) => {
     'layers': [
       for (final l in mix.layers) {'id': l.id, 'volume': l.volume},
     ],
-  });
+    'theme': mix.theme,
+  };
+
+  @override
+  Future<Result<void>> saveMix(SoundMix mix, {required bool mine}) =>
+      _update({..._json(mix), if (mine) 'myMix': _json(mix)});
 
   @override
   Future<Result<void>> saveTimer(Duration? timer) =>

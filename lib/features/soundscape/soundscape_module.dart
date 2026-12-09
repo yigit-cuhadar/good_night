@@ -61,7 +61,7 @@ class SoundscapeModule implements FeatureModule {
         ),
       )
       ..registerFactory(() => GetSavedSounds(sl(), sl()))
-      ..registerFactory(() => SaveMix(sl()))
+      ..registerFactory(() => SaveMix(sl(), sl()))
       ..registerFactory(() => SetSoundTimer(sl(), sl()))
       ..registerFactory(() => PlaySounds(sl(), sl()))
       ..registerFactory(() => GetSoundsOnDevice(sl()))

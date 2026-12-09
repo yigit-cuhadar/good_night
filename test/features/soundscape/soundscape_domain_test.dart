@@ -30,40 +30,72 @@ void main() {
     });
 
     test('removes a layer, keeping the theme', () {
-      expect(mix.removing('light_rain').layers, [
-        (id: 'ambient_pad', volume: .85),
-      ]);
-      expect(mix.removing('light_rain').theme, 'night_garden');
+      expect(mix.removing('crickets').layers, [(id: 'garden_pad', volume: .8)]);
+      expect(mix.removing('crickets').theme, 'night_garden');
     });
 
     test('holds a volume between a tenth and full', () {
-      expect(mix.withVolume('light_rain', 0).layers.last.volume, .1);
-      expect(mix.withVolume('light_rain', 2).layers.last.volume, 1);
-      expect(mix.withVolume('light_rain', .7).layers.last.volume, .7);
+      expect(mix.withVolume('crickets', 0).layers.last.volume, .1);
+      expect(mix.withVolume('crickets', 2).layers.last.volume, 1);
+      expect(mix.withVolume('crickets', .7).layers.last.volume, .7);
     });
   });
 
-  group('SoundLibrary.known', () {
-    test('drops layers the library no longer has', () {
+  group('SoundLibrary', () {
+    test("a mix naming a layer it no longer has is its theme's", () {
       const mix = SoundMix(
         theme: 'storm',
-        layers: [(id: 'snow', volume: 1), (id: 'owl', volume: .3)],
+        layers: [(id: 'snow', volume: 1), (id: 'heavy_rain', volume: .3)],
       );
-      expect(
-        testLibrary.known(mix),
-        const SoundMix(theme: 'storm', layers: [(id: 'owl', volume: .3)]),
-      );
+      expect(testLibrary.known(mix), storm.mix);
     });
 
-    test('a mix with nothing left is the default theme', () {
-      const mix = SoundMix(theme: 'storm', layers: [(id: 'snow', volume: 1)]);
+    test('a mix of a theme it no longer has is the main theme', () {
+      const mix = SoundMix(theme: 'gone', layers: [(id: 'owl', volume: .3)]);
       expect(testLibrary.known(mix), nightGarden.mix);
     });
 
-    test('an unknown theme becomes the default theme', () {
-      const mix = SoundMix(theme: 'gone', layers: [(id: 'owl', volume: .3)]);
-      expect(testLibrary.known(mix).theme, 'night_garden');
+    test('keeps a known mix, another theme\'s layers included', () {
+      const mix = SoundMix(
+        theme: 'storm',
+        layers: [(id: 'near_thunder', volume: .6), (id: 'owl', volume: .3)],
+      );
+      expect(testLibrary.known(mix), mix);
     });
+
+    test('a mix with a layer of another theme is custom (My mix)', () {
+      expect(testLibrary.isCustom(storm.mix), isFalse);
+      expect(testLibrary.isCustom(storm.mix.adding('heavy_rain')), isFalse);
+      expect(testLibrary.isCustom(storm.mix.adding('owl')), isTrue);
+    });
+
+    test("a theme's files are its ring's layers and its scene", () {
+      expect(
+        testLibrary.themeFiles('night_garden'),
+        const SoundFiles(layers: {'garden_pad', 'crickets'}),
+      );
+      expect(
+        testLibrary.themeFiles('snowfall'),
+        const SoundFiles(layers: {'soft_snow'}, scenes: {'snowfall'}),
+      );
+      expect(testLibrary.themeFiles('gone'), const SoundFiles());
+    });
+
+    test('a theme owns its ring and its inactive layers', () {
+      expect(nightGarden.own, ['garden_pad', 'crickets', 'owl']);
+      expect(nightGarden.owns('owl'), isTrue);
+      expect(nightGarden.owns('heavy_rain'), isFalse);
+    });
+  });
+
+  test('SoundFiles', () {
+    const a = SoundFiles(layers: {'x', 'y'}, scenes: {'t'});
+    const b = SoundFiles(layers: {'y'});
+    expect(a.hasAll(b), isTrue);
+    expect(b.hasAll(a), isFalse);
+    expect(a.without(b), const SoundFiles(layers: {'x'}, scenes: {'t'}));
+    expect(b.and(const SoundFiles(scenes: {'t'})).scenes, {'t'});
+    expect(const SoundFiles().isEmpty, isTrue);
   });
 
   group('GetSavedSounds', () {
@@ -75,19 +107,35 @@ void main() {
       saved = FakeSaved();
     });
 
-    test('Night garden and 45 minutes before anything is saved', () async {
+    test('the main theme and 45 minutes before anything is saved', () async {
       final result = (await GetSavedSounds(sounds, saved)()).valueOrNull!;
       expect(result.mix, nightGarden.mix);
+      expect(result.myMix, isNull);
       expect(result.timer, defaultSoundTimer);
       expect(result.library, testLibrary);
     });
 
-    test('the saved mix and timer', () async {
-      const mix = SoundMix(theme: 'storm', layers: [(id: 'owl', volume: .3)]);
-      saved.result = const Ok((mix: mix, timer: null));
+    test('the saved mix, My mix and timer', () async {
+      const mix = SoundMix(
+        theme: 'storm',
+        layers: [(id: 'heavy_rain', volume: .3)],
+      );
+      final mine = storm.mix.adding('owl');
+      saved.result = Ok((mix: mix, myMix: mine, timer: null));
       final result = (await GetSavedSounds(sounds, saved)()).valueOrNull!;
       expect(result.mix, mix);
+      expect(result.myMix, mine);
       expect(result.timer, isNull);
+    });
+
+    test('a My mix the library no longer makes custom is dropped', () async {
+      const gone = SoundMix(
+        theme: 'storm',
+        layers: [(id: 'near_thunder', volume: .6), (id: 'snow', volume: .5)],
+      );
+      saved.result = const Ok((mix: null, myMix: gone, timer: null));
+      final result = (await GetSavedSounds(sounds, saved)()).valueOrNull!;
+      expect(result.myMix, isNull);
     });
 
     test('an unreadable save is the defaults', () async {
@@ -99,6 +147,93 @@ void main() {
     test('fails without the library', () async {
       sounds.result = const Err(UnknownFailure('x'));
       expect((await GetSavedSounds(sounds, saved)()).isOk, isFalse);
+    });
+  });
+
+  test('SaveMix keeps a custom mix as My mix too', () async {
+    final saved = FakeSaved();
+    final save = SaveMix(FakeLibrary(), saved);
+    await save(storm.mix);
+    await save(storm.mix.adding('owl'));
+    expect(saved.mine, [false, true]);
+  });
+
+  group('PlaySounds', () {
+    late FakeLibrary sounds;
+    late FakePlayer player;
+
+    setUp(() {
+      sounds = FakeLibrary();
+      player = FakePlayer();
+    });
+
+    test('plays a mix on the device at once', () async {
+      expect(
+        (await PlaySounds(sounds, player)((mix: storm.mix, timer: null))).isOk,
+        isTrue,
+      );
+      expect(sounds.downloads, isEmpty);
+      expect(player.played, [(mix: storm.mix, timer: null)]);
+    });
+
+    test('downloads the missing layers first, then plays', () async {
+      sounds.onDeviceFiles = const SoundFiles(layers: {'garden_pad'});
+      final played = PlaySounds(sounds, player)((
+        mix: nightGarden.mix,
+        timer: null,
+      ));
+      await pumpEventQueue();
+      expect(
+        sounds.downloads.single.files,
+        const SoundFiles(layers: {'crickets'}),
+      );
+      expect(player.played, isEmpty);
+      await sounds.land();
+      expect((await played).isOk, isTrue);
+      expect(player.played, hasLength(1));
+    });
+
+    test('a failed download plays nothing', () async {
+      sounds.onDeviceFiles = const SoundFiles();
+      final played = PlaySounds(sounds, player)((mix: storm.mix, timer: null));
+      await pumpEventQueue();
+      await sounds.fail();
+      expect((await played).failureOrNull, isA<NetworkFailure>());
+      expect(player.played, isEmpty);
+    });
+  });
+
+  group('PrepareMainTheme', () {
+    late FakeLibrary sounds;
+
+    setUp(() => sounds = FakeLibrary());
+
+    test('closes at once when the main theme is on the device', () async {
+      expect(await PrepareMainTheme(sounds)().toList(), isEmpty);
+      expect(sounds.downloads, isEmpty);
+    });
+
+    test("downloads only the main theme's missing files", () async {
+      sounds.onDeviceFiles = const SoundFiles(layers: {'crickets', 'owl'});
+      final seen = <double>[];
+      final done = PrepareMainTheme(sounds)().listen(seen.add).asFuture<void>();
+      await pumpEventQueue();
+      expect(
+        sounds.downloads.single.files,
+        const SoundFiles(layers: {'garden_pad'}),
+      );
+      sounds.downloads.single.progress.add(.4);
+      await sounds.land();
+      await done;
+      expect(seen, [0, .4, 1]);
+    });
+
+    test('a catalog that cannot be read is its error', () async {
+      sounds.result = const Err(NetworkFailure());
+      expect(
+        PrepareMainTheme(sounds)().toList(),
+        throwsA(isA<NetworkFailure>()),
+      );
     });
   });
 

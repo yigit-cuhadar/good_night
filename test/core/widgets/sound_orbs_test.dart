@@ -63,6 +63,7 @@ void main() {
             onRemove: (id) => calls.add('remove $id'),
             onVolume: (id, v) =>
                 calls.add('volume $id ${v.toStringAsFixed(2)}'),
+            onAllSounds: () => calls.add('all sounds'),
           ),
           width: 390,
           haptics: haptics,
@@ -80,6 +81,12 @@ void main() {
       await tester.pump(SoundOrbs.settle);
       expect(calls, ['add owl']);
       expect(haptics.played, isNotEmpty);
+    });
+
+    testWidgets('All sounds opens the library on a tap', (tester) async {
+      await pump(tester);
+      await tester.tap(find.text('All sounds'));
+      expect(calls, ['all sounds']);
     });
 
     testWidgets('dropped outside the ring, nothing changes', (tester) async {

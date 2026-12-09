@@ -16,8 +16,9 @@ import '../domain/soundscape_repositories.dart';
 ///
 /// A layer has a `kind` (`loop` or `scatter`, with `minGapSeconds` and
 /// `maxGapSeconds`) and its `files`; a theme has its ring's `layers` with
-/// their volumes, in order, the `others` its page offers and maybe a
-/// `scene` picture; `main` names the main theme.
+/// their volumes, in order, its `inactive` own layers (none when missing)
+/// and maybe a `scene` picture; `main` names the main theme. A layer is
+/// one theme's own.
 class CatalogSoundLibrary implements SoundLibraryRepository {
   CatalogSoundLibrary(this._assets);
 
@@ -186,8 +187,9 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
                 in (t['layers'] as Map<String, dynamic>).entries)
               (id: _known(layers, key), volume: (value as num).toDouble()),
           ],
-          others: [
-            for (final id in (t['others'] as List).cast<String>())
+          inactive: [
+            for (final id
+                in ((t['inactive'] as List?) ?? const []).cast<String>())
               _known(layers, id),
           ],
           hasScene: scenes.containsKey(id),

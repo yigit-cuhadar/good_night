@@ -7,38 +7,101 @@ import 'package:good_night/features/soundscape/domain/soundscape_repositories.da
 const nightGarden = SoundTheme(
   id: 'night_garden',
   name: 'Night garden',
-  layers: [(id: 'ambient_pad', volume: .85), (id: 'light_rain', volume: .45)],
-  others: ['owl', 'fireplace'],
+  layers: [(id: 'garden_pad', volume: .8), (id: 'crickets', volume: .4)],
+  inactive: ['owl'],
 );
 
 const storm = SoundTheme(
   id: 'storm',
   name: 'Storm',
-  layers: [(id: 'thunder', volume: .6)],
-  others: ['owl', 'light_rain'],
+  layers: [(id: 'near_thunder', volume: .6)],
+  inactive: ['heavy_rain'],
+);
+
+const snowfall = SoundTheme(
+  id: 'snowfall',
+  name: 'Snowfall',
+  layers: [(id: 'soft_snow', volume: .7)],
+  hasScene: true,
 );
 
 const testLibrary = SoundLibrary(
   layers: [
-    SoundLayerInfo(id: 'ambient_pad', name: 'Ambient pad'),
-    SoundLayerInfo(id: 'light_rain', name: 'Light rain'),
+    SoundLayerInfo(id: 'garden_pad', name: 'Garden pad'),
+    SoundLayerInfo(id: 'crickets', name: 'Crickets'),
     SoundLayerInfo(id: 'owl', name: 'Owl'),
-    SoundLayerInfo(id: 'fireplace', name: 'Fireplace'),
-    SoundLayerInfo(id: 'thunder', name: 'Thunder'),
+    SoundLayerInfo(id: 'near_thunder', name: 'Near thunder'),
+    SoundLayerInfo(id: 'heavy_rain', name: 'Heavy rain'),
+    SoundLayerInfo(id: 'soft_snow', name: 'Soft snow'),
   ],
-  themes: [nightGarden, storm],
+  themes: [nightGarden, storm, snowfall],
+  main: 'night_garden',
 );
 
+/// Every layer and scene of [testLibrary].
+const everything = SoundFiles(
+  layers: {
+    'garden_pad',
+    'crickets',
+    'owl',
+    'near_thunder',
+    'heavy_rain',
+    'soft_snow',
+  },
+  scenes: {'snowfall'},
+);
+
+/// The library with [onDevice] on the device; [download] adds what it is
+/// asked for to it once its controller, kept in [downloads], closes.
 class FakeLibrary implements SoundLibraryRepository {
   Result<SoundLibrary> result = const Ok(testLibrary);
+  SoundFiles onDeviceFiles = everything;
+  Result<String?> scene = const Ok(null);
+  final downloads = <({SoundFiles files, StreamController<double> progress})>[];
 
   @override
   Future<Result<SoundLibrary>> library() async => result;
+
+  @override
+  Future<Result<SoundFiles>> onDevice() async => Ok(onDeviceFiles);
+
+  @override
+  Stream<double> download(SoundFiles files) {
+    final progress = StreamController<double>();
+    downloads.add((files: files, progress: progress));
+    return progress.stream.transform(
+      StreamTransformer.fromHandlers(
+        handleDone: (sink) {
+          onDeviceFiles = onDeviceFiles.and(files);
+          sink.close();
+        },
+      ),
+    );
+  }
+
+  /// Lands the download [i]: its last progress, then done.
+  Future<void> land([int i = 0]) async {
+    downloads[i].progress.add(1);
+    await downloads[i].progress.close();
+  }
+
+  Future<void> fail([int i = 0]) async {
+    downloads[i].progress.addError(const NetworkFailure('offline'));
+    await downloads[i].progress.close();
+  }
+
+  @override
+  Future<Result<String?>> scenePicture(String theme) async => scene;
 }
 
 class FakeSaved implements SavedSoundsRepository {
-  Result<SavedSounds> result = const Ok((mix: null, timer: defaultSoundTimer));
+  Result<SavedSounds> result = const Ok((
+    mix: null,
+    myMix: null,
+    timer: defaultSoundTimer,
+  ));
   final mixes = <SoundMix>[];
+  final mine = <bool>[];
   final timers = <Duration?>[];
   Result<void> saveResult = const Ok(null);
 
@@ -46,8 +109,9 @@ class FakeSaved implements SavedSoundsRepository {
   Future<Result<SavedSounds>> saved() async => result;
 
   @override
-  Future<Result<void>> saveMix(SoundMix mix) async {
+  Future<Result<void>> saveMix(SoundMix mix, {required bool mine}) async {
     mixes.add(mix);
+    this.mine.add(mine);
     return saveResult;
   }
 

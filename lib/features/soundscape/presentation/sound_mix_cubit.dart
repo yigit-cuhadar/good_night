@@ -36,7 +36,11 @@ class SoundMixState extends Equatable {
     this.starting = false,
     this.scenePicture,
     this.failedDownload,
+    this.myMix,
   });
+
+  /// The My mix chip's id among the themes' (AS5 A).
+  static const myMixChip = '#my_mix';
 
   /// Null until loaded.
   final SoundLibrary? library;
@@ -83,6 +87,44 @@ class SoundMixState extends Equatable {
   /// What the last [SoundMixNotice.notDownloaded] was about.
   final SoundDownload? failedDownload;
 
+  /// The one My mix: the last custom mix, kept while a theme's own mix is
+  /// open, so it stays one tap away on its chip; null until there is one.
+  final SoundMix? myMix;
+
+  /// The mix holds a layer from another theme: it is My mix, and its
+  /// theme the one it started from, whose scene stays.
+  bool get custom => switch ((library, mix)) {
+    (final library?, final mix?) => library.isCustom(mix),
+    _ => false,
+  };
+
+  /// The page's title: "My mix", or the theme's name.
+  String? get title => custom ? 'My mix' : theme?.name;
+
+  /// The id of the chip picked: [myMixChip] or the theme's.
+  String? get chip => custom ? myMixChip : mix?.theme;
+
+  /// The mix holds as many layers as it can, those waiting included.
+  bool get full =>
+      (mix?.layers.length ?? 0) + waiting.length >= SoundMix.maxLayers;
+
+  /// The library by theme for the All sounds sheet (AS2 A): the mix's
+  /// theme first, then the others in the chips' order.
+  List<SoundTheme> get libraryThemes => [
+    ...?library?.themes.where((t) => t.id == mix?.theme),
+    ...?library?.themes.where((t) => t.id != mix?.theme),
+  ];
+
+  /// What the chip [id] needs on the device: My mix's layers and its
+  /// theme's scene, or a theme's ([SoundLibrary.themeFiles]).
+  SoundFiles chipFiles(String id) => switch ((library, myMix)) {
+    (final library?, final myMix?) when id == myMixChip => SoundFiles.of(
+      myMix,
+    ).and(SoundFiles(scenes: library.themeFiles(myMix.theme).scenes)),
+    (final library?, _) => library.themeFiles(id),
+    _ => const SoundFiles(),
+  };
+
   bool get playing => status != SoundPlaybackStatus.stopped;
 
   /// Thunder is in the mix and playing, so its rumbles are heard.
@@ -95,25 +137,22 @@ class SoundMixState extends Equatable {
     _ => null,
   };
 
-  /// Whether every file [theme] needs is on the device; true until known,
-  /// so no chip shows the download glyph before.
-  bool hasTheme(String theme) => switch ((library, onDevice)) {
-    (final library?, final onDevice?) => onDevice.hasAll(
-      library.themeFiles(theme),
-    ),
-    _ => true,
-  };
+  /// Whether every file the chip [id] needs is on the device; true until
+  /// known, so no chip shows the download glyph before.
+  bool hasChip(String id) =>
+      onDevice == null || onDevice!.hasAll(chipFiles(id));
 
-  /// The orbs floating around the ring: the theme's own layers taken out
-  /// of the mix, then the others it offers, none in the mix or waiting.
+  /// The orbs floating around the ring (AS6): the theme's own layers not
+  /// in the mix or waiting, the ring's then the inactive ones.
   List<String> get others => [
-    for (final id in [...?theme?.layers.map((l) => l.id), ...?theme?.others])
+    for (final id in [...?theme?.own])
       if (!(mix?.has(id) ?? false) && !waiting.containsKey(id)) id,
   ];
 
   /// The name a failed download's snackbar gives.
   String? get failedName => switch (failedDownload) {
     (kind: SoundDownloadKind.layer, :final id) => library?.layer(id)?.name,
+    (kind: SoundDownloadKind.theme, id: myMixChip) => 'My mix',
     (kind: _, :final id) => library?.theme(id)?.name,
     null => null,
   };
@@ -133,6 +172,7 @@ class SoundMixState extends Equatable {
     bool? starting,
     String? Function()? scenePicture,
     SoundDownload? failedDownload,
+    SoundMix? myMix,
   }) => SoundMixState(
     library: library ?? this.library,
     mix: mix ?? this.mix,
@@ -149,6 +189,7 @@ class SoundMixState extends Equatable {
     starting: starting ?? this.starting,
     scenePicture: scenePicture == null ? this.scenePicture : scenePicture(),
     failedDownload: failedDownload ?? this.failedDownload,
+    myMix: myMix ?? this.myMix,
   );
 
   @override
@@ -168,6 +209,7 @@ class SoundMixState extends Equatable {
     starting,
     scenePicture,
     failedDownload,
+    myMix,
   ];
 }
 
@@ -228,12 +270,14 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     final sounds = await _saved();
     if (isClosed) return;
     switch (sounds) {
-      case Ok(value: (:final library, :final mix, :final timer)):
+      case Ok(value: (:final library, :final mix, :final myMix, :final timer)):
         final now = _watch.now;
+        final open = !firstMix && now.playing ? now.mix ?? mix : mix;
         emit(
           state.copyWith(
             library: library,
-            mix: !firstMix && now.playing ? now.mix ?? mix : mix,
+            mix: open,
+            myMix: library.isCustom(open) ? open : myMix,
             timer: () => timer,
             status: now.status,
             endsAt: () => now.endsAt,
@@ -246,30 +290,37 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     }
   }
 
-  /// Picks a theme: at once when it is on the device, else once it is
-  /// downloaded, unless another theme is picked first.
+  /// Picks a chip, a theme's or My mix ([SoundMixState.myMixChip]): its
+  /// mix at once when it is on the device, else once it is downloaded,
+  /// unless another chip is picked first. A theme's own mix replaces My
+  /// mix in the ring without asking; My mix stays on its chip (AS5 A).
   void pickTheme(String id) {
-    final theme = state.library?.theme(id);
-    if (theme == null) return;
-    if (state.onDevice != null && state.hasTheme(id)) {
+    if (_chipMix(id) == null) return;
+    if (state.onDevice != null && state.hasChip(id)) {
       emit(state.copyWith(pendingTheme: () => null));
-      _switchTo(theme);
+      _switchTo(id);
       return;
     }
     emit(state.copyWith(pendingTheme: () => id));
     if (!_themeDownloads.containsKey(id)) _downloadTheme(id);
   }
 
-  void _switchTo(SoundTheme theme) {
-    // Layers still landing belong to the theme left.
+  SoundMix? _chipMix(String id) => id == SoundMixState.myMixChip
+      ? state.myMix
+      : state.library?.theme(id)?.mix;
+
+  void _switchTo(String chip) {
+    final mix = _chipMix(chip);
+    if (mix == null) return;
+    // Layers still landing belong to the mix left.
     emit(state.copyWith(waiting: const {}));
-    _changed(theme.mix);
+    _changed(mix);
     unawaited(_readScene());
   }
 
   void _downloadTheme(String id) {
     _progress(themes: {id: 0});
-    _themeDownloads[id] = _download(state.library!.themeFiles(id)).listen(
+    _themeDownloads[id] = _download(state.chipFiles(id)).listen(
       (share) => _progress(themes: {id: share}),
       onError: (Object error) {
         _themeDownloads.remove(id);
@@ -294,9 +345,7 @@ class SoundMixCubit extends Cubit<SoundMixState> {
             pendingTheme: pending ? () => null : null,
           ),
         );
-        if (pending) {
-          if (state.library?.theme(id) case final theme?) _switchTo(theme);
-        }
+        if (pending) _switchTo(id);
       },
       cancelOnError: true,
     );
@@ -335,6 +384,17 @@ class SoundMixCubit extends Cubit<SoundMixState> {
       },
       cancelOnError: true,
     );
+  }
+
+  /// A layer tapped in the All sounds sheet (AS3 A): out of the mix (or
+  /// of the ring while it waits) when there, else added as [add] does;
+  /// nothing while the mix is full (AS4 A).
+  void toggleLayer(String id) {
+    if ((state.mix?.has(id) ?? false) || state.waiting.containsKey(id)) {
+      remove(id);
+    } else if (!state.full) {
+      add(id);
+    }
   }
 
   /// Takes a layer out of the mix, or out of the ring while it waits (its
@@ -400,7 +460,8 @@ class SoundMixCubit extends Cubit<SoundMixState> {
 
   void _changed(SoundMix mix, {bool settled = true}) {
     if (mix == state.mix) return;
-    emit(state.copyWith(mix: mix));
+    final custom = state.library?.isCustom(mix) ?? false;
+    emit(state.copyWith(mix: mix, myMix: custom ? mix : null));
     unawaited(_apply(mix));
     if (!firstMix) return;
     _saving?.cancel();

@@ -14,6 +14,7 @@ import '../../../core/widgets/widgets.dart';
 import '../../music_bed/presentation/music_bed_cubit.dart';
 import '../domain/onboarding.dart';
 import '../domain/onboarding_moments.dart';
+import 'main_sounds_gate.dart';
 import 'onboarding_cubit.dart';
 import 'steps/age_step.dart';
 import 'steps/bedtime_nudge_step.dart';
@@ -39,9 +40,18 @@ import 'steps/welcome_step.dart';
 /// back, the progress bar and the music button, resumed on the step it
 /// stopped at. Steps play their moments through the [OnboardingMoments]
 /// above them. The music bed ([MusicBedCubit]) plays from the flow's
-/// start and stops when the steps end, as the page goes.
+/// start and stops when the steps end, as the page goes. The flow starts
+/// once the main theme is on the device ([MainSoundsGate]).
 class OnboardingPage extends StatelessWidget {
   const OnboardingPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const MainSoundsGate(child: _Flow());
+}
+
+/// The flow itself, once the main theme is on the device.
+class _Flow extends StatelessWidget {
+  const _Flow();
 
   @override
   Widget build(BuildContext context) => RepositoryProvider<OnboardingMoments>(

@@ -36,3 +36,16 @@ Widget errorStatus(BuildContext context) => _padded(
 
 @widgetbook.UseCase(name: 'Loading', type: GnStatusView)
 Widget loadingStatus(BuildContext context) => _padded(const GnCard.loading());
+
+@widgetbook.UseCase(name: 'Error · no art', type: GnStatusView)
+Widget noArtStatus(BuildContext context) => _padded(
+  GnStatusView.noArt(
+    icon: GnIcons.offline,
+    title: 'Sounds need a connection',
+    message:
+        'GoodNight brings in its night sounds once, about 5 MB. Then they '
+        'play offline.',
+    actionLabel: 'Try again',
+    onAction: () {},
+  ),
+);

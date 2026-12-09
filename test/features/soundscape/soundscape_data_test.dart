@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_remote_assets/forge_remote_assets.dart';
 import 'package:forge_soundscape/forge_soundscape.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/capture/domain/capture_entities.dart';
@@ -12,7 +12,7 @@ import 'package:good_night/features/capture/domain/night_capture_repository.dart
 import 'package:good_night/features/soundscape/data/drift_night_plays_repository.dart';
 import 'package:good_night/features/soundscape/data/drift_saved_sounds_repository.dart';
 import 'package:good_night/features/soundscape/data/engine_soundscape_player.dart';
-import 'package:good_night/features/soundscape/data/sound_manifest.dart';
+import 'package:good_night/features/soundscape/data/catalog_sound_library.dart';
 import 'package:good_night/features/soundscape/data/soundscape_audio_session.dart';
 import 'package:good_night/features/soundscape/domain/soundscape.dart';
 import 'package:mocktail/mocktail.dart';
@@ -31,8 +31,97 @@ class _FakeAudio implements PlaybackAudio {
   Future<void> giveUp() async => calls.add('giveUp');
 }
 
-SoundManifest _shipped() =>
-    SoundManifest((asset) => File(asset).readAsString());
+Map<String, Object> _file(String path) => {
+  'path': path,
+  'bytes': 100,
+  'sha256': 'a' * 64,
+};
+
+final _catalogJson = {
+  'version': 1,
+  'main': 'night_garden',
+  'layers': [
+    {
+      'id': 'garden_pad',
+      'name': 'Garden pad',
+      'kind': 'loop',
+      'files': [_file('sounds/garden_pad/garden_pad_1.ogg')],
+    },
+    {
+      'id': 'owl',
+      'name': 'Owl',
+      'kind': 'scatter',
+      'minGapSeconds': 20,
+      'maxGapSeconds': 45.5,
+      'files': [_file('sounds/owl/owl_1.ogg'), _file('sounds/owl/owl_2.ogg')],
+    },
+    {
+      'id': 'roof_rain',
+      'name': 'Roof rain',
+      'kind': 'loop',
+      'files': [_file('sounds/roof_rain/roof_rain_1.ogg')],
+    },
+  ],
+  'themes': [
+    {
+      'id': 'night_garden',
+      'name': 'Night garden',
+      'layers': {'garden_pad': .8},
+      'inactive': ['owl'],
+    },
+    {
+      'id': 'snowfall',
+      'name': 'Snowfall',
+      'layers': {'roof_rain': .5},
+      'others': ['garden_pad'],
+      'scene': _file('sounds/scenes/snowfall.png'),
+    },
+  ],
+};
+
+/// The device's copies: an asset is on the device once [landed].
+class _FakeAssets implements RemoteAssetRepository {
+  Result<String> text = Ok(jsonEncode(_catalogJson));
+  final landed = <String>{};
+  final pruned = <Set<RemoteAsset>>[];
+  final ensured = <List<RemoteAsset>>[];
+  var reads = 0;
+
+  @override
+  Future<Result<String>> catalog(String path) async {
+    reads++;
+    return text;
+  }
+
+  @override
+  Future<Result<String?>> localPath(RemoteAsset asset) async =>
+      Ok(landed.contains(asset.path) ? '/support/${asset.path}' : null);
+
+  @override
+  Stream<AssetProgress> ensure(List<RemoteAsset> assets) async* {
+    ensured.add(assets);
+    final total = assets.fold(0, (sum, a) => sum + a.bytes);
+    yield AssetProgress(
+      bytesDone: total ~/ 2,
+      bytesTotal: total,
+      filesDone: 0,
+      filesTotal: assets.length,
+    );
+    landed.addAll(assets.map((a) => a.path));
+    yield AssetProgress(
+      bytesDone: total,
+      bytesTotal: total,
+      filesDone: assets.length,
+      filesTotal: assets.length,
+    );
+  }
+
+  @override
+  Future<Result<void>> prune(Set<RemoteAsset> keep) async {
+    pruned.add(keep);
+    return const Ok(null);
+  }
+}
 
 void main() {
   setUpAll(
@@ -40,131 +129,141 @@ void main() {
         registerFallbackValue(MixLayer(LoopLayer('x', takes: const ['x']), 0)),
   );
 
-  group('the shipped manifest', () {
-    late SoundLibrary library;
+  group('CatalogSoundLibrary', () {
+    late _FakeAssets assets;
+    late CatalogSoundLibrary library;
 
-    setUpAll(() async {
-      library = (await _shipped().library()).valueOrNull!;
+    setUp(() {
+      assets = _FakeAssets();
+      library = CatalogSoundLibrary(assets);
     });
 
-    test('has the v1 layers and themes (Feature notes › Soundscapes)', () {
-      expect(library.layers.map((l) => l.id), [
-        'light_rain',
-        'heavy_rain',
-        'wind',
-        'thunder',
-        'fireplace',
-        'ocean',
-        'stream',
-        'night_forest',
-        'owl',
-        'fan',
-        'white_noise',
-        'pink_noise',
-        'brown_noise',
-        'soft_piano',
-        'ambient_pad',
-        'kalimba',
+    test('reads the layers, themes, inactive layers and main theme', () async {
+      final read = (await library.library()).valueOrNull!;
+      expect(read.layers.map((l) => l.id), ['garden_pad', 'owl', 'roof_rain']);
+      expect(read.defaultTheme.id, 'night_garden');
+      expect(read.defaultTheme.layers, [(id: 'garden_pad', volume: .8)]);
+      expect(read.defaultTheme.inactive, ['owl']);
+      expect(read.defaultTheme.hasScene, isFalse);
+      final snowfall = read.theme('snowfall')!;
+      // `others` is no longer read; no `inactive` is none.
+      expect(snowfall.inactive, isEmpty);
+      expect(snowfall.hasScene, isTrue);
+    });
+
+    test('reads the catalog once a run and prunes to it once', () async {
+      await library.library();
+      await library.onDevice();
+      await pumpEventQueue();
+      expect(assets.reads, 1);
+      expect(assets.pruned.single.map((a) => a.path), {
+        'sounds/garden_pad/garden_pad_1.ogg',
+        'sounds/owl/owl_1.ogg',
+        'sounds/owl/owl_2.ogg',
+        'sounds/roof_rain/roof_rain_1.ogg',
+        'sounds/scenes/snowfall.png',
+      });
+    });
+
+    test('a catalog that failed is read again, and prunes nothing', () async {
+      assets.text = const Err(NetworkFailure());
+      expect((await library.library()).failureOrNull, isA<NetworkFailure>());
+      assets.text = Ok(jsonEncode(_catalogJson));
+      expect((await library.library()).isOk, isTrue);
+      await pumpEventQueue();
+      expect(assets.reads, 2);
+      expect(assets.pruned, hasLength(1));
+    });
+
+    test('a theme naming an unknown layer does not load', () async {
+      final json = jsonDecode(jsonEncode(_catalogJson)) as Map;
+      (json['themes'] as List)[0]['layers'] = {'snow': 1};
+      assets.text = Ok(jsonEncode(json));
+      expect((await library.library()).isOk, isFalse);
+      expect(assets.pruned, isEmpty);
+    });
+
+    test('a catalog without its main theme does not load', () async {
+      assets.text = Ok(jsonEncode({..._catalogJson, 'main': 'gone'}));
+      expect((await library.library()).isOk, isFalse);
+    });
+
+    test('a layer is on the device once all its files are', () async {
+      assets.landed.add('sounds/owl/owl_1.ogg');
+      expect((await library.onDevice()).valueOrNull, const SoundFiles());
+      assets.landed.addAll([
+        'sounds/owl/owl_2.ogg',
+        'sounds/scenes/snowfall.png',
       ]);
-      expect(library.themes.map((t) => t.name), [
-        'Night garden',
-        'Rainy cabin',
-        'Storm',
-        'Fireside',
-        'Forest night',
-        'Ocean',
-        'Noise',
+      expect(
+        (await library.onDevice()).valueOrNull,
+        const SoundFiles(layers: {'owl'}, scenes: {'snowfall'}),
+      );
+    });
+
+    test('downloads the files asked for, as a share of the bytes', () async {
+      final seen = await library
+          .download(const SoundFiles(layers: {'owl'}, scenes: {'snowfall'}))
+          .toList();
+      expect(seen, [.5, 1.0]);
+      expect(assets.ensured.single.map((a) => a.path), [
+        'sounds/owl/owl_1.ogg',
+        'sounds/owl/owl_2.ogg',
+        'sounds/scenes/snowfall.png',
       ]);
     });
 
-    test('Night garden is ambient pad, light rain and night forest', () {
-      expect(library.defaultTheme.layers.map((l) => l.id), [
-        'ambient_pad',
-        'light_rain',
-        'night_forest',
+    test('a download of a layer it does not have fails', () async {
+      expect(
+        library.download(const SoundFiles(layers: {'snow'})).toList(),
+        throwsA(isA<NotFoundFailure>()),
+      );
+    });
+
+    test("a theme's picture once downloaded", () async {
+      expect((await library.scenePicture('snowfall')).valueOrNull, isNull);
+      expect((await library.scenePicture('night_garden')).valueOrNull, isNull);
+      assets.landed.add('sounds/scenes/snowfall.png');
+      expect(
+        (await library.scenePicture('snowfall')).valueOrNull,
+        '/support/sounds/scenes/snowfall.png',
+      );
+    });
+
+    test('gives the engine loops and scatter layers from the device', () async {
+      assets.landed.addAll([
+        'sounds/garden_pad/garden_pad_1.ogg',
+        'sounds/owl/owl_1.ogg',
+        'sounds/owl/owl_2.ogg',
       ]);
-    });
-
-    test(
-      'every file exists, loops are OGG or FLAC, thunder has twelve',
-      () async {
-        final json = jsonDecode(
-          await File(SoundManifest.asset).readAsString(),
-        ) as Map<String, dynamic>;
-        for (final layer
-            in (json['layers'] as List).cast<Map<String, dynamic>>()) {
-          final files = ((layer['takes'] ?? layer['shots']) as List)
-              .cast<String>();
-          for (final file in files) {
-            expect(File(file).existsSync(), isTrue, reason: file);
-            expect(file, matches(RegExp(r'\.(ogg|flac)$')));
-          }
-          if (layer['id'] == 'thunder') {
-            expect(files.length, greaterThanOrEqualTo(12));
-          }
-        }
-      },
-    );
-
-    test('every theme offers six others, none in its ring', () {
-      for (final theme in library.themes) {
-        expect(theme.others, hasLength(6), reason: theme.id);
-        expect(
-          theme.others.where((id) => theme.mix.has(id)),
-          isEmpty,
-          reason: theme.id,
-        );
-      }
-    });
-
-    test('gives the engine loops and scatter layers', () async {
-      final layers = await _shipped().layers(
+      final layers = await library.layers(
         const SoundMix(
-          theme: 'storm',
-          layers: [(id: 'thunder', volume: .6), (id: 'wind', volume: .5)],
+          theme: 'night_garden',
+          layers: [(id: 'owl', volume: .6), (id: 'garden_pad', volume: .5)],
         ),
       );
-      expect(layers[0].layer, isA<ScatterLayer>());
-      expect(
-        (layers[0].layer as ScatterLayer).minGap,
-        const Duration(seconds: 20),
-      );
+      final owl = layers[0].layer as ScatterLayer;
+      expect(owl.shots, [
+        '/support/sounds/owl/owl_1.ogg',
+        '/support/sounds/owl/owl_2.ogg',
+      ]);
+      expect(owl.minGap, const Duration(seconds: 20));
+      expect(owl.maxGap, const Duration(milliseconds: 45500));
       expect(layers[1].layer, isA<LoopLayer>());
       expect(layers.map((l) => l.volume), [.6, .5]);
     });
-  });
 
-  test('a manifest with an unknown layer in a theme does not load', () async {
-    final manifest = SoundManifest(
-      (_) async => jsonEncode({
-        'layers': [
-          {
-            'id': 'rain',
-            'name': 'Rain',
-            'takes': ['a.flac'],
-          },
-        ],
-        'themes': [
-          {
-            'id': 't',
-            'name': 'T',
-            'layers': {'snow': 1},
-            'others': <String>[],
-          },
-        ],
-      }),
-    );
-    expect((await manifest.library()).isOk, isFalse);
-  });
-
-  test('a manifest that failed to read is read again', () async {
-    var reads = 0;
-    final manifest = SoundManifest((_) async {
-      if (reads++ == 0) throw const FileSystemException('busy');
-      return File(SoundManifest.asset).readAsString();
+    test('a layer not on the device is not found', () async {
+      expect(
+        library.layers(
+          const SoundMix(
+            theme: 'night_garden',
+            layers: [(id: 'garden_pad', volume: .5)],
+          ),
+        ),
+        throwsA(isA<NotFoundFailure>()),
+      );
     });
-    expect((await manifest.library()).isOk, isFalse);
-    expect((await manifest.library()).isOk, isTrue);
   });
 
   test('DriftNightPlaysRepository keeps open and closed spans', () async {
@@ -201,24 +300,47 @@ void main() {
 
     const mix = SoundMix(
       theme: 'storm',
-      layers: [(id: 'thunder', volume: .6), (id: 'wind', volume: .25)],
+      layers: [
+        (id: 'near_thunder', volume: .6),
+        (id: 'gale_wind', volume: .25),
+      ],
+    );
+    const mine = SoundMix(
+      theme: 'storm',
+      layers: [(id: 'near_thunder', volume: .6), (id: 'owl', volume: .5)],
     );
 
     test('nothing saved: no mix and 45 minutes', () async {
       expect((await repository.saved()).valueOrNull, (
         mix: null,
+        myMix: null,
         timer: defaultSoundTimer,
       ));
     });
 
     test('keeps the mix and the timer apart', () async {
-      await repository.saveMix(mix);
+      await repository.saveMix(mix, mine: false);
       await repository.saveTimer(null);
-      expect((await repository.saved()).valueOrNull, (mix: mix, timer: null));
+      expect((await repository.saved()).valueOrNull, (
+        mix: mix,
+        myMix: null,
+        timer: null,
+      ));
       await repository.saveTimer(const Duration(minutes: 15));
       expect((await repository.saved()).valueOrNull, (
         mix: mix,
+        myMix: null,
         timer: const Duration(minutes: 15),
+      ));
+    });
+
+    test('keeps My mix while a theme is saved over it', () async {
+      await repository.saveMix(mine, mine: true);
+      await repository.saveMix(mix, mine: false);
+      expect((await repository.saved()).valueOrNull, (
+        mix: mix,
+        myMix: mine,
+        timer: defaultSoundTimer,
       ));
     });
 
@@ -246,7 +368,7 @@ void main() {
 
     const storm = SoundMix(
       theme: 'storm',
-      layers: [(id: 'thunder', volume: .6), (id: 'wind', volume: .5)],
+      layers: [(id: 'near_thunder', volume: .6), (id: 'gale_wind', volume: .5)],
     );
 
     setUp(() {
@@ -268,7 +390,33 @@ void main() {
       when(() => engine.remove(any())).thenAnswer((_) async => const Ok(null));
       when(() => engine.setVolume(any(), any()))
           .thenAnswer((_) async => const Ok(null));
-      player = EngineSoundscapePlayer(engine, _shipped());
+      final assets = _FakeAssets()
+        ..text = Ok(
+          jsonEncode({
+            'main': 'storm',
+            'layers': [
+              for (final id in ['near_thunder', 'gale_wind', 'owl'])
+                {
+                  'id': id,
+                  'name': id,
+                  'kind': 'loop',
+                  'files': [_file('sounds/$id/1.ogg')],
+                },
+            ],
+            'themes': [
+              {
+                'id': 'storm',
+                'name': 'Storm',
+                'layers': {'near_thunder': .6, 'gale_wind': .5},
+              },
+            ],
+          }),
+        );
+      assets.landed.addAll([
+        for (final id in ['near_thunder', 'gale_wind', 'owl'])
+          'sounds/$id/1.ogg',
+      ]);
+      player = EngineSoundscapePlayer(engine, CatalogSoundLibrary(assets));
     });
 
     test('plays the mix with its timer, and tells its theme', () async {
@@ -291,15 +439,15 @@ void main() {
       await player.play(storm, null);
       state = SoundscapeState(
         status: SoundscapeStatus.playing,
-        mix: [layer('thunder', .6), layer('wind', .5)],
+        mix: [layer('near_thunder', .6), layer('gale_wind', .5)],
       );
       const next = SoundMix(
         theme: 'storm',
-        layers: [(id: 'thunder', volume: .3), (id: 'owl', volume: .5)],
+        layers: [(id: 'near_thunder', volume: .3), (id: 'owl', volume: .5)],
       );
       expect((await player.change(next)).isOk, isTrue);
-      verify(() => engine.remove('wind')).called(1);
-      verify(() => engine.setVolume('thunder', .3)).called(1);
+      verify(() => engine.remove('gale_wind')).called(1);
+      verify(() => engine.setVolume('near_thunder', .3)).called(1);
       verify(() => engine.add(any())).called(1);
       verify(() => engine.play(any())).called(1);
       expect(player.playback.mix, next);

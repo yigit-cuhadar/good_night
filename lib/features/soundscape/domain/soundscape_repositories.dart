@@ -27,7 +27,8 @@ abstract interface class SavedSoundsRepository {
   /// No mix and the default timer when nothing is saved.
   Future<Result<SavedSounds>> saved();
 
-  Future<Result<void>> saveMix(SoundMix mix);
+  /// Keeps [mix] to open on; [mine]: it is My mix too.
+  Future<Result<void>> saveMix(SoundMix mix, {required bool mine});
 
   Future<Result<void>> saveTimer(Duration? timer);
 }

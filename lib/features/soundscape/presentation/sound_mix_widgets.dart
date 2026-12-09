@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +8,8 @@ import '../../../core/design/design.dart';
 import '../../../core/scene/theme_scene.dart';
 import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../haptics/domain/haptic_moments.dart';
+import '../../haptics/presentation/haptics.dart';
 import '../domain/soundscape.dart';
 import 'sound_mix_cubit.dart';
 
@@ -139,6 +142,7 @@ class MixOrbs extends StatelessWidget {
                 onAdd: cubit.add,
                 onRemove: cubit.remove,
                 onVolume: cubit.setVolume,
+                onAllSounds: () => showAllSounds(context, cubit),
               ),
             ),
           );
@@ -160,22 +164,27 @@ class ThemeChips extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocBuilder<SoundMixCubit, SoundMixState>(
         builder: (context, state) {
-          final themes = state.library?.themes ?? const <SoundTheme>[];
+          final chips = [
+            if (state.myMix != null)
+              (id: SoundMixState.myMixChip, name: 'My mix'),
+            for (final t in state.library?.themes ?? const <SoundTheme>[])
+              (id: t.id, name: t.name),
+          ];
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: Row(
               children: [
-                for (final (i, theme) in themes.indexed) ...[
+                for (final (i, chip) in chips.indexed) ...[
                   if (i > 0) const SizedBox(width: GnSpace.sm),
                   GnChip.tag(
-                    theme.name,
-                    selected: theme.id == state.mix?.theme,
+                    chip.name,
+                    selected: chip.id == state.chip,
                     onScene: onScene,
-                    download: !state.hasTheme(theme.id),
-                    filling: state.themeDownloads[theme.id],
+                    download: !state.hasChip(chip.id),
+                    filling: state.themeDownloads[chip.id],
                     onTap: () =>
-                        context.read<SoundMixCubit>().pickTheme(theme.id),
+                        context.read<SoundMixCubit>().pickTheme(chip.id),
                   ),
                 ],
               ],
@@ -308,6 +317,85 @@ Future<void> showMixerSheet(BuildContext context, SoundMixCubit cubit) =>
         ),
       ),
     );
+
+/// All sounds (AS1 A-AS4 A): the whole library by theme, the mix's theme
+/// first, as [LibraryOrb]s; a tap adds a layer or takes it out, and the
+/// sheet stays open. A full mix says so and dims the layers not in it,
+/// whose tap is only felt.
+Future<void> showAllSounds(BuildContext context, SoundMixCubit cubit) =>
+    presentGnSheet<void>(
+      context,
+      builder: (sheetContext) => BlocProvider.value(
+        value: cubit,
+        child: MixNotices(
+          child: GnBottomSheet(
+            title: 'All sounds',
+            message: 'Tap a sound to add it to your mix.',
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(sheetContext).height * .6,
+              ),
+              child: const SingleChildScrollView(child: _Library()),
+            ),
+          ),
+        ),
+      ),
+    );
+
+class _Library extends StatelessWidget {
+  const _Library();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<SoundMixCubit>().state;
+    final cubit = context.read<SoundMixCubit>();
+    final library = state.library;
+    if (library == null) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        if (state.full)
+          const GnBanner.info(
+            lead: 'Your mix is full.',
+            message:
+                'It holds 9 sounds: take one out of the ring to add '
+                'another.',
+          ),
+        for (final theme in state.libraryThemes) ...[
+          GnSectionLabel(theme.name),
+          Wrap(
+            spacing: 4,
+            runSpacing: 12,
+            children: [
+              for (final id in theme.own)
+                Builder(
+                  builder: (context) {
+                    final inMix = state.mix?.has(id) ?? false;
+                    final waiting = state.waiting[id];
+                    final locked = state.full && !inMix && waiting == null;
+                    return LibraryOrb(
+                      label: library.layer(id)?.name ?? id,
+                      icon: layerIcon(id),
+                      inMix: inMix,
+                      waiting: waiting,
+                      dimmed: locked,
+                      onTap: locked
+                          ? () => unawaited(
+                              HapticsScope.of(context)
+                                  .play(const SelectionTick()),
+                            )
+                          : () => cubit.toggleLayer(id),
+                    );
+                  },
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
 
 /// The height of the orbs in the mixer's sheet.
 const mixerSheetOrbs = 380.0;

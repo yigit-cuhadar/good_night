@@ -45,6 +45,12 @@ abstract final class SoundOrbsGeometry {
     (at: Offset(203, 530), size: 46.0),
   ];
 
+  /// The order floating orbs take [slots] in beside All sounds, which
+  /// stands in the fourth (Studio › SoundOrbs, AS1 A).
+  static const floatingOrder = [0, 1, 4, 2, 5];
+  static const allSoundsSlot = 3;
+  static const allSoundsSize = 50.0;
+
   /// How far below the canvas's top its highest floating orb reaches at
   /// the top of its float.
   static final headroom =
@@ -102,6 +108,7 @@ class SoundOrbs extends StatefulWidget {
     required this.onAdd,
     required this.onRemove,
     required this.onVolume,
+    required this.onAllSounds,
   });
 
   final List<SoundOrb> ring;
@@ -112,6 +119,9 @@ class SoundOrbs extends StatefulWidget {
   final ValueChanged<String> onAdd;
   final ValueChanged<String> onRemove;
   final void Function(String id, double volume) onVolume;
+
+  /// All sounds, the orb that opens the whole library (AS1 A).
+  final VoidCallback onAllSounds;
 
   /// How far a pinch step moves the volume before it is felt again.
   static const pinchStep = .05;
@@ -160,11 +170,14 @@ class _SoundOrbsState extends State<SoundOrbs>
           n: i,
         ),
       for (final (i, orb)
-          in widget.floating.take(SoundOrbsGeometry.slots.length).indexed)
+          in widget.floating
+              .take(SoundOrbsGeometry.floatingOrder.length)
+              .indexed)
         (
           orb: orb,
-          at: SoundOrbsGeometry.slots[i].at,
-          size: SoundOrbsGeometry.slots[i].size,
+          at: SoundOrbsGeometry.slots[SoundOrbsGeometry.floatingOrder[i]].at,
+          size:
+              SoundOrbsGeometry.slots[SoundOrbsGeometry.floatingOrder[i]].size,
           inRing: false,
           n: ring.length + i,
         ),
@@ -291,8 +304,50 @@ class _SoundOrbsState extends State<SoundOrbs>
                 ),
               ),
             ),
+            _allSounds(),
             for (final placed in _placed) _orb(placed),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// All sounds: a dashed white orb with a plus that holds still.
+  Widget _allSounds() {
+    const labelWidth = 110.0;
+    const size = SoundOrbsGeometry.allSoundsSize;
+    final at = SoundOrbsGeometry.slots[SoundOrbsGeometry.allSoundsSlot].at;
+    final c = context.gn;
+    return Positioned(
+      left: at.dx - labelWidth / 2,
+      top: at.dy - size / 2,
+      width: labelWidth,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onAllSounds,
+        child: Semantics(
+          button: true,
+          label: 'All sounds',
+          excludeSemantics: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox.square(
+                dimension: size,
+                child: CustomPaint(
+                  painter: _DashedCircle(
+                    color: Colors.white.withValues(alpha: .55),
+                    fill: Colors.white.withValues(alpha: .06),
+                  ),
+                  child: const Center(
+                    child: GnIcon(GnIcons.add, size: 22, color: Colors.white),
+                  ),
+                ),
+              ),
+              const SizedBox(height: GnSpace.xs),
+              Text('All sounds', style: orbLabelStyle(context, c.ink)),
+            ],
+          ),
         ),
       ),
     );
@@ -387,25 +442,160 @@ class _Orb extends StatelessWidget {
             maxLines: 1,
             softWrap: false,
             overflow: TextOverflow.visible,
-            style: GnType.label.copyWith(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              color: waiting != null
+            style: orbLabelStyle(
+              context,
+              waiting != null
                   ? c.inkSubtle
                   : ring
                   ? c.ink
                   : c.inkMuted,
-              // Reads over the brightest part of any theme's scene.
-              shadows: [
-                Shadow(
-                  color: c.groundDeep.withValues(alpha: .8),
-                  offset: const Offset(0, 1),
-                  blurRadius: 6,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// An orb's label in [color], with a soft dark shadow that reads over the
+/// brightest part of any theme's scene.
+TextStyle orbLabelStyle(BuildContext context, Color color) =>
+    GnType.label.copyWith(
+      fontSize: 11,
+      fontWeight: FontWeight.w800,
+      color: color,
+      shadows: [
+        Shadow(
+          color: context.gn.groundDeep.withValues(alpha: .8),
+          offset: const Offset(0, 1),
+          blurRadius: 6,
+        ),
+      ],
+    );
+
+/// One layer of the All sounds sheet (Studio › SoundOrbs, AS2 A-AS4 A): a
+/// 46 px orb in a 78 px cell, amber with a check badge while [inMix],
+/// violet otherwise, the waiting orb while it downloads ([waiting]), at
+/// 40 % when [dimmed] (the mix is full).
+class LibraryOrb extends StatelessWidget {
+  const LibraryOrb({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.inMix,
+    this.waiting,
+    this.dimmed = false,
+    required this.onTap,
+  });
+
+  static const size = 46.0;
+  static const cell = 78.0;
+
+  final String label;
+  final GnIconData icon;
+  final bool inMix;
+  final double? waiting;
+  final bool dimmed;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    final waiting = this.waiting;
+    final face = waiting != null
+        ? _WaitingOrb(icon: icon, size: size, landed: waiting)
+        : DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                center: const Alignment(-.3, -.4),
+                colors: inMix
+                    ? [_Orb._amber[0], c.accent, _Orb._amber[1]]
+                    : _Orb._violet,
+                stops: inMix ? const [0, .55, 1] : const [0, .6, 1],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: inMix
+                      ? c.accent.withValues(alpha: .45)
+                      : _Orb._violet[1].withValues(alpha: .35),
+                  blurRadius: size / 2,
+                ),
+              ],
+            ),
+            child: SizedBox.square(
+              dimension: size,
+              child: Center(
+                child: GnIcon(
+                  icon,
+                  size: size * .4,
+                  color: inMix ? c.onAccent : Colors.white,
+                ),
+              ),
+            ),
+          );
+    return Opacity(
+      opacity: dimmed ? .4 : 1,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Semantics(
+          button: true,
+          selected: inMix,
+          label:
+              '$label, ${waiting != null
+                  ? 'downloading'
+                  : inMix
+                  ? 'in your mix'
+                  : 'not in your mix'}',
+          excludeSemantics: true,
+          child: SizedBox(
+            width: cell,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    face,
+                    if (inMix && waiting == null)
+                      Positioned(
+                        right: -3,
+                        top: -3,
+                        child: Container(
+                          width: 18,
+                          height: 18,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: c.accent,
+                            border: Border.all(color: c.groundDeep, width: 1.5),
+                          ),
+                          alignment: Alignment.center,
+                          child: GnIcon(
+                            GnIcons.check,
+                            size: 11,
+                            color: c.onAccent,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: GnSpace.xs),
+                Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.visible,
+                  style: GnType.label.copyWith(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: waiting != null ? c.inkSubtle : c.inkMuted,
+                  ),
                 ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

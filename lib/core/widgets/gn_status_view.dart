@@ -16,7 +16,8 @@ class GnStatusView extends StatelessWidget {
     this.onAction,
     this.art,
   }) : assert((actionLabel == null) == (onAction == null)),
-       _error = false;
+       _error = false,
+       icon = null;
 
   const GnStatusView.error({
     super.key,
@@ -25,7 +26,21 @@ class GnStatusView extends StatelessWidget {
     required this.actionLabel,
     required this.onAction,
     this.art,
-  }) : _error = true;
+  }) : _error = true,
+       icon = null;
+
+  /// The no-art form, before the opening has shown Puff (Studio ›
+  /// StatusView, DL2 B): [icon] in a small surface circle, and one filled
+  /// full-width action.
+  const GnStatusView.noArt({
+    super.key,
+    required GnIconData this.icon,
+    required this.title,
+    required this.message,
+    required String this.actionLabel,
+    required this.onAction,
+  }) : art = null,
+       _error = true;
 
   final String title;
   final String message;
@@ -33,6 +48,9 @@ class GnStatusView extends StatelessWidget {
   final VoidCallback? onAction;
   final Widget? art;
   final bool _error;
+
+  /// The no-art form's icon; null in the others.
+  final GnIconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +61,20 @@ class GnStatusView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (art != null) ...[art!, const SizedBox(height: GnSpace.sm)],
+          if (icon case final icon?) ...[
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: c.surface,
+                border: Border.all(color: c.line),
+              ),
+              alignment: Alignment.center,
+              child: GnIcon(icon, size: 26, color: c.inkMuted),
+            ),
+            const SizedBox(height: GnSpace.sm),
+          ],
           Semantics(
             header: true,
             child: Text(
@@ -63,12 +95,21 @@ class GnStatusView extends StatelessWidget {
           ),
           if (actionLabel != null) ...[
             const SizedBox(height: GnSpace.sm),
-            GnButton(
-              label: actionLabel!,
-              onPressed: onAction,
-              small: true,
-              kind: _error ? GnButtonKind.secondary : GnButtonKind.primary,
-            ),
+            if (icon == null)
+              GnButton(
+                label: actionLabel!,
+                onPressed: onAction,
+                small: true,
+                kind: _error ? GnButtonKind.secondary : GnButtonKind.primary,
+              )
+            else ...[
+              const SizedBox(height: GnSpace.xs),
+              GnButton(
+                label: actionLabel!,
+                onPressed: onAction,
+                fullWidth: true,
+              ),
+            ],
           ],
         ],
       ),

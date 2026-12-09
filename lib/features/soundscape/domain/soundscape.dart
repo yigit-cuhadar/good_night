@@ -14,28 +14,35 @@ class SoundLayerInfo extends Equatable {
 /// A layer of a mix at [volume], above 0 to 1.
 typedef LayerVolume = ({String id, double volume});
 
-/// A theme: its [layers] with their volumes, in the ring's order, and the
-/// [others] its page offers floating around the ring. [hasScene]: the
-/// catalog brings a picture of its scene (DL8 B).
+/// A theme: its [layers] with their volumes, in the ring's order, and its
+/// [inactive] layers, its own but off at first (AS6). Every layer of the
+/// library is one theme's own. [hasScene]: the catalog brings a picture of
+/// its scene (DL8 B).
 class SoundTheme extends Equatable {
   const SoundTheme({
     required this.id,
     required this.name,
     required this.layers,
-    required this.others,
+    this.inactive = const [],
     this.hasScene = false,
   });
 
   final String id;
   final String name;
   final List<LayerVolume> layers;
-  final List<String> others;
+  final List<String> inactive;
   final bool hasScene;
 
   SoundMix get mix => SoundMix(theme: id, layers: layers);
 
+  /// Its own layers: the ring's, then the inactive ones.
+  List<String> get own => [for (final l in layers) l.id, ...inactive];
+
+  bool owns(String layer) =>
+      inactive.contains(layer) || layers.any((l) => l.id == layer);
+
   @override
-  List<Object?> get props => [id, name, layers, others, hasScene];
+  List<Object?> get props => [id, name, layers, inactive, hasScene];
 }
 
 /// The app's sounds, as the downloaded catalog lists them: every layer and
@@ -61,6 +68,13 @@ class SoundLibrary extends Equatable {
 
   /// The [main] theme, or the first theme if the catalog has no such theme.
   SoundTheme get defaultTheme => theme(main) ?? themes.first;
+
+  /// Whether [mix] holds a layer that is not its theme's own: then it is
+  /// My mix (AS5 A), its theme the one it started from.
+  bool isCustom(SoundMix mix) => switch (theme(mix.theme)) {
+    null => false,
+    final theme => mix.layers.any((l) => !theme.owns(l.id)),
+  };
 
   /// [mix] as the library has it: its theme's own mix when it names a
   /// layer the library no longer has, the default theme's when its theme
@@ -182,9 +196,10 @@ const soundTimers = <Duration?>[
 /// The timer before one is picked.
 const defaultSoundTimer = Duration(minutes: 45);
 
-/// The mix and the timer kept on the device; [mix] is null until a mix is
-/// saved.
-typedef SavedSounds = ({SoundMix? mix, Duration? timer});
+/// The mix and the timer kept on the device: [mix], the one to open on, is
+/// null until a mix is saved; [myMix] is the one My mix (AS5 A), kept
+/// while a theme's own mix is open, null until a custom mix is saved.
+typedef SavedSounds = ({SoundMix? mix, SoundMix? myMix, Duration? timer});
 
 enum SoundPlaybackStatus {
   stopped,
