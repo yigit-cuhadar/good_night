@@ -49,11 +49,12 @@ class LocationStepState extends Equatable {
 /// sky, the time zone's estimate until location is allowed; asking goes
 /// as Settings › Sun and sky does ([AllowLocation], then [LocateSky]).
 class LocationStepCubit extends Cubit<LocationStepState> {
-  LocationStepCubit(this._locate, this._allow, this._city)
+  LocationStepCubit(this._locate, this._allow, this._access, this._city)
     : super(const LocationStepState());
 
   final LocateSky _locate;
   final AllowLocation _allow;
+  final GetLocationAccess _access;
   final TimeZoneCity _city;
 
   /// The sky before the ask; already refused, or location services off,
@@ -69,21 +70,25 @@ class LocationStepCubit extends Cubit<LocationStepState> {
     emit(state.copyWith(sky: sky));
   }
 
-  /// Asks for location; refused, the time zone's city is named.
+  /// Asks for location; refused, the time zone's city is named. Allowed,
+  /// the step is answered at once: the fix can take many seconds, and the
+  /// app's sky finds it on its own.
   Future<void> allow() async {
     if (state.asking || state.answer != null) return;
     emit(state.copyWith(asking: true));
     if ((await _allow()).failureOrNull case final failure?) {
       Log.e('onboarding', 'Could not ask for location: ${failure.message}');
     }
-    final sky = await _sky();
-    if (sky?.access == LocationAccess.allowed) {
-      emit(
-        state.copyWith(sky: sky, asking: false, answer: LocationAnswer.allowed),
-      );
+    final access = await _access();
+    if (access case Err(:final failure)) {
+      Log.e('onboarding', 'Location access not read: ${failure.message}');
+    }
+    if (isClosed) return;
+    if (access.valueOrNull == LocationAccess.allowed) {
+      emit(state.copyWith(asking: false, answer: LocationAnswer.allowed));
       return;
     }
-    await _refused(sky ?? state.sky);
+    await _refused(state.sky);
   }
 
   /// Refused: the time zone's city is named.

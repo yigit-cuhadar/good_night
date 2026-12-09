@@ -14,6 +14,8 @@ class _MockLocate extends Mock implements LocateSky {}
 
 class _MockAllow extends Mock implements AllowLocation {}
 
+class _MockAccess extends Mock implements GetLocationAccess {}
+
 class _MockCity extends Mock implements TimeZoneCity {}
 
 const _oslo = Place(
@@ -29,18 +31,22 @@ const _failure = UnknownFailure('no');
 void main() {
   late _MockLocate locate;
   late _MockAllow allow;
+  late _MockAccess access;
   late _MockCity city;
 
   setUp(() {
     locate = _MockLocate();
     allow = _MockAllow();
+    access = _MockAccess();
     city = _MockCity();
     when(() => locate()).thenAnswer((_) async => const Ok(_askable));
     when(() => allow()).thenAnswer((_) async => const Ok(null));
+    when(() => access())
+        .thenAnswer((_) async => const Ok(LocationAccess.refused));
     when(() => city()).thenAnswer((_) async => const Ok('Lisbon'));
   });
 
-  LocationStepCubit build() => LocationStepCubit(locate, allow, city);
+  LocationStepCubit build() => LocationStepCubit(locate, allow, access, city);
 
   blocTest<LocationStepCubit, LocationStepState>(
     'before the ask, the sky is the time zone estimate',
@@ -97,19 +103,21 @@ void main() {
   );
 
   blocTest<LocationStepCubit, LocationStepState>(
-    'allowed: the sky is the fix and no city is read',
+    'allowed: answered at once, without waiting for a fix or a city',
     build: build,
     seed: () => const LocationStepState(sky: _askable),
     act: (cubit) {
-      when(() => locate()).thenAnswer((_) async => const Ok(_allowed));
+      when(() => access())
+          .thenAnswer((_) async => const Ok(LocationAccess.allowed));
       return cubit.allow();
     },
     expect: () => [
       const LocationStepState(sky: _askable, asking: true),
-      const LocationStepState(sky: _allowed, answer: LocationAnswer.allowed),
+      const LocationStepState(sky: _askable, answer: LocationAnswer.allowed),
     ],
     verify: (_) {
       verify(() => allow()).called(1);
+      verifyNever(() => locate());
       verifyNever(() => city());
     },
   );
@@ -118,14 +126,11 @@ void main() {
     "refused: the time zone's estimate and its city",
     build: build,
     seed: () => const LocationStepState(sky: _askable),
-    act: (cubit) {
-      when(() => locate()).thenAnswer((_) async => const Ok(_refused));
-      return cubit.allow();
-    },
+    act: (cubit) => cubit.allow(),
     expect: () => [
       const LocationStepState(sky: _askable, asking: true),
       const LocationStepState(
-        sky: _refused,
+        sky: _askable,
         answer: LocationAnswer.refused,
         city: 'Lisbon',
       ),
@@ -133,18 +138,19 @@ void main() {
   );
 
   blocTest<LocationStepCubit, LocationStepState>(
-    'refused in a zone without a city, and an ask that failed: no city',
+    'an ask that failed, an access not read, a zone without a city: '
+    'refused, no city',
     build: build,
     seed: () => const LocationStepState(sky: _askable),
     act: (cubit) {
       when(() => allow()).thenAnswer((_) async => const Err(_failure));
-      when(() => locate()).thenAnswer((_) async => const Ok(Sky()));
+      when(() => access()).thenAnswer((_) async => const Err(_failure));
       when(() => city()).thenAnswer((_) async => const Ok(null));
       return cubit.allow();
     },
     expect: () => [
       const LocationStepState(sky: _askable, asking: true),
-      const LocationStepState(sky: Sky(), answer: LocationAnswer.refused),
+      const LocationStepState(sky: _askable, answer: LocationAnswer.refused),
     ],
   );
 
@@ -153,6 +159,8 @@ void main() {
     build: build,
     act: (cubit) async {
       when(() => locate()).thenAnswer((_) async => const Ok(_allowed));
+      when(() => access())
+          .thenAnswer((_) async => const Ok(LocationAccess.allowed));
       await cubit.load();
       await cubit.allow();
     },

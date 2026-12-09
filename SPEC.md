@@ -392,6 +392,12 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
+- Smart wake's film in the studio (`design/studio.html`, SleepWave and
+  Onboarding · Smart wake) still draws the night act at 11.28 s with
+  its stop before the show; the app plays 8 s and one movement
+  (Feature notes › Onboarding). Redraw it once the owner has seen the
+  new timing on a phone. The same pass checks on the simulator: Not
+  now on Health and location, and Allow location moving on at once.
 - The owner's onboarding pass picks (the Onboarding pass row of
   `design/decisions.md`): Welcome's calming wave opening (O19 B, PR
   #103), the listening step on the earlier ring with the level alone
@@ -1858,7 +1864,8 @@ Training runs (the forge's `forge_sound_training`; the app holds
   access shows it. Already refused (or location services off) when the
   step opens, on a resumed onboarding or after Back, it opens on the
   refusal's note and Continue, as Allow location would only open the
-  settings.
+  settings. Allowed, the step moves on at once and the app's sky finds
+  the fix behind it, as a fix can take up to 20 s.
 - The morning line shows from waking until noon. In polar day or night
   the line is hidden and the scenes fall back to the user's own times.
 - Approximate location only: on iOS reduced accuracy
@@ -2258,11 +2265,18 @@ and the catalog's layers.
   notes › Reminders). Explain,
   then ask: the step tells its story first and the ask appears when it
   ends; the microphone and alarms are explained by the tour beat before
-  them.
+  them. An ask the app works without has Not now under it, which moves
+  on and asks nothing (Health, location, the reminder); the microphone
+  and the alarm have none, as the night's recording and waking are what
+  the app is for and the system's own prompt can still refuse (the
+  owner asked for location's, 2026-12-09; the split is mine).
 - The smart-wake beat and tonight's alarm are one scene: it tells how
   sleep comes in waves, plays a night where the set time falls in deep
   sleep and the window wakes Puff in light sleep, then asks for the
-  window (Off or Night setup's lengths). Set alarm saves the wake
+  window (Off or Night setup's lengths). The night act runs 8 s and the
+  camera never stops between it and the show (the owner found the
+  12 s start slow and the stop a break, 2026-12-09); the studio's
+  drawing still plays the old night (Open › An agent can do now). Set alarm saves the wake
   target and the window as Night setup's default and asks for
   notifications; the alarm itself is set by Start each night, as
   without onboarding (D3 A).
@@ -2300,8 +2314,8 @@ and the catalog's layers.
   below). With a watch, phone
   measurement is on by default: stages from the watch, sounds from the
   phone, Start sleep stays (D9 A); a refused microphone turns it off.
-- The Health step has only "Allow Apple Health" ("Allow Health Connect"
-  on Android): it runs `ConnectHealth` and waits for its import, as iOS
+- The Health step has "Allow Apple Health" ("Allow Health Connect"
+  on Android) and Not now: Allow runs `ConnectHealth` and waits for its import, as iOS
   never says whether reading was allowed, then `GetHealthAverages`
   reads the imported nights (health or merged) of the last 30 wake days
   that Insights counts. With fewer than Insights' three, refused, or

@@ -103,7 +103,7 @@ enum SleepWaveBeat {
 enum SleepWaveAct { night, show, choice }
 
 /// Seconds each act plays before the next.
-const sleepWaveNightLength = 11.28;
+const sleepWaveNightLength = 8.0;
 const sleepWaveShowLength = 15.04;
 
 const _beats = {
@@ -131,6 +131,14 @@ const SleepWaveCamera _nightStart = (x: 87, y: 360, scale: 1);
 const SleepWaveCamera _showStart = (x: -357, y: 360, scale: 1);
 const SleepWaveCamera _showEnd = (x: -1137, y: 240, scale: 1.5);
 
+/// Seconds the show's camera glides.
+const _glide = 6.08;
+
+/// The glide across: it leaves at the speed the night's run arrives with
+/// (a cubic's first slope is b / a), so the two acts are one movement,
+/// then eases to rest.
+const _glideAcross = Cubic(.45, .195, .4, 1);
+
 /// How the scene stands [t] seconds into [act]; opacities and progress
 /// 0 to 1. The choice is the show's end, answering the window picked.
 class SleepWaveFrame {
@@ -149,10 +157,15 @@ class SleepWaveFrame {
   });
 
   /// The night: the camera runs along the wave from the bed towards the
-  /// window, linear, under the "light", "deep" and "about 90 min" legend.
+  /// window, linear and until the show takes over, under the "light",
+  /// "deep" and "about 90 min" legend.
   factory SleepWaveFrame.night(double t) => SleepWaveFrame(
     camera: (
-      x: lerpDouble(_nightStart.x, _showStart.x, _span(t, 0, 10.56))!,
+      x: lerpDouble(
+        _nightStart.x,
+        _showStart.x,
+        _span(t, 0, sleepWaveNightLength),
+      )!,
       y: _nightStart.y,
       scale: 1,
     ),
@@ -172,10 +185,14 @@ class SleepWaveFrame {
   /// the dawn curtain opening, the marker riding to the light crest, the
   /// sun rising into the dawn sky and Puff waking.
   factory SleepWaveFrame.show(double t) {
-    final glide = _span(t, 0, 6.08, Curves.easeInOut);
+    final glide = _span(t, 0, _glide, Curves.easeInOut);
     return SleepWaveFrame(
       camera: (
-        x: lerpDouble(_showStart.x, _showEnd.x, glide)!,
+        x: lerpDouble(
+          _showStart.x,
+          _showEnd.x,
+          _span(t, 0, _glide, _glideAcross),
+        )!,
         y: lerpDouble(_showStart.y, _showEnd.y, glide)!,
         scale: lerpDouble(_showStart.scale, _showEnd.scale, glide)!,
       ),
@@ -246,9 +263,9 @@ List<(String, double, double?)> _captions(
   String from,
 ) => switch (act) {
   SleepWaveAct.night => [
-    ('Sleep comes in waves, about every 90 minutes.', .06, 3.36),
-    ('Light, then deep, then light again.', 3.66, 6.96),
-    ('Waking from deep sleep is what feels heavy.', 7.26, null),
+    ('Sleep comes in waves, about every 90 minutes.', .06, 2.46),
+    ('Light, then deep, then light again.', 2.7, 5.1),
+    ('Waking from deep sleep is what feels heavy.', 5.34, null),
   ],
   SleepWaveAct.show => [
     ('You wake up by $wake. The night flows on.', .08, 5.12),

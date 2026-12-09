@@ -126,6 +126,15 @@ class _LocationViewState extends State<_LocationView> {
                       textAlign: TextAlign.center,
                       style: GnType.bodySm.copyWith(color: gn.inkMuted),
                     ),
+                    Center(
+                      child: GnButton(
+                        label: 'Not now',
+                        kind: GnButtonKind.text,
+                        onPressed: state.asking
+                            ? null
+                            : () => context.read<OnboardingCubit>().next(),
+                      ),
+                    ),
                   ],
           ),
         );
