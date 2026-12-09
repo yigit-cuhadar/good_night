@@ -221,6 +221,18 @@
    "prompt": "One owl hooting softly twice in a distant forest at night"
   },
   {
+   "id": "wolf_howl",
+   "name": "Wolf howl",
+   "kind": "scatter",
+   "batch": 2, "candidates": 4,
+   "takes": 4,
+   "seconds": 6,
+   "minGapSeconds": 60,
+   "maxGapSeconds": 180,
+   "suffix": "shot",
+   "prompt": "One long soft wolf howl very far away across a forest valley at night, echoing gently and fading out completely, no barking, no growling, no other animals"
+  },
+  {
    "id": "room_fan",
    "name": "Room fan",
    "kind": "loop",
@@ -352,7 +364,8 @@
     "frog_pond": 0.4
    },
    "inactive": [
-    "owl"
+    "owl",
+    "wolf_howl"
    ]
   },
   {
