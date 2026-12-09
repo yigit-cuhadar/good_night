@@ -458,7 +458,7 @@ describe('users/{uid}/settings/{group}', () => {
   const layer = (i) => ({ id: `layer_${i}`, volume: 0.5 });
   const mix = () => ({
     theme: 'rainy_cabin',
-    layers: [{ id: 'rain', volume: 1 }, { id: 'thunder', volume: 0.1 }],
+    layers: [{ id: 'rain', volume: 1 }, { id: 'thunder', volume: 0.1, frequency: 3 }],
     timerMinutes: 45,
   });
 
@@ -478,9 +478,14 @@ describe('users/{uid}/settings/{group}', () => {
     await assertSucceeds(
       set(db.alice, mixPath, { ...mix(), layers: [...Array(9).keys()].map(layer) }),
     );
+    for (const frequency of [1, 5]) {
+      await assertSucceeds(
+        set(db.alice, mixPath, { ...mix(), layers: [{ id: 'owl', volume: 0.5, frequency }] }),
+      );
+    }
   });
 
-  test('soundscape: half a mix, a myMix with more or less, a value of another type or out of its range, 10 layers: deny', async () => {
+  test('soundscape: half a mix, a myMix with more or less, a value of another type or out of its range (a frequency too), 10 layers: deny', async () => {
     const { layers, ...themeOnly } = mix();
     const { theme, ...layersOnly } = mix();
     const { timerMinutes: _, ...mine } = mix();
@@ -507,6 +512,11 @@ describe('users/{uid}/settings/{group}', () => {
       { ...mix(), layers: [{ id: 'rain', volume: '1' }] },
       { ...mix(), layers: [{ id: '', volume: 1 }] },
       { ...mix(), layers: [{ id: 'rain', volume: 1, pan: 0 }] },
+      { ...mix(), layers: [{ id: 'owl', volume: 1, frequency: 0 }] },
+      { ...mix(), layers: [{ id: 'owl', volume: 1, frequency: 6 }] },
+      { ...mix(), layers: [{ id: 'owl', volume: 1, frequency: 2.5 }] },
+      { ...mix(), layers: [{ id: 'owl', volume: 1, frequency: '3' }] },
+      { myMix: { ...mine, layers: [{ id: 'owl', volume: 1, frequency: 9 }] } },
       { ...mix(), layers: [...Array(8).keys()].map(layer).concat(['rain']) },
       { ...mix(), layers: [...Array(10).keys()].map(layer) },
       { ...mix(), timerMinutes: 1441 },

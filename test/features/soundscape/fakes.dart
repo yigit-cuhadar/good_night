@@ -9,21 +9,24 @@ import 'package:good_night/features/training/domain/training_repositories.dart';
 const nightGarden = SoundTheme(
   id: 'night_garden',
   name: 'Night garden',
-  layers: [(id: 'garden_pad', volume: .8), (id: 'crickets', volume: .4)],
+  layers: [
+    SoundMixLayer(id: 'garden_pad', volume: .8),
+    SoundMixLayer(id: 'crickets', volume: .4),
+  ],
   inactive: ['owl'],
 );
 
 const storm = SoundTheme(
   id: 'storm',
   name: 'Storm',
-  layers: [(id: 'near_thunder', volume: .6)],
+  layers: [SoundMixLayer(id: 'near_thunder', volume: .6)],
   inactive: ['heavy_rain'],
 );
 
 const snowfall = SoundTheme(
   id: 'snowfall',
   name: 'Snowfall',
-  layers: [(id: 'soft_snow', volume: .7)],
+  layers: [SoundMixLayer(id: 'soft_snow', volume: .7)],
   hasScene: true,
 );
 

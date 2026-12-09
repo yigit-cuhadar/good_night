@@ -60,15 +60,26 @@ class EngineSoundscapePlayer implements SoundscapePlayer {
     }
     for (final layer in after.values) {
       final was = before[layer.id];
-      final changed = switch (was) {
-        null => await _engine.add(layer),
-        _ when was.volume != layer.volume => await _engine.setVolume(
-          layer.id,
-          layer.volume,
-        ),
-        _ => const Ok<void>(null),
-      };
-      if (changed case Err(:final failure)) return Err(failure);
+      if (was == null) {
+        if (await _engine.add(layer) case Err(:final failure)) {
+          return Err(failure);
+        }
+        continue;
+      }
+      if (was.volume != layer.volume) {
+        if (await _engine.setVolume(layer.id, layer.volume) case Err(
+          :final failure,
+        )) {
+          return Err(failure);
+        }
+      }
+      if (was.gapScale != layer.gapScale) {
+        if (await _engine.setGapScale(layer.id, layer.gapScale) case Err(
+          :final failure,
+        )) {
+          return Err(failure);
+        }
+      }
     }
     _follow(_engine.state);
     return const Ok(null);

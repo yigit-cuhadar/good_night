@@ -25,13 +25,24 @@ const _gardenRing = [
     icon: GnIcons.kalimba,
     volume: .3,
   ),
+  // A scatter sound: its level bar has the frequency row.
+  SoundOrb(
+    id: 'owl',
+    label: 'Distant owl',
+    icon: GnIcons.owl,
+    volume: .35,
+    frequency: 3,
+  ),
 ];
 
 const _gardenOthers = [
   SoundOrb(id: 'frogs', label: 'Pond frogs', icon: GnIcons.forest),
 ];
 
-@widgetbook.UseCase(name: 'Night garden · drag and pinch', type: SoundOrbs)
+@widgetbook.UseCase(
+  name: 'Night garden · drag, pinch and how often',
+  type: SoundOrbs,
+)
 Widget soundOrbsGarden(BuildContext context) => frame(
   const _Mixer(ring: _gardenRing, others: _gardenOthers),
   width: SoundOrbsGeometry.size.width,
@@ -139,8 +150,13 @@ class _MixerState extends State<_Mixer> {
   late var _ring = widget.ring;
   late var _others = widget.others;
 
-  SoundOrb _at(SoundOrb orb, double volume) =>
-      SoundOrb(id: orb.id, label: orb.label, icon: orb.icon, volume: volume);
+  SoundOrb _at(SoundOrb orb, {double? volume, int? frequency}) => SoundOrb(
+    id: orb.id,
+    label: orb.label,
+    icon: orb.icon,
+    volume: volume ?? orb.volume,
+    frequency: frequency ?? orb.frequency,
+  );
 
   String? _selected;
 
@@ -161,6 +177,14 @@ class _MixerState extends State<_Mixer> {
               child: SoundLevelBar(
                 orb: selected,
                 onChanged: (volume) => _setVolume(selected.id, volume),
+                onFrequency: (frequency) => setState(() {
+                  _ring = [
+                    for (final orb in _ring)
+                      orb.id == selected.id
+                          ? _at(orb, frequency: frequency)
+                          : orb,
+                  ];
+                }),
               ),
             ),
         ],
@@ -169,7 +193,9 @@ class _MixerState extends State<_Mixer> {
   }
 
   void _setVolume(String id, double volume) => setState(() {
-    _ring = [for (final orb in _ring) orb.id == id ? _at(orb, volume) : orb];
+    _ring = [
+      for (final orb in _ring) orb.id == id ? _at(orb, volume: volume) : orb,
+    ];
   });
 
   Widget _orbs() => SoundOrbs(
@@ -179,7 +205,7 @@ class _MixerState extends State<_Mixer> {
     onAdd: (id) => setState(() {
       final orb = _others.firstWhere((o) => o.id == id);
       _others = [..._others]..remove(orb);
-      _ring = [..._ring, _at(orb, .5)];
+      _ring = [..._ring, _at(orb, volume: .5)];
     }),
     onRemove: (id) => setState(() {
       if (id == _selected) _selected = null;

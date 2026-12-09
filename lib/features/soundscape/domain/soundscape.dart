@@ -1,18 +1,46 @@
+import 'dart:math' as math;
+
 import 'package:forge_core/forge_core.dart';
 
-/// One sound of the library, as the catalog names it.
+/// One sound of the library, as the catalog names it: a [scatter] sound
+/// plays one-shots at random gaps, the others loop.
 class SoundLayerInfo extends Equatable {
-  const SoundLayerInfo({required this.id, required this.name});
+  const SoundLayerInfo({
+    required this.id,
+    required this.name,
+    this.scatter = false,
+  });
 
   final String id;
   final String name;
+  final bool scatter;
 
   @override
-  List<Object?> get props => [id, name];
+  List<Object?> get props => [id, name, scatter];
 }
 
-/// A layer of a mix at [volume], above 0 to 1.
-typedef LayerVolume = ({String id, double volume});
+/// A layer of a mix at [volume], above 0 to 1, and, for a scatter sound,
+/// how often it plays ([frequency], FQ3 A); a loop keeps the default.
+class SoundMixLayer extends Equatable {
+  const SoundMixLayer({
+    required this.id,
+    required this.volume,
+    this.frequency = SoundMix.defaultFrequency,
+  });
+
+  final String id;
+  final double volume;
+  final int frequency;
+
+  /// What the catalog's gaps are multiplied by: 2.5 at the least often,
+  /// the catalog's own at the default, 0.4 at the most often, each step
+  /// the same ratio.
+  double get gapScale =>
+      math.pow(2.5, (SoundMix.defaultFrequency - frequency) / 2).toDouble();
+
+  @override
+  List<Object?> get props => [id, volume, frequency];
+}
 
 /// A theme: its [layers] with their volumes, in the ring's order, and its
 /// [inactive] layers, its own but off at first (AS6). Every layer of the
@@ -29,7 +57,7 @@ class SoundTheme extends Equatable {
 
   final String id;
   final String name;
-  final List<LayerVolume> layers;
+  final List<SoundMixLayer> layers;
   final List<String> inactive;
   final bool hasScene;
 
@@ -145,12 +173,17 @@ class SoundMix extends Equatable {
   /// Pinching stops at this volume, so a layer in the ring is heard.
   static const minVolume = .1;
 
+  /// A scatter layer's frequencies, the least often first.
+  static const minFrequency = 1;
+  static const maxFrequency = 5;
+  static const defaultFrequency = 3;
+
   /// The most layers a mix holds, as many as a theme's page offers at
   /// most; `firestore.rules` checks as many in the backed up mix.
   static const maxLayers = 9;
 
   final String theme;
-  final List<LayerVolume> layers;
+  final List<SoundMixLayer> layers;
 
   bool has(String id) => layers.any((l) => l.id == id);
 
@@ -158,7 +191,10 @@ class SoundMix extends Equatable {
       ? this
       : SoundMix(
           theme: theme,
-          layers: [...layers, (id: id, volume: addedVolume)],
+          layers: [
+            ...layers,
+            SoundMixLayer(id: id, volume: addedVolume),
+          ],
         );
 
   SoundMix removing(String id) => SoundMix(
@@ -175,7 +211,26 @@ class SoundMix extends Equatable {
     layers: [
       for (final l in layers)
         l.id == id
-            ? (id: id, volume: volume.clamp(minVolume, 1).toDouble())
+            ? SoundMixLayer(
+                id: id,
+                volume: volume.clamp(minVolume, 1).toDouble(),
+                frequency: l.frequency,
+              )
+            : l,
+    ],
+  );
+
+  /// [id] at [frequency], held between [minFrequency] and [maxFrequency].
+  SoundMix withFrequency(String id, int frequency) => SoundMix(
+    theme: theme,
+    layers: [
+      for (final l in layers)
+        l.id == id
+            ? SoundMixLayer(
+                id: id,
+                volume: l.volume,
+                frequency: frequency.clamp(minFrequency, maxFrequency),
+              )
             : l,
     ],
   );

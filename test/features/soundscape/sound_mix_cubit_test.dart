@@ -37,7 +37,7 @@ void main() {
 
   const stormMix = SoundMix(
     theme: 'storm',
-    layers: [(id: 'near_thunder', volume: .6)],
+    layers: [SoundMixLayer(id: 'near_thunder', volume: .6)],
   );
 
   group('load', () {
@@ -126,8 +126,8 @@ void main() {
         ..setVolume('owl', .8)
         ..remove('crickets');
       expect(cubit.state.mix!.layers, [
-        (id: 'garden_pad', volume: .8),
-        (id: 'owl', volume: .8),
+        const SoundMixLayer(id: 'garden_pad', volume: .8),
+        const SoundMixLayer(id: 'owl', volume: .8),
       ]);
       expect(cubit.state.others, ['crickets']);
       await pumpEventQueue();
@@ -160,10 +160,27 @@ void main() {
         expect(saved.mixes, hasLength(1));
         async.elapse(SoundMixCubit.saveAfter);
         expect(saved.mixes, hasLength(2));
-        expect(saved.mixes.last.layers.last, (id: 'owl', volume: .9));
+        expect(
+          saved.mixes.last.layers.last,
+          const SoundMixLayer(id: 'owl', volume: .9),
+        );
         cubit.close();
         async.flushMicrotasks();
       });
+    });
+
+    test('a frequency set is heard and saved at once', () async {
+      final cubit = create(firstMix: true);
+      await cubit.load();
+      cubit
+        ..add('owl')
+        ..setFrequency('owl', 5);
+      const owl = SoundMixLayer(id: 'owl', volume: .5, frequency: 5);
+      expect(cubit.state.mix!.layers.last, owl);
+      await pumpEventQueue();
+      expect(player.changed.last.layers.last, owl);
+      expect(saved.mixes.last.layers.last, owl);
+      await cubit.close();
     });
 
     test('First mix saves a pinch still settling when it closes', () async {
@@ -171,7 +188,10 @@ void main() {
       await cubit.load();
       cubit.setVolume('crickets', .2);
       await cubit.close();
-      expect(saved.mixes.single.layers.last, (id: 'crickets', volume: .2));
+      expect(
+        saved.mixes.single.layers.last,
+        const SoundMixLayer(id: 'crickets', volume: .2),
+      );
     });
   });
 
@@ -526,10 +546,10 @@ void main() {
       expect(sounds.downloads.single.progress.hasListener, isTrue);
       await sounds.land();
       await pumpEventQueue();
-      expect(player.played.single.mix.layers.first, (
-        id: 'garden_pad',
-        volume: .4,
-      ));
+      expect(
+        player.played.single.mix.layers.first,
+        const SoundMixLayer(id: 'garden_pad', volume: .4),
+      );
       await cubit.close();
     });
 

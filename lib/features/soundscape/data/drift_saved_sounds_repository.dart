@@ -7,9 +7,11 @@ import '../domain/soundscape.dart';
 import '../domain/soundscape_repositories.dart';
 
 /// The saved mix and the timer, one row of the `settings` table under
-/// [key]: `{"theme", "layers": [{"id", "volume"}], "myMix": {"theme",
-/// "layers"}, "timerMinutes"}`, the timer 0 for all night; `myMix` is My
-/// mix, written as it changes and with the mix when that is custom. A row without a mix, My mix or a timer has none saved.
+/// [key]: `{"theme", "layers": [{"frequency", "id", "volume"}], "myMix":
+/// {"theme", "layers"}, "timerMinutes"}`, the timer 0 for all night;
+/// `myMix` is My mix, written as it changes and with the mix when that is
+/// custom. A row without a mix, My mix or a timer has none saved; a layer
+/// without a frequency has the default.
 class DriftSavedSoundsRepository implements SavedSoundsRepository {
   const DriftSavedSoundsRepository(this._db);
 
@@ -43,7 +45,11 @@ class DriftSavedSoundsRepository implements SavedSoundsRepository {
           theme: json['theme'] as String,
           layers: [
             for (final l in layers.cast<Map<String, dynamic>>())
-              (id: l['id'] as String, volume: (l['volume'] as num).toDouble()),
+              SoundMixLayer(
+                id: l['id'] as String,
+                volume: (l['volume'] as num).toDouble(),
+                frequency: l['frequency'] as int? ?? SoundMix.defaultFrequency,
+              ),
           ],
         ),
       };
@@ -51,7 +57,8 @@ class DriftSavedSoundsRepository implements SavedSoundsRepository {
   /// Its keys in order, as the backup's copy comes back from the cloud.
   static Map<String, Object> _json(SoundMix mix) => {
     'layers': [
-      for (final l in mix.layers) {'id': l.id, 'volume': l.volume},
+      for (final l in mix.layers)
+        {'frequency': l.frequency, 'id': l.id, 'volume': l.volume},
     ],
     'theme': mix.theme,
   };

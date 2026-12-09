@@ -324,8 +324,8 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
     return scene == null ? null : await _path(scene);
   });
 
-  /// The engine's layers of [mix], at their volumes, from the files on the
-  /// device. Throws [NotFoundFailure] when one is not there.
+  /// The engine's layers of [mix], at their volumes and gap scales, from
+  /// the files on the device. Throws [NotFoundFailure] when one is not there.
   Future<List<MixLayer>> layers(SoundMix mix) async {
     final read = (await _run()).play;
     return [
@@ -336,6 +336,7 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
             read.layers[l.id] ?? (throw NotFoundFailure('No layer ${l.id}')),
           ),
           l.volume,
+          gapScale: l.gapScale,
         ),
     ];
   }
@@ -380,7 +381,13 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
             (min: _seconds(min), max: _seconds(max)),
           _ => throw FormatException('Layer $id is not a loop or scatter'),
         };
-        infos.add(SoundLayerInfo(id: id, name: l['name'] as String));
+        infos.add(
+          SoundLayerInfo(
+            id: id,
+            name: l['name'] as String,
+            scatter: gaps != null,
+          ),
+        );
         layers[id] = (files: files, gaps: gaps);
       } catch (error) {
         Log.e('soundscape', 'A catalog layer left out', error);
@@ -401,7 +408,7 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
           layers: [
             for (final MapEntry(:key, :value)
                 in (t['layers'] as Map<String, dynamic>).entries)
-              (
+              SoundMixLayer(
                 id: layers.containsKey(key)
                     ? key
                     : throw FormatException('Theme $id needs $key'),

@@ -315,7 +315,10 @@ void main() {
         'unchanged by the trip', () async {
       const mix = SoundMix(
         theme: 'rainy_cabin',
-        layers: [(id: 'rain', volume: 1.0), (id: 'thunder', volume: .35)],
+        layers: [
+          SoundMixLayer(id: 'rain', volume: 1.0),
+          SoundMixLayer(id: 'thunder', volume: .35, frequency: 4),
+        ],
       );
       final saved = DriftSavedSoundsRepository(db);
       await saved.saveTimer(null);
@@ -325,14 +328,14 @@ void main() {
         (await firestore.doc('users/u1/settings/soundscape').get()).data(),
         {
           'layers': [
-            {'id': 'rain', 'volume': 1.0},
-            {'id': 'thunder', 'volume': .35},
+            {'frequency': 3, 'id': 'rain', 'volume': 1.0},
+            {'frequency': 4, 'id': 'thunder', 'volume': .35},
           ],
           'theme': 'rainy_cabin',
           'myMix': {
             'layers': [
-              {'id': 'rain', 'volume': 1.0},
-              {'id': 'thunder', 'volume': .35},
+              {'frequency': 3, 'id': 'rain', 'volume': 1.0},
+              {'frequency': 4, 'id': 'thunder', 'volume': .35},
             ],
             'theme': 'rainy_cabin',
           },

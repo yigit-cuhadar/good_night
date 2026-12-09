@@ -427,6 +427,10 @@ class SoundMixCubit extends Cubit<SoundMixState> {
   void setVolume(String id, double volume) =>
       _edit((mix) => mix.withVolume(id, volume), settled: false);
 
+  /// How often a scatter layer plays (FQ2 C, FQ3 A).
+  void setFrequency(String id, int frequency) =>
+      _edit((mix) => mix.withFrequency(id, frequency));
+
   /// The progress of downloads still followed: a theme's chip, a layer
   /// still waiting.
   void _progress({

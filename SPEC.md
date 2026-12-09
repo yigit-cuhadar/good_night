@@ -116,11 +116,15 @@ Updated 2026-12-09. Keep this block and Open true with every change.
      version 5, seven themes, 2026-12-09). The
      app side, downloading the library (DL1-DL8) with All sounds and My
      mix (AS1-AS6′), is merged (PR #117); left: its device checks (Open ›
-     An agent can do now). The level control (SL1 A, SL2 A, SL3 B) is on
-     `feat/sound-levels`, checked on the simulator (2026-12-09) in First
+     An agent can do now). The level control (SL1 A, SL2 A, SL3 B) is
+     merged (PR #118), checked on the simulator (2026-12-09) in First
      mix: select, the slider, a pinch on the selected orb, closing on an
      empty tap. Left: the Sounds tab and Night setup's sheet, tap
-     against drag by hand, and the pinch's feel on the iPhone.
+     against drag by hand, and the pinch's feel on the iPhone. A scatter
+     sound's frequency (FQ1 A, FQ2 C, FQ3 A) is built and checked on the
+     simulator in First mix (2026-12-09): the second row for a scatter
+     sound, a number tapped; left: the Sounds tab and Night setup's
+     sheet (Open › An agent can do now).
   13. Feature 21: the upload half is merged (PR #70) and checked on the
      simulator. The training half (TR1-TR4) is built: the forge's
      `forge_sound_training`, the Training workflow, the gold-set page
@@ -806,6 +810,13 @@ writing to the health store, older OS versions.
   First mix 2026-12-09) in the Sounds tab and Night setup's sheet, tap
   against drag by hand with All sounds still opening, and the pinch's
   feel on the iPhone.
+- A scatter sound's frequency (FQ1 A, FQ2 C, FQ3 A, Feature notes ›
+  Soundscapes), checked on the simulator in First mix (2026-12-09):
+  left, behind sign-in, the Sounds tab and Night setup's sheet (the
+  two-row bar clear of the ring's lowest orb), a loop's bar still one
+  row, and by ear the gaps at 1 and at 5. Its `firestore.rules` (a
+  layer's optional `frequency`) is deployed to dev (2026-12-09); it
+  goes to prod with the release.
 - Each theme's scene behind the Sounds tab's ring (TS A, without Puff)
   is checked on the simulator (2026-12-08): all seven scenes behind the
   ring and orbs with readable labels, the crossfade on a theme change,
@@ -994,7 +1005,7 @@ SQLite on the device, the source of truth:
   from (`sun`), a location request refused (`location`), the
   microphone's refusals since it was last granted (`microphone`), that
   Account deleted still shows (`accountDeleted`), the saved mix with its
-  sleep timer (`soundscape`: theme, layers with volumes, `timerMinutes`,
+  sleep timer (`soundscape`: theme, layers with volumes and frequencies, `timerMinutes`,
   0 for all night, and `myMix`, the last My mix as `{theme, layers}`,
   missing until there is one), the sound catalog the device settled on
   (`soundCatalog`, device only), and, device only, when the sounds played during the
@@ -2181,6 +2192,20 @@ and the catalog's layers.
   Taps are told from the gesture's end (one finger that travelled under
   the touch slop), so the drag and the pinch still start at once. No
   level for the whole mix: the phone's volume sets it.
+- A scatter layer's frequency (FQ1 A, FQ2 C, FQ3 A, owner, 2026-12-09):
+  with a scatter sound selected the level bar grows a second row, "How
+  often", with buttons 1 to 5, the current one filled; a loop's bar
+  stays one row, and the bar grows upward without moving the ring;
+  Night setup's sheet, whose orbs are small, keeps the row's height
+  free under them. A
+  tap sets it at once, heard and saved as a layer added is. A theme's
+  mix and an added layer start at 3, the catalog's gaps; the gaps are
+  multiplied by 2.5^((3 - n) / 2) (`SoundMixLayer.gapScale`: 2.5 at 1,
+  1 at 3, 0.4 at 5), the shots still at random gaps on every step.
+  Which layers are scatter comes from the catalog's `kind`
+  (`SoundLayerInfo.scatter`). The frequency is part of the mix: every
+  layer of the saved mix, My mix and its backup carries `frequency`,
+  and one stored without it reads as 3.
 - My mix (AS5 A): a mix holding another theme's layer
   (`SoundLibrary.isCustom`, never stored). Its chip comes first, picked,
   and the title reads My mix; the scene stays the starting theme's. A
