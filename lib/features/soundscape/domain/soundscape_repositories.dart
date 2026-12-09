@@ -2,9 +2,24 @@ import 'package:forge_core/forge_core.dart';
 
 import 'soundscape.dart';
 
-/// The sounds shipped with the app (`assets/sounds/manifest.json`).
+/// The sound library downloaded from Cloud Storage's `sounds/`: its
+/// catalog, read once a run, and its files, kept on the device once
+/// downloaded.
 abstract interface class SoundLibraryRepository {
   Future<Result<SoundLibrary>> library();
+
+  /// The library's files that are on the device.
+  Future<Result<SoundFiles>> onDevice();
+
+  /// Downloads those of [files] not on the device yet, emitting the share
+  /// of their bytes landed (0 to 1); closes once all are there, or ends
+  /// with a [Failure] as its error. Cancelling stops what no other call
+  /// waits for.
+  Stream<double> download(SoundFiles files);
+
+  /// The path of [theme]'s scene picture on the device; null when it has
+  /// none or it is not downloaded.
+  Future<Result<String?>> scenePicture(String theme);
 }
 
 /// The mix and timer kept on the device, in the `settings` table.

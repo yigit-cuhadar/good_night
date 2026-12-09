@@ -9,13 +9,18 @@ import 'gn_tappable.dart';
 /// white [onScene]; [GnChip.picked] is a tag shown on and not tappable;
 /// [GnChip.add] is the outlined one with a plus, [GnChip.action] with
 /// another icon (the Sounds page's timer and Save mix), outlined in white
-/// [onScene] too. A [wide] tag
+/// [onScene] too. A tag of a theme not on the device carries the
+/// [download] glyph after its label, at 75 % of its ink, and while it
+/// downloads fills from the left with the accent at 40 % ([filling], 0 to
+/// 1), its glyph at full ink (DL3 A, DL3t B). A [wide] tag
 /// fills its width with the label centred, as the alarm's window chips do
 /// in a row of equal chips. A [large] tag, onboarding's answers, is 44
 /// high with body-sized text.
 class GnChip extends StatelessWidget {
   const GnChip.status(this.label, {super.key, this.icon})
-    : selected = false,
+    : download = false,
+      filling = null,
+      selected = false,
       onTap = null,
       wide = false,
       large = false,
@@ -23,7 +28,9 @@ class GnChip extends StatelessWidget {
       _kind = _Kind.status;
 
   const GnChip.picked(this.label, {super.key})
-    : selected = true,
+    : download = false,
+      filling = null,
+      selected = true,
       onTap = null,
       wide = false,
       large = false,
@@ -39,11 +46,15 @@ class GnChip extends StatelessWidget {
     this.wide = false,
     this.large = false,
     this.onScene = false,
+    this.download = false,
+    this.filling,
   }) : icon = null,
        _kind = _Kind.tag;
 
   const GnChip.add(this.label, {super.key, required this.onTap})
-    : selected = false,
+    : download = false,
+      filling = null,
+      selected = false,
       icon = GnIcons.add,
       wide = false,
       large = false,
@@ -56,7 +67,9 @@ class GnChip extends StatelessWidget {
     required GnIconData this.icon,
     required this.onTap,
     this.onScene = false,
-  }) : selected = false,
+  }) : download = false,
+       filling = null,
+       selected = false,
        wide = false,
        large = false,
        _kind = _Kind.add;
@@ -68,6 +81,8 @@ class GnChip extends StatelessWidget {
   final bool wide;
   final bool large;
   final bool onScene;
+  final bool download;
+  final double? filling;
   final _Kind _kind;
 
   @override
@@ -80,9 +95,17 @@ class GnChip extends StatelessWidget {
       _ when onScene => (null, _white, _white.withValues(alpha: .35)),
       _ => (null, c.ink, c.lineStrong),
     };
+    final share = filling?.clamp(0.0, 1.0);
+    final fillColor = c.accent.withValues(alpha: .4);
     final chip = DecoratedBox(
       decoration: BoxDecoration(
         color: fill,
+        gradient: share == null || fill != null
+            ? null
+            : LinearGradient(
+                colors: [fillColor, fillColor, _clear, _clear],
+                stops: [0, share, share, 1],
+              ),
         border: line == null ? null : Border.all(color: line),
         borderRadius: BorderRadius.circular(999),
       ),
@@ -127,6 +150,13 @@ class GnChip extends StatelessWidget {
                     : null,
               ),
             ),
+            if (download) ...[
+              const SizedBox(width: 5),
+              Opacity(
+                opacity: share == null ? .75 : 1,
+                child: GnIcon(GnIcons.download, size: 12, color: foreground),
+              ),
+            ],
           ],
         ),
       ),
@@ -141,5 +171,6 @@ class GnChip extends StatelessWidget {
 }
 
 const _white = Color(0xFFFFFFFF);
+const _clear = Color(0x00000000);
 
 enum _Kind { status, tag, picked, add }

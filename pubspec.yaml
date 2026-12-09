@@ -98,6 +98,11 @@ dependencies:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git
       ref: b54988d6505fcb8a8f5b8c05eead8e63883c7456
       path: packages/forge_purchases
+  forge_remote_assets:
+    git:
+      url: https://github.com/yigit-cuhadar/MobileAppForge.git
+      ref: b54988d6505fcb8a8f5b8c05eead8e63883c7456
+      path: packages/forge_remote_assets
   forge_remote_config:
     git:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git
@@ -187,8 +192,10 @@ flutter:
     - assets/fonts/OFL.txt
     # The owner's pick of the draft tones, until ElevenLabs makes the final ones.
     - assets/alarm/drafts/1_dawn_chimes.wav
-    # The soundscapes' layers and their manifest (workflow/sounds.md).
-    - assets/sounds/
+    # The alarm tones, bundled so an alarm rings whatever was downloaded:
+    # assets/alarm/<id>.wav, one line each, as workflow/sounds.md's pick
+    # writes them (AlarmModule.tone plays one). The soundscapes' sounds are
+    # downloaded, not bundled (SoundscapeModule).
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

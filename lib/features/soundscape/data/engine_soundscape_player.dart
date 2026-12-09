@@ -5,18 +5,19 @@ import 'package:forge_soundscape/forge_soundscape.dart';
 
 import '../domain/soundscape.dart';
 import '../domain/soundscape_repositories.dart';
-import 'sound_manifest.dart';
+import 'catalog_sound_library.dart';
 
-/// [SoundscapePlayer] over one [SoundscapeEngine], with the manifest's
-/// files. The engine knows layers only; the player keeps the theme they
+/// [SoundscapePlayer] over one [SoundscapeEngine], with the library's
+/// files on the device: a layer not downloaded fails to play
+/// ([NotFoundFailure]). The engine knows layers only; the player keeps the theme they
 /// were picked from.
 class EngineSoundscapePlayer implements SoundscapePlayer {
-  EngineSoundscapePlayer(this._engine, this._manifest) {
+  EngineSoundscapePlayer(this._engine, this._library) {
     _engine.states.listen(_follow);
   }
 
   final SoundscapeEngine _engine;
-  final SoundManifest _manifest;
+  final CatalogSoundLibrary _library;
   final _playbacks = StreamController<SoundPlayback>.broadcast();
   var _playback = const SoundPlayback();
   SoundMix? _mix;
@@ -29,7 +30,7 @@ class EngineSoundscapePlayer implements SoundscapePlayer {
 
   @override
   Future<Result<void>> play(SoundMix mix, Duration? timer) async {
-    final layers = await guard(() => _manifest.layers(mix));
+    final layers = await guard(() => _library.layers(mix));
     if (layers case Err(:final failure)) return Err(failure);
     final timed = await _engine.setTimer(timer);
     if (timed case Err(:final failure)) return Err(failure);
@@ -46,7 +47,7 @@ class EngineSoundscapePlayer implements SoundscapePlayer {
   @override
   Future<Result<void>> change(SoundMix mix) async {
     if (!_engine.state.isPlaying) return const Ok(null);
-    final layers = await guard(() => _manifest.layers(mix));
+    final layers = await guard(() => _library.layers(mix));
     if (layers case Err(:final failure)) return Err(failure);
     final before = {for (final l in _engine.state.mix) l.id: l};
     final after = {for (final l in layers.valueOrNull!) l.id: l};

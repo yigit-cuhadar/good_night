@@ -15,6 +15,10 @@ class ConnectivityNetworkRepository implements NetworkRepository {
   Future<Result<NetworkKind>> kind() =>
       guard(() async => networkKind(await _connectivity.checkConnectivity()));
 
+  @override
+  Stream<NetworkKind> changes() =>
+      _connectivity.onConnectivityChanged.map(networkKind);
+
   static NetworkKind networkKind(List<ConnectivityResult> results) =>
       results.contains(ConnectivityResult.wifi) ||
           results.contains(ConnectivityResult.ethernet)

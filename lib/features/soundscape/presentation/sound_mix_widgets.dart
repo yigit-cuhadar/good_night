@@ -10,36 +10,84 @@ import '../../../core/widgets/widgets.dart';
 import '../domain/soundscape.dart';
 import 'sound_mix_cubit.dart';
 
-/// A layer's orb icon (GoodNight Studio › SoundOrbs).
+/// A layer's orb icon (GoodNight Studio › SoundOrbs), by its catalog id;
+/// a layer the app does not know yet gets the noise layer's.
 GnIconData layerIcon(String id) => switch (id) {
-  'ambient_pad' => GnIcons.pad,
-  'light_rain' => GnIcons.rain,
+  'garden_pad' => GnIcons.pad,
+  'roof_rain' || 'eave_drips' || 'rain_on_glass' => GnIcons.rain,
   'heavy_rain' => GnIcons.heavyRain,
-  'fan' => GnIcons.fan,
+  'room_fan' => GnIcons.fan,
   'white_noise' => GnIcons.whiteNoise,
   'pink_noise' => GnIcons.pinkNoise,
-  'night_forest' => GnIcons.forest,
-  'soft_piano' => GnIcons.piano,
-  'kalimba' => GnIcons.kalimba,
+  'crickets' || 'frog_pond' => GnIcons.forest,
+  'wind_chimes' || 'buoy_bell' => GnIcons.kalimba,
   'fireplace' => GnIcons.fire,
-  'ocean' || 'stream' => GnIcons.waves,
+  'slow_waves' || 'forest_stream' => GnIcons.waves,
   'owl' => GnIcons.owl,
-  'wind' => GnIcons.wind,
-  'thunder' => GnIcons.thunder,
+  'leaf_breeze' || 'sea_breeze' || 'pine_wind' || 'gale_wind' => GnIcons.wind,
+  'far_thunder' || 'near_thunder' => GnIcons.thunder,
   _ => GnIcons.noiseLayer,
 };
 
-/// A theme's scene behind the Sounds tab's ring; Night garden's for a
-/// theme without its own.
-SceneTheme themeScene(String? theme) => switch (theme) {
-  'rainy_cabin' => SceneTheme.rainyCabin,
+/// The coded scene of a theme of the catalog; null for a theme the app
+/// has none for, which brings its own picture or shows Night garden's.
+/// Night train has the Rainy cabin's window until it has its own.
+SceneTheme? codedScene(String? theme) => switch (theme) {
+  'night_garden' => SceneTheme.nightGarden,
+  'rainy_cabin' || 'night_train' => SceneTheme.rainyCabin,
   'storm' => SceneTheme.storm,
-  'fireside' => SceneTheme.fireside,
   'forest_night' => SceneTheme.forestNight,
-  'ocean' => SceneTheme.ocean,
-  'noise' => SceneTheme.noise,
-  _ => SceneTheme.nightGarden,
+  'ocean_shore' => SceneTheme.ocean,
+  'still_room' => SceneTheme.noise,
+  _ => null,
 };
+
+/// The Sounds tab's scene for [state]'s theme: its coded scene, else its
+/// downloaded picture, else Night garden's.
+Widget mixScene(SoundMixState state) => switch (codedScene(state.mix?.theme)) {
+  final coded? => ThemeScene(theme: coded, thunder: state.thundering),
+  null => ThemeScene(
+    theme: SceneTheme.nightGarden,
+    picture: state.scenePicture,
+  ),
+};
+
+/// Tells the [SoundMixCubit]'s notices in snackbars, over [child].
+class MixNotices extends StatelessWidget {
+  const MixNotices({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocListener<SoundMixCubit, SoundMixState>(
+        listenWhen: (before, now) => now.notices != before.notices,
+        listener: (context, state) => switch (state.notice) {
+          SoundMixNotice.saved => showGnSnackbar(context, 'Mix saved.'),
+          SoundMixNotice.notSaved => showGnSnackbar(
+            context,
+            'Could not save the mix.',
+            actionLabel: 'Try again',
+            onAction: context.read<SoundMixCubit>().save,
+            error: true,
+          ),
+          SoundMixNotice.notPlayed => showGnSnackbar(
+            context,
+            'Could not play the sounds.',
+            error: true,
+          ),
+          SoundMixNotice.notDownloaded => showGnSnackbar(
+            context,
+            'Could not download ${state.failedName ?? 'the sounds'}.',
+            actionLabel: 'Try again',
+            onAction: context.read<SoundMixCubit>().retryDownload,
+            error: true,
+          ),
+          null => null,
+        },
+        child: child,
+      );
+}
 
 /// The [SoundMixCubit]'s mix as [SoundOrbs], scaled down to fit a narrow
 /// screen.
@@ -69,18 +117,23 @@ class MixOrbs extends StatelessWidget {
           final mix = state.mix;
           if (library == null || mix == null) return const SizedBox.shrink();
           final cubit = context.read<SoundMixCubit>();
-          SoundOrb orb(String id, double volume) => SoundOrb(
+          SoundOrb orb(String id, double volume, {double? waiting}) => SoundOrb(
             id: id,
             label: library.layer(id)?.name ?? id,
             icon: layerIcon(id),
             volume: volume,
+            waiting: waiting,
           );
           return Align(
             alignment: Alignment.topCenter,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: SoundOrbs(
-                ring: [for (final l in mix.layers) orb(l.id, l.volume)],
+                ring: [
+                  for (final l in mix.layers) orb(l.id, l.volume),
+                  for (final MapEntry(:key, :value) in state.waiting.entries)
+                    orb(key, SoundMix.addedVolume, waiting: value),
+                ],
                 floating: [for (final id in state.others) orb(id, 0)],
                 addedVolume: SoundMix.addedVolume,
                 onAdd: cubit.add,
@@ -94,7 +147,8 @@ class MixOrbs extends StatelessWidget {
 }
 
 /// The themes in one scrolling row, the mix's theme picked; picking one
-/// fills the ring with its layers.
+/// fills the ring with its layers. A theme not on the device carries the
+/// download glyph, and its chip fills as it downloads.
 class ThemeChips extends StatelessWidget {
   const ThemeChips({super.key, this.onScene = false});
 
@@ -118,6 +172,8 @@ class ThemeChips extends StatelessWidget {
                     theme.name,
                     selected: theme.id == state.mix?.theme,
                     onScene: onScene,
+                    download: !state.hasTheme(theme.id),
+                    filling: state.themeDownloads[theme.id],
                     onTap: () =>
                         context.read<SoundMixCubit>().pickTheme(theme.id),
                   ),
@@ -154,8 +210,10 @@ class MixControls extends StatelessWidget {
             onTap: () => pickSoundTimer(context),
           ),
           GnTappable(
-            onTap: ready ? cubit.togglePlay : null,
-            semanticLabel: state.playing
+            onTap: ready && !state.starting ? cubit.togglePlay : null,
+            semanticLabel: state.starting
+                ? 'Getting the sounds'
+                : state.playing
                 ? 'Stop the sounds'
                 : 'Play the sounds',
             child: Container(
@@ -173,11 +231,14 @@ class MixControls extends StatelessWidget {
                 ],
               ),
               alignment: Alignment.center,
-              child: GnIcon(
-                state.playing ? GnIcons.pause : GnIcons.play,
-                size: 28,
-                color: c.onAccent,
-              ),
+              // Busy while the mix's missing sounds download.
+              child: state.starting
+                  ? GnSpinner(color: c.onAccent, size: 26)
+                  : GnIcon(
+                      state.playing ? GnIcons.pause : GnIcons.play,
+                      size: 28,
+                      color: c.onAccent,
+                    ),
             ),
           ),
           GnChip.action(
@@ -230,17 +291,19 @@ Future<void> showMixerSheet(BuildContext context, SoundMixCubit cubit) =>
       fixed: true,
       builder: (sheetContext) => BlocProvider.value(
         value: cubit,
-        child: GnBottomSheet(
-          title: 'Sounds',
-          onClose: () => Navigator.pop(sheetContext),
-          child: const Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ThemeChips(),
-              SizedBox(height: mixerSheetOrbs, child: MixOrbs()),
-              MixControls(),
-            ],
+        child: MixNotices(
+          child: GnBottomSheet(
+            title: 'Sounds',
+            onClose: () => Navigator.pop(sheetContext),
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ThemeChips(),
+                SizedBox(height: mixerSheetOrbs, child: MixOrbs()),
+                MixControls(),
+              ],
+            ),
           ),
         ),
       ),

@@ -109,7 +109,7 @@ class GnButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (busy) ...[
-                _Spinner(color: foreground),
+                GnSpinner(color: foreground),
                 const SizedBox(width: GnSpace.sm),
               ] else if (icon != null) ...[
                 GnIcon(icon!, size: 20, color: foreground),
@@ -140,16 +140,19 @@ class GnButton extends StatelessWidget {
 }
 
 /// A three-quarter ring that turns; still under Reduce Motion.
-class _Spinner extends StatefulWidget {
-  const _Spinner({required this.color});
+/// The busy mark: an open ring turning, [size] square (a busy button's,
+/// the Sounds play button's while its sounds download).
+class GnSpinner extends StatefulWidget {
+  const GnSpinner({super.key, required this.color, this.size = 18});
 
   final Color color;
+  final double size;
 
   @override
-  State<_Spinner> createState() => _SpinnerState();
+  State<GnSpinner> createState() => _SpinnerState();
 }
 
-class _SpinnerState extends State<_Spinner>
+class _SpinnerState extends State<GnSpinner>
     with SingleTickerProviderStateMixin {
   late final _controller = AnimationController(
     vsync: this,
@@ -166,7 +169,7 @@ class _SpinnerState extends State<_Spinner>
   Widget build(BuildContext context) => RotationTransition(
     turns: _controller,
     child: CustomPaint(
-      size: const Size.square(18),
+      size: Size.square(widget.size),
       painter: _SpinnerPainter(widget.color),
     ),
   );

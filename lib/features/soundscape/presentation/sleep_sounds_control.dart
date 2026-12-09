@@ -6,12 +6,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
 import '../../../core/widgets/gn_tappable.dart';
+import '../../../core/widgets/widgets.dart';
 import 'sound_mix_cubit.dart';
+import 'sound_mix_widgets.dart';
 
 /// Sleep mode's sounds (SM A), as dim as its other controls: play or
 /// pause, the theme and the time left ("32 min left", or "All night").
 /// Shown once the sounds have played while it is open, so pausing them
-/// leaves the way to play them again.
+/// leaves the way to play them again. Played again with sounds no longer
+/// on the device, it turns while they download.
 class SleepSoundsControl extends StatelessWidget {
   const SleepSoundsControl({super.key, required this.now});
 
@@ -21,7 +24,7 @@ class SleepSoundsControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => sl<SoundMixCubit>(param1: false)..load(),
-    child: _Control(now: now),
+    child: MixNotices(child: _Control(now: now)),
   );
 }
 
@@ -55,8 +58,10 @@ class _ControlState extends State<_Control> {
       final end => '${_minutesLeft(end, state.timer)} min left',
     };
     return GnTappable(
-      onTap: context.read<SoundMixCubit>().togglePlay,
-      semanticLabel: state.playing
+      onTap: state.starting ? null : context.read<SoundMixCubit>().togglePlay,
+      semanticLabel: state.starting
+          ? 'Getting ${theme.name}'
+          : state.playing
           ? 'Pause ${theme.name}'
           : 'Play ${theme.name}',
       child: ConstrainedBox(
@@ -65,11 +70,14 @@ class _ControlState extends State<_Control> {
           mainAxisSize: MainAxisSize.min,
           spacing: 8,
           children: [
-            GnIcon(
-              state.playing ? GnIcons.pause : GnIcons.play,
-              size: 16,
-              color: color,
-            ),
+            if (state.starting)
+              GnSpinner(color: color, size: 16)
+            else
+              GnIcon(
+                state.playing ? GnIcons.pause : GnIcons.play,
+                size: 16,
+                color: color,
+              ),
             Text(
               left == null ? theme.name : '${theme.name} · $left',
               style: style,

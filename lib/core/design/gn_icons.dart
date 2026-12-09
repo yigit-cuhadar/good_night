@@ -205,4 +205,14 @@ abstract final class GnIcons {
   static const pinkNoise = GnIconData(
     '<path d="M3 12L4.6 5L6.3 18.2L7.9 6.6L9.5 16.7L11.2 8L12.8 15.4L14.5 9.2L16.1 14.2L17.7 10.3L19.4 13.2L21 12"/>',
   );
+
+  /// A theme chip not on the device (DL3 A).
+  static const download = GnIconData(
+    '<path d="M7 17.5a4.5 4.5 0 0 1-.6-8.96A5.5 5.5 0 0 1 17 9.5a3.8 3.8 0 0 1 .5 7.97"/><path d="M12 11.5v8M9 16.5l3 3 3-3"/>',
+  );
+
+  /// No connection, StatusView's no-art form (DL2 B).
+  static const offline = GnIconData(
+    '<path d="M8.6 5.7A5.5 5.5 0 0 1 17 9.5a3.8 3.8 0 0 1 2.4 6.8M17 18H7a4.5 4.5 0 0 1-.6-8.96"/><path d="M3 3l18 18"/>',
+  );
 }
