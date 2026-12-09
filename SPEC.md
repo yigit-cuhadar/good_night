@@ -112,8 +112,8 @@ Updated 2026-12-09. Keep this block and Open true with every change.
      generated library (Open › An agent can do now, › Waits on the
      owner). The library's tool is built (`tools/make_sounds.py`,
      `workflow/sounds.md`): batches published to Storage's `sounds/`,
-     not bundled; batches 1 and 2 are published to dev (catalog version
-     3: Ocean shore and Forest night with Room fan, 2026-12-09). The
+     not bundled; all three batches are published to dev (catalog
+     version 5, seven themes, 2026-12-09). The
      app side, downloading the library (DL1-DL8) with All sounds and My
      mix (AS1-AS6′), is merged (PR #117); left: its device checks (Open ›
      An agent can do now). The level control (SL1 A, SL2 A, SL3 B) is on
@@ -767,8 +767,8 @@ writing to the health store, older OS versions.
   `assets/alarm/<id>.wav`). The app downloads it (Feature notes ›
   Soundscapes; merged in PR #117); nothing is bundled now, so a
   fresh install passes the onboarding's gate only against a project
-  with a published catalog (dev has batches 1 and 2, catalog version
-  3; prod none yet; batch 3, Storm and Night train, is not made); `storage.rules` with `sounds/` is deployed to dev
+  with a published catalog (dev has all three batches and Wolf howl in
+  Forest night's ring, catalog version 5; prod none yet); `storage.rules` with `sounds/` is deployed to dev
   (2026-12-09). Left: declaring the three alarm tones (pubspec.yaml, `AlarmModule.tone`) and
   dropping the draft; scenes of their own for Still room (Noise's
   now) and Night train (Rainy cabin's now), and icons for the new

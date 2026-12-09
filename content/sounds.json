@@ -221,6 +221,18 @@
    "prompt": "One owl hooting softly twice in a distant forest at night"
   },
   {
+   "id": "wolf_howl",
+   "name": "Wolf howl",
+   "kind": "scatter",
+   "batch": 2, "candidates": 4,
+   "takes": 4,
+   "seconds": 6,
+   "minGapSeconds": 60,
+   "maxGapSeconds": 180,
+   "suffix": "shot",
+   "prompt": "One long soft wolf howl very far away across a forest valley at night, echoing gently and fading out completely, no barking, no growling, no other animals"
+  },
+  {
    "id": "room_fan",
    "name": "Room fan",
    "kind": "loop",
@@ -232,7 +244,7 @@
    "id": "heavy_rain",
    "name": "Heavy rain",
    "kind": "loop",
-   "batch": 3,
+   "batch": 3, "candidates": 2,
    "suffix": "ambience",
    "prompt": "Heavy steady rain on a roof and windows, a dense even downpour with gurgling gutters, no thunder"
   },
@@ -240,7 +252,7 @@
    "id": "gale_wind",
    "name": "Gale wind",
    "kind": "loop",
-   "batch": 3,
+   "batch": 3, "candidates": 2,
    "suffix": "ambience",
    "prompt": "Strong steady wind around a house at night, deep moaning swells, no banging, no whistling"
   },
@@ -248,7 +260,7 @@
    "id": "near_thunder",
    "name": "Near thunder",
    "kind": "scatter",
-   "batch": 3,
+   "batch": 3, "candidates": 8,
    "takes": 12,
    "seconds": 8,
    "minGapSeconds": 20,
@@ -257,22 +269,10 @@
    "prompt": "One thunder roll close by heard from indoors, a deep rolling boom that fades out completely, no sharp crack, no rain"
   },
   {
-   "id": "window_rattle",
-   "name": "Window rattle",
-   "kind": "scatter",
-   "batch": 3,
-   "takes": 6,
-   "seconds": 4,
-   "minGapSeconds": 20,
-   "maxGapSeconds": 60,
-   "suffix": "shot",
-   "prompt": "An old window pane rattling softly once in a gust of wind"
-  },
-  {
    "id": "cabin_rumble",
    "name": "Cabin rumble",
    "kind": "loop",
-   "batch": 3,
+   "batch": 3, "candidates": 2,
    "suffix": "ambience",
    "prompt": "Inside a night train sleeping cabin, the deep steady rumble and soft hum of the moving carriage, even"
   },
@@ -280,7 +280,7 @@
    "id": "rain_on_glass",
    "name": "Rain on glass",
    "kind": "loop",
-   "batch": 3,
+   "batch": 3, "candidates": 2,
    "suffix": "ambience",
    "prompt": "Rain softly streaming and tapping on a window pane, close and even, gentle"
   },
@@ -288,7 +288,7 @@
    "id": "rail_clack",
    "name": "Rail clack",
    "kind": "loop",
-   "batch": 3,
+   "batch": 3, "candidates": 2,
    "suffix": "ambience",
    "prompt": "Train wheels clacking softly over rail joints at a steady slow pace, heard from inside the carriage, distant and even"
   },
@@ -361,7 +361,8 @@
    "layers": {
     "forest_stream": 0.6,
     "pine_wind": 0.35,
-    "frog_pond": 0.4
+    "frog_pond": 0.4,
+    "wolf_howl": 0.3
    },
    "inactive": [
     "owl"
@@ -375,9 +376,7 @@
     "gale_wind": 0.45,
     "near_thunder": 0.6
    },
-   "inactive": [
-    "window_rattle"
-   ]
+   "inactive": []
   },
   {
    "id": "night_train",
