@@ -1,6 +1,6 @@
 import 'package:forge_core/forge_core.dart';
 
-/// One sound of the library, as the manifest names it.
+/// One sound of the library, as the catalog names it.
 class SoundLayerInfo extends Equatable {
   const SoundLayerInfo({required this.id, required this.name});
 
@@ -14,61 +14,124 @@ class SoundLayerInfo extends Equatable {
 /// A layer of a mix at [volume], above 0 to 1.
 typedef LayerVolume = ({String id, double volume});
 
-/// A theme: its [layers] with their volumes, in the ring's order, and the
-/// [others] its page offers floating around the ring.
+/// A theme: its [layers] with their volumes, in the ring's order, and its
+/// [inactive] layers, its own but off at first (AS6). Every layer of the
+/// library is one theme's own. [hasScene]: the catalog brings a picture of
+/// its scene (DL8 B).
 class SoundTheme extends Equatable {
   const SoundTheme({
     required this.id,
     required this.name,
     required this.layers,
-    required this.others,
+    this.inactive = const [],
+    this.hasScene = false,
   });
 
   final String id;
   final String name;
   final List<LayerVolume> layers;
-  final List<String> others;
+  final List<String> inactive;
+  final bool hasScene;
 
   SoundMix get mix => SoundMix(theme: id, layers: layers);
 
+  /// Its own layers: the ring's, then the inactive ones.
+  List<String> get own => [for (final l in layers) l.id, ...inactive];
+
+  bool owns(String layer) =>
+      inactive.contains(layer) || layers.any((l) => l.id == layer);
+
   @override
-  List<Object?> get props => [id, name, layers, others];
+  List<Object?> get props => [id, name, layers, inactive, hasScene];
 }
 
-/// The app's sounds: every layer and the themes made of them.
+/// The app's sounds, as the downloaded catalog lists them: every layer and
+/// the themes made of them. Nothing else exists for the app.
 class SoundLibrary extends Equatable {
-  const SoundLibrary({required this.layers, required this.themes});
-
-  /// Onboarding's music bed and the mix before one is saved.
-  static const firstTheme = 'night_garden';
+  const SoundLibrary({
+    required this.layers,
+    required this.themes,
+    required this.main,
+  });
 
   final List<SoundLayerInfo> layers;
   final List<SoundTheme> themes;
+
+  /// The main theme's id: onboarding's music bed, the mix before one is
+  /// saved, downloaded before the onboarding starts.
+  final String main;
 
   SoundLayerInfo? layer(String id) =>
       layers.where((l) => l.id == id).firstOrNull;
 
   SoundTheme? theme(String id) => themes.where((t) => t.id == id).firstOrNull;
 
-  /// [firstTheme], or the first theme if the manifest has no such theme.
-  SoundTheme get defaultTheme => theme(firstTheme) ?? themes.first;
+  /// The [main] theme, or the first theme if the catalog has no such theme.
+  SoundTheme get defaultTheme => theme(main) ?? themes.first;
 
-  /// [mix] without the layers the library no longer has, under a theme it
-  /// has; the default theme's mix when nothing of it is left.
+  /// Whether [mix] holds a layer that is not its theme's own: then it is
+  /// My mix (AS5 A), its theme the one it started from.
+  bool isCustom(SoundMix mix) => switch (theme(mix.theme)) {
+    null => false,
+    final theme => mix.layers.any((l) => !theme.owns(l.id)),
+  };
+
+  /// [mix] as the library has it: its theme's own mix when it names a
+  /// layer the library no longer has, the default theme's when its theme
+  /// is gone.
   SoundMix known(SoundMix mix) {
-    final layers = [
-      for (final l in mix.layers)
-        if (layer(l.id) != null) l,
-    ];
-    if (layers.isEmpty) return defaultTheme.mix;
-    return SoundMix(
-      theme: theme(mix.theme) == null ? defaultTheme.id : mix.theme,
-      layers: layers,
-    );
+    final theme = this.theme(mix.theme);
+    if (theme == null) return defaultTheme.mix;
+    if (mix.layers.any((l) => layer(l.id) == null)) return theme.mix;
+    return mix;
   }
 
+  /// What playing [theme] needs on the device: its ring's layers, and its
+  /// scene's picture when it has one.
+  SoundFiles themeFiles(String theme) => switch (this.theme(theme)) {
+    null => const SoundFiles(),
+    final t => SoundFiles(
+      layers: {for (final l in t.layers) l.id},
+      scenes: {if (t.hasScene) t.id},
+    ),
+  };
+
   @override
-  List<Object?> get props => [layers, themes];
+  List<Object?> get props => [layers, themes, main];
+}
+
+/// Downloaded sound files, named by what they belong to: [layers] whose
+/// every file, and themes whose scene picture ([scenes]), is meant.
+class SoundFiles extends Equatable {
+  const SoundFiles({this.layers = const {}, this.scenes = const {}});
+
+  /// A mix's layers.
+  SoundFiles.of(SoundMix mix)
+    : this(layers: {for (final l in mix.layers) l.id});
+
+  final Set<String> layers;
+  final Set<String> scenes;
+
+  bool get isEmpty => layers.isEmpty && scenes.isEmpty;
+
+  /// Whether every one of [files] is among these.
+  bool hasAll(SoundFiles files) =>
+      layers.containsAll(files.layers) && scenes.containsAll(files.scenes);
+
+  /// These without [files].
+  SoundFiles without(SoundFiles files) => SoundFiles(
+    layers: layers.difference(files.layers),
+    scenes: scenes.difference(files.scenes),
+  );
+
+  /// These and [files].
+  SoundFiles and(SoundFiles files) => SoundFiles(
+    layers: {...layers, ...files.layers},
+    scenes: {...scenes, ...files.scenes},
+  );
+
+  @override
+  List<Object?> get props => [layers, scenes];
 }
 
 /// The layers playing or to play, and the theme they were picked from,
@@ -133,9 +196,10 @@ const soundTimers = <Duration?>[
 /// The timer before one is picked.
 const defaultSoundTimer = Duration(minutes: 45);
 
-/// The mix and the timer kept on the device; [mix] is null until a mix is
-/// saved.
-typedef SavedSounds = ({SoundMix? mix, Duration? timer});
+/// The mix and the timer kept on the device: [mix], the one to open on, is
+/// null until a mix is saved; [myMix] is the one My mix (AS5 A), kept
+/// while a theme's own mix is open, null until a custom mix is saved.
+typedef SavedSounds = ({SoundMix? mix, SoundMix? myMix, Duration? timer});
 
 enum SoundPlaybackStatus {
   stopped,

@@ -28,7 +28,11 @@ class AlarmModule implements FeatureModule {
     androidIcon: 'ic_notification',
   );
 
-  /// Rising over a minute, a dawn rather than a bell.
+  /// Rising over a minute, a dawn rather than a bell. The alarm tones are
+  /// bundled, never downloaded, so an alarm rings whatever is on the
+  /// device: the draft until the library's three tones land in
+  /// `assets/alarm/<id>.wav` (`content/sounds.json`'s `alarmTones`,
+  /// declared in pubspec.yaml beside the draft), the tone then one of them.
   static const tone = AlarmTone(asset: 'assets/alarm/drafts/1_dawn_chimes.wav');
 
   @override

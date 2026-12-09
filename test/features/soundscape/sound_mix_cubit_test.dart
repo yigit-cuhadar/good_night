@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
@@ -20,33 +22,39 @@ void main() {
 
   SoundMixCubit create({bool firstMix = false}) => SoundMixCubit(
     GetSavedSounds(sounds, saved),
-    SaveMix(saved),
+    SaveMix(sounds, saved),
     SetSoundTimer(player, saved),
-    PlaySounds(player),
+    PlaySounds(sounds, player),
     ChangeSounds(player),
     StopSounds(player),
     WatchSounds(player),
+    GetSoundsOnDevice(sounds),
+    DownloadSounds(sounds),
+    GetScenePicture(sounds),
+    SaveMyMix(saved),
     firstMix: firstMix,
   );
 
   const stormMix = SoundMix(
     theme: 'storm',
-    layers: [(id: 'thunder', volume: .6)],
+    layers: [(id: 'near_thunder', volume: .6)],
   );
 
   group('load', () {
-    test('opens on Night garden and 45 minutes before a save', () async {
+    test('opens on the main theme and 45 minutes before a save', () async {
       final cubit = create();
       await cubit.load();
       expect(cubit.state.mix, nightGarden.mix);
       expect(cubit.state.timer, defaultSoundTimer);
-      expect(cubit.state.theme, nightGarden);
-      expect(cubit.state.others, ['owl', 'fireplace']);
+      expect(cubit.state.title, 'Night garden');
+      expect(cubit.state.onDevice, everything);
+      // Only the theme's own float (AS6).
+      expect(cubit.state.others, ['owl']);
       await cubit.close();
     });
 
     test('opens on the mix playing, else the saved one', () async {
-      saved.result = const Ok((mix: stormMix, timer: null));
+      saved.result = const Ok((mix: stormMix, myMix: null, timer: null));
       final cubit = create();
       await cubit.load();
       expect(cubit.state.mix, stormMix);
@@ -65,7 +73,7 @@ void main() {
     });
 
     test('First mix opens on the saved mix, what the bed plays', () async {
-      saved.result = const Ok((mix: stormMix, timer: null));
+      saved.result = const Ok((mix: stormMix, myMix: null, timer: null));
       player.playback = SoundPlayback(
         status: SoundPlaybackStatus.playing,
         mix: nightGarden.mix,
@@ -73,6 +81,18 @@ void main() {
       final cubit = create(firstMix: true);
       await cubit.load();
       expect(cubit.state.mix, stormMix);
+      await cubit.close();
+    });
+
+    test('a theme from the catalog shows its downloaded picture', () async {
+      sounds.scene = const Ok('/sounds/snow.png');
+      saved.result = Ok((mix: snowfall.mix, myMix: null, timer: null));
+      final cubit = create();
+      await cubit.load();
+      expect(cubit.state.scenePicture, '/sounds/snow.png');
+      cubit.pickTheme('storm');
+      await pumpEventQueue();
+      expect(cubit.state.scenePicture, isNull);
       await cubit.close();
     });
 
@@ -94,6 +114,7 @@ void main() {
       expect(cubit.state.mix, storm.mix);
       expect(player.changed, [storm.mix]);
       expect(saved.mixes, isEmpty);
+      expect(sounds.downloads, isEmpty);
       await cubit.close();
     });
 
@@ -103,12 +124,12 @@ void main() {
       cubit
         ..add('owl')
         ..setVolume('owl', .8)
-        ..remove('light_rain');
+        ..remove('crickets');
       expect(cubit.state.mix!.layers, [
-        (id: 'ambient_pad', volume: .85),
+        (id: 'garden_pad', volume: .8),
         (id: 'owl', volume: .8),
       ]);
-      expect(cubit.state.others, ['light_rain', 'fireplace']);
+      expect(cubit.state.others, ['crickets']);
       await pumpEventQueue();
       expect(player.changed, hasLength(3));
       await cubit.close();
@@ -148,9 +169,285 @@ void main() {
     test('First mix saves a pinch still settling when it closes', () async {
       final cubit = create(firstMix: true);
       await cubit.load();
-      cubit.setVolume('light_rain', .2);
+      cubit.setVolume('crickets', .2);
       await cubit.close();
-      expect(saved.mixes.single.layers.last, (id: 'light_rain', volume: .2));
+      expect(saved.mixes.single.layers.last, (id: 'crickets', volume: .2));
+    });
+  });
+
+  group('a theme not on the device', () {
+    setUp(
+      () => sounds.onDeviceFiles = nightGarden.mix.layers.fold(
+        const SoundFiles(),
+        (files, l) => files.and(SoundFiles(layers: {l.id})),
+      ),
+    );
+
+    test('shows its glyph, fills as it downloads, then switches', () async {
+      final cubit = create();
+      await cubit.load();
+      expect(cubit.state.hasChip('storm'), isFalse);
+      expect(cubit.state.hasChip('night_garden'), isTrue);
+      cubit.pickTheme('storm');
+      await pumpEventQueue();
+      // The current theme plays on.
+      expect(cubit.state.mix, nightGarden.mix);
+      expect(cubit.state.themeDownloads, {'storm': 0.0});
+      expect(sounds.downloads.single.files, themeFilesOf('storm'));
+      sounds.downloads.single.progress.add(.5);
+      await pumpEventQueue();
+      expect(cubit.state.themeDownloads, {'storm': .5});
+      await sounds.land();
+      await pumpEventQueue();
+      expect(cubit.state.themeDownloads, isEmpty);
+      expect(cubit.state.mix, storm.mix);
+      expect(cubit.state.hasChip('storm'), isTrue);
+      await cubit.close();
+    });
+
+    test('the newest pick wins; the earlier one only lands', () async {
+      final cubit = create();
+      await cubit.load();
+      cubit
+        ..pickTheme('storm')
+        ..pickTheme('snowfall');
+      await pumpEventQueue();
+      expect(sounds.downloads, hasLength(2));
+      expect(cubit.state.pendingTheme, 'snowfall');
+      await sounds.land(0);
+      await pumpEventQueue();
+      expect(cubit.state.mix, nightGarden.mix);
+      expect(cubit.state.hasChip('storm'), isTrue);
+      await sounds.land(1);
+      await pumpEventQueue();
+      expect(cubit.state.mix, snowfall.mix);
+      await cubit.close();
+    });
+
+    test('a theme on the device picked meanwhile wins at once', () async {
+      final cubit = create();
+      await cubit.load();
+      cubit.pickTheme('storm');
+      await pumpEventQueue();
+      cubit.add('owl');
+      cubit.pickTheme('night_garden');
+      await sounds.land();
+      await pumpEventQueue();
+      expect(cubit.state.mix, nightGarden.mix);
+      expect(cubit.state.pendingTheme, isNull);
+      await cubit.close();
+    });
+
+    test('a failed download is told and the current theme stays', () async {
+      final cubit = create();
+      await cubit.load();
+      cubit.pickTheme('storm');
+      await pumpEventQueue();
+      await sounds.fail();
+      await pumpEventQueue();
+      expect(cubit.state.mix, nightGarden.mix);
+      expect(cubit.state.themeDownloads, isEmpty);
+      expect(cubit.state.notice, SoundMixNotice.notDownloaded);
+      expect(cubit.state.failedName, 'Storm');
+      await cubit.retryDownload();
+      await pumpEventQueue();
+      expect(sounds.downloads, hasLength(2));
+      await cubit.close();
+    });
+  });
+
+  group('a layer not on the device', () {
+    setUp(
+      () => sounds.onDeviceFiles = const SoundFiles(
+        layers: {'garden_pad', 'crickets'},
+      ),
+    );
+
+    test('waits in the ring and joins the mix as it lands', () async {
+      final cubit = create();
+      await cubit.load();
+      cubit.add('owl');
+      expect(cubit.state.waiting, {'owl': 0.0});
+      expect(cubit.state.mix, nightGarden.mix);
+      expect(cubit.state.others, isEmpty);
+      sounds.downloads.single.progress.add(.3);
+      await pumpEventQueue();
+      expect(cubit.state.waiting, {'owl': .3});
+      await sounds.land();
+      await pumpEventQueue();
+      expect(cubit.state.waiting, isEmpty);
+      expect(cubit.state.mix!.has('owl'), isTrue);
+      expect(player.changed.last.has('owl'), isTrue);
+      await cubit.close();
+    });
+
+    test('springs back out with the snackbar when it fails', () async {
+      final cubit = create();
+      await cubit.load();
+      cubit.add('owl');
+      await sounds.fail();
+      await pumpEventQueue();
+      expect(cubit.state.waiting, isEmpty);
+      expect(cubit.state.others, ['owl']);
+      expect(cubit.state.notice, SoundMixNotice.notDownloaded);
+      expect(cubit.state.failedName, 'Owl');
+      await cubit.close();
+    });
+
+    test('a waiting layer counts towards the limit', () async {
+      var mix = const SoundMix(theme: 'night_garden', layers: []);
+      for (var i = 0; i < SoundMix.maxLayers - 1; i++) {
+        mix = mix.adding('layer_$i');
+      }
+      player.playback = SoundPlayback(
+        status: SoundPlaybackStatus.playing,
+        mix: mix,
+      );
+      sounds.onDeviceFiles = const SoundFiles(layers: {'crickets'});
+      final cubit = create();
+      await cubit.load();
+      cubit.add('owl');
+      expect(cubit.state.full, isTrue);
+      cubit.add('crickets');
+      expect(cubit.state.mix, mix);
+      await sounds.land();
+      await pumpEventQueue();
+      expect(cubit.state.mix!.has('owl'), isTrue);
+      await cubit.close();
+    });
+
+    test('landing in a mix filled meanwhile, it springs back out felt as '
+        'full', () async {
+      var full = const SoundMix(theme: 'storm', layers: []);
+      for (var i = 0; i < SoundMix.maxLayers; i++) {
+        full = full.adding('layer_$i');
+      }
+      final cubit = create();
+      await cubit.load();
+      cubit.add('owl');
+      // A full My mix picked from its chip replaces the ring's mix.
+      cubit.emit(cubit.state.copyWith(mix: full));
+      await sounds.land();
+      await pumpEventQueue();
+      expect(cubit.state.waiting, isEmpty);
+      expect(cubit.state.mix, full);
+      expect(cubit.state.notice, SoundMixNotice.full);
+      await cubit.close();
+    });
+
+    test('taken out while waiting, it lands without joining', () async {
+      final cubit = create();
+      await cubit.load();
+      cubit
+        ..add('owl')
+        ..remove('owl');
+      await sounds.land();
+      await pumpEventQueue();
+      expect(cubit.state.mix, nightGarden.mix);
+      await cubit.close();
+    });
+  });
+
+  group('All sounds and My mix', () {
+    test('a tap adds a layer and a second takes it out', () async {
+      final cubit = create();
+      await cubit.load();
+      cubit.toggleLayer('heavy_rain');
+      expect(cubit.state.mix!.has('heavy_rain'), isTrue);
+      cubit.toggleLayer('heavy_rain');
+      expect(cubit.state.mix, nightGarden.mix);
+      await cubit.close();
+    });
+
+    test('a full mix takes nothing more', () async {
+      var mix = const SoundMix(theme: 'night_garden', layers: []);
+      for (var i = 0; i < SoundMix.maxLayers; i++) {
+        mix = mix.adding('layer_$i');
+      }
+      player.playback = SoundPlayback(
+        status: SoundPlaybackStatus.playing,
+        mix: mix,
+      );
+      final cubit = create();
+      await cubit.load();
+      expect(cubit.state.full, isTrue);
+      cubit.toggleLayer('owl');
+      expect(cubit.state.mix, mix);
+      expect(sounds.downloads, isEmpty);
+      await cubit.close();
+    });
+
+    test("another theme's layer makes My mix, first and picked", () async {
+      final cubit = create();
+      await cubit.load();
+      expect(cubit.state.myMix, isNull);
+      cubit.toggleLayer('near_thunder');
+      final mine = nightGarden.mix.adding('near_thunder');
+      expect(cubit.state.custom, isTrue);
+      expect(cubit.state.title, 'My mix');
+      expect(cubit.state.chip, SoundMixState.myMixChip);
+      expect(cubit.state.myMix, mine);
+      // The scene stays the starting theme's.
+      expect(cubit.state.mix!.theme, 'night_garden');
+      // A theme chip switches without asking; My mix stays one tap away.
+      cubit.pickTheme('storm');
+      expect(cubit.state.mix, storm.mix);
+      expect(cubit.state.myMix, mine);
+      cubit.pickTheme(SoundMixState.myMixChip);
+      expect(cubit.state.mix, mine);
+      await cubit.save();
+      expect(saved.mine.last, isTrue);
+      await cubit.close();
+    });
+
+    test('My mix is stored as it changes, so its chip shows only what is '
+        'stored', () async {
+      final cubit = create();
+      await cubit.load();
+      cubit.toggleLayer('near_thunder');
+      cubit.setVolume('near_thunder', .9);
+      await cubit.close();
+      final shown = cubit.state.myMix!;
+      expect(saved.myMixes.last, shown);
+
+      final again = create();
+      await again.load();
+      again
+        ..toggleLayer('near_thunder')
+        ..toggleLayer('heavy_rain')
+        ..pickTheme('storm');
+      await again.save();
+      expect(saved.myMixes.last, again.state.myMix);
+      expect(saved.mixes.last, storm.mix);
+      await again.close();
+    });
+
+    test('closing stops only its own downloads', () async {
+      sounds.onDeviceFiles = const SoundFiles(layers: {'garden_pad'});
+      final one = create();
+      final two = create();
+      await one.load();
+      await two.load();
+      one.add('owl');
+      two.add('owl');
+      await pumpEventQueue();
+      await one.close();
+      expect(sounds.downloads[0].progress.hasListener, isFalse);
+      expect(sounds.downloads[1].progress.hasListener, isTrue);
+      await sounds.land(1);
+      await pumpEventQueue();
+      expect(two.state.mix!.has('owl'), isTrue);
+      await two.close();
+    });
+
+    test('a saved My mix comes back on its chip', () async {
+      final mine = storm.mix.adding('owl');
+      saved.result = Ok((mix: storm.mix, myMix: mine, timer: null));
+      final cubit = create();
+      await cubit.load();
+      expect(cubit.state.chip, 'storm');
+      expect(cubit.state.myMix, mine);
+      await cubit.close();
     });
   });
 
@@ -166,6 +463,141 @@ void main() {
       await pumpEventQueue();
       expect(player.calls.last, 'stop');
       expect(cubit.state.playing, isFalse);
+      await cubit.close();
+    });
+
+    test('a mix not on the device downloads first, busy meanwhile', () async {
+      sounds.onDeviceFiles = const SoundFiles(layers: {'garden_pad'});
+      final cubit = create();
+      await cubit.load();
+      await cubit.togglePlay();
+      await pumpEventQueue();
+      expect(cubit.state.starting, isTrue);
+      expect(player.played, isEmpty);
+      await sounds.land();
+      await pumpEventQueue();
+      expect(cubit.state.starting, isFalse);
+      expect(player.played, hasLength(1));
+      await cubit.close();
+    });
+
+    test('a theme picked while starting plays that theme, not the one '
+        'pressed', () async {
+      sounds.onDeviceFiles = const SoundFiles(
+        layers: {'near_thunder', 'heavy_rain', 'owl'},
+      );
+      final cubit = create();
+      await cubit.load();
+      await cubit.togglePlay();
+      expect(cubit.state.starting, isTrue);
+      cubit.pickTheme('storm');
+      await pumpEventQueue();
+      // Storm is on the device: its play needs no download.
+      expect(sounds.downloads.single.progress.hasListener, isFalse);
+      expect(player.played.single.mix, storm.mix);
+      expect(cubit.state.starting, isFalse);
+      await cubit.close();
+    });
+
+    test('an edit while starting downloads what the mix shown lacks, then '
+        'plays it', () async {
+      sounds.onDeviceFiles = const SoundFiles(layers: {'garden_pad'});
+      final cubit = create();
+      await cubit.load();
+      await cubit.togglePlay();
+      cubit.remove('crickets');
+      await pumpEventQueue();
+      expect(player.played.single.mix, nightGarden.mix.removing('crickets'));
+      expect(sounds.downloads.single.progress.hasListener, isFalse);
+      await cubit.close();
+    });
+
+    test('a volume change while starting lets the download go on', () async {
+      sounds.onDeviceFiles = const SoundFiles(layers: {'garden_pad'});
+      final cubit = create();
+      await cubit.load();
+      await cubit.togglePlay();
+      await pumpEventQueue();
+      for (final v in [.2, .3, .4]) {
+        cubit.setVolume('garden_pad', v);
+      }
+      await pumpEventQueue();
+      expect(sounds.downloads, hasLength(1));
+      expect(sounds.downloads.single.progress.hasListener, isTrue);
+      await sounds.land();
+      await pumpEventQueue();
+      expect(player.played.single.mix.layers.first, (
+        id: 'garden_pad',
+        volume: .4,
+      ));
+      await cubit.close();
+    });
+
+    test('an edit while the play starts plays once, then follows', () async {
+      sounds.onDeviceFiles = const SoundFiles(layers: {'garden_pad'});
+      final cubit = create();
+      await cubit.load();
+      await cubit.togglePlay();
+      player.hold = Completer();
+      await sounds.land();
+      await pumpEventQueue();
+      expect(player.played, hasLength(1));
+      cubit
+        ..setVolume('garden_pad', .3)
+        ..remove('crickets');
+      await cubit.togglePlay();
+      await pumpEventQueue();
+      expect(player.played, hasLength(1));
+      expect(player.changed, isEmpty);
+      player.hold!.complete();
+      await pumpEventQueue();
+      expect(player.played, hasLength(1));
+      expect(player.changed, [cubit.state.mix]);
+      await cubit.close();
+    });
+
+    test('closing while a theme lands switches and plays nothing', () async {
+      sounds.onDeviceFiles = const SoundFiles(
+        layers: {'garden_pad', 'crickets'},
+      );
+      final cubit = create();
+      await cubit.load();
+      cubit.pickTheme('storm');
+      await pumpEventQueue();
+      // The theme lands as the page closes.
+      final landing = sounds.land();
+      await cubit.close();
+      await landing;
+      await pumpEventQueue();
+      expect(player.changed, isEmpty);
+      expect(player.played, isEmpty);
+    });
+
+    test(
+      'a play still downloading stops with its page, and plays nothing',
+      () async {
+        sounds.onDeviceFiles = const SoundFiles();
+        final cubit = create();
+        await cubit.load();
+        await cubit.togglePlay();
+        await pumpEventQueue();
+        await cubit.close();
+        expect(sounds.downloads.single.progress.hasListener, isFalse);
+        expect(player.played, isEmpty);
+      },
+    );
+
+    test('a failed download for play is told as one', () async {
+      sounds.onDeviceFiles = const SoundFiles();
+      final cubit = create();
+      await cubit.load();
+      await cubit.togglePlay();
+      await pumpEventQueue();
+      await sounds.fail();
+      await pumpEventQueue();
+      expect(cubit.state.starting, isFalse);
+      expect(cubit.state.notice, SoundMixNotice.notDownloaded);
+      expect(cubit.state.failedName, 'Night garden');
       await cubit.close();
     });
 
@@ -194,26 +626,12 @@ void main() {
       await cubit.save();
       await cubit.save();
       expect(saved.mixes, [nightGarden.mix, nightGarden.mix]);
+      expect(saved.mine, [false, false]);
       expect(cubit.state.notice, SoundMixNotice.saved);
       expect(cubit.state.notices, 2);
       saved.saveResult = const Err(UnknownFailure('x'));
       await cubit.save();
       expect(cubit.state.notice, SoundMixNotice.notSaved);
-      await cubit.close();
-    });
-
-    test('the timer ending stops the play button', () async {
-      final cubit = create();
-      await cubit.load();
-      player.playback = SoundPlayback(
-        status: SoundPlaybackStatus.fadingOut,
-        mix: nightGarden.mix,
-      );
-      await pumpEventQueue();
-      expect(cubit.state.playing, isTrue);
-      player.playback = const SoundPlayback();
-      await pumpEventQueue();
-      expect(cubit.state.playing, isFalse);
       await cubit.close();
     });
 
@@ -231,29 +649,26 @@ void main() {
       player.playback = const SoundPlayback();
       await pumpEventQueue();
       expect(cubit.state.endsAt, isNull);
+      expect(cubit.state.playing, isFalse);
       await cubit.close();
     });
   });
 
-  group('thundering', () {
-    test('only while thunder is in the mix and playing', () {
-      const stopped = SoundMixState(mix: stormMix);
-      expect(stopped.thundering, isFalse);
-      expect(
-        stopped.copyWith(status: SoundPlaybackStatus.playing).thundering,
-        isTrue,
-      );
-      expect(
-        stopped.copyWith(status: SoundPlaybackStatus.fadingOut).thundering,
-        isTrue,
-      );
-      expect(
-        SoundMixState(
-          mix: stormMix.removing('thunder'),
-          status: SoundPlaybackStatus.playing,
-        ).thundering,
-        isFalse,
-      );
-    });
+  test('thundering only while thunder is in the mix and playing', () {
+    const stopped = SoundMixState(mix: stormMix);
+    expect(stopped.thundering, isFalse);
+    expect(
+      stopped.copyWith(status: SoundPlaybackStatus.playing).thundering,
+      isTrue,
+    );
+    expect(
+      SoundMixState(
+        mix: stormMix.removing('near_thunder'),
+        status: SoundPlaybackStatus.playing,
+      ).thundering,
+      isFalse,
+    );
   });
 }
+
+SoundFiles themeFilesOf(String theme) => testLibrary.themeFiles(theme);

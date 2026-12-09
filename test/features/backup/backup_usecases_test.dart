@@ -311,7 +311,7 @@ void main() {
       expect(await deviceNight(monday), manualNight(monday));
     });
 
-    test('the saved mix goes to the backup and comes back on a new phone, '
+    test('the saved mix and My mix go to the backup and comes back on a new phone, '
         'unchanged by the trip', () async {
       const mix = SoundMix(
         theme: 'rainy_cabin',
@@ -319,7 +319,7 @@ void main() {
       );
       final saved = DriftSavedSoundsRepository(db);
       await saved.saveTimer(null);
-      await saved.saveMix(mix);
+      await saved.saveMix(mix, mine: true);
       expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
       expect(
         (await firestore.doc('users/u1/settings/soundscape').get()).data(),
@@ -329,6 +329,13 @@ void main() {
             {'id': 'thunder', 'volume': .35},
           ],
           'theme': 'rainy_cabin',
+          'myMix': {
+            'layers': [
+              {'id': 'rain', 'volume': 1.0},
+              {'id': 'thunder', 'volume': .35},
+            ],
+            'theme': 'rainy_cabin',
+          },
           'timerMinutes': 0,
         },
       );
@@ -357,6 +364,7 @@ void main() {
       expect((await restore((uid: 'u1', pull: true))).isOk, isTrue);
       expect((await DriftSavedSoundsRepository(phone).saved()).valueOrNull, (
         mix: mix,
+        myMix: mix,
         timer: null,
       ));
     });

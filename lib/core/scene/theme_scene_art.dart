@@ -7,17 +7,9 @@ import 'scene_painters.dart';
 import 'sky_bodies.dart';
 import 'storm_flash.dart';
 
-/// The Sounds tab's seven scenes, one per theme (GoodNight Studio ›
+/// The Sounds tab's scenes, one per theme with a coded scene (GoodNight Studio ›
 /// ThemeScene), in Night Garden's flat layered style and night-dark.
-enum SceneTheme {
-  nightGarden,
-  rainyCabin,
-  storm,
-  fireside,
-  forestNight,
-  ocean,
-  noise,
-}
+enum SceneTheme { nightGarden, rainyCabin, storm, forestNight, ocean, noise }
 
 /// The scenes are drawn on a phone 390 wide, scaled to the box's width.
 const _width = 390.0;
@@ -122,12 +114,6 @@ const _layers = {
     SceneLayer(_stormRain, moves: true, flashes: true),
     SceneLayer(_stormHills),
     SceneLayer(_stormFront, moves: true, flashes: true),
-  ],
-  SceneTheme.fireside: [
-    SceneLayer(_firesideWall),
-    SceneLayer(_firesideGlow, moves: true),
-    SceneLayer(_firesideRoom),
-    SceneLayer(_firesideFire, moves: true),
   ],
   SceneTheme.forestNight: [
     SceneLayer(_forestSky),
@@ -590,154 +576,6 @@ void _stormFront(Canvas canvas, SceneFrame f) {
     canvas.drawRect(
       Rect.fromLTWH(0, 0, _width, f.height),
       _fill..color = const Color(0xFFB9B2F2).withValues(alpha: .2 * f.flash),
-    );
-  }
-}
-
-// Fireside: a warm room, the fire flickering in its hearth, sparks rising,
-// the room breathing with its light.
-
-const _firesideWallColors = [
-  Color(0xFF150D24),
-  Color(0xFF24142E),
-  Color(0xFF2C1632),
-];
-const _seam = Color(0x1F000000);
-
-void _firesideWall(Canvas canvas, SceneFrame f) {
-  _sky(canvas, f, _firesideWallColors, const [0, .7, 1]);
-  for (var x = 30.0; x < _width; x += 48) {
-    canvas.drawRect(Rect.fromLTWH(x, 0, 1.5, f.height), _fill..color = _seam);
-  }
-}
-
-final _fireGlow = Paint()
-  ..shader = RadialGradient(
-    colors: [
-      const Color(0xFFF4A05A).withValues(alpha: .42),
-      const Color(0xFFE07A4A).withValues(alpha: .12),
-      const Color(0xFFE07A4A).withValues(alpha: 0),
-    ],
-    stops: const [0, .5, 1],
-  ).createShader(Rect.fromCircle(center: const Offset(330, 650), radius: 300));
-
-void _firesideGlow(Canvas canvas, SceneFrame f) {
-  canvas
-    ..translate(0, f.ground)
-    ..drawRect(
-      Rect.fromLTRB(0, -f.ground, _width, _bottom),
-      _fireGlow
-        ..color = Color.fromRGBO(0, 0, 0, 1 - .28 * _swing(f.seconds, 3)),
-    );
-}
-
-void _firesideRoom(Canvas canvas, SceneFrame f) {
-  canvas
-    ..translate(0, f.ground)
-    ..drawRect(
-      const Rect.fromLTRB(0, 664, _width, _bottom + 40),
-      Paint()..color = const Color(0xFF22132A),
-    );
-  final board = Paint()..color = const Color(0x33000000);
-  for (final y in const [690.0, 724.0, 762.0]) {
-    canvas.drawRect(Rect.fromLTWH(0, y, _width, 1.5), board);
-  }
-  _oval(canvas, 150, 672, 96, 18, const Color(0xFF4A2340));
-  _oval(canvas, 150, 672, 80, 13, const Color(0xFF5A2C48));
-  canvas
-    ..drawRRect(
-      RRect.fromLTRBR(250, 574, 400, 586, const Radius.circular(3)),
-      Paint()..color = const Color(0xFF4E3646),
-    )
-    ..drawRect(
-      const Rect.fromLTWH(262, 586, 140, 94),
-      Paint()..color = const Color(0xFF3A2938),
-    )
-    ..drawPath(
-      Path()
-        ..moveTo(284, 680)
-        ..lineTo(284, 628)
-        ..quadraticBezierTo(284, 606, 306, 606)
-        ..lineTo(360, 606)
-        ..quadraticBezierTo(382, 606, 382, 628)
-        ..lineTo(382, 680)
-        ..close(),
-      Paint()..color = const Color(0xFF120A14),
-    );
-  _oval(canvas, 140, 654, 44, 11, const Color(0xFF7A3E5E));
-  _oval(canvas, 140, 650, 40, 8, const Color(0xFF8E4A6C));
-}
-
-final _flames = [
-  (
-    Path()
-      ..moveTo(300, 680)
-      ..quadraticBezierTo(296, 652, 312, 636)
-      ..quadraticBezierTo(314, 652, 322, 656)
-      ..quadraticBezierTo(322, 630, 336, 616)
-      ..quadraticBezierTo(340, 640, 352, 646)
-      ..quadraticBezierTo(356, 632, 364, 628)
-      ..quadraticBezierTo(372, 656, 366, 680)
-      ..close(),
-    const Color(0xFFE8834A),
-  ),
-  (
-    Path()
-      ..moveTo(312, 680)
-      ..quadraticBezierTo(310, 662, 322, 650)
-      ..quadraticBezierTo(326, 664, 334, 664)
-      ..quadraticBezierTo(336, 648, 344, 640)
-      ..quadraticBezierTo(352, 660, 352, 680)
-      ..close(),
-    const Color(0xFFF4B56A),
-  ),
-  (
-    Path()
-      ..moveTo(324, 680)
-      ..quadraticBezierTo(324, 668, 332, 662)
-      ..quadraticBezierTo(338, 672, 342, 680)
-      ..close(),
-    const Color(0xFFFFE2A8),
-  ),
-];
-
-/// Sparks: x, y, radius, the seconds one takes to rise 90 and how far
-/// through its rise it starts.
-const _sparks = [
-  (315.0, 619.0, 1.4, 4.0, .56),
-  (304.0, 630.0, 2.0, 3.0, .29),
-  (365.0, 621.0, 2.0, 4.0, .44),
-  (310.0, 617.0, 2.0, 5.0, .47),
-  (344.0, 629.0, 1.9, 4.0, .67),
-  (302.0, 613.0, 1.6, 5.0, .6),
-  (346.0, 612.0, 1.5, 4.0, .82),
-  (361.0, 612.0, 1.1, 3.0, .15),
-];
-
-void _firesideFire(Canvas canvas, SceneFrame f) {
-  final flicker = _swing(f.seconds, 2);
-  canvas
-    ..translate(0, f.ground)
-    ..save()
-    ..translate(334, 680)
-    ..scale(1 + .05 * flicker, 1 - .1 * flicker)
-    ..translate(-334, -680);
-  for (final (path, color) in _flames) {
-    canvas.drawPath(path, _fill..color = color);
-  }
-  canvas
-    ..restore()
-    ..drawRRect(
-      RRect.fromLTRBR(296, 676, 372, 682, const Radius.circular(3)),
-      _fill..color = const Color(0xFF5A3A2A),
-    );
-  for (final (x, y, r, period, start) in _sparks) {
-    final t = _through(f.seconds, period, start * period);
-    final shown = t < .15 ? .9 * t / .15 : .9 * (1 - t) / .85;
-    canvas.drawCircle(
-      Offset(x, y - 90 * t),
-      r,
-      _fill..color = const Color(0xFFFFC27A).withValues(alpha: shown),
     );
   }
 }

@@ -95,12 +95,14 @@ rules_version = '2';
 // | haptics; value a string of at most 4000, nothing else          |        |
 // | create/update: group soundscape; theme a string of 1-64 with   | allow  |
 // | layers a list of at most 9 maps of id (a string of 1-64) and   |        |
-// | volume (a number 0-1), timerMinutes an int 0-1440 or null;     |        |
-// | either the mix or the timer or both, nothing else              |        |
+// | volume (a number 0-1), myMix a map of such a theme and layers, |        |
+// | timerMinutes an int 0-1440 or null; any of the mix, My mix and |        |
+// | the timer, nothing else                                        |        |
 // | another group; value missing, not a string or too long; any    | deny   |
 // | other field                                                    |        |
 // | soundscape: theme without layers or layers without theme; a    | deny   |
-// | value of another type or out of its range; 10 layers or more   |        |
+// | myMix with anything else or less; a value of another type or   |        |
+// | out of its range; 10 layers or more                            |        |
 // | delete                                                         | deny   |
 // | any request for another user's settings, or signed out         | deny   |
 //
@@ -395,15 +397,24 @@ service cloud.firestore {
         && data.value.size() <= 4000;
     }
 
-    // The saved mix and its timer, either one or both.
+    // The saved mix, My mix and the timer, any of them.
     function isSavedSounds(data) {
-      return data.keys().hasAny(['theme', 'layers', 'timerMinutes'])
-        && data.keys().hasOnly(['theme', 'layers', 'timerMinutes'])
+      return data.keys().hasAny(['theme', 'layers', 'myMix', 'timerMinutes'])
+        && data.keys().hasOnly(['theme', 'layers', 'myMix', 'timerMinutes'])
         && ('theme' in data) == ('layers' in data)
         && isName(data.get('theme', 'x'))
         && isLayers(data.get('layers', []))
+        && (!('myMix' in data) || isMix(data.myMix))
         && (data.get('timerMinutes', null) == null
           || isMinutes(data.timerMinutes));
+    }
+
+    function isMix(mix) {
+      return mix is map
+        && mix.keys().hasAll(['theme', 'layers'])
+        && mix.keys().hasOnly(['theme', 'layers'])
+        && isName(mix.theme)
+        && isLayers(mix.layers);
     }
 
     function isName(name) {

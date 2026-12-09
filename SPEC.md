@@ -111,9 +111,11 @@ Updated 2026-12-09. Keep this block and Open true with every change.
      Left: the scenes' simulator check, its device check and the
      generated library (Open › An agent can do now, › Waits on the
      owner). The library's tool is built (`tools/make_sounds.py`,
-     `workflow/sounds.md`): batches published to Storage's
-     `sounds/`, not bundled; batch 1 waits on the paid plan, and the app
-     does not download the library yet.
+     `workflow/sounds.md`): batches published to Storage's `sounds/`,
+     not bundled; batch 1 is published to dev (catalog version 2). The
+     app side, downloading the library (DL1-DL8) with All sounds and My
+     mix (AS1-AS6′), is on `feat/sound-downloads`, unit-tested; left: its
+     simulator and device checks (Open › An agent can do now).
   13. Feature 21: the upload half is merged (PR #70) and checked on the
      simulator. The training half (TR1-TR4) is built: the forge's
      `forge_sound_training`, the Training workflow, the gold-set page
@@ -262,8 +264,14 @@ wake in a light phase, check in and read the report.
   (`forge_remote_model`), not Firebase ML's downloader: free on the
   existing project and format-free, where Firebase ML takes only
   TFLite and iOS classifies with Core ML.
-- Sounds: generated once with ElevenLabs under a paid plan and shipped
-  inside the app, so they play offline and cost nothing per user.
+- Sounds: generated with ElevenLabs under a paid plan (Starter or above:
+  sounds made during a paid subscription keep their commercial licence
+  after it ends; those made outside one or with Beta features cannot be
+  used commercially) and downloaded from Storage's `sounds/`
+  (`forge_remote_assets`), not bundled: the app stays small and a
+  monthly batch reaches every user without a release. Files are kept on
+  the device and play offline; only the alarm tones are bundled, so an
+  alarm rings whatever was downloaded.
 - UI: the app has its own design system from the start and no screen uses
   `forge_ui` widgets, by the owner's choice; this departs from the forge's
   "forge_ui before the design phase". The direction is picked from
@@ -740,22 +748,49 @@ writing to the health store, older OS versions.
   pausing and playing again with the time left, and the next morning's
   report shading the lane where the sounds played, or saying they
   played all night.
-- Feature 13's stand-in layers: every layer but white, pink and brown
-  noise is synthesized by `tools/synth_sounds.py` (two 10 s takes, 16
-  kHz) until the library is generated (`workflow/sounds.md`; the
-  ElevenLabs plan under Waits on the owner).
 - The downloaded library: `content/sounds.json` is a new catalog
   (themes Night garden, the main one, Rainy cabin, Still room, Ocean
   shore, Forest night, Storm and Night train, in three batches)
   and `tools/make_sounds.py` makes and publishes it to Storage's
   `sounds/`; its alarm tones are bundled (`pick` writes
-  `assets/alarm/<id>.wav`). Left: batch 1 once the account is on
-  Starter (`plan --batch 1`: 26,760 credits), and the app side: downloading
-  `sounds/catalog.json` and its files (the main theme before
-  onboarding) and a theme's optional scene picture, `storage.rules`
-  reading `sounds/`, declaring the alarm tones and dropping the draft
-  and the bundled stand-ins, and Feature notes › Soundscapes and
-  Decisions rewritten for it.
+  `assets/alarm/<id>.wav`). The app downloads it (Feature notes ›
+  Soundscapes) on `feat/sound-downloads`; nothing is bundled now, so a
+  fresh install passes the onboarding's gate only against a project
+  with a published catalog (dev has batch 1, catalog version 2; prod
+  none yet); `storage.rules` with `sounds/` is deployed to dev
+  (2026-12-09). Left: declaring the three alarm tones (pubspec.yaml, `AlarmModule.tone`) and
+  dropping the draft; scenes of their own for Still room (Noise's
+  now) and Night train (Rainy cabin's now), and icons for the new
+  layers (the nearest of the old set now: Garden fountain the waves,
+  Pond frogs the forest's). Checked on the simulator (2026-12-09): a
+  first launch online (the line, the caption, then the opening with
+  its music), a later launch showing nothing, the files kept out of
+  the iOS backup, a theme chip's glyph, fill and switch, All sounds
+  with its marks, a layer of another theme added from the sheet, and
+  My mix as the first chip. Its checks left, on the simulator
+  and the owner's iPhone, one at a time: a first launch offline (the
+  line, "Gathering the night's sounds" after 2 s, the no-art
+  StatusView, Try again, and the retry when the connection comes back),
+  with no catalog published (the "could not load" copy and its retry
+  every 30 s),
+  and online (the opening plays on untouched once the main theme
+  lands); a launch with the main theme there shows nothing; a theme
+  chip's glyph and fill, the switch on done, the newest tap winning and
+  a failure's snackbar; a floating orb dragged in waiting with its arc,
+  and springing back on a failure; All sounds (sheet, marks, a full
+  mix's banner and dimmed layers, a layer downloading in the sheet and
+  in the ring), My mix (chip first, title, a theme chip and back, saved
+  across launches); a saved mix with missing files at launch, in Night
+  setup and in Sleep mode (busy play control, then playing); a
+  snackbar raised from Night setup's mixer sheet seen above it; a
+  catalog scene picture once published; sounds playing all night in
+  airplane mode with the phone locked (iOS reads the files while
+  locked); a catalog update (the saved mix still plays in airplane mode
+  on the launch after it is published, the new files land behind once
+  online, the launch after plays the new catalog and the old files are
+  gone); Play pressed with files missing, then a theme picked or the
+  page left; on Android the
+  files kept out of the cloud backup (`adb shell bmgr`).
 - Each theme's scene behind the Sounds tab's ring (TS A, without Puff)
   is checked on the simulator (2026-12-08): all seven scenes behind the
   ring and orbs with readable labels, the crossfade on a theme change,
@@ -881,6 +916,12 @@ Reference: read only what the work at hand needs.
   `ELEVENLABS_API_KEY`, not set yet.
 - Device checks: capture, alarm and background sound need a real phone; a
   night's test is one of the owner's nights.
+- The sound library: Storage's default bucket, `sounds/catalog.json` and
+  the files it names (`sounds/<layer>/…`, `sounds/scenes/…`), published
+  with admin access by `tools/make_sounds.py` (`workflow/sounds.md`);
+  `storage.rules` lets any signed-in user read them, guests included,
+  and nobody write. On the device they live in Application Support's
+  `sounds/`, kept out of iCloud and Android's cloud backup.
 - Training bucket: `goodnight-dev-training` (europe-west1, uniform
   access, public access prevented, no soft delete, so an account's
   deletion is final), created and linked to Firebase on 2026-12-08 with
@@ -939,7 +980,9 @@ SQLite on the device, the source of truth:
   microphone's refusals since it was last granted (`microphone`), that
   Account deleted still shows (`accountDeleted`), the saved mix with its
   sleep timer (`soundscape`: theme, layers with volumes, `timerMinutes`,
-  0 for all night), and, device only, when the sounds played during the
+  0 for all night, and `myMix`, the last My mix as `{theme, layers}`,
+  missing until there is one), the sound catalog the device settled on
+  (`soundCatalog`, device only), and, device only, when the sounds played during the
   last night (`nightSounds`). One
   row per group, its value JSON (`alarm`: snooze, snooze limit, window).
   The user's choices sync to the account: `targets`, `alarm`, `sounds`,
@@ -2013,8 +2056,8 @@ Training runs (the forge's `forge_sound_training`; the app holds
 
 ### Soundscapes
 
-`forge_soundscape` plays layers; the app gives it the files and the
-manifest.
+`forge_soundscape` plays layers; the app gives it the files on the device
+and the catalog's layers.
 
 - A theme is a set of layers with volumes. The user adds or removes any
   layer and balances it; the result is saved as a mix on the device.
@@ -2022,12 +2065,14 @@ manifest.
   between them at random, so no cycle is heard. A scatter layer plays one
   of many one-shots at random intervals, volumes and pans, never the same
   one twice running.
-- Layers in v1: light rain, heavy rain, wind, thunder (scatter, at least
-  twelve), fireplace, ocean, stream, night forest, owl (scatter), fan,
-  white, pink and brown noise, and melodic loops: a soft piano, an ambient
-  pad and a kalimba. Themes: Rainy cabin, Storm, Fireside,
-  Forest night, Ocean, Noise, and Night garden (ambient pad, light rain,
-  night forest), onboarding's music bed. Each theme has its scene.
+- The layers and themes are the catalog's (`content/sounds.json`,
+  published as `sounds/catalog.json`), growing monthly: a theme or layer
+  it does not list does not exist. Every layer belongs to one theme:
+  its ring's layers, with their volumes, and its `inactive` own layers,
+  off by default (AS6′; a catalog's `others` is ignored). `main` names
+  the main theme, Night garden, onboarding's music bed and the first
+  mix. Loops are 44.1 kHz stereo OGG of about 27-28 s, scatter shots
+  mono.
 - The timer (15, 30, 45, 60 minutes, or all night) ends in a 30-second
   fade. Playback continues with the phone locked.
   On Android it runs under a foreground service started while the app is
@@ -2048,20 +2093,80 @@ manifest.
   above; sounds made during a paid subscription keep their commercial
   licence after it ends, sounds made outside one or with Beta features
   cannot be used commercially.
-- `assets/sounds/manifest.json` lists the layers (loop takes or scatter
-  shots with their gaps) and the themes: each theme's ring layers with
-  their volumes and the six layers it offers besides. The Sounds tab
-  shows the mix in the ring and, floating, the theme's own layers left
-  out of the mix and then its offers not in the mix. A layer
-  dragged in starts at 0.5; a pinch keeps 0.1 to 1.
+- `CatalogSoundLibrary` reads the catalog once a run through
+  `forge_remote_assets` (its kept copy at once, refreshed behind), so
+  everything a run plays is a file it names. A layer is on the device
+  once all its files are; the engine gets their absolute paths, so
+  playback never needs the network once started. Storage's retry times
+  stay as they are (clip restore shares them); a download instead fails
+  once no byte has landed for 20 s in any of the library's downloads,
+  so time queued behind others does not count, and the catalog's first
+  read once it has not come in 20 s (`CatalogSoundLibrary.stall`). The
+  settle's downloads share the queue with the person's, first come
+  first served (`forge_remote_assets` has no priority).
+- A catalog update never leaves a mix that played offline without its
+  files: `forge_remote_assets` refreshes the kept catalog behind, so a
+  run may read a newer one than the one the device settled on (the
+  `settings` row `soundCatalog`, with the one played before it). The
+  run then plays the settled one and deletes nothing, while `SoundLibraryFollower`, once a user is signed
+  in and again each time the device connects until it succeeds,
+  downloads the main theme, the saved mix and My mix as the newer
+  catalog knows them (`UpdateSoundLibrary`) and settles on it, deleting
+  only what neither names. The next launch plays the newer one, so a
+  new month's themes show one launch after its catalog is first seen,
+  unless a mix saved since (or brought by the backup) lacks its files
+  under it and has them under the one played before: that one plays
+  again and the newer one is settled on anew. Only a launch whose
+  played catalog is the one read, with the saved mixes' files there or
+  missing under both, deletes what it no longer names. A kept catalog
+  this version cannot read leaves the settled one playing, with nothing
+  newer and nothing deleted; a settled one that cannot be read leaves
+  the run settling and deleting nothing.
+- A catalog entry this app cannot read (a newer `kind`, a bad file) is
+  left out with any theme whose ring needs it; the catalog fails only
+  without its main theme. A loop may have a single take.
+- A theme or layer not on the device is downloaded when picked: a theme
+  chip shows a download glyph and fills as its files land while the
+  current theme plays on, then switches (DL3 A, DL3t B, DL4); the newest
+  pick wins the switch, an earlier download still lands. A floating orb
+  dragged in waits in the ring with an arc and joins as it lands (DL5
+  C). A failure says "Could not download <name>." with Try again and
+  leaves the mix as it was (DL6 A). A download stops when the page's
+  mixer goes, unless another waits on it. Waiting layers count towards
+  the 9; one landing in a mix that filled meanwhile springs back out,
+  felt as a full mix's tap. Nothing in Settings (DL7 A).
+- Playing a mix with files missing (a saved mix at launch, Night setup,
+  Sleep mode) downloads them first, the play control busy meanwhile; a
+  failure is the same snackbar for the mix's theme. What plays is the
+  mix shown once its files are there: an edit or a theme picked
+  meanwhile that needs a file the download lacks starts it again for
+  that mix, one that needs none more lets it go on, one play starts at
+  a time and an edit during it follows once it has, and closing the
+  mixer cancels it all, playing nothing.
+- The Sounds tab shows the mix in the ring and, floating, the theme's
+  own layers not in it, then All sounds (AS1 A): a sheet of the whole
+  library by theme, the open theme first, then the chips' order (AS2
+  A). A tap adds a layer at 0.5, a second takes it out, the sheet stays
+  open (AS3 A); a full mix (9) says so and dims the rest (AS4 A). A
+  layer dragged in starts at 0.5; a pinch keeps 0.1 to 1. First mix and
+  Night setup's sheet use the same orbs, All sounds included.
+- My mix (AS5 A): a mix holding another theme's layer
+  (`SoundLibrary.isCustom`, never stored). Its chip comes first, picked,
+  and the title reads My mix; the scene stays the starting theme's. A
+  theme chip switches to that theme's own mix at once; My mix keeps the
+  last custom mix, one tap away, even once the current mix is a
+  theme's again. There is one My mix, saved as it changes (a volume
+  once at rest), so its chip never shows what is not stored.
 - The mix and the timer are the `soundscape` row of `settings`, its keys
   in order: Save mix stores the mix, a timer pick stores itself. It is
   backed up with the other synced settings (MX B, owner, 2026-12-08),
-  as the document's own fields (`theme`, `layers`, `timerMinutes`) so
-  `firestore.rules` checks them; a mix holds at most 9 layers
-  (`SoundMix.maxLayers`), as many as a theme's page offers. Without a row the tab opens on Night garden with
-  45 minutes; a saved layer the manifest no longer has drops the mix to
-  its theme's.
+  as the document's own fields (`theme`, `layers`, `timerMinutes`,
+  `myMix`) so `firestore.rules` checks them; a mix holds at most 9
+  layers (`SoundMix.maxLayers`). Save mix, and First mix's saves, store
+  a custom mix as `myMix` too. Without a row the tab opens on the main
+  theme with 45 minutes; a saved mix naming a layer the catalog no
+  longer has is its theme's, and one whose theme is gone the main
+  theme's.
 - One `SoundscapeEngine` plays for the Sounds tab, the First mix step
   and onboarding's bed (`SoundscapePlayer`). Changes while playing go to
   the engine layer by layer, so they never restart the timer's fade. The
@@ -2098,12 +2203,14 @@ manifest.
   (`Night.maxSoundsPlayed`, the most `firestore.rules` allows); past
   that the two closest join.
 - The Sounds tab draws the mix's theme's own scene behind the ring
-  (`ThemeScene`, TS A, without Puff); a theme the app has no scene for
-  gets Night garden's. Night setup's mixer sheet and First mix keep their
+  (`ThemeScene`, TS A, without Puff): Still room draws Noise's and
+  Night train Rainy cabin's until they have their own. A theme without
+  a coded scene draws its catalog `scene` picture once downloaded
+  (DL8 B), Night garden's until then. Night setup's mixer sheet and First mix keep their
   own backdrops. Storm flashes softly only while thunder is in the mix
   and playing. `forge_soundscape` does not tell when a rumble plays, so
   the flashes keep the thunder layer's pace instead (`StormFlashes`: the
-  first 3 to 20 s in, then 20 to 60 s apart, as the manifest's gaps).
+  first 3 to 20 s in, then 20 to 60 s apart).
 - First mix (onboarding): the same mixer, opened on the saved mix;
   every change is heard at once and saved, a volume after 0.4 s at rest,
   so the bed and the Sounds tab follow it.
@@ -2405,13 +2512,18 @@ manifest.
   speaker alone (the owner's call, 2026-12-07). `PlayMusicBed` plays
   the saved mix with no timer through the Sounds tab's one
   `SoundscapePlayer`.
-- The former draft bed is Night garden's ambient pad,
-  `assets/sounds/ambient_pad_1.flac`, a 72 s mono
-  22.05 kHz FLAC loop made with numpy: Fmaj9, Am7, Dm9 and Bbmaj7 pads
-  of three detuned sines, 18 s each with slow swells, low-passed at
-  2.2 kHz, over band-passed noise and soft drops 16 dB under them; its
-  last 8 s crossfade into its start, RMS −20 dBFS, peak under −6 dBFS.
-  The owner listened to it and approved it as the draft.
+- The flow starts once the main theme is on the device (DL1 A, DL2 B,
+  `MainSoundsGate`): already there, nothing shows; else the opening
+  holds on its first frame while its flat line fills with the bytes
+  landed, "Gathering the night's sounds" under it after 2 s, and the
+  opening plays with the bed once it lands. A failure dims the line and
+  shows a StatusView with no art and Try again: "Sounds need a
+  connection" when the connection failed, "The sounds could not load"
+  when Storage answered without them (no catalog, refused). It also
+  tries again by itself every 30 s while it shows and when the device
+  moves from no network to one (from what it had at the start). The bed starts
+  only then. A guest is signed in before the onboarding (the router
+  keeps the splash until then), so the gate's reads pass `storage.rules`.
 - A listening step asks for the microphone in context, then (L5 A, the
   owner's pick over D4) shows "Let's listen to your room" over the ring
   of O14 A: Puff, the pulses and the four sounds a night tells apart on
@@ -2458,7 +2570,7 @@ manifest.
   turns it off and allowing the microphone turns it back on.
 - A sounds step lets the person build a mix by touching layers in the
   scene; the same interaction is the Sounds tab's main page.
-- The music bed is the Night garden theme. On the sounds step it is the
+- The music bed is the main theme (Night garden). On the sounds step it is the
   picked theme and its layers are already in the ring, so the user sees
   what has been playing; the same theme chips as the Sounds tab switch
   it, a change is heard at once, plays on for the rest of onboarding and

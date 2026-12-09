@@ -21,8 +21,14 @@ void main() {
   late FakeSaved saved;
   late _MockCapture capture;
 
-  PlayMusicBed play() =>
-      PlayMusicBed(GetSavedSounds(FakeLibrary(), saved), bed, capture);
+  PlayMusicBed play() {
+    final sounds = FakeLibrary();
+    return PlayMusicBed(
+      GetSavedSounds(sounds, saved),
+      PlaySounds(sounds, bed),
+      capture,
+    );
+  }
 
   void night({required bool running}) =>
       when(() => capture.session())
@@ -36,7 +42,7 @@ void main() {
   });
 
   group('PlayMusicBed', () {
-    test('plays Night garden with no timer before a mix is saved', () async {
+    test('plays the main theme with no timer before a mix is saved', () async {
       expect(await play()(), isA<Ok<void>>());
       expect(bed.played, [(mix: nightGarden.mix, timer: null)]);
     });
@@ -44,9 +50,13 @@ void main() {
     test('plays the saved mix, the first mix', () async {
       const mix = SoundMix(
         theme: 'storm',
-        layers: [(id: 'thunder', volume: .3)],
+        layers: [(id: 'near_thunder', volume: .3)],
       );
-      saved.result = const Ok((mix: mix, timer: Duration(minutes: 15)));
+      saved.result = const Ok((
+        mix: mix,
+        myMix: null,
+        timer: Duration(minutes: 15),
+      ));
       await play()();
       expect(bed.played, [(mix: mix, timer: null)]);
     });

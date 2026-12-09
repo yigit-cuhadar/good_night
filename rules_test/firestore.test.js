@@ -462,8 +462,14 @@ describe('users/{uid}/settings/{group}', () => {
     timerMinutes: 45,
   });
 
-  test('create/update: soundscape, the mix or the timer or both: allow', async () => {
+  test('create/update: soundscape, any of the mix, My mix and the timer: allow', async () => {
     await assertSucceeds(set(db.alice, mixPath, mix()));
+    const { timerMinutes: _, ...mine } = mix();
+    await assertSucceeds(set(db.alice, mixPath, { ...mix(), myMix: mine }));
+    await assertSucceeds(set(db.alice, mixPath, { myMix: mine }));
+    await assertSucceeds(
+      set(db.alice, mixPath, { myMix: { ...mine, layers: [...Array(9).keys()].map(layer) } }),
+    );
     await assertSucceeds(set(db.alice, mixPath, { timerMinutes: 0 }));
     await assertSucceeds(set(db.alice, mixPath, { timerMinutes: null }));
     const { timerMinutes, ...mixOnly } = mix();
@@ -474,10 +480,18 @@ describe('users/{uid}/settings/{group}', () => {
     );
   });
 
-  test('soundscape: half a mix, a value of another type or out of its range, 10 layers: deny', async () => {
+  test('soundscape: half a mix, a myMix with more or less, a value of another type or out of its range, 10 layers: deny', async () => {
     const { layers, ...themeOnly } = mix();
     const { theme, ...layersOnly } = mix();
+    const { timerMinutes: _, ...mine } = mix();
     for (const bad of [
+      { myMix: { theme: 'storm' } },
+      { myMix: { layers: mine.layers } },
+      { myMix: { ...mine, timerMinutes: 45 } },
+      { myMix: 'rainy_cabin' },
+      { myMix: { ...mine, theme: '' } },
+      { myMix: { ...mine, layers: [...Array(10).keys()].map(layer) } },
+      { myMix: { ...mine, layers: [{ id: 'rain', volume: 2 }] } },
       {},
       themeOnly,
       layersOnly,

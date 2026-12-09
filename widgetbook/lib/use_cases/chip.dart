@@ -98,7 +98,7 @@ Widget sceneChips(BuildContext context) => SizedBox(
   child: Stack(
     fit: StackFit.expand,
     children: [
-      const ThemeScene(theme: SceneTheme.fireside),
+      const ThemeScene(theme: SceneTheme.rainyCabin),
       _wrap([
         GnChip.tag(
           'Night garden',
@@ -106,7 +106,7 @@ Widget sceneChips(BuildContext context) => SizedBox(
           onScene: true,
           onTap: () {},
         ),
-        GnChip.tag('Fireside', selected: true, onScene: true, onTap: () {}),
+        GnChip.tag('Rainy cabin', selected: true, onScene: true, onTap: () {}),
         GnChip.action(
           '45 min',
           icon: GnIcons.timer,
@@ -120,6 +120,48 @@ Widget sceneChips(BuildContext context) => SizedBox(
           onTap: () {},
         ),
       ]),
+    ],
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Themes · not on the device, one downloading',
+  type: GnChip,
+)
+Widget downloadChips(BuildContext context) => _sceneRow([
+  GnChip.tag('Night garden', selected: true, onScene: true, onTap: () {}),
+  GnChip.tag(
+    'Forest night',
+    selected: false,
+    onScene: true,
+    download: true,
+    filling: .45,
+    onTap: () {},
+  ),
+  GnChip.tag(
+    'Storm',
+    selected: false,
+    onScene: true,
+    download: true,
+    onTap: () {},
+  ),
+]);
+
+@widgetbook.UseCase(name: 'themes · My mix first', type: GnChip)
+Widget myMixChips(BuildContext context) => _sceneRow([
+  GnChip.tag('My mix', selected: true, onScene: true, onTap: () {}),
+  for (final theme in ['Night garden', 'Rainy cabin', 'Still room'])
+    GnChip.tag(theme, selected: false, onScene: true, onTap: () {}),
+]);
+
+Widget _sceneRow(List<Widget> chips) => SizedBox(
+  width: 390,
+  height: 120,
+  child: Stack(
+    fit: StackFit.expand,
+    children: [
+      const ThemeScene(theme: SceneTheme.rainyCabin),
+      _wrap(chips),
     ],
   ),
 );

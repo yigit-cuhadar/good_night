@@ -13,6 +13,7 @@ import 'domain/onboarding_usecases.dart';
 import 'presentation/bedtime_nudge_cubit.dart';
 import 'presentation/listening_step_cubit.dart';
 import 'presentation/location_step_cubit.dart';
+import 'presentation/main_sounds_cubit.dart';
 import 'presentation/onboarding_cubit.dart';
 import 'presentation/onboarding_gate.dart';
 import 'presentation/paywall_stage_cubit.dart';
@@ -42,6 +43,8 @@ class OnboardingModule implements FeatureModule {
       ..registerLazySingleton<OnboardingMoments>(
         () => HapticOnboardingMoments(sl()),
       )
+      // The soundscape's use cases, registered by SoundscapeModule.
+      ..registerFactory(() => MainSoundsCubit(sl(), sl()))
       ..registerFactory(() => GetOnboarding(sl()))
       ..registerFactory(() => WatchOnboarding(sl()))
       ..registerFactory(() => SaveOnboardingStep(sl()))

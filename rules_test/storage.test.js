@@ -85,6 +85,28 @@ test('read signed out; create, update or delete by anyone: deny', async () => {
   }
 });
 
+const sounds = ['sounds/catalog.json', 'sounds/roof_rain/roof_rain_1.3f9a2c.ogg', 'sounds/scenes/snow.1a2b3c.png'];
+
+test('sounds: read as any signed-in user (guests included): allow', async () => {
+  await seedFiles(env, sounds);
+  for (const path of sounds) {
+    await assertSucceeds(read(storage.alice, path));
+    await assertSucceeds(read(storage.guest, path));
+  }
+});
+
+test('sounds: read signed out; create, update or delete by anyone: deny', async () => {
+  await assertFails(upload(storage.alice, 'sounds/new.ogg', { contentType: 'audio/ogg' }));
+  await seedFiles(env, sounds);
+  for (const path of sounds) {
+    await assertFails(read(storage.signedOut, path));
+    for (const client of [storage.alice, storage.guest, storage.signedOut]) {
+      await assertFails(upload(client, path, { contentType: 'audio/ogg' }));
+      await assertFails(remove(client, path));
+    }
+  }
+});
+
 test('any other path: deny', async () => {
   const paths = [
     'users/alice/clip',
@@ -93,6 +115,7 @@ test('any other path: deny', async () => {
     'users/alice/logs/night.jsonl',
     'clips/2026-12-06/e000',
     'models/sounds/gn-sound-2.mlmodel',
+    'sound/catalog.json',
   ];
   await seedFiles(env, paths);
   for (const path of paths) {

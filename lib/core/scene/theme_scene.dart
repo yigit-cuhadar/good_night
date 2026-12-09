@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:forge_sun/sun.dart';
@@ -13,13 +14,23 @@ import 'theme_scene_art.dart';
 export 'theme_scene_art.dart' show SceneTheme;
 
 /// The Sounds tab's backdrop (GoodNight Studio › ThemeScene): [theme]'s
-/// own scene, filling its box; a change of theme crossfades. While
+/// own scene, or the still [picture] a theme from the catalog brings (a
+/// file, DL8 B), filling its box; a change of scene crossfades. While
 /// [thunder] plays, the Storm scene flashes softly at the thunder layer's
 /// pace ([StormFlashes]). The moon is tonight's, as seen from the north.
 class ThemeScene extends StatefulWidget {
-  const ThemeScene({required this.theme, this.thunder = false, super.key});
+  const ThemeScene({
+    required this.theme,
+    this.picture,
+    this.thunder = false,
+    super.key,
+  });
 
   final SceneTheme theme;
+
+  /// Drawn instead of [theme]'s scene when set: scaled to cover the box,
+  /// its ground on the box's bottom, as the coded scenes stand.
+  final String? picture;
   final bool thunder;
 
   @override
@@ -42,8 +53,8 @@ class _ThemeSceneState extends State<ThemeScene> with TickerProviderStateMixin {
   final _flashes = StormFlashes(math.Random());
   final _moon = SceneMoon.of(MoonPhase.at(DateTime.now(), latitude: 0));
   Timer? _nextFlash;
-  late SceneTheme _from = widget.theme;
-  late SceneTheme _to = widget.theme;
+  late _Scene _from = (theme: widget.theme, picture: widget.picture);
+  late _Scene _to = _from;
 
   @override
   void initState() {
@@ -59,12 +70,14 @@ class _ThemeSceneState extends State<ThemeScene> with TickerProviderStateMixin {
   @override
   void didUpdateWidget(ThemeScene old) {
     super.didUpdateWidget(old);
-    if (old.theme != widget.theme) {
+    final scene = (theme: widget.theme, picture: widget.picture);
+    final changed = scene != _to;
+    if (changed) {
       _from = _to;
-      _to = widget.theme;
+      _to = scene;
       _fade.forward(from: 0);
     }
-    if (old.theme != widget.theme || old.thunder != widget.thunder) {
+    if (changed || old.thunder != widget.thunder) {
       _schedule();
     }
   }
@@ -72,7 +85,8 @@ class _ThemeSceneState extends State<ThemeScene> with TickerProviderStateMixin {
   /// Plans the next flash while the Storm scene shows and thunder plays;
   /// otherwise stops flashing, so the next storm starts afresh.
   void _schedule() {
-    final storming = _to == SceneTheme.storm && widget.thunder;
+    final storming =
+        _to == (theme: SceneTheme.storm, picture: null) && widget.thunder;
     if (storming && _nextFlash != null) return;
     _nextFlash?.cancel();
     _nextFlash = null;
@@ -96,7 +110,17 @@ class _ThemeSceneState extends State<ThemeScene> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  Widget _scene(SceneTheme theme) => Stack(
+  Widget _scene(_Scene scene) => switch (scene) {
+    (picture: final path?, theme: _) => Image.file(
+      File(path),
+      fit: BoxFit.cover,
+      alignment: Alignment.bottomCenter,
+      gaplessPlayback: true,
+    ),
+    (:final theme, picture: null) => _coded(theme),
+  };
+
+  Widget _coded(SceneTheme theme) => Stack(
     fit: StackFit.expand,
     children: [
       for (final layer in sceneLayers(theme))
@@ -126,3 +150,5 @@ class _ThemeSceneState extends State<ThemeScene> with TickerProviderStateMixin {
     ),
   );
 }
+
+typedef _Scene = ({SceneTheme theme, String? picture});

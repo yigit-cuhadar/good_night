@@ -85,6 +85,9 @@ abstract interface class TrainingStoreRepository {
 
 abstract interface class NetworkRepository {
   Future<Result<NetworkKind>> kind();
+
+  /// The kind each time it changes.
+  Stream<NetworkKind> changes();
 }
 
 /// A night's sounds with their models and the user's labels.

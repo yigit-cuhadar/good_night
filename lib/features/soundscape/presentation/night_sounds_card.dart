@@ -28,8 +28,8 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.gn;
     final state = context.watch<SoundMixCubit>().state;
-    final theme = state.theme;
-    if (theme == null) return const SizedBox.shrink();
+    final title = state.title;
+    if (title == null) return const SizedBox.shrink();
     return GnCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -45,7 +45,7 @@ class _Card extends StatelessWidget {
           GnTappable(
             onTap: () => showMixerSheet(context, context.read<SoundMixCubit>()),
             semanticLabel:
-                'Sounds: ${theme.name}, '
+                'Sounds: $title, '
                 '${state.playing ? soundTimerLabel(state.timer) : 'off'}',
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 44),
@@ -55,7 +55,7 @@ class _Card extends StatelessWidget {
                   GnIcon(GnIcons.sounds, size: 20, color: c.accent),
                   Expanded(
                     child: Text(
-                      theme.name,
+                      title,
                       style: GnType.body.copyWith(color: c.ink),
                     ),
                   ),

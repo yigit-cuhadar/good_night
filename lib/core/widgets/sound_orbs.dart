@@ -8,19 +8,22 @@ import '../../features/haptics/presentation/haptics.dart';
 import '../design/design.dart';
 
 /// One sound of [SoundOrbs]: its [volume] (above 0 to 1) sizes it while
-/// in the ring.
+/// in the ring. A ring orb whose sound is still downloading is [waiting],
+/// with the share of it landed (DL5 C).
 class SoundOrb {
   const SoundOrb({
     required this.id,
     required this.label,
     required this.icon,
     this.volume = 0,
+    this.waiting,
   });
 
   final String id;
   final String label;
   final GnIconData icon;
   final double volume;
+  final double? waiting;
 }
 
 /// [SoundOrbs]' measures (GoodNight Studio › SoundOrbs), in logical pixels.
@@ -42,6 +45,12 @@ abstract final class SoundOrbsGeometry {
     (at: Offset(203, 530), size: 46.0),
   ];
 
+  /// The order floating orbs take [slots] in beside All sounds, which
+  /// stands in the fourth (Studio › SoundOrbs, AS1 A).
+  static const floatingOrder = [0, 1, 4, 2, 5];
+  static const allSoundsSlot = 3;
+  static const allSoundsSize = 50.0;
+
   /// How far below the canvas's top its highest floating orb reaches at
   /// the top of its float.
   static final headroom =
@@ -50,6 +59,9 @@ abstract final class SoundOrbsGeometry {
 
   /// An orb in the ring: 40 at the quietest a layer plays, 76 at full.
   static double orbSize(double volume) => 36 + 40 * volume;
+
+  /// A waiting orb in the ring, while its sound downloads.
+  static const waitingSize = 50.0;
 
   /// The centre of the ring's orb [i] of [count].
   static Offset ringAt(int i, int count) {
@@ -82,7 +94,9 @@ abstract final class SoundOrbsGeometry {
 /// around it are violet and can be added. Dragging a floating orb into
 /// the ring adds it ([onAdd]), a ring orb out of it removes it
 /// ([onRemove]); pinching with two fingers sets the volume of the ring's
-/// orb nearest them ([onVolume], at every step). Every orb floats slowly.
+/// orb nearest them ([onVolume], at every step). Every orb floats slowly
+/// but a [SoundOrb.waiting] one, which holds still in the ring with its
+/// download's arc and takes no pinch.
 /// Landing, leaving and pinching are felt (H5 C); a landing feels as
 /// strong as [addedVolume], the volume an added layer starts at.
 class SoundOrbs extends StatefulWidget {
@@ -94,6 +108,7 @@ class SoundOrbs extends StatefulWidget {
     required this.onAdd,
     required this.onRemove,
     required this.onVolume,
+    required this.onAllSounds,
   });
 
   final List<SoundOrb> ring;
@@ -104,6 +119,9 @@ class SoundOrbs extends StatefulWidget {
   final ValueChanged<String> onAdd;
   final ValueChanged<String> onRemove;
   final void Function(String id, double volume) onVolume;
+
+  /// All sounds, the orb that opens the whole library (AS1 A).
+  final VoidCallback onAllSounds;
 
   /// How far a pinch step moves the volume before it is felt again.
   static const pinchStep = .05;
@@ -145,16 +163,21 @@ class _SoundOrbsState extends State<SoundOrbs>
         (
           orb: orb,
           at: SoundOrbsGeometry.ringAt(i, ring.length),
-          size: SoundOrbsGeometry.orbSize(orb.volume),
+          size: orb.waiting == null
+              ? SoundOrbsGeometry.orbSize(orb.volume)
+              : SoundOrbsGeometry.waitingSize,
           inRing: true,
           n: i,
         ),
       for (final (i, orb)
-          in widget.floating.take(SoundOrbsGeometry.slots.length).indexed)
+          in widget.floating
+              .take(SoundOrbsGeometry.floatingOrder.length)
+              .indexed)
         (
           orb: orb,
-          at: SoundOrbsGeometry.slots[i].at,
-          size: SoundOrbsGeometry.slots[i].size,
+          at: SoundOrbsGeometry.slots[SoundOrbsGeometry.floatingOrder[i]].at,
+          size:
+              SoundOrbsGeometry.slots[SoundOrbsGeometry.floatingOrder[i]].size,
           inRing: false,
           n: ring.length + i,
         ),
@@ -169,10 +192,10 @@ class _SoundOrbsState extends State<SoundOrbs>
   }
 
   _Placed? _nearestInRing(Offset point) {
-    final ring = _placed.where((p) => p.inRing).toList()
-      ..sort(
-        (a, b) => (a.at - point).distance.compareTo((b.at - point).distance),
-      );
+    final ring =
+        _placed.where((p) => p.inRing && p.orb.waiting == null).toList()..sort(
+          (a, b) => (a.at - point).distance.compareTo((b.at - point).distance),
+        );
     return ring.firstOrNull;
   }
 
@@ -180,7 +203,14 @@ class _SoundOrbsState extends State<SoundOrbs>
     if (details.pointerCount >= 2) {
       final placed = _held == null
           ? _nearestInRing(details.localFocalPoint)
-          : _placed.where((p) => p.orb.id == _held && p.inRing).firstOrNull ??
+          : _placed
+                    .where(
+                      (p) =>
+                          p.orb.id == _held &&
+                          p.inRing &&
+                          p.orb.waiting == null,
+                    )
+                    .firstOrNull ??
                 _nearestInRing(details.localFocalPoint);
       setState(() {
         _held = placed?.orb.id;
@@ -274,8 +304,50 @@ class _SoundOrbsState extends State<SoundOrbs>
                 ),
               ),
             ),
+            _allSounds(),
             for (final placed in _placed) _orb(placed),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// All sounds: a dashed white orb with a plus that holds still.
+  Widget _allSounds() {
+    const labelWidth = 110.0;
+    const size = SoundOrbsGeometry.allSoundsSize;
+    final at = SoundOrbsGeometry.slots[SoundOrbsGeometry.allSoundsSlot].at;
+    final c = context.gn;
+    return Positioned(
+      left: at.dx - labelWidth / 2,
+      top: at.dy - size / 2,
+      width: labelWidth,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onAllSounds,
+        child: Semantics(
+          button: true,
+          label: 'All sounds',
+          excludeSemantics: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox.square(
+                dimension: size,
+                child: CustomPaint(
+                  painter: _DashedCircle(
+                    color: Colors.white.withValues(alpha: .55),
+                    fill: Colors.white.withValues(alpha: .06),
+                  ),
+                  child: const Center(
+                    child: GnIcon(GnIcons.add, size: 22, color: Colors.white),
+                  ),
+                ),
+              ),
+              const SizedBox(height: GnSpace.xs),
+              Text('All sounds', style: orbLabelStyle(context, c.ink)),
+            ],
+          ),
         ),
       ),
     );
@@ -295,7 +367,7 @@ class _SoundOrbsState extends State<SoundOrbs>
       child: AnimatedBuilder(
         animation: _float,
         builder: (context, orb) => Transform.translate(
-          offset: held
+          offset: held || placed.orb.waiting != null
               ? Offset.zero
               : SoundOrbsGeometry.floatAt(placed.n, _float.value),
           child: orb,
@@ -323,61 +395,327 @@ class _Orb extends StatelessWidget {
     final c = context.gn;
     final ring = placed.inRing;
     final size = placed.size;
+    final waiting = placed.orb.waiting;
     return Semantics(
-      label: '${placed.orb.label}, ${ring ? 'in your mix' : 'not in your mix'}',
+      label:
+          '${placed.orb.label}, ${waiting != null
+              ? 'downloading'
+              : ring
+              ? 'in your mix'
+              : 'not in your mix'}',
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AnimatedContainer(
-            duration: GnMotion.quick,
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                center: const Alignment(-.3, -.4),
-                colors: ring ? [_amber[0], c.accent, _amber[1]] : _violet,
-                stops: ring ? const [0, .55, 1] : const [0, .6, 1],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: ring
-                      ? c.accent.withValues(alpha: .45)
-                      : _violet[1].withValues(alpha: .55),
-                  blurRadius: size / 2,
+          if (waiting != null)
+            _WaitingOrb(icon: placed.orb.icon, size: size, landed: waiting)
+          else
+            AnimatedContainer(
+              duration: GnMotion.quick,
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  center: const Alignment(-.3, -.4),
+                  colors: ring ? [_amber[0], c.accent, _amber[1]] : _violet,
+                  stops: ring ? const [0, .55, 1] : const [0, .6, 1],
                 ),
-              ],
+                boxShadow: [
+                  BoxShadow(
+                    color: ring
+                        ? c.accent.withValues(alpha: .45)
+                        : _violet[1].withValues(alpha: .55),
+                    blurRadius: size / 2,
+                  ),
+                ],
+              ),
+              alignment: Alignment.center,
+              child: GnIcon(
+                placed.orb.icon,
+                size: size * .4,
+                color: ring ? c.onAccent : Colors.white,
+              ),
             ),
-            alignment: Alignment.center,
-            child: GnIcon(
-              placed.orb.icon,
-              size: size * .4,
-              color: ring ? c.onAccent : Colors.white,
-            ),
-          ),
           const SizedBox(height: GnSpace.xs),
           Text(
             placed.orb.label,
             maxLines: 1,
             softWrap: false,
             overflow: TextOverflow.visible,
-            style: GnType.label.copyWith(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              color: ring ? c.ink : c.inkMuted,
-              // Reads over the brightest part of any theme's scene.
-              shadows: [
-                Shadow(
-                  color: c.groundDeep.withValues(alpha: .8),
-                  offset: const Offset(0, 1),
-                  blurRadius: 6,
-                ),
-              ],
+            style: orbLabelStyle(
+              context,
+              waiting != null
+                  ? c.inkSubtle
+                  : ring
+                  ? c.ink
+                  : c.inkMuted,
             ),
           ),
         ],
       ),
     );
+  }
+}
+
+/// An orb's label in [color], with a soft dark shadow that reads over the
+/// brightest part of any theme's scene.
+TextStyle orbLabelStyle(BuildContext context, Color color) =>
+    GnType.label.copyWith(
+      fontSize: 11,
+      fontWeight: FontWeight.w800,
+      color: color,
+      shadows: [
+        Shadow(
+          color: context.gn.groundDeep.withValues(alpha: .8),
+          offset: const Offset(0, 1),
+          blurRadius: 6,
+        ),
+      ],
+    );
+
+/// One layer of the All sounds sheet (Studio › SoundOrbs, AS2 A-AS4 A): a
+/// 46 px orb in a 78 px cell, amber with a check badge while [inMix],
+/// violet otherwise, the waiting orb while it downloads ([waiting]), at
+/// 40 % when [dimmed] (the mix is full).
+class LibraryOrb extends StatelessWidget {
+  const LibraryOrb({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.inMix,
+    this.waiting,
+    this.dimmed = false,
+    required this.onTap,
+  });
+
+  static const size = 46.0;
+  static const cell = 78.0;
+
+  final String label;
+  final GnIconData icon;
+  final bool inMix;
+  final double? waiting;
+  final bool dimmed;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    final waiting = this.waiting;
+    final face = waiting != null
+        ? _WaitingOrb(icon: icon, size: size, landed: waiting)
+        : DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                center: const Alignment(-.3, -.4),
+                colors: inMix
+                    ? [_Orb._amber[0], c.accent, _Orb._amber[1]]
+                    : _Orb._violet,
+                stops: inMix ? const [0, .55, 1] : const [0, .6, 1],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: inMix
+                      ? c.accent.withValues(alpha: .45)
+                      : _Orb._violet[1].withValues(alpha: .35),
+                  blurRadius: size / 2,
+                ),
+              ],
+            ),
+            child: SizedBox.square(
+              dimension: size,
+              child: Center(
+                child: GnIcon(
+                  icon,
+                  size: size * .4,
+                  color: inMix ? c.onAccent : Colors.white,
+                ),
+              ),
+            ),
+          );
+    return Opacity(
+      opacity: dimmed ? .4 : 1,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Semantics(
+          button: true,
+          selected: inMix,
+          label:
+              '$label, ${waiting != null
+                  ? 'downloading'
+                  : inMix
+                  ? 'in your mix'
+                  : 'not in your mix'}',
+          excludeSemantics: true,
+          child: SizedBox(
+            width: cell,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    face,
+                    if (inMix && waiting == null)
+                      Positioned(
+                        right: -3,
+                        top: -3,
+                        child: Container(
+                          width: 18,
+                          height: 18,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: c.accent,
+                            border: Border.all(color: c.groundDeep, width: 1.5),
+                          ),
+                          alignment: Alignment.center,
+                          child: GnIcon(
+                            GnIcons.check,
+                            size: 11,
+                            color: c.onAccent,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: GnSpace.xs),
+                Text(
+                  label,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: GnType.label.copyWith(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: waiting != null ? c.inkSubtle : c.inkMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// An orb whose sound is downloading (Studio › SoundOrbs, DL5 C): no
+/// fill, a dashed accent edge, its icon dimmed, and an accent arc around
+/// it filling as the sound lands.
+class _WaitingOrb extends StatelessWidget {
+  const _WaitingOrb({
+    required this.icon,
+    required this.size,
+    required this.landed,
+  });
+
+  final GnIconData icon;
+  final double size;
+  final double landed;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.gn.accent;
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _DashedCircle(
+                color: accent.withValues(alpha: .55),
+                fill: Colors.white.withValues(alpha: .05),
+              ),
+            ),
+          ),
+          GnIcon(
+            icon,
+            size: size * .4,
+            color: Colors.white.withValues(alpha: .55),
+          ),
+          Positioned(
+            left: -4,
+            top: -4,
+            right: -4,
+            bottom: -4,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: landed.clamp(0, 1).toDouble()),
+              duration: const Duration(milliseconds: 300),
+              builder: (context, share, _) => CustomPaint(
+                painter: _Arc(color: accent, share: share),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A circle filled with [fill] inside a 1.5 px dashed edge.
+class _DashedCircle extends CustomPainter {
+  const _DashedCircle({required this.color, required this.fill});
+
+  final Color color;
+  final Color fill;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.width / 2 - .75;
+    canvas.drawCircle(center, radius, Paint()..color = fill);
+    _dashed(canvas, Rect.fromCircle(center: center, radius: radius), color);
+  }
+
+  @override
+  bool shouldRepaint(_DashedCircle old) =>
+      old.color != color || old.fill != fill;
+}
+
+/// A 2.5 px arc from the top, clockwise, over [share] of the circle.
+class _Arc extends CustomPainter {
+  const _Arc({required this.color, required this.share});
+
+  final Color color;
+  final double share;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (share <= 0) return;
+    const stroke = 2.5;
+    canvas.drawArc(
+      (Offset.zero & size).deflate(1),
+      -math.pi / 2,
+      2 * math.pi * share,
+      false,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Arc old) => old.color != color || old.share != share;
+}
+
+/// Dashes of 5 with gaps of 5 around the circle in [rect], 1.5 px wide.
+void _dashed(Canvas canvas, Rect rect, Color color) {
+  const dash = 5.0;
+  const gap = 5.0;
+  final radius = rect.width / 2;
+  final paint = Paint()
+    ..color = color
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.5;
+  final step = (dash + gap) / radius;
+  for (var a = -math.pi / 2; a < 3 * math.pi / 2; a += step) {
+    canvas.drawArc(rect, a, dash / radius, false, paint);
   }
 }
 
@@ -387,9 +725,6 @@ class _RingPainter extends CustomPainter {
   const _RingPainter(this.accent);
 
   final Color accent;
-
-  static const _dash = 5.0;
-  static const _gap = 5.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -405,14 +740,7 @@ class _RingPainter extends CustomPainter {
           stops: const [0, .7],
         ).createShader(rect),
     );
-    final dash = Paint()
-      ..color = accent.withValues(alpha: .5)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    final step = (_dash + _gap) / radius;
-    for (var a = -math.pi / 2; a < 3 * math.pi / 2; a += step) {
-      canvas.drawArc(rect, a, _dash / radius, false, dash);
-    }
+    _dashed(canvas, rect, accent.withValues(alpha: .5));
   }
 
   @override
