@@ -31,7 +31,7 @@ permissions:
   id-token: write
 env:
   # forge_sound_training from this Forge tag's commit; upgrade deliberately.
-  FORGE_REF: e1455c4e2852a17907aab14d8b466940551d0764 # v0.106.0
+  FORGE_REF: b54988d6505fcb8a8f5b8c05eead8e63883c7456 # v0.107.0
   PROJECT: ${{ inputs.project || 'dev' }}
 jobs:
   train:

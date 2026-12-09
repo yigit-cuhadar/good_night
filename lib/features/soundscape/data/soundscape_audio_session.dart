@@ -94,6 +94,7 @@ class AndroidPlaybackAudio implements PlaybackAudio {
       await _service.start(
         channelName: 'Sounds',
         title: 'Your sounds are playing',
+        androidIcon: 'ic_notification',
       );
     } on PlatformException catch (error) {
       Log.e('soundscape', 'Playback service not started', error);

@@ -126,11 +126,12 @@ Updated 2026-12-09. Keep this block and Open true with every change.
      night on the test phone (Open › Waits on the owner).
   15. Feature 19: `forge_alarm` rings on Android 14 and later (forge
      v0.105.0, an alarm clock of the system and a foreground service),
-     checked on the emulator (2026-12-09, Feature notes › Alarm). Left:
-     its notifications' small icon (Open › An agent can do now), and the
+     checked on the emulator (2026-12-09, Feature notes › Alarm). Its
+     notification, the night's and the sounds' show the crescent
+     `ic_notification` (forge v0.107.0, emulator 2026-12-09). Left: the
      phone (Open › Waits on the owner).
-- **Branches**: no feature PR is open. main is pinned at forge v0.106.0
-  (`e1455c4`, iOS listening names sounds);
+- **Branches**: no feature PR is open. main is pinned at forge v0.107.0
+  (`b54988d`, the Android notifications' small icon);
   `functions/` uses `forge_functions` v0.101.0 (`otherFiles`); the
   Training workflow installs `forge_sound_training` at the same commit
   (its `FORGE_REF`).
@@ -376,13 +377,6 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- The notifications' small icon on Android: `forge_alarm`,
-  `forge_night_capture` and `forge_soundscape` use the launcher icon,
-  which Android draws as a white shape: since the adaptive icon (its
-  sky is opaque) it is a plain circle. They take the app's monochrome
-  `res/drawable/ic_notification.xml`, as
-  `forge_notifications` does (a forge change, the forge's
-  `workflow/build.md` › Changing a Forge package).
 - The owner's onboarding pass picks (the Onboarding pass row of
   `design/decisions.md`): Welcome's calming wave opening (O19 B, PR
   #103), the listening step on the earlier ring with the level alone
@@ -1306,7 +1300,9 @@ become test fixtures.
 `forge_alarm` holds one alarm: a time, or a time with a wake window.
 On Android (14 and later) each ring is a system alarm clock rung from a
 foreground service, so it rings with the app swiped away but not after a
-force stop or a reboot; its notification channel is named Alarm.
+force stop or a reboot; its notification channel is named Alarm. Its
+small icon, like the night's and the sounds' service notifications', is
+`ic_notification`.
 Checked on the emulator (Android 36, 2026-12-09): Night setup's Start
 with the alarm on asks for notifications once and starts; at the set
 time, the screen off, it rings over the lock screen with the screen on,

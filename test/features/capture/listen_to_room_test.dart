@@ -59,7 +59,11 @@ void main() {
         db,
         _NoSoundModels(),
         folder: () async => '',
-        notification: const CaptureNotification(channelName: '', title: ''),
+        notification: const CaptureNotification(
+          channelName: '',
+          title: '',
+          androidIcon: '',
+        ),
         share: (_) async {},
         android: false,
       );
