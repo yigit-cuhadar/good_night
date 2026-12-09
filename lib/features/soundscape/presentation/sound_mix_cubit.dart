@@ -263,17 +263,26 @@ class SoundMixCubit extends Cubit<SoundMixState> {
   final _themeDownloads = <String, StreamSubscription<double>>{};
   final _layerDownloads = <String, StreamSubscription<double>>{};
 
-  /// The mix's missing files downloading before it plays.
+  /// The mix's missing files downloading before it plays, and which.
   StreamSubscription<double>? _preparing;
+  SoundFiles? _preparingFor;
+
+  /// A play is under way: another waits for it, and changes meanwhile
+  /// are applied once it is done.
+  var _playingNow = false;
+
+  /// Closed or closing: nothing plays, switches or emits any more.
+  var _closing = false;
+  bool get _gone => _closing || isClosed;
 
   Future<void> load() async {
     _playbacks ??= _watch().listen((p) {
-      if (!isClosed) {
+      if (!_gone) {
         emit(state.copyWith(status: p.status, endsAt: () => p.endsAt));
       }
     });
     final sounds = await _saved();
-    if (isClosed) return;
+    if (_gone) return;
     switch (sounds) {
       case Ok(value: (:final library, :final mix, :final myMix, :final timer)):
         final now = _watch.now;
@@ -330,7 +339,7 @@ class SoundMixCubit extends Cubit<SoundMixState> {
       onError: (Object error) {
         _themeDownloads.remove(id);
         Log.e('soundscape', 'Theme $id not downloaded', error);
-        if (isClosed) return;
+        if (_gone) return;
         emit(
           state.copyWith(
             themeDownloads: {...state.themeDownloads}..remove(id),
@@ -342,7 +351,7 @@ class SoundMixCubit extends Cubit<SoundMixState> {
       onDone: () async {
         _themeDownloads.remove(id);
         await _readDevice();
-        if (isClosed) return;
+        if (_gone) return;
         final pending = state.pendingTheme == id;
         emit(
           state.copyWith(
@@ -372,14 +381,14 @@ class SoundMixCubit extends Cubit<SoundMixState> {
       onError: (Object error) {
         _layerDownloads.remove(id);
         Log.e('soundscape', 'Layer $id not downloaded', error);
-        if (isClosed || !state.waiting.containsKey(id)) return;
+        if (_gone || !state.waiting.containsKey(id)) return;
         emit(state.copyWith(waiting: {...state.waiting}..remove(id)));
         _tellNotDownloaded((kind: SoundDownloadKind.layer, id: id));
       },
       onDone: () async {
         _layerDownloads.remove(id);
         await _readDevice();
-        if (isClosed || !state.waiting.containsKey(id)) return;
+        if (_gone || !state.waiting.containsKey(id)) return;
         emit(state.copyWith(waiting: {...state.waiting}..remove(id)));
         // Waiting layers count towards the limit, so this holds unless the
         // mix was replaced meanwhile; then it springs back out.
@@ -424,7 +433,7 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     Map<String, double> themes = const {},
     Map<String, double> layers = const {},
   }) {
-    if (isClosed) return;
+    if (_gone) return;
     emit(
       state.copyWith(
         themeDownloads: {...state.themeDownloads, ...themes},
@@ -439,7 +448,7 @@ class SoundMixCubit extends Cubit<SoundMixState> {
 
   Future<void> _readDevice() async {
     final files = await _onDevice();
-    if (isClosed) return;
+    if (_gone) return;
     switch (files) {
       case Ok(:final value):
         emit(state.copyWith(onDevice: value));
@@ -458,7 +467,7 @@ class SoundMixCubit extends Cubit<SoundMixState> {
       return;
     }
     final picture = await _scenePicture(theme.id);
-    if (isClosed || state.mix?.theme != theme.id) return;
+    if (_gone || state.mix?.theme != theme.id) return;
     emit(state.copyWith(scenePicture: () => picture.valueOrNull));
   }
 
@@ -470,7 +479,7 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     if (mix == state.mix) return;
     final custom = state.library?.isCustom(mix) ?? false;
     emit(state.copyWith(mix: mix, myMix: custom ? mix : null));
-    unawaited(_apply(mix));
+    if (!_playingNow) unawaited(_apply(mix));
     // Play pressed meanwhile plays the mix shown.
     if (state.starting) _prepare();
     if (!firstMix && !custom) return;
@@ -511,7 +520,7 @@ class SoundMixCubit extends Cubit<SoundMixState> {
   /// downloaded, [SoundMixState.starting] meanwhile, then the mix shown by
   /// then; a failed download is told as one.
   Future<void> togglePlay() async {
-    if (state.mix == null || state.starting) return;
+    if (state.mix == null || state.starting || _playingNow) return;
     if (state.playing) {
       if (await _stop() case Err(:final failure)) {
         Log.e('soundscape', 'Stop failed', failure);
@@ -530,22 +539,32 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     _ => const SoundFiles(),
   };
 
-  /// Downloads what the mix shown lacks, again from the start whenever it
-  /// changes, then plays it.
+  /// Downloads what the mix shown lacks, then plays it. A change that
+  /// needs no file the download lacks lets it go on (a volume, a layer
+  /// out); one that does starts it again for the mix shown, and one that
+  /// needs nothing more plays at once.
   void _prepare() {
-    unawaited(_preparing?.cancel());
-    _preparing = null;
     final missing = _missing();
-    if (missing.isEmpty) {
-      unawaited(_playShown());
+    if (!missing.isEmpty &&
+        _preparing != null &&
+        _preparingFor!.hasAll(missing)) {
       return;
     }
+    unawaited(_preparing?.cancel());
+    _preparing = null;
+    _preparingFor = null;
+    if (missing.isEmpty) {
+      if (!_playingNow) unawaited(_playShown());
+      return;
+    }
+    _preparingFor = missing;
     _preparing = _download(missing).listen(
       null,
       onError: (Object error) {
         _preparing = null;
+        _preparingFor = null;
         Log.e('soundscape', 'Mix not downloaded', error);
-        if (isClosed) return;
+        if (_gone) return;
         emit(state.copyWith(starting: false));
         _tellNotDownloaded((
           kind: SoundDownloadKind.play,
@@ -554,7 +573,8 @@ class SoundMixCubit extends Cubit<SoundMixState> {
       },
       onDone: () {
         _preparing = null;
-        if (isClosed || !state.starting) return;
+        _preparingFor = null;
+        if (_gone || !state.starting) return;
         emit(state.copyWith(onDevice: state.onDevice?.and(missing)));
         _prepare();
       },
@@ -562,13 +582,21 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     );
   }
 
+  /// Plays the mix shown; one changed while it starts follows once it has.
   Future<void> _playShown() async {
-    final played = await _play((mix: state.mix!, timer: state.timer));
-    if (isClosed) return;
+    _playingNow = true;
+    final mix = state.mix!;
+    final played = await _play((mix: mix, timer: state.timer));
+    _playingNow = false;
+    if (_gone) return;
     if (state.starting) emit(state.copyWith(starting: false));
     if (played case Err(:final failure)) {
       Log.e('soundscape', 'Play failed', failure);
       _tell(SoundMixNotice.notPlayed);
+      return;
+    }
+    if (state.mix case final shown? when shown != mix) {
+      await _apply(shown);
     }
   }
 
@@ -596,11 +624,11 @@ class SoundMixCubit extends Cubit<SoundMixState> {
   }
 
   void _tell(SoundMixNotice notice) {
-    if (!isClosed) emit(state.copyWith(notice: notice));
+    if (!_gone) emit(state.copyWith(notice: notice));
   }
 
   void _tellNotDownloaded(SoundDownload download) {
-    if (isClosed) return;
+    if (_gone) return;
     emit(
       state.copyWith(
         notice: SoundMixNotice.notDownloaded,
@@ -611,11 +639,12 @@ class SoundMixCubit extends Cubit<SoundMixState> {
 
   @override
   Future<void> close() async {
+    _closing = true;
+    await _preparing?.cancel();
     await _playbacks?.cancel();
     for (final download in [
       ..._themeDownloads.values,
       ..._layerDownloads.values,
-      ?_preparing,
     ]) {
       await download.cancel();
     }

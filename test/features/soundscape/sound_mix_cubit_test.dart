@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
@@ -508,6 +510,67 @@ void main() {
       expect(player.played.single.mix, nightGarden.mix.removing('crickets'));
       expect(sounds.downloads.single.progress.hasListener, isFalse);
       await cubit.close();
+    });
+
+    test('a volume change while starting lets the download go on', () async {
+      sounds.onDeviceFiles = const SoundFiles(layers: {'garden_pad'});
+      final cubit = create();
+      await cubit.load();
+      await cubit.togglePlay();
+      await pumpEventQueue();
+      for (final v in [.2, .3, .4]) {
+        cubit.setVolume('garden_pad', v);
+      }
+      await pumpEventQueue();
+      expect(sounds.downloads, hasLength(1));
+      expect(sounds.downloads.single.progress.hasListener, isTrue);
+      await sounds.land();
+      await pumpEventQueue();
+      expect(player.played.single.mix.layers.first, (
+        id: 'garden_pad',
+        volume: .4,
+      ));
+      await cubit.close();
+    });
+
+    test('an edit while the play starts plays once, then follows', () async {
+      sounds.onDeviceFiles = const SoundFiles(layers: {'garden_pad'});
+      final cubit = create();
+      await cubit.load();
+      await cubit.togglePlay();
+      player.hold = Completer();
+      await sounds.land();
+      await pumpEventQueue();
+      expect(player.played, hasLength(1));
+      cubit
+        ..setVolume('garden_pad', .3)
+        ..remove('crickets');
+      await cubit.togglePlay();
+      await pumpEventQueue();
+      expect(player.played, hasLength(1));
+      expect(player.changed, isEmpty);
+      player.hold!.complete();
+      await pumpEventQueue();
+      expect(player.played, hasLength(1));
+      expect(player.changed, [cubit.state.mix]);
+      await cubit.close();
+    });
+
+    test('closing while a theme lands switches and plays nothing', () async {
+      sounds.onDeviceFiles = const SoundFiles(
+        layers: {'garden_pad', 'crickets'},
+      );
+      final cubit = create();
+      await cubit.load();
+      cubit.pickTheme('storm');
+      await pumpEventQueue();
+      // The theme lands as the page closes.
+      final landing = sounds.land();
+      await cubit.close();
+      await landing;
+      await pumpEventQueue();
+      expect(player.changed, isEmpty);
+      expect(player.played, isEmpty);
     });
 
     test(

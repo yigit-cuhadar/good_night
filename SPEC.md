@@ -754,13 +754,10 @@ writing to the health store, older OS versions.
   and `tools/make_sounds.py` makes and publishes it to Storage's
   `sounds/`; its alarm tones are bundled (`pick` writes
   `assets/alarm/<id>.wav`). The app downloads it (Feature notes ›
-  Soundscapes) on `feat/sound-downloads`; nothing is bundled now, so
-  until batch 1 is published to dev no fresh install passes the
-  onboarding's gate, and the app reads each theme's `inactive` layers,
-  so it needs the publisher that writes them (branch
-  `feat/sound-catalog-inactive`) merged first. Left: batch 1 once the
-  account is on Starter (`plan --batch 1`: 26,760 credits) and its
-  publishing to dev; `storage.rules` with `sounds/` deployed to dev;
+  Soundscapes) on `feat/sound-downloads`; nothing is bundled now, so a
+  fresh install passes the onboarding's gate only against a project
+  with a published catalog (dev has batch 1, catalog version 2; prod
+  none yet). Left: `storage.rules` with `sounds/` deployed to dev;
   declaring the three alarm tones (pubspec.yaml, `AlarmModule.tone`) and
   dropping the draft; scenes of their own for Still room (Noise's
   now) and Night train (Rainy cabin's now), and icons for the new
@@ -2097,20 +2094,29 @@ and the catalog's layers.
   once all its files are; the engine gets their absolute paths, so
   playback never needs the network once started. Storage's retry times
   stay as they are (clip restore shares them); a download instead fails
-  once no byte has landed for 20 s, and the catalog's first read once it
-  has not come in 20 s (`CatalogSoundLibrary.stall`).
+  once no byte has landed for 20 s in any of the library's downloads,
+  so time queued behind others does not count, and the catalog's first
+  read once it has not come in 20 s (`CatalogSoundLibrary.stall`). The
+  settle's downloads share the queue with the person's, first come
+  first served (`forge_remote_assets` has no priority).
 - A catalog update never leaves a mix that played offline without its
   files: `forge_remote_assets` refreshes the kept catalog behind, so a
   run may read a newer one than the one the device settled on (the
-  `settings` row `soundCatalog`). The run then plays the settled one and
-  deletes nothing, while `SoundLibraryFollower`, once a user is signed
+  `settings` row `soundCatalog`, with the one played before it). The
+  run then plays the settled one and deletes nothing, while `SoundLibraryFollower`, once a user is signed
   in and again each time the device connects until it succeeds,
   downloads the main theme, the saved mix and My mix as the newer
   catalog knows them (`UpdateSoundLibrary`) and settles on it, deleting
   only what neither names. The next launch plays the newer one, so a
-  new month's themes show one launch after its catalog is first seen.
-  With the settled catalog the one read, what it no longer names is
-  deleted at once.
+  new month's themes show one launch after its catalog is first seen,
+  unless a mix saved since (or brought by the backup) lacks its files
+  under it and has them under the one played before: that one plays
+  again and the newer one is settled on anew. Only a launch whose
+  played catalog is the one read, with the saved mixes' files there or
+  missing under both, deletes what it no longer names. A kept catalog
+  this version cannot read leaves the settled one playing, with nothing
+  newer and nothing deleted; a settled one that cannot be read leaves
+  the run settling and deleting nothing.
 - A catalog entry this app cannot read (a newer `kind`, a bad file) is
   left out with any theme whose ring needs it; the catalog fails only
   without its main theme. A loop may have a single take.
@@ -2128,7 +2134,9 @@ and the catalog's layers.
   Sleep mode) downloads them first, the play control busy meanwhile; a
   failure is the same snackbar for the mix's theme. What plays is the
   mix shown once its files are there: an edit or a theme picked
-  meanwhile downloads what that mix lacks instead, and closing the
+  meanwhile that needs a file the download lacks starts it again for
+  that mix, one that needs none more lets it go on, one play starts at
+  a time and an edit during it follows once it has, and closing the
   mixer cancels it all, playing nothing.
 - The Sounds tab shows the mix in the ring and, floating, the theme's
   own layers not in it, then All sounds (AS1 A): a sheet of the whole

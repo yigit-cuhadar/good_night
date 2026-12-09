@@ -8,13 +8,14 @@ import 'package:forge_soundscape/forge_soundscape.dart';
 import '../domain/soundscape.dart';
 import '../domain/soundscape_repositories.dart';
 
-/// The catalog text the device last settled on: every file a saved mix
-/// needs under it was on the device, so the files it does not name may
-/// go. Data source; throws.
+/// The catalog text the device last settled on (every file a saved mix
+/// needed under it was on the device then), and the one it played before
+/// settling on it, kept until a launch has checked the saved mixes under
+/// the settled one. Data source; throws.
 abstract interface class SettledCatalog {
-  Future<String?> read();
+  Future<({String? settled, String? previous})> read();
 
-  Future<void> write(String text);
+  Future<void> write({required String settled, String? previous});
 }
 
 /// The library in Cloud Storage's `sounds/` ([catalog], made by the
@@ -28,7 +29,10 @@ abstract interface class SettledCatalog {
 /// has downloaded what the saved mixes need under it; till then the run
 /// plays the settled catalog and deletes nothing, so an update never
 /// leaves a mix that played offline without its files. The next run
-/// plays the newer one.
+/// plays the newer one, unless a mix saved since lacks its files under it
+/// and has them under the one played before, which then plays again
+/// until the newer one is settled on anew. A launch deletes only when it
+/// plays the catalog it read.
 ///
 /// A layer has a `kind` (`loop` or `scatter`, with `minGapSeconds` and
 /// `maxGapSeconds`) and its `files`; a theme has its ring's `layers` with
@@ -39,7 +43,8 @@ abstract interface class SettledCatalog {
 class CatalogSoundLibrary implements SoundLibraryRepository {
   CatalogSoundLibrary(
     this._assets,
-    this._settled, {
+    this._settled,
+    this._saved, {
     this.stall = const Duration(seconds: 20),
   });
 
@@ -47,24 +52,32 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
 
   final RemoteAssetRepository _assets;
   final SettledCatalog _settled;
+  final SavedSoundsRepository _saved;
 
-  /// A download fails once no byte has landed for this long, and the
-  /// catalog's first read once it has not come for this long.
+  /// A download fails once no byte has landed for this long in any of the
+  /// library's downloads (time queued behind others does not count), and
+  /// the catalog's first read once it has not come for this long.
   final Duration stall;
+
+  /// A byte landed in one of the library's downloads.
+  final _landed = StreamController<void>.broadcast(sync: true);
 
   Future<_Run>? _read;
 
   Future<_Run> _run() => _read ??= _start().then(
     (run) => run,
     onError: (Object error, StackTrace stack) {
-      // Read again next time.
-      _read = null;
+      // A failure to fetch is read again next time; a catalog this version
+      // cannot read stays so for the run, as reading it again would only
+      // fetch it again.
+      if (error is Failure) _read = null;
       Error.throwWithStackTrace(error, stack);
     },
   );
 
   Future<_Run> _start() async {
-    final text = switch (await _assets
+    final stored = await _readSettled();
+    final keptText = switch (await _assets
         .catalog(catalog)
         .timeout(
           stall,
@@ -74,20 +87,78 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
       Ok(:final value) => value,
       Err(:final failure) => throw failure,
     };
-    final kept = _parse(text);
-    final settledText = await _readSettled();
-    final settled = settledText == null || settledText == text
-        ? null
-        : _tryParse(settledText);
-    if (settled == null) {
-      if (settledText != text) await _writeSettled(text);
-      unawaited(_prune([kept]));
-      return (play: kept, next: null);
+    final kept = _tryParse(keptText);
+    if (stored == null) {
+      // Not knowing what was settled, nothing is settled or deleted.
+      return (
+        play: kept ?? (throw const FormatException('Catalog not readable')),
+        playText: keptText,
+        next: null,
+      );
     }
-    return (play: settled, next: (catalog: kept, text: text));
+    final settledText = stored.settled;
+    final settled = settledText == null
+        ? null
+        : settledText == keptText
+        ? kept
+        : _tryParse(settledText);
+    if (settledText == null || settled == null) {
+      // The first run, or a settled catalog this version cannot read.
+      if (kept == null) throw const FormatException('Catalog not readable');
+      await _writeSettled(settled: keptText);
+      unawaited(_prune([kept]));
+      return (play: kept, playText: keptText, next: null);
+    }
+    var play = settled;
+    var playText = settledText;
+    // A mix saved after the last settle may have files only under the
+    // catalog played before it: that one plays again, and the settled one
+    // waits to be settled on anew.
+    final previousText = stored.previous;
+    final previous = previousText == null ? null : _tryParse(previousText);
+    if (previous != null) {
+      final mixes = await _savedMixes();
+      if (!await _holds(settled, mixes) && await _holds(previous, mixes)) {
+        play = previous;
+        playText = previousText!;
+        await _writeSettled(settled: playText);
+      }
+    }
+    if (kept == null || keptText == playText) {
+      if (kept != null) {
+        if (previousText != null && play == settled) {
+          await _writeSettled(settled: playText);
+        }
+        unawaited(_prune([play]));
+      }
+      return (play: play, playText: playText, next: null);
+    }
+    return (
+      play: play,
+      playText: playText,
+      next: (catalog: kept, text: keptText),
+    );
   }
 
-  Future<String?> _readSettled() async {
+  /// The saved mix and My mix; none when they cannot be read.
+  Future<List<SoundMix>> _savedMixes() async => switch (await _saved.saved()) {
+    Ok(:final value) => [value.mix, value.myMix].nonNulls.toList(),
+    Err() => const [],
+  };
+
+  /// Whether every layer [mixes] play under [read] is on the device.
+  Future<bool> _holds(_Catalog read, List<SoundMix> mixes) async {
+    for (final mix in mixes) {
+      for (final l in read.library.known(mix).layers) {
+        final layer = read.layers[l.id];
+        if (layer == null || !await _allThere(layer.files)) return false;
+      }
+    }
+    return true;
+  }
+
+  /// Null when it cannot be read.
+  Future<({String? settled, String? previous})?> _readSettled() async {
     try {
       return await _settled.read();
     } catch (error) {
@@ -96,9 +167,12 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
     }
   }
 
-  Future<void> _writeSettled(String text) async {
+  Future<void> _writeSettled({
+    required String settled,
+    String? previous,
+  }) async {
     try {
-      await _settled.write(text);
+      await _settled.write(settled: settled, previous: previous);
     } catch (error) {
       Log.e('soundscape', 'Settled catalog not kept', error);
     }
@@ -108,7 +182,7 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
     try {
       return _parse(text);
     } catch (error) {
-      Log.e('soundscape', 'Settled catalog not read', error);
+      Log.e('soundscape', 'A catalog not read', error);
       return null;
     }
   }
@@ -141,7 +215,7 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
     final next = run.next;
     if (next == null) return;
     await _shares(_assetsOf(next.catalog, files)).drain<void>();
-    await _settled.write(next.text);
+    await _settled.write(settled: next.text, previous: run.playText);
     await _prune([run.play, next.catalog]);
   });
 
@@ -194,10 +268,12 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
   Stream<double> _shares(List<RemoteAsset> assets) {
     late final StreamController<double> out;
     StreamSubscription<AssetProgress>? ensuring;
+    StreamSubscription<void>? others;
     Timer? stalled;
     var landed = -1;
     void end([Object? error, StackTrace? stack]) {
       stalled?.cancel();
+      unawaited(others?.cancel());
       if (out.isClosed) return;
       if (error != null) out.addError(error, stack);
       unawaited(out.close());
@@ -206,6 +282,7 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
     void wait() {
       stalled?.cancel();
       stalled = Timer(stall, () {
+        unawaited(others?.cancel());
         unawaited(ensuring?.cancel());
         end(const NetworkFailure('No sound arrived'));
       });
@@ -214,13 +291,16 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
     out = StreamController(
       onListen: () {
         wait();
+        others = _landed.stream.listen((_) {
+          if (!out.isClosed) wait();
+        });
         ensuring = _assets
             .ensure(assets)
             .listen(
               (p) {
                 if (p.bytesDone > landed) {
                   landed = p.bytesDone;
-                  wait();
+                  _landed.add(null);
                 }
                 out.add(p.bytesTotal == 0 ? 1.0 : p.bytesDone / p.bytesTotal);
               },
@@ -231,6 +311,7 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
       },
       onCancel: () {
         stalled?.cancel();
+        unawaited(others?.cancel());
         return ensuring?.cancel();
       },
     );
@@ -371,4 +452,8 @@ typedef _Catalog = ({
 });
 
 /// The catalog a run plays from, and a newer one not settled yet.
-typedef _Run = ({_Catalog play, ({_Catalog catalog, String text})? next});
+typedef _Run = ({
+  _Catalog play,
+  String playText,
+  ({_Catalog catalog, String text})? next,
+});

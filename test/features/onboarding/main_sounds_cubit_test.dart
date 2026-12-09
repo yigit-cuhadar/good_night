@@ -94,22 +94,38 @@ void main() {
   test('a failure is tried again every retryEvery while it shows', () async {
     final library = _RefusingLibrary(const NotFoundFailure('no catalog'))
       ..onDeviceFiles = const SoundFiles();
-    var tries = 0;
     final cubit = MainSoundsCubit(
       PrepareMainTheme(library),
       WatchConnectionBack(network),
-      retryEvery: const Duration(milliseconds: 20),
+      retryEvery: const Duration(milliseconds: 10),
     );
-    cubit.stream.listen((s) {
-      if (s.status == MainSoundsStatus.waiting) tries++;
-    });
+    // The first try and two more, however slow the machine: no margin.
+    final retried = cubit.stream
+        .where((s) => s.status == MainSoundsStatus.waiting)
+        .take(3)
+        .toList();
     cubit.start();
-    await Future<void>.delayed(const Duration(milliseconds: 70));
-    expect(tries, greaterThanOrEqualTo(2));
+    await retried.timeout(const Duration(seconds: 10));
     await cubit.close();
-    final before = tries;
-    await Future<void>.delayed(const Duration(milliseconds: 60));
-    expect(tries, before);
+  });
+
+  test('a failure landing while it closes tries nothing again', () async {
+    sounds.onDeviceFiles = const SoundFiles();
+    final cubit = MainSoundsCubit(
+      PrepareMainTheme(sounds),
+      WatchConnectionBack(network),
+      retryEvery: Duration.zero,
+    )..start();
+    await pumpEventQueue();
+    final closing = cubit.close();
+    await sounds.fail();
+    await closing;
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    network.kinds
+      ..add(NetworkKind.none)
+      ..add(NetworkKind.unmetered);
+    await pumpEventQueue();
+    expect(sounds.downloads, hasLength(1));
   });
 
   test('closes while failed and watching the connection; a retry after '

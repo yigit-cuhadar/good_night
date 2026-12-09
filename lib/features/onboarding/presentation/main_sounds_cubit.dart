@@ -80,9 +80,13 @@ class MainSoundsCubit extends Cubit<MainSoundsState> {
   Timer? _late;
   Timer? _again;
 
+  /// Closed or closing: nothing is tried or emitted any more.
+  var _closing = false;
+  bool get _gone => _closing || isClosed;
+
   void start() {
     _late = Timer(lateAfter, () {
-      if (isClosed || state.status == MainSoundsStatus.ready) return;
+      if (_gone || state.status == MainSoundsStatus.ready) return;
       emit(
         state.copyWith(
           late: true,
@@ -97,7 +101,7 @@ class MainSoundsCubit extends Cubit<MainSoundsState> {
 
   /// Tries the download again (Try again).
   void retry() {
-    if (isClosed || state.status != MainSoundsStatus.failed) return;
+    if (_gone || state.status != MainSoundsStatus.failed) return;
     emit(state.copyWith(status: MainSoundsStatus.waiting));
     _run();
   }
@@ -108,12 +112,12 @@ class MainSoundsCubit extends Cubit<MainSoundsState> {
     _back = null;
     _download = _prepare().listen(
       (landed) {
-        if (isClosed) return;
+        if (_gone) return;
         emit(state.copyWith(status: MainSoundsStatus.waiting, landed: landed));
       },
       onError: (Object error) {
         Log.e('onboarding', 'Main theme not downloaded', error);
-        if (isClosed) return;
+        if (_gone) return;
         emit(
           state.copyWith(
             status: MainSoundsStatus.failed,
@@ -125,7 +129,7 @@ class MainSoundsCubit extends Cubit<MainSoundsState> {
       },
       onDone: () {
         _late?.cancel();
-        if (isClosed) return;
+        if (_gone) return;
         emit(state.copyWith(status: MainSoundsStatus.ready, landed: 1));
       },
       cancelOnError: true,
@@ -134,10 +138,11 @@ class MainSoundsCubit extends Cubit<MainSoundsState> {
 
   @override
   Future<void> close() async {
+    _closing = true;
     _late?.cancel();
     _again?.cancel();
-    await _back?.cancel();
     await _download?.cancel();
+    await _back?.cancel();
     return super.close();
   }
 }

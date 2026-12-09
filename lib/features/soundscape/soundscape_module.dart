@@ -40,6 +40,7 @@ class SoundscapeModule implements FeatureModule {
             folder: 'sounds',
           ),
           DriftSettledCatalog(sl()),
+          sl(),
         ),
       )
       ..registerLazySingleton<SoundLibraryRepository>(
