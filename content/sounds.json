@@ -293,14 +293,7 @@
     "leaf_breeze": 0.35,
     "wind_chimes": 0.3
    },
-   "others": [
-    "forest_stream",
-    "frog_pond",
-    "owl",
-    "slow_waves",
-    "roof_rain",
-    "pink_noise"
-   ]
+   "inactive": []
   },
   {
    "id": "rainy_cabin",
@@ -311,14 +304,7 @@
     "eave_drips": 0.25,
     "far_thunder": 0.35
    },
-   "others": [
-    "leaf_breeze",
-    "owl",
-    "pine_wind",
-    "rain_on_glass",
-    "crickets",
-    "brown_noise"
-   ]
+   "inactive": []
   },
   {
    "id": "still_room",
@@ -326,13 +312,10 @@
    "layers": {
     "brown_noise": 0.8
    },
-   "others": [
+   "inactive": [
     "pink_noise",
     "white_noise",
-    "room_fan",
-    "roof_rain",
-    "slow_waves",
-    "fireplace"
+    "room_fan"
    ]
   },
   {
@@ -344,14 +327,7 @@
     "harbour_creaks": 0.2,
     "buoy_bell": 0.2
    },
-   "others": [
-    "garden_pad",
-    "wind_chimes",
-    "far_thunder",
-    "crickets",
-    "rain_on_glass",
-    "pink_noise"
-   ]
+   "inactive": []
   },
   {
    "id": "forest_night",
@@ -362,14 +338,7 @@
     "frog_pond": 0.4,
     "owl": 0.3
    },
-   "others": [
-    "crickets",
-    "garden_pad",
-    "leaf_breeze",
-    "roof_rain",
-    "wind_chimes",
-    "brown_noise"
-   ]
+   "inactive": []
   },
   {
    "id": "storm",
@@ -380,14 +349,7 @@
     "near_thunder": 0.6,
     "window_rattle": 0.25
    },
-   "others": [
-    "roof_rain",
-    "far_thunder",
-    "fireplace",
-    "eave_drips",
-    "rain_on_glass",
-    "brown_noise"
-   ]
+   "inactive": []
   },
   {
    "id": "night_train",
@@ -398,14 +360,7 @@
     "rail_clack": 0.35,
     "far_horn": 0.2
    },
-   "others": [
-    "roof_rain",
-    "far_thunder",
-    "heavy_rain",
-    "fireplace",
-    "room_fan",
-    "brown_noise"
-   ]
+   "inactive": []
   }
  ],
  "alarmTones": [

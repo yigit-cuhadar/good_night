@@ -140,7 +140,33 @@ PROJECTS = ('goodnight-dev', 'goodnight-prod')
 
 def load_catalog(path=CATALOG):
     with open(path) as f:
-        return json.load(f)
+        catalog = json.load(f)
+    try:
+        validate(catalog)
+    except ValueError as e:
+        sys.exit(f'{path}: {e}')
+    return catalog
+
+
+def validate(catalog):
+    """Raises unless every layer belongs to exactly one theme, in its ring or its inactive."""
+    ids = [layer['id'] for layer in catalog['layers']]
+    owners = {}
+    for theme in catalog['themes']:
+        ring, inactive = set(theme['layers']), set(theme['inactive'])
+        if ring & inactive:
+            raise ValueError(f"{theme['id']} has {', '.join(sorted(ring & inactive))} both on and off")
+        for layer in ring | inactive:
+            if layer not in ids:
+                raise ValueError(f"{theme['id']} names {layer}, which is not a layer")
+            if layer in owners:
+                raise ValueError(f"{layer} belongs to both {owners[layer]} and {theme['id']}")
+            owners[layer] = theme['id']
+    unowned = [i for i in ids if i not in owners]
+    if unowned:
+        raise ValueError(f"{', '.join(unowned)} belong to no theme")
+    if catalog['main'] not in {t['id'] for t in catalog['themes']}:
+        raise ValueError(f"the main theme {catalog['main']} is not a theme")
 
 
 def groups_of(catalog):
@@ -793,9 +819,9 @@ def file_entry(path, release):
 def assemble(catalog, files, scenes):
     """The published catalog's content from the layers that have files.
 
-    Only layers with files, themes whose ring layers all have files (with
-    their scene from `scenes`, if any), and offers among those; layers and
-    themes in the order of content/sounds.json.
+    Only layers with files, and themes whose ring layers all have files
+    (with their scene from `scenes`, if any) and the inactive layers among
+    those; layers and themes in the order of content/sounds.json.
     """
     layers = []
     for layer in catalog['layers']:
@@ -807,7 +833,7 @@ def assemble(catalog, files, scenes):
             layers.append(entry)
     have = {layer['id'] for layer in layers}
     themes = [{'id': t['id'], 'name': t['name'], 'layers': t['layers'],
-               'others': [o for o in t['others'] if o in have],
+               'inactive': [i for i in t['inactive'] if i in have],
                **({'scene': scenes[t['id']]} if t['id'] in scenes else {})}
               for t in catalog['themes'] if set(t['layers']) <= have]
     return {'main': catalog['main'], 'layers': layers, 'themes': themes}

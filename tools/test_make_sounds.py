@@ -140,14 +140,30 @@ class CatalogTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as cache, self.assertRaises(SystemExit):
             ms.cmd_plan(ms.select(self.groups, [], 1), cache=cache, budget=1000, out=io.StringIO())
 
-    def test_themes_name_known_layers_and_offer_at_most_six_others(self):
-        ids = {layer['id'] for layer in self.catalog['layers']}
-        for theme in self.catalog['themes']:
-            self.assertLessEqual(set(theme['layers']), ids, theme['id'])
-            self.assertLessEqual(set(theme['others']), ids, theme['id'])
-            self.assertFalse(set(theme['others']) & set(theme['layers']), theme['id'])
-            self.assertLessEqual(len(theme['others']), 6)
-        self.assertIn(self.catalog['main'], {t['id'] for t in self.catalog['themes']})
+    def test_every_layer_belongs_to_exactly_one_theme(self):
+        ms.validate(self.catalog)
+        owned = [i for t in self.catalog['themes'] for i in [*t['layers'], *t['inactive']]]
+        self.assertEqual(sorted(owned), sorted(layer['id'] for layer in self.catalog['layers']))
+        still = next(t for t in self.catalog['themes'] if t['id'] == 'still_room')
+        self.assertEqual((still['layers'], still['inactive']),
+                         ({'brown_noise': 0.8}, ['pink_noise', 'white_noise', 'room_fan']))
+
+    def broken(self, change):
+        catalog = json.loads(json.dumps(self.catalog))
+        themes = {t['id']: t for t in catalog['themes']}
+        change(themes)
+        with self.assertRaises(ValueError) as error:
+            ms.validate(catalog)
+        return str(error.exception)
+
+    def test_a_layer_in_two_themes_or_in_none_or_on_and_off_is_refused(self):
+        self.assertIn('both still_room and storm',
+                      self.broken(lambda t: t['storm']['inactive'].append('pink_noise')))
+        self.assertIn('pink_noise belong to no theme',
+                      self.broken(lambda t: t['still_room']['inactive'].remove('pink_noise')))
+        self.assertIn('both on and off',
+                      self.broken(lambda t: t['still_room']['inactive'].append('brown_noise')))
+        self.assertIn('not a layer', self.broken(lambda t: t['storm']['inactive'].append('snow')))
 
 
 class EncodeTest(unittest.TestCase):
@@ -376,15 +392,21 @@ GARDEN = ('garden_pad', 'crickets', 'leaf_breeze', 'wind_chimes')
 
 
 class PickTest(Release):
-    def test_releases_the_main_theme_with_hashed_names_and_filtered_offers(self):
-        self.finish(*GARDEN, 'pink_noise', 'alarm_dawn_chime')
+    def test_releases_complete_rings_with_the_inactive_layers_made_so_far(self):
+        self.finish(*GARDEN, 'brown_noise', 'pink_noise', 'white_noise', 'alarm_dawn_chime')
         self.finish('roof_rain', passing=False)
         built = self.pick()
         self.assertEqual(built['version'], 1)
         self.assertEqual(set(built), {'version', 'main', 'layers', 'themes'})
-        self.assertEqual([t['id'] for t in built['themes']], ['night_garden'])
-        self.assertEqual(built['themes'][0]['others'], ['pink_noise'])
-        self.assertEqual({layer['id'] for layer in built['layers']}, {*GARDEN, 'pink_noise'})
+        self.assertEqual([t['id'] for t in built['themes']], ['night_garden', 'still_room'])
+        garden, still = built['themes']
+        self.assertEqual(garden['inactive'], [])
+        self.assertNotIn('others', garden)
+        # room_fan comes with batch 2: left out until then.
+        self.assertEqual((still['layers'], still['inactive']),
+                         ({'brown_noise': 0.8}, ['pink_noise', 'white_noise']))
+        self.assertEqual({layer['id'] for layer in built['layers']},
+                         {*GARDEN, 'brown_noise', 'pink_noise', 'white_noise'})
         chimes = next(layer for layer in built['layers'] if layer['id'] == 'wind_chimes')
         self.assertEqual((chimes['kind'], chimes['minGapSeconds'], chimes['maxGapSeconds']), ('scatter', 25, 70))
         self.assertEqual(len(chimes['files']), 8)
@@ -523,6 +545,25 @@ class PublishTest(Release):
         self.assertEqual(built['version'], 5)
         self.assertIn('rainy_cabin', [t['id'] for t in built['themes']])
         self.assertIn('slow_waves', [layer['id'] for layer in built['layers']])
+
+    def test_dropping_a_live_inactive_layer_needs_its_name(self):
+        dev = self.live_with(*GARDEN, 'brown_noise', 'pink_noise')
+        self.assertEqual(dev.live['themes'][1]['inactive'], ['pink_noise'])
+        del dev.objects['sounds/pink_noise/pink_noise_1.abcdef.ogg']
+        self.finish(*GARDEN, 'brown_noise')
+        self.pick()
+        with self.assertRaises(SystemExit) as stop:
+            self.publish('goodnight-dev', dev)
+        self.assertIn('pink_noise', str(stop.exception.code))
+        built = self.publish('goodnight-dev', dev, remove=['pink_noise'])
+        self.assertEqual(built['themes'][1]['inactive'], [])
+
+    def test_a_lost_cache_carries_live_inactive_layers(self):
+        dev = self.live_with(*GARDEN, 'brown_noise', 'pink_noise', 'white_noise')
+        self.finish(*GARDEN, 'brown_noise', tag='again')
+        self.pick()
+        built = self.publish('goodnight-dev', dev)
+        self.assertEqual(built['themes'][1]['inactive'], ['pink_noise', 'white_noise'])
 
     def test_dropping_a_live_layer_needs_its_name(self):
         dev = self.live_with(*GARDEN, 'slow_waves')

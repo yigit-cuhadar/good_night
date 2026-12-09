@@ -202,14 +202,16 @@ async function save() {
 function render() {
   const main = document.getElementById('main');
   main.replaceChildren();
-  const themes = $('section', {}, $('h2', {}, 'Themes'), $('p', {class: 'muted'}, 'Each plays its ring at the catalog\'s volumes from the kept takes.'));
+  const themes = $('section', {}, $('h2', {}, 'Themes'), $('p', {class: 'muted'}, 'Each plays its ring at the catalog\'s volumes from the kept takes; its inactive sounds stay off, as in the app.'));
   for (const t of state.themes) {
     const button = $('button', {});
     button.textContent = 'Play';
     button.addEventListener('click', () => button.classList.contains('on') ? stopAll() : playTheme(t, button));
     const ring = Object.entries(t.layers).map(([id, v]) => `${id} ${v}`).join(' · ');
+    const off = t.inactive.length ? `Off by default: ${t.inactive.join(' · ')}` : 'Nothing off by default';
     themes.append($('div', {class: 'theme'},
-      $('div', {}, $('strong', {}, t.name + (t.id === state.main ? ' (main)' : '')), $('div', {class: 'muted'}, ring)), button));
+      $('div', {}, $('strong', {}, t.name + (t.id === state.main ? ' (main)' : '')),
+        $('div', {class: 'muted'}, `Ring: ${ring}`), $('div', {class: 'muted'}, off)), button));
   }
   main.append(themes);
   for (const gid of Object.keys(state.groups)) main.append(groupSection(gid));

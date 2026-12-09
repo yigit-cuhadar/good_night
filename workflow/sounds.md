@@ -17,13 +17,15 @@ anything was ever downloaded.
   scatter layer has `takes` shots of `seconds` each and its
   `minGapSeconds` and `maxGapSeconds`. White, pink and brown noise are
   synthesized free by `tools/synth_sounds.py`, 2 takes each.
-- `themes`: `layers` (the ring, with volumes), `others` (up to six
-  layers that suit it, mostly other themes'; Still room's own noises
-  and fan are there, as its ring is brown noise alone) and an optional
-  `scene`: for a theme the app draws no scene for, the path of a still
+- `themes`: `layers` (the ring, with volumes), `inactive` (the
+  theme's own layers that are off by default) and an optional `scene`: for a theme the app draws no scene for, the path of a still
   picture committed as `content/scenes/<theme>.png` or `.webp`, under
   600 KB. `main` is the theme onboarding plays, downloaded before
-  onboarding.
+  onboarding. A theme's page floats only its own sounds, `layers` and
+  `inactive`; every other sound is in the app's All sounds sheet,
+  grouped by the theme that owns it. So every layer belongs to exactly
+  one theme, in its ring or its inactive and not both: the tool refuses
+  a catalog where one is in two themes or in none.
 - `alarmTones`: one 25 s candidate each.
 - `suffixes`: the ending shared by every prompt of a sort (an ambience
   asks for nothing that begins or ends within the clip; every prompt
@@ -34,7 +36,7 @@ replaced take keeps its layer's id and gets a new file.
 
 The published `sounds/catalog.json` has `version`, `main`, `layers`
 (`id`, `name`, `kind`, `files` of `{path, bytes, sha256}`, and the gaps
-of a scatter layer) and `themes` (`id`, `name`, `layers`, `others`, and
+of a scatter layer) and `themes` (`id`, `name`, `layers`, `inactive`, and
 `scene` as `{path, bytes, sha256}` when it has one).
 
 ## Licence and plan
@@ -123,15 +125,17 @@ account.
    the alarm tones into `assets/alarm/<id>.wav` and builds
    `release/sounds/` in the cache: each file named with a short hash of
    its content (`roof_rain_1.3f9a2c.ogg`, `scenes/<theme>.<hash>.png`)
-   and `catalog.json`. Only layers with all their takes, themes whose
-   ring layers are all there and offers among those are in it; layers
+   and `catalog.json`. Only layers with all their takes and themes whose
+   ring layers are all there are in it, each theme's `inactive` holding
+   only the layers made so far (the rest come with their batch); layers
    released before stay. Without the main theme nothing is copied. The
    version moves only when the content changes.
 6. **Publish to dev**: `publish --project goodnight-dev --dry-run`, then
    without `--dry-run`. It reads the live `sounds/catalog.json` first:
    its layers the local release lacks (a lost cache) are carried when
-   their files are in Storage, and a layer or theme it has that the new
-   catalog drops is refused unless `--remove` names the layer. It
+   their files are in Storage, and a layer (in a ring or inactive) or
+   theme it has that the new catalog drops is refused unless `--remove`
+   names the layer. It
    uploads the files Storage does not have yet (immutable, cached a
    year), then the catalog last with the next version after both the
    local and the live one, and records the version, the catalog's
