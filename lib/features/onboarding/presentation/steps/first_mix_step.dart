@@ -76,8 +76,8 @@ class FirstMixStep extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "Make it yours: drag a sound in or out, pinch it to set "
-                      "its volume. You hear it at once, and it's saved as your "
+                      "Make it yours: drag a sound in or out, tap it to set its "
+                      "volume. You hear it at once, and it's saved as your "
                       'first mix.',
                       style: GnType.body.copyWith(color: c.inkMuted),
                     ),

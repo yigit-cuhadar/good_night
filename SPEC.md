@@ -114,8 +114,12 @@ Updated 2026-12-09. Keep this block and Open true with every change.
      `workflow/sounds.md`): batches published to Storage's `sounds/`,
      not bundled; batch 1 is published to dev (catalog version 2). The
      app side, downloading the library (DL1-DL8) with All sounds and My
-     mix (AS1-AS6′), is on `feat/sound-downloads`, unit-tested; left: its
-     simulator and device checks (Open › An agent can do now).
+     mix (AS1-AS6′), is merged (PR #117); left: its device checks (Open ›
+     An agent can do now). The level control (SL1 A, SL2 A, SL3 B) is on
+     `feat/sound-levels`, checked on the simulator (2026-12-09) in First
+     mix: select, the slider, a pinch on the selected orb, closing on an
+     empty tap. Left: the Sounds tab and Night setup's sheet, tap
+     against drag by hand, and the pinch's feel on the iPhone.
   13. Feature 21: the upload half is merged (PR #70) and checked on the
      simulator. The training half (TR1-TR4) is built: the forge's
      `forge_sound_training`, the Training workflow, the gold-set page
@@ -760,7 +764,7 @@ writing to the health store, older OS versions.
   and `tools/make_sounds.py` makes and publishes it to Storage's
   `sounds/`; its alarm tones are bundled (`pick` writes
   `assets/alarm/<id>.wav`). The app downloads it (Feature notes ›
-  Soundscapes) on `feat/sound-downloads`; nothing is bundled now, so a
+  Soundscapes; merged in PR #117); nothing is bundled now, so a
   fresh install passes the onboarding's gate only against a project
   with a published catalog (dev has batch 1, catalog version 2; prod
   none yet); `storage.rules` with `sounds/` is deployed to dev
@@ -796,7 +800,11 @@ writing to the health store, older OS versions.
   online, the launch after plays the new catalog and the old files are
   gone); Play pressed with files missing, then a theme picked or the
   page left; on Android the
-  files kept out of the cloud backup (`adb shell bmgr`).
+  files kept out of the cloud backup (`adb shell bmgr`); the level
+  control (Feature notes › Soundscapes, checked on the simulator in
+  First mix 2026-12-09) in the Sounds tab and Night setup's sheet, tap
+  against drag by hand with All sounds still opening, and the pinch's
+  feel on the iPhone.
 - Each theme's scene behind the Sounds tab's ring (TS A, without Puff)
   is checked on the simulator (2026-12-08): all seven scenes behind the
   ring and orbs with readable labels, the crossfade on a theme change,
@@ -2157,6 +2165,20 @@ and the catalog's layers.
   open (AS3 A); a full mix (9) says so and dims the rest (AS4 A). A
   layer dragged in starts at 0.5; a pinch keeps 0.1 to 1. First mix and
   Night setup's sheet use the same orbs, All sounds included.
+- A layer's level (SL1 A, SL2 A, SL3 B, SL4 A): a tap on a playing ring
+  orb selects it and opens the level bar at the bottom of the mixer's
+  orbs box; while it shows, the orbs give up its height and shrink a
+  little, so nothing sits under it, in all three hosts. Its slider sets
+  10-100 % at once, saved as a pinch is. A tap on the selected orb or on
+  empty space, the layer leaving the ring or another theme clears it; a
+  swipe over empty space does not. The selection is the mixer's own,
+  never stored. A pinch anywhere in the orbs box, beside the scaled-down
+  orbs included, sets the selected layer, else the ring layer nearest
+  the fingers; the volume moves 0.95 per doubling of the fingers' spread
+  (`SoundOrbs.pinchVolume`), so one comfortable pinch spans the range.
+  Taps are told from the gesture's end (one finger that travelled under
+  the touch slop), so the drag and the pinch still start at once. No
+  level for the whole mix: the phone's volume sets it.
 - My mix (AS5 A): a mix holding another theme's layer
   (`SoundLibrary.isCustom`, never stored). Its chip comes first, picked,
   and the title reads My mix; the scene stays the starting theme's. A
