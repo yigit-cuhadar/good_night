@@ -257,18 +257,6 @@
    "prompt": "One thunder roll close by heard from indoors, a deep rolling boom that fades out completely, no sharp crack, no rain"
   },
   {
-   "id": "window_rattle",
-   "name": "Window rattle",
-   "kind": "scatter",
-   "batch": 3,
-   "takes": 6,
-   "seconds": 4,
-   "minGapSeconds": 20,
-   "maxGapSeconds": 60,
-   "suffix": "shot",
-   "prompt": "An old window pane rattling softly once in a gust of wind"
-  },
-  {
    "id": "cabin_rumble",
    "name": "Cabin rumble",
    "kind": "loop",
@@ -375,9 +363,7 @@
     "gale_wind": 0.45,
     "near_thunder": 0.6
    },
-   "inactive": [
-    "window_rattle"
-   ]
+   "inactive": []
   },
   {
    "id": "night_train",

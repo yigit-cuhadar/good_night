@@ -768,8 +768,7 @@ writing to the health store, older OS versions.
   Soundscapes; merged in PR #117); nothing is bundled now, so a
   fresh install passes the onboarding's gate only against a project
   with a published catalog (dev has all three batches, catalog
-  version 4; prod none yet; Window rattle, Storm's inactive layer,
-  is not in it: the owner kept none of its six candidates); `storage.rules` with `sounds/` is deployed to dev
+  version 4; prod none yet); `storage.rules` with `sounds/` is deployed to dev
   (2026-12-09). Left: declaring the three alarm tones (pubspec.yaml, `AlarmModule.tone`) and
   dropping the draft; scenes of their own for Still room (Noise's
   now) and Night train (Rainy cabin's now), and icons for the new
