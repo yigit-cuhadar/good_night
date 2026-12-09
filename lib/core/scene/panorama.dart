@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui show Gradient;
 import 'dart:ui' show lerpDouble;
 
 import 'package:forge_sun/sun.dart';
@@ -351,16 +352,29 @@ class PanoramaPainter extends CustomPainter {
 
     final lit = 1 - veil.a;
     if (lit == 0) return;
-    final glow = Paint()
-      ..color = const Color(0xFFF4B56A).withValues(alpha: .16 * lit);
+    // The paint's alpha scales the halo's own.
+    final glow = _fireflyGlow..color = Color.fromRGBO(0, 0, 0, lit);
     final core = Paint()
       ..color = const Color(0xFFFFD48A).withValues(alpha: lit);
     for (final (x, y) in _fireflies) {
       canvas
-        ..drawCircle(Offset(x, y), 6, glow)
+        ..save()
+        ..translate(x, y)
+        ..drawCircle(Offset.zero, 6, glow)
+        ..restore()
         ..drawCircle(Offset(x, y), 1.8, core);
     }
   }
+
+  /// A firefly's soft halo, centred on the origin: warm light fading to
+  /// nothing, with no edge, built once.
+  static final _fireflyGlow = Paint()
+    ..shader = ui.Gradient.radial(
+      Offset.zero,
+      6,
+      const [Color(0x73F4B56A), Color(0x29F4B56A), Color(0x00F4B56A)],
+      const [0, .45, 1],
+    );
 
   /// A band of [colours] fading in down the sky from [from] to [to] of
   /// its height.
