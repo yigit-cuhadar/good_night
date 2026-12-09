@@ -152,12 +152,7 @@ class _MixerState extends State<_Mixer> {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned.fill(
-            bottom: selected == null
-                ? 0
-                : SoundLevelBar.height + 2 * GnSpace.sm,
-            child: _orbs(),
-          ),
+          Positioned.fill(child: _orbs()),
           if (selected != null)
             Positioned(
               left: GnSpace.gutter,

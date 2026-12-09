@@ -2160,8 +2160,9 @@ and the catalog's layers.
   Night setup's sheet use the same orbs, All sounds included.
 - A layer's level (SL1 A, SL2 A, SL3 B, SL4 A): a tap on a playing ring
   orb selects it and opens the level bar at the bottom of the mixer's
-  orbs box; while it shows, the orbs give up its height and shrink a
-  little, so nothing sits under it, in all three hosts. Its slider sets
+  orbs box, over the orbs, which keep their size (the owner,
+  2026-12-09); in a host that scales the orbs down it covers what sits
+  lowest while it is open. Its slider sets
   10-100 % at once, saved as a pinch is. A tap on the selected orb or on
   empty space, the layer leaving the ring or another theme clears it; a
   swipe over empty space does not. The selection is the mixer's own,
