@@ -180,6 +180,11 @@ class GenerateTest(unittest.TestCase):
         sleep = mock.patch.object(ms.time, 'sleep')
         sleep.start()
         self.addCleanup(sleep.stop)
+        self.sub = {'tier': 'starter', 'status': 'active', 'character_count': 1000,
+                    'character_limit': 30000, 'next_character_count_reset_unix': 1799272932}
+        acct = mock.patch.object(ms, 'account', side_effect=lambda key: dict(self.sub))
+        acct.start()
+        self.addCleanup(acct.stop)
         request = mock.patch.object(ms, 'request', side_effect=self.request)
         request.start()
         self.addCleanup(request.stop)
@@ -299,6 +304,34 @@ class GenerateTest(unittest.TestCase):
             ms.cmd_plan(ms.select(self.groups, ['eave_drips']), cache=self.cache, out=io.StringIO())
         self.generate(['eave_drips'], over_budget=True)
         self.assertEqual(len(self.calls), 6)
+
+    def test_a_free_or_inactive_plan_generates_nothing(self):
+        for tier, status in (('free', 'free'), ('starter', 'past_due')):
+            self.sub.update(tier=tier, status=status)
+            with self.assertRaises(SystemExit) as stop:
+                self.generate(['eave_drips'], over_budget=True)
+            self.assertIn('no commercial licence', str(stop.exception.code))
+        self.assertEqual(self.calls, [])
+        self.assertFalse(os.path.exists(os.path.join(self.cache, 'raw')))
+
+    def test_too_few_credits_on_the_account_generates_nothing(self):
+        self.sub['character_count'] = 29500
+        with self.assertRaises(SystemExit) as stop:
+            self.generate(['eave_drips'], over_budget=True)
+        self.assertIn('500 credits left on the account, 960 needed', str(stop.exception.code))
+        self.assertEqual(self.calls, [])
+
+    def test_a_paid_plan_generates_and_every_entry_names_its_tier(self):
+        self.answers = [http_error(422, {'detail': 'no'})]
+        self.generate(['eave_drips'])
+        self.assertEqual(len(self.calls), 7)
+        self.assertEqual({e['tier'] for e in self.ledger()}, {'starter'})
+
+    def test_synthesized_layers_need_no_account(self):
+        self.sub.update(tier='free', status='free')
+        self.generate(['brown_noise'])
+        self.assertEqual(sorted(os.listdir(os.path.join(self.cache, 'raw'))),
+                         ['brown_noise_1.wav', 'brown_noise_2.wav'])
 
     def test_jobs_are_capped_at_the_plans_concurrency(self):
         with self.assertRaises(SystemExit):

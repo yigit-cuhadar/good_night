@@ -51,6 +51,19 @@ of a scatter layer) and `themes` (`id`, `name`, `layers`, `others`, and
 - The key is `ELEVENLABS_API_KEY` (the forge's `tools/secret.sh set`);
   the tool reads it itself and never prints it.
 
+## Before generating
+
+The licence follows the plan in effect when a sound is generated, and
+the free tier's output has none. So before its first call `generate`
+reads the account (`GET /v1/user/subscription`), prints its tier,
+credits left and reset date, and makes nothing when the tier is `free`
+or the status is not `active`, or when the account has fewer credits
+left than the run needs. No flag overrides it. Every ledger entry
+records the tier it was made under, so the ledger proves each sound
+came from a paid plan. `plan` prints the same line when the key is
+there and works without it. The synthesized noise layers need no
+account.
+
 ## A month's batch
 
 1. **Plan**: `python3 tools/make_sounds.py plan --batch N` lists every
@@ -60,7 +73,8 @@ of a scatter layer) and `themes` (`id`, `name`, `layers`, `others`, and
    30000), unless `--over-budget`; a batch that does not fit goes to the
    owner, not cut.
 2. **Generate**: `generate --batch N` calls the API at most 4 at a time
-   and synthesizes the noise layers, under the same budget check.
+   and synthesizes the noise layers, under the same budget check and
+   only on a paid plan (Before generating).
    - Loops ask model v2 with `loop: true` for `wav_48000`, then
      `pcm_48000`, then `mp3_44100_128`, moving on when a format is
      refused; shots and tones ask v3, then v2, in those formats. The
@@ -69,7 +83,7 @@ of a scatter layer) and `themes` (`id`, `name`, `layers`, `others`, and
      to 5 times; a 401 stops the run with the API's own message (an
      exhausted quota reads as that).
    - `ledger.json` records every attempt as it happens, before the file
-     is saved: prompt, model, format, seconds, `credits` for an answered
+     is saved: prompt, model, format, seconds, the plan's tier, `credits` for an answered
      call and `maybeCredits` for one that failed after it was sent and
      may have been billed. The budget counts both.
    - A file already in the cache is never asked for again.

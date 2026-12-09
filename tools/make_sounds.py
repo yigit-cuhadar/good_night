@@ -283,6 +283,35 @@ def request(key, group, model, fmt):
         return response.read(), response.headers
 
 
+SUBSCRIPTION = 'https://api.elevenlabs.io/v1/user/subscription'
+# Only sounds made under an active paid plan carry a commercial licence,
+# and the licence follows the plan in effect when a sound is made.
+PAID_STATUSES = {'active'}
+
+
+def account(key):
+    """The account's subscription: tier, status, character_count, character_limit, ..."""
+    req = urllib.request.Request(SUBSCRIPTION, headers={'xi-api-key': key})
+    with urllib.request.urlopen(req, timeout=30) as response:
+        return json.load(response)
+
+
+def account_line(sub):
+    left = sub['character_limit'] - sub['character_count']
+    reset = datetime.datetime.fromtimestamp(sub['next_character_count_reset_unix']).date().isoformat()
+    return f"ElevenLabs: tier {sub['tier']} ({sub['status']}), {left} credits left, reset {reset}."
+
+
+def check_account(sub, need):
+    """Exits unless the plan is paid and active and has the credits; no flag overrides it."""
+    if sub['tier'] == 'free' or sub['status'] not in PAID_STATUSES:
+        sys.exit(f"Not generating: the account is on tier {sub['tier']} with status {sub['status']}, "
+                 'and sounds made without an active paid plan have no commercial licence.')
+    left = sub['character_limit'] - sub['character_count']
+    if left < need:
+        sys.exit(f'Not generating: {left} credits left on the account, {need} needed.')
+
+
 def api_error(e):
     """The API's own words for an HTTP error: its status code and message."""
     body = e.read().decode(errors='replace')
@@ -300,7 +329,7 @@ def api_error(e):
 SENT_ERRORS = (TimeoutError, ConnectionError, http.client.HTTPException, ssl.SSLError)
 
 
-def generate_one(key, group, name, cache, ledger):
+def generate_one(key, group, name, cache, ledger, tier):
     """Generates one raw file down the group's chain; whether it was made."""
     for model, fmt in CHAINS[group['kind']]:
         for attempt in range(1, RETRIES + 1):
@@ -308,7 +337,7 @@ def generate_one(key, group, name, cache, ledger):
                 'time': datetime.datetime.now().isoformat(timespec='seconds'),
                 'group': group['id'], 'file': name, 'text': group['text'], 'model': model,
                 'format': fmt, 'seconds': group['seconds'], 'loop': group['kind'] == 'loop',
-                'promptInfluence': group['promptInfluence'], 'attempt': attempt,
+                'promptInfluence': group['promptInfluence'], 'attempt': attempt, 'tier': tier,
                 'credits': 0, 'maybeCredits': 0,
             }
             try:
@@ -400,6 +429,12 @@ def cmd_generate(groups, cache=CACHE, jobs=JOBS, budget=BUDGET, over_budget=Fals
     synth = [t for t in todo if t[0].get('synth')]
     paid = [t for t in todo if not t[0].get('synth')]
     key = key or (api_key() if paid else None)
+    tier = None
+    if paid:
+        sub = account(key)
+        print(account_line(sub))
+        check_account(sub, spend)
+        tier = sub['tier']
     os.makedirs(os.path.join(cache, 'raw'), exist_ok=True)
     for name in redo:
         forget(cache, name)
@@ -408,7 +443,7 @@ def cmd_generate(groups, cache=CACHE, jobs=JOBS, budget=BUDGET, over_budget=Fals
         print(f'Generating {len(paid)} files, {spend} credits, {jobs} at a time '
               f'({spent} spent this month).')
         with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-            made += pool.map(lambda t: generate_one(key, t[0], t[1], cache, ledger), paid)
+            made += pool.map(lambda t: generate_one(key, t[0], t[1], cache, ledger, tier), paid)
         print(f'The ledger is {ledger.path}.')
     print(f'Made {sum(made)} of {len(todo)}.')
     if not all(made):
@@ -1105,6 +1140,12 @@ def main(argv):
     catalog = load_catalog()
     groups = groups_of(catalog)
     if args.command == 'plan':
+        secret = os.path.join(forge_root(), 'tools', 'secret.sh')
+        if subprocess.run([secret, 'has', 'ELEVENLABS_API_KEY'], capture_output=True).returncode == 0:
+            try:
+                print(account_line(account(api_key())))
+            except (OSError, ValueError, KeyError) as e:
+                print(f'ElevenLabs account not read: {type(e).__name__}')
         cmd_plan(select(groups, args.groups, args.batch), budget=args.budget, over_budget=args.over_budget)
     elif args.command == 'generate':
         if args.batch is None and not args.groups and not args.redo:
