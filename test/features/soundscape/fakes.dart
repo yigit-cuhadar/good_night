@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:forge_core/forge_core.dart';
 import 'package:good_night/features/soundscape/domain/soundscape.dart';
 import 'package:good_night/features/soundscape/domain/soundscape_repositories.dart';
+import 'package:good_night/features/training/domain/training_entities.dart';
+import 'package:good_night/features/training/domain/training_repositories.dart';
 
 const nightGarden = SoundTheme(
   id: 'night_garden',
@@ -92,6 +94,19 @@ class FakeLibrary implements SoundLibraryRepository {
 
   @override
   Future<Result<String?>> scenePicture(String theme) async => scene;
+
+  /// The library a newer catalog brings; [settled] records each settle.
+  Result<SoundLibrary?> next = const Ok(null);
+  final settled = <SoundFiles>[];
+
+  @override
+  Future<Result<SoundLibrary?>> update() async => next;
+
+  @override
+  Future<Result<void>> settle(SoundFiles files) async {
+    settled.add(files);
+    return const Ok(null);
+  }
 }
 
 class FakeSaved implements SavedSoundsRepository {
@@ -112,6 +127,14 @@ class FakeSaved implements SavedSoundsRepository {
   Future<Result<void>> saveMix(SoundMix mix, {required bool mine}) async {
     mixes.add(mix);
     this.mine.add(mine);
+    return saveResult;
+  }
+
+  final myMixes = <SoundMix>[];
+
+  @override
+  Future<Result<void>> saveMyMix(SoundMix mix) async {
+    myMixes.add(mix);
     return saveResult;
   }
 
@@ -194,4 +217,16 @@ class FakeNightPlays implements NightPlaysRepository {
     kept = plays;
     return const Ok(null);
   }
+}
+
+/// The device's network: [now] at first, then what [kinds] tells.
+class FakeNetwork implements NetworkRepository {
+  NetworkKind now = NetworkKind.none;
+  final kinds = StreamController<NetworkKind>.broadcast();
+
+  @override
+  Future<Result<NetworkKind>> kind() async => Ok(now);
+
+  @override
+  Stream<NetworkKind> changes() => kinds.stream;
 }

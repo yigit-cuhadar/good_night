@@ -34,6 +34,7 @@ import '../features/reminder/presentation/bedtime_reminder_follower.dart';
 import '../features/reminder/reminder_module.dart';
 import '../features/sounds/sounds_module.dart';
 import '../features/soundscape/presentation/night_sounds_hold.dart';
+import '../features/soundscape/presentation/sound_library_follower.dart';
 import '../features/soundscape/soundscape_module.dart';
 import '../features/subscription/presentation/purchaser_session.dart';
 import '../features/subscription/presentation/trial_reminder_follower.dart';
@@ -112,6 +113,8 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
   sl<TrialReminderFollower>().start();
   // Sound cutting waits while the sounds play in a night.
   sl<NightSoundsHold>().start();
+  // A newer sound catalog is settled on behind, once a user is signed in.
+  sl<SoundLibraryFollower>().start();
   runApp(const App());
 }
 

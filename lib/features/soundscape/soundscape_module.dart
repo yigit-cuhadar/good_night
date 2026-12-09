@@ -8,11 +8,13 @@ import 'package:get_it/get_it.dart';
 import 'data/catalog_sound_library.dart';
 import 'data/drift_night_plays_repository.dart';
 import 'data/drift_saved_sounds_repository.dart';
+import 'data/drift_settled_catalog.dart';
 import 'data/engine_soundscape_player.dart';
 import 'data/soundscape_audio_session.dart';
 import 'domain/soundscape_repositories.dart';
 import 'domain/soundscape_usecases.dart';
 import 'presentation/night_sounds_hold.dart';
+import 'presentation/sound_library_follower.dart';
 import 'presentation/sound_mix_cubit.dart';
 
 /// Registers the soundscapes (after `CaptureModule`; the training module's
@@ -24,13 +26,6 @@ import 'presentation/sound_mix_cubit.dart';
 class SoundscapeModule implements FeatureModule {
   const SoundscapeModule();
 
-  /// How long Storage retries a failed download before giving up: the
-  /// first launch's wait for the main theme answers offline within it
-  /// (DL2 B). It is the default bucket's, so the sound model's and a
-  /// restored clip's downloads give up as soon and are tried again at
-  /// their next turn; uploads and the training bucket keep their own.
-  static const downloadRetry = Duration(seconds: 15);
-
   @override
   void register(GetIt sl) {
     sl
@@ -38,12 +33,13 @@ class SoundscapeModule implements FeatureModule {
       ..registerLazySingleton(
         () => CatalogSoundLibrary(
           CachedRemoteAssetRepository(
-            StorageAssetFiles(
-              FirebaseStorage.instance..setMaxDownloadRetryTime(downloadRetry),
-            ),
+            // Storage's own retry times stay: clip restore shares them.
+            // The library bounds its waits instead (stall).
+            StorageAssetFiles(FirebaseStorage.instance),
             const BackupExclusion(),
             folder: 'sounds',
           ),
+          DriftSettledCatalog(sl()),
         ),
       )
       ..registerLazySingleton<SoundLibraryRepository>(
@@ -62,6 +58,9 @@ class SoundscapeModule implements FeatureModule {
       )
       ..registerFactory(() => GetSavedSounds(sl(), sl()))
       ..registerFactory(() => SaveMix(sl(), sl()))
+      ..registerFactory(() => SaveMyMix(sl()))
+      ..registerFactory(() => UpdateSoundLibrary(sl(), sl()))
+      ..registerLazySingleton(() => SoundLibraryFollower(sl(), sl(), sl()))
       ..registerFactory(() => SetSoundTimer(sl(), sl()))
       ..registerFactory(() => PlaySounds(sl(), sl()))
       ..registerFactory(() => GetSoundsOnDevice(sl()))
@@ -79,6 +78,7 @@ class SoundscapeModule implements FeatureModule {
       ..registerLazySingleton(() => NightSoundsHold(sl(), sl()))
       ..registerFactoryParam<SoundMixCubit, bool, void>(
         (firstMix, _) => SoundMixCubit(
+          sl(),
           sl(),
           sl(),
           sl(),

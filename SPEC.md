@@ -754,17 +754,23 @@ writing to the health store, older OS versions.
   and `tools/make_sounds.py` makes and publishes it to Storage's
   `sounds/`; its alarm tones are bundled (`pick` writes
   `assets/alarm/<id>.wav`). The app downloads it (Feature notes ›
-  Soundscapes) on `feat/sound-downloads`; nothing is bundled now, so the
-  app plays no sound until a catalog is published. Left: batch 1 once
-  the account is on Starter (`plan --batch 1`: 26,760 credits) and its
+  Soundscapes) on `feat/sound-downloads`; nothing is bundled now, so
+  until batch 1 is published to dev no fresh install passes the
+  onboarding's gate, and the app reads each theme's `inactive` layers,
+  so it needs the publisher that writes them (branch
+  `feat/sound-catalog-inactive`) merged first. Left: batch 1 once the
+  account is on Starter (`plan --batch 1`: 26,760 credits) and its
   publishing to dev; `storage.rules` with `sounds/` deployed to dev;
   declaring the three alarm tones (pubspec.yaml, `AlarmModule.tone`) and
   dropping the draft; scenes of their own for Still room (Noise's
   now) and Night train (Rainy cabin's now), and icons for the new
-  layers (the nearest of the old set now). Its checks on the simulator
+  layers (the nearest of the old set now: Garden fountain the waves,
+  Pond frogs the forest's). Its checks on the simulator
   and the owner's iPhone, one at a time: a first launch offline (the
   line, "Gathering the night's sounds" after 2 s, the no-art
-  StatusView, Try again, and the retry when the connection comes back)
+  StatusView, Try again, and the retry when the connection comes back),
+  with no catalog published (the "could not load" copy and its retry
+  every 30 s),
   and online (the opening plays on untouched once the main theme
   lands); a launch with the main theme there shows nothing; a theme
   chip's glyph and fill, the switch on done, the newest tap winning and
@@ -777,7 +783,11 @@ writing to the health store, older OS versions.
   snackbar raised from Night setup's mixer sheet seen above it; a
   catalog scene picture once published; sounds playing all night in
   airplane mode with the phone locked (iOS reads the files while
-  locked); an old file pruned after a catalog drops it; on Android the
+  locked); a catalog update (the saved mix still plays in airplane mode
+  on the launch after it is published, the new files land behind once
+  online, the launch after plays the new catalog and the old files are
+  gone); Play pressed with files missing, then a theme picked or the
+  page left; on Android the
   files kept out of the cloud backup (`adb shell bmgr`).
 - Each theme's scene behind the Sounds tab's ring (TS A, without Puff)
   is checked on the simulator (2026-12-08): all seven scenes behind the
@@ -969,7 +979,8 @@ SQLite on the device, the source of truth:
   Account deleted still shows (`accountDeleted`), the saved mix with its
   sleep timer (`soundscape`: theme, layers with volumes, `timerMinutes`,
   0 for all night, and `myMix`, the last My mix as `{theme, layers}`,
-  missing until there is one), and, device only, when the sounds played during the
+  missing until there is one), the sound catalog the device settled on
+  (`soundCatalog`, device only), and, device only, when the sounds played during the
   last night (`nightSounds`). One
   row per group, its value JSON (`alarm`: snooze, snooze limit, window).
   The user's choices sync to the account: `targets`, `alarm`, `sounds`,
@@ -2082,14 +2093,27 @@ and the catalog's layers.
   cannot be used commercially.
 - `CatalogSoundLibrary` reads the catalog once a run through
   `forge_remote_assets` (its kept copy at once, refreshed behind), so
-  everything a run plays is a file it names; after the first good read
-  it prunes every file the catalog no longer names. A layer is on the
-  device once all its files are; the engine gets their absolute paths,
-  so playback never needs the network once started. Storage's download
-  retry is 15 s (`SoundscapeModule.downloadRetry`, the default
-  instance's, also clip restore's and sound model downloads') so a
-  first launch offline fails in seconds, not minutes; uploads keep their
-  own.
+  everything a run plays is a file it names. A layer is on the device
+  once all its files are; the engine gets their absolute paths, so
+  playback never needs the network once started. Storage's retry times
+  stay as they are (clip restore shares them); a download instead fails
+  once no byte has landed for 20 s, and the catalog's first read once it
+  has not come in 20 s (`CatalogSoundLibrary.stall`).
+- A catalog update never leaves a mix that played offline without its
+  files: `forge_remote_assets` refreshes the kept catalog behind, so a
+  run may read a newer one than the one the device settled on (the
+  `settings` row `soundCatalog`). The run then plays the settled one and
+  deletes nothing, while `SoundLibraryFollower`, once a user is signed
+  in and again each time the device connects until it succeeds,
+  downloads the main theme, the saved mix and My mix as the newer
+  catalog knows them (`UpdateSoundLibrary`) and settles on it, deleting
+  only what neither names. The next launch plays the newer one, so a
+  new month's themes show one launch after its catalog is first seen.
+  With the settled catalog the one read, what it no longer names is
+  deleted at once.
+- A catalog entry this app cannot read (a newer `kind`, a bad file) is
+  left out with any theme whose ring needs it; the catalog fails only
+  without its main theme. A loop may have a single take.
 - A theme or layer not on the device is downloaded when picked: a theme
   chip shows a download glyph and fills as its files land while the
   current theme plays on, then switches (DL3 A, DL3t B, DL4); the newest
@@ -2097,10 +2121,15 @@ and the catalog's layers.
   dragged in waits in the ring with an arc and joins as it lands (DL5
   C). A failure says "Could not download <name>." with Try again and
   leaves the mix as it was (DL6 A). A download stops when the page's
-  mixer goes, unless another waits on it. Nothing in Settings (DL7 A).
+  mixer goes, unless another waits on it. Waiting layers count towards
+  the 9; one landing in a mix that filled meanwhile springs back out,
+  felt as a full mix's tap. Nothing in Settings (DL7 A).
 - Playing a mix with files missing (a saved mix at launch, Night setup,
   Sleep mode) downloads them first, the play control busy meanwhile; a
-  failure is the same snackbar for the mix's theme.
+  failure is the same snackbar for the mix's theme. What plays is the
+  mix shown once its files are there: an edit or a theme picked
+  meanwhile downloads what that mix lacks instead, and closing the
+  mixer cancels it all, playing nothing.
 - The Sounds tab shows the mix in the ring and, floating, the theme's
   own layers not in it, then All sounds (AS1 A): a sheet of the whole
   library by theme, the open theme first, then the chips' order (AS2
@@ -2113,7 +2142,8 @@ and the catalog's layers.
   and the title reads My mix; the scene stays the starting theme's. A
   theme chip switches to that theme's own mix at once; My mix keeps the
   last custom mix, one tap away, even once the current mix is a
-  theme's again. There is one My mix.
+  theme's again. There is one My mix, saved as it changes (a volume
+  once at rest), so its chip never shows what is not stored.
 - The mix and the timer are the `soundscape` row of `settings`, its keys
   in order: Save mix stores the mix, a timer pick stores itself. It is
   backed up with the other synced settings (MX B, owner, 2026-12-08),
@@ -2474,8 +2504,11 @@ and the catalog's layers.
   holds on its first frame while its flat line fills with the bytes
   landed, "Gathering the night's sounds" under it after 2 s, and the
   opening plays with the bed once it lands. A failure dims the line and
-  shows a StatusView with no art and Try again; it also tries again by
-  itself when the device moves from no network to one. The bed starts
+  shows a StatusView with no art and Try again: "Sounds need a
+  connection" when the connection failed, "The sounds could not load"
+  when Storage answered without them (no catalog, refused). It also
+  tries again by itself every 30 s while it shows and when the device
+  moves from no network to one (from what it had at the start). The bed starts
   only then. A guest is signed in before the onboarding (the router
   keeps the splash until then), so the gate's reads pass `storage.rules`.
 - A listening step asks for the microphone in context, then (L5 A, the

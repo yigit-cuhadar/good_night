@@ -7,6 +7,8 @@ import 'package:good_night/features/soundscape/domain/soundscape_usecases.dart';
 import 'package:good_night/features/soundscape/presentation/night_sounds_hold.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:good_night/features/training/domain/training_entities.dart';
+
 import 'fakes.dart';
 
 class _MockCapture extends Mock implements NightCaptureRepository {}
@@ -200,6 +202,74 @@ void main() {
       await sounds.fail();
       expect((await played).failureOrNull, isA<NetworkFailure>());
       expect(player.played, isEmpty);
+    });
+  });
+
+  group('UpdateSoundLibrary', () {
+    test('nothing to do without a newer catalog', () async {
+      final sounds = FakeLibrary();
+      expect((await UpdateSoundLibrary(sounds, FakeSaved())()).isOk, isTrue);
+      expect(sounds.settled, isEmpty);
+    });
+
+    test('settles on the main theme, the saved mix and My mix as the newer '
+        'library knows them', () async {
+      final sounds = FakeLibrary()..next = const Ok(testLibrary);
+      final saved = FakeSaved()
+        ..result = const Ok((
+          mix: SoundMix(
+            theme: 'snowfall',
+            layers: [(id: 'soft_snow', volume: .7)],
+          ),
+          // Gone from the newer library: its theme's mix instead.
+          myMix: SoundMix(theme: 'storm', layers: [(id: 'hail', volume: .5)]),
+          timer: null,
+        ));
+      await UpdateSoundLibrary(sounds, saved)();
+      expect(
+        sounds.settled.single,
+        const SoundFiles(
+          layers: {'garden_pad', 'crickets', 'soft_snow', 'near_thunder'},
+          scenes: {'snowfall'},
+        ),
+      );
+    });
+  });
+
+  group('WatchConnectionBack', () {
+    test(
+      'counts a move from none to one, from the connection at the start',
+      () async {
+        final network = FakeNetwork()..now = NetworkKind.none;
+        final seen = <void>[];
+        final watching = WatchConnectionBack(network)().listen(seen.add);
+        await pumpEventQueue();
+        network.kinds.add(NetworkKind.unmetered);
+        await pumpEventQueue();
+        expect(seen, hasLength(1));
+        network.kinds
+          ..add(NetworkKind.unmetered)
+          ..add(NetworkKind.cellular);
+        await pumpEventQueue();
+        expect(seen, hasLength(1));
+        await watching.cancel();
+      },
+    );
+
+    test('online at the start, being told so is not a move', () async {
+      final network = FakeNetwork()..now = NetworkKind.unmetered;
+      final seen = <void>[];
+      final watching = WatchConnectionBack(network)().listen(seen.add);
+      await pumpEventQueue();
+      network.kinds.add(NetworkKind.unmetered);
+      await pumpEventQueue();
+      expect(seen, isEmpty);
+      network.kinds
+        ..add(NetworkKind.none)
+        ..add(NetworkKind.cellular);
+      await pumpEventQueue();
+      expect(seen, hasLength(1));
+      await watching.cancel();
     });
   });
 

@@ -62,6 +62,42 @@ class SaveMix implements UseCase<void, SoundMix> {
   }
 }
 
+/// Keeps My mix as it changes (AS5 A), so its chip shows only what is
+/// stored; the mix to open on stays as Save mix left it.
+class SaveMyMix implements UseCase<void, SoundMix> {
+  const SaveMyMix(this._saved);
+  final SavedSoundsRepository _saved;
+
+  @override
+  Future<Result<void>> call(SoundMix params) => _saved.saveMyMix(params);
+}
+
+/// Settles on a newer catalog once what plays offline now plays under it
+/// too: the main theme, the saved mix and My mix, each as the newer
+/// library knows it, are downloaded first. Ok with nothing to do.
+class UpdateSoundLibrary implements UseCase<void, NoParams> {
+  const UpdateSoundLibrary(this._library, this._saved);
+  final SoundLibraryRepository _library;
+  final SavedSoundsRepository _saved;
+
+  @override
+  Future<Result<void>> call([NoParams params = const NoParams()]) async {
+    final update = await _library.update();
+    if (update case Err(:final failure)) return Err(failure);
+    final next = update.valueOrNull;
+    if (next == null) return const Ok(null);
+    final saved = (await _saved.saved()).valueOrNull;
+    var files = next.themeFiles(next.main);
+    for (final mix in [saved?.mix, saved?.myMix].nonNulls) {
+      final known = next.known(mix);
+      files = files
+          .and(SoundFiles.of(known))
+          .and(SoundFiles(scenes: next.themeFiles(known.theme).scenes));
+    }
+    return _library.settle(files);
+  }
+}
+
 /// Keeps the timer for the next time and applies it to the sounds
 /// playing, counted from now.
 class SetSoundTimer implements UseCase<void, Duration?> {
@@ -165,21 +201,26 @@ class PrepareMainTheme {
   }
 }
 
-/// An event each time the device connects again after having no network.
+/// An event each time the device connects again after having no network:
+/// a move from none to one, from the connection it has at the start (none
+/// when that cannot be read), so a platform that tells the current one on
+/// listening does not count.
 class WatchConnectionBack {
   const WatchConnectionBack(this._network);
   final NetworkRepository _network;
 
-  /// Only a move from no connection to one counts: a platform that tells
-  /// the current connection on listening does not retry at once.
-  Stream<void> call() {
-    var offline = false;
+  // Not async*: cancelling one waiting in `await for` never completes.
+  Stream<void> call() => Stream.fromFuture(_network.kind()).asyncExpand((now) {
+    var offline = switch (now) {
+      Ok(:final value) => value == NetworkKind.none,
+      Err() => true,
+    };
     return _network.changes().where((kind) {
       final back = offline && kind != NetworkKind.none;
       offline = kind == NetworkKind.none;
       return back;
     });
-  }
+  });
 }
 
 /// Turns the sounds playing into [SoundMix] at once; nothing when stopped.

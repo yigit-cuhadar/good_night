@@ -25,9 +25,6 @@ Widget themeSceneStorm(BuildContext context) => _scene(SceneTheme.storm);
 Widget themeSceneThunder(BuildContext context) =>
     _scene(SceneTheme.storm, thunder: true);
 
-@widgetbook.UseCase(name: 'Fireside', type: ThemeScene)
-Widget themeSceneFireside(BuildContext context) => _scene(SceneTheme.fireside);
-
 @widgetbook.UseCase(name: 'Forest night', type: ThemeScene)
 Widget themeSceneForest(BuildContext context) => _scene(SceneTheme.forestNight);
 

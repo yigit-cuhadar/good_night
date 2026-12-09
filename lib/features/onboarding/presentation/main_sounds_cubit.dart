@@ -12,7 +12,8 @@ enum MainSoundsStatus {
   /// Downloading it: the opening holds on its first frame (DL1 A).
   waiting,
 
-  /// No connection or a failed download (DL2 B).
+  /// The download failed (DL2 B): [MainSoundsState.offline] says whether
+  /// for want of a connection.
   failed,
 
   /// On the device: the onboarding may start.
@@ -24,6 +25,7 @@ class MainSoundsState extends Equatable {
     this.status = MainSoundsStatus.checking,
     this.landed = 0,
     this.late = false,
+    this.offline = true,
   });
 
   final MainSoundsStatus status;
@@ -35,36 +37,48 @@ class MainSoundsState extends Equatable {
   /// shows.
   final bool late;
 
+  /// The last failure was the connection's; otherwise Storage answered
+  /// without the sounds (no catalog, refused).
+  final bool offline;
+
   MainSoundsState copyWith({
     MainSoundsStatus? status,
     double? landed,
     bool? late,
+    bool? offline,
   }) => MainSoundsState(
     status: status ?? this.status,
     landed: landed ?? this.landed,
     late: late ?? this.late,
+    offline: offline ?? this.offline,
   );
 
   @override
-  List<Object?> get props => [status, landed, late];
+  List<Object?> get props => [status, landed, late, offline];
 }
 
 /// The onboarding's gate (DL1 A, DL2 B): it starts only once the main
 /// theme is on the device. Already there, it is ready at once; else it
-/// waits for the download, and a failed one is tried again with
-/// [retry] or by itself as the device connects again.
+/// waits for the download. A failed one is tried again with [retry], by
+/// itself as the device connects again, and every [retryEvery] while it
+/// shows, as nothing else would bring a missing catalog.
 class MainSoundsCubit extends Cubit<MainSoundsState> {
-  MainSoundsCubit(this._prepare, this._connection)
-    : super(const MainSoundsState());
+  MainSoundsCubit(
+    this._prepare,
+    this._connection, {
+    this.retryEvery = const Duration(seconds: 30),
+  }) : super(const MainSoundsState());
 
   /// A wait longer than this says what it waits for.
   static const lateAfter = Duration(seconds: 2);
 
+  final Duration retryEvery;
   final PrepareMainTheme _prepare;
   final WatchConnectionBack _connection;
   StreamSubscription<double>? _download;
   StreamSubscription<void>? _back;
   Timer? _late;
+  Timer? _again;
 
   void start() {
     _late = Timer(lateAfter, () {
@@ -83,25 +97,35 @@ class MainSoundsCubit extends Cubit<MainSoundsState> {
 
   /// Tries the download again (Try again).
   void retry() {
-    if (state.status != MainSoundsStatus.failed) return;
+    if (isClosed || state.status != MainSoundsStatus.failed) return;
     emit(state.copyWith(status: MainSoundsStatus.waiting));
     _run();
   }
 
   void _run() {
+    _again?.cancel();
     unawaited(_back?.cancel());
     _back = null;
     _download = _prepare().listen(
-      (landed) => emit(
-        state.copyWith(status: MainSoundsStatus.waiting, landed: landed),
-      ),
+      (landed) {
+        if (isClosed) return;
+        emit(state.copyWith(status: MainSoundsStatus.waiting, landed: landed));
+      },
       onError: (Object error) {
         Log.e('onboarding', 'Main theme not downloaded', error);
-        emit(state.copyWith(status: MainSoundsStatus.failed));
+        if (isClosed) return;
+        emit(
+          state.copyWith(
+            status: MainSoundsStatus.failed,
+            offline: error is NetworkFailure,
+          ),
+        );
         _back = _connection().listen((_) => retry());
+        _again = Timer(retryEvery, retry);
       },
       onDone: () {
         _late?.cancel();
+        if (isClosed) return;
         emit(state.copyWith(status: MainSoundsStatus.ready, landed: 1));
       },
       cancelOnError: true,
@@ -111,8 +135,9 @@ class MainSoundsCubit extends Cubit<MainSoundsState> {
   @override
   Future<void> close() async {
     _late?.cancel();
-    await _download?.cancel();
+    _again?.cancel();
     await _back?.cancel();
+    await _download?.cancel();
     return super.close();
   }
 }

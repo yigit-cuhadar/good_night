@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/native.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_remote_assets/forge_remote_assets.dart';
@@ -11,6 +12,7 @@ import 'package:good_night/features/capture/domain/capture_entities.dart';
 import 'package:good_night/features/capture/domain/night_capture_repository.dart';
 import 'package:good_night/features/soundscape/data/drift_night_plays_repository.dart';
 import 'package:good_night/features/soundscape/data/drift_saved_sounds_repository.dart';
+import 'package:good_night/features/soundscape/data/drift_settled_catalog.dart';
 import 'package:good_night/features/soundscape/data/engine_soundscape_player.dart';
 import 'package:good_night/features/soundscape/data/catalog_sound_library.dart';
 import 'package:good_night/features/soundscape/data/soundscape_audio_session.dart';
@@ -79,6 +81,16 @@ final _catalogJson = {
   ],
 };
 
+class _FakeSettled implements SettledCatalog {
+  String? text;
+
+  @override
+  Future<String?> read() async => text;
+
+  @override
+  Future<void> write(String text) async => this.text = text;
+}
+
 /// The device's copies: an asset is on the device once [landed].
 class _FakeAssets implements RemoteAssetRepository {
   Result<String> text = Ok(jsonEncode(_catalogJson));
@@ -97,9 +109,25 @@ class _FakeAssets implements RemoteAssetRepository {
   Future<Result<String?>> localPath(RemoteAsset asset) async =>
       Ok(landed.contains(asset.path) ? '/support/${asset.path}' : null);
 
+  /// [ensure] fails at once, as offline.
+  var offline = false;
+
+  /// [ensure] lands no byte and never ends.
+  var hang = false;
+  var cancelled = 0;
+
   @override
-  Stream<AssetProgress> ensure(List<RemoteAsset> assets) async* {
+  Stream<AssetProgress> ensure(List<RemoteAsset> assets) {
     ensured.add(assets);
+    if (hang) {
+      return StreamController<AssetProgress>(onCancel: () => cancelled++)
+          .stream;
+    }
+    if (offline) return Stream.error(const NetworkFailure('offline'));
+    return _land(assets);
+  }
+
+  Stream<AssetProgress> _land(List<RemoteAsset> assets) async* {
     final total = assets.fold(0, (sum, a) => sum + a.bytes);
     yield AssetProgress(
       bytesDone: total ~/ 2,
@@ -123,6 +151,15 @@ class _FakeAssets implements RemoteAssetRepository {
   }
 }
 
+/// Never answers the catalog.
+class _SlowCatalog extends _FakeAssets {
+  _SlowCatalog(_FakeAssets _);
+
+  @override
+  Future<Result<String>> catalog(String path) =>
+      Completer<Result<String>>().future;
+}
+
 void main() {
   setUpAll(
     () =>
@@ -131,11 +168,13 @@ void main() {
 
   group('CatalogSoundLibrary', () {
     late _FakeAssets assets;
+    late _FakeSettled settled;
     late CatalogSoundLibrary library;
 
     setUp(() {
       assets = _FakeAssets();
-      library = CatalogSoundLibrary(assets);
+      settled = _FakeSettled();
+      library = CatalogSoundLibrary(assets, settled);
     });
 
     test('reads the layers, themes, inactive layers and main theme', () async {
@@ -254,6 +293,132 @@ void main() {
       expect(layers.map((l) => l.volume), [.6, .5]);
     });
 
+    test('leaves out a layer of an unknown kind or a bad entry, and the '
+        'themes needing it', () async {
+      final json = jsonDecode(jsonEncode(_catalogJson)) as Map;
+      (json['layers'] as List)
+        ..[2]['kind'] = 'granular'
+        ..add({'id': 'broken'})
+        ..add('not a layer');
+      (json['themes'] as List).add({'id': 'bad'});
+      assets.text = Ok(jsonEncode(json));
+      final read = (await library.library()).valueOrNull!;
+      expect(read.layers.map((l) => l.id), ['garden_pad', 'owl']);
+      // Snowfall's ring needs roof_rain.
+      expect(read.themes.map((t) => t.id), ['night_garden']);
+    });
+
+    test('a download fails once no byte has landed for the stall', () {
+      fakeAsync((async) {
+        assets.hang = true;
+        library = CatalogSoundLibrary(
+          assets,
+          settled,
+          stall: const Duration(seconds: 20),
+        );
+        Object? failed;
+        library
+            .download(const SoundFiles(layers: {'owl'}))
+            .listen(null, onError: (Object e) => failed = e);
+        async.elapse(const Duration(seconds: 19));
+        expect(failed, isNull);
+        async.elapse(const Duration(seconds: 2));
+        expect(failed, isA<NetworkFailure>());
+        expect(assets.cancelled, 1);
+      });
+    });
+
+    test('a download cancelled cancels its files', () async {
+      assets.hang = true;
+      final download = library
+          .download(const SoundFiles(layers: {'owl'}))
+          .listen(null);
+      await pumpEventQueue();
+      await download.cancel();
+      expect(assets.cancelled, 1);
+    });
+
+    test('a catalog that does not come within the stall fails', () {
+      fakeAsync((async) {
+        final never = _FakeAssets();
+        library = CatalogSoundLibrary(
+          _SlowCatalog(never),
+          settled,
+          stall: const Duration(seconds: 20),
+        );
+        Result<SoundLibrary>? read;
+        library.library().then((r) => read = r);
+        async.elapse(const Duration(seconds: 21));
+        expect(read?.failureOrNull, isA<NetworkFailure>());
+      });
+    });
+
+    group('a newer catalog', () {
+      // The catalog the device settled on, and a newer one moving roof_rain
+      // to a new file, as a refresh behind the last run kept it.
+      final newer = jsonDecode(jsonEncode(_catalogJson)) as Map;
+      (newer['layers'] as List)[2]['files'] = [
+        _file('sounds/roof_rain/roof_rain_2.ogg'),
+      ];
+
+      setUp(() {
+        settled.text = jsonEncode(_catalogJson);
+        assets
+          ..text = Ok(jsonEncode(newer))
+          ..landed.add('sounds/roof_rain/roof_rain_1.ogg');
+      });
+
+      test('offline after the update, the saved mix still plays from the '
+          'settled one and nothing is pruned', () async {
+        assets.offline = true;
+        final layers = await library.layers(
+          const SoundMix(
+            theme: 'snowfall',
+            layers: [(id: 'roof_rain', volume: .5)],
+          ),
+        );
+        expect((layers.single.layer as LoopLayer).takes, [
+          '/support/sounds/roof_rain/roof_rain_1.ogg',
+        ]);
+        expect((await library.update()).valueOrNull, isNotNull);
+        final settling = await library.settle(
+          const SoundFiles(layers: {'roof_rain'}),
+        );
+        expect(settling.failureOrNull, isA<NetworkFailure>());
+        await pumpEventQueue();
+        expect(assets.pruned, isEmpty);
+        expect(settled.text, jsonEncode(_catalogJson));
+      });
+
+      test('settles once the files land, pruning only what neither '
+          'catalog names', () async {
+        expect(
+          (await library.settle(const SoundFiles(layers: {'roof_rain'}))).isOk,
+          isTrue,
+        );
+        expect(assets.ensured.single.map((a) => a.path), [
+          'sounds/roof_rain/roof_rain_2.ogg',
+        ]);
+        expect(settled.text, jsonEncode(newer));
+        expect(
+          assets.pruned.single.map((a) => a.path),
+          containsAll([
+            'sounds/roof_rain/roof_rain_1.ogg',
+            'sounds/roof_rain/roof_rain_2.ogg',
+          ]),
+        );
+        // The next run plays the newer one, and prunes to it.
+        final next = CatalogSoundLibrary(assets, settled);
+        expect((await next.update()).valueOrNull, isNull);
+        await next.library();
+        await pumpEventQueue();
+        expect(
+          assets.pruned.last.map((a) => a.path),
+          isNot(contains('sounds/roof_rain/roof_rain_1.ogg')),
+        );
+      });
+    });
+
     test('a layer not on the device is not found', () async {
       expect(
         library.layers(
@@ -345,6 +510,24 @@ void main() {
       ));
     });
 
+    test('My mix saved as it changes leaves the mix to open on', () async {
+      await repository.saveMix(mix, mine: false);
+      await repository.saveMyMix(mine);
+      expect((await repository.saved()).valueOrNull, (
+        mix: mix,
+        myMix: mine,
+        timer: defaultSoundTimer,
+      ));
+    });
+
+    test('DriftSettledCatalog keeps the text on the device', () async {
+      final settled = DriftSettledCatalog(db);
+      expect(await settled.read(), isNull);
+      await settled.write('{"main":"a"}');
+      await settled.write('{"main":"b"}');
+      expect(await settled.read(), '{"main":"b"}');
+    });
+
     test('an unreadable row fails', () async {
       await db
           .into(db.settings)
@@ -417,7 +600,10 @@ void main() {
         for (final id in ['near_thunder', 'gale_wind', 'owl'])
           'sounds/$id/1.ogg',
       ]);
-      player = EngineSoundscapePlayer(engine, CatalogSoundLibrary(assets));
+      player = EngineSoundscapePlayer(
+        engine,
+        CatalogSoundLibrary(assets, _FakeSettled()),
+      );
     });
 
     test('plays the mix with its timer, and tells its theme', () async {

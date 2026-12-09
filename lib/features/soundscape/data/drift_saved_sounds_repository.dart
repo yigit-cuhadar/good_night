@@ -9,8 +9,7 @@ import '../domain/soundscape_repositories.dart';
 /// The saved mix and the timer, one row of the `settings` table under
 /// [key]: `{"theme", "layers": [{"id", "volume"}], "myMix": {"theme",
 /// "layers"}, "timerMinutes"}`, the timer 0 for all night; `myMix` is My
-/// mix, written with the mix when it is custom and left as it was when
-/// it is not. A row without a mix, My mix or a timer has none saved.
+/// mix, written as it changes and with the mix when that is custom. A row without a mix, My mix or a timer has none saved.
 class DriftSavedSoundsRepository implements SavedSoundsRepository {
   const DriftSavedSoundsRepository(this._db);
 
@@ -60,6 +59,10 @@ class DriftSavedSoundsRepository implements SavedSoundsRepository {
   @override
   Future<Result<void>> saveMix(SoundMix mix, {required bool mine}) =>
       _update({..._json(mix), if (mine) 'myMix': _json(mix)});
+
+  @override
+  Future<Result<void>> saveMyMix(SoundMix mix) =>
+      _update({'myMix': _json(mix)});
 
   @override
   Future<Result<void>> saveTimer(Duration? timer) =>

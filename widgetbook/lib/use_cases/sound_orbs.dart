@@ -13,11 +13,22 @@ const _gardenRing = [
     icon: GnIcons.forest,
     volume: .45,
   ),
-  SoundOrb(id: 'breeze', label: 'Leaf breeze', icon: GnIcons.wind, volume: .4),
+  SoundOrb(
+    id: 'fountain',
+    label: 'Garden fountain',
+    icon: GnIcons.waves,
+    volume: .4,
+  ),
+  SoundOrb(
+    id: 'chimes',
+    label: 'Wind chimes',
+    icon: GnIcons.kalimba,
+    volume: .3,
+  ),
 ];
 
 const _gardenOthers = [
-  SoundOrb(id: 'chimes', label: 'Wind chimes', icon: GnIcons.kalimba),
+  SoundOrb(id: 'frogs', label: 'Pond frogs', icon: GnIcons.forest),
 ];
 
 @widgetbook.UseCase(name: 'Night garden · drag and pinch', type: SoundOrbs)

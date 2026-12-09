@@ -17,6 +17,14 @@ abstract interface class SoundLibraryRepository {
   /// waits for.
   Stream<double> download(SoundFiles files);
 
+  /// The library a newer catalog brings, null when there is none; it is
+  /// played from once [settle] has succeeded, at the next launch.
+  Future<Result<SoundLibrary?>> update();
+
+  /// Downloads [files] of the [update]'s library, then settles on it: the
+  /// files neither catalog names are deleted. Nothing without an update.
+  Future<Result<void>> settle(SoundFiles files);
+
   /// The path of [theme]'s scene picture on the device; null when it has
   /// none or it is not downloaded.
   Future<Result<String?>> scenePicture(String theme);
@@ -29,6 +37,9 @@ abstract interface class SavedSoundsRepository {
 
   /// Keeps [mix] to open on; [mine]: it is My mix too.
   Future<Result<void>> saveMix(SoundMix mix, {required bool mine});
+
+  /// Keeps [mix] as My mix, leaving the mix to open on as it is.
+  Future<Result<void>> saveMyMix(SoundMix mix);
 
   Future<Result<void>> saveTimer(Duration? timer);
 }

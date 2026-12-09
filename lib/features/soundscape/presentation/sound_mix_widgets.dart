@@ -22,12 +22,12 @@ GnIconData layerIcon(String id) => switch (id) {
   'room_fan' => GnIcons.fan,
   'white_noise' => GnIcons.whiteNoise,
   'pink_noise' => GnIcons.pinkNoise,
-  'crickets' || 'frog_pond' => GnIcons.forest,
+  'crickets' || 'frog_pond' || 'pond_frogs' => GnIcons.forest,
   'wind_chimes' || 'buoy_bell' => GnIcons.kalimba,
   'fireplace' => GnIcons.fire,
-  'slow_waves' || 'forest_stream' => GnIcons.waves,
+  'slow_waves' || 'forest_stream' || 'garden_fountain' => GnIcons.waves,
   'owl' => GnIcons.owl,
-  'leaf_breeze' || 'sea_breeze' || 'pine_wind' || 'gale_wind' => GnIcons.wind,
+  'sea_breeze' || 'pine_wind' || 'gale_wind' => GnIcons.wind,
   'far_thunder' || 'near_thunder' => GnIcons.thunder,
   _ => GnIcons.noiseLayer,
 };
@@ -55,7 +55,8 @@ Widget mixScene(SoundMixState state) => switch (codedScene(state.mix?.theme)) {
   ),
 };
 
-/// Tells the [SoundMixCubit]'s notices in snackbars, over [child].
+/// Tells the [SoundMixCubit]'s notices in snackbars, over [child], but a
+/// full mix's, which is felt.
 class MixNotices extends StatelessWidget {
   const MixNotices({super.key, required this.child});
 
@@ -85,6 +86,11 @@ class MixNotices extends StatelessWidget {
             actionLabel: 'Try again',
             onAction: context.read<SoundMixCubit>().retryDownload,
             error: true,
+          ),
+          // A layer that landed in a full mix springs back out, felt as
+          // a full mix's tap is (AS4 A).
+          SoundMixNotice.full => unawaited(
+            HapticsScope.of(context).play(const SelectionTick()),
           ),
           null => null,
         },

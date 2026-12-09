@@ -8,30 +8,54 @@ import 'package:forge_soundscape/forge_soundscape.dart';
 import '../domain/soundscape.dart';
 import '../domain/soundscape_repositories.dart';
 
+/// The catalog text the device last settled on: every file a saved mix
+/// needs under it was on the device, so the files it does not name may
+/// go. Data source; throws.
+abstract interface class SettledCatalog {
+  Future<String?> read();
+
+  Future<void> write(String text);
+}
+
 /// The library in Cloud Storage's `sounds/` ([catalog], made by the
 /// publisher's `tools/make_sounds.py`), its files kept on the device by
-/// [RemoteAssetRepository]. The catalog is read once a run, so every
-/// file this run plays is one it names; once read, the files it no longer
-/// names are deleted.
+/// [RemoteAssetRepository].
+///
+/// A run reads the catalog once: `forge_remote_assets` gives the copy it
+/// kept, refreshed behind for the next run. While that copy is the
+/// [SettledCatalog], the run plays from it and the files it no longer
+/// names are deleted. A newer copy is only the [update] until [settle]
+/// has downloaded what the saved mixes need under it; till then the run
+/// plays the settled catalog and deletes nothing, so an update never
+/// leaves a mix that played offline without its files. The next run
+/// plays the newer one.
 ///
 /// A layer has a `kind` (`loop` or `scatter`, with `minGapSeconds` and
 /// `maxGapSeconds`) and its `files`; a theme has its ring's `layers` with
 /// their volumes, in order, its `inactive` own layers (none when missing)
-/// and maybe a `scene` picture; `main` names the main theme. A layer is
-/// one theme's own.
+/// and maybe a `scene` picture; `main` names the main theme. An entry this
+/// app cannot read (a newer kind, a bad file) is left out, with any theme
+/// whose ring needs it, so an older app reads a newer catalog.
 class CatalogSoundLibrary implements SoundLibraryRepository {
-  CatalogSoundLibrary(this._assets);
+  CatalogSoundLibrary(
+    this._assets,
+    this._settled, {
+    this.stall = const Duration(seconds: 20),
+  });
 
   static const catalog = 'sounds/catalog.json';
 
   final RemoteAssetRepository _assets;
-  Future<_Catalog>? _read;
+  final SettledCatalog _settled;
 
-  Future<_Catalog> _catalog() => _read ??= _fetch().then(
-    (read) {
-      unawaited(_prune(read));
-      return read;
-    },
+  /// A download fails once no byte has landed for this long, and the
+  /// catalog's first read once it has not come for this long.
+  final Duration stall;
+
+  Future<_Run>? _read;
+
+  Future<_Run> _run() => _read ??= _start().then(
+    (run) => run,
     onError: (Object error, StackTrace stack) {
       // Read again next time.
       _read = null;
@@ -39,20 +63,64 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
     },
   );
 
-  Future<_Catalog> _fetch() async {
-    final text = await _assets.catalog(catalog);
-    return switch (text) {
-      Ok(:final value) => _parse(value),
+  Future<_Run> _start() async {
+    final text = switch (await _assets
+        .catalog(catalog)
+        .timeout(
+          stall,
+          onTimeout: () =>
+              const Err(NetworkFailure('The catalog did not come')),
+        )) {
+      Ok(:final value) => value,
       Err(:final failure) => throw failure,
     };
+    final kept = _parse(text);
+    final settledText = await _readSettled();
+    final settled = settledText == null || settledText == text
+        ? null
+        : _tryParse(settledText);
+    if (settled == null) {
+      if (settledText != text) await _writeSettled(text);
+      unawaited(_prune([kept]));
+      return (play: kept, next: null);
+    }
+    return (play: settled, next: (catalog: kept, text: text));
   }
 
-  /// Keeps every file the catalog names, so nothing that plays this run
-  /// is deleted; downloads under way are kept by the repository.
-  Future<void> _prune(_Catalog read) async {
+  Future<String?> _readSettled() async {
+    try {
+      return await _settled.read();
+    } catch (error) {
+      Log.e('soundscape', 'Settled catalog not read', error);
+      return null;
+    }
+  }
+
+  Future<void> _writeSettled(String text) async {
+    try {
+      await _settled.write(text);
+    } catch (error) {
+      Log.e('soundscape', 'Settled catalog not kept', error);
+    }
+  }
+
+  static _Catalog? _tryParse(String text) {
+    try {
+      return _parse(text);
+    } catch (error) {
+      Log.e('soundscape', 'Settled catalog not read', error);
+      return null;
+    }
+  }
+
+  /// Keeps every file the [catalogs] name; downloads under way are kept
+  /// by the repository.
+  Future<void> _prune(List<_Catalog> catalogs) async {
     final pruned = await _assets.prune({
-      for (final layer in read.layers.values) ...layer.files,
-      ...read.scenes.values,
+      for (final read in catalogs) ...[
+        for (final layer in read.layers.values) ...layer.files,
+        ...read.scenes.values,
+      ],
     });
     if (pruned case Err(:final failure)) {
       Log.e('soundscape', 'Sounds not pruned', failure);
@@ -61,11 +129,25 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
 
   @override
   Future<Result<SoundLibrary>> library() =>
-      guard(() async => (await _catalog()).library);
+      guard(() async => (await _run()).play.library);
+
+  @override
+  Future<Result<SoundLibrary?>> update() =>
+      guard(() async => (await _run()).next?.catalog.library);
+
+  @override
+  Future<Result<void>> settle(SoundFiles files) => guard(() async {
+    final run = await _run();
+    final next = run.next;
+    if (next == null) return;
+    await _shares(_assetsOf(next.catalog, files)).drain<void>();
+    await _settled.write(next.text);
+    await _prune([run.play, next.catalog]);
+  });
 
   @override
   Future<Result<SoundFiles>> onDevice() => guard(() async {
-    final read = await _catalog();
+    final read = (await _run()).play;
     return SoundFiles(
       layers: {
         for (final MapEntry(:key, :value) in read.layers.entries)
@@ -93,31 +175,78 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
 
   @override
   Stream<double> download(SoundFiles files) async* {
-    final assets = await guard(() async {
-      final read = await _catalog();
-      return [
-        for (final id in files.layers)
-          ...(read.layers[id] ?? (throw NotFoundFailure('No layer $id'))).files,
-        for (final id in files.scenes)
-          read.scenes[id] ?? (throw NotFoundFailure('No scene for $id')),
-      ];
-    });
+    final assets = await guard(
+      () async => _assetsOf((await _run()).play, files),
+    );
     if (assets case Err(:final failure)) throw failure;
-    yield* _assets
-        .ensure(assets.valueOrNull!)
-        .map((p) => p.bytesTotal == 0 ? 1.0 : p.bytesDone / p.bytesTotal);
+    yield* _shares(assets.valueOrNull!);
+  }
+
+  static List<RemoteAsset> _assetsOf(_Catalog read, SoundFiles files) => [
+    for (final id in files.layers)
+      ...(read.layers[id] ?? (throw NotFoundFailure('No layer $id'))).files,
+    for (final id in files.scenes)
+      read.scenes[id] ?? (throw NotFoundFailure('No scene for $id')),
+  ];
+
+  /// [RemoteAssetRepository.ensure] as the share of the bytes landed,
+  /// failing with a [NetworkFailure] once no byte has landed for [stall].
+  Stream<double> _shares(List<RemoteAsset> assets) {
+    late final StreamController<double> out;
+    StreamSubscription<AssetProgress>? ensuring;
+    Timer? stalled;
+    var landed = -1;
+    void end([Object? error, StackTrace? stack]) {
+      stalled?.cancel();
+      if (out.isClosed) return;
+      if (error != null) out.addError(error, stack);
+      unawaited(out.close());
+    }
+
+    void wait() {
+      stalled?.cancel();
+      stalled = Timer(stall, () {
+        unawaited(ensuring?.cancel());
+        end(const NetworkFailure('No sound arrived'));
+      });
+    }
+
+    out = StreamController(
+      onListen: () {
+        wait();
+        ensuring = _assets
+            .ensure(assets)
+            .listen(
+              (p) {
+                if (p.bytesDone > landed) {
+                  landed = p.bytesDone;
+                  wait();
+                }
+                out.add(p.bytesTotal == 0 ? 1.0 : p.bytesDone / p.bytesTotal);
+              },
+              onError: end,
+              onDone: end,
+              cancelOnError: true,
+            );
+      },
+      onCancel: () {
+        stalled?.cancel();
+        return ensuring?.cancel();
+      },
+    );
+    return out.stream;
   }
 
   @override
   Future<Result<String?>> scenePicture(String theme) => guard(() async {
-    final scene = (await _catalog()).scenes[theme];
+    final scene = (await _run()).play.scenes[theme];
     return scene == null ? null : await _path(scene);
   });
 
   /// The engine's layers of [mix], at their volumes, from the files on the
   /// device. Throws [NotFoundFailure] when one is not there.
   Future<List<MixLayer>> layers(SoundMix mix) async {
-    final read = await _catalog();
+    final read = (await _run()).play;
     return [
       for (final l in mix.layers)
         MixLayer(
@@ -146,20 +275,21 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
     };
   }
 
+  /// Throws [FormatException] when the catalog is not one, or its main
+  /// theme is left out.
   static _Catalog _parse(String text) {
     final json = jsonDecode(text) as Map<String, dynamic>;
     final infos = <SoundLayerInfo>[];
     final layers = <String, _Layer>{};
-    for (final l in (json['layers'] as List).cast<Map<String, dynamic>>()) {
-      final id = l['id'] as String;
-      final files = [
-        for (final f in l['files'] as List) RemoteAsset.fromJson(f),
-      ];
-      if (files.isEmpty) throw FormatException('Layer $id has no files');
-      infos.add(SoundLayerInfo(id: id, name: l['name'] as String));
-      layers[id] = (
-        files: files,
-        gaps: switch (l) {
+    for (final entry in json['layers'] as List) {
+      try {
+        final l = entry as Map<String, dynamic>;
+        final id = l['id'] as String;
+        final files = [
+          for (final f in l['files'] as List) RemoteAsset.fromJson(f),
+        ];
+        if (files.isEmpty) throw FormatException('Layer $id has no files');
+        final gaps = switch (l) {
           {'kind': 'loop'} => null,
           {
             'kind': 'scatter',
@@ -168,34 +298,50 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
           } =>
             (min: _seconds(min), max: _seconds(max)),
           _ => throw FormatException('Layer $id is not a loop or scatter'),
-        },
-      );
+        };
+        infos.add(SoundLayerInfo(id: id, name: l['name'] as String));
+        layers[id] = (files: files, gaps: gaps);
+      } catch (error) {
+        Log.e('soundscape', 'A catalog layer left out', error);
+      }
     }
     final scenes = <String, RemoteAsset>{};
     final themes = <SoundTheme>[];
-    for (final t in (json['themes'] as List).cast<Map<String, dynamic>>()) {
-      final id = t['id'] as String;
-      if (t['scene'] case final Object scene) {
-        scenes[id] = RemoteAsset.fromJson(scene);
-      }
-      themes.add(
-        SoundTheme(
+    for (final entry in json['themes'] as List) {
+      try {
+        final t = entry as Map<String, dynamic>;
+        final id = t['id'] as String;
+        final scene = t['scene'] == null
+            ? null
+            : RemoteAsset.fromJson(t['scene']);
+        final theme = SoundTheme(
           id: id,
           name: t['name'] as String,
           layers: [
             for (final MapEntry(:key, :value)
                 in (t['layers'] as Map<String, dynamic>).entries)
-              (id: _known(layers, key), volume: (value as num).toDouble()),
+              (
+                id: layers.containsKey(key)
+                    ? key
+                    : throw FormatException('Theme $id needs $key'),
+                volume: (value as num).toDouble(),
+              ),
           ],
-          // A layer of a batch not published yet is left out.
+          // A layer of a batch not published yet, or left out, is not
+          // offered.
           inactive: [
             for (final id
                 in ((t['inactive'] as List?) ?? const []).cast<String>())
               if (layers.containsKey(id)) id,
           ],
-          hasScene: scenes.containsKey(id),
-        ),
-      );
+          hasScene: scene != null,
+        );
+        if (theme.layers.isEmpty) throw FormatException('Theme $id is empty');
+        if (scene != null) scenes[id] = scene;
+        themes.add(theme);
+      } catch (error) {
+        Log.e('soundscape', 'A catalog theme left out', error);
+      }
     }
     final main = json['main'] as String;
     if (!themes.any((t) => t.id == main)) {
@@ -207,9 +353,6 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
       scenes: scenes,
     );
   }
-
-  static String _known(Map<String, _Layer> layers, String id) =>
-      layers.containsKey(id) ? id : throw FormatException('No layer $id');
 
   static Duration _seconds(num seconds) =>
       Duration(milliseconds: (seconds * 1000).round());
@@ -226,3 +369,6 @@ typedef _Catalog = ({
   Map<String, _Layer> layers,
   Map<String, RemoteAsset> scenes,
 });
+
+/// The catalog a run plays from, and a newer one not settled yet.
+typedef _Run = ({_Catalog play, ({_Catalog catalog, String text})? next});

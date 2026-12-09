@@ -3,9 +3,9 @@
 
 White, pink and brown noise are layers of the library themselves:
 tools/make_sounds.py takes them through take() at 44.1 kHz and finishes
-and releases them like the generated ones. The other sketches are the
-app's bundled stand-ins, written by this script into assets/sounds until
-the app downloads its library.
+and releases them like the generated ones. The other sketches were the
+app's bundled stand-ins before it downloaded its library; the app bundles
+none now.
 
 Every loop take is seamless: noise is shaped in the frequency domain (an
 inverse FFT is periodic), modulations have whole cycles per take, and notes

@@ -7,27 +7,16 @@ import 'package:good_night/features/onboarding/presentation/main_sounds_cubit.da
 import 'package:good_night/features/soundscape/domain/soundscape.dart';
 import 'package:good_night/features/soundscape/domain/soundscape_usecases.dart';
 import 'package:good_night/features/training/domain/training_entities.dart';
-import 'package:good_night/features/training/domain/training_repositories.dart';
 
 import '../soundscape/fakes.dart';
 
-class _FakeNetwork implements NetworkRepository {
-  final kinds = StreamController<NetworkKind>.broadcast();
-
-  @override
-  Future<Result<NetworkKind>> kind() async => const Ok(NetworkKind.none);
-
-  @override
-  Stream<NetworkKind> changes() => kinds.stream;
-}
-
 void main() {
   late FakeLibrary sounds;
-  late _FakeNetwork network;
+  late FakeNetwork network;
 
   setUp(() {
     sounds = FakeLibrary();
-    network = _FakeNetwork();
+    network = FakeNetwork();
   });
 
   MainSoundsCubit create() =>
@@ -83,6 +72,60 @@ void main() {
     });
   });
 
+  test('no connection and a refusal are told apart', () async {
+    for (final (failure, offline) in [
+      (const NetworkFailure('offline'), true),
+      (const NotFoundFailure('no catalog'), false),
+      (const PermissionFailure('refused'), false),
+    ]) {
+      final library = _RefusingLibrary(failure)
+        ..onDeviceFiles = const SoundFiles();
+      final cubit = MainSoundsCubit(
+        PrepareMainTheme(library),
+        WatchConnectionBack(network),
+      )..start();
+      await pumpEventQueue();
+      expect(cubit.state.status, MainSoundsStatus.failed);
+      expect(cubit.state.offline, offline, reason: '$failure');
+      await cubit.close();
+    }
+  });
+
+  test('a failure is tried again every retryEvery while it shows', () async {
+    final library = _RefusingLibrary(const NotFoundFailure('no catalog'))
+      ..onDeviceFiles = const SoundFiles();
+    var tries = 0;
+    final cubit = MainSoundsCubit(
+      PrepareMainTheme(library),
+      WatchConnectionBack(network),
+      retryEvery: const Duration(milliseconds: 20),
+    );
+    cubit.stream.listen((s) {
+      if (s.status == MainSoundsStatus.waiting) tries++;
+    });
+    cubit.start();
+    await Future<void>.delayed(const Duration(milliseconds: 70));
+    expect(tries, greaterThanOrEqualTo(2));
+    await cubit.close();
+    final before = tries;
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect(tries, before);
+  });
+
+  test('closes while failed and watching the connection; a retry after '
+      'closing does nothing', () async {
+    sounds.onDeviceFiles = const SoundFiles();
+    final cubit = create()..start();
+    await pumpEventQueue();
+    await sounds.fail();
+    await pumpEventQueue();
+    await cubit.close();
+    cubit.retry();
+    network.kinds.add(NetworkKind.unmetered);
+    await pumpEventQueue();
+    expect(sounds.downloads, hasLength(1));
+  });
+
   // Real time: a stream's error does not reach its listener in fakeAsync.
   test('a failure waits for Try again', () async {
     sounds.onDeviceFiles = const SoundFiles();
@@ -107,8 +150,8 @@ void main() {
     await pumpEventQueue();
     await sounds.fail();
     await pumpEventQueue();
-    // Told the current connection: no retry yet.
-    network.kinds.add(NetworkKind.unmetered);
+    // Offline at the start, told the current connection: no retry yet.
+    network.kinds.add(NetworkKind.none);
     await pumpEventQueue();
     expect(sounds.downloads, hasLength(1));
     network.kinds
@@ -119,6 +162,16 @@ void main() {
     expect(sounds.downloads, hasLength(2));
     await cubit.close();
   });
+}
+
+/// [FakeLibrary] whose download of the main theme fails with [failure].
+class _RefusingLibrary extends FakeLibrary {
+  _RefusingLibrary(this.failure);
+
+  final Failure failure;
+
+  @override
+  Stream<double> download(SoundFiles files) => Stream.error(failure);
 }
 
 /// [FakeLibrary] whose catalog answers when [_catalog] does.

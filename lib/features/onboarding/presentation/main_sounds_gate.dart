@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/design/design.dart';
 import '../../../core/scene/film.dart';
 import '../../../core/scene/opening_film.dart';
+import '../../../core/scene/opening_wave.dart';
 import '../../../core/widgets/widgets.dart';
 import 'main_sounds_cubit.dart';
 
@@ -92,7 +93,6 @@ class _Waiting extends StatelessWidget {
   /// Where the line lies on [filmFrame], and the copy under it.
   static const _lineY = 470.0;
   static const _copyBelow = 24.0;
-  static const _ink = Color.fromRGBO(230, 224, 255, 1);
 
   @override
   Widget build(BuildContext context) {
@@ -152,11 +152,15 @@ class _Waiting extends StatelessWidget {
                 ),
                 child: failed
                     ? GnStatusView.noArt(
-                        icon: GnIcons.offline,
-                        title: 'Sounds need a connection',
-                        message:
-                            'GoodNight brings in its night sounds once, about '
-                            '5 MB. Then they play offline.',
+                        key: ValueKey(state.offline),
+                        icon: state.offline ? GnIcons.offline : GnIcons.info,
+                        title: state.offline
+                            ? 'Sounds need a connection'
+                            : 'The sounds could not load',
+                        message: state.offline
+                            ? 'GoodNight brings in its night sounds once. '
+                                  'Then they play offline.'
+                            : 'GoodNight tries again by itself in a moment.',
                         actionLabel: 'Try again',
                         onAction: context.read<MainSoundsCubit>().retry,
                       )
@@ -189,22 +193,22 @@ class _Line extends CustomPainter {
     canvas.drawLine(
       from,
       Offset(size.width, y),
-      line(_Waiting._ink.withValues(alpha: .16)),
+      line(waveCool.withValues(alpha: .16)),
     );
     if (landed <= 0) return;
     final to = Offset(size.width * landed.clamp(0, 1), y);
     if (dimmed) {
-      canvas.drawLine(from, to, line(_Waiting._ink.withValues(alpha: .45)));
+      canvas.drawLine(from, to, line(waveCool.withValues(alpha: .45)));
       return;
     }
     canvas
       ..drawLine(
         from,
         to,
-        line(_Waiting._ink.withValues(alpha: .7), 6)
+        line(waveCool.withValues(alpha: .7), 6)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
       )
-      ..drawLine(from, to, line(_Waiting._ink));
+      ..drawLine(from, to, line(waveCool));
   }
 
   @override
