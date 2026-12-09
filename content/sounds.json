@@ -232,7 +232,7 @@
    "id": "heavy_rain",
    "name": "Heavy rain",
    "kind": "loop",
-   "batch": 3,
+   "batch": 3, "candidates": 2,
    "suffix": "ambience",
    "prompt": "Heavy steady rain on a roof and windows, a dense even downpour with gurgling gutters, no thunder"
   },
@@ -240,7 +240,7 @@
    "id": "gale_wind",
    "name": "Gale wind",
    "kind": "loop",
-   "batch": 3,
+   "batch": 3, "candidates": 2,
    "suffix": "ambience",
    "prompt": "Strong steady wind around a house at night, deep moaning swells, no banging, no whistling"
   },
@@ -248,7 +248,7 @@
    "id": "near_thunder",
    "name": "Near thunder",
    "kind": "scatter",
-   "batch": 3,
+   "batch": 3, "candidates": 8,
    "takes": 12,
    "seconds": 8,
    "minGapSeconds": 20,
@@ -272,7 +272,7 @@
    "id": "cabin_rumble",
    "name": "Cabin rumble",
    "kind": "loop",
-   "batch": 3,
+   "batch": 3, "candidates": 2,
    "suffix": "ambience",
    "prompt": "Inside a night train sleeping cabin, the deep steady rumble and soft hum of the moving carriage, even"
   },
@@ -280,7 +280,7 @@
    "id": "rain_on_glass",
    "name": "Rain on glass",
    "kind": "loop",
-   "batch": 3,
+   "batch": 3, "candidates": 2,
    "suffix": "ambience",
    "prompt": "Rain softly streaming and tapping on a window pane, close and even, gentle"
   },
@@ -288,7 +288,7 @@
    "id": "rail_clack",
    "name": "Rail clack",
    "kind": "loop",
-   "batch": 3,
+   "batch": 3, "candidates": 2,
    "suffix": "ambience",
    "prompt": "Train wheels clacking softly over rail joints at a steady slow pace, heard from inside the carriage, distant and even"
   },
