@@ -2,8 +2,10 @@
 
 How GoodNight's sound library and alarm tones are made and published.
 Every step is `tools/make_sounds.py` (its usage opens the file); the
-catalog it reads is `content/sounds.json`. Nothing it makes enters git:
-the app downloads the library from Firebase Storage (`sounds/`).
+catalog it reads is `content/sounds.json`. The library is not bundled:
+the app downloads it from Firebase Storage (`sounds/`). The alarm tones
+are bundled (`assets/alarm/`): an alarm must ring whether or not
+anything was ever downloaded.
 
 ## The catalog
 
@@ -11,13 +13,17 @@ the app downloads the library from Firebase Storage (`sounds/`).
 
 - `layers`: each with its `id`, `name`, `kind` (`loop` or `scatter`),
   the monthly `batch` it is made in, and either a `prompt` with its
-  `suffix` or `synth: true` (white, pink and brown noise, made free by
-  `tools/synth_sounds.py`). A loop has 3 takes of 30 s; a scatter layer
-  has `takes` shots of `seconds` each and its `minGapSeconds` and
-  `maxGapSeconds`.
-- `themes`: `layers` (the ring, with volumes) and `others` (up to six
-  layers of other themes that suit it); `main` is the theme onboarding
-  plays, downloaded before onboarding.
+  `suffix` or `synth: true`. A generated loop has 3 takes of 30 s; a
+  scatter layer has `takes` shots of `seconds` each and its
+  `minGapSeconds` and `maxGapSeconds`. White, pink and brown noise are
+  synthesized free by `tools/synth_sounds.py`, 2 takes each.
+- `themes`: `layers` (the ring, with volumes), `others` (up to six
+  layers that suit it, mostly other themes'; Still room's own noises
+  and fan are there, as its ring is brown noise alone) and an optional
+  `scene`: for a theme the app draws no scene for, the path of a still
+  picture committed as `content/scenes/<theme>.png` or `.webp`, under
+  600 KB. `main` is the theme onboarding plays, downloaded before
+  onboarding.
 - `alarmTones`: one 25 s candidate each.
 - `suffixes`: the ending shared by every prompt of a sort (an ambience
   asks for nothing that begins or ends within the clip; every prompt
@@ -25,6 +31,11 @@ the app downloads the library from Firebase Storage (`sounds/`).
 
 An id never changes once published: saved mixes name layers by id. A
 replaced take keeps its layer's id and gets a new file.
+
+The published `sounds/catalog.json` has `version`, `main`, `layers`
+(`id`, `name`, `kind`, `files` of `{path, bytes, sha256}`, and the gaps
+of a scatter layer) and `themes` (`id`, `name`, `layers`, `others`, and
+`scene` as `{path, bytes, sha256}` when it has one).
 
 ## Licence and plan
 
@@ -44,33 +55,49 @@ replaced take keeps its layer's id and gets a new file.
 
 1. **Plan**: `python3 tools/make_sounds.py plan --batch N` lists every
    call and prints the batch's seconds and credits, and what one redone
-   take costs. It refuses a batch above `--budget` (default 30000)
-   unless `--over-budget`; a batch that does not fit goes to the owner,
-   not cut.
-2. **Generate**: `generate --batch N` calls the API 4 at a time with
-   retries, and synthesizes the noise layers. Loops ask model v2 with
-   `loop: true` for `wav_48000`, then `pcm_48000`, then `mp3_44100_128`;
-   shots and tones ask v3, then v2, in the same formats. Each call is in
-   `ledger.json` (prompt, model, the format it got, seconds, credits).
-   A file already in the cache is never asked for again.
+   take costs. It refuses when what this calendar month's ledger already
+   spent plus what the batch still needs is above `--budget` (default
+   30000), unless `--over-budget`; a batch that does not fit goes to the
+   owner, not cut.
+2. **Generate**: `generate --batch N` calls the API at most 4 at a time
+   and synthesizes the noise layers, under the same budget check.
+   - Loops ask model v2 with `loop: true` for `wav_48000`, then
+     `pcm_48000`, then `mp3_44100_128`, moving on when a format is
+     refused; shots and tones ask v3, then v2, in those formats. The
+     tool still makes every loop's seam itself (Finish).
+   - A dropped connection, a timeout or a 429 or 5xx is tried again, up
+     to 5 times; a 401 stops the run with the API's own message (an
+     exhausted quota reads as that).
+   - `ledger.json` records every attempt as it happens, before the file
+     is saved: prompt, model, format, seconds, `credits` for an answered
+     call and `maybeCredits` for one that failed after it was sent and
+     may have been billed. The budget counts both.
+   - A file already in the cache is never asked for again.
+     `generate --redo <layer>_<n>` deletes that take and makes it again.
 3. **Finish**: `finish --batch N` decodes each take and:
-   - a loop: our own seam, never the API's `loop`: the tail is
-     crossfaded into the head over 2 s at the offset (within 1 s) that
-     best matches, equal-power for unrelated sound and equal-gain for
-     matching sound, so the file loops sample-exactly; resampled as one
-     period to 44.1 kHz; stereo kept only when L and R differ; −24 LUFS
-     integrated with true peaks under −3 dBFS.
+   - a loop: the tail is crossfaded into the head over 2 s at the offset
+     (within 1 s) that best matches, equal-power for unrelated sound and
+     equal-gain for matching sound, so the file loops sample-exactly
+     whatever the API's loop did; resampled as one period to 44.1 kHz;
+     stereo kept only when L and R differ; −24 LUFS integrated.
    - a shot: mono 44.1 kHz, silence cut before the attack and after the
-     release, a 50 ms fade to zero, true peak −6 dBFS.
-   - an alarm tone: mono 44.1 kHz 16-bit WAV under 29 s (the iOS
-     notification limit), a short fade in and a 1.5 s fade out (the alarm
-     loops it), true peak −1 dBFS.
-   Loops and shots are OGG Vorbis (quality 0.5). `metrics.json` holds
-   each candidate's seam score (the jump across the wrap, and how unusual
-   its spectrum is against every other point of the take; above 1
-   fails), whether the decoded file kept every sample, LUFS, RMS, peak,
-   crest and stereo width. The rates and channels are one setting per
-   kind at the top of the tool.
+     release, a 50 ms fade to zero, true peak −6 dBFS. Under 0.15 s
+     after trimming it fails as a glitch.
+   - an alarm tone: mono 44.1 kHz 16-bit WAV under 29 s (iOS plays a
+     notification sound only as WAV, CAF or AIFF under 30 s, and
+     `forge_alarm` plays the tone with AVAudioPlayer, which reads no
+     OGG), a short fade in and a 1.5 s fade out (the alarm loops it),
+     true peak −1 dBFS.
+   Loops and shots are OGG Vorbis (quality 0.5). The peak ceilings
+   (loops −3 dBFS) hold for the decoded file: when Vorbis lifts a peak
+   past one, the take is encoded again a little quieter. `metrics.json`
+   holds each candidate's seam (the jump across the wrap, and how
+   unusual its spectrum is against every other point of the take; above
+   1 fails), whether the decoded file kept every sample, LUFS, RMS,
+   peak, crest, stereo width and the raw file it came from. The rates
+   and channels are one setting per kind at the top of the tool. A
+   finished file is not encoded again unless `finish --force` (Vorbis
+   gives each encode a new hash, so a new name).
 4. **Audition**: `audition` opens `design/sound_audition.html` from a
    local server: every candidate with Play, Loop (the file looped
    gaplessly), Seam (looped from 4 s before the end), its metrics and a
@@ -78,34 +105,43 @@ replaced take keeps its layer's id and gets a new file.
    writes `picks.json`. The page prints the `generate --redo` line for
    every rejected take; redo, finish and audition again until every take
    of a layer is kept.
-5. **Pick**: `pick` (or `pick --auto`, every take that passed) builds
+5. **Pick**: `pick` (or `pick --auto`, every take that passed) copies
+   the alarm tones into `assets/alarm/<id>.wav` and builds
    `release/sounds/` in the cache: each file named with a short hash of
-   its content (`roof_rain_1.3f9a2c.ogg`), and `catalog.json` with
-   `version`, `main`, `layers` (files with path, bytes and SHA-256),
-   `themes` and `alarmTones`. Only layers with all their takes, themes
-   whose ring layers are all there and offers among those are in it;
-   layers released before stay. Without the main theme nothing is
-   written.
+   its content (`roof_rain_1.3f9a2c.ogg`, `scenes/<theme>.<hash>.png`)
+   and `catalog.json`. Only layers with all their takes, themes whose
+   ring layers are all there and offers among those are in it; layers
+   released before stay. Without the main theme nothing is copied. The
+   version moves only when the content changes.
 6. **Publish to dev**: `publish --project goodnight-dev --dry-run`, then
-   without `--dry-run`. It uploads the files Storage does not have yet
-   (immutable, cached a year), then `sounds/catalog.json` last with the
-   next version. It uses the Firebase CLI's login (the forge's
-   `tools/google_token.sh`), never gcloud.
+   without `--dry-run`. It reads the live `sounds/catalog.json` first:
+   its layers the local release lacks (a lost cache) are carried when
+   their files are in Storage, and a layer or theme it has that the new
+   catalog drops is refused unless `--remove` names the layer. It
+   uploads the files Storage does not have yet (immutable, cached a
+   year), then the catalog last with the next version after both the
+   local and the live one, and records the version, the catalog's
+   SHA-256 and the date in `content/sounds_published.json` (commit it).
+   It uses the Firebase CLI's login (the forge's `tools/google_token.sh`),
+   never gcloud.
 7. **Check** on the iPhone against dev: each new theme at the bed's
    volume, no layer jumping out, no seam heard over five minutes, no
-   shot repeating back to back.
-8. **Publish to prod**: `publish --project goodnight-prod`.
+   shot repeating back to back; the alarm tones on the app's alarm.
+8. **Publish to prod**: `publish --project goodnight-prod`. It refuses a
+   catalog whose content differs from the one last published to dev.
 
 ## The cache
 
 `~/Library/Caches/good_night_sounds/`: `raw/`, `finished/`,
-`metrics.json`, `picks.json`, `ledger.json` and `release/`. Losing it
-loses the raw takes, not the library: Storage keeps every published
-file. A finished file is not encoded again unless `finish --force`
-(Vorbis gives each encode a new hash, so a new name).
+`metrics.json`, `picks.json`, `ledger.json`, `published.json` and
+`release/`. Losing it loses the raw takes and the month's ledger, not
+the library: Storage keeps every published file, and publish carries
+the live catalog's layers.
 
 ## Tests
 
 `cd tools && python3 -m unittest test_make_sounds`: loudness, the seam
-on noise and on tones, shot trimming, the batch's credits and the
-release. CI does not run them; run them after changing the tool.
+on noise and on tones, encoding under the peak, shot trimming, generate
+against a mocked API (fallbacks, retries, the ledger, the budget,
+redo), pick, publish against a fake Storage, scenes and the audition
+server. CI does not run them; run them after changing the tool.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes GoodNight's sound library and alarm tones, and publishes them.
+"""Makes GoodNight's sound library and alarm tones; publishes the library.
 
 The procedure is workflow/sounds.md; the catalog (layers, themes, alarm
 tones, prompts, monthly batches) is content/sounds.json.
@@ -10,16 +10,24 @@ tones, prompts, monthly batches) is content/sounds.json.
   python3 tools/make_sounds.py finish [--batch N] [--force] [group ...]   seam, level, encode
   python3 tools/make_sounds.py audition [--port 8765]           the page on localhost
   python3 tools/make_sounds.py pick [--auto]                    builds the release
-  python3 tools/make_sounds.py publish --project goodnight-dev|goodnight-prod [--dry-run]
+  python3 tools/make_sounds.py publish --project goodnight-dev|goodnight-prod
+                                       [--dry-run] [--remove layer ...]
+
+pick puts the alarm tones into the app's assets/alarm/ (bundled: an alarm
+never waits on a download) and the layers into the release; publish
+uploads the release to Storage's sounds/ after reading the live catalog,
+and records what it published in content/sounds_published.json; prod
+takes only the catalog last published to dev.
 
 A group is a layer id (roof_rain, far_thunder, ...) or an alarm tone as
 alarm_<id> (alarm_dawn_chime). plan and generate refuse a batch above the
-budget (default 30000 credits, the Starter month) without --over-budget.
+budget (default 30000 credits, the Starter month) without --over-budget,
+counting what the ledger says this calendar month cost.
 
 Everything made lives in ~/Library/Caches/good_night_sounds/, never in
 git: raw/ (as the API sent it), finished/ (the candidates), metrics.json,
-picks.json, ledger.json (every call: prompt, model, format, seconds,
-credits) and release/sounds/ (what publish uploads). A raw file already in
+picks.json, ledger.json (every attempt of every call: prompt, model,
+format, seconds, what it cost or may have cost) and release/sounds/ (what publish uploads). A raw file already in
 the cache is never generated again, so a rerun costs nothing.
 
 Keys are read inside this process and never printed or stored: the
@@ -36,10 +44,12 @@ import argparse
 import concurrent.futures
 import datetime
 import hashlib
+import http.client
 import http.server
 import json
 import os
 import shutil
+import ssl
 import subprocess
 import sys
 import threading
@@ -80,6 +90,9 @@ DISCONTINUITY_LIMIT = 4.0
 SPECTRAL_LIMIT = 1.6
 SPECTRAL_FLOOR_DB = 1.0
 MIN_LOOP_S = 20.0
+# Shorter than this after trimming is a glitch, not a sound.
+MIN_SHOT_S = 0.15
+MIN_ALARM_S = 10.0
 # L and R differ when the side signal is above this fraction of the mid.
 STEREO_MIN_WIDTH = 0.02
 
@@ -110,6 +123,10 @@ CHAINS = {
                 for f in ('wav_48000', 'pcm_48000', 'mp3_44100_128')],
 }
 CHAINS['alarm'] = CHAINS['scatter']
+CATALOG_OBJECT = 'sounds/catalog.json'
+# A theme the app draws no scene for brings a still picture.
+SCENE_TYPES = {'.png': 'image/png', '.webp': 'image/webp'}
+SCENE_MAX_BYTES = 600 * 1024
 SYNTH_SECONDS = 30
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -192,9 +209,11 @@ def cmd_plan(groups, cache=CACHE, budget=BUDGET, over_budget=False, out=sys.stdo
     print(f"\n{sum(g['takes'] for g in paid)} calls, {seconds} s, {total} credits "
           f"({CREDITS_PER_SECOND} a second); budget {budget}, left {budget - total} "
           f"({(budget - total) / CREDITS_PER_SECOND:g} s).", file=out)
-    print(f"Not in the cache yet: {missing} credits.", file=out)
-    if total > budget and not over_budget:
-        sys.exit(f'Over the budget by {total - budget} credits: not planned (--over-budget to allow).')
+    spent = Ledger(cache).month_spent()
+    print(f"Not in the cache yet: {missing} credits; spent this month: {spent}.", file=out)
+    if spent + missing > budget and not over_budget:
+        sys.exit(f'Over the budget by {spent + missing - budget} credits: not planned '
+                 f'(--over-budget to allow).')
     return total
 
 
@@ -224,6 +243,13 @@ def api_key():
 
 
 class Ledger:
+    """Every attempt of every call, as it happens.
+
+    `credits` is what an answered call cost; `maybeCredits` what a call
+    that failed after it was sent (a timeout, a dropped connection) may
+    have cost. The budget counts both.
+    """
+
     def __init__(self, cache):
         self.path = os.path.join(cache, 'ledger.json')
         self.lock = threading.Lock()
@@ -233,6 +259,12 @@ class Ledger:
             entries = read_json(self.path, [])
             entries.append(entry)
             write_json(self.path, entries)
+
+    def month_spent(self, now=None):
+        """Credits spent or maybe spent in the calendar month of `now`."""
+        month = (now or datetime.datetime.now()).strftime('%Y-%m')
+        return sum(e.get('credits', 0) + e.get('maybeCredits', 0)
+                   for e in read_json(self.path, []) if e['time'].startswith(month))
 
 
 def request(key, group, model, fmt):
@@ -251,49 +283,74 @@ def request(key, group, model, fmt):
         return response.read(), response.headers
 
 
+def api_error(e):
+    """The API's own words for an HTTP error: its status code and message."""
+    body = e.read().decode(errors='replace')
+    try:
+        detail = json.loads(body).get('detail', body)
+    except (ValueError, AttributeError):
+        detail = body
+    if isinstance(detail, dict):
+        detail = ': '.join(str(detail[k]) for k in ('status', 'message') if k in detail) or json.dumps(detail)
+    return str(detail)[:300]
+
+
+# Errors after which the call may have run and been billed: retried, and
+# counted as maybe spent.
+SENT_ERRORS = (TimeoutError, ConnectionError, http.client.HTTPException, ssl.SSLError)
+
+
 def generate_one(key, group, name, cache, ledger):
     """Generates one raw file down the group's chain; whether it was made."""
     for model, fmt in CHAINS[group['kind']]:
-        entry = {
-            'time': datetime.datetime.now().isoformat(timespec='seconds'),
-            'group': group['id'], 'file': name, 'text': group['text'], 'model': model,
-            'format': fmt, 'seconds': group['seconds'], 'loop': group['kind'] == 'loop',
-            'promptInfluence': group['promptInfluence'], 'credits': 0,
-        }
-        for attempt in range(RETRIES):
+        for attempt in range(1, RETRIES + 1):
+            entry = {
+                'time': datetime.datetime.now().isoformat(timespec='seconds'),
+                'group': group['id'], 'file': name, 'text': group['text'], 'model': model,
+                'format': fmt, 'seconds': group['seconds'], 'loop': group['kind'] == 'loop',
+                'promptInfluence': group['promptInfluence'], 'attempt': attempt,
+                'credits': 0, 'maybeCredits': 0,
+            }
             try:
                 audio, headers = request(key, group, model, fmt)
             except urllib.error.HTTPError as e:
-                detail = e.read().decode(errors='replace')[:300]
-                entry.update(status=f'http {e.code}', detail=detail)
+                entry.update(status=f'http {e.code}', detail=api_error(e))
+                ledger.add(entry)
                 if e.code == 401:
-                    ledger.add(entry)
-                    raise SystemExit('The key was refused (401).')
+                    raise SystemExit(f"ElevenLabs answered 401: {entry['detail']}")
                 if e.code in (400, 403, 422):
-                    ledger.add(entry)
-                    print(f'  {name}: {model} {fmt} refused ({e.code}): {detail}')
+                    print(f"  {name}: {model} {fmt} refused ({e.code}): {entry['detail']}")
                     break
-            except (urllib.error.URLError, TimeoutError) as e:
-                entry.update(status='network', detail=str(e)[:300])
+            except urllib.error.URLError as e:
+                if isinstance(e.reason, SENT_ERRORS):
+                    entry['maybeCredits'] = credits(group, 1)
+                entry.update(status='network', detail=str(e.reason)[:300])
+                ledger.add(entry)
+            except SENT_ERRORS as e:
+                entry.update(status='network', detail=repr(e)[:300], maybeCredits=credits(group, 1))
+                ledger.add(entry)
             else:
-                ext = fmt.split('_')[0]
-                path = os.path.join(cache, 'raw', f'{name}.{ext}')
-                with open(path + '.part', 'wb') as f:
-                    f.write(audio)
-                os.replace(path + '.part', path)
                 entry.update(
                     status='ok', credits=credits(group, 1), bytes=len(audio),
                     concurrency=f"{headers.get('current-concurrent-requests')}/"
                                 f"{headers.get('maximum-concurrent-requests')}",
                     requestId=headers.get('request-id'))
                 ledger.add(entry)
+                path = os.path.join(cache, 'raw', f"{name}.{fmt.split('_')[0]}")
+                try:
+                    with open(path + '.part', 'wb') as f:
+                        f.write(audio)
+                    os.replace(path + '.part', path)
+                except OSError as e:
+                    print(f'  {name}: made but not saved: {e}')
+                    return False
                 print(f'  {name}: {model} {fmt}, {len(audio) // 1024} KiB')
                 return True
-            wait = 3 * 2 ** attempt
-            print(f"  {name}: {entry['status']}, again in {wait} s")
-            time.sleep(wait)
+            if attempt < RETRIES:
+                wait = 3 * 2 ** (attempt - 1)
+                print(f"  {name}: {entry['status']}, again in {wait} s")
+                time.sleep(wait)
         else:
-            ledger.add(entry)
             print(f'  {name}: gave up after {RETRIES} tries')
             return False
     return False
@@ -322,7 +379,10 @@ def forget(cache, name):
         write_json(metrics_path, metrics)
 
 
-def cmd_generate(groups, cache=CACHE, jobs=JOBS, budget=BUDGET, over_budget=False, redo=()):
+def cmd_generate(groups, cache=CACHE, jobs=JOBS, budget=BUDGET, over_budget=False, redo=(),
+                 key=None):
+    if not 1 <= jobs <= JOBS:
+        sys.exit(f'--jobs is 1 to {JOBS}, the plan\'s concurrency.')
     by_name = {name: g for g in groups.values() for name, _ in takes(g)}
     unknown = [r for r in redo if r not in by_name]
     if unknown:
@@ -332,19 +392,21 @@ def cmd_generate(groups, cache=CACHE, jobs=JOBS, budget=BUDGET, over_budget=Fals
     if not todo:
         print('Everything is in the cache already.')
         return
-    spend = sum(credits(g, 1) for g, _, _ in todo)
-    if spend > budget and not over_budget:
-        sys.exit(f'{spend} credits is over the budget of {budget} (--over-budget to allow).')
+    ledger = Ledger(cache)
+    spend, spent = sum(credits(g, 1) for g, _, _ in todo), ledger.month_spent()
+    if spent + spend > budget and not over_budget:
+        sys.exit(f'{spent} credits spent this month and {spend} to spend is over the budget '
+                 f'of {budget} (--over-budget to allow).')
     synth = [t for t in todo if t[0].get('synth')]
     paid = [t for t in todo if not t[0].get('synth')]
-    key = api_key() if paid else None
+    key = key or (api_key() if paid else None)
     os.makedirs(os.path.join(cache, 'raw'), exist_ok=True)
     for name in redo:
         forget(cache, name)
     made = [synthesize(g, name, n, cache) for g, name, n in synth]
     if paid:
-        print(f'Generating {len(paid)} files, {spend} credits, {jobs} at a time.')
-        ledger = Ledger(cache)
+        print(f'Generating {len(paid)} files, {spend} credits, {jobs} at a time '
+              f'({spent} spent this month).')
         with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
             made += pool.map(lambda t: generate_one(key, t[0], t[1], cache, ledger), paid)
         print(f'The ledger is {ledger.path}.')
@@ -427,16 +489,6 @@ def channels(x, wanted):
     return x[:, :2]
 
 
-def trim_codec_silence(x, floor=1e-4, most=4096):
-    """Drops decoder padding: digital near-silence at either end, at most `most` samples."""
-    loud = np.flatnonzero(np.max(np.abs(two_d(x)), axis=1) > floor)
-    if not loud.size:
-        return x
-    start = min(loud[0], most)
-    end = max(loud[-1] + 1, len(x) - most)
-    return x[start:end]
-
-
 def make_loop(x, sr, fade_s=CROSSFADE_S, search_s=SEARCH_S):
     """A take that loops sample-exactly: its tail crossfaded into its head.
 
@@ -445,7 +497,6 @@ def make_loop(x, sr, fade_s=CROSSFADE_S, search_s=SEARCH_S):
     end x[s-1] runs on into x[s], which is where its head now starts. The
     fade keeps the power constant for the overlap's correlation (equal-power
     for unrelated sound, equal-gain for matching sound).
-    Returns the loop and the overlap's correlation.
     """
     x = two_d(np.asarray(x, dtype=np.float64))
     n, fade, search = len(x), int(fade_s * sr), int(search_s * sr)
@@ -466,7 +517,7 @@ def make_loop(x, sr, fade_s=CROSSFADE_S, search_s=SEARCH_S):
     norm = np.sqrt(fade_in ** 2 + fade_out ** 2 + 2 * r * fade_in * fade_out)
     y = x[:s].copy()
     y[:fade] = (x[:fade] * fade_in + x[s:s + fade] * fade_out) / norm
-    return y, r
+    return y
 
 
 def resample_loop(x, sr, rate):
@@ -546,7 +597,7 @@ def trim_shot(x, sr, fade_s=SHOT_FADE_S):
     y = x[start:end].copy()
     y[:int(0.003 * sr)] *= np.linspace(0, 1, int(0.003 * sr))[:, None]
     y[-fade:] *= np.linspace(1, 0, fade)[:, None]
-    return y, start / sr
+    return y
 
 
 def fade_ends(x, sr, fade_in_s, fade_out_s):
@@ -601,47 +652,56 @@ def encode(x, sr, path):
         sf.write(path, x, sr, format='OGG', subtype='VORBIS', compression_level=1 - OGG_QUALITY)
 
 
+def encode_under(x, sr, path, peak_db):
+    """Encodes x so the decoded file's true peak stays under peak_db; the decoded file.
+
+    Vorbis's coding noise can lift a peak a little past the level set
+    before encoding: then the gain drops by the excess and it is encoded
+    again.
+    """
+    for _ in range(4):
+        encode(x, sr, path)
+        y, decoded_sr = decode(path)
+        over = true_peak_db(y) - peak_db
+        if over <= 0:
+            return y, decoded_sr
+        x = x * 10 ** (-(over + 0.05) / 20)
+    raise ValueError(f'peak stays {over:.2f} dB over {peak_db} dBFS after encoding')
+
+
 def finish_one(group, raw):
-    """The finished audio of one raw file, its rate and what it came from."""
+    """The finished audio of one raw file, its rate and its peak ceiling."""
     x, sr = decode(raw)
-    x = trim_codec_silence(x)
-    source = {'source': os.path.basename(raw), 'sourceRate': sr, 'sourceChannels': int(x.shape[1])}
     if group['kind'] == 'loop':
-        y, corr = make_loop(channels(x, LOOP_CHANNELS), sr)
-        y = loop_level(resample_loop(y, sr, LOOP_RATE), LOOP_RATE)
-        return y, LOOP_RATE, {**source, 'overlapCorrelation': round(corr, 3)}
+        y = make_loop(channels(x, LOOP_CHANNELS), sr)
+        return loop_level(resample_loop(y, sr, LOOP_RATE), LOOP_RATE), LOOP_RATE, LOOP_PEAK_DB
     if group['kind'] == 'scatter':
-        y, lead = trim_shot(channels(x, SHOT_CHANNELS), sr)
-        y = peak_level(resample_shot(y, sr, SHOT_RATE), SHOT_PEAK_DB)
-        return y, SHOT_RATE, {**source, 'leadTrimmed': round(lead, 3)}
-    y, lead = trim_shot(channels(x, 1), sr)
+        y = trim_shot(channels(x, SHOT_CHANNELS), sr)
+        return peak_level(resample_shot(y, sr, SHOT_RATE), SHOT_PEAK_DB), SHOT_RATE, SHOT_PEAK_DB
+    y = trim_shot(channels(x, 1), sr)
     y = resample_shot(y[:int(ALARM_MAX_S * sr)], sr, ALARM_RATE)
     y = peak_level(fade_ends(y, ALARM_RATE, ALARM_FADE_IN_S, ALARM_FADE_OUT_S), ALARM_PEAK_DB)
-    return y, ALARM_RATE, {**source, 'leadTrimmed': round(lead, 3)}
+    return y, ALARM_RATE, ALARM_PEAK_DB
 
 
-def judge(group, y, sr, extra, before):
-    """Metrics of a finished file as decoded; `score` ranks it, lower is better.
+def judge(group, y, sr, before):
+    """Metrics of a finished file as decoded.
 
     A loop's seam is measured before encoding (`before`): Vorbis's own
     coding noise would read as a spectral change on near-pure tones. The
     decoded file must keep every sample (gapless) and not jump at the wrap.
     """
-    m = {**extra, **levels(y, sr)}
+    m = levels(y, sr)
     if group['kind'] == 'loop':
         m.update(seam(before, sr))
         m['gapless'] = len(y) == len(before)
         m['decodedDiscontinuity'] = seam(y, sr)['discontinuity']
-        m['shortDb'] = round(max(LOOP_LUFS - m['lufs'], 0), 2)
         m['pass'] = (m['seam'] <= 1 and m['gapless'] and m['seconds'] >= MIN_LOOP_S
                      and m['decodedDiscontinuity'] <= DISCONTINUITY_LIMIT)
-        m['score'] = m['seam']
     else:
-        # The gentler the better: the crest, and how far the first second
-        # stands above the whole.
+        # How far the first second stands above the whole: a gentle start is low.
         m['startDb'] = round(rms_db(y[:sr]) - m['rmsDb'], 2)
-        m['pass'] = m['seconds'] >= (10 if group['kind'] == 'alarm' else 1)
-        m['score'] = round((m['crestDb'] + max(m['startDb'], 0)) / 20, 3)
+        m['pass'] = m['seconds'] >= (MIN_ALARM_S if group['kind'] == 'alarm' else MIN_SHOT_S)
     return m
 
 
@@ -664,12 +724,12 @@ def cmd_finish(groups, cache=CACHE, force=False):
             if not force and os.path.exists(path) and name in metrics:
                 continue
             try:
-                y, sr, extra = finish_one(group, raw)
-                encode(y, sr, path)
-                m = judge(group, *decode(path), extra, y)
+                y, sr, peak_db = finish_one(group, raw)
+                m = judge(group, *encode_under(y, sr, path, peak_db), y)
                 m['file'] = os.path.basename(path)
             except (ValueError, RuntimeError) as e:
-                m = {'pass': False, 'score': 99, 'error': str(e), 'file': None}
+                m = {'pass': False, 'error': str(e), 'file': None}
+            m['source'] = os.path.basename(raw)
             metrics[name] = m
             shown = ('seam', 'lufs', 'peakDb', 'crestDb', 'width', 'seconds', 'error')
             print(f"{'ok  ' if m['pass'] else 'FAIL'} {name}: "
@@ -685,59 +745,23 @@ def auto_picks(groups, metrics):
             for g in groups.values()}
 
 
-def file_entry(path, release):
+def sha256_of(path):
     with open(path, 'rb') as f:
-        data = f.read()
-    return {'path': os.path.relpath(path, release), 'bytes': len(data),
-            'sha256': hashlib.sha256(data).hexdigest()}
+        return hashlib.sha256(f.read()).hexdigest()
 
 
-def released(source, folder, stem, release):
-    """Copies a finished file into the release under a name carrying its hash."""
-    with open(source, 'rb') as f:
-        digest = hashlib.sha256(f.read()).hexdigest()
-    ext = os.path.splitext(source)[1]
-    target = os.path.join(release, 'sounds', folder, f'{stem}.{digest[:6]}{ext}')
-    os.makedirs(os.path.dirname(target), exist_ok=True)
-    shutil.copyfile(source, target)
-    return file_entry(target, release)
+def file_entry(path, release):
+    return {'path': os.path.relpath(path, release), 'bytes': os.path.getsize(path),
+            'sha256': sha256_of(path)}
 
 
-def cmd_pick(catalog, picks, metrics, cache=CACHE, out=sys.stdout):
-    """Builds release/sounds/: the picked files and catalog.json.
+def assemble(catalog, files, scenes):
+    """The published catalog's content from the layers that have files.
 
-    A group is released when all its takes are picked; one picked again
-    replaces its files, and groups not picked keep the previous release's.
-    Only layers with files, themes whose ring layers all have files, and
-    offers among those are in the catalog.
+    Only layers with files, themes whose ring layers all have files (with
+    their scene from `scenes`, if any), and offers among those; layers and
+    themes in the order of content/sounds.json.
     """
-    groups = groups_of(catalog)
-    release = os.path.join(cache, 'release')
-    catalog_path = os.path.join(release, 'sounds', 'catalog.json')
-    previous = read_json(catalog_path, {'version': 0, 'layers': [], 'alarmTones': []})
-    files = {layer['id']: layer['files'] for layer in previous['layers']}
-    files.update({f"alarm_{t['id']}": [t['file']] for t in previous['alarmTones']})
-    for gid, kept in sorted(picks.items()):
-        group = groups.get(gid)
-        if group is None:
-            print(f'{gid}: not in the catalog, skipped', file=out)
-            continue
-        kept = sorted(set(kept))
-        if not kept:
-            continue
-        if len(kept) != group['takes'] or any(not metrics.get(f'{gid}_{n}', {}).get('file') for n in kept):
-            print(f"{gid}: {len(kept)} of {group['takes']} takes picked and finished, not released",
-                  file=out)
-            continue
-        entries = []
-        for k, n in enumerate(kept, 1):
-            source = os.path.join(cache, 'finished', metrics[f'{gid}_{n}']['file'])
-            if group['kind'] == 'alarm':
-                entries.append(released(source, 'alarm', group['tone'], release))
-            else:
-                entries.append(released(source, gid, f'{gid}_{k}', release))
-        files[gid] = entries
-        print(f"{gid}: {', '.join(e['path'] for e in entries)}", file=out)
     layers = []
     for layer in catalog['layers']:
         if layer['id'] in files:
@@ -746,96 +770,235 @@ def cmd_pick(catalog, picks, metrics, cache=CACHE, out=sys.stdout):
             if layer['kind'] == 'scatter':
                 entry.update(minGapSeconds=layer['minGapSeconds'], maxGapSeconds=layer['maxGapSeconds'])
             layers.append(entry)
-    published = {layer['id'] for layer in layers}
+    have = {layer['id'] for layer in layers}
     themes = [{'id': t['id'], 'name': t['name'], 'layers': t['layers'],
-               'others': [o for o in t['others'] if o in published]}
-              for t in catalog['themes'] if set(t['layers']) <= published]
-    tones = [{'id': t['id'], 'name': t['name'], 'file': files[f"alarm_{t['id']}"][0]}
-             for t in catalog['alarmTones'] if f"alarm_{t['id']}" in files]
-    if catalog['main'] not in {t['id'] for t in themes}:
-        print(f"The main theme {catalog['main']} is not complete: the catalog is not written.", file=out)
+               'others': [o for o in t['others'] if o in have],
+               **({'scene': scenes[t['id']]} if t['id'] in scenes else {})}
+              for t in catalog['themes'] if set(t['layers']) <= have]
+    return {'main': catalog['main'], 'layers': layers, 'themes': themes}
+
+
+def scene_entry(theme, root):
+    """A theme's scene picture as released, its source; exits on a bad one."""
+    source = os.path.join(root, theme['scene'])
+    ext = os.path.splitext(source)[1].lower()
+    if ext not in SCENE_TYPES or not os.path.isfile(source):
+        sys.exit(f"{theme['id']}: the scene {theme['scene']} is not a PNG or WebP file in the repo.")
+    size = os.path.getsize(source)
+    if not 0 < size < SCENE_MAX_BYTES:
+        sys.exit(f"{theme['id']}: the scene is {size} bytes; it must be under {SCENE_MAX_BYTES}.")
+    digest = sha256_of(source)
+    return {'path': f"sounds/scenes/{theme['id']}.{digest[:6]}{ext}", 'bytes': size, 'sha256': digest}, source
+
+
+def scenes_of(built):
+    return {t['id']: t['scene'] for t in built['themes'] if 'scene' in t}
+
+
+def release_entries(built):
+    """Every file a catalog names: the layers' and the scenes'."""
+    return [f for layer in built['layers'] for f in layer['files']] + list(scenes_of(built).values())
+
+
+def content_sha(built):
+    """The catalog's content without its version, as a SHA-256."""
+    content = {k: v for k, v in built.items() if k != 'version'}
+    return hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
+
+
+def cmd_pick(catalog, picks, metrics, cache=CACHE, root=ROOT, out=sys.stdout):
+    """Builds release/sounds/ (the layers' files and catalog.json) and the alarm tones.
+
+    A group is released when all its takes are picked; one picked again
+    replaces its files, and groups not picked keep the previous release's.
+    Alarm tones go into the app's assets/alarm/, not the release. Nothing
+    is copied unless the main theme is complete; the version moves only
+    when the catalog's content changes.
+    """
+    groups = groups_of(catalog)
+    release = os.path.join(cache, 'release')
+    catalog_path = os.path.join(release, 'sounds', 'catalog.json')
+    previous = read_json(catalog_path, {'version': 0, 'layers': []})
+    files = {layer['id']: layer['files'] for layer in previous['layers']}
+    copies = []
+    for gid, kept in sorted(picks.items()):
+        group = groups.get(gid)
+        if group is None:
+            print(f'{gid}: not in the catalog, skipped', file=out)
+            continue
+        kept = sorted(set(kept))
+        if not kept:
+            continue
+        if kept != [n for _, n in takes(group)] or any(
+                not metrics.get(f'{gid}_{n}', {}).get('file') for n in kept):
+            print(f"{gid}: {len(kept)} of {group['takes']} takes picked and finished, not released",
+                  file=out)
+            continue
+        entries = []
+        for name, n in takes(group):
+            source = os.path.join(cache, 'finished', metrics[name]['file'])
+            if group['kind'] == 'alarm':
+                copies.append((source, os.path.join(root, 'assets', 'alarm', f"{group['tone']}.wav")))
+                continue
+            digest = sha256_of(source)
+            path = f'sounds/{gid}/{gid}_{n}.{digest[:6]}{os.path.splitext(source)[1]}'
+            copies.append((source, os.path.join(release, path)))
+            entries.append({'path': path, 'bytes': os.path.getsize(source), 'sha256': digest})
+        if entries:
+            files[gid] = entries
+    scenes = {}
+    for theme in catalog['themes']:
+        if 'scene' in theme:
+            entry, source = scene_entry(theme, root)
+            scenes[theme['id']] = entry
+            copies.append((source, os.path.join(release, entry['path'])))
+    built = assemble(catalog, files, scenes)
+    if catalog['main'] not in {t['id'] for t in built['themes']}:
+        print(f"The main theme {catalog['main']} is not complete: nothing is released.", file=out)
         return None
-    built = {'version': previous['version'] + 1, 'main': catalog['main'], 'layers': layers,
-             'themes': themes, 'alarmTones': tones}
+    published = {t['id'] for t in built['themes']}
+    copies = [(s_, t_) for s_, t_ in copies
+              if '/sounds/scenes/' not in t_.replace(os.sep, '/')
+              or os.path.basename(t_).split('.')[0] in published]
+    for source, target in copies:
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        shutil.copyfile(source, target)
+        print(target, file=out)
+    changed = content_sha(built) != content_sha(previous) if previous['layers'] else True
+    built['version'] = previous['version'] + 1 if changed else previous['version']
     os.makedirs(os.path.dirname(catalog_path), exist_ok=True)
     write_json(catalog_path, built)
-    listed = {f['path'] for layer in layers for f in layer['files']} | {t['file']['path'] for t in tones}
+    listed = {f['path'] for f in release_entries(built)}
     for folder, _, names in os.walk(os.path.join(release, 'sounds')):
         for name in names:
             path = os.path.relpath(os.path.join(folder, name), release)
             if name != 'catalog.json' and path not in listed:
                 os.remove(os.path.join(release, path))
-    print(f"Release {built['version']}: {len(layers)} layers, {len(themes)} themes "
-          f"({', '.join(t['id'] for t in themes)}), {len(tones)} alarm tones, in {release}", file=out)
+    print(f"Release {built['version']}{'' if changed else ' (unchanged)'}: {len(built['layers'])} layers, "
+          f"{len(built['themes'])} themes ({', '.join(t['id'] for t in built['themes'])}), in {release}",
+          file=out)
     return built
 
 
 # ---------------------------------------------------------------- publish
 
-def storage(method, url, token, project, data=None, headers=None):
-    req = urllib.request.Request(url, data=data, method=method, headers={
-        'Authorization': f'Bearer {token}', 'X-Goog-User-Project': project, **(headers or {})})
-    with urllib.request.urlopen(req, timeout=120) as response:
-        return response.read()
+class Storage:
+    """The project's Firebase Storage bucket, through the Firebase CLI's login."""
 
+    def __init__(self, project):
+        self.project = project
+        self.bucket = f'{project}.firebasestorage.app'
+        self.token = forge_secret(['google_token.sh'], 'No Firebase CLI login: run `firebase login`.')
 
-def object_url(bucket, name, media=False):
-    return (f'https://storage.googleapis.com/storage/v1/b/{bucket}/o/'
-            f"{urllib.parse.quote(name, safe='')}" + ('?alt=media' if media else ''))
+    def _call(self, method, url, data=None, headers=None):
+        req = urllib.request.Request(url, data=data, method=method, headers={
+            'Authorization': f'Bearer {self.token}', 'X-Goog-User-Project': self.project, **(headers or {})})
+        with urllib.request.urlopen(req, timeout=120) as response:
+            return response.read()
 
+    def _object(self, name, media=False):
+        return (f'https://storage.googleapis.com/storage/v1/b/{self.bucket}/o/'
+                f"{urllib.parse.quote(name, safe='')}" + ('?alt=media' if media else ''))
 
-def upload(bucket, name, data, kind, cache_control, token, project):
-    boundary = uuid.uuid4().hex
-    meta = json.dumps({'name': name, 'contentType': kind, 'cacheControl': cache_control})
-    body = (f'--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{meta}\r\n'
-            f'--{boundary}\r\nContent-Type: {kind}\r\n\r\n').encode() + data + f'\r\n--{boundary}--\r\n'.encode()
-    storage('POST', f'https://storage.googleapis.com/upload/storage/v1/b/{bucket}/o?uploadType=multipart',
-            token, project, body, {'Content-Type': f'multipart/related; boundary={boundary}'})
-
-
-def cmd_publish(project, dry_run, cache=CACHE, out=sys.stdout):
-    """Uploads the release to the project's Storage: new files, then the catalog."""
-    release = os.path.join(cache, 'release')
-    built = read_json(os.path.join(release, 'sounds', 'catalog.json'), None)
-    if built is None:
-        sys.exit('No release: run pick first.')
-    entries = [f for layer in built['layers'] for f in layer['files']] + [t['file'] for t in built['alarmTones']]
-    for entry in entries:
-        if file_entry(os.path.join(release, entry['path']), release) != entry:
-            sys.exit(f"{entry['path']} does not match the catalog: run pick again.")
-    bucket = f'{project}.firebasestorage.app'
-    kinds = {'.ogg': 'audio/ogg', '.wav': 'audio/wav'}
-    if dry_run:
-        for entry in entries:
-            print(f"would upload gs://{bucket}/{entry['path']} ({entry['bytes']} bytes) unless there", file=out)
-        print(f"would upload gs://{bucket}/sounds/catalog.json last, version the larger of "
-              f"{built['version']} and the published one + 1: {len(built['layers'])} layers, "
-              f"themes {', '.join(t['id'] for t in built['themes'])}, main {built['main']}, "
-              f"{len(built['alarmTones'])} alarm tones", file=out)
-        return
-    token = forge_secret(['google_token.sh'], 'No Firebase CLI login: run `firebase login`.')
-    try:
-        live = json.loads(storage('GET', object_url(bucket, 'sounds/catalog.json', True), token, project))
-    except urllib.error.HTTPError as e:
-        if e.code != 404:
-            raise
-        live = {'version': 0}
-    for entry in entries:
+    def catalog(self):
+        """The live catalog, or None."""
         try:
-            storage('GET', object_url(bucket, entry['path']), token, project)
-            print(f"there: {entry['path']}", file=out)
-            continue
+            return json.loads(self._call('GET', self._object(CATALOG_OBJECT, True)))
         except urllib.error.HTTPError as e:
-            if e.code != 404:
-                raise
+            if e.code == 404:
+                return None
+            raise
+
+    def exists(self, name):
+        try:
+            self._call('GET', self._object(name))
+            return True
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return False
+            raise
+
+    def upload(self, name, data, kind, cache_control):
+        boundary = uuid.uuid4().hex
+        meta = json.dumps({'name': name, 'contentType': kind, 'cacheControl': cache_control})
+        body = (f'--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{meta}\r\n'
+                f'--{boundary}\r\nContent-Type: {kind}\r\n\r\n').encode() + data + \
+            f'\r\n--{boundary}--\r\n'.encode()
+        self._call('POST', f'https://storage.googleapis.com/upload/storage/v1/b/{self.bucket}/o'
+                   '?uploadType=multipart', body, {'Content-Type': f'multipart/related; boundary={boundary}'})
+
+
+def cmd_publish(catalog, project, dry_run, storage, remove=(), cache=CACHE, root=ROOT, out=sys.stdout):
+    """Publishes the release to the project: new files first, the catalog last.
+
+    The live catalog is read first: its layers missing from the local
+    release are carried when their files are in Storage; a layer or theme
+    it has and the new one lacks is refused unless `remove` names the layer.
+    Prod takes only what dev was last given.
+    """
+    release = os.path.join(cache, 'release')
+    local = read_json(os.path.join(release, 'sounds', 'catalog.json'), None)
+    if local is None:
+        sys.exit('No release: run pick first.')
+    local_files = release_entries(local)
+    for entry in local_files:
+        path = os.path.join(release, entry['path'])
+        if not os.path.exists(path) or file_entry(path, release) != entry:
+            sys.exit(f"{entry['path']} does not match the release: run pick again.")
+    live = storage.catalog()
+    files = {layer['id']: layer['files'] for layer in local['layers']}
+    known = {layer['id'] for layer in catalog['layers']}
+    for layer in (live or {}).get('layers', []):
+        if layer['id'] not in files and layer['id'] in known and layer['id'] not in remove and all(
+                storage.exists(f['path']) for f in layer['files']):
+            files[layer['id']] = layer['files']
+            print(f"carried from the live catalog: {layer['id']}", file=out)
+    scenes = scenes_of(live) if live else {}
+    scenes = {t: e for t, e in scenes.items() if storage.exists(e['path'])}
+    scenes.update(scenes_of(local))
+    built = assemble(catalog, files, scenes)
+    if catalog['main'] not in {t['id'] for t in built['themes']}:
+        sys.exit(f"The main theme {catalog['main']} is not complete: not published.")
+    if live:
+        have = {layer['id'] for layer in built['layers']}
+        dropped = [layer['id'] for layer in live['layers'] if layer['id'] not in have]
+        rings = {t['id']: set(t['layers']) for t in live['themes']}
+        lost = [t for t in rings if t not in {b['id'] for b in built['themes']} and not rings[t] & set(remove)]
+        unnamed = [d for d in dropped if d not in remove]
+        if unnamed or lost:
+            sys.exit(f"The live catalog has {', '.join(unnamed + lost)}, which this one drops: "
+                     f"name the layers with --remove to drop them.")
+    sha = content_sha(built)
+    if live and content_sha(live) == sha:
+        print(f"{project} has this catalog already (version {live['version']}).", file=out)
+        return None
+    records_path = os.path.join(root, 'content', 'sounds_published.json')
+    records = read_json(records_path, {})
+    if project == 'goodnight-prod' and records.get('goodnight-dev', {}).get('sha256') != sha:
+        sys.exit('This catalog is not the one last published to goodnight-dev: publish it there first.')
+    built['version'] = max(local['version'], (live or {}).get('version', 0)) + 1
+    uploads = [f for f in release_entries(built) if f in local_files]
+    if dry_run:
+        for entry in uploads:
+            print(f"would upload {entry['path']} ({entry['bytes']} bytes) unless there", file=out)
+        print(f"would upload {CATALOG_OBJECT} last, version {built['version']}: "
+              f"{len(built['layers'])} layers, themes {', '.join(t['id'] for t in built['themes'])}", file=out)
+        return built
+    for entry in uploads:
+        if storage.exists(entry['path']):
+            continue
         with open(os.path.join(release, entry['path']), 'rb') as f:
-            upload(bucket, entry['path'], f.read(), kinds[os.path.splitext(entry['path'])[1]],
-                   'public, max-age=31536000, immutable', token, project)
-        print(f"uploaded: {entry['path']}", file=out)
-    published = {**built, 'version': max(built['version'], live.get('version', 0) + 1)}
-    upload(bucket, 'sounds/catalog.json', json.dumps(published, indent=1).encode(), 'application/json',
-           'no-cache', token, project)
-    print(f"Published catalog version {published['version']} to gs://{bucket}/sounds/.", file=out)
+            kind = SCENE_TYPES.get(os.path.splitext(entry['path'])[1], 'audio/ogg')
+            storage.upload(entry['path'], f.read(), kind, 'public, max-age=31536000, immutable')
+        print(f"uploaded {entry['path']}", file=out)
+    storage.upload(CATALOG_OBJECT, json.dumps(built, indent=1).encode(), 'application/json', 'no-cache')
+    records[project] = {'version': built['version'], 'sha256': sha,
+                        'date': datetime.date.today().isoformat()}
+    write_json(records_path, records)
+    write_json(os.path.join(cache, 'published.json'), records)
+    print(f"Published version {built['version']} to gs://{project}.firebasestorage.app/sounds/; "
+          f"recorded in content/sounds_published.json.", file=out)
+    return built
 
 
 # ---------------------------------------------------------------- audition
@@ -846,9 +1009,10 @@ def valid_picks(picks, groups):
         for k, v in picks.items())
 
 
-def audition_handler(catalog, cache=CACHE, root=ROOT):
+def audition_handler(catalog, port, cache=CACHE, root=ROOT):
     groups = groups_of(catalog)
     picks_path = os.path.join(cache, 'picks.json')
+    hosts = {f'127.0.0.1:{port}', f'localhost:{port}'}
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -883,6 +1047,11 @@ def audition_handler(catalog, cache=CACHE, root=ROOT):
         def do_POST(self):
             if self.path != '/api/picks':
                 return self.send(404, b'not found', 'text/plain')
+            origin = self.headers.get('Origin')
+            if (self.headers.get('Host') not in hosts
+                    or (origin is not None and origin not in {f'http://{h}' for h in hosts})
+                    or (self.headers.get('Content-Type') or '').split(';')[0].strip() != 'application/json'):
+                return self.send(403, b'only from this page', 'text/plain')
             try:
                 picks = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
             except (ValueError, TypeError):
@@ -896,7 +1065,7 @@ def audition_handler(catalog, cache=CACHE, root=ROOT):
 
 
 def cmd_audition(catalog, port, browser=True):
-    server = http.server.ThreadingHTTPServer(('127.0.0.1', port), audition_handler(catalog))
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', port), audition_handler(catalog, port))
     url = f'http://127.0.0.1:{port}/'
     print(f'Audition at {url} (Ctrl-C stops it). Picks are saved to {CACHE}/picks.json.')
     if browser:
@@ -920,7 +1089,7 @@ def main(argv):
         sub.choices[name].add_argument('--budget', type=int, default=BUDGET)
         sub.choices[name].add_argument('--over-budget', action='store_true')
     sub.choices['finish'].add_argument('--force', action='store_true', help='finish finished takes again')
-    sub.choices['generate'].add_argument('--jobs', type=int, default=JOBS)
+    sub.choices['generate'].add_argument('--jobs', type=int, default=JOBS, choices=range(1, JOBS + 1))
     sub.choices['generate'].add_argument('--redo', nargs='+', default=[], metavar='GROUP_N')
     audition = sub.add_parser('audition')
     audition.add_argument('--port', type=int, default=8765)
@@ -930,6 +1099,8 @@ def main(argv):
     publish = sub.add_parser('publish')
     publish.add_argument('--project', required=True, choices=PROJECTS)
     publish.add_argument('--dry-run', action='store_true')
+    publish.add_argument('--remove', nargs='+', default=[], metavar='LAYER',
+                         help='layers the live catalog has that this one may drop')
     args = parser.parse_args(argv)
     catalog = load_catalog()
     groups = groups_of(catalog)
@@ -957,7 +1128,7 @@ def main(argv):
         if cmd_pick(catalog, picks, metrics) is None:
             sys.exit(1)
     else:
-        cmd_publish(args.project, args.dry_run)
+        cmd_publish(catalog, args.project, args.dry_run, Storage(args.project), remove=args.remove)
 
 
 if __name__ == '__main__':

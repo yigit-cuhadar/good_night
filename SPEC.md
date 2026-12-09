@@ -754,12 +754,14 @@ writing to the health store, older OS versions.
   (themes Night garden, the main one, Rainy cabin, Still room, Ocean
   shore, Forest night, Storm and Night train, in three monthly batches)
   and `tools/make_sounds.py` makes and publishes it to Storage's
-  `sounds/` with its alarm tones. Left: batch 1 once the key exists
+  `sounds/`; its alarm tones are bundled (`pick` writes
+  `assets/alarm/<id>.wav`). Left: batch 1 once the key exists
   (`plan --batch 1`: 26,760 credits), and the app side: downloading
   `sounds/catalog.json` and its files (the main theme before
-  onboarding), `storage.rules` reading `sounds/`, the alarm tones from
-  there, dropping the bundled stand-ins, and Feature notes ›
-  Soundscapes and Decisions rewritten for it.
+  onboarding) and a theme's optional scene picture, `storage.rules`
+  reading `sounds/`, declaring the alarm tones and dropping the draft
+  and the bundled stand-ins, and Feature notes › Soundscapes and
+  Decisions rewritten for it.
 - Each theme's scene behind the Sounds tab's ring (TS A, without Puff)
   is checked on the simulator (2026-12-08): all seven scenes behind the
   ring and orbs with readable labels, the crossfade on a theme change,

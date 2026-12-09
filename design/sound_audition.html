@@ -143,8 +143,8 @@ function metricCells(g, m) {
   const f = (v, d = 1) => v === undefined ? '' : Number(v).toFixed(d);
   const cells = g.kind === 'loop'
     ? [f(m.seam, 2), f(m.discontinuity, 2), f(m.spectral, 2), f(m.lufs), f(m.peakDb), f(m.crestDb), f(m.width, 2), f(m.seconds)]
-    : [f(m.score, 2), f(m.startDb), '', f(m.lufs), f(m.peakDb), f(m.crestDb), f(m.width, 2), f(m.seconds)];
-  return cells.map(c => $('td', {class: 'num'}, c));
+    : ['', f(m.startDb), '', f(m.lufs), f(m.peakDb), f(m.crestDb), f(m.width, 2), f(m.seconds)];
+  return [...cells.map(c => $('td', {class: 'num'}, c)), $('td', {class: 'muted'}, m.source || '')];
 }
 
 function groupSection(gid) {
@@ -154,8 +154,8 @@ function groupSection(gid) {
   const recount = () => { count.textContent = `kept ${keep[gid].size} of ${g.takes}`; redo(); };
   const head = g.kind === 'loop'
     ? ['seam', 'jump', 'spectral', 'LUFS', 'peak', 'crest', 'width', 's']
-    : ['score', 'start dB', '', 'LUFS', 'peak', 'crest', 'width', 's'];
-  const table = $('table', {}, $('tr', {}, $('th', {}, 'take'), $('th', {}, ''), ...head.map(h => $('th', {class: 'num'}, h)), $('th', {}, ''), $('th', {}, 'keep')));
+    : ['', 'start dB', '', 'LUFS', 'peak', 'crest', 'width', 's'];
+  const table = $('table', {}, $('tr', {}, $('th', {}, 'take'), $('th', {}, ''), ...head.map(h => $('th', {class: 'num'}, h)), $('th', {}, 'from'), $('th', {}, ''), $('th', {}, 'keep')));
   for (const c of list) {
     const buttons = $('td', {class: 'row'});
     const once = $('button', {onclick: () => { stopAll(); play(c.m.file); }}, 'Play');
