@@ -45,7 +45,11 @@ void main() {
     late FakeHapticPlayer haptics;
     String? selected;
 
-    Future<Offset> pump(WidgetTester tester, {String? select}) async {
+    Future<Offset> pump(
+      WidgetTester tester, {
+      String? select,
+      Size? box,
+    }) async {
       calls = [];
       selected = select;
       haptics = FakeHapticPlayer();
@@ -53,39 +57,42 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         gnHarness(
-          StatefulBuilder(
-            builder: (context, setState) => SoundOrbs(
-              ring: const [
-                SoundOrb(
-                  id: 'pad',
-                  label: 'Ambient pad',
-                  icon: GnIcons.pad,
-                  volume: .5,
-                ),
-                SoundOrb(
-                  id: 'rain',
-                  label: 'Light rain',
-                  icon: GnIcons.rain,
-                  volume: .5,
-                ),
-              ],
-              floating: const [
-                SoundOrb(id: 'owl', label: 'Owl', icon: GnIcons.owl),
-              ],
-              addedVolume: .5,
-              onAdd: (id) => calls.add('add $id'),
-              onRemove: (id) => calls.add('remove $id'),
-              onVolume: (id, v) =>
-                  calls.add('volume $id ${v.toStringAsFixed(2)}'),
-              selected: selected,
-              onSelect: (id) => setState(() {
-                calls.add('select $id');
-                selected = id;
-              }),
-              onAllSounds: () => calls.add('all sounds'),
+          SizedBox(
+            height: box?.height,
+            child: StatefulBuilder(
+              builder: (context, setState) => SoundOrbs(
+                ring: const [
+                  SoundOrb(
+                    id: 'pad',
+                    label: 'Ambient pad',
+                    icon: GnIcons.pad,
+                    volume: .5,
+                  ),
+                  SoundOrb(
+                    id: 'rain',
+                    label: 'Light rain',
+                    icon: GnIcons.rain,
+                    volume: .5,
+                  ),
+                ],
+                floating: const [
+                  SoundOrb(id: 'owl', label: 'Owl', icon: GnIcons.owl),
+                ],
+                addedVolume: .5,
+                onAdd: (id) => calls.add('add $id'),
+                onRemove: (id) => calls.add('remove $id'),
+                onVolume: (id, v) =>
+                    calls.add('volume $id ${v.toStringAsFixed(2)}'),
+                selected: selected,
+                onSelect: (id) => setState(() {
+                  calls.add('select $id');
+                  selected = id;
+                }),
+                onAllSounds: () => calls.add('all sounds'),
+              ),
             ),
           ),
-          width: 390,
+          width: box?.width ?? 390,
           haptics: haptics,
         ),
       );
@@ -153,6 +160,53 @@ void main() {
         'select pad',
         'select null',
       ]);
+    });
+
+    testWidgets('a swipe over empty space keeps the selection', (tester) async {
+      final origin = await pump(tester, select: 'pad');
+      await tester.dragFrom(
+        origin + const Offset(20, 300),
+        const Offset(0, 60),
+      );
+      await tester.pump(SoundOrbs.settle);
+      expect(calls, isEmpty);
+    });
+
+    testWidgets('in a smaller box, taps land on the scaled orbs', (
+      tester,
+    ) async {
+      final origin = await pump(tester, box: const Size(390, 290));
+      // Scaled to a half, centred: the canvas starts 97.5 px in.
+      await tester.tapAt(origin + const Offset(97.5, 0) + G.ringAt(1, 2) / 2);
+      await tester.pump();
+      expect(calls, ['select rain']);
+    });
+
+    testWidgets('a pinch beside the scaled canvas still sets a volume', (
+      tester,
+    ) async {
+      final origin = await pump(tester, box: const Size(390, 290));
+      final at = origin + const Offset(40, 200);
+      final one = await tester.startGesture(
+        at - const Offset(10, 0),
+        pointer: 21,
+      );
+      final two = await tester.startGesture(
+        at + const Offset(10, 0),
+        pointer: 22,
+      );
+      await tester.pump();
+      for (var i = 1; i <= 5; i++) {
+        await one.moveBy(const Offset(-4, 0));
+        await two.moveBy(const Offset(4, 0));
+        await tester.pump();
+      }
+      await one.up();
+      await two.up();
+      await tester.pump(SoundOrbs.settle);
+      // The nearest ring orb to the fingers is the lower one, rain.
+      expect(calls, isNotEmpty);
+      expect(calls.every((c) => c.startsWith('volume rain')), isTrue);
     });
 
     testWidgets('a tap on a floating orb selects nothing', (tester) async {

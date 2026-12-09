@@ -98,10 +98,11 @@ class MixNotices extends StatelessWidget {
       );
 }
 
-/// The [SoundMixCubit]'s mix as [SoundOrbs], scaled down to fit a narrow
-/// screen, and the selected orb's [SoundLevelBar] at the bottom of its
-/// box, over the orbs (SL1 A). A tap on the box's empty space, the
-/// selected sound leaving the ring or another theme clears the selection.
+/// The [SoundMixCubit]'s mix as [SoundOrbs], scaled down to fit its box,
+/// and the selected orb's [SoundLevelBar] at the bottom of the box (SL1
+/// A): while it shows, the orbs give up its height and shrink a little,
+/// so nothing sits under it. A tap on the box's empty space, the selected
+/// sound leaving the ring or another theme clears the selection.
 class MixOrbs extends StatefulWidget {
   const MixOrbs({super.key});
 
@@ -125,6 +126,9 @@ class MixOrbs extends StatefulWidget {
 }
 
 class _MixOrbsState extends State<MixOrbs> {
+  /// The room the bar takes at the box's bottom, its gap above included.
+  static const _barRoom = SoundLevelBar.height + 2 * GnSpace.sm;
+
   String? _selected;
 
   void _select(String? id) => setState(() => _selected = id);
@@ -156,32 +160,33 @@ class _MixOrbsState extends State<MixOrbs> {
           return Stack(
             fit: StackFit.expand,
             children: [
-              // Behind the orbs, not around them, so its tap never holds
-              // back their drag or pinch.
+              // Beside the bar, behind it and the orbs, so its tap never
+              // holds back their drag or pinch.
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: selected == null ? null : () => _select(null),
               ),
-              Align(
-                alignment: Alignment.topCenter,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: SoundOrbs(
-                    ring: [
-                      for (final l in mix.layers) orb(l.id, l.volume),
-                      for (final MapEntry(:key, :value)
-                          in state.waiting.entries)
-                        orb(key, SoundMix.addedVolume, waiting: value),
-                    ],
-                    floating: [for (final id in state.others) orb(id, 0)],
-                    addedVolume: SoundMix.addedVolume,
-                    onAdd: cubit.add,
-                    onRemove: cubit.remove,
-                    onVolume: cubit.setVolume,
-                    selected: selected?.id,
-                    onSelect: _select,
-                    onAllSounds: () => showAllSounds(context, cubit),
-                  ),
+              AnimatedPositioned(
+                duration: GnMotion.quick,
+                curve: Curves.easeOut,
+                left: 0,
+                right: 0,
+                top: 0,
+                bottom: selected == null ? 0 : _barRoom,
+                child: SoundOrbs(
+                  ring: [
+                    for (final l in mix.layers) orb(l.id, l.volume),
+                    for (final MapEntry(:key, :value) in state.waiting.entries)
+                      orb(key, SoundMix.addedVolume, waiting: value),
+                  ],
+                  floating: [for (final id in state.others) orb(id, 0)],
+                  addedVolume: SoundMix.addedVolume,
+                  onAdd: cubit.add,
+                  onRemove: cubit.remove,
+                  onVolume: cubit.setVolume,
+                  selected: selected?.id,
+                  onSelect: _select,
+                  onAllSounds: () => showAllSounds(context, cubit),
                 ),
               ),
               Positioned(

@@ -147,21 +147,29 @@ class _MixerState extends State<_Mixer> {
   @override
   Widget build(BuildContext context) {
     final selected = _ring.where((o) => o.id == _selected).firstOrNull;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        _orbs(),
-        if (selected != null)
-          Positioned(
-            left: GnSpace.gutter,
-            right: GnSpace.gutter,
-            bottom: GnSpace.sm,
-            child: SoundLevelBar(
-              orb: selected,
-              onChanged: (volume) => _setVolume(selected.id, volume),
-            ),
+    return SizedBox.fromSize(
+      size: SoundOrbsGeometry.size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            bottom: selected == null
+                ? 0
+                : SoundLevelBar.height + 2 * GnSpace.sm,
+            child: _orbs(),
           ),
-      ],
+          if (selected != null)
+            Positioned(
+              left: GnSpace.gutter,
+              right: GnSpace.gutter,
+              bottom: GnSpace.sm,
+              child: SoundLevelBar(
+                orb: selected,
+                onChanged: (volume) => _setVolume(selected.id, volume),
+              ),
+            ),
+        ],
+      ),
     );
   }
 

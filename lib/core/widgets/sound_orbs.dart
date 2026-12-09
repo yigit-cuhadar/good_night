@@ -172,6 +172,16 @@ class _SoundOrbsState extends State<SoundOrbs>
   var _fingers = 0;
   var _several = false;
 
+  /// How far the finger has travelled, an orb held or not.
+  var _travel = Offset.zero;
+
+  /// The canvas's scale in the box and its top left there, from the last
+  /// layout: touches anywhere in the box are turned into canvas points.
+  var _scale = 1.0;
+  var _origin = Offset.zero;
+
+  Offset _toCanvas(Offset point) => (point - _origin) / _scale;
+
   /// The orb a finger holds, how far it was dragged, and the volume a
   /// pinch started from.
   String? _held;
@@ -249,7 +259,7 @@ class _SoundOrbsState extends State<SoundOrbs>
       final placed =
           _playing(widget.selected) ??
           _playing(_held) ??
-          _nearestInRing(details.localFocalPoint);
+          _nearestInRing(_toCanvas(details.localFocalPoint));
       setState(() {
         _held = placed?.orb.id;
         _drag = Offset.zero;
@@ -260,13 +270,15 @@ class _SoundOrbsState extends State<SoundOrbs>
       return;
     }
     setState(() {
-      _held = _hit(details.localFocalPoint)?.orb.id;
+      _held = _hit(_toCanvas(details.localFocalPoint))?.orb.id;
       _drag = Offset.zero;
+      _travel = Offset.zero;
       _pinching = false;
     });
   }
 
   void _update(ScaleUpdateDetails details) {
+    if (details.pointerCount == 1) _travel += details.focalPointDelta;
     final held = _held;
     if (held == null) return;
     if (_pinching) {
@@ -279,14 +291,14 @@ class _SoundOrbsState extends State<SoundOrbs>
       return;
     }
     if (details.pointerCount == 1) {
-      setState(() => _drag += details.focalPointDelta);
+      setState(() => _drag += details.focalPointDelta / _scale);
     }
   }
 
   void _end(ScaleEndDetails details) {
     final held = _held;
     final placed = _placed.where((p) => p.orb.id == held).firstOrNull;
-    if (!_pinching && !_several && _drag.distance < kTouchSlop) {
+    if (!_pinching && !_several && _travel.distance < kTouchSlop) {
       _tap(placed);
     } else if (placed != null && !_pinching) {
       final inside = SoundOrbsGeometry.inRing(placed.at + _drag);
@@ -301,6 +313,7 @@ class _SoundOrbsState extends State<SoundOrbs>
     setState(() {
       _held = null;
       _drag = Offset.zero;
+      _travel = Offset.zero;
       _pinching = false;
     });
   }
@@ -323,42 +336,70 @@ class _SoundOrbsState extends State<SoundOrbs>
         onScaleStart: _start,
         onScaleUpdate: _update,
         onScaleEnd: _end,
-        child: SizedBox.fromSize(
-          size: SoundOrbsGeometry.size,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fromRect(
-                rect: Rect.fromCircle(
-                  center: SoundOrbsGeometry.ringCenter,
-                  radius: SoundOrbsGeometry.ringRadius,
-                ),
-                child: CustomPaint(painter: _RingPainter(c.accent)),
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                top:
-                    SoundOrbsGeometry.ringCenter.dy +
-                    SoundOrbsGeometry.ringRadius +
-                    6,
-                child: Text(
-                  'Your mix',
-                  textAlign: TextAlign.center,
-                  style: GnType.bodySm.copyWith(
-                    color: c.inkMuted,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              _allSounds(),
-              for (final placed in _placed) _orb(placed),
-            ],
-          ),
-        ),
+        child: LayoutBuilder(builder: (context, box) => _fit(box, _canvas(c))),
       ),
     );
   }
+
+  /// The canvas at the top centre of [box], scaled down to fit it; the
+  /// whole box takes the gestures.
+  Widget _fit(BoxConstraints box, Widget canvas) {
+    const size = SoundOrbsGeometry.size;
+    final width = box.hasBoundedWidth ? box.maxWidth : size.width;
+    final height = box.hasBoundedHeight ? box.maxHeight : size.height;
+    _scale = [1.0, width / size.width, height / size.height].reduce(math.min);
+    _origin = Offset((width - size.width * _scale) / 2, 0);
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: _origin.dx,
+            top: 0,
+            width: size.width * _scale,
+            height: size.height * _scale,
+            child: FittedBox(child: canvas),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _canvas(GnColors c) => SizedBox.fromSize(
+    size: SoundOrbsGeometry.size,
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fromRect(
+          rect: Rect.fromCircle(
+            center: SoundOrbsGeometry.ringCenter,
+            radius: SoundOrbsGeometry.ringRadius,
+          ),
+          child: CustomPaint(painter: _RingPainter(c.accent)),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          top:
+              SoundOrbsGeometry.ringCenter.dy +
+              SoundOrbsGeometry.ringRadius +
+              6,
+          child: Text(
+            'Your mix',
+            textAlign: TextAlign.center,
+            style: GnType.bodySm.copyWith(
+              color: c.inkMuted,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        _allSounds(),
+        for (final placed in _placed) _orb(placed),
+      ],
+    ),
+  );
 
   /// All sounds: a dashed white orb with a plus that holds still.
   Widget _allSounds() {
@@ -455,8 +496,13 @@ class _Orb extends StatelessWidget {
     final size = placed.size;
     final waiting = placed.orb.waiting;
     return Semantics(
-      selected: selected,
+      selected: onTap == null ? null : selected,
       onTap: onTap,
+      onTapHint: onTap == null
+          ? null
+          : selected
+          ? 'Close its level'
+          : 'Set its level',
       label:
           '${placed.orb.label}, ${waiting != null
               ? 'downloading'
@@ -565,6 +611,16 @@ class SoundLevelBar extends StatelessWidget {
     final volume = orb.volume.clamp(.1, 1).toDouble();
     final percent = '${(volume * 100).round()}%';
     final text = GnType.title.copyWith(fontSize: 14, color: c.ink);
+    final figures = text.copyWith(fontFeatures: GnType.data.fontFeatures);
+    // As wide as the widest value, so the slider keeps its length.
+    final widest = TextPainter(
+      text: TextSpan(text: '100%', style: figures),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final percentWidth = widest.width.ceilToDouble();
+    widest.dispose();
     final radius = BorderRadius.circular(height / 2);
     return Semantics(
       slider: true,
@@ -694,11 +750,13 @@ class SoundLevelBar extends StatelessWidget {
                     ),
                   ),
                   SizedBox(
-                    width: 38,
+                    width: percentWidth,
                     child: Text(
                       percent,
+                      maxLines: 1,
+                      softWrap: false,
                       textAlign: TextAlign.right,
-                      style: text,
+                      style: figures,
                     ),
                   ),
                 ],
