@@ -122,7 +122,7 @@ Updated 2026-12-09. Keep this block and Open true with every change.
      empty tap. Left: the Sounds tab and Night setup's sheet, tap
      against drag by hand, and the pinch's feel on the iPhone. A scatter
      sound's frequency (FQ1 A, FQ2 C, FQ3 A) is built and checked on the
-     simulator in First mix (2026-12-10): the second row for a scatter
+     simulator in First mix (2026-12-09): the second row for a scatter
      sound, a number tapped; left: the Sounds tab and Night setup's
      sheet (Open › An agent can do now).
   13. Feature 21: the upload half is merged (PR #70) and checked on the
@@ -811,11 +811,11 @@ writing to the health store, older OS versions.
   against drag by hand with All sounds still opening, and the pinch's
   feel on the iPhone.
 - A scatter sound's frequency (FQ1 A, FQ2 C, FQ3 A, Feature notes ›
-  Soundscapes), checked on the simulator in First mix (2026-12-10):
+  Soundscapes), checked on the simulator in First mix (2026-12-09):
   left, behind sign-in, the Sounds tab and Night setup's sheet (the
   two-row bar clear of the ring's lowest orb), a loop's bar still one
   row, and by ear the gaps at 1 and at 5. Its `firestore.rules` (a
-  layer's optional `frequency`) is deployed to dev (2026-12-10); it
+  layer's optional `frequency`) is deployed to dev (2026-12-09); it
   goes to prod with the release.
 - Each theme's scene behind the Sounds tab's ring (TS A, without Puff)
   is checked on the simulator (2026-12-08): all seven scenes behind the
