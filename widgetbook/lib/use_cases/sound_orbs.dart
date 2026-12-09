@@ -142,8 +142,34 @@ class _MixerState extends State<_Mixer> {
   SoundOrb _at(SoundOrb orb, double volume) =>
       SoundOrb(id: orb.id, label: orb.label, icon: orb.icon, volume: volume);
 
+  String? _selected;
+
   @override
-  Widget build(BuildContext context) => SoundOrbs(
+  Widget build(BuildContext context) {
+    final selected = _ring.where((o) => o.id == _selected).firstOrNull;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        _orbs(),
+        if (selected != null)
+          Positioned(
+            left: GnSpace.gutter,
+            right: GnSpace.gutter,
+            bottom: GnSpace.sm,
+            child: SoundLevelBar(
+              orb: selected,
+              onChanged: (volume) => _setVolume(selected.id, volume),
+            ),
+          ),
+      ],
+    );
+  }
+
+  void _setVolume(String id, double volume) => setState(() {
+    _ring = [for (final orb in _ring) orb.id == id ? _at(orb, volume) : orb];
+  });
+
+  Widget _orbs() => SoundOrbs(
     ring: _ring,
     floating: _others,
     addedVolume: .5,
@@ -153,13 +179,14 @@ class _MixerState extends State<_Mixer> {
       _ring = [..._ring, _at(orb, .5)];
     }),
     onRemove: (id) => setState(() {
+      if (id == _selected) _selected = null;
       final orb = _ring.firstWhere((o) => o.id == id);
       _ring = [..._ring]..remove(orb);
       _others = [..._others, orb];
     }),
-    onVolume: (id, volume) => setState(() {
-      _ring = [for (final orb in _ring) orb.id == id ? _at(orb, volume) : orb];
-    }),
+    onVolume: _setVolume,
+    selected: _selected,
+    onSelect: (id) => setState(() => _selected = id),
     onAllSounds: () {},
   );
 }

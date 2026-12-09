@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/haptics/domain/haptic_moments.dart';
 import '../../features/haptics/presentation/haptics.dart';
 import '../design/design.dart';
+import '../scene/sky_bodies.dart';
 
 /// One sound of [SoundOrbs]: its [volume] (above 0 to 1) sizes it while
 /// in the ring. A ring orb whose sound is still downloading is [waiting],
@@ -93,10 +96,13 @@ abstract final class SoundOrbsGeometry {
 /// [ring]'s orbs play, amber and sized by volume; the [floating] ones
 /// around it are violet and can be added. Dragging a floating orb into
 /// the ring adds it ([onAdd]), a ring orb out of it removes it
-/// ([onRemove]); pinching with two fingers sets the volume of the ring's
-/// orb nearest them ([onVolume], at every step). Every orb floats slowly
-/// but a [SoundOrb.waiting] one, which holds still in the ring with its
-/// download's arc and takes no pinch.
+/// ([onRemove]). A tap on a ring orb selects it, on the [selected] one or
+/// on empty space clears it ([onSelect], SL1 A); the caller shows the
+/// selected orb's [SoundLevelBar]. Pinching with two fingers anywhere sets
+/// the volume of the selected orb, else of the ring's orb nearest them
+/// ([onVolume], at every step, SL2 A). Every orb floats slowly but a
+/// [SoundOrb.waiting] one, which holds still in the ring with its
+/// download's arc and takes no tap or pinch.
 /// Landing, leaving and pinching are felt (H5 C); a landing feels as
 /// strong as [addedVolume], the volume an added layer starts at.
 class SoundOrbs extends StatefulWidget {
@@ -108,6 +114,8 @@ class SoundOrbs extends StatefulWidget {
     required this.onAdd,
     required this.onRemove,
     required this.onVolume,
+    required this.selected,
+    required this.onSelect,
     required this.onAllSounds,
   });
 
@@ -120,11 +128,26 @@ class SoundOrbs extends StatefulWidget {
   final ValueChanged<String> onRemove;
   final void Function(String id, double volume) onVolume;
 
+  /// The ring orb whose level is being set, drawn with a white ring.
+  final String? selected;
+  final ValueChanged<String?> onSelect;
+
   /// All sounds, the orb that opens the whole library (AS1 A).
   final VoidCallback onAllSounds;
 
   /// How far a pinch step moves the volume before it is felt again.
   static const pinchStep = .05;
+
+  /// How far the volume moves each time a pinch doubles (or halves) the
+  /// fingers' spread: a little over the whole range, so one comfortable
+  /// pinch goes from 10 % to full.
+  static const pinchGain = .95;
+
+  /// The volume a pinch that began at [from] gives at [scale], the
+  /// fingers' spread over their spread at the start: [pinchGain] per
+  /// doubling, the same apart as together, held to .1–1.
+  static double pinchVolume(double from, double scale) =>
+      (from + pinchGain * math.log(scale) / math.ln2).clamp(.1, 1).toDouble();
 
   /// An orb settling into its place after a drop.
   static const settle = Duration(milliseconds: 300);
@@ -141,6 +164,13 @@ class _SoundOrbsState extends State<SoundOrbs>
     vsync: this,
     duration: SoundOrbsGeometry.floatLoop,
   )..repeat();
+
+  /// The fingers down, and whether a second has joined since the first
+  /// came down: a tap is one finger that hardly moved. Taps are told from
+  /// the scale gesture's end, so no tap recogniser holds back the drag
+  /// and the pinch, which start the moment a finger lands.
+  var _fingers = 0;
+  var _several = false;
 
   /// The orb a finger holds, how far it was dragged, and the volume a
   /// pinch started from.
@@ -199,19 +229,27 @@ class _SoundOrbsState extends State<SoundOrbs>
     return ring.firstOrNull;
   }
 
+  /// The ring orb [id] if it takes a pinch or a tap.
+  _Placed? _playing(String? id) => _placed
+      .where((p) => p.orb.id == id && p.inRing && p.orb.waiting == null)
+      .firstOrNull;
+
+  /// A tap on [placed], or on empty space when null.
+  void _tap(_Placed? placed) {
+    if (placed == null) {
+      if (widget.selected != null) widget.onSelect(null);
+      return;
+    }
+    if (_playing(placed.orb.id) == null) return;
+    widget.onSelect(placed.orb.id == widget.selected ? null : placed.orb.id);
+  }
+
   void _start(ScaleStartDetails details) {
     if (details.pointerCount >= 2) {
-      final placed = _held == null
-          ? _nearestInRing(details.localFocalPoint)
-          : _placed
-                    .where(
-                      (p) =>
-                          p.orb.id == _held &&
-                          p.inRing &&
-                          p.orb.waiting == null,
-                    )
-                    .firstOrNull ??
-                _nearestInRing(details.localFocalPoint);
+      final placed =
+          _playing(widget.selected) ??
+          _playing(_held) ??
+          _nearestInRing(details.localFocalPoint);
       setState(() {
         _held = placed?.orb.id;
         _drag = Offset.zero;
@@ -232,7 +270,7 @@ class _SoundOrbsState extends State<SoundOrbs>
     final held = _held;
     if (held == null) return;
     if (_pinching) {
-      final volume = (_pinchFrom * details.scale).clamp(.1, 1).toDouble();
+      final volume = SoundOrbs.pinchVolume(_pinchFrom, details.scale);
       widget.onVolume(held, volume);
       if ((volume - _felt).abs() >= SoundOrbs.pinchStep) {
         _felt = volume;
@@ -248,7 +286,9 @@ class _SoundOrbsState extends State<SoundOrbs>
   void _end(ScaleEndDetails details) {
     final held = _held;
     final placed = _placed.where((p) => p.orb.id == held).firstOrNull;
-    if (placed != null && !_pinching) {
+    if (!_pinching && !_several && _drag.distance < kTouchSlop) {
+      _tap(placed);
+    } else if (placed != null && !_pinching) {
       final inside = SoundOrbsGeometry.inRing(placed.at + _drag);
       if (!placed.inRing && inside) {
         _play(OrbLands(widget.addedVolume));
@@ -271,42 +311,50 @@ class _SoundOrbsState extends State<SoundOrbs>
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onScaleStart: _start,
-      onScaleUpdate: _update,
-      onScaleEnd: _end,
-      child: SizedBox.fromSize(
-        size: SoundOrbsGeometry.size,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fromRect(
-              rect: Rect.fromCircle(
-                center: SoundOrbsGeometry.ringCenter,
-                radius: SoundOrbsGeometry.ringRadius,
+    return Listener(
+      onPointerDown: (_) {
+        if (_fingers == 0) _several = false;
+        if (++_fingers > 1) _several = true;
+      },
+      onPointerUp: (_) => _fingers--,
+      onPointerCancel: (_) => _fingers--,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onScaleStart: _start,
+        onScaleUpdate: _update,
+        onScaleEnd: _end,
+        child: SizedBox.fromSize(
+          size: SoundOrbsGeometry.size,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fromRect(
+                rect: Rect.fromCircle(
+                  center: SoundOrbsGeometry.ringCenter,
+                  radius: SoundOrbsGeometry.ringRadius,
+                ),
+                child: CustomPaint(painter: _RingPainter(c.accent)),
               ),
-              child: CustomPaint(painter: _RingPainter(c.accent)),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              top:
-                  SoundOrbsGeometry.ringCenter.dy +
-                  SoundOrbsGeometry.ringRadius +
-                  6,
-              child: Text(
-                'Your mix',
-                textAlign: TextAlign.center,
-                style: GnType.bodySm.copyWith(
-                  color: c.inkMuted,
-                  fontWeight: FontWeight.w800,
+              Positioned(
+                left: 0,
+                right: 0,
+                top:
+                    SoundOrbsGeometry.ringCenter.dy +
+                    SoundOrbsGeometry.ringRadius +
+                    6,
+                child: Text(
+                  'Your mix',
+                  textAlign: TextAlign.center,
+                  style: GnType.bodySm.copyWith(
+                    color: c.inkMuted,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-            ),
-            _allSounds(),
-            for (final placed in _placed) _orb(placed),
-          ],
+              _allSounds(),
+              for (final placed in _placed) _orb(placed),
+            ],
+          ),
         ),
       ),
     );
@@ -372,16 +420,26 @@ class _SoundOrbsState extends State<SoundOrbs>
               : SoundOrbsGeometry.floatAt(placed.n, _float.value),
           child: orb,
         ),
-        child: _Orb(placed: placed),
+        child: _Orb(
+          placed: placed,
+          selected: placed.inRing && placed.orb.id == widget.selected,
+          onTap: _playing(placed.orb.id) == null ? null : () => _tap(placed),
+        ),
       ),
     );
   }
 }
 
 class _Orb extends StatelessWidget {
-  const _Orb({required this.placed});
+  const _Orb({required this.placed, required this.selected, this.onTap});
 
   final _Placed placed;
+
+  /// Ringed in white, a dark gap between (SL1 A).
+  final bool selected;
+
+  /// A screen reader's tap, which selects a playing ring orb.
+  final VoidCallback? onTap;
 
   static const _amber = [Color(0xFFFFE2A8), Color(0xFFB9783A)];
   static const _violet = [
@@ -397,6 +455,8 @@ class _Orb extends StatelessWidget {
     final size = placed.size;
     final waiting = placed.orb.waiting;
     return Semantics(
+      selected: selected,
+      onTap: onTap,
       label:
           '${placed.orb.label}, ${waiting != null
               ? 'downloading'
@@ -423,10 +483,17 @@ class _Orb extends StatelessWidget {
                 boxShadow: [
                   BoxShadow(
                     color: ring
-                        ? c.accent.withValues(alpha: .45)
+                        ? c.accent.withValues(alpha: selected ? .5 : .45)
                         : _violet[1].withValues(alpha: .55),
                     blurRadius: size / 2,
                   ),
+                  if (selected) ...[
+                    BoxShadow(color: c.ink, spreadRadius: 6),
+                    BoxShadow(
+                      color: c.groundDeep.withValues(alpha: .7),
+                      spreadRadius: 4,
+                    ),
+                  ],
                 ],
               ),
               alignment: Alignment.center,
@@ -472,6 +539,186 @@ TextStyle orbLabelStyle(BuildContext context, Color color) =>
         ),
       ],
     );
+
+/// The selected ring orb's level (Studio › SoundOrbs, SL1 A, SL3 B): a
+/// glass pill with the [orb]'s small amber face and name, a slider from
+/// 10 % to full, and its percentage. A tap or drag along the slider sets
+/// the volume at once ([onChanged]).
+class SoundLevelBar extends StatelessWidget {
+  const SoundLevelBar({super.key, required this.orb, required this.onChanged});
+
+  static const height = 52.0;
+  static const _face = 36.0;
+  static const _track = 6.0;
+  static const _knob = 22.0;
+
+  final SoundOrb orb;
+  final ValueChanged<double> onChanged;
+
+  void _pick(double dx, double width) => onChanged(
+    ((dx - _knob / 2) / (width - _knob) * 100).round().clamp(10, 100) / 100,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    final volume = orb.volume.clamp(.1, 1).toDouble();
+    final percent = '${(volume * 100).round()}%';
+    final text = GnType.title.copyWith(fontSize: 14, color: c.ink);
+    final radius = BorderRadius.circular(height / 2);
+    return Semantics(
+      slider: true,
+      label: '${orb.label} volume',
+      value: percent,
+      increasedValue: '${(math.min(1, volume + .1) * 100).round()}%',
+      decreasedValue: '${(math.max(.1, volume - .1) * 100).round()}%',
+      onIncrease: volume < 1 ? () => onChanged(math.min(1, volume + .1)) : null,
+      onDecrease: volume > .1
+          ? () => onChanged(math.max(.1, volume - .1))
+          : null,
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x59080418),
+              blurRadius: 24,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+            child: Container(
+              height: height,
+              padding: const EdgeInsets.fromLTRB(GnSpace.sm, 0, GnSpace.md, 0),
+              decoration: BoxDecoration(
+                color: c.glass,
+                borderRadius: radius,
+                border: Border.all(color: Colors.white.withValues(alpha: .14)),
+              ),
+              child: Row(
+                spacing: 12,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        center: const Alignment(-.3, -.4),
+                        colors: [_Orb._amber[0], c.accent, _Orb._amber[1]],
+                        stops: const [0, .55, 1],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: c.accent.withValues(alpha: .4),
+                          blurRadius: 18,
+                        ),
+                      ],
+                    ),
+                    child: SizedBox.square(
+                      dimension: _face,
+                      child: Center(
+                        child: GnIcon(
+                          orb.icon,
+                          size: _face * .45,
+                          color: c.onAccent,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 72,
+                    child: Text(
+                      orb.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text,
+                    ),
+                  ),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final width = box.maxWidth;
+                        final x = _knob / 2 + (width - _knob) * volume;
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTapUp: (d) => _pick(d.localPosition.dx, width),
+                          onHorizontalDragStart: (d) =>
+                              _pick(d.localPosition.dx, width),
+                          onHorizontalDragUpdate: (d) =>
+                              _pick(d.localPosition.dx, width),
+                          child: SizedBox(
+                            height: height,
+                            child: Stack(
+                              alignment: Alignment.centerLeft,
+                              children: [
+                                _bar(c.ink.withValues(alpha: .2), width),
+                                _bar(c.accent, x),
+                                Positioned(
+                                  left: x - _knob / 2,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: sceneSun,
+                                      boxShadow: [
+                                        const BoxShadow(
+                                          color: Color(0x73080418),
+                                          blurRadius: 8,
+                                          offset: Offset(0, 2),
+                                        ),
+                                        BoxShadow(
+                                          color: c.accent.withValues(alpha: .6),
+                                          blurRadius: 14,
+                                        ),
+                                        BoxShadow(
+                                          color: sceneSun.withValues(
+                                            alpha: .18,
+                                          ),
+                                          spreadRadius: 8,
+                                        ),
+                                      ],
+                                    ),
+                                    child: const SizedBox.square(
+                                      dimension: _knob,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  SizedBox(
+                    width: 38,
+                    child: Text(
+                      percent,
+                      textAlign: TextAlign.right,
+                      style: text,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _bar(Color color, double width) => Container(
+    width: width,
+    height: _track,
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(_track / 2),
+    ),
+  );
+}
 
 /// One layer of the All sounds sheet (Studio › SoundOrbs, AS2 A-AS4 A): a
 /// 46 px orb in a 78 px cell, amber with a check badge while [inMix],

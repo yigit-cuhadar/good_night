@@ -23,6 +23,17 @@ void main() {
     }
   });
 
+  test('a doubled or halved pinch covers the whole range', () {
+    expect(SoundOrbs.pinchVolume(.5, 1), .5);
+    expect(SoundOrbs.pinchVolume(.1, 2), 1);
+    expect(SoundOrbs.pinchVolume(1, .5), .1);
+    expect(SoundOrbs.pinchVolume(.3, 1.5), closeTo(.3 + .95 * .585, .001));
+    expect(
+      SoundOrbs.pinchVolume(.5, 1.25) - .5,
+      closeTo(.5 - SoundOrbs.pinchVolume(.5, 1 / 1.25), 1e-9),
+    );
+  });
+
   test('each orb floats on its own beat', () {
     expect(G.floatAt(0, 0), Offset.zero);
     expect(G.floatAt(0, .5), const Offset(4, -10));
@@ -32,38 +43,47 @@ void main() {
   group('gestures', () {
     late List<String> calls;
     late FakeHapticPlayer haptics;
+    String? selected;
 
-    Future<Offset> pump(WidgetTester tester) async {
+    Future<Offset> pump(WidgetTester tester, {String? select}) async {
       calls = [];
+      selected = select;
       haptics = FakeHapticPlayer();
       await tester.binding.setSurfaceSize(const Size(400, 700));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         gnHarness(
-          SoundOrbs(
-            ring: const [
-              SoundOrb(
-                id: 'pad',
-                label: 'Ambient pad',
-                icon: GnIcons.pad,
-                volume: .5,
-              ),
-              SoundOrb(
-                id: 'rain',
-                label: 'Light rain',
-                icon: GnIcons.rain,
-                volume: .5,
-              ),
-            ],
-            floating: const [
-              SoundOrb(id: 'owl', label: 'Owl', icon: GnIcons.owl),
-            ],
-            addedVolume: .5,
-            onAdd: (id) => calls.add('add $id'),
-            onRemove: (id) => calls.add('remove $id'),
-            onVolume: (id, v) =>
-                calls.add('volume $id ${v.toStringAsFixed(2)}'),
-            onAllSounds: () => calls.add('all sounds'),
+          StatefulBuilder(
+            builder: (context, setState) => SoundOrbs(
+              ring: const [
+                SoundOrb(
+                  id: 'pad',
+                  label: 'Ambient pad',
+                  icon: GnIcons.pad,
+                  volume: .5,
+                ),
+                SoundOrb(
+                  id: 'rain',
+                  label: 'Light rain',
+                  icon: GnIcons.rain,
+                  volume: .5,
+                ),
+              ],
+              floating: const [
+                SoundOrb(id: 'owl', label: 'Owl', icon: GnIcons.owl),
+              ],
+              addedVolume: .5,
+              onAdd: (id) => calls.add('add $id'),
+              onRemove: (id) => calls.add('remove $id'),
+              onVolume: (id, v) =>
+                  calls.add('volume $id ${v.toStringAsFixed(2)}'),
+              selected: selected,
+              onSelect: (id) => setState(() {
+                calls.add('select $id');
+                selected = id;
+              }),
+              onAllSounds: () => calls.add('all sounds'),
+            ),
           ),
           width: 390,
           haptics: haptics,
@@ -112,6 +132,63 @@ void main() {
       expect(calls, isEmpty);
     });
 
+    testWidgets('a tap selects a ring orb, again or on empty space clears', (
+      tester,
+    ) async {
+      final origin = await pump(tester);
+      await tester.tapAt(origin + G.ringAt(0, 2));
+      await tester.pump();
+      await tester.tapAt(origin + G.ringAt(1, 2));
+      await tester.pump();
+      await tester.tapAt(origin + G.ringAt(1, 2));
+      await tester.pump();
+      await tester.tapAt(origin + G.ringAt(0, 2));
+      await tester.pump();
+      await tester.tapAt(origin + const Offset(20, 300));
+      await tester.pump();
+      expect(calls, [
+        'select pad',
+        'select rain',
+        'select null',
+        'select pad',
+        'select null',
+      ]);
+    });
+
+    testWidgets('a tap on a floating orb selects nothing', (tester) async {
+      final origin = await pump(tester);
+      await tester.tapAt(origin + G.slots.first.at);
+      await tester.pump();
+      expect(calls, isEmpty);
+    });
+
+    testWidgets('a pinch sets the selected orb, wherever it is', (
+      tester,
+    ) async {
+      final origin = await pump(tester, select: 'pad');
+      final at = origin + G.ringAt(1, 2);
+      final one = await tester.startGesture(
+        at - const Offset(10, 0),
+        pointer: 11,
+      );
+      final two = await tester.startGesture(
+        at + const Offset(10, 0),
+        pointer: 12,
+      );
+      await tester.pump();
+      for (var i = 1; i <= 4; i++) {
+        await one.moveBy(const Offset(2, 0));
+        await two.moveBy(const Offset(-2, 0));
+        await tester.pump();
+      }
+      await one.up();
+      await two.up();
+      await tester.pump(SoundOrbs.settle);
+      expect(calls, isNotEmpty);
+      expect(calls.every((c) => c.startsWith('volume pad')), isTrue);
+      expect(calls.last, 'volume pad 0.10');
+    });
+
     testWidgets('pinching apart raises the nearest ring orb, to full', (
       tester,
     ) async {
@@ -139,6 +216,39 @@ void main() {
       expect(calls, isNotEmpty);
       expect(calls.every((c) => c.startsWith('volume rain')), isTrue);
       expect(calls.last, 'volume rain 1.00');
+    });
+  });
+
+  group('level bar', () {
+    testWidgets('shows the percentage; a tap or drag sets the volume', (
+      tester,
+    ) async {
+      final volumes = <double>[];
+      await tester.pumpWidget(
+        gnHarness(
+          SoundLevelBar(
+            orb: const SoundOrb(
+              id: 'fire',
+              label: 'Fireplace',
+              icon: GnIcons.fire,
+              volume: .6,
+            ),
+            onChanged: volumes.add,
+          ),
+          width: 366,
+        ),
+      );
+      expect(find.text('60%'), findsOneWidget);
+      expect(find.text('Fireplace'), findsOneWidget);
+      final track = find.descendant(
+        of: find.byType(SoundLevelBar),
+        matching: find.byType(LayoutBuilder),
+      );
+      final box = tester.getRect(track);
+      await tester.tapAt(box.centerRight - const Offset(1, 0));
+      await tester.dragFrom(box.center, Offset(-box.width, 0));
+      expect(volumes.first, 1);
+      expect(volumes.last, .1);
     });
   });
 }
