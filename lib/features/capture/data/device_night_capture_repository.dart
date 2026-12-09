@@ -7,6 +7,7 @@ import 'package:forge_night_capture/forge_night_capture.dart';
 import 'package:forge_sleep/forge_sleep.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../sounds/domain/sound_event.dart';
 import '../domain/capture_entities.dart';
 import '../domain/night_capture_repository.dart';
 import '../domain/sound_model_repository.dart';
@@ -65,6 +66,12 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
             CaptureFailureReason.audioUnavailable,
         }, error.message ?? error.code.name)
       : null;
+
+  static SoundKind _soundKind(HeardKind kind) => switch (kind) {
+    HeardKind.snoring => SoundKind.snoring,
+    HeardKind.cough => SoundKind.cough,
+    HeardKind.speech => SoundKind.speech,
+  };
 
   Future<Result<T>> _guard<T>(Future<T> Function() body) =>
       guard(body, mapper: _mapError);
@@ -129,9 +136,14 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   }
 
   @override
-  Stream<double> listen() => _capture
+  Stream<RoomMoment> listen() => _capture
       .listen()
-      .map((moment) => moment.level)
+      .map(
+        (moment) => RoomMoment(
+          level: moment.level,
+          kinds: {for (final kind in moment.kinds.keys) _soundKind(kind)},
+        ),
+      )
       .handleError(
         (Object error) =>
             throw _mapError(error) ?? UnknownFailure('$error', error),

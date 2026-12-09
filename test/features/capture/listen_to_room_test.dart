@@ -11,6 +11,7 @@ import 'package:good_night/features/capture/domain/capture_entities.dart';
 import 'package:good_night/features/capture/domain/capture_usecases.dart';
 import 'package:good_night/features/capture/domain/night_capture_repository.dart';
 import 'package:good_night/features/capture/domain/sound_model_repository.dart';
+import 'package:good_night/features/sounds/domain/sound_event.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockNightCapture extends Mock implements NightCapture {}
@@ -31,11 +32,18 @@ void main() {
     });
   });
 
-  test('ListenToRoom gives the levels as dB', () async {
+  test('ListenToRoom gives the levels as dB and keeps the kinds', () async {
     final capture = _MockCapture();
-    when(() => capture.listen())
-        .thenAnswer((_) => Stream.fromIterable([-60.0, -30.0]));
-    expect(await ListenToRoom(capture)().toList(), [34, 64]);
+    when(() => capture.listen()).thenAnswer(
+      (_) => Stream.fromIterable([
+        const RoomMoment(level: -60),
+        const RoomMoment(level: -30, kinds: {SoundKind.cough}),
+      ]),
+    );
+    expect(await ListenToRoom(capture)().toList(), [
+      const RoomMoment(level: 34),
+      const RoomMoment(level: 64, kinds: {SoundKind.cough}),
+    ]);
   });
 
   group('DeviceNightCaptureRepository.listen', () {
@@ -59,6 +67,29 @@ void main() {
 
     tearDown(() => db.close());
 
+    test('names the kinds heard as sound kinds', () async {
+      when(() => capture.listen()).thenAnswer(
+        (_) => Stream.fromIterable([
+          const Listening(level: -50),
+          const Listening(
+            level: -40,
+            kinds: {
+              HeardKind.snoring: .7,
+              HeardKind.cough: .6,
+              HeardKind.speech: .9,
+            },
+          ),
+        ]),
+      );
+      expect(await repository.listen().toList(), [
+        const RoomMoment(level: -50),
+        const RoomMoment(
+          level: -40,
+          kinds: {SoundKind.snoring, SoundKind.cough, SoundKind.speech},
+        ),
+      ]);
+    });
+
     Future<Object?> endOf(Object error) async {
       when(() => capture.listen()).thenAnswer(
         (_) =>
@@ -69,7 +100,7 @@ void main() {
       Object? ended;
       final done = Completer<void>();
       repository.listen().listen(
-        levels.add,
+        (moment) => levels.add(moment.level),
         onError: (Object e) => ended = e,
         onDone: done.complete,
       );

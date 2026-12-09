@@ -100,7 +100,7 @@ class ListeningStepCubit extends Cubit<ListeningStepState> {
   final DateTime Function() _now;
   late final AppLifecycleListener _lifecycle;
 
-  StreamSubscription<double>? _subscription;
+  StreamSubscription<RoomMoment>? _subscription;
   var _gate = LoudTickGate();
   DateTime? _startedAt;
   final _heardAt = <SoundKind, Duration>{};
@@ -188,9 +188,15 @@ class ListeningStepCubit extends Cubit<ListeningStepState> {
     await subscription?.cancel();
   }
 
-  void _heard(double db) {
+  void _heard(RoomMoment moment) {
     if (isClosed) return;
     final at = _now().difference(_startedAt!);
+    // iOS names snoring, a cough and talking live; Android has no
+    // classifier until the app's own model, so only noise lights there.
+    for (final kind in moment.kinds) {
+      _heardAt[kind] = at;
+    }
+    final db = moment.level;
     final step = _gate.read(db, at);
     if (step == LevelStep.hold) {
       emit(_listening(state.level, at));
@@ -200,10 +206,8 @@ class ListeningStepCubit extends Cubit<ListeningStepState> {
     final level = db.round();
     _levels.add(level);
     final rest = _rest = _quiet();
-    // The microphone gives levels only, on iOS and Android, so a sound
-    // that rises as far above the room as a night notes is lit as noise;
-    // snoring, a cough and talking light once a live classifier names
-    // them.
+    // A sound that rises as far above the room as a night notes is lit as
+    // noise, whatever the classifier names.
     if (level >= rest + nightSoundsAbove) _heardAt[SoundKind.noise] = at;
     emit(_listening(level, at));
   }

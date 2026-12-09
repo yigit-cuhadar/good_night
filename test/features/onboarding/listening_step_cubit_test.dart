@@ -37,19 +37,20 @@ void main() {
   late _MockHaptics haptics;
   late _MockBed bed;
   late List<String> calls;
-  late StreamController<double> room;
+  late StreamController<RoomMoment> room;
   late DateTime now;
   late ListeningStepCubit cubit;
 
   /// Each listening's stream; its cancel takes a turn of the event loop and
   /// notes when it starts and when it completes.
-  StreamController<double> nextRoom() => room = StreamController<double>(
-    onCancel: () async {
-      calls.add('cancel');
-      await Future<void>.delayed(Duration.zero);
-      calls.add('cancelled');
-    },
-  );
+  StreamController<RoomMoment> nextRoom() =>
+      room = StreamController<RoomMoment>(
+        onCancel: () async {
+          calls.add('cancel');
+          await Future<void>.delayed(Duration.zero);
+          calls.add('cancelled');
+        },
+      );
 
   setUpAll(() {
     registerFallbackValue(const NoParams());
@@ -99,10 +100,16 @@ void main() {
     binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   });
 
-  /// The room is [db] dB [ms] milliseconds after listening started.
-  Future<void> hear(double db, {required int ms, DateTime? from}) async {
+  /// The room is [db] dB [ms] milliseconds after listening started, with
+  /// [kinds] named.
+  Future<void> hear(
+    double db, {
+    required int ms,
+    Set<SoundKind> kinds = const {},
+    DateTime? from,
+  }) async {
     now = (from ?? _start).add(Duration(milliseconds: ms));
-    room.add(db);
+    room.add(RoomMoment(level: db, kinds: kinds));
     await pumpEventQueue();
   }
 
@@ -274,13 +281,50 @@ void main() {
       expect(cubit.state.heard, isEmpty);
     });
 
-    test('only noise lights: the microphone gives levels only', () async {
+    test('without kinds named, as on Android, only noise lights', () async {
       await listening();
       await hear(30, ms: 0);
       for (var ms = 300; ms < 3000; ms += 300) {
         await hear(80, ms: ms);
         expect(cubit.state.heard, {SoundKind.noise});
       }
+    });
+
+    test(
+      'a kind named lights, and goes dark 2 s after it was last named',
+      () async {
+        await listening();
+        await hear(34, ms: 0);
+        await hear(36, ms: 300, kinds: {SoundKind.cough, SoundKind.speech});
+        expect(cubit.state.heard, {SoundKind.cough, SoundKind.speech});
+        await hear(36, ms: 600, kinds: {SoundKind.speech});
+        await hear(35, ms: 2200);
+        expect(cubit.state.heard, {SoundKind.cough, SoundKind.speech});
+        await hear(35, ms: 2300);
+        expect(cubit.state.heard, {SoundKind.speech});
+        await hear(35, ms: 2600);
+        expect(cubit.state.heard, isEmpty);
+      },
+    );
+
+    test('a kind named lights beside noise', () async {
+      await listening();
+      await hear(34, ms: 0);
+      await hear(55, ms: 300, kinds: {SoundKind.snoring});
+      expect(cubit.state.heard, {SoundKind.snoring, SoundKind.noise});
+    });
+
+    test('a kind named while the readout holds still lights', () async {
+      await listening();
+      await hear(44, ms: 0);
+      await hear(64, ms: 400);
+      await hear(64, ms: 650, kinds: {SoundKind.snoring});
+      expect(cubit.state.level, 64);
+      expect(cubit.state.heard, contains(SoundKind.snoring));
+      await hear(44, ms: 2600);
+      expect(cubit.state.heard, {SoundKind.snoring});
+      await hear(44, ms: 2700);
+      expect(cubit.state.heard, isEmpty);
     });
 
     test('done lights nothing', () async {

@@ -127,8 +127,8 @@ Updated 2026-12-08. Keep this block and Open true with every change.
   15. Feature 19: `forge_alarm` rings on Android 14 and later (forge
      v0.105.0, an alarm clock of the system and a foreground service).
      Left: its emulator check (Open › An agent can do now).
-- **Branches**: no feature PR is open. main is pinned at forge v0.105.0
-  (`4680c63`, `forge_alarm` on Android);
+- **Branches**: no feature PR is open. main is pinned at forge v0.106.0
+  (`e1455c4`, iOS listening names sounds);
   `functions/` uses `forge_functions` v0.101.0 (`otherFiles`); the
   Training workflow installs `forge_sound_training` at the same commit
   (its `FORGE_REF`).
@@ -385,9 +385,9 @@ writing to the health store, older OS versions.
   #103), the listening step on the earlier ring with the level alone
   (L5 A) and the plan step's answer-to-result rows (P2 A) are built and
   wait for the simulator check on both phone sizes and a profile-mode
-  check of the opening on the owner's iPhone. On iOS Snoring, Cough and
-  Talking light once `forge_night_capture`'s listening classifies live
-  again (LC, a forge change in progress); until then only Noise lights.
+  check of the opening on the owner's iPhone. With forge v0.106.0 (LC)
+  iOS lights Snoring, Cough and Talking as they are heard; Android
+  lights only Noise.
 - Feature 18's emulator check (Feature notes › Night capture), against
   `goodnight-dev`, done on 2026-12-08 except two points: Start sleep
   from the visible app shows the "Tracking your night" notification in
@@ -2401,10 +2401,13 @@ manifest.
   `NightCapture.listen()`, about three times a second. The room's
   resting level is the lowest tenth of the readings shown (as the
   nights' noise floor counts it), live once there is a reading. A kind
-  stays lit 2 s after it was last heard. The microphone gives levels
-  only, on iOS and Android, so only Noise lights: at a reading
+  stays lit 2 s after it was last heard. Noise lights at a reading
   `nightSoundsAbove` (15 dB) over the resting level, as a night notes a
-  sound; Snoring, Cough and Talking wait for a live classifier.
+  sound, on both platforms. On iOS (LC) Snoring, Cough and Talking
+  light whenever `listen()`'s moment names them (the morning pass's
+  classifier, at its 0.6 threshold), the readout held after a tick
+  included; Android has no live classifier until the app's own model
+  (feature 21), so only Noise lights there.
   Continue is always there, pinned under the scrolling content
   (`StepLayout`): it closes the microphone and keeps the resting level
   in the answers (`roomRestDb`) for Building your plan. The step awaits `MusicBedCubit.fadeOut` (the flow's, read from
