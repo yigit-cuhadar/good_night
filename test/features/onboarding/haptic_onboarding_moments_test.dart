@@ -32,6 +32,7 @@ void main() {
         OnboardingMoment.dawnCurtain: const DawnOpens(),
         OnboardingMoment.puffWakes: const PuffWakes(),
         OnboardingMoment.selectionTick: const SelectionTick(),
+        OnboardingMoment.planRow: const PlanRow(),
         OnboardingMoment.summaryOpens: const SummaryOpens(),
         OnboardingMoment.askPanel: const AskSlidesUp(),
       },
@@ -43,13 +44,13 @@ void main() {
       ..play(OnboardingMoment.phoneRing)
       ..play(OnboardingMoment.selectionTick)
       ..play(OnboardingMoment.puffWakes)
-      ..planRow(2);
+      ..play(OnboardingMoment.planRow);
     await pumpEventQueue();
     expect(player.played, [
       HapticTap.light,
       HapticTap.selection,
       Haptics.wake,
-      Haptics.planRows[2],
+      HapticTap.light,
     ]);
   });
 
@@ -61,7 +62,6 @@ void main() {
     for (final moment in OnboardingMoment.values) {
       moments.play(moment);
     }
-    moments.planRow(0);
     await pumpEventQueue();
     expect(player.played, isEmpty);
     await follower.stop();

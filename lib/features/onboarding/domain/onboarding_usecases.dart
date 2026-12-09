@@ -4,14 +4,18 @@ import 'package:forge_notifications/forge_notifications.dart';
 import '../../alarm/domain/alarm_settings.dart';
 import '../../alarm/domain/alarm_settings_repository.dart';
 import '../../capture/domain/night_capture_repository.dart';
+import '../../health/domain/health_usecases.dart';
 import '../../night/domain/sleep_targets.dart';
 import '../../night/domain/sleep_targets_repository.dart';
 import '../../profile/domain/profile.dart';
 import '../../profile/domain/profile_repository.dart';
 import '../../reminder/domain/reminder_repositories.dart';
 import '../../reminder/domain/reminder_settings.dart';
+import '../../sun/domain/sky.dart';
+import '../../sun/domain/sun_repository.dart';
 import 'onboarding.dart';
 import 'onboarding_repository.dart';
+import 'plan_lines.dart';
 import 'sleep_plan.dart';
 
 typedef OnboardingAt = ({OnboardingStep step, OnboardingAnswers answers});
@@ -182,6 +186,58 @@ class GetSleepPlan implements UseCase<SleepPlan, NoParams> {
         reminderOn: allowed && reminder.onWhen(allowed: allowed),
         watch: planWatchOf(answers),
         microphoneRefused: await _microphoneRefused(_capture),
+      ),
+    );
+  }
+}
+
+/// Building your plan's lines ([planLines]) from the plan as saved, the
+/// answers, Health's averages and the sunrise of the next wake at the
+/// place kept last when location found it. A part that cannot be read
+/// leaves its line out.
+class GetPlanLines implements UseCase<List<PlanLine>, NoParams> {
+  const GetPlanLines(
+    this._plan,
+    this._onboarding,
+    this._health,
+    this._sun, {
+    this._now = DateTime.now,
+  });
+
+  final GetSleepPlan _plan;
+  final OnboardingRepository _onboarding;
+  final GetHealthAverages _health;
+  final SunRepository _sun;
+  final DateTime Function() _now;
+
+  @override
+  Future<Result<List<PlanLine>>> call([
+    NoParams params = const NoParams(),
+  ]) async {
+    final plan = await _plan();
+    if (plan case Err(:final failure)) return Err(failure);
+    final sleepPlan = plan.valueOrNull!;
+    final answers =
+        (await _onboarding.get()).valueOrNull?.answers ??
+        const OnboardingAnswers();
+    final place = switch ((await _sun.kept()).valueOrNull) {
+      final place? when !place.estimated => place,
+      _ => null,
+    };
+    final sunrise = place == null
+        ? null
+        : sunOfPlace(
+            place,
+            nextWakeDay(_now(), sleepPlan.targets.wakeTime),
+          ).sunrise?.toLocal();
+    return Ok(
+      planLines(
+        plan: sleepPlan,
+        answers: answers,
+        health: (await _health()).valueOrNull,
+        sunriseMinute: sunrise == null
+            ? null
+            : sunrise.hour * 60 + sunrise.minute,
       ),
     );
   }

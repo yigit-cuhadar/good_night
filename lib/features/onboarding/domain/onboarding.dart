@@ -63,6 +63,7 @@ class OnboardingAnswers extends Equatable {
     this.wakeMinute,
     this.watch,
     this.watchFound = false,
+    this.roomRestDb,
   });
 
   final Set<SleepReason> reasons;
@@ -77,6 +78,9 @@ class OnboardingAnswers extends Equatable {
 
   /// Health gave the nights from a watch, which answers [watch].
   final bool watchFound;
+
+  /// The room's resting level the listening demo measured, in whole dB.
+  final int? roomRestDb;
 
   /// Whether a watch or band is worn to bed; null until known.
   bool? get wearable => watchFound
@@ -129,6 +133,7 @@ class OnboardingAnswers extends Equatable {
         ? WatchAnswer.other
         : WatchAnswer.phoneOnly,
     watchFound: wearable == profile.wearable && watchFound,
+    roomRestDb: roomRestDb,
   );
 
   OnboardingAnswers copyWith({
@@ -140,6 +145,7 @@ class OnboardingAnswers extends Equatable {
     int? wakeMinute,
     WatchAnswer? watch,
     bool? watchFound,
+    int? roomRestDb,
   }) => OnboardingAnswers(
     reasons: reasons ?? this.reasons,
     factors: factors ?? this.factors,
@@ -149,6 +155,7 @@ class OnboardingAnswers extends Equatable {
     wakeMinute: wakeMinute ?? this.wakeMinute,
     watch: watch ?? this.watch,
     watchFound: watchFound ?? this.watchFound,
+    roomRestDb: roomRestDb ?? this.roomRestDb,
   );
 
   @override
@@ -161,6 +168,7 @@ class OnboardingAnswers extends Equatable {
     wakeMinute,
     watch,
     watchFound,
+    roomRestDb,
   ];
 }
 

@@ -11,30 +11,25 @@ class Haptics {
 
   final HapticPlayer _player;
 
-  /// Throws [ArgumentError] for a volume outside 0 to 1 or a plan row
-  /// outside 0 to [PlanRow.rows] - 1.
+  /// Throws [ArgumentError] for a volume outside 0 to 1.
   Future<void> play(HapticMoment moment) => switch (moment) {
     SelectionTick() || LoudTick() => _player.tap(HapticTap.selection),
     PhoneRing() ||
     SoundLands() ||
-    AskSlidesUp() => _player.tap(HapticTap.light),
+    AskSlidesUp() ||
+    PlanRow() => _player.tap(HapticTap.light),
     HardRing() => _player.play(hardRing),
     DawnOpens() => _player.play(dawn),
     PuffWakes() => _player.play(wake),
     OrbLands(:final volume) => _player.play(orbLand.scaled(_volume(volume))),
     PinchStep(:final volume) => _player.play(_pinchStep(_volume(volume))),
     OrbLeaves() => _player.play(orbOut),
-    PlanRow(:final row) => _player.play(planRows[_row(row)]),
     SummaryOpens() => _player.play(opening),
   };
 
   static double _volume(double volume) => volume >= 0 && volume <= 1
       ? volume
       : throw ArgumentError.value(volume, 'volume', 'is 0 to 1');
-
-  static int _row(int row) => row >= 0 && row < PlanRow.rows
-      ? row
-      : throw ArgumentError.value(row, 'row', 'is 0 to ${PlanRow.rows - 1}');
 
   /// Stops a running pattern, such as a skipped film's.
   Future<void> stop() => _player.stop();
@@ -98,14 +93,6 @@ class Haptics {
 
   /// A short falling glide.
   static final orbOut = _wave(250, from: .4, to: 0, sharpness: .5);
-
-  /// Each row's sharp tap, stronger row by row, then the wave rising to the
-  /// next row: 800 ms, the rows' spacing.
-  static final planRows = [
-    HapticPattern([_tap(0, .35, .9)]).then(_wave(780, from: .1, to: .3)),
-    HapticPattern([_tap(0, .5, .9)]).then(_wave(780, from: .3, to: .5)),
-    HapticPattern([_tap(0, .7, .9)]),
-  ];
 
   /// A short swell and fade.
   static final opening = _wave(

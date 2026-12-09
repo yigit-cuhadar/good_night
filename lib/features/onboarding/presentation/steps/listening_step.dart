@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
@@ -10,12 +11,14 @@ import '../../../../core/widgets/widgets.dart';
 import '../../../haptics/domain/haptic_moments.dart';
 import '../../../haptics/presentation/haptics.dart';
 import '../../../music_bed/presentation/music_bed_cubit.dart';
+import '../../../sounds/domain/sound_event.dart';
 import '../listening_step_cubit.dart';
 import '../onboarding_cubit.dart';
+import 'step_layout.dart';
 
 /// Step 11, the listening demo (GoodNight Studio › Onboarding ·
 /// Listening): the ring arrives with its line, the microphone's ask slides
-/// up, then Puff listens to the room. The music bed above, if any, fades
+/// up, then Puff listens to the room (L5 A). The music bed above, if any, fades
 /// out while the microphone is open.
 class ListeningStep extends StatelessWidget {
   const ListeningStep({super.key});
@@ -131,9 +134,7 @@ class _AskState extends State<_Ask> with SingleTickerProviderStateMixin {
                       child: child,
                     ),
                   ),
-                  child: const _Fit(
-                    ListeningRing(pulsing: true, readout: false),
-                  ),
+                  child: const _Fit(ListeningRing(pulsing: true)),
                 ),
               ),
               const SizedBox(height: 12),
@@ -261,114 +262,183 @@ class _AskPanel extends StatelessWidget {
   }
 }
 
-/// Listening, done or refused: the ring with its readout, its lines and
-/// the step's button.
+/// Listening, done or refused (Studio › L5 A): the line, the ring with the
+/// kinds of sound heard lit, the live level under it and the room's
+/// resting level; Continue keeps the resting level for the plan.
 class _Listening extends StatelessWidget {
   const _Listening({required this.state});
 
   final ListeningStepState state;
 
-  static String _clock(Duration elapsed) =>
-      '${elapsed.inMinutes}:'
-      '${(elapsed.inSeconds % 60).toString().padLeft(2, '0')}';
+  static const _sounds = {
+    SoundKind.snoring: GnSound.snoring,
+    SoundKind.cough: GnSound.cough,
+    SoundKind.speech: GnSound.talking,
+    SoundKind.noise: GnSound.noise,
+  };
+
+  /// Ends the listening, then moves on with the resting level measured.
+  static Future<void> _continue(BuildContext context) async {
+    final listening = context.read<ListeningStepCubit>();
+    final onboarding = context.read<OnboardingCubit>();
+    await listening.done();
+    final rest = listening.state.rest;
+    await onboarding.next(
+      answers: rest == null
+          ? null
+          : onboarding.state.answers.copyWith(roomRestDb: rest),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
     final cubit = context.read<ListeningStepCubit>();
-    final next = context.read<OnboardingCubit>().next;
-    final (title, line) = switch (state.phase) {
-      ListeningPhase.done => (
-        'Puff heard your room',
-        'Your room rests at about ${state.level} dB. At night Puff notes '
-            'what rises above it.',
-      ),
-      ListeningPhase.refused => (
-        "Puff can't hear your room",
-        "Without the microphone the phone can't hear your nights. You can "
-            'allow it later in Settings.',
-      ),
-      _ when state.loud => (
-        'That was loud!',
-        'At night, sounds like this land on your report.',
-      ),
-      _ => ('Listening…', 'Quiet so far. Try a cough, or say hello.'),
-    };
-    final listening = state.phase == ListeningPhase.listening;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: GnSpace.gutter),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 18),
-                Flexible(
-                  child: _Fit(
-                    ListeningRing(
-                      level: state.level,
-                      pulsing: state.phase != ListeningPhase.done,
-                      puff: listening && !state.loud
-                          ? PuffState.idle
-                          : PuffState.happy,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: GnType.heading.copyWith(color: gn.ink),
-                ),
-                if (listening) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    _clock(state.elapsed),
-                    textAlign: TextAlign.center,
-                    style: GnType.bodySm.copyWith(
-                      color: gn.inkMuted,
-                      fontWeight: FontWeight.w800,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Text(
-                    line,
-                    textAlign: TextAlign.center,
-                    style: GnType.body.copyWith(color: gn.inkMuted),
-                  ),
-                ),
-              ],
+    final refused = state.phase == ListeningPhase.refused;
+    final (title, line) = refused
+        ? (
+            "Puff can't hear your room",
+            "Without the microphone the phone can't hear your nights. You "
+                'can allow it later in Settings.',
+          )
+        : ("Let's listen to your room", 'Cough, talk, or make a noise.');
+    final level = state.level;
+    final rest = state.rest;
+    return StepLayout(
+      content: [
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: GnType.heading.copyWith(color: gn.ink),
+        ),
+        const SizedBox(height: 6),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Text(
+            line,
+            textAlign: TextAlign.center,
+            style: GnType.body.copyWith(color: gn.inkMuted),
+          ),
+        ),
+        const SizedBox(height: 14),
+        _Fit(
+          ListeningRing(
+            kinds: {for (final kind in state.heard) _sounds[kind]!},
+            resting: rest != null,
+            pulsing: state.phase != ListeningPhase.done,
+            puff: state.phase == ListeningPhase.listening && state.heard.isEmpty
+                ? PuffState.idle
+                : PuffState.happy,
+          ),
+        ),
+        const SizedBox(height: GnSpace.lg),
+        Semantics(
+          label: level == null
+              ? 'Room level unknown'
+              : 'Room level $level decibels',
+          excludeSemantics: true,
+          child: Text(
+            level == null ? '– dB' : '$level dB',
+            textAlign: TextAlign.center,
+            style: GnType.score.copyWith(
+              fontSize: 46,
+              height: 52 / 46,
+              letterSpacing: -1,
+              color: level == null ? gn.inkSubtle : gn.ink,
             ),
           ),
         ),
-        BottomActions(
-          children: [
-            if (listening)
-              GnButton(
-                label: 'Done listening',
-                kind: GnButtonKind.secondary,
-                fullWidth: true,
-                onPressed: state.level == null ? null : cubit.done,
-              )
-            else
-              GnButton(label: 'Continue', fullWidth: true, onPressed: next),
-            if (state.phase == ListeningPhase.refused)
-              GnButton(
-                label: 'Open Settings',
-                kind: GnButtonKind.text,
-                onPressed: cubit.openSettings,
-              ),
-          ],
-        ),
+        if (!refused) ...[
+          const SizedBox(height: GnSpace.md),
+          Visibility.maintain(
+            visible: rest != null,
+            child: _RestCard(rest: rest ?? 0),
+          ),
+        ],
       ],
+      actions: BottomActions(
+        children: [
+          GnButton(
+            label: 'Continue',
+            fullWidth: true,
+            onPressed: () => _continue(context),
+          ),
+          if (refused)
+            GnButton(
+              label: 'Open Settings',
+              kind: GnButtonKind.text,
+              onPressed: cubit.openSettings,
+            ),
+        ],
+      ),
     );
   }
+}
+
+/// "Your room rests at 31 dB", beside the resting level's green dash.
+class _RestCard extends StatelessWidget {
+  const _RestCard({required this.rest});
+
+  final int rest;
+
+  @override
+  Widget build(BuildContext context) {
+    final gn = context.gn;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: GnSpace.xs),
+      child: GnCard(
+        child: Row(
+          children: [
+            CustomPaint(
+              size: const Size(26, 10),
+              painter: _DashPainter(gn.success),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Your room rests at $rest dB',
+                    style: GnType.title.copyWith(fontSize: 15, color: gn.ink),
+                  ),
+                  Text(
+                    'At night Puff notes what rises above it.',
+                    style: GnType.bodySm.copyWith(color: gn.inkMuted),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The resting level's mark: a short green dashed line.
+class _DashPainter extends CustomPainter {
+  const _DashPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2;
+    final y = size.height / 2;
+    for (var x = 0.0; x < size.width; x += 7) {
+      canvas.drawLine(
+        Offset(x, y),
+        Offset(math.min(x + 3, size.width), y),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashPainter old) => old.color != color;
 }
 
 /// The ring at its size, smaller where the screen is short.
