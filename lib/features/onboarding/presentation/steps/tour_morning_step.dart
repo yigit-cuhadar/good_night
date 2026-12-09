@@ -8,17 +8,19 @@ import '../onboarding_cubit.dart';
 import 'step_layout.dart';
 
 /// The tour's last beat, the morning report (O15 A): a night's replay
-/// looping in a small phone and its line, which scroll when the screen is
-/// too short, and Continue.
+/// looping in a small phone, smaller where the screen is short, its line
+/// and Continue.
 class TourMorningStep extends StatelessWidget {
   const TourMorningStep({super.key});
 
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
-    return StepLayout(
+    return StepLayout.fitted(
       content: [
-        const Center(child: TourVignette()),
+        const Flexible(
+          child: FittedBox(fit: BoxFit.scaleDown, child: TourVignette()),
+        ),
         const SizedBox(height: GnSpace.md),
         Text(
           'Every morning, a quick replay',

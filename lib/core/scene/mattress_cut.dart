@@ -56,7 +56,7 @@ class MattressView {
 /// seen from [view]: the mattress cut open as far as [open] (0 shut, 1
 /// open) with the phone by the pillow, Puff asleep under the blanket,
 /// the [rings] spreading from the phone, and [moon] in the window. Fills
-/// its box with [filmFrame] fitted to its width.
+/// its box with [filmFrame] fitted into it ([filmFit]).
 class MattressCut extends StatelessWidget {
   const MattressCut({
     super.key,
@@ -78,7 +78,7 @@ class MattressCut extends StatelessWidget {
       builder: (context, box) {
         final fit = filmFit(box.biggest);
         final camera = Matrix4.identity()
-          ..translateByDouble(0, fit.top, 0, 1)
+          ..translateByDouble(fit.left, fit.top, 0, 1)
           ..scaleByDouble(fit.scale, fit.scale, 1, 1)
           ..translateByDouble(view.shift.dx, view.shift.dy, 0, 1)
           ..scaleByDouble(view.scale, view.scale, 1, 1);

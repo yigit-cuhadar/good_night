@@ -347,73 +347,91 @@ class _StagesCard extends StatelessWidget {
     final gn = context.gn;
     final lane = GnType.data.copyWith(fontSize: 11, color: gn.inkMuted);
     final head = GnType.title.copyWith(fontSize: 14, color: gn.ink);
+    // Laid out on the frame and scaled with it, so it keeps its place
+    // over the scene on every screen.
+    const width = 346.0;
+    final at = filmPoint(box, const Offset(22, 112));
     return Positioned(
-      left: 22,
-      right: 22,
-      top: filmPoint(box, const Offset(0, 112)).dy,
-      child: Opacity(
-        opacity: opacity,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: gn.surface.withValues(alpha: .8),
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                Row(
-                  spacing: 8,
-                  children: [
-                    GnIcon(GnIcons.movement, size: 18, color: gn.stageLight),
-                    Flexible(
-                      child: Text(
-                        'Breathing, movement',
-                        style: head,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    Text('→', style: head.copyWith(color: gn.inkSubtle)),
-                    Text('Stages', style: head),
-                  ],
+      left: at.dx,
+      top: at.dy,
+      width: width * filmFit(box).scale,
+      child: FittedBox(
+        fit: BoxFit.fitWidth,
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: width,
+          child: Opacity(
+            opacity: opacity,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: gn.surface.withValues(alpha: .8),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
                 ),
-                Row(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 8,
                   children: [
-                    SizedBox(
-                      width: 40,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final name in ['Awake', 'Light', 'Deep'])
-                            SizedBox(
-                              height: 26,
-                              child: Text(
-                                name,
-                                style: lane.copyWith(height: 22 / 11),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: ClipRect(
-                        clipper: _Reveal(drawn),
-                        child: RepaintBoundary(
-                          child: CustomPaint(
-                            size: const Size.fromHeight(78),
-                            painter: _LanesPainter(gn),
+                    Row(
+                      spacing: 8,
+                      children: [
+                        GnIcon(
+                          GnIcons.movement,
+                          size: 18,
+                          color: gn.stageLight,
+                        ),
+                        Flexible(
+                          child: Text(
+                            'Breathing, movement',
+                            style: head,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                      ),
+                        Text('→', style: head.copyWith(color: gn.inkSubtle)),
+                        Text('Stages', style: head),
+                      ],
+                    ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 8,
+                      children: [
+                        SizedBox(
+                          width: 40,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (final name in ['Awake', 'Light', 'Deep'])
+                                SizedBox(
+                                  height: 26,
+                                  child: Text(
+                                    name,
+                                    style: lane.copyWith(height: 22 / 11),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          child: ClipRect(
+                            clipper: _Reveal(drawn),
+                            child: RepaintBoundary(
+                              child: CustomPaint(
+                                size: const Size.fromHeight(78),
+                                painter: _LanesPainter(gn),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -493,7 +511,7 @@ class _Timeline extends StatelessWidget {
         child: Stack(
           children: [
             Positioned(
-              left: _timelineLeft * fit.scale,
+              left: fit.left + _timelineLeft * fit.scale,
               width: _timelineWidth * fit.scale,
               top: top,
               height: 2,
@@ -506,7 +524,10 @@ class _Timeline extends StatelessWidget {
             ),
             for (final (place, at) in times)
               Positioned(
-                left: (_timelineLeft + _timelineWidth * place) * fit.scale - 30,
+                left:
+                    fit.left +
+                    (_timelineLeft + _timelineWidth * place) * fit.scale -
+                    30,
                 width: 60,
                 top: top + 14,
                 child: Text(

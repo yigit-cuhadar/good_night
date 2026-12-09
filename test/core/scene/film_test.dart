@@ -39,6 +39,17 @@ void main() {
     );
   });
 
+  test('on a screen wide for its height the frame fits the height', () {
+    final fit = filmFit(const Size(390, 422));
+    expect(fit.scale, .5);
+    expect(fit.left, 97.5);
+    expect(fit.top, 0);
+    expect(
+      filmPoint(const Size(390, 422), const Offset(10, 20)),
+      const Offset(102.5, 10),
+    );
+  });
+
   group('FilmPlayer', () {
     Widget player({required List<String> log}) => gnHarness(
       SizedBox(
