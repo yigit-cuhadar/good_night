@@ -29,6 +29,8 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
 .theme:first-of-type{border-top:0}
 code{background:#222730;border-radius:4px;padding:2px 6px;font-size:12px;white-space:pre-wrap;word-break:break-all}
 #note{padding:20px;display:none}
+tr.dropped td { opacity: .32; }
+tr.dropped td:last-child, tr.dropped td:nth-child(2) { opacity: .7; }
 </style>
 </head>
 <body>
@@ -97,9 +99,7 @@ async function play(file, {loop = false, from = 0, volume = 1, pan = 0} = {}) {
 function candidates(gid) {
   const g = state.groups[gid];
   const out = [];
-  // Generated candidates, then the shots finish derives from one of them.
-  const total = g.candidates + (g.derive ? g.derive.semitones.length : 0);
-  for (let n = 1; n <= total; n++) {
+  for (let n = 1; n <= g.candidates; n++) {
     const name = `${gid}_${n}`;
     const m = state.metrics[name];
     if (m && m.file) out.push({n, name, m});
@@ -185,16 +185,18 @@ function groupSection(gid) {
     }
     const box = $('input', {type: 'checkbox'});
     box.checked = keep[gid].has(c.n);
-    box.addEventListener('change', () => { box.checked ? keep[gid].add(c.n) : keep[gid].delete(c.n); recount(); });
-    table.append($('tr', {},
-      $('td', {}, c.m.derived ? `${c.name} (from ${c.m.derived.from}, ${c.m.derived.semitones > 0 ? '+' : ''}${c.m.derived.semitones} st)` : c.name), buttons, ...metricCells(g, c.m),
+    const row = $('tr', {},
+      $('td', {}, c.name), buttons, ...metricCells(g, c.m),
       $('td', {class: c.m.pass ? 'pass' : 'fail'}, c.m.pass ? 'pass' : (c.m.error || 'fail')),
-      $('td', {}, box)));
+      $('td', {}, box));
+    row.classList.toggle('dropped', !box.checked);
+    box.addEventListener('change', () => { box.checked ? keep[gid].add(c.n) : keep[gid].delete(c.n); row.classList.toggle('dropped', !box.checked); recount(); });
+    table.append(row);
   }
   recount();
   const kind = g.kind === 'scatter' ? `scatter, ${g.minGapSeconds}-${g.maxGapSeconds} s apart` : g.kind;
   return $('section', {'data-batch': g.batch},
-    $('div', {class: 'row'}, $('h2', {}, g.name || g.id), $('span', {class: 'muted'}, `${g.id} · ${kind} · batch ${g.batch} · ${list.length} of ${g.candidates}${g.derive ? ` + ${g.derive.semitones.length} derived` : ''} candidates finished`), count),
+    $('div', {class: 'row'}, $('h2', {}, g.name || g.id), $('span', {class: 'muted'}, `${g.id} · ${kind} · batch ${g.batch} · ${list.length} of ${g.candidates} candidates finished`), count),
     $('p', {class: 'prompt'}, g.text || 'Synthesized by tools/synth_sounds.py'),
     list.length ? table : $('p', {class: 'muted'}, 'Nothing finished yet.'));
 }
@@ -204,7 +206,7 @@ function redo() {
   const names = [];
   for (const gid of Object.keys(state.groups)) {
     if (keep[gid].size >= state.groups[gid].takes) continue;
-    for (const c of candidates(gid)) if (!keep[gid].has(c.n) && !c.m.derived) names.push(c.name);
+    for (const c of candidates(gid)) if (!keep[gid].has(c.n)) names.push(c.name);
   }
   const el = document.getElementById('redo');
   if (el) el.textContent = names.length ? `python3 tools/make_sounds.py generate --redo ${names.join(' ')}` : 'Every group has its target.';

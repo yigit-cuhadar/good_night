@@ -66,23 +66,14 @@
    "name": "Wind chimes",
    "kind": "scatter",
    "batch": 1,
-   "takes": 6,
+   "takes": 10,
    "seconds": 5,
    "minGapSeconds": 25,
    "maxGapSeconds": 70,
-   "suffix": "none",
-   "prompt": "Soft wind chimes in a gentle breeze",
-   "candidates": 24,
-   "derive": {
-    "from": 1,
-    "semitones": [
-     -5,
-     -3,
-     2,
-     4,
-     7
-    ]
-   }
+   "suffix": "shot",
+   "prompt": "One soft wind chime phrase, a few gentle bamboo and metal tones touched by a breeze, ringing out and fading away",
+   "candidates": 48,
+   "promptInfluence": 0.3
   },
   {
    "id": "roof_rain",
@@ -408,20 +399,6 @@
    "batch": 1,
    "suffix": "alarm",
    "prompt": "Soft dawn wind chimes, slow gentle bell tones in a major key, glowing and calm, slowly growing brighter"
-  },
-  {
-   "id": "marimba_rise",
-   "name": "Marimba rise",
-   "batch": 1,
-   "suffix": "alarm",
-   "prompt": "A warm marimba with soft mallets, slow gentle major arpeggios rising step by step, gradually fuller"
-  },
-  {
-   "id": "birdsong_bells",
-   "name": "Birdsong and bells",
-   "batch": 1,
-   "suffix": "alarm",
-   "prompt": "Gentle morning birdsong with soft distant bells, light and airy, a calm sunrise"
   }
  ]
 }

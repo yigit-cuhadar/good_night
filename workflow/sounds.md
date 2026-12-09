@@ -23,13 +23,9 @@ anything was ever downloaded.
   or a full model id) asked first instead of the kind's default, and
   `gainDb` added to the kind's loudness target (the noise layers −4, so
   they sit under the natural loops). A layer marked `trial: true` is
-  made and auditioned, belongs to no theme and is never released. A
-  scatter layer's `derive` (`{"from": n, "semitones": [...]}`) has
-  `finish` make further shots from its finished candidate `n`, played
-  faster or slower (pitch and length change together, like a smaller or
-  larger chime), numbered after the generated candidates: no call, no
-  credits. Once derived shots exist, `candidates` stays put: raising it
-  would renumber them, and `finish` stops if it was.
+  made and auditioned, belongs to no theme and is never released.
+  `promptInfluence` (0 to 1, the kind's default 0.5) may be set per
+  layer.
 - `themes`: `layers` (the ring, with volumes), `inactive` (the
   theme's own layers that are off by default) and an optional `scene`: for a theme the app draws no scene for, the path of a still
   picture committed as `content/scenes/<theme>.png` or `.webp`, under
@@ -187,12 +183,11 @@ From batch 1 (its prompts are in `content/sounds.json`):
 - The model often renders ambiences too close or hissy, wind most of
   all: Leaf breeze was dropped after nine takes from three prompts, and
   ten of eleven cricket takes were rejected as too close or hissy.
-- Wind chimes came out as if played by someone or in an empty room:
-  one of 24 shots was kept.
+- Wind chimes at a prompt influence around 0.5, with longer or shorter
+  prompts, came out as if played by someone or in an empty room: 1 kept
+  of 32. A looser influence (0.3) with "one soft phrase … ringing out
+  and fading away" gave 9 kept of 12.
 - So generate 2-3 times a layer's target and pick.
-- A liked shot can be multiplied with `derive`: the chimes' one kept
-  shot is transposed by −5, −3, +2, +4 and +7 semitones, steps of the
-  major pentatonic around the original, so any two sound well together.
 
 ## The cache
 
@@ -206,8 +201,7 @@ the live catalog's layers.
 
 `cd tools && python3 -m unittest test_make_sounds`: loudness, the seam
 on noise and on tones, encoding under the peak, shot trimming and
-matching, derived shots (pitch, length, loudness, numbering), finish
-keeping unchanged files, generate against a mocked API
+matching, finish keeping unchanged files, generate against a mocked API
 (fallbacks, a layer's model, retries, the ledger, the budget, redo),
 pick (kept subsets, names, auto), publish against a fake Storage,
 scenes and the audition server. CI does not run them; run them after changing the tool.
