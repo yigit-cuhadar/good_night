@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoodNight · Sound audition</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a20;--line:#2a2f37;--fg:#e8ebef;--muted:#9aa3ae;--ok:#74c8a2;--bad:#e8857a;--accent:#9db8ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 14px/21px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 24px;background:var(--bg);border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0 12px 0 0}
+main{max-width:1200px;margin:0 auto;padding:20px 24px 80px;display:flex;flex-direction:column;gap:28px}
+h2{font-size:16px;margin:0 0 10px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button,select{background:#222730;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);color:#0f1115;border-color:var(--accent)}
+button.primary{background:var(--accent);color:#0f1115;font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td,th{padding:5px 6px;border-top:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:12px}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+.pass{color:var(--ok)}.fail{color:var(--bad)}
+.prompt{color:var(--muted);font-size:13px;margin:4px 0 0;white-space:normal}
+.theme{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.theme:first-of-type{border-top:0}
+code{background:#222730;border-radius:4px;padding:2px 6px;font-size:12px;white-space:pre-wrap;word-break:break-all}
+#note{padding:20px;display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sound audition</h1>
+  <label class="muted">Batch <select id="batch"></select></label>
+  <button id="stop">Stop all</button>
+  <button id="save" class="primary">Save picks</button>
+  <span id="status" class="muted"></span>
+</header>
+<div id="note">Open this page through <code>python3 tools/make_sounds.py audition</code>: it reads the candidates from the cache through that local server.</div>
+<main id="main"></main>
+<script>
+'use strict';
+let state, ctx;
+const buffers = new Map();
+const playing = new Set();
+const keep = {};       // group id -> Set of kept take numbers
+const $ = (tag, attrs = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k.startsWith('on') ? el.addEventListener(k.slice(2), v) : el.setAttribute(k, v);
+  el.append(...kids);
+  return el;
+};
+
+function audio() {
+  ctx = ctx || new AudioContext();
+  return ctx;
+}
+
+async function buffer(file) {
+  if (!buffers.has(file)) {
+    buffers.set(file, fetch('/cache/' + encodeURIComponent(file))
+      .then(r => { if (!r.ok) throw new Error(file + ' not found'); return r.arrayBuffer(); })
+      .then(b => audio().decodeAudioData(b)));
+  }
+  return buffers.get(file);
+}
+
+function stopAll() {
+  for (const p of playing) p.stop();
+  playing.clear();
+  document.querySelectorAll('button.on').forEach(b => b.classList.remove('on'));
+}
+
+function status(text) { document.getElementById('status').textContent = text; }
+
+// One source; loop plays the whole file gaplessly, from `from` seconds.
+async function play(file, {loop = false, from = 0, volume = 1, pan = 0} = {}) {
+  const b = await buffer(file).catch(e => { status(e.message + ' (Chrome or Firefox decode OGG Vorbis)'); throw e; });
+  const src = audio().createBufferSource();
+  src.buffer = b;
+  src.loop = loop;
+  const gain = audio().createGain();
+  gain.gain.value = volume;
+  const panner = audio().createStereoPanner();
+  panner.pan.value = pan;
+  src.connect(gain).connect(panner).connect(audio().destination);
+  src.start(0, Math.max(0, Math.min(from, b.duration - 0.01)));
+  const handle = {stop: () => { try { src.stop(); } catch (_) {} }};
+  src.onended = () => playing.delete(handle);
+  playing.add(handle);
+  return {handle, duration: b.duration};
+}
+
+function candidates(gid) {
+  const g = state.groups[gid];
+  const out = [];
+  for (let n = 1; n <= g.takes; n++) {
+    const name = `${gid}_${n}`;
+    const m = state.metrics[name];
+    if (m && m.file) out.push({n, name, m});
+  }
+  return out;
+}
+
+// The theme's mix at its volumes: a kept take of each loop, looped from a
+// random point; scatter shots at random gaps, volumes and pans, never the
+// same one twice running. (The app also crossfades between loop takes.)
+async function playTheme(theme, button) {
+  stopAll();
+  button.classList.add('on');
+  const missing = [];
+  for (const [gid, volume] of Object.entries(theme.layers)) {
+    const g = state.groups[gid];
+    const takes = candidates(gid).filter(c => keep[gid].has(c.n));
+    if (!g || !takes.length) { missing.push(gid); continue; }
+    if (g.kind === 'loop') {
+      const pick = takes[Math.floor(Math.random() * takes.length)];
+      const b = await buffer(pick.m.file);
+      play(pick.m.file, {loop: true, from: Math.random() * b.duration, volume});
+    } else {
+      let last = null, timer = null, live = true;
+      const next = () => {
+        const gap = g.minGapSeconds + Math.random() * (g.maxGapSeconds - g.minGapSeconds);
+        timer = setTimeout(() => {
+          if (!live) return;
+          const choice = takes.length > 1 ? takes.filter(t => t !== last) : takes;
+          last = choice[Math.floor(Math.random() * choice.length)];
+          play(last.m.file, {volume: volume * (0.6 + 0.4 * Math.random()), pan: Math.random() * 1.2 - 0.6});
+          next();
+        }, gap * 1000);
+      };
+      timer = setTimeout(() => { live && play(takes[0].m.file, {volume}); last = takes[0]; next(); }, 3000);
+      playing.add({stop: () => { live = false; clearTimeout(timer); }});
+    }
+  }
+  status(missing.length ? `Not in the mix (no kept take): ${missing.join(', ')}` : `Playing ${theme.name}`);
+}
+
+function metricCells(g, m) {
+  const f = (v, d = 1) => v === undefined ? '' : Number(v).toFixed(d);
+  const cells = g.kind === 'loop'
+    ? [f(m.seam, 2), f(m.discontinuity, 2), f(m.spectral, 2), f(m.lufs), f(m.peakDb), f(m.crestDb), f(m.width, 2), f(m.seconds)]
+    : ['', f(m.startDb), '', f(m.lufs), f(m.peakDb), f(m.crestDb), f(m.width, 2), f(m.seconds)];
+  return [...cells.map(c => $('td', {class: 'num'}, c)), $('td', {class: 'muted'}, m.source || '')];
+}
+
+function groupSection(gid) {
+  const g = state.groups[gid];
+  const list = candidates(gid);
+  const count = $('span', {class: 'muted'});
+  const recount = () => { count.textContent = `kept ${keep[gid].size} of ${g.takes}`; redo(); };
+  const head = g.kind === 'loop'
+    ? ['seam', 'jump', 'spectral', 'LUFS', 'peak', 'crest', 'width', 's']
+    : ['', 'start dB', '', 'LUFS', 'peak', 'crest', 'width', 's'];
+  const table = $('table', {}, $('tr', {}, $('th', {}, 'take'), $('th', {}, ''), ...head.map(h => $('th', {class: 'num'}, h)), $('th', {}, 'from'), $('th', {}, ''), $('th', {}, 'keep')));
+  for (const c of list) {
+    const buttons = $('td', {class: 'row'});
+    const once = $('button', {onclick: () => { stopAll(); play(c.m.file); }}, 'Play');
+    buttons.append(once);
+    if (g.kind === 'loop') {
+      const loop = $('button', {onclick: async () => { const was = loop.classList.contains('on'); stopAll(); if (!was) { loop.classList.add('on'); await play(c.m.file, {loop: true}); } }}, 'Loop');
+      const seam = $('button', {title: 'Loops from 4 s before the end, so the wrap comes at once', onclick: async () => { const was = seam.classList.contains('on'); stopAll(); if (!was) { seam.classList.add('on'); const b = await buffer(c.m.file); await play(c.m.file, {loop: true, from: b.duration - 4}); } }}, 'Seam');
+      buttons.append(loop, seam);
+    }
+    const box = $('input', {type: 'checkbox'});
+    box.checked = keep[gid].has(c.n);
+    box.addEventListener('change', () => { box.checked ? keep[gid].add(c.n) : keep[gid].delete(c.n); recount(); });
+    table.append($('tr', {},
+      $('td', {}, c.name), buttons, ...metricCells(g, c.m),
+      $('td', {class: c.m.pass ? 'pass' : 'fail'}, c.m.pass ? 'pass' : (c.m.error || 'fail')),
+      $('td', {}, box)));
+  }
+  recount();
+  const kind = g.kind === 'scatter' ? `scatter, ${g.minGapSeconds}-${g.maxGapSeconds} s apart` : g.kind;
+  return $('section', {'data-batch': g.batch},
+    $('div', {class: 'row'}, $('h2', {}, g.name || g.id), $('span', {class: 'muted'}, `${g.id} · ${kind} · batch ${g.batch} · ${list.length} of ${g.takes} finished`), count),
+    $('p', {class: 'prompt'}, g.text || 'Synthesized by tools/synth_sounds.py'),
+    list.length ? table : $('p', {class: 'muted'}, 'Nothing finished yet.'));
+}
+
+function redo() {
+  const names = [];
+  for (const gid of Object.keys(state.groups)) {
+    for (const c of candidates(gid)) if (!keep[gid].has(c.n)) names.push(c.name);
+  }
+  const el = document.getElementById('redo');
+  if (el) el.textContent = names.length ? `python3 tools/make_sounds.py generate --redo ${names.join(' ')}` : 'Nothing rejected.';
+}
+
+async function save() {
+  const picks = {};
+  for (const gid of Object.keys(state.groups)) {
+    if (candidates(gid).length) picks[gid] = [...keep[gid]].sort((a, b) => a - b);
+  }
+  const r = await fetch('/api/picks', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(picks)});
+  status(r.ok ? `Saved ${(await r.json()).saved}` : `Not saved: ${r.status}`);
+}
+
+function render() {
+  const main = document.getElementById('main');
+  main.replaceChildren();
+  const themes = $('section', {}, $('h2', {}, 'Themes'), $('p', {class: 'muted'}, 'Each plays its ring at the catalog\'s volumes from the kept takes.'));
+  for (const t of state.themes) {
+    const button = $('button', {});
+    button.textContent = 'Play';
+    button.addEventListener('click', () => button.classList.contains('on') ? stopAll() : playTheme(t, button));
+    const ring = Object.entries(t.layers).map(([id, v]) => `${id} ${v}`).join(' · ');
+    themes.append($('div', {class: 'theme'},
+      $('div', {}, $('strong', {}, t.name + (t.id === state.main ? ' (main)' : '')), $('div', {class: 'muted'}, ring)), button));
+  }
+  main.append(themes);
+  for (const gid of Object.keys(state.groups)) main.append(groupSection(gid));
+  main.append($('section', {}, $('h2', {}, 'Make the rejected takes again'), $('code', {id: 'redo'})));
+  redo();
+  filter();
+}
+
+function filter() {
+  const batch = document.getElementById('batch').value;
+  document.querySelectorAll('section[data-batch]').forEach(s => { s.style.display = !batch || s.dataset.batch === batch ? '' : 'none'; });
+}
+
+async function start() {
+  try {
+    state = await fetch('/api/state').then(r => r.json());
+  } catch (_) {
+    document.getElementById('note').style.display = 'block';
+    return;
+  }
+  for (const gid of Object.keys(state.groups)) {
+    const picked = state.picks[gid];
+    keep[gid] = new Set(candidates(gid).filter(c => picked ? picked.includes(c.n) : c.m.pass).map(c => c.n));
+  }
+  const batches = [...new Set(Object.values(state.groups).map(g => g.batch))].sort((a, b) => a - b);
+  const select = document.getElementById('batch');
+  select.append($('option', {value: ''}, 'All'), ...batches.map(b => $('option', {value: b}, String(b))));
+  select.addEventListener('change', filter);
+  document.getElementById('stop').addEventListener('click', () => { stopAll(); status(''); });
+  document.getElementById('save').addEventListener('click', save);
+  render();
+}
+start();
+</script>
+</body>
+</html>

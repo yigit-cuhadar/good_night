@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Synthesizes the sound layers that are not generated (workflow/sounds.md).
 
-White, pink and brown noise are the v1 layers themselves. The other layers
-are stand-ins until the ElevenLabs library replaces them: short, plain
-sketches of each sound so the mixer, the themes and the engine can be heard.
+White, pink and brown noise are layers of the library themselves:
+tools/make_sounds.py takes them through take() at 44.1 kHz and finishes
+and releases them like the generated ones. The other sketches are the
+app's bundled stand-ins, written by this script into assets/sounds until
+the app downloads its library.
 
 Every loop take is seamless: noise is shaped in the frequency domain (an
 inverse FFT is periodic), modulations have whole cycles per take, and notes
@@ -161,14 +163,20 @@ def encode(x, sr, path):
         subprocess.run(['afconvert', '-f', 'flac', '-d', 'flac', wav, path], check=True)
 
 
+def take(name, k, sr=None, seconds=None):
+    """Take k (from 0) of a loop layer; at its own rate and length by default."""
+    rate, length, _, sketch = LOOPS[name]
+    sr, seconds = sr or rate, seconds or length
+    rng = np.random.default_rng([ord(c) for c in name] + [k])
+    return loudness(sketch(rng, sr * seconds, sr), LOOP_RMS_DB)
+
+
 def main(names):
     for name, (sr, seconds, takes, sketch) in LOOPS.items():
         if names and name not in names:
             continue
         for k in range(takes):
-            rng = np.random.default_rng([ord(c) for c in name] + [k])
-            x = loudness(sketch(rng, sr * seconds, sr), LOOP_RMS_DB)
-            encode(x, sr, os.path.join(OUT, f'{name}_{k + 1}.flac'))
+            encode(take(name, k), sr, os.path.join(OUT, f'{name}_{k + 1}.flac'))
     for name, (sr, count, shot) in SCATTERS.items():
         if names and name not in names:
             continue
