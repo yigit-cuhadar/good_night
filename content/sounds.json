@@ -361,11 +361,11 @@
    "layers": {
     "forest_stream": 0.6,
     "pine_wind": 0.35,
-    "frog_pond": 0.4
+    "frog_pond": 0.4,
+    "wolf_howl": 0.3
    },
    "inactive": [
-    "owl",
-    "wolf_howl"
+    "owl"
    ]
   },
   {
