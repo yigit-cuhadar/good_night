@@ -29,6 +29,8 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
 .theme:first-of-type{border-top:0}
 code{background:#222730;border-radius:4px;padding:2px 6px;font-size:12px;white-space:pre-wrap;word-break:break-all}
 #note{padding:20px;display:none}
+tr.dropped td { opacity: .32; }
+tr.dropped td:last-child, tr.dropped td:nth-child(2) { opacity: .7; }
 </style>
 </head>
 <body>
@@ -46,7 +48,7 @@ code{background:#222730;border-radius:4px;padding:2px 6px;font-size:12px;white-s
 let state, ctx;
 const buffers = new Map();
 const playing = new Set();
-const keep = {};       // group id -> Set of kept take numbers
+const keep = {};       // group id -> Set of kept take numbers, in the order kept
 const $ = (tag, attrs = {}, ...kids) => {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) k.startsWith('on') ? el.addEventListener(k.slice(2), v) : el.setAttribute(k, v);
@@ -97,7 +99,7 @@ async function play(file, {loop = false, from = 0, volume = 1, pan = 0} = {}) {
 function candidates(gid) {
   const g = state.groups[gid];
   const out = [];
-  for (let n = 1; n <= g.takes; n++) {
+  for (let n = 1; n <= g.candidates; n++) {
     const name = `${gid}_${n}`;
     const m = state.metrics[name];
     if (m && m.file) out.push({n, name, m});
@@ -147,11 +149,27 @@ function metricCells(g, m) {
   return [...cells.map(c => $('td', {class: 'num'}, c)), $('td', {class: 'muted'}, m.source || '')];
 }
 
+// The fewest kept takes a group is released with (tools/make_sounds.py MIN_KEPT).
+const MIN_KEPT = {loop: 1, scatter: 2, alarm: 1};
+
+// As pick --auto: the passing candidates, loops by seam and the rest by
+// how gently they start, up to the group's target.
+function best(gid) {
+  const score = c => c.m.seam ?? c.m.startDb ?? 0;
+  return candidates(gid).filter(c => c.m.pass).sort((a, b) => score(a) - score(b) || a.n - b.n)
+    .slice(0, state.groups[gid].takes).map(c => c.n);
+}
+
 function groupSection(gid) {
   const g = state.groups[gid];
   const list = candidates(gid);
   const count = $('span', {class: 'muted'});
-  const recount = () => { count.textContent = `kept ${keep[gid].size} of ${g.takes}`; redo(); };
+  const recount = () => {
+    const n = keep[gid].size, least = MIN_KEPT[g.kind];
+    const short = n && (n < least || (g.kind === 'alarm' && n > 1)) ? ` (needs ${g.kind === 'alarm' ? 'exactly' : 'at least'} ${least})` : '';
+    count.textContent = g.trial ? `trial, never released · kept ${n}` : `kept ${n} of ${g.takes}${short}`;
+    redo();
+  };
   const head = g.kind === 'loop'
     ? ['seam', 'jump', 'spectral', 'LUFS', 'peak', 'crest', 'width', 's']
     : ['', 'start dB', '', 'LUFS', 'peak', 'crest', 'width', 's'];
@@ -167,33 +185,37 @@ function groupSection(gid) {
     }
     const box = $('input', {type: 'checkbox'});
     box.checked = keep[gid].has(c.n);
-    box.addEventListener('change', () => { box.checked ? keep[gid].add(c.n) : keep[gid].delete(c.n); recount(); });
-    table.append($('tr', {},
+    const row = $('tr', {},
       $('td', {}, c.name), buttons, ...metricCells(g, c.m),
       $('td', {class: c.m.pass ? 'pass' : 'fail'}, c.m.pass ? 'pass' : (c.m.error || 'fail')),
-      $('td', {}, box)));
+      $('td', {}, box));
+    row.classList.toggle('dropped', !box.checked);
+    box.addEventListener('change', () => { box.checked ? keep[gid].add(c.n) : keep[gid].delete(c.n); row.classList.toggle('dropped', !box.checked); recount(); });
+    table.append(row);
   }
   recount();
   const kind = g.kind === 'scatter' ? `scatter, ${g.minGapSeconds}-${g.maxGapSeconds} s apart` : g.kind;
   return $('section', {'data-batch': g.batch},
-    $('div', {class: 'row'}, $('h2', {}, g.name || g.id), $('span', {class: 'muted'}, `${g.id} · ${kind} · batch ${g.batch} · ${list.length} of ${g.takes} finished`), count),
+    $('div', {class: 'row'}, $('h2', {}, g.name || g.id), $('span', {class: 'muted'}, `${g.id} · ${kind} · batch ${g.batch} · ${list.length} of ${g.candidates} candidates finished`), count),
     $('p', {class: 'prompt'}, g.text || 'Synthesized by tools/synth_sounds.py'),
     list.length ? table : $('p', {class: 'muted'}, 'Nothing finished yet.'));
 }
 
+// Only groups short of their target: their rejected candidates.
 function redo() {
   const names = [];
   for (const gid of Object.keys(state.groups)) {
+    if (keep[gid].size >= state.groups[gid].takes) continue;
     for (const c of candidates(gid)) if (!keep[gid].has(c.n)) names.push(c.name);
   }
   const el = document.getElementById('redo');
-  if (el) el.textContent = names.length ? `python3 tools/make_sounds.py generate --redo ${names.join(' ')}` : 'Nothing rejected.';
+  if (el) el.textContent = names.length ? `python3 tools/make_sounds.py generate --redo ${names.join(' ')}` : 'Every group has its target.';
 }
 
 async function save() {
   const picks = {};
   for (const gid of Object.keys(state.groups)) {
-    if (candidates(gid).length) picks[gid] = [...keep[gid]].sort((a, b) => a - b);
+    if (candidates(gid).length) picks[gid] = [...keep[gid]];
   }
   const r = await fetch('/api/picks', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(picks)});
   status(r.ok ? `Saved ${(await r.json()).saved}` : `Not saved: ${r.status}`);
@@ -202,18 +224,20 @@ async function save() {
 function render() {
   const main = document.getElementById('main');
   main.replaceChildren();
-  const themes = $('section', {}, $('h2', {}, 'Themes'), $('p', {class: 'muted'}, 'Each plays its ring at the catalog\'s volumes from the kept takes.'));
+  const themes = $('section', {}, $('h2', {}, 'Themes'), $('p', {class: 'muted'}, 'Each plays its ring at the catalog\'s volumes from the kept takes; its inactive sounds stay off, as in the app.'));
   for (const t of state.themes) {
     const button = $('button', {});
     button.textContent = 'Play';
     button.addEventListener('click', () => button.classList.contains('on') ? stopAll() : playTheme(t, button));
     const ring = Object.entries(t.layers).map(([id, v]) => `${id} ${v}`).join(' · ');
+    const off = t.inactive.length ? `Off by default: ${t.inactive.join(' · ')}` : 'Nothing off by default';
     themes.append($('div', {class: 'theme'},
-      $('div', {}, $('strong', {}, t.name + (t.id === state.main ? ' (main)' : '')), $('div', {class: 'muted'}, ring)), button));
+      $('div', {}, $('strong', {}, t.name + (t.id === state.main ? ' (main)' : '')),
+        $('div', {class: 'muted'}, `Ring: ${ring}`), $('div', {class: 'muted'}, off)), button));
   }
   main.append(themes);
   for (const gid of Object.keys(state.groups)) main.append(groupSection(gid));
-  main.append($('section', {}, $('h2', {}, 'Make the rejected takes again'), $('code', {id: 'redo'})));
+  main.append($('section', {}, $('h2', {}, 'Groups short of their target: make their rejected takes again'), $('code', {id: 'redo'})));
   redo();
   filter();
 }
@@ -232,7 +256,8 @@ async function start() {
   }
   for (const gid of Object.keys(state.groups)) {
     const picked = state.picks[gid];
-    keep[gid] = new Set(candidates(gid).filter(c => picked ? picked.includes(c.n) : c.m.pass).map(c => c.n));
+    const finished = new Set(candidates(gid).map(c => c.n));
+    keep[gid] = new Set(picked ? picked.filter(n => finished.has(n)) : best(gid));
   }
   const batches = [...new Set(Object.values(state.groups).map(g => g.batch))].sort((a, b) => a - b);
   const select = document.getElementById('batch');
