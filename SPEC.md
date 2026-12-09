@@ -112,8 +112,8 @@ Updated 2026-12-09. Keep this block and Open true with every change.
      generated library (Open › An agent can do now, › Waits on the
      owner). The library's tool is built (`tools/make_sounds.py`,
      `workflow/sounds.md`): monthly batches published to Storage's
-     `sounds/`, not bundled; batch 1 waits on the key, and the app does
-     not download the library yet.
+     `sounds/`, not bundled; batch 1 waits on the paid plan, and the app
+     does not download the library yet.
   13. Feature 21: the upload half is merged (PR #70) and checked on the
      simulator. The training half (TR1-TR4) is built: the forge's
      `forge_sound_training`, the Training workflow, the gold-set page
@@ -755,8 +755,8 @@ writing to the health store, older OS versions.
   shore, Forest night, Storm and Night train, in three monthly batches)
   and `tools/make_sounds.py` makes and publishes it to Storage's
   `sounds/`; its alarm tones are bundled (`pick` writes
-  `assets/alarm/<id>.wav`). Left: batch 1 once the key exists
-  (`plan --batch 1`: 26,760 credits), and the app side: downloading
+  `assets/alarm/<id>.wav`). Left: batch 1 once the account is on
+  Starter (`plan --batch 1`: 26,760 credits), and the app side: downloading
   `sounds/catalog.json` and its files (the main theme before
   onboarding) and a theme's optional scene picture, `storage.rules`
   reading `sounds/`, declaring the alarm tones and dropping the draft
@@ -820,9 +820,9 @@ writing to the health store, older OS versions.
   before release (Decisions, the consent entry).
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi (feature 18).
-- The ElevenLabs Starter plan and its key, the forge's `tools/secret.sh
-  set ELEVENLABS_API_KEY` (feature 13; `workflow/sounds.md` › Licence
-  and plan).
+- The ElevenLabs Starter plan: the key is set (`ELEVENLABS_API_KEY`,
+  2026-12-09) and its account is on the free tier, where `generate`
+  refuses (feature 13; `workflow/sounds.md` › Licence and plan).
 - The RevenueCat project on its Pro plan (free under $2.5k monthly
   tracked revenue, then 1 % of it), and the store products with their
   prices, come with the store setup (feature 15, P4 A); until then the
