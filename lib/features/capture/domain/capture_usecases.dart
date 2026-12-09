@@ -73,14 +73,17 @@ class AllowMicrophone implements UseCase<bool, NoParams> {
   }
 }
 
-/// The room's level as an approximate dB ([roomDb]), about three times a
-/// second while the app is in front, until the subscription is cancelled.
+/// The room's level as an approximate dB ([roomDb]) and the kinds of sound
+/// named in it, about three times a second while the app is in front,
+/// until the subscription is cancelled.
 /// Ends with a [CaptureFailure] as [NightCaptureRepository.listen] does.
 class ListenToRoom {
   const ListenToRoom(this._repository);
   final NightCaptureRepository _repository;
 
-  Stream<double> call() => _repository.listen().map(roomDb);
+  Stream<RoomMoment> call() => _repository.listen().map(
+    (moment) => RoomMoment(level: roomDb(moment.level), kinds: moment.kinds),
+  );
 }
 
 class StartCapture implements UseCase<void, NoParams> {

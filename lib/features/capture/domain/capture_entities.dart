@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:forge_core/forge_core.dart';
 
+import '../../sounds/domain/sound_event.dart';
+
 /// The overnight session as the device reports it.
 class CaptureSession extends Equatable {
   const CaptureSession({
@@ -137,6 +139,22 @@ const roomDbOffset = 94.0;
 /// The room's approximate level in dB for a microphone level of [dbfs];
 /// never below 0.
 double roomDb(double dbfs) => math.max(0, dbfs + roomDbOffset);
+
+/// A moment of listening to the room: its [level] and the [kinds] the
+/// device's classifier names in it. Only iOS names kinds; on Android
+/// [kinds] is empty.
+class RoomMoment extends Equatable {
+  const RoomMoment({required this.level, this.kinds = const {}});
+
+  /// In dBFS from the repository, in dB ([roomDb]) from `ListenToRoom`.
+  final double level;
+
+  /// Snoring, cough or speech; never noise.
+  final Set<SoundKind> kinds;
+
+  @override
+  List<Object?> get props => [level, kinds];
+}
 
 /// A downloaded sound classifier the morning pass uses in place of the
 /// built-in one; each event records its [id].
