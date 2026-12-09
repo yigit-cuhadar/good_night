@@ -377,17 +377,18 @@ writing to the health store, older OS versions.
 - The owner's onboarding findings (no tap to skip, one header height
   per group, larger chips, wheels that turn from anywhere on them,
   pinned buttons above the bottom inset; Feature notes › Onboarding)
-  wait for the simulator check on a 402 × 874 iPhone and a 375 × 667
-  one: every step from Welcome to the paywall, its content scrolling
-  under its pinned buttons and none of them inside the bottom inset.
+  passed the simulator check on a 402 × 874 and a 375 × 667 iPhone on
+  2026-12-09, from Welcome to Sign in. Left: the steps after an account
+  (none was made), on both sizes.
 - The owner's onboarding pass picks (the Onboarding pass row of
   `design/decisions.md`): Welcome's calming wave opening (O19 B, PR
   #103), the listening step on the earlier ring with the level alone
   (L5 A) and the plan step's answer-to-result rows (P2 A) are built and
-  wait for the simulator check on both phone sizes and a profile-mode
-  check of the opening on the owner's iPhone. With forge v0.106.0 (LC)
-  iOS lights Snoring, Cough and Talking as they are heard; Android
-  lights only Noise.
+  passed the simulator check on both phone sizes. With forge v0.106.0
+  (LC) iOS lights Snoring, Cough and Talking as they are heard; Android
+  lights only Noise. Left: on the owner's iPhone, a profile-mode check
+  of the opening and the kinds lighting (the simulator's microphone
+  heard no sound played on the Mac).
 - Feature 18's emulator check (Feature notes › Night capture), against
   `goodnight-dev`, done on 2026-12-08 except two points: Start sleep
   from the visible app shows the "Tracking your night" notification in

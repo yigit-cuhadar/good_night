@@ -304,7 +304,7 @@ class _Listening extends StatelessWidget {
         : ("Let's listen to your room", 'Cough, talk, or make a noise.');
     final level = state.level;
     final rest = state.rest;
-    return StepLayout(
+    return StepLayout.fitted(
       content: [
         Text(
           title,
@@ -321,14 +321,17 @@ class _Listening extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        _Fit(
-          ListeningRing(
-            kinds: {for (final kind in state.heard) _sounds[kind]!},
-            resting: rest != null,
-            pulsing: state.phase != ListeningPhase.done,
-            puff: state.phase == ListeningPhase.listening && state.heard.isEmpty
-                ? PuffState.idle
-                : PuffState.happy,
+        Flexible(
+          child: _Fit(
+            ListeningRing(
+              kinds: {for (final kind in state.heard) _sounds[kind]!},
+              resting: rest != null,
+              pulsing: state.phase != ListeningPhase.done,
+              puff:
+                  state.phase == ListeningPhase.listening && state.heard.isEmpty
+                  ? PuffState.idle
+                  : PuffState.happy,
+            ),
           ),
         ),
         const SizedBox(height: GnSpace.lg),

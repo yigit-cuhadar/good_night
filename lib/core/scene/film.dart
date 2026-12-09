@@ -15,17 +15,28 @@ enum FilmMoment {
 /// The studio's phone, which the films are laid out on.
 const filmFrame = Size(390, 844);
 
-/// [filmFrame] fitted to [box]'s width and centred in its height: how far
-/// down it starts and its scale.
-({double top, double scale}) filmFit(Size box) {
-  final scale = box.width / filmFrame.width;
-  return (top: (box.height - filmFrame.height * scale) / 2, scale: scale);
+/// [filmFrame] fitted whole into [box] and centred in it: where it starts
+/// and its scale. A screen wider for its height than the frame, as an
+/// iPhone SE, shows it smaller rather than cut at the top and bottom.
+({double left, double top, double scale}) filmFit(Size box) {
+  final scale = math.min(
+    box.width / filmFrame.width,
+    box.height / filmFrame.height,
+  );
+  return (
+    left: (box.width - filmFrame.width * scale) / 2,
+    top: (box.height - filmFrame.height * scale) / 2,
+    scale: scale,
+  );
 }
 
 /// [point] on [filmFrame], fitted to [box] ([filmFit]).
 Offset filmPoint(Size box, Offset point) {
   final fit = filmFit(box);
-  return Offset(point.dx * fit.scale, fit.top + point.dy * fit.scale);
+  return Offset(
+    fit.left + point.dx * fit.scale,
+    fit.top + point.dy * fit.scale,
+  );
 }
 
 /// [t] seconds mapped through [from]..[to] onto 0..1, eased by [curve].
