@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon's crescent. The icon is drawn on 1024 units, 72dp of the 108dp layer. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1536"
+    android:viewportHeight="1536">
+    <group android:translateX="256" android:translateY="256">
+        <path android:fillColor="#F4B56A" android:pathData="M545.3,230.1 A270,270 0 1,1 300.0,623.8 A232,232 0 0,0 545.3,230.1 Z" />
+    </group>
+</vector>

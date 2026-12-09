@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon's sky: dusk, stars and the moon's halo. The icon is drawn on 1024 units, 72dp of the 108dp layer. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1536"
+    android:viewportHeight="1536">
+    <group android:translateX="256" android:translateY="256">
+        <path android:pathData="M-256,-256h1536v1536h-1536z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="0" android:startY="0"
+                    android:endX="0" android:endY="1024">
+                    <item android:color="#2A1C55" android:offset="0" />
+                    <item android:color="#6A3F7C" android:offset="0.62" />
+                    <item android:color="#B0607E" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:fillColor="#CCF5F1FF" android:pathData="M240,250 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 Z" />
+        <path android:fillColor="#A6F5F1FF" android:pathData="M752,230 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0 Z" />
+        <path android:fillColor="#8CF5F1FF" android:pathData="M223,760 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z" />
+        <path android:fillColor="#CCF5F1FF" android:pathData="M789,790 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z" />
+        <path android:fillColor="#80F5F1FF" android:pathData="M635,150 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z" />
+        <path android:pathData="M27,500 a513,513 0 1,0 1026,0 a513,513 0 1,0 -1026,0 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial" android:centerX="540" android:centerY="500"
+                    android:gradientRadius="513" android:startColor="#59FFE3A8"
+                    android:endColor="#00FFE3A8" />
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

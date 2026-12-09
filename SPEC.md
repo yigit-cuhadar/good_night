@@ -127,8 +127,8 @@ Updated 2026-12-09. Keep this block and Open true with every change.
   15. Feature 19: `forge_alarm` rings on Android 14 and later (forge
      v0.105.0, an alarm clock of the system and a foreground service),
      checked on the emulator (2026-12-09, Feature notes › Alarm). Left:
-     the app's icon and its notifications' small icon (Open › An agent
-     can do now), and the phone (Open › Waits on the owner).
+     its notifications' small icon (Open › An agent can do now), and the
+     phone (Open › Waits on the owner).
 - **Branches**: no feature PR is open. main is pinned at forge v0.106.0
   (`e1455c4`, iOS listening names sounds);
   `functions/` uses `forge_functions` v0.101.0 (`otherFiles`); the
@@ -376,13 +376,11 @@ writing to the health store, older OS versions.
 
 ### An agent can do now
 
-- The app's icon: the launcher icon on both platforms, and so Android's
-  splash, is still Flutter's. Options drawn in the studio for the
-  owner's pick (the forge's `workflow/design.md`), then the icon sets.
 - The notifications' small icon on Android: `forge_alarm`,
   `forge_night_capture` and `forge_soundscape` use the launcher icon,
-  which Android draws as a white shape (now Flutter's logo). They take
-  the app's monochrome `res/drawable/ic_notification.xml`, as
+  which Android draws as a white shape: since the adaptive icon (its
+  sky is opaque) it is a plain circle. They take the app's monochrome
+  `res/drawable/ic_notification.xml`, as
   `forge_notifications` does (a forge change, the forge's
   `workflow/build.md` › Changing a Forge package).
 - The owner's onboarding pass picks (the Onboarding pass row of
@@ -1008,6 +1006,13 @@ memory and were not tried on a device.
   Tonight in the evening and in the morning, on Night report and on one
   onboarding step. The owner picked Night Garden with Puff; it becomes the
   studio and the theme.
+- The app icon (the App icon row of `design/decisions.md`) has one
+  source, `design/app_icon.svg`. iOS takes PNGs rendered from it,
+  without alpha as the App Store requires; Android takes the same
+  geometry as an adaptive icon of vectors (sky, crescent, and the
+  crescent alone as the monochrome layer of themed icons), so it has no
+  PNGs. Android 12 and later draw their own splash: that icon on
+  `night_ground`.
 - The mascot is one widget driven by a named state and blends between
   states: idle, sleepy, asleep, waking, happy, concerned, celebrating.
   Screens pass the state; none draws the mascot itself.
