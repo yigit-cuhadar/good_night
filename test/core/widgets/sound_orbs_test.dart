@@ -288,11 +288,13 @@ void main() {
               volume: .6,
             ),
             onChanged: volumes.add,
+            onFrequency: (_) {},
           ),
           width: 366,
         ),
       );
       expect(find.text('60%'), findsOneWidget);
+      expect(find.text('How often'), findsNothing);
       expect(find.text('Fireplace'), findsOneWidget);
       final track = find.descendant(
         of: find.byType(SoundLevelBar),
@@ -303,6 +305,50 @@ void main() {
       await tester.dragFrom(box.center, Offset(-box.width, 0));
       expect(volumes.first, 1);
       expect(volumes.last, .1);
+    });
+
+    testWidgets("a scatter sound's second row sets how often it plays", (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final frequencies = <int>[];
+      await tester.pumpWidget(
+        gnHarness(
+          SoundLevelBar(
+            orb: const SoundOrb(
+              id: 'owl',
+              label: 'Owl',
+              icon: GnIcons.owl,
+              volume: .4,
+              frequency: 3,
+            ),
+            onChanged: (_) {},
+            onFrequency: frequencies.add,
+          ),
+          width: 366,
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(SoundLevelBar)).height,
+        SoundLevelBar.tallHeight,
+      );
+      expect(find.text('How often'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text('3')),
+        matchesSemantics(
+          label: 'How often, 3 of 5',
+          isButton: true,
+          isSelected: true,
+          hasSelectedState: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
+      );
+      await tester.tap(find.text('5'));
+      await tester.tap(find.text('1'));
+      expect(frequencies, [5, 1]);
+      semantics.dispose();
     });
   });
 }

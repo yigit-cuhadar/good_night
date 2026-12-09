@@ -99,10 +99,11 @@ class MixNotices extends StatelessWidget {
 }
 
 /// The [SoundMixCubit]'s mix as [SoundOrbs], scaled down to fit its box,
-/// and the selected orb's [SoundLevelBar] at the bottom of the box (SL1
-/// A): while it shows, the orbs give up its height and shrink a little,
-/// so nothing sits under it. A tap on the box's empty space, the selected
-/// sound leaving the ring or another theme clears the selection.
+/// and the selected orb's [SoundLevelBar] over the bottom of the box (SL1
+/// A), a scatter sound's with its frequency row (FQ1 A); the orbs keep
+/// their place and size while it shows. A tap on the box's empty space,
+/// the selected sound leaving the ring or another theme clears the
+/// selection.
 class MixOrbs extends StatefulWidget {
   const MixOrbs({super.key});
 
@@ -143,16 +144,29 @@ class _MixOrbsState extends State<MixOrbs> {
           final mix = state.mix;
           if (library == null || mix == null) return const SizedBox.shrink();
           final cubit = context.read<SoundMixCubit>();
-          SoundOrb orb(String id, double volume, {double? waiting}) => SoundOrb(
+          SoundOrb orb(
+            String id,
+            double volume, {
+            double? waiting,
+            int? frequency,
+          }) => SoundOrb(
             id: id,
             label: library.layer(id)?.name ?? id,
             icon: layerIcon(id),
             volume: volume,
             waiting: waiting,
+            frequency: frequency,
           );
           final selected = [
             for (final l in mix.layers)
-              if (l.id == _selected) orb(l.id, l.volume),
+              if (l.id == _selected)
+                orb(
+                  l.id,
+                  l.volume,
+                  frequency: (library.layer(l.id)?.scatter ?? false)
+                      ? l.frequency
+                      : null,
+                ),
           ].firstOrNull;
           return Stack(
             fit: StackFit.expand,
@@ -193,6 +207,8 @@ class _MixOrbsState extends State<MixOrbs> {
                           orb: selected,
                           onChanged: (volume) =>
                               cubit.setVolume(selected.id, volume),
+                          onFrequency: (frequency) =>
+                              cubit.setFrequency(selected.id, frequency),
                         ),
                 ),
               ),

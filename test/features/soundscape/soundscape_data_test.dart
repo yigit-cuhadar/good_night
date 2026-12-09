@@ -204,8 +204,11 @@ void main() {
       // An inactive layer not published yet is left out.
       final read = (await library.library()).valueOrNull!;
       expect(read.layers.map((l) => l.id), ['garden_pad', 'owl', 'roof_rain']);
+      expect(read.layers.map((l) => l.scatter), [false, true, false]);
       expect(read.defaultTheme.id, 'night_garden');
-      expect(read.defaultTheme.layers, [(id: 'garden_pad', volume: .8)]);
+      expect(read.defaultTheme.layers, [
+        const SoundMixLayer(id: 'garden_pad', volume: .8),
+      ]);
       expect(read.defaultTheme.inactive, ['owl']);
       expect(read.defaultTheme.hasScene, isFalse);
       final snowfall = read.theme('snowfall')!;
@@ -302,7 +305,10 @@ void main() {
       final layers = await library.layers(
         const SoundMix(
           theme: 'night_garden',
-          layers: [(id: 'owl', volume: .6), (id: 'garden_pad', volume: .5)],
+          layers: [
+            SoundMixLayer(id: 'owl', volume: .6, frequency: 5),
+            SoundMixLayer(id: 'garden_pad', volume: .5),
+          ],
         ),
       );
       final owl = layers[0].layer as ScatterLayer;
@@ -314,6 +320,7 @@ void main() {
       expect(owl.maxGap, const Duration(milliseconds: 45500));
       expect(layers[1].layer, isA<LoopLayer>());
       expect(layers.map((l) => l.volume), [.6, .5]);
+      expect(layers.map((l) => l.gapScale), [closeTo(.4, 1e-9), 1]);
     });
 
     test('leaves out a layer of an unknown kind or a bad entry, and the '
@@ -452,7 +459,9 @@ void main() {
           settled.text = jsonEncode(_catalogJson);
           assets.landed.add('sounds/garden_pad/garden_pad_1.ogg');
           final read = (await library.library()).valueOrNull!;
-          expect(read.defaultTheme.layers, [(id: 'garden_pad', volume: .8)]);
+          expect(read.defaultTheme.layers, [
+            const SoundMixLayer(id: 'garden_pad', volume: .8),
+          ]);
           expect((await library.update()).valueOrNull, isNull);
           expect(
             (await library.onDevice()).valueOrNull!.layers,
@@ -493,7 +502,7 @@ void main() {
         final layers = await library.layers(
           const SoundMix(
             theme: 'snowfall',
-            layers: [(id: 'roof_rain', volume: .5)],
+            layers: [SoundMixLayer(id: 'roof_rain', volume: .5)],
           ),
         );
         expect((layers.single.layer as LoopLayer).takes, [
@@ -556,7 +565,7 @@ void main() {
           ]);
           const mix = SoundMix(
             theme: 'night_garden',
-            layers: [(id: 'owl', volume: .5)],
+            layers: [SoundMixLayer(id: 'owl', volume: .5)],
           );
           mixes.result = Ok((
             mix: saved == 'saved mix' ? mix : null,
@@ -598,7 +607,7 @@ void main() {
         library.layers(
           const SoundMix(
             theme: 'night_garden',
-            layers: [(id: 'garden_pad', volume: .5)],
+            layers: [SoundMixLayer(id: 'garden_pad', volume: .5)],
           ),
         ),
         throwsA(isA<NotFoundFailure>()),
@@ -641,13 +650,16 @@ void main() {
     const mix = SoundMix(
       theme: 'storm',
       layers: [
-        (id: 'near_thunder', volume: .6),
-        (id: 'gale_wind', volume: .25),
+        SoundMixLayer(id: 'near_thunder', volume: .6, frequency: 1),
+        SoundMixLayer(id: 'gale_wind', volume: .25),
       ],
     );
     const mine = SoundMix(
       theme: 'storm',
-      layers: [(id: 'near_thunder', volume: .6), (id: 'owl', volume: .5)],
+      layers: [
+        SoundMixLayer(id: 'near_thunder', volume: .6),
+        SoundMixLayer(id: 'owl', volume: .5),
+      ],
     );
 
     test('nothing saved: no mix and 45 minutes', () async {
@@ -707,6 +719,23 @@ void main() {
       expect(await settled.read(), (settled: '{"main":"b"}', previous: null));
     });
 
+    test('a layer kept without a frequency has the default', () async {
+      await db
+          .into(db.settings)
+          .insert(
+            SettingsCompanion.insert(
+              key: DriftSavedSoundsRepository.key,
+              value:
+                  '{"layers":[{"id":"owl","volume":0.5}],"theme":"storm",'
+                  '"timerMinutes":45}',
+            ),
+          );
+      expect(
+        (await repository.saved()).valueOrNull!.mix!.layers.single,
+        const SoundMixLayer(id: 'owl', volume: .5, frequency: 3),
+      );
+    });
+
     test('an unreadable row fails', () async {
       await db
           .into(db.settings)
@@ -726,12 +755,15 @@ void main() {
     late SoundscapeState state;
     late EngineSoundscapePlayer player;
 
-    MixLayer layer(String id, double volume) =>
-        MixLayer(LoopLayer(id, takes: const ['x']), volume);
+    MixLayer layer(String id, double volume, {double gapScale = 1}) =>
+        MixLayer(LoopLayer(id, takes: const ['x']), volume, gapScale: gapScale);
 
     const storm = SoundMix(
       theme: 'storm',
-      layers: [(id: 'near_thunder', volume: .6), (id: 'gale_wind', volume: .5)],
+      layers: [
+        SoundMixLayer(id: 'near_thunder', volume: .6),
+        SoundMixLayer(id: 'gale_wind', volume: .5),
+      ],
     );
 
     setUp(() {
@@ -752,6 +784,8 @@ void main() {
       when(() => engine.add(any())).thenAnswer((_) async => const Ok(null));
       when(() => engine.remove(any())).thenAnswer((_) async => const Ok(null));
       when(() => engine.setVolume(any(), any()))
+          .thenAnswer((_) async => const Ok(null));
+      when(() => engine.setGapScale(any(), any()))
           .thenAnswer((_) async => const Ok(null));
       final assets = _FakeAssets()
         ..text = Ok(
@@ -794,7 +828,10 @@ void main() {
 
     test('a mix with an unknown layer plays nothing', () async {
       final result = await player.play(
-        const SoundMix(theme: 'storm', layers: [(id: 'snow', volume: 1)]),
+        const SoundMix(
+          theme: 'storm',
+          layers: [SoundMixLayer(id: 'snow', volume: 1)],
+        ),
         null,
       );
       expect(result.failureOrNull, isA<NotFoundFailure>());
@@ -809,14 +846,44 @@ void main() {
       );
       const next = SoundMix(
         theme: 'storm',
-        layers: [(id: 'near_thunder', volume: .3), (id: 'owl', volume: .5)],
+        layers: [
+          SoundMixLayer(id: 'near_thunder', volume: .3),
+          SoundMixLayer(id: 'owl', volume: .5),
+        ],
       );
       expect((await player.change(next)).isOk, isTrue);
       verify(() => engine.remove('gale_wind')).called(1);
       verify(() => engine.setVolume('near_thunder', .3)).called(1);
       verify(() => engine.add(any())).called(1);
       verify(() => engine.play(any())).called(1);
+      verifyNever(() => engine.setGapScale(any(), any()));
       expect(player.playback.mix, next);
+    });
+
+    test('sets only the gaps when only the frequency changed, and both '
+        'when both did', () async {
+      await player.play(storm, null);
+      state = SoundscapeState(
+        status: SoundscapeStatus.playing,
+        mix: [layer('near_thunder', .6), layer('gale_wind', .5)],
+      );
+      expect(
+        (await player.change(storm.withFrequency('near_thunder', 5))).isOk,
+        isTrue,
+      );
+      verify(() => engine.setGapScale('near_thunder', .4)).called(1);
+      verifyNever(() => engine.setVolume(any(), any()));
+      state = SoundscapeState(
+        status: SoundscapeStatus.playing,
+        mix: [layer('near_thunder', .6, gapScale: .4), layer('gale_wind', .5)],
+      );
+      final both = storm
+          .withFrequency('near_thunder', 1)
+          .withVolume('near_thunder', .3);
+      expect((await player.change(both)).isOk, isTrue);
+      verify(() => engine.setVolume('near_thunder', .3)).called(1);
+      verify(() => engine.setGapScale('near_thunder', 2.5)).called(1);
+      verifyNever(() => engine.add(any()));
     });
 
     test('a change while stopped plays nothing', () async {

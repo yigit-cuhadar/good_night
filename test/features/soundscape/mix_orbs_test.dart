@@ -18,7 +18,10 @@ typedef G = SoundOrbsGeometry;
 
 const _garden = SoundMix(
   theme: 'night_garden',
-  layers: [(id: 'garden_pad', volume: .8), (id: 'crickets', volume: .4)],
+  layers: [
+    SoundMixLayer(id: 'garden_pad', volume: .8),
+    SoundMixLayer(id: 'crickets', volume: .4),
+  ],
 );
 
 void main() {
@@ -76,7 +79,10 @@ void main() {
       tester,
       const SoundMixState(
         library: testLibrary,
-        mix: SoundMix(theme: 'storm', layers: [(id: 'garden_pad', volume: .8)]),
+        mix: SoundMix(
+          theme: 'storm',
+          layers: [SoundMixLayer(id: 'garden_pad', volume: .8)],
+        ),
       ),
     );
     expect(find.byType(SoundLevelBar), findsNothing);
@@ -90,7 +96,7 @@ void main() {
         library: testLibrary,
         mix: SoundMix(
           theme: 'night_garden',
-          layers: [(id: 'crickets', volume: .4)],
+          layers: [SoundMixLayer(id: 'crickets', volume: .4)],
         ),
       ),
     );

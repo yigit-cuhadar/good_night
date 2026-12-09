@@ -50,7 +50,7 @@ void main() {
     test('plays the saved mix, the first mix', () async {
       const mix = SoundMix(
         theme: 'storm',
-        layers: [(id: 'near_thunder', volume: .3)],
+        layers: [SoundMixLayer(id: 'near_thunder', volume: .3)],
       );
       saved.result = const Ok((
         mix: mix,

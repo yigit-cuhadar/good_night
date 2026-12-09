@@ -9,10 +9,12 @@ import '../../features/haptics/domain/haptic_moments.dart';
 import '../../features/haptics/presentation/haptics.dart';
 import '../design/design.dart';
 import '../scene/sky_bodies.dart';
+import 'gn_tappable.dart';
 
 /// One sound of [SoundOrbs]: its [volume] (above 0 to 1) sizes it while
 /// in the ring. A ring orb whose sound is still downloading is [waiting],
-/// with the share of it landed (DL5 C).
+/// with the share of it landed (DL5 C). A scatter sound has its
+/// [frequency], 1 to [SoundLevelBar.frequencies]; a loop has none.
 class SoundOrb {
   const SoundOrb({
     required this.id,
@@ -20,6 +22,7 @@ class SoundOrb {
     required this.icon,
     this.volume = 0,
     this.waiting,
+    this.frequency,
   });
 
   final String id;
@@ -27,6 +30,7 @@ class SoundOrb {
   final GnIconData icon;
   final double volume;
   final double? waiting;
+  final int? frequency;
 }
 
 /// [SoundOrbs]' measures (GoodNight Studio › SoundOrbs), in logical pixels.
@@ -589,17 +593,36 @@ TextStyle orbLabelStyle(BuildContext context, Color color) =>
 /// The selected ring orb's level (Studio › SoundOrbs, SL1 A, SL3 B): a
 /// glass pill with the [orb]'s small amber face and name, a slider from
 /// 10 % to full, and its percentage. A tap or drag along the slider sets
-/// the volume at once ([onChanged]).
+/// the volume at once ([onChanged]). A scatter sound's pill grows a
+/// second row, "How often", with its [SoundOrb.frequency] as numbered
+/// buttons; a tap sets it at once ([onFrequency], FQ1 A, FQ2 C).
 class SoundLevelBar extends StatelessWidget {
-  const SoundLevelBar({super.key, required this.orb, required this.onChanged});
+  const SoundLevelBar({
+    super.key,
+    required this.orb,
+    required this.onChanged,
+    required this.onFrequency,
+  });
 
   static const height = 52.0;
+
+  /// With the frequency row.
+  static const tallHeight = 100.0;
+
+  /// The frequency buttons, 1 to this.
+  static const frequencies = 5;
+
+  static const _row = 48.0;
   static const _face = 36.0;
+  static const _name = 72.0;
+  static const _gap = 12.0;
   static const _track = 6.0;
   static const _knob = 22.0;
+  static const _number = 34.0;
 
   final SoundOrb orb;
   final ValueChanged<double> onChanged;
+  final ValueChanged<int> onFrequency;
 
   void _pick(double dx, double width) => onChanged(
     ((dx - _knob / 2) / (width - _knob) * 100).round().clamp(10, 100) / 100,
@@ -622,7 +645,8 @@ class SoundLevelBar extends StatelessWidget {
     final percentWidth = widest.width.ceilToDouble();
     widest.dispose();
     final radius = BorderRadius.circular(height / 2);
-    return Semantics(
+    final frequency = orb.frequency;
+    final level = Semantics(
       slider: true,
       label: '${orb.label} volume',
       value: percent,
@@ -633,133 +657,225 @@ class SoundLevelBar extends StatelessWidget {
           ? () => onChanged(math.max(.1, volume - .1))
           : null,
       excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x59080418),
-              blurRadius: 24,
-              offset: Offset(0, 8),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-            child: Container(
-              height: height,
-              padding: const EdgeInsets.fromLTRB(GnSpace.sm, 0, GnSpace.md, 0),
-              decoration: BoxDecoration(
-                color: c.glass,
-                borderRadius: radius,
-                border: Border.all(color: Colors.white.withValues(alpha: .14)),
+      child: Row(
+        spacing: _gap,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                center: const Alignment(-.3, -.4),
+                colors: [_Orb._amber[0], c.accent, _Orb._amber[1]],
+                stops: const [0, .55, 1],
               ),
-              child: Row(
-                spacing: 12,
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        center: const Alignment(-.3, -.4),
-                        colors: [_Orb._amber[0], c.accent, _Orb._amber[1]],
-                        stops: const [0, .55, 1],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: c.accent.withValues(alpha: .4),
-                          blurRadius: 18,
-                        ),
-                      ],
-                    ),
-                    child: SizedBox.square(
-                      dimension: _face,
-                      child: Center(
-                        child: GnIcon(
-                          orb.icon,
-                          size: _face * .45,
-                          color: c.onAccent,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 72,
-                    child: Text(
-                      orb.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text,
-                    ),
-                  ),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, box) {
-                        final width = box.maxWidth;
-                        final x = _knob / 2 + (width - _knob) * volume;
-                        return GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTapUp: (d) => _pick(d.localPosition.dx, width),
-                          onHorizontalDragStart: (d) =>
-                              _pick(d.localPosition.dx, width),
-                          onHorizontalDragUpdate: (d) =>
-                              _pick(d.localPosition.dx, width),
-                          child: SizedBox(
-                            height: height,
-                            child: Stack(
-                              alignment: Alignment.centerLeft,
-                              children: [
-                                _bar(c.ink.withValues(alpha: .2), width),
-                                _bar(c.accent, x),
-                                Positioned(
-                                  left: x - _knob / 2,
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: sceneSun,
-                                      boxShadow: [
-                                        const BoxShadow(
-                                          color: Color(0x73080418),
-                                          blurRadius: 8,
-                                          offset: Offset(0, 2),
-                                        ),
-                                        BoxShadow(
-                                          color: c.accent.withValues(alpha: .6),
-                                          blurRadius: 14,
-                                        ),
-                                        BoxShadow(
-                                          color: sceneSun.withValues(
-                                            alpha: .18,
-                                          ),
-                                          spreadRadius: 8,
-                                        ),
-                                      ],
-                                    ),
-                                    child: const SizedBox.square(
-                                      dimension: _knob,
-                                    ),
-                                  ),
+              boxShadow: [
+                BoxShadow(
+                  color: c.accent.withValues(alpha: .4),
+                  blurRadius: 18,
+                ),
+              ],
+            ),
+            child: SizedBox.square(
+              dimension: _face,
+              child: Center(
+                child: GnIcon(orb.icon, size: _face * .45, color: c.onAccent),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: _name,
+            child: Text(
+              orb.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text,
+            ),
+          ),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final width = box.maxWidth;
+                final x = _knob / 2 + (width - _knob) * volume;
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (d) => _pick(d.localPosition.dx, width),
+                  onHorizontalDragStart: (d) =>
+                      _pick(d.localPosition.dx, width),
+                  onHorizontalDragUpdate: (d) =>
+                      _pick(d.localPosition.dx, width),
+                  child: SizedBox(
+                    height: height,
+                    child: Stack(
+                      alignment: Alignment.centerLeft,
+                      children: [
+                        _bar(c.ink.withValues(alpha: .2), width),
+                        _bar(c.accent, x),
+                        Positioned(
+                          left: x - _knob / 2,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: sceneSun,
+                              boxShadow: [
+                                const BoxShadow(
+                                  color: Color(0x73080418),
+                                  blurRadius: 8,
+                                  offset: Offset(0, 2),
+                                ),
+                                BoxShadow(
+                                  color: c.accent.withValues(alpha: .6),
+                                  blurRadius: 14,
+                                ),
+                                BoxShadow(
+                                  color: sceneSun.withValues(alpha: .18),
+                                  spreadRadius: 8,
                                 ),
                               ],
                             ),
+                            child: const SizedBox.square(dimension: _knob),
                           ),
-                        );
-                      },
+                        ),
+                      ],
                     ),
                   ),
-                  SizedBox(
-                    width: percentWidth,
-                    child: Text(
-                      percent,
-                      maxLines: 1,
-                      softWrap: false,
-                      textAlign: TextAlign.right,
-                      style: figures,
-                    ),
+                );
+              },
+            ),
+          ),
+          SizedBox(
+            width: percentWidth,
+            child: Text(
+              percent,
+              maxLines: 1,
+              softWrap: false,
+              textAlign: TextAlign.right,
+              style: figures,
+            ),
+          ),
+        ],
+      ),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x59080418),
+            blurRadius: 24,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: Container(
+            height: frequency == null ? height : tallHeight,
+            padding: const EdgeInsets.fromLTRB(GnSpace.sm, 0, GnSpace.md, 0),
+            decoration: BoxDecoration(
+              color: c.glass,
+              borderRadius: radius,
+              border: Border.all(color: Colors.white.withValues(alpha: .14)),
+            ),
+            child: frequency == null
+                ? level
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(height: _row, child: level),
+                      Container(
+                        height: 1,
+                        margin: const EdgeInsets.only(left: _face + _gap),
+                        color: Colors.white.withValues(alpha: .1),
+                      ),
+                      SizedBox(
+                        height: _row,
+                        child: _frequencyRow(context, frequency),
+                      ),
+                    ],
                   ),
-                ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// "How often" and the numbered buttons, [frequency] filled.
+  Widget _frequencyRow(BuildContext context, int frequency) {
+    final c = context.gn;
+    return Row(
+      spacing: _gap,
+      children: [
+        ExcludeSemantics(
+          child: SizedBox(
+            width: _face,
+            child: Center(
+              child: GnIcon(GnIcons.frequency, size: 18, color: c.inkMuted),
+            ),
+          ),
+        ),
+        ExcludeSemantics(
+          child: SizedBox(
+            width: _name,
+            child: Text(
+              'How often',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GnType.title.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: c.inkMuted,
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (var n = 1; n <= frequencies; n++)
+                _numberButton(context, n, picked: n == frequency),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _numberButton(BuildContext context, int n, {required bool picked}) {
+    final c = context.gn;
+    return GnTappable(
+      onTap: () => onFrequency(n),
+      semanticLabel: 'How often, $n of $frequencies',
+      selected: picked,
+      child: SizedBox(
+        height: _row,
+        child: Center(
+          child: AnimatedContainer(
+            duration: GnMotion.quick,
+            width: _number,
+            height: _number,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: picked ? c.accent : c.ink.withValues(alpha: .1),
+              border: Border.all(
+                color: picked ? c.accent : Colors.white.withValues(alpha: .14),
+              ),
+              boxShadow: [
+                if (picked)
+                  BoxShadow(
+                    color: c.accent.withValues(alpha: .5),
+                    blurRadius: 14,
+                  ),
+              ],
+            ),
+            child: Text(
+              '$n',
+              style: GnType.title.copyWith(
+                fontSize: 14,
+                color: picked ? c.onAccent : c.ink,
               ),
             ),
           ),

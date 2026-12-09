@@ -94,8 +94,9 @@ rules_version = '2';
 // | create/update: group targets, alarm, sounds, reminder or       | allow  |
 // | haptics; value a string of at most 4000, nothing else          |        |
 // | create/update: group soundscape; theme a string of 1-64 with   | allow  |
-// | layers a list of at most 9 maps of id (a string of 1-64) and   |        |
-// | volume (a number 0-1), myMix a map of such a theme and layers, |        |
+// | layers a list of at most 9 maps of id (a string of 1-64),      |        |
+// | volume (a number 0-1) and maybe frequency (an int 1-5), myMix  |        |
+// | a map of such a theme and layers,                              |        |
 // | timerMinutes an int 0-1440 or null; any of the mix, My mix and |        |
 // | the timer, nothing else                                        |        |
 // | another group; value missing, not a string or too long; any    | deny   |
@@ -436,15 +437,20 @@ service cloud.firestore {
         && (layers.size() < 9 || isLayer(layers[8]));
     }
 
-    // A missing field, or an item that is not a map, fails as an error.
+    // A missing field, or an item that is not a map, fails as an error;
+    // frequency is SoundMix.minFrequency-maxFrequency, and optional.
     function isLayer(layer) {
-      return layer.keys().hasOnly(['id', 'volume'])
+      return layer.keys().hasOnly(['id', 'volume', 'frequency'])
         && layer.id is string
         && layer.id.size() >= 1
         && layer.id.size() <= 64
         && layer.volume is number
         && layer.volume >= 0
-        && layer.volume <= 1;
+        && layer.volume <= 1
+        && (!('frequency' in layer)
+          || (layer.frequency is int
+            && layer.frequency >= 1
+            && layer.frequency <= 5));
     }
 
     // A user's own data, guest or not.

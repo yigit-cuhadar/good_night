@@ -19,7 +19,7 @@ void main() {
 
     test('adds a layer at half volume, once', () {
       final added = mix.adding('owl');
-      expect(added.layers.last, (id: 'owl', volume: .5));
+      expect(added.layers.last, const SoundMixLayer(id: 'owl', volume: .5));
       expect(added.adding('owl'), added);
     });
 
@@ -32,7 +32,9 @@ void main() {
     });
 
     test('removes a layer, keeping the theme', () {
-      expect(mix.removing('crickets').layers, [(id: 'garden_pad', volume: .8)]);
+      expect(mix.removing('crickets').layers, [
+        const SoundMixLayer(id: 'garden_pad', volume: .8),
+      ]);
       expect(mix.removing('crickets').theme, 'night_garden');
     });
 
@@ -41,26 +43,66 @@ void main() {
       expect(mix.withVolume('crickets', 2).layers.last.volume, 1);
       expect(mix.withVolume('crickets', .7).layers.last.volume, .7);
     });
+
+    test('a theme and an added layer play at the default frequency', () {
+      expect(
+        mix.adding('owl').layers.map((l) => l.frequency),
+        everyElement(SoundMix.defaultFrequency),
+      );
+    });
+
+    test('holds a frequency between 1 and 5, keeping the volume', () {
+      final owl = mix.adding('owl');
+      expect(owl.withFrequency('owl', 0).layers.last.frequency, 1);
+      expect(owl.withFrequency('owl', 9).layers.last.frequency, 5);
+      expect(
+        owl.withFrequency('owl', 4).layers.last,
+        const SoundMixLayer(id: 'owl', volume: .5, frequency: 4),
+      );
+      expect(
+        owl.withFrequency('owl', 2).withVolume('owl', .7).layers.last,
+        const SoundMixLayer(id: 'owl', volume: .7, frequency: 2),
+      );
+    });
+
+    test('a frequency scales the gaps, 2.5 apart at 1 to 0.4 at 5', () {
+      double scale(int frequency) =>
+          SoundMixLayer(id: 'owl', volume: 1, frequency: frequency).gapScale;
+      expect(scale(1), closeTo(2.5, 1e-9));
+      expect(scale(2), closeTo(1.581, 1e-3));
+      expect(scale(3), 1);
+      expect(scale(4), closeTo(.632, 1e-3));
+      expect(scale(5), closeTo(.4, 1e-9));
+    });
   });
 
   group('SoundLibrary', () {
     test("a mix naming a layer it no longer has is its theme's", () {
       const mix = SoundMix(
         theme: 'storm',
-        layers: [(id: 'snow', volume: 1), (id: 'heavy_rain', volume: .3)],
+        layers: [
+          SoundMixLayer(id: 'snow', volume: 1),
+          SoundMixLayer(id: 'heavy_rain', volume: .3),
+        ],
       );
       expect(testLibrary.known(mix), storm.mix);
     });
 
     test('a mix of a theme it no longer has is the main theme', () {
-      const mix = SoundMix(theme: 'gone', layers: [(id: 'owl', volume: .3)]);
+      const mix = SoundMix(
+        theme: 'gone',
+        layers: [SoundMixLayer(id: 'owl', volume: .3)],
+      );
       expect(testLibrary.known(mix), nightGarden.mix);
     });
 
     test('keeps a known mix, another theme\'s layers included', () {
       const mix = SoundMix(
         theme: 'storm',
-        layers: [(id: 'near_thunder', volume: .6), (id: 'owl', volume: .3)],
+        layers: [
+          SoundMixLayer(id: 'near_thunder', volume: .6),
+          SoundMixLayer(id: 'owl', volume: .3),
+        ],
       );
       expect(testLibrary.known(mix), mix);
     });
@@ -120,7 +162,7 @@ void main() {
     test('the saved mix, My mix and timer', () async {
       const mix = SoundMix(
         theme: 'storm',
-        layers: [(id: 'heavy_rain', volume: .3)],
+        layers: [SoundMixLayer(id: 'heavy_rain', volume: .3)],
       );
       final mine = storm.mix.adding('owl');
       saved.result = Ok((mix: mix, myMix: mine, timer: null));
@@ -133,7 +175,10 @@ void main() {
     test('a My mix the library no longer makes custom is dropped', () async {
       const gone = SoundMix(
         theme: 'storm',
-        layers: [(id: 'near_thunder', volume: .6), (id: 'snow', volume: .5)],
+        layers: [
+          SoundMixLayer(id: 'near_thunder', volume: .6),
+          SoundMixLayer(id: 'snow', volume: .5),
+        ],
       );
       saved.result = const Ok((mix: null, myMix: gone, timer: null));
       final result = (await GetSavedSounds(sounds, saved)()).valueOrNull!;
@@ -219,10 +264,13 @@ void main() {
         ..result = const Ok((
           mix: SoundMix(
             theme: 'snowfall',
-            layers: [(id: 'soft_snow', volume: .7)],
+            layers: [SoundMixLayer(id: 'soft_snow', volume: .7)],
           ),
           // Gone from the newer library: its theme's mix instead.
-          myMix: SoundMix(theme: 'storm', layers: [(id: 'hail', volume: .5)]),
+          myMix: SoundMix(
+            theme: 'storm',
+            layers: [SoundMixLayer(id: 'hail', volume: .5)],
+          ),
           timer: null,
         ));
       await UpdateSoundLibrary(sounds, saved)();

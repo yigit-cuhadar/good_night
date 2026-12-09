@@ -69,6 +69,11 @@ abstract final class GnIcons {
   );
   static const close = GnIconData('<path d="M6 6l12 12M18 6L6 18"/>');
   static const add = GnIconData('<path d="M12 5v14M5 12h14"/>');
+
+  /// How often a scatter sound plays (FQ1 A), drawn a little bolder.
+  static const frequency = GnIconData(
+    '<path stroke-width="2" d="M4 8v8M8.5 10v4M15 8v8M20 10v4"/>',
+  );
   static const bell = GnIconData(
     '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   );
