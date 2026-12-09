@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,6 +45,21 @@ SceneTheme themeScene(String? theme) => switch (theme) {
 /// screen.
 class MixOrbs extends StatelessWidget {
   const MixOrbs({super.key});
+
+  /// Where the orbs begin in a [box] whose top [clear] they keep off (the
+  /// theme chips): the canvas reaches above by its empty headroom, so the
+  /// ring sits high, yet its highest orb floats clear at whatever scale
+  /// the canvas fits the box.
+  static double topIn(BoxConstraints box, double clear) {
+    const size = SoundOrbsGeometry.size;
+    final headroom = SoundOrbsGeometry.headroom;
+    final scale = [
+      1.0,
+      box.maxWidth / size.width,
+      (box.maxHeight - clear) / (size.height - headroom),
+    ].reduce(math.min);
+    return clear - headroom * scale;
+  }
 
   @override
   Widget build(BuildContext context) =>

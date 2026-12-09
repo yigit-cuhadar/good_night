@@ -57,12 +57,35 @@ class SoundsPage extends StatelessWidget {
                 ),
               )
             else ...[
-              Positioned(
-                left: 0,
-                right: 0,
-                top: top + 34,
-                bottom: 0,
-                child: const MixOrbs(),
+              // The orbs end above the controls and their highest stays
+              // under the chips: on a short screen they shrink instead.
+              Positioned.fill(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(height: top + 34),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, box) => Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: MixOrbs.topIn(
+                                box,
+                                SoundOrbsGeometry.headroom,
+                              ),
+                              bottom: 0,
+                              child: const MixOrbs(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const MixControls(onScene: true),
+                  ],
+                ),
               ),
               Positioned(
                 left: 22,
@@ -91,12 +114,6 @@ class SoundsPage extends StatelessWidget {
                 right: 0,
                 top: top + 76,
                 child: const ThemeChips(onScene: true),
-              ),
-              const Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: MixControls(onScene: true),
               ),
             ],
           ],
