@@ -88,12 +88,22 @@ void main() {
   });
 
   group('the acts', () {
-    test('the night runs 444 px from the bed in 10.56 s, then holds', () {
+    test('the night runs 444 px from the bed until the show takes over', () {
       expect(SleepWaveFrame.night(0).camera, (x: 87.0, y: 360.0, scale: 1.0));
-      expect(SleepWaveFrame.night(5.28).camera.x, closeTo(-135, 1e-9));
-      expect(SleepWaveFrame.night(10.56).camera.x, -357);
-      expect(SleepWaveFrame.night(11).camera.x, -357);
+      expect(
+        SleepWaveFrame.night(sleepWaveNightLength / 2).camera.x,
+        closeTo(-135, 1e-9),
+      );
+      expect(SleepWaveFrame.night(sleepWaveNightLength).camera.x, -357);
       expect(SleepWaveFrame.night(3).legend, 1);
+    });
+
+    test('the show leaves at about the speed the night arrives with', () {
+      // The night runs 55.5 px a second; an ease-in from rest would cover
+      // under 10 px in the show's first half second.
+      final run =
+          SleepWaveFrame.show(0).camera.x - SleepWaveFrame.show(.5).camera.x;
+      expect(run, inInclusiveRange(24, 40));
     });
 
     test('the show glides on and in from where the night stopped', () {

@@ -85,6 +85,15 @@ class _HealthStepState extends State<HealthStep> {
               textAlign: TextAlign.center,
               style: GnType.bodySm.copyWith(color: gn.inkMuted),
             ),
+            Center(
+              child: GnButton(
+                label: 'Not now',
+                kind: GnButtonKind.text,
+                onPressed: state.connectingHealth
+                    ? null
+                    : () => context.read<OnboardingCubit>().next(),
+              ),
+            ),
           ],
         ),
       ),

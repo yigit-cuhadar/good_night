@@ -80,7 +80,7 @@ class OnboardingModule implements FeatureModule {
       )
       ..registerFactory(() => ProviderSignInCubit(sl()))
       ..registerFactory(() => PaywallStageCubit(sl()))
-      ..registerFactory(() => LocationStepCubit(sl(), sl(), sl()))
+      ..registerFactory(() => LocationStepCubit(sl(), sl(), sl(), sl()))
       ..registerFactory(
         () => SmartWakeCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl()),
       )
