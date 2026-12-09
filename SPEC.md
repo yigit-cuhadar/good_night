@@ -757,12 +757,17 @@ writing to the health store, older OS versions.
   Soundscapes) on `feat/sound-downloads`; nothing is bundled now, so a
   fresh install passes the onboarding's gate only against a project
   with a published catalog (dev has batch 1, catalog version 2; prod
-  none yet). Left: `storage.rules` with `sounds/` deployed to dev;
-  declaring the three alarm tones (pubspec.yaml, `AlarmModule.tone`) and
+  none yet); `storage.rules` with `sounds/` is deployed to dev
+  (2026-12-09). Left: declaring the three alarm tones (pubspec.yaml, `AlarmModule.tone`) and
   dropping the draft; scenes of their own for Still room (Noise's
   now) and Night train (Rainy cabin's now), and icons for the new
   layers (the nearest of the old set now: Garden fountain the waves,
-  Pond frogs the forest's). Its checks on the simulator
+  Pond frogs the forest's). Checked on the simulator (2026-12-09): a
+  first launch online (the line, the caption, then the opening with
+  its music), a later launch showing nothing, the files kept out of
+  the iOS backup, a theme chip's glyph, fill and switch, All sounds
+  with its marks, a layer of another theme added from the sheet, and
+  My mix as the first chip. Its checks left, on the simulator
   and the owner's iPhone, one at a time: a first launch offline (the
   line, "Gathering the night's sounds" after 2 s, the no-art
   StatusView, Try again, and the retry when the connection comes back),

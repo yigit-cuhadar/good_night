@@ -583,9 +583,9 @@ class LibraryOrb extends StatelessWidget {
                 const SizedBox(height: GnSpace.xs),
                 Text(
                   label,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.visible,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
                   style: GnType.label.copyWith(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
