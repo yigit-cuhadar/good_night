@@ -40,6 +40,7 @@ class CaptureModule implements FeatureModule {
   static const notification = CaptureNotification(
     channelName: 'Night',
     title: 'Tracking your night',
+    androidIcon: 'ic_notification',
   );
 
   static Future<void> _share(String path) =>

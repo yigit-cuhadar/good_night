@@ -25,6 +25,7 @@ class AlarmModule implements FeatureModule {
     snooze: 'Snooze',
     stop: 'Stop',
     channel: 'Alarm',
+    androidIcon: 'ic_notification',
   );
 
   /// Rising over a minute, a dawn rather than a bell.

@@ -15,7 +15,11 @@ class _MockNightCapture extends Mock implements NightCapture {}
 
 class _MockSoundModels extends Mock implements SoundModelRepository {}
 
-const notification = CaptureNotification(channelName: 'Night', title: 'T');
+const notification = CaptureNotification(
+  channelName: 'Night',
+  title: 'T',
+  androidIcon: 'i',
+);
 
 void main() {
   setUpAll(() => registerFallbackValue(notification));
