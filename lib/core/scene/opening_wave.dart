@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
@@ -233,18 +234,33 @@ class _WavePainter extends CustomPainter {
   final Offset scale;
 
   static const _sparkCore = Color(0xFFFFF4D8);
-  static const _sparkHalo = Color(0xFFFFECC8);
+
+  /// How far a spark's halo reaches.
+  static const _haloRadius = 7.0;
+
+  /// A spark's soft halo, centred on the origin: warm white fading to
+  /// nothing, built once.
+  static final _halo = Paint()
+    ..shader = ui.Gradient.radial(
+      Offset.zero,
+      _haloRadius,
+      const [Color(0x99FFECC8), Color(0x40FFECC8), Color(0x00FFECC8)],
+      const [0, .45, 1],
+    );
 
   final _line = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = 2.2
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round;
+
+  /// The line's glow: a wider stroke blurred soft, never an edge.
   final _glow = Paint()
     ..style = PaintingStyle.stroke
-    ..strokeWidth = 8
+    ..strokeWidth = 6
     ..strokeCap = StrokeCap.round
-    ..strokeJoin = StrokeJoin.round;
+    ..strokeJoin = StrokeJoin.round
+    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
   final _dot = Paint();
 
   Offset _onBox(Offset p) => Offset(p.dx * scale.dx, p.dy * scale.dy);
@@ -262,7 +278,7 @@ class _WavePainter extends CustomPainter {
       canvas
         ..drawPath(
           path,
-          _glow..color = waveWarm.withValues(alpha: .28 * look.opacity),
+          _glow..color = waveWarm.withValues(alpha: .45 * look.opacity),
         )
         ..drawPath(
           path,
@@ -274,14 +290,18 @@ class _WavePainter extends CustomPainter {
       if (s.opacity <= 0) continue;
       final at = _onBox(s.at);
       canvas
+        ..save()
+        ..translate(at.dx, at.dy)
         ..drawCircle(
-          at,
-          6,
-          _dot..color = _sparkHalo.withValues(alpha: .3 * s.opacity),
+          Offset.zero,
+          _haloRadius,
+          // The paint's alpha scales the halo's own.
+          _halo..color = Color.fromRGBO(0, 0, 0, s.opacity),
         )
+        ..restore()
         ..drawCircle(
           at,
-          2.5,
+          2.2,
           _dot..color = _sparkCore.withValues(alpha: s.opacity),
         );
     }
