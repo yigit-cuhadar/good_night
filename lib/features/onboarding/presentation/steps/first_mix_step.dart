@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,9 +19,22 @@ import '../onboarding_cubit.dart';
 class FirstMixStep extends StatelessWidget {
   const FirstMixStep({super.key});
 
-  /// How far the orbs' canvas reaches above the step, so the ring sits
-  /// where the studio draws it under the chips.
-  static const _orbsTop = -64.0;
+  /// Where the orbs may begin: under the theme chips, with a gap.
+  static const _chipsClear = 36.0;
+
+  /// The orbs' canvas reaches above the step by its empty headroom, so
+  /// the ring sits high, yet its highest orb floats clear of the chips at
+  /// whatever scale the canvas fits the step.
+  static double _orbsTop(BoxConstraints box) {
+    const size = SoundOrbsGeometry.size;
+    final headroom = SoundOrbsGeometry.headroom;
+    final scale = [
+      1.0,
+      box.maxWidth / size.width,
+      (box.maxHeight - _chipsClear) / (size.height - headroom),
+    ].reduce(math.min);
+    return _chipsClear - headroom * scale;
+  }
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -31,32 +46,34 @@ class FirstMixStep extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  const Positioned(
-                    left: 0,
-                    right: 0,
-                    top: _orbsTop,
-                    bottom: 0,
-                    child: MixOrbs(),
-                  ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: 0,
-                    child: BlocListener<SoundMixCubit, SoundMixState>(
-                      listenWhen: (previous, current) =>
-                          previous.mix != null &&
-                          current.mix != null &&
-                          previous.mix!.theme != current.mix!.theme,
-                      listener: (context, _) => context
-                          .read<OnboardingMoments>()
-                          .play(OnboardingMoment.selectionTick),
-                      child: const ThemeChips(onScene: true),
+              child: LayoutBuilder(
+                builder: (context, box) => Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: _orbsTop(box),
+                      bottom: 0,
+                      child: const MixOrbs(),
                     ),
-                  ),
-                ],
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 0,
+                      child: BlocListener<SoundMixCubit, SoundMixState>(
+                        listenWhen: (previous, current) =>
+                            previous.mix != null &&
+                            current.mix != null &&
+                            previous.mix!.theme != current.mix!.theme,
+                        listener: (context, _) => context
+                            .read<OnboardingMoments>()
+                            .play(OnboardingMoment.selectionTick),
+                        child: const ThemeChips(onScene: true),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             Padding(
