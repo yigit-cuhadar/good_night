@@ -42,6 +42,12 @@ abstract final class SoundOrbsGeometry {
     (at: Offset(203, 530), size: 46.0),
   ];
 
+  /// How far below the canvas's top its highest floating orb reaches at
+  /// the top of its float.
+  static final headroom =
+      slots.map((s) => s.at.dy - s.size / 2).reduce(math.min) +
+      floatAt(0, .5).dy;
+
   /// An orb in the ring: 40 at the quietest a layer plays, 76 at full.
   static double orbSize(double volume) => 36 + 40 * volume;
 
