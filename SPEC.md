@@ -110,7 +110,10 @@ Updated 2026-12-09. Keep this block and Open true with every change.
      backed up (MX B), and each theme's scene behind the ring (TS A).
      Left: the scenes' simulator check, its device check and the
      generated library (Open › An agent can do now, › Waits on the
-     owner).
+     owner). The library's tool is built (`tools/make_sounds.py`,
+     `workflow/sounds.md`): monthly batches published to Storage's
+     `sounds/`, not bundled; batch 1 waits on the key, and the app does
+     not download the library yet.
   13. Feature 21: the upload half is merged (PR #70) and checked on the
      simulator. The training half (TR1-TR4) is built: the forge's
      `forge_sound_training`, the Training workflow, the gold-set page
@@ -747,6 +750,16 @@ writing to the health store, older OS versions.
   noise is synthesized by `tools/synth_sounds.py` (two 10 s takes, 16
   kHz) until the library is generated (`workflow/sounds.md`; the
   ElevenLabs plan under Waits on the owner).
+- The downloaded library: `content/sounds.json` is a new catalog
+  (themes Night garden, the main one, Rainy cabin, Still room, Ocean
+  shore, Forest night, Storm and Night train, in three monthly batches)
+  and `tools/make_sounds.py` makes and publishes it to Storage's
+  `sounds/` with its alarm tones. Left: batch 1 once the key exists
+  (`plan --batch 1`: 26,760 credits), and the app side: downloading
+  `sounds/catalog.json` and its files (the main theme before
+  onboarding), `storage.rules` reading `sounds/`, the alarm tones from
+  there, dropping the bundled stand-ins, and Feature notes ›
+  Soundscapes and Decisions rewritten for it.
 - Each theme's scene behind the Sounds tab's ring (TS A, without Puff)
   is checked on the simulator (2026-12-08): all seven scenes behind the
   ring and orbs with readable labels, the crossfade on a theme change,
@@ -805,8 +818,9 @@ writing to the health store, older OS versions.
   before release (Decisions, the consent entry).
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi (feature 18).
-- A paid ElevenLabs plan and its key, the forge's `tools/secret.sh set
-  ELEVENLABS_API_KEY` (feature 13).
+- The ElevenLabs Starter plan and its key, the forge's `tools/secret.sh
+  set ELEVENLABS_API_KEY` (feature 13; `workflow/sounds.md` › Licence
+  and plan).
 - The RevenueCat project on its Pro plan (free under $2.5k monthly
   tracked revenue, then 1 % of it), and the store products with their
   prices, come with the store setup (feature 15, P4 A); until then the

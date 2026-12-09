@@ -1,0 +1,434 @@
+{
+ "main": "night_garden",
+ "suffixes": {
+  "ambience": "Continuous and even from the first second to the last, nothing begins or ends within the clip, no sudden loud sounds, no voices, no music.",
+  "melodic": "Quiet, slow and sustained throughout at one steady level, no drums, no rhythm, no vocals, nothing begins or ends abruptly.",
+  "shot": "One isolated sound, then clean silence, no other sounds, no voices, no music.",
+  "alarm": "Begins very softly and grows gently, warm and pleasant, no harsh or sudden sounds, no voices."
+ },
+ "defaults": {
+  "loop": {
+   "seconds": 30,
+   "takes": 3,
+   "promptInfluence": 0.5
+  },
+  "scatter": {
+   "promptInfluence": 0.5
+  },
+  "alarm": {
+   "seconds": 25,
+   "takes": 1,
+   "promptInfluence": 0.5
+  }
+ },
+ "layers": [
+  {
+   "id": "garden_pad",
+   "name": "Garden pad",
+   "kind": "loop",
+   "batch": 1,
+   "suffix": "melodic",
+   "prompt": "A warm, slow ambient synth pad, soft swells drifting between two gentle chords, deep and smooth, no melody that resolves"
+  },
+  {
+   "id": "crickets",
+   "name": "Crickets",
+   "kind": "loop",
+   "batch": 1,
+   "suffix": "ambience",
+   "prompt": "Soft summer night crickets in a garden, distant and even, a gentle steady chirping texture, no birds, no frogs"
+  },
+  {
+   "id": "leaf_breeze",
+   "name": "Leaf breeze",
+   "kind": "loop",
+   "batch": 1,
+   "suffix": "ambience",
+   "prompt": "A light breeze rustling the leaves of garden shrubs and trees at night, soft and airy, slow gentle movement, no gusts, no whistling"
+  },
+  {
+   "id": "wind_chimes",
+   "name": "Wind chimes",
+   "kind": "scatter",
+   "batch": 1,
+   "takes": 8,
+   "seconds": 5,
+   "minGapSeconds": 25,
+   "maxGapSeconds": 70,
+   "suffix": "shot",
+   "prompt": "One soft wind chime phrase, a few gentle bamboo and metal tones touched by a breeze, ringing out and fading away"
+  },
+  {
+   "id": "roof_rain",
+   "name": "Roof rain",
+   "kind": "loop",
+   "batch": 1,
+   "suffix": "ambience",
+   "prompt": "Steady rain on a wooden cabin roof heard from inside, soft even drumming, warm and close, no thunder, no dripping"
+  },
+  {
+   "id": "fireplace",
+   "name": "Fireplace",
+   "kind": "loop",
+   "batch": 1,
+   "suffix": "ambience",
+   "prompt": "A wood fire crackling in a fireplace close by, small soft pops over a warm low hiss, steady and even, no loud snaps"
+  },
+  {
+   "id": "eave_drips",
+   "name": "Eave drips",
+   "kind": "scatter",
+   "batch": 1,
+   "takes": 6,
+   "seconds": 4,
+   "minGapSeconds": 8,
+   "maxGapSeconds": 25,
+   "suffix": "shot",
+   "prompt": "A few slow water drops falling from a roof eave into a small puddle, soft and close"
+  },
+  {
+   "id": "far_thunder",
+   "name": "Far thunder",
+   "kind": "scatter",
+   "batch": 1,
+   "takes": 10,
+   "seconds": 8,
+   "minGapSeconds": 40,
+   "maxGapSeconds": 120,
+   "suffix": "shot",
+   "prompt": "One distant thunder roll heard from indoors, a low soft rumble that fades out completely, no sharp crack, no rain"
+  },
+  {
+   "id": "brown_noise",
+   "name": "Brown noise",
+   "kind": "loop",
+   "batch": 1,
+   "synth": true,
+   "takes": 2
+  },
+  {
+   "id": "pink_noise",
+   "name": "Pink noise",
+   "kind": "loop",
+   "batch": 1,
+   "synth": true,
+   "takes": 2
+  },
+  {
+   "id": "white_noise",
+   "name": "White noise",
+   "kind": "loop",
+   "batch": 1,
+   "synth": true,
+   "takes": 2
+  },
+  {
+   "id": "slow_waves",
+   "name": "Slow waves",
+   "kind": "loop",
+   "batch": 2,
+   "suffix": "ambience",
+   "prompt": "Slow ocean waves washing onto a sandy beach at night, wide and unhurried, soft foam drawing back, no seagulls"
+  },
+  {
+   "id": "sea_breeze",
+   "name": "Sea breeze",
+   "kind": "loop",
+   "batch": 2,
+   "suffix": "ambience",
+   "prompt": "A soft steady sea breeze on an open shore at night, airy and low, no gusts, no waves"
+  },
+  {
+   "id": "harbour_creaks",
+   "name": "Harbour creaks",
+   "kind": "scatter",
+   "batch": 2,
+   "takes": 6,
+   "seconds": 5,
+   "minGapSeconds": 20,
+   "maxGapSeconds": 60,
+   "suffix": "shot",
+   "prompt": "A wooden boat hull and its mooring rope creaking softly once in a calm harbour at night"
+  },
+  {
+   "id": "buoy_bell",
+   "name": "Buoy bell",
+   "kind": "scatter",
+   "batch": 2,
+   "takes": 6,
+   "seconds": 5,
+   "minGapSeconds": 40,
+   "maxGapSeconds": 120,
+   "suffix": "shot",
+   "prompt": "One distant buoy bell ringing softly twice over calm water, fading away"
+  },
+  {
+   "id": "forest_stream",
+   "name": "Forest stream",
+   "kind": "loop",
+   "batch": 2,
+   "suffix": "ambience",
+   "prompt": "A small forest stream flowing over stones, a gentle steady trickle and babble, close and calm"
+  },
+  {
+   "id": "pine_wind",
+   "name": "Pine wind",
+   "kind": "loop",
+   "batch": 2,
+   "suffix": "ambience",
+   "prompt": "Soft wind through tall pine trees at night, slow gentle swells, deep and airy, no whistling"
+  },
+  {
+   "id": "frog_pond",
+   "name": "Frog pond",
+   "kind": "loop",
+   "batch": 2,
+   "suffix": "ambience",
+   "prompt": "Frogs softly croaking around a pond on a summer night, a distant even chorus, no birds, no crickets"
+  },
+  {
+   "id": "owl",
+   "name": "Owl",
+   "kind": "scatter",
+   "batch": 2,
+   "takes": 6,
+   "seconds": 5,
+   "minGapSeconds": 25,
+   "maxGapSeconds": 90,
+   "suffix": "shot",
+   "prompt": "One owl hooting softly twice in a distant forest at night"
+  },
+  {
+   "id": "room_fan",
+   "name": "Room fan",
+   "kind": "loop",
+   "batch": 2,
+   "suffix": "ambience",
+   "prompt": "An electric fan on low speed in a quiet bedroom, steady soft hum and airflow, no rattling, no clicks"
+  },
+  {
+   "id": "heavy_rain",
+   "name": "Heavy rain",
+   "kind": "loop",
+   "batch": 3,
+   "suffix": "ambience",
+   "prompt": "Heavy steady rain on a roof and windows, a dense even downpour with gurgling gutters, no thunder"
+  },
+  {
+   "id": "gale_wind",
+   "name": "Gale wind",
+   "kind": "loop",
+   "batch": 3,
+   "suffix": "ambience",
+   "prompt": "Strong steady wind around a house at night, deep moaning swells, no banging, no whistling"
+  },
+  {
+   "id": "near_thunder",
+   "name": "Near thunder",
+   "kind": "scatter",
+   "batch": 3,
+   "takes": 12,
+   "seconds": 8,
+   "minGapSeconds": 20,
+   "maxGapSeconds": 60,
+   "suffix": "shot",
+   "prompt": "One thunder roll close by heard from indoors, a deep rolling boom that fades out completely, no sharp crack, no rain"
+  },
+  {
+   "id": "window_rattle",
+   "name": "Window rattle",
+   "kind": "scatter",
+   "batch": 3,
+   "takes": 6,
+   "seconds": 4,
+   "minGapSeconds": 20,
+   "maxGapSeconds": 60,
+   "suffix": "shot",
+   "prompt": "An old window pane rattling softly once in a gust of wind"
+  },
+  {
+   "id": "cabin_rumble",
+   "name": "Cabin rumble",
+   "kind": "loop",
+   "batch": 3,
+   "suffix": "ambience",
+   "prompt": "Inside a night train sleeping cabin, the deep steady rumble and soft hum of the moving carriage, even"
+  },
+  {
+   "id": "rain_on_glass",
+   "name": "Rain on glass",
+   "kind": "loop",
+   "batch": 3,
+   "suffix": "ambience",
+   "prompt": "Rain softly streaming and tapping on a window pane, close and even, gentle"
+  },
+  {
+   "id": "rail_clack",
+   "name": "Rail clack",
+   "kind": "loop",
+   "batch": 3,
+   "suffix": "ambience",
+   "prompt": "Train wheels clacking softly over rail joints at a steady slow pace, heard from inside the carriage, distant and even"
+  },
+  {
+   "id": "far_horn",
+   "name": "Far horn",
+   "kind": "scatter",
+   "batch": 3,
+   "takes": 6,
+   "seconds": 6,
+   "minGapSeconds": 60,
+   "maxGapSeconds": 180,
+   "suffix": "shot",
+   "prompt": "One distant train horn sounding softly far away at night, fading out"
+  }
+ ],
+ "themes": [
+  {
+   "id": "night_garden",
+   "name": "Night garden",
+   "layers": {
+    "garden_pad": 0.8,
+    "crickets": 0.4,
+    "leaf_breeze": 0.35,
+    "wind_chimes": 0.3
+   },
+   "others": [
+    "forest_stream",
+    "frog_pond",
+    "owl",
+    "slow_waves",
+    "roof_rain",
+    "pink_noise"
+   ]
+  },
+  {
+   "id": "rainy_cabin",
+   "name": "Rainy cabin",
+   "layers": {
+    "roof_rain": 0.9,
+    "fireplace": 0.5,
+    "eave_drips": 0.25,
+    "far_thunder": 0.35
+   },
+   "others": [
+    "leaf_breeze",
+    "owl",
+    "pine_wind",
+    "rain_on_glass",
+    "crickets",
+    "brown_noise"
+   ]
+  },
+  {
+   "id": "still_room",
+   "name": "Still room",
+   "layers": {
+    "brown_noise": 0.8
+   },
+   "others": [
+    "pink_noise",
+    "white_noise",
+    "room_fan",
+    "roof_rain",
+    "slow_waves",
+    "fireplace"
+   ]
+  },
+  {
+   "id": "ocean_shore",
+   "name": "Ocean shore",
+   "layers": {
+    "slow_waves": 0.9,
+    "sea_breeze": 0.4,
+    "harbour_creaks": 0.2,
+    "buoy_bell": 0.2
+   },
+   "others": [
+    "garden_pad",
+    "wind_chimes",
+    "far_thunder",
+    "crickets",
+    "rain_on_glass",
+    "pink_noise"
+   ]
+  },
+  {
+   "id": "forest_night",
+   "name": "Forest night",
+   "layers": {
+    "forest_stream": 0.6,
+    "pine_wind": 0.35,
+    "frog_pond": 0.4,
+    "owl": 0.3
+   },
+   "others": [
+    "crickets",
+    "garden_pad",
+    "leaf_breeze",
+    "roof_rain",
+    "wind_chimes",
+    "brown_noise"
+   ]
+  },
+  {
+   "id": "storm",
+   "name": "Storm",
+   "layers": {
+    "heavy_rain": 0.9,
+    "gale_wind": 0.45,
+    "near_thunder": 0.6,
+    "window_rattle": 0.25
+   },
+   "others": [
+    "roof_rain",
+    "far_thunder",
+    "fireplace",
+    "eave_drips",
+    "rain_on_glass",
+    "brown_noise"
+   ]
+  },
+  {
+   "id": "night_train",
+   "name": "Night train",
+   "layers": {
+    "cabin_rumble": 0.8,
+    "rain_on_glass": 0.5,
+    "rail_clack": 0.35,
+    "far_horn": 0.2
+   },
+   "others": [
+    "roof_rain",
+    "far_thunder",
+    "heavy_rain",
+    "fireplace",
+    "room_fan",
+    "brown_noise"
+   ]
+  }
+ ],
+ "alarmTones": [
+  {
+   "id": "dawn_chime",
+   "name": "Dawn chime",
+   "batch": 1,
+   "suffix": "alarm",
+   "prompt": "Soft dawn wind chimes, slow gentle bell tones in a major key, glowing and calm, slowly growing brighter"
+  },
+  {
+   "id": "marimba_rise",
+   "name": "Marimba rise",
+   "batch": 1,
+   "suffix": "alarm",
+   "prompt": "A warm marimba with soft mallets, slow gentle major arpeggios rising step by step, gradually fuller"
+  },
+  {
+   "id": "birdsong_bells",
+   "name": "Birdsong and bells",
+   "batch": 1,
+   "suffix": "alarm",
+   "prompt": "Gentle morning birdsong with soft distant bells, light and airy, a calm sunrise"
+  }
+ ]
+}

@@ -1,102 +1,111 @@
 # Sounds
 
-How the Soundscapes library is made: the layers in
-`assets/sounds/manifest.json` and their files beside it. Feature notes ›
-Soundscapes in `SPEC.md` says what the library holds and why; this file
-is how a batch is made.
+How GoodNight's sound library and alarm tones are made and published.
+Every step is `tools/make_sounds.py` (its usage opens the file); the
+catalog it reads is `content/sounds.json`. Nothing it makes enters git:
+the app downloads the library from Firebase Storage (`sounds/`).
 
-## Before generating
+## The catalog
 
-- The ElevenLabs key is `ELEVENLABS_API_KEY` (the forge's `tools/secret.sh
-  get`). Without a paid plan, stop: commercial use needs one.
-- Read the plan's current terms first and note in `SPEC.md` (Decisions)
-  whether the rights to what is generated outlast the plan. Generate
-  nothing until that is written down.
-- A call makes at most 30 seconds and costs 40 credits a second. A loop
-  layer is two or three takes of 30 s; a scatter layer is its shots of
-  2 to 8 s. Count the credits of the batch before it starts and keep the
-  count under the plan's month.
+`content/sounds.json` holds:
 
-## Prompts
+- `layers`: each with its `id`, `name`, `kind` (`loop` or `scatter`),
+  the monthly `batch` it is made in, and either a `prompt` with its
+  `suffix` or `synth: true` (white, pink and brown noise, made free by
+  `tools/synth_sounds.py`). A loop has 3 takes of 30 s; a scatter layer
+  has `takes` shots of `seconds` each and its `minGapSeconds` and
+  `maxGapSeconds`.
+- `themes`: `layers` (the ring, with volumes) and `others` (up to six
+  layers of other themes that suit it); `main` is the theme onboarding
+  plays, downloaded before onboarding.
+- `alarmTones`: one 25 s candidate each.
+- `suffixes`: the ending shared by every prompt of a sort (an ambience
+  asks for nothing that begins or ends within the clip; every prompt
+  asks for no voices and no sudden peaks).
 
-One prompt per layer, the same for each of its takes, so the takes
-differ only by the seed. Every prompt ends with: "Mono-friendly, steady,
-no sudden peaks, no music unless asked, no voices." Loops ask for a
-continuous texture with nothing that starts or ends within the clip.
+An id never changes once published: saved mixes name layers by id. A
+replaced take keeps its layer's id and gets a new file.
 
-| Layer | Kind | Prompt |
-|---|---|---|
-| `light_rain` | loop | Gentle steady rain on leaves and a window, soft patter, close, calm night |
-| `heavy_rain` | loop | Heavy steady downpour on a roof, dense and even, no thunder |
-| `wind` | loop | Soft wind through trees at night, slow gusts, no whistling |
-| `thunder` | scatter, 12+ | A single distant thunder roll, low rumble fading out, nothing after |
-| `fireplace` | loop | Crackling fireplace close by, small pops, warm and even |
-| `ocean` | loop | Slow ocean waves on a sandy beach at night, wide, unhurried |
-| `stream` | loop | Small forest stream over stones, gentle trickle, steady |
-| `night_forest` | loop | Summer night forest, crickets and soft insects, distant and even, no birds |
-| `owl` | scatter, 4+ | One owl hooting twice in a distant forest at night, then silence |
-| `fan` | loop | Electric fan on low in a bedroom, steady hum and airflow |
-| `soft_piano` | loop | Slow soft solo piano, sparse notes, felt piano, sustained, in F major, no melody that resolves |
-| `ambient_pad` | loop | Warm ambient synth pad, slow swells, Fmaj9 to Am7, no rhythm |
-| `kalimba` | loop | Gentle kalimba, sparse slow notes, pentatonic, soft reverb, no rhythm section |
+## Licence and plan
 
-White, pink and brown noise are not generated: `tools/synth_sounds.py
-white_noise pink_noise brown_noise` makes them, and they are the v1
-layers.
+- Everything is made with the Sound Effects API; the Music API is not
+  used (its terms forbid a music library and interactive use). The
+  owner proceeds on the reading that layers played inside the app's
+  mixer are sounds "incorporated into an application" under the Sound
+  Effects terms, without written confirmation from ElevenLabs.
+- The Starter plan: 30,000 credits a month (750 s at 40 credits a
+  second), unused credits roll over up to two months, 4 calls at once,
+  no MP3 at 192 kbps, no 44.1 kHz WAV. Generate only while subscribed:
+  sounds made during a paid subscription keep their commercial licence.
+- The key is `ELEVENLABS_API_KEY` (the forge's `tools/secret.sh set`);
+  the tool reads it itself and never prints it.
 
-## Generating
+## A month's batch
 
-- Loops: the sound-effects call with `loop: true`, `duration_seconds:
-  30` and `prompt_influence` about 0.5; generate one take more than
-  needed and keep the best.
-- Shots: `loop: false`, the shortest duration the sound fits in.
-- Ask for the highest-quality output the plan gives; keep every raw file
-  outside the repo, named `<layer>_<n>_raw`.
+1. **Plan**: `python3 tools/make_sounds.py plan --batch N` lists every
+   call and prints the batch's seconds and credits, and what one redone
+   take costs. It refuses a batch above `--budget` (default 30000)
+   unless `--over-budget`; a batch that does not fit goes to the owner,
+   not cut.
+2. **Generate**: `generate --batch N` calls the API 4 at a time with
+   retries, and synthesizes the noise layers. Loops ask model v2 with
+   `loop: true` for `wav_48000`, then `pcm_48000`, then `mp3_44100_128`;
+   shots and tones ask v3, then v2, in the same formats. Each call is in
+   `ledger.json` (prompt, model, the format it got, seconds, credits).
+   A file already in the cache is never asked for again.
+3. **Finish**: `finish --batch N` decodes each take and:
+   - a loop: our own seam, never the API's `loop`: the tail is
+     crossfaded into the head over 2 s at the offset (within 1 s) that
+     best matches, equal-power for unrelated sound and equal-gain for
+     matching sound, so the file loops sample-exactly; resampled as one
+     period to 44.1 kHz; stereo kept only when L and R differ; −24 LUFS
+     integrated with true peaks under −3 dBFS.
+   - a shot: mono 44.1 kHz, silence cut before the attack and after the
+     release, a 50 ms fade to zero, true peak −6 dBFS.
+   - an alarm tone: mono 44.1 kHz 16-bit WAV under 29 s (the iOS
+     notification limit), a short fade in and a 1.5 s fade out (the alarm
+     loops it), true peak −1 dBFS.
+   Loops and shots are OGG Vorbis (quality 0.5). `metrics.json` holds
+   each candidate's seam score (the jump across the wrap, and how unusual
+   its spectrum is against every other point of the take; above 1
+   fails), whether the decoded file kept every sample, LUFS, RMS, peak,
+   crest and stereo width. The rates and channels are one setting per
+   kind at the top of the tool.
+4. **Audition**: `audition` opens `design/sound_audition.html` from a
+   local server: every candidate with Play, Loop (the file looped
+   gaplessly), Seam (looped from 4 s before the end), its metrics and a
+   keep box; each theme plays its ring at the catalog's volumes. Save
+   writes `picks.json`. The page prints the `generate --redo` line for
+   every rejected take; redo, finish and audition again until every take
+   of a layer is kept.
+5. **Pick**: `pick` (or `pick --auto`, every take that passed) builds
+   `release/sounds/` in the cache: each file named with a short hash of
+   its content (`roof_rain_1.3f9a2c.ogg`), and `catalog.json` with
+   `version`, `main`, `layers` (files with path, bytes and SHA-256),
+   `themes` and `alarmTones`. Only layers with all their takes, themes
+   whose ring layers are all there and offers among those are in it;
+   layers released before stay. Without the main theme nothing is
+   written.
+6. **Publish to dev**: `publish --project goodnight-dev --dry-run`, then
+   without `--dry-run`. It uploads the files Storage does not have yet
+   (immutable, cached a year), then `sounds/catalog.json` last with the
+   next version. It uses the Firebase CLI's login (the forge's
+   `tools/google_token.sh`), never gcloud.
+7. **Check** on the iPhone against dev: each new theme at the bed's
+   volume, no layer jumping out, no seam heard over five minutes, no
+   shot repeating back to back.
+8. **Publish to prod**: `publish --project goodnight-prod`.
 
-## Finishing
+## The cache
 
-Each file, in this order:
+`~/Library/Caches/good_night_sounds/`: `raw/`, `finished/`,
+`metrics.json`, `picks.json`, `ledger.json` and `release/`. Losing it
+loses the raw takes, not the library: Storage keeps every published
+file. A finished file is not encoded again unless `finish --force`
+(Vorbis gives each encode a new hash, so a new name).
 
-1. Mono, 22.05 kHz for noise-like layers (rain, wind, fan, ocean,
-   stream, fireplace, forest) and 44.1 kHz for the melodic ones.
-2. Trim: loops to a whole number of samples that joins seamlessly (the
-   end flows into the start without a click: check the last and first
-   20 ms by ear and by the waveform; a take that does not join is
-   regenerated, not faded). Shots: cut silence before the attack, end
-   on a 50 ms fade to zero.
-3. Loudness: loops at −24 dBFS RMS with peaks under −3 dBFS; shots
-   peaking at −6 dBFS. The level is the layer's at volume 1; the theme's
-   volumes do the balancing.
-4. Encode to FLAC (or OGG): never MP3 or AAC, which pad their ends and
-   break a gapless loop. On macOS: `afconvert -f flac -d flac in.wav
-   out.flac`.
-5. Name it `assets/sounds/<layer>_<n>.flac`, numbered from 1.
+## Tests
 
-`tools/synth_sounds.py` does steps 1 to 5 for the synthesized layers;
-its loudness and encoding code is the reference for generated ones.
-
-## The manifest
-
-`assets/sounds/manifest.json` holds `layers` and `themes`:
-
-- A loop layer: `{"id", "name", "takes": [paths]}`, two or three takes;
-  the engine crossfades between them at random.
-- A scatter layer: `{"id", "name", "shots": [paths], "minGapSeconds",
-  "maxGapSeconds"}`; it never plays the same shot twice running.
-- A theme: `{"id", "name", "layers": {"<layer>": volume}, "others":
-  [layer ids]}`: the ring it opens with and the layers it offers
-  besides.
-
-An id never changes once released: saved mixes name layers by id, and
-a mix naming an unknown layer falls back to its theme. A replaced layer
-keeps its id and swaps its files.
-
-## Checking
-
-- `flutter test test/features/soundscape` (the manifest parses and every
-  path in it exists).
-- Listen to each theme in the Sounds tab on the iPhone at the bed's
-  volume: no layer jumps out, no seam is heard over five minutes, no shot
-  repeats back to back.
-- Remove the stand-in note from `SPEC.md` (Open › An agent can do now)
-  for every layer replaced.
+`cd tools && python3 -m unittest test_make_sounds`: loudness, the seam
+on noise and on tones, shot trimming, the batch's credits and the
+release. CI does not run them; run them after changing the tool.
