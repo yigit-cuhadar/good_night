@@ -31,8 +31,13 @@ Widget themeSceneForest(BuildContext context) => _scene(SceneTheme.forestNight);
 @widgetbook.UseCase(name: 'Ocean', type: ThemeScene)
 Widget themeSceneOcean(BuildContext context) => _scene(SceneTheme.ocean);
 
-@widgetbook.UseCase(name: 'Noise', type: ThemeScene)
-Widget themeSceneNoise(BuildContext context) => _scene(SceneTheme.noise);
+@widgetbook.UseCase(name: 'Still room', type: ThemeScene)
+Widget themeSceneStillRoom(BuildContext context) =>
+    _scene(SceneTheme.stillRoom);
+
+@widgetbook.UseCase(name: 'Night train', type: ThemeScene)
+Widget themeSceneNightTrain(BuildContext context) =>
+    _scene(SceneTheme.nightTrain);
 
 @widgetbook.UseCase(name: 'Switch theme', type: ThemeScene)
 Widget themeSceneSwitch(BuildContext context) => _scene(
