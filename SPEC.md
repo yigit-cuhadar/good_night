@@ -72,7 +72,7 @@ Updated 2026-12-10. Keep this block and Open true with every change.
      Left: its device check (the morning light line, the microphone
      banner, first light from a real place). The onboarding step
      (feature 14's slice 11) is checked on the simulator, refusal
-     left. Day length in Insights (G7 A, G8 A), with the twilight band
+     included (2026-12-10). Day length in Insights (G7 A, G8 A), with the twilight band
      from each night's civil dawn and dusk (TW A, the v9 to v10
      migration), is checked on the simulator (2026-12-08): the
      migration on existing data, and a week of nights with the band only
@@ -120,16 +120,14 @@ Updated 2026-12-10. Keep this block and Open true with every change.
      not bundled; all three batches are published to dev (catalog
      version 5, seven themes, 2026-12-09). The
      app side, downloading the library (DL1-DL8) with All sounds and My
-     mix (AS1-AS6′), is merged (PR #117); left: its device checks (Open ›
-     An agent can do now). The level control (SL1 A, SL2 A, SL3 B) is
-     merged (PR #118), checked on the simulator (2026-12-09) in First
-     mix: select, the slider, a pinch on the selected orb, closing on an
-     empty tap. Left: the Sounds tab and Night setup's sheet, tap
-     against drag by hand, and the pinch's feel on the iPhone. A scatter
-     sound's frequency (FQ1 A, FQ2 C, FQ3 A) is built and checked on the
-     simulator in First mix (2026-12-09): the second row for a scatter
-     sound, a number tapped; left: the Sounds tab and Night setup's
-     sheet (Open › An agent can do now).
+     mix (AS1-AS6′), is merged (PR #117) and its simulator checks are
+     done online and with no catalog published (2026-12-10); left:
+     offline and its device checks (Open › An agent can do now). The level control
+     (SL1 A, SL2 A, SL3 B, PR #118) and a scatter sound's frequency
+     (FQ1 A, FQ2 C, FQ3 A) are checked on the simulator in First mix
+     (2026-12-09) and in the Sounds tab and Night setup's sheet
+     (2026-12-10). Left: tap against drag by hand, the pinch's feel and
+     the gaps by ear on the iPhone.
   13. Feature 21: the upload half is merged (PR #70) and checked on the
      simulator. The training half (TR1-TR4) is built: the forge's
      `forge_sound_training`, the Training workflow, the gold-set page
@@ -586,8 +584,8 @@ writing to the health store, older OS versions.
   (2026-12-07): a relaunch onto the location step opened on the "From
   your time zone" chip, its note and Continue, and onto the listening
   step on "Puff can't hear your room"; undetermined, both showed their
-  ask and iOS's prompt. Left for a later check: Continue moving on with
-  Settings still on the estimate.
+  ask and iOS's prompt. Refused, Continue moved on to Building your
+  plan with Settings' Sun and sky still on the estimate (2026-12-10).
 - Feature 14's slice 8, Smart wake (Feature notes › Onboarding), is
   checked on the simulator (2026-12-07): the SleepWave scene (with its
   Widgetbook case), the window panel, Set alarm, and Off picked in it
@@ -793,48 +791,49 @@ writing to the health store, older OS versions.
   with a published catalog (dev has all three batches and Wolf howl in
   Forest night's ring, catalog version 5; prod the same catalog, at the owner's word,
   2026-12-10); `storage.rules` with `sounds/` is deployed to dev
-  (2026-12-09) and to prod's default bucket (2026-12-10). Checked on the simulator (2026-12-09): a
-  first launch online (the line, the caption, then the opening with
-  its music), a later launch showing nothing, the files kept out of
-  the iOS backup, a theme chip's glyph, fill and switch, All sounds
-  with its marks, a layer of another theme added from the sheet, and
-  My mix as the first chip. Its checks left, on the simulator
-  and the owner's iPhone, one at a time: a first launch offline (the
-  line, "Gathering the night's sounds" after 2 s, the no-art
-  StatusView, Try again, and the retry when the connection comes back),
-  with no catalog published (the "could not load" copy and its retry
-  every 30 s),
-  and online (the opening plays on untouched once the main theme
-  lands); a launch with the main theme there shows nothing; a theme
-  chip's glyph and fill, the switch on done, the newest tap winning and
-  a failure's snackbar; a floating orb dragged in waiting with its arc,
-  and springing back on a failure; All sounds (sheet, marks, a full
-  mix's banner and dimmed layers, a layer downloading in the sheet and
-  in the ring), My mix (chip first, title, a theme chip and back, saved
-  across launches); a saved mix with missing files at launch, in Night
-  setup and in Sleep mode (busy play control, then playing); a
-  snackbar raised from Night setup's mixer sheet seen above it; a
-  catalog scene picture once published; sounds playing all night in
-  airplane mode with the phone locked (iOS reads the files while
-  locked); a catalog update (the saved mix still plays in airplane mode
-  on the launch after it is published, the new files land behind once
-  online, the launch after plays the new catalog and the old files are
-  gone); Play pressed with files missing, then a theme picked or the
-  page left; the level
-  control (Feature notes › Soundscapes, checked on the simulator in
-  First mix 2026-12-09) in the Sounds tab and Night setup's sheet, tap
-  against drag by hand with All sounds still opening, and the pinch's
-  feel on the iPhone.
+  (2026-12-09) and to prod's default bucket (2026-12-10). Checked on the simulator (2026-12-09 and
+  2026-12-10): a first launch online (the line, "Gathering the night's
+  sounds", then the opening with its music), a later launch showing
+  nothing, the files kept out of the iOS backup, a theme chip's glyph,
+  fill and switch with the current mix playing on, the newest tap
+  winning (the earlier theme still landing), a floating orb dragged in
+  waiting with its arc and joining as it lands, All sounds (marks, a
+  layer of another theme added, a full mix's banner and dimmed layers,
+  a layer still downloading counted in the 9 with its arc), My mix
+  (chip first, title, saved across launches), a saved mix with a
+  layer's files deleted playing after the busy control in the Sounds
+  tab, Night setup's sheet and Sleep mode (a launch alone does not
+  fetch them; Play does), Play pressed with files missing then a theme
+  picked (the theme shown plays), the level control in the Sounds
+  tab and Night setup's sheet, and with no catalog published (dev's
+  hidden for a minute at the owner's word, 2026-12-10) "The sounds
+  could not load" with Try again, the retry by itself at 30 s, and
+  once it was back Try again passing on to Welcome. Its checks left, on the owner's iPhone
+  unless said: a first launch offline (the line, "Gathering the
+  night's sounds" after 2 s, the no-art StatusView, Try again, and the
+  retry when the connection comes back; the simulator cannot go
+  offline without cutting the Mac's network); a theme change's failure snackbar and a dragged orb springing back
+  on a failure; a snackbar raised from Night setup's mixer sheet seen
+  above it; a catalog scene picture once published; sounds playing
+  all night in airplane mode with the phone locked (iOS reads the
+  files while locked); a catalog update (the saved mix still plays in
+  airplane mode on the launch after it is published, the new files
+  land behind once online, the launch after plays the new catalog and
+  the old files are gone); Play pressed with files missing and the
+  page left (on the simulator the files land before the sheet can
+  close); tap against drag by hand with All sounds still
+  opening, and the pinch's feel on the iPhone.
 - A scatter sound's frequency (FQ1 A, FQ2 C, FQ3 A, Feature notes ›
-  Soundscapes), checked on the simulator in First mix (2026-12-09):
-  left, behind sign-in, the Sounds tab and Night setup's sheet (the
-  two-row bar clear of the ring's lowest orb), a loop's bar still one
-  row, and by ear the gaps at 1 and at 5. Its `firestore.rules` (a
+  Soundscapes), checked on the simulator in First mix (2026-12-09)
+  and in the Sounds tab and Night setup's sheet (2026-12-10): the
+  two-row bar grows up clear of the ring's lowest orb, a loop's bar
+  stays one row. Left: by ear the gaps at 1 and at 5. Its `firestore.rules` (a
   layer's optional `frequency`) is deployed to dev (2026-12-09) and,
   with the whole of `firestore.rules`, to prod (2026-12-10, at the
   owner's word, for a TestFlight build). In First mix the open two-row
   bar covers "Your mix" and part of the All sounds orb until an empty
-  tap closes it; the owner has not said whether that is to change.
+  tap closes it, and in the Sounds tab the All sounds label; the owner
+  has not said whether that is to change.
 - Still room's and Night train's own scenes (SR A, NT A) and the
   layers' own icons (IG, IR, IO, IF and NI A, `design/decisions.md`,
   Scenes and layer icons) are built, unit-tested and drawn in the
