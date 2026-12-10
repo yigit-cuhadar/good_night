@@ -772,8 +772,9 @@ writing to the health store, older OS versions.
   Soundscapes; merged in PR #117); nothing is bundled now, so a
   fresh install passes the onboarding's gate only against a project
   with a published catalog (dev has all three batches and Wolf howl in
-  Forest night's ring, catalog version 5; prod none yet); `storage.rules` with `sounds/` is deployed to dev
-  (2026-12-09). Left: declaring the three alarm tones (pubspec.yaml, `AlarmModule.tone`) and
+  Forest night's ring, catalog version 5; prod the same catalog, at the owner's word,
+  2026-12-10); `storage.rules` with `sounds/` is deployed to dev
+  (2026-12-09) and to prod's default bucket (2026-12-10). Left: declaring the three alarm tones (pubspec.yaml, `AlarmModule.tone`) and
   dropping the draft; scenes of their own for Still room (Noise's
   now) and Night train (Rainy cabin's now), and icons for the new
   layers (the nearest of the old set now: Garden fountain the waves,
@@ -815,8 +816,9 @@ writing to the health store, older OS versions.
   left, behind sign-in, the Sounds tab and Night setup's sheet (the
   two-row bar clear of the ring's lowest orb), a loop's bar still one
   row, and by ear the gaps at 1 and at 5. Its `firestore.rules` (a
-  layer's optional `frequency`) is deployed to dev (2026-12-09); it
-  goes to prod with the release.
+  layer's optional `frequency`) is deployed to dev (2026-12-09) and,
+  with the whole of `firestore.rules`, to prod (2026-12-10, at the
+  owner's word, for a TestFlight build).
 - Each theme's scene behind the Sounds tab's ring (TS A, without Puff)
   is checked on the simulator (2026-12-08): all seven scenes behind the
   ring and orbs with readable labels, the crossfade on a theme change,
@@ -858,6 +860,13 @@ writing to the health store, older OS versions.
   release: feature 21's ship script.
 
 ### Waits on the owner
+
+- A TestFlight build (asked 2026-12-10): App Store Connect has no app
+  for `com.goodnightsleep.app`, and its API cannot create one. The
+  owner creates the app on the website; then the forge's upload script
+  (its `workflow/release.md` › TestFlight) uploads `main`.
+  Without a RevenueCat key the release build has no store, so nobody
+  is entitled.
 
 - Deleting an Apple account on the simulator, which asks Apple for a
   fresh code and revokes it: the owner signs in with Apple again (the
