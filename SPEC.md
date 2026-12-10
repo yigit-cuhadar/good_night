@@ -154,17 +154,18 @@ Updated 2026-12-10. Keep this block and Open true with every change.
      thread arriving live and closed; the panel is on
      `goodnight-dev.web.app`. Slice 2 (Sounds and model) is checked in
      Chrome against dev (2026-12-10). Slice 3: the app logs its events,
-     and the Dashboard is deployed to dev and shows "No data yet" until
-     the BigQuery exports exist. Left: replies (the support Gmail's app
-     password), the exports (both Open › Waits on the owner), then the
-     Dashboard with data, and prod (Open › An agent can do now).
+     and the Dashboard is deployed to dev; the BigQuery exports are
+     linked (2026-12-10) and it shows "No data yet" until the first
+     daily export. Left: replies (the support Gmail's app password,
+     Open › Waits on the owner), the Dashboard with data, and prod
+     (Open › An agent can do now).
 - **Branches**: no feature PR is open. main is pinned at forge v0.110.0
   (`46afff5`, the support inbox in `forge_admin`, RevenueCat optional);
   `functions/` uses `forge_functions` v0.110.0; the Training workflow
   installs `forge_sound_training` at v0.107.0 (`b54988d`, its
   `FORGE_REF`).
-- **Waits on the owner**: the support Gmail's app password and the
-  BigQuery exports (feature 23), recorded nights, a legal review of mandatory consent, deleting an Apple account (feature 1), the design picks of
+- **Waits on the owner**: the support Gmail's app password (feature
+  23), recorded nights, a legal review of mandatory consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, the App Store Connect app for
   a TestFlight build, the store
   products and their prices with RevenueCat Pro, the release drafts'
@@ -923,9 +924,16 @@ writing to the health store, older OS versions.
   until a new version is set; the test thread was deleted. Left, once
   the app password is stored (Open › Waits on the owner): a new secret
   version in both projects, dev's `sendSupportReply` redeployed and a
-  test reply to the owner's yigitcuh@gmail.com (the owner's pick); once
-  the exports exist: 14 months' expiration on the datasets, then the
-  Dashboard in Chrome with data (Refresh now, a custom range); a user
+  test reply to the owner's yigitcuh@gmail.com (the owner's pick). The
+  BigQuery exports are linked on both projects (the owner, in the
+  console, 2026-12-10): datasets in EU, `firebase_crashlytics` and
+  `firebase_sessions` with 425 days' partition expiration (set
+  2026-12-10), as GetWorkout's; `firebase_messaging` and
+  `firebase_performance` came with the link, as on GetWorkout. Once
+  the first daily export creates `analytics_568347134` (dev) and
+  `analytics_568376747` (prod): set their default table expiration to
+  425 days (GetWorkout's `defaultTableExpirationMs` 36720000000), then
+  the Dashboard in Chrome with data (Refresh now, a custom range); a user
   deleted from the panel; (2) a stale refusal of going back to Apple's
   model. The functions run as the default compute service account,
   which has Editor on both projects (read 2026-12-10), so BigQuery
@@ -949,14 +957,6 @@ writing to the health store, older OS versions.
   app passwords page for that account for now (2026-12-10). Waiting on
   it: `sendSupportReply` on dev and prod, the test reply, and prod's
   admin panel (Open › An agent can do now).
-- The BigQuery exports for feature 23's Dashboard, on `goodnight-dev`
-  and `goodnight-prod`, in the console (the owner's pick, 2026-12-10):
-  Firebase console › Project settings › Integrations › BigQuery › Link,
-  location EU; Google Analytics daily, no advertising identifiers, all
-  apps; Crashlytics daily; nothing else. The Firebase CLI's and
-  gcloud's tokens lack the Analytics Admin API's scope, and Crashlytics'
-  export has no API. An agent then sets 14 months' expiration on the
-  datasets.
 - A TestFlight build (asked 2026-12-10): App Store Connect has no app
   for `com.goodnightsleep.app`, and its API cannot create one. The
   owner creates the app on the website; then the forge's upload script
@@ -3062,8 +3062,8 @@ Apple's model. The rest are build calls.
   RevenueCat (no `revenueCat` or `revenueEvents`, `revenue: false` and no
   environments on both projects, so its revenue tiles stay empty), and
   no paywall test. The nightly refresh runs at 06:00 UTC, after the
-  Analytics export. Needs the Google Analytics and
-  Crashlytics BigQuery exports on both projects (daily, `europe`, no
+  Analytics export. Reads the Google Analytics and Crashlytics
+  BigQuery exports of both projects (linked 2026-12-10: daily, EU, no
   advertising identifiers, 14 months' expiration as the privacy policy
   says). Its funnel: Onboarding complete (`onboarding_complete`), First
   night (`first_night`, the first night kept with phone measurement or
