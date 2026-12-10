@@ -1,9 +1,22 @@
 import 'package:forge_admin/forge_admin.dart';
+import 'package:go_router/go_router.dart';
 
 import 'sounds/sounds_section.dart';
 
+abstract final class AdminRoutes {
+  static const dashboard = '/dashboard';
+}
+
 /// The menu, in order.
 final adminSections = [
+  AdminSection(
+    label: 'Dashboard',
+    path: AdminRoutes.dashboard,
+    route: GoRoute(
+      path: AdminRoutes.dashboard,
+      builder: (_, _) => const DashboardPage(),
+    ),
+  ),
   usersSection(group: 'People'),
   supportInboxSection(group: 'People'),
   soundsSection(group: 'Sounds'),
@@ -13,6 +26,6 @@ final adminSections = [
 final adminPanel = AdminPanel(
   name: 'GoodNight',
   grantedBy: 'the forge’s tools/set_admin.sh',
-  home: '/users',
+  home: AdminRoutes.dashboard,
   sections: adminSections,
 );

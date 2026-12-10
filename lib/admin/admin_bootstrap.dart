@@ -9,6 +9,7 @@ import '../features/feedback/feedback_module.dart';
 import 'admin_functions.dart';
 import 'admin_router.dart';
 import 'night_activity.dart';
+import 'night_metrics.dart';
 import 'sounds/sounds_module.dart';
 
 /// Without Premium actions: the app sells through no RevenueCat yet.
@@ -32,6 +33,29 @@ const supportInboxSetup = SupportInboxSetup(
   subtitle: 'Messages from Help and feedback',
 );
 
+/// As `dashboardConfig` in `functions/src/config.ts` has it: no paywall
+/// test, and no revenue without RevenueCat.
+const dashboardSetup = DashboardSetup(
+  functionsRegion: functionsRegion,
+  collection: 'dashboard',
+  rangeFunction: AdminFunctions.dashboardRange,
+  refreshFunction: AdminFunctions.dashboardRefresh,
+  funnel: [
+    FunnelStep(
+      'onboardingComplete',
+      'Onboarding complete',
+      tile: DashboardTile.share('onboardingCompleted', 'Onboarding completed'),
+    ),
+    FunnelStep(
+      'firstNight',
+      'First night',
+      tile: DashboardTile.share('firstNight', 'First night'),
+    ),
+    FunnelStep('paywallSeen', 'Paywall seen'),
+  ],
+  metrics: NightMetrics(),
+);
+
 /// Composition root of the admin panel; the mobile app's is
 /// `lib/app/bootstrap.dart`, and the two share no registrations.
 Future<void> bootstrapAdmin(AppEnv env, FirebaseOptions options) async {
@@ -43,6 +67,7 @@ Future<void> bootstrapAdmin(AppEnv env, FirebaseOptions options) async {
   registerModules([
     const AuthModule(),
     const AdminAccessModule(),
+    const DashboardAdminModule(dashboardSetup),
     const UserAdminModule(usersSetup),
     const SupportInboxAdminModule(supportInboxSetup),
     const SoundsModule(),

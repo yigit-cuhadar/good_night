@@ -152,11 +152,12 @@ Updated 2026-12-10. Keep this block and Open true with every change.
      forge v0.110.0 and checked in Chrome against dev (2026-12-10): an
      admin's sign-in, the sign-ups, a user's page with its nights, and a
      thread arriving live and closed; the panel is on
-     `goodnight-dev.web.app`. Slice 2 (Sounds and model, with
-     `soundsOverview` and `soundModelReset`) is built, not yet deployed
-     or checked; the app logs slice 3's events. Left: replies (the
-     support Gmail), slice 2's deploy and Chrome check, slice 3, and
-     prod (Open › An agent can do now).
+     `goodnight-dev.web.app`. Slice 2 (Sounds and model) is checked in
+     Chrome against dev (2026-12-10). Slice 3: the app logs its events,
+     and the Dashboard page and its three functions are built, not yet
+     deployed. Left: replies (the support Gmail), the BigQuery exports
+     (Open › Waits on the owner), then the Dashboard's deploy and Chrome
+     check on dev, and prod (Open › An agent can do now).
 - **Branches**: no feature PR is open. main is pinned at forge v0.110.0
   (`46afff5`, the support inbox in `forge_admin`, RevenueCat optional);
   `functions/` uses `forge_functions` v0.110.0; the Training workflow
@@ -904,20 +905,29 @@ writing to the health store, older OS versions.
   page (nights kept, the last night and its source, no Premium), a
   thread seeded in dev arriving live in the inbox and closed, then
   deleted. Dev has the rules, the index and the five `admin...User`
-  callables (2026-12-10) and the panel on its default site. Left:
-  `sendSupportReply` once the support Gmail's password is stored (dev
+  callables (2026-12-10) and the panel on its default site. (2) Sounds
+  and model is checked in Chrome against dev (2026-12-10):
+  `soundsOverview` and `soundModelReset` deployed to dev with the
+  `label` index; the page loaded the live model, the label answers and
+  the catalog; a test `sound_model` value set in dev was emptied from
+  the page (Remote Config version 3 to 4); the panel redeployed to dev.
+  Left: `sendSupportReply` once the support Gmail's password is stored (dev
   cannot deploy the functions' codebase before that secret exists:
   deploy the `admin...` callables alone from an `index.ts` without the
   reply until then), a reply sent and received; a user deleted from the
-  panel; (2) Sounds and model is built (`lib/admin/sounds/`,
-  `functions/src/sounds/`): left are deploying the `label` index and the
-  two callables to dev and its check in Chrome against dev (the live
-  model, the models, the answers, the catalog, and going back to
-  Apple's model with a stale refusal); then (3) the BigQuery exports and
-  the Dashboard. The app logs the Dashboard's events (Feature notes ›
-  Admin panel), unit-tested only: left is a check of them in Firebase's
-  DebugView on the simulator. Prod's site (`goodnight-admin`), rules and
-  functions go at the owner's word.
+  panel; (2) a stale refusal of going back to Apple's model; (3) the
+  Dashboard is built (`lib/admin/night_metrics.dart`,
+  `functions/src/dashboard/`, `dashboardConfig`), unit-tested only:
+  once the BigQuery exports exist (Open › Waits on the owner), deploy
+  `dashboardNightly`, `dashboardRange` and `dashboardRefresh` (as the
+  `admin...` callables, while the reply's secret is missing) and the
+  panel to dev, then check the page in Chrome (Refresh now, a custom
+  range). The functions run as the default compute service account,
+  which has Editor on both projects (read 2026-12-10), so BigQuery
+  reads and jobs need no grant. The app logs the Dashboard's events
+  (Feature notes › Admin panel), unit-tested only: left is a check of
+  them in Firebase's DebugView on the simulator. Prod's site
+  (`goodnight-admin`), rules and functions go at the owner's word.
 
 ### Waits on the owner
 
@@ -3032,16 +3042,25 @@ Apple's model. The rest are build calls.
   server-side over the `sounds` collection group (a single-field
   collection-group index on `label`), so no rule lets a browser read
   other users' events.
-- Dashboard: `forge_admin`'s on `forge_functions`' dashboard functions,
-  without revenue until RevenueCat. Needs the Google Analytics and
+- Dashboard: `forge_admin`'s on `forge_functions`' dashboard functions
+  (`dashboardConfig`), the landing page; without revenue until
+  RevenueCat (no `revenueCat` or `revenueEvents`, `revenue: false` and no
+  environments on both projects, so its revenue tiles stay empty), and
+  no paywall test. The nightly refresh runs at 06:00 UTC, after the
+  Analytics export. Needs the Google Analytics and
   Crashlytics BigQuery exports on both projects (daily, `europe`, no
   advertising identifiers, 14 months' expiration as the privacy policy
   says). Its funnel: Onboarding complete (`onboarding_complete`), First
   night (`first_night`, the first night kept with phone measurement or
   from Health), Paywall seen (`paywall_view`); the app logs these through
-  `Telemetry`. Its own tiles: nights kept per active user and the share
-  from Health, from `night_kept` (parameter `source`: `phone`, `health`
-  or `manual`).
+  `Telemetry`. Its own numbers, from `night_kept` (parameter `source`:
+  `phone`, `health`, `merged` or `manual`): a night is a user's day
+  (`user_pseudo_id`, `event_date`) with the event, counted once, its
+  source that of the day's last event, since the event fires again when
+  a day's source changes. Tiles: nights kept per active user, and
+  nights with Health data (`health` or `merged`) as a share of nights;
+  a Nights section adds the nights kept and each source's count and
+  share.
 - The app's Dashboard events, each through a feature's events interface
   over `Telemetry`, so they follow the analytics consent:
   `onboarding_complete` when the paywall stage first marks onboarding
