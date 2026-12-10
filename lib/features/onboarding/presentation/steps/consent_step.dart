@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,22 +23,23 @@ class _ConsentStepState extends State<ConsentStep> {
   var _told = false;
   var _agreed = false;
 
-  static const _story = [
+  static List<StoryRow> _story({required bool android}) => [
     StoryRow(
       icon: GnIcons.movement,
       title: 'What we process',
       body:
           'How you move and what your room sounds like at night, your '
-          'answers and, if you allow it, Apple Health.',
+          'answers and, if you allow it, '
+          '${android ? 'Health Connect' : 'Apple Health'}.',
     ),
-    StoryRow(
+    const StoryRow(
       icon: GnIcons.lock,
       title: 'Where it goes',
       body:
           "Each night is backed up to your account and helps train "
           "GoodNight's sleep model.",
     ),
-    StoryRow(
+    const StoryRow(
       icon: GnIcons.insights,
       title: 'Usage analytics, same button',
       body:
@@ -84,7 +86,9 @@ class _ConsentStepState extends State<ConsentStep> {
           ),
           const SizedBox(height: 14),
           StoryRows(
-            rows: _story,
+            rows: _story(
+              android: defaultTargetPlatform == TargetPlatform.android,
+            ),
             onTold: () {
               context.read<OnboardingMoments>().play(OnboardingMoment.askPanel);
               setState(() => _told = true);

@@ -54,7 +54,8 @@ Updated 2026-12-10. Keep this block and Open true with every change.
      gate) is checked on the simulator and in PR #33; the steps are built
      next, one file each. Slices 5, the questions and consent, and 8,
      Smart wake, and 9, the listening demo, are checked on the
-     simulator; the tour steps (Welcome's opening, both tour films, the
+     simulator, and 5's, 6's and 9's Android parts on the emulator
+     (2026-12-10); the tour steps (Welcome's opening, both tour films, the
      music bed and its button in the flow, the moments played as
      haptics) are checked on the simulator too and wait for the owner's
      iPhone; slice 6, the Health step, is checked on the simulator
@@ -487,15 +488,17 @@ writing to the health store, older OS versions.
 - Feature 14's slice 5, the questions and consent (What brings you
   here, What affects your sleep, Sex, Age, Your sleep data, Your sleep
   so far without Health, Watch), is checked on the simulator
-  (2026-12-07, a clean install against `goodnight-dev`). Left: the Watch
-  step's Android wording ("A watch or band", Health Connect) on the
-  emulator, and the profile written after Watch seen in the dev
-  project's `users/{uid}`. Not built: the privacy policy link (inert
-  until its address, Waits on the owner). The profile write's retry
-  (Feature notes › Onboarding) is unit-tested; left on the simulator:
-  after Watch, the profile in dev's `users/{uid}` and no
-  `profilePending` row left in the app's database (a failed write
-  cannot be forced there, so the retry itself stays unit-tested).
+  (2026-12-07, a clean install against `goodnight-dev`), and on the
+  Android emulator (2026-12-10, a clean install): the Watch step's
+  "A watch or band" and "GoodNight reads it from Health Connect.";
+  after Watch the profile in dev's `users/{uid}` (`wearable` true, the
+  reasons and factors picked) and no `profilePending` row left in the
+  app's database. Your sleep data named Apple Health on Android; it
+  names Health Connect there now (code only, not seen on the emulator).
+  Not built: the privacy policy link
+  (inert until its address, Waits on the owner). The profile write's
+  retry (Feature notes › Onboarding) is unit-tested (a failed write
+  cannot be forced on a device).
 - Feature 14's slice 6, the Health step and Your sleep so far from
   Health (the averages card, its wheel sheets, the last 14 nights, the
   no-history banner over the wheels), is checked on the simulator
@@ -507,10 +510,14 @@ writing to the health store, older OS versions.
   from-Health card is checked only on the owner's iPhone with Apple
   Watch nights: the card's averages
   and source, the bars, editing a time, Watch left out, and the targets
-  in Settings' Sleep section. On Android the step connects Health
-  Connect the same way; with Health Connect missing or refused it moves
-  on to the wheels, with no offer to install it (the emulator check
-  with feature 19).
+  in Settings' Sleep section. On the Android emulator (2026-12-10) the
+  step names Health Connect, Allow opens Health Connect's own
+  onboarding, and its Go back moves on to the wheels with "No sleep
+  history from Health Connect yet" and no offer to install it. Health
+  Connect cannot be missing on Android 14 and later (minSdk 34); on
+  the emulator, disabling its controller made the system's permission
+  controller crash and leave the app, which stayed on the step and
+  asked again once it was back.
 - Feature 14's slice 12, sign-in (Keep your nights) and the end of the
   steps, is checked on the simulator (2026-12-07, a clean install):
   Sign in with Apple (ink) and Continue with Google (secondary) as the
@@ -551,9 +558,11 @@ writing to the health store, older OS versions.
   unmuting. Left for the owner's iPhone: the live level and its dB against the
   room, the soft tick felt while recording, and the bed fading out
   before the microphone opens and back after (the flow provides its
-  `MusicBedCubit`), and on the Android emulator after the iOS
-  check, the `RECORD_AUDIO` ask through `requestMicrophone()` (forge
-  v0.97.0, untried on a device). Phone measurement off after a refusal (D9 A)
+  `MusicBedCubit`). On the Android emulator (2026-12-10): Allow
+  microphone brings Android's `RECORD_AUDIO` ask; Don't allow shows
+  "Puff can't hear your room"; Open Settings opens the app's App info,
+  and allowed there, the step listens on return (the emulator started
+  without audio read 0 dB). Phone measurement off after a refusal (D9 A)
   is derived, not stored, when Tracked night uses it (Feature notes ›
   Onboarding).
 - Feature 14's slice 10, the bedtime nudge, Building your plan and the
@@ -712,7 +721,9 @@ writing to the health store, older OS versions.
   the cloud entry) is checked on the emulator (2026-12-08): the merged
   manifest names the rules, and a `bmgr backupnow` run on the local
   transport measured every file under `files/` but `good_night.sqlite`
-  (`nights/` and `training/` were not there yet). The debug build's run
+  (`nights/` and `training/` were not there yet). On 2026-12-10, with
+  the sound library downloaded, the rules parsed `files/sounds` as
+  excluded and the run measured none of its files. The debug build's run
   ended "Size quota exceeded", from its `app_flutter` snapshots; a
   release build's size is left for the Android test phone.
 - Feature 16 (Feature notes › Account and backup) is checked on the
@@ -809,8 +820,7 @@ writing to the health store, older OS versions.
   on the launch after it is published, the new files land behind once
   online, the launch after plays the new catalog and the old files are
   gone); Play pressed with files missing, then a theme picked or the
-  page left; on Android the
-  files kept out of the cloud backup (`adb shell bmgr`); the level
+  page left; the level
   control (Feature notes › Soundscapes, checked on the simulator in
   First mix 2026-12-09) in the Sounds tab and Night setup's sheet, tap
   against drag by hand with All sounds still opening, and the pinch's
