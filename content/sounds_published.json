@@ -3,5 +3,10 @@
   "date": "2026-12-09",
   "sha256": "436d074f96b58be2da29c821a5e3f8982f59ba176d0ec64a013551e677a2aed1",
   "version": 5
+ },
+ "goodnight-prod": {
+  "date": "2026-12-10",
+  "sha256": "436d074f96b58be2da29c821a5e3f8982f59ba176d0ec64a013551e677a2aed1",
+  "version": 5
  }
 }
