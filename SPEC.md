@@ -154,17 +154,17 @@ Updated 2026-12-10. Keep this block and Open true with every change.
      thread arriving live and closed; the panel is on
      `goodnight-dev.web.app`. Slice 2 (Sounds and model) is checked in
      Chrome against dev (2026-12-10). Slice 3: the app logs its events,
-     and the Dashboard page and its three functions are built, not yet
-     deployed. Left: replies (the support Gmail), the BigQuery exports
-     (Open › Waits on the owner), then the Dashboard's deploy and Chrome
-     check on dev, and prod (Open › An agent can do now).
+     and the Dashboard is deployed to dev and shows "No data yet" until
+     the BigQuery exports exist. Left: replies (the support Gmail's app
+     password), the exports (both Open › Waits on the owner), then the
+     Dashboard with data, and prod (Open › An agent can do now).
 - **Branches**: no feature PR is open. main is pinned at forge v0.110.0
   (`46afff5`, the support inbox in `forge_admin`, RevenueCat optional);
   `functions/` uses `forge_functions` v0.110.0; the Training workflow
   installs `forge_sound_training` at v0.107.0 (`b54988d`, its
   `FORGE_REF`).
-- **Waits on the owner**: a support Gmail and its app password
-  (feature 23), recorded nights, a legal review of mandatory consent, deleting an Apple account (feature 1), the design picks of
+- **Waits on the owner**: the support Gmail's app password and the
+  BigQuery exports (feature 23), recorded nights, a legal review of mandatory consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, the App Store Connect app for
   a TestFlight build, the store
   products and their prices with RevenueCat Pro, the release drafts'
@@ -911,37 +911,52 @@ writing to the health store, older OS versions.
   `label` index; the page loaded the live model, the label answers and
   the catalog; a test `sound_model` value set in dev was emptied from
   the page (Remote Config version 3 to 4); the panel redeployed to dev.
-  Left: `sendSupportReply` once the support Gmail's password is stored (dev
-  cannot deploy the functions' codebase before that secret exists:
-  deploy the `admin...` callables alone from an `index.ts` without the
-  reply until then), a reply sent and received; a user deleted from the
-  panel; (2) a stale refusal of going back to Apple's model; (3) the
-  Dashboard is built (`lib/admin/night_metrics.dart`,
-  `functions/src/dashboard/`, `dashboardConfig`), unit-tested only:
-  once the BigQuery exports exist (Open › Waits on the owner), deploy
-  `dashboardNightly`, `dashboardRange` and `dashboardRefresh` (as the
-  `admin...` callables, while the reply's secret is missing) and the
-  panel to dev, then check the page in Chrome (Refresh now, a custom
-  range). The functions run as the default compute service account,
+  (3) The Dashboard (`lib/admin/night_metrics.dart`,
+  `functions/src/dashboard/`, `dashboardConfig`) is deployed to dev
+  (2026-12-10) with the panel: it opens as the landing page with "No
+  data yet", and Refresh now stored `dashboard/status` as `no-data`.
+  `sendSupportReply` is deployed to dev (2026-12-10); a reply to a
+  seeded thread failed with Gmail's `535 Username and Password not
+  accepted` (the value stored was not an app password). The Functions
+  secret `SUPPORT_GMAIL_APP_PASSWORD` was set from it in both projects
+  (version 1) and both versions are disabled, so dev's reply fails
+  until a new version is set; the test thread was deleted. Left, once
+  the app password is stored (Open › Waits on the owner): a new secret
+  version in both projects, dev's `sendSupportReply` redeployed and a
+  test reply to the owner's yigitcuh@gmail.com (the owner's pick); once
+  the exports exist: 14 months' expiration on the datasets, then the
+  Dashboard in Chrome with data (Refresh now, a custom range); a user
+  deleted from the panel; (2) a stale refusal of going back to Apple's
+  model. The functions run as the default compute service account,
   which has Editor on both projects (read 2026-12-10), so BigQuery
   reads and jobs need no grant. The app logs the Dashboard's events
   (Feature notes › Admin panel), unit-tested only: left is a check of
-  them in Firebase's DebugView on the simulator. Prod's site
-  (`goodnight-admin`), rules and functions go at the owner's word.
+  them in Firebase's DebugView on the simulator. Prod waits for the app
+  password (the owner's call, 2026-12-10): then create the
+  `goodnight-admin` site, deploy rules, indexes, every function and the
+  panel (`tools/deploy_admin.sh prod`), and grant the owner admin with
+  the forge's `tools/set_admin.sh`; the panel signs in with email and
+  password, so the owner's prod account is created without a password
+  and they set one with Forgot password.
 
 ### Waits on the owner
 
-- A support Gmail for GoodNight and its app password (feature 23,
-  Support inbox replies): the owner creates the account and the app
-  password on Google's website and runs `tools/secret.sh set
-  GOODNIGHT_SUPPORT_GMAIL_APP_PASSWORD`; an agent sets the Functions
-  secret and deploys `sendSupportReply`.
+- The support Gmail's app password (feature 23, Support inbox
+  replies): on goodnight.support@gmail.com, 2-Step Verification on,
+  then an app password (16 letters) stored with `tools/secret.sh set
+  GOODNIGHT_SUPPORT_GMAIL_APP_PASSWORD`. The value stored now is 12
+  characters and Gmail refused it; Google's identity check blocks the
+  app passwords page for that account for now (2026-12-10). Waiting on
+  it: `sendSupportReply` on dev and prod, the test reply, and prod's
+  admin panel (Open › An agent can do now).
 - The BigQuery exports for feature 23's Dashboard, on `goodnight-dev`
-  and `goodnight-prod`: Firebase console › Project settings ›
-  Integrations › BigQuery › Link, with Google Analytics (daily, no
-  advertising identifiers, location EU) and Crashlytics. The Firebase
-  CLI's token cannot reach the Analytics Admin API, and Crashlytics'
-  export has no API. An agent then sets the tables' expiration.
+  and `goodnight-prod`, in the console (the owner's pick, 2026-12-10):
+  Firebase console › Project settings › Integrations › BigQuery › Link,
+  location EU; Google Analytics daily, no advertising identifiers, all
+  apps; Crashlytics daily; nothing else. The Firebase CLI's and
+  gcloud's tokens lack the Analytics Admin API's scope, and Crashlytics'
+  export has no API. An agent then sets 14 months' expiration on the
+  datasets.
 - A TestFlight build (asked 2026-12-10): App Store Connect has no app
   for `com.goodnightsleep.app`, and its API cannot create one. The
   owner creates the app on the website; then the forge's upload script
