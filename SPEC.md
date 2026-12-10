@@ -34,7 +34,9 @@ Updated 2026-12-10. Keep this block and Open true with every change.
      (Feature notes › Sleep analysis).
   2. Feature 8, the alarm the app rings itself with a rising tone
      (`forge_alarm`, forge v0.93.0), is merged and checked on the
-     simulator. Left: its device check (Open › An agent can do now).
+     simulator. It rings the catalog's one tone, Dawn chime, which
+     replaced the draft. Left: a ring with Dawn chime on the simulator
+     and its device check (Open › An agent can do now).
   3. Feature 9 is merged and checked on the simulator; on the owner's
      iPhone clips are loud enough and play with the ringer switch off. Left: the rest of its
      device check (Open › An agent can do now).
@@ -432,10 +434,12 @@ writing to the health store, older OS versions.
 - Feature 8's in-app alarm (Feature notes › Alarm): `forge_alarm` rings
   its own rising tone through the capture's audio session with a
   time-sensitive notification (Snooze, Stop) in place of AlarmKit; the
-  AlarmKit extension, App Intent and alarms permission go; drafts of the
-  tone for the owner to hear and pick. Checked on the simulator
-  (2026-12-06 and 2026-12-07): it rings, snoozes, a snooze limit of 1
-  offers only Hold to stop, and it stops into check-in. Left for the
+  AlarmKit extension, App Intent and alarms permission go. Checked on
+  the simulator (2026-12-06 and 2026-12-07) with the draft tone: it
+  rings, snoozes, a snooze limit of 1 offers only Hold to stop, and it
+  stops into check-in. The tone is now the catalog's Dawn chime
+  (`assets/alarm/dawn_chime.wav`); left on the simulator: Night setup's
+  alarm a minute ahead ringing it, rising. Left for the
   owner's iPhone: a night with the alarm a few minutes ahead, the phone
   locked and silenced, in Focus; it rings rising, snoozes and stops from
   the notification into Morning check-in; smart wake rings early in the
@@ -768,15 +772,15 @@ writing to the health store, older OS versions.
   (themes Night garden, the main one, Rainy cabin, Still room, Ocean
   shore, Forest night, Storm and Night train, in three batches)
   and `tools/make_sounds.py` makes and publishes it to Storage's
-  `sounds/`; its alarm tones are bundled (`pick` writes
-  `assets/alarm/<id>.wav`). The app downloads it (Feature notes ›
+  `sounds/`; its one alarm tone, Dawn chime, is bundled (`pick` writes
+  `assets/alarm/<id>.wav`, declared in pubspec.yaml and rung by
+  `AlarmModule.tone`). The app downloads it (Feature notes ›
   Soundscapes; merged in PR #117); nothing is bundled now, so a
   fresh install passes the onboarding's gate only against a project
   with a published catalog (dev has all three batches and Wolf howl in
   Forest night's ring, catalog version 5; prod the same catalog, at the owner's word,
   2026-12-10); `storage.rules` with `sounds/` is deployed to dev
-  (2026-12-09) and to prod's default bucket (2026-12-10). Left: declaring the three alarm tones (pubspec.yaml, `AlarmModule.tone`) and
-  dropping the draft; scenes of their own for Still room (Noise's
+  (2026-12-09) and to prod's default bucket (2026-12-10). Left: scenes of their own for Still room (Noise's
   now) and Night train (Rainy cabin's now), and icons for the new
   layers (the nearest of the old set now: Garden fountain the waves,
   Pond frogs the forest's). Checked on the simulator (2026-12-09): a
@@ -1520,9 +1524,8 @@ The 14-hour snooze deadline was not waited out.
   the app ended in the background and then lost before it was opened
   cancelled its alarm already, so it opens on Tonight.
 - Alarm tones ship with the app and are made with ElevenLabs alongside
-  the sounds (Soundscapes; the owner's call). Until then a synthesized
-  draft, `assets/alarm/drafts/1_dawn_chimes.wav`, is the tone, for
-  testing only.
+  the sounds (Soundscapes; the owner's call). The catalog has one, Dawn
+  chime, and the alarm rings it (`AlarmModule.tone`).
 - Night setup's time and switch hold for the night only: each night
   starts at the wake target, on, with Settings' window. With the window
   Off the card shows no window line and Sleep mode no "Smart from"
