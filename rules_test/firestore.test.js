@@ -1,7 +1,15 @@
 // One test per row of the "Expected results" tables in ../firestore.rules.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { deleteField, doc, serverTimestamp, Timestamp, updateDoc } from 'firebase/firestore';
+import {
+  collectionGroup,
+  deleteField,
+  doc,
+  getDocs,
+  serverTimestamp,
+  Timestamp,
+  updateDoc,
+} from 'firebase/firestore';
 import { clients, del, get, initEnv, list, seed, set, without } from './helpers.js';
 
 let env;
@@ -226,12 +234,69 @@ describe('users/{uid}/feedback/{id}', () => {
     await assertFails(set(db.alice, path, { ...feedback(), createdAt: Timestamp.now() }));
   });
 
+  const stored = (extra) => ({ ...feedback(), createdAt: at('2026-12-01T12:00:00Z'), ...extra });
+
   test("read, list, update or delete of the owner's own messages: deny", async () => {
-    await seed(env, { [path]: { ...feedback(), createdAt: at('2026-12-01T12:00:00Z') } });
+    await seed(env, { [path]: stored() });
     await assertFails(get(db.alice, path));
     await assertFails(list(db.alice, 'users/alice/feedback'));
     await assertFails(update(db.alice, path, { message: 'Edited' }));
+    await assertFails(update(db.alice, path, { status: 'closed' }));
     await assertFails(del(db.alice, path));
+  });
+
+  test('admin: read, list (collection group `feedback`): allow', async () => {
+    await seed(env, { [path]: stored(), 'users/bob/feedback/f1': stored({ uid: 'bob' }) });
+    await assertSucceeds(get(db.admin, path));
+    await assertSucceeds(list(db.admin, 'users/alice/feedback'));
+    await assertSucceeds(getDocs(collectionGroup(db.admin, 'feedback')));
+  });
+
+  test('admin: update changing only status, to "open" or "closed": allow', async () => {
+    await seed(env, { [path]: stored() });
+    await assertSucceeds(update(db.admin, path, { status: 'closed' }));
+    await assertSucceeds(update(db.admin, path, { status: 'open' }));
+  });
+
+  test('... to "replied" when the message has lastReplyAt: allow', async () => {
+    await seed(env, { [path]: stored({ status: 'closed', lastReplyAt: at('2026-12-02T09:00:00Z') }) });
+    await assertSucceeds(update(db.admin, path, { status: 'replied' }));
+  });
+
+  test('... to "replied" without lastReplyAt, or to any other status: deny', async () => {
+    await seed(env, { [path]: stored() });
+    await assertFails(update(db.admin, path, { status: 'replied' }));
+    for (const status of ['pending', 'Closed', null]) {
+      await assertFails(update(db.admin, path, { status }));
+    }
+  });
+
+  test('admin: update of any other field; create; delete: deny', async () => {
+    await seed(env, { [path]: stored({ lastReplyAt: at('2026-12-02T09:00:00Z') }) });
+    await assertFails(update(db.admin, path, { message: 'Edited' }));
+    await assertFails(update(db.admin, path, { status: 'closed', message: 'Edited' }));
+    await assertFails(update(db.admin, path, { lastReplyAt: serverTimestamp() }));
+    await assertFails(set(db.admin, 'users/alice/feedback/f2', feedback()));
+    await assertFails(del(db.admin, path));
+  });
+
+  test("admin: read, list the message's replies: allow", async () => {
+    const reply = { body: 'Fixed in 1.0.1, thanks!', sentAt: at('2026-12-02T09:00:00Z') };
+    await seed(env, { [path]: stored(), [`${path}/replies/r1`]: reply });
+    await assertSucceeds(get(db.admin, `${path}/replies/r1`));
+    await assertSucceeds(list(db.admin, `${path}/replies`));
+  });
+
+  test('anyone, admins and the owner included: write a reply; the owner: read a reply: deny', async () => {
+    const reply = { body: 'Fixed in 1.0.1, thanks!', sentAt: at('2026-12-02T09:00:00Z') };
+    await seed(env, { [path]: stored(), [`${path}/replies/r1`]: reply });
+    for (const client of [db.admin, db.alice, db.bob]) {
+      await assertFails(set(client, `${path}/replies/r2`, reply));
+      await assertFails(update(client, `${path}/replies/r1`, { body: 'Edited' }));
+      await assertFails(del(client, `${path}/replies/r1`));
+    }
+    await assertFails(get(db.alice, `${path}/replies/r1`));
+    await assertFails(list(db.alice, `${path}/replies`));
   });
 });
 
@@ -666,4 +731,43 @@ describe('anything else', () => {
       }
     }
   });
+});
+
+describe('dashboard/{id}', () => {
+  const path = 'dashboard/d7';
+
+  test('admin claim: read allow, write deny', async () => {
+    await seed(env, { [path]: { status: 'ok' } });
+    await assertSucceeds(get(db.admin, path));
+    await assertSucceeds(list(db.admin, 'dashboard'));
+    await assertFails(set(db.admin, path, { status: 'ok' }));
+    await assertFails(del(db.admin, path));
+  });
+
+  test('anyone else: read deny, write deny', async () => {
+    await seed(env, { [path]: { status: 'ok' } });
+    for (const client of [db.alice, db.guest, db.signedOut]) {
+      await assertFails(get(client, path));
+      await assertFails(set(client, path, { status: 'ok' }));
+    }
+  });
+});
+
+test("anything else: anyone, admins included: deny (a user's own data stays the user's)", async () => {
+  await seed(env, {
+    'users/alice': { settings: { analyticsConsent: true } },
+    'users/alice/nights/2026-12-06': { source: 'manual' },
+    'users/alice/settings/sounds': { value: '{}' },
+    'users/alice/nights/2026-12-06/sounds/e100': { kind: 'cough' },
+  });
+  for (const path of [
+    'users/alice',
+    'users/alice/nights/2026-12-06',
+    'users/alice/settings/sounds',
+    'users/alice/nights/2026-12-06/sounds/e100',
+  ]) {
+    await assertFails(get(db.admin, path));
+    await assertFails(set(db.admin, path, { x: 1 }));
+  }
+  await assertFails(getDocs(collectionGroup(db.admin, 'sounds')));
 });

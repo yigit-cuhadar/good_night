@@ -1,0 +1,9 @@
+/// The callables the panel calls, as `functions/src/index.ts` exports them.
+abstract final class AdminFunctions {
+  static const listUsers = 'adminListUsers';
+  static const findUser = 'adminFindUser';
+  static const getUser = 'adminGetUser';
+  static const setAdmin = 'adminSetAdmin';
+  static const deleteUser = 'adminDeleteUser';
+  static const sendSupportReply = 'sendSupportReply';
+}

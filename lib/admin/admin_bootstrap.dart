@@ -1,0 +1,49 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forge_admin/forge_admin.dart';
+import 'package:forge_auth/forge_auth.dart';
+import 'package:forge_core/forge_core.dart';
+
+import '../app/functions_region.dart';
+import '../features/feedback/feedback_module.dart';
+import 'admin_functions.dart';
+import 'admin_router.dart';
+import 'night_activity.dart';
+
+/// Without Premium actions: the app sells through no RevenueCat yet.
+const usersSetup = UsersSetup(
+  functionsRegion: functionsRegion,
+  listFunction: AdminFunctions.listUsers,
+  findFunction: AdminFunctions.findUser,
+  getFunction: AdminFunctions.getUser,
+  setAdminFunction: AdminFunctions.setAdmin,
+  deleteFunction: AdminFunctions.deleteUser,
+  activity: NightActivity(),
+);
+
+/// As `supportReplyConfig` in `functions/src/config.ts` has it.
+const supportInboxSetup = SupportInboxSetup(
+  functionsRegion: functionsRegion,
+  feedback: FeedbackModule.collection,
+  replyFunction: AdminFunctions.sendSupportReply,
+  replyFrom: 'goodnight.support@gmail.com',
+  replySubject: 'Re: Your message to GoodNight',
+  subtitle: 'Messages from Help and feedback',
+);
+
+/// Composition root of the admin panel; the mobile app's is
+/// `lib/app/bootstrap.dart`, and the two share no registrations.
+Future<void> bootstrapAdmin(AppEnv env, FirebaseOptions options) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Not forge_firebase's initFirebase: Crashlytics has no web support, and
+  // an internal tool collects no analytics.
+  await Firebase.initializeApp(options: options);
+  sl.registerSingleton<AppEnv>(env);
+  registerModules([
+    const AuthModule(),
+    const AdminAccessModule(),
+    const UserAdminModule(usersSetup),
+    const SupportInboxAdminModule(supportInboxSetup),
+  ]);
+  runApp(AdminApp(env: env, projectId: options.projectId, panel: adminPanel));
+}

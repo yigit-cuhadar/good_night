@@ -1,8 +1,23 @@
 import { initializeApp } from "firebase-admin/app";
 import { setGlobalOptions } from "firebase-functions/v2";
-import { deleteAccountFunction, guestCleanupFunction } from "forge_functions";
+import {
+  adminDeleteUserFunction,
+  adminFindUserFunction,
+  adminGetUserFunction,
+  adminListUsersFunction,
+  adminSetAdminFunction,
+  deleteAccountFunction,
+  guestCleanupFunction,
+  sendSupportReplyFunction,
+} from "forge_functions";
 
-import { REGION, deleteAccountConfig, guestCleanupConfig } from "./config";
+import {
+  REGION,
+  adminUsersConfig,
+  deleteAccountConfig,
+  guestCleanupConfig,
+  supportReplyConfig,
+} from "./config";
 
 initializeApp();
 setGlobalOptions({ region: REGION });
@@ -11,3 +26,9 @@ setGlobalOptions({ region: REGION });
 // `config.ts`; the app's own go in files of their own.
 export const deleteAccount = deleteAccountFunction(deleteAccountConfig);
 export const guestCleanupNightly = guestCleanupFunction(guestCleanupConfig);
+export const sendSupportReply = sendSupportReplyFunction(supportReplyConfig);
+export const adminDeleteUser = adminDeleteUserFunction(adminUsersConfig);
+export const adminFindUser = adminFindUserFunction(adminUsersConfig);
+export const adminGetUser = adminGetUserFunction(adminUsersConfig);
+export const adminListUsers = adminListUsersFunction(adminUsersConfig);
+export const adminSetAdmin = adminSetAdminFunction(adminUsersConfig);
