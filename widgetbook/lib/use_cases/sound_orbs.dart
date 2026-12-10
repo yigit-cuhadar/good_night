@@ -10,19 +10,19 @@ const _gardenRing = [
   SoundOrb(
     id: 'crickets',
     label: 'Crickets',
-    icon: GnIcons.forest,
+    icon: GnIcons.cricket,
     volume: .45,
   ),
   SoundOrb(
     id: 'fountain',
     label: 'Garden fountain',
-    icon: GnIcons.waves,
+    icon: GnIcons.fountain,
     volume: .4,
   ),
   SoundOrb(
     id: 'chimes',
     label: 'Wind chimes',
-    icon: GnIcons.kalimba,
+    icon: GnIcons.windChimes,
     volume: .3,
   ),
   // A scatter sound: its level bar has the frequency row.
@@ -36,7 +36,7 @@ const _gardenRing = [
 ];
 
 const _gardenOthers = [
-  SoundOrb(id: 'frogs', label: 'Pond frogs', icon: GnIcons.forest),
+  SoundOrb(id: 'frogs', label: 'Pond frogs', icon: GnIcons.frog),
 ];
 
 @widgetbook.UseCase(
@@ -114,10 +114,10 @@ Widget _library({required bool full}) {
           orb('Slow waves', GnIcons.waves, inMix: true),
           orb('Sea breeze', GnIcons.wind, inMix: full),
           if (full)
-            orb('Harbour creaks', GnIcons.noiseLayer)
+            orb('Harbour creaks', GnIcons.boat)
           else
-            orb('Harbour creaks', GnIcons.noiseLayer, waiting: .45),
-          orb('Buoy bell', GnIcons.kalimba),
+            orb('Harbour creaks', GnIcons.boat, waiting: .45),
+          orb('Buoy bell', GnIcons.buoyBell),
         ],
       ),
       const GnSectionLabel('Still room'),

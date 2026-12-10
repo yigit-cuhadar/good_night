@@ -168,14 +168,8 @@ abstract final class GnIcons {
   static const rain = GnIconData(
     '<path d="M7 14a4.5 4.5 0 0 1-.5-9 5.5 5.5 0 0 1 10.5 1.5A3.8 3.8 0 0 1 17 14z"/><path d="M8 17.5l-1 2.5M12 17.5l-1 2.5M16 17.5l-1 2.5"/>',
   );
-  static const forest = GnIconData(
-    '<path d="M8 3l5 8h-3l4 6H2l4-6H3zM8 17v4"/><path d="M17 8l4 7h-8zM17 15v6"/>',
-  );
   static const piano = GnIconData(
     '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 13v6M12 13v6M16.5 13v6"/><path d="M6 5v8h3V5M10.5 5v8h3V5M15 5v8h3V5"/>',
-  );
-  static const kalimba = GnIconData(
-    '<path d="M6 21h12l1.5-10L12 3 4.5 11z"/><path d="M9 10v6M12 8v8M15 10v6"/><circle cx="12" cy="18.5" r="1"/>',
   );
   static const fire = GnIconData(
     '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6 0-3.3 2.6-5 3.5-8.5 1.9 1.4 2.4 3.3 2.2 5 1-.6 1.8-1.9 2-3.2 2.3 1.8 3.3 4.3 3.3 6.7 0 3.4-2.6 6-4.5 6z"/>',
@@ -193,6 +187,46 @@ abstract final class GnIcons {
     '<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/>',
   );
   static const thunder = GnIconData('<path d="M13 3L6 13h5l-1 8 7-10h-5z"/>');
+
+  static const cricket = GnIconData(
+    '<path d="M3.5 15.5c3-2.6 8-3.5 12-3M3.5 15.5c3 1.1 8 1 12-1"/><circle cx="17.5" cy="12.8" r="2"/><path d="M18.8 11.2C19.4 7.5 20.6 5.4 22 4.5M7 14l3-6 2.6 5.6M11.5 15.4l-1 3.6M15 14.6l1.2 3.6"/>',
+  );
+  static const fountain = GnIconData(
+    '<path d="M4.5 13.5h15l-1.6 3.5H6.1z"/><path d="M12 17v4M8.5 21h7"/><path d="M12 13.5V7M12 7c-2.6 0-4.4 2-4.9 5M12 7c2.6 0 4.4 2 4.9 5"/><path d="M12 3.5v.01"/>',
+  );
+  static const frog = GnIconData(
+    '<path d="M4 15.5c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5-3.6 4.5-8 4.5-8-.5-8-4.5z"/><circle cx="8" cy="8.5" r="2.4"/><circle cx="16" cy="8.5" r="2.4"/><path d="M9 15.5c2 1.1 4 1.1 6 0"/>',
+  );
+  static const windChimes = GnIconData(
+    '<path d="M4 5h16M12 2.5V5"/><path d="M7 5v2M10.5 5v2M14 5v2M17.5 5v2"/><rect x="6" y="7" width="2" height="9" rx="1"/><rect x="9.5" y="7" width="2" height="12.5" rx="1"/><rect x="13" y="7" width="2" height="10.5" rx="1"/><rect x="16.5" y="7" width="2" height="7" rx="1"/>',
+  );
+  static const eaveDrips = GnIconData(
+    '<path d="M2.5 4h19v3.5h-19z"/><path d="M7 10.5c-0.80 1.20-1.60 2.30-1.60 3.20a1.60 1.60 0 0 0 3.20 0c0-0.90-0.80-2.00-1.60-3.20zM12 13.5c-0.80 1.20-1.60 2.30-1.60 3.20a1.60 1.60 0 0 0 3.20 0c0-0.90-0.80-2.00-1.60-3.20zM17 10.5c-0.80 1.20-1.60 2.30-1.60 3.20a1.60 1.60 0 0 0 3.20 0c0-0.90-0.80-2.00-1.60-3.20z"/>',
+  );
+  static const boat = GnIconData(
+    '<path d="M4 14h16l-2.5 3.5h-11z"/><path d="M12 14V3.5l6 7.5h-6"/><path d="M3 20.5c2 0 2-1.5 4.5-1.5S10 20.5 12 20.5s2-1.5 4.5-1.5 2.5 1.5 4.5 1.5"/>',
+  );
+  static const buoyBell = GnIconData(
+    '<path d="M12 3v2M6.5 16v-4.5a5.5 5.5 0 0 1 11 0V16l1.5 2h-14z"/><path d="M10.5 20.5a1.5 1.5 0 0 0 3 0"/>',
+  );
+  static const stream = GnIconData(
+    '<path d="M2.5 21c4 0 5.5-3 9.5-3s6-2.8 9.5-2.8M2.5 17c3 0 4.5-2 7.5-2s5-2.5 8-2.5"/><path d="M6 3l3 5H3zM6 8v2.5M17.5 4l2.5 4.5h-5zM17.5 8.5V10"/>',
+  );
+  static const wolf = GnIconData(
+    '<path d="M5 3l3.2 5h7.6L19 3l1 9-4 4-4 5-4-5-4-4z"/><path d="M9.5 11.5h.01M14.5 11.5h.01M11 15.5h2"/>',
+  );
+  static const train = GnIconData(
+    '<rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10h12M9.3 13.6h.01M14.7 13.6h.01M8.5 21l1.8-4M15.5 21l-1.8-4"/>',
+  );
+  static const rails = GnIconData(
+    '<path d="M8.5 3 4.5 21M15.5 3l4 18M7.6 7h8.8M6.6 11.5h10.8M5.5 16.5h13"/>',
+  );
+  static const trainWindow = GnIconData(
+    '<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 7.5c-0.64 0.96-1.28 1.84-1.28 2.56a1.28 1.28 0 0 0 2.56 0c0-0.72-0.64-1.60-1.28-2.56zM15 9.5c-0.64 0.96-1.28 1.84-1.28 2.56a1.28 1.28 0 0 0 2.56 0c0-0.72-0.64-1.60-1.28-2.56zM10 13.5c-0.64 0.96-1.28 1.84-1.28 2.56a1.28 1.28 0 0 0 2.56 0c0-0.72-0.64-1.60-1.28-2.56zM16.5 14.5c-0.48 0.72-0.96 1.38-0.96 1.92a0.96 0.96 0 0 0 1.92 0c0-0.54-0.48-1.20-0.96-1.92z"/>',
+  );
+  static const horn = GnIconData(
+    '<path d="M3 10h3l9-5v14l-9-5H3z"/><path d="M18.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M21 7.5a7 7 0 0 1 0 9" opacity=".5"/>',
+  );
 
   /// A night the app's sounds played through (the report's Sounds card).
   static const note = GnIconData(

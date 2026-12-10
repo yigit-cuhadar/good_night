@@ -17,31 +17,42 @@ import 'sound_mix_cubit.dart';
 /// a layer the app does not know yet gets the noise layer's.
 GnIconData layerIcon(String id) => switch (id) {
   'garden_pad' => GnIcons.pad,
-  'roof_rain' || 'eave_drips' || 'rain_on_glass' => GnIcons.rain,
+  'crickets' => GnIcons.cricket,
+  'garden_fountain' => GnIcons.fountain,
+  'pond_frogs' || 'frog_pond' => GnIcons.frog,
+  'wind_chimes' => GnIcons.windChimes,
+  'roof_rain' => GnIcons.rain,
+  'eave_drips' => GnIcons.eaveDrips,
   'heavy_rain' => GnIcons.heavyRain,
   'room_fan' => GnIcons.fan,
   'white_noise' => GnIcons.whiteNoise,
   'pink_noise' => GnIcons.pinkNoise,
-  'crickets' || 'frog_pond' || 'pond_frogs' => GnIcons.forest,
-  'wind_chimes' || 'buoy_bell' => GnIcons.kalimba,
   'fireplace' => GnIcons.fire,
-  'slow_waves' || 'forest_stream' || 'garden_fountain' => GnIcons.waves,
+  'slow_waves' => GnIcons.waves,
+  'harbour_creaks' => GnIcons.boat,
+  'buoy_bell' => GnIcons.buoyBell,
+  'forest_stream' => GnIcons.stream,
+  'wolf_howl' => GnIcons.wolf,
   'owl' => GnIcons.owl,
   'sea_breeze' || 'pine_wind' || 'gale_wind' => GnIcons.wind,
   'far_thunder' || 'near_thunder' => GnIcons.thunder,
+  'cabin_rumble' => GnIcons.train,
+  'rail_clack' => GnIcons.rails,
+  'rain_on_glass' => GnIcons.trainWindow,
+  'far_horn' => GnIcons.horn,
   _ => GnIcons.noiseLayer,
 };
 
 /// The coded scene of a theme of the catalog; null for a theme the app
 /// has none for, which brings its own picture or shows Night garden's.
-/// Night train has the Rainy cabin's window until it has its own.
 SceneTheme? codedScene(String? theme) => switch (theme) {
   'night_garden' => SceneTheme.nightGarden,
-  'rainy_cabin' || 'night_train' => SceneTheme.rainyCabin,
+  'rainy_cabin' => SceneTheme.rainyCabin,
   'storm' => SceneTheme.storm,
   'forest_night' => SceneTheme.forestNight,
   'ocean_shore' => SceneTheme.ocean,
-  'still_room' => SceneTheme.noise,
+  'still_room' => SceneTheme.stillRoom,
+  'night_train' => SceneTheme.nightTrain,
   _ => null,
 };
 

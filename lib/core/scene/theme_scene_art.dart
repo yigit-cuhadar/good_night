@@ -9,7 +9,15 @@ import 'storm_flash.dart';
 
 /// The Sounds tab's scenes, one per theme with a coded scene (GoodNight Studio ›
 /// ThemeScene), in Night Garden's flat layered style and night-dark.
-enum SceneTheme { nightGarden, rainyCabin, storm, forestNight, ocean, noise }
+enum SceneTheme {
+  nightGarden,
+  rainyCabin,
+  storm,
+  forestNight,
+  ocean,
+  stillRoom,
+  nightTrain,
+}
 
 /// The scenes are drawn on a phone 390 wide, scaled to the box's width.
 const _width = 390.0;
@@ -126,9 +134,17 @@ const _layers = {
     SceneLayer(_oceanLife, moves: true),
     SceneLayer(_oceanDunes),
   ],
-  SceneTheme.noise: [
-    SceneLayer(_noiseBack),
-    SceneLayer(_noiseLife, moves: true),
+  SceneTheme.stillRoom: [
+    SceneLayer(_roomBack),
+    SceneLayer(_roomStars, moves: true),
+    SceneLayer(_roomFront),
+    SceneLayer(_roomFan, moves: true),
+    SceneLayer(_roomCurtains, moves: true),
+  ],
+  SceneTheme.nightTrain: [
+    SceneLayer(_trainOutside),
+    SceneLayer(_trainRun, moves: true),
+    SceneLayer(_trainCompartment),
   ],
 };
 
@@ -801,45 +817,473 @@ void _oceanDunes(Canvas canvas, SceneFrame f) {
     );
 }
 
-// Noise: only a calm gradient and slow bands, nothing to look at.
+// Still room: a moonlit room, the window on the right with roofs beyond,
+// curtains swaying and a floor fan turning on the left.
 
-const _noiseSky = [Color(0xFF120E30), Color(0xFF1D1745), Color(0xFF2A2156)];
+const _roomWall = [Color(0xFF191433), Color(0xFF231C45)];
+const _roomSky = [Color(0xFF0E0B2A), Color(0xFF262062)];
+const _roomFrame = Color(0xFF3A3166);
+const _roomCurtain = Color(0xFF2C2452);
+const _roomFloor = Color(0xFF120E28);
+const _roomTrim = Color(0xFF2A2350);
+const _moonlight = Color(0xFFD9D2FF);
 
-void _noiseBack(Canvas canvas, SceneFrame f) {
-  _sky(canvas, f, _noiseSky, const [0, .5, 1]);
-  final glow = Rect.fromCircle(center: const Offset(195, 430), radius: 300);
-  canvas.drawRect(
-    Rect.fromLTWH(0, 0, _width, f.height),
-    Paint()
-      ..shader = RadialGradient(
-        colors: [
-          const Color(0xFF4A3C8E).withValues(alpha: .35),
-          const Color(0xFF4A3C8E).withValues(alpha: 0),
-        ],
-      ).createShader(glow),
+/// The window's glass: its sides, top and sill.
+const _roomGlass = Rect.fromLTRB(214, 112, 354, 400);
+
+final _roomWindow = Path()
+  ..moveTo(214, 400)
+  ..lineTo(214, 132)
+  ..quadraticBezierTo(214, 112, 234, 112)
+  ..lineTo(334, 112)
+  ..quadraticBezierTo(354, 112, 354, 132)
+  ..lineTo(354, 400)
+  ..close();
+
+void _roomBack(Canvas canvas, SceneFrame f) {
+  final page = Rect.fromLTWH(0, 0, _width, f.height);
+  _sky(canvas, f, _roomWall, const [0, 1]);
+  canvas
+    ..drawRect(
+      page,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(.44, -.5),
+          radius: .7,
+          colors: [
+            const Color(0xFF8E7CF0).withValues(alpha: .18),
+            const Color(0xFF8E7CF0).withValues(alpha: 0),
+          ],
+        ).createShader(page),
+    )
+    ..drawPath(
+      _roomWindow,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: _roomSky,
+        ).createShader(_roomGlass),
+    );
+  paintMoon(canvas, const Offset(306, 170), 16, f.moon);
+}
+
+void _roomStars(Canvas canvas, SceneFrame f) => paintSceneStars(
+  canvas,
+  const Rect.fromLTRB(222, 120, 346, 320),
+  f.seconds,
+  _starPaint,
+);
+
+void _roomFront(Canvas canvas, SceneFrame f) {
+  final g = f.ground;
+  canvas
+    ..drawPath(
+      Path()
+        ..moveTo(214, 400)
+        ..lineTo(214, 362)
+        ..relativeLineTo(18, -12)
+        ..relativeLineTo(18, 12)
+        ..relativeLineTo(0, -8)
+        ..relativeLineTo(22, 0)
+        ..relativeLineTo(0, -14)
+        ..relativeLineTo(14, -10)
+        ..relativeLineTo(14, 10)
+        ..relativeLineTo(0, 20)
+        ..relativeLineTo(16, 0)
+        ..relativeLineTo(14, -9)
+        ..lineTo(354, 361)
+        ..lineTo(354, 400)
+        ..close(),
+      _fill..color = const Color(0xFF120E2C),
+    )
+    ..drawCircle(
+      const Offset(262, 372),
+      2.2,
+      _fill..color = _lampLight.withValues(alpha: .7),
+    )
+    ..drawCircle(
+      const Offset(300, 380),
+      1.8,
+      _fill..color = _lampLight.withValues(alpha: .5),
+    )
+    ..drawPath(
+      _roomWindow,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 8
+        ..color = _roomFrame,
+    )
+    ..drawPath(
+      Path()
+        ..moveTo(284, 112)
+        ..lineTo(284, 400)
+        ..moveTo(214, 250)
+        ..lineTo(354, 250),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5
+        ..color = _roomFrame,
+    )
+    ..drawRRect(
+      RRect.fromLTRBR(202, 400, 366, 410, const Radius.circular(3)),
+      _fill..color = _roomFrame,
+    )
+    // The floor, its moonlight and the fan's stand, from the ground up.
+    ..drawRect(
+      Rect.fromLTRB(0, 600 + g, _width, f.height),
+      _fill..color = _roomFloor,
+    )
+    ..drawRect(Rect.fromLTWH(0, 596 + g, _width, 6), _fill..color = _roomTrim);
+  final beam = Path()
+    ..moveTo(214, 410)
+    ..lineTo(354, 410)
+    ..lineTo(280, 720 + g)
+    ..lineTo(110, 720 + g)
+    ..close();
+  canvas
+    ..drawPath(
+      beam,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            _moonlight.withValues(alpha: .07),
+            _moonlight.withValues(alpha: 0),
+          ],
+        ).createShader(beam.getBounds()),
+    )
+    ..drawPath(
+      Path()
+        ..moveTo(140, 640 + g)
+        ..lineTo(260, 640 + g)
+        ..lineTo(278, 720 + g)
+        ..lineTo(112, 720 + g)
+        ..close(),
+      _fill..color = _moonlight.withValues(alpha: .045),
+    )
+    ..drawOval(
+      Rect.fromCenter(center: Offset(74, 728 + g), width: 60, height: 14),
+      _fill..color = _roomTrim,
+    )
+    ..drawLine(
+      Offset(74, 726 + g),
+      Offset(74, 604 + g),
+      _line
+        ..strokeWidth = 6
+        ..color = _roomTrim,
+    )
+    ..drawCircle(
+      Offset(74, 566 + g),
+      44,
+      _fill..color = const Color(0xFF1A1538),
+    )
+    ..drawCircle(
+      Offset(74, 566 + g),
+      44,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..color = _roomFrame,
+    );
+}
+
+/// The fan's blades turning once every 2.4 s, behind its guard's wires.
+void _roomFan(Canvas canvas, SceneFrame f) {
+  final hub = Offset(74, 566 + f.ground);
+  canvas
+    ..save()
+    ..translate(hub.dx, hub.dy)
+    ..rotate(2 * math.pi * _through(f.seconds, 2.4));
+  for (var i = 0; i < 3; i++) {
+    canvas
+      ..drawOval(
+        Rect.fromCenter(center: const Offset(0, -22), width: 22, height: 42),
+        _fill..color = _roomFrame,
+      )
+      ..rotate(2 * math.pi / 3);
+  }
+  canvas
+    ..restore()
+    ..drawCircle(hub, 7, _fill..color = const Color(0xFF4A4080));
+  final wires = Path();
+  for (var i = 0; i < 4; i++) {
+    final a = i * math.pi / 4;
+    final d = Offset(math.cos(a), math.sin(a)) * 44;
+    wires
+      ..moveTo(hub.dx - d.dx, hub.dy - d.dy)
+      ..lineTo(hub.dx + d.dx, hub.dy + d.dy);
+  }
+  canvas.drawPath(
+    wires,
+    _line
+      ..strokeWidth = 1
+      ..color = _roomFrame.withValues(alpha: .6),
   );
 }
 
-final _band = () {
-  final path = Path()..moveTo(-60, 0);
-  for (var i = 0; i < 5; i++) {
-    path
-      ..relativeQuadraticBezierTo(30, -14, 60, 0)
-      ..relativeQuadraticBezierTo(30, 14, 60, 0);
-  }
-  return path
-    ..lineTo(540, 400)
-    ..lineTo(-60, 400)
-    ..close();
-}();
-
-void _noiseLife(Canvas canvas, SceneFrame f) {
-  _stars(canvas, f);
-  for (final (i, y) in const [560.0, 610.0, 660.0, 710.0].indexed) {
+/// The curtains either side of the window, swaying over 15 s, and the
+/// rod over them.
+void _roomCurtains(Canvas canvas, SceneFrame f) {
+  for (final (x, delay) in const [(188.0, 0.0), (350.0, 7.0)]) {
     canvas
       ..save()
-      ..translate(-14 * _swing(f.seconds, 15, 2.0 * i), y + f.ground)
-      ..drawPath(_band, _fill..color = const Color(0x0D8E7CF0))
+      ..translate(x - 14 * _swing(f.seconds, 15, delay), 0)
+      ..drawPath(
+        Path()
+          ..moveTo(0, 96)
+          ..lineTo(30, 96)
+          ..cubicTo(24, 186, 38, 296, 28, 414)
+          ..lineTo(-2, 414)
+          ..cubicTo(6, 304, -8, 194, 0, 96)
+          ..close(),
+        _fill..color = _roomCurtain,
+      )
       ..restore();
   }
+  canvas.drawRRect(
+    RRect.fromLTRBR(180, 90, 388, 97, const Radius.circular(3.5)),
+    _fill..color = _roomFrame,
+  );
+}
+
+// Night train: the night seen from a compartment, poles and wires running
+// past, hills and village lights slowly, rain slanting on the glass.
+
+const _trainWall = Color(0xFF22172E);
+const _trainSky = [Color(0xFF0B0F2E), Color(0xFF1A1F50), Color(0xFF272C5E)];
+const _trainFar = Color(0xFF1B1E48);
+const _trainNear = Color(0xFF0C0E26);
+
+/// The window's glass, its corners rounded as a carriage's are.
+final _trainGlass = RRect.fromLTRBR(
+  34,
+  128,
+  356,
+  528,
+  const Radius.circular(34),
+);
+
+/// The far hills, one 390 wide stretch drawn twice as it runs past.
+final _trainHills = Path()
+  ..moveTo(0, 430)
+  ..cubicTo(40, 404, 80, 400, 120, 412)
+  ..cubicTo(160, 424, 200, 416, 240, 402)
+  ..cubicTo(280, 388, 320, 396, 390, 416)
+  ..lineTo(390, 528)
+  ..lineTo(0, 528)
+  ..close();
+
+const _villageLights = [
+  (70.0, 440.0),
+  (84.0, 442.0),
+  (232.0, 430.0),
+  (246.0, 433.0),
+  (330.0, 446.0),
+];
+
+/// Rain on the glass: where each streak starts and how far through its
+/// 1.2 s run it is at the loop's start.
+const _glassRain = [
+  (150.0, 175.0, .24),
+  (261.0, 141.0, .54),
+  (222.0, 267.0, .37),
+  (60.0, 328.0, .60),
+  (53.0, 296.0, .63),
+  (64.0, 149.0, .07),
+  (184.0, 466.0, .01),
+  (82.0, 206.0, .84),
+  (253.0, 518.0, .26),
+  (236.0, 281.0, .23),
+  (332.0, 235.0, .99),
+  (89.0, 161.0, .47),
+  (145.0, 461.0, .84),
+  (101.0, 360.0, .48),
+  (257.0, 270.0, .64),
+  (226.0, 137.0, .15),
+  (60.0, 199.0, .63),
+  (271.0, 294.0, .87),
+  (147.0, 362.0, .52),
+  (194.0, 239.0, .74),
+  (310.0, 411.0, .67),
+  (123.0, 357.0, .06),
+  (219.0, 486.0, .76),
+  (288.0, 234.0, .59),
+];
+
+void _trainOutside(Canvas canvas, SceneFrame f) {
+  canvas
+    ..save()
+    ..clipRRect(_trainGlass)
+    ..drawRect(
+      _trainGlass.outerRect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: _trainSky,
+          stops: [0, .6, 1],
+        ).createShader(_trainGlass.outerRect),
+    );
+  paintMoon(canvas, const Offset(300, 196), 16, f.moon);
+  canvas.restore();
+}
+
+void _trainRun(Canvas canvas, SceneFrame f) {
+  canvas
+    ..save()
+    ..clipRRect(_trainGlass);
+  paintSceneStars(
+    canvas,
+    const Rect.fromLTRB(40, 134, 350, 330),
+    f.seconds,
+    _starPaint,
+  );
+  // The hills and their lights, crossing the window in 30 s.
+  final hills = -_width * _through(f.seconds, 30);
+  for (final dx in [hills, hills + _width]) {
+    canvas.drawPath(_trainHills.shift(Offset(dx, 0)), _fill..color = _trainFar);
+    for (final (x, y) in _villageLights) {
+      canvas.drawCircle(
+        Offset(x + dx, y),
+        1.8,
+        _fill..color = _lampLight.withValues(alpha: .75),
+      );
+    }
+  }
+  // A pole every 195, one passing every 1.2 s, wires sagging between.
+  final poles = -195 * _through(f.seconds, 1.2);
+  final wire = Path();
+  for (var x = 60 + poles; x < 450; x += 195) {
+    canvas
+      ..drawLine(
+        Offset(x, 360),
+        Offset(x, 528),
+        _line
+          ..strokeWidth = 5
+          ..color = _trainNear,
+      )
+      ..drawLine(Offset(x - 12, 372), Offset(x + 12, 372), _line);
+    wire
+      ..moveTo(x, 372)
+      ..quadraticBezierTo(x + 97, 398, x + 195, 372);
+  }
+  canvas
+    ..drawPath(
+      wire,
+      _line
+        ..strokeWidth = 1.5
+        ..color = _trainNear,
+    )
+    ..drawPath(
+      Path()
+        ..moveTo(34, 500)
+        ..cubicTo(114, 490, 194, 494, 356, 506)
+        ..lineTo(356, 528)
+        ..lineTo(34, 528)
+        ..close(),
+      _fill..color = const Color(0xFF10132E),
+    );
+  // Streaks blown back along the glass, fading in and out.
+  for (final (x, y, start) in _glassRain) {
+    final t = _through(f.seconds, 1.2, start * 1.2);
+    final shown = t < .15
+        ? t / .15
+        : t < .8
+        ? 1.0
+        : (1 - t) / .2;
+    final from = Offset(x - 28 * t, y + 10 * t);
+    canvas.drawLine(
+      from,
+      from + const Offset(-14, 5),
+      _line
+        ..strokeWidth = 1.2
+        ..color = const Color(0xFFC9D2FF).withValues(alpha: .35 * shown),
+    );
+  }
+  canvas.restore();
+}
+
+void _trainCompartment(Canvas canvas, SceneFrame f) {
+  final page = Rect.fromLTWH(0, 0, _width, f.height);
+  final wall = Path()
+    ..fillType = PathFillType.evenOdd
+    ..addRect(page)
+    ..addRRect(_trainGlass);
+  canvas
+    ..drawPath(wall, Paint()..color = _trainWall)
+    ..drawRect(
+      page,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-.8, -.9),
+          radius: .9,
+          colors: [
+            _lampLight.withValues(alpha: .26),
+            _lampLight.withValues(alpha: .05),
+            _lampLight.withValues(alpha: 0),
+          ],
+          stops: const [0, .55, 1],
+        ).createShader(page),
+    )
+    ..drawRRect(
+      _trainGlass,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 10
+        ..color = _frameWood,
+    )
+    ..drawRRect(
+      RRect.fromLTRBR(44, 138, 346, 518, const Radius.circular(26)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = const Color(0x995A3C52),
+    )
+    ..drawPath(
+      Path()
+        ..moveTo(0, 86)
+        ..lineTo(_width, 86)
+        ..moveTo(0, 600)
+        ..lineTo(_width, 600),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = const Color(0xFF2C1F38),
+    )
+    // The reading lamp.
+    ..drawPath(
+      Path()
+        ..moveTo(28, 60)
+        ..lineTo(54, 60)
+        ..lineTo(48, 78)
+        ..lineTo(34, 78)
+        ..close(),
+      _fill..color = _frameWood,
+    )
+    ..drawCircle(
+      const Offset(41, 82),
+      16,
+      _fill..color = _lampLight.withValues(alpha: .18),
+    )
+    ..drawCircle(const Offset(41, 82), 5, _fill..color = _flameLight)
+    // The little table under the window, a cup on it.
+    ..drawRRect(
+      RRect.fromLTRBR(24, 536, 366, 550, const Radius.circular(5)),
+      _fill..color = _frameWood,
+    )
+    ..drawRect(
+      const Rect.fromLTRB(276, 522, 296, 536),
+      _fill..color = const Color(0xFF5A3C52),
+    )
+    ..drawArc(
+      const Rect.fromLTRB(288, 526, 304, 538),
+      -math.pi / 2,
+      math.pi / 2,
+      false,
+      _line
+        ..strokeWidth = 3
+        ..color = const Color(0xFF5A3C52),
+    );
 }
