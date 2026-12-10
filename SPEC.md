@@ -494,7 +494,7 @@ writing to the health store, older OS versions.
   after Watch the profile in dev's `users/{uid}` (`wearable` true, the
   reasons and factors picked) and no `profilePending` row left in the
   app's database. Your sleep data named Apple Health on Android; it
-  names Health Connect there now (code only, not seen on the emulator).
+  names Health Connect there now, seen on the emulator (2026-12-10).
   Not built: the privacy policy link
   (inert until its address, Waits on the owner). The profile write's
   retry (Feature notes › Onboarding) is unit-tested (a failed write
