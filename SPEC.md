@@ -151,7 +151,7 @@ Updated 2026-12-10. Keep this block and Open true with every change.
      phone (Open › Waits on the owner).
   16. Feature 23, the admin panel (Feature notes › Admin panel): slice
      1 (the panel, Users, Support inbox, hosting, rules) is built on
-     forge v0.110.0 and checked in Chrome against dev (2026-12-11): an
+     forge v0.110.0 and checked in Chrome against dev (2026-12-10): an
      admin's sign-in, the sign-ups, a user's page with its nights, and a
      thread arriving live and closed; the panel is on
      `goodnight-dev.web.app`. Left: replies (the support Gmail), slices 2
@@ -897,12 +897,12 @@ writing to the health store, older OS versions.
   release: feature 21's ship script.
 
 - Feature 23, the admin panel (Feature notes › Admin panel). Slice 1 is
-  checked in Chrome against dev (2026-12-11) with the test admin of the
+  checked in Chrome against dev (2026-12-10) with the test admin of the
   forge's `LOCAL.md`: sign-in, the sign-ups with Load more, a user's
   page (nights kept, the last night and its source, no Premium), a
   thread seeded in dev arriving live in the inbox and closed, then
   deleted. Dev has the rules, the index and the five `admin...User`
-  callables (2026-12-11) and the panel on its default site. Left:
+  callables (2026-12-10) and the panel on its default site. Left:
   `sendSupportReply` once the support Gmail's password is stored (dev
   cannot deploy the functions' codebase before that secret exists:
   deploy the `admin...` callables alone from an `index.ts` without the
