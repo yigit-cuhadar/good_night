@@ -5,6 +5,7 @@ import 'package:forge_health/domain.dart';
 
 import '../../night/domain/night.dart';
 import '../../night/domain/night_repository.dart';
+import '../../night/domain/night_usecases.dart';
 import '../../night/domain/scoring_targets_reader.dart';
 import '../../sun/domain/sun_usecases.dart';
 import 'day_activity.dart';
@@ -86,7 +87,7 @@ Night? importOver(
 /// Imports the health store's nights of the last [days] wake days, each
 /// with its vitals and its day's sun, by [importOver]. Nothing runs before the user connected
 /// the store; without read access (Android) nothing is read. How many
-/// nights were saved.
+/// nights were saved; each is logged by [RecordNightKept].
 ///
 /// One import runs at a time: a call during a run gets one run after it,
 /// shared by every call made meanwhile. [finished] tells each run's end.
@@ -98,7 +99,8 @@ class ImportHealthNights implements UseCase<int, NoParams> {
     this._state,
     this._nights,
     this._targets,
-    this._sun, {
+    this._sun,
+    this._recordKept, {
     this._now = DateTime.now,
   });
 
@@ -111,6 +113,7 @@ class ImportHealthNights implements UseCase<int, NoParams> {
   final NightRepository _nights;
   final ScoringTargetsReader _targets;
   final SunOfDay _sun;
+  final RecordNightKept _recordKept;
   final DateTime Function() _now;
   final _finished = StreamController<void>.broadcast(sync: true);
   Future<Result<int>>? _running;
@@ -219,15 +222,20 @@ class ImportHealthNights implements UseCase<int, NoParams> {
         if (added case Err(:final failure)) return Err(failure);
         continue;
       }
+      NightSource? before;
       final kept = await _nights.upsert(
         night.day,
-        (existing, deletion) => importOver(night, existing, deletion, now),
+        (existing, deletion) {
+          before = existing?.source;
+          return importOver(night, existing, deletion, now);
+        },
         vitals: vitals,
         dropVitals: vitals == null,
       );
       switch (kept) {
-        case Ok(value: _?):
+        case Ok(value: final written?):
           saved++;
+          await _recordKept((before: before, kept: written.source));
         case Ok():
           break;
         case Err(:final failure):

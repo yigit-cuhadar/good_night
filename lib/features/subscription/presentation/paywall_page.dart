@@ -12,6 +12,7 @@ import '../../../core/widgets/widgets.dart';
 import '../../music_bed/presentation/music_bed_cubit.dart';
 import '../../onboarding/presentation/paywall_stage_cubit.dart';
 import '../domain/paywall_variant.dart';
+import '../domain/subscription_events.dart';
 import 'app_paywall_cubit.dart';
 import 'paywall_text.dart';
 
@@ -30,7 +31,11 @@ class PaywallPage extends StatelessWidget {
   Widget build(BuildContext context) => MultiBlocProvider(
     providers: [
       BlocProvider.value(value: sl<EntitlementCubit>()),
-      BlocProvider(create: (_) => sl<AppPaywallCubit>()..load()),
+      BlocProvider(
+        create: (_) => sl<AppPaywallCubit>(
+          param1: onboarding ? PaywallContext.onboarding : PaywallContext.ended,
+        )..load(),
+      ),
       BlocProvider(create: (_) => sl<NotificationAccessCubit>()..check()),
       if (onboarding) ...[
         BlocProvider(lazy: false, create: (_) => sl<MusicBedCubit>()..start()),

@@ -14,6 +14,7 @@ import '../../reminder/domain/reminder_settings.dart';
 import '../../sun/domain/sky.dart';
 import '../../sun/domain/sun_repository.dart';
 import 'onboarding.dart';
+import 'onboarding_events.dart';
 import 'onboarding_repository.dart';
 import 'plan_lines.dart';
 import 'sleep_plan.dart';
@@ -69,17 +70,18 @@ class ReachOnboardingPaywall implements UseCase<void, OnboardingAt> {
 }
 
 /// Marks onboarding done once the paywall is passed, keeping its step and
-/// answers.
+/// answers, and logs `onboarding_complete` when it was not done before.
 class CompleteOnboarding implements UseCase<void, NoParams> {
-  const CompleteOnboarding(this._repository);
+  const CompleteOnboarding(this._repository, this._events);
   final OnboardingRepository _repository;
+  final OnboardingEvents _events;
 
   @override
   Future<Result<void>> call([NoParams params = const NoParams()]) async {
     final read = await _repository.get();
     if (read case Err(:final failure)) return Err(failure);
     final kept = read.valueOrNull!;
-    return _repository.save(
+    final saved = await _repository.save(
       Onboarding(
         progress: OnboardingProgress(
           step: kept.progress.step,
@@ -88,6 +90,10 @@ class CompleteOnboarding implements UseCase<void, NoParams> {
         answers: kept.answers,
       ),
     );
+    if (saved is Ok && kept.progress.stage != OnboardingStage.done) {
+      await _events.onboardingComplete();
+    }
+    return saved;
   }
 }
 

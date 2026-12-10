@@ -46,12 +46,14 @@ class TrackedNightModule implements FeatureModule {
           sl(),
           sl(),
           sl(),
+          sl(),
         ),
       )
       ..registerFactory(() => DiscardNight(sl(), sl()))
       ..registerFactory(() => SmartWake(sl(), sl()))
       ..registerFactory(
         () => RecordRecoveredNights(
+          sl(),
           sl(),
           sl(),
           sl(),

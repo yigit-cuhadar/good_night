@@ -16,6 +16,7 @@ import 'package:good_night/features/capture/domain/night_capture_repository.dart
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_repository.dart';
 import 'package:good_night/features/night/domain/night_tag.dart';
+import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/sounds/domain/night_sounds_lock.dart';
 import 'package:good_night/features/sounds/domain/sound_repositories.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
@@ -59,6 +60,8 @@ class _MockBackUp extends Mock implements BackUpClips {}
 
 class _MockTrainingHold extends Mock implements NightTrainingHold {}
 
+class _MockRecordNightKept extends Mock implements RecordNightKept {}
+
 /// Tonight's tags in memory.
 class _TonightTags implements TonightTagsRepository {
   TonightTags? kept;
@@ -85,6 +88,7 @@ void main() {
   late _TonightTags tonightTags;
   late FakeNightPlays plays;
   late _MockTrainingHold training;
+  late _MockRecordNightKept recordKept;
   final now = DateTime.utc(2026, 12, 6, 7, 30);
   final day = DateTime.utc(2026, 12, 6);
   const path = '/nights/night-20261205-230000.jsonl';
@@ -97,6 +101,7 @@ void main() {
     registerFallbackValue((day: DateTime.utc(2026), log: nightLog()));
     registerFallbackValue(nightLog());
     registerFallbackValue((Night? night, NightDeletion? _) => night);
+    registerFallbackValue((before: null, kept: NightSource.phone));
   });
 
   setUp(() {
@@ -113,6 +118,8 @@ void main() {
     training = _MockTrainingHold();
     when(() => training.hold(any(), any())).thenAnswer((_) async {});
     when(() => training.release(any())).thenAnswer((_) async {});
+    recordKept = _MockRecordNightKept();
+    when(() => recordKept(any())).thenAnswer((_) async {});
     when(() => settleSounds()).thenAnswer((_) async => const Ok(null));
     when(() => capture.deleteLog(any()))
         .thenAnswer((_) async => const Ok(null));
@@ -311,6 +318,7 @@ void main() {
       tonightTags,
       plays,
       training,
+      recordKept,
       now: () => now,
     );
 
@@ -658,6 +666,35 @@ void main() {
       expect((await endNight()()).valueOrNull!.saved, isFalse);
       verifyNever(() => nights.save(any()));
       verify(() => capture.deleteLog(path)).called(1);
+      verifyNever(() => recordKept(any()));
+    });
+
+    test('logs the night kept on a free day as a phone night', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      await endNight()();
+      verify(() => recordKept((before: null, kept: NightSource.phone)))
+          .called(1);
+    });
+
+    test('logs the night that replaces a manual night', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(manualNight(day));
+      await endNight()();
+      verify(
+        () => recordKept((before: NightSource.manual, kept: NightSource.phone)),
+      ).called(1);
+    });
+
+    test("logs the night merged into a wearable's", () async {
+      final log = nightLog(events: [soundLine('snoring', clip: 'a.m4a')]);
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
+      dayHolds(wearableOn(NightSource.health));
+      await endNight()();
+      verify(
+        () =>
+            recordKept((before: NightSource.health, kept: NightSource.merged)),
+      ).called(1);
     });
 
     test(
@@ -851,6 +888,7 @@ void main() {
       tonightTags,
       plays,
       training,
+      recordKept,
       now: () => now,
     )();
 
@@ -897,6 +935,8 @@ void main() {
       expect(kept.single.night.day, day);
       verify(() => nights.save(kept.single.night)).called(1);
       verify(() => sounds(any())).called(1);
+      verify(() => recordKept((before: null, kept: NightSource.phone)))
+          .called(1);
     });
 
     test('settles the sounds deleted nights left once the nights are '
@@ -976,6 +1016,7 @@ void main() {
       expect(await record(), isEmpty);
       verifyNever(() => nights.save(any()));
       verifyNever(() => sounds(any()));
+      verifyNever(() => recordKept(any()));
       // Its clips are the kept night's.
       verifyNever(() => capture.deleteLog(any()));
     });
@@ -1115,6 +1156,7 @@ void main() {
             tonightTags,
             plays,
             training,
+            recordKept,
             now: () => now,
           )()).valueOrNull!;
 

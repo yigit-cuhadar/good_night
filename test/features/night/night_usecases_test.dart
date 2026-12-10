@@ -9,9 +9,11 @@ import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/alarm/data/drift_alarm_settings_repository.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
+import 'package:good_night/features/night/data/drift_first_night_repository.dart';
 import 'package:good_night/features/night/data/drift_sleep_targets_repository.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
+import 'package:good_night/features/night/domain/night_events.dart';
 import 'package:good_night/features/night/domain/night_tag.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/onboarding/data/drift_onboarding_repository.dart';
@@ -35,6 +37,12 @@ final needsEuDst = euDst || Platform.environment.containsKey('CI')
     ? false
     : 'needs a zone with EU daylight saving (TZ=Europe/Berlin)';
 
+class _MockRecordNightKept extends Mock implements RecordNightKept {}
+
+class _MockNightEvents extends Mock implements NightEvents {}
+
+class _MockFirstNight extends Mock implements FirstNightRepository {}
+
 void main() {
   final now = DateTime.utc(2026, 12, 5, 12);
   late AppDatabase db;
@@ -42,15 +50,23 @@ void main() {
   late AddManualNight add;
   late EditManualNight edit;
   late GetScoringTargets targets;
+  late _MockRecordNightKept kept;
+
+  setUpAll(() {
+    registerFallbackValue((before: null, kept: NightSource.phone));
+    registerFallbackValue(NightSource.phone);
+  });
 
   setUp(() {
+    kept = _MockRecordNightKept();
+    when(() => kept(any())).thenAnswer((_) async {});
     db = AppDatabase(NativeDatabase.memory());
     nights = DriftNightRepository(db);
     targets = GetScoringTargets(
       DriftSleepTargetsRepository(db),
       DriftAlarmSettingsRepository(db),
     );
-    add = AddManualNight(nights, targets, noSun(), now: () => now);
+    add = AddManualNight(nights, targets, noSun(), kept, now: () => now);
     edit = EditManualNight(nights, targets, noSun(), now: () => now);
   });
 
@@ -62,7 +78,13 @@ void main() {
   group('AddManualNight', () {
     test('keeps the sunrise and sunset of the wake day', () async {
       final sun = sunAt(lisbon);
-      final withSun = AddManualNight(nights, targets, sun, now: () => now);
+      final withSun = AddManualNight(
+        nights,
+        targets,
+        sun,
+        kept,
+        now: () => now,
+      );
       final night = (await withSun((
         bed: DateTime(2026, 12, 3, 23, 30),
         wake: DateTime(2026, 12, 4, 6, 45),
@@ -84,12 +106,11 @@ void main() {
       final sun = MockSunOfDay();
       when(() => sun(any()))
           .thenAnswer((_) async => const Err(UnknownFailure('disk')));
-      final night = (await AddManualNight(nights, targets, sun, now: () => now)(
-        (
-          bed: DateTime(2026, 12, 3, 23, 30),
-          wake: DateTime(2026, 12, 4, 6, 45),
-        ),
-      )).valueOrNull!;
+      final night =
+          (await AddManualNight(nights, targets, sun, kept, now: () => now)((
+            bed: DateTime(2026, 12, 3, 23, 30),
+            wake: DateTime(2026, 12, 4, 6, 45),
+          ))).valueOrNull!;
       expect(night.sunrise, isNull);
       expect((await nights.get(night.day)).isOk, isTrue);
     });
@@ -247,6 +268,25 @@ void main() {
       ));
 
       expect(invalid(nap), NightInvalid.dayTaken);
+      verify(() => kept((before: null, kept: NightSource.manual))).called(1);
+    });
+
+    test('logs a manual night kept', () async {
+      await add((
+        bed: DateTime(2026, 12, 3, 23),
+        wake: DateTime(2026, 12, 4, 7),
+      ));
+
+      verify(() => kept((before: null, kept: NightSource.manual))).called(1);
+    });
+
+    test('logs nothing for a night refused', () async {
+      await add((
+        bed: DateTime(2026, 12, 4, 7),
+        wake: DateTime(2026, 12, 3, 23),
+      ));
+
+      verifyNever(() => kept(any()));
     });
 
     test('may add on a day whose night was deleted', () async {
@@ -262,6 +302,93 @@ void main() {
       ));
 
       expect(again.isOk, isTrue);
+    });
+  });
+
+  group('RecordNightKept', () {
+    late _MockNightEvents events;
+    late RecordNightKept record;
+
+    setUp(() {
+      events = _MockNightEvents();
+      when(() => events.nightKept(any())).thenAnswer((_) async {});
+      when(() => events.firstNight()).thenAnswer((_) async {});
+      record = RecordNightKept(events, DriftFirstNightRepository(db));
+    });
+
+    test('logs a new night with its source', () async {
+      await record((before: null, kept: NightSource.health));
+
+      verify(() => events.nightKept(NightSource.health)).called(1);
+    });
+
+    test('logs a night whose source changed: replaced or merged', () async {
+      await record((before: NightSource.manual, kept: NightSource.phone));
+      await record((before: NightSource.phone, kept: NightSource.merged));
+
+      verify(() => events.nightKept(NightSource.phone)).called(1);
+      verify(() => events.nightKept(NightSource.merged)).called(1);
+    });
+
+    test('logs nothing for a night written again with its source', () async {
+      await record((before: NightSource.health, kept: NightSource.health));
+
+      verifyNever(() => events.nightKept(any()));
+      verifyNever(() => events.firstNight());
+    });
+
+    test('logs first_night once, with the first night not manual', () async {
+      await record((before: null, kept: NightSource.manual));
+      verifyNever(() => events.firstNight());
+
+      await record((before: null, kept: NightSource.phone));
+      await record((before: null, kept: NightSource.health));
+      // Another launch, the flag read from the database.
+      await RecordNightKept(events, DriftFirstNightRepository(db))((
+        before: null,
+        kept: NightSource.phone,
+      ));
+
+      verify(() => events.firstNight()).called(1);
+      verify(() => events.nightKept(NightSource.phone)).called(2);
+    });
+
+    test('logs first_night once when two nights are kept at once', () async {
+      await Future.wait([
+        record((before: null, kept: NightSource.phone)),
+        record((before: NightSource.phone, kept: NightSource.merged)),
+      ]);
+
+      verify(() => events.firstNight()).called(1);
+    });
+
+    test('logs no first_night when the flag cannot be read', () async {
+      final flag = _MockFirstNight();
+      when(() => flag.logged())
+          .thenAnswer((_) async => const Err(UnknownFailure('disk')));
+
+      await RecordNightKept(events, flag)((
+        before: null,
+        kept: NightSource.phone,
+      ));
+
+      verify(() => events.nightKept(NightSource.phone)).called(1);
+      verifyNever(() => events.firstNight());
+      verifyNever(() => flag.markLogged());
+    });
+
+    test('logs no first_night when the flag cannot be kept', () async {
+      final flag = _MockFirstNight();
+      when(() => flag.logged()).thenAnswer((_) async => const Ok(false));
+      when(() => flag.markLogged())
+          .thenAnswer((_) async => const Err(UnknownFailure('disk')));
+
+      await RecordNightKept(events, flag)((
+        before: null,
+        kept: NightSource.phone,
+      ));
+
+      verifyNever(() => events.firstNight());
     });
   });
 

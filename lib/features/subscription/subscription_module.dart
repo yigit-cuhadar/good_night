@@ -6,6 +6,8 @@ import 'package:get_it/get_it.dart';
 
 import 'data/device_trial_reminder_repository.dart';
 import 'data/store_subscription_management.dart';
+import 'data/telemetry_subscription_events.dart';
+import 'domain/subscription_events.dart';
 import 'domain/subscription_repositories.dart';
 import 'domain/subscription_usecases.dart';
 import 'presentation/app_paywall_cubit.dart';
@@ -58,8 +60,9 @@ const fakePlans = [
 /// Registers purchases on this build's [purchasesBackend], the session
 /// keeping the store's user equal to the signed-in one, the router's
 /// [EntitlementGate], the paywall's cubits, the trial reminder and
-/// Settings' Subscription section. Needs forge_auth's `AuthModule` and
-/// `ReminderModule` (the notifications).
+/// Settings' Subscription section. Needs forge_auth's `AuthModule`,
+/// `ReminderModule` (the notifications) and the [Telemetry] `bootstrap`
+/// registers (the paywall's event).
 class SubscriptionModule implements FeatureModule {
   const SubscriptionModule();
 
@@ -104,12 +107,17 @@ class SubscriptionModule implements FeatureModule {
         ),
       )
       ..registerFactory(() => GetPaywallOffering(sl()))
-      ..registerFactory(
-        () => AppPaywallCubit(
+      ..registerLazySingleton<SubscriptionEvents>(
+        () => TelemetrySubscriptionEvents(sl()),
+      )
+      ..registerFactoryParam<AppPaywallCubit, PaywallContext, void>(
+        (context, _) => AppPaywallCubit(
           getOffering: sl<GetPaywallOffering>(),
           purchasePlan: sl(),
           restorePurchases: sl(),
           trackImpression: sl(),
+          events: sl(),
+          context: context,
         ),
       );
   }
