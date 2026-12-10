@@ -149,13 +149,20 @@ Updated 2026-12-10. Keep this block and Open true with every change.
      notification, the night's and the sounds' show the crescent
      `ic_notification` (forge v0.107.0, emulator 2026-12-09). Left: the
      phone (Open › Waits on the owner).
-- **Branches**: no feature PR is open. main is pinned at forge v0.107.0
-  (`b54988d`, the Android notifications' small icon);
-  `functions/` uses `forge_functions` v0.101.0 (`otherFiles`); the
-  Training workflow installs `forge_sound_training` at the same commit
-  (its `FORGE_REF`).
-- **Waits on the owner**: recorded nights, a legal review of mandatory
-  consent, deleting an Apple account (feature 1), the design picks of
+  16. Feature 23, the admin panel (Feature notes › Admin panel): slice
+     1 (the panel, Users, Support inbox, hosting, rules) is built on
+     forge v0.110.0 and checked in Chrome against dev (2026-12-11): an
+     admin's sign-in, the sign-ups, a user's page with its nights, and a
+     thread arriving live and closed; the panel is on
+     `goodnight-dev.web.app`. Left: replies (the support Gmail), slices 2
+     and 3, and prod (Open › An agent can do now).
+- **Branches**: no feature PR is open. main is pinned at forge v0.110.0
+  (`46afff5`, the support inbox in `forge_admin`, RevenueCat optional);
+  `functions/` uses `forge_functions` v0.110.0; the Training workflow
+  installs `forge_sound_training` at v0.107.0 (`b54988d`, its
+  `FORGE_REF`).
+- **Waits on the owner**: a support Gmail and its app password
+  (feature 23), recorded nights, a legal review of mandatory consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, the App Store Connect app for
   a TestFlight build, the store
   products and their prices with RevenueCat Pro, the release drafts'
@@ -394,6 +401,12 @@ and are in v1: 20 follows 9, and 21 follows 20 and 14.
   scenes' dusk and dawn follow the real sunset and sunrise, the morning
   suggests daylight after sunrise, and Insights sets day length beside
   sleep; refused, nothing breaks.
+
+- [ ] 23. Admin panel — a Flutter web panel, not in the app — an admin
+  signs in on dev's and prod's panel sites, finds a user and deletes them,
+  answers feedback by email, sees the sound catalog, the live sound model
+  and the users' label answers and can go back to Apple's model, and reads
+  installs, the onboarding funnel, nights and crashes on the Dashboard.
 
 After v1: sleep stories and breathing, an AI coach, dream
 journal, naps, widgets, a Live Activity for the night, a watch app,
@@ -883,8 +896,35 @@ writing to the health store, older OS versions.
   same on the iPhone, and Remote Config's API on prod. Uploading a
   release: feature 21's ship script.
 
+- Feature 23, the admin panel (Feature notes › Admin panel). Slice 1 is
+  checked in Chrome against dev (2026-12-11) with the test admin of the
+  forge's `LOCAL.md`: sign-in, the sign-ups with Load more, a user's
+  page (nights kept, the last night and its source, no Premium), a
+  thread seeded in dev arriving live in the inbox and closed, then
+  deleted. Dev has the rules, the index and the five `admin...User`
+  callables (2026-12-11) and the panel on its default site. Left:
+  `sendSupportReply` once the support Gmail's password is stored (dev
+  cannot deploy the functions' codebase before that secret exists:
+  deploy the `admin...` callables alone from an `index.ts` without the
+  reply until then), a reply sent and received; a user deleted from the
+  panel; then (2) Sounds and model with `soundsOverview` and
+  `soundModelReset`, and (3) the app's Dashboard events, the BigQuery
+  exports and the Dashboard. Prod's site (`goodnight-admin`), rules and
+  functions go at the owner's word.
+
 ### Waits on the owner
 
+- A support Gmail for GoodNight and its app password (feature 23,
+  Support inbox replies): the owner creates the account and the app
+  password on Google's website and runs `tools/secret.sh set
+  GOODNIGHT_SUPPORT_GMAIL_APP_PASSWORD`; an agent sets the Functions
+  secret and deploys `sendSupportReply`.
+- The BigQuery exports for feature 23's Dashboard, on `goodnight-dev`
+  and `goodnight-prod`: Firebase console › Project settings ›
+  Integrations › BigQuery › Link, with Google Analytics (daily, no
+  advertising identifiers, location EU) and Crashlytics. The Firebase
+  CLI's token cannot reach the Analytics Admin API, and Crashlytics'
+  export has no API. An agent then sets the tables' expiration.
 - A TestFlight build (asked 2026-12-10): App Store Connect has no app
   for `com.goodnightsleep.app`, and its API cannot create one. The
   owner creates the app on the website; then the forge's upload script
@@ -2928,3 +2968,66 @@ Bedtime nudge and Plan summary). Its copy is in
   declaration and the Health Connect types), the microphone foreground
   service (with a video), exact alarms, full-screen intents, and a review
   account that passes the paywall.
+
+### Admin panel
+
+Feature 23, added 2026-12-10 at the owner's ask, like GetWorkout's panel.
+The owner's picks (2026-12-10): pages Users, Support inbox, Sounds and
+model, Dashboard; hosting as GetWorkout's; replies from a support Gmail
+of GoodNight's own; Sounds and model shows and can only go back to
+Apple's model. The rest are build calls.
+
+- A Flutter web build of this repo, `lib/main_admin.dart`, on
+  `forge_admin`: English only, plain literals, its own composition root
+  (`lib/admin/admin_bootstrap.dart`) sharing no registrations with the
+  app. Release builds use prod, debug and profile dev, as the app does.
+  Only a user with the `admin` custom claim gets past sign-in (email and
+  password); the claim is granted with the forge's `tools/set_admin.sh`.
+  A banner names the project, in the error colours on prod.
+- Hosting: target `admin`, `build/web`, every path to `index.html`. Dev
+  serves it on its default site (`goodnight-dev.web.app`); prod on a
+  site of its own, `goodnight-admin.web.app`, so prod's default site
+  stays for the legal pages. `tools/deploy_admin.sh <dev|prod>` builds and
+  deploys (dev in profile mode, prod in release).
+- Menu, in groups: Dashboard (the landing page); People: Users, Support
+  inbox; Sounds: Sounds and model.
+- Users: `forge_admin`'s section on `forge_functions`' admin callables
+  without RevenueCat: the latest sign-ups with Load more, email or uid
+  search, a user's page with their activity, admin grant and revoke, and
+  deletion (the same deletion as `deleteAccount`, training store
+  included). No Premium actions until the app sells through RevenueCat.
+  The activity column is the last night kept; the facts are the nights
+  kept and the last night's source, read from `users/{uid}/nights`.
+- Support inbox: `forge_admin`'s, over `users/{uid}/feedback`. Replies go
+  through `sendSupportReply` from the support Gmail with its app password
+  as the Functions secret `SUPPORT_GMAIL_APP_PASSWORD` in both projects
+  (in the Keychain as `GOODNIGHT_SUPPORT_GMAIL_APP_PASSWORD`).
+- Sounds and model (the app's own page): the published catalog (version,
+  themes with their layers and levels, layers by kind and batch, alarm
+  tones), Remote Config's `sound_model` (its default and any conditional
+  values, read-only, with the model's id and size), the models in
+  Storage's `models/`, and the label answers: per model and kind, how
+  many asked sounds were answered yes, another kind or noise, over all
+  users. Its one write is "Go back to Apple's model", which empties
+  `sound_model` in every value after a confirm naming the live id; a new
+  release stays `tools/ship_sound_model.sh`'s. All of it through two
+  admin-only callables of the app's own, `soundsOverview` and
+  `soundModelReset`; the answers are counted server-side over the
+  `sounds` collection group, so no rule lets a browser read other users'
+  events.
+- Dashboard: `forge_admin`'s on `forge_functions`' dashboard functions,
+  without revenue until RevenueCat. Needs the Google Analytics and
+  Crashlytics BigQuery exports on both projects (daily, `europe`, no
+  advertising identifiers, 14 months' expiration as the privacy policy
+  says). Its funnel: Onboarding complete (`onboarding_complete`), First
+  night (`first_night`, the first night kept with phone measurement or
+  from Health), Paywall seen (`paywall_view`); the app logs these through
+  `Telemetry`. Its own tiles: nights kept per active user and the share
+  from Health, from `night_kept` (parameter `source`: `phone`, `health`
+  or `manual`).
+- Rules: admins read `dashboard`; `feedback` as `forge_support`'s inbox
+  needs (an admin reads every thread and updates its status); nothing
+  else of a user's opens to the claim.
+- Built in three slices, each its own PR: (1) the panel, Users, Support
+  inbox, hosting and rules; (2) Sounds and model; (3) the app's events,
+  the exports and the Dashboard.

@@ -12,7 +12,13 @@ rules_version = '2';
 //     {group}                 validated below)                            update
 //   users/{uid}/nights/{day}/ owner, guests included (writes        allow create
 //     sounds/{id}             validated below)                            update
-//   anything else             anyone                                deny  deny
+//   users/*/feedback/{id}     admin claim (also as a collection     allow update
+//                             group): update changes status only          status
+//   users/*/feedback/{id}/    admin claim (written only by the      allow deny
+//     replies/{requestId}     sendSupportReply function)
+//   dashboard/{id}            admin claim (written only by the      allow deny
+//                             dashboard functions)
+//   anything else             anyone, admins included               deny  deny
 //
 // users/{uid}, as the signed-in user `uid` (anyone else: deny):
 // | Request                                                        | Result |
@@ -55,6 +61,14 @@ rules_version = '2';
 // | another source; a detail too long or not a string              | deny   |
 // | status other than "open"; createdAt not the server time        | deny   |
 // | read, list, update or delete of the owner's own messages       | deny   |
+// | admin: read, list (collection group `feedback`)                | allow  |
+// | admin: update changing only status, to "open" or "closed"      | allow  |
+// | ... to "replied" when the message has lastReplyAt              | allow  |
+// | ... to "replied" without lastReplyAt, or to any other status   | deny   |
+// | admin: update of any other field; create; delete               | deny   |
+// | admin: read, list the message's replies                        | allow  |
+// | anyone, admins and the owner included: write a reply; the      | deny   |
+// | owner: read a reply                                            |        |
 //
 // users/{uid}/nights/{day}, a night's summary or its tombstone, as the
 // signed-in user `uid`, guests included (anyone else: deny):
@@ -132,6 +146,12 @@ service cloud.firestore {
 
     function isOwner(uid) {
       return request.auth != null && request.auth.uid == uid;
+    }
+
+    // The admin panel's users (feature 23), granted by the forge's
+    // tools/set_admin.sh.
+    function isAdmin() {
+      return request.auth != null && request.auth.token.get('admin', false) == true;
     }
 
     // forge_account's consent, at AppAccountModule.consentField, and
@@ -483,6 +503,27 @@ service cloud.firestore {
         allow create, update: if isOwner(uid)
           && isSound(day, id, request.resource.data);
       }
+    }
+
+    // Every user's feedback, also as the admin panel's collection-group
+    // query; admins only close and reopen. Status open is shown as New;
+    // replied and lastReplyAt are set by the sendSupportReply function.
+    match /{path=**}/feedback/{id} {
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && (request.resource.data.status in ['open', 'closed']
+          || (request.resource.data.status == 'replied' && 'lastReplyAt' in resource.data));
+    }
+
+    // The replies sent by email, written only by sendSupportReply.
+    match /users/{uid}/feedback/{id}/replies/{requestId} {
+      allow read: if isAdmin();
+    }
+
+    // The admin panel's Dashboard: reports the dashboard functions store.
+    match /dashboard/{id} {
+      allow read: if isAdmin();
     }
   }
 }

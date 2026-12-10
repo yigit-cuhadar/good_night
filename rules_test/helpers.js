@@ -19,6 +19,7 @@ export function clients(env, service) {
     signedOut: env.unauthenticatedContext()[service](),
     alice: env.authenticatedContext('alice')[service](),
     bob: env.authenticatedContext('bob')[service](),
+    admin: env.authenticatedContext('admin', { admin: true })[service](),
     guest: env.authenticatedContext('guest', {
       firebase: { sign_in_provider: 'anonymous', identities: {} },
     })[service](),

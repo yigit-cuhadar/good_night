@@ -4,12 +4,18 @@
       "storage": {
         "main": ["goodnight-dev.firebasestorage.app"],
         "training": ["goodnight-dev-training"]
+      },
+      "hosting": {
+        "admin": ["goodnight-dev"]
       }
     },
     "goodnight-prod": {
       "storage": {
         "main": ["goodnight-prod.firebasestorage.app"],
         "training": ["goodnight-prod-training"]
+      },
+      "hosting": {
+        "admin": ["goodnight-admin"]
       }
     }
   }

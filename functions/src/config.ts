@@ -1,8 +1,12 @@
 import {
   AccountData,
+  AdminUsersConfig,
   DeleteAccountConfig,
   GuestCleanupConfig,
+  SupportReplyConfig,
 } from "forge_functions";
+
+import { nightExtras } from "./users/extras";
 
 /**
  * The one region every function is deployed to, next to Firestore's
@@ -57,4 +61,28 @@ export const guestCleanupConfig: GuestCleanupConfig = {
   retentionDays: 90,
   schedule: "30 3 * * *",
   timeZone: "Etc/UTC",
+};
+
+/**
+ * The admin panel's Users pages (feature 23), without Premium: the app
+ * sells through no RevenueCat yet.
+ */
+export const adminUsersConfig: AdminUsersConfig = {
+  region: REGION,
+  account,
+  devices: (uid) => `users/${uid}/devices`,
+  extras: nightExtras,
+};
+
+/**
+ * Replies from the admin panel's Support inbox, from the support Gmail
+ * with its app password as a secret (`supportInboxSetup` in the app).
+ */
+export const supportReplyConfig: SupportReplyConfig = {
+  region: REGION,
+  from: "goodnight.support@gmail.com",
+  subject: "Re: Your message to GoodNight",
+  quoteIntro: "You wrote:",
+  threads: { parent: "users", collection: "feedback" },
+  passwordSecret: "SUPPORT_GMAIL_APP_PASSWORD",
 };

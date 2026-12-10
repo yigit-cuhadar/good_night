@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { REGION, deleteAccountConfig, guestCleanupConfig } from "./config";
+import {
+  REGION,
+  adminUsersConfig,
+  deleteAccountConfig,
+  guestCleanupConfig,
+  supportReplyConfig,
+} from "./config";
 
 // The values the app and its rules already depend on; a change here is a
 // change of behaviour, not of configuration.
@@ -9,6 +15,24 @@ describe("config", () => {
   test("every function runs in REGION", () => {
     assert.equal(deleteAccountConfig.region, REGION);
     assert.equal(guestCleanupConfig.region, REGION);
+    assert.equal(adminUsersConfig.region, REGION);
+    assert.equal(supportReplyConfig.region, REGION);
+  });
+
+  test("the admin panel deletes a user as deleteAccount does, without RevenueCat", () => {
+    assert.equal(adminUsersConfig.account, deleteAccountConfig.account);
+    assert.equal(adminUsersConfig.revenueCat, undefined);
+  });
+
+  test("support replies answer the app's feedback with the Gmail secret", () => {
+    assert.deepEqual(supportReplyConfig.threads, {
+      parent: "users",
+      collection: "feedback",
+    });
+    assert.equal(
+      supportReplyConfig.passwordSecret,
+      "SUPPORT_GMAIL_APP_PASSWORD",
+    );
   });
 
   test("deletion removes the user document the app writes, and its files", () => {
