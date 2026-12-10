@@ -109,7 +109,9 @@ Updated 2026-12-10. Keep this block and Open true with every change.
      Sleep mode's sound control and the report's soundscape states (NS A,
      SM A, TP A), with drift v14, the sounds played backed up with the
      night (SB B) and shown on a restored night (RS A), and the saved mix
-     backed up (MX B), and each theme's scene behind the ring (TS A).
+     backed up (MX B), and each theme's scene behind the ring (TS A),
+     Still room's and Night train's own and each layer's own icon
+     included (SR A, NT A, the icon picks, 2026-12-10).
      Left: the scenes' simulator check, its device check and the
      generated library (Open › An agent can do now, › Waits on the
      owner). The library's tool is built (`tools/make_sounds.py`,
@@ -780,10 +782,7 @@ writing to the health store, older OS versions.
   with a published catalog (dev has all three batches and Wolf howl in
   Forest night's ring, catalog version 5; prod the same catalog, at the owner's word,
   2026-12-10); `storage.rules` with `sounds/` is deployed to dev
-  (2026-12-09) and to prod's default bucket (2026-12-10). Left: scenes of their own for Still room (Noise's
-  now) and Night train (Rainy cabin's now), and icons for the new
-  layers (the nearest of the old set now: Garden fountain the waves,
-  Pond frogs the forest's). Checked on the simulator (2026-12-09): a
+  (2026-12-09) and to prod's default bucket (2026-12-10). Checked on the simulator (2026-12-09): a
   first launch online (the line, the caption, then the opening with
   its music), a later launch showing nothing, the files kept out of
   the iOS backup, a theme chip's glyph, fill and switch, All sounds
@@ -826,6 +825,14 @@ writing to the health store, older OS versions.
   owner's word, for a TestFlight build). In First mix the open two-row
   bar covers "Your mix" and part of the All sounds orb until an empty
   tap closes it; the owner has not said whether that is to change.
+- Still room's and Night train's own scenes (SR A, NT A) and the
+  layers' own icons (IG, IR, IO, IF and NI A, `design/decisions.md`,
+  Scenes and layer icons) are built, unit-tested and drawn in the
+  studio, not yet seen on the simulator: both scenes behind the ring
+  in the Sounds tab (the fan turning, the curtains, the poles and hills
+  running past, the rain on the glass, the crossfade to and from
+  them), and the new icons in the ring, the floating orbs and All
+  sounds.
 - Each theme's scene behind the Sounds tab's ring (TS A, without Puff)
   is checked on the simulator (2026-12-08): all seven scenes behind the
   ring and orbs with readable labels, the crossfade on a theme change,
@@ -1073,7 +1080,7 @@ epochs.
 ## Design
 
 Studio: `design/studio.html`, published at
-https://claude.ai/artifact/67sVmM5aLkqdYvn68YmZx7. Direction: Night
+https://claude.ai/artifact/T1Ru5dFQn1upogEU8xr6wn. Direction: Night
 Garden with Puff, the cloud sheep (`design/decisions.md`). Rules the
 studio will not show:
 
@@ -2273,8 +2280,8 @@ and the catalog's layers.
   (`Night.maxSoundsPlayed`, the most `firestore.rules` allows); past
   that the two closest join.
 - The Sounds tab draws the mix's theme's own scene behind the ring
-  (`ThemeScene`, TS A, without Puff): Still room draws Noise's and
-  Night train Rainy cabin's until they have their own. A theme without
+  (`ThemeScene`, TS A, without Puff), every theme of the catalog its
+  own (SR A, NT A). A theme without
   a coded scene draws its catalog `scene` picture once downloaded
   (DL8 B), Night garden's until then. Night setup's mixer sheet and First mix keep their
   own backdrops. Storm flashes softly only while thunder is in the mix
