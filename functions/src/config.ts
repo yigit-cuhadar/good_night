@@ -1,11 +1,13 @@
 import {
   AccountData,
   AdminUsersConfig,
+  DashboardConfig,
   DeleteAccountConfig,
   GuestCleanupConfig,
   SupportReplyConfig,
 } from "forge_functions";
 
+import { nightMetrics } from "./dashboard/metrics";
 import { nightExtras } from "./users/extras";
 
 /**
@@ -54,13 +56,16 @@ export const deleteAccountConfig: DeleteAccountConfig = {
   },
 };
 
+/** The nightly runs' clock, and the days crashes are counted in. */
+export const TIME_ZONE = "Etc/UTC";
+
 /** A guest unused for 90 days is deleted, every night. */
 export const guestCleanupConfig: GuestCleanupConfig = {
   region: REGION,
   account,
   retentionDays: 90,
   schedule: "30 3 * * *",
-  timeZone: "Etc/UTC",
+  timeZone: TIME_ZONE,
 };
 
 /**
@@ -85,4 +90,46 @@ export const supportReplyConfig: SupportReplyConfig = {
   quoteIntro: "You wrote:",
   threads: { parent: "users", collection: "feedback" },
   passwordSecret: "SUPPORT_GMAIL_APP_PASSWORD",
+};
+
+/**
+ * The admin panel's Dashboard (feature 23), without revenue: the app
+ * sells through no RevenueCat yet, so neither project takes an overview
+ * and no RevenueCat events are counted. The nightly refresh runs after
+ * the night's Analytics export, as GetWorkout's (09:00 Istanbul).
+ */
+export const dashboardConfig: DashboardConfig = {
+  region: REGION,
+  timeZone: TIME_ZONE,
+  schedule: "0 6 * * *",
+  projects: {
+    "goodnight-dev": {
+      analytics: "analytics_568347134",
+      environments: [],
+      revenue: false,
+    },
+    "goodnight-prod": {
+      analytics: "analytics_568376747",
+      environments: [],
+      revenue: false,
+    },
+  },
+  location: "EU",
+  crashlyticsTables: [
+    "com_goodnightsleep_app_IOS",
+    "com_goodnightsleep_app_ANDROID",
+  ],
+  // The app's events (SPEC › Feature notes › Admin panel).
+  funnel: [
+    {
+      field: "onboardingComplete",
+      event: "onboarding_complete",
+      tile: "onboardingCompleted",
+    },
+    { field: "firstNight", event: "first_night", tile: "firstNight" },
+    { field: "paywallSeen", event: "paywall_view" },
+  ],
+  metrics: nightMetrics,
+  // Written only with RevenueCat; named because the type needs it.
+  collections: { dashboard: "dashboard", revenueSnapshots: "dashboardRevenue" },
 };

@@ -6,6 +6,9 @@ import {
   adminGetUserFunction,
   adminListUsersFunction,
   adminSetAdminFunction,
+  dashboardNightlyFunction,
+  dashboardRangeFunction,
+  dashboardRefreshFunction,
   deleteAccountFunction,
   guestCleanupFunction,
   sendSupportReplyFunction,
@@ -14,6 +17,7 @@ import {
 import {
   REGION,
   adminUsersConfig,
+  dashboardConfig,
   deleteAccountConfig,
   guestCleanupConfig,
   supportReplyConfig,
@@ -36,5 +40,8 @@ export const adminFindUser = adminFindUserFunction(adminUsersConfig);
 export const adminGetUser = adminGetUserFunction(adminUsersConfig);
 export const adminListUsers = adminListUsersFunction(adminUsersConfig);
 export const adminSetAdmin = adminSetAdminFunction(adminUsersConfig);
+export const dashboardNightly = dashboardNightlyFunction(dashboardConfig);
+export const dashboardRange = dashboardRangeFunction(dashboardConfig);
+export const dashboardRefresh = dashboardRefreshFunction(dashboardConfig);
 export const soundsOverview = soundsOverviewFunction(REGION);
 export const soundModelReset = soundModelResetFunction(REGION);

@@ -4,6 +4,7 @@ import { describe, test } from "node:test";
 import {
   REGION,
   adminUsersConfig,
+  dashboardConfig,
   deleteAccountConfig,
   guestCleanupConfig,
   supportReplyConfig,
@@ -17,6 +18,7 @@ describe("config", () => {
     assert.equal(guestCleanupConfig.region, REGION);
     assert.equal(adminUsersConfig.region, REGION);
     assert.equal(supportReplyConfig.region, REGION);
+    assert.equal(dashboardConfig.region, REGION);
   });
 
   test("the admin panel deletes a user as deleteAccount does, without RevenueCat", () => {
@@ -55,5 +57,23 @@ describe("config", () => {
 
   test("guests are kept 90 days", () => {
     assert.equal(guestCleanupConfig.retentionDays, 90);
+  });
+
+  test("the dashboard takes no revenue while the app has no RevenueCat", () => {
+    assert.equal(dashboardConfig.revenueCat, undefined);
+    assert.equal(dashboardConfig.revenueEvents, undefined);
+    for (const project of Object.values(dashboardConfig.projects)) {
+      assert.equal(project.revenue, false);
+      assert.deepEqual(project.environments, []);
+    }
+  });
+
+  test("the dashboard counts the events the app logs, in UTC", () => {
+    assert.equal(dashboardConfig.timeZone, guestCleanupConfig.timeZone);
+    assert.deepEqual(
+      dashboardConfig.funnel.map(({ event }) => event),
+      ["onboarding_complete", "first_night", "paywall_view"],
+    );
+    assert.equal(dashboardConfig.collections.dashboard, "dashboard");
   });
 });

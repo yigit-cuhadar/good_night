@@ -8,4 +8,6 @@ abstract final class AdminFunctions {
   static const sendSupportReply = 'sendSupportReply';
   static const soundsOverview = 'soundsOverview';
   static const soundModelReset = 'soundModelReset';
+  static const dashboardRange = 'dashboardRange';
+  static const dashboardRefresh = 'dashboardRefresh';
 }

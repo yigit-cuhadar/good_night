@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:good_night/admin/admin_bootstrap.dart';
 import 'package:good_night/admin/admin_functions.dart';
+import 'package:good_night/admin/admin_router.dart';
 
 /// The panel's callables and reply settings, against `functions/`.
 void main() {
@@ -19,6 +20,8 @@ void main() {
       AdminFunctions.sendSupportReply,
       AdminFunctions.soundsOverview,
       AdminFunctions.soundModelReset,
+      AdminFunctions.dashboardRange,
+      AdminFunctions.dashboardRefresh,
     ]) {
       expect(index, contains('export const $name ='));
     }
@@ -32,5 +35,37 @@ void main() {
   test('Users offers no Premium actions while the app has no RevenueCat', () {
     expect(usersSetup.premium, isFalse);
     expect(index, isNot(contains('Premium')));
+  });
+  test('the panel opens on the Dashboard, the first entry of the menu', () {
+    expect(adminPanel.home, AdminRoutes.dashboard);
+    expect(adminSections.first.path, AdminRoutes.dashboard);
+  });
+
+  test('the dashboard reads what dashboardConfig stores and exports', () {
+    expect(index, contains('export const dashboardNightly ='));
+    expect(config, contains('dashboard: "${dashboardSetup.collection}"'));
+    expect(dashboardSetup.paywallTest, isNull);
+    for (final step in dashboardSetup.funnel) {
+      expect(config, contains('field: "${step.field}"'));
+      if (step.tile case final tile?) {
+        expect(config, contains('tile: "${tile.name}"'));
+      }
+    }
+    expect(
+      [for (final tile in dashboardSetup.tiles) tile.name],
+      [
+        'dailyActiveUsers',
+        'monthlyActiveUsers',
+        'newUsers',
+        'onboardingCompleted',
+        'firstNight',
+        'nightsPerActiveUser',
+        'nightsWithHealth',
+        'trialStarts',
+        'paidConversion',
+        'mrr',
+        'crashFreeUsers',
+      ],
+    );
   });
 }
