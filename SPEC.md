@@ -121,8 +121,8 @@ Updated 2026-12-10. Keep this block and Open true with every change.
      version 5, seven themes, 2026-12-09). The
      app side, downloading the library (DL1-DL8) with All sounds and My
      mix (AS1-AS6′), is merged (PR #117) and its simulator checks are
-     done online (2026-12-10); left: offline, no catalog published and
-     its device checks (Open › An agent can do now). The level control
+     done online and with no catalog published (2026-12-10); left:
+     offline and its device checks (Open › An agent can do now). The level control
      (SL1 A, SL2 A, SL3 B, PR #118) and a scatter sound's frequency
      (FQ1 A, FQ2 C, FQ3 A) are checked on the simulator in First mix
      (2026-12-09) and in the Sounds tab and Night setup's sheet
@@ -804,15 +804,15 @@ writing to the health store, older OS versions.
   layer's files deleted playing after the busy control in the Sounds
   tab, Night setup's sheet and Sleep mode (a launch alone does not
   fetch them; Play does), Play pressed with files missing then a theme
-  picked (the theme shown plays), and the level control in the Sounds
-  tab and Night setup's sheet. Its checks left, on the owner's iPhone
+  picked (the theme shown plays), the level control in the Sounds
+  tab and Night setup's sheet, and with no catalog published (dev's
+  hidden for a minute at the owner's word, 2026-12-10) "The sounds
+  could not load" with Try again, the retry by itself at 30 s, and
+  once it was back Try again passing on to Welcome. Its checks left, on the owner's iPhone
   unless said: a first launch offline (the line, "Gathering the
   night's sounds" after 2 s, the no-art StatusView, Try again, and the
   retry when the connection comes back; the simulator cannot go
-  offline without cutting the Mac's network); with no catalog
-  published (the "could not load" copy and its retry every 30 s, on
-  the simulator once the owner lets dev's catalog be hidden for it);
-  a theme change's failure snackbar and a dragged orb springing back
+  offline without cutting the Mac's network); a theme change's failure snackbar and a dragged orb springing back
   on a failure; a snackbar raised from Night setup's mixer sheet seen
   above it; a catalog scene picture once published; sounds playing
   all night in airplane mode with the phone locked (iOS reads the
