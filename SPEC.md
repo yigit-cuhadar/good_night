@@ -5,7 +5,7 @@ Open, then only the sections they point to.
 
 ## Now
 
-Updated 2026-12-09. Keep this block and Open true with every change.
+Updated 2026-12-10. Keep this block and Open true with every change.
 
 - **State**: features 1 to 3, 6 and 7 are done: the owner picked Night
   Garden with Puff the cloud sheep and approved the studio. Both
@@ -151,7 +151,8 @@ Updated 2026-12-09. Keep this block and Open true with every change.
   (its `FORGE_REF`).
 - **Waits on the owner**: recorded nights, a legal review of mandatory
   consent, deleting an Apple account (feature 1), the design picks of
-  later batches, an Android test phone, an ElevenLabs plan, the store
+  later batches, an Android test phone, the App Store Connect app for
+  a TestFlight build, the store
   products and their prices with RevenueCat Pro, the release drafts'
   legal review and the controller's name and address (Open › Waits on
   the owner).
@@ -818,7 +819,9 @@ writing to the health store, older OS versions.
   row, and by ear the gaps at 1 and at 5. Its `firestore.rules` (a
   layer's optional `frequency`) is deployed to dev (2026-12-09) and,
   with the whole of `firestore.rules`, to prod (2026-12-10, at the
-  owner's word, for a TestFlight build).
+  owner's word, for a TestFlight build). In First mix the open two-row
+  bar covers "Your mix" and part of the All sounds orb until an empty
+  tap closes it; the owner has not said whether that is to change.
 - Each theme's scene behind the Sounds tab's ring (TS A, without Puff)
   is checked on the simulator (2026-12-08): all seven scenes behind the
   ring and orbs with readable labels, the crossfade on a theme change,
@@ -866,7 +869,9 @@ writing to the health store, older OS versions.
   owner creates the app on the website; then the forge's upload script
   (the forge's release workflow, TestFlight) uploads `main`.
   Without a RevenueCat key the release build has no store, so nobody
-  is entitled.
+  is entitled; whether the paywall then locks the app is not checked.
+  Prod has the sound catalog and the rules; its functions and training
+  bucket are as Open › An agent can do now says, at release.
 
 - Deleting an Apple account on the simulator, which asks Apple for a
   fresh code and revokes it: the owner signs in with Apple again (the
@@ -884,9 +889,6 @@ writing to the health store, older OS versions.
   before release (Decisions, the consent entry).
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi (feature 18).
-- The ElevenLabs Starter plan: the key is set (`ELEVENLABS_API_KEY`,
-  2026-12-09) and its account is on the free tier, where `generate`
-  refuses (feature 13; `workflow/sounds.md` › Licence and plan).
 - The RevenueCat project on its Pro plan (free under $2.5k monthly
   tracked revenue, then 1 % of it), and the store products with their
   prices, come with the store setup (feature 15, P4 A); until then the
