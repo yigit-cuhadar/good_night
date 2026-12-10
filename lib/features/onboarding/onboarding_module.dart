@@ -7,6 +7,8 @@ import 'package:get_it/get_it.dart';
 import '../music_bed/presentation/music_bed_cubit.dart';
 import 'data/drift_onboarding_repository.dart';
 import 'data/haptic_onboarding_moments.dart';
+import 'data/telemetry_onboarding_events.dart';
+import 'domain/onboarding_events.dart';
 import 'domain/onboarding_moments.dart';
 import 'domain/onboarding_repository.dart';
 import 'domain/onboarding_usecases.dart';
@@ -28,7 +30,8 @@ import 'presentation/smart_wake_cubit.dart';
 /// and the targets), `AlarmModule` (the window), `ReminderModule`
 /// (notification access), `AppSunModule` (location), `ProfileModule`
 /// (consent and the profile), `HealthImportModule` (Health's step),
-/// `AppHapticsModule` (the moments' haptics) and forge_auth's `AuthModule`.
+/// `AppHapticsModule` (the moments' haptics), forge_auth's `AuthModule`
+/// and the [Telemetry] `bootstrap` registers (its event).
 /// A profile write still due is retried once someone is signed in and at
 /// every return to the foreground ([ProfileRetryTrigger]).
 class OnboardingModule implements FeatureModule {
@@ -40,6 +43,9 @@ class OnboardingModule implements FeatureModule {
       ..registerLazySingleton<OnboardingRepository>(
         () => DriftOnboardingRepository(sl()),
       )
+      ..registerLazySingleton<OnboardingEvents>(
+        () => TelemetryOnboardingEvents(sl()),
+      )
       ..registerLazySingleton<OnboardingMoments>(
         () => HapticOnboardingMoments(sl()),
       )
@@ -49,7 +55,7 @@ class OnboardingModule implements FeatureModule {
       ..registerFactory(() => WatchOnboarding(sl()))
       ..registerFactory(() => SaveOnboardingStep(sl()))
       ..registerFactory(() => ReachOnboardingPaywall(sl()))
-      ..registerFactory(() => CompleteOnboarding(sl()))
+      ..registerFactory(() => CompleteOnboarding(sl(), sl()))
       ..registerFactory(() => RestoreOnboardingAnswers(sl()))
       ..registerFactory(() => RetryProfile(sl(), sl(), sl()))
       ..registerLazySingleton(

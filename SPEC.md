@@ -154,8 +154,9 @@ Updated 2026-12-10. Keep this block and Open true with every change.
      thread arriving live and closed; the panel is on
      `goodnight-dev.web.app`. Slice 2 (Sounds and model, with
      `soundsOverview` and `soundModelReset`) is built, not yet deployed
-     or checked. Left: replies (the support Gmail), slice 2's deploy and
-     Chrome check, slice 3, and prod (Open › An agent can do now).
+     or checked; the app logs slice 3's events. Left: replies (the
+     support Gmail), slice 2's deploy and Chrome check, slice 3, and
+     prod (Open › An agent can do now).
 - **Branches**: no feature PR is open. main is pinned at forge v0.110.0
   (`46afff5`, the support inbox in `forge_admin`, RevenueCat optional);
   `functions/` uses `forge_functions` v0.110.0; the Training workflow
@@ -912,8 +913,10 @@ writing to the health store, older OS versions.
   `functions/src/sounds/`): left are deploying the `label` index and the
   two callables to dev and its check in Chrome against dev (the live
   model, the models, the answers, the catalog, and going back to
-  Apple's model with a stale refusal); then (3) the app's Dashboard
-  events, the BigQuery exports and the Dashboard. Prod's site (`goodnight-admin`), rules and
+  Apple's model with a stale refusal); then (3) the BigQuery exports and
+  the Dashboard. The app logs the Dashboard's events (Feature notes ›
+  Admin panel), unit-tested only: left is a check of them in Firebase's
+  DebugView on the simulator. Prod's site (`goodnight-admin`), rules and
   functions go at the owner's word.
 
 ### Waits on the owner
@@ -3039,6 +3042,16 @@ Apple's model. The rest are build calls.
   `Telemetry`. Its own tiles: nights kept per active user and the share
   from Health, from `night_kept` (parameter `source`: `phone`, `health`
   or `manual`).
+- The app's Dashboard events, each through a feature's events interface
+  over `Telemetry`, so they follow the analytics consent:
+  `onboarding_complete` when the paywall stage first marks onboarding
+  done; `paywall_view` at each paywall's first load, `context`
+  `onboarding` or `ended`; `night_kept` when a write stores a night with
+  a source its day did not hold (a new night, a manual night replaced,
+  a merge, so `source` can also be `merged`), never on an edit, a
+  re-import, a backup restore or a check-in; `first_night` with the
+  first of those not manual, once per install (the `firstNight`
+  setting).
 - Rules: admins read `dashboard`; `feedback` as `forge_support`'s inbox
   needs (an admin reads every thread and updates its status); nothing
   else of a user's opens to the claim.

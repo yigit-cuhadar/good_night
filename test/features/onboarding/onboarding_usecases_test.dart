@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:good_night/features/onboarding/domain/onboarding.dart';
+import 'package:good_night/features/onboarding/domain/onboarding_events.dart';
 import 'package:good_night/features/onboarding/domain/onboarding_repository.dart';
 import 'package:good_night/features/onboarding/domain/onboarding_usecases.dart';
 import 'package:good_night/features/profile/domain/profile.dart';
@@ -9,12 +10,15 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockRepository extends Mock implements OnboardingRepository {}
 
+class _MockEvents extends Mock implements OnboardingEvents {}
+
 class _MockPending extends Mock implements PendingProfileRepository {}
 
 class _MockProfiles extends Mock implements ProfileRepository {}
 
 void main() {
   late _MockRepository repository;
+  late _MockEvents events;
   const answers = OnboardingAnswers(reasons: {SleepReason.snoring});
   const failure = UnknownFailure('disk');
 
@@ -22,7 +26,9 @@ void main() {
 
   setUp(() {
     repository = _MockRepository();
+    events = _MockEvents();
     when(() => repository.save(any())).thenAnswer((_) async => const Ok(null));
+    when(() => events.onboardingComplete()).thenAnswer((_) async {});
   });
 
   test('reaching the paywall keeps the step and answers', () async {
@@ -103,7 +109,7 @@ void main() {
         ),
       ),
     );
-    expect((await CompleteOnboarding(repository)()).isOk, isTrue);
+    expect((await CompleteOnboarding(repository, events)()).isOk, isTrue);
     verify(
       () => repository.save(
         const Onboarding(
@@ -115,12 +121,44 @@ void main() {
         ),
       ),
     ).called(1);
+    verify(() => events.onboardingComplete()).called(1);
   });
 
   test('completing fails, saving nothing, when the read fails', () async {
     when(() => repository.get()).thenAnswer((_) async => const Err(failure));
-    expect((await CompleteOnboarding(repository)()).failureOrNull, failure);
+    expect(
+      (await CompleteOnboarding(repository, events)()).failureOrNull,
+      failure,
+    );
     verifyNever(() => repository.save(any()));
+    verifyNever(() => events.onboardingComplete());
+  });
+
+  test('completing logs nothing when the save fails', () async {
+    when(() => repository.get()).thenAnswer(
+      (_) async => const Ok(
+        Onboarding(
+          progress: OnboardingProgress(stage: OnboardingStage.paywall),
+        ),
+      ),
+    );
+    when(() => repository.save(any()))
+        .thenAnswer((_) async => const Err(failure));
+    expect(
+      (await CompleteOnboarding(repository, events)()).failureOrNull,
+      failure,
+    );
+    verifyNever(() => events.onboardingComplete());
+  });
+
+  test('completing again, when it was done already, logs nothing', () async {
+    when(() => repository.get()).thenAnswer(
+      (_) async => const Ok(
+        Onboarding(progress: OnboardingProgress(stage: OnboardingStage.done)),
+      ),
+    );
+    expect((await CompleteOnboarding(repository, events)()).isOk, isTrue);
+    verifyNever(() => events.onboardingComplete());
   });
   group('RetryProfile', () {
     late _MockPending pending;

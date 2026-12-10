@@ -12,13 +12,19 @@ import 'package:good_night/features/health/domain/health_usecases.dart';
 import 'package:good_night/features/night/data/drift_sleep_targets_repository.dart';
 import 'package:good_night/features/alarm/data/drift_alarm_settings_repository.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
+import 'package:good_night/features/night/data/drift_first_night_repository.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
+import 'package:good_night/features/night/domain/night_events.dart';
+import 'package:good_night/features/night/domain/night_usecases.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../night/night_fixtures.dart';
 import '../sun/sun_fakes.dart';
 import '../tracked_night/night_logs.dart';
 import 'health_fixtures.dart';
+
+class _MockNightEvents extends Mock implements NightEvents {}
 
 void main() {
   final day = DateTime.utc(2026, 12, 6);
@@ -31,6 +37,7 @@ void main() {
   late FakeHealthSteps store;
   late int vitalsRead;
   late MockSunOfDay sun;
+  late _MockNightEvents events;
 
   GetHealthStatus status() => GetHealthStatus(
     GetHealthAvailability(store),
@@ -49,6 +56,7 @@ void main() {
       DriftAlarmSettingsRepository(db),
     ),
     sun,
+    RecordNightKept(events, DriftFirstNightRepository(db)),
     now: () => now,
   );
 
@@ -61,6 +69,9 @@ void main() {
     state = DriftHealthImportStateRepository(db);
     vitalsRead = 0;
     sun = noSun();
+    events = _MockNightEvents();
+    when(() => events.nightKept(any())).thenAnswer((_) async {});
+    when(() => events.firstNight()).thenAnswer((_) async {});
     store = FakeHealthSteps(
       readsSleep: true,
       sleepPermissionStatus: HealthPermission.undetermined,
@@ -72,6 +83,8 @@ void main() {
       clock: () => now,
     );
   });
+
+  setUpAll(() => registerFallbackValue(NightSource.health));
 
   tearDown(() => db.close());
 
@@ -115,6 +128,14 @@ void main() {
       expect(vitalsRead, 1);
     });
 
+    test('logs a night it keeps, and the first night, once', () async {
+      await connected();
+      await import()();
+      await import()();
+      verify(() => events.nightKept(NightSource.health)).called(1);
+      verify(() => events.firstNight()).called(1);
+    });
+
     test("takes a phone night's sounds, alarm and check-in into a merged "
         'night', () async {
       await connected();
@@ -130,6 +151,7 @@ void main() {
       expect(night.sounds, tracked.sounds);
       expect(night.alarm, tracked.alarm);
       expect((night.mood, night.note), (4, 'Late tea'));
+      verify(() => events.nightKept(NightSource.merged)).called(1);
     });
 
     test('never brings back a night deleted after it ended', () async {
@@ -207,6 +229,8 @@ void main() {
         store.vitalsFor = (_, _) => later;
         expect((await import()()).valueOrNull, 0);
         expect((await nights.vitals(day)).valueOrNull, later);
+        // The night changed in the store, not a new one.
+        verify(() => events.nightKept(NightSource.health)).called(1);
       },
     );
 
@@ -223,6 +247,7 @@ void main() {
       await nights.save(manualNight(day));
       await import()();
       expect((await nights.get(day)).valueOrNull!.source, NightSource.health);
+      verify(() => events.nightKept(NightSource.health)).called(1);
 
       final edited = Night(
         day: day,

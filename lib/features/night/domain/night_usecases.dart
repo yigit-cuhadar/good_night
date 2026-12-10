@@ -6,6 +6,7 @@ import '../../onboarding/domain/onboarding_repository.dart';
 import '../../profile/domain/profile.dart';
 import '../../sun/domain/sun_usecases.dart';
 import 'night.dart';
+import 'night_events.dart';
 import 'night_repository.dart';
 import 'night_tag.dart';
 import 'scoring_targets_reader.dart';
@@ -138,9 +139,12 @@ class AddManualNight extends _ManualNightUseCase
   AddManualNight(
     NightRepository nights,
     ScoringTargetsReader targets,
-    SunOfDay sun, {
+    SunOfDay sun,
+    this._kept, {
     DateTime Function() now = DateTime.now,
   }) : super(nights, targets, sun, now);
+
+  final RecordNightKept _kept;
 
   @override
   Future<Result<Night>> call(ManualNightTimes params) async {
@@ -150,7 +154,10 @@ class AddManualNight extends _ManualNightUseCase
     if (await _checkFree(night.day) case Err(:final failure)) {
       return Err(failure);
     }
-    return (await _nights.save(night)).map((_) => night);
+    final saved = await _nights.save(night);
+    if (saved case Err(:final failure)) return Err(failure);
+    await _kept((before: null, kept: NightSource.manual));
+    return Ok(night);
   }
 }
 
@@ -187,6 +194,37 @@ class EditManualNight extends _ManualNightUseCase
       return Err(failure);
     }
     return (await _nights.replace(params.day, night)).map((_) => night);
+  }
+}
+
+/// The source a day's night had before a write ([before], null without
+/// one) and the one it was stored with.
+typedef KeptNight = ({NightSource? before, NightSource kept});
+
+/// Logs `night_kept` when a write stores a night with a source its day did
+/// not hold: a new night, a manual night replaced, a night merged. A night
+/// written again with its source (an edit, a re-import) logs nothing, and
+/// restores never call it. The first such night that is not manual also
+/// logs `first_night`, once per install. One for the app, so two keeps at
+/// once never both log `first_night`.
+class RecordNightKept {
+  RecordNightKept(this._events, this._firstNight);
+
+  final NightEvents _events;
+  final FirstNightRepository _firstNight;
+  Future<void> _tail = Future.value();
+
+  Future<void> call(KeptNight params) {
+    if (params.before == params.kept) return Future.value();
+    return _tail = _tail.then((_) => _record(params.kept));
+  }
+
+  Future<void> _record(NightSource kept) async {
+    await _events.nightKept(kept);
+    if (kept == NightSource.manual) return;
+    if ((await _firstNight.logged()).valueOrNull != false) return;
+    if (await _firstNight.markLogged() case Err()) return;
+    await _events.firstNight();
   }
 }
 
