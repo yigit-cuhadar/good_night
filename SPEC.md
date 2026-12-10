@@ -923,7 +923,7 @@ writing to the health store, older OS versions.
   `admin...` callables, while the reply's secret is missing) and the
   panel to dev, then check the page in Chrome (Refresh now, a custom
   range). The functions run as the default compute service account,
-  which has Editor on both projects (read 2026-12-11), so BigQuery
+  which has Editor on both projects (read 2026-12-10), so BigQuery
   reads and jobs need no grant. The app logs the Dashboard's events
   (Feature notes › Admin panel), unit-tested only: left is a check of
   them in Firebase's DebugView on the simulator. Prod's site
