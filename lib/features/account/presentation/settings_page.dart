@@ -16,6 +16,7 @@ import '../../backup/presentation/night_data_cubit.dart';
 import '../../backup/presentation/night_data_rows.dart';
 import '../../haptics/presentation/haptics_settings_section.dart';
 import '../../health/presentation/health_settings_section.dart';
+import '../../language/presentation/language_settings_section.dart';
 import '../../night/presentation/sleep_settings_section.dart';
 import '../../reminder/presentation/reminder_settings_section.dart';
 import '../../sounds/presentation/sound_settings_section.dart';
@@ -25,8 +26,8 @@ import '../../sun/presentation/sun_settings_section.dart';
 import 'delete_account.dart';
 import 'keep_your_nights_sheet.dart';
 
-/// Settings (GoodNight Studio › Settings): the alarm, haptics, the bedtime
-/// reminder, Health, Save clips with a refused microphone's banner, the
+/// Settings (GoodNight Studio › Settings): the alarm, haptics, the
+/// language, the bedtime reminder, Health, Save clips with a refused microphone's banner, the
 /// sun's times, the account (linking a guest, or signing out), the
 /// subscription, Help and feedback, the analytics consent switch and the
 /// privacy policy, exporting the nights, then deleting every night or the
@@ -71,6 +72,8 @@ class _Settings extends StatelessWidget {
                   const AlarmSettingsSection(),
                   const SizedBox(height: GnSpace.md),
                   const HapticsSettingsSection(),
+                  const SizedBox(height: GnSpace.md),
+                  const LanguageSettingsSection(),
                   const SizedBox(height: GnSpace.md),
                   const ReminderSettingsSection(),
                   const SizedBox(height: GnSpace.md),
@@ -211,8 +214,6 @@ class _AccountCard extends StatelessWidget {
 class _PrivacyCard extends StatelessWidget {
   const _PrivacyCard();
 
-  static const _strings = PrivacyStrings();
-
   @override
   Widget build(
     BuildContext context,
@@ -220,7 +221,7 @@ class _PrivacyCard extends StatelessWidget {
     listenWhen: (previous, current) =>
         current.failure != null && current.failure != previous.failure,
     listener: (context, _) =>
-        showGnSnackbar(context, _strings.saveFailed, error: true),
+        showGnSnackbar(context, context.privacyStrings.saveFailed, error: true),
     builder: (context, state) {
       final answer = state.loaded ? context.read<ConsentCubit>().answer : null;
       return GnListCard(
@@ -237,7 +238,11 @@ class _PrivacyCard extends StatelessWidget {
             ),
           ),
           // Placeholder until the app has its privacy policy.
-          GnListRow(icon: GnIcons.info, title: _strings.policy, onTap: () {}),
+          GnListRow(
+            icon: GnIcons.info,
+            title: context.privacyStrings.policy,
+            onTap: () {},
+          ),
           const ExportNightsRow(),
         ],
       );

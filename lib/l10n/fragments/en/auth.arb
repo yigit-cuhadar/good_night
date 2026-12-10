@@ -1,0 +1,68 @@
+{
+  "authSignIn": "Sign in",
+  "authSignUp": "Create account",
+  "authSignInWithEmail": "Sign in with email",
+  "authEmail": "Email",
+  "authPassword": "Password",
+  "authForgotPassword": "Forgot password?",
+  "authSwitchToSignUp": "Don't have an account? Create one",
+  "authSwitchToSignIn": "Already have an account? Sign in",
+  "authContinueWithGoogle": "Continue with Google",
+  "authContinueWithApple": "Continue with Apple",
+  "authUseEmail": "Use email instead",
+  "authOtherOptions": "Other options",
+  "authContinueAsGuest": "Continue as guest",
+  "authSigningIn": "Signing in…",
+  "authTerms": "By continuing you agree to the {terms} and {privacy}.",
+  "@authTerms": {
+    "description": "terms and privacy are the two links' words.",
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      },
+      "privacy": {
+        "type": "String"
+      }
+    }
+  },
+  "authTermsLink": "Terms",
+  "authPrivacyLink": "Privacy Policy",
+  "authInvalidEmail": "Enter a valid email",
+  "authShortPassword": "Use at least 6 characters",
+  "authResetSent": "Password reset email sent",
+  "authSignInFailed": "Sign-in didn't finish. Try again.",
+  "authLinkFailed": "Couldn't sign in. Try again.",
+  "authNotNow": "Not now",
+  "authReplaceGuestTitle": "Use your existing account?",
+  "authReplaceGuestBody": "Your nights on this phone stay. The account's own settings are used from now on.",
+  "authReplaceGuestConfirm": "Use existing account",
+  "authVerifyEmailTitle": "Check your email",
+  "authVerifyEmailBody": "Tap the link we sent to finish creating your account. We'll continue as soon as it's confirmed.",
+  "authSentTo": "Sent to",
+  "authWaitingForVerification": "Waiting for confirmation…",
+  "authResendEmail": "Resend email",
+  "authResendIn": "Resend in {seconds}s",
+  "@authResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "authEmailSent": "Email sent",
+  "authUseAnotherAccount": "Use another email",
+  "authChangeEmailTitle": "Change email",
+  "authChangeEmailBody": "We will send a new link. Your data stays with this account.",
+  "authNewEmail": "New email",
+  "authSendLink": "Send link",
+  "authSignOutInstead": "Sign out instead",
+  "authVerificationFailed": "Something went wrong. Try again.",
+  "authTooManyEmails": "Wait a minute before sending another email.",
+  "authErrorWrongCredentials": "Email or password is incorrect",
+  "authErrorEmailInUse": "This email is already registered",
+  "authErrorWeakPassword": "Password is too weak",
+  "authErrorInvalidEmail": "Email address is not valid",
+  "authErrorRecentLogin": "Sign in again to continue",
+  "authErrorSignIn": "Could not sign in. Try again",
+  "authErrorGeneric": "Something went wrong. Try again"
+}

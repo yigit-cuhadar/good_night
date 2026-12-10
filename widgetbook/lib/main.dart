@@ -1,6 +1,7 @@
 import 'package:forge_haptics/forge_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:good_night/core/design/design.dart';
+import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/features/haptics/presentation/haptics.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -29,6 +30,12 @@ class AppWidgetbook extends StatelessWidget {
       haptics: _haptics,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
+        // The components' text is the app's own, in English here.
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Material(child: child),
       ),
     ),

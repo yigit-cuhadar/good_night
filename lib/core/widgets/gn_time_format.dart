@@ -1,15 +1,50 @@
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Whether the phone is set to the 24-hour clock.
-bool gnUse24h(BuildContext context) =>
-    MediaQuery.alwaysUse24HourFormatOf(context);
+import '../l10n/l10n.dart';
 
-/// "23:05" on the 24-hour clock, "11:05 PM" on the 12-hour one.
+// Every formatter here writes in the app's language now
+// (`currentLocalizations`), widgets and text made outside them alike.
+
+/// Whether the phone is set to the 24-hour clock. It also makes the caller
+/// rebuild when the app's language changes, as its times are written in it.
+bool gnUse24h(BuildContext context) {
+  Localizations.localeOf(context);
+  return MediaQuery.alwaysUse24HourFormatOf(context);
+}
+
+/// The app's language now, as intl names it, with every language's date
+/// names loaded.
+String _locale() {
+  _dateNames.ignore();
+  return currentLocalizations().localeName;
+}
+
+/// Loaded on first use. The names are in the app, so loading only indexes
+/// them and is done once the call returns.
+final _dateNames = initializeDateFormatting();
+
+/// Dates in English are written the British way, as the studio draws them
+/// ("Sat 12 Dec"); every other language its own way.
+String _dateLocale() => switch (_locale()) {
+  'en' => 'en_GB',
+  final locale => locale,
+};
+
+/// "23:05" on the 24-hour clock, "11:05 PM" on the 12-hour one, each in the
+/// language's own form.
 String gnFormatTime(TimeOfDay time, {required bool use24h}) {
-  final minute = time.minute.toString().padLeft(2, '0');
-  if (use24h) return '${time.hour.toString().padLeft(2, '0')}:$minute';
-  final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
-  return '$hour:$minute ${time.period == DayPeriod.am ? 'AM' : 'PM'}';
+  final locale = _locale();
+  final at = DateTime(2000, 1, 1, time.hour, time.minute);
+  if (use24h) return DateFormat.Hm(locale).format(at);
+  // A language whose own times are 24-hour gets h:mm and its AM and PM.
+  final own = DateFormat.jm(locale);
+  final twelve = own.pattern!.contains(RegExp('[hK]'))
+      ? own
+      : DateFormat('h:mm a', locale);
+  // intl's English puts a narrow no-break space before AM and PM.
+  return twelve.format(at).replaceAll('\u202f', ' ');
 }
 
 /// The time [elapsed] after [start].
@@ -37,40 +72,33 @@ List<(double, TimeOfDay)> gnNightAxis(TimeOfDay start, Duration length) {
 
 /// "49 min", "5 h 5 min", "7 h".
 String gnFormatDuration(Duration duration) {
+  final l10n = currentLocalizations();
   final hours = duration.inHours;
   final minutes = duration.inMinutes % 60;
-  if (hours == 0) return '$minutes min';
-  if (minutes == 0) return '$hours h';
-  return '$hours h $minutes min';
+  if (hours == 0) return l10n.formatMinutes(minutes);
+  if (minutes == 0) return l10n.formatHours(hours);
+  return l10n.formatHoursMinutes(hours, minutes);
 }
-
-const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const _months = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
 
 /// "Sat 12 Dec", from [day]'s own year, month and day fields.
 String gnFormatDay(DateTime day) =>
-    '${_weekdays[day.weekday - 1]} ${day.day} '
-    '${_months[day.month - 1].substring(0, 3)}';
+    DateFormat.MMMEd(_dateLocale()).format(_fields(day));
 
 /// "December 2026".
-String gnFormatMonth(int year, int month) => '${_months[month - 1]} $year';
+String gnFormatMonth(int year, int month) =>
+    DateFormat.yMMMM(_dateLocale()).format(DateTime(year, month));
 
 /// "6 November", from [day]'s own month and day fields.
-String gnFormatDate(DateTime day) => '${day.day} ${_months[day.month - 1]}';
+String gnFormatDate(DateTime day) =>
+    DateFormat.MMMMd(_dateLocale()).format(_fields(day));
 
 /// "8 Nov", from [day]'s own month and day fields.
 String gnFormatShortDate(DateTime day) =>
-    '${day.day} ${_months[day.month - 1].substring(0, 3)}';
+    DateFormat.MMMd(_dateLocale()).format(_fields(day));
+
+/// "M" … "S": [day]'s weekday in one letter or sign.
+String gnWeekdayLetter(DateTime day) =>
+    DateFormat('EEEEE', _dateLocale()).format(_fields(day));
+
+/// [day]'s year, month and day as a local date, whether [day] is UTC or not.
+DateTime _fields(DateTime day) => DateTime(day.year, day.month, day.day);

@@ -26,6 +26,12 @@ jobs:
           forge="https://raw.githubusercontent.com/yigit-cuhadar/MobileAppForge/$ref"
           curl -fsSL "$forge/AGENTS.md" -o "$RUNNER_TEMP/AGENTS.md"
           curl -fsSL "$forge/tools/docs_check.py" | python3 - . --rules "$RUNNER_TEMP/AGENTS.md"
+      - name: Strings match their fragments (workflow/l10n.md)
+        run: |
+          (cd tools && python3 -m unittest -q test_l10n_merge)
+          python3 tools/l10n_merge.py --check
+          flutter gen-l10n
+          git status --porcelain lib/l10n | tee /dev/stderr | (! grep -q .)
       - run: dart format --output=none --set-exit-if-changed lib $([ -d test ] && echo test)
       - run: flutter analyze
       - name: Test

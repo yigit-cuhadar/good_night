@@ -32,14 +32,13 @@ class AccountDeletionPage extends StatelessWidget {
 class _DeleteAccountView extends StatelessWidget {
   const _DeleteAccountView();
 
-  static const _s = deleteAccountStrings;
-
   @override
   Widget build(BuildContext context) {
+    final s = context.deleteAccountStrings;
     final gn = context.gn;
     final user = context.select((AuthCubit auth) => auth.user);
     final email = user == null || user.isAnonymous ? null : user.email;
-    final title = user?.isAnonymous ?? true ? _s.guestTitle : _s.title;
+    final title = user?.isAnonymous ?? true ? s.guestTitle : s.title;
     final muted = GnType.bodySm.copyWith(color: gn.inkMuted);
     return BlocConsumer<DeleteAccountCubit, DeleteAccountState>(
       listenWhen: (previous, current) => previous != current,
@@ -50,7 +49,7 @@ class _DeleteAccountView extends StatelessWidget {
           status: DeleteStatus.failed,
           :final failure?,
         )) {
-          showGnSnackbar(context, _failureText(failure), error: true);
+          showGnSnackbar(context, _failureText(s, failure), error: true);
         }
       },
       builder: (context, state) {
@@ -79,18 +78,18 @@ class _DeleteAccountView extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: Text(
-                            _s.intro,
+                            s.intro,
                             style: GnType.body.copyWith(color: gn.ink),
                           ),
                         ),
                         const SizedBox(height: GnSpace.md),
                         GnListCard(
                           children: [
-                            for (final item in _s.removes(email))
+                            for (final item in s.removes(email))
                               GnListRow(icon: GnIcons.check, title: item),
                           ],
                         ),
-                        for (final note in [..._s.notes, _s.after]) ...[
+                        for (final note in [...s.notes, s.after]) ...[
                           const SizedBox(height: GnSpace.md),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -102,7 +101,7 @@ class _DeleteAccountView extends StatelessWidget {
                           GnBanner(
                             icon: GnIcons.info,
                             title: 'Almost done',
-                            message: _s.almostDone.replaceFirst(
+                            message: s.almostDone.replaceFirst(
                               'Almost done: ',
                               '',
                             ),
@@ -119,7 +118,7 @@ class _DeleteAccountView extends StatelessWidget {
                       GnSpace.md,
                     ),
                     child: GnButton(
-                      label: partly ? _s.finish : title,
+                      label: partly ? s.finish : title,
                       kind: GnButtonKind.danger,
                       fullWidth: true,
                       busy: deleting,
@@ -141,6 +140,7 @@ class _DeleteAccountView extends StatelessWidget {
 
   /// "Delete everything?"; with Apple linked, then Apple's sign-in again.
   Future<void> _confirm(BuildContext context) async {
+    final s = context.deleteAccountStrings;
     final cubit = context.read<DeleteAccountCubit>();
     final apple =
         context.read<AuthCubit>().user?.signInMethods.contains(
@@ -151,17 +151,17 @@ class _DeleteAccountView extends StatelessWidget {
         await showGnDialog<bool>(
           context,
           art: const Puff(state: PuffState.concerned, size: 72),
-          title: _s.confirmTitle,
-          message: _s.confirmBody,
+          title: s.confirmTitle,
+          message: s.confirmBody,
           actionsBuilder: (dialog) => [
             GnButton(
-              label: _s.confirm,
+              label: s.confirm,
               kind: GnButtonKind.danger,
               fullWidth: true,
               onPressed: () => Navigator.pop(dialog, true),
             ),
             GnButton(
-              label: _s.cancel,
+              label: s.cancel,
               kind: GnButtonKind.text,
               onPressed: () => Navigator.pop(dialog, false),
             ),
@@ -183,6 +183,7 @@ class _DeleteAccountView extends StatelessWidget {
   /// The password, the linked providers, or both; a user with neither
   /// known is asked for the password.
   Future<void> _askSignIn(BuildContext context, Failure? failure) async {
+    final s = context.deleteAccountStrings;
     final cubit = context.read<DeleteAccountCubit>();
     final methods =
         context.read<AuthCubit>().user?.signInMethods ?? const <SignInMethod>{};
@@ -196,7 +197,7 @@ class _DeleteAccountView extends StatelessWidget {
       builder: (_) => _SignInAgain(
         password: methods.contains(SignInMethod.email) || providers.isEmpty,
         providers: providers,
-        error: failure == null ? null : _failureText(failure),
+        error: failure == null ? null : _failureText(s, failure),
       ),
     );
     switch (answer) {
@@ -209,21 +210,22 @@ class _DeleteAccountView extends StatelessWidget {
     }
   }
 
-  static String _failureText(Failure failure) => switch (failure) {
-    DeletionUnavailableFailure() => _s.unavailable,
-    // Apple's codes are not a password's: only offline and another
-    // account keep their own words.
-    AppleRevokeFailure(cause: NetworkFailure()) => _s.offline,
-    AppleRevokeFailure(cause: AuthFailure(code: 'user-mismatch')) =>
-      _s.otherAccount,
-    AppleRevokeFailure() => _s.failed,
-    NetworkFailure() => _s.offline,
-    AuthFailure(code: 'invalid-credential' || 'wrong-password') =>
-      _s.passwordWrong,
-    AuthFailure(code: 'user-mismatch') => _s.otherAccount,
-    AuthFailure(code: 'too-many-requests') => _s.tooManyRequests,
-    _ => _s.failed,
-  };
+  static String _failureText(DeleteAccountStrings s, Failure failure) =>
+      switch (failure) {
+        DeletionUnavailableFailure() => s.unavailable,
+        // Apple's codes are not a password's: only offline and another
+        // account keep their own words.
+        AppleRevokeFailure(cause: NetworkFailure()) => s.offline,
+        AppleRevokeFailure(cause: AuthFailure(code: 'user-mismatch')) =>
+          s.otherAccount,
+        AppleRevokeFailure() => s.failed,
+        NetworkFailure() => s.offline,
+        AuthFailure(code: 'invalid-credential' || 'wrong-password') =>
+          s.passwordWrong,
+        AuthFailure(code: 'user-mismatch') => s.otherAccount,
+        AuthFailure(code: 'too-many-requests') => s.tooManyRequests,
+        _ => s.failed,
+      };
 }
 
 /// "Confirm it's you": the password and Delete, and a button per linked
@@ -248,7 +250,7 @@ class _SignInAgain extends StatefulWidget {
 class _SignInAgainState extends State<_SignInAgain> {
   final _password = TextEditingController();
 
-  static const _s = deleteAccountStrings;
+  DeleteAccountStrings get _s => context.deleteAccountStrings;
 
   @override
   void dispose() {

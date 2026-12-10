@@ -7,7 +7,8 @@ import 'package:drift/drift.dart';
 /// wake time ([UserTargets]), `sun` the place the sun is taken from,
 /// `location` a location request refused, `microphone` the microphone's
 /// refusals since it was last granted, `onboarding` its progress and
-/// answers ([Onboarding]), `haptics` the Haptics switch, `tonightTags` the
+/// answers ([Onboarding]), `haptics` the Haptics switch, `language` the
+/// language picked, device only, `tonightTags` the
 /// tags picked in Night setup ([TonightTags]), `soundscape` the saved mix
 /// and sleep timer ([SavedSounds]), `nightSounds` when the sounds played
 /// during the last night ([NightPlays]), device only, and `firstNight`

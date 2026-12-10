@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
+import 'feedback_strings.dart';
 
 /// Settings › Help and feedback (GoodNight Studio › Help and feedback), over
 /// forge_support's [FeedbackCubit]: a message, an email for the reply (the
@@ -16,8 +17,6 @@ class HelpFeedbackPage extends StatelessWidget {
   const HelpFeedbackPage({super.key, required this.source});
 
   final String source;
-
-  static const strings = FeedbackStrings(title: 'Help and feedback');
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -38,7 +37,7 @@ class _HelpFeedbackViewState extends State<_HelpFeedbackView> {
   late final _message = TextEditingController(text: _cubit.state.draft.message);
   late final _email = TextEditingController(text: _cubit.state.draft.email);
 
-  static const _s = HelpFeedbackPage.strings;
+  FeedbackStrings get _s => context.feedbackStrings;
 
   @override
   void dispose() {

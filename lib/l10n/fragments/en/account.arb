@@ -1,0 +1,39 @@
+{
+  "accountDeleteRemovesData": "Your data in the app",
+  "accountDeleteRemovesSignIn": "Your sign-in ({email})",
+  "@accountDeleteRemovesSignIn": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDeleteSubscriptionNote": "Your subscription isn't cancelled by this: billing continues through your app store until you cancel it there.",
+  "accountDeleteTitle": "Delete account",
+  "accountDeleteGuestTitle": "Delete my data",
+  "accountDeleteIntro": "This permanently deletes from our servers, right away:",
+  "accountDeleteAfter": "You'll be signed out. This can't be undone.",
+  "accountDeleteAlmostDone": "Almost done: your data is deleted, but your sign-in is not yet. Try again to finish.",
+  "accountDeleteFinish": "Try again",
+  "accountDeleteConfirmTitle": "Delete everything?",
+  "accountDeleteConfirmBody": "Your data will be gone for good.",
+  "accountDeleteConfirmAppleBody": "Your data will be gone for good. Sign in with Apple to confirm.",
+  "accountDeleteConfirm": "Delete",
+  "accountDeleteSignInTitle": "Confirm it's you",
+  "accountDeletePasswordBody": "Enter your password to delete your account.",
+  "accountDeleteSignInBody": "Sign in again to delete your account.",
+  "accountDeleteSignInGoogleBody": "Sign in with Google again to delete your account.",
+  "accountDeleteSignInAppleBody": "Sign in with Apple again to delete your account.",
+  "accountDeleteSignInOr": "or",
+  "accountDeleteUnavailable": "Deleting accounts isn't available yet, so nothing was deleted.",
+  "accountDeleteOffline": "You're offline, so nothing was deleted. Connect to the internet and try again.",
+  "accountDeletePasswordWrong": "That password is incorrect",
+  "accountDeleteOtherAccount": "That's a different account. Sign in with the one you use here.",
+  "accountDeleteTooManyRequests": "Too many attempts. Try again later",
+  "accountDeleteFailed": "Couldn't delete your data. Try again",
+  "accountPrivacyTitle": "Privacy",
+  "accountPrivacyShareUsage": "Share usage data",
+  "accountPrivacyShareUsageInfo": "Usage statistics and crash reports",
+  "accountPrivacyPolicy": "Privacy policy",
+  "accountPrivacySaveFailed": "Couldn't save your choice. Try again"
+}

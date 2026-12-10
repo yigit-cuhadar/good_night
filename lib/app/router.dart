@@ -19,6 +19,7 @@ import '../features/feedback/feedback_module.dart';
 import '../features/feedback/presentation/help_feedback_page.dart';
 import '../features/insights/presentation/insights_page.dart';
 import '../features/journal/presentation/journal_page.dart';
+import '../features/language/presentation/language_page.dart';
 import '../features/onboarding/domain/onboarding.dart';
 import '../features/onboarding/presentation/onboarding_page.dart';
 import '../features/sounds/presentation/night_sounds_page.dart';
@@ -48,6 +49,7 @@ abstract final class Routes {
   static const auth = '$settings/auth';
   static const signIn = '$auth?mode=sign-in';
   static const feedback = '$settings/feedback';
+  static const language = '$settings/language';
   static const accountDelete = '$settings/delete';
   static const accountDeleted = '/account-deleted';
   static const captureDebug = '$settings/capture-debug';
@@ -82,15 +84,6 @@ List<SocialProvider> get socialProviders => [
     SocialProvider.apple,
   SocialProvider.google,
 ];
-
-/// forge_auth's texts with the app's own for signing in to an existing
-/// account in place of the guest: the nights stay on the phone.
-const authStrings = AuthStrings(
-  replaceGuestTitle: 'Use your existing account?',
-  replaceGuestBody:
-      'Your nights on this phone stay. The account\'s own settings are used '
-      'from now on.',
-);
 
 /// Where the router sends [location], or null to stay: nowhere while an
 /// account is being [deleting] (forge_account's `DeletionUnderway`), so its
@@ -380,6 +373,7 @@ GoRouter buildRouter(
             builder: (_, _) =>
                 const HelpFeedbackPage(source: FeedbackModule.settingsSource),
           ),
+          GoRoute(path: 'language', builder: (_, _) => const LanguagePage()),
           GoRoute(
             path: 'capture-debug',
             builder: (_, _) => const CaptureDebugPage(),

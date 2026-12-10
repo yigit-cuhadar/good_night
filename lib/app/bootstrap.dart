@@ -26,6 +26,8 @@ import '../features/haptics/haptics_module.dart';
 import '../features/haptics/presentation/haptics_switch_follower.dart';
 import '../features/health/health_module.dart';
 import '../features/insights/insights_module.dart';
+import '../features/language/language_module.dart';
+import '../features/language/presentation/language_follower.dart';
 import '../features/music_bed/music_bed_module.dart';
 import '../features/night/night_module.dart';
 import '../features/onboarding/onboarding_module.dart';
@@ -74,6 +76,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     DeviceModule(),
     HapticsModule(),
     AppHapticsModule(),
+    LanguageModule(),
     AppAccountModule(),
     ProfileModule(),
     FeedbackModule(),
@@ -104,6 +107,9 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
   ]);
   await sl<RemoteConfigRepository>().initialize();
   unawaited(_updateSoundModel());
+  // The first frame and every text made outside widgets are in the
+  // language picked.
+  await sl<LanguageFollower>().start();
   // The player starts as the switch is, before anything can play.
   await sl<HapticsSwitchFollower>().start();
   sl<BedtimeReminderFollower>().start();

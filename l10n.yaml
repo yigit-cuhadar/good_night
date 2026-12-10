@@ -1,0 +1,10 @@
+# The app's strings (workflow/l10n.md). The app_<locale>.arb files are
+# merged from lib/l10n/fragments by tools/l10n_merge.py; never edit them.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+nullable-getter: false
+# Without it the fallback is the first locale in file order, not English.
+preferred-supported-locales: [en]
+# Formatted, so CI's dart format and regenerating agree.
+format: true

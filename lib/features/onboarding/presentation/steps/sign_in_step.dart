@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/router.dart';
 import '../../../../core/design/design.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../account/presentation/auth_strings.dart';
 import '../onboarding_cubit.dart';
 import '../onboarding_sign_in.dart';
 import '../provider_sign_in_cubit.dart';
@@ -34,16 +35,16 @@ class _SignInView extends StatelessWidget {
     final cubit = context.read<ProviderSignInCubit>();
     final confirmed = await showGnDialog<bool>(
       context,
-      title: authStrings.replaceGuestTitle,
-      message: authStrings.replaceGuestBody,
+      title: context.authStrings.replaceGuestTitle,
+      message: context.authStrings.replaceGuestBody,
       actionsBuilder: (dialogContext) => [
         GnButton(
-          label: authStrings.replaceGuestConfirm,
+          label: context.authStrings.replaceGuestConfirm,
           fullWidth: true,
           onPressed: () => Navigator.pop(dialogContext, true),
         ),
         GnButton(
-          label: authStrings.cancel,
+          label: context.authStrings.cancel,
           kind: GnButtonKind.text,
           fullWidth: true,
           onPressed: () => Navigator.pop(dialogContext, false),

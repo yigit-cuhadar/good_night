@@ -1,0 +1,17 @@
+{
+  "languageTitle": "Language",
+  "languagePhone": "Phone's language",
+  "@languagePhone": {
+    "description": "The choice that follows the phone's language."
+  },
+  "languagePhoneNow": "Phone's language ({language})",
+  "@languagePhoneNow": {
+    "description": "The automatic choice with the language it gives now.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "languageSaveFailed": "Could not save the language."
+}

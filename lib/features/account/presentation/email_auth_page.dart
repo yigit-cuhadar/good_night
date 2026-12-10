@@ -8,6 +8,7 @@ import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/widgets.dart';
+import 'auth_strings.dart';
 import 'keep_your_nights_sheet.dart';
 
 /// Creating an account with email, or signing in to an existing one with
@@ -77,7 +78,7 @@ class _EmailFormState extends State<_EmailForm> {
   /// The provider of the sign-in under way; null for email.
   SocialProvider? _provider;
 
-  static const _s = authStrings;
+  AuthStrings get _s => context.authStrings;
 
   AuthFormCubit get _cubit => context.read<AuthFormCubit>();
 
@@ -339,7 +340,7 @@ class _CheckYourEmailView extends StatefulWidget {
 class _CheckYourEmailViewState extends State<_CheckYourEmailView> {
   late final AppLifecycleListener _lifecycle;
 
-  static const _s = authStrings;
+  AuthStrings get _s => context.authStrings;
 
   @override
   void initState() {
@@ -488,7 +489,7 @@ class _ChangeEmailSheetState extends State<_ChangeEmailSheet> {
   final _email = TextEditingController();
   String? _error;
 
-  static const _s = authStrings;
+  AuthStrings get _s => context.authStrings;
 
   @override
   void dispose() {
