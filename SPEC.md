@@ -152,8 +152,10 @@ Updated 2026-12-10. Keep this block and Open true with every change.
      forge v0.110.0 and checked in Chrome against dev (2026-12-10): an
      admin's sign-in, the sign-ups, a user's page with its nights, and a
      thread arriving live and closed; the panel is on
-     `goodnight-dev.web.app`. Left: replies (the support Gmail), slices 2
-     and 3, and prod (Open › An agent can do now).
+     `goodnight-dev.web.app`. Slice 2 (Sounds and model, with
+     `soundsOverview` and `soundModelReset`) is built, not yet deployed
+     or checked. Left: replies (the support Gmail), slice 2's deploy and
+     Chrome check, slice 3, and prod (Open › An agent can do now).
 - **Branches**: no feature PR is open. main is pinned at forge v0.110.0
   (`46afff5`, the support inbox in `forge_admin`, RevenueCat optional);
   `functions/` uses `forge_functions` v0.110.0; the Training workflow
@@ -906,9 +908,12 @@ writing to the health store, older OS versions.
   cannot deploy the functions' codebase before that secret exists:
   deploy the `admin...` callables alone from an `index.ts` without the
   reply until then), a reply sent and received; a user deleted from the
-  panel; then (2) Sounds and model with `soundsOverview` and
-  `soundModelReset`, and (3) the app's Dashboard events, the BigQuery
-  exports and the Dashboard. Prod's site (`goodnight-admin`), rules and
+  panel; (2) Sounds and model is built (`lib/admin/sounds/`,
+  `functions/src/sounds/`): left are deploying the `label` index and the
+  two callables to dev and its check in Chrome against dev (the live
+  model, the models, the answers, the catalog, and going back to
+  Apple's model with a stale refusal); then (3) the app's Dashboard
+  events, the BigQuery exports and the Dashboard. Prod's site (`goodnight-admin`), rules and
   functions go at the owner's word.
 
 ### Waits on the owner
@@ -3001,19 +3006,29 @@ Apple's model. The rest are build calls.
   through `sendSupportReply` from the support Gmail with its app password
   as the Functions secret `SUPPORT_GMAIL_APP_PASSWORD` in both projects
   (in the Keychain as `GOODNIGHT_SUPPORT_GMAIL_APP_PASSWORD`).
-- Sounds and model (the app's own page): the published catalog (version,
-  themes with their layers and levels, layers by kind and batch, alarm
-  tones), Remote Config's `sound_model` (its default and any conditional
-  values, read-only, with the model's id and size), the models in
-  Storage's `models/`, and the label answers: per model and kind, how
-  many asked sounds were answered yes, another kind or noise, over all
-  users. Its one write is "Go back to Apple's model", which empties
-  `sound_model` in every value after a confirm naming the live id; a new
+- Sounds and model (the app's own page, `lib/admin/sounds/`): Remote
+  Config's `sound_model` (its default and each conditional value with
+  the model's id, path and short SHA-256, and the template version), the
+  models in Storage's `models/` (size, updated, the live one marked),
+  the label answers (per model and asked kind: asked, answered the same
+  kind, another kind or noise, and the share confirmed, over all users;
+  events without a model are "Not recorded"), and the published
+  catalog: its version, themes with their layers and levels and
+  inactive layers, and layers with their kind. The published
+  `sounds/catalog.json` has no batch and no alarm tones (those are in
+  `content/sounds.json` and the app's assets), so the page shows
+  neither. Its one write is "Go back to Apple's model", which empties
+  `sound_model` in every value after a confirm naming the live id(s),
+  onto the template version the page loaded (a template changed since
+  is refused, and the page offers Reload); with every value already
+  empty the button is off. Like a rollback in the console it leaves the
+  training bucket's `live/` (Feature notes › Training store). A new
   release stays `tools/ship_sound_model.sh`'s. All of it through two
-  admin-only callables of the app's own, `soundsOverview` and
-  `soundModelReset`; the answers are counted server-side over the
-  `sounds` collection group, so no rule lets a browser read other users'
-  events.
+  admin-only callables of the app's own (`functions/src/sounds/`),
+  `soundsOverview` and `soundModelReset`; the answers are counted
+  server-side over the `sounds` collection group (a single-field
+  collection-group index on `label`), so no rule lets a browser read
+  other users' events.
 - Dashboard: `forge_admin`'s on `forge_functions`' dashboard functions,
   without revenue until RevenueCat. Needs the Google Analytics and
   Crashlytics BigQuery exports on both projects (daily, `europe`, no

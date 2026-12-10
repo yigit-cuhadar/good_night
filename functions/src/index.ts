@@ -18,6 +18,10 @@ import {
   guestCleanupConfig,
   supportReplyConfig,
 } from "./config";
+import {
+  soundModelResetFunction,
+  soundsOverviewFunction,
+} from "./sounds/functions";
 
 initializeApp();
 setGlobalOptions({ region: REGION });
@@ -32,3 +36,5 @@ export const adminFindUser = adminFindUserFunction(adminUsersConfig);
 export const adminGetUser = adminGetUserFunction(adminUsersConfig);
 export const adminListUsers = adminListUsersFunction(adminUsersConfig);
 export const adminSetAdmin = adminSetAdminFunction(adminUsersConfig);
+export const soundsOverview = soundsOverviewFunction(REGION);
+export const soundModelReset = soundModelResetFunction(REGION);

@@ -17,6 +17,8 @@ void main() {
       AdminFunctions.setAdmin,
       AdminFunctions.deleteUser,
       AdminFunctions.sendSupportReply,
+      AdminFunctions.soundsOverview,
+      AdminFunctions.soundModelReset,
     ]) {
       expect(index, contains('export const $name ='));
     }

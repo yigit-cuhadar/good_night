@@ -9,6 +9,7 @@ import '../features/feedback/feedback_module.dart';
 import 'admin_functions.dart';
 import 'admin_router.dart';
 import 'night_activity.dart';
+import 'sounds/sounds_module.dart';
 
 /// Without Premium actions: the app sells through no RevenueCat yet.
 const usersSetup = UsersSetup(
@@ -44,6 +45,7 @@ Future<void> bootstrapAdmin(AppEnv env, FirebaseOptions options) async {
     const AdminAccessModule(),
     const UserAdminModule(usersSetup),
     const SupportInboxAdminModule(supportInboxSetup),
+    const SoundsModule(),
   ]);
   runApp(AdminApp(env: env, projectId: options.projectId, panel: adminPanel));
 }
