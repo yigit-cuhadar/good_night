@@ -864,7 +864,7 @@ writing to the health store, older OS versions.
 - A TestFlight build (asked 2026-12-10): App Store Connect has no app
   for `com.goodnightsleep.app`, and its API cannot create one. The
   owner creates the app on the website; then the forge's upload script
-  (its `workflow/release.md` › TestFlight) uploads `main`.
+  (the forge's release workflow, TestFlight) uploads `main`.
   Without a RevenueCat key the release build has no store, so nobody
   is entitled.
 
