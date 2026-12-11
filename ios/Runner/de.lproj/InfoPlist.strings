@@ -1,0 +1,4 @@
+/* The permission texts in English; each language has its own lproj (workflow/l10n.md). Info.plist keeps the same English. */
+"NSHealthShareUsageDescription" = "GoodNight liest deinen Schlaf, seine Phasen, Herzfrequenz, Atmung, Blutsauerstoff, Handgelenktemperatur, Schritte und Trainings aus Apple Health, um dir deine Nächte zu erklären. Es schreibt nie in Apple Health.";
+"NSLocationWhenInUseUsageDescription" = "GoodNight nutzt deinen ungefähren Standort, um den echten Sonnenauf- und -untergang in seinem Himmel zu zeigen und Morgenlicht vorzuschlagen.";
+"NSMicrophoneUsageDescription" = "GoodNight hört die ganze Nacht auf Schnarchen und andere Geräusche.";

@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Ayuda y comentarios",
+  "feedbackMessage": "Mensaje",
+  "feedbackMessageHint": "Cuéntanos qué pasó o qué te gustaría…",
+  "feedbackEmail": "Correo para responderte",
+  "feedbackNote": "Añadimos la versión de la app, tu dispositivo y el ID de tu cuenta para ayudarte más rápido.",
+  "feedbackSend": "Enviar",
+  "feedbackSent": "¡Gracias! Tu mensaje va en camino.",
+  "feedbackFailed": "No se pudo enviar tu mensaje. Vuelve a intentarlo.",
+  "feedbackOffline": "Sin conexión a internet",
+  "feedbackEmptyMessage": "Escribe un mensaje primero",
+  "feedbackBadEmail": "Introduce un correo válido o déjalo vacío",
+  "feedbackEmailHint": "tu@ejemplo.com"
+}

@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Günaydın",
+  "alarmNotificationSnooze": "Ertele",
+  "alarmNotificationStop": "Durdur",
+  "alarmChannel": "Alarm",
+  "alarmSettingsUnreadable": "Alarm ayarları okunamadı. Varsayılanlar gösteriliyor.",
+  "alarmSettingsNotSaved": "Alarm ayarları kaydedilemedi.",
+  "alarmSection": "Alarm",
+  "alarmNotificationsOffLead": "Bildirimler kapalı:",
+  "alarmNotificationsOffMessage": "Ertele ve Durdur yalnızca uygulamada.",
+  "alarmTurnOn": "Aç",
+  "alarmSmartWindow": "Akıllı aralık",
+  "alarmSmartWindowOff": "Uyanma saatinde çalar",
+  "alarmSmartWindowOn": "Gece hazırlığının başladığı yer",
+  "alarmSmartWindowMessage": "Gece hazırlığı her gece burada başlar.",
+  "alarmSnooze": "Erteleme",
+  "alarmSnoozeMessage": "Tekrar çalana kadar geçecek süre.",
+  "alarmSnoozeLimit": "Erteleme sınırı",
+  "alarmSnoozeLimitMessage": "Son ertelemeden sonra alarm yalnızca Durdur seçeneği sunar.",
+  "alarmOff": "Kapalı",
+  "alarmNoLimit": "Sınır yok",
+  "alarmSnoozes": "{count, plural, =1{1 erteleme} other{{count} erteleme}}"
+}

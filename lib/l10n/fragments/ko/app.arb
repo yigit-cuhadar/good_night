@@ -1,0 +1,6 @@
+{
+  "appTitle": "GoodNight",
+  "appStartFailedTitle": "시작하지 못했어요",
+  "appStartFailedMessage": "연결 상태를 확인하고 다시 시도하세요.",
+  "appTryAgain": "다시 시도"
+}

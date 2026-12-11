@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Lembrete de dormir",
+  "reminderChannelDescription": "Um aviso antes do seu horário de deitar.",
+  "reminderNotificationTitle": "Hora de desacelerar",
+  "reminderNotificationBody": "Deitar às {time} mantém sua meta de {goal}.",
+  "reminderUnreadable": "Não foi possível ler o lembrete de dormir. Mostrando o padrão.",
+  "reminderNotSaved": "Não foi possível salvar o lembrete de dormir.",
+  "reminderSection": "Notificações",
+  "reminderTitle": "Lembrete de dormir",
+  "reminderOff": "Desativado",
+  "reminderNotificationsOff": "Notificações desativadas: o lembrete não pode aparecer.",
+  "reminderSheetMessage": "Antes de deitar às {time}, pelo seu horário de acordar e sua meta de sono.",
+  "reminderAt": "Às {time}",
+  "reminderRemindMe": "Lembrar",
+  "reminderLeadBefore": "{minutes, plural, one{{minutes} min antes} other{{minutes} min antes}}",
+  "reminderRefusedTitle": "Notificações desativadas",
+  "reminderRefusedMessage": "Seu lembrete está ativado, mas o {system} só vai mostrá-lo quando as notificações forem permitidas.",
+  "reminderTurnOn": "Ativar",
+  "reminderNotNow": "Agora não"
+}

@@ -1,0 +1,4 @@
+/* The permission texts in English; each language has its own lproj (workflow/l10n.md). Info.plist keeps the same English. */
+"NSHealthShareUsageDescription" = "GoodNight, gecelerini açıklamak için uykunu, uyku evrelerini, kalp atış hızını, solunumunu, kandaki oksijeni, bilek sıcaklığını, adımlarını ve antrenmanlarını Apple Health'ten okur. Apple Health'e asla yazmaz.";
+"NSLocationWhenInUseUsageDescription" = "GoodNight, gökyüzünde gerçek gün doğumunu ve gün batımını göstermek ve sabah ışığı önermek için yaklaşık konumunu kullanır.";
+"NSMicrophoneUsageDescription" = "GoodNight, horlamayı ve diğer sesleri duymak için gece boyunca dinler.";

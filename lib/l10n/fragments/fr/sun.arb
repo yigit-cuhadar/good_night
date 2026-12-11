@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "Le soleil est levé depuis {time}.",
+  "sunUpSinceAbout": "Le soleil est levé depuis environ {time}.",
+  "sunSunriseAt": "Lever du soleil à {time}.",
+  "sunSunriseAtAbout": "Lever du soleil vers {time}.",
+  "sunDaylightNow": "Dix minutes de lumière du jour maintenant t'aident à dormir ce soir.",
+  "sunDaylightSoon": "Dix minutes de lumière du jour peu après t'aident à dormir ce soir.",
+  "sunSection": "Soleil et ciel",
+  "sunEstimated": "Les heures du soleil sont estimées.",
+  "sunAllowLocationMessage": "Autorise la localisation pour ton propre lever et coucher du soleil.",
+  "sunAllowLocation": "Autoriser la localisation",
+  "sunTimes": "Heures du soleil",
+  "sunNotKnownYet": "Pas encore connues",
+  "sunUpAllDay": "Soleil levé toute la journée",
+  "sunDownAllDay": "Soleil couché toute la journée",
+  "sunAllDayFromTimeZone": "{times}, d'après ton fuseau horaire",
+  "sunTimesFromTimeZone": "Vers {sunrise} et {sunset}, d'après ton fuseau horaire",
+  "sunFromLocation": "D'après ta position",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

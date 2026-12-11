@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "Nessun backup ancora",
+  "backupJustNow": "Backup · proprio ora",
+  "backupMinutesAgo": "{minutes, plural, =1{Backup · 1 min fa} other{Backup · {minutes} min fa}}",
+  "backupHoursAgo": "{hours, plural, =1{Backup · 1 h fa} other{Backup · {hours} h fa}}",
+  "backupYesterday": "Backup · ieri",
+  "backupDaysAgo": "{days, plural, =1{Backup · 1 giorno fa} other{Backup · {days} giorni fa}}",
+  "backupExport": "Esporta le mie notti",
+  "backupExportInfo": "Il riepilogo di ogni notte, in CSV e JSON",
+  "backupDeleteAll": "Elimina tutte le notti",
+  "backupDeleteAllTitle": "Eliminare tutte le notti?",
+  "backupDeleteAllMessage": "Ogni notte, clip e registro sparisce, su questo telefono e sul nostro server. Il tuo account e le impostazioni restano.",
+  "backupDeleteAllFailed": "Impossibile eliminare tutte le notti. Riprova.",
+  "backupExportFailed": "Impossibile esportare le tue notti. Riprova.",
+  "backupDeletedAll": "Tutte le notti eliminate"
+}

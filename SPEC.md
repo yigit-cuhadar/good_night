@@ -163,8 +163,9 @@ Updated 2026-12-11. Keep this block and Open true with every change.
      Features). Feature 24's slice 0 is merged: strings in
      `lib/l10n/fragments` (`workflow/l10n.md`), Settings › Language,
      intl formatters and the forge packages' text on keys, English only.
-     Next: its five extraction slices in parallel, then the translations
-     (Open › An agent can do now). Feature 32, App Check, is set up in
+     Its strings are extracted and translated into the eight other
+     languages by agents (2026-12-11); left: publishing the catalog's
+     names and the device check (Open › An agent can do now). Feature 32, App Check, is set up in
      monitoring on both projects (Feature notes › RevenueCat, offers and
      App Check); left: its device check (Open › An agent can do now).
      Features 27 and 28, push, announcements and the device registry, are
@@ -178,8 +179,11 @@ Updated 2026-12-11. Keep this block and Open true with every change.
      checks (Open › An agent can do now). Features 29's Premium and
      revenue parts, 30's server side and 31's win-back offer are built
      on the fake store (Feature notes › RevenueCat, offers and App
-     Check); the RevenueCat project, its ids and secrets, the deploy and
-     the checks wait (Open › An agent can do now, › Waits on the owner).
+     Check). The RevenueCat project exists with its apps, `premium`
+     entitlement and two offerings, and dev has both secrets
+     (2026-12-11); left: the deploy, the webhook, the checks, and the
+     store products in the App Store Connect app (Apple id
+     `6846035734`) (Open › An agent can do now, › Waits on the owner).
 - **Branches**: no feature PR is open. main is pinned at forge v0.112.0
   (`c683e9a`, the onboarding pieces, the gate's own pages, RevenueCat
   sync, `arb_check.py` in CI); `functions/` uses `forge_functions`
@@ -189,8 +193,8 @@ Updated 2026-12-11. Keep this block and Open true with every change.
 - **Waits on the owner**: the support Gmail's app password (feature
   23), the APNs auth key (feature 27), a native review of the
   translations (feature 24), recorded nights, a legal review of mandatory consent, deleting an Apple account (feature 1), the design picks of
-  later batches, an Android test phone, the RevenueCat project and its
-  store products with RevenueCat Pro, the release drafts'
+  later batches, an Android test phone, RevenueCat Pro, the release
+  drafts'
   legal review and the controller's name and address (Open › Waits on
   the owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
@@ -302,7 +306,7 @@ wake in a light phase, check in and read the report.
   starting easy, the test picks the paywall that converts). Prices:
   $39.99 a year and $7.99 a month, GetWorkout's (owner, 2026-12-11).
   RevenueCat is connected now (owner, 2026-12-11; feature 30), its store
-  products once the RevenueCat project exists.
+  products in the App Store Connect app.
 - Languages: en, tr, es, de, fr, pt, it, ja, ko, as GetWorkout (owner,
   2026-12-11): the app follows the phone's language and Settings ›
   Language picks one; agents translate and a native review waits (Open ›
@@ -1054,15 +1058,13 @@ OS versions.
   the forge's `tools/set_admin.sh`; the panel signs in with email and
   password, so the owner's prod account is created without a password
   and they set one with Forgot password.
-- Feature 24 (Feature notes › Languages): slice 0 is merged; left on
-  the simulator, Settings › Language (the row, the page, a pick and the
-  phone's language) and that nothing reads differently in English. Next
-  the strings, extracted in five parallel slices by folder
-  (`workflow/l10n.md` › Who writes which fragment), each its own PR; then
-  the eight languages' fragments, the permission texts per language and
-  the catalog's `l10n.<code>` names, by agents. The Language page's
-  Choice rows (LG1 A) are built; left: the page on the simulator, both
-  states the studio draws.
+- Feature 24 (Feature notes › Languages): every string is on a key and
+  translated. Left: publish the catalog with its names (`python3
+  tools/make_sounds.py publish --project goodnight-dev`, then
+  `goodnight-prod`); on the simulator, Settings › Language (the row, the
+  page's two states the studio draws, a pick and the phone's language),
+  that nothing reads differently in English, and each language on the
+  main screens for clipped or overflowing text.
 - Features 25 to 33 (Feature notes › Review prompt, › App gate, › Push
   and announcements, › RevenueCat, offers and App Check, › Live
   Activity, › Admin panel). 30 comes before 29 and 31. The studio draws
@@ -1072,18 +1074,17 @@ OS versions.
   `design/decisions.md`, Yeni ekranlar); build them to match. The
   review prompt, the gate and the panel's App settings are built.
 - Features 29 to 31 as built on the fake store (Feature notes ›
-  RevenueCat, offers and App Check), in order once the RevenueCat
-  project exists (Waits on the owner):
-  1. Fill `projectId` and `entitlementId` in `functions/src/config.ts`
-     (placeholders now) from the project; a PR.
+  RevenueCat, offers and App Check), in order:
+  1. Done: `projectId` and `entitlementId` are in
+     `functions/src/config.ts`.
   2. Functions need both RevenueCat secrets in a project before any
-     `firebase deploy --only functions` there, features 27 and 28's
-     included: `firebase functions:secrets:set REVENUECAT_API_KEY
-     --project <id>` (the project's API v2 key, Operations) and
-     `REVENUECAT_WEBHOOK_AUTHORIZATION` (a random value, also kept in the
-     Keychain as `GOODNIGHT_RC_WEBHOOK_AUTH_<dev|prod>`), on dev now and
-     prod at release. Then deploy rules and functions to dev, and the
-     panel with `tools/deploy_admin.sh dev`.
+     `firebase deploy --only functions` there: dev has them
+     (2026-12-11); prod gets them at release with `firebase
+     functions:secrets:set REVENUECAT_API_KEY --project goodnight-prod`
+     (the project's API v2 key, Operations) and
+     `REVENUECAT_WEBHOOK_AUTHORIZATION` (the Keychain's
+     `GOODNIGHT_RC_WEBHOOK_AUTH_prod`). Deploy rules and functions to
+     dev, and the panel with `tools/deploy_admin.sh dev`.
   3. RevenueCat's webhook to dev's `revenueCatWebhook` (Operations) with
      that authorization; a sandbox purchase writes `entitlements/{uid}`
      and a `revenueEvents` document.
@@ -1181,9 +1182,7 @@ OS versions.
 - A TestFlight build (asked 2026-12-10): App Store Connect has the app
   (Apple id `6846035734`, "GoodNight: Sleep Tracker", 2026-12-11; the
   gate's Update opens its page); the forge's upload script (the forge's
-  release workflow, TestFlight) uploads `main`. RevenueCat's store
-  products and the offers (features 30, 31) wait on the RevenueCat
-  project (Open › Waits on the owner). Without a RevenueCat key the
+  release workflow, TestFlight) uploads `main`. Without a RevenueCat key the
   release build has no store, so nobody is entitled; whether the
   paywall then locks the app is not checked. Prod has the sound catalog
   and the rules; its functions and training bucket are as this list
@@ -1195,8 +1194,8 @@ OS versions.
   creates or reuses a key with Apple Push Notifications service in the
   developer account and uploads it in both Firebase projects (Project
   settings › Cloud Messaging › Apple app configuration).
-- A native review of each language's strings (feature 24), once the
-  agents' translations are in.
+- A native review of each language's strings (feature 24): the agents'
+  translations are in (`lib/l10n/fragments/<code>`).
 
 - The support Gmail's app password (feature 23, Support inbox
   replies): on goodnight.support@gmail.com, 2-Step Verification on,
@@ -1226,14 +1225,9 @@ OS versions.
   tracked revenue, then 1 % of it), and the store products at their
   prices (Decisions, Monetization), come with the store setup (feature
   15, P4 A); until then the fake store sells at those prices ($39.99 a
-  year with 7 days free, $7.99 a month). No GoodNight project exists yet (read 2026-12-11; the
-  Keychain's `REVENUECAT_SECRET_KEY` sees only GetWorkout's): the owner
-  creates it in RevenueCat's dashboard and stores its API v2 secret key
-  with `tools/secret.sh set GOODNIGHT_REVENUECAT_SECRET_KEY` (permissions
-  in Operations); an agent then makes the apps, entitlement, offerings,
-  webhooks and, in the App Store Connect app, the products
-  through RevenueCat's API (Open › An agent can do now, features 29 to
-  31).
+  year with 7 days free, $7.99 a month). The project exists
+  (Operations); its Pro plan, for Experiments and Customer Center, is
+  the owner's to turn on.
 - Where the privacy policy and terms pages are hosted: the paywall, both
   stores and Health Connect need their URLs (feature 14).
 - The release drafts with the legal review above: the listings
@@ -1318,8 +1312,16 @@ Reference: read only what the work at hand needs.
   `customer_information:customers:read_write`,
   `customer_information:subscriptions:read` and
   `charts_metrics:overview:read`, and `REVENUECAT_WEBHOOK_AUTHORIZATION`,
-  the exact `Authorization` header RevenueCat's webhook sends; neither is
-  set yet, and until both are no functions deploy succeeds there. The
+  the exact `Authorization` header RevenueCat's webhook sends; both are
+  set on dev (2026-12-11), neither on prod, where no functions deploy
+  succeeds until they are. The project is `projeb955c02`: App Store app
+  `app00ffd579f2`, Play Store app `appfeafff7097` (its service account
+  key is uploaded in the dashboard, the API cannot), entitlement
+  `premium` (`entl1c33b0c0a5`), offerings `timeline`
+  (`ofrngdbaa362552`, current) and `shield` (`ofrng3ba2489446`) with
+  metadata `paywall`, no products yet. RevenueCat's own starter
+  entries (a Test Store app, `goodnight_pro`, offering `default`) are
+  unused. The
   webhook's URL per project once deployed:
   `https://europe-west1-goodnight-dev.cloudfunctions.net/revenueCatWebhook`
   (sandbox and production events) and
@@ -1327,7 +1329,7 @@ Reference: read only what the work at hand needs.
   (production). The app's public SDK keys go to builds as
   `--dart-define=REVENUECAT_IOS_KEY` / `REVENUECAT_ANDROID_KEY`, kept in
   the Keychain as `GOODNIGHT_REVENUECAT_IOS_KEY` /
-  `GOODNIGHT_REVENUECAT_ANDROID_KEY` once made.
+  `GOODNIGHT_REVENUECAT_ANDROID_KEY`.
 - Device checks: capture, alarm and background sound need a real phone; a
   night's test is one of the owner's nights.
 - The sound library: Storage's default bucket, `sounds/catalog.json` and
@@ -3456,7 +3458,9 @@ The owner's picks (2026-12-11), feature 24:
   gives now under it), then each language the app has strings for,
   marked when picked (Choice rows, LG1 A); a tap picks at once and the
   app changes language.
-  Until the translations, that is Phone's language and English.
+  All nine have strings (agents' translations, 2026-12-11). French and
+  Portuguese plurals use `one`, never `=1` beside it: gen-l10n reads
+  both as the same case, and their `one` covers 0.
 - Times follow the phone's 12- or 24-hour clock in each language's form;
   dates in English are written the British way (Sat 12 Dec), as the
   studio draws them; weeks start on Monday in every language.
@@ -3622,12 +3626,12 @@ The owner's picks (2026-12-11), features 30 to 32:
   comes with the first Play upload.
 
 Features 29 to 31 as built (2026-12-11), on the fake store until the
-RevenueCat project exists (Open › An agent can do now):
+store products exist (Open › An agent can do now):
 
 - Server: `revenueCatWebhook`, `adminGrantPremium`,
   `adminRevokePremium`, `adminSyncPremium` and `dashboardBilling` are
   exported, configured as GetWorkout's in `functions/src/config.ts`
-  (entitlement `premium`; `projectId` and `entitlementId` placeholders);
+  (entitlement `premium`);
   `firestore.rules` lets the owner read `entitlements/{uid}` and nobody
   write it, and keeps `revenueEvents` and `dashboardRevenue` closed.
 - The paywall's win-back offer (W1 A, W2 A): the store gives a lapsed

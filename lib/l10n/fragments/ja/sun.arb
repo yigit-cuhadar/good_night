@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "{time}から日が昇っています。",
+  "sunUpSinceAbout": "{time}ごろから日が昇っています。",
+  "sunSunriseAt": "日の出は{time}です。",
+  "sunSunriseAtAbout": "日の出は{time}ごろです。",
+  "sunDaylightNow": "今10分ほど日の光を浴びると、今夜よく眠れます。",
+  "sunDaylightSoon": "日の出のあとすぐに10分ほど日の光を浴びると、今夜よく眠れます。",
+  "sunSection": "太陽と空",
+  "sunEstimated": "日の出・日の入りは推定です。",
+  "sunAllowLocationMessage": "位置情報を許可すると、あなたの場所の日の出と日の入りがわかります。",
+  "sunAllowLocation": "位置情報を許可",
+  "sunTimes": "日の出・日の入り",
+  "sunNotKnownYet": "まだ不明",
+  "sunUpAllDay": "終日日が沈みません",
+  "sunDownAllDay": "終日日が昇りません",
+  "sunAllDayFromTimeZone": "{times}（タイムゾーンから推定）",
+  "sunTimesFromTimeZone": "約{sunrise}と{sunset}（タイムゾーンから推定）",
+  "sunFromLocation": "現在地から",
+  "sunTimesValue": "{sunrise}・{sunset}"
+}

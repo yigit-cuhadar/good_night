@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Yatma saati hatırlatıcısı",
+  "reminderChannelDescription": "Hedef yatma saatinden önce küçük bir not.",
+  "reminderNotificationTitle": "Gevşeme zamanı",
+  "reminderNotificationBody": "{time} gibi yatarsan {goal} hedefin tutar.",
+  "reminderUnreadable": "Yatma saati hatırlatıcısı okunamadı. Varsayılan gösteriliyor.",
+  "reminderNotSaved": "Yatma saati hatırlatıcısı kaydedilemedi.",
+  "reminderSection": "Bildirimler",
+  "reminderTitle": "Yatma saati hatırlatıcısı",
+  "reminderOff": "Kapalı",
+  "reminderNotificationsOff": "Bildirimler kapalı: hatırlatıcı gösterilemez.",
+  "reminderSheetMessage": "{time} yatışından önce; uyanma saatine ve uyku hedefine göre.",
+  "reminderAt": "Saat {time}",
+  "reminderRemindMe": "Hatırlat",
+  "reminderLeadBefore": "{minutes, plural, =1{1 dk önce} other{{minutes} dk önce}}",
+  "reminderRefusedTitle": "Bildirimler kapalı",
+  "reminderRefusedMessage": "Hatırlatıcın açık ama bildirimlere izin verilene kadar {system} onu göstermeyecek.",
+  "reminderTurnOn": "Aç",
+  "reminderNotNow": "Şimdi değil"
+}

@@ -1,0 +1,7 @@
+{
+  "captureNotificationChannel": "夜",
+  "captureNotificationTitle": "夜を記録しています",
+  "captureMicrophoneOff": "マイクがオフです。",
+  "captureMicrophoneOffMessage": "マイクがないと夜を計測できません。",
+  "captureAllowMicrophone": "マイクを許可"
+}

@@ -1,0 +1,6 @@
+{
+  "languageTitle": "언어",
+  "languagePhone": "휴대폰 언어",
+  "languagePhoneNow": "휴대폰 언어({language})",
+  "languageSaveFailed": "언어를 저장하지 못했어요."
+}

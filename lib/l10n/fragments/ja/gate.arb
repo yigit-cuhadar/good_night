@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "アップデートが必要です",
+  "gateUpdateRequiredMessage": "このバージョンのGoodNightはサポートが終了しました。引き続き夜を記録するには、アップデートしてください。",
+  "gateUpdate": "アップデート",
+  "gateMaintenanceTitle": "メンテナンス中",
+  "gateMaintenanceMessage": "改善作業を行っています。しばらくしてからもう一度お試しください。",
+  "gateTryAgain": "もう一度試す",
+  "gateChecking": "確認中",
+  "gateUpdateAvailableTitle": "新しいバージョンがあります",
+  "gateUpdateAvailableMessage": "GoodNightをアップデートして、最新の修正と改善をご利用ください。",
+  "gateLater": "あとで"
+}
