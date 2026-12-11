@@ -1048,15 +1048,16 @@ OS versions.
   the strings, extracted in five parallel slices by folder
   (`workflow/l10n.md` › Who writes which fragment), each its own PR; then
   the eight languages' fragments, the permission texts per language and
-  the catalog's `l10n.<code>` names, by agents. The Language row and page
-  are drawn in the studio (Settings · Language); the page's rows wait on
-  LG1 (Open › Waits on the owner).
+  the catalog's `l10n.<code>` names, by agents. The Language page's rows
+  become Choice rows as the studio draws them (Settings · Language, LG1
+  A).
 - Features 25 to 33 (Feature notes › Review prompt, › App gate, › Push
   and announcements, › RevenueCat, offers and App Check, › Live
   Activity, › Admin panel). 30 comes before 29 and 31. The studio draws
   the review prompt, the gate's three screens, the Live Activity
-  (NightLiveActivity) and the paywall's win-back offer; they are built
-  once the owner has approved them and picked R1, L1, W1 and W2.
+  (NightLiveActivity), the alarm's lock-screen notification and the
+  paywall's win-back offer, approved by the owner (2026-12-11,
+  `design/decisions.md`, Yeni ekranlar); build them to match.
 - Feature 32's device check (Feature notes › RevenueCat, offers and App
   Check): a debug build on the simulator, then on the owner's iPhone and
   the emulator, prints its debug token in the native log; add each on
@@ -1068,14 +1069,6 @@ OS versions.
 
 ### Waits on the owner
 
-- Approve the new screens drawn in the studio (Settings · Language,
-  Night report · review prompt, the three App gate screens, Night ·
-  Live Activity, Paywall · win-back) and pick the five rows of
-  `design/canvas/new_screens_picks.html`: LG1 (the language page's
-  rows), R1 (Puff in the review prompt), L1 (the Live Activity's
-  layout), W1 (where "Welcome back" reads), W2 (paywall A's timeline
-  with the offer). The picks then get their row in
-  `design/decisions.md`.
 - The APNs auth key (feature 27): Apple has no API for it. The owner
   creates or reuses a key with Apple Push Notifications service in the
   developer account and uploads it in both Firebase projects (Project
@@ -2959,7 +2952,8 @@ and the catalog's layers.
   before. An entitlement the store has not answered for blocks nothing,
   so a lapsed user may see Tonight for a moment at launch.
 - The trial reminder (P1 A): a local notification on its own Android
-  channel, a day before a trial that will renew ends, set from the
+  channel, a day before a trial (or a win-back offer's free month,
+  feature 31) that will renew ends, set from the
   entitlement whenever it changes and taken away once the trial will not
   renew, converted or ended; signing out takes it away too, as the
   reminder follows the signed-in user. A reminder already due stays.
@@ -3275,7 +3269,8 @@ The owner's picks (2026-12-11), feature 24:
   Language section after Haptics, one row with the language in use
   written in itself, opening a page: Phone's language (with the one it
   gives now under it), then each language the app has strings for,
-  ticked when picked; a tap picks at once and the app changes language.
+  marked when picked (as Choice rows, LG1 A: the code's ListRows with a
+  tick change to match); a tap picks at once and the app changes language.
   Until the translations, that is Phone's language and English.
 - Times follow the phone's 12- or 24-hour clock in each language's form;
   dates in English are written the British way (Sat 12 Dec), as the
@@ -3339,6 +3334,12 @@ The owner's picks (2026-12-11), features 30 to 32:
 - Offers: the win-back offer for lapsed subscribers on the paywall (iOS
   18 and later) and a promotional one month free on the cancel path
   through Customer Center. No offer for leaving the paywall.
+- The win-back offer is on the yearly plan only (owner, 2026-12-11);
+  monthly shows as before. Its words are GetWorkout's (studio ›
+  Paywall · win-back, W1 A and W2 A): the plan's chip "Welcome back ·
+  1 month free", "Start free month", and paywall A's three timeline
+  steps with dates. The trial reminder also covers the offer's free
+  month: a day before it ends (Feature notes › Paywall).
 - App Check on both projects, monitoring only; each product is enforced
   after release once nearly every request is verified. Play Integrity
   comes with the first Play upload.
@@ -3377,6 +3378,12 @@ The owner's picks (2026-12-11), feature 33, iOS only for now, on
 
 - Static content, dark: the alarm time and the smart window. After the
   alarm time it reads Good morning; it ends when the night ends.
+- Only a night with the alarm on has one (owner, 2026-12-11): a night
+  without an alarm shows no Live Activity.
 - A snooze countdown where it fits; Snooze and Stop while the alarm
-  rings. A tap opens Sleep mode.
+  rings. A tap opens Sleep mode. While it rings, the Live Activity and
+  the time-sensitive notification (Feature notes › Alarm) both carry
+  Snooze and Stop (owner, 2026-12-11).
 - Dynamic Island, compact: the moon and the alarm time.
+- Looks: studio › NightLiveActivity and Night · Live Activity (L1 A,
+  `design/decisions.md`).
