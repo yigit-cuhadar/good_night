@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_account/forge_account.dart';
+import 'package:forge_app_gate/forge_app_gate.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_ui/forge_ui.dart' show KeyboardDismissal;
@@ -12,6 +13,9 @@ import '../core/design/design.dart';
 import '../core/l10n/l10n.dart';
 import '../features/account/domain/account_deleted.dart';
 import '../features/account/presentation/account_deleted_gate.dart';
+import '../features/gate/gate_module.dart';
+import '../features/gate/presentation/gate_hold.dart';
+import '../features/gate/presentation/gate_pages.dart';
 import '../features/haptics/presentation/haptics.dart';
 import '../features/onboarding/presentation/onboarding_gate.dart';
 import '../features/subscription/presentation/entitlement_gate.dart';
@@ -30,6 +34,10 @@ class App extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
+  final _gate = sl<AppGateCubit>();
+
+  /// The paywall waits while the gate's page is over the app.
+  late final _gateClosed = GateClosed(_gate);
   late final _router = buildRouter(
     sl<AuthCubit>(),
     checkIn: sl<LaunchCheckIn>().day,
@@ -38,7 +46,14 @@ class _AppState extends State<App> {
     entitled: sl<EntitlementGate>(),
     accountDeleted: sl<AccountDeletedGate>(),
     deleting: sl<DeletionUnderway>(),
+    gateClosed: _gateClosed,
     onStartAgain: _startAgain,
+  );
+
+  /// The gate waits through a night, its alarm and the check-in.
+  late final _gateHold = GateHold(
+    _router.routerDelegate,
+    () => openLocations(_router.routerDelegate.currentConfiguration),
   );
 
   static Future<void> _startAgain() async {
@@ -70,7 +85,9 @@ class _AppState extends State<App> {
     unawaited(_announcementTaps.cancel());
     _lifecycle.dispose();
     _sun.close();
+    _gateHold.dispose();
     _router.dispose();
+    _gateClosed.dispose();
     super.dispose();
   }
 
@@ -83,6 +100,7 @@ class _AppState extends State<App> {
         // auth event.
         BlocProvider.value(value: sl<ConsentCubit>()),
         BlocProvider.value(value: _sun),
+        BlocProvider.value(value: _gate),
       ],
       child: HapticsScope(
         haptics: sl<Haptics>(),
@@ -107,7 +125,27 @@ class _AppState extends State<App> {
             // appearance.
             builder: (context, child) => AnnotatedRegion(
               value: SystemUiOverlayStyle.light,
-              child: KeyboardDismissal(child: child!),
+              child: KeyboardDismissal(
+                child: AppGate(
+                  strings: gateStrings(context.l10n),
+                  updateRequiredBuilder: (_, onUpdate) =>
+                      GateUpdateRequiredPage(
+                        onUpdate: GateModule.storeKnown ? onUpdate : null,
+                      ),
+                  maintenanceBuilder: (_, message, retrying, onRetry) =>
+                      GateMaintenancePage(
+                        message: message,
+                        retrying: retrying,
+                        onRetry: onRetry,
+                      ),
+                  updateSheetBuilder: (_, onUpdate, onLater) => GateUpdateSheet(
+                    onUpdate: GateModule.storeKnown ? onUpdate : null,
+                    onLater: onLater,
+                  ),
+                  hold: _gateHold,
+                  child: child!,
+                ),
+              ),
             ),
           ),
         ),

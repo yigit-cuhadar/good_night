@@ -6,6 +6,7 @@ import 'sounds/sounds_section.dart';
 abstract final class AdminRoutes {
   static const dashboard = '/dashboard';
   static const announcements = '/announcements';
+  static const appSettings = '/app-settings';
 }
 
 /// The menu, in order.
@@ -30,6 +31,15 @@ final adminSections = [
     ),
   ),
   soundsSection(group: 'Sounds'),
+  AdminSection(
+    group: 'App',
+    label: 'App settings',
+    path: AdminRoutes.appSettings,
+    route: GoRoute(
+      path: AdminRoutes.appSettings,
+      builder: (_, _) => const AppSettingsPage(),
+    ),
+  ),
 ];
 
 /// The GoodNight panel.

@@ -23,6 +23,12 @@ rules_version = '2';
 //                             dashboard functions)
 //   announcements/{id}        admin claim (written only by the      allow deny
 //                             announcement functions)
+//   entitlements/{uid}        owner (written only by the            allow deny
+//                             revenueCatWebhook and admin Premium
+//                             functions, deleted by deleteAccount)
+//   entitlements/{uid}        anyone else, admins included          deny  deny
+//   revenueEvents/{id},       anyone, admins included (only the     deny  deny
+//   dashboardRevenue/{day}    functions write and read them)
 //   anything else             anyone, admins included               deny  deny
 //
 // users/{uid}, as the signed-in user `uid` (anyone else: deny):
@@ -57,9 +63,9 @@ rules_version = '2';
 // | Request                                                        | Result |
 // |----------------------------------------------------------------|--------|
 // | create: uid equal to the path's, message string 1-2000, source | allow  |
-// | settings, appVersion, platform, osVersion, deviceModel and     |        |
-// | locale strings of at most 100, status "open", createdAt the    |        |
-// | server time                                                    |        |
+// | settings or rating, appVersion, platform, osVersion,           |        |
+// | deviceModel and locale strings of at most 100, status "open",  |        |
+// | createdAt the server time                                      |        |
 // | ... plus email string of 3-254 characters                      | allow  |
 // | a field missing (email excepted) or any other field            | deny   |
 // | uid of another user; message empty, too long or not a string   | deny   |
@@ -255,7 +261,7 @@ service cloud.firestore {
         && data.message.size() <= 2000
         && (!('email' in data)
           || (data.email is string && data.email.size() >= 3 && data.email.size() <= 254))
-        && data.source in ['settings']
+        && data.source in ['settings', 'rating']
         && isFeedbackDetail(data.appVersion)
         && isFeedbackDetail(data.platform)
         && isFeedbackDetail(data.osVersion)
@@ -576,6 +582,14 @@ service cloud.firestore {
     // only by the announcement functions through the Admin SDK.
     match /announcements/{id} {
       allow read: if isAdmin();
+    }
+
+    // The server's copy of RevenueCat's Premium (feature 30), written only
+    // through the Admin SDK. The app gates on the store, never on this; the
+    // admin panel reads it through the Users callables. revenueEvents and
+    // dashboardRevenue stay denied by the default above.
+    match /entitlements/{uid} {
+      allow read: if isOwner(uid);
     }
   }
 }

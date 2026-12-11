@@ -1045,6 +1045,39 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get gateUpdateRequiredTitle => 'Time to update';
+
+  @override
+  String get gateUpdateRequiredMessage =>
+      'This version of GoodNight is no longer supported. Update to keep tracking your nights.';
+
+  @override
+  String get gateUpdate => 'Update';
+
+  @override
+  String get gateMaintenanceTitle => 'Down for maintenance';
+
+  @override
+  String get gateMaintenanceMessage =>
+      'We\'re making some improvements. Try again in a little while.';
+
+  @override
+  String get gateTryAgain => 'Try again';
+
+  @override
+  String get gateChecking => 'Checking';
+
+  @override
+  String get gateUpdateAvailableTitle => 'A new version is ready';
+
+  @override
+  String get gateUpdateAvailableMessage =>
+      'Update GoodNight for the latest fixes and improvements.';
+
+  @override
+  String get gateLater => 'Later';
+
+  @override
   String get hapticsNotSaved => 'Could not save Haptics.';
 
   @override
@@ -2787,6 +2820,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderNotNow => 'Not now';
 
   @override
+  String get reviewTitle => 'Enjoying GoodNight?';
+
+  @override
+  String get reviewMessage => 'Your answer helps us improve.';
+
+  @override
+  String get reviewYes => 'Yes!';
+
+  @override
+  String get reviewNo => 'Not really';
+
+  @override
+  String get reviewClose => 'Close';
+
+  @override
+  String get reviewThanksTitle => 'Thanks for telling us';
+
+  @override
+  String get reviewThanksMessage =>
+      'Tell us what to improve and we will look into it.';
+
+  @override
+  String get reviewWriteToUs => 'Write to us';
+
+  @override
   String get soundsSettingsUnreadable =>
       'Could not read Save clips. Showing the default.';
 
@@ -3599,6 +3657,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionDeleteContinue => 'Continue to delete';
+
+  @override
+  String subscriptionStartFreeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Start $count free days',
+      one: 'Start free day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionStartFreeWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Start $count free weeks',
+      one: 'Start free week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionStartFreeMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Start $count free months',
+      one: 'Start free month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionStartFreeYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Start $count free years',
+      one: 'Start free year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionTodayFreeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Full access, free for $count days',
+      one: 'Full access, free for a day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionTodayFreeWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Full access, free for $count weeks',
+      one: 'Full access, free for a week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionTodayFreeMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Full access, free for $count months',
+      one: 'Full access, free for a month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionTodayFreeYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Full access, free for $count years',
+      one: 'Full access, free for a year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionWinBackChip(String length) {
+    return 'Welcome back · $length free';
+  }
+
+  @override
+  String subscriptionNothingBeforeDate(String date) {
+    return 'Cancel any time. Nothing is charged before $date.';
+  }
+
+  @override
+  String subscriptionShieldLineDate(String date) {
+    return 'before $date';
+  }
+
+  @override
+  String subscriptionShieldRemindDate(
+    String date,
+    String price,
+    String reminder,
+  ) {
+    return 'Free until $date, then $price unless you cancel. We remind you on $reminder.';
+  }
+
+  @override
+  String subscriptionShieldCheckSettingsDate(String date, String price) {
+    return 'Free until $date, then $price unless you cancel. Check the date in Settings.';
+  }
+
+  @override
+  String subscriptionShieldFreeDate(String date, String price) {
+    return 'Free until $date, then $price unless you cancel.';
+  }
 
   @override
   String sunUpSince(String time) {

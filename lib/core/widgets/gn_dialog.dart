@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
+import 'gn_icon_button.dart';
 
 /// The face of a dialog: an optional [art] at the top (a screen puts Puff
 /// there), a title, a text and stacked [actions], each stretched to the
-/// dialog's width. [showGnDialog] shows it centred over the scrim.
+/// dialog's width, and a close button in the corner when [onClose] is set
+/// (a question that may be left unanswered). [showGnDialog] shows it
+/// centred over the scrim.
 class GnDialog extends StatelessWidget {
   const GnDialog({
     super.key,
@@ -12,12 +16,14 @@ class GnDialog extends StatelessWidget {
     required this.message,
     required this.actions,
     this.art,
+    this.onClose,
   });
 
   final String title;
   final String message;
   final List<Widget> actions;
   final Widget? art;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -30,46 +36,61 @@ class GnDialog extends StatelessWidget {
           border: Border.all(color: c.line),
           borderRadius: BorderRadius.circular(GnRadius.sheet),
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (art != null) ...[art!, const SizedBox(height: 10)],
-              Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: GnType.title.copyWith(
-                    fontSize: 20,
-                    height: 26 / 20,
-                    color: c.ink,
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (art != null) ...[art!, const SizedBox(height: 10)],
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: GnType.title.copyWith(
+                        fontSize: 20,
+                        height: 26 / 20,
+                        color: c.ink,
+                      ),
+                    ),
                   ),
+                  const SizedBox(height: 10),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: GnType.bodySm.copyWith(color: c.inkMuted),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < actions.length; i++) ...[
+                          if (i > 0) const SizedBox(height: 10),
+                          actions[i],
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (onClose != null)
+              Positioned(
+                top: 10,
+                right: 10,
+                child: GnIconButton(
+                  icon: GnIcons.close,
+                  semanticLabel: context.l10n.coreClose,
+                  onPressed: onClose,
+                  bare: true,
                 ),
               ),
-              const SizedBox(height: 10),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: GnType.bodySm.copyWith(color: c.inkMuted),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < actions.length; i++) ...[
-                      if (i > 0) const SizedBox(height: 10),
-                      actions[i],
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
+          ],
         ),
       ),
     );
@@ -84,6 +105,22 @@ Future<T?> showGnDialog<T>(
   required String message,
   required List<Widget> Function(BuildContext dialogContext) actionsBuilder,
   Widget? art,
+}) => presentGnDialog<T>(
+  context,
+  builder: (dialogContext) => GnDialog(
+    title: title,
+    message: message,
+    art: art,
+    actions: actionsBuilder(dialogContext),
+  ),
+);
+
+/// Shows the [GnDialog] that [builder] makes over the scrim, for a dialog
+/// that keeps its own state and closes itself with
+/// `Navigator.pop(context, value)`; a tap outside resolves to null.
+Future<T?> presentGnDialog<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
 }) => showDialog<T>(
   context: context,
   barrierColor: context.gn.scrim,
@@ -93,12 +130,7 @@ Future<T?> showGnDialog<T>(
       padding: const EdgeInsets.symmetric(horizontal: GnSpace.lg),
       child: Material(
         type: MaterialType.transparency,
-        child: GnDialog(
-          title: title,
-          message: message,
-          art: art,
-          actions: actionsBuilder(dialogContext),
-        ),
+        child: builder(dialogContext),
       ),
     ),
   ),

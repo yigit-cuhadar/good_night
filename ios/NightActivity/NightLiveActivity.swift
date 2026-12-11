@@ -98,6 +98,10 @@ struct NightCard: View {
             .frame(width: 96, alignment: .trailing)
         }
       }
+      // One row height in every phase: the countdown's 36 pt would make
+      // the snoozed card taller, and the card ringing after it was drawn
+      // at the wrong offset.
+      .frame(height: 40)
       if phase == .ringing, let stop = content.stop {
         HStack(spacing: 10) {
           if let snooze = content.snooze {
@@ -109,6 +113,8 @@ struct NightCard: View {
       }
     }
     .dynamicTypeSize(...DynamicTypeSize.large)
+    // A new phase is laid out afresh, never animated from the last one.
+    .id(phase)
   }
 
   private var title: String {

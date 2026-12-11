@@ -9,6 +9,7 @@ import 'package:good_night/features/subscription/data/device_trial_reminder_repo
 import 'package:good_night/features/subscription/domain/subscription_repositories.dart';
 import 'package:good_night/features/subscription/domain/subscription_usecases.dart';
 import 'package:good_night/features/subscription/presentation/trial_reminder_follower.dart';
+import 'package:good_night/features/subscription/subscription_module.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _FakeReminder implements TrialReminderRepository {
@@ -86,6 +87,29 @@ void main() {
       await Future.wait([first, second]);
       expect(reminder.calls.last, 'cancel');
     });
+  });
+
+  test("a lapsed subscriber's free win-back month is reminded of a day "
+      'before it ends, as a trial is', () async {
+    var now = DateTime(2026, 12, 12, 21);
+    final store = FakePurchasesRepository(
+      plans: fakePlans,
+      purchaseDelay: Duration.zero,
+      clock: () => now,
+    );
+    await store.configure();
+    await store.identify('u1');
+    await store.purchase(fakePlans.first);
+    now = DateTime(2026, 12, 30, 21);
+    store.lapse();
+    final yearly = (await store.offering()).valueOrNull!.plans.first;
+    expect(yearly.winBack, isNotNull);
+    final free = (await store.purchase(yearly)).valueOrNull!;
+    expect(free.expiresAt, DateTime(2027, 1, 30, 21));
+
+    final reminder = _FakeReminder();
+    await SyncTrialReminder(reminder, now: () => now)(free);
+    expect(reminder.calls, ['schedule ${DateTime(2027, 1, 29, 21)}']);
   });
 
   group('DeviceTrialReminderRepository', () {

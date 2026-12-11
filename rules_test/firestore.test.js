@@ -182,7 +182,7 @@ describe('users/{uid}/feedback/{id}', () => {
     createdAt: serverTimestamp(),
   });
 
-  test('create: uid equal to the path\'s, message 1-2000, source settings, details at most 100, status "open", createdAt the server time: allow', async () => {
+  test('create: uid equal to the path\'s, message 1-2000, source settings or rating, details at most 100, status "open", createdAt the server time: allow', async () => {
     await assertSucceeds(set(db.alice, path, feedback()));
     await assertSucceeds(
       set(db.alice, 'users/alice/feedback/f2', {
@@ -192,6 +192,7 @@ describe('users/{uid}/feedback/{id}', () => {
       }),
     );
     await assertSucceeds(set(db.alice, 'users/alice/feedback/f3', { ...feedback(), message: 'x' }));
+    await assertSucceeds(set(db.alice, 'users/alice/feedback/f4', { ...feedback(), source: 'rating' }));
     await assertSucceeds(set(db.guest, 'users/guest/feedback/f1', { ...feedback(), uid: 'guest' }));
   });
 
@@ -863,6 +864,50 @@ describe('announcements/{id}', () => {
     for (const client of [db.alice, db.guest, db.signedOut]) {
       await assertFails(get(client, path));
       await assertFails(set(client, path, announcement));
+    }
+  });
+});
+
+describe('entitlements/{uid}', () => {
+  const path = 'entitlements/alice';
+  const entitlement = {
+    premium: true,
+    expiresAt: Timestamp.fromMillis(Date.now() + 24 * 60 * 60 * 1000),
+    productId: 'goodnight.premium.yearly',
+  };
+
+  test('owner: read allow, write deny', async () => {
+    await seed(env, { [path]: entitlement });
+    await assertSucceeds(get(db.alice, path));
+    await assertFails(set(db.alice, path, entitlement));
+    await assertFails(update(db.alice, path, { premium: false }));
+    await assertFails(del(db.alice, path));
+  });
+
+  test('anyone else, admins included: read deny, write deny', async () => {
+    await seed(env, { [path]: entitlement });
+    for (const client of [db.bob, db.guest, db.admin, db.signedOut]) {
+      await assertFails(get(client, path));
+      await assertFails(set(client, path, entitlement));
+    }
+    await assertFails(list(db.admin, 'entitlements'));
+  });
+});
+
+describe('revenueEvents/{id}, dashboardRevenue/{day}', () => {
+  const docs = {
+    'revenueEvents/e1': { type: 'INITIAL_PURCHASE', appUserId: 'alice' },
+    'dashboardRevenue/2026-12-11': { revenue: 10 },
+  };
+
+  test('anyone, admins included: read deny, write deny', async () => {
+    await seed(env, docs);
+    for (const [path, data] of Object.entries(docs)) {
+      for (const client of [db.alice, db.admin, db.signedOut]) {
+        await assertFails(get(client, path));
+        await assertFails(set(client, path, data));
+        await assertFails(del(client, path));
+      }
     }
   });
 });

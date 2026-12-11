@@ -4,7 +4,8 @@ import '../design/design.dart';
 
 /// A card-like row to pick: square mark when many can be picked, round when
 /// one, with an optional muted [detail] before the mark (a lead time's
-/// clock time). Picked is an amber border, a soft amber fill and a filled
+/// clock time), or a muted [subtitle] under the label (the language the
+/// phone gives). Picked is an amber border, a soft amber fill and a filled
 /// mark. A null [onTap] disables it. A [large] row, onboarding's answers,
 /// is 60 high with larger text, icon and mark.
 class GnChoice extends StatelessWidget {
@@ -16,11 +17,13 @@ class GnChoice extends StatelessWidget {
     this.multi = false,
     this.icon,
     this.detail,
+    this.subtitle,
     this.large = false,
   });
 
   final String label;
   final String? detail;
+  final String? subtitle;
   final bool picked;
   final VoidCallback? onTap;
 
@@ -37,7 +40,7 @@ class GnChoice extends StatelessWidget {
       enabled: onTap != null,
       checked: picked,
       inMutuallyExclusiveGroup: !multi,
-      label: detail == null ? label : '$label, $detail',
+      label: [label, ?detail, ?subtitle].join(', '),
       excludeSemantics: true,
       onTap: onTap,
       child: GestureDetector(
@@ -75,13 +78,25 @@ class GnChoice extends StatelessWidget {
                     color: picked ? gn.accent : gn.inkMuted,
                   ),
                 Expanded(
-                  child: Text(
-                    label,
-                    style: GnType.body.copyWith(
-                      fontSize: large ? 17 : null,
-                      height: large ? 23 / 17 : null,
-                      color: gn.ink,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 1,
+                    children: [
+                      Text(
+                        label,
+                        style: GnType.body.copyWith(
+                          fontSize: large ? 17 : null,
+                          height: large ? 23 / 17 : null,
+                          color: gn.ink,
+                        ),
+                      ),
+                      if (subtitle != null)
+                        Text(
+                          subtitle!,
+                          style: GnType.bodySm.copyWith(color: gn.inkMuted),
+                        ),
+                    ],
                   ),
                 ),
                 if (detail != null)

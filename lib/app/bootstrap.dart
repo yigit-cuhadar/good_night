@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:forge_app_gate/forge_app_gate.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_device/forge_device.dart';
@@ -25,6 +26,7 @@ import '../features/capture/capture_module.dart';
 import '../features/capture/data/remote_sound_model_repository.dart';
 import '../features/capture/domain/capture_usecases.dart';
 import '../features/feedback/feedback_module.dart';
+import '../features/gate/gate_module.dart';
 import '../features/haptics/haptics_module.dart';
 import '../features/haptics/presentation/haptics_switch_follower.dart';
 import '../features/health/health_module.dart';
@@ -36,6 +38,7 @@ import '../features/night/night_module.dart';
 import '../features/night_activity/night_activity_module.dart';
 import '../features/onboarding/onboarding_module.dart';
 import '../features/profile/profile_module.dart';
+import '../features/review/review_module.dart';
 import '../features/reminder/presentation/bedtime_reminder_follower.dart';
 import '../features/reminder/reminder_module.dart';
 import '../features/sounds/sounds_module.dart';
@@ -49,6 +52,15 @@ import '../features/sun/sun_module.dart';
 import '../features/tracked_night/tracked_night_module.dart';
 import '../features/training/training_module.dart';
 import 'app.dart';
+import 'remote_config_fetch.dart';
+
+/// The app's Remote Config keys with their defaults. The admin panel's App
+/// settings edit the gate's (`lib/admin/app_settings_keys.dart`);
+/// `sound_model` has its own page.
+const remoteConfigDefaults = <String, Object>{
+  RemoteSoundModelRepository.key: '',
+  ...AppGateModule.remoteConfigDefaults,
+};
 
 /// Composition root: every feature module is registered here.
 Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
@@ -70,11 +82,12 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
   registerModules(const [
     // Values fetched in a session apply from the next launch.
     RemoteConfigModule(
-      defaults: {RemoteSoundModelRepository.key: ''},
+      defaults: remoteConfigDefaults,
       backend: FirebaseRemoteConfigBackend(
-        minimumFetchInterval: Duration(hours: 12),
+        minimumFetchInterval: remoteConfigFetchInterval,
       ),
     ),
+    GateModule(),
     // Everyone starts as a guest; linking is offered in Settings.
     AuthModule(guestStart: true, signOutAfterReinstall: true),
     DeviceModule(),
@@ -86,6 +99,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     AppAccountModule(),
     ProfileModule(),
     FeedbackModule(),
+    AppReviewModule(),
     CaptureModule(),
     NightModule(),
     InsightsModule(),
@@ -115,6 +129,8 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     AlarmDebugModule(),
   ]);
   await sl<RemoteConfigRepository>().initialize();
+  // The first frame shows the gate as the last launch's rules have it.
+  await sl<AppGateCubit>().start();
   unawaited(_updateSoundModel());
   // The first frame and every text made outside widgets are in the
   // language picked.

@@ -5,7 +5,9 @@ import 'subscription_repositories.dart';
 
 /// The store's offering with Yearly before Monthly, as the paywall shows
 /// them whatever order the store gives (GoodNight Studio › PlanOption):
-/// the paywall picks the first.
+/// the paywall picks the first. A win-back offer is kept only where it is
+/// the yearly plan's free one (owner, 2026-12-11); any other is left out,
+/// so that plan is bought and shown at its price.
 class GetPaywallOffering extends GetOffering {
   const GetPaywallOffering(super.repository);
 
@@ -19,13 +21,27 @@ class GetPaywallOffering extends GetOffering {
   Future<Result<Offering>> call([NoParams params = const NoParams()]) async =>
       (await super.call(params)).map(
         (offering) => Offering(
-          [...offering.plans]..sort(
+          [for (final plan in offering.plans) _withWinBackKept(plan)]..sort(
             (a, b) => _order.indexOf(a.period) - _order.indexOf(b.period),
           ),
           metadata: offering.metadata,
           id: offering.id,
         ),
       );
+
+  static Plan _withWinBackKept(Plan plan) =>
+      plan.winBack == null ||
+          plan.period == PlanPeriod.yearly && plan.winBack!.free != null
+      ? plan
+      : Plan(
+          id: plan.id,
+          period: plan.period,
+          price: plan.price,
+          priceAmount: plan.priceAmount,
+          currencyCode: plan.currencyCode,
+          trial: plan.trial,
+          intro: plan.intro,
+        );
 }
 
 /// The day a [trial] started on [start] is charged, counting [start] as

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_health/forge_health.dart' show SleepVitals;
+import 'package:forge_review/forge_review.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +17,9 @@ import '../../../core/widgets/delete_night_dialog.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
 import '../../night/domain/night_tag.dart';
+import '../../onboarding/domain/onboarding.dart';
+import '../../onboarding/presentation/onboarding_gate.dart';
+import '../../review/presentation/review_prompt.dart';
 import '../../sounds/domain/sound_event.dart';
 import '../../sounds/presentation/sound_figures.dart';
 import '../../sounds/presentation/sound_questions_card.dart';
@@ -28,7 +34,8 @@ import 'night_tags.dart';
 
 /// Night report: the score and Puff on the dawn scene, where the night came
 /// from, its stages, sounds and metrics (or only its times and sounds), and
-/// the check-in, and Delete night. Its first opening replays the night.
+/// the check-in, and Delete night. Its first opening replays the night,
+/// then may ask for a review (SPEC › Feature notes › Review prompt).
 /// [ended] carries a night that was not kept.
 class NightReportPage extends StatelessWidget {
   const NightReportPage({super.key, required this.day, this.ended});
@@ -53,8 +60,10 @@ class NightReportPage extends StatelessWidget {
           sl(),
           sl(),
           sl(),
+          sl(),
         )..start(),
       ),
+      BlocProvider(create: (_) => sl<ReviewPromptCubit>()),
       if (_kept)
         BlocProvider(create: (_) => SoundsCardCubit(day, sl())..start()),
       if (_kept)
@@ -92,6 +101,24 @@ class NightReportPage extends StatelessWidget {
           ),
         BlocListener<NightReportCubit, NightReportState>(
           listenWhen: (before, now) =>
+              before.reviewMoment == null && now.reviewMoment != null,
+          listener: (context, state) {
+            final moment = state.reviewMoment!;
+            unawaited(
+              context.read<ReviewPromptCubit>().moment(
+                id: moment.id,
+                highlight: moment.highlight,
+                // Never before onboarding is done: a night that ran at
+                // launch opens its report before.
+                canAsk:
+                    sl<OnboardingGate>().value == OnboardingStage.done &&
+                    reviewCanAsk(context),
+              ),
+            );
+          },
+        ),
+        BlocListener<NightReportCubit, NightReportState>(
+          listenWhen: (before, now) =>
               now.failedTagSaves > before.failedTagSaves,
           listener: (context, _) => showGnSnackbar(
             context,
@@ -100,41 +127,43 @@ class NightReportPage extends StatelessWidget {
           ),
         ),
       ],
-      child: Scaffold(
-        body: Builder(
-          builder: (context) {
-            final state = context.watch<NightReportCubit>().state;
-            return switch (state) {
-              NightReportState(
-                status: NightReportStatus.ready ||
-                    NightReportStatus.deleting ||
-                    NightReportStatus.deleted,
-                night: final night?,
-              ) =>
-                _Report(
-                  night: night,
-                  kept: _kept,
-                  replay: state.replay,
-                  vitals: state.vitals,
-                  deletable: state.status == NightReportStatus.ready,
-                  tagOrder: state.tagOrder,
-                  workouts: state.eveningWorkouts,
-                ),
-              NightReportState(status: NightReportStatus.missing) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(GnSpace.lg),
-                  child: GnStatusView.empty(
-                    art: const Puff(state: PuffState.concerned, size: 120),
-                    title: context.l10n.trackedNightGoneTitle,
-                    message: context.l10n.trackedNightGoneMessage,
-                    actionLabel: context.l10n.trackedNightBack,
-                    onAction: () => _back(context),
+      child: ReviewPromptListener(
+        child: Scaffold(
+          body: Builder(
+            builder: (context) {
+              final state = context.watch<NightReportCubit>().state;
+              return switch (state) {
+                NightReportState(
+                  status: NightReportStatus.ready ||
+                      NightReportStatus.deleting ||
+                      NightReportStatus.deleted,
+                  night: final night?,
+                ) =>
+                  _Report(
+                    night: night,
+                    kept: _kept,
+                    replay: state.replay,
+                    vitals: state.vitals,
+                    deletable: state.status == NightReportStatus.ready,
+                    tagOrder: state.tagOrder,
+                    workouts: state.eveningWorkouts,
+                  ),
+                NightReportState(status: NightReportStatus.missing) => Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(GnSpace.lg),
+                    child: GnStatusView.empty(
+                      art: const Puff(state: PuffState.concerned, size: 120),
+                      title: context.l10n.trackedNightGoneTitle,
+                      message: context.l10n.trackedNightGoneMessage,
+                      actionLabel: context.l10n.trackedNightBack,
+                      onAction: () => _back(context),
+                    ),
                   ),
                 ),
-              ),
-              _ => ColoredBox(color: context.gn.ground),
-            };
-          },
+                _ => ColoredBox(color: context.gn.ground),
+              };
+            },
+          ),
         ),
       ),
     ),

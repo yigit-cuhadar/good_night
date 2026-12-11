@@ -1,0 +1,24 @@
+{
+  "gateUpdateRequiredTitle": "Time to update",
+  "gateUpdateRequiredMessage": "This version of GoodNight is no longer supported. Update to keep tracking your nights.",
+  "gateUpdate": "Update",
+  "@gateUpdate": {
+    "description": "Opens the app's page in the store."
+  },
+  "gateMaintenanceTitle": "Down for maintenance",
+  "gateMaintenanceMessage": "We're making some improvements. Try again in a little while.",
+  "@gateMaintenanceMessage": {
+    "description": "Shown when the server sends no maintenance message of its own."
+  },
+  "gateTryAgain": "Try again",
+  "gateChecking": "Checking",
+  "@gateChecking": {
+    "description": "The Try again button while it checks whether maintenance is over."
+  },
+  "gateUpdateAvailableTitle": "A new version is ready",
+  "gateUpdateAvailableMessage": "Update GoodNight for the latest fixes and improvements.",
+  "gateLater": "Later",
+  "@gateLater": {
+    "description": "Dismisses the offer of an update."
+  }
+}

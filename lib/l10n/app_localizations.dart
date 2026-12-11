@@ -1834,6 +1834,66 @@ abstract class AppLocalizations {
   /// **'{hours} h {minutes} min'**
   String formatHoursMinutes(int hours, int minutes);
 
+  /// No description provided for @gateUpdateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to update'**
+  String get gateUpdateRequiredTitle;
+
+  /// No description provided for @gateUpdateRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of GoodNight is no longer supported. Update to keep tracking your nights.'**
+  String get gateUpdateRequiredMessage;
+
+  /// Opens the app's page in the store.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get gateUpdate;
+
+  /// No description provided for @gateMaintenanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Down for maintenance'**
+  String get gateMaintenanceTitle;
+
+  /// Shown when the server sends no maintenance message of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re making some improvements. Try again in a little while.'**
+  String get gateMaintenanceMessage;
+
+  /// No description provided for @gateTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get gateTryAgain;
+
+  /// The Try again button while it checks whether maintenance is over.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking'**
+  String get gateChecking;
+
+  /// No description provided for @gateUpdateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is ready'**
+  String get gateUpdateAvailableTitle;
+
+  /// No description provided for @gateUpdateAvailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Update GoodNight for the latest fixes and improvements.'**
+  String get gateUpdateAvailableMessage;
+
+  /// Dismisses the offer of an update.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get gateLater;
+
   /// No description provided for @hapticsNotSaved.
   ///
   /// In en, this message translates to:
@@ -4403,6 +4463,54 @@ abstract class AppLocalizations {
   /// **'Not now'**
   String get reminderNotNow;
 
+  /// No description provided for @reviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoying GoodNight?'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer helps us improve.'**
+  String get reviewMessage;
+
+  /// No description provided for @reviewYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes!'**
+  String get reviewYes;
+
+  /// No description provided for @reviewNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not really'**
+  String get reviewNo;
+
+  /// No description provided for @reviewClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get reviewClose;
+
+  /// After the user answered that they do not enjoy the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for telling us'**
+  String get reviewThanksTitle;
+
+  /// No description provided for @reviewThanksMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what to improve and we will look into it.'**
+  String get reviewThanksMessage;
+
+  /// Opens the feedback form.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to us'**
+  String get reviewWriteToUs;
+
   /// No description provided for @soundsSettingsUnreadable.
   ///
   /// In en, this message translates to:
@@ -5505,6 +5613,94 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue to delete'**
   String get subscriptionDeleteContinue;
+
+  /// The paywall's button for a win-back offer of count free days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Start free day} other{Start {count} free days}}'**
+  String subscriptionStartFreeDays(int count);
+
+  /// The paywall's button for a win-back offer of count free weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Start free week} other{Start {count} free weeks}}'**
+  String subscriptionStartFreeWeeks(int count);
+
+  /// The paywall's button for a win-back offer of count free months.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Start free month} other{Start {count} free months}}'**
+  String subscriptionStartFreeMonths(int count);
+
+  /// The paywall's button for a win-back offer of count free years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Start free year} other{Start {count} free years}}'**
+  String subscriptionStartFreeYears(int count);
+
+  /// Today's line on the paywall's timeline for a win-back offer of count free days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Full access, free for a day} other{Full access, free for {count} days}}'**
+  String subscriptionTodayFreeDays(int count);
+
+  /// Today's line on the paywall's timeline for a win-back offer of count free weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Full access, free for a week} other{Full access, free for {count} weeks}}'**
+  String subscriptionTodayFreeWeeks(int count);
+
+  /// Today's line on the paywall's timeline for a win-back offer of count free months.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Full access, free for a month} other{Full access, free for {count} months}}'**
+  String subscriptionTodayFreeMonths(int count);
+
+  /// Today's line on the paywall's timeline for a win-back offer of count free years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Full access, free for a year} other{Full access, free for {count} years}}'**
+  String subscriptionTodayFreeYears(int count);
+
+  /// The yearly plan's chip for a lapsed subscriber's win-back offer; length is the free time: 1 month.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back · {length} free'**
+  String subscriptionWinBackChip(String length);
+
+  /// Under the timeline of a win-back offer; date is the charge's date: 12 Jan.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel any time. Nothing is charged before {date}.'**
+  String subscriptionNothingBeforeDate(String date);
+
+  /// Under Nothing charged on the shield of a win-back offer; date: 12 Jan.
+  ///
+  /// In en, this message translates to:
+  /// **'before {date}'**
+  String subscriptionShieldLineDate(String date);
+
+  /// Under the shield of a win-back offer; price is shown bold: $49.99/year; date and reminder are dates: 12 Jan, 11 Jan.
+  ///
+  /// In en, this message translates to:
+  /// **'Free until {date}, then {price} unless you cancel. We remind you on {reminder}.'**
+  String subscriptionShieldRemindDate(
+    String date,
+    String price,
+    String reminder,
+  );
+
+  /// Under the shield of a win-back offer with notifications off; price is shown bold: $49.99/year; date: 12 Jan.
+  ///
+  /// In en, this message translates to:
+  /// **'Free until {date}, then {price} unless you cancel. Check the date in Settings.'**
+  String subscriptionShieldCheckSettingsDate(String date, String price);
+
+  /// Under the shield of a win-back offer too short for a reminder; price is shown bold: $49.99/year; date: 12 Jan.
+  ///
+  /// In en, this message translates to:
+  /// **'Free until {date}, then {price} unless you cancel.'**
+  String subscriptionShieldFreeDate(String date, String price);
 
   /// time is a clock time: 07:12.
   ///

@@ -171,11 +171,19 @@ Updated 2026-12-11. Keep this block and Open true with every change.
      merged (Feature notes › Push and announcements), not deployed or
      checked: left their rules and functions on dev, the Cloud Tasks
      grants, the panel on dev and the device checks (Open › An agent can do
-     now), and the APNs key (Open › Waits on the owner). Feature 33,
-     the night's Live Activity, is built with its PR open and waits for
-     its first build and the checks (Open › An agent can do now).
-- **Branches**: `feat/night-live-activity` (feature 33) has its PR
-  open. main is pinned at forge v0.112.0
+     now), and the APNs key (Open › Waits on the owner).
+     Features 25 (the review prompt) and 26 (the app gate), the Language
+     page's Choice rows (LG1 A) and the panel's App settings (part of
+     29) are merged, unit-tested only; left: their deploy and device
+     checks (Open › An agent can do now). Features 29's Premium and
+     revenue parts, 30's server side and 31's win-back offer are built
+     on the fake store (Feature notes › RevenueCat, offers and App
+     Check); the RevenueCat project, its ids and secrets, the deploy and
+     the checks wait (Open › An agent can do now, › Waits on the owner).
+     Feature 33, the night's Live Activity, is built and checked on the
+     simulator (2026-12-11); left: a night without an alarm, Google
+     sign-in and the owner's iPhone (Open › An agent can do now).
+- **Branches**: no feature PR is open. main is pinned at forge v0.112.0
   (`c683e9a`, the onboarding pieces, the gate's own pages, RevenueCat
   sync, `arb_check.py` in CI); `functions/` uses `forge_functions`
   v0.112.0; the Training workflow
@@ -1056,16 +1064,52 @@ OS versions.
   the strings, extracted in five parallel slices by folder
   (`workflow/l10n.md` › Who writes which fragment), each its own PR; then
   the eight languages' fragments, the permission texts per language and
-  the catalog's `l10n.<code>` names, by agents. The Language page's rows
-  become Choice rows as the studio draws them (Settings · Language, LG1
-  A).
+  the catalog's `l10n.<code>` names, by agents. The Language page's
+  Choice rows (LG1 A) are built; left: the page on the simulator, both
+  states the studio draws.
 - Features 25 to 33 (Feature notes › Review prompt, › App gate, › Push
   and announcements, › RevenueCat, offers and App Check, › Live
   Activity, › Admin panel). 30 comes before 29 and 31. The studio draws
   the review prompt, the gate's three screens, the Live Activity
   (NightLiveActivity), the alarm's lock-screen notification and the
   paywall's win-back offer, approved by the owner (2026-12-11,
-  `design/decisions.md`, Yeni ekranlar); build them to match.
+  `design/decisions.md`, Yeni ekranlar); build them to match. The
+  review prompt, the gate and the panel's App settings are built.
+- Features 29 to 31 as built on the fake store (Feature notes ›
+  RevenueCat, offers and App Check), in order once the RevenueCat
+  project exists (Waits on the owner):
+  1. Fill `projectId` and `entitlementId` in `functions/src/config.ts`
+     (placeholders now) from the project; a PR.
+  2. Functions need both RevenueCat secrets in a project before any
+     `firebase deploy --only functions` there, features 27 and 28's
+     included: `firebase functions:secrets:set REVENUECAT_API_KEY
+     --project <id>` (the project's API v2 key, Operations) and
+     `REVENUECAT_WEBHOOK_AUTHORIZATION` (a random value, also kept in the
+     Keychain as `GOODNIGHT_RC_WEBHOOK_AUTH_<dev|prod>`), on dev now and
+     prod at release. Then deploy rules and functions to dev, and the
+     panel with `tools/deploy_admin.sh dev`.
+  3. RevenueCat's webhook to dev's `revenueCatWebhook` (Operations) with
+     that authorization; a sandbox purchase writes `entitlements/{uid}`
+     and a `revenueEvents` document.
+  4. In Chrome against dev: Users' Premium column; a user's page grants
+     1 week, revokes and syncs from RevenueCat; the Dashboard's revenue
+     tiles stay empty on dev (prod takes the overview), the refunds and
+     billing issues card, and the paywall test card once `paywall_view`
+     and `paywall_purchase` reach the export.
+  5. On the simulator with the fake store: buy, then Settings › Fake
+     store ends the subscription; the paywall shows the win-back offer on
+     Yearly in both variants (chip, Start free month, the dates, the
+     terms), Monthly as before; buying it sets the reminder a day before
+     the month ends. With RevenueCat, the same in the sandbox on iOS 18
+     or later once App Store Connect has the offer (the free month's
+     reminder needs RevenueCat to report it as a trial period, not
+     checked).
+  6. Customer Center's cancel-path offer: once RevenueCat Pro and the
+     store products exist, set up Customer Center in RevenueCat, create
+     the yearly and monthly promotional offers (one month free) in App
+     Store Connect and map them under its retention offers, then flip
+     `PurchasesModule(customerCenter: true)` in `subscription_module.dart`
+     (false now; Manage subscription opens the store's page meanwhile).
 - Features 27 and 28 (Feature notes › Push and announcements), on dev
   first, then prod at release:
   1. `firebase deploy --only firestore:rules,functions --project
@@ -1102,38 +1146,61 @@ OS versions.
   6. On the emulator: the same push on channel `announcements` with the
      crescent icon, in the background and in front.
 - Feature 33, the night's Live Activity (Feature notes › Live
-  Activity), is on `feat/night-live-activity` with its PR open, unit
-  tested, not built: the extension target was written into
-  `project.pbxproj` by hand. Its checks, in order:
-  1. Xcode: the project opens with the `NightActivity` target (embedded
-     in Runner's Embed Foundation Extensions, `NightActivityContent.swift`
-     and `NightActivityIntents.swift` in both targets'
-     Sources), a simulator build compiles, and a device build signs the
-     extension (`xcodebuild … -allowProvisioningUpdates` registers
+  Activity). Checked on the simulator (2026-12-11, iPhone 16 Pro, iOS
+  27): the build with the hand-written `NightActivity` target, the
+  lock-screen card and the compact island at night, ringing with Snooze
+  and Stop beside the time-sensitive notification, Snooze from the
+  locked phone and its countdown, Stop opening Morning check-in, the
+  night's end removing it, and its return after a swipe. Left:
+  1. A night without an alarm shows none (by code only so far), the
+     smart window's second line, Stop alone at the snooze limit, the
+     expanded island while ringing, and a tap opening Sleep mode.
+  2. A device build signs the extension (`xcodebuild …
+     -allowProvisioningUpdates` registers
      `com.goodnightsleep.app.NightActivity`).
-  2. Simulator (an iPhone 15 Pro or later for the Dynamic Island): a
-     night with the alarm a few minutes ahead shows the lock-screen card
-     and the compact island; ringing, with Snooze and Stop, and after a
-     snooze the countdown; Stop alone at the snooze limit; the expanded
-     island while ringing; Snooze from the activity with the app in the
-     background snoozes it, and Stop opens the app on Morning check-in;
-     a night without an alarm shows none; the night's end removes it.
-  3. Swipe it away, lock, come back to the app: it shows again. A tap
-     opens Sleep mode.
-  4. Google sign-in (Settings › Account) still returns to the app and
+  3. Google sign-in (Settings › Account) still returns to the app and
      signs in.
-  5. The owner's iPhone: a whole night with the app in the background,
+  4. The owner's iPhone: a whole night with the app in the background,
      pressing Snooze and Stop on the activity while it rings; past 8
      hours from Start (the activity gone, nothing restarted until the app
      is opened); under Sleep Focus.
+- Features 25 and 26 and App settings, to deploy and check:
+  - Deploy to dev: `firebase deploy --only firestore:rules,functions:appSettingsGet,functions:appSettingsPublish,functions:appSettingsHistory --project goodnight-dev`
+    (the rules accept feedback's `rating` source), then the panel
+    (`tools/deploy_admin.sh dev`).
+  - In Chrome against dev, App settings under App: the six gate keys
+    and no `sound_model`; publish `maintenance` on and off, a version
+    key and back, and see the history.
+  - Review prompt on the simulator (Feature notes › Review prompt):
+    the question (Puff happy, ✕) and the thanks (Puff calm); Yes runs
+    the store's prompt; Not really → Write to us opens Help and feedback
+    and the message reaches the inbox with source `rating`; a
+    `review_prompt` event in DebugView. Each rule: a third kept tracked
+    night's report asks after its replay, not during it, and not for a
+    manual or Health night; a third opened day asks on Tonight, not
+    when another tab, Settings or a sheet is in front; never again in
+    the same version; a later ask only at a best-of-30 report 30 days
+    on (set the history in shared preferences); none before onboarding
+    is done (a night running at launch) and none over a gate page.
+  - App gate on the simulator, with dev's Remote Config (or the panel):
+    maintenance with and without a message, Try again busy then the
+    app back; `min_version_ios` above 1.0.0 shows Time to update with
+    Update off (no App Store id yet); `recommended_version_ios` shows
+    the sheet over Tonight once, Later and a tap on the scrim close it,
+    and it does not return for that version. Each held moment: set
+    maintenance during a tracked night, a ringing alarm and Morning
+    check-in, and see the page only once they end (the report after
+    check-in, Tonight after a discard); a lapsed user (Fake store, end
+    the subscription) sees the page and not the paywall, and the
+    paywall again once maintenance ends. Back on Android does nothing
+    on a page and closes the sheet (emulator).
 - Feature 32's device check (Feature notes › RevenueCat, offers and App
   Check): a debug build on the simulator, then on the owner's iPhone and
   the emulator, prints its debug token in the native log; add each on
   dev (App Check › Apps › Manage debug tokens, one per install) and see
   its requests verified in dev's App Check metrics. A profile build on
   the iPhone is signed with the App Attest entitlement and its requests
-  show verified without a token. Then delete the stray `com.goodnight.app`
-  app registrations (Operations).
+  show verified without a token.
 
 ### Waits on the owner
 
@@ -1154,7 +1221,9 @@ OS versions.
   admin panel (Open › An agent can do now).
 - A TestFlight build (asked 2026-12-10): App Store Connect has no app
   for `com.goodnightsleep.app`, and its API cannot create one. RevenueCat's
-  store products and the offers (features 30, 31) wait on it too. The
+  store products and the offers (features 30, 31) wait on it too, and
+  so does the gate's Update on iOS: put the app's Apple id in
+  `GateModule.appStoreId` (`lib/features/gate/gate_module.dart`). The
   owner creates the app on the website; then the forge's upload script
   (the forge's release workflow, TestFlight) uploads `main`.
   Without a RevenueCat key the release build has no store, so nobody
@@ -1182,7 +1251,14 @@ OS versions.
   tracked revenue, then 1 % of it), and the store products with their
   prices, come with the store setup (feature 15, P4 A); until then the
   fake's prices are examples ($49.99 a year with 7 days free, $9.99 a
-  month).
+  month). No GoodNight project exists yet (read 2026-12-11; the
+  Keychain's `REVENUECAT_SECRET_KEY` sees only GetWorkout's): the owner
+  creates it in RevenueCat's dashboard and stores its API v2 secret key
+  with `tools/secret.sh set GOODNIGHT_REVENUECAT_SECRET_KEY` (permissions
+  in Operations); an agent then makes the apps, entitlement, offerings,
+  webhooks and, once App Store Connect has the app, the products
+  through RevenueCat's API (Open › An agent can do now, features 29 to
+  31).
 - Where the privacy policy and terms pages are hosted: the paywall, both
   stores and Health Connect need their URLs (feature 14).
 - The release drafts with the legal review above: the listings
@@ -1235,8 +1311,12 @@ Reference: read only what the work at hand needs.
   the dev Android app; release and Play keys are added at release.
 - App Check (Feature notes › RevenueCat, offers and App Check): the API
   is on in both projects with App Attest registered for the iOS app;
-  monitoring only. Both projects still hold a stray `com.goodnight.app`
-  registration (iOS on dev; iOS and Android on prod), unused by the app.
+  monitoring only.
+- Remote Config: `sound_model` (Sounds and model) and the app gate's six
+  keys (Feature notes › App gate), which the panel's App settings
+  publish through `appSettingsPublish`; release builds fetch at most
+  every 12 hours (`remoteConfigFetchInterval`), the gate's keys also at
+  start and on resume.
 - Google Analytics is linked to both Firebase projects; each property
   keeps event and user data 14 months, as the privacy policy says (set
   2026-12-08).
@@ -1256,6 +1336,23 @@ Reference: read only what the work at hand needs.
   agent can do now).
 - Secrets (Keychain through the forge's `tools/secret.sh`):
   `ELEVENLABS_API_KEY`, not set yet.
+- RevenueCat (features 29, 30): one project for both Firebase projects,
+  not created yet (Open › Waits on the owner); its ids go into
+  `functions/src/config.ts`. Functions' secrets in each project:
+  `REVENUECAT_API_KEY`, an API v2 secret key with
+  `customer_information:customers:read_write`,
+  `customer_information:subscriptions:read` and
+  `charts_metrics:overview:read`, and `REVENUECAT_WEBHOOK_AUTHORIZATION`,
+  the exact `Authorization` header RevenueCat's webhook sends; neither is
+  set yet, and until both are no functions deploy succeeds there. The
+  webhook's URL per project once deployed:
+  `https://europe-west1-goodnight-dev.cloudfunctions.net/revenueCatWebhook`
+  (sandbox and production events) and
+  `https://europe-west1-goodnight-prod.cloudfunctions.net/revenueCatWebhook`
+  (production). The app's public SDK keys go to builds as
+  `--dart-define=REVENUECAT_IOS_KEY` / `REVENUECAT_ANDROID_KEY`, kept in
+  the Keychain as `GOODNIGHT_REVENUECAT_IOS_KEY` /
+  `GOODNIGHT_REVENUECAT_ANDROID_KEY` once made.
 - Device checks: capture, alarm and background sound need a real phone; a
   night's test is one of the owner's nights.
 - The sound library: Storage's default bucket, `sounds/catalog.json` and
@@ -1356,8 +1453,20 @@ Firestore, per user (read and write: owner only):
   its push token, as GetWorkout's (forge_messaging); written by the app,
   read by admins through the Users callables.
 
-Written by the server only (feature 30): `entitlements/{uid}` and
-`revenueEvents/{id}`, from `revenueCatWebhook`, read by admins.
+Written by the server only (feature 30), through the Admin SDK:
+
+- `entitlements/{uid}`: forge_functions' Premium record (`premium`,
+  `expiresAt`, `productId` and the webhook's own fields), rewritten from
+  RevenueCat's API by `revenueCatWebhook` after each event and by the
+  panel's Premium grant, revoke and sync. The owner may read it; the app
+  does not, and nothing gates on it: the store is the entitlement's one
+  source (Decisions, Cloud Functions). Deleting the account deletes it;
+  guest cleanup keeps a guest that has one.
+- `revenueEvents/{id}`: each RevenueCat event the webhook received
+  (with `billingProblem`), counted by the Dashboard; no client reads it.
+  Deleting the account clears its `appUserId`.
+- `dashboardRevenue/{day}`: the dashboard functions' revenue inputs; no
+  client reads it.
 `announcements/{requestId}` (feature 27): each announcement sent or
 scheduled from the panel, by forge_functions' announcement functions, read
 by admins.
@@ -3022,6 +3131,9 @@ and the catalog's layers.
   from today (the charge on day N, the reminder on day N − 1, none for
   a one-day trial); without one, "Get GoodNight" and Subscribe. A user
   whose trial is used gets no trial from the store, so nothing names one.
+  A win-back offer (feature 31) is read as the plan's free time in place
+  of a trial, its days as dates (Feature notes › RevenueCat, offers and
+  App Check).
 - In onboarding the paywall is the last step ("Last step", the music
   bed) and marks onboarding done as soon as the user is entitled: a
   trial, a restore, or an account already subscribed (D8 A). Once done,
@@ -3257,7 +3369,10 @@ Apple's model. The rest are build calls.
   without RevenueCat: the latest sign-ups with Load more, email or uid
   search, a user's page with their activity, admin grant and revoke, and
   deletion (the same deletion as `deleteAccount`, training store
-  included). No Premium actions until feature 29.
+  included). Feature 29 adds the Premium column, a user's Premium
+  grant (1 week, 1 month, 1 year or Lifetime, forge_admin's) and revoke,
+  and Sync from RevenueCat, through `adminGrantPremium`,
+  `adminRevokePremium` and `adminSyncPremium`.
   The activity column is the last night kept; the facts are the nights
   kept and the last night's source, read from `users/{uid}/nights`.
 - Support inbox: `forge_admin`'s, over `users/{uid}/feedback`. Replies go
@@ -3288,10 +3403,17 @@ Apple's model. The rest are build calls.
   collection-group index on `label`), so no rule lets a browser read
   other users' events.
 - Dashboard: `forge_admin`'s on `forge_functions`' dashboard functions
-  (`dashboardConfig`), the landing page; without revenue until
-  features 29 and 30 (no `revenueCat` or `revenueEvents`, `revenue: false` and no
-  environments on both projects, so its revenue tiles stay empty), and
-  no paywall test. The nightly refresh runs at 06:00 UTC, after the
+  (`dashboardConfig`), the landing page. With feature 29 it has
+  RevenueCat: prod takes RevenueCat's overview and counts production
+  events, dev counts sandbox and production events but takes no
+  overview (one RevenueCat project serves both), and `dashboardBilling`
+  feeds the refunds and billing issues card. Its paywall test card
+  counts `paywall_view` and `paywall_purchase` by their `paywall`
+  parameter (`timeline` or `shield`, the Offering metadata's variant)
+  and purchases by `plan`; forge_admin's card still says the arm comes
+  from Remote Config and the winner from Firebase A/B Testing, while
+  GoodNight's comes from the Offering and RevenueCat Experiments reads
+  the winner. The nightly refresh runs at 06:00 UTC, after the
   Analytics export. Reads the Google Analytics and Crashlytics
   BigQuery exports of both projects (linked 2026-12-10: daily, EU, no
   advertising identifiers, 14 months' expiration as the privacy policy
@@ -3309,8 +3431,11 @@ Apple's model. The rest are build calls.
 - The app's Dashboard events, each through a feature's events interface
   over `Telemetry`, so they follow the analytics consent:
   `onboarding_complete` when the paywall stage first marks onboarding
-  done; `paywall_view` at each paywall's first load, `context`
-  `onboarding` or `ended`; `night_kept` when a write stores a night with
+  done; `paywall_view` once per paywall shown, `context` `onboarding`
+  or `ended`, with `paywall` the variant once the plans show (a first
+  load that fails logs it without, and the plans showing after it log
+  it again with); `paywall_purchase` with `paywall` and `plan`
+  (`yearly` or `monthly`) when a purchase makes the user entitled; `night_kept` when a write stores a night with
   a source its day did not hold (a new night, a manual night replaced,
   a merge, so `source` can also be `merged`), never on an edit, a
   re-import, a backup restore or a check-in; `first_night` with the
@@ -3328,6 +3453,12 @@ Apple's model. The rest are build calls.
   card, on RevenueCat (feature 30). Two additions are built in the forge
   for both apps: Sync from RevenueCat on a user's page and a refunds and
   billing-issues card on the Dashboard.
+- App settings is built (`lib/admin/app_settings_keys.dart`, group App):
+  the gate's six keys only, as `appSettingsConfig` in
+  `functions/src/config.ts`, kept in step by `admin_wiring_test` and
+  `config.test.ts`; `sound_model` stays on Sounds and model. Through
+  forge_functions' `appSettingsGet`, `appSettingsPublish` and
+  `appSettingsHistory`.
 
 ### Languages
 
@@ -3348,8 +3479,8 @@ The owner's picks (2026-12-11), feature 24:
   Language section after Haptics, one row with the language in use
   written in itself, opening a page: Phone's language (with the one it
   gives now under it), then each language the app has strings for,
-  marked when picked (as Choice rows, LG1 A: the code's ListRows with a
-  tick change to match); a tap picks at once and the app changes language.
+  marked when picked (Choice rows, LG1 A); a tap picks at once and the
+  app changes language.
   Until the translations, that is Phone's language and English.
 - Times follow the phone's 12- or 24-hour clock in each language's form;
   dates in English are written the British way (Sat 12 Dec), as the
@@ -3373,6 +3504,21 @@ GetWorkout's:
   the last ask. Never twice in one app version.
 - Never during a night, a ringing alarm, check-in or onboarding, and
   never over the paywall.
+- Built (`lib/features/review`, `AppReviewModule.rules`): forge_review's
+  cubit and history on the device; the app's own Dialog (studio ›
+  Night report · review prompt), its ✕ and a tap outside close it
+  unanswered. A night's moment is its report's replay ending or being
+  skipped, for a kept phone or merged night, id its day; its highlight
+  is a score at least as high as every scored night among the last 30
+  up to it (a tie counts), and a night without a score counts but is
+  never one. An opened day counts at Tonight's launch and on each
+  return to the app while Tonight is mounted. It asks only when the
+  page's route is on top (no dialog, sheet, page or paywall over it),
+  Tonight's tab is in front, the gate shows nothing and, for a report,
+  onboarding is done; an ask that finds the page covered is spent
+  unseen, as forge_review records it at once. Not really, then Write
+  to us, opens Help and feedback at `/feedback` with source `rating`.
+  The event `review_prompt` is logged when the dialog shows.
 
 ### App gate
 
@@ -3382,6 +3528,21 @@ The owner's picks (2026-12-11), feature 26, on `forge_app_gate`:
   Config and are drawn in the app's own components (studio first).
 - The gate is held back while a tracked night runs, the alarm rings or
   Morning check-in is open, and applies as soon as they end.
+- Built (`lib/features/gate`, forge_app_gate): its Remote Config keys
+  (`min_version_ios`, `min_version_android`, `recommended_version_ios`,
+  `recommended_version_android`, `maintenance`, `maintenance_message`)
+  in the app's `remoteConfigDefaults`, checked before the first frame
+  from what the last launch fetched, then fetched at start, on resume
+  (at most every 5 minutes) and on Try again. The pages are StatusViews
+  (update required: Puff idle; maintenance: Puff concerned, the
+  server's text or the app's own line), the offer a BottomSheet over
+  the app. The hold follows the router's open pages (`GateHold`):
+  Sleep mode, which covers the night, its ringing alarm and the
+  check-in after it, Morning check-in's own page, and the splash, so a
+  night running at launch never sees a page flash first. While a page
+  is up the lapsed user's paywall waits (`gateRedirect`'s `gateClosed`).
+  Update opens the Play page by package name; on iOS it stays off until
+  `GateModule.appStoreId` is filled (Open › Waits on the owner).
 
 ### Push and announcements
 
@@ -3484,6 +3645,37 @@ The owner's picks (2026-12-11), features 30 to 32:
 - App Check on both projects, monitoring only; each product is enforced
   after release once nearly every request is verified. Play Integrity
   comes with the first Play upload.
+
+Features 29 to 31 as built (2026-12-11), on the fake store until the
+RevenueCat project exists (Open › An agent can do now):
+
+- Server: `revenueCatWebhook`, `adminGrantPremium`,
+  `adminRevokePremium`, `adminSyncPremium` and `dashboardBilling` are
+  exported, configured as GetWorkout's in `functions/src/config.ts`
+  (entitlement `premium`; `projectId` and `entitlementId` placeholders);
+  `firestore.rules` lets the owner read `entitlements/{uid}` and nobody
+  write it, and keeps `revenueEvents` and `dashboardRevenue` closed.
+- The paywall's win-back offer (W1 A, W2 A): the store gives a lapsed
+  subscriber the offer in place of a trial (`Plan.winBack`, iOS 18 and
+  later). `GetPaywallOffering` keeps only the yearly plan's free one;
+  another plan's, or a discount, is left out and the plan is bought at
+  its price. The title stays "Try GoodNight free"; the chip reads
+  "Welcome back · 1 month free", the button "Start free month", the
+  terms "1 month free, then $49.99/year. Renews yearly until
+  cancelled."; paywall A's steps and paywall C's shield name the
+  reminder and the charge by date ("11 Jan", "12 Jan"), where a trial
+  names day numbers. Monthly reads as before, its "no trial" and the
+  note pointing at Yearly's free month included. The fake's yearly plan
+  has the free month: Settings › Fake store's end of the subscription
+  shows it.
+- The trial reminder covers the free month without code of its own: the
+  entitlement is in its trial period during it, as the fake has it
+  (tested); with RevenueCat this rests on its period type `trial` for a
+  free win-back offer, not checked. Its copy still says "Your free trial
+  ends tomorrow".
+- Customer Center stays off (`customerCenter` false) until it is set up
+  with the cancel path's offer (Open › An agent can do now, features 29
+  to 31).
 
 Feature 32 as set up (2026-12-11), as GetWorkout has it:
 

@@ -1,0 +1,16 @@
+{
+  "reviewTitle": "Enjoying GoodNight?",
+  "reviewMessage": "Your answer helps us improve.",
+  "reviewYes": "Yes!",
+  "reviewNo": "Not really",
+  "reviewClose": "Close",
+  "reviewThanksTitle": "Thanks for telling us",
+  "@reviewThanksTitle": {
+    "description": "After the user answered that they do not enjoy the app."
+  },
+  "reviewThanksMessage": "Tell us what to improve and we will look into it.",
+  "reviewWriteToUs": "Write to us",
+  "@reviewWriteToUs": {
+    "description": "Opens the feedback form."
+  }
+}
