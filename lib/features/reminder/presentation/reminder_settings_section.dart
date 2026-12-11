@@ -4,6 +4,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/reminder_settings.dart';
 import 'reminder_settings_cubit.dart';
@@ -57,8 +58,8 @@ class _SectionState extends State<_Section> {
         listener: (context, state) => showGnSnackbar(
           context,
           state.error!.reading
-              ? 'Could not read the bedtime reminder. Showing the default.'
-              : 'Could not save the bedtime reminder.',
+              ? context.l10n.reminderUnreadable
+              : context.l10n.reminderNotSaved,
           error: true,
         ),
       ),
@@ -71,10 +72,11 @@ class _SectionState extends State<_Section> {
       builder: (context, state) {
         final settings = state.settings;
         final at = settings == null ? null : state.at(settings.lead);
+        final l10n = context.l10n;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const GnSectionLabel('Notifications'),
+            GnSectionLabel(l10n.reminderSection),
             const SizedBox(height: GnSpace.sm),
             GnListCard(
               children: [
@@ -83,20 +85,19 @@ class _SectionState extends State<_Section> {
                   children: [
                     GnListRow(
                       icon: GnIcons.bell,
-                      title: 'Bedtime reminder',
+                      title: l10n.reminderTitle,
                       value: at == null
                           ? null
                           : state.on
                           ? _clock(context, at)
-                          : 'Off',
+                          : l10n.reminderOff,
                       onTap: at == null ? null : () => _openSheet(context),
                     ),
                     if (state.refused)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: GnNotificationsOffLine(
-                          message:
-                              "Notifications are off: the reminder can't show.",
+                          message: l10n.reminderNotificationsOff,
                           onTurnOn: context
                               .read<ReminderSettingsCubit>()
                               .openSettings,
@@ -125,11 +126,10 @@ class _SectionState extends State<_Section> {
             final settings = state.settings!;
             final bed = state.bedTime!;
             final on = state.on;
+            final l10n = context.l10n;
             return GnBottomSheet(
-              title: 'Bedtime reminder',
-              message:
-                  'Before bed at ${_clock(context, bed)}, from your wake '
-                  'time and sleep goal.',
+              title: l10n.reminderTitle,
+              message: l10n.reminderSheetMessage(_clock(context, bed)),
               onClose: () => Navigator.pop(sheetContext),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,20 +138,21 @@ class _SectionState extends State<_Section> {
                     children: [
                       GnListRow(
                         icon: GnIcons.bell,
-                        title: 'Bedtime reminder',
-                        subtitle:
-                            'At ${_clock(context, state.at(settings.lead)!)}',
+                        title: l10n.reminderTitle,
+                        subtitle: l10n.reminderAt(
+                          _clock(context, state.at(settings.lead)!),
+                        ),
                         onTap: () => cubit.setOn(!on),
                         trailing: GnSwitch(
                           value: on,
                           onChanged: cubit.setOn,
-                          semanticLabel: 'Bedtime reminder',
+                          semanticLabel: l10n.reminderTitle,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: GnSpace.md),
-                  const GnSectionLabel('Remind me'),
+                  GnSectionLabel(l10n.reminderRemindMe),
                   const SizedBox(height: GnSpace.sm),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -159,7 +160,7 @@ class _SectionState extends State<_Section> {
                     children: [
                       for (final lead in ReminderSettings.leads)
                         GnChoice(
-                          label: '${lead.inMinutes} min before',
+                          label: l10n.reminderLeadBefore(lead.inMinutes),
                           detail: _clock(context, state.at(lead)!),
                           picked: lead == settings.lead,
                           onTap: on
@@ -185,25 +186,24 @@ class _SectionState extends State<_Section> {
   static Future<void> _showRefused(BuildContext context) async {
     final cubit = context.read<ReminderSettingsCubit>();
     cubit.promptShown();
+    final l10n = context.l10n;
     final turnOn = await presentGnSheet<bool>(
       context,
       builder: (sheetContext) => GnBottomSheet(
-        title: 'Notifications are off',
-        message:
-            "Your reminder is on, but ${_system()} won't show it until "
-            'notifications are allowed.',
+        title: l10n.reminderRefusedTitle,
+        message: l10n.reminderRefusedMessage(_system()),
         onClose: () => Navigator.pop(sheetContext),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
             GnButton(
-              label: 'Turn on',
+              label: l10n.reminderTurnOn,
               fullWidth: true,
               onPressed: () => Navigator.pop(sheetContext, true),
             ),
             GnButton(
-              label: 'Not now',
+              label: l10n.reminderNotNow,
               kind: GnButtonKind.secondary,
               fullWidth: true,
               onPressed: () => Navigator.pop(sheetContext, false),

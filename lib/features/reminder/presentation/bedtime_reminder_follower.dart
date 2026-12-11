@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../alarm/domain/alarm_settings.dart';
 import '../../alarm/domain/alarm_usecases.dart';
 import '../../night/domain/night_usecases.dart';
@@ -13,9 +14,10 @@ import '../../night/domain/sleep_targets.dart';
 /// Keeps the bedtime reminders planned for the app's lifetime: at
 /// [start], whenever the reminder's or the alarm's settings or the sleep
 /// targets change (the lead time, the switch, the smart window, the goal,
-/// the wake time), and on resume, after
-/// following the device's time zone, as the day, the zone or the
-/// permission may have changed meanwhile. Sleep mode plans them again when
+/// the wake time), when a language is picked (the reminders' text is in
+/// it), and on resume, after following the device's time zone, as the
+/// day, the zone, the permission or the phone's language may have changed
+/// meanwhile. Sleep mode plans them again when
 /// a night starts or ends.
 class BedtimeReminderFollower {
   BedtimeReminderFollower(
@@ -41,6 +43,7 @@ class BedtimeReminderFollower {
     _reminder ??= _watchReminder().listen((_) => _resync());
     _alarm ??= _watchAlarm().listen((_) => _resync());
     _targets ??= _watchTargets().listen((_) => _resync());
+    if (_lifecycle == null) pickedLanguage.addListener(_resync);
     _lifecycle ??= AppLifecycleListener(onResume: _resumed);
   }
 
@@ -60,6 +63,7 @@ class BedtimeReminderFollower {
   }
 
   Future<void> stop() async {
+    if (_lifecycle != null) pickedLanguage.removeListener(_resync);
     _lifecycle?.dispose();
     _lifecycle = null;
     await _reminder?.cancel();

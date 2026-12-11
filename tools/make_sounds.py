@@ -142,6 +142,8 @@ CATALOG = os.path.join(ROOT, 'content', 'sounds.json')
 # GOOD_NIGHT_SOUNDS_CACHE moves it, for a trial run.
 CACHE = os.environ.get('GOOD_NIGHT_SOUNDS_CACHE', os.path.expanduser('~/Library/Caches/good_night_sounds'))
 PROJECTS = ('goodnight-dev', 'goodnight-prod')
+# The app's languages besides English (`name`), as `l10n` names them.
+LANGUAGES = ('tr', 'es', 'de', 'fr', 'pt', 'it', 'ja', 'ko')
 
 
 # ---------------------------------------------------------------- catalog
@@ -157,10 +159,20 @@ def load_catalog(path=CATALOG):
 
 
 def validate(catalog):
-    """Raises unless every layer belongs to exactly one theme, in its ring or its inactive.
+    """Raises unless every layer belongs to exactly one theme, in its ring or its inactive,
+    and every `l10n` names a layer or theme in the app's languages.
 
     A layer marked `trial` belongs to none: it is made and auditioned, never released.
     """
+    for entry in catalog['layers'] + catalog['themes']:
+        l10n = entry.get('l10n', {})
+        if not isinstance(l10n, dict):
+            raise ValueError(f"{entry['id']}: l10n is not an object")
+        for code, name in l10n.items():
+            if code not in LANGUAGES:
+                raise ValueError(f"{entry['id']}: {code} is not one of the app's other languages")
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError(f"{entry['id']}: its {code} name is empty")
     ids = [layer['id'] for layer in catalog['layers']]
     trials = {layer['id'] for layer in catalog['layers'] if layer.get('trial')}
     owners = {}
@@ -899,17 +911,22 @@ def assemble(catalog, files, scenes):
     layers = []
     for layer in catalog['layers']:
         if layer['id'] in files and not layer.get('trial'):
-            entry = {'id': layer['id'], 'name': layer['name'], 'kind': layer['kind'],
-                     'files': files[layer['id']]}
+            entry = {'id': layer['id'], 'name': layer['name'], **_l10n(layer),
+                     'kind': layer['kind'], 'files': files[layer['id']]}
             if layer['kind'] == 'scatter':
                 entry.update(minGapSeconds=layer['minGapSeconds'], maxGapSeconds=layer['maxGapSeconds'])
             layers.append(entry)
     have = {layer['id'] for layer in layers}
-    themes = [{'id': t['id'], 'name': t['name'], 'layers': t['layers'],
+    themes = [{'id': t['id'], 'name': t['name'], **_l10n(t), 'layers': t['layers'],
                'inactive': [i for i in t['inactive'] if i in have],
                **({'scene': scenes[t['id']]} if t['id'] in scenes else {})}
               for t in catalog['themes'] if set(t['layers']) <= have]
     return {'main': catalog['main'], 'layers': layers, 'themes': themes}
+
+
+def _l10n(entry):
+    """An entry's names in other languages, when it has any."""
+    return {'l10n': entry['l10n']} if entry.get('l10n') else {}
 
 
 def scene_entry(theme, root):

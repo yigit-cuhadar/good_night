@@ -274,6 +274,132 @@ abstract class AppLocalizations {
   /// **'Couldn\'t save your choice. Try again'**
   String get accountPrivacySaveFailed;
 
+  /// The ringing alarm's notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get alarmNotificationTitle;
+
+  /// No description provided for @alarmNotificationSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze'**
+  String get alarmNotificationSnooze;
+
+  /// No description provided for @alarmNotificationStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get alarmNotificationStop;
+
+  /// Android's notification channel of the alarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm'**
+  String get alarmChannel;
+
+  /// No description provided for @alarmSettingsUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the alarm settings. Showing the defaults.'**
+  String get alarmSettingsUnreadable;
+
+  /// No description provided for @alarmSettingsNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the alarm settings.'**
+  String get alarmSettingsNotSaved;
+
+  /// No description provided for @alarmSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm'**
+  String get alarmSection;
+
+  /// No description provided for @alarmNotificationsOffLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off:'**
+  String get alarmNotificationsOffLead;
+
+  /// Snooze and Stop are the alarm's buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze and Stop only in the app.'**
+  String get alarmNotificationsOffMessage;
+
+  /// No description provided for @alarmTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get alarmTurnOn;
+
+  /// How long before the wake time the alarm may ring, in light sleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart window'**
+  String get alarmSmartWindow;
+
+  /// No description provided for @alarmSmartWindowOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings at your wake time'**
+  String get alarmSmartWindowOff;
+
+  /// Night setup is the screen before a night.
+  ///
+  /// In en, this message translates to:
+  /// **'Where Night setup starts'**
+  String get alarmSmartWindowOn;
+
+  /// No description provided for @alarmSmartWindowMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Night setup starts here each night.'**
+  String get alarmSmartWindowMessage;
+
+  /// No description provided for @alarmSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze'**
+  String get alarmSnooze;
+
+  /// No description provided for @alarmSnoozeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'How long until it rings again.'**
+  String get alarmSnoozeMessage;
+
+  /// No description provided for @alarmSnoozeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze limit'**
+  String get alarmSnoozeLimit;
+
+  /// No description provided for @alarmSnoozeLimitMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'After the last snooze, the alarm offers only Stop.'**
+  String get alarmSnoozeLimitMessage;
+
+  /// No smart window.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get alarmOff;
+
+  /// No description provided for @alarmNoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get alarmNoLimit;
+
+  /// No description provided for @alarmSnoozes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 snooze} other{{count} snoozes}}'**
+  String alarmSnoozes(int count);
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
@@ -3100,6 +3226,738 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'GoodNight tries again by itself in a moment.'**
   String get onboardingSoundsFailedBody;
+
+  /// Android's notification channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bedtime reminder'**
+  String get reminderChannelName;
+
+  /// No description provided for @reminderChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A note before your target bed time.'**
+  String get reminderChannelDescription;
+
+  /// No description provided for @reminderNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to wind down'**
+  String get reminderNotificationTitle;
+
+  /// time: the bed time, 22:45; goal: the sleep goal, 8 h.
+  ///
+  /// In en, this message translates to:
+  /// **'Bed at {time} keeps your {goal} goal.'**
+  String reminderNotificationBody(String time, String goal);
+
+  /// No description provided for @reminderUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the bedtime reminder. Showing the default.'**
+  String get reminderUnreadable;
+
+  /// No description provided for @reminderNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the bedtime reminder.'**
+  String get reminderNotSaved;
+
+  /// No description provided for @reminderSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get reminderSection;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bedtime reminder'**
+  String get reminderTitle;
+
+  /// No description provided for @reminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get reminderOff;
+
+  /// No description provided for @reminderNotificationsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off: the reminder can\'t show.'**
+  String get reminderNotificationsOff;
+
+  /// No description provided for @reminderSheetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Before bed at {time}, from your wake time and sleep goal.'**
+  String reminderSheetMessage(String time);
+
+  /// When the reminder shows: At 22:15.
+  ///
+  /// In en, this message translates to:
+  /// **'At {time}'**
+  String reminderAt(String time);
+
+  /// No description provided for @reminderRemindMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get reminderRemindMe;
+
+  /// How long before bed the reminder shows.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 min before} other{{minutes} min before}}'**
+  String reminderLeadBefore(int minutes);
+
+  /// No description provided for @reminderRefusedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off'**
+  String get reminderRefusedTitle;
+
+  /// system: iOS or Android.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reminder is on, but {system} won\'t show it until notifications are allowed.'**
+  String reminderRefusedMessage(String system);
+
+  /// No description provided for @reminderTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get reminderTurnOn;
+
+  /// No description provided for @reminderNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get reminderNotNow;
+
+  /// No description provided for @soundsSettingsUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read Save clips. Showing the default.'**
+  String get soundsSettingsUnreadable;
+
+  /// No description provided for @soundsSettingsNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save Save clips.'**
+  String get soundsSettingsNotSaved;
+
+  /// Settings section of the sounds heard in the night.
+  ///
+  /// In en, this message translates to:
+  /// **'Night sounds'**
+  String get soundsSettingsSection;
+
+  /// Switch: keep short recordings of the sounds heard in the night.
+  ///
+  /// In en, this message translates to:
+  /// **'Save clips'**
+  String get soundsSaveClips;
+
+  /// No description provided for @soundsSaveClipsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds are noted either way'**
+  String get soundsSaveClipsSubtitle;
+
+  /// Puff is the app's mascot.
+  ///
+  /// In en, this message translates to:
+  /// **'Help Puff learn'**
+  String get soundsQuestionsTitle;
+
+  /// Under Help Puff learn: how many sounds of the night it asks about, one to three.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One sound we weren’t sure about.} =2{Two sounds we weren’t sure about.} other{Three sounds we weren’t sure about.}}'**
+  String soundsQuestionsCount(int count);
+
+  /// No description provided for @soundsStopClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the clip'**
+  String get soundsStopClip;
+
+  /// No description provided for @soundsPlayClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the clip'**
+  String get soundsPlayClip;
+
+  /// No description provided for @soundsQuestionsThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks! That helps Puff learn.'**
+  String get soundsQuestionsThanks;
+
+  /// No description provided for @soundsYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get soundsYes;
+
+  /// No description provided for @soundsNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get soundsNo;
+
+  /// No description provided for @soundsWhatWasIt.
+  ///
+  /// In en, this message translates to:
+  /// **'What was it?'**
+  String get soundsWhatWasIt;
+
+  /// No description provided for @soundsSomethingElse.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get soundsSomethingElse;
+
+  /// No description provided for @soundsAskSnoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Was this snoring?'**
+  String get soundsAskSnoring;
+
+  /// No description provided for @soundsAskCough.
+  ///
+  /// In en, this message translates to:
+  /// **'Was this a cough?'**
+  String get soundsAskCough;
+
+  /// No description provided for @soundsAskSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Was this talking?'**
+  String get soundsAskSpeech;
+
+  /// No description provided for @soundsAskNoise.
+  ///
+  /// In en, this message translates to:
+  /// **'Was this a loud noise?'**
+  String get soundsAskNoise;
+
+  /// No description provided for @soundsKindSnoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoring'**
+  String get soundsKindSnoring;
+
+  /// No description provided for @soundsKindCough.
+  ///
+  /// In en, this message translates to:
+  /// **'Cough'**
+  String get soundsKindCough;
+
+  /// No description provided for @soundsKindSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Talking'**
+  String get soundsKindSpeech;
+
+  /// No description provided for @soundsKindNoise.
+  ///
+  /// In en, this message translates to:
+  /// **'Loud noise'**
+  String get soundsKindNoise;
+
+  /// A sound's length in seconds: 2 s.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String soundsSeconds(int seconds);
+
+  /// A row of the night's sounds: Cough · 2 s.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} · {amount}'**
+  String soundsGroupLine(String kind, String amount);
+
+  /// A row of a loud noise of unknown kind: Loud noise · 3 s · kind unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} · {amount} · kind unknown'**
+  String soundsGroupLineUnknown(String kind, String amount);
+
+  /// Filter chip: every sound.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get soundsChipAll;
+
+  /// Filter chip: loud noises.
+  ///
+  /// In en, this message translates to:
+  /// **'Noise'**
+  String get soundsChipNoise;
+
+  /// No description provided for @soundsNoClipsSnoring.
+  ///
+  /// In en, this message translates to:
+  /// **'No snoring clips left.'**
+  String get soundsNoClipsSnoring;
+
+  /// No description provided for @soundsNoClipsCough.
+  ///
+  /// In en, this message translates to:
+  /// **'No cough clips left.'**
+  String get soundsNoClipsCough;
+
+  /// No description provided for @soundsNoClipsSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'No talking clips left.'**
+  String get soundsNoClipsSpeech;
+
+  /// No description provided for @soundsNoClipsNoise.
+  ///
+  /// In en, this message translates to:
+  /// **'No loud noise clips left.'**
+  String get soundsNoClipsNoise;
+
+  /// No description provided for @soundsNoneSnoring.
+  ///
+  /// In en, this message translates to:
+  /// **'No snoring heard.'**
+  String get soundsNoneSnoring;
+
+  /// No description provided for @soundsNoneCough.
+  ///
+  /// In en, this message translates to:
+  /// **'No coughing heard.'**
+  String get soundsNoneCough;
+
+  /// No description provided for @soundsNoneSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'No talking heard.'**
+  String get soundsNoneSpeech;
+
+  /// No description provided for @soundsNoneNoise.
+  ///
+  /// In en, this message translates to:
+  /// **'No loud noises heard.'**
+  String get soundsNoneNoise;
+
+  /// From one time to another: 02:40–02:52.
+  ///
+  /// In en, this message translates to:
+  /// **'{from}–{to}'**
+  String soundsSpan(String from, String to);
+
+  /// No description provided for @soundsPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Night sounds'**
+  String get soundsPageTitle;
+
+  /// No description provided for @soundsDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the clip. Try again.'**
+  String get soundsDeleteFailed;
+
+  /// No description provided for @soundsNightGoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This night is gone'**
+  String get soundsNightGoneTitle;
+
+  /// No description provided for @soundsNightGoneMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It may have been deleted.'**
+  String get soundsNightGoneMessage;
+
+  /// No description provided for @soundsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get soundsBack;
+
+  /// No description provided for @soundsNightFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the night'**
+  String get soundsNightFailedTitle;
+
+  /// No description provided for @soundsNightFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back and try again.'**
+  String get soundsNightFailedMessage;
+
+  /// The night, as its title reads, and its clips left.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{night} · 1 clip} other{{night} · {count} clips}}'**
+  String soundsHeaderClips(String night, int count);
+
+  /// The night, as its title reads, and the sounds heard.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{night} · 1 sound} other{{night} · {count} sounds}}'**
+  String soundsHeaderSounds(String night, int count);
+
+  /// No description provided for @soundsClipsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Clips are off, so these sounds have no recording.'**
+  String get soundsClipsOff;
+
+  /// No description provided for @soundsSettingsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get soundsSettingsLink;
+
+  /// Under the list: sounds not listed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more sound.} other{{count} more sounds.}}'**
+  String soundsMore(int count);
+
+  /// No description provided for @soundsPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get soundsPlay;
+
+  /// No description provided for @soundsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get soundsDelete;
+
+  /// No description provided for @soundsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Clip deleted} other{{count} sounds deleted}}'**
+  String soundsDeleted(int count);
+
+  /// No description provided for @soundsUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get soundsUndo;
+
+  /// A clip's time, and its place among the clips played: 02:40 · 2 of 5.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · {index} of {total}'**
+  String soundsClipPlace(String time, int index, int total);
+
+  /// No description provided for @soundsClipNotPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play this clip.'**
+  String get soundsClipNotPlayed;
+
+  /// No description provided for @soundsDeleteSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete} other{Delete {count} sounds}}'**
+  String soundsDeleteSounds(int count);
+
+  /// No description provided for @soundsCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds'**
+  String get soundsCardTitle;
+
+  /// spans: the times the sounds played, 23:10 – 23:55, comma-separated.
+  ///
+  /// In en, this message translates to:
+  /// **'Shaded: your sounds were playing, {spans}.'**
+  String soundsCardShaded(String spans);
+
+  /// No description provided for @soundsCardPlayedSpan.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to}'**
+  String soundsCardPlayedSpan(String from, String to);
+
+  /// No description provided for @soundsCardAllNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sounds played all night, so the night\'s sounds were not listened for.'**
+  String get soundsCardAllNight;
+
+  /// No description provided for @soundsCardListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to the night'**
+  String get soundsCardListen;
+
+  /// No description provided for @soundsCardSee.
+  ///
+  /// In en, this message translates to:
+  /// **'See the night\'s sounds'**
+  String get soundsCardSee;
+
+  /// No description provided for @soundsCardClips.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 clip} other{{count} clips}}'**
+  String soundsCardClips(int count);
+
+  /// No description provided for @soundsCardSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 sound} other{{count} sounds}}'**
+  String soundsCardSounds(int count);
+
+  /// No sounds were heard.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get soundsCardNone;
+
+  /// Tonight is the name of the app's tab.
+  ///
+  /// In en, this message translates to:
+  /// **'To hear snoring and talking, start the night on Tonight with the phone on the bed.'**
+  String get soundsCardWearable;
+
+  /// No description provided for @soundsCardQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'A quiet night. No snoring, coughing or talking heard.'**
+  String get soundsCardQuiet;
+
+  /// No description provided for @soundsCardSnoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoring'**
+  String get soundsCardSnoring;
+
+  /// Under the number of coughs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Cough} other{Coughs}}'**
+  String soundsCardCoughs(int count);
+
+  /// No description provided for @soundsCardTalking.
+  ///
+  /// In en, this message translates to:
+  /// **'Talking'**
+  String get soundsCardTalking;
+
+  /// Under the number of loud noises.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Loud noise} other{Loud noises}}'**
+  String soundsCardNoises(int count);
+
+  /// Read aloud for a count: 3 Coughs, 12 min Snoring.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} {label}'**
+  String soundsCardCount(String value, String label);
+
+  /// The user's own mix of sounds.
+  ///
+  /// In en, this message translates to:
+  /// **'My mix'**
+  String get soundscapeMyMix;
+
+  /// No description provided for @soundscapeMixSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Mix saved.'**
+  String get soundscapeMixSaved;
+
+  /// No description provided for @soundscapeMixNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the mix.'**
+  String get soundscapeMixNotSaved;
+
+  /// No description provided for @soundscapeTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get soundscapeTryAgain;
+
+  /// No description provided for @soundscapeNotPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play the sounds.'**
+  String get soundscapeNotPlayed;
+
+  /// name: a sound's or a theme's name, or My mix.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download {name}.'**
+  String soundscapeNotDownloadedNamed(String name);
+
+  /// No description provided for @soundscapeNotDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download the sounds.'**
+  String get soundscapeNotDownloaded;
+
+  /// No description provided for @soundscapeGettingSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the sounds'**
+  String get soundscapeGettingSounds;
+
+  /// No description provided for @soundscapeStopSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the sounds'**
+  String get soundscapeStopSounds;
+
+  /// No description provided for @soundscapePlaySounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the sounds'**
+  String get soundscapePlaySounds;
+
+  /// No description provided for @soundscapeSaveMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Save mix'**
+  String get soundscapeSaveMix;
+
+  /// The sleep timer: the sounds play until stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'All night'**
+  String get soundscapeAllNight;
+
+  /// No description provided for @soundscapeTimerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sounds after'**
+  String get soundscapeTimerTitle;
+
+  /// No description provided for @soundscapeMixerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds'**
+  String get soundscapeMixerTitle;
+
+  /// No description provided for @soundscapeAllSoundsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All sounds'**
+  String get soundscapeAllSoundsTitle;
+
+  /// No description provided for @soundscapeAllSoundsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a sound to add it to your mix.'**
+  String get soundscapeAllSoundsMessage;
+
+  /// No description provided for @soundscapeMixFullLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mix is full.'**
+  String get soundscapeMixFullLead;
+
+  /// No description provided for @soundscapeMixFullMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{It holds {count} sounds: take one out of the ring to add another.}}'**
+  String soundscapeMixFullMessage(int count);
+
+  /// The sleep timer's whole minutes left.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 min left} other{{minutes} min left}}'**
+  String soundscapeMinutesLeft(int minutes);
+
+  /// The mix playing and its time left: Night garden · 12 min left.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} · {left}'**
+  String soundscapeControlLine(String title, String left);
+
+  /// title: the mix's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting {title}'**
+  String soundscapeGetting(String title);
+
+  /// No description provided for @soundscapePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause {title}'**
+  String soundscapePause(String title);
+
+  /// No description provided for @soundscapePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play {title}'**
+  String soundscapePlay(String title);
+
+  /// No description provided for @soundscapeCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds'**
+  String get soundscapeCardTitle;
+
+  /// Read aloud: the mix and its sleep timer, 45 min or All night.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds: {title}, {timer}'**
+  String soundscapeCardOn(String title, String timer);
+
+  /// Read aloud: the mix, not playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds: {title}, off'**
+  String soundscapeCardOffLabel(String title);
+
+  /// No description provided for @soundscapeCardOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get soundscapeCardOff;
+
+  /// No description provided for @soundscapeCardAllNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sounds play all night, so tonight\'s sounds will not be listened for.'**
+  String get soundscapeCardAllNight;
+
+  /// No description provided for @soundscapePageFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds could not open'**
+  String get soundscapePageFailedTitle;
+
+  /// No description provided for @soundscapePageFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the app and open it again.'**
+  String get soundscapePageFailedMessage;
+
+  /// The Sounds tab's small heading, in capitals where the language has them.
+  ///
+  /// In en, this message translates to:
+  /// **'SOUNDS'**
+  String get soundscapePageLabel;
+
+  /// Android's notification channel of the sounds playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds'**
+  String get soundscapePlaybackChannel;
+
+  /// The notification while the sounds play.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sounds are playing'**
+  String get soundscapePlaybackTitle;
 
   /// time is a clock time: 07:12.
   ///

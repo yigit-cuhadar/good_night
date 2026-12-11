@@ -194,6 +194,28 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('tide_pool, which is a trial',
                       self.broken(lambda t: t['storm']['inactive'].append('tide_pool')))
 
+    def test_names_in_other_languages_are_the_apps_and_not_empty(self):
+        self.catalog['themes'][0]['l10n'] = {'tr': 'Gece bahçesi', 'ja': '夜の庭'}
+        ms.validate(self.catalog)
+        self.assertIn('en is not one of', self.broken(lambda t: t['storm'].update(l10n={'en': 'Storm'})))
+        self.assertIn('its de name is empty', self.broken(lambda t: t['storm'].update(l10n={'de': ' '})))
+        self.assertIn('not an object', self.broken(lambda t: t['storm'].update(l10n=['Sturm'])))
+
+    def test_the_published_catalog_names_in_other_languages_only_when_it_has_them(self):
+        catalog = json.loads(json.dumps(self.catalog))
+        storm = next(t for t in catalog['themes'] if t['id'] == 'storm')
+        storm['l10n'] = {'de': 'Gewitter'}
+        thunder = next(layer for layer in catalog['layers'] if layer['id'] == 'near_thunder')
+        thunder['l10n'] = {'de': 'Naher Donner'}
+        files = {layer['id']: [] for layer in catalog['layers']}
+        built = ms.assemble(catalog, files, {})
+        themes = {t['id']: t for t in built['themes']}
+        layers = {layer['id']: layer for layer in built['layers']}
+        self.assertEqual(themes['storm']['l10n'], {'de': 'Gewitter'})
+        self.assertEqual(layers['near_thunder']['l10n'], {'de': 'Naher Donner'})
+        self.assertNotIn('l10n', themes['night_garden'])
+        self.assertNotIn('l10n', layers['crickets'])
+
 
 class EncodeTest(unittest.TestCase):
     def test_the_decoded_ogg_keeps_its_true_peak_under_the_ceiling(self):

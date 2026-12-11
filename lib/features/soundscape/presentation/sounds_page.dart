@@ -3,6 +3,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/top_bar_fade.dart';
 import '../../../core/widgets/widgets.dart';
@@ -29,11 +30,11 @@ class SoundsPage extends StatelessWidget {
               mixScene(state),
               const Positioned(left: 0, right: 0, top: 0, child: TopBarFade()),
               if (state.failed)
-                const Center(
+                Center(
                   child: GnStatusView.empty(
-                    art: Puff(state: PuffState.idle, size: 120),
-                    title: 'Sounds could not open',
-                    message: 'Close the app and open it again.',
+                    art: const Puff(state: PuffState.idle, size: 120),
+                    title: context.l10n.soundscapePageFailedTitle,
+                    message: context.l10n.soundscapePageFailedMessage,
                   ),
                 )
               else ...[
@@ -75,7 +76,7 @@ class SoundsPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'SOUNDS',
+                        context.l10n.soundscapePageLabel,
                         style: GnType.label.copyWith(
                           color: c.inkMuted,
                           letterSpacing: 1,

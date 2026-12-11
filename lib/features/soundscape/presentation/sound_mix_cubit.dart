@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../domain/soundscape.dart';
 import '../domain/soundscape_usecases.dart';
 
@@ -98,8 +99,12 @@ class SoundMixState extends Equatable {
     _ => false,
   };
 
-  /// The page's title: "My mix", or the theme's name.
-  String? get title => custom ? 'My mix' : theme?.name;
+  /// The page's title: "My mix", or the theme's name, in the app's
+  /// language now.
+  String? get title {
+    final l10n = currentLocalizations();
+    return custom ? l10n.soundscapeMyMix : theme?.nameIn(l10n.localeName);
+  }
 
   /// The id of the chip picked: [myMixChip] or the theme's.
   String? get chip => custom ? myMixChip : mix?.theme;
@@ -149,13 +154,18 @@ class SoundMixState extends Equatable {
       if (!(mix?.has(id) ?? false) && !waiting.containsKey(id)) id,
   ];
 
-  /// The name a failed download's snackbar gives.
-  String? get failedName => switch (failedDownload) {
-    (kind: SoundDownloadKind.layer, :final id) => library?.layer(id)?.name,
-    (kind: SoundDownloadKind.theme, id: myMixChip) => 'My mix',
-    (kind: _, :final id) => library?.theme(id)?.name,
-    null => null,
-  };
+  /// The name a failed download's snackbar gives, in the app's language
+  /// now.
+  String? get failedName {
+    final l10n = currentLocalizations();
+    return switch (failedDownload) {
+      (kind: SoundDownloadKind.layer, :final id) =>
+        library?.layer(id)?.nameIn(l10n.localeName),
+      (kind: SoundDownloadKind.theme, id: myMixChip) => l10n.soundscapeMyMix,
+      (kind: _, :final id) => library?.theme(id)?.nameIn(l10n.localeName),
+      null => null,
+    };
+  }
 
   SoundMixState copyWith({
     SoundLibrary? library,

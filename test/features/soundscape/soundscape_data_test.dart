@@ -54,6 +54,7 @@ final _catalogJson = {
     {
       'id': 'owl',
       'name': 'Owl',
+      'l10n': {'tr': 'Baykuş', 'de': 42},
       'kind': 'scatter',
       'minGapSeconds': 20,
       'maxGapSeconds': 45.5,
@@ -70,6 +71,7 @@ final _catalogJson = {
     {
       'id': 'night_garden',
       'name': 'Night garden',
+      'l10n': {'tr': 'Gece bahçesi'},
       'layers': {'garden_pad': .8},
       'inactive': ['owl', 'next_month'],
     },
@@ -215,6 +217,19 @@ void main() {
       // `others` is no longer read; no `inactive` is none.
       expect(snowfall.inactive, isEmpty);
       expect(snowfall.hasScene, isTrue);
+    });
+
+    test('names each layer and theme in a language, English when the '
+        'catalog has no name in it or is older', () async {
+      // An older catalog has no `l10n`; a name that is not text is left out.
+      final read = (await library.library()).valueOrNull!;
+      final owl = read.layer('owl')!;
+      expect(owl.names, {'tr': 'Baykuş'});
+      expect(owl.nameIn('tr'), 'Baykuş');
+      expect(owl.nameIn('de'), 'Owl');
+      expect(read.layer('garden_pad')!.nameIn('tr'), 'Garden pad');
+      expect(read.defaultTheme.nameIn('tr'), 'Gece bahçesi');
+      expect(read.theme('snowfall')!.nameIn('tr'), 'Snowfall');
     });
 
     test('reads the catalog once a run and prunes to it once', () async {

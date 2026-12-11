@@ -37,7 +37,9 @@ abstract interface class SettledCatalog {
 /// A layer has a `kind` (`loop` or `scatter`, with `minGapSeconds` and
 /// `maxGapSeconds`) and its `files`; a theme has its ring's `layers` with
 /// their volumes, in order, its `inactive` own layers (none when missing)
-/// and maybe a `scene` picture; `main` names the main theme. An entry this
+/// and maybe a `scene` picture; `main` names the main theme. A layer's and
+/// a theme's `name` is English, its `l10n` (none in an older catalog) the
+/// name in other languages by language code. An entry this
 /// app cannot read (a newer kind, a bad file) is left out, with any theme
 /// whose ring needs it, so an older app reads a newer catalog.
 class CatalogSoundLibrary implements SoundLibraryRepository {
@@ -385,6 +387,7 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
           SoundLayerInfo(
             id: id,
             name: l['name'] as String,
+            names: _names(l['l10n']),
             scatter: gaps != null,
           ),
         );
@@ -405,6 +408,7 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
         final theme = SoundTheme(
           id: id,
           name: t['name'] as String,
+          names: _names(t['l10n']),
           layers: [
             for (final MapEntry(:key, :value)
                 in (t['layers'] as Map<String, dynamic>).entries)
@@ -441,6 +445,14 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
       scenes: scenes,
     );
   }
+
+  /// An entry's names by language code; a name that is not text is left
+  /// out.
+  static Map<String, String> _names(Object? l10n) => {
+    for (final MapEntry(:key, :value)
+        in ((l10n as Map<String, dynamic>?) ?? const {}).entries)
+      if (value case final String name when name.isNotEmpty) key: name,
+  };
 
   static Duration _seconds(num seconds) =>
       Duration(milliseconds: (seconds * 1000).round());

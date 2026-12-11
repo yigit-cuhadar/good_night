@@ -3,6 +3,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../capture/presentation/microphone_banner.dart';
 import 'sound_settings_cubit.dart';
@@ -21,30 +22,31 @@ class SoundSettingsSection extends StatelessWidget {
       listener: (context, state) => showGnSnackbar(
         context,
         state.unreadable
-            ? 'Could not read Save clips. Showing the default.'
-            : 'Could not save Save clips.',
+            ? context.l10n.soundsSettingsUnreadable
+            : context.l10n.soundsSettingsNotSaved,
         error: true,
       ),
       builder: (context, state) {
         final cubit = context.read<SoundSettingsCubit>();
         final on = state.settings?.saveClips;
+        final l10n = context.l10n;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const GnSectionLabel('Night sounds'),
+            GnSectionLabel(l10n.soundsSettingsSection),
             const SizedBox(height: GnSpace.sm),
             const MicrophoneBanner(),
             GnListCard(
               children: [
                 GnListRow(
                   icon: GnIcons.mic,
-                  title: 'Save clips',
-                  subtitle: 'Sounds are noted either way',
+                  title: l10n.soundsSaveClips,
+                  subtitle: l10n.soundsSaveClipsSubtitle,
                   onTap: on == null ? null : () => cubit.setSaveClips(!on),
                   trailing: GnSwitch(
                     value: on ?? false,
                     onChanged: on == null ? null : cubit.setSaveClips,
-                    semanticLabel: 'Save clips',
+                    semanticLabel: l10n.soundsSaveClips,
                   ),
                 ),
               ],

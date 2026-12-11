@@ -2322,7 +2322,10 @@ and the catalog's layers.
   its ring's layers, with their volumes, and its `inactive` own layers,
   off by default (AS6′; a catalog's `others` is ignored). `main` names
   the main theme, Night garden, onboarding's music bed and the first
-  mix. Loops are 44.1 kHz stereo OGG of about 27-28 s, scatter shots
+  mix. A layer's and a theme's `name` is English; its optional `l10n`
+  (`{"de": "…"}`) names it in the app's other languages, read in the
+  app's language now and English where it has none, so a catalog
+  published before `l10n` still reads. Loops are 44.1 kHz stereo OGG of about 27-28 s, scatter shots
   mono.
 - The timer (15, 30, 45, 60 minutes, or all night) ends in a 30-second
   fade. Playback continues with the phone locked.

@@ -7,14 +7,15 @@ import 'package:forge_notifications/forge_notifications.dart';
 import '../domain/alarm_entities.dart';
 import '../domain/alarm_repository.dart';
 
-/// `forge_alarm`'s [InAppAlarm], every alarm with [_look] and [_tone].
+/// `forge_alarm`'s [InAppAlarm], every alarm with [_look], made as it is
+/// scheduled, and [_tone].
 /// Each request for notifications is noted in [_asked], as the bedtime
 /// reminder's are, so either knows the device was asked.
 class InAppAlarmRepository implements AlarmRepository {
   const InAppAlarmRepository(this._alarm, this._look, this._tone, this._asked);
 
   final InAppAlarm _alarm;
-  final AlarmLook _look;
+  final AlarmLook Function() _look;
   final AlarmTone _tone;
   final NotificationsAskedMarker _asked;
 
@@ -62,7 +63,7 @@ class InAppAlarmRepository implements AlarmRepository {
       snooze: request.snooze,
       snoozeLimit: request.snoozeLimit,
       snoozeUntil: request.snoozeUntil,
-      look: _look,
+      look: _look(),
       tone: _tone,
     ),
   );
