@@ -164,10 +164,13 @@ Updated 2026-12-11. Keep this block and Open true with every change.
      `lib/l10n/fragments` (`workflow/l10n.md`), Settings › Language,
      intl formatters and the forge packages' text on keys, English only.
      Next: its five extraction slices in parallel, then the translations
-     (Open › An agent can do now).
-- **Branches**: no feature PR is open. main is pinned at forge v0.110.0
-  (`46afff5`, the support inbox in `forge_admin`, RevenueCat optional);
-  `functions/` uses `forge_functions` v0.110.0; the Training workflow
+     (Open › An agent can do now). Feature 32, App Check, is set up in
+     monitoring on both projects (Feature notes › RevenueCat, offers and
+     App Check); left: its device check (Open › An agent can do now).
+- **Branches**: no feature PR is open. main is pinned at forge v0.112.0
+  (`c683e9a`, the onboarding pieces, the gate's own pages, RevenueCat
+  sync, `arb_check.py` in CI); `functions/` uses `forge_functions`
+  v0.112.0; the Training workflow
   installs `forge_sound_training` at v0.107.0 (`b54988d`, its
   `FORGE_REF`).
 - **Waits on the owner**: the support Gmail's app password (feature
@@ -1052,6 +1055,14 @@ OS versions.
   and announcements, › RevenueCat, offers and App Check, › Live
   Activity, › Admin panel). 30 comes before 29 and 31; the gate's
   screens and the Live Activity are drawn in the studio first.
+- Feature 32's device check (Feature notes › RevenueCat, offers and App
+  Check): a debug build on the simulator, then on the owner's iPhone and
+  the emulator, prints its debug token in the native log; add each on
+  dev (App Check › Apps › Manage debug tokens, one per install) and see
+  its requests verified in dev's App Check metrics. A profile build on
+  the iPhone is signed with the App Attest entitlement and its requests
+  show verified without a token. Then delete the stray `com.goodnight.app`
+  app registrations (Operations).
 
 ### Waits on the owner
 
@@ -1132,6 +1143,11 @@ OS versions.
   once the app is on a forge ref after #195) and `microphone` (feature 18),
   not location, and the `USE_EXACT_ALARM`
   declaration (an alarm clock app: smart wake and the bedtime reminder).
+- App Check (feature 32): Play Integrity with the first Play upload (the
+  Play app signing SHA-256 on the prod Android app, Play Integrity
+  registered on prod, its Cloud project linked in Play Console);
+  enforcement per product after release, once metrics show nearly every
+  request verified (Feature notes › RevenueCat, offers and App Check).
 
 Reference: read only what the work at hand needs.
 
@@ -1144,8 +1160,12 @@ Reference: read only what the work at hand needs.
   (release), on Blaze. `firebase.json` deploys anonymous and email
   sign-in; Google was enabled once with `firebase deploy --only auth` from
   a config outside the repo, as its support email is the owner's account
-  and the repo is public. The emulator's debug SHA-1 is on the dev
-  Android app; release and Play keys are added at release.
+  and the repo is public. The emulator's debug SHA-1 and SHA-256 are on
+  the dev Android app; release and Play keys are added at release.
+- App Check (Feature notes › RevenueCat, offers and App Check): the API
+  is on in both projects with App Attest registered for the iOS app;
+  monitoring only. Both projects still hold a stray `com.goodnight.app`
+  registration (iOS on dev; iOS and Android on prod), unused by the app.
 - Google Analytics is linked to both Firebase projects; each property
   keeps event and user data 14 months, as the privacy policy says (set
   2026-12-08).
@@ -2939,8 +2959,10 @@ and the catalog's layers.
 - Settings › Subscription (P2 A), after Account, while the user is
   entitled: the plan by name with its status (trial until, renews or
   ends, with the price when the store's plans name it), a line while the
-  store cannot charge, and Manage subscription, which opens RevenueCat's
-  Customer Center where it runs, else the platform's subscriptions page.
+  store cannot charge, and Manage subscription, which opens the
+  platform's subscriptions page. RevenueCat's Customer Center is off
+  (`PurchasesModule`'s `customerCenter` at its default, false) until it
+  is set up in RevenueCat; feature 31 turns it on for its cancel path.
 - Before the delete-account page, a subscriber whose plan renews gets a
   dialog (P3 A): Manage subscription opens the store's management and
   stays in Settings, Continue to delete goes on.
@@ -3310,6 +3332,33 @@ The owner's picks (2026-12-11), features 30 to 32:
 - App Check on both projects, monitoring only; each product is enforced
   after release once nearly every request is verified. Play Integrity
   comes with the first Play upload.
+
+Feature 32 as set up (2026-12-11), as GetWorkout has it:
+
+- forge_firebase's `initFirebase` activates App Check: App Attest on iOS
+  and Play Integrity on Android in profile and release builds, the debug
+  provider in debug builds (the simulator and emulator included). The
+  Runner's entitlement `com.apple.developer.devicecheck.appattest-environment`
+  is `$(APP_ATTEST_ENVIRONMENT)`: `development` for Debug and Profile,
+  `production` for Release. The iOS target is 26.0, so the DeviceCheck
+  fallback never runs and needs no key.
+- On `goodnight-dev` and `goodnight-prod`: the App Check API is on, the
+  iOS app `com.goodnightsleep.app` has team `A8J42TV74R` and App Attest
+  registered (token 1 hour). No Play Integrity yet, so an Android profile
+  or release build's requests count as unverified; nothing is enforced
+  on any product.
+- The admin panel (`lib/main_admin.dart`) does not activate App Check:
+  its requests count as unverified too.
+- Enforced later, per product (App Check API `services/<service>`,
+  `enforcementMode: ENFORCED`), and per callable (`enforceAppCheck:
+  true`): Storage and `deleteAccount`, the callables the app calls, once
+  metrics show nearly every request verified. Firestore and the admin
+  callables (`admin*`, `dashboard*`, `sendSupportReply`,
+  `soundsOverview`, `soundModelReset`) wait until the admin web build
+  gets a reCAPTCHA Enterprise provider.
+- A debug build prints its debug token in the native log on first
+  launch; it is added on dev under App Check › Apps › Manage debug
+  tokens, one per install.
 
 ### Live Activity
 
