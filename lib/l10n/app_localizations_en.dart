@@ -1158,6 +1158,822 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nightSave => 'Save';
 
   @override
+  String get onboardingContinue => 'Continue';
+
+  @override
+  String get onboardingNotNow => 'Not now';
+
+  @override
+  String get onboardingTryAgain => 'Try again';
+
+  @override
+  String get onboardingSave => 'Save';
+
+  @override
+  String get onboardingBack => 'Back';
+
+  @override
+  String get onboardingHaveAccount => 'I already have an account';
+
+  @override
+  String onboardingSystemAsksNext(String system) {
+    return '$system asks next.';
+  }
+
+  @override
+  String get onboardingStoreAppleHealth => 'Apple Health';
+
+  @override
+  String get onboardingStoreHealthApp => 'Health';
+
+  @override
+  String get onboardingStoreHealthConnect => 'Health Connect';
+
+  @override
+  String get onboardingFinishSignInFailed => 'Could not finish signing in.';
+
+  @override
+  String get onboardingWelcomeTitle => 'Sleep, gently measured';
+
+  @override
+  String get onboardingWelcomeBody =>
+      'Puff will learn your nights with you. A few questions, and you start tonight.';
+
+  @override
+  String get onboardingWelcomeStart => 'Get started';
+
+  @override
+  String get onboardingReasonsTitle => 'What brings you here?';
+
+  @override
+  String get onboardingReasonsSubtitle =>
+      'Pick all that fit. Your plan is shaped around them.';
+
+  @override
+  String get onboardingReasonFallingAsleep => 'Falling asleep';
+
+  @override
+  String get onboardingReasonSleepingThrough => 'Sleeping through the night';
+
+  @override
+  String get onboardingReasonWakingRested => 'Waking up rested';
+
+  @override
+  String get onboardingReasonUnderstandingSleep => 'Understanding my sleep';
+
+  @override
+  String get onboardingReasonSnoring => 'Snoring';
+
+  @override
+  String get onboardingFactorsTitle => 'What affects your sleep?';
+
+  @override
+  String get onboardingFactorsSubtitle =>
+      'Pick any that apply. Your tips and what Puff listens for start here.';
+
+  @override
+  String get onboardingFactorStress => 'Stress';
+
+  @override
+  String get onboardingFactorSnoring => 'Snoring';
+
+  @override
+  String get onboardingFactorLateScreens => 'Late screens';
+
+  @override
+  String get onboardingFactorIrregularSchedule => 'Irregular schedule';
+
+  @override
+  String get onboardingFactorRacingThoughts => 'Racing thoughts';
+
+  @override
+  String get onboardingFactorTemperature => 'Temperature';
+
+  @override
+  String get onboardingFactorPartner => 'Partner';
+
+  @override
+  String get onboardingFactorChildren => 'Children';
+
+  @override
+  String get onboardingFactorPet => 'Pet';
+
+  @override
+  String get onboardingFactorNoise => 'Noise';
+
+  @override
+  String get onboardingFactorBathroomBreaks => 'Bathroom breaks';
+
+  @override
+  String get onboardingFactorCaffeine => 'Caffeine';
+
+  @override
+  String get onboardingFactorAlcohol => 'Alcohol';
+
+  @override
+  String get onboardingSexTitle => 'What\'s your sex?';
+
+  @override
+  String get onboardingSexSubtitle =>
+      'Sleep shifts in different ways across a life. This only tunes your insights.';
+
+  @override
+  String get onboardingSexFemale => 'Female';
+
+  @override
+  String get onboardingSexMale => 'Male';
+
+  @override
+  String get onboardingSexNotSaid => 'Prefer not to say';
+
+  @override
+  String get onboardingAgeTitle => 'How old are you?';
+
+  @override
+  String get onboardingAgeSubtitle =>
+      'How much sleep you need changes with age.';
+
+  @override
+  String onboardingAgeUnit(int age) {
+    String _temp0 = intl.Intl.pluralLogic(
+      age,
+      locale: localeName,
+      other: 'years',
+      one: 'year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingAgeNotSaid => 'Prefer not to say';
+
+  @override
+  String get onboardingConsentTitle => 'Your sleep data';
+
+  @override
+  String get onboardingConsentProcessTitle => 'What we process';
+
+  @override
+  String onboardingConsentProcessBody(String store) {
+    return 'How you move and what your room sounds like at night, your answers and, if you allow it, $store.';
+  }
+
+  @override
+  String get onboardingConsentWhereTitle => 'Where it goes';
+
+  @override
+  String get onboardingConsentWhereBody =>
+      'Each night is backed up to your account and helps train GoodNight\'s sleep model.';
+
+  @override
+  String get onboardingConsentAnalyticsTitle => 'Usage analytics, same button';
+
+  @override
+  String get onboardingConsentAnalyticsBody =>
+      'Agreeing also shares app usage and crash reports, linked to a random ID, not your name. Never a sleep value.';
+
+  @override
+  String get onboardingConsentAgree => 'Agree and continue';
+
+  @override
+  String get onboardingConsentPolicy => 'Read the privacy policy';
+
+  @override
+  String get onboardingConsentNotReady =>
+      'Not ready? Nothing is saved until you agree.';
+
+  @override
+  String get onboardingConsentFailed =>
+      'Could not save your consent. Try again.';
+
+  @override
+  String get onboardingHealthPastTitle => 'Your past nights';
+
+  @override
+  String onboardingHealthPastBody(String store) {
+    return 'GoodNight reads the nights $store already has, so your plan starts from them.';
+  }
+
+  @override
+  String get onboardingHealthStagesTitle => 'Stages from your watch';
+
+  @override
+  String get onboardingHealthStagesBodyApple =>
+      'Wear an Apple Watch to bed and its stages and heart rate join in.';
+
+  @override
+  String get onboardingHealthStagesBodyAndroid =>
+      'Wear a watch or band to bed and its stages and heart rate join in.';
+
+  @override
+  String get onboardingHealthReadOnlyTitle => 'Read only';
+
+  @override
+  String get onboardingHealthReadOnlyBody =>
+      'No watch? GoodNight works without one.';
+
+  @override
+  String onboardingHealthAllow(String store) {
+    return 'Allow $store';
+  }
+
+  @override
+  String get onboardingSleepSoFarTitle => 'Your sleep so far';
+
+  @override
+  String onboardingSleepSoFarSubtitle(String store) {
+    return 'From $store. Tap a time to change it.';
+  }
+
+  @override
+  String get onboardingSleepSoFarConfirm => 'Looks right';
+
+  @override
+  String get onboardingUsualSleepTitle => 'When do you usually sleep?';
+
+  @override
+  String get onboardingUsualSleepSubtitle => 'You can change these any time.';
+
+  @override
+  String onboardingNoHistory(String store) {
+    return 'No sleep history from $store yet, so start from your usual times.';
+  }
+
+  @override
+  String get onboardingBedTime => 'Bed time';
+
+  @override
+  String get onboardingWakeTime => 'Wake time';
+
+  @override
+  String onboardingGoalLine(String goal) {
+    return '$goal of sleep · your goal';
+  }
+
+  @override
+  String get onboardingGoalNote => 'You can change it in Settings.';
+
+  @override
+  String onboardingHealthNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Your last $count nights',
+      one: 'Your last night',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingHealthSource(String store, String source) {
+    return '$store · $source';
+  }
+
+  @override
+  String get onboardingInBedOnAverage => 'in bed on average';
+
+  @override
+  String get onboardingUsualBedTime => 'Usual bed time';
+
+  @override
+  String get onboardingUsualWakeTime => 'Usual wake time';
+
+  @override
+  String onboardingChartNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Last $count nights',
+      one: 'Last night',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingChartSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bed and wake times of the last $count nights',
+      one: 'Bed and wake times of the last night',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingHealthSays(String time) {
+    return 'Health says $time. Pick what feels true.';
+  }
+
+  @override
+  String onboardingTimeSemantics(String label, String time) {
+    return '$label, $time';
+  }
+
+  @override
+  String get onboardingWatchTitle => 'Do you wear a watch to bed?';
+
+  @override
+  String onboardingWatchSubtitle(String store) {
+    return 'GoodNight reads it from $store.';
+  }
+
+  @override
+  String get onboardingWatchPhoneOnly => 'No, just my phone';
+
+  @override
+  String get onboardingWatchApple => 'Apple Watch';
+
+  @override
+  String get onboardingWatchOther => 'Another watch or band';
+
+  @override
+  String get onboardingWatchAny => 'A watch or band';
+
+  @override
+  String get onboardingWatchNote =>
+      'With a watch, stages come from it and sounds from the phone.';
+
+  @override
+  String get onboardingTourMorningTitle => 'Every morning, a quick replay';
+
+  @override
+  String get onboardingTourMorningBody =>
+      'Your night plays back in a few seconds, then the report settles.';
+
+  @override
+  String get onboardingListeningFailed => 'Could not listen to your room.';
+
+  @override
+  String get onboardingListeningTitle => 'Let\'s listen to your room';
+
+  @override
+  String get onboardingListeningTryIt =>
+      'Try it now: say something, or clap. Watch the level rise.';
+
+  @override
+  String get onboardingListeningAllow => 'Allow microphone';
+
+  @override
+  String get onboardingListeningRefusedTitle => 'Puff can\'t hear your room';
+
+  @override
+  String get onboardingListeningRefusedBody =>
+      'Without the microphone the phone can\'t hear your nights. You can allow it later in Settings.';
+
+  @override
+  String get onboardingListeningPrompt => 'Cough, talk, or make a noise.';
+
+  @override
+  String get onboardingRoomLevelUnknown => 'Room level unknown';
+
+  @override
+  String onboardingRoomLevel(int level) {
+    String _temp0 = intl.Intl.pluralLogic(
+      level,
+      locale: localeName,
+      other: 'Room level $level decibels',
+      one: 'Room level 1 decibel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingLevelUnknown => '– dB';
+
+  @override
+  String onboardingLevel(int level) {
+    return '$level dB';
+  }
+
+  @override
+  String get onboardingOpenSettings => 'Open Settings';
+
+  @override
+  String onboardingRoomRests(int level) {
+    return 'Your room rests at $level dB';
+  }
+
+  @override
+  String get onboardingRoomRestsNote =>
+      'At night Puff notes what rises above it.';
+
+  @override
+  String get onboardingAlarmSaveFailed => 'Could not save your alarm.';
+
+  @override
+  String get onboardingWakeUpBy => 'Wake up by';
+
+  @override
+  String onboardingWakeUpBySemantics(String time) {
+    return 'Wake up by $time';
+  }
+
+  @override
+  String get onboardingWindowOff => 'Off';
+
+  @override
+  String onboardingAlarmAtWake(String wake) {
+    return 'At $wake, even in deep sleep.';
+  }
+
+  @override
+  String onboardingAlarmBetween(String from, String wake) {
+    return 'Between $from and $wake, at your lightest moment.';
+  }
+
+  @override
+  String onboardingBedStays(String bed, String goal) {
+    return 'Bed time stays at $bed for your $goal.';
+  }
+
+  @override
+  String onboardingBedMoves(String bed, String goal) {
+    return 'Bed time moves to $bed, so you still get $goal.';
+  }
+
+  @override
+  String onboardingNeverAfter(String wake) {
+    return 'Never after $wake.';
+  }
+
+  @override
+  String get onboardingSetAlarm => 'Set alarm';
+
+  @override
+  String get onboardingWakeSheetMessage =>
+      'Smart wake may ring earlier, never later.';
+
+  @override
+  String get onboardingFirstMixTitle => 'This is what\'s been playing.';
+
+  @override
+  String get onboardingFirstMixBody =>
+      'Make it yours: drag a sound in or out, tap it to set its volume. You hear it at once, and it\'s saved as your first mix.';
+
+  @override
+  String get onboardingNudgeOff => 'Bedtime nudge off';
+
+  @override
+  String get onboardingNudgeTitle => 'A nudge before bed';
+
+  @override
+  String onboardingNudgeNoteTitle(String time) {
+    return 'A quiet note at $time';
+  }
+
+  @override
+  String onboardingNudgeLeadHalfHour(String bed) {
+    return 'Half an hour before your $bed bed time.';
+  }
+
+  @override
+  String onboardingNudgeLeadHour(String bed) {
+    return 'An hour before your $bed bed time.';
+  }
+
+  @override
+  String onboardingNudgeLeadMinutes(int minutes, String bed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes before your $bed bed time.',
+      one: '1 minute before your $bed bed time.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingNudgeOnlyTitle => 'Only this one';
+
+  @override
+  String get onboardingNudgeOnlyBody =>
+      'No news and no offers. Just the nudge you set.';
+
+  @override
+  String get onboardingNudgeChangeTitle => 'Yours to change';
+
+  @override
+  String get onboardingNudgeChangeBody =>
+      'Move it or turn it off any time in Settings.';
+
+  @override
+  String get onboardingNudgeAllow => 'Allow notifications';
+
+  @override
+  String get onboardingNudgeDeclined =>
+      'No nudge for now. Turn it on any time in Settings › Notifications.';
+
+  @override
+  String get onboardingNudgeOffTitle => 'Notifications are off';
+
+  @override
+  String onboardingNudgeOffBody(String system, String time) {
+    return 'You turned them off at the alarm. Turn them on in $system Settings and the nudge comes at $time.';
+  }
+
+  @override
+  String get onboardingNudgeTurnOn => 'Turn on';
+
+  @override
+  String get onboardingLocationRealTitle => 'The real sky';
+
+  @override
+  String get onboardingLocationRealBody =>
+      'Tonight\'s scene sets with your sunset and wakes with your sunrise.';
+
+  @override
+  String get onboardingLocationMorningTitle => 'Morning light';
+
+  @override
+  String get onboardingLocationMorningBody =>
+      'Each morning says when the sun is up, so you can catch daylight early.';
+
+  @override
+  String get onboardingLocationSeasonsTitle => 'Your seasons';
+
+  @override
+  String get onboardingLocationSeasonsBody =>
+      'Insights sets the length of your days beside your sleep.';
+
+  @override
+  String get onboardingLocationFromZone => 'From your time zone';
+
+  @override
+  String get onboardingLocationTitle => 'Your own sky';
+
+  @override
+  String get onboardingLocationAllow => 'Allow location';
+
+  @override
+  String onboardingLocationPrivacy(String system) {
+    return 'Only roughly where you are, and it stays on this phone. $system asks next.';
+  }
+
+  @override
+  String get onboardingLocationRefused =>
+      'That works too. Settings › Sun times can use your location later.';
+
+  @override
+  String onboardingLocationRefusedCity(String city) {
+    return 'That works too. Sunrise and sunset will come from your time zone, $city. Settings › Sun times can use your location later.';
+  }
+
+  @override
+  String onboardingLocationSkyLabel(String month, String dayLength) {
+    return '$month · $dayLength';
+  }
+
+  @override
+  String get onboardingBuildingTitle => 'Building your plan';
+
+  @override
+  String get onboardingBuildingBody => 'From your answers, one step at a time.';
+
+  @override
+  String get onboardingSeeMyPlan => 'See my plan';
+
+  @override
+  String onboardingPlanTargets(String wake, String goal) {
+    return 'Wake $wake, $goal of sleep';
+  }
+
+  @override
+  String onboardingPlanTargetsResult(String bed, String lightsOut) {
+    return 'bed at $bed, lights out by $lightsOut';
+  }
+
+  @override
+  String onboardingPlanConcernsTwo(String first, String second) {
+    return '$first, $second';
+  }
+
+  @override
+  String onboardingPlanConcernsThree(
+    String first,
+    String second,
+    String third,
+  ) {
+    return '$first, $second, $third';
+  }
+
+  @override
+  String onboardingPlanConcernsMore(
+    String first,
+    String second,
+    String third,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more',
+      one: '1 more',
+    );
+    return '$first, $second, $third and $_temp0';
+  }
+
+  @override
+  String onboardingPlanConcernsResult(int count, String countWord) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'your report watches all $countWord',
+      two: 'your report watches both',
+      one: 'your report watches it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingPlanCountWord(String count) {
+    String _temp0 = intl.Intl.selectLogic(count, {
+      '3': 'three',
+      '4': 'four',
+      '5': 'five',
+      '6': 'six',
+      '7': 'seven',
+      '8': 'eight',
+      '9': 'nine',
+      '10': 'ten',
+      'other': '$count',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingPlanRoomResult(int level) {
+    return 'Puff notes sounds above $level dB';
+  }
+
+  @override
+  String onboardingPlanWatch(int count, String source) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$source, last $count nights',
+      one: '$source, last night',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingPlanWatchAverage(String asleep) {
+    return '$asleep on average';
+  }
+
+  @override
+  String onboardingPlanWatchAverageGain(String asleep, String gain) {
+    return '$asleep on average · $gain to gain';
+  }
+
+  @override
+  String onboardingPlanSunrise(String time) {
+    return 'Sunrise $time where you are';
+  }
+
+  @override
+  String onboardingPlanSmartWindow(String from, String wake) {
+    return 'smart window $from – $wake';
+  }
+
+  @override
+  String onboardingPlanWakeAt(String wake) {
+    return 'wake at $wake';
+  }
+
+  @override
+  String get onboardingConcernFallingAsleep => 'falling asleep';
+
+  @override
+  String get onboardingConcernWakingAtNight => 'waking at night';
+
+  @override
+  String get onboardingConcernWakingTired => 'waking tired';
+
+  @override
+  String get onboardingConcernSnoring => 'snoring';
+
+  @override
+  String get onboardingConcernUnderstandingSleep => 'understanding your sleep';
+
+  @override
+  String get onboardingConcernStress => 'stress';
+
+  @override
+  String get onboardingConcernLateScreens => 'late screens';
+
+  @override
+  String get onboardingConcernIrregularSchedule => 'an irregular schedule';
+
+  @override
+  String get onboardingConcernRacingThoughts => 'racing thoughts';
+
+  @override
+  String get onboardingConcernTemperature => 'your room\'s temperature';
+
+  @override
+  String get onboardingConcernPartner => 'a partner';
+
+  @override
+  String get onboardingConcernChildren => 'children';
+
+  @override
+  String get onboardingConcernPet => 'a pet';
+
+  @override
+  String get onboardingConcernNoise => 'noise';
+
+  @override
+  String get onboardingConcernBathroomBreaks => 'bathroom breaks';
+
+  @override
+  String get onboardingConcernCaffeine => 'late caffeine';
+
+  @override
+  String get onboardingConcernAlcohol => 'alcohol';
+
+  @override
+  String get onboardingSummaryChapter => 'CHAPTER 3 · YOUR PLAN';
+
+  @override
+  String get onboardingSummaryTitle => 'Your plan';
+
+  @override
+  String onboardingSummaryReminder(String time) {
+    return 'Bedtime reminder at $time';
+  }
+
+  @override
+  String get onboardingStagesApple => 'Stages from your Apple Watch';
+
+  @override
+  String get onboardingStagesWatch => 'Stages from your watch';
+
+  @override
+  String get onboardingSoundsPhone => 'Sounds from the phone';
+
+  @override
+  String get onboardingMovementPhone =>
+      'Movement from the phone on the mattress';
+
+  @override
+  String get onboardingJournalNights => 'Nights you add in the Journal';
+
+  @override
+  String get onboardingJournalMicOff =>
+      'The microphone is off, so the phone does not measure';
+
+  @override
+  String get onboardingEveryNight => 'Every night';
+
+  @override
+  String onboardingGoalPerNight(String goal) {
+    return '$goal a night';
+  }
+
+  @override
+  String onboardingSmartFrom(String time) {
+    return 'Smart from $time';
+  }
+
+  @override
+  String get onboardingSignInFailed => 'Could not sign in.';
+
+  @override
+  String get onboardingSignInTitle => 'Keep your nights';
+
+  @override
+  String get onboardingSignInBody =>
+      'Your nights and your subscription stay with your account, on this phone and the next.';
+
+  @override
+  String get onboardingSignInApple => 'Sign in with Apple';
+
+  @override
+  String get onboardingSignInGoogle => 'Continue with Google';
+
+  @override
+  String get onboardingSignInEmail => 'Continue with email';
+
+  @override
+  String get onboardingSoundsGathering => 'Gathering the night\'s sounds';
+
+  @override
+  String get onboardingSoundsOfflineTitle => 'Sounds need a connection';
+
+  @override
+  String get onboardingSoundsFailedTitle => 'The sounds could not load';
+
+  @override
+  String get onboardingSoundsOfflineBody =>
+      'GoodNight brings in its night sounds once. Then they play offline.';
+
+  @override
+  String get onboardingSoundsFailedBody =>
+      'GoodNight tries again by itself in a moment.';
+
+  @override
   String sunUpSince(String time) {
     return 'The sun has been up since $time.';
   }

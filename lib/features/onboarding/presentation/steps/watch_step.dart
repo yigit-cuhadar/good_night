@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design/design.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/onboarding.dart';
 import '../onboarding_cubit.dart';
@@ -22,45 +23,24 @@ class WatchStep extends StatefulWidget {
 class _WatchStepState extends State<WatchStep> {
   late var _picked = context.read<OnboardingCubit>().state.answers.watch;
 
-  static const _phoneOnly = GnChoiceOption(
-    value: WatchAnswer.phoneOnly,
-    label: 'No, just my phone',
-    icon: GnIcons.phone,
-  );
-
-  static const _apple = [
-    _phoneOnly,
-    GnChoiceOption(
-      value: WatchAnswer.appleWatch,
-      label: 'Apple Watch',
-      icon: GnIcons.watch,
-    ),
-    GnChoiceOption(
-      value: WatchAnswer.other,
-      label: 'Another watch or band',
-      icon: GnIcons.heart,
-    ),
-  ];
-
-  static const _android = [
-    _phoneOnly,
-    GnChoiceOption(
-      value: WatchAnswer.other,
-      label: 'A watch or band',
-      icon: GnIcons.watch,
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<OnboardingCubit>();
     final picked = _picked;
     final android = defaultTargetPlatform == TargetPlatform.android;
+    final l10n = context.l10n;
+    final phoneOnly = GnChoiceOption(
+      value: WatchAnswer.phoneOnly,
+      label: l10n.onboardingWatchPhoneOnly,
+      icon: GnIcons.phone,
+    );
     return QuestionStep(
-      title: 'Do you wear a watch to bed?',
-      subtitle: android
-          ? 'GoodNight reads it from Health Connect.'
-          : 'GoodNight reads it from Apple Health.',
+      title: l10n.onboardingWatchTitle,
+      subtitle: l10n.onboardingWatchSubtitle(
+        android
+            ? l10n.onboardingStoreHealthConnect
+            : l10n.onboardingStoreAppleHealth,
+      ),
       onContinue: picked == null
           ? null
           : () => cubit.next(
@@ -68,7 +48,28 @@ class _WatchStepState extends State<WatchStep> {
             ),
       children: [
         GnChoiceList<WatchAnswer>.single(
-          options: android ? _android : _apple,
+          options: android
+              ? [
+                  phoneOnly,
+                  GnChoiceOption(
+                    value: WatchAnswer.other,
+                    label: l10n.onboardingWatchAny,
+                    icon: GnIcons.watch,
+                  ),
+                ]
+              : [
+                  phoneOnly,
+                  GnChoiceOption(
+                    value: WatchAnswer.appleWatch,
+                    label: l10n.onboardingWatchApple,
+                    icon: GnIcons.watch,
+                  ),
+                  GnChoiceOption(
+                    value: WatchAnswer.other,
+                    label: l10n.onboardingWatchOther,
+                    icon: GnIcons.heart,
+                  ),
+                ],
           value: picked,
           onChanged: (watch) => setState(() => _picked = watch),
           large: true,
@@ -77,7 +78,7 @@ class _WatchStepState extends State<WatchStep> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: GnSpace.xs),
           child: Text(
-            'With a watch, stages come from it and sounds from the phone.',
+            l10n.onboardingWatchNote,
             style: GnType.bodySm.copyWith(color: context.gn.inkMuted),
           ),
         ),

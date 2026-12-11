@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design/design.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/scene/opening_film.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../onboarding_cubit.dart';
@@ -19,7 +20,7 @@ class WelcomeStep extends StatelessWidget {
       spacing: 6,
       children: [
         Text(
-          'Sleep, gently measured',
+          context.l10n.onboardingWelcomeTitle,
           textAlign: TextAlign.center,
           style: GnType.title.copyWith(
             fontSize: 22,
@@ -28,8 +29,7 @@ class WelcomeStep extends StatelessWidget {
           ),
         ),
         Text(
-          'Puff will learn your nights with you. A few questions, and you '
-          'start tonight.',
+          context.l10n.onboardingWelcomeBody,
           textAlign: TextAlign.center,
           style: GnType.body.copyWith(color: context.gn.inkMuted),
         ),
@@ -40,12 +40,12 @@ class WelcomeStep extends StatelessWidget {
       spacing: 6,
       children: [
         GnButton(
-          label: 'Get started',
+          label: context.l10n.onboardingWelcomeStart,
           fullWidth: true,
           onPressed: () => context.read<OnboardingCubit>().next(),
         ),
         GnButton(
-          label: 'I already have an account',
+          label: context.l10n.onboardingHaveAccount,
           kind: GnButtonKind.text,
           fullWidth: true,
           onPressed: () => signInFromOnboarding(context, existing: true),

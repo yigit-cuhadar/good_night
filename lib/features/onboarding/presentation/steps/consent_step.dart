@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design/design.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/onboarding_moments.dart';
 import '../onboarding_cubit.dart';
@@ -23,28 +24,28 @@ class _ConsentStepState extends State<ConsentStep> {
   var _told = false;
   var _agreed = false;
 
-  static List<StoryRow> _story({required bool android}) => [
+  static List<StoryRow> _story(
+    AppLocalizations l10n, {
+    required bool android,
+  }) => [
     StoryRow(
       icon: GnIcons.movement,
-      title: 'What we process',
-      body:
-          'How you move and what your room sounds like at night, your '
-          'answers and, if you allow it, '
-          '${android ? 'Health Connect' : 'Apple Health'}.',
+      title: l10n.onboardingConsentProcessTitle,
+      body: l10n.onboardingConsentProcessBody(
+        android
+            ? l10n.onboardingStoreHealthConnect
+            : l10n.onboardingStoreAppleHealth,
+      ),
     ),
-    const StoryRow(
+    StoryRow(
       icon: GnIcons.lock,
-      title: 'Where it goes',
-      body:
-          "Each night is backed up to your account and helps train "
-          "GoodNight's sleep model.",
+      title: l10n.onboardingConsentWhereTitle,
+      body: l10n.onboardingConsentWhereBody,
     ),
-    const StoryRow(
+    StoryRow(
       icon: GnIcons.insights,
-      title: 'Usage analytics, same button',
-      body:
-          'Agreeing also shares app usage and crash reports, linked to a '
-          'random ID, not your name. Never a sleep value.',
+      title: l10n.onboardingConsentAnalyticsTitle,
+      body: l10n.onboardingConsentAnalyticsBody,
     ),
   ];
 
@@ -63,7 +64,7 @@ class _ConsentStepState extends State<ConsentStep> {
         setState(() => _agreed = false);
         showGnSnackbar(
           context,
-          'Could not save your consent. Try again.',
+          context.l10n.onboardingConsentFailed,
           error: true,
         );
       },
@@ -80,13 +81,14 @@ class _ConsentStepState extends State<ConsentStep> {
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
             child: Text(
-              'Your sleep data',
+              context.l10n.onboardingConsentTitle,
               style: GnType.heading.copyWith(color: gn.ink),
             ),
           ),
           const SizedBox(height: 14),
           StoryRows(
             rows: _story(
+              context.l10n,
               android: defaultTargetPlatform == TargetPlatform.android,
             ),
             onTold: () {
@@ -99,7 +101,7 @@ class _ConsentStepState extends State<ConsentStep> {
           shown: _told,
           children: [
             GnButton(
-              label: 'Agree and continue',
+              label: context.l10n.onboardingConsentAgree,
               fullWidth: true,
               busy: state.agreeing,
               onPressed: _agree,
@@ -108,14 +110,14 @@ class _ConsentStepState extends State<ConsentStep> {
             // › Open › Waits on the owner).
             Center(
               child: GnButton(
-                label: 'Read the privacy policy',
+                label: context.l10n.onboardingConsentPolicy,
                 kind: GnButtonKind.text,
                 small: true,
                 onPressed: () {},
               ),
             ),
             Text(
-              'Not ready? Nothing is saved until you agree.',
+              context.l10n.onboardingConsentNotReady,
               textAlign: TextAlign.center,
               style: GnType.bodySm.copyWith(color: gn.inkMuted),
             ),

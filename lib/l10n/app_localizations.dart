@@ -1872,6 +1872,1235 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get nightSave;
 
+  /// No description provided for @onboardingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingContinue;
+
+  /// No description provided for @onboardingNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get onboardingNotNow;
+
+  /// No description provided for @onboardingTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get onboardingTryAgain;
+
+  /// No description provided for @onboardingSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get onboardingSave;
+
+  /// No description provided for @onboardingBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get onboardingBack;
+
+  /// No description provided for @onboardingHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'I already have an account'**
+  String get onboardingHaveAccount;
+
+  /// Under a permission button: the phone's system (iOS, Android) shows its own ask next.
+  ///
+  /// In en, this message translates to:
+  /// **'{system} asks next.'**
+  String onboardingSystemAsksNext(String system);
+
+  /// The name of Apple Health, the iPhone app the nights are read from.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Health'**
+  String get onboardingStoreAppleHealth;
+
+  /// The iPhone's Health app, as its name reads on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get onboardingStoreHealthApp;
+
+  /// Android's Health Connect, as its name reads on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect'**
+  String get onboardingStoreHealthConnect;
+
+  /// No description provided for @onboardingFinishSignInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not finish signing in.'**
+  String get onboardingFinishSignInFailed;
+
+  /// No description provided for @onboardingWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep, gently measured'**
+  String get onboardingWelcomeTitle;
+
+  /// Puff is the app's mascot.
+  ///
+  /// In en, this message translates to:
+  /// **'Puff will learn your nights with you. A few questions, and you start tonight.'**
+  String get onboardingWelcomeBody;
+
+  /// No description provided for @onboardingWelcomeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingWelcomeStart;
+
+  /// No description provided for @onboardingReasonsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What brings you here?'**
+  String get onboardingReasonsTitle;
+
+  /// No description provided for @onboardingReasonsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick all that fit. Your plan is shaped around them.'**
+  String get onboardingReasonsSubtitle;
+
+  /// No description provided for @onboardingReasonFallingAsleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Falling asleep'**
+  String get onboardingReasonFallingAsleep;
+
+  /// No description provided for @onboardingReasonSleepingThrough.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleeping through the night'**
+  String get onboardingReasonSleepingThrough;
+
+  /// No description provided for @onboardingReasonWakingRested.
+  ///
+  /// In en, this message translates to:
+  /// **'Waking up rested'**
+  String get onboardingReasonWakingRested;
+
+  /// No description provided for @onboardingReasonUnderstandingSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Understanding my sleep'**
+  String get onboardingReasonUnderstandingSleep;
+
+  /// No description provided for @onboardingReasonSnoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoring'**
+  String get onboardingReasonSnoring;
+
+  /// No description provided for @onboardingFactorsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What affects your sleep?'**
+  String get onboardingFactorsTitle;
+
+  /// No description provided for @onboardingFactorsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick any that apply. Your tips and what Puff listens for start here.'**
+  String get onboardingFactorsSubtitle;
+
+  /// No description provided for @onboardingFactorStress.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress'**
+  String get onboardingFactorStress;
+
+  /// No description provided for @onboardingFactorSnoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoring'**
+  String get onboardingFactorSnoring;
+
+  /// No description provided for @onboardingFactorLateScreens.
+  ///
+  /// In en, this message translates to:
+  /// **'Late screens'**
+  String get onboardingFactorLateScreens;
+
+  /// No description provided for @onboardingFactorIrregularSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Irregular schedule'**
+  String get onboardingFactorIrregularSchedule;
+
+  /// No description provided for @onboardingFactorRacingThoughts.
+  ///
+  /// In en, this message translates to:
+  /// **'Racing thoughts'**
+  String get onboardingFactorRacingThoughts;
+
+  /// No description provided for @onboardingFactorTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature'**
+  String get onboardingFactorTemperature;
+
+  /// No description provided for @onboardingFactorPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner'**
+  String get onboardingFactorPartner;
+
+  /// No description provided for @onboardingFactorChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'Children'**
+  String get onboardingFactorChildren;
+
+  /// No description provided for @onboardingFactorPet.
+  ///
+  /// In en, this message translates to:
+  /// **'Pet'**
+  String get onboardingFactorPet;
+
+  /// No description provided for @onboardingFactorNoise.
+  ///
+  /// In en, this message translates to:
+  /// **'Noise'**
+  String get onboardingFactorNoise;
+
+  /// No description provided for @onboardingFactorBathroomBreaks.
+  ///
+  /// In en, this message translates to:
+  /// **'Bathroom breaks'**
+  String get onboardingFactorBathroomBreaks;
+
+  /// No description provided for @onboardingFactorCaffeine.
+  ///
+  /// In en, this message translates to:
+  /// **'Caffeine'**
+  String get onboardingFactorCaffeine;
+
+  /// No description provided for @onboardingFactorAlcohol.
+  ///
+  /// In en, this message translates to:
+  /// **'Alcohol'**
+  String get onboardingFactorAlcohol;
+
+  /// No description provided for @onboardingSexTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s your sex?'**
+  String get onboardingSexTitle;
+
+  /// No description provided for @onboardingSexSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep shifts in different ways across a life. This only tunes your insights.'**
+  String get onboardingSexSubtitle;
+
+  /// No description provided for @onboardingSexFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get onboardingSexFemale;
+
+  /// No description provided for @onboardingSexMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get onboardingSexMale;
+
+  /// No description provided for @onboardingSexNotSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer not to say'**
+  String get onboardingSexNotSaid;
+
+  /// No description provided for @onboardingAgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How old are you?'**
+  String get onboardingAgeTitle;
+
+  /// No description provided for @onboardingAgeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How much sleep you need changes with age.'**
+  String get onboardingAgeSubtitle;
+
+  /// The unit beside the age wheel, for the age picked.
+  ///
+  /// In en, this message translates to:
+  /// **'{age, plural, =1{year} other{years}}'**
+  String onboardingAgeUnit(int age);
+
+  /// No description provided for @onboardingAgeNotSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer not to say'**
+  String get onboardingAgeNotSaid;
+
+  /// No description provided for @onboardingConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sleep data'**
+  String get onboardingConsentTitle;
+
+  /// No description provided for @onboardingConsentProcessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What we process'**
+  String get onboardingConsentProcessTitle;
+
+  /// store: Apple Health or Health Connect.
+  ///
+  /// In en, this message translates to:
+  /// **'How you move and what your room sounds like at night, your answers and, if you allow it, {store}.'**
+  String onboardingConsentProcessBody(String store);
+
+  /// No description provided for @onboardingConsentWhereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it goes'**
+  String get onboardingConsentWhereTitle;
+
+  /// No description provided for @onboardingConsentWhereBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each night is backed up to your account and helps train GoodNight\'s sleep model.'**
+  String get onboardingConsentWhereBody;
+
+  /// No description provided for @onboardingConsentAnalyticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage analytics, same button'**
+  String get onboardingConsentAnalyticsTitle;
+
+  /// No description provided for @onboardingConsentAnalyticsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreeing also shares app usage and crash reports, linked to a random ID, not your name. Never a sleep value.'**
+  String get onboardingConsentAnalyticsBody;
+
+  /// No description provided for @onboardingConsentAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and continue'**
+  String get onboardingConsentAgree;
+
+  /// No description provided for @onboardingConsentPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the privacy policy'**
+  String get onboardingConsentPolicy;
+
+  /// No description provided for @onboardingConsentNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ready? Nothing is saved until you agree.'**
+  String get onboardingConsentNotReady;
+
+  /// No description provided for @onboardingConsentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your consent. Try again.'**
+  String get onboardingConsentFailed;
+
+  /// No description provided for @onboardingHealthPastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your past nights'**
+  String get onboardingHealthPastTitle;
+
+  /// store: Health (the iPhone app) or Health Connect.
+  ///
+  /// In en, this message translates to:
+  /// **'GoodNight reads the nights {store} already has, so your plan starts from them.'**
+  String onboardingHealthPastBody(String store);
+
+  /// No description provided for @onboardingHealthStagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stages from your watch'**
+  String get onboardingHealthStagesTitle;
+
+  /// No description provided for @onboardingHealthStagesBodyApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Wear an Apple Watch to bed and its stages and heart rate join in.'**
+  String get onboardingHealthStagesBodyApple;
+
+  /// No description provided for @onboardingHealthStagesBodyAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Wear a watch or band to bed and its stages and heart rate join in.'**
+  String get onboardingHealthStagesBodyAndroid;
+
+  /// No description provided for @onboardingHealthReadOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only'**
+  String get onboardingHealthReadOnlyTitle;
+
+  /// No description provided for @onboardingHealthReadOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No watch? GoodNight works without one.'**
+  String get onboardingHealthReadOnlyBody;
+
+  /// store: Apple Health or Health Connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow {store}'**
+  String onboardingHealthAllow(String store);
+
+  /// No description provided for @onboardingSleepSoFarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sleep so far'**
+  String get onboardingSleepSoFarTitle;
+
+  /// store: Apple Health or Health Connect.
+  ///
+  /// In en, this message translates to:
+  /// **'From {store}. Tap a time to change it.'**
+  String onboardingSleepSoFarSubtitle(String store);
+
+  /// No description provided for @onboardingSleepSoFarConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks right'**
+  String get onboardingSleepSoFarConfirm;
+
+  /// No description provided for @onboardingUsualSleepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When do you usually sleep?'**
+  String get onboardingUsualSleepTitle;
+
+  /// No description provided for @onboardingUsualSleepSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change these any time.'**
+  String get onboardingUsualSleepSubtitle;
+
+  /// store: Apple Health or Health Connect.
+  ///
+  /// In en, this message translates to:
+  /// **'No sleep history from {store} yet, so start from your usual times.'**
+  String onboardingNoHistory(String store);
+
+  /// No description provided for @onboardingBedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Bed time'**
+  String get onboardingBedTime;
+
+  /// No description provided for @onboardingWakeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake time'**
+  String get onboardingWakeTime;
+
+  /// goal: a duration, 8 h.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal} of sleep · your goal'**
+  String onboardingGoalLine(String goal);
+
+  /// No description provided for @onboardingGoalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change it in Settings.'**
+  String get onboardingGoalNote;
+
+  /// The title of the nights read from Health.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Your last night} other{Your last {count} nights}}'**
+  String onboardingHealthNights(int count);
+
+  /// Where the nights come from: the health store, then the app or watch that measured them.
+  ///
+  /// In en, this message translates to:
+  /// **'{store} · {source}'**
+  String onboardingHealthSource(String store, String source);
+
+  /// No description provided for @onboardingInBedOnAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'in bed on average'**
+  String get onboardingInBedOnAverage;
+
+  /// No description provided for @onboardingUsualBedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual bed time'**
+  String get onboardingUsualBedTime;
+
+  /// No description provided for @onboardingUsualWakeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual wake time'**
+  String get onboardingUsualWakeTime;
+
+  /// Above the chart of the most recent nights.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Last night} other{Last {count} nights}}'**
+  String onboardingChartNights(int count);
+
+  /// Read aloud for the chart of the most recent nights.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Bed and wake times of the last night} other{Bed and wake times of the last {count} nights}}'**
+  String onboardingChartSemantics(int count);
+
+  /// Under a time wheel: the time the health store gave.
+  ///
+  /// In en, this message translates to:
+  /// **'Health says {time}. Pick what feels true.'**
+  String onboardingHealthSays(String time);
+
+  /// Read aloud for a time field: its name, then the time.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {time}'**
+  String onboardingTimeSemantics(String label, String time);
+
+  /// No description provided for @onboardingWatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you wear a watch to bed?'**
+  String get onboardingWatchTitle;
+
+  /// store: Apple Health or Health Connect.
+  ///
+  /// In en, this message translates to:
+  /// **'GoodNight reads it from {store}.'**
+  String onboardingWatchSubtitle(String store);
+
+  /// No description provided for @onboardingWatchPhoneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'No, just my phone'**
+  String get onboardingWatchPhoneOnly;
+
+  /// No description provided for @onboardingWatchApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Watch'**
+  String get onboardingWatchApple;
+
+  /// No description provided for @onboardingWatchOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another watch or band'**
+  String get onboardingWatchOther;
+
+  /// No description provided for @onboardingWatchAny.
+  ///
+  /// In en, this message translates to:
+  /// **'A watch or band'**
+  String get onboardingWatchAny;
+
+  /// No description provided for @onboardingWatchNote.
+  ///
+  /// In en, this message translates to:
+  /// **'With a watch, stages come from it and sounds from the phone.'**
+  String get onboardingWatchNote;
+
+  /// No description provided for @onboardingTourMorningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every morning, a quick replay'**
+  String get onboardingTourMorningTitle;
+
+  /// No description provided for @onboardingTourMorningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your night plays back in a few seconds, then the report settles.'**
+  String get onboardingTourMorningBody;
+
+  /// No description provided for @onboardingListeningFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not listen to your room.'**
+  String get onboardingListeningFailed;
+
+  /// No description provided for @onboardingListeningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s listen to your room'**
+  String get onboardingListeningTitle;
+
+  /// No description provided for @onboardingListeningTryIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it now: say something, or clap. Watch the level rise.'**
+  String get onboardingListeningTryIt;
+
+  /// No description provided for @onboardingListeningAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone'**
+  String get onboardingListeningAllow;
+
+  /// No description provided for @onboardingListeningRefusedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Puff can\'t hear your room'**
+  String get onboardingListeningRefusedTitle;
+
+  /// No description provided for @onboardingListeningRefusedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Without the microphone the phone can\'t hear your nights. You can allow it later in Settings.'**
+  String get onboardingListeningRefusedBody;
+
+  /// No description provided for @onboardingListeningPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Cough, talk, or make a noise.'**
+  String get onboardingListeningPrompt;
+
+  /// No description provided for @onboardingRoomLevelUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Room level unknown'**
+  String get onboardingRoomLevelUnknown;
+
+  /// Read aloud for the room's live sound level.
+  ///
+  /// In en, this message translates to:
+  /// **'{level, plural, =1{Room level 1 decibel} other{Room level {level} decibels}}'**
+  String onboardingRoomLevel(int level);
+
+  /// The live sound level before one is measured.
+  ///
+  /// In en, this message translates to:
+  /// **'– dB'**
+  String get onboardingLevelUnknown;
+
+  /// A sound level in decibels.
+  ///
+  /// In en, this message translates to:
+  /// **'{level} dB'**
+  String onboardingLevel(int level);
+
+  /// No description provided for @onboardingOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get onboardingOpenSettings;
+
+  /// The room's resting sound level in decibels.
+  ///
+  /// In en, this message translates to:
+  /// **'Your room rests at {level} dB'**
+  String onboardingRoomRests(int level);
+
+  /// No description provided for @onboardingRoomRestsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'At night Puff notes what rises above it.'**
+  String get onboardingRoomRestsNote;
+
+  /// No description provided for @onboardingAlarmSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your alarm.'**
+  String get onboardingAlarmSaveFailed;
+
+  /// No description provided for @onboardingWakeUpBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake up by'**
+  String get onboardingWakeUpBy;
+
+  /// No description provided for @onboardingWakeUpBySemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake up by {time}'**
+  String onboardingWakeUpBySemantics(String time);
+
+  /// The smart wake window turned off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get onboardingWindowOff;
+
+  /// With no smart window, the alarm rings at the wake time.
+  ///
+  /// In en, this message translates to:
+  /// **'At {wake}, even in deep sleep.'**
+  String onboardingAlarmAtWake(String wake);
+
+  /// No description provided for @onboardingAlarmBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'Between {from} and {wake}, at your lightest moment.'**
+  String onboardingAlarmBetween(String from, String wake);
+
+  /// goal: a duration of sleep, 8 h.
+  ///
+  /// In en, this message translates to:
+  /// **'Bed time stays at {bed} for your {goal}.'**
+  String onboardingBedStays(String bed, String goal);
+
+  /// goal: a duration of sleep, 8 h.
+  ///
+  /// In en, this message translates to:
+  /// **'Bed time moves to {bed}, so you still get {goal}.'**
+  String onboardingBedMoves(String bed, String goal);
+
+  /// The alarm never rings after the wake time.
+  ///
+  /// In en, this message translates to:
+  /// **'Never after {wake}.'**
+  String onboardingNeverAfter(String wake);
+
+  /// No description provided for @onboardingSetAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Set alarm'**
+  String get onboardingSetAlarm;
+
+  /// No description provided for @onboardingWakeSheetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart wake may ring earlier, never later.'**
+  String get onboardingWakeSheetMessage;
+
+  /// No description provided for @onboardingFirstMixTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This is what\'s been playing.'**
+  String get onboardingFirstMixTitle;
+
+  /// No description provided for @onboardingFirstMixBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it yours: drag a sound in or out, tap it to set its volume. You hear it at once, and it\'s saved as your first mix.'**
+  String get onboardingFirstMixBody;
+
+  /// No description provided for @onboardingNudgeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Bedtime nudge off'**
+  String get onboardingNudgeOff;
+
+  /// No description provided for @onboardingNudgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A nudge before bed'**
+  String get onboardingNudgeTitle;
+
+  /// The bedtime reminder comes at this time.
+  ///
+  /// In en, this message translates to:
+  /// **'A quiet note at {time}'**
+  String onboardingNudgeNoteTitle(String time);
+
+  /// No description provided for @onboardingNudgeLeadHalfHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Half an hour before your {bed} bed time.'**
+  String onboardingNudgeLeadHalfHour(String bed);
+
+  /// No description provided for @onboardingNudgeLeadHour.
+  ///
+  /// In en, this message translates to:
+  /// **'An hour before your {bed} bed time.'**
+  String onboardingNudgeLeadHour(String bed);
+
+  /// No description provided for @onboardingNudgeLeadMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 minute before your {bed} bed time.} other{{minutes} minutes before your {bed} bed time.}}'**
+  String onboardingNudgeLeadMinutes(int minutes, String bed);
+
+  /// No description provided for @onboardingNudgeOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this one'**
+  String get onboardingNudgeOnlyTitle;
+
+  /// No description provided for @onboardingNudgeOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No news and no offers. Just the nudge you set.'**
+  String get onboardingNudgeOnlyBody;
+
+  /// No description provided for @onboardingNudgeChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours to change'**
+  String get onboardingNudgeChangeTitle;
+
+  /// No description provided for @onboardingNudgeChangeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Move it or turn it off any time in Settings.'**
+  String get onboardingNudgeChangeBody;
+
+  /// No description provided for @onboardingNudgeAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get onboardingNudgeAllow;
+
+  /// No description provided for @onboardingNudgeDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'No nudge for now. Turn it on any time in Settings › Notifications.'**
+  String get onboardingNudgeDeclined;
+
+  /// No description provided for @onboardingNudgeOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off'**
+  String get onboardingNudgeOffTitle;
+
+  /// system: iOS or Android.
+  ///
+  /// In en, this message translates to:
+  /// **'You turned them off at the alarm. Turn them on in {system} Settings and the nudge comes at {time}.'**
+  String onboardingNudgeOffBody(String system, String time);
+
+  /// No description provided for @onboardingNudgeTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get onboardingNudgeTurnOn;
+
+  /// No description provided for @onboardingLocationRealTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The real sky'**
+  String get onboardingLocationRealTitle;
+
+  /// No description provided for @onboardingLocationRealBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight\'s scene sets with your sunset and wakes with your sunrise.'**
+  String get onboardingLocationRealBody;
+
+  /// No description provided for @onboardingLocationMorningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning light'**
+  String get onboardingLocationMorningTitle;
+
+  /// No description provided for @onboardingLocationMorningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each morning says when the sun is up, so you can catch daylight early.'**
+  String get onboardingLocationMorningBody;
+
+  /// No description provided for @onboardingLocationSeasonsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seasons'**
+  String get onboardingLocationSeasonsTitle;
+
+  /// No description provided for @onboardingLocationSeasonsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights sets the length of your days beside your sleep.'**
+  String get onboardingLocationSeasonsBody;
+
+  /// No description provided for @onboardingLocationFromZone.
+  ///
+  /// In en, this message translates to:
+  /// **'From your time zone'**
+  String get onboardingLocationFromZone;
+
+  /// No description provided for @onboardingLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own sky'**
+  String get onboardingLocationTitle;
+
+  /// No description provided for @onboardingLocationAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location'**
+  String get onboardingLocationAllow;
+
+  /// system: iOS, macOS or Android.
+  ///
+  /// In en, this message translates to:
+  /// **'Only roughly where you are, and it stays on this phone. {system} asks next.'**
+  String onboardingLocationPrivacy(String system);
+
+  /// No description provided for @onboardingLocationRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'That works too. Settings › Sun times can use your location later.'**
+  String get onboardingLocationRefused;
+
+  /// The time zone's city.
+  ///
+  /// In en, this message translates to:
+  /// **'That works too. Sunrise and sunset will come from your time zone, {city}. Settings › Sun times can use your location later.'**
+  String onboardingLocationRefusedCity(String city);
+
+  /// On the year's day lengths: this month, short, and today's length of day.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} · {dayLength}'**
+  String onboardingLocationSkyLabel(String month, String dayLength);
+
+  /// No description provided for @onboardingBuildingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Building your plan'**
+  String get onboardingBuildingTitle;
+
+  /// No description provided for @onboardingBuildingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'From your answers, one step at a time.'**
+  String get onboardingBuildingBody;
+
+  /// No description provided for @onboardingSeeMyPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'See my plan'**
+  String get onboardingSeeMyPlan;
+
+  /// An answer: the usual wake time and the sleep goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake {wake}, {goal} of sleep'**
+  String onboardingPlanTargets(String wake, String goal);
+
+  /// What the plan makes of it, after an arrow; starts lowercase in English.
+  ///
+  /// In en, this message translates to:
+  /// **'bed at {bed}, lights out by {lightsOut}'**
+  String onboardingPlanTargetsResult(String bed, String lightsOut);
+
+  /// Two concerns the person named; the line starts with a capital.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second}'**
+  String onboardingPlanConcernsTwo(String first, String second);
+
+  /// Three concerns the person named; the line starts with a capital.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second}, {third}'**
+  String onboardingPlanConcernsThree(String first, String second, String third);
+
+  /// Three concerns the person named and how many more; the line starts with a capital.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second}, {third} and {count, plural, =1{1 more} other{{count} more}}'**
+  String onboardingPlanConcernsMore(
+    String first,
+    String second,
+    String third,
+    int count,
+  );
+
+  /// After an arrow, starts lowercase. countWord: the count in words up to ten (onboardingPlanCountWord).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{your report watches it} =2{your report watches both} other{your report watches all {countWord}}}'**
+  String onboardingPlanConcernsResult(int count, String countWord);
+
+  /// A count from 3 up, in words up to ten, else in digits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, select, 3{three} 4{four} 5{five} 6{six} 7{seven} 8{eight} 9{nine} 10{ten} other{{count}}}'**
+  String onboardingPlanCountWord(String count);
+
+  /// No description provided for @onboardingPlanRoomResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Puff notes sounds above {level} dB'**
+  String onboardingPlanRoomResult(int level);
+
+  /// source: Apple Watch or Health Connect.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{source}, last night} other{{source}, last {count} nights}}'**
+  String onboardingPlanWatch(int count, String source);
+
+  /// asleep: a duration, the mean time asleep.
+  ///
+  /// In en, this message translates to:
+  /// **'{asleep} on average'**
+  String onboardingPlanWatchAverage(String asleep);
+
+  /// Durations: the mean time asleep, and what is left to the goal.
+  ///
+  /// In en, this message translates to:
+  /// **'{asleep} on average · {gain} to gain'**
+  String onboardingPlanWatchAverageGain(String asleep, String gain);
+
+  /// No description provided for @onboardingPlanSunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise {time} where you are'**
+  String onboardingPlanSunrise(String time);
+
+  /// After an arrow, starts lowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'smart window {from} – {wake}'**
+  String onboardingPlanSmartWindow(String from, String wake);
+
+  /// After an arrow, starts lowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'wake at {wake}'**
+  String onboardingPlanWakeAt(String wake);
+
+  /// A concern inside a list; lowercase unless first.
+  ///
+  /// In en, this message translates to:
+  /// **'falling asleep'**
+  String get onboardingConcernFallingAsleep;
+
+  /// A concern inside a list.
+  ///
+  /// In en, this message translates to:
+  /// **'waking at night'**
+  String get onboardingConcernWakingAtNight;
+
+  /// A concern inside a list.
+  ///
+  /// In en, this message translates to:
+  /// **'waking tired'**
+  String get onboardingConcernWakingTired;
+
+  /// A concern inside a list.
+  ///
+  /// In en, this message translates to:
+  /// **'snoring'**
+  String get onboardingConcernSnoring;
+
+  /// A concern inside a list.
+  ///
+  /// In en, this message translates to:
+  /// **'understanding your sleep'**
+  String get onboardingConcernUnderstandingSleep;
+
+  /// A concern inside a list.
+  ///
+  /// In en, this message translates to:
+  /// **'stress'**
+  String get onboardingConcernStress;
+
+  /// A concern inside a list.
+  ///
+  /// In en, this message translates to:
+  /// **'late screens'**
+  String get onboardingConcernLateScreens;
+
+  /// A concern inside a list.
+  ///
+  /// In en, this message translates to:
+  /// **'an irregular schedule'**
+  String get onboardingConcernIrregularSchedule;
+
+  /// A concern inside a list.
+  ///
+  /// In en, this message translates to:
+  /// **'racing thoughts'**
+  String get onboardingConcernRacingThoughts;
+
+  /// A concern inside a list.
+  ///
+  /// In en, this message translates to:
+  /// **'your room\'s temperature'**
+  String get onboardingConcernTemperature;
+
+  /// A concern inside a list.
+  ///
+  /// In en, this message translates to:
+  /// **'a partner'**
+  String get onboardingConcernPartner;
+
+  /// A concern inside a list.
+  ///
+  /// In en, this message translates to:
+  /// **'children'**
+  String get onboardingConcernChildren;
+
+  /// A concern inside a list.
+  ///
+  /// In en, this message translates to:
+  /// **'a pet'**
+  String get onboardingConcernPet;
+
+  /// A concern inside a list.
+  ///
+  /// In en, this message translates to:
+  /// **'noise'**
+  String get onboardingConcernNoise;
+
+  /// A concern inside a list.
+  ///
+  /// In en, this message translates to:
+  /// **'bathroom breaks'**
+  String get onboardingConcernBathroomBreaks;
+
+  /// A concern inside a list.
+  ///
+  /// In en, this message translates to:
+  /// **'late caffeine'**
+  String get onboardingConcernCaffeine;
+
+  /// A concern inside a list.
+  ///
+  /// In en, this message translates to:
+  /// **'alcohol'**
+  String get onboardingConcernAlcohol;
+
+  /// No description provided for @onboardingSummaryChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'CHAPTER 3 · YOUR PLAN'**
+  String get onboardingSummaryChapter;
+
+  /// No description provided for @onboardingSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan'**
+  String get onboardingSummaryTitle;
+
+  /// No description provided for @onboardingSummaryReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Bedtime reminder at {time}'**
+  String onboardingSummaryReminder(String time);
+
+  /// No description provided for @onboardingStagesApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Stages from your Apple Watch'**
+  String get onboardingStagesApple;
+
+  /// No description provided for @onboardingStagesWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stages from your watch'**
+  String get onboardingStagesWatch;
+
+  /// No description provided for @onboardingSoundsPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds from the phone'**
+  String get onboardingSoundsPhone;
+
+  /// No description provided for @onboardingMovementPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement from the phone on the mattress'**
+  String get onboardingMovementPhone;
+
+  /// No description provided for @onboardingJournalNights.
+  ///
+  /// In en, this message translates to:
+  /// **'Nights you add in the Journal'**
+  String get onboardingJournalNights;
+
+  /// No description provided for @onboardingJournalMicOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is off, so the phone does not measure'**
+  String get onboardingJournalMicOff;
+
+  /// No description provided for @onboardingEveryNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Every night'**
+  String get onboardingEveryNight;
+
+  /// goal: a duration, 8 h.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal} a night'**
+  String onboardingGoalPerNight(String goal);
+
+  /// When the smart wake window opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart from {time}'**
+  String onboardingSmartFrom(String time);
+
+  /// No description provided for @onboardingSignInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in.'**
+  String get onboardingSignInFailed;
+
+  /// No description provided for @onboardingSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your nights'**
+  String get onboardingSignInTitle;
+
+  /// No description provided for @onboardingSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your nights and your subscription stay with your account, on this phone and the next.'**
+  String get onboardingSignInBody;
+
+  /// No description provided for @onboardingSignInApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Apple'**
+  String get onboardingSignInApple;
+
+  /// No description provided for @onboardingSignInGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get onboardingSignInGoogle;
+
+  /// No description provided for @onboardingSignInEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with email'**
+  String get onboardingSignInEmail;
+
+  /// No description provided for @onboardingSoundsGathering.
+  ///
+  /// In en, this message translates to:
+  /// **'Gathering the night\'s sounds'**
+  String get onboardingSoundsGathering;
+
+  /// No description provided for @onboardingSoundsOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds need a connection'**
+  String get onboardingSoundsOfflineTitle;
+
+  /// No description provided for @onboardingSoundsFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The sounds could not load'**
+  String get onboardingSoundsFailedTitle;
+
+  /// No description provided for @onboardingSoundsOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'GoodNight brings in its night sounds once. Then they play offline.'**
+  String get onboardingSoundsOfflineBody;
+
+  /// No description provided for @onboardingSoundsFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'GoodNight tries again by itself in a moment.'**
+  String get onboardingSoundsFailedBody;
+
   /// time is a clock time: 07:12.
   ///
   /// In en, this message translates to:

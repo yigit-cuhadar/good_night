@@ -4,6 +4,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design/design.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../sun/domain/sky.dart';
 import '../../../sun/presentation/sun_cubit.dart';
@@ -38,24 +39,21 @@ class _LocationView extends StatefulWidget {
 class _LocationViewState extends State<_LocationView> {
   var _told = false;
 
-  static const _rows = [
+  static List<StoryRow> _rows(AppLocalizations l10n) => [
     StoryRow(
       icon: GnIcons.sun,
-      title: 'The real sky',
-      body:
-          "Tonight's scene sets with your sunset and wakes with your sunrise.",
+      title: l10n.onboardingLocationRealTitle,
+      body: l10n.onboardingLocationRealBody,
     ),
     StoryRow(
       icon: GnIcons.sunrise,
-      title: 'Morning light',
-      body:
-          'Each morning says when the sun is up, so you can catch daylight '
-          'early.',
+      title: l10n.onboardingLocationMorningTitle,
+      body: l10n.onboardingLocationMorningBody,
     ),
     StoryRow(
       icon: GnIcons.insights,
-      title: 'Your seasons',
-      body: 'Insights sets the length of your days beside your sleep.',
+      title: l10n.onboardingLocationSeasonsTitle,
+      body: l10n.onboardingLocationSeasonsBody,
     ),
   ];
 
@@ -67,6 +65,7 @@ class _LocationViewState extends State<_LocationView> {
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
+    final l10n = context.l10n;
     return BlocConsumer<LocationStepCubit, LocationStepState>(
       listenWhen: (before, now) =>
           before.answer != now.answer && now.answer == LocationAnswer.allowed,
@@ -85,19 +84,22 @@ class _LocationViewState extends State<_LocationView> {
             ),
             if (refused) ...[
               const SizedBox(height: 6),
-              const Center(
-                child: VignetteChip('From your time zone', icon: GnIcons.globe),
+              Center(
+                child: VignetteChip(
+                  l10n.onboardingLocationFromZone,
+                  icon: GnIcons.globe,
+                ),
               ),
               const SizedBox(height: 16),
             ] else
               const SizedBox(height: 18),
             Text(
-              'Your own sky',
+              l10n.onboardingLocationTitle,
               textAlign: TextAlign.center,
               style: GnType.heading.copyWith(color: gn.ink),
             ),
             const SizedBox(height: 12),
-            StoryRows(rows: _rows, onTold: _tell),
+            StoryRows(rows: _rows(l10n), onTold: _tell),
           ],
           actions: AskPanel(
             shown: _told,
@@ -105,30 +107,29 @@ class _LocationViewState extends State<_LocationView> {
                 ? [
                     GnBanner.info(
                       icon: GnIcons.globe,
-                      message: refusedNote(state.city),
+                      message: refusedNote(l10n, state.city),
                     ),
                     GnButton(
-                      label: 'Continue',
+                      label: l10n.onboardingContinue,
                       fullWidth: true,
                       onPressed: () => context.read<OnboardingCubit>().next(),
                     ),
                   ]
                 : [
                     GnButton(
-                      label: 'Allow location',
+                      label: l10n.onboardingLocationAllow,
                       fullWidth: true,
                       busy: state.asking,
                       onPressed: context.read<LocationStepCubit>().allow,
                     ),
                     Text(
-                      'Only roughly where you are, and it stays on this '
-                      'phone. ${_system()} asks next.',
+                      l10n.onboardingLocationPrivacy(_system()),
                       textAlign: TextAlign.center,
                       style: GnType.bodySm.copyWith(color: gn.inkMuted),
                     ),
                     Center(
                       child: GnButton(
-                        label: 'Not now',
+                        label: l10n.onboardingNotNow,
                         kind: GnButtonKind.text,
                         onPressed: state.asking
                             ? null
@@ -153,10 +154,9 @@ class _LocationViewState extends State<_LocationView> {
 /// zone without one gives no times, so the note says only where location
 /// can be allowed later.
 @visibleForTesting
-String refusedNote(String? city) => city == null
-    ? 'That works too. Settings › Sun times can use your location later.'
-    : 'That works too. Sunrise and sunset will come from your time zone, '
-          '$city. Settings › Sun times can use your location later.';
+String refusedNote(AppLocalizations l10n, String? city) => city == null
+    ? l10n.onboardingLocationRefused
+    : l10n.onboardingLocationRefusedCity(city);
 
 /// What the picture shows of [sky] on [now]'s day: the year's day lengths
 /// and today's, and the clock times only once they are the place's own,
@@ -183,9 +183,10 @@ VignetteSky? _vignetteSky(BuildContext context, Sky? sky, DateTime now) {
         length.inMinutes / 60,
     ],
     today: dayOfYear / (days.inDays - 1),
-    label:
-        '${gnFormatMonth(now.year, now.month).substring(0, 3)} · '
-        '${gnFormatDuration(dayLength(today))}',
+    label: context.l10n.onboardingLocationSkyLabel(
+      gnFormatShortMonth(now.year, now.month),
+      gnFormatDuration(dayLength(today)),
+    ),
     sunset: clock(today.sunset),
     sunrise: clock(tomorrow.sunrise),
   );

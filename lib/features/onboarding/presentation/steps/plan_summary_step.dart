@@ -4,6 +4,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design/design.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../profile/domain/profile.dart';
 import '../../domain/onboarding_moments.dart';
@@ -37,6 +38,7 @@ class _PlanSummaryStepState extends State<PlanSummaryStep> {
     child: BlocBuilder<SleepPlanCubit, SleepPlan?>(
       builder: (context, plan) {
         final gn = context.gn;
+        final l10n = context.l10n;
         final reasons = context.select(
           (OnboardingCubit c) => c.state.answers.reasons,
         );
@@ -53,14 +55,14 @@ class _PlanSummaryStepState extends State<PlanSummaryStep> {
                     spacing: 2,
                     children: [
                       Text(
-                        'CHAPTER 3 · YOUR PLAN',
+                        l10n.onboardingSummaryChapter,
                         style: GnType.label.copyWith(
                           color: gn.inkMuted,
                           letterSpacing: 1,
                         ),
                       ),
                       Text(
-                        'Your plan',
+                        l10n.onboardingSummaryTitle,
                         style: GnType.heading.copyWith(color: gn.ink),
                       ),
                     ],
@@ -75,7 +77,7 @@ class _PlanSummaryStepState extends State<PlanSummaryStep> {
                       children: [
                         for (final reason in SleepReason.values)
                           if (reasons.contains(reason))
-                            GnChip.status(reasonLabel(reason)),
+                            GnChip.status(reasonLabel(l10n, reason)),
                       ],
                     ),
                   ),
@@ -83,13 +85,13 @@ class _PlanSummaryStepState extends State<PlanSummaryStep> {
                   _EveryNight(plan: plan),
                   GnListCard(
                     children: [
-                      ..._measuredRows(plan),
+                      ..._measuredRows(l10n, plan),
                       if (plan.reminderOn)
                         GnListRow(
                           icon: GnIcons.bell,
-                          title:
-                              'Bedtime reminder at '
-                              '${_clock(context, plan.reminderAt)}',
+                          title: l10n.onboardingSummaryReminder(
+                            _clock(context, plan.reminderAt),
+                          ),
                         ),
                     ],
                   ),
@@ -100,7 +102,7 @@ class _PlanSummaryStepState extends State<PlanSummaryStep> {
           actions: BottomActions(
             children: [
               GnButton(
-                label: 'Continue',
+                label: l10n.onboardingContinue,
                 fullWidth: true,
                 onPressed: () => context.read<OnboardingCubit>().next(),
               ),
@@ -114,31 +116,31 @@ class _PlanSummaryStepState extends State<PlanSummaryStep> {
 
 /// What measures the nights, each case with its own rows (PS1 A): the
 /// watch is named Apple Watch on iOS only.
-List<Widget> _measuredRows(SleepPlan plan) {
+List<Widget> _measuredRows(AppLocalizations l10n, SleepPlan plan) {
   final watch = GnListRow(
     icon: GnIcons.watch,
     title:
         plan.watch == PlanWatch.appleWatch &&
             defaultTargetPlatform == TargetPlatform.iOS
-        ? 'Stages from your Apple Watch'
-        : 'Stages from your watch',
+        ? l10n.onboardingStagesApple
+        : l10n.onboardingStagesWatch,
   );
-  const sounds = GnListRow(icon: GnIcons.mic, title: 'Sounds from the phone');
+  final sounds = GnListRow(
+    icon: GnIcons.mic,
+    title: l10n.onboardingSoundsPhone,
+  );
   return switch (plan.measured) {
-    Measured.phone => const [
-      GnListRow(
-        icon: GnIcons.movement,
-        title: 'Movement from the phone on the mattress',
-      ),
+    Measured.phone => [
+      GnListRow(icon: GnIcons.movement, title: l10n.onboardingMovementPhone),
       sounds,
     ],
     Measured.watchAndPhone => [watch, sounds],
     Measured.watch => [watch],
-    Measured.journal => const [
+    Measured.journal => [
       GnListRow(
         icon: GnIcons.journal,
-        title: 'Nights you add in the Journal',
-        subtitle: 'The microphone is off, so the phone does not measure',
+        title: l10n.onboardingJournalNights,
+        subtitle: l10n.onboardingJournalMicOff,
       ),
     ],
   };
@@ -153,6 +155,7 @@ class _EveryNight extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
+    final l10n = context.l10n;
     TimeOfDay time(int minute) =>
         TimeOfDay(hour: minute ~/ 60, minute: minute % 60);
     return GnCard(
@@ -164,13 +167,14 @@ class _EveryNight extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Every night',
+                  l10n.onboardingEveryNight,
                   style: GnType.title.copyWith(color: gn.ink),
                 ),
               ),
               Text(
-                '${gnFormatDuration(Duration(minutes: plan.targets.goalMinutes))}'
-                ' a night',
+                l10n.onboardingGoalPerNight(
+                  gnFormatDuration(Duration(minutes: plan.targets.goalMinutes)),
+                ),
                 style: GnType.bodySm.copyWith(color: gn.inkMuted),
               ),
             ],
@@ -178,9 +182,9 @@ class _EveryNight extends StatelessWidget {
           GnNightTimes(
             bed: time(plan.bedTime),
             wake: time(plan.targets.wakeTime),
-            wakeName: 'Wake up by',
+            wakeName: l10n.onboardingWakeUpBy,
             wakeNote: plan.smart
-                ? 'Smart from ${_clock(context, plan.smartFrom)}'
+                ? l10n.onboardingSmartFrom(_clock(context, plan.smartFrom))
                 : null,
           ),
         ],

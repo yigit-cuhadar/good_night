@@ -1039,6 +1039,723 @@
   },
   "nightBedSubtitle": "From your goal and smart window",
   "nightSave": "Save",
+  "onboardingContinue": "Continue",
+  "onboardingNotNow": "Not now",
+  "onboardingTryAgain": "Try again",
+  "onboardingSave": "Save",
+  "onboardingBack": "Back",
+  "onboardingHaveAccount": "I already have an account",
+  "onboardingSystemAsksNext": "{system} asks next.",
+  "@onboardingSystemAsksNext": {
+    "description": "Under a permission button: the phone's system (iOS, Android) shows its own ask next.",
+    "placeholders": {
+      "system": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingStoreAppleHealth": "Apple Health",
+  "@onboardingStoreAppleHealth": {
+    "description": "The name of Apple Health, the iPhone app the nights are read from."
+  },
+  "onboardingStoreHealthApp": "Health",
+  "@onboardingStoreHealthApp": {
+    "description": "The iPhone's Health app, as its name reads on the phone."
+  },
+  "onboardingStoreHealthConnect": "Health Connect",
+  "@onboardingStoreHealthConnect": {
+    "description": "Android's Health Connect, as its name reads on the phone."
+  },
+  "onboardingFinishSignInFailed": "Could not finish signing in.",
+  "onboardingWelcomeTitle": "Sleep, gently measured",
+  "onboardingWelcomeBody": "Puff will learn your nights with you. A few questions, and you start tonight.",
+  "@onboardingWelcomeBody": {
+    "description": "Puff is the app's mascot."
+  },
+  "onboardingWelcomeStart": "Get started",
+  "onboardingReasonsTitle": "What brings you here?",
+  "onboardingReasonsSubtitle": "Pick all that fit. Your plan is shaped around them.",
+  "onboardingReasonFallingAsleep": "Falling asleep",
+  "onboardingReasonSleepingThrough": "Sleeping through the night",
+  "onboardingReasonWakingRested": "Waking up rested",
+  "onboardingReasonUnderstandingSleep": "Understanding my sleep",
+  "onboardingReasonSnoring": "Snoring",
+  "onboardingFactorsTitle": "What affects your sleep?",
+  "onboardingFactorsSubtitle": "Pick any that apply. Your tips and what Puff listens for start here.",
+  "onboardingFactorStress": "Stress",
+  "onboardingFactorSnoring": "Snoring",
+  "onboardingFactorLateScreens": "Late screens",
+  "onboardingFactorIrregularSchedule": "Irregular schedule",
+  "onboardingFactorRacingThoughts": "Racing thoughts",
+  "onboardingFactorTemperature": "Temperature",
+  "onboardingFactorPartner": "Partner",
+  "onboardingFactorChildren": "Children",
+  "onboardingFactorPet": "Pet",
+  "onboardingFactorNoise": "Noise",
+  "onboardingFactorBathroomBreaks": "Bathroom breaks",
+  "onboardingFactorCaffeine": "Caffeine",
+  "onboardingFactorAlcohol": "Alcohol",
+  "onboardingSexTitle": "What's your sex?",
+  "onboardingSexSubtitle": "Sleep shifts in different ways across a life. This only tunes your insights.",
+  "onboardingSexFemale": "Female",
+  "onboardingSexMale": "Male",
+  "onboardingSexNotSaid": "Prefer not to say",
+  "onboardingAgeTitle": "How old are you?",
+  "onboardingAgeSubtitle": "How much sleep you need changes with age.",
+  "onboardingAgeUnit": "{age, plural, =1{year} other{years}}",
+  "@onboardingAgeUnit": {
+    "description": "The unit beside the age wheel, for the age picked.",
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingAgeNotSaid": "Prefer not to say",
+  "onboardingConsentTitle": "Your sleep data",
+  "onboardingConsentProcessTitle": "What we process",
+  "onboardingConsentProcessBody": "How you move and what your room sounds like at night, your answers and, if you allow it, {store}.",
+  "@onboardingConsentProcessBody": {
+    "description": "store: Apple Health or Health Connect.",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingConsentWhereTitle": "Where it goes",
+  "onboardingConsentWhereBody": "Each night is backed up to your account and helps train GoodNight's sleep model.",
+  "onboardingConsentAnalyticsTitle": "Usage analytics, same button",
+  "onboardingConsentAnalyticsBody": "Agreeing also shares app usage and crash reports, linked to a random ID, not your name. Never a sleep value.",
+  "onboardingConsentAgree": "Agree and continue",
+  "onboardingConsentPolicy": "Read the privacy policy",
+  "onboardingConsentNotReady": "Not ready? Nothing is saved until you agree.",
+  "onboardingConsentFailed": "Could not save your consent. Try again.",
+  "onboardingHealthPastTitle": "Your past nights",
+  "onboardingHealthPastBody": "GoodNight reads the nights {store} already has, so your plan starts from them.",
+  "@onboardingHealthPastBody": {
+    "description": "store: Health (the iPhone app) or Health Connect.",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingHealthStagesTitle": "Stages from your watch",
+  "onboardingHealthStagesBodyApple": "Wear an Apple Watch to bed and its stages and heart rate join in.",
+  "onboardingHealthStagesBodyAndroid": "Wear a watch or band to bed and its stages and heart rate join in.",
+  "onboardingHealthReadOnlyTitle": "Read only",
+  "onboardingHealthReadOnlyBody": "No watch? GoodNight works without one.",
+  "onboardingHealthAllow": "Allow {store}",
+  "@onboardingHealthAllow": {
+    "description": "store: Apple Health or Health Connect.",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingSleepSoFarTitle": "Your sleep so far",
+  "onboardingSleepSoFarSubtitle": "From {store}. Tap a time to change it.",
+  "@onboardingSleepSoFarSubtitle": {
+    "description": "store: Apple Health or Health Connect.",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingSleepSoFarConfirm": "Looks right",
+  "onboardingUsualSleepTitle": "When do you usually sleep?",
+  "onboardingUsualSleepSubtitle": "You can change these any time.",
+  "onboardingNoHistory": "No sleep history from {store} yet, so start from your usual times.",
+  "@onboardingNoHistory": {
+    "description": "store: Apple Health or Health Connect.",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingBedTime": "Bed time",
+  "onboardingWakeTime": "Wake time",
+  "onboardingGoalLine": "{goal} of sleep · your goal",
+  "@onboardingGoalLine": {
+    "description": "goal: a duration, 8 h.",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingGoalNote": "You can change it in Settings.",
+  "onboardingHealthNights": "{count, plural, =1{Your last night} other{Your last {count} nights}}",
+  "@onboardingHealthNights": {
+    "description": "The title of the nights read from Health.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingHealthSource": "{store} · {source}",
+  "@onboardingHealthSource": {
+    "description": "Where the nights come from: the health store, then the app or watch that measured them.",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingInBedOnAverage": "in bed on average",
+  "onboardingUsualBedTime": "Usual bed time",
+  "onboardingUsualWakeTime": "Usual wake time",
+  "onboardingChartNights": "{count, plural, =1{Last night} other{Last {count} nights}}",
+  "@onboardingChartNights": {
+    "description": "Above the chart of the most recent nights.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingChartSemantics": "{count, plural, =1{Bed and wake times of the last night} other{Bed and wake times of the last {count} nights}}",
+  "@onboardingChartSemantics": {
+    "description": "Read aloud for the chart of the most recent nights.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingHealthSays": "Health says {time}. Pick what feels true.",
+  "@onboardingHealthSays": {
+    "description": "Under a time wheel: the time the health store gave.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingTimeSemantics": "{label}, {time}",
+  "@onboardingTimeSemantics": {
+    "description": "Read aloud for a time field: its name, then the time.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingWatchTitle": "Do you wear a watch to bed?",
+  "onboardingWatchSubtitle": "GoodNight reads it from {store}.",
+  "@onboardingWatchSubtitle": {
+    "description": "store: Apple Health or Health Connect.",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingWatchPhoneOnly": "No, just my phone",
+  "onboardingWatchApple": "Apple Watch",
+  "onboardingWatchOther": "Another watch or band",
+  "onboardingWatchAny": "A watch or band",
+  "onboardingWatchNote": "With a watch, stages come from it and sounds from the phone.",
+  "onboardingTourMorningTitle": "Every morning, a quick replay",
+  "onboardingTourMorningBody": "Your night plays back in a few seconds, then the report settles.",
+  "onboardingListeningFailed": "Could not listen to your room.",
+  "onboardingListeningTitle": "Let's listen to your room",
+  "onboardingListeningTryIt": "Try it now: say something, or clap. Watch the level rise.",
+  "onboardingListeningAllow": "Allow microphone",
+  "onboardingListeningRefusedTitle": "Puff can't hear your room",
+  "onboardingListeningRefusedBody": "Without the microphone the phone can't hear your nights. You can allow it later in Settings.",
+  "onboardingListeningPrompt": "Cough, talk, or make a noise.",
+  "onboardingRoomLevelUnknown": "Room level unknown",
+  "onboardingRoomLevel": "{level, plural, =1{Room level 1 decibel} other{Room level {level} decibels}}",
+  "@onboardingRoomLevel": {
+    "description": "Read aloud for the room's live sound level.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingLevelUnknown": "– dB",
+  "@onboardingLevelUnknown": {
+    "description": "The live sound level before one is measured."
+  },
+  "onboardingLevel": "{level} dB",
+  "@onboardingLevel": {
+    "description": "A sound level in decibels.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingOpenSettings": "Open Settings",
+  "onboardingRoomRests": "Your room rests at {level} dB",
+  "@onboardingRoomRests": {
+    "description": "The room's resting sound level in decibels.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingRoomRestsNote": "At night Puff notes what rises above it.",
+  "onboardingAlarmSaveFailed": "Could not save your alarm.",
+  "onboardingWakeUpBy": "Wake up by",
+  "onboardingWakeUpBySemantics": "Wake up by {time}",
+  "@onboardingWakeUpBySemantics": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingWindowOff": "Off",
+  "@onboardingWindowOff": {
+    "description": "The smart wake window turned off."
+  },
+  "onboardingAlarmAtWake": "At {wake}, even in deep sleep.",
+  "@onboardingAlarmAtWake": {
+    "description": "With no smart window, the alarm rings at the wake time.",
+    "placeholders": {
+      "wake": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingAlarmBetween": "Between {from} and {wake}, at your lightest moment.",
+  "@onboardingAlarmBetween": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "wake": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingBedStays": "Bed time stays at {bed} for your {goal}.",
+  "@onboardingBedStays": {
+    "description": "goal: a duration of sleep, 8 h.",
+    "placeholders": {
+      "bed": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingBedMoves": "Bed time moves to {bed}, so you still get {goal}.",
+  "@onboardingBedMoves": {
+    "description": "goal: a duration of sleep, 8 h.",
+    "placeholders": {
+      "bed": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingNeverAfter": "Never after {wake}.",
+  "@onboardingNeverAfter": {
+    "description": "The alarm never rings after the wake time.",
+    "placeholders": {
+      "wake": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingSetAlarm": "Set alarm",
+  "onboardingWakeSheetMessage": "Smart wake may ring earlier, never later.",
+  "onboardingFirstMixTitle": "This is what's been playing.",
+  "onboardingFirstMixBody": "Make it yours: drag a sound in or out, tap it to set its volume. You hear it at once, and it's saved as your first mix.",
+  "onboardingNudgeOff": "Bedtime nudge off",
+  "onboardingNudgeTitle": "A nudge before bed",
+  "onboardingNudgeNoteTitle": "A quiet note at {time}",
+  "@onboardingNudgeNoteTitle": {
+    "description": "The bedtime reminder comes at this time.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingNudgeLeadHalfHour": "Half an hour before your {bed} bed time.",
+  "@onboardingNudgeLeadHalfHour": {
+    "placeholders": {
+      "bed": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingNudgeLeadHour": "An hour before your {bed} bed time.",
+  "@onboardingNudgeLeadHour": {
+    "placeholders": {
+      "bed": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingNudgeLeadMinutes": "{minutes, plural, =1{1 minute before your {bed} bed time.} other{{minutes} minutes before your {bed} bed time.}}",
+  "@onboardingNudgeLeadMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "bed": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingNudgeOnlyTitle": "Only this one",
+  "onboardingNudgeOnlyBody": "No news and no offers. Just the nudge you set.",
+  "onboardingNudgeChangeTitle": "Yours to change",
+  "onboardingNudgeChangeBody": "Move it or turn it off any time in Settings.",
+  "onboardingNudgeAllow": "Allow notifications",
+  "onboardingNudgeDeclined": "No nudge for now. Turn it on any time in Settings › Notifications.",
+  "onboardingNudgeOffTitle": "Notifications are off",
+  "onboardingNudgeOffBody": "You turned them off at the alarm. Turn them on in {system} Settings and the nudge comes at {time}.",
+  "@onboardingNudgeOffBody": {
+    "description": "system: iOS or Android.",
+    "placeholders": {
+      "system": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingNudgeTurnOn": "Turn on",
+  "onboardingLocationRealTitle": "The real sky",
+  "onboardingLocationRealBody": "Tonight's scene sets with your sunset and wakes with your sunrise.",
+  "onboardingLocationMorningTitle": "Morning light",
+  "onboardingLocationMorningBody": "Each morning says when the sun is up, so you can catch daylight early.",
+  "onboardingLocationSeasonsTitle": "Your seasons",
+  "onboardingLocationSeasonsBody": "Insights sets the length of your days beside your sleep.",
+  "onboardingLocationFromZone": "From your time zone",
+  "onboardingLocationTitle": "Your own sky",
+  "onboardingLocationAllow": "Allow location",
+  "onboardingLocationPrivacy": "Only roughly where you are, and it stays on this phone. {system} asks next.",
+  "@onboardingLocationPrivacy": {
+    "description": "system: iOS, macOS or Android.",
+    "placeholders": {
+      "system": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingLocationRefused": "That works too. Settings › Sun times can use your location later.",
+  "onboardingLocationRefusedCity": "That works too. Sunrise and sunset will come from your time zone, {city}. Settings › Sun times can use your location later.",
+  "@onboardingLocationRefusedCity": {
+    "description": "The time zone's city.",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingLocationSkyLabel": "{month} · {dayLength}",
+  "@onboardingLocationSkyLabel": {
+    "description": "On the year's day lengths: this month, short, and today's length of day.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "dayLength": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingBuildingTitle": "Building your plan",
+  "onboardingBuildingBody": "From your answers, one step at a time.",
+  "onboardingSeeMyPlan": "See my plan",
+  "onboardingPlanTargets": "Wake {wake}, {goal} of sleep",
+  "@onboardingPlanTargets": {
+    "description": "An answer: the usual wake time and the sleep goal.",
+    "placeholders": {
+      "wake": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPlanTargetsResult": "bed at {bed}, lights out by {lightsOut}",
+  "@onboardingPlanTargetsResult": {
+    "description": "What the plan makes of it, after an arrow; starts lowercase in English.",
+    "placeholders": {
+      "bed": {
+        "type": "String"
+      },
+      "lightsOut": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPlanConcernsTwo": "{first}, {second}",
+  "@onboardingPlanConcernsTwo": {
+    "description": "Two concerns the person named; the line starts with a capital.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPlanConcernsThree": "{first}, {second}, {third}",
+  "@onboardingPlanConcernsThree": {
+    "description": "Three concerns the person named; the line starts with a capital.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "third": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPlanConcernsMore": "{first}, {second}, {third} and {count, plural, =1{1 more} other{{count} more}}",
+  "@onboardingPlanConcernsMore": {
+    "description": "Three concerns the person named and how many more; the line starts with a capital.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "third": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingPlanConcernsResult": "{count, plural, =1{your report watches it} =2{your report watches both} other{your report watches all {countWord}}}",
+  "@onboardingPlanConcernsResult": {
+    "description": "After an arrow, starts lowercase. countWord: the count in words up to ten (onboardingPlanCountWord).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countWord": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPlanCountWord": "{count, select, 3{three} 4{four} 5{five} 6{six} 7{seven} 8{eight} 9{nine} 10{ten} other{{count}}}",
+  "@onboardingPlanCountWord": {
+    "description": "A count from 3 up, in words up to ten, else in digits.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPlanRoomResult": "Puff notes sounds above {level} dB",
+  "@onboardingPlanRoomResult": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingPlanWatch": "{count, plural, =1{{source}, last night} other{{source}, last {count} nights}}",
+  "@onboardingPlanWatch": {
+    "description": "source: Apple Watch or Health Connect.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPlanWatchAverage": "{asleep} on average",
+  "@onboardingPlanWatchAverage": {
+    "description": "asleep: a duration, the mean time asleep.",
+    "placeholders": {
+      "asleep": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPlanWatchAverageGain": "{asleep} on average · {gain} to gain",
+  "@onboardingPlanWatchAverageGain": {
+    "description": "Durations: the mean time asleep, and what is left to the goal.",
+    "placeholders": {
+      "asleep": {
+        "type": "String"
+      },
+      "gain": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPlanSunrise": "Sunrise {time} where you are",
+  "@onboardingPlanSunrise": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPlanSmartWindow": "smart window {from} – {wake}",
+  "@onboardingPlanSmartWindow": {
+    "description": "After an arrow, starts lowercase.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "wake": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPlanWakeAt": "wake at {wake}",
+  "@onboardingPlanWakeAt": {
+    "description": "After an arrow, starts lowercase.",
+    "placeholders": {
+      "wake": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingConcernFallingAsleep": "falling asleep",
+  "@onboardingConcernFallingAsleep": {
+    "description": "A concern inside a list; lowercase unless first."
+  },
+  "onboardingConcernWakingAtNight": "waking at night",
+  "@onboardingConcernWakingAtNight": {
+    "description": "A concern inside a list."
+  },
+  "onboardingConcernWakingTired": "waking tired",
+  "@onboardingConcernWakingTired": {
+    "description": "A concern inside a list."
+  },
+  "onboardingConcernSnoring": "snoring",
+  "@onboardingConcernSnoring": {
+    "description": "A concern inside a list."
+  },
+  "onboardingConcernUnderstandingSleep": "understanding your sleep",
+  "@onboardingConcernUnderstandingSleep": {
+    "description": "A concern inside a list."
+  },
+  "onboardingConcernStress": "stress",
+  "@onboardingConcernStress": {
+    "description": "A concern inside a list."
+  },
+  "onboardingConcernLateScreens": "late screens",
+  "@onboardingConcernLateScreens": {
+    "description": "A concern inside a list."
+  },
+  "onboardingConcernIrregularSchedule": "an irregular schedule",
+  "@onboardingConcernIrregularSchedule": {
+    "description": "A concern inside a list."
+  },
+  "onboardingConcernRacingThoughts": "racing thoughts",
+  "@onboardingConcernRacingThoughts": {
+    "description": "A concern inside a list."
+  },
+  "onboardingConcernTemperature": "your room's temperature",
+  "@onboardingConcernTemperature": {
+    "description": "A concern inside a list."
+  },
+  "onboardingConcernPartner": "a partner",
+  "@onboardingConcernPartner": {
+    "description": "A concern inside a list."
+  },
+  "onboardingConcernChildren": "children",
+  "@onboardingConcernChildren": {
+    "description": "A concern inside a list."
+  },
+  "onboardingConcernPet": "a pet",
+  "@onboardingConcernPet": {
+    "description": "A concern inside a list."
+  },
+  "onboardingConcernNoise": "noise",
+  "@onboardingConcernNoise": {
+    "description": "A concern inside a list."
+  },
+  "onboardingConcernBathroomBreaks": "bathroom breaks",
+  "@onboardingConcernBathroomBreaks": {
+    "description": "A concern inside a list."
+  },
+  "onboardingConcernCaffeine": "late caffeine",
+  "@onboardingConcernCaffeine": {
+    "description": "A concern inside a list."
+  },
+  "onboardingConcernAlcohol": "alcohol",
+  "@onboardingConcernAlcohol": {
+    "description": "A concern inside a list."
+  },
+  "onboardingSummaryChapter": "CHAPTER 3 · YOUR PLAN",
+  "onboardingSummaryTitle": "Your plan",
+  "onboardingSummaryReminder": "Bedtime reminder at {time}",
+  "@onboardingSummaryReminder": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingStagesApple": "Stages from your Apple Watch",
+  "onboardingStagesWatch": "Stages from your watch",
+  "onboardingSoundsPhone": "Sounds from the phone",
+  "onboardingMovementPhone": "Movement from the phone on the mattress",
+  "onboardingJournalNights": "Nights you add in the Journal",
+  "onboardingJournalMicOff": "The microphone is off, so the phone does not measure",
+  "onboardingEveryNight": "Every night",
+  "onboardingGoalPerNight": "{goal} a night",
+  "@onboardingGoalPerNight": {
+    "description": "goal: a duration, 8 h.",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingSmartFrom": "Smart from {time}",
+  "@onboardingSmartFrom": {
+    "description": "When the smart wake window opens.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingSignInFailed": "Could not sign in.",
+  "onboardingSignInTitle": "Keep your nights",
+  "onboardingSignInBody": "Your nights and your subscription stay with your account, on this phone and the next.",
+  "onboardingSignInApple": "Sign in with Apple",
+  "onboardingSignInGoogle": "Continue with Google",
+  "onboardingSignInEmail": "Continue with email",
+  "onboardingSoundsGathering": "Gathering the night's sounds",
+  "onboardingSoundsOfflineTitle": "Sounds need a connection",
+  "onboardingSoundsFailedTitle": "The sounds could not load",
+  "onboardingSoundsOfflineBody": "GoodNight brings in its night sounds once. Then they play offline.",
+  "onboardingSoundsFailedBody": "GoodNight tries again by itself in a moment.",
   "sunUpSince": "The sun has been up since {time}.",
   "@sunUpSince": {
     "description": "time is a clock time: 07:12.",

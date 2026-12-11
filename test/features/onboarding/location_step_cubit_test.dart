@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sun/sun.dart';
+import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/features/onboarding/presentation/location_step_cubit.dart';
 import 'package:good_night/features/onboarding/presentation/steps/location_step.dart';
 import 'package:good_night/features/sun/domain/sky.dart';
@@ -187,7 +188,7 @@ void main() {
   group('the note once refused', () {
     test('names the time zone city and the Settings path', () {
       expect(
-        refusedNote('Lisbon'),
+        refusedNote(currentLocalizations(), 'Lisbon'),
         'That works too. Sunrise and sunset will come from your time zone, '
         'Lisbon. Settings › Sun times can use your location later.',
       );
@@ -195,7 +196,7 @@ void main() {
 
     test('a zone without a city gives no times, so names none', () {
       expect(
-        refusedNote(null),
+        refusedNote(currentLocalizations(), null),
         'That works too. Settings › Sun times can use your location later.',
       );
     });

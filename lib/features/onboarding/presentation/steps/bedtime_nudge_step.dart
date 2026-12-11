@@ -4,6 +4,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design/design.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/onboarding_moments.dart';
 import '../bedtime_nudge_cubit.dart';
@@ -60,6 +61,7 @@ class _NudgeViewState extends State<_NudgeView> {
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
+    final l10n = context.l10n;
     return BlocConsumer<BedtimeNudgeCubit, BedtimeNudgeState>(
       listenWhen: (before, now) => !before.done && now.done,
       listener: (context, _) => context.read<OnboardingCubit>().next(),
@@ -78,11 +80,13 @@ class _NudgeViewState extends State<_NudgeView> {
             PermissionVignette(
               PermissionPicture.bedtimeNudge,
               time: at,
-              refused: ask == NudgeAsk.declined ? 'Bedtime nudge off' : null,
+              refused: ask == NudgeAsk.declined
+                  ? l10n.onboardingNudgeOff
+                  : null,
             ),
             const SizedBox(height: 12),
             Text(
-              'A nudge before bed',
+              l10n.onboardingNudgeTitle,
               textAlign: TextAlign.center,
               style: GnType.heading.copyWith(color: gn.ink),
             ),
@@ -91,20 +95,18 @@ class _NudgeViewState extends State<_NudgeView> {
               rows: [
                 StoryRow(
                   icon: GnIcons.bell,
-                  title: 'A quiet note at $at',
-                  body:
-                      '${leadBefore(plan.lead)} before your '
-                      '${clock(plan.bedTime)} bed time.',
+                  title: l10n.onboardingNudgeNoteTitle(at),
+                  body: leadLine(l10n, plan.lead, clock(plan.bedTime)),
                 ),
-                const StoryRow(
+                StoryRow(
                   icon: GnIcons.moon,
-                  title: 'Only this one',
-                  body: 'No news and no offers. Just the nudge you set.',
+                  title: l10n.onboardingNudgeOnlyTitle,
+                  body: l10n.onboardingNudgeOnlyBody,
                 ),
-                const StoryRow(
+                StoryRow(
                   icon: GnIcons.timer,
-                  title: 'Yours to change',
-                  body: 'Move it or turn it off any time in Settings.',
+                  title: l10n.onboardingNudgeChangeTitle,
+                  body: l10n.onboardingNudgeChangeBody,
                 ),
               ],
               onTold: _tell,
@@ -115,25 +117,21 @@ class _NudgeViewState extends State<_NudgeView> {
             children: switch (ask) {
               NudgeAsk.allow => [
                 GnButton(
-                  label: 'Allow notifications',
+                  label: l10n.onboardingNudgeAllow,
                   fullWidth: true,
                   busy: state.asking,
                   onPressed: cubit.allow,
                 ),
                 Text(
-                  '${_system()} asks next.',
+                  l10n.onboardingSystemAsksNext(_system()),
                   textAlign: TextAlign.center,
                   style: GnType.bodySm.copyWith(color: gn.inkMuted),
                 ),
               ],
               NudgeAsk.declined => [
-                const GnBanner.info(
-                  message:
-                      'No nudge for now. Turn it on any time in '
-                      'Settings › Notifications.',
-                ),
+                GnBanner.info(message: l10n.onboardingNudgeDeclined),
                 GnButton(
-                  label: 'Continue',
+                  label: l10n.onboardingContinue,
                   fullWidth: true,
                   onPressed: cubit.notNow,
                 ),
@@ -146,7 +144,7 @@ class _NudgeViewState extends State<_NudgeView> {
                     spacing: 4,
                     children: [
                       Text(
-                        'Notifications are off',
+                        l10n.onboardingNudgeOffTitle,
                         style: GnType.title.copyWith(
                           fontSize: 20,
                           height: 26 / 20,
@@ -154,9 +152,7 @@ class _NudgeViewState extends State<_NudgeView> {
                         ),
                       ),
                       Text(
-                        'You turned them off at the alarm. Turn them on '
-                        'in ${_system()} Settings and the nudge comes at '
-                        '$at.',
+                        l10n.onboardingNudgeOffBody(_system(), at),
                         style: GnType.bodySm.copyWith(
                           fontSize: 14,
                           height: 20 / 14,
@@ -167,13 +163,13 @@ class _NudgeViewState extends State<_NudgeView> {
                   ),
                 ),
                 GnButton(
-                  label: 'Turn on',
+                  label: l10n.onboardingNudgeTurnOn,
                   fullWidth: true,
                   onPressed: cubit.openSettings,
                 ),
                 Center(
                   child: GnButton(
-                    label: 'Not now',
+                    label: l10n.onboardingNotNow,
                     kind: GnButtonKind.text,
                     onPressed: cubit.notNow,
                   ),
@@ -190,11 +186,12 @@ class _NudgeViewState extends State<_NudgeView> {
       defaultTargetPlatform == TargetPlatform.iOS ? 'iOS' : 'Android';
 }
 
-/// How long before the bed the reminder comes, as the story says it:
-/// "Half an hour", "An hour", or the minutes.
+/// How long before the [bed] time the reminder comes, as the story says
+/// it: "Half an hour", "An hour", or the minutes.
 @visibleForTesting
-String leadBefore(Duration lead) => switch (lead.inMinutes) {
-  30 => 'Half an hour',
-  60 => 'An hour',
-  final minutes => '$minutes minutes',
-};
+String leadLine(AppLocalizations l10n, Duration lead, String bed) =>
+    switch (lead.inMinutes) {
+      30 => l10n.onboardingNudgeLeadHalfHour(bed),
+      60 => l10n.onboardingNudgeLeadHour(bed),
+      final minutes => l10n.onboardingNudgeLeadMinutes(minutes, bed),
+    };

@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design/design.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../profile/domain/profile.dart';
 import '../onboarding_cubit.dart';
@@ -18,45 +19,30 @@ class ReasonsStep extends StatefulWidget {
 class _ReasonsStepState extends State<ReasonsStep> {
   late var _picked = context.read<OnboardingCubit>().state.answers.reasons;
 
-  static final _options = [
-    GnChoiceOption(
-      value: SleepReason.fallingAsleep,
-      label: reasonLabel(SleepReason.fallingAsleep),
-      icon: GnIcons.moon,
-    ),
-    GnChoiceOption(
-      value: SleepReason.sleepingThrough,
-      label: reasonLabel(SleepReason.sleepingThrough),
-      icon: GnIcons.bed,
-    ),
-    GnChoiceOption(
-      value: SleepReason.wakingRested,
-      label: reasonLabel(SleepReason.wakingRested),
-      icon: GnIcons.sun,
-    ),
-    GnChoiceOption(
-      value: SleepReason.understandingSleep,
-      label: reasonLabel(SleepReason.understandingSleep),
-      icon: GnIcons.insights,
-    ),
-    GnChoiceOption(
-      value: SleepReason.snoring,
-      label: reasonLabel(SleepReason.snoring),
-      icon: GnIcons.snoring,
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<OnboardingCubit>();
+    final l10n = context.l10n;
+    GnChoiceOption<SleepReason> option(SleepReason reason, GnIconData icon) =>
+        GnChoiceOption(
+          value: reason,
+          label: reasonLabel(l10n, reason),
+          icon: icon,
+        );
     return QuestionStep(
-      title: 'What brings you here?',
-      subtitle: 'Pick all that fit. Your plan is shaped around them.',
+      title: l10n.onboardingReasonsTitle,
+      subtitle: l10n.onboardingReasonsSubtitle,
       onContinue: () =>
           cubit.next(answers: cubit.state.answers.copyWith(reasons: _picked)),
       children: [
         GnChoiceList<SleepReason>.multi(
-          options: _options,
+          options: [
+            option(SleepReason.fallingAsleep, GnIcons.moon),
+            option(SleepReason.sleepingThrough, GnIcons.bed),
+            option(SleepReason.wakingRested, GnIcons.sun),
+            option(SleepReason.understandingSleep, GnIcons.insights),
+            option(SleepReason.snoring, GnIcons.snoring),
+          ],
           values: _picked,
           onChanged: (picked) => setState(() => _picked = picked),
           large: true,
@@ -67,10 +53,11 @@ class _ReasonsStepState extends State<ReasonsStep> {
 }
 
 /// How a reason reads, here and on the plan summary.
-String reasonLabel(SleepReason reason) => switch (reason) {
-  SleepReason.fallingAsleep => 'Falling asleep',
-  SleepReason.sleepingThrough => 'Sleeping through the night',
-  SleepReason.wakingRested => 'Waking up rested',
-  SleepReason.understandingSleep => 'Understanding my sleep',
-  SleepReason.snoring => 'Snoring',
-};
+String reasonLabel(AppLocalizations l10n, SleepReason reason) =>
+    switch (reason) {
+      SleepReason.fallingAsleep => l10n.onboardingReasonFallingAsleep,
+      SleepReason.sleepingThrough => l10n.onboardingReasonSleepingThrough,
+      SleepReason.wakingRested => l10n.onboardingReasonWakingRested,
+      SleepReason.understandingSleep => l10n.onboardingReasonUnderstandingSleep,
+      SleepReason.snoring => l10n.onboardingReasonSnoring,
+    };

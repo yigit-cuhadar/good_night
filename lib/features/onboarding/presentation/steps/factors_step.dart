@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../profile/domain/profile.dart';
 import '../../domain/onboarding_moments.dart';
@@ -19,22 +20,6 @@ class FactorsStep extends StatefulWidget {
 class _FactorsStepState extends State<FactorsStep> {
   late var _picked = context.read<OnboardingCubit>().state.answers.factors;
 
-  static const _labels = {
-    SleepFactor.stress: 'Stress',
-    SleepFactor.snoring: 'Snoring',
-    SleepFactor.lateScreens: 'Late screens',
-    SleepFactor.irregularSchedule: 'Irregular schedule',
-    SleepFactor.racingThoughts: 'Racing thoughts',
-    SleepFactor.temperature: 'Temperature',
-    SleepFactor.partner: 'Partner',
-    SleepFactor.children: 'Children',
-    SleepFactor.pet: 'Pet',
-    SleepFactor.noise: 'Noise',
-    SleepFactor.bathroomBreaks: 'Bathroom breaks',
-    SleepFactor.caffeine: 'Caffeine',
-    SleepFactor.alcohol: 'Alcohol',
-  };
-
   void _toggle(SleepFactor factor) {
     context.read<OnboardingMoments>().play(OnboardingMoment.selectionTick);
     setState(
@@ -47,11 +32,10 @@ class _FactorsStepState extends State<FactorsStep> {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<OnboardingCubit>();
+    final l10n = context.l10n;
     return QuestionStep(
-      title: 'What affects your sleep?',
-      subtitle:
-          'Pick any that apply. Your tips and what Puff listens for start '
-          'here.',
+      title: l10n.onboardingFactorsTitle,
+      subtitle: l10n.onboardingFactorsSubtitle,
       onContinue: () =>
           cubit.next(answers: cubit.state.answers.copyWith(factors: _picked)),
       children: [
@@ -63,7 +47,7 @@ class _FactorsStepState extends State<FactorsStep> {
             children: [
               for (final factor in SleepFactor.values)
                 GnChip.tag(
-                  _labels[factor]!,
+                  _factorLabel(l10n, factor),
                   selected: _picked.contains(factor),
                   onTap: () => _toggle(factor),
                   large: true,
@@ -75,3 +59,20 @@ class _FactorsStepState extends State<FactorsStep> {
     );
   }
 }
+
+String _factorLabel(AppLocalizations l10n, SleepFactor factor) =>
+    switch (factor) {
+      SleepFactor.stress => l10n.onboardingFactorStress,
+      SleepFactor.snoring => l10n.onboardingFactorSnoring,
+      SleepFactor.lateScreens => l10n.onboardingFactorLateScreens,
+      SleepFactor.irregularSchedule => l10n.onboardingFactorIrregularSchedule,
+      SleepFactor.racingThoughts => l10n.onboardingFactorRacingThoughts,
+      SleepFactor.temperature => l10n.onboardingFactorTemperature,
+      SleepFactor.partner => l10n.onboardingFactorPartner,
+      SleepFactor.children => l10n.onboardingFactorChildren,
+      SleepFactor.pet => l10n.onboardingFactorPet,
+      SleepFactor.noise => l10n.onboardingFactorNoise,
+      SleepFactor.bathroomBreaks => l10n.onboardingFactorBathroomBreaks,
+      SleepFactor.caffeine => l10n.onboardingFactorCaffeine,
+      SleepFactor.alcohol => l10n.onboardingFactorAlcohol,
+    };

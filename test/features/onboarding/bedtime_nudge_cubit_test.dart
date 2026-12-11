@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
+import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/onboarding/domain/onboarding_usecases.dart';
 import 'package:good_night/features/onboarding/domain/sleep_plan.dart';
@@ -213,9 +214,12 @@ void main() {
   );
 
   test('the story says the lead as words', () {
-    expect(leadBefore(const Duration(minutes: 30)), 'Half an hour');
-    expect(leadBefore(const Duration(minutes: 60)), 'An hour');
-    expect(leadBefore(const Duration(minutes: 15)), '15 minutes');
-    expect(leadBefore(const Duration(minutes: 45)), '45 minutes');
+    final l10n = currentLocalizations();
+    String line(int minutes) =>
+        leadLine(l10n, Duration(minutes: minutes), '11:00 PM');
+    expect(line(30), 'Half an hour before your 11:00 PM bed time.');
+    expect(line(60), 'An hour before your 11:00 PM bed time.');
+    expect(line(15), '15 minutes before your 11:00 PM bed time.');
+    expect(line(45), '45 minutes before your 11:00 PM bed time.');
   });
 }

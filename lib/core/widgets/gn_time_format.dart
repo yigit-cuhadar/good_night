@@ -88,6 +88,10 @@ String gnFormatDay(DateTime day) =>
 String gnFormatMonth(int year, int month) =>
     DateFormat.yMMMM(_dateLocale()).format(DateTime(year, month));
 
+/// "Dec": [month]'s short name, standing alone.
+String gnFormatShortMonth(int year, int month) =>
+    DateFormat.LLL(_dateLocale()).format(DateTime(year, month));
+
 /// "6 November", from [day]'s own month and day fields.
 String gnFormatDate(DateTime day) =>
     DateFormat.MMMMd(_dateLocale()).format(_fields(day));

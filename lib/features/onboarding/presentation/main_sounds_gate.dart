@@ -5,6 +5,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/scene/film.dart';
 import '../../../core/scene/opening_film.dart';
 import '../../../core/scene/opening_wave.dart';
@@ -124,7 +125,7 @@ class _Waiting extends StatelessWidget {
                     ? const Duration(milliseconds: 200)
                     : const Duration(milliseconds: 300),
                 child: Text(
-                  "Gathering the night's sounds",
+                  context.l10n.onboardingSoundsGathering,
                   textAlign: TextAlign.center,
                   style: GnType.body.copyWith(
                     fontSize: 15,
@@ -155,13 +156,12 @@ class _Waiting extends StatelessWidget {
                         key: ValueKey(state.offline),
                         icon: state.offline ? GnIcons.offline : GnIcons.info,
                         title: state.offline
-                            ? 'Sounds need a connection'
-                            : 'The sounds could not load',
+                            ? context.l10n.onboardingSoundsOfflineTitle
+                            : context.l10n.onboardingSoundsFailedTitle,
                         message: state.offline
-                            ? 'GoodNight brings in its night sounds once. '
-                                  'Then they play offline.'
-                            : 'GoodNight tries again by itself in a moment.',
-                        actionLabel: 'Try again',
+                            ? context.l10n.onboardingSoundsOfflineBody
+                            : context.l10n.onboardingSoundsFailedBody,
+                        actionLabel: context.l10n.onboardingTryAgain,
                         onAction: context.read<MainSoundsCubit>().retry,
                       )
                     : const SizedBox.shrink(),

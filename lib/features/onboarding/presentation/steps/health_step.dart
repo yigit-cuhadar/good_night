@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design/design.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/onboarding_moments.dart';
 import '../onboarding_cubit.dart';
@@ -23,26 +24,30 @@ class HealthStep extends StatefulWidget {
 class _HealthStepState extends State<HealthStep> {
   var _told = false;
 
-  static List<StoryRow> _story({required bool android}) => [
+  static List<StoryRow> _story(
+    AppLocalizations l10n, {
+    required bool android,
+  }) => [
     StoryRow(
       icon: GnIcons.watch,
-      title: 'Your past nights',
-      body:
-          'GoodNight reads the nights '
-          '${android ? 'Health Connect' : 'Health'} already has, so your '
-          'plan starts from them.',
+      title: l10n.onboardingHealthPastTitle,
+      body: l10n.onboardingHealthPastBody(
+        android
+            ? l10n.onboardingStoreHealthConnect
+            : l10n.onboardingStoreHealthApp,
+      ),
     ),
     StoryRow(
       icon: GnIcons.heart,
-      title: 'Stages from your watch',
-      body:
-          'Wear ${android ? 'a watch or band' : 'an Apple Watch'} to bed and '
-          'its stages and heart rate join in.',
+      title: l10n.onboardingHealthStagesTitle,
+      body: android
+          ? l10n.onboardingHealthStagesBodyAndroid
+          : l10n.onboardingHealthStagesBodyApple,
     ),
-    const StoryRow(
+    StoryRow(
       icon: GnIcons.lock,
-      title: 'Read only',
-      body: 'No watch? GoodNight works without one.',
+      title: l10n.onboardingHealthReadOnlyTitle,
+      body: l10n.onboardingHealthReadOnlyBody,
     ),
   ];
 
@@ -50,7 +55,10 @@ class _HealthStepState extends State<HealthStep> {
   Widget build(BuildContext context) {
     final gn = context.gn;
     final android = defaultTargetPlatform == TargetPlatform.android;
-    final store = android ? 'Health Connect' : 'Apple Health';
+    final l10n = context.l10n;
+    final store = android
+        ? l10n.onboardingStoreHealthConnect
+        : l10n.onboardingStoreAppleHealth;
     return BlocBuilder<OnboardingCubit, OnboardingState>(
       buildWhen: (before, now) =>
           before.connectingHealth != now.connectingHealth,
@@ -64,7 +72,7 @@ class _HealthStepState extends State<HealthStep> {
           ),
           const SizedBox(height: 14),
           StoryRows(
-            rows: _story(android: android),
+            rows: _story(l10n, android: android),
             onTold: () {
               context.read<OnboardingMoments>().play(OnboardingMoment.askPanel);
               setState(() => _told = true);
@@ -75,19 +83,19 @@ class _HealthStepState extends State<HealthStep> {
           shown: _told,
           children: [
             GnButton(
-              label: 'Allow $store',
+              label: l10n.onboardingHealthAllow(store),
               fullWidth: true,
               busy: state.connectingHealth,
               onPressed: context.read<OnboardingCubit>().connectHealth,
             ),
             Text(
-              android ? 'Android asks next.' : 'iOS asks next.',
+              l10n.onboardingSystemAsksNext(android ? 'Android' : 'iOS'),
               textAlign: TextAlign.center,
               style: GnType.bodySm.copyWith(color: gn.inkMuted),
             ),
             Center(
               child: GnButton(
-                label: 'Not now',
+                label: l10n.onboardingNotNow,
                 kind: GnButtonKind.text,
                 onPressed: state.connectingHealth
                     ? null

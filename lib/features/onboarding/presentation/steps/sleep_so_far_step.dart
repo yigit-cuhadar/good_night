@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design/design.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/gn_tappable.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../health/domain/health_averages.dart';
@@ -35,17 +36,18 @@ class _SleepSoFarStepState extends State<SleepSoFarStep> {
   Widget build(BuildContext context) {
     final cubit = context.read<OnboardingCubit>();
     final health = _state.health;
+    final l10n = context.l10n;
     final store = defaultTargetPlatform == TargetPlatform.android
-        ? 'Health Connect'
-        : 'Apple Health';
+        ? l10n.onboardingStoreHealthConnect
+        : l10n.onboardingStoreAppleHealth;
     void next() => cubit.next(
       answers: cubit.state.answers.copyWith(bedMinute: _bed, wakeMinute: _wake),
     );
     if (health != null) {
       return QuestionStep(
-        title: 'Your sleep so far',
-        subtitle: 'From $store. Tap a time to change it.',
-        action: 'Looks right',
+        title: l10n.onboardingSleepSoFarTitle,
+        subtitle: l10n.onboardingSleepSoFarSubtitle(store),
+        action: l10n.onboardingSleepSoFarConfirm,
         onContinue: next,
         children: [
           _FromHealth(
@@ -62,22 +64,18 @@ class _SleepSoFarStepState extends State<SleepSoFarStep> {
     final gn = context.gn;
     final goal = targetsFrom(bedMinute: _bed, wakeMinute: _wake).goalMinutes;
     return QuestionStep(
-      title: 'When do you usually sleep?',
-      subtitle: 'You can change these any time.',
+      title: l10n.onboardingUsualSleepTitle,
+      subtitle: l10n.onboardingUsualSleepSubtitle,
       onContinue: next,
       children: [
-        GnBanner.info(
-          message:
-              'No sleep history from $store yet, so start from your usual '
-              'times.',
-        ),
+        GnBanner.info(message: l10n.onboardingNoHistory(store)),
         const SizedBox(height: 12),
         Row(
           spacing: 10,
           children: [
             Expanded(
               child: _TimeField(
-                label: 'Bed time',
+                label: l10n.onboardingBedTime,
                 icon: GnIcons.bed,
                 minute: _bed,
                 onChanged: (bed) => setState(() => _bed = offeredBed(bed)),
@@ -85,7 +83,7 @@ class _SleepSoFarStepState extends State<SleepSoFarStep> {
             ),
             Expanded(
               child: _TimeField(
-                label: 'Wake time',
+                label: l10n.onboardingWakeTime,
                 icon: GnIcons.alarm,
                 minute: _wake,
                 onChanged: (wake) => setState(() => _wake = offeredWake(wake)),
@@ -106,12 +104,13 @@ class _SleepSoFarStepState extends State<SleepSoFarStep> {
                   spacing: 2,
                   children: [
                     Text(
-                      '${gnFormatDuration(Duration(minutes: goal))} of sleep '
-                      '· your goal',
+                      l10n.onboardingGoalLine(
+                        gnFormatDuration(Duration(minutes: goal)),
+                      ),
                       style: GnType.title.copyWith(color: gn.ink),
                     ),
                     Text(
-                      'You can change it in Settings.',
+                      l10n.onboardingGoalNote,
                       style: GnType.bodySm.copyWith(color: gn.inkMuted),
                     ),
                   ],
@@ -148,6 +147,7 @@ class _FromHealth extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
+    final l10n = context.l10n;
     final goal = targetsFrom(bedMinute: bed, wakeMinute: wake).goalMinutes;
     final source = health.sourceName;
     return GnCard(
@@ -156,11 +156,11 @@ class _FromHealth extends StatelessWidget {
         spacing: 12,
         children: [
           Text(
-            'Your last ${HealthAverages.days} nights',
+            l10n.onboardingHealthNights(HealthAverages.days),
             style: GnType.title.copyWith(color: gn.ink),
           ),
           GnChip.status(
-            source == null ? store : '$store · $source',
+            source == null ? store : l10n.onboardingHealthSource(store, source),
             icon: GnIcons.heart,
           ),
           Row(
@@ -178,7 +178,7 @@ class _FromHealth extends StatelessWidget {
               ),
               Flexible(
                 child: Text(
-                  'in bed on average',
+                  l10n.onboardingInBedOnAverage,
                   style: GnType.bodySm.copyWith(color: gn.inkMuted),
                 ),
               ),
@@ -189,12 +189,12 @@ class _FromHealth extends StatelessWidget {
             children: [
               Expanded(
                 child: _UsualTime(
-                  label: 'Usual bed time',
+                  label: l10n.onboardingUsualBedTime,
                   icon: GnIcons.bed,
                   minute: bed,
                   onTap: () => _pick(
                     context,
-                    title: 'Usual bed time',
+                    title: l10n.onboardingUsualBedTime,
                     minute: bed,
                     told: health.bedMinute,
                     offered: offeredBed,
@@ -204,12 +204,12 @@ class _FromHealth extends StatelessWidget {
               ),
               Expanded(
                 child: _UsualTime(
-                  label: 'Usual wake time',
+                  label: l10n.onboardingUsualWakeTime,
                   icon: GnIcons.alarm,
                   minute: wake,
                   onTap: () => _pick(
                     context,
-                    title: 'Usual wake time',
+                    title: l10n.onboardingUsualWakeTime,
                     minute: wake,
                     told: health.wakeMinute,
                     offered: offeredWake,
@@ -222,7 +222,7 @@ class _FromHealth extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Text(
-              'Last ${HealthAverages.chartDays} nights',
+              l10n.onboardingChartNights(HealthAverages.chartDays),
               style: GnType.bodySm.copyWith(
                 fontWeight: FontWeight.w800,
                 color: gn.inkMuted,
@@ -231,7 +231,9 @@ class _FromHealth extends StatelessWidget {
           ),
           GnNightsChart.history(
             nights: health.recent,
-            semanticLabel: 'Bed and wake times of the last 14 nights',
+            semanticLabel: l10n.onboardingChartSemantics(
+              HealthAverages.chartDays,
+            ),
           ),
         ],
       ),
@@ -260,7 +262,7 @@ class _FromHealth extends StatelessWidget {
       builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, setState) => GnBottomSheet(
           title: title,
-          actionLabel: 'Save',
+          actionLabel: context.l10n.onboardingSave,
           onAction: () => Navigator.pop(sheetContext, picked),
           child: Column(
             spacing: 14,
@@ -272,7 +274,7 @@ class _FromHealth extends StatelessWidget {
                 ),
               ),
               Text(
-                'Health says ${clock(told)}. Pick what feels true.',
+                sheetContext.l10n.onboardingHealthSays(clock(told)),
                 textAlign: TextAlign.center,
                 style: GnType.bodySm.copyWith(color: sheetContext.gn.inkMuted),
               ),
@@ -309,7 +311,7 @@ class _UsualTime extends StatelessWidget {
     );
     return GnTappable(
       onTap: onTap,
-      semanticLabel: '$label, $time',
+      semanticLabel: context.l10n.onboardingTimeSemantics(label, time),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: gn.surfaceSunken,
