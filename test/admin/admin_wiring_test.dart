@@ -9,6 +9,7 @@ import 'package:good_night/app/bootstrap.dart';
 import 'package:good_night/app/functions_region.dart';
 import 'package:good_night/app/remote_config_fetch.dart';
 import 'package:good_night/features/capture/data/remote_sound_model_repository.dart';
+import 'package:good_night/features/subscription/domain/paywall_variant.dart';
 
 /// The panel's callables and reply settings, against `functions/`.
 void main() {
@@ -20,6 +21,9 @@ void main() {
       AdminFunctions.listUsers,
       AdminFunctions.findUser,
       AdminFunctions.getUser,
+      AdminFunctions.grantPremium,
+      AdminFunctions.revokePremium,
+      AdminFunctions.syncPremium,
       AdminFunctions.setAdmin,
       AdminFunctions.deleteUser,
       AdminFunctions.sendSupportReply,
@@ -30,6 +34,7 @@ void main() {
       AdminFunctions.appSettingsGet,
       AdminFunctions.appSettingsPublish,
       AdminFunctions.appSettingsHistory,
+      AdminFunctions.dashboardBilling,
     ]) {
       expect(index, contains('export const $name ='));
     }
@@ -40,10 +45,10 @@ void main() {
     expect(config, contains('subject: "${supportInboxSetup.replySubject}",'));
   });
 
-  test('Users offers no Premium actions while the app has no RevenueCat', () {
-    expect(usersSetup.premium, isFalse);
-    expect(index, isNot(contains('Premium')));
+  test('Users grants, revokes and syncs Premium', () {
+    expect(usersSetup.premium, isTrue);
   });
+
   test('the panel opens on the Dashboard, the first entry of the menu', () {
     expect(adminPanel.home, AdminRoutes.dashboard);
     expect(adminSections.first.path, AdminRoutes.dashboard);
@@ -52,7 +57,13 @@ void main() {
   test('the dashboard reads what dashboardConfig stores and exports', () {
     expect(index, contains('export const dashboardNightly ='));
     expect(config, contains('dashboard: "${dashboardSetup.collection}"'));
-    expect(dashboardSetup.paywallTest, isNull);
+    final paywallTest = dashboardSetup.paywallTest!;
+    expect(paywallTest.key, paywallVariantKey);
+    expect(paywallTest.arms.keys, [
+      for (final variant in PaywallVariant.values) variant.name,
+    ]);
+    expect(config, contains('arms: ["timeline", "shield"]'));
+    expect(config, contains('plans: ["yearly", "monthly"]'));
     for (final step in dashboardSetup.funnel) {
       expect(config, contains('field: "${step.field}"'));
       if (step.tile case final tile?) {

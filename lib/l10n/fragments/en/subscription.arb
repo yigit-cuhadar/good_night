@@ -385,5 +385,143 @@
   "subscriptionManage": "Manage subscription",
   "subscriptionDeleteTitle": "You have an active subscription",
   "subscriptionDeleteMessage": "Deleting your account doesn't cancel it. Your store keeps billing until you cancel it there.",
-  "subscriptionDeleteContinue": "Continue to delete"
+  "subscriptionDeleteContinue": "Continue to delete",
+  "subscriptionStartFreeDays": "{count, plural, =1{Start free day} other{Start {count} free days}}",
+  "@subscriptionStartFreeDays": {
+    "description": "The paywall's button for a win-back offer of count free days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionStartFreeWeeks": "{count, plural, =1{Start free week} other{Start {count} free weeks}}",
+  "@subscriptionStartFreeWeeks": {
+    "description": "The paywall's button for a win-back offer of count free weeks.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionStartFreeMonths": "{count, plural, =1{Start free month} other{Start {count} free months}}",
+  "@subscriptionStartFreeMonths": {
+    "description": "The paywall's button for a win-back offer of count free months.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionStartFreeYears": "{count, plural, =1{Start free year} other{Start {count} free years}}",
+  "@subscriptionStartFreeYears": {
+    "description": "The paywall's button for a win-back offer of count free years.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionTodayFreeDays": "{count, plural, =1{Full access, free for a day} other{Full access, free for {count} days}}",
+  "@subscriptionTodayFreeDays": {
+    "description": "Today's line on the paywall's timeline for a win-back offer of count free days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionTodayFreeWeeks": "{count, plural, =1{Full access, free for a week} other{Full access, free for {count} weeks}}",
+  "@subscriptionTodayFreeWeeks": {
+    "description": "Today's line on the paywall's timeline for a win-back offer of count free weeks.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionTodayFreeMonths": "{count, plural, =1{Full access, free for a month} other{Full access, free for {count} months}}",
+  "@subscriptionTodayFreeMonths": {
+    "description": "Today's line on the paywall's timeline for a win-back offer of count free months.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionTodayFreeYears": "{count, plural, =1{Full access, free for a year} other{Full access, free for {count} years}}",
+  "@subscriptionTodayFreeYears": {
+    "description": "Today's line on the paywall's timeline for a win-back offer of count free years.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionWinBackChip": "Welcome back · {length} free",
+  "@subscriptionWinBackChip": {
+    "description": "The yearly plan's chip for a lapsed subscriber's win-back offer; length is the free time: 1 month.",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionNothingBeforeDate": "Cancel any time. Nothing is charged before {date}.",
+  "@subscriptionNothingBeforeDate": {
+    "description": "Under the timeline of a win-back offer; date is the charge's date: 12 Jan.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionShieldLineDate": "before {date}",
+  "@subscriptionShieldLineDate": {
+    "description": "Under Nothing charged on the shield of a win-back offer; date: 12 Jan.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionShieldRemindDate": "Free until {date}, then {price} unless you cancel. We remind you on {reminder}.",
+  "@subscriptionShieldRemindDate": {
+    "description": "Under the shield of a win-back offer; price is shown bold: $49.99/year; date and reminder are dates: 12 Jan, 11 Jan.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "reminder": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionShieldCheckSettingsDate": "Free until {date}, then {price} unless you cancel. Check the date in Settings.",
+  "@subscriptionShieldCheckSettingsDate": {
+    "description": "Under the shield of a win-back offer with notifications off; price is shown bold: $49.99/year; date: 12 Jan.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionShieldFreeDate": "Free until {date}, then {price} unless you cancel.",
+  "@subscriptionShieldFreeDate": {
+    "description": "Under the shield of a win-back offer too short for a reminder; price is shown bold: $49.99/year; date: 12 Jan.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  }
 }

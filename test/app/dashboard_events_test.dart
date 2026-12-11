@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_purchases/forge_purchases.dart';
 import 'package:good_night/features/night/data/telemetry_night_events.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/onboarding/data/telemetry_onboarding_events.dart';
 import 'package:good_night/features/subscription/data/telemetry_subscription_events.dart';
+import 'package:good_night/features/subscription/domain/paywall_variant.dart';
 import 'package:good_night/features/subscription/domain/subscription_events.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -25,14 +27,30 @@ void main() {
     verify(() => telemetry.logEvent('onboarding_complete')).called(1);
   });
 
-  test('paywall_view with its context', () async {
+  test('paywall_view with its context and the variant shown, as '
+      'paywallTest reads it', () async {
     final events = TelemetrySubscriptionEvents(telemetry);
-    await events.paywallView(PaywallContext.onboarding);
-    await events.paywallView(PaywallContext.ended);
-    verify(() => telemetry.logEvent('paywall_view', {'context': 'onboarding'}))
-        .called(1);
+    await events.paywallView(PaywallContext.onboarding, PaywallVariant.shield);
+    await events.paywallView(PaywallContext.ended, null);
+    verify(
+      () => telemetry.logEvent('paywall_view', {
+        'context': 'onboarding',
+        'paywall': 'shield',
+      }),
+    ).called(1);
     verify(() => telemetry.logEvent('paywall_view', {'context': 'ended'}))
         .called(1);
+  });
+
+  test('paywall_purchase with the variant and the plan', () async {
+    await TelemetrySubscriptionEvents(telemetry)
+        .paywallPurchase(PaywallVariant.timeline, PlanPeriod.monthly);
+    verify(
+      () => telemetry.logEvent('paywall_purchase', {
+        'paywall': 'timeline',
+        'plan': 'monthly',
+      }),
+    ).called(1);
   });
 
   test('night_kept with its source, and first_night', () async {

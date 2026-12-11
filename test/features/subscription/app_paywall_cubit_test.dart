@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_purchases/forge_purchases.dart';
+import 'package:good_night/features/subscription/domain/paywall_variant.dart';
 import 'package:good_night/features/subscription/domain/subscription_events.dart';
 import 'package:good_night/features/subscription/presentation/app_paywall_cubit.dart';
 import 'package:mocktail/mocktail.dart';
@@ -24,28 +25,36 @@ const _yearly = Plan(
   currencyCode: 'USD',
 );
 
+const _shield = Offering([_yearly], metadata: {'paywall': 'shield'});
+
 void main() {
   late _MockGetOffering getOffering;
   late _MockTrack track;
+  late _MockPurchasePlan purchasePlan;
   late _MockEvents events;
 
   setUpAll(() {
     registerFallbackValue(const NoParams());
     registerFallbackValue(PaywallContext.ended);
+    registerFallbackValue(PaywallVariant.timeline);
+    registerFallbackValue(PlanPeriod.yearly);
+    registerFallbackValue(_yearly);
   });
 
   setUp(() {
     getOffering = _MockGetOffering();
     track = _MockTrack();
+    purchasePlan = _MockPurchasePlan();
     events = _MockEvents();
     when(() => track(any())).thenAnswer((_) async => const Ok(null));
-    when(() => events.paywallView(any())).thenAnswer((_) async {});
+    when(() => events.paywallView(any(), any())).thenAnswer((_) async {});
+    when(() => events.paywallPurchase(any(), any())).thenAnswer((_) async {});
   });
 
   AppPaywallCubit build([PaywallContext context = PaywallContext.ended]) =>
       AppPaywallCubit(
         getOffering: getOffering,
-        purchasePlan: _MockPurchasePlan(),
+        purchasePlan: purchasePlan,
         restorePurchases: _MockRestore(),
         trackImpression: track,
         events: events,
@@ -54,8 +63,8 @@ void main() {
 
   for (final context in PaywallContext.values) {
     blocTest<AppPaywallCubit, PaywallState>(
-      'logs paywall_view once, with its context (${context.name}), also '
-      'when the plans are loaded again',
+      'a failed load logs paywall_view once, with its context '
+      '(${context.name}) and no variant, also when it fails again',
       setUp: () =>
           when(() => getOffering(any()))
               .thenAnswer((_) async => const Err(NetworkFailure())),
@@ -64,19 +73,57 @@ void main() {
         await cubit.load();
         await cubit.load();
       },
-      verify: (_) => verify(() => events.paywallView(context)).called(1),
+      verify: (_) => verify(() => events.paywallView(context, null)).called(1),
     );
   }
 
-  test('each paywall shown logs its view', () async {
-    when(() => getOffering(any()))
-        .thenAnswer((_) async => const Ok(Offering([_yearly])));
+  test('each paywall shown logs its view with the variant shown', () async {
+    when(() => getOffering(any())).thenAnswer((_) async => const Ok(_shield));
     for (var i = 0; i < 2; i++) {
       final cubit = build(PaywallContext.onboarding);
       await cubit.load();
+      await cubit.load();
       await cubit.close();
     }
-    verify(() => events.paywallView(PaywallContext.onboarding)).called(2);
+    verify(
+      () =>
+          events.paywallView(PaywallContext.onboarding, PaywallVariant.shield),
+    ).called(2);
+  });
+
+  test('plans shown after a failed load log the view of their variant too, '
+      'the timeline when the offering names none', () async {
+    when(() => getOffering(any()))
+        .thenAnswer((_) async => const Err(NetworkFailure()));
+    final cubit = build();
+    await cubit.load();
+    when(() => getOffering(any()))
+        .thenAnswer((_) async => const Ok(Offering([_yearly])));
+    await cubit.load();
+    verifyInOrder([
+      () => events.paywallView(PaywallContext.ended, null),
+      () => events.paywallView(PaywallContext.ended, PaywallVariant.timeline),
+    ]);
+    await cubit.close();
+  });
+
+  test('a purchase logs paywall_purchase with the variant and the plan; '
+      'a cancelled one logs nothing', () async {
+    when(() => getOffering(any())).thenAnswer((_) async => const Ok(_shield));
+    when(() => purchasePlan(any())).thenAnswer(
+      (_) async => const Err(PurchaseFailure(PurchaseFailureReason.cancelled)),
+    );
+    final cubit = build();
+    await cubit.load();
+    await cubit.purchase();
+    verifyNever(() => events.paywallPurchase(any(), any()));
+    when(() => purchasePlan(any()))
+        .thenAnswer((_) async => const Ok(Entitlement(isActive: true)));
+    await cubit.purchase();
+    verify(
+      () => events.paywallPurchase(PaywallVariant.shield, PlanPeriod.yearly),
+    ).called(1);
+    await cubit.close();
   });
 
   blocTest<AppPaywallCubit, PaywallState>(

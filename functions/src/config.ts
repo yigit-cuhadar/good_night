@@ -6,6 +6,8 @@ import {
   DashboardConfig,
   DeleteAccountConfig,
   GuestCleanupConfig,
+  RevenueCatProject,
+  RevenueCatWebhookConfig,
   SupportReplyConfig,
 } from "forge_functions";
 
@@ -27,8 +29,23 @@ export const trainingBucket = (): string =>
   `${process.env.GCLOUD_PROJECT}-training`;
 
 /**
+ * GoodNight's RevenueCat project, whose `premium` entitlement every product
+ * is attached to (`entitlementId` in the app). The ids are placeholders
+ * until the project exists (SPEC › Open); the secret is an API v2 key with
+ * `charts_metrics:overview:read`, `customer_information:customers:read_write`
+ * and `customer_information:subscriptions:read`.
+ */
+const revenueCat: RevenueCatProject = {
+  projectId: "PROJECT_ID",
+  entitlement: "premium",
+  entitlementId: "ENTITLEMENT_ID",
+  apiKeySecret: "REVENUECAT_API_KEY",
+};
+
+/**
  * Everything of a user's, as `deleteAccount` deletes it: the training
- * store's copy of their nights included, which nothing else deletes.
+ * store's copy of their nights included, which nothing else deletes. Its
+ * `entitlements/{uid}` is deleted and its `revenueEvents` lose their uid.
  */
 const account: AccountData = {
   userDocument: (uid) => `users/${uid}`,
@@ -36,7 +53,6 @@ const account: AccountData = {
   otherFiles: (uid) => [
     { bucket: trainingBucket(), prefix: `training/${uid}/` },
   ],
-  // Where forge_purchases' webhook would write; empty until the app sells.
   entitlements: "entitlements",
   revenueEvents: "revenueEvents",
 };
@@ -71,17 +87,27 @@ export const guestCleanupConfig: GuestCleanupConfig = {
 };
 
 /**
+ * RevenueCat's webhook keeps `entitlements/{uid}` and `revenueEvents` for
+ * the admin panel; the app gates on the store, never on them. RevenueCat
+ * sends the `REVENUECAT_WEBHOOK_AUTHORIZATION` secret as its header.
+ */
+export const revenueCatWebhookConfig: RevenueCatWebhookConfig = {
+  region: REGION,
+  revenueCat,
+  data: account,
+  authorizationSecret: "REVENUECAT_WEBHOOK_AUTHORIZATION",
+};
+
+/**
  * Each install's record (`AnnouncementsModule.devices` in the app), with
  * its push token. Deleting the user document deletes them.
  */
 const devices = (uid: string) => `users/${uid}/devices`;
 
-/**
- * The admin panel's Users pages (feature 23), without Premium: the app
- * sells through no RevenueCat yet.
- */
+/** The admin panel's Users pages, with Premium (feature 29). */
 export const adminUsersConfig: AdminUsersConfig = {
   region: REGION,
+  revenueCat,
   account,
   devices,
   extras: nightExtras,
@@ -118,10 +144,10 @@ export const supportReplyConfig: SupportReplyConfig = {
 };
 
 /**
- * The admin panel's Dashboard (feature 23), without revenue: the app
- * sells through no RevenueCat yet, so neither project takes an overview
- * and no RevenueCat events are counted. The nightly refresh runs after
- * the night's Analytics export, as GetWorkout's (09:00 Istanbul).
+ * The admin panel's Dashboard (features 23, 29). RevenueCat has one
+ * project, so only prod takes its overview; dev's panel would otherwise
+ * show production revenue as its own. The nightly refresh runs after the
+ * night's Analytics export, as GetWorkout's (09:00 Istanbul).
  */
 export const dashboardConfig: DashboardConfig = {
   region: REGION,
@@ -130,13 +156,13 @@ export const dashboardConfig: DashboardConfig = {
   projects: {
     "goodnight-dev": {
       analytics: "analytics_568347134",
-      environments: [],
+      environments: ["PRODUCTION", "SANDBOX"],
       revenue: false,
     },
     "goodnight-prod": {
       analytics: "analytics_568376747",
-      environments: [],
-      revenue: false,
+      environments: ["PRODUCTION"],
+      revenue: true,
     },
   },
   location: "EU",
@@ -154,8 +180,19 @@ export const dashboardConfig: DashboardConfig = {
     { field: "firstNight", event: "first_night", tile: "firstNight" },
     { field: "paywallSeen", event: "paywall_view" },
   ],
+  // The paywall A/B test on RevenueCat Experiments: each variant an
+  // Offering whose metadata `paywall` the app logs (`SubscriptionEvents`).
+  paywallTest: {
+    viewEvent: "paywall_view",
+    purchaseEvent: "paywall_purchase",
+    armParam: "paywall",
+    planParam: "plan",
+    arms: ["timeline", "shield"],
+    plans: ["yearly", "monthly"],
+  },
   metrics: nightMetrics,
-  // Written only with RevenueCat; named because the type needs it.
+  revenueCat,
+  revenueEvents: account.revenueEvents,
   collections: { dashboard: "dashboard", revenueSnapshots: "dashboardRevenue" },
 };
 

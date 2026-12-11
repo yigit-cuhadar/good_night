@@ -9,6 +9,7 @@ import {
   dashboardConfig,
   deleteAccountConfig,
   guestCleanupConfig,
+  revenueCatWebhookConfig,
   supportReplyConfig,
 } from "./config";
 
@@ -23,11 +24,28 @@ describe("config", () => {
     assert.equal(dashboardConfig.region, REGION);
     assert.equal(announcementsConfig.region, REGION);
     assert.equal(appSettingsConfig.region, REGION);
+    assert.equal(revenueCatWebhookConfig.region, REGION);
   });
 
-  test("the admin panel deletes a user as deleteAccount does, without RevenueCat", () => {
+  test("the admin panel deletes a user as deleteAccount does", () => {
     assert.equal(adminUsersConfig.account, deleteAccountConfig.account);
-    assert.equal(adminUsersConfig.revenueCat, undefined);
+  });
+
+  test("RevenueCat's premium, its secrets, and where the webhook writes", () => {
+    const { revenueCat } = revenueCatWebhookConfig;
+    // The app's entitlementId (subscription_module.dart).
+    assert.equal(revenueCat.entitlement, "premium");
+    assert.equal(revenueCat.apiKeySecret, "REVENUECAT_API_KEY");
+    assert.equal(
+      revenueCatWebhookConfig.authorizationSecret,
+      "REVENUECAT_WEBHOOK_AUTHORIZATION",
+    );
+    assert.equal(adminUsersConfig.revenueCat, revenueCat);
+    assert.equal(dashboardConfig.revenueCat, revenueCat);
+    // deleteAccount deletes and unlinks what the webhook writes.
+    assert.equal(revenueCatWebhookConfig.data, deleteAccountConfig.account);
+    assert.equal(deleteAccountConfig.account.entitlements, "entitlements");
+    assert.equal(dashboardConfig.revenueEvents, "revenueEvents");
   });
 
   test("support replies answer the app's feedback with the Gmail secret", () => {
@@ -63,13 +81,22 @@ describe("config", () => {
     assert.equal(guestCleanupConfig.retentionDays, 90);
   });
 
-  test("the dashboard takes no revenue while the app has no RevenueCat", () => {
-    assert.equal(dashboardConfig.revenueCat, undefined);
-    assert.equal(dashboardConfig.revenueEvents, undefined);
-    for (const project of Object.values(dashboardConfig.projects)) {
-      assert.equal(project.revenue, false);
-      assert.deepEqual(project.environments, []);
-    }
+  test("only prod takes RevenueCat's overview, and counts no sandbox", () => {
+    const { projects } = dashboardConfig;
+    assert.equal(projects["goodnight-dev"].revenue, false);
+    assert.equal(projects["goodnight-prod"].revenue, true);
+    assert.deepEqual(projects["goodnight-prod"].environments, ["PRODUCTION"]);
+  });
+
+  test("the paywall test counts the variants the app logs", () => {
+    assert.deepEqual(dashboardConfig.paywallTest, {
+      viewEvent: "paywall_view",
+      purchaseEvent: "paywall_purchase",
+      armParam: "paywall",
+      planParam: "plan",
+      arms: ["timeline", "shield"],
+      plans: ["yearly", "monthly"],
+    });
   });
 
   test("the dashboard counts the events the app logs, in UTC", () => {

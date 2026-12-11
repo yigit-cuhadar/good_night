@@ -190,6 +190,91 @@ void main() {
     expect(text.shieldBelow.after, ' unless you cancel.');
   });
 
+  group('yearly with the win-back offer (W1 A, W2 A)', () {
+    // The store gives a lapsed subscriber no trial: the offer replaces it.
+    const winBack = Plan(
+      id: 'y',
+      period: PlanPeriod.yearly,
+      price: r'$49.99',
+      priceAmount: 49.99,
+      currencyCode: 'USD',
+      winBack: WinBackOffer.free('wb', OfferPeriod(1, PeriodUnit.month)),
+    );
+    PaywallText text(Plan selected, {bool reminds = true}) => PaywallText(
+      l10n: currentLocalizations(),
+      plans: const [winBack, _monthly],
+      selected: selected,
+      locale: 'en_US',
+      today: DateTime(2026, 12, 12),
+      reminds: reminds,
+    );
+
+    test('the title stays, the chip, button and terms name the free month', () {
+      final yearly = text(winBack);
+      expect(yearly.title, 'Try GoodNight free');
+      expect(yearly.planChip(winBack), 'Welcome back · 1 month free');
+      expect(yearly.planLine(winBack), r'$49.99/year · $4.17/month');
+      expect(yearly.planLine(_monthly), r'$9.99/month · no trial');
+      expect(yearly.planChip(_monthly), isNull);
+      expect(yearly.action, 'Start free month');
+      expect(yearly.terms, (
+        before: '1 month free, then ',
+        bold: r'$49.99/year',
+        after: '. Renews yearly until cancelled.',
+      ));
+    });
+
+    test("paywall A's three steps, with dates", () {
+      final yearly = text(winBack);
+      expect(yearly.timeline, [
+        (
+          kind: TimelineKind.today,
+          title: 'Today',
+          line: 'Full access, free for a month',
+        ),
+        (
+          kind: TimelineKind.reminder,
+          title: '11 Jan',
+          line: 'We remind you it ends tomorrow',
+        ),
+        (
+          kind: TimelineKind.charge,
+          title: '12 Jan',
+          line: r'$49.99/year starts, unless you cancel',
+        ),
+      ]);
+      expect(
+        yearly.timelineSentence,
+        'Cancel any time. Nothing is charged before 12 Jan.',
+      );
+      expect(yearly.trialElsewhere, isNull);
+    });
+
+    test("paywall C's shield, with dates", () {
+      final yearly = text(winBack);
+      expect(yearly.shield, (title: 'Nothing charged', line: 'before 12 Jan'));
+      expect(yearly.shieldBelow, (
+        before: 'Free until 12 Jan, then ',
+        bold: r'$49.99/year',
+        after: ' unless you cancel. We remind you on 11 Jan.',
+      ));
+      expect(
+        text(winBack, reminds: false).shieldBelow.after,
+        ' unless you cancel. Check the date in Settings.',
+      );
+    });
+
+    test('monthly shows as before, pointing at the free month', () {
+      final monthly = text(_monthly);
+      expect(monthly.title, 'Get GoodNight');
+      expect(monthly.action, 'Subscribe');
+      expect(
+        monthly.trialElsewhere,
+        r'The free month comes with Yearly. Monthly starts today at $9.99.',
+      );
+    });
+  });
+
   test('prices the store gives in another currency keep it', () {
     const euro = Plan(
       id: 'y',

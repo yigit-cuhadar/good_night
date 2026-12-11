@@ -3622,6 +3622,128 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscriptionDeleteContinue => 'Continue to delete';
 
   @override
+  String subscriptionStartFreeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Start $count free days',
+      one: 'Start free day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionStartFreeWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Start $count free weeks',
+      one: 'Start free week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionStartFreeMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Start $count free months',
+      one: 'Start free month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionStartFreeYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Start $count free years',
+      one: 'Start free year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionTodayFreeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Full access, free for $count days',
+      one: 'Full access, free for a day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionTodayFreeWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Full access, free for $count weeks',
+      one: 'Full access, free for a week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionTodayFreeMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Full access, free for $count months',
+      one: 'Full access, free for a month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionTodayFreeYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Full access, free for $count years',
+      one: 'Full access, free for a year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionWinBackChip(String length) {
+    return 'Welcome back · $length free';
+  }
+
+  @override
+  String subscriptionNothingBeforeDate(String date) {
+    return 'Cancel any time. Nothing is charged before $date.';
+  }
+
+  @override
+  String subscriptionShieldLineDate(String date) {
+    return 'before $date';
+  }
+
+  @override
+  String subscriptionShieldRemindDate(
+    String date,
+    String price,
+    String reminder,
+  ) {
+    return 'Free until $date, then $price unless you cancel. We remind you on $reminder.';
+  }
+
+  @override
+  String subscriptionShieldCheckSettingsDate(String date, String price) {
+    return 'Free until $date, then $price unless you cancel. Check the date in Settings.';
+  }
+
+  @override
+  String subscriptionShieldFreeDate(String date, String price) {
+    return 'Free until $date, then $price unless you cancel.';
+  }
+
+  @override
   String sunUpSince(String time) {
     return 'The sun has been up since $time.';
   }

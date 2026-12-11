@@ -60,6 +60,41 @@ void main() {
       expect(offering.id, 'b');
     });
 
+    test("keeps only the yearly plan's free win-back offer", () async {
+      const month = OfferPeriod(1, PeriodUnit.month);
+      const free = WinBackOffer.free('wb_year', month);
+      const discount = WinBackOffer.discount(
+        'wb_discount',
+        IntroOffer(price: r'$0.99', period: month, cycles: 1),
+      );
+      Plan plan(PlanPeriod period, WinBackOffer offer) => Plan(
+        id: period.name,
+        period: period,
+        price: r'$9.99',
+        priceAmount: 9.99,
+        currencyCode: 'USD',
+        winBack: offer,
+      );
+      when(repository.offering).thenAnswer(
+        (_) async => Ok(
+          Offering([
+            plan(PlanPeriod.monthly, const WinBackOffer.free('wb_m', month)),
+            plan(PlanPeriod.yearly, free),
+          ]),
+        ),
+      );
+      var plans = (await GetPaywallOffering(repository)()).valueOrNull!.plans;
+      expect(plans.map((p) => p.winBack), [free, null]);
+      expect(plans.last.id, 'monthly');
+
+      when(repository.offering).thenAnswer(
+        (_) async => Ok(Offering([plan(PlanPeriod.yearly, discount)])),
+      );
+      plans = (await GetPaywallOffering(repository)()).valueOrNull!.plans;
+      expect(plans.single.winBack, isNull);
+      expect(plans.single.price, r'$9.99');
+    });
+
     test('passes a failure on', () async {
       when(repository.offering)
           .thenAnswer((_) async => const Err(NetworkFailure()));

@@ -3,6 +3,7 @@ import 'package:forge_purchases/forge_purchases.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/gn_time_format.dart';
 import '../domain/subscription_usecases.dart';
 
 String planName(Plan plan, AppLocalizations l10n) => switch (plan.period) {
@@ -33,11 +34,16 @@ typedef TimelineNode = ({TimelineKind kind, String title, String line});
 
 enum TimelineKind { today, reminder, charge }
 
+/// A plan's free time: its win-back offer's free period, which a lapsed
+/// subscriber gets in place of a trial, or its trial.
+OfferPeriod? _freeOf(Plan plan) => plan.winBack?.free ?? plan.trial;
+
 /// The paywall's words for the [plans] with [selected] picked, as the
-/// studio writes them (GoodNight Studio › Paywall · timeline and shield).
-/// Prices are the store's; the monthly equivalent and the trial's zero are
-/// formatted for [locale] in the plan's currency. Days count from [today].
-/// The words are [l10n]'s.
+/// studio writes them (GoodNight Studio › Paywall · timeline, shield and
+/// win-back). Prices are the store's; the monthly equivalent and the
+/// trial's zero are formatted for [locale] in the plan's currency. Days
+/// count from [today]: a trial's as day numbers, a win-back offer's free
+/// month as dates. The words are [l10n]'s.
 class PaywallText {
   PaywallText({
     required this.l10n,
@@ -51,9 +57,12 @@ class PaywallText {
          NumberFormat.localeExists,
          onFailure: (_) => 'en',
        )!,
-       _chargeDay = switch (selected.trial) {
+       _today = today,
+       _free = _freeOf(selected),
+       _winBack = selected.winBack?.free != null,
+       _chargeDay = switch (_freeOf(selected)) {
          null => null,
-         final trial => trialChargeDay(trial, today),
+         final free => trialChargeDay(free, today),
        };
 
   final AppLocalizations l10n;
@@ -64,24 +73,38 @@ class PaywallText {
   /// Otherwise the words send the user to Settings for the date.
   final bool reminds;
   final String _locale;
+  final DateTime _today;
 
-  /// The day the selected plan's trial is charged; null without a trial.
+  /// The selected plan's free time ([_freeOf]).
+  final OfferPeriod? _free;
+
+  /// Whether that is a win-back offer's.
+  final bool _winBack;
+
+  /// The day the selected plan's free time is charged; null without one.
   final int? _chargeDay;
 
-  String get title => selected.trial == null
-      ? l10n.subscriptionTitle
-      : l10n.subscriptionTitleTrial;
+  String get title =>
+      _free == null ? l10n.subscriptionTitle : l10n.subscriptionTitleTrial;
 
-  /// "Try for" the zero price in the plan's currency, or Subscribe.
-  String get action => selected.trial == null
-      ? l10n.subscriptionSubscribe
-      : l10n.subscriptionTryFor(_money(selected, 0, digits: 0));
+  /// "Start free month" for a win-back offer, "Try for" the zero price in
+  /// the plan's currency for a trial, or Subscribe.
+  String get action => switch (_free) {
+    null => l10n.subscriptionSubscribe,
+    final free when _winBack => switch (free.unit) {
+      PeriodUnit.day => l10n.subscriptionStartFreeDays(free.count),
+      PeriodUnit.week => l10n.subscriptionStartFreeWeeks(free.count),
+      PeriodUnit.month => l10n.subscriptionStartFreeMonths(free.count),
+      PeriodUnit.year => l10n.subscriptionStartFreeYears(free.count),
+    },
+    _ => l10n.subscriptionTryFor(_money(selected, 0, digits: 0)),
+  };
 
   /// Under the button: what is billed and how it renews, the billed amount
   /// bold, the page's most prominent price (App Review 3.1.2).
   BoldText get terms {
     final monthly = selected.period == PlanPeriod.monthly;
-    return _boldIn(switch (selected.trial) {
+    return _boldIn(switch (_free) {
       null when monthly => l10n.subscriptionTermsMonthly,
       null => l10n.subscriptionTermsYearly,
       final trial when monthly => (price) => l10n.subscriptionTermsTrialMonthly(
@@ -95,19 +118,20 @@ class PaywallText {
     }, perPeriod(selected, l10n));
   }
 
-  /// The plan's chip: its free trial.
-  String? planChip(Plan plan) => switch (plan.trial) {
-    null => null,
-    final trial => l10n.subscriptionTrialChip(_length(trial)),
+  /// The plan's chip: its win-back offer or its free trial.
+  String? planChip(Plan plan) => switch ((plan.winBack?.free, plan.trial)) {
+    (final free?, _) => l10n.subscriptionWinBackChip(_length(free)),
+    (null, final trial?) => l10n.subscriptionTrialChip(_length(trial)),
+    (null, null) => null,
   };
 
-  /// A plan's price line: Yearly with what it is a month, a plan without a
-  /// trial saying so beside one that has.
+  /// A plan's price line: Yearly with what it is a month, a plan without
+  /// free time saying so beside one that has.
   String planLine(Plan plan) => [
     perPeriod(plan, l10n),
     if (plan.period == PlanPeriod.yearly)
       l10n.subscriptionPerMonth(_money(plan, plan.priceAmount / 12))
-    else if (plan.trial == null && plans.any((p) => p.trial != null))
+    else if (_freeOf(plan) == null && plans.any((p) => _freeOf(p) != null))
       l10n.subscriptionNoTrial,
   ].join(' · ');
 
@@ -119,19 +143,19 @@ class PaywallText {
       (
         kind: TimelineKind.today,
         title: l10n.subscriptionToday,
-        line: l10n.subscriptionTodayFree,
+        line: _winBack ? _todayFreeFor(_free!) : l10n.subscriptionTodayFree,
       ),
       if (day > 1)
         (
           kind: TimelineKind.reminder,
-          title: l10n.subscriptionDay(day - 1),
+          title: _dayTitle(day - 1),
           line: reminds
               ? l10n.subscriptionReminderLine
               : l10n.subscriptionCheckDate,
         ),
       (
         kind: TimelineKind.charge,
-        title: l10n.subscriptionDay(day),
+        title: _dayTitle(day),
         line: l10n.subscriptionChargeLine(perPeriod(selected, l10n)),
       ),
     ],
@@ -153,18 +177,19 @@ class PaywallText {
 
   /// The timeline's underlined sentence.
   String get timelineSentence => switch (_chargeDay) {
+    final day? when _winBack => l10n.subscriptionNothingBeforeDate(_date(day)),
     final day? => l10n.subscriptionNothingBefore(day),
     null => l10n.subscriptionCancelInSettings,
   };
 
-  /// Paywall A's note when the picked plan has no trial and another has:
-  /// where the free trial is.
+  /// Paywall A's note when the picked plan has no free time and another
+  /// has: where it is.
   String? get trialElsewhere {
-    if (selected.trial != null) return null;
-    final other = plans.where((p) => p.trial != null).firstOrNull;
+    if (_free != null) return null;
+    final other = plans.where((p) => _freeOf(p) != null).firstOrNull;
     if (other == null) return null;
     return l10n.subscriptionTrialElsewhere(
-      _freeTrial(other.trial!),
+      _freeTrial(_freeOf(other)!),
       planName(other, l10n),
       planName(selected, l10n),
       selected.price,
@@ -173,6 +198,10 @@ class PaywallText {
 
   /// Paywall C's shield: its two lines.
   ({String title, String line}) get shield => switch (_chargeDay) {
+    final day? when _winBack => (
+      title: l10n.subscriptionShieldTitle,
+      line: l10n.subscriptionShieldLineDate(_date(day)),
+    ),
     final day? => (
       title: l10n.subscriptionShieldTitle,
       line: l10n.subscriptionShieldLine(day),
@@ -185,6 +214,21 @@ class PaywallText {
 
   /// Paywall C's line under the shield.
   BoldText get shieldBelow => switch (_chargeDay) {
+    final day? when _winBack => _boldIn(switch ((day > 1, reminds)) {
+      (true, true) => (price) => l10n.subscriptionShieldRemindDate(
+        _date(day),
+        price,
+        _date(day - 1),
+      ),
+      (true, false) => (price) => l10n.subscriptionShieldCheckSettingsDate(
+        _date(day),
+        price,
+      ),
+      (false, _) => (price) => l10n.subscriptionShieldFreeDate(
+        _date(day),
+        price,
+      ),
+    }, perPeriod(selected, l10n)),
     final day? => _boldIn(switch ((day > 1, reminds)) {
       (true, true) => (price) => l10n.subscriptionShieldRemind(
         day,
@@ -210,6 +254,22 @@ class PaywallText {
       ).format(amount);
 
   static bool _monthly(Plan plan) => plan.period == PlanPeriod.monthly;
+
+  /// The [day]th day from today: "12 Jan".
+  String _date(int day) =>
+      gnFormatShortDate(DateTime(_today.year, _today.month, _today.day + day));
+
+  /// A timeline node's day: a date for a win-back offer, else "Day 7".
+  String _dayTitle(int day) =>
+      _winBack ? _date(day) : l10n.subscriptionDay(day);
+
+  /// "Full access, free for a month".
+  String _todayFreeFor(OfferPeriod period) => switch (period.unit) {
+    PeriodUnit.day => l10n.subscriptionTodayFreeDays(period.count),
+    PeriodUnit.week => l10n.subscriptionTodayFreeWeeks(period.count),
+    PeriodUnit.month => l10n.subscriptionTodayFreeMonths(period.count),
+    PeriodUnit.year => l10n.subscriptionTodayFreeYears(period.count),
+  };
 
   /// `7 days`, `1 month`.
   String _length(OfferPeriod period) => switch (period.unit) {
