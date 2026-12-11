@@ -6,6 +6,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design/design.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/mascot/puff.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../haptics/domain/haptic_moments.dart';
@@ -32,8 +33,8 @@ class ListeningStep extends StatelessWidget {
           now.failure != null && before.failure != now.failure,
       listener: (context, _) => showGnSnackbar(
         context,
-        'Could not listen to your room.',
-        actionLabel: 'Try again',
+        context.l10n.onboardingListeningFailed,
+        actionLabel: context.l10n.onboardingTryAgain,
         onAction: context.read<ListeningStepCubit>().allow,
         error: true,
       ),
@@ -150,7 +151,7 @@ class _AskState extends State<_Ask> with SingleTickerProviderStateMixin {
                 child: Column(
                   children: [
                     Text(
-                      "Let's listen to your room",
+                      context.l10n.onboardingListeningTitle,
                       textAlign: TextAlign.center,
                       style: GnType.heading.copyWith(color: gn.ink),
                     ),
@@ -158,8 +159,7 @@ class _AskState extends State<_Ask> with SingleTickerProviderStateMixin {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Text(
-                        'Try it now: say something, or clap. Watch the '
-                        'level rise.',
+                        context.l10n.onboardingListeningTryIt,
                         textAlign: TextAlign.center,
                         style: GnType.body.copyWith(color: gn.inkMuted),
                       ),
@@ -183,7 +183,9 @@ class _AskState extends State<_Ask> with SingleTickerProviderStateMixin {
             child: _AskPanel(
               busy: state.phase == ListeningPhase.asking,
               onAllow: cubit.allow,
-              note: ios ? 'iOS asks next.' : 'Android asks next.',
+              note: context.l10n.onboardingSystemAsksNext(
+                ios ? 'iOS' : 'Android',
+              ),
               onContinue: state.phase == ListeningPhase.failed
                   ? context.read<OnboardingCubit>().next
                   : null,
@@ -237,7 +239,7 @@ class _AskPanel extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             GnButton(
-              label: 'Allow microphone',
+              label: context.l10n.onboardingListeningAllow,
               icon: GnIcons.mic,
               fullWidth: true,
               busy: busy,
@@ -251,7 +253,7 @@ class _AskPanel extends StatelessWidget {
             ),
             if (onContinue case final onContinue?)
               GnButton(
-                label: 'Continue',
+                label: context.l10n.onboardingContinue,
                 kind: GnButtonKind.text,
                 onPressed: onContinue,
               ),
@@ -294,14 +296,14 @@ class _Listening extends StatelessWidget {
   Widget build(BuildContext context) {
     final gn = context.gn;
     final cubit = context.read<ListeningStepCubit>();
+    final l10n = context.l10n;
     final refused = state.phase == ListeningPhase.refused;
     final (title, line) = refused
         ? (
-            "Puff can't hear your room",
-            "Without the microphone the phone can't hear your nights. You "
-                'can allow it later in Settings.',
+            l10n.onboardingListeningRefusedTitle,
+            l10n.onboardingListeningRefusedBody,
           )
-        : ("Let's listen to your room", 'Cough, talk, or make a noise.');
+        : (l10n.onboardingListeningTitle, l10n.onboardingListeningPrompt);
     final level = state.level;
     final rest = state.rest;
     return StepLayout.fitted(
@@ -337,11 +339,13 @@ class _Listening extends StatelessWidget {
         const SizedBox(height: GnSpace.lg),
         Semantics(
           label: level == null
-              ? 'Room level unknown'
-              : 'Room level $level decibels',
+              ? l10n.onboardingRoomLevelUnknown
+              : l10n.onboardingRoomLevel(level),
           excludeSemantics: true,
           child: Text(
-            level == null ? '– dB' : '$level dB',
+            level == null
+                ? l10n.onboardingLevelUnknown
+                : l10n.onboardingLevel(level),
             textAlign: TextAlign.center,
             style: GnType.score.copyWith(
               fontSize: 46,
@@ -362,13 +366,13 @@ class _Listening extends StatelessWidget {
       actions: BottomActions(
         children: [
           GnButton(
-            label: 'Continue',
+            label: l10n.onboardingContinue,
             fullWidth: true,
             onPressed: () => _continue(context),
           ),
           if (refused)
             GnButton(
-              label: 'Open Settings',
+              label: l10n.onboardingOpenSettings,
               kind: GnButtonKind.text,
               onPressed: cubit.openSettings,
             ),
@@ -402,11 +406,11 @@ class _RestCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Your room rests at $rest dB',
+                    context.l10n.onboardingRoomRests(rest),
                     style: GnType.title.copyWith(fontSize: 15, color: gn.ink),
                   ),
                   Text(
-                    'At night Puff notes what rises above it.',
+                    context.l10n.onboardingRoomRestsNote,
                     style: GnType.bodySm.copyWith(color: gn.inkMuted),
                   ),
                 ],

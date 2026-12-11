@@ -47,6 +47,7 @@ void main() {
     test('a day, a month, a date and a short date', () {
       expect(gnFormatDay(DateTime(2026, 12, 12)), 'Sat 12 Dec');
       expect(gnFormatMonth(2026, 12), 'December 2026');
+      expect(gnFormatShortMonth(2026, 12), 'Dec');
       expect(gnFormatDate(DateTime(2026, 11, 6)), '6 November');
       expect(gnFormatShortDate(DateTime(2026, 11, 8)), '8 Nov');
     });

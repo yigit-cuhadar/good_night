@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design/design.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/scene/tour_vignette.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../onboarding_cubit.dart';
@@ -23,7 +24,7 @@ class TourMorningStep extends StatelessWidget {
         ),
         const SizedBox(height: GnSpace.md),
         Text(
-          'Every morning, a quick replay',
+          context.l10n.onboardingTourMorningTitle,
           textAlign: TextAlign.center,
           style: GnType.heading.copyWith(color: gn.ink),
         ),
@@ -31,8 +32,7 @@ class TourMorningStep extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: GnSpace.sm),
           child: Text(
-            'Your night plays back in a few seconds, then the report '
-            'settles.',
+            context.l10n.onboardingTourMorningBody,
             textAlign: TextAlign.center,
             style: GnType.body.copyWith(color: gn.inkMuted),
           ),
@@ -41,7 +41,7 @@ class TourMorningStep extends StatelessWidget {
       actions: BottomActions(
         children: [
           GnButton(
-            label: 'Continue',
+            label: context.l10n.onboardingContinue,
             fullWidth: true,
             onPressed: () => context.read<OnboardingCubit>().next(),
           ),

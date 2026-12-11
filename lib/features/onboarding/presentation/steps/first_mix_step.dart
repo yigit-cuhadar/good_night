@@ -3,6 +3,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design/design.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../soundscape/presentation/sound_mix_cubit.dart';
 import '../../../soundscape/presentation/sound_mix_widgets.dart';
@@ -68,7 +69,7 @@ class FirstMixStep extends StatelessWidget {
                   spacing: GnSpace.sm,
                   children: [
                     Text(
-                      "This is what's been playing.",
+                      context.l10n.onboardingFirstMixTitle,
                       style: GnType.heading.copyWith(
                         color: c.ink,
                         fontSize: 24,
@@ -76,9 +77,7 @@ class FirstMixStep extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "Make it yours: drag a sound in or out, tap it to set its "
-                      "volume. You hear it at once, and it's saved as your "
-                      'first mix.',
+                      context.l10n.onboardingFirstMixBody,
                       style: GnType.body.copyWith(color: c.inkMuted),
                     ),
                   ],
@@ -87,7 +86,7 @@ class FirstMixStep extends StatelessWidget {
               BottomActions(
                 children: [
                   GnButton(
-                    label: 'Continue',
+                    label: context.l10n.onboardingContinue,
                     fullWidth: true,
                     onPressed: () => context.read<OnboardingCubit>().next(),
                   ),

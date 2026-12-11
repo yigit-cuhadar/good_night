@@ -7,6 +7,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design/design.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/mascot/puff.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../profile/domain/profile.dart';
@@ -90,13 +91,13 @@ class _BuildingState extends State<_Building>
         const Center(child: Puff(state: PuffState.happy, size: 90)),
         const SizedBox(height: 12),
         Text(
-          'Building your plan',
+          context.l10n.onboardingBuildingTitle,
           textAlign: TextAlign.center,
           style: GnType.heading.copyWith(color: gn.ink),
         ),
         const SizedBox(height: GnSpace.sm),
         Text(
-          'From your answers, one step at a time.',
+          context.l10n.onboardingBuildingBody,
           textAlign: TextAlign.center,
           style: GnType.body.copyWith(color: gn.inkMuted),
         ),
@@ -123,7 +124,7 @@ class _BuildingState extends State<_Building>
       actions: BottomActions(
         children: [
           GnButton(
-            label: 'See my plan',
+            label: context.l10n.onboardingSeeMyPlan,
             fullWidth: true,
             onPressed:
                 widget.ready && (widget.lines.isEmpty || _clock.isCompleted)
@@ -282,6 +283,7 @@ class _ArcPainter extends CustomPainter {
 
 /// The answer and its result as the line reads them.
 (String, String) _words(BuildContext context, PlanLine line) {
+  final l10n = context.l10n;
   String clock(int minute) => gnFormatTime(
     TimeOfDay(hour: minute ~/ 60, minute: minute % 60),
     use24h: gnUse24h(context),
@@ -289,88 +291,101 @@ class _ArcPainter extends CustomPainter {
   String span(int minutes) => gnFormatDuration(Duration(minutes: minutes));
   return switch (line) {
     TargetsLine() => (
-      'Wake ${clock(line.wakeMinute)}, ${span(line.goalMinutes)} of sleep',
-      'bed at ${clock(line.bedMinute)}, '
-          'lights out by ${clock(line.lightsOutMinute)}',
+      l10n.onboardingPlanTargets(
+        clock(line.wakeMinute),
+        span(line.goalMinutes),
+      ),
+      l10n.onboardingPlanTargetsResult(
+        clock(line.bedMinute),
+        clock(line.lightsOutMinute),
+      ),
     ),
-    ConcernsLine() => (_concerns(line), 'your report ${_watches(line.count)}'),
+    ConcernsLine() => (
+      _concerns(l10n, line),
+      l10n.onboardingPlanConcernsResult(
+        line.count,
+        l10n.onboardingPlanCountWord('${line.count}'),
+      ),
+    ),
     RoomLine() => (
-      'Your room rests at ${line.restDb} dB',
-      'Puff notes sounds above ${line.notedAboveDb} dB',
+      l10n.onboardingRoomRests(line.restDb),
+      l10n.onboardingPlanRoomResult(line.notedAboveDb),
     ),
     WatchLine() => (
-      '${defaultTargetPlatform == TargetPlatform.iOS ? 'Apple Watch' : 'Health Connect'}, '
-          'last ${line.nights} nights',
-      [
-        '${span(line.asleepMinutes)} on average',
-        if (line.toGainMinutes case final gain?) '${span(gain)} to gain',
-      ].join(' · '),
+      l10n.onboardingPlanWatch(
+        line.nights,
+        defaultTargetPlatform == TargetPlatform.iOS
+            ? l10n.onboardingWatchApple
+            : l10n.onboardingStoreHealthConnect,
+      ),
+      switch (line.toGainMinutes) {
+        final gain? => l10n.onboardingPlanWatchAverageGain(
+          span(line.asleepMinutes),
+          span(gain),
+        ),
+        null => l10n.onboardingPlanWatchAverage(span(line.asleepMinutes)),
+      },
     ),
     SunriseLine() => (
-      'Sunrise ${clock(line.sunriseMinute)} where you are',
+      l10n.onboardingPlanSunrise(clock(line.sunriseMinute)),
       switch (line.smartFromMinute) {
-        final from? =>
-          'smart window ${clock(from)} – ${clock(line.wakeMinute)}',
-        null => 'wake at ${clock(line.wakeMinute)}',
+        final from? => l10n.onboardingPlanSmartWindow(
+          clock(from),
+          clock(line.wakeMinute),
+        ),
+        null => l10n.onboardingPlanWakeAt(clock(line.wakeMinute)),
       },
     ),
   };
 }
 
-/// Shown concerns at most; the rest are counted.
-const _shownConcerns = 3;
-
-/// "Waking at night, late caffeine", or "…, stress and 2 more".
-String _concerns(ConcernsLine line) {
+/// "Waking at night, late caffeine", or "…, stress and 2 more": three
+/// concerns shown at most, the rest counted.
+String _concerns(AppLocalizations l10n, ConcernsLine line) {
   final names = [
-    for (final r in line.reasons) _reasonWords(r),
-    for (final f in line.factors) _factorWords(f),
+    for (final r in line.reasons) _reasonWords(l10n, r),
+    for (final f in line.factors) _factorWords(l10n, f),
   ];
-  final shown = names.take(_shownConcerns).join(', ');
-  final more = names.length - _shownConcerns;
-  final text = more > 0 ? '$shown and $more more' : shown;
+  final text = switch (names) {
+    [final first] => first,
+    [final first, final second] => l10n.onboardingPlanConcernsTwo(
+      first,
+      second,
+    ),
+    [final first, final second, final third] =>
+      l10n.onboardingPlanConcernsThree(first, second, third),
+    [final first, final second, final third, ...final rest] =>
+      l10n.onboardingPlanConcernsMore(first, second, third, rest.length),
+    [] => '',
+  };
+  if (text.isEmpty) return text;
   return '${text[0].toUpperCase()}${text.substring(1)}';
 }
 
-String _watches(int count) => switch (count) {
-  1 => 'watches it',
-  2 => 'watches both',
-  _ =>
-    'watches all ${count <= _countWords.length + 2 ? _countWords[count - 3] : '$count'}',
-};
+String _reasonWords(AppLocalizations l10n, SleepReason reason) =>
+    switch (reason) {
+      SleepReason.fallingAsleep => l10n.onboardingConcernFallingAsleep,
+      SleepReason.sleepingThrough => l10n.onboardingConcernWakingAtNight,
+      SleepReason.wakingRested => l10n.onboardingConcernWakingTired,
+      SleepReason.snoring => l10n.onboardingConcernSnoring,
+      // Left out of the line (planLines).
+      SleepReason.understandingSleep =>
+        l10n.onboardingConcernUnderstandingSleep,
+    };
 
-const _countWords = [
-  'three',
-  'four',
-  'five',
-  'six',
-  'seven',
-  'eight',
-  'nine',
-  'ten',
-];
-
-String _reasonWords(SleepReason reason) => switch (reason) {
-  SleepReason.fallingAsleep => 'falling asleep',
-  SleepReason.sleepingThrough => 'waking at night',
-  SleepReason.wakingRested => 'waking tired',
-  SleepReason.snoring => 'snoring',
-  // Left out of the line (planLines).
-  SleepReason.understandingSleep => 'understanding your sleep',
-};
-
-String _factorWords(SleepFactor factor) => switch (factor) {
-  SleepFactor.stress => 'stress',
-  SleepFactor.snoring => 'snoring',
-  SleepFactor.lateScreens => 'late screens',
-  SleepFactor.irregularSchedule => 'an irregular schedule',
-  SleepFactor.racingThoughts => 'racing thoughts',
-  SleepFactor.temperature => "your room's temperature",
-  SleepFactor.partner => 'a partner',
-  SleepFactor.children => 'children',
-  SleepFactor.pet => 'a pet',
-  SleepFactor.noise => 'noise',
-  SleepFactor.bathroomBreaks => 'bathroom breaks',
-  SleepFactor.caffeine => 'late caffeine',
-  SleepFactor.alcohol => 'alcohol',
-};
+String _factorWords(AppLocalizations l10n, SleepFactor factor) =>
+    switch (factor) {
+      SleepFactor.stress => l10n.onboardingConcernStress,
+      SleepFactor.snoring => l10n.onboardingConcernSnoring,
+      SleepFactor.lateScreens => l10n.onboardingConcernLateScreens,
+      SleepFactor.irregularSchedule => l10n.onboardingConcernIrregularSchedule,
+      SleepFactor.racingThoughts => l10n.onboardingConcernRacingThoughts,
+      SleepFactor.temperature => l10n.onboardingConcernTemperature,
+      SleepFactor.partner => l10n.onboardingConcernPartner,
+      SleepFactor.children => l10n.onboardingConcernChildren,
+      SleepFactor.pet => l10n.onboardingConcernPet,
+      SleepFactor.noise => l10n.onboardingConcernNoise,
+      SleepFactor.bathroomBreaks => l10n.onboardingConcernBathroomBreaks,
+      SleepFactor.caffeine => l10n.onboardingConcernCaffeine,
+      SleepFactor.alcohol => l10n.onboardingConcernAlcohol,
+    };

@@ -4,6 +4,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design/design.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/scene/sleep_wave.dart';
 import '../../../../core/widgets/gn_tappable.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -60,7 +61,11 @@ class _SmartWakeState extends State<_SmartWake> {
           if (state.done) {
             context.read<OnboardingCubit>().next();
           } else {
-            showGnSnackbar(context, 'Could not save your alarm.', error: true);
+            showGnSnackbar(
+              context,
+              context.l10n.onboardingAlarmSaveFailed,
+              error: true,
+            );
           }
         },
         builder: (context, state) {
@@ -154,6 +159,7 @@ class _Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
+    final l10n = context.l10n;
     final cubit = context.read<SmartWakeCubit>();
     final targets = state.targets!;
     final wake = _clock(context, targets.wakeTime);
@@ -198,7 +204,7 @@ class _Panel extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Wake up by',
+                    l10n.onboardingWakeUpBy,
                     style: GnType.bodySm.copyWith(
                       fontWeight: FontWeight.w800,
                       color: c.inkMuted,
@@ -206,7 +212,7 @@ class _Panel extends StatelessWidget {
                   ),
                 ),
                 GnTappable(
-                  semanticLabel: 'Wake up by $wake',
+                  semanticLabel: l10n.onboardingWakeUpBySemantics(wake),
                   onTap: state.saving
                       ? null
                       : () => _pickWake(context, targets, cubit.setWake),
@@ -237,8 +243,8 @@ class _Panel extends StatelessWidget {
                   Expanded(
                     child: GnChip.tag(
                       option == AlarmSettings.off
-                          ? 'Off'
-                          : '${option.inMinutes} min',
+                          ? l10n.onboardingWindowOff
+                          : gnFormatDuration(option),
                       selected: option == state.window,
                       wide: true,
                       large: true,
@@ -255,8 +261,8 @@ class _Panel extends StatelessWidget {
             ),
             Text(
               off
-                  ? 'At $wake, even in deep sleep.'
-                  : 'Between $from and $wake, at your lightest moment.',
+                  ? l10n.onboardingAlarmAtWake(wake)
+                  : l10n.onboardingAlarmBetween(from, wake),
               textAlign: TextAlign.center,
               style: line,
             ),
@@ -264,8 +270,8 @@ class _Panel extends StatelessWidget {
               icon: GnIcons.moon,
               iconSize: 16,
               text: off
-                  ? 'Bed time stays at $bed for your $goal.'
-                  : 'Bed time moves to $bed, so you still get $goal.',
+                  ? l10n.onboardingBedStays(bed, goal)
+                  : l10n.onboardingBedMoves(bed, goal),
               style: GnType.bodySm.copyWith(
                 fontSize: 14,
                 height: 19 / 14,
@@ -276,19 +282,22 @@ class _Panel extends StatelessWidget {
             _IconLine(
               icon: GnIcons.shield,
               iconSize: 18,
-              text: 'Never after $wake.',
+              text: l10n.onboardingNeverAfter(wake),
               style: line.copyWith(fontWeight: FontWeight.w800),
             ),
             GnButton(
-              label: 'Set alarm',
+              label: l10n.onboardingSetAlarm,
               fullWidth: true,
               busy: state.saving,
               onPressed: state.saving ? null : cubit.setAlarm,
             ),
             if (state.systemAsks)
               Text(
-                '${defaultTargetPlatform == TargetPlatform.iOS ? 'iOS' : 'Android'}'
-                ' asks next.',
+                l10n.onboardingSystemAsksNext(
+                  defaultTargetPlatform == TargetPlatform.iOS
+                      ? 'iOS'
+                      : 'Android',
+                ),
                 textAlign: TextAlign.center,
                 style: GnType.bodySm.copyWith(color: c.inkMuted),
               ),
@@ -318,10 +327,10 @@ class _Panel extends StatelessWidget {
       context,
       builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, setState) => GnBottomSheet(
-          title: 'Wake up by',
-          message: 'Smart wake may ring earlier, never later.',
+          title: context.l10n.onboardingWakeUpBy,
+          message: context.l10n.onboardingWakeSheetMessage,
           onClose: () => Navigator.pop(sheetContext),
-          actionLabel: 'Save',
+          actionLabel: context.l10n.onboardingSave,
           onAction: () =>
               Navigator.pop(sheetContext, picked.hour * 60 + picked.minute),
           child: GnTimeWheel(

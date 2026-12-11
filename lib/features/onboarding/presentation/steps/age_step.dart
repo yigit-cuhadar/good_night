@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/onboarding.dart';
 import '../onboarding_cubit.dart';
@@ -21,21 +22,22 @@ class _AgeStepState extends State<AgeStep> {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<OnboardingCubit>();
+    final l10n = context.l10n;
     return QuestionStep(
-      title: 'How old are you?',
-      subtitle: 'How much sleep you need changes with age.',
+      title: l10n.onboardingAgeTitle,
+      subtitle: l10n.onboardingAgeSubtitle,
       onContinue: () => cubit.answerAge(_age),
       children: [
         GnNumberWheel(
           value: _age,
           min: youngestAge,
           max: oldestAge,
-          unit: 'years',
+          unit: l10n.onboardingAgeUnit(_age),
           onChanged: (age) => setState(() => _age = age),
         ),
         Center(
           child: GnButton(
-            label: 'Prefer not to say',
+            label: l10n.onboardingAgeNotSaid,
             kind: GnButtonKind.text,
             small: true,
             onPressed: () => cubit.answerAge(null),

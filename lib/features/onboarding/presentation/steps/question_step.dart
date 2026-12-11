@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design/design.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/widgets.dart';
 import 'step_layout.dart';
 
@@ -14,13 +15,15 @@ class QuestionStep extends StatelessWidget {
     required this.subtitle,
     required this.children,
     required this.onContinue,
-    this.action = 'Continue',
+    this.action,
   });
 
   final String title;
   final String subtitle;
   final List<Widget> children;
-  final String action;
+
+  /// Continue when null.
+  final String? action;
 
   /// Null until the question is answered.
   final VoidCallback? onContinue;
@@ -46,7 +49,11 @@ class QuestionStep extends StatelessWidget {
       ],
       actions: BottomActions(
         children: [
-          GnButton(label: action, fullWidth: true, onPressed: onContinue),
+          GnButton(
+            label: action ?? context.l10n.onboardingContinue,
+            fullWidth: true,
+            onPressed: onContinue,
+          ),
         ],
       ),
     );

@@ -5,6 +5,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/chapter_backdrop.dart';
 import '../../../core/scene/panorama.dart';
@@ -67,8 +68,8 @@ class _Flow extends StatelessWidget {
         // Signed in already: the retry needs no new sign-in.
         listener: (context, _) => showGnSnackbar(
           context,
-          'Could not finish signing in.',
-          actionLabel: 'Try again',
+          context.l10n.onboardingFinishSignInFailed,
+          actionLabel: context.l10n.onboardingTryAgain,
           onAction: context.read<OnboardingCubit>().signedIn,
           error: true,
         ),
@@ -247,7 +248,7 @@ class _Chapter extends StatelessWidget {
               children: [
                 GnIconButton(
                   icon: GnIcons.back,
-                  semanticLabel: 'Back',
+                  semanticLabel: context.l10n.onboardingBack,
                   onPressed: context.read<OnboardingCubit>().back,
                   onScene: true,
                 ),

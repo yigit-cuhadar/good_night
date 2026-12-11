@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router.dart';
 import '../../../../core/design/design.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../account/presentation/auth_strings.dart';
 import '../onboarding_cubit.dart';
@@ -67,6 +68,7 @@ class _SignInView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
+    final l10n = context.l10n;
     final completing = context.select(
       (OnboardingCubit c) => c.state.completing,
     );
@@ -82,8 +84,8 @@ class _SignInView extends StatelessWidget {
         ProviderSignInStatus.confirmReplace => _confirmReplace(context),
         ProviderSignInStatus.failure => showGnSnackbar(
           context,
-          'Could not sign in.',
-          actionLabel: 'Try again',
+          l10n.onboardingSignInFailed,
+          actionLabel: l10n.onboardingTryAgain,
           onAction: context.read<ProviderSignInCubit>().retry,
           error: true,
         ),
@@ -92,7 +94,7 @@ class _SignInView extends StatelessWidget {
       child: StepLayout(
         content: [
           Text(
-            'Keep your nights',
+            l10n.onboardingSignInTitle,
             textAlign: TextAlign.center,
             style: GnType.heading.copyWith(color: gn.ink),
           ),
@@ -100,8 +102,7 @@ class _SignInView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Text(
-              'Your nights and your subscription stay with your account, '
-              'on this phone and the next.',
+              l10n.onboardingSignInBody,
               textAlign: TextAlign.center,
               style: GnType.body.copyWith(color: gn.inkMuted),
             ),
@@ -111,7 +112,7 @@ class _SignInView extends StatelessWidget {
           children: [
             if (socialProviders.contains(SocialProvider.apple))
               GnButton(
-                label: 'Sign in with Apple',
+                label: l10n.onboardingSignInApple,
                 kind: GnButtonKind.ink,
                 icon: GnIcons.apple,
                 fullWidth: true,
@@ -124,7 +125,7 @@ class _SignInView extends StatelessWidget {
                 ),
               ),
             GnButton(
-              label: 'Continue with Google',
+              label: l10n.onboardingSignInGoogle,
               kind: GnButtonKind.secondary,
               icon: GnIcons.google,
               fullWidth: true,
@@ -141,7 +142,7 @@ class _SignInView extends StatelessWidget {
               spacing: 2,
               children: [
                 GnButton(
-                  label: 'Continue with email',
+                  label: l10n.onboardingSignInEmail,
                   kind: GnButtonKind.text,
                   small: true,
                   onPressed: busy
@@ -149,7 +150,7 @@ class _SignInView extends StatelessWidget {
                       : () => signInFromOnboarding(context, existing: false),
                 ),
                 GnButton(
-                  label: 'I already have an account',
+                  label: l10n.onboardingHaveAccount,
                   kind: GnButtonKind.text,
                   small: true,
                   onPressed: busy
