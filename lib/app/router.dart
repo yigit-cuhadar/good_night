@@ -46,6 +46,11 @@ abstract final class Routes {
   static const journal = '/journal';
   static const insights = '/insights';
   static const sounds = '/sounds';
+
+  /// The Sounds tab with the catalog theme [id] picked (an announcement's
+  /// link).
+  static String soundsTheme(String id) =>
+      Uri(path: sounds, queryParameters: {'theme': id}).toString();
   static const settings = '/settings';
   static const auth = '$settings/auth';
   static const signIn = '$auth?mode=sign-in';
@@ -292,7 +297,8 @@ GoRouter buildRouter(
             routes: [
               GoRoute(
                 path: Routes.sounds,
-                builder: (_, _) => const SoundsPage(),
+                builder: (_, state) =>
+                    SoundsPage(theme: state.uri.queryParameters['theme']),
               ),
             ],
           ),

@@ -6,6 +6,8 @@ abstract final class AdminFunctions {
   static const setAdmin = 'adminSetAdmin';
   static const deleteUser = 'adminDeleteUser';
   static const sendSupportReply = 'sendSupportReply';
+  static const sendAnnouncement = 'sendAnnouncement';
+  static const cancelAnnouncement = 'cancelAnnouncement';
   static const soundsOverview = 'soundsOverview';
   static const soundModelReset = 'soundModelReset';
   static const dashboardRange = 'dashboardRange';

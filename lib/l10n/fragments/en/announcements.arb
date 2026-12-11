@@ -1,0 +1,7 @@
+{
+  "announcementsChannelName": "News from GoodNight",
+  "@announcementsChannelName": {
+    "description": "Android's notification channel of the announcements sent from GoodNight."
+  },
+  "announcementsChannelDescription": "New sounds, features and tips."
+}

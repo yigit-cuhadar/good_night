@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,6 +19,7 @@ import '../features/subscription/presentation/purchaser_session.dart';
 import '../features/sun/presentation/sun_cubit.dart';
 import '../features/tracked_night/domain/tracked_night_usecases.dart';
 import '../features/tracked_night/tracked_night_module.dart';
+import 'announcement_taps.dart';
 import 'router.dart';
 
 class App extends StatefulWidget {
@@ -48,10 +51,12 @@ class _AppState extends State<App> {
   /// comes back.
   late final _sun = sl<SunCubit>()..refresh();
   late final AppLifecycleListener _lifecycle;
+  late final AnnouncementTaps _announcementTaps;
 
   @override
   void initState() {
     super.initState();
+    _announcementTaps = AnnouncementTaps(_router, sl(), sl<EntitlementGate>());
     _lifecycle = AppLifecycleListener(
       onResume: () {
         _sun.refresh();
@@ -62,6 +67,7 @@ class _AppState extends State<App> {
 
   @override
   void dispose() {
+    unawaited(_announcementTaps.cancel());
     _lifecycle.dispose();
     _sun.close();
     _router.dispose();

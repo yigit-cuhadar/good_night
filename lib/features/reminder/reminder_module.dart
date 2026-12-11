@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../announcements/announcements_module.dart';
 import '../../core/widgets/gn_time_format.dart';
 import 'data/device_bedtime_reminder_repository.dart';
 import 'data/drift_reminder_settings_repository.dart';
@@ -13,8 +14,9 @@ import 'presentation/bedtime_reminder_follower.dart';
 import 'presentation/reminder_settings_cubit.dart';
 
 /// Registers the bedtime reminder: local notifications, initialised once
-/// in the background (`sl.getAsync<Notifications>()` waits for that), the
-/// reminder's settings in the database, its use cases and the follower
+/// in the background (`sl.getAsync<Notifications>()` waits for that), with
+/// every Android channel a pushed announcement can need and the taps on
+/// them ([NotificationTaps]), the reminder's settings in the database, its use cases and the follower
 /// that keeps the reminders planned. Needs `NightModule`, `AlarmModule`
 /// (the window, and the marker that notifications were asked) and
 /// `CaptureModule`.
@@ -49,15 +51,19 @@ class ReminderModule implements FeatureModule {
 
   @override
   void register(GetIt sl) {
+    final taps = NotificationTaps();
     sl
+      ..registerSingleton(taps)
       ..registerSingletonAsync<Notifications>(() async {
         final notifications = LocalNotifications(
           channel: channel(),
+          otherChannels: [AnnouncementsModule.channel()],
           androidIcon: 'ic_notification',
         );
         // On failure every call fails and is logged by its caller; the app
-        // works on without the reminder. A tap opens the app as it is.
-        final init = await notifications.init();
+        // works on without the reminder. A reminder's tap opens the app as
+        // it is; an announcement's opens its screen (`AnnouncementTaps`).
+        final init = await notifications.init(onTap: taps.add);
         if (init.failureOrNull case final failure?) {
           Log.e('notifications', 'init failed: ${failure.message}');
         }

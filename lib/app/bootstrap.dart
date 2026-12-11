@@ -10,10 +10,13 @@ import 'package:forge_device/forge_device.dart';
 import 'package:forge_firebase/forge_firebase.dart';
 import 'package:forge_haptics/forge_haptics.dart';
 import 'package:forge_health/forge_health.dart';
+import 'package:forge_messaging/forge_messaging.dart';
 import 'package:forge_remote_config/forge_remote_config.dart';
 import 'package:forge_sun/forge_sun.dart';
 
 import '../features/account/account_module.dart';
+import '../features/announcements/announcements_module.dart';
+import '../features/announcements/presentation/announcements_follower.dart';
 import '../features/backup/backup_module.dart';
 import '../features/backup/presentation/backup_follower.dart';
 import '../features/alarm/alarm_module.dart';
@@ -74,6 +77,8 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     // Everyone starts as a guest; linking is offered in Settings.
     AuthModule(guestStart: true, signOutAfterReinstall: true),
     DeviceModule(),
+    // Every install, guests included, with its push token (forge_messaging).
+    DevicesModule(devices: AnnouncementsModule.devices),
     HapticsModule(),
     AppHapticsModule(),
     LanguageModule(),
@@ -90,6 +95,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     ReminderModule(),
     OnboardingModule(),
     SubscriptionModule(),
+    AnnouncementsModule(),
     SoundsModule(),
     SoundscapeModule(),
     // Before the tracked night, which keeps nights through its hold.
@@ -117,6 +123,9 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
   // The store's user follows the signed-in user from the first auth event.
   sl<PurchaserSession>();
   sl<TrialReminderFollower>().start();
+  // This install is recorded for each user from the first auth event.
+  sl<DeviceSession>();
+  sl<AnnouncementsFollower>().start();
   // Sound cutting waits while the sounds play in a night.
   sl<NightSoundsHold>().start();
   // A newer sound catalog is settled on behind, once a user is signed in.

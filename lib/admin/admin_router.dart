@@ -5,6 +5,7 @@ import 'sounds/sounds_section.dart';
 
 abstract final class AdminRoutes {
   static const dashboard = '/dashboard';
+  static const announcements = '/announcements';
 }
 
 /// The menu, in order.
@@ -19,6 +20,15 @@ final adminSections = [
   ),
   usersSection(group: 'People'),
   supportInboxSection(group: 'People'),
+  AdminSection(
+    group: 'People',
+    label: 'Announcements',
+    path: AdminRoutes.announcements,
+    route: GoRoute(
+      path: AdminRoutes.announcements,
+      builder: (_, _) => const AnnouncementsPage(),
+    ),
+  ),
   soundsSection(group: 'Sounds'),
 ];
 

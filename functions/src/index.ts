@@ -6,17 +6,21 @@ import {
   adminGetUserFunction,
   adminListUsersFunction,
   adminSetAdminFunction,
+  cancelAnnouncementFunction,
   dashboardNightlyFunction,
   dashboardRangeFunction,
   dashboardRefreshFunction,
   deleteAccountFunction,
   guestCleanupFunction,
+  sendAnnouncementFunction,
+  sendScheduledAnnouncementFunction,
   sendSupportReplyFunction,
 } from "forge_functions";
 
 import {
   REGION,
   adminUsersConfig,
+  announcementsConfig,
   dashboardConfig,
   deleteAccountConfig,
   guestCleanupConfig,
@@ -43,5 +47,9 @@ export const adminSetAdmin = adminSetAdminFunction(adminUsersConfig);
 export const dashboardNightly = dashboardNightlyFunction(dashboardConfig);
 export const dashboardRange = dashboardRangeFunction(dashboardConfig);
 export const dashboardRefresh = dashboardRefreshFunction(dashboardConfig);
+export const sendAnnouncement = sendAnnouncementFunction(announcementsConfig);
+export const sendScheduledAnnouncement =
+  sendScheduledAnnouncementFunction(announcementsConfig);
+export const cancelAnnouncement = cancelAnnouncementFunction(announcementsConfig);
 export const soundsOverview = soundsOverviewFunction(REGION);
 export const soundModelReset = soundModelResetFunction(REGION);

@@ -6,10 +6,13 @@ import 'package:forge_core/forge_core.dart';
 
 import '../app/functions_region.dart';
 import '../features/feedback/feedback_module.dart';
+import '../l10n/app_localizations.dart';
 import 'admin_functions.dart';
 import 'admin_router.dart';
+import 'announcement_destinations.dart';
 import 'night_activity.dart';
 import 'night_metrics.dart';
+import 'sounds/domain/sounds_usecases.dart';
 import 'sounds/sounds_module.dart';
 
 /// Without Premium actions: the app sells through no RevenueCat yet.
@@ -32,6 +35,24 @@ const supportInboxSetup = SupportInboxSetup(
   replySubject: 'Re: Your message to GoodNight',
   subtitle: 'Messages from Help and feedback',
 );
+
+/// As `announcementsConfig` in `functions/src/config.ts` has it, to the
+/// languages the app has strings for; the theme search reads the catalog
+/// through [loadSounds], as the Sounds and model page does.
+AnnouncementsSetup announcementsSetup(LoadSoundsOverview loadSounds) =>
+    AnnouncementsSetup(
+      functionsRegion: functionsRegion,
+      sendFunction: AdminFunctions.sendAnnouncement,
+      cancelFunction: AdminFunctions.cancelAnnouncement,
+      languages: {
+        for (final locale in AppLocalizations.supportedLocales)
+          locale.toString(),
+      },
+      opens: 'Tonight',
+      destinations: announcementDestinations(
+        themes: catalogThemeSearch(loadSounds),
+      ),
+    );
 
 /// As `dashboardConfig` in `functions/src/config.ts` has it: no paywall
 /// test, and no revenue without RevenueCat.
@@ -72,5 +93,7 @@ Future<void> bootstrapAdmin(AppEnv env, FirebaseOptions options) async {
     const SupportInboxAdminModule(supportInboxSetup),
     const SoundsModule(),
   ]);
+  // After the sounds module, whose overview its theme search reads.
+  AnnouncementAdminModule(announcementsSetup(sl())).register(sl);
   runApp(AdminApp(env: env, projectId: options.projectId, panel: adminPanel));
 }

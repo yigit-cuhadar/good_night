@@ -1,6 +1,7 @@
 import {
   AccountData,
   AdminUsersConfig,
+  AnnouncementsConfig,
   DashboardConfig,
   DeleteAccountConfig,
   GuestCleanupConfig,
@@ -69,14 +70,37 @@ export const guestCleanupConfig: GuestCleanupConfig = {
 };
 
 /**
+ * Each install's record (`AnnouncementsModule.devices` in the app), with
+ * its push token. Deleting the user document deletes them.
+ */
+const devices = (uid: string) => `users/${uid}/devices`;
+
+/**
  * The admin panel's Users pages (feature 23), without Premium: the app
  * sells through no RevenueCat yet.
  */
 export const adminUsersConfig: AdminUsersConfig = {
   region: REGION,
   account,
-  devices: (uid) => `users/${uid}/devices`,
+  devices,
   extras: nightExtras,
+};
+
+/**
+ * Announcements from the admin panel (feature 27). The app follows
+ * `announcements_<language>` and, once its entitlement is known,
+ * `_free` or `_premium` (`AnnouncementTopics`); `locales` are the app's
+ * languages (`AppLanguage`), and pushes in the background show on its
+ * own Android channel (`AnnouncementsModule.channel`).
+ */
+export const announcementsConfig: AnnouncementsConfig = {
+  region: REGION,
+  locales: ["en", "tr", "es", "de", "fr", "pt", "it", "ja", "ko"],
+  topicPrefix: "announcements",
+  androidChannel: "announcements",
+  collection: "announcements",
+  devices,
+  taskFunction: "sendScheduledAnnouncement",
 };
 
 /**
