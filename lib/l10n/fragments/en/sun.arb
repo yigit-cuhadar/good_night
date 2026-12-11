@@ -1,0 +1,100 @@
+{
+  "sunUpSince": "The sun has been up since {time}.",
+  "@sunUpSince": {
+    "description": "time is a clock time: 07:12.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sunUpSinceAbout": "The sun has been up since about {time}.",
+  "@sunUpSinceAbout": {
+    "description": "time is a clock time estimated from the time zone: 07:12.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sunSunriseAt": "Sunrise at {time}.",
+  "@sunSunriseAt": {
+    "description": "time is a clock time: 07:12.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sunSunriseAtAbout": "Sunrise at about {time}.",
+  "@sunSunriseAtAbout": {
+    "description": "time is a clock time estimated from the time zone: 07:12.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sunDaylightNow": "Ten minutes of daylight now helps you sleep tonight.",
+  "sunDaylightSoon": "Ten minutes of daylight soon after helps you sleep tonight.",
+  "@sunDaylightSoon": {
+    "description": "Soon after sunrise."
+  },
+  "sunSection": "Sun and sky",
+  "@sunSection": {
+    "description": "Settings section title."
+  },
+  "sunEstimated": "Sun times are estimated.",
+  "@sunEstimated": {
+    "description": "Settings banner when location is not allowed."
+  },
+  "sunAllowLocationMessage": "Allow location for your own sunrise and sunset.",
+  "sunAllowLocation": "Allow location",
+  "sunTimes": "Sun times",
+  "@sunTimes": {
+    "description": "Settings row of today's sunrise and sunset."
+  },
+  "sunNotKnownYet": "Not known yet",
+  "sunUpAllDay": "Sun up all day",
+  "@sunUpAllDay": {
+    "description": "Polar day: the sun does not set today."
+  },
+  "sunDownAllDay": "Sun down all day",
+  "@sunDownAllDay": {
+    "description": "Polar night: the sun does not rise today."
+  },
+  "sunAllDayFromTimeZone": "{times}, from your time zone",
+  "@sunAllDayFromTimeZone": {
+    "description": "times is Sun up all day or Sun down all day, estimated from the phone's time zone.",
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "sunTimesFromTimeZone": "About {sunrise} and {sunset}, from your time zone",
+  "@sunTimesFromTimeZone": {
+    "description": "Today's sunrise and sunset, estimated from the phone's time zone.",
+    "placeholders": {
+      "sunrise": {
+        "type": "String"
+      },
+      "sunset": {
+        "type": "String"
+      }
+    }
+  },
+  "sunFromLocation": "From your location",
+  "sunTimesValue": "{sunrise} · {sunset}",
+  "@sunTimesValue": {
+    "description": "Today's sunrise and sunset times.",
+    "placeholders": {
+      "sunrise": {
+        "type": "String"
+      },
+      "sunset": {
+        "type": "String"
+      }
+    }
+  }
+}

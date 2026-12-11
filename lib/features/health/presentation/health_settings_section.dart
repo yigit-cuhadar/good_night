@@ -4,6 +4,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../tracked_night/presentation/night_figures.dart';
 import '../domain/health_usecases.dart';
@@ -23,10 +24,11 @@ class HealthSettingsSection extends StatelessWidget {
           now.failure != null && now.failure != before.failure,
       listener: (context, _) => showGnSnackbar(
         context,
-        'Could not reach $healthSourceName.',
+        context.l10n.healthNotReached(healthSourceName),
         error: true,
       ),
       builder: (context, state) {
+        final l10n = context.l10n;
         final link = state.status?.link;
         if (link == null || link == HealthLink.unsupported) {
           return const SizedBox.shrink();
@@ -43,12 +45,13 @@ class HealthSettingsSection extends StatelessWidget {
                   GnListRow(
                     icon: GnIcons.heart,
                     title: healthSourceName,
-                    subtitle: 'Nights from your watch',
+                    subtitle: l10n.healthRowSubtitle,
                     value: switch (link) {
-                      HealthLink.notInstalled => 'Not installed',
-                      HealthLink.off => 'Off',
-                      HealthLink.noData => 'No data yet',
-                      HealthLink.reading || HealthLink.unsupported => 'Reading',
+                      HealthLink.notInstalled => l10n.healthNotInstalled,
+                      HealthLink.off => l10n.healthOff,
+                      HealthLink.noData => l10n.healthNoData,
+                      HealthLink.reading ||
+                      HealthLink.unsupported => l10n.healthReading,
                     },
                     onTap: () => _showSheet(context),
                   ),
@@ -99,56 +102,50 @@ class HealthSheet extends StatelessWidget {
 
   static bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
 
-  static String get _openLabel =>
-      _ios ? 'Open the Health app' : 'Open Health Connect';
-
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
+    final l10n = context.l10n;
+    final openLabel = _ios
+        ? l10n.healthOpenHealthApp
+        : l10n.healthOpenHealthConnect;
     final note = GnType.bodySm.copyWith(color: c.inkMuted);
     final status = state.status;
     final link = status?.link ?? HealthLink.off;
     final reads = GnListCard(
       children: [
-        const GnListRow(icon: GnIcons.moon, title: 'Sleep and its stages'),
-        const GnListRow(icon: GnIcons.heart, title: 'Heart rate and HRV'),
-        const GnListRow(
-          icon: GnIcons.info,
-          title: 'Breathing rate and blood oxygen',
-        ),
+        GnListRow(icon: GnIcons.moon, title: l10n.healthReadsSleep),
+        GnListRow(icon: GnIcons.heart, title: l10n.healthReadsHeart),
+        GnListRow(icon: GnIcons.info, title: l10n.healthReadsBreathing),
         // Health Connect has no wrist temperature.
         if (_ios)
-          const GnListRow(icon: GnIcons.sun, title: 'Wrist temperature'),
-        const GnListRow(icon: GnIcons.movement, title: 'Steps and workouts'),
+          GnListRow(icon: GnIcons.sun, title: l10n.healthReadsTemperature),
+        GnListRow(icon: GnIcons.movement, title: l10n.healthReadsActivity),
       ],
     );
     final onlyReads = Text(
-      'GoodNight only reads. It never writes to $_healthShort.',
+      _ios ? l10n.healthOnlyReadsHealth : l10n.healthOnlyReadsHealthConnect,
       style: note,
     );
     return switch (link) {
       HealthLink.notInstalled => GnBottomSheet(
         title: healthSourceName,
-        message: 'Health Connect is not on this phone yet.',
+        message: l10n.healthConnectNotInstalled,
         onClose: onClose,
-        actionLabel: 'Get Health Connect',
+        actionLabel: l10n.healthGetHealthConnect,
         onAction: onOpenApp,
         child: reads,
       ),
       HealthLink.noData => GnBottomSheet(
         title: healthSourceName,
-        message: 'Nothing has come from $_healthShort yet.',
+        message: _ios
+            ? l10n.healthNothingFromHealth
+            : l10n.healthNothingFromHealthConnect,
         onClose: onClose,
-        actionLabel: _openLabel,
+        actionLabel: openLabel,
         onAction: onOpenApp,
         child: Text(
-          _ios
-              ? "iOS doesn't tell apps what you allowed. If you allowed "
-                    "sleep, your watch's next night shows up here in the "
-                    'morning. If nothing comes, turn GoodNight on in the '
-                    'Health app.'
-              : "If your watch's app writes sleep to Health Connect, its "
-                    'next night shows up here in the morning.',
+          _ios ? l10n.healthNoDataIos : l10n.healthNoDataAndroid,
           style: GnType.body.copyWith(color: c.ink),
         ),
       ),
@@ -156,7 +153,7 @@ class HealthSheet extends StatelessWidget {
         title: healthSourceName,
         message: _lastRead(context, status!),
         onClose: onClose,
-        actionLabel: _openLabel,
+        actionLabel: openLabel,
         onAction: onOpenApp,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -166,14 +163,12 @@ class HealthSheet extends StatelessWidget {
       ),
       HealthLink.off || HealthLink.unsupported => GnBottomSheet(
         title: healthSourceName,
-        message:
-            'Nights from your watch come in each morning with their '
-            'stages, and with them:',
+        message: l10n.healthOffMessage,
         onClose: onClose,
         // Android after a refusal: Health Connect may no longer ask.
         actionLabel: !_ios && (status?.state.connected ?? false)
-            ? _openLabel
-            : 'Connect $healthSourceName',
+            ? openLabel
+            : l10n.healthConnect(healthSourceName),
         onAction: state.busy
             ? null
             : !_ios && (status?.state.connected ?? false)
@@ -186,7 +181,7 @@ class HealthSheet extends StatelessWidget {
             reads,
             onlyReads,
             Text(
-              _ios ? 'iOS asks next.' : 'Health Connect asks next.',
+              _ios ? l10n.healthIosAsksNext : l10n.healthHealthConnectAsksNext,
               style: note,
             ),
           ],
@@ -195,14 +190,12 @@ class HealthSheet extends StatelessWidget {
     };
   }
 
-  static String get _healthShort => _ios ? 'Health' : 'Health Connect';
-
   /// "Last night from Apple Watch, read at 07:02."
   static String _lastRead(BuildContext context, HealthStatus status) {
     final at = status.state.lastReadAt?.toLocal();
     final source = status.state.lastSource ?? healthSourceName;
     return at == null
-        ? 'Last night from $source.'
-        : 'Last night from $source, read at ${formatClock(context, at)}.';
+        ? context.l10n.healthLastNight(source)
+        : context.l10n.healthLastNightReadAt(source, formatClock(context, at));
   }
 }

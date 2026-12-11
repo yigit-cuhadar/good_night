@@ -16,7 +16,8 @@ import '../domain/sound_model_repository.dart';
 typedef ShareFile = Future<void> Function(String path);
 
 /// `forge_night_capture` over the folder [_folder] gives, with
-/// [_notification] as the words of Android's capture notification. While
+/// [_notification] making the words of Android's capture notification
+/// when a night starts. While
 /// [recover]
 /// runs, the session reports finishing and [start] waits for it. That the
 /// microphone was asked for, and how often it was refused since it was
@@ -50,7 +51,7 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   final AppDatabase _db;
   final SoundModelRepository _soundModels;
   final Future<String> Function() _folder;
-  final CaptureNotification _notification;
+  final CaptureNotification Function() _notification;
   final ShareFile _share;
   final bool _android;
   Future<void>? _recovering;
@@ -154,8 +155,10 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
     await _recovering;
     await _useSoundModel();
     await _dropHolds(
-      () async =>
-          _capture.start(folder: await _folder(), notification: _notification),
+      () async => _capture.start(
+        folder: await _folder(),
+        notification: _notification(),
+      ),
     );
   });
 

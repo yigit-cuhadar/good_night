@@ -3,6 +3,7 @@ import 'package:forge_sun/sun.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../tracked_night/presentation/night_figures.dart';
 import 'sun_cubit.dart';
@@ -16,18 +17,19 @@ class SunSettingsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = context.watch<SunCubit>().state;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const GnSectionLabel('Sun and sky'),
+        GnSectionLabel(l10n.sunSection),
         const SizedBox(height: GnSpace.sm),
         if (state.asks) ...[
           GnBanner.settings(
             icon: GnIcons.location,
-            lead: 'Sun times are estimated.',
-            message: 'Allow location for your own sunrise and sunset.',
-            actionLabel: 'Allow location',
+            lead: l10n.sunEstimated,
+            message: l10n.sunAllowLocationMessage,
+            actionLabel: l10n.sunAllowLocation,
             onAction: context.read<SunCubit>().allow,
           ),
           const SizedBox(height: GnSpace.sm),
@@ -38,21 +40,22 @@ class SunSettingsSection extends StatelessWidget {
   }
 
   static GnListRow _row(BuildContext context, SunState state) {
-    const title = 'Sun times';
+    final l10n = context.l10n;
+    final title = l10n.sunTimes;
     if (!state.located) {
-      return const GnListRow(icon: GnIcons.sun, title: title);
+      return GnListRow(icon: GnIcons.sun, title: title);
     }
     final sun = state.on(DateTime.now());
     if (sun == null) {
-      return const GnListRow(
+      return GnListRow(
         icon: GnIcons.sun,
         title: title,
-        subtitle: 'Not known yet',
+        subtitle: l10n.sunNotKnownYet,
       );
     }
     final times = switch (sun.polar) {
-      Polar.day => 'Sun up all day',
-      Polar.night => 'Sun down all day',
+      Polar.day => l10n.sunUpAllDay,
+      Polar.night => l10n.sunDownAllDay,
       null => null,
     };
     String clock(DateTime at) => formatClock(context, at.toLocal());
@@ -60,16 +63,20 @@ class SunSettingsSection extends StatelessWidget {
       return GnListRow(
         icon: GnIcons.sun,
         title: title,
-        subtitle:
-            '${times ?? 'About ${clock(sun.sunrise!)} and ${clock(sun.sunset!)}'}'
-            ', from your time zone',
+        subtitle: times != null
+            ? l10n.sunAllDayFromTimeZone(times)
+            : l10n.sunTimesFromTimeZone(
+                clock(sun.sunrise!),
+                clock(sun.sunset!),
+              ),
       );
     }
     return GnListRow(
       icon: GnIcons.sun,
       title: title,
-      subtitle: 'From your location',
-      value: times ?? '${clock(sun.sunrise!)} · ${clock(sun.sunset!)}',
+      subtitle: l10n.sunFromLocation,
+      value:
+          times ?? l10n.sunTimesValue(clock(sun.sunrise!), clock(sun.sunset!)),
     );
   }
 }

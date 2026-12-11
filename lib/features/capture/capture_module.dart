@@ -8,6 +8,8 @@ import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/l10n/l10n.dart';
+
 import 'data/device_night_capture_repository.dart';
 import 'data/remote_sound_model_repository.dart';
 import 'domain/capture_usecases.dart';
@@ -36,12 +38,16 @@ class CaptureModule implements FeatureModule {
   static Future<Directory> soundModelFolder() async =>
       Directory('${(await getApplicationCacheDirectory()).path}/sound_model');
 
-  /// The night's notification on Android, in its own quiet channel.
-  static const notification = CaptureNotification(
-    channelName: 'Night',
-    title: 'Tracking your night',
-    androidIcon: 'ic_notification',
-  );
+  /// The night's notification on Android, in its own quiet channel, in the
+  /// app's language when the night starts.
+  static CaptureNotification notification() {
+    final l10n = currentLocalizations();
+    return CaptureNotification(
+      channelName: l10n.captureNotificationChannel,
+      title: l10n.captureNotificationTitle,
+      androidIcon: 'ic_notification',
+    );
+  }
 
   static Future<void> _share(String path) =>
       SharePlus.instance.share(ShareParams(files: [XFile(path)]));

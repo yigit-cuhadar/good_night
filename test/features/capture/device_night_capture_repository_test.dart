@@ -38,7 +38,7 @@ void main() {
         db,
         soundModels,
         folder: () async => folder.path,
-        notification: notification,
+        notification: () => notification,
         share: (path) async {
           if (shareError != null) throw shareError!;
           shared.add(path);

@@ -3,6 +3,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/on_resume.dart';
 import '../../../core/widgets/widgets.dart';
 import 'microphone_cubit.dart';
@@ -26,9 +27,9 @@ class MicrophoneBanner extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: GnSpace.sm),
                   child: GnBanner.settings(
                     icon: GnIcons.mic,
-                    lead: 'Microphone is off.',
-                    message: 'Without it the night cannot be measured.',
-                    actionLabel: 'Allow microphone',
+                    lead: context.l10n.captureMicrophoneOff,
+                    message: context.l10n.captureMicrophoneOffMessage,
+                    actionLabel: context.l10n.captureAllowMicrophone,
                     onAction: context.read<MicrophoneCubit>().allow,
                   ),
                 ),

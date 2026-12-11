@@ -3,6 +3,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import 'haptics_settings_cubit.dart';
 
@@ -17,26 +18,27 @@ class HapticsSettingsSection extends StatelessWidget {
       listenWhen: (before, now) =>
           now.failure != null && now.failure != before.failure,
       listener: (context, state) =>
-          showGnSnackbar(context, 'Could not save Haptics.', error: true),
+          showGnSnackbar(context, context.l10n.hapticsNotSaved, error: true),
       builder: (context, state) {
+        final l10n = context.l10n;
         final cubit = context.read<HapticsSettingsCubit>();
         final on = state.on;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const GnSectionLabel('Haptics'),
+            GnSectionLabel(l10n.hapticsTitle),
             const SizedBox(height: GnSpace.sm),
             GnListCard(
               children: [
                 GnListRow(
                   icon: GnIcons.haptics,
-                  title: 'Haptics',
-                  subtitle: 'Small taps at key moments',
+                  title: l10n.hapticsTitle,
+                  subtitle: l10n.hapticsSubtitle,
                   onTap: on == null ? null : () => cubit.setOn(!on),
                   trailing: GnSwitch(
                     value: on ?? true,
                     onChanged: on == null ? null : cubit.setOn,
-                    semanticLabel: 'Haptics',
+                    semanticLabel: l10n.hapticsTitle,
                   ),
                 ),
               ],
