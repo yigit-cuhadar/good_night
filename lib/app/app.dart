@@ -7,6 +7,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_ui/forge_ui.dart' show KeyboardDismissal;
 
 import '../core/design/design.dart';
+import '../core/l10n/l10n.dart';
 import '../features/account/domain/account_deleted.dart';
 import '../features/account/presentation/account_deleted_gate.dart';
 import '../features/haptics/presentation/haptics.dart';
@@ -79,17 +80,29 @@ class _AppState extends State<App> {
       ],
       child: HapticsScope(
         haptics: sl<Haptics>(),
-        child: MaterialApp.router(
-          title: 'GoodNight',
-          // One appearance, always dark (SPEC › Design).
-          theme: gnTheme(),
-          routerConfig: _router,
-          // Behaviour only: it draws nothing.
-          // Light status bar on the always-dark app, whatever the system's
-          // appearance.
-          builder: (context, child) => AnnotatedRegion(
-            value: SystemUiOverlayStyle.light,
-            child: KeyboardDismissal(child: child!),
+        child: ValueListenableBuilder(
+          valueListenable: pickedLanguage,
+          builder: (context, language, _) => MaterialApp.router(
+            onGenerateTitle: (context) => context.l10n.appTitle,
+            // Null follows the phone's languages.
+            locale: pickedLocale(language),
+            // material_ui's own delegates: flutter_localizations' (in the
+            // generated list) localize the framework's old Material types.
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            // One appearance, always dark (SPEC › Design).
+            theme: gnTheme(),
+            routerConfig: _router,
+            // Behaviour only: it draws nothing.
+            // Light status bar on the always-dark app, whatever the system's
+            // appearance.
+            builder: (context, child) => AnnotatedRegion(
+              value: SystemUiOverlayStyle.light,
+              child: KeyboardDismissal(child: child!),
+            ),
           ),
         ),
       ),

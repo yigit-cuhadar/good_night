@@ -1,0 +1,32 @@
+{
+  "formatMinutes": "{minutes} min",
+  "@formatMinutes": {
+    "description": "A duration under an hour: 49 min.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "formatHours": "{hours} h",
+  "@formatHours": {
+    "description": "A duration of whole hours: 7 h.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "formatHoursMinutes": "{hours} h {minutes} min",
+  "@formatHoursMinutes": {
+    "description": "A duration: 5 h 5 min.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  }
+}

@@ -41,6 +41,8 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.2
+  flutter_localizations:
+    sdk: flutter
   flutter_soloud: ^5.5.1
   flutter_svg: ^2.5.1
   flutter_timezone: ^5.1.1
@@ -177,6 +179,8 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  # The app's strings: lib/l10n (workflow/l10n.md).
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

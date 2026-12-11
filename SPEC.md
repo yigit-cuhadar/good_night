@@ -5,7 +5,7 @@ Open, then only the sections they point to.
 
 ## Now
 
-Updated 2026-12-10. Keep this block and Open true with every change.
+Updated 2026-12-11. Keep this block and Open true with every change.
 
 - **State**: features 1 to 3, 6 and 7 are done: the owner picked Night
   Garden with Puff the cloud sheep and approved the studio. Both
@@ -159,13 +159,20 @@ Updated 2026-12-10. Keep this block and Open true with every change.
      daily export. Left: replies (the support Gmail's app password,
      Open › Waits on the owner), the Dashboard with data, and prod
      (Open › An agent can do now).
+  17. Features 24 to 33, the owner's picks of 2026-12-11 (Decisions,
+     Features). Feature 24's slice 0 is merged: strings in
+     `lib/l10n/fragments` (`workflow/l10n.md`), Settings › Language,
+     intl formatters and the forge packages' text on keys, English only.
+     Next: its five extraction slices in parallel, then the translations
+     (Open › An agent can do now).
 - **Branches**: no feature PR is open. main is pinned at forge v0.110.0
   (`46afff5`, the support inbox in `forge_admin`, RevenueCat optional);
   `functions/` uses `forge_functions` v0.110.0; the Training workflow
   installs `forge_sound_training` at v0.107.0 (`b54988d`, its
   `FORGE_REF`).
 - **Waits on the owner**: the support Gmail's app password (feature
-  23), recorded nights, a legal review of mandatory consent, deleting an Apple account (feature 1), the design picks of
+  23), the APNs auth key (feature 27), a native review of the
+  translations (feature 24), recorded nights, a legal review of mandatory consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, the App Store Connect app for
   a TestFlight build, the store
   products and their prices with RevenueCat Pro, the release drafts'
@@ -278,13 +285,51 @@ wake in a light phase, check in and read the report.
   trial, monthly none, and both paywalls are A/B tested on RevenueCat
   Experiments, which needs RevenueCat Pro (P4 A: the trial is what makes
   starting easy, the test picks the paywall that converts); prices are
-  chosen when the store products are made.
-- Languages: English only in v1.
+  chosen when the store products are made. RevenueCat is connected now
+  (owner, 2026-12-11; feature 30), its store products once the App Store
+  Connect app exists.
+- Languages: en, tr, es, de, fr, pt, it, ja, ko, as GetWorkout (owner,
+  2026-12-11): the app follows the phone's language and Settings ›
+  Language picks one; agents translate and a native review waits (Open ›
+  Waits on the owner). The privacy policy and terms stay English. Feature
+  24, Feature notes › Languages.
 - Region: `europe-west1` for Firestore and functions, as the other apps.
-- Cloud Functions: yes (Blaze plan), for account deletion and the nightly
-  guest cleanup. No purchase webhook: nothing on the server depends on the
-  entitlement.
-- Notifications: local only (the bedtime reminder). No remote push.
+- Cloud Functions: yes (Blaze plan), for account deletion, the nightly
+  guest cleanup and `revenueCatWebhook`, which keeps `entitlements/{uid}`
+  and `revenueEvents` for the admin panel (owner, 2026-12-11): the panel
+  shows revenue, refunds and Premium, while nothing in the app gates on
+  that record, so the store stays the one source of the entitlement.
+- Notifications: local ones (the bedtime and trial reminders, the
+  alarm) and remote push for announcements through `forge_messaging`, as
+  GetWorkout (owner, 2026-12-11): the panel reaches users without a
+  release. No new permission ask: a push follows once the existing asks
+  allowed notifications (feature 27).
+- Review prompt: `forge_review` with the app's own question first, asked
+  only after a good morning report or a few opened days (owner,
+  2026-12-11): the store hears from people who like the app, and the
+  others reach feedback instead (feature 25).
+- App gate: maintenance, required and recommended updates from Remote
+  Config through `forge_app_gate`, held back during a night (owner,
+  2026-12-11): a broken version can be stopped without cutting into a
+  night or a ringing alarm (feature 26).
+- Device registry: every install, guests included, in
+  `users/{uid}/devices/{installId}` (owner, 2026-12-11): push needs its
+  token and support sees a user's devices (feature 28).
+- Admin panel: brought to GetWorkout's level, with Sync from RevenueCat
+  and a refunds and billing-issues card built in the forge for both apps
+  (owner, 2026-12-11): one panel runs both apps' operations (feature 29).
+- Store offers: a win-back offer for lapsed subscribers on the paywall
+  (iOS 18 and later) and one month free on the cancel path in Customer
+  Center; no offer for leaving the paywall (owner, 2026-12-11): it wins
+  back leaving users without teaching new ones to wait for a discount
+  (feature 31).
+- App Check: on both projects, monitoring only, enforced per product
+  after release; Play Integrity at the first Play upload (owner,
+  2026-12-11): enforcing before nearly every real request is verified
+  would lock users out (feature 32).
+- Live Activity for the night on iOS (owner, 2026-12-11): the alarm on
+  the lock screen and the Dynamic Island, and Snooze and Stop there while
+  it rings (feature 33). Android has the night's notification already.
 - Sound models ship through Remote Config (`sound_model`) and Storage
   (`forge_remote_model`), not Firebase ML's downloader: free on the
   existing project and format-free, where Firebase ML takes only
@@ -411,9 +456,57 @@ and are in v1: 20 follows 9, and 21 follows 20 and 14.
   and the users' label answers and can go back to Apple's model, and reads
   installs, the onboarding funnel, nights and crashes on the Dashboard.
 
+24 to 33 were added on 2026-12-11 (the owner's picks, Decisions). 24
+comes first: its slice 0, the strings' groundwork, then the strings
+extracted in parallel slices (`workflow/l10n.md`), then the
+translations. 25 to 28 build on forge packages GetWorkout uses; 29 needs
+30; 31 needs 30 and the store products.
+
+- [ ] 24. Languages — Settings › Language, every screen, the permission
+  texts — the app follows the phone among en, tr, es, de, fr, pt, it, ja
+  and ko, English for any other; Settings picks one; every string,
+  notification, time, date and duration and the sound catalog's 29 layer
+  and 7 theme names show in the language picked.
+- [ ] 25. Review prompt — the app's question, the store's prompt, the
+  feedback form — the question comes at the moments of Feature notes ›
+  Review prompt and never at the times it lists; yes opens the store's
+  prompt, no the feedback form with source `rating`.
+- [ ] 26. App gate — maintenance, required update, recommended update,
+  in the app's own components — each shows from Remote Config, a
+  required update blocks the app, and none shows during a night, a
+  ringing alarm or check-in, coming as they end.
+- [ ] 27. Push and announcements — the tapped push's screen; the
+  panel's Announcements — an announcement sent from the panel to one
+  language and audience reaches a phone with notifications allowed,
+  sounds, and its tap opens the screen it names, never over a night.
+- [ ] 28. Device registry — the admin user page's devices — every
+  install, guests included, writes its device; the panel lists a user's
+  devices; signing out clears the push token.
+- [ ] 29. Admin panel at GetWorkout's level — Announcements, App
+  settings, Premium on Users, the Dashboard's revenue and paywall test,
+  Sync from RevenueCat, refunds and billing issues — an admin sends an
+  announcement, changes a Remote Config value, grants and revokes
+  Premium, syncs a user from RevenueCat and reads revenue, refunds and
+  the paywall test.
+- [ ] 30. RevenueCat — none new — the app buys through RevenueCat's
+  project (entitlement `premium`, offerings, keys) and
+  `revenueCatWebhook` writes `entitlements/{uid}` and `revenueEvents` on
+  dev and prod.
+- [ ] 31. Store offers — the paywall's win-back offer, Customer Center's
+  cancel path — a lapsed subscriber on iOS 18 or later sees the win-back
+  offer on the paywall; cancelling in Customer Center offers one month
+  free.
+- [ ] 32. App Check — none — both projects verify the app's requests in
+  monitoring, and the share verified shows per product.
+- [ ] 33. Live Activity — the night's lock screen and Dynamic Island
+  (iOS) — a tracked night shows its alarm time and smart window, turns to
+  Good morning after the alarm time, counts down a snooze, offers Snooze
+  and Stop while it rings, opens Sleep mode on a tap and ends with the
+  night.
+
 After v1: sleep stories and breathing, an AI coach, dream
-journal, naps, widgets, a Live Activity for the night, a watch app,
-writing to the health store, older OS versions.
+journal, naps, widgets, a watch app, writing to the health store, older
+OS versions.
 
 ## Open
 
@@ -946,8 +1039,28 @@ writing to the health store, older OS versions.
   the forge's `tools/set_admin.sh`; the panel signs in with email and
   password, so the owner's prod account is created without a password
   and they set one with Forgot password.
+- Feature 24 (Feature notes › Languages): slice 0 is merged; left on
+  the simulator, Settings › Language (the row, the page, a pick and the
+  phone's language) and that nothing reads differently in English. Next
+  the strings, extracted in five parallel slices by folder
+  (`workflow/l10n.md` › Who writes which fragment), each its own PR; then
+  the eight languages' fragments, the permission texts per language and
+  the catalog's `l10n.<code>` names, by agents. The Language row and page
+  are built from existing components without a studio drawing: draw
+  them in the studio with the next batch.
+- Features 25 to 33 (Feature notes › Review prompt, › App gate, › Push
+  and announcements, › RevenueCat, offers and App Check, › Live
+  Activity, › Admin panel). 30 comes before 29 and 31; the gate's
+  screens and the Live Activity are drawn in the studio first.
 
 ### Waits on the owner
+
+- The APNs auth key (feature 27): Apple has no API for it. The owner
+  creates or reuses a key with Apple Push Notifications service in the
+  developer account and uploads it in both Firebase projects (Project
+  settings › Cloud Messaging › Apple app configuration).
+- A native review of each language's strings (feature 24), once the
+  agents' translations are in.
 
 - The support Gmail's app password (feature 23, Support inbox
   replies): on goodnight.support@gmail.com, 2-Step Verification on,
@@ -958,7 +1071,8 @@ writing to the health store, older OS versions.
   it: `sendSupportReply` on dev and prod, the test reply, and prod's
   admin panel (Open › An agent can do now).
 - A TestFlight build (asked 2026-12-10): App Store Connect has no app
-  for `com.goodnightsleep.app`, and its API cannot create one. The
+  for `com.goodnightsleep.app`, and its API cannot create one. RevenueCat's
+  store products and the offers (features 30, 31) wait on it too. The
   owner creates the app on the website; then the forge's upload script
   (the forge's release workflow, TestFlight) uploads `main`.
   Without a RevenueCat key the release build has no store, so nobody
@@ -1112,7 +1226,8 @@ SQLite on the device, the source of truth:
   sleep timer (`soundscape`: theme, layers with volumes and frequencies, `timerMinutes`,
   0 for all night, and `myMix`, the last My mix as `{theme, layers}`,
   missing until there is one), the sound catalog the device settled on
-  (`soundCatalog`, device only), and, device only, when the sounds played during the
+  (`soundCatalog`, device only), the language picked (`language`, device
+  only: null follows the phone), and, device only, when the sounds played during the
   last night (`nightSounds`). One
   row per group, its value JSON (`alarm`: snooze, snooze limit, window).
   The user's choices sync to the account: `targets`, `alarm`, `sounds`,
@@ -1138,6 +1253,12 @@ Firestore, per user (read and write: owner only):
   `value`.
 - `users/{uid}/nights/{day}/sounds/{id}`: a `sound_events` row whose
   clip is kept, with `deleted`, and its `model` and `label` when set.
+- `users/{uid}/devices/{installId}` (feature 28): the install's device,
+  app version, language and push token, as GetWorkout's; written by the
+  app, read by admins.
+
+Written by the server only (feature 30): `entitlements/{uid}` and
+`revenueEvents/{id}`, from `revenueCatWebhook`, read by admins.
 
 Cloud Storage, per user (read and write: owner only):
 
@@ -2755,7 +2876,8 @@ and the catalog's layers.
   monthly equivalent (Apple's auto-renewable subscriptions guidance under
   App Review 3.1.2(c)). The trial's length and the price after it show
   too.
-- The paywall has no close button and no discount offer.
+- The paywall has no close button and no discount offer; its one
+  offer is the win-back offer for a lapsed subscriber (feature 31).
 - Two paywalls are A/B tested: a trial timeline and a shield over the
   price. RevenueCat Experiments splits users, each variant an Offering
   whose metadata names its paywall, and counts trials and revenue per
@@ -3027,7 +3149,7 @@ Apple's model. The rest are build calls.
   without RevenueCat: the latest sign-ups with Load more, email or uid
   search, a user's page with their activity, admin grant and revoke, and
   deletion (the same deletion as `deleteAccount`, training store
-  included). No Premium actions until the app sells through RevenueCat.
+  included). No Premium actions until feature 29.
   The activity column is the last night kept; the facts are the nights
   kept and the last night's source, read from `users/{uid}/nights`.
 - Support inbox: `forge_admin`'s, over `users/{uid}/feedback`. Replies go
@@ -3059,7 +3181,7 @@ Apple's model. The rest are build calls.
   other users' events.
 - Dashboard: `forge_admin`'s on `forge_functions`' dashboard functions
   (`dashboardConfig`), the landing page; without revenue until
-  RevenueCat (no `revenueCat` or `revenueEvents`, `revenue: false` and no
+  features 29 and 30 (no `revenueCat` or `revenueEvents`, `revenue: false` and no
   environments on both projects, so its revenue tiles stay empty), and
   no paywall test. The nightly refresh runs at 06:00 UTC, after the
   Analytics export. Reads the Google Analytics and Crashlytics
@@ -3092,3 +3214,107 @@ Apple's model. The rest are build calls.
 - Built in three slices, each its own PR: (1) the panel, Users, Support
   inbox, hosting and rules; (2) Sounds and model; (3) the app's events,
   the exports and the Dashboard.
+- Feature 29 (owner, 2026-12-11) adds GetWorkout's Announcements (feature
+  27), App settings (Remote Config), Premium grant and revoke with the
+  Premium column on Users, and the Dashboard's revenue and paywall-test
+  card, on RevenueCat (feature 30). Two additions are built in the forge
+  for both apps: Sync from RevenueCat on a user's page and a refunds and
+  billing-issues card on the Dashboard.
+
+### Languages
+
+The owner's picks (2026-12-11), feature 24:
+
+- The nine languages of GetWorkout: en, tr, es, de, fr, pt, it, ja, ko.
+  The app follows the phone's language, English when it has none of
+  them, and Settings › Language picks one.
+- Agents translate; a native review stays open (Open › Waits on the
+  owner). The store listings are written per language at release. The
+  privacy policy and terms stay English. The admin panel stays English.
+- The sound catalog's 29 layer and 7 theme names are localized now: an
+  `l10n.<code>` name beside each English one, English when one is
+  missing.
+- Built (slice 0): `workflow/l10n.md` is the procedure. The language
+  picked is a device setting (`language`), not synced: a new phone
+  follows its own language until one is picked there. Settings has a
+  Language section after Haptics, one row with the language in use
+  written in itself, opening a page: Phone's language (with the one it
+  gives now under it), then each language the app has strings for,
+  ticked when picked; a tap picks at once and the app changes language.
+  Until the translations, that is Phone's language and English.
+- Times follow the phone's 12- or 24-hour clock in each language's form;
+  dates in English are written the British way (Sat 12 Dec), as the
+  studio draws them; weeks start on Monday in every language.
+- iOS lists the languages with strings in `CFBundleLocalizations` and
+  takes the three permission texts from `<code>.lproj/InfoPlist.strings`.
+
+### Review prompt
+
+The owner's picks (2026-12-11), feature 25, on `forge_review` as
+GetWorkout's:
+
+- The app's own question comes first: yes opens the store's prompt,
+  which decides itself whether to show; no opens the feedback form with
+  source `rating`.
+- Moments: each kept tracked night's morning report, after its replay,
+  counts once per night; each local day the app is opened counts once.
+- The first ask is the first moment that can ask once 3 nights were
+  kept or the app was opened on 3 days. Later asks come only at a report
+  whose score is the best of the last 30 nights, 30 days or more after
+  the last ask. Never twice in one app version.
+- Never during a night, a ringing alarm, check-in or onboarding, and
+  never over the paywall.
+
+### App gate
+
+The owner's picks (2026-12-11), feature 26, on `forge_app_gate`:
+
+- Maintenance, required update and recommended update come from Remote
+  Config and are drawn in the app's own components (studio first).
+- The gate is held back while a tracked night runs, the alarm rings or
+  Morning check-in is open, and applies as soon as they end.
+
+### Push and announcements
+
+The owner's picks (2026-12-11), features 27 and 28, on
+`forge_messaging` and `forge_admin`'s Announcements:
+
+- Normal, audible pushes, as GetWorkout's. One topic per language;
+  audiences Everyone, without the entitlement and with it.
+- No ask of its own: the app follows the topics once the existing asks
+  (the alarm's, the reminder's) allowed notifications.
+- A tap can open Tonight, Journal, Insights, Sounds, Settings, the
+  paywall or one chosen sound theme, and never opens over Sleep mode,
+  Night setup, a ringing alarm or check-in.
+- Android: a channel of its own, `announcements`.
+- Every install, guests included, writes `users/{uid}/devices/{installId}`;
+  the admin user page lists them; signing out clears the push token.
+- iOS needs the APNs auth key in both Firebase projects (Open › Waits on
+  the owner).
+
+### RevenueCat, offers and App Check
+
+The owner's picks (2026-12-11), features 30 to 32:
+
+- RevenueCat is connected now: the project, the entitlement `premium`,
+  the offerings and the keys; the store products once the App Store
+  Connect app exists. `revenueCatWebhook` writes `entitlements/{uid}`
+  and `revenueEvents`; nothing in the app gates on them (Feature notes ›
+  Paywall).
+- Offers: the win-back offer for lapsed subscribers on the paywall (iOS
+  18 and later) and a promotional one month free on the cancel path
+  through Customer Center. No offer for leaving the paywall.
+- App Check on both projects, monitoring only; each product is enforced
+  after release once nearly every request is verified. Play Integrity
+  comes with the first Play upload.
+
+### Live Activity
+
+The owner's picks (2026-12-11), feature 33, iOS only for now, on
+`forge_live_activity`; drawn in the studio first:
+
+- Static content, dark: the alarm time and the smart window. After the
+  alarm time it reads Good morning; it ends when the night ends.
+- A snooze countdown where it fits; Snooze and Stop while the alarm
+  rings. A tap opens Sleep mode.
+- Dynamic Island, compact: the moon and the alarm time.

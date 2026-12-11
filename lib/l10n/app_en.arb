@@ -1,0 +1,165 @@
+{
+  "@@locale": "en",
+  "accountDeleteRemovesData": "Your data in the app",
+  "accountDeleteRemovesSignIn": "Your sign-in ({email})",
+  "@accountDeleteRemovesSignIn": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDeleteSubscriptionNote": "Your subscription isn't cancelled by this: billing continues through your app store until you cancel it there.",
+  "accountDeleteTitle": "Delete account",
+  "accountDeleteGuestTitle": "Delete my data",
+  "accountDeleteIntro": "This permanently deletes from our servers, right away:",
+  "accountDeleteAfter": "You'll be signed out. This can't be undone.",
+  "accountDeleteAlmostDone": "Almost done: your data is deleted, but your sign-in is not yet. Try again to finish.",
+  "accountDeleteFinish": "Try again",
+  "accountDeleteConfirmTitle": "Delete everything?",
+  "accountDeleteConfirmBody": "Your data will be gone for good.",
+  "accountDeleteConfirmAppleBody": "Your data will be gone for good. Sign in with Apple to confirm.",
+  "accountDeleteConfirm": "Delete",
+  "accountDeleteSignInTitle": "Confirm it's you",
+  "accountDeletePasswordBody": "Enter your password to delete your account.",
+  "accountDeleteSignInBody": "Sign in again to delete your account.",
+  "accountDeleteSignInGoogleBody": "Sign in with Google again to delete your account.",
+  "accountDeleteSignInAppleBody": "Sign in with Apple again to delete your account.",
+  "accountDeleteSignInOr": "or",
+  "accountDeleteUnavailable": "Deleting accounts isn't available yet, so nothing was deleted.",
+  "accountDeleteOffline": "You're offline, so nothing was deleted. Connect to the internet and try again.",
+  "accountDeletePasswordWrong": "That password is incorrect",
+  "accountDeleteOtherAccount": "That's a different account. Sign in with the one you use here.",
+  "accountDeleteTooManyRequests": "Too many attempts. Try again later",
+  "accountDeleteFailed": "Couldn't delete your data. Try again",
+  "accountPrivacyTitle": "Privacy",
+  "accountPrivacyShareUsage": "Share usage data",
+  "accountPrivacyShareUsageInfo": "Usage statistics and crash reports",
+  "accountPrivacyPolicy": "Privacy policy",
+  "accountPrivacySaveFailed": "Couldn't save your choice. Try again",
+  "appTitle": "GoodNight",
+  "authSignIn": "Sign in",
+  "authSignUp": "Create account",
+  "authSignInWithEmail": "Sign in with email",
+  "authEmail": "Email",
+  "authPassword": "Password",
+  "authForgotPassword": "Forgot password?",
+  "authSwitchToSignUp": "Don't have an account? Create one",
+  "authSwitchToSignIn": "Already have an account? Sign in",
+  "authContinueWithGoogle": "Continue with Google",
+  "authContinueWithApple": "Continue with Apple",
+  "authUseEmail": "Use email instead",
+  "authOtherOptions": "Other options",
+  "authContinueAsGuest": "Continue as guest",
+  "authSigningIn": "Signing in…",
+  "authTerms": "By continuing you agree to the {terms} and {privacy}.",
+  "@authTerms": {
+    "description": "terms and privacy are the two links' words.",
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      },
+      "privacy": {
+        "type": "String"
+      }
+    }
+  },
+  "authTermsLink": "Terms",
+  "authPrivacyLink": "Privacy Policy",
+  "authInvalidEmail": "Enter a valid email",
+  "authShortPassword": "Use at least 6 characters",
+  "authResetSent": "Password reset email sent",
+  "authSignInFailed": "Sign-in didn't finish. Try again.",
+  "authLinkFailed": "Couldn't sign in. Try again.",
+  "authNotNow": "Not now",
+  "authReplaceGuestTitle": "Use your existing account?",
+  "authReplaceGuestBody": "Your nights on this phone stay. The account's own settings are used from now on.",
+  "authReplaceGuestConfirm": "Use existing account",
+  "authVerifyEmailTitle": "Check your email",
+  "authVerifyEmailBody": "Tap the link we sent to finish creating your account. We'll continue as soon as it's confirmed.",
+  "authSentTo": "Sent to",
+  "authWaitingForVerification": "Waiting for confirmation…",
+  "authResendEmail": "Resend email",
+  "authResendIn": "Resend in {seconds}s",
+  "@authResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "authEmailSent": "Email sent",
+  "authUseAnotherAccount": "Use another email",
+  "authChangeEmailTitle": "Change email",
+  "authChangeEmailBody": "We will send a new link. Your data stays with this account.",
+  "authNewEmail": "New email",
+  "authSendLink": "Send link",
+  "authSignOutInstead": "Sign out instead",
+  "authVerificationFailed": "Something went wrong. Try again.",
+  "authTooManyEmails": "Wait a minute before sending another email.",
+  "authErrorWrongCredentials": "Email or password is incorrect",
+  "authErrorEmailInUse": "This email is already registered",
+  "authErrorWeakPassword": "Password is too weak",
+  "authErrorInvalidEmail": "Email address is not valid",
+  "authErrorRecentLogin": "Sign in again to continue",
+  "authErrorSignIn": "Could not sign in. Try again",
+  "authErrorGeneric": "Something went wrong. Try again",
+  "commonCancel": "Cancel",
+  "commonRetry": "Retry",
+  "feedbackTitle": "Help and feedback",
+  "feedbackMessage": "Message",
+  "feedbackMessageHint": "Tell us what happened or what you would like…",
+  "feedbackEmail": "Email for our reply",
+  "feedbackNote": "We add your app version, device and account ID so we can help faster.",
+  "feedbackSend": "Send",
+  "feedbackSent": "Thanks! Your message is on its way.",
+  "feedbackFailed": "Couldn't send your message. Try again.",
+  "feedbackOffline": "No internet connection",
+  "feedbackEmptyMessage": "Write a message first",
+  "feedbackBadEmail": "Enter a valid email, or leave it empty",
+  "formatMinutes": "{minutes} min",
+  "@formatMinutes": {
+    "description": "A duration under an hour: 49 min.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "formatHours": "{hours} h",
+  "@formatHours": {
+    "description": "A duration of whole hours: 7 h.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "formatHoursMinutes": "{hours} h {minutes} min",
+  "@formatHoursMinutes": {
+    "description": "A duration: 5 h 5 min.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "languageTitle": "Language",
+  "languagePhone": "Phone's language",
+  "@languagePhone": {
+    "description": "The choice that follows the phone's language."
+  },
+  "languagePhoneNow": "Phone's language ({language})",
+  "@languagePhoneNow": {
+    "description": "The automatic choice with the language it gives now.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "languageSaveFailed": "Could not save the language."
+}

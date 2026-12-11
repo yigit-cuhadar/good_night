@@ -1,0 +1,65 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:good_night/core/widgets/chart_paint.dart';
+import 'package:good_night/core/widgets/gn_time_format.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  group('gnFormatTime', () {
+    test('the 24-hour clock pads the hour', () {
+      expect(
+        gnFormatTime(const TimeOfDay(hour: 23, minute: 5), use24h: true),
+        '23:05',
+      );
+      expect(
+        gnFormatTime(const TimeOfDay(hour: 7, minute: 0), use24h: true),
+        '07:00',
+      );
+    });
+
+    test('the 12-hour clock writes AM and PM after a plain space', () {
+      expect(
+        gnFormatTime(const TimeOfDay(hour: 23, minute: 5), use24h: false),
+        '11:05 PM',
+      );
+      expect(
+        gnFormatTime(const TimeOfDay(hour: 0, minute: 30), use24h: false),
+        '12:30 AM',
+      );
+      expect(
+        gnFormatTime(const TimeOfDay(hour: 12, minute: 0), use24h: false),
+        '12:00 PM',
+      );
+    });
+  });
+
+  test('gnFormatDuration writes minutes, hours, or both', () {
+    expect(gnFormatDuration(const Duration(minutes: 49)), '49 min');
+    expect(gnFormatDuration(Duration.zero), '0 min');
+    expect(gnFormatDuration(const Duration(hours: 7)), '7 h');
+    expect(gnFormatDuration(const Duration(hours: 5, minutes: 5)), '5 h 5 min');
+    expect(
+      gnFormatDuration(const Duration(minutes: 305, seconds: 59)),
+      '5 h 5 min',
+    );
+  });
+
+  group('dates, in English the British way', () {
+    test('a day, a month, a date and a short date', () {
+      expect(gnFormatDay(DateTime(2026, 12, 12)), 'Sat 12 Dec');
+      expect(gnFormatMonth(2026, 12), 'December 2026');
+      expect(gnFormatDate(DateTime(2026, 11, 6)), '6 November');
+      expect(gnFormatShortDate(DateTime(2026, 11, 8)), '8 Nov');
+    });
+
+    test('a UTC day is read by its own fields', () {
+      expect(gnFormatDay(DateTime.utc(2026, 12, 12)), 'Sat 12 Dec');
+      expect(gnFormatShortDate(DateTime.utc(2027, 1, 1)), '1 Jan');
+    });
+  });
+
+  test("a week's labels are its days' letters from Monday", () {
+    final week = [for (var i = 0; i < 7; i++) DateTime.utc(2026, 12, 7 + i)];
+    expect(GnChartPaint.dayLabels(week), ['M', 'T', 'W', 'T', 'F', 'S', 'S']);
+    expect(gnWeekdayLetter(DateTime.utc(2026, 12, 13)), 'S');
+  });
+}

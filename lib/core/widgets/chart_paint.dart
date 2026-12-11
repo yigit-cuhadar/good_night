@@ -84,7 +84,7 @@ abstract final class GnChartPaint {
   static List<String?> dayLabels(List<DateTime> days) => [
     for (final (i, day) in days.indexed)
       if (days.length <= 7)
-        'MTWTFSS'[day.weekday - 1]
+        gnWeekdayLetter(day)
       else if (i == 0 || i == days.length - 1)
         gnFormatShortDate(day)
       else
@@ -97,7 +97,7 @@ abstract final class GnChartPaint {
   static List<String?> weekLabels(List<DateTime> days) => [
     for (final (i, day) in days.indexed)
       if (days.length <= 7)
-        'MTWTFSS'[day.weekday - 1]
+        gnWeekdayLetter(day)
       else if (i == 0 || (i + 1) % 7 == 0)
         gnFormatShortDate(day)
       else

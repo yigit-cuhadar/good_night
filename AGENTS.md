@@ -18,6 +18,8 @@ forge; follow the forge's `AGENTS.md`.
   `firebase deploy --only functions --project <id>`.
 - Run: `flutter run` (debug and profile use the dev Firebase project, release uses prod)
 - Check before every commit: `dart format lib test && flutter analyze && flutter test`
+- Strings: every one is a key in `lib/l10n/fragments/` (`workflow/l10n.md`);
+  after changing one, `python3 tools/l10n_merge.py && flutter gen-l10n`.
 - Widgetbook of the app's components: `cd widgetbook && dart run build_runner build -d && flutter run -d chrome`
 - Sound model training (the forge's `forge_sound_training`): the Training
   workflow (`.github/workflows/training.yml`) runs on dev each Monday and

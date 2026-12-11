@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
+import 'auth_strings.dart';
 
 /// Settings' Create an account (GoodNight Studio › Account): Apple and
 /// Google link the guest in place and close the sheet; an ID that already
@@ -27,16 +28,16 @@ Future<void> showKeepYourNightsSheet(
 Future<bool> confirmReplaceGuest(BuildContext context) async =>
     await showGnDialog<bool>(
       context,
-      title: authStrings.replaceGuestTitle,
-      message: authStrings.replaceGuestBody,
+      title: context.authStrings.replaceGuestTitle,
+      message: context.authStrings.replaceGuestBody,
       actionsBuilder: (dialogContext) => [
         GnButton(
-          label: authStrings.replaceGuestConfirm,
+          label: context.authStrings.replaceGuestConfirm,
           fullWidth: true,
           onPressed: () => Navigator.pop(dialogContext, true),
         ),
         GnButton(
-          label: authStrings.cancel,
+          label: context.authStrings.cancel,
           kind: GnButtonKind.text,
           onPressed: () => Navigator.pop(dialogContext, false),
         ),
@@ -78,7 +79,7 @@ class _KeepYourNightsState extends State<_KeepYourNights> {
         listener: (context, state) => switch (state.status) {
           AuthFormStatus.failure => showGnSnackbar(
             context,
-            authStrings.linkFailed,
+            context.authStrings.linkFailed,
             error: true,
           ),
           AuthFormStatus.confirmReplaceGuest => _confirm(),
@@ -98,7 +99,7 @@ class _KeepYourNightsState extends State<_KeepYourNights> {
               children: [
                 if (socialProviders.contains(SocialProvider.apple))
                   GnButton(
-                    label: authStrings.continueWithApple,
+                    label: context.authStrings.continueWithApple,
                     kind: GnButtonKind.ink,
                     icon: GnIcons.apple,
                     fullWidth: true,
@@ -106,7 +107,7 @@ class _KeepYourNightsState extends State<_KeepYourNights> {
                     onPressed: _signIn(SocialProvider.apple, busy),
                   ),
                 GnButton(
-                  label: authStrings.continueWithGoogle,
+                  label: context.authStrings.continueWithGoogle,
                   kind: GnButtonKind.secondary,
                   icon: GnIcons.google,
                   fullWidth: true,
@@ -114,7 +115,7 @@ class _KeepYourNightsState extends State<_KeepYourNights> {
                   onPressed: _signIn(SocialProvider.google, busy),
                 ),
                 GnButton(
-                  label: authStrings.useEmail,
+                  label: context.authStrings.useEmail,
                   kind: GnButtonKind.text,
                   onPressed: busy
                       ? null
