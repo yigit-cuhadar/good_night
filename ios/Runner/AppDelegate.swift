@@ -9,9 +9,11 @@ import UserNotifications
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     // Flutter forwards notification events to every plugin, and each acts
-    // only on its own: forge_alarm's Snooze and Stop, and the bedtime
-    // reminder (flutter_local_notifications, which never takes the
-    // delegate itself).
+    // only on its own: forge_alarm's Snooze and Stop, the reminders and
+    // announcements shown in front (flutter_local_notifications), and
+    // pushed announcements (firebase_messaging). Neither plugin takes the
+    // delegate itself: firebase_messaging keeps a FlutterAppDelegate,
+    // which forwards to it.
     UNUserNotificationCenter.current().delegate = self
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }

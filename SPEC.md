@@ -167,6 +167,11 @@ Updated 2026-12-11. Keep this block and Open true with every change.
      (Open › An agent can do now). Feature 32, App Check, is set up in
      monitoring on both projects (Feature notes › RevenueCat, offers and
      App Check); left: its device check (Open › An agent can do now).
+     Features 27 and 28, push, announcements and the device registry, are
+     merged (Feature notes › Push and announcements), not deployed or
+     checked: left their rules and functions on dev, the Cloud Tasks
+     grants, the panel on dev and the device checks (Open › An agent can do
+     now), and the APNs key (Open › Waits on the owner).
 - **Branches**: no feature PR is open. main is pinned at forge v0.112.0
   (`c683e9a`, the onboarding pieces, the gate's own pages, RevenueCat
   sync, `arb_check.py` in CI); `functions/` uses `forge_functions`
@@ -1058,6 +1063,41 @@ OS versions.
   (NightLiveActivity), the alarm's lock-screen notification and the
   paywall's win-back offer, approved by the owner (2026-12-11,
   `design/decisions.md`, Yeni ekranlar); build them to match.
+- Features 27 and 28 (Feature notes › Push and announcements), on dev
+  first, then prod at release:
+  1. `firebase deploy --only firestore:rules,functions --project
+     goodnight-dev`, and the panel with `tools/deploy_admin.sh dev`.
+  2. The Cloud Tasks grants, with the forge's `tools/google_token.sh`
+     (never `gcloud`), for `SA=965970488800-compute@developer.gserviceaccount.com`
+     on dev (prod: project number 685096677992): enable
+     `cloudtasks.googleapis.com` (Service Usage `services/…:enable`) if
+     the deploy did not; on the project's IAM policy
+     (`cloudresourcemanager.googleapis.com/v1/projects/goodnight-dev:getIamPolicy`,
+     then `:setIamPolicy`) add `serviceAccount:$SA` to
+     `roles/cloudtasks.enqueuer` and `roles/cloudtasks.taskDeleter`; on
+     the account itself (`iam.googleapis.com/v1/projects/goodnight-dev/serviceAccounts/$SA:getIamPolicy`,
+     `:setIamPolicy`) `roles/iam.serviceAccountUser` for it; on the
+     deployed Cloud Run service
+     (`run.googleapis.com/v2/projects/goodnight-dev/locations/europe-west1/services/sendscheduledannouncement:getIamPolicy`,
+     `:setIamPolicy`) `roles/run.invoker` for it.
+  3. In Chrome against dev: the admin user page lists a guest's device
+     after a simulator launch; an announcement scheduled two minutes
+     ahead is cancelled, another is sent.
+  4. On the simulator (iOS 27.0): with notifications allowed at
+     onboarding's alarm step the log shows no follow error; a push needs
+     the APNs key and the owner's iPhone. Sign out in Settings and see
+     the device's record lose its token in the panel.
+  5. On the owner's iPhone, after the APNs key: an announcement to
+     English, Everyone reaches the locked phone with a sound; in front it
+     shows as a banner; its tap opens the screen it names (each of
+     Journal, Insights, Sounds, Settings and a theme), from a cold start
+     too; during a night (Sleep mode, Night setup), a ringing alarm and
+     check-in a tap stays where it is. Then the alarm's Snooze and Stop
+     from its notification and the bedtime reminder's tap still work
+     (the notification centre's delegate is shared, Feature notes ›
+     Push and announcements). Free and Premium reach only their users.
+  6. On the emulator: the same push on channel `announcements` with the
+     crescent icon, in the background and in front.
 - Feature 32's device check (Feature notes › RevenueCat, offers and App
   Check): a debug build on the simulator, then on the owner's iPhone and
   the emulator, prints its debug token in the native log; add each on
@@ -1179,6 +1219,13 @@ Reference: read only what the work at hand needs.
   devices are in the forge's `LOCAL.md`. The Sign in with Apple key
   (`S5B922PN8D`) is kept only as the `APPLE_SIGN_IN_KEY` function secret
   in both projects.
+- Push (feature 27): the APNs auth key is not uploaded to either project
+  yet (Open › Waits on the owner); the App ID's Push Notifications
+  capability comes with the first device build after it, through
+  automatic provisioning. Scheduled announcements need the Cloud Tasks
+  grants of the forge's `LOCAL.md` (GetWorkout) on the functions' default
+  compute service account; not made on either project yet (Open › An
+  agent can do now).
 - Secrets (Keychain through the forge's `tools/secret.sh`):
   `ELEVENLABS_API_KEY`, not set yet.
 - Device checks: capture, alarm and background sound need a real phone; a
@@ -1276,12 +1323,16 @@ Firestore, per user (read and write: owner only):
   `value`.
 - `users/{uid}/nights/{day}/sounds/{id}`: a `sound_events` row whose
   clip is kept, with `deleted`, and its `model` and `label` when set.
-- `users/{uid}/devices/{installId}` (feature 28): the install's device,
-  app version, language and push token, as GetWorkout's; written by the
-  app, read by admins.
+- `users/{uid}/devices/{installId}` (feature 28): the install's model,
+  platform, OS version, app version, `lastSeenAt` and, once it has one,
+  its push token, as GetWorkout's (forge_messaging); written by the app,
+  read by admins through the Users callables.
 
 Written by the server only (feature 30): `entitlements/{uid}` and
 `revenueEvents/{id}`, from `revenueCatWebhook`, read by admins.
+`announcements/{requestId}` (feature 27): each announcement sent or
+scheduled from the panel, by forge_functions' announcement functions, read
+by admins.
 
 Cloud Storage, per user (read and write: owner only):
 
@@ -3173,7 +3224,7 @@ Apple's model. The rest are build calls.
   stays for the legal pages. `tools/deploy_admin.sh <dev|prod>` builds and
   deploys (dev in profile mode, prod in release).
 - Menu, in groups: Dashboard (the landing page); People: Users, Support
-  inbox; Sounds: Sounds and model.
+  inbox, Announcements (feature 27); Sounds: Sounds and model.
 - Users: `forge_admin`'s section on `forge_functions`' admin callables
   without RevenueCat: the latest sign-ups with Load more, email or uid
   search, a user's page with their activity, admin grant and revoke, and
@@ -3321,6 +3372,68 @@ The owner's picks (2026-12-11), features 27 and 28, on
   the admin user page lists them; signing out clears the push token.
 - iOS needs the APNs auth key in both Firebase projects (Open › Waits on
   the owner).
+
+Built (features 27 and 28), as GetWorkout's:
+
+- Topics: `announcements_<language>` and, once the entitlement is known
+  (forge_purchases, the router's `EntitlementGate`), `_free` without it or
+  `_premium` with it, the audience names forge_functions fixes. The
+  language is the app's strings' now (`currentLocale`), so a phone in a
+  language without strings yet follows English; the device leaves the
+  other languages' topics the app has strings for.
+- `AnnouncementsFollower` reads the notification access at launch and on
+  every resume (an iOS or Android permission dialog ends in one, as does
+  a change in the phone's settings) and follows once allowed, again when a
+  language is picked, the phone's changed or the entitlement changes. A
+  follow that failed or found no APNs token yet (`Ok(false)`) is tried at
+  the next resume. It never asks. FCM auto-init is off in `Info.plist` and
+  the manifest until the first follow, so an install that never allowed
+  notifications has no push token.
+- Android: channel `announcements` ("News from GoodNight", high
+  importance: sound and a banner, like iOS's), created at start beside
+  `bedtime` (`LocalNotifications`' `otherChannels`) and FCM's default in
+  the manifest, with the crescent icon. A push arriving with the app in
+  front shows as local notification 300 on it (ids in use: bedtime
+  100-113, trial 200, Android's services 7301-7303).
+- iOS: `aps-environment` (development; distribution signing makes it
+  production) and the `remote-notification` background mode. The
+  AppDelegate keeps the notification centre's delegate: firebase_messaging
+  does not replace a FlutterAppDelegate, which forwards every event to
+  each plugin, and each answers only its own (forge_alarm's Snooze and
+  Stop, flutter_local_notifications' reminders and announcements in
+  front, firebase_messaging's pushes).
+- Taps, a push's or one shown in front, reach `NotificationTaps`
+  (`AnnouncementTaps`, `lib/app/announcement_taps.dart`); the reminders'
+  taps (`bedtime`, `trial`) still open the app as it is. A tap that
+  launched the app waits for the splash to end, then is decided once, on
+  the pages open: dropped, never deferred, while the user is known not to
+  be entitled or any open page is onboarding, the paywall, Account
+  deleted, Delete account, Night setup, Sleep mode (the ringing alarm is
+  in it) or Morning check-in; dropping is leaner than holding a tap for
+  the end of a night, which ends in check-in and the report the user came
+  for. Otherwise the link opens Journal, Insights or Sounds (gone to),
+  Settings (pushed, unless open) or the Sounds tab with one catalog theme
+  picked (`/sounds?theme=<id>`, as a tap on its chip: downloaded first
+  when it is not on the device, then the id leaves the location so the
+  same link works again); no link, Tonight, an unknown path and the
+  paywall go to Tonight: the router shows the paywall only to a user
+  without the entitlement, who sees it already.
+- Device records: forge_messaging's `DevicesModule` for every signed-in
+  user, guests included, at launch, after each sign-in or switch and on a
+  new token, written when something changed or a day passed; every
+  sign-out first clears this install's token from that user's record
+  (best effort, 3 s). Rules accept exactly forge_messaging's fields;
+  admins read them. Deleting an account or a guest's cleanup deletes them
+  with the user document (`recursiveDelete`), so `functions/` needed no
+  change for them.
+- Panel: People › Announcements (forge_admin's), to the languages the app
+  has strings for, audiences Everyone, Free and Premium, opening Tonight
+  by default or Journal, Insights, Sounds, Settings, the paywall or a
+  sound theme picked from the published catalog (read once per panel
+  session through `soundsOverview`; reload the panel after publishing a
+  catalog). Functions `sendAnnouncement`, `sendScheduledAnnouncement` (a
+  Cloud Tasks queue) and `cancelAnnouncement` take `announcementsConfig`
+  (all nine languages, so a new translation needs no deploy).
 
 ### RevenueCat, offers and App Check
 

@@ -12,12 +12,17 @@ rules_version = '2';
 //     {group}                 validated below)                            update
 //   users/{uid}/nights/{day}/ owner, guests included (writes        allow create
 //     sounds/{id}             validated below)                            update
+//   users/{uid}/devices/{id}  owner, guests included (writes        deny  create
+//                             validated below)                            update
+//   users/*/devices/{id}      admin claim                           allow deny
 //   users/*/feedback/{id}     admin claim (also as a collection     allow update
 //                             group): update changes status only          status
 //   users/*/feedback/{id}/    admin claim (written only by the      allow deny
 //     replies/{requestId}     sendSupportReply function)
 //   dashboard/{id}            admin claim (written only by the      allow deny
 //                             dashboard functions)
+//   announcements/{id}        admin claim (written only by the      allow deny
+//                             announcement functions)
 //   anything else             anyone, admins included               deny  deny
 //
 // users/{uid}, as the signed-in user `uid` (anyone else: deny):
@@ -137,6 +142,22 @@ rules_version = '2';
 // | seconds 0 or under, or over 60                                 | deny   |
 // | delete (a deleted clip keeps its event as a tombstone)         | deny   |
 // | any request for another user's events, or signed out           | deny   |
+//
+// users/{uid}/devices/{installId}, this install's record (feature 28), as
+// the signed-in user `uid`, guests included (anyone else: deny):
+// | Request                                                        | Result |
+// |----------------------------------------------------------------|--------|
+// | create/update: id 32 lowercase hex; model, osVersion,          | allow  |
+// | appVersion strings of at most 100; platform ios or android;    |        |
+// | lastSeenAt the server time                                     |        |
+// | ... plus pushToken, a string of 1-4096                         | allow  |
+// | a field missing (pushToken excepted) or any other field; any   | deny   |
+// | other id, platform or type; pushToken empty or too long;       |        |
+// | lastSeenAt not the server time                                 |        |
+// | read, list or delete of the owner's own devices                | deny   |
+// | admin: read, list                                              | allow  |
+// | admin: create, update, delete                                  | deny   |
+// | any request for another user's devices, or signed out          | deny   |
 service cloud.firestore {
   match /databases/{database}/documents {
     // Deny by default. Each feature adds the narrowest rule it needs.
@@ -242,6 +263,22 @@ service cloud.firestore {
         && isFeedbackDetail(data.locale)
         && data.status == 'open'
         && data.createdAt == request.time;
+    }
+
+    // Mirrors FirestoreDeviceRepository.toMap in forge_messaging; pushToken
+    // only once the install has one.
+    function isDevice(data) {
+      return data.keys().hasAll(['model', 'platform', 'osVersion',
+          'appVersion', 'lastSeenAt'])
+        && data.keys().hasOnly(['model', 'platform', 'osVersion',
+          'appVersion', 'lastSeenAt', 'pushToken'])
+        && data.platform in ['ios', 'android']
+        && isFeedbackDetail(data.model)
+        && isFeedbackDetail(data.osVersion)
+        && isFeedbackDetail(data.appVersion)
+        && (!('pushToken' in data) || (data.pushToken is string
+          && data.pushToken.size() > 0 && data.pushToken.size() <= 4096))
+        && data.lastSeenAt == request.time;
     }
 
     // Mirrors FirebaseClipBackupRepository.toMap.
@@ -503,6 +540,15 @@ service cloud.firestore {
         allow create, update: if isOwner(uid)
           && isSound(day, id, request.resource.data);
       }
+
+      // This install, for the admin panel and its test announcements
+      // (forge_messaging's FirestoreDeviceRepository); never read back.
+      match /devices/{installId} {
+        allow read: if isAdmin();
+        allow create, update: if isOwner(uid)
+          && installId.matches('^[0-9a-f]{32}$')
+          && isDevice(request.resource.data);
+      }
     }
 
     // Every user's feedback, also as the admin panel's collection-group
@@ -523,6 +569,12 @@ service cloud.firestore {
 
     // The admin panel's Dashboard: reports the dashboard functions store.
     match /dashboard/{id} {
+      allow read: if isAdmin();
+    }
+
+    // The announcements sent from the admin panel (feature 27), written
+    // only by the announcement functions through the Admin SDK.
+    match /announcements/{id} {
       allow read: if isAdmin();
     }
   }

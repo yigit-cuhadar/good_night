@@ -520,6 +520,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 snooze} other{{count} snoozes}}'**
   String alarmSnoozes(int count);
 
+  /// Android's notification channel of the announcements sent from GoodNight.
+  ///
+  /// In en, this message translates to:
+  /// **'News from GoodNight'**
+  String get announcementsChannelName;
+
+  /// No description provided for @announcementsChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'New sounds, features and tips.'**
+  String get announcementsChannelDescription;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:

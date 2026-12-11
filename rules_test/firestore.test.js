@@ -715,6 +715,80 @@ describe('users/{uid}/nights/{day}/sounds/{id}', () => {
   });
 });
 
+describe('users/{uid}/devices/{installId}', () => {
+  const id = '0123456789abcdef0123456789abcdef';
+  const path = `users/alice/devices/${id}`;
+  const device = () => ({
+    model: 'iPhone17,1',
+    platform: 'ios',
+    osVersion: '27.0',
+    appVersion: '1.0.0+1',
+    lastSeenAt: serverTimestamp(),
+  });
+
+  test('create/update: id 32 lowercase hex; model, osVersion, appVersion strings of at most 100; platform ios or android; lastSeenAt the server time: allow', async () => {
+    await assertSucceeds(set(db.alice, path, device()));
+    await assertSucceeds(set(db.alice, path, { ...device(), platform: 'android' }));
+    await assertSucceeds(update(db.alice, path, { appVersion: '1.0.1+2', lastSeenAt: serverTimestamp() }));
+    await assertSucceeds(set(db.guest, `users/guest/devices/${id}`, device()));
+  });
+
+  test('... plus pushToken, a string of 1-4096: allow', async () => {
+    await assertSucceeds(set(db.alice, path, { ...device(), pushToken: 'fcm-token:abc123' }));
+    await assertSucceeds(set(db.alice, path, { ...device(), pushToken: 'x'.repeat(4096) }));
+  });
+
+  test('a field missing (pushToken excepted) or any other field; any other id, platform or type; pushToken empty or too long; lastSeenAt not the server time: deny', async () => {
+    for (const badId of [id.toUpperCase(), id.slice(1), `${id}0`, 'install-1']) {
+      await assertFails(set(db.alice, `users/alice/devices/${badId}`, device()));
+    }
+    for (const bad of [
+      without(device(), 'model'),
+      without(device(), 'platform'),
+      without(device(), 'osVersion'),
+      without(device(), 'appVersion'),
+      without(device(), 'lastSeenAt'),
+      { ...device(), platform: 'web' },
+      { ...device(), model: 'x'.repeat(101) },
+      { ...device(), osVersion: 27 },
+      { ...device(), pushToken: '' },
+      { ...device(), pushToken: 'x'.repeat(4097) },
+      { ...device(), lastSeenAt: Timestamp.now() },
+      { ...device(), locale: 'en_US' },
+    ]) {
+      await assertFails(set(db.alice, path, bad));
+    }
+  });
+
+  test("read, list or delete of the owner's own devices: deny", async () => {
+    await seed(env, { [path]: { ...device(), lastSeenAt: Timestamp.now() } });
+    await assertFails(get(db.alice, path));
+    await assertFails(list(db.alice, 'users/alice/devices'));
+    await assertFails(del(db.alice, path));
+  });
+
+  test('admin: read, list: allow', async () => {
+    await seed(env, { [path]: { ...device(), lastSeenAt: Timestamp.now() } });
+    await assertSucceeds(get(db.admin, path));
+    await assertSucceeds(list(db.admin, 'users/alice/devices'));
+  });
+
+  test('admin: create, update, delete: deny', async () => {
+    await assertFails(set(db.admin, path, device()));
+    await seed(env, { [path]: { ...device(), lastSeenAt: Timestamp.now() } });
+    await assertFails(update(db.admin, path, { appVersion: '9' }));
+    await assertFails(del(db.admin, path));
+  });
+
+  test("any request for another user's devices, or signed out: deny", async () => {
+    await seed(env, { [path]: { ...device(), lastSeenAt: Timestamp.now() } });
+    for (const client of [db.bob, db.guest, db.signedOut]) {
+      await assertFails(get(client, path));
+      await assertFails(set(client, path, device()));
+    }
+  });
+});
+
 describe('anything else', () => {
   test('anyone: read deny, write deny', async () => {
     const docs = {
@@ -770,4 +844,25 @@ test("anything else: anyone, admins included: deny (a user's own data stays the 
     await assertFails(set(db.admin, path, { x: 1 }));
   }
   await assertFails(getDocs(collectionGroup(db.admin, 'sounds')));
+});
+
+describe('announcements/{id}', () => {
+  const path = 'announcements/a1';
+  const announcement = { title: 'New sounds', status: 'sent' };
+
+  test('admin claim: read allow, write deny', async () => {
+    await seed(env, { [path]: announcement });
+    await assertSucceeds(get(db.admin, path));
+    await assertSucceeds(list(db.admin, 'announcements'));
+    await assertFails(set(db.admin, path, announcement));
+    await assertFails(del(db.admin, path));
+  });
+
+  test('anyone else: read deny, write deny', async () => {
+    await seed(env, { [path]: announcement });
+    for (const client of [db.alice, db.guest, db.signedOut]) {
+      await assertFails(get(client, path));
+      await assertFails(set(client, path, announcement));
+    }
+  });
 });

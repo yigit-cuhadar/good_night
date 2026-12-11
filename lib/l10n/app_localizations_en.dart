@@ -252,6 +252,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get announcementsChannelName => 'News from GoodNight';
+
+  @override
+  String get announcementsChannelDescription =>
+      'New sounds, features and tips.';
+
+  @override
   String get appTitle => 'GoodNight';
 
   @override

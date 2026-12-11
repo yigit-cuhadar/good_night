@@ -4,6 +4,7 @@ import { describe, test } from "node:test";
 import {
   REGION,
   adminUsersConfig,
+  announcementsConfig,
   dashboardConfig,
   deleteAccountConfig,
   guestCleanupConfig,
@@ -19,6 +20,7 @@ describe("config", () => {
     assert.equal(adminUsersConfig.region, REGION);
     assert.equal(supportReplyConfig.region, REGION);
     assert.equal(dashboardConfig.region, REGION);
+    assert.equal(announcementsConfig.region, REGION);
   });
 
   test("the admin panel deletes a user as deleteAccount does, without RevenueCat", () => {
@@ -75,5 +77,23 @@ describe("config", () => {
       ["onboarding_complete", "first_night", "paywall_view"],
     );
     assert.equal(dashboardConfig.collections.dashboard, "dashboard");
+  });
+
+  test("announcements reach the topics and channel the app follows", () => {
+    assert.equal(announcementsConfig.topicPrefix, "announcements");
+    assert.equal(announcementsConfig.androidChannel, "announcements");
+    assert.equal(announcementsConfig.collection, "announcements");
+    assert.equal(
+      announcementsConfig.taskFunction,
+      "sendScheduledAnnouncement",
+    );
+    assert.deepEqual(announcementsConfig.locales, [
+      "en", "tr", "es", "de", "fr", "pt", "it", "ja", "ko",
+    ]);
+  });
+
+  test("test announcements and the user page read the app's devices", () => {
+    assert.equal(announcementsConfig.devices("u1"), "users/u1/devices");
+    assert.equal(adminUsersConfig.devices?.("u1"), "users/u1/devices");
   });
 });
