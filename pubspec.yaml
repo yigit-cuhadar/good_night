@@ -96,6 +96,11 @@ dependencies:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git
       ref: c683e9addc4745d60227d304398d48213209c51a
       path: packages/forge_health
+  forge_live_activity:
+    git:
+      url: https://github.com/yigit-cuhadar/MobileAppForge.git
+      ref: c683e9addc4745d60227d304398d48213209c51a
+      path: packages/forge_live_activity
   forge_messaging:
     git:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git

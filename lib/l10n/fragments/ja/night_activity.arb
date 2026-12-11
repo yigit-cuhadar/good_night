@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "{time}までに起床",
+  "nightActivitySmartFrom": "{time}からスマート起床",
+  "nightActivitySnoozed": "スヌーズ中",
+  "nightActivityRingsAgainAt": "{time}にもう一度鳴ります",
+  "nightActivityGoodMorning": "おはようございます",
+  "nightActivityWakeUpByRangAt": "{wake}までに起床・{rang}に鳴りました",
+  "nightActivityTapToEnd": "タップして夜を終了",
+  "nightActivitySnooze": "スヌーズ {duration}",
+  "nightActivityStop": "停止"
+}

@@ -3090,6 +3090,60 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get nightSave;
 
+  /// The night's Live Activity: the alarm's set time.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake up by {time}'**
+  String nightActivityWakeUpBy(String time);
+
+  /// The night's Live Activity: when smart wake may start ringing.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart from {time}'**
+  String nightActivitySmartFrom(String time);
+
+  /// The night's Live Activity while the alarm is snoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed'**
+  String get nightActivitySnoozed;
+
+  /// The night's Live Activity: when the snoozed alarm rings again.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings again at {time}'**
+  String nightActivityRingsAgainAt(String time);
+
+  /// The night's Live Activity while the alarm rings, and after the alarm time.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get nightActivityGoodMorning;
+
+  /// The night's Live Activity while the alarm rings: its set time and when it rang.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake up by {wake} · rang at {rang}'**
+  String nightActivityWakeUpByRangAt(String wake, String rang);
+
+  /// The night's Live Activity after the alarm time: a tap opens the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to end your night'**
+  String get nightActivityTapToEnd;
+
+  /// The night's Live Activity: a button that snoozes the ringing alarm for a duration, such as Snooze 5 min.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze {duration}'**
+  String nightActivitySnooze(String duration);
+
+  /// The night's Live Activity: a button that stops the ringing alarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get nightActivityStop;
+
   /// No description provided for @onboardingContinue.
   ///
   /// In en, this message translates to:

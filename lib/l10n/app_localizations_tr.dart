@@ -1897,6 +1897,43 @@ class AppLocalizationsTr extends AppLocalizations {
   String get nightSave => 'Kaydet';
 
   @override
+  String nightActivityWakeUpBy(String time) {
+    return 'En geç $time uyan';
+  }
+
+  @override
+  String nightActivitySmartFrom(String time) {
+    return '$time itibarıyla akıllı';
+  }
+
+  @override
+  String get nightActivitySnoozed => 'Ertelendi';
+
+  @override
+  String nightActivityRingsAgainAt(String time) {
+    return '$time saatinde tekrar çalar';
+  }
+
+  @override
+  String get nightActivityGoodMorning => 'Günaydın';
+
+  @override
+  String nightActivityWakeUpByRangAt(String wake, String rang) {
+    return 'En geç $wake uyan · $rang saatinde çaldı';
+  }
+
+  @override
+  String get nightActivityTapToEnd => 'Geceyi bitirmek için dokun';
+
+  @override
+  String nightActivitySnooze(String duration) {
+    return '$duration ertele';
+  }
+
+  @override
+  String get nightActivityStop => 'Durdur';
+
+  @override
   String get onboardingContinue => 'Devam';
 
   @override

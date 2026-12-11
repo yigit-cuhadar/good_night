@@ -1833,6 +1833,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nightSave => '保存';
 
   @override
+  String nightActivityWakeUpBy(String time) {
+    return '$timeまでに起床';
+  }
+
+  @override
+  String nightActivitySmartFrom(String time) {
+    return '$timeからスマート起床';
+  }
+
+  @override
+  String get nightActivitySnoozed => 'スヌーズ中';
+
+  @override
+  String nightActivityRingsAgainAt(String time) {
+    return '$timeにもう一度鳴ります';
+  }
+
+  @override
+  String get nightActivityGoodMorning => 'おはようございます';
+
+  @override
+  String nightActivityWakeUpByRangAt(String wake, String rang) {
+    return '$wakeまでに起床・$rangに鳴りました';
+  }
+
+  @override
+  String get nightActivityTapToEnd => 'タップして夜を終了';
+
+  @override
+  String nightActivitySnooze(String duration) {
+    return 'スヌーズ $duration';
+  }
+
+  @override
+  String get nightActivityStop => '停止';
+
+  @override
   String get onboardingContinue => '続ける';
 
   @override

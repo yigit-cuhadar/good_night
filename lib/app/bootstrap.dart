@@ -35,6 +35,7 @@ import '../features/language/language_module.dart';
 import '../features/language/presentation/language_follower.dart';
 import '../features/music_bed/music_bed_module.dart';
 import '../features/night/night_module.dart';
+import '../features/night_activity/night_activity_module.dart';
 import '../features/onboarding/onboarding_module.dart';
 import '../features/profile/profile_module.dart';
 import '../features/review/review_module.dart';
@@ -116,6 +117,8 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     TrainingModule(),
     MusicBedModule(),
     TrackedNightModule(),
+    // The night's lock screen, over the tracked night.
+    NightActivityModule(),
     // Sleep, its stages and the night's vitals from Apple Health or
     // Health Connect, imported after the tracked night's recovery starts.
     HealthModule(readsSleep: true),

@@ -1835,6 +1835,43 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nightSave => '저장';
 
   @override
+  String nightActivityWakeUpBy(String time) {
+    return '$time까지 기상';
+  }
+
+  @override
+  String nightActivitySmartFrom(String time) {
+    return '$time부터 스마트 알람';
+  }
+
+  @override
+  String get nightActivitySnoozed => '다시 알림 중';
+
+  @override
+  String nightActivityRingsAgainAt(String time) {
+    return '$time에 다시 울려요';
+  }
+
+  @override
+  String get nightActivityGoodMorning => '좋은 아침이에요';
+
+  @override
+  String nightActivityWakeUpByRangAt(String wake, String rang) {
+    return '$wake까지 기상 · $rang에 울림';
+  }
+
+  @override
+  String get nightActivityTapToEnd => '탭해서 밤을 마무리하세요';
+
+  @override
+  String nightActivitySnooze(String duration) {
+    return '$duration 후 다시 알림';
+  }
+
+  @override
+  String get nightActivityStop => '중단';
+
+  @override
   String get onboardingContinue => '계속';
 
   @override

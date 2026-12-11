@@ -1911,6 +1911,43 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nightSave => 'Salvar';
 
   @override
+  String nightActivityWakeUpBy(String time) {
+    return 'Acordar até as $time';
+  }
+
+  @override
+  String nightActivitySmartFrom(String time) {
+    return 'Inteligente a partir das $time';
+  }
+
+  @override
+  String get nightActivitySnoozed => 'Soneca ativada';
+
+  @override
+  String nightActivityRingsAgainAt(String time) {
+    return 'Toca de novo às $time';
+  }
+
+  @override
+  String get nightActivityGoodMorning => 'Bom dia';
+
+  @override
+  String nightActivityWakeUpByRangAt(String wake, String rang) {
+    return 'Acordar até as $wake · tocou às $rang';
+  }
+
+  @override
+  String get nightActivityTapToEnd => 'Toque para encerrar sua noite';
+
+  @override
+  String nightActivitySnooze(String duration) {
+    return 'Soneca $duration';
+  }
+
+  @override
+  String get nightActivityStop => 'Parar';
+
+  @override
   String get onboardingContinue => 'Continuar';
 
   @override

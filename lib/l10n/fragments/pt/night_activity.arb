@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "Acordar até as {time}",
+  "nightActivitySmartFrom": "Inteligente a partir das {time}",
+  "nightActivitySnoozed": "Soneca ativada",
+  "nightActivityRingsAgainAt": "Toca de novo às {time}",
+  "nightActivityGoodMorning": "Bom dia",
+  "nightActivityWakeUpByRangAt": "Acordar até as {wake} · tocou às {rang}",
+  "nightActivityTapToEnd": "Toque para encerrar sua noite",
+  "nightActivitySnooze": "Soneca {duration}",
+  "nightActivityStop": "Parar"
+}

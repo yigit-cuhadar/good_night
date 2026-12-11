@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "Sveglia entro le {time}",
+  "nightActivitySmartFrom": "Smart dalle {time}",
+  "nightActivitySnoozed": "Posticipata",
+  "nightActivityRingsAgainAt": "Suona di nuovo alle {time}",
+  "nightActivityGoodMorning": "Buongiorno",
+  "nightActivityWakeUpByRangAt": "Sveglia entro le {wake} · ha suonato alle {rang}",
+  "nightActivityTapToEnd": "Tocca per terminare la notte",
+  "nightActivitySnooze": "Posticipa {duration}",
+  "nightActivityStop": "Stop"
+}
