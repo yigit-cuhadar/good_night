@@ -164,26 +164,35 @@ Updated 2026-12-11. Keep this block and Open true with every change.
      `lib/l10n/fragments` (`workflow/l10n.md`), Settings › Language,
      intl formatters and the forge packages' text on keys, English only.
      Its strings are extracted and translated into the eight other
-     languages by agents (2026-12-11); left: publishing the catalog's
-     names and the device check (Open › An agent can do now). Feature 32, App Check, is set up in
+     languages by agents (2026-12-11), the catalog's names are published
+     (version 6) and Turkish, German and Japanese are checked on the
+     simulator; left: the other languages and the native review (Open ›
+     An agent can do now, › Waits on the owner). Feature 32, App Check, is set up in
      monitoring on both projects (Feature notes › RevenueCat, offers and
-     App Check); left: its device check (Open › An agent can do now).
-     Features 27 and 28, push, announcements and the device registry, are
-     merged (Feature notes › Push and announcements), not deployed or
-     checked: left their rules and functions on dev, the Cloud Tasks
-     grants, the panel on dev and the device checks (Open › An agent can do
-     now), and the APNs key (Open › Waits on the owner).
+     App Check); left: registering debug tokens and its device check
+     (Open › An agent can do now).
+     Features 25 to 33's rules, functions (all but `sendSupportReply`),
+     Cloud Tasks grants and the panel are deployed to dev on forge
+     v0.113.0 (2026-12-11); prod gets them, and their secrets, at
+     release. Features 27 and 28, push, announcements and the device
+     registry (Feature notes › Push and announcements): a device listed
+     and a scheduled announcement cancelled on dev; left: a real
+     announcement, the push on the owner's iPhone and the emulator (Open ›
+     An agent can do now).
      Features 25 (the review prompt) and 26 (the app gate), the Language
      page's Choice rows (LG1 A) and the panel's App settings (part of
-     29) are merged, unit-tested only; left: their deploy and device
-     checks (Open › An agent can do now). Features 29's Premium and
+     29): App settings and the gate's maintenance and update screens are
+     checked; left: the review prompt, the gate's held moments and
+     Android's back (Open › An agent can do now). Features 29's Premium and
      revenue parts, 30's server side and 31's win-back offer are built
-     on the fake store (Feature notes › RevenueCat, offers and App
-     Check). The RevenueCat project exists with its apps, `premium`
-     entitlement and two offerings, and dev has both secrets
-     (2026-12-11); left: the deploy, the webhook, the checks, and the
-     store products in the App Store Connect app (Apple id
-     `6846035734`) (Open › An agent can do now, › Waits on the owner).
+     (Feature notes › RevenueCat, offers and App Check). The RevenueCat
+     project exists with its apps, `premium` entitlement and two
+     offerings, and its sandbox webhook reaches dev; the panel's Premium
+     actions and the timeline paywall's win-back on the fake store are
+     checked (2026-12-11); left: a sandbox purchase, the offers and
+     products still missing in App Store Connect (Apple id `6846035734`)
+     and Play, and Customer Center (Open › An agent can do now, › Waits
+     on the owner).
      Feature 33, the night's Live Activity, is built and checked on the
      simulator (2026-12-11); left: Google sign-in and the owner's
      iPhone (Open › An agent can do now).
@@ -194,9 +203,11 @@ Updated 2026-12-11. Keep this block and Open true with every change.
   installs `forge_sound_training` at v0.107.0 (`b54988d`, its
   `FORGE_REF`).
 - **Waits on the owner**: the support Gmail's app password (feature
-  23), the APNs auth key (feature 27), a native review of the
-  translations (feature 24), recorded nights, a legal review of mandatory consent, deleting an Apple account (feature 1), the design picks of
-  later batches, an Android test phone, RevenueCat Pro, the release
+  23, deferred by the owner), a native review of the
+  translations (feature 24), recorded nights, a night on their iPhone
+  (Live Activity and push), a legal review of mandatory consent, deleting an Apple account (feature 1), the design picks of
+  later batches, an Android test phone, RevenueCat Pro, RevenueCat's
+  Play service account key, the release
   drafts'
   legal review and the controller's name and address (Open › Waits on
   the owner).
@@ -1063,10 +1074,11 @@ OS versions.
   and they set one with Forgot password.
 - Feature 24 (Feature notes › Languages): every string is on a key and
   translated; the catalog with its names is published to dev and prod
-  (version 6, 2026-12-11). Left: on the simulator, Settings › Language (the row, the
-  page's two states the studio draws, a pick and the phone's language),
-  that nothing reads differently in English, and each language on the
-  main screens for clipped or overflowing text.
+  (version 6, 2026-12-11). Checked on the simulator (2026-12-11, iPhone
+  16 Pro, iOS 27): Settings › Language, English unchanged, and Turkish,
+  German and Japanese on the main screens, nothing clipped in Turkish
+  and Japanese. Left: the other languages on the main screens for
+  clipped or overflowing text.
 - Features 25 to 33 (Feature notes › Review prompt, › App gate, › Push
   and announcements, › RevenueCat, offers and App Check, › Live
   Activity, › Admin panel). 30 comes before 29 and 31. The studio draws
@@ -1085,32 +1097,38 @@ OS versions.
      functions:secrets:set REVENUECAT_API_KEY --project goodnight-prod`
      (the project's API v2 key, Operations) and
      `REVENUECAT_WEBHOOK_AUTHORIZATION` (the Keychain's
-     `GOODNIGHT_RC_WEBHOOK_AUTH_prod`). Deploy rules and functions to
-     dev, and the panel with `tools/deploy_admin.sh dev`.
-  3. RevenueCat's webhook to dev's `revenueCatWebhook` (Operations) with
-     that authorization; a sandbox purchase writes `entitlements/{uid}`
-     and a `revenueEvents` document.
-  4. In Chrome against dev: Users' Premium column; a user's page grants
-     1 week, revokes and syncs from RevenueCat; the Dashboard's revenue
-     tiles stay empty on dev (prod takes the overview), the refunds and
-     billing issues card, and the paywall test card once `paywall_view`
-     and `paywall_purchase` reach the export.
-  5. On the simulator with the fake store: buy, then Settings › Fake
-     store ends the subscription; the paywall shows the win-back offer on
-     Yearly in both variants (chip, Start free month, the dates, the
-     terms), Monthly as before; buying it sets the reminder a day before
-     the month ends. With RevenueCat, the same in the sandbox on iOS 18
-     or later once App Store Connect has the offer (the free month's
-     reminder needs RevenueCat to report it as a trial period, not
-     checked).
-  6. Customer Center's cancel-path offer: once RevenueCat Pro and the
-     store products exist, set up Customer Center in RevenueCat, create
-     the yearly and monthly promotional offers (one month free) in App
-     Store Connect and map them under its retention offers, then flip
+     `GOODNIGHT_RC_WEBHOOK_AUTH_prod`). Rules, functions and the panel
+     are deployed to dev (2026-12-11).
+  3. RevenueCat's sandbox webhook reaches dev's `revenueCatWebhook`.
+     Left: a sandbox purchase writes `entitlements/{uid}` and a
+     `revenueEvents` document.
+  4. Checked against dev (2026-12-11): Users' Premium column; a user's
+     page grants 1 week, revokes and syncs from RevenueCat, users
+     RevenueCat had never seen included; `dashboardBilling` answers
+     with no events; the refunds and billing issues card. Left: the
+     paywall test card once `paywall_view` and `paywall_purchase` reach
+     the export.
+  5. On the simulator with the fake store (2026-12-11): the timeline
+     paywall shows the win-back offer on Yearly (chip, Start free month,
+     $39.99/year, the dates), Monthly at $7.99. Left: the shield
+     paywall's win-back in English; buying it sets the reminder a day
+     before the month ends. With RevenueCat, the same in the sandbox on
+     iOS 18 or later once App Store Connect has the offer, which needs
+     an approved subscription (the free month's reminder needs
+     RevenueCat to report it as a trial period, not checked).
+  6. Customer Center's cancel-path offer: once RevenueCat Pro (the
+     owner's) and the store products exist, set up Customer Center in
+     RevenueCat, create the yearly and monthly promotional offers (one
+     month free) in App Store Connect once a subscription is approved
+     and map them under its retention offers, then flip
      `PurchasesModule(customerCenter: true)` in `subscription_module.dart`
      (false now; Manage subscription opens the store's page meanwhile).
+  7. The subscriptions' review screenshot in App Store Connect; the
+     Play products, and RevenueCat's Play service account key (the
+     owner uploads it in RevenueCat's dashboard).
 - Features 27 and 28 (Feature notes › Push and announcements), on dev
-  first, then prod at release:
+  first, then prod at release; steps 1 to 3 are done on dev
+  (2026-12-11) except sending an announcement:
   1. `firebase deploy --only firestore:rules,functions --project
      goodnight-dev`, and the panel with `tools/deploy_admin.sh dev`.
   2. The Cloud Tasks grants, with the forge's `tools/google_token.sh`
@@ -1126,14 +1144,14 @@ OS versions.
      deployed Cloud Run service
      (`run.googleapis.com/v2/projects/goodnight-dev/locations/europe-west1/services/sendscheduledannouncement:getIamPolicy`,
      `:setIamPolicy`) `roles/run.invoker` for it.
-  3. In Chrome against dev: the admin user page lists a guest's device
-     after a simulator launch; an announcement scheduled two minutes
-     ahead is cancelled, another is sent.
-  4. On the simulator (iOS 27.0): with notifications allowed at
-     onboarding's alarm step the log shows no follow error; a push needs
-     the APNs key and the owner's iPhone. Sign out in Settings and see
-     the device's record lose its token in the panel.
-  5. On the owner's iPhone, after the APNs key: an announcement to
+  3. In Chrome against dev: the admin user page lists the simulator's
+     device; an announcement scheduled ahead is cancelled (done); another
+     is sent.
+  4. On the simulator (iOS 27.0): the launch log shows no follow error
+     (done; APNs has no token on a simulator); a push needs the owner's
+     iPhone. Sign out in Settings and see the device's record lose its
+     token in the panel.
+  5. On the owner's iPhone: an announcement to
      English, Everyone reaches the locked phone with a sound; in front it
      shows as a banner; its tap opens the screen it names (each of
      Journal, Insights, Sounds, Settings and a theme), from a cold start
@@ -1164,14 +1182,15 @@ OS versions.
      alarm's notification; Stop alone at the snooze limit; past 8 hours
      from Start (the activity gone, nothing restarted until the app is
      opened); under Sleep Focus.
-- Features 25 and 26 and App settings, to deploy and check:
-  - Deploy to dev: `firebase deploy --only firestore:rules,functions:appSettingsGet,functions:appSettingsPublish,functions:appSettingsHistory --project goodnight-dev`
-    (the rules accept feedback's `rating` source), then the panel
-    (`tools/deploy_admin.sh dev`).
-  - In Chrome against dev, App settings under App: the six gate keys
-    and no `sound_model`; publish `maintenance` on and off, a version
-    key and back, and see the history.
-  - Review prompt on the simulator (Feature notes › Review prompt):
+- Features 25 and 26 and App settings, deployed to dev (2026-12-11),
+  to check:
+  - App settings against dev: the six gate keys and no `sound_model`
+    in Chrome, get and history through the callables (done). Left:
+    publish `maintenance` on and off, a version key and back from the
+    page by hand, and see the history.
+  - Review prompt on the simulator (Feature notes › Review prompt); not
+    triggered yet, it needs a kept night long enough to count, or
+    stored history:
     the question (Puff happy, ✕) and the thanks (Puff calm); Yes runs
     the store's prompt; Not really → Write to us opens Help and feedback
     and the message reaches the inbox with source `rating`; a
@@ -1183,11 +1202,11 @@ OS versions.
     on (set the history in shared preferences); none before onboarding
     is done (a night running at launch) and none over a gate page.
   - App gate on the simulator, with dev's Remote Config (or the panel):
-    maintenance with and without a message, Try again busy then the
-    app back; `min_version_ios` above 1.0.0 shows Time to update with
-    Update opening the App Store page; `recommended_version_ios` shows
-    the sheet over Tonight once, Later and a tap on the scrim close it,
-    and it does not return for that version. Each held moment: set
+    checked (2026-12-11): maintenance with and without a message, Time
+    to update with Update enabled, the update sheet shown once. Left:
+    Try again busy then the app back; Update opening the App Store
+    page; Later and a tap on the scrim closing the sheet, and it not
+    returning for that version. Each held moment: set
     maintenance during a tracked night, a ringing alarm and Morning
     check-in, and see the page only once they end (the report after
     check-in, Tonight after a discard); a lapsed user (Fake store, end
@@ -1196,17 +1215,19 @@ OS versions.
     on a page and closes the sheet (emulator).
 - Feature 32's device check (Feature notes › RevenueCat, offers and App
   Check): a debug build on the simulator, then on the owner's iPhone and
-  the emulator, prints its debug token in the native log; add each on
+  the emulator, prints its debug token in the native log (the
+  simulator's does, 2026-12-11; not registered, so its exchanges fail);
+  add each on
   dev (App Check › Apps › Manage debug tokens, one per install) and see
   its requests verified in dev's App Check metrics. A profile build on
   the iPhone is signed with the App Attest entitlement and its requests
   show verified without a token.
 - The fixes of the 2026-12-11 device check (PR "Fix the device check's
   findings"):
-  1. `firebase deploy --only firestore:rules --project goodnight-dev`:
-     the saved mix's rules now fit a mix and a different My mix of 9
+  1. The rules are deployed to dev (2026-12-11): the saved mix's rules
+     now fit a mix and a different My mix of 9
      layers each within rules' 1000 expressions (Feature notes ›
-     Soundscapes); then no `permission-denied` for
+     Soundscapes). Left: no `permission-denied` for
      `users/{uid}/settings/soundscape` at launch or on Sounds. Prod
      with the release.
   2. On the simulator: Sounds in Turkish, German or Japanese shows the
@@ -1222,15 +1243,16 @@ OS versions.
   release workflow, TestFlight) uploads `main`. Without a RevenueCat key the
   release build has no store, so nobody is entitled; whether the
   paywall then locks the app is not checked. Prod has the sound catalog
-  and the rules; its functions and training bucket are as this list
-  says, at release.
+  and the rules without features 25 to 33's; their functions, grants
+  and secrets and the training bucket are as this list says, at
+  release.
 
 ### Waits on the owner
 
-- The APNs auth key (feature 27): Apple has no API for it. The owner
-  creates or reuses a key with Apple Push Notifications service in the
-  developer account and uploads it in both Firebase projects (Project
-  settings › Cloud Messaging › Apple app configuration).
+- A night on the owner's iPhone for the Live Activity and push
+  (features 27 and 33, Open › An agent can do now).
+- RevenueCat's Play service account key: the owner uploads it in
+  RevenueCat's dashboard (the API cannot).
 - A native review of each language's strings (feature 24): the agents'
   translations are in (`lib/l10n/fragments/<code>`).
 
@@ -1239,7 +1261,8 @@ OS versions.
   then an app password (16 letters) stored with `tools/secret.sh set
   GOODNIGHT_SUPPORT_GMAIL_APP_PASSWORD`. The value stored now is 12
   characters and Gmail refused it; Google's identity check blocks the
-  app passwords page for that account for now (2026-12-10). Waiting on
+  app passwords page for that account, and the owner has deferred it.
+  Waiting on
   it: `sendSupportReply` on dev and prod, the test reply, and prod's
   admin panel (Open › An agent can do now).
 - Deleting an Apple account on the simulator, which asks Apple for a
@@ -1333,18 +1356,18 @@ Reference: read only what the work at hand needs.
   devices are in the forge's `LOCAL.md`. The Sign in with Apple key
   (`S5B922PN8D`) is kept only as the `APPLE_SIGN_IN_KEY` function secret
   in both projects.
-- Push (feature 27): the APNs auth key is not uploaded to either project
-  yet (Open › Waits on the owner); the App ID's Push Notifications
+- Push (feature 27): the APNs auth key `YU568QDX6H` is uploaded to both
+  projects (by the owner); the App ID's Push Notifications
   capability comes with the first device build after it, through
   automatic provisioning. Scheduled announcements need the Cloud Tasks
   grants of the forge's `LOCAL.md` (GetWorkout) on the functions' default
-  compute service account; not made on either project yet (Open › An
-  agent can do now).
+  compute service account: made on dev (enqueuer, taskDeleter,
+  serviceAccountUser, run.invoker on `sendscheduledannouncement`),
+  prod at release (Open › An agent can do now).
 - Secrets (Keychain through the forge's `tools/secret.sh`):
   `ELEVENLABS_API_KEY`, not set yet.
-- RevenueCat (features 29, 30): one project for both Firebase projects,
-  not created yet (Open › Waits on the owner); its ids go into
-  `functions/src/config.ts`. Functions' secrets in each project:
+- RevenueCat (features 29, 30): one project for both Firebase projects;
+  its ids are in `functions/src/config.ts`. Functions' secrets in each project:
   `REVENUECAT_API_KEY`, an API v2 secret key with
   `customer_information:customers:read_write`,
   `customer_information:subscriptions:read` and
@@ -3597,8 +3620,8 @@ The owner's picks (2026-12-11), features 27 and 28, on
 - Android: a channel of its own, `announcements`.
 - Every install, guests included, writes `users/{uid}/devices/{installId}`;
   the admin user page lists them; signing out clears the push token.
-- iOS needs the APNs auth key in both Firebase projects (Open › Waits on
-  the owner).
+- iOS needs the APNs auth key in both Firebase projects; it is uploaded
+  (Operations).
 
 Built (features 27 and 28), as GetWorkout's:
 
