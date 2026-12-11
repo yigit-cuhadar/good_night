@@ -1049,12 +1049,14 @@ OS versions.
   (`workflow/l10n.md` › Who writes which fragment), each its own PR; then
   the eight languages' fragments, the permission texts per language and
   the catalog's `l10n.<code>` names, by agents. The Language row and page
-  are built from existing components without a studio drawing: draw
-  them in the studio with the next batch.
+  are drawn in the studio (Settings · Language); the page's rows wait on
+  LG1 (Open › Waits on the owner).
 - Features 25 to 33 (Feature notes › Review prompt, › App gate, › Push
   and announcements, › RevenueCat, offers and App Check, › Live
-  Activity, › Admin panel). 30 comes before 29 and 31; the gate's
-  screens and the Live Activity are drawn in the studio first.
+  Activity, › Admin panel). 30 comes before 29 and 31. The studio draws
+  the review prompt, the gate's three screens, the Live Activity
+  (NightLiveActivity) and the paywall's win-back offer; they are built
+  once the owner has approved them and picked R1, L1, W1 and W2.
 - Feature 32's device check (Feature notes › RevenueCat, offers and App
   Check): a debug build on the simulator, then on the owner's iPhone and
   the emulator, prints its debug token in the native log; add each on
@@ -1066,6 +1068,14 @@ OS versions.
 
 ### Waits on the owner
 
+- Approve the new screens drawn in the studio (Settings · Language,
+  Night report · review prompt, the three App gate screens, Night ·
+  Live Activity, Paywall · win-back) and pick the five rows of
+  `design/canvas/new_screens_picks.html`: LG1 (the language page's
+  rows), R1 (Puff in the review prompt), L1 (the Live Activity's
+  layout), W1 (where "Welcome back" reads), W2 (paywall A's timeline
+  with the offer). The picks then get their row in
+  `design/decisions.md`.
 - The APNs auth key (feature 27): Apple has no API for it. The owner
   creates or reuses a key with Apple Push Notifications service in the
   developer account and uploads it in both Firebase projects (Project
