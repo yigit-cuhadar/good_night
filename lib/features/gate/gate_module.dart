@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:forge_app_gate/forge_app_gate.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:get_it/get_it.dart';
@@ -10,21 +9,15 @@ import 'package:get_it/get_it.dart';
 class GateModule implements FeatureModule {
   const GateModule();
 
-  /// GoodNight's id on the App Store, from App Store Connect; null until
-  /// the app is made there (SPEC › Open). Until then Update does nothing on
-  /// iOS ([storeKnown]).
-  static const String? appStoreId = null;
+  /// GoodNight's Apple id, from its App Store Connect record.
+  static const _appStoreId = '6846035734';
 
   /// The Android application id, the app's Google Play page.
   static const _package = 'com.goodnightsleep.app';
 
-  /// Whether Update can open this platform's store page.
-  static bool get storeKnown =>
-      appStoreId != null || defaultTargetPlatform != TargetPlatform.iOS;
-
   @override
   void register(GetIt sl) => AppGateModule(
-    appStore: Uri.parse('https://apps.apple.com/app/id${appStoreId ?? ''}'),
+    appStore: Uri.parse('https://apps.apple.com/app/id$_appStoreId'),
     playStore: Uri.https('play.google.com', '/store/apps/details', {
       'id': _package,
     }),

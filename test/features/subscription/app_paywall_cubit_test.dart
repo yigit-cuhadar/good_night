@@ -20,8 +20,8 @@ class _MockEvents extends Mock implements SubscriptionEvents {}
 const _yearly = Plan(
   id: 'y',
   period: PlanPeriod.yearly,
-  price: r'$49.99',
-  priceAmount: 49.99,
+  price: r'$39.99',
+  priceAmount: 39.99,
   currencyCode: 'USD',
 );
 

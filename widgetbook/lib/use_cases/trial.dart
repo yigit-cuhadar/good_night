@@ -49,7 +49,7 @@ Widget trialTimeline(BuildContext context) => frame(
         (
           icon: GnIcons.star,
           title: 'Day 7',
-          line: r'$49.99/year starts, unless you cancel',
+          line: r'$39.99/year starts, unless you cancel',
         ),
       ],
       sentence: context.knobs.string(
@@ -74,7 +74,7 @@ Widget notificationsOffTimeline(BuildContext context) => frame(
         (
           icon: GnIcons.star,
           title: 'Day 7',
-          line: r'$49.99/year starts, unless you cancel',
+          line: r'$39.99/year starts, unless you cancel',
         ),
       ],
       sentence: 'Cancel any time. Nothing is charged before day 7.',
@@ -87,11 +87,11 @@ Widget monthlyTimeline(BuildContext context) => frame(
   _Replay(
     () => const TrialTimeline(
       steps: [
-        (icon: GnIcons.unlock, title: 'Today', line: r'$9.99, full access'),
+        (icon: GnIcons.unlock, title: 'Today', line: r'$7.99, full access'),
         (
           icon: GnIcons.star,
           title: 'Every month',
-          line: r'$9.99 renews, until you cancel',
+          line: r'$7.99 renews, until you cancel',
         ),
       ],
       sentence: 'Cancel any time in Settings.',
@@ -110,7 +110,7 @@ Widget trialShield(BuildContext context) => frame(
           children: [
             TextSpan(text: 'Free until day 7, then '),
             TextSpan(
-              text: r'$49.99/year',
+              text: r'$39.99/year',
               style: TextStyle(fontWeight: FontWeight.w800),
             ),
             TextSpan(text: ' unless you cancel. We remind you on day 6.'),
@@ -131,7 +131,7 @@ Widget monthlyShield(BuildContext context) => frame(
         TextSpan(
           children: [
             TextSpan(
-              text: r'$9.99',
+              text: r'$7.99',
               style: TextStyle(fontWeight: FontWeight.w800),
             ),
             TextSpan(text: ' today, then every month until you cancel.'),

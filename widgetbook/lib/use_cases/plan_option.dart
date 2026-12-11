@@ -15,13 +15,13 @@ Widget planOptions(BuildContext context) {
           GnPlanOption(
             name: 'Yearly',
             chip: '7 days free',
-            price: r'$49.99/year · $4.17/month',
+            price: r'$39.99/year · $3.33/month',
             picked: yearly,
             onTap: () => setState(() => yearly = true),
           ),
           GnPlanOption(
             name: 'Monthly',
-            price: r'$9.99/month · no trial',
+            price: r'$7.99/month · no trial',
             picked: !yearly,
             onTap: () => setState(() => yearly = false),
           ),
@@ -35,7 +35,7 @@ Widget planOptions(BuildContext context) {
 Widget disabledPlanOption(BuildContext context) => frame(
   const GnPlanOption(
     name: 'Monthly',
-    price: r'$9.99/month · no trial',
+    price: r'$7.99/month · no trial',
     picked: false,
     onTap: null,
   ),

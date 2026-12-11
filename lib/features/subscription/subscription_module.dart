@@ -44,8 +44,8 @@ const fakePlans = [
   Plan(
     id: 'goodnight_yearly',
     period: PlanPeriod.yearly,
-    price: r'$49.99',
-    priceAmount: 49.99,
+    price: r'$39.99',
+    priceAmount: 39.99,
     currencyCode: 'USD',
     trial: OfferPeriod(7, PeriodUnit.day),
     winBack: WinBackOffer.free(
@@ -56,8 +56,8 @@ const fakePlans = [
   Plan(
     id: 'goodnight_monthly',
     period: PlanPeriod.monthly,
-    price: r'$9.99',
-    priceAmount: 9.99,
+    price: r'$7.99',
+    priceAmount: 7.99,
     currencyCode: 'USD',
   ),
 ];

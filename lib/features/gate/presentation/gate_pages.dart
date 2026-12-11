@@ -12,11 +12,11 @@ AppGateStrings gateStrings(AppLocalizations l10n) =>
     AppGateStrings(maintenanceMessage: l10n.gateMaintenanceMessage);
 
 /// In place of the app while its version is below the minimum (Studio ›
-/// App gate · update required); a null [onUpdate] turns Update off.
+/// App gate · update required).
 class GateUpdateRequiredPage extends StatelessWidget {
   const GateUpdateRequiredPage({super.key, required this.onUpdate});
 
-  final VoidCallback? onUpdate;
+  final VoidCallback onUpdate;
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +83,7 @@ class _GatePage extends StatelessWidget {
 }
 
 /// The sheet offering a recommended version over the app (Studio › App
-/// gate · update available); a null [onUpdate] turns Update off.
+/// gate · update available).
 class GateUpdateSheet extends StatelessWidget {
   const GateUpdateSheet({
     super.key,
@@ -91,7 +91,7 @@ class GateUpdateSheet extends StatelessWidget {
     required this.onLater,
   });
 
-  final VoidCallback? onUpdate;
+  final VoidCallback onUpdate;
   final VoidCallback onLater;
 
   @override
