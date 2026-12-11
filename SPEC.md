@@ -187,10 +187,10 @@ Updated 2026-12-11. Keep this block and Open true with every change.
      Feature 33, the night's Live Activity, is built and checked on the
      simulator (2026-12-11); left: Google sign-in and the owner's
      iPhone (Open › An agent can do now).
-- **Branches**: no feature PR is open. main is pinned at forge v0.112.0
-  (`c683e9a`, the onboarding pieces, the gate's own pages, RevenueCat
-  sync, `arb_check.py` in CI); `functions/` uses `forge_functions`
-  v0.112.0; the Training workflow
+- **Branches**: no feature PR is open. main is pinned at forge v0.113.0
+  (`0999d07`, admin Premium for users RevenueCat has not seen, the
+  Users table when narrow); `functions/` uses `forge_functions`
+  v0.113.0; the Training workflow
   installs `forge_sound_training` at v0.107.0 (`b54988d`, its
   `FORGE_REF`).
 - **Waits on the owner**: the support Gmail's app password (feature
@@ -1062,9 +1062,8 @@ OS versions.
   password, so the owner's prod account is created without a password
   and they set one with Forgot password.
 - Feature 24 (Feature notes › Languages): every string is on a key and
-  translated. Left: publish the catalog with its names (`python3
-  tools/make_sounds.py publish --project goodnight-dev`, then
-  `goodnight-prod`); on the simulator, Settings › Language (the row, the
+  translated; the catalog with its names is published to dev and prod
+  (version 6, 2026-12-11). Left: on the simulator, Settings › Language (the row, the
   page's two states the studio draws, a pick and the phone's language),
   that nothing reads differently in English, and each language on the
   main screens for clipped or overflowing text.
