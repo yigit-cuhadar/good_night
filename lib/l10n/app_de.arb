@@ -926,7 +926,7 @@
   "subscriptionWinBackChip": "Willkommen zurück · {length} gratis",
   "subscriptionNothingBeforeDate": "Jederzeit kündbar. Vor dem {date} wird nichts berechnet.",
   "subscriptionShieldLineDate": "vor dem {date}",
-  "subscriptionShieldRemindDate": "Gratis bis {date}, danach {price}, außer du kündigst. Wir erinnern dich am {reminder}.",
+  "subscriptionShieldRemindDate": "Gratis bis {date}, danach {price}, außer du kündigst. Am {reminder} erinnern wir dich daran.",
   "subscriptionShieldCheckSettingsDate": "Gratis bis {date}, danach {price}, außer du kündigst. Prüf das Datum in den Einstellungen.",
   "subscriptionShieldFreeDate": "Gratis bis {date}, danach {price}, außer du kündigst.",
   "sunUpSince": "Die Sonne ist seit {time} aufgegangen.",

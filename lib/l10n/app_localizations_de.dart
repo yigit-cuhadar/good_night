@@ -3820,7 +3820,7 @@ class AppLocalizationsDe extends AppLocalizations {
     String price,
     String reminder,
   ) {
-    return 'Gratis bis $date, danach $price, außer du kündigst. Wir erinnern dich am $reminder.';
+    return 'Gratis bis $date, danach $price, außer du kündigst. Am $reminder erinnern wir dich daran.';
   }
 
   @override

@@ -549,6 +549,17 @@ describe('users/{uid}/settings/{group}', () => {
         set(db.alice, mixPath, { ...mix(), layers: [{ id: 'owl', volume: 0.5, frequency }] }),
       );
     }
+    // The most a request checks, within rules' 1000 expressions.
+    const full = (prefix) =>
+      [...Array(9).keys()].map((i) => ({ id: `${prefix}_${i}`, volume: 0.35, frequency: 5 }));
+    await assertSucceeds(
+      set(db.alice, mixPath, {
+        theme: 'night_garden',
+        layers: full('garden'),
+        myMix: { theme: 'night_garden', layers: full('mine') },
+        timerMinutes: 45,
+      }),
+    );
   });
 
   test('soundscape: half a mix, a myMix with more or less, a value of another type or out of its range (a frequency too), 10 layers: deny', async () => {

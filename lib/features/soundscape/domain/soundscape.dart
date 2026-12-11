@@ -138,6 +138,19 @@ class SoundLibrary extends Equatable {
     ),
   };
 
+  /// What plays offline: the [main] theme, and [mixes] as this library
+  /// knows them, each with its theme's scene picture.
+  SoundFiles offlineFiles(Iterable<SoundMix> mixes) {
+    var files = themeFiles(main);
+    for (final mix in mixes) {
+      final known = this.known(mix);
+      files = files
+          .and(SoundFiles.of(known))
+          .and(SoundFiles(scenes: themeFiles(known.theme).scenes));
+    }
+    return files;
+  }
+
   @override
   List<Object?> get props => [layers, themes, main];
 }

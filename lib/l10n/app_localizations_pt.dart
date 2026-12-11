@@ -3780,7 +3780,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String subscriptionNothingBeforeDate(String date) {
-    return 'Cancele quando quiser. Nada é cobrado antes de $date.';
+    return 'Cancele quando quiser. Antes de $date, nada é cobrado.';
   }
 
   @override
@@ -3794,7 +3794,7 @@ class AppLocalizationsPt extends AppLocalizations {
     String price,
     String reminder,
   ) {
-    return 'Grátis até $date, depois $price, a menos que você cancele. Avisamos você em $reminder.';
+    return 'Grátis até $date, depois $price, a menos que você cancele. Em $reminder, avisamos você.';
   }
 
   @override

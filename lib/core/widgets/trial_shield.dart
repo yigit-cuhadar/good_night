@@ -182,6 +182,11 @@ class _Shield extends StatelessWidget {
   final String title;
   final String line;
 
+  /// The shield's inside, less its stroke and 3 px, where it narrows at
+  /// the bottom of the title's row and of the line's.
+  static const _titleWidth = 104.0;
+  static const _lineWidth = 92.0;
+
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
@@ -197,18 +202,18 @@ class _Shield extends StatelessWidget {
             spacing: 2,
             children: [
               GnIcon(GnIcons.check, size: 26, color: gn.success),
-              Text(
+              _OneLine(
                 title,
-                textAlign: TextAlign.center,
+                width: _titleWidth,
                 style: GnType.title.copyWith(
                   fontSize: 15,
                   height: 19 / 15,
                   color: gn.ink,
                 ),
               ),
-              Text(
+              _OneLine(
                 line,
-                textAlign: TextAlign.center,
+                width: _lineWidth,
                 style: GnType.label.copyWith(
                   height: 15 / 12,
                   color: gn.onAccentSoft,
@@ -220,6 +225,24 @@ class _Shield extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [text] centred on one line, scaled down to fit [width].
+class _OneLine extends StatelessWidget {
+  const _OneLine(this.text, {required this.width, required this.style});
+
+  final String text;
+  final double width;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(text, maxLines: 1, softWrap: false, style: style),
+    ),
+  );
 }
 
 /// The studio's shield, drawn on a 24 × 27 grid.

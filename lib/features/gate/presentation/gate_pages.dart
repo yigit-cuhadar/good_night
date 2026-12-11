@@ -100,6 +100,7 @@ class GateUpdateSheet extends StatelessWidget {
     return GnBottomSheet(
       title: l10n.gateUpdateAvailableTitle,
       message: l10n.gateUpdateAvailableMessage,
+      messageType: GnType.body,
       actionLabel: l10n.gateUpdate,
       onAction: onUpdate,
       secondaryAction: GnButton(

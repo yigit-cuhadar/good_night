@@ -5686,7 +5686,7 @@ abstract class AppLocalizations {
   /// **'Welcome back · {length} free'**
   String subscriptionWinBackChip(String length);
 
-  /// Under the timeline of a win-back offer; date is the charge's date: 12 Jan.
+  /// Under the timeline of a win-back offer; date is the charge's date: 12 Jan. A short date may end in a period (de 12. Jan., fr 12 janv.): keep it from ending the sentence.
   ///
   /// In en, this message translates to:
   /// **'Cancel any time. Nothing is charged before {date}.'**
@@ -5698,7 +5698,7 @@ abstract class AppLocalizations {
   /// **'before {date}'**
   String subscriptionShieldLineDate(String date);
 
-  /// Under the shield of a win-back offer; price is shown bold: $39.99/year; date and reminder are dates: 12 Jan, 11 Jan.
+  /// Under the shield of a win-back offer; price is shown bold: $39.99/year; date and reminder are dates: 12 Jan, 11 Jan. A short date may end in a period (de 11. Jan., fr 11 janv.): keep it from ending the sentence.
   ///
   /// In en, this message translates to:
   /// **'Free until {date}, then {price} unless you cancel. We remind you on {reminder}.'**

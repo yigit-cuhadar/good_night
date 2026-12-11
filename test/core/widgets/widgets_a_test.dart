@@ -497,4 +497,36 @@ void main() {
     expect(find.byType(GnSkeletonBar), findsNWidgets(3));
     expect(find.byType(ShaderMask), findsOneWidget);
   });
+
+  group('TrialTimeline', () {
+    const sentence = 'Cancel any time. Nothing is charged before day 7.';
+    Future<Size> sentenceAt(WidgetTester tester, double width) async {
+      await tester.pumpWidget(
+        _app(
+          SizedBox(
+            width: width,
+            child: const TrialTimeline(steps: [], sentence: sentence),
+          ),
+        ),
+      );
+      await tester.pump(TrialTimeline.play);
+      expect(find.bySemanticsLabel(sentence), findsOneWidget);
+      return tester.getSize(
+        find.descendant(
+          of: find.byType(TrialTimeline),
+          matching: find.byType(CustomPaint),
+        ),
+      );
+    }
+
+    testWidgets('its sentence is as wide as its longest line, each line '
+        'spaced for its underline', (tester) async {
+      final one = await sentenceAt(tester, 1000);
+      expect(one.width, lessThan(1000 - 12));
+      // Two lines of the tests' font, 15 px a letter.
+      final two = await sentenceAt(tester, 12 + 30 * 15);
+      expect(two.width, lessThanOrEqualTo(30 * 15));
+      expect(two.height, one.height + 28);
+    });
+  });
 }

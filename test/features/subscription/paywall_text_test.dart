@@ -264,6 +264,31 @@ void main() {
       );
     });
 
+    test('no sentence ends in a short date and its period, in any '
+        'language', () async {
+      addTearDown(() => pickedLanguage.value = null);
+      // Each month once: de, fr and pt shorten most with a period.
+      for (final locale in AppLocalizations.supportedLocales) {
+        pickedLanguage.value = locale.languageCode;
+        for (var month = 1; month <= 12; month++) {
+          final yearly = PaywallText(
+            l10n: currentLocalizations(),
+            plans: const [winBack, _monthly],
+            selected: winBack,
+            locale: locale.languageCode,
+            today: DateTime(2026, month, 1),
+            reminds: true,
+          );
+          for (final sentence in [
+            yearly.timelineSentence,
+            yearly.shieldBelow.after,
+          ]) {
+            expect(sentence, isNot(contains('..')), reason: '$locale');
+          }
+        }
+      }
+    });
+
     test('monthly shows as before, pointing at the free month', () {
       final monthly = text(_monthly);
       expect(monthly.title, 'Get GoodNight');

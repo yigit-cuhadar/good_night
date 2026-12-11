@@ -26,7 +26,9 @@ abstract interface class SettledCatalog {
 /// kept, refreshed behind for the next run. While that copy is the
 /// [SettledCatalog], the run plays from it and the files it no longer
 /// names are deleted. A newer copy is only the [update] until [settle]
-/// has downloaded what the saved mixes need under it; till then the run
+/// has downloaded what the saved mixes need under it, unless all of that
+/// is on the device already (only names changed, say): then the run
+/// settles on it and plays it at once. Till then the run
 /// plays the settled catalog and deletes nothing, so an update never
 /// leaves a mix that played offline without its files. The next run
 /// plays the newer one, unless a mix saved since lacks its files under it
@@ -134,6 +136,15 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
         unawaited(_prune([play]));
       }
       return (play: play, playText: playText, next: null);
+    }
+    final offline = kept.library.offlineFiles(await _savedMixes());
+    final here = await guard(() => _allThere(_assetsOf(kept, offline)));
+    if (here.valueOrNull ?? false) {
+      // Nothing to download first (only names changed, say): settled on
+      // and played now, not a launch later.
+      await _writeSettled(settled: keptText, previous: playText);
+      unawaited(_prune([play, kept]));
+      return (play: kept, playText: keptText, next: null);
     }
     return (
       play: play,

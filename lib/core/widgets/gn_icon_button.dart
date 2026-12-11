@@ -12,6 +12,7 @@ class GnIconButton extends StatelessWidget {
     required this.semanticLabel,
     required this.onPressed,
     this.bare = false,
+    this.muted = false,
     this.toggled = false,
     this.onScene = false,
   });
@@ -22,6 +23,9 @@ class GnIconButton extends StatelessWidget {
 
   /// No circle; for a [GnTopBar].
   final bool bare;
+
+  /// With [bare], the icon in muted ink; for a dialog's close.
+  final bool muted;
 
   /// On: filled amber.
   final bool toggled;
@@ -37,7 +41,7 @@ class GnIconButton extends StatelessWidget {
         : onScene
         ? (const Color(0x29FFFFFF), const Color(0xFFFFFFFF))
         : bare
-        ? (null, c.ink)
+        ? (null, muted ? c.inkMuted : c.ink)
         : (c.ink.withValues(alpha: .14), c.ink);
     return Opacity(
       opacity: onPressed == null ? .35 : 1,
