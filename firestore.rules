@@ -486,34 +486,34 @@ service cloud.firestore {
     }
 
     // At most SoundMix.maxLayers, each checked, as rules have no loops.
+    // A request evaluates at most 1000 expressions and a mix with a
+    // different My mix checks 18 layers, so each check is kept short and
+    // its lists are built once: rules_test has that case.
     function isLayers(layers) {
+      let n = layers.size();
+      let keys = ['id', 'volume', 'frequency'];
+      let frequencies = [1, 2, 3, 4, 5];
       return layers is list
-        && layers.size() <= 9
-        && (layers.size() < 1 || isLayer(layers[0]))
-        && (layers.size() < 2 || isLayer(layers[1]))
-        && (layers.size() < 3 || isLayer(layers[2]))
-        && (layers.size() < 4 || isLayer(layers[3]))
-        && (layers.size() < 5 || isLayer(layers[4]))
-        && (layers.size() < 6 || isLayer(layers[5]))
-        && (layers.size() < 7 || isLayer(layers[6]))
-        && (layers.size() < 8 || isLayer(layers[7]))
-        && (layers.size() < 9 || isLayer(layers[8]));
+        && n <= 9
+        && (n < 1 || isLayer(layers[0], keys, frequencies))
+        && (n < 2 || isLayer(layers[1], keys, frequencies))
+        && (n < 3 || isLayer(layers[2], keys, frequencies))
+        && (n < 4 || isLayer(layers[3], keys, frequencies))
+        && (n < 5 || isLayer(layers[4], keys, frequencies))
+        && (n < 6 || isLayer(layers[5], keys, frequencies))
+        && (n < 7 || isLayer(layers[6], keys, frequencies))
+        && (n < 8 || isLayer(layers[7], keys, frequencies))
+        && (n < 9 || isLayer(layers[8], keys, frequencies));
     }
 
-    // A missing field, or an item that is not a map, fails as an error;
-    // frequency is SoundMix.minFrequency-maxFrequency, and optional.
-    function isLayer(layer) {
-      return layer.keys().hasOnly(['id', 'volume', 'frequency'])
-        && layer.id is string
-        && layer.id.size() >= 1
-        && layer.id.size() <= 64
-        && layer.volume is number
-        && layer.volume >= 0
-        && layer.volume <= 1
-        && (!('frequency' in layer)
-          || (layer.frequency is int
-            && layer.frequency >= 1
-            && layer.frequency <= 5));
+    // A missing field, an item that is not a map or a value of another
+    // type fails as an error; volume is 0-1, and frequency
+    // SoundMix.minFrequency-maxFrequency, and optional.
+    function isLayer(layer, keys, frequencies) {
+      return layer.keys().hasOnly(keys)
+        && layer.id.matches('.{1,64}')
+        && math.abs(layer.volume - 0.5) <= 0.5
+        && layer.get('frequency', 3) in frequencies;
     }
 
     // A user's own data, guest or not.

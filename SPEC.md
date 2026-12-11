@@ -1202,6 +1202,21 @@ OS versions.
   its requests verified in dev's App Check metrics. A profile build on
   the iPhone is signed with the App Attest entitlement and its requests
   show verified without a token.
+- The fixes of the 2026-12-11 device check (PR "Fix the device check's
+  findings"):
+  1. `firebase deploy --only firestore:rules --project goodnight-dev`:
+     the saved mix's rules now fit a mix and a different My mix of 9
+     layers each within rules' 1000 expressions (Feature notes ›
+     Soundscapes); then no `permission-denied` for
+     `users/{uid}/settings/soundscape` at launch or on Sounds. Prod
+     with the release.
+  2. On the simulator: Sounds in Turkish, German or Japanese shows the
+     catalog's names one launch after a names-only catalog is first
+     read; paywall A's sentence underlined line by line where it wraps
+     (Yearly, every language); paywall C's shield in German (win-back)
+     with both lines inside it and no "..", in French and Portuguese
+     too; the update sheet's line at body size; the review dialog's ✕
+     muted.
 - A TestFlight build (asked 2026-12-10): App Store Connect has the app
   (Apple id `6846035734`, "GoodNight: Sleep Tracker", 2026-12-11; the
   gate's Update opens its page); the forge's upload script (the forge's
@@ -2587,7 +2602,9 @@ and the catalog's layers.
   in and again each time the device connects until it succeeds,
   downloads the main theme, the saved mix and My mix as the newer
   catalog knows them (`UpdateSoundLibrary`) and settles on it, deleting
-  only what neither names. The next launch plays the newer one, so a
+  only what neither names. A newer catalog under which all of that is
+  on the device already (only names changed, say) is settled on and
+  played by the launch that reads it. The next launch plays the newer one, so a
   new month's themes show one launch after its catalog is first seen,
   unless a mix saved since (or brought by the backup) lacks its files
   under it and has them under the one played before: that one plays
@@ -2666,7 +2683,10 @@ and the catalog's layers.
   backed up with the other synced settings (MX B, owner, 2026-12-08),
   as the document's own fields (`theme`, `layers`, `timerMinutes`,
   `myMix`) so `firestore.rules` checks them; a mix holds at most 9
-  layers (`SoundMix.maxLayers`). Save mix, and First mix's saves, store
+  layers (`SoundMix.maxLayers`). A request evaluates at most 1000
+  rules expressions and a mix with a different My mix checks 18
+  layers, so each layer's check is kept short (`rules_test` writes that
+  case). Save mix, and First mix's saves, store
   a custom mix as `myMix` too. Without a row the tab opens on the main
   theme with 45 minutes; a saved mix naming a layer the catalog no
   longer has is its theme's, and one whose theme is gone the main
@@ -3106,6 +3126,10 @@ and the catalog's layers.
   price. RevenueCat Experiments splits users, each variant an Offering
   whose metadata names its paywall, and counts trials and revenue per
   variant without analytics consent.
+- Where the timeline's sentence wraps, each line has its own stroke, as
+  wide as the line, lines spaced to leave it room. The shield's two
+  lines stay one line each, scaled down to stay inside the shield where
+  it narrows.
 - Without an entitlement the app opens onboarding, sign-in and the
   paywall, nothing else. Data on the device stays and is back with the
   entitlement. A system alarm already set still rings.
@@ -3494,6 +3518,9 @@ The owner's picks (2026-12-11), feature 24:
   All nine have strings (agents' translations, 2026-12-11). French and
   Portuguese plurals use `one`, never `=1` beside it: gen-l10n reads
   both as the same case, and their `one` covers 0.
+- A short date ends a sentence in no language: German, French and
+  Portuguese shorten months with a period ("10. Jan."), so their
+  sentences put it earlier.
 - Times follow the phone's 12- or 24-hour clock in each language's form;
   dates in English are written the British way (Sat 12 Dec), as the
   studio draws them; weeks start on Monday in every language.

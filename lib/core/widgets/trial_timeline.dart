@@ -107,11 +107,8 @@ class _TrialTimelineState extends State<TrialTimeline>
           Center(
             child: _Underlined(
               progress: _play.drive(CurveTween(curve: _underline)),
-              child: Text(
-                widget.sentence,
-                textAlign: TextAlign.center,
-                style: GnType.title.copyWith(fontSize: 15, color: gn.ink),
-              ),
+              text: widget.sentence,
+              style: GnType.title.copyWith(fontSize: 15, color: gn.ink),
             ),
           ),
         ],
@@ -159,56 +156,121 @@ class _Node extends StatelessWidget {
   }
 }
 
-/// [child] with a hand-drawn amber stroke under it, drawn left to right as
-/// [progress] goes from 0 to 1.
-class _Underlined extends StatelessWidget {
-  const _Underlined({required this.progress, required this.child});
+/// [text], centred, with a hand-drawn amber stroke under each of its
+/// lines, as wide as the line, drawn left to right and line by line as
+/// [progress] goes from 0 to 1. Lines are spaced to leave the stroke room.
+class _Underlined extends StatefulWidget {
+  const _Underlined({
+    required this.progress,
+    required this.text,
+    required this.style,
+  });
 
   final Animation<double> progress;
-  final Widget child;
+  final String text;
+  final TextStyle style;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    foregroundPainter: _UnderlinePainter(
-      progress: progress,
-      color: context.gn.accent,
+  State<_Underlined> createState() => _UnderlinedState();
+}
+
+class _UnderlinedState extends State<_Underlined> {
+  /// From one line's baseline to the next's, in the style's font size.
+  static const _lineGap = 28 / 15;
+
+  final _text = TextPainter(
+    textAlign: TextAlign.center,
+    textWidthBasis: TextWidthBasis.longestLine,
+    // A single line keeps its own height, as the studio draws it.
+    textHeightBehavior: const TextHeightBehavior(
+      applyHeightToFirstAscent: false,
+      applyHeightToLastDescent: false,
     ),
-    child: Padding(padding: const EdgeInsets.only(bottom: 6), child: child),
+  );
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      _text
+        ..text = TextSpan(
+          text: widget.text,
+          style: widget.style.copyWith(height: _lineGap),
+        )
+        ..textDirection = Directionality.of(context)
+        ..textScaler = MediaQuery.textScalerOf(context)
+        ..locale = Localizations.maybeLocaleOf(context)
+        ..layout(maxWidth: constraints.maxWidth);
+      return Semantics(
+        label: widget.text,
+        child: CustomPaint(
+          size: Size(_text.width, _text.height + 6),
+          painter: _UnderlinePainter(
+            text: _text,
+            progress: widget.progress,
+            color: context.gn.accent,
+          ),
+        ),
+      );
+    },
   );
 }
 
 class _UnderlinePainter extends CustomPainter {
-  _UnderlinePainter({required this.progress, required this.color})
-    : super(repaint: progress);
+  _UnderlinePainter({
+    required this.text,
+    required this.progress,
+    required this.color,
+  }) : super(repaint: progress);
 
+  final TextPainter text;
   final Animation<double> progress;
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    // The studio's stroke on a 330 × 10 box, stretched to the text's width
-    // and set 8 px below it.
-    final sx = size.width / 330;
-    final top = size.height - 6 + 8 - 10;
-    Offset at(double x, double y) => Offset(x * sx, top + y);
-    final p1 = at(2, 6);
-    final c1 = at(80, 1);
-    final c2 = at(180, 9);
-    final p2 = at(328, 3);
-    final path = Path()
-      ..moveTo(p1.dx, p1.dy)
-      ..cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
-    final metric = path.computeMetrics().first;
-    canvas.drawPath(
-      metric.extractPath(0, metric.length * progress.value),
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..strokeCap = StrokeCap.round,
-    );
+    text.paint(canvas, Offset.zero);
+    final lines = text.computeLineMetrics();
+    // The studio's stroke on a 330 × 10 box, stretched to a line's width,
+    // its box from 2 px above the line's bottom; every line sits as far
+    // above its baseline as the last.
+    final drop = text.height - lines.last.baseline - 2;
+    final strokes = [
+      for (final line in lines)
+        () {
+          final sx = line.width / 330;
+          final top = line.baseline + drop;
+          Offset at(double x, double y) => Offset(line.left + x * sx, top + y);
+          final p1 = at(2, 6);
+          final c1 = at(80, 1);
+          final c2 = at(180, 9);
+          final p2 = at(328, 3);
+          return (Path()
+                ..moveTo(p1.dx, p1.dy)
+                ..cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy))
+              .computeMetrics()
+              .first;
+        }(),
+    ];
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+    var left = progress.value * strokes.fold(0.0, (sum, m) => sum + m.length);
+    for (final stroke in strokes) {
+      if (left <= 0) break;
+      canvas.drawPath(stroke.extractPath(0, left), paint);
+      left -= stroke.length;
+    }
   }
 
+  /// [text] is laid out anew with every build.
   @override
-  bool shouldRepaint(_UnderlinePainter old) => old.color != color;
+  bool shouldRepaint(_UnderlinePainter old) => true;
 }

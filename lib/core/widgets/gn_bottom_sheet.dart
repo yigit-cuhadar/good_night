@@ -24,10 +24,15 @@ class GnBottomSheet extends StatelessWidget {
     this.onClose,
     this.secondaryAction,
     this.art,
+    this.messageType = GnType.bodySm,
   });
 
   final String title;
   final String? message;
+
+  /// [GnType.body] for a sheet whose line is all it says (Studio › App
+  /// gate · update available).
+  final TextStyle messageType;
   final Widget? child;
 
   /// No action button when null: a sheet of choices picks on a tap.
@@ -91,7 +96,7 @@ class GnBottomSheet extends StatelessWidget {
                       if (message != null)
                         Text(
                           message!,
-                          style: GnType.bodySm.copyWith(color: c.inkMuted),
+                          style: messageType.copyWith(color: c.inkMuted),
                         ),
                     ],
                   ),
@@ -112,7 +117,7 @@ class GnBottomSheet extends StatelessWidget {
               GnButton(label: label, onPressed: onAction, fullWidth: true),
             ],
             if (secondaryAction != null) ...[
-              const SizedBox(height: GnSpace.xs),
+              const SizedBox(height: GnSpace.sm),
               Center(child: secondaryAction),
             ],
           ],

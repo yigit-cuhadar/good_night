@@ -87,14 +87,9 @@ class UpdateSoundLibrary implements UseCase<void, NoParams> {
     final next = update.valueOrNull;
     if (next == null) return const Ok(null);
     final saved = (await _saved.saved()).valueOrNull;
-    var files = next.themeFiles(next.main);
-    for (final mix in [saved?.mix, saved?.myMix].nonNulls) {
-      final known = next.known(mix);
-      files = files
-          .and(SoundFiles.of(known))
-          .and(SoundFiles(scenes: next.themeFiles(known.theme).scenes));
-    }
-    return _library.settle(files);
+    return _library.settle(
+      next.offlineFiles([saved?.mix, saved?.myMix].nonNulls),
+    );
   }
 }
 

@@ -561,6 +561,41 @@ void main() {
         );
       });
 
+      test('plays one at once when what plays offline is all on the device '
+          'under it, as when only its names changed', () async {
+        final renamed = jsonDecode(jsonEncode(_catalogJson)) as Map;
+        (renamed['themes'] as List)[0]['l10n'] = {
+          'tr': 'Gece bahçesi',
+          'de': 'Nachtgarten',
+        };
+        assets
+          ..text = Ok(jsonEncode(renamed))
+          ..landed.add('sounds/garden_pad/garden_pad_1.ogg');
+        mixes.result = const Ok((
+          mix: SoundMix(
+            theme: 'snowfall',
+            layers: [SoundMixLayer(id: 'roof_rain', volume: .5)],
+          ),
+          myMix: null,
+          timer: null,
+        ));
+        // The saved mix's scene is not here yet: the newer one waits.
+        final waiting = CatalogSoundLibrary(assets, settled, mixes);
+        expect((await waiting.update()).valueOrNull, isNotNull);
+        expect(
+          (await waiting.library()).valueOrNull!.defaultTheme.nameIn('de'),
+          'Night garden',
+        );
+
+        assets.landed.add('sounds/scenes/snowfall.png');
+        final read = (await library.library()).valueOrNull!;
+        expect(read.defaultTheme.nameIn('de'), 'Nachtgarten');
+        expect((await library.update()).valueOrNull, isNull);
+        expect(assets.ensured, isEmpty);
+        expect(settled.text, jsonEncode(renamed));
+        expect(settled.previous, jsonEncode(_catalogJson));
+      });
+
       // The run settles on the newer catalog, then a mix is saved (or the
       // backup's pull brings one) with a layer whose file changed in it.
       for (final saved in ['saved mix', 'My mix']) {

@@ -3369,7 +3369,7 @@
   },
   "subscriptionNothingBeforeDate": "Cancel any time. Nothing is charged before {date}.",
   "@subscriptionNothingBeforeDate": {
-    "description": "Under the timeline of a win-back offer; date is the charge's date: 12 Jan.",
+    "description": "Under the timeline of a win-back offer; date is the charge's date: 12 Jan. A short date may end in a period (de 12. Jan., fr 12 janv.): keep it from ending the sentence.",
     "placeholders": {
       "date": {
         "type": "String"
@@ -3387,7 +3387,7 @@
   },
   "subscriptionShieldRemindDate": "Free until {date}, then {price} unless you cancel. We remind you on {reminder}.",
   "@subscriptionShieldRemindDate": {
-    "description": "Under the shield of a win-back offer; price is shown bold: $39.99/year; date and reminder are dates: 12 Jan, 11 Jan.",
+    "description": "Under the shield of a win-back offer; price is shown bold: $39.99/year; date and reminder are dates: 12 Jan, 11 Jan. A short date may end in a period (de 11. Jan., fr 11 janv.): keep it from ending the sentence.",
     "placeholders": {
       "date": {
         "type": "String"

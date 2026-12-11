@@ -3789,7 +3789,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String subscriptionNothingBeforeDate(String date) {
-    return 'Résilie à tout moment. Rien n\'est débité avant le $date.';
+    return 'Résilie à tout moment. Avant le $date, rien n\'est débité.';
   }
 
   @override
@@ -3803,7 +3803,7 @@ class AppLocalizationsFr extends AppLocalizations {
     String price,
     String reminder,
   ) {
-    return 'Gratuit jusqu\'au $date, puis $price sauf si tu résilies. On te le rappelle le $reminder.';
+    return 'Gratuit jusqu\'au $date, puis $price sauf si tu résilies. Le $reminder, on te le rappelle.';
   }
 
   @override

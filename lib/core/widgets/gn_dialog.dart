@@ -88,6 +88,7 @@ class GnDialog extends StatelessWidget {
                   semanticLabel: context.l10n.coreClose,
                   onPressed: onClose,
                   bare: true,
+                  muted: true,
                 ),
               ),
           ],
