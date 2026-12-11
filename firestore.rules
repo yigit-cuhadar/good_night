@@ -57,9 +57,9 @@ rules_version = '2';
 // | Request                                                        | Result |
 // |----------------------------------------------------------------|--------|
 // | create: uid equal to the path's, message string 1-2000, source | allow  |
-// | settings, appVersion, platform, osVersion, deviceModel and     |        |
-// | locale strings of at most 100, status "open", createdAt the    |        |
-// | server time                                                    |        |
+// | settings or rating, appVersion, platform, osVersion,           |        |
+// | deviceModel and locale strings of at most 100, status "open",  |        |
+// | createdAt the server time                                      |        |
 // | ... plus email string of 3-254 characters                      | allow  |
 // | a field missing (email excepted) or any other field            | deny   |
 // | uid of another user; message empty, too long or not a string   | deny   |
@@ -255,7 +255,7 @@ service cloud.firestore {
         && data.message.size() <= 2000
         && (!('email' in data)
           || (data.email is string && data.email.size() >= 3 && data.email.size() <= 254))
-        && data.source in ['settings']
+        && data.source in ['settings', 'rating']
         && isFeedbackDetail(data.appVersion)
         && isFeedbackDetail(data.platform)
         && isFeedbackDetail(data.osVersion)

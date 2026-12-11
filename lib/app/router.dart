@@ -55,6 +55,9 @@ abstract final class Routes {
   static const auth = '$settings/auth';
   static const signIn = '$auth?mode=sign-in';
   static const feedback = '$settings/feedback';
+
+  /// Help and feedback from the review prompt's Write to us.
+  static const ratingFeedback = '/feedback';
   static const language = '$settings/language';
   static const accountDelete = '$settings/delete';
   static const accountDeleted = '/account-deleted';
@@ -107,7 +110,9 @@ List<SocialProvider> get socialProviders => [
 /// pages open, with a launch check-in, Sleep mode while that night runs,
 /// and the report. Once done, a user known not to be [entitled] is back
 /// at the paywall as in its stage, and Sleep mode stays open for a night
-/// they are in; an entitlement not known yet (null) blocks nothing.
+/// they are in; an entitlement not known yet (null) blocks nothing, and
+/// neither does one while the app gate is [gateClosed] (an update required
+/// or maintenance), whose page is over the app.
 String? gateRedirect(
   String location, {
   required AuthState auth,
@@ -117,10 +122,12 @@ String? gateRedirect(
   bool nightRunning = false,
   bool? accountDeleted = false,
   bool deleting = false,
+  bool gateClosed = false,
 }) {
   if (deleting) return null;
   final atGate = location == Routes.startFailed || location == Routes.splash;
-  final lapsed = onboarding == OnboardingStage.done && entitled == false;
+  final lapsed =
+      onboarding == OnboardingStage.done && entitled == false && !gateClosed;
   final stage = lapsed ? OnboardingStage.paywall : onboarding;
   final target = switch (auth) {
     AuthUnknown() => Routes.splash,
@@ -184,6 +191,7 @@ GoRouter buildRouter(
   required ValueListenable<bool?> entitled,
   required ValueListenable<bool?> accountDeleted,
   required ValueListenable<bool> deleting,
+  required ValueListenable<bool> gateClosed,
   required VoidCallback onStartAgain,
 }) {
   // Read once, as the splash is left.
@@ -210,6 +218,7 @@ GoRouter buildRouter(
       entitled,
       accountDeleted,
       deleting,
+      gateClosed,
     ]),
     redirect: (context, state) {
       final location = state.matchedLocation;
@@ -222,6 +231,7 @@ GoRouter buildRouter(
         nightRunning: running,
         accountDeleted: accountDeleted.value,
         deleting: deleting.value,
+        gateClosed: gateClosed.value,
       );
       final leaving =
           auth.state is Authenticated &&
@@ -325,6 +335,11 @@ GoRouter buildRouter(
         builder: (_, _) => PaywallPage(
           onboarding: onboarding.value == OnboardingStage.paywall,
         ),
+      ),
+      GoRoute(
+        path: Routes.ratingFeedback,
+        builder: (_, _) =>
+            const HelpFeedbackPage(source: FeedbackModule.ratingSource),
       ),
       GoRoute(
         path: Routes.nightSetup,

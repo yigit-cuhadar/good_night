@@ -72,3 +72,18 @@ Widget openedDialog(BuildContext context) => Center(
     ),
   ),
 );
+
+@widgetbook.UseCase(name: 'Question, close', type: GnDialog)
+Widget questionDialog(BuildContext context) => _over(
+  context,
+  GnDialog(
+    art: const Puff(state: PuffState.happy, size: 72),
+    title: 'Enjoying GoodNight?',
+    message: 'Your answer helps us improve.',
+    onClose: () {},
+    actions: [
+      GnButton(label: 'Yes!', fullWidth: true, onPressed: () {}),
+      GnButton(label: 'Not really', kind: GnButtonKind.text, onPressed: () {}),
+    ],
+  ),
+);

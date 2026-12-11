@@ -1045,6 +1045,39 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get gateUpdateRequiredTitle => 'Time to update';
+
+  @override
+  String get gateUpdateRequiredMessage =>
+      'This version of GoodNight is no longer supported. Update to keep tracking your nights.';
+
+  @override
+  String get gateUpdate => 'Update';
+
+  @override
+  String get gateMaintenanceTitle => 'Down for maintenance';
+
+  @override
+  String get gateMaintenanceMessage =>
+      'We\'re making some improvements. Try again in a little while.';
+
+  @override
+  String get gateTryAgain => 'Try again';
+
+  @override
+  String get gateChecking => 'Checking';
+
+  @override
+  String get gateUpdateAvailableTitle => 'A new version is ready';
+
+  @override
+  String get gateUpdateAvailableMessage =>
+      'Update GoodNight for the latest fixes and improvements.';
+
+  @override
+  String get gateLater => 'Later';
+
+  @override
   String get hapticsNotSaved => 'Could not save Haptics.';
 
   @override
@@ -2748,6 +2781,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderNotNow => 'Not now';
+
+  @override
+  String get reviewTitle => 'Enjoying GoodNight?';
+
+  @override
+  String get reviewMessage => 'Your answer helps us improve.';
+
+  @override
+  String get reviewYes => 'Yes!';
+
+  @override
+  String get reviewNo => 'Not really';
+
+  @override
+  String get reviewClose => 'Close';
+
+  @override
+  String get reviewThanksTitle => 'Thanks for telling us';
+
+  @override
+  String get reviewThanksMessage =>
+      'Tell us what to improve and we will look into it.';
+
+  @override
+  String get reviewWriteToUs => 'Write to us';
 
   @override
   String get soundsSettingsUnreadable =>

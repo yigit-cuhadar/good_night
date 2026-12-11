@@ -5,6 +5,7 @@ import {
   REGION,
   adminUsersConfig,
   announcementsConfig,
+  appSettingsConfig,
   dashboardConfig,
   deleteAccountConfig,
   guestCleanupConfig,
@@ -21,6 +22,7 @@ describe("config", () => {
     assert.equal(supportReplyConfig.region, REGION);
     assert.equal(dashboardConfig.region, REGION);
     assert.equal(announcementsConfig.region, REGION);
+    assert.equal(appSettingsConfig.region, REGION);
   });
 
   test("the admin panel deletes a user as deleteAccount does, without RevenueCat", () => {
@@ -95,5 +97,16 @@ describe("config", () => {
   test("test announcements and the user page read the app's devices", () => {
     assert.equal(announcementsConfig.devices("u1"), "users/u1/devices");
     assert.equal(adminUsersConfig.devices?.("u1"), "users/u1/devices");
+  });
+
+  test("the panel edits exactly the app gate's Remote Config keys", () => {
+    assert.deepEqual(appSettingsConfig.keys, {
+      maintenance: { kind: "boolean", valueType: "BOOLEAN" },
+      maintenance_message: { kind: "text", valueType: "STRING" },
+      min_version_ios: { kind: "version", valueType: "STRING" },
+      min_version_android: { kind: "version", valueType: "STRING" },
+      recommended_version_ios: { kind: "version", valueType: "STRING" },
+      recommended_version_android: { kind: "version", valueType: "STRING" },
+    });
   });
 });

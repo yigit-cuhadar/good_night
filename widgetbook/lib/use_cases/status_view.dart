@@ -59,3 +59,15 @@ Widget noArtNotLoadedStatus(BuildContext context) => _padded(
     onAction: () {},
   ),
 );
+
+@widgetbook.UseCase(name: 'Error · busy', type: GnStatusView)
+Widget busyStatus(BuildContext context) => _padded(
+  GnStatusView.error(
+    art: const Puff(state: PuffState.concerned, size: 120),
+    title: 'Down for maintenance',
+    message: 'Back by 06:00 UTC.',
+    actionLabel: 'Checking',
+    onAction: () {},
+    busy: true,
+  ),
+);

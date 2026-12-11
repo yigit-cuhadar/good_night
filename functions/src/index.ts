@@ -7,6 +7,9 @@ import {
   adminListUsersFunction,
   adminSetAdminFunction,
   cancelAnnouncementFunction,
+  appSettingsGetFunction,
+  appSettingsHistoryFunction,
+  appSettingsPublishFunction,
   dashboardNightlyFunction,
   dashboardRangeFunction,
   dashboardRefreshFunction,
@@ -21,6 +24,7 @@ import {
   REGION,
   adminUsersConfig,
   announcementsConfig,
+  appSettingsConfig,
   dashboardConfig,
   deleteAccountConfig,
   guestCleanupConfig,
@@ -44,6 +48,9 @@ export const adminFindUser = adminFindUserFunction(adminUsersConfig);
 export const adminGetUser = adminGetUserFunction(adminUsersConfig);
 export const adminListUsers = adminListUsersFunction(adminUsersConfig);
 export const adminSetAdmin = adminSetAdminFunction(adminUsersConfig);
+export const appSettingsGet = appSettingsGetFunction(appSettingsConfig);
+export const appSettingsHistory = appSettingsHistoryFunction(appSettingsConfig);
+export const appSettingsPublish = appSettingsPublishFunction(appSettingsConfig);
 export const dashboardNightly = dashboardNightlyFunction(dashboardConfig);
 export const dashboardRange = dashboardRangeFunction(dashboardConfig);
 export const dashboardRefresh = dashboardRefreshFunction(dashboardConfig);

@@ -5,11 +5,13 @@ import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 
 import '../app/functions_region.dart';
+import '../app/remote_config_fetch.dart';
 import '../features/feedback/feedback_module.dart';
 import '../l10n/app_localizations.dart';
 import 'admin_functions.dart';
 import 'admin_router.dart';
 import 'announcement_destinations.dart';
+import 'app_settings_keys.dart';
 import 'night_activity.dart';
 import 'night_metrics.dart';
 import 'sounds/domain/sounds_usecases.dart';
@@ -77,6 +79,15 @@ const dashboardSetup = DashboardSetup(
   metrics: NightMetrics(),
 );
 
+const appSettingsSetup = AppSettingsSetup(
+  functionsRegion: functionsRegion,
+  getFunction: AdminFunctions.appSettingsGet,
+  publishFunction: AdminFunctions.appSettingsPublish,
+  historyFunction: AdminFunctions.appSettingsHistory,
+  groups: settingGroups,
+  fetchInterval: remoteConfigFetchInterval,
+);
+
 /// Composition root of the admin panel; the mobile app's is
 /// `lib/app/bootstrap.dart`, and the two share no registrations.
 Future<void> bootstrapAdmin(AppEnv env, FirebaseOptions options) async {
@@ -92,6 +103,7 @@ Future<void> bootstrapAdmin(AppEnv env, FirebaseOptions options) async {
     const UserAdminModule(usersSetup),
     const SupportInboxAdminModule(supportInboxSetup),
     const SoundsModule(),
+    const AppSettingsAdminModule(appSettingsSetup),
   ]);
   // After the sounds module, whose overview its theme search reads.
   AnnouncementAdminModule(announcementsSetup(sl())).register(sl);

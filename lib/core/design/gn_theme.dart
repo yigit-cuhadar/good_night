@@ -29,6 +29,14 @@ ThemeData gnTheme() {
     ),
     textTheme: TextTheme(bodyMedium: GnType.body.copyWith(color: c.ink)),
     iconTheme: IconThemeData(color: c.ink, size: 22),
+    // A sheet the app does not raise itself (the app gate's) draws only
+    // its GnBottomSheet over the scrim.
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      modalBarrierColor: c.scrim,
+    ),
     extensions: const [GnColors.night],
   );
 }

@@ -21,7 +21,10 @@ class FeedbackModule implements FeatureModule {
   /// Where the form was opened, stored with each message; the sources
   /// `firestore.rules` accepts.
   static const settingsSource = 'settings';
-  static const sources = [settingsSource];
+
+  /// The review prompt's Write to us.
+  static const ratingSource = 'rating';
+  static const sources = [settingsSource, ratingSource];
 
   static void _sent() => unawaited(sl<Telemetry>().logEvent('feedback_send'));
 

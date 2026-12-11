@@ -182,7 +182,7 @@ describe('users/{uid}/feedback/{id}', () => {
     createdAt: serverTimestamp(),
   });
 
-  test('create: uid equal to the path\'s, message 1-2000, source settings, details at most 100, status "open", createdAt the server time: allow', async () => {
+  test('create: uid equal to the path\'s, message 1-2000, source settings or rating, details at most 100, status "open", createdAt the server time: allow', async () => {
     await assertSucceeds(set(db.alice, path, feedback()));
     await assertSucceeds(
       set(db.alice, 'users/alice/feedback/f2', {
@@ -192,6 +192,7 @@ describe('users/{uid}/feedback/{id}', () => {
       }),
     );
     await assertSucceeds(set(db.alice, 'users/alice/feedback/f3', { ...feedback(), message: 'x' }));
+    await assertSucceeds(set(db.alice, 'users/alice/feedback/f4', { ...feedback(), source: 'rating' }));
     await assertSucceeds(set(db.guest, 'users/guest/feedback/f1', { ...feedback(), uid: 'guest' }));
   });
 

@@ -61,6 +61,11 @@ dependencies:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git
       ref: c683e9addc4745d60227d304398d48213209c51a
       path: packages/forge_alarm
+  forge_app_gate:
+    git:
+      url: https://github.com/yigit-cuhadar/MobileAppForge.git
+      ref: c683e9addc4745d60227d304398d48213209c51a
+      path: packages/forge_app_gate
   forge_auth:
     git:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git
@@ -126,6 +131,11 @@ dependencies:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git
       ref: c683e9addc4745d60227d304398d48213209c51a
       path: packages/forge_remote_model
+  forge_review:
+    git:
+      url: https://github.com/yigit-cuhadar/MobileAppForge.git
+      ref: c683e9addc4745d60227d304398d48213209c51a
+      path: packages/forge_review
   forge_sleep:
     git:
       url: https://github.com/yigit-cuhadar/MobileAppForge.git

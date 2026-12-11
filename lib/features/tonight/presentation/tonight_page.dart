@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_review/forge_review.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +15,7 @@ import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
 import '../../onboarding/domain/sleep_plan.dart';
+import '../../review/presentation/review_prompt.dart';
 import '../../sun/presentation/morning_light_line.dart';
 import '../../sun/presentation/sun_cubit.dart';
 import '../../tracked_night/presentation/night_figures.dart';
@@ -25,21 +27,43 @@ import 'tonight_moment.dart';
 /// morning light line. Without phone measurement the plan names where the
 /// nights come from in place of Start sleep (WT A), read again on every
 /// return to the app. The sky follows the app's [SunCubit], Puff the
-/// sleeper's targets.
+/// sleeper's targets. Each launch and return to the app counts the day
+/// for the review prompt, which may ask while Tonight is in front with
+/// nothing over the tabs.
 class TonightPage extends StatelessWidget {
   const TonightPage({super.key});
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (_) => TonightCubit(sl(), sl(), sl(), sl(), sl())..start(),
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (_) => TonightCubit(sl(), sl(), sl(), sl(), sl())..start(),
+      ),
+      BlocProvider(create: (_) => sl<ReviewPromptCubit>()),
+    ],
     child: Builder(
       builder: (context) => OnResume(
-        onResume: context.read<TonightCubit>().checkMeasurement,
-        child: const _Tonight(),
+        onResume: () {
+          context.read<TonightCubit>().checkMeasurement();
+          _opened(context);
+        },
+        child: const ReviewPromptListener(tab: Routes.home, child: _Tonight()),
       ),
     ),
   );
 }
+
+/// After the frame, so a page the launch opens over the tabs is there
+/// already.
+void _opened(BuildContext context) =>
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.mounted) return;
+      unawaited(
+        context.read<ReviewPromptCubit>().opened(
+          canAsk: reviewCanAsk(context, tab: Routes.home),
+        ),
+      );
+    });
 
 class _Tonight extends StatefulWidget {
   const _Tonight();
@@ -56,6 +80,7 @@ class _TonightState extends State<_Tonight> {
   void initState() {
     super.initState();
     _scheduleNextMinute();
+    _opened(context);
   }
 
   void _scheduleNextMinute() {

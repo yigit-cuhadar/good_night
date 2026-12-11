@@ -16,6 +16,7 @@ import 'package:good_night/features/night/domain/night_tag.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/reminder/domain/reminder_usecases.dart';
+import 'package:good_night/features/review/domain/review_usecases.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:good_night/features/tracked_night/domain/ended_night.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
@@ -79,6 +80,8 @@ class _MockSetNightTags extends Mock implements SetNightTags {}
 
 class _MockReadDayActivity extends Mock implements ReadDayActivity {}
 
+class _MockGetNightReviewMoment extends Mock implements GetNightReviewMoment {}
+
 void main() {
   final day = DateTime.utc(2026, 12, 6);
   final night = manualNight(day);
@@ -93,6 +96,7 @@ void main() {
     ));
     registerFallbackValue((day: day, tags: const <NightTag>{}));
     registerFallbackValue((first: day, last: day));
+    registerFallbackValue(night);
   });
 
   late _MockGetAlarmSettings getAlarmSettings;
@@ -1337,6 +1341,7 @@ void main() {
     late _MockGetPickedTags pickedTags;
     late _MockSetNightTags setTags;
     late _MockReadDayActivity activity;
+    late _MockGetNightReviewMoment reviewMoment;
     late StreamController<List<Night>> nights;
 
     setUp(() {
@@ -1353,6 +1358,8 @@ void main() {
       pickedTags = _MockGetPickedTags();
       setTags = _MockSetNightTags();
       activity = _MockReadDayActivity();
+      reviewMoment = _MockGetNightReviewMoment();
+      when(() => reviewMoment(any())).thenAnswer((_) async => const Ok(null));
       // Unanswered unless a test answers: the order and workouts change
       // nothing else.
       when(() => pickedTags())
@@ -1380,6 +1387,7 @@ void main() {
       pickedTags,
       setTags,
       activity,
+      reviewMoment,
     );
 
     group('tags', () {
@@ -1457,6 +1465,7 @@ void main() {
           pickedTags,
           setTags,
           activity,
+          reviewMoment,
         )..start();
         await cubit.setTags({NightTag.alcohol});
         verifyNever(() => setTags(any()));
@@ -1486,7 +1495,7 @@ void main() {
         await Future<void>.delayed(Duration.zero);
         nights.add([tracked.withReportSeen()]);
         await Future<void>.delayed(Duration.zero);
-        cubit.replayed();
+        await cubit.replayed();
       },
       expect: () => [
         NightReportState(
@@ -1505,6 +1514,61 @@ void main() {
         ),
       ],
       verify: (_) => verify(() => markReportSeen(day)).called(1),
+    );
+
+    blocTest<NightReportCubit, NightReportState>(
+      "a kept night's replay ends in its review moment",
+      setUp: () => when(
+        () => reviewMoment(any()),
+      ).thenAnswer((_) async => const Ok((id: '2026-12-06', highlight: true))),
+      build: report,
+      act: (cubit) async {
+        cubit.start();
+        nights.add([tracked]);
+        await Future<void>.delayed(Duration.zero);
+        await cubit.replayed();
+        // A later list keeps it.
+        nights.add([tracked.withReportSeen()]);
+      },
+      skip: 2,
+      expect: () => [
+        NightReportState(
+          status: NightReportStatus.ready,
+          night: tracked,
+          reviewMoment: (id: '2026-12-06', highlight: true),
+        ),
+        NightReportState(
+          status: NightReportStatus.ready,
+          night: tracked.withReportSeen(),
+          reviewMoment: (id: '2026-12-06', highlight: true),
+        ),
+      ],
+      verify: (_) => verify(() => reviewMoment(tracked)).called(1),
+    );
+
+    blocTest<NightReportCubit, NightReportState>(
+      'a night not kept is no review moment',
+      build: () => NightReportCubit(
+        day,
+        EndedNight(tracked, saved: false),
+        watchNights,
+        markReportSeen,
+        vitals,
+        deleteNight,
+        pickedTags,
+        setTags,
+        activity,
+        reviewMoment,
+      ),
+      act: (cubit) async {
+        cubit.start();
+        await cubit.replayed();
+      },
+      skip: 1,
+      expect: () => [
+        NightReportState(status: NightReportStatus.ready, night: tracked),
+      ],
+      verify: (_) => verifyNever(() => reviewMoment(any())),
     );
 
     blocTest<NightReportCubit, NightReportState>(
@@ -1535,6 +1599,7 @@ void main() {
         pickedTags,
         setTags,
         activity,
+        reviewMoment,
       ),
       act: (cubit) => cubit.start(),
       expect: () => [
@@ -1615,7 +1680,7 @@ void main() {
         cubit.start();
         nights.add([tracked]);
         await Future<void>.delayed(Duration.zero);
-        cubit.replayed();
+        await cubit.replayed();
         nights.add([]);
         await Future<void>.delayed(Duration.zero);
         nights.add([tracked.withReportSeen()]);
@@ -1728,6 +1793,7 @@ void main() {
           pickedTags,
           setTags,
           activity,
+          reviewMoment,
         ),
         act: (cubit) async {
           cubit.start();
