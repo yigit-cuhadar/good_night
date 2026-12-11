@@ -5,6 +5,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/period_summary.dart';
@@ -25,12 +26,12 @@ class InsightsPage extends StatelessWidget {
       BlocProvider(create: (_) => InsightsCubit(sl(), sl(), sl())..start()),
       BlocProvider(create: (_) => FactorsCubit(sl())..start()),
     ],
-    child: const SafeArea(
+    child: SafeArea(
       bottom: false,
       child: Column(
         children: [
-          GnTopBar(title: 'Insights'),
-          Expanded(child: _Body()),
+          GnTopBar(title: context.l10n.insightsTitle),
+          const Expanded(child: _Body()),
         ],
       ),
     ),
@@ -42,6 +43,7 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final cubit = context.read<InsightsCubit>();
     final state = context.watch<InsightsCubit>().state;
     final insights = state.insights;
@@ -51,15 +53,15 @@ class _Body extends StatelessWidget {
           padding: const EdgeInsets.all(GnSpace.md),
           child: GnStatusView.error(
             art: const Puff(state: PuffState.concerned, size: 120),
-            title: 'Could not open your nights',
-            message: 'Something went wrong on this phone.',
-            actionLabel: 'Try again',
+            title: l10n.insightsFailedTitle,
+            message: l10n.insightsFailedMessage,
+            actionLabel: l10n.insightsTryAgain,
             onAction: cubit.start,
           ),
         ),
       );
     }
-    final span = state.span == InsightsSpan.week ? 'week' : 'month';
+    final span = state.span;
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         GnSpace.gutter,
@@ -69,9 +71,9 @@ class _Body extends StatelessWidget {
       ),
       children: [
         GnSegmented(
-          options: const {
-            InsightsSpan.week: 'Week',
-            InsightsSpan.month: 'Month',
+          options: {
+            InsightsSpan.week: l10n.insightsWeek,
+            InsightsSpan.month: l10n.insightsMonth,
           },
           value: state.span,
           onChanged: cubit.showSpan,
@@ -102,7 +104,7 @@ class _Body extends StatelessWidget {
               span,
               state.bedTime,
             ),
-            null => _waiting(insights, span, first: state.isFirstPeriod),
+            null => _waiting(l10n, insights, span, first: state.isFirstPeriod),
           },
         ],
       ],
@@ -110,8 +112,9 @@ class _Body extends StatelessWidget {
   }
 
   List<Widget> _waiting(
+    AppLocalizations l10n,
     PeriodInsights insights,
-    String span, {
+    InsightsSpan span, {
     required bool? first,
   }) => [
     // Which Banner depends on whether earlier nights exist; none until
@@ -122,9 +125,12 @@ class _Body extends StatelessWidget {
         title: first
             ? nightsToGoTitle(insights.nightsToGo)
             : fewNightsTitle(insights.nights.length, span),
-        message: first
-            ? 'Your first $span shows here after three nights.'
-            : 'A $span needs three nights before it shows.',
+        message: switch ((span, first)) {
+          (InsightsSpan.week, true) => l10n.insightsFirstWeekMessage,
+          (InsightsSpan.month, true) => l10n.insightsFirstMonthMessage,
+          (InsightsSpan.week, false) => l10n.insightsWeekNeedsNights,
+          (InsightsSpan.month, false) => l10n.insightsMonthNeedsNights,
+        },
       ),
       const SizedBox(height: 14),
     ],
@@ -135,16 +141,16 @@ class _Body extends StatelessWidget {
           spacing: 14,
           children: [
             _InsightsCard(
-              title: 'Score',
-              note: 'average',
+              title: l10n.insightsScore,
+              note: l10n.insightsAverage,
               figure: '–',
-              children: [_scoreBars(insights, average: null)],
+              children: [_scoreBars(l10n, insights, average: null)],
             ),
             _InsightsCard(
-              title: 'Time asleep',
-              note: 'average',
+              title: l10n.insightsTimeAsleep,
+              note: l10n.insightsAverage,
               figure: '–',
-              children: [_timeAsleepBars(insights)],
+              children: [_timeAsleepBars(l10n, insights)],
             ),
           ],
         ),
@@ -157,10 +163,11 @@ class _Body extends StatelessWidget {
     PeriodInsights insights,
     PeriodSummary summary,
     int back,
-    String span,
+    InsightsSpan span,
     int bedTime,
   ) {
     final gn = context.gn;
+    final l10n = context.l10n;
     final previous = insights.previous;
     final score = summary.meanScore.round();
     final asleep = summary.meanMinutesAsleep.round();
@@ -172,12 +179,12 @@ class _Body extends StatelessWidget {
       use24h: use24h,
     );
     final debt = summary.debt;
-    final debtDays = back == 0 ? 'the last 14 days' : 'these 14 days';
+    final debtFigure = gnFormatDuration(Duration(minutes: debt.minutes));
     return [
       for (final card in [
         _InsightsCard(
-          title: 'Score',
-          note: 'average',
+          title: l10n.insightsScore,
+          note: l10n.insightsAverage,
           figure: '$score',
           change: previous == null
               ? null
@@ -187,32 +194,34 @@ class _Body extends StatelessWidget {
             final p? when score < p.meanScore.round() => gn.danger,
             _ => null,
           },
-          children: [_scoreBars(insights, average: score)],
+          children: [_scoreBars(l10n, insights, average: score)],
         ),
         _InsightsCard(
-          title: 'Time asleep',
-          note: 'average',
+          title: l10n.insightsTimeAsleep,
+          note: l10n.insightsAverage,
           figure: gnFormatDuration(Duration(minutes: asleep)),
           change: goalDistance(asleep, goal),
           children: [
-            _timeAsleepBars(insights),
+            _timeAsleepBars(l10n, insights),
             _Muted(
-              '${reached.length} of ${nightsLabel(summary.nights.length)} '
-              'reached your goal.',
+              l10n.insightsGoalReached(reached.length, summary.nights.length),
             ),
           ],
         ),
         if (summary.daylight case final daylight?)
-          _daylightCard(insights, summary, daylight, clock)
+          _daylightCard(l10n, insights, summary, daylight, clock)
         else
           _InsightsCard(
-            title: 'Bed and wake',
-            note:
-                'targets ${clock(bedTime)} – '
-                '${clock(insights.targets.wakeTime)}',
-            figure:
-                '${clock(summary.bed.typical)} – ${clock(summary.wake.typical)}',
-            change: 'on average',
+            title: l10n.insightsBedAndWake,
+            note: l10n.insightsTargets(
+              clock(bedTime),
+              clock(insights.targets.wakeTime),
+            ),
+            figure: l10n.insightsClockRange(
+              clock(summary.bed.typical),
+              clock(summary.wake.typical),
+            ),
+            change: l10n.insightsOnAverage,
             children: [
               GnNightsChart(
                 // A new period grows its bars again.
@@ -227,15 +236,15 @@ class _Body extends StatelessWidget {
                 ],
                 bedTarget: bedTime,
                 wakeTarget: insights.targets.wakeTime,
-                semanticLabel:
-                    'Bed and wake times per night, on average '
-                    '${clock(summary.bed.typical)} to '
-                    '${clock(summary.wake.typical)}',
+                semanticLabel: l10n.insightsBedWakeSemantic(
+                  clock(summary.bed.typical),
+                  clock(summary.wake.typical),
+                ),
               ),
             ],
           ),
         _InsightsCard(
-          title: 'Regularity',
+          title: l10n.insightsRegularity,
           note: nightsLabel(summary.nights.length),
           children: [
             IntrinsicHeight(
@@ -244,8 +253,8 @@ class _Body extends StatelessWidget {
                 spacing: 10,
                 children: [
                   for (final (label, now, before) in [
-                    ('Bed time spread', summary.bed, previous?.bed),
-                    ('Wake time spread', summary.wake, previous?.wake),
+                    (l10n.insightsBedSpread, summary.bed, previous?.bed),
+                    (l10n.insightsWakeSpread, summary.wake, previous?.wake),
                   ])
                     Expanded(
                       child: _Spread(label: label, now: now, before: before),
@@ -253,16 +262,13 @@ class _Body extends StatelessWidget {
                 ],
               ),
             ),
-            const _Muted(
-              'How far a night strays from your average time, on a usual '
-              'night.',
-            ),
+            _Muted(l10n.insightsSpreadNote),
           ],
         ),
         if (summary.stages case final stages?)
           _InsightsCard(
-            title: 'Stages',
-            note: '${nightsLabel(stages.nights)} · average night',
+            title: l10n.insightsStages,
+            note: l10n.insightsStagesNote(stages.nights),
             children: [
               GnStageShares(
                 shares: [
@@ -283,22 +289,28 @@ class _Body extends StatelessWidget {
             ],
           ),
         _InsightsCard(
-          title: 'Sleep debt',
-          note: back == 0 ? 'last 14 days' : periodLabel(debt.period),
-          figure: gnFormatDuration(Duration(minutes: debt.minutes)),
-          change: 'over $debtDays',
+          title: l10n.insightsSleepDebt,
+          note: back == 0
+              ? l10n.insightsDebtLastDays
+              : periodLabel(debt.period),
+          figure: debtFigure,
+          change: back == 0
+              ? l10n.insightsDebtOverLastDays
+              : l10n.insightsDebtOverTheseDays,
           children: [
             GnDebtStrip(
               days: debt.period.days,
               minutesAsleep: debt.minutesAsleep,
               goalMinutes: goal,
-              semanticLabel:
-                  'Sleep debt over ${back == 0 ? debtDays : periodLabel(debt.period)}: '
-                  '${gnFormatDuration(Duration(minutes: debt.minutes))}',
+              semanticLabel: back == 0
+                  ? l10n.insightsDebtSemanticLastDays(debtFigure)
+                  : l10n.insightsDebtSemanticPeriod(
+                      periodLabel(debt.period),
+                      debtFigure,
+                    ),
             ),
             _Note(
-              'Each night under ${gnFormatDuration(Duration(minutes: goal))} '
-              'adds to it; each night over pays some back.',
+              l10n.insightsDebtNote(gnFormatDuration(Duration(minutes: goal))),
             ),
           ],
         ),
@@ -310,6 +322,7 @@ class _Body extends StatelessWidget {
   /// Bed and wake against the day's light (G7 A, G8 A): the newest day's
   /// length, and in a month how it changed over the period.
   Widget _daylightCard(
+    AppLocalizations l10n,
     PeriodInsights insights,
     PeriodSummary summary,
     DaylightSummary daylight,
@@ -320,8 +333,8 @@ class _Body extends StatelessWidget {
     final sun = [for (final day in days) _night(summary.nights, day)?.sun];
     final newest = sun.nonNulls.last;
     return _InsightsCard(
-      title: 'Bed, wake and the sun',
-      note: 'Daylight $length',
+      title: l10n.insightsSunTitle,
+      note: l10n.insightsDaylightLength(length),
       children: [
         GnNightsChart.daylight(
           // A new period grows its bars again.
@@ -335,9 +348,10 @@ class _Body extends StatelessWidget {
               },
           ],
           sun: sun,
-          semanticLabel:
-              'Bed and wake times per night against daylight, sunset '
-              '${clock(newest.sunset)}, sunrise ${clock(newest.sunrise)}',
+          semanticLabel: l10n.insightsSunSemantic(
+            clock(newest.sunset),
+            clock(newest.sunrise),
+          ),
         ),
         const _DaylightLegend(),
         _Ink(
@@ -351,28 +365,32 @@ class _Body extends StatelessWidget {
     );
   }
 
-  Widget _scoreBars(PeriodInsights insights, {required int? average}) =>
-      GnNightBars.score(
-        days: insights.period.days,
-        scores: [
-          for (final day in insights.period.days)
-            _night(insights.nights, day)?.score,
-        ],
-        average: average,
-        semanticLabel: average == null
-            ? 'Score per night'
-            : 'Score per night, average $average',
-      );
-
-  Widget _timeAsleepBars(PeriodInsights insights) => GnNightBars.timeAsleep(
+  Widget _scoreBars(
+    AppLocalizations l10n,
+    PeriodInsights insights, {
+    required int? average,
+  }) => GnNightBars.score(
     days: insights.period.days,
-    minutes: [
+    scores: [
       for (final day in insights.period.days)
-        _night(insights.nights, day)?.minutesAsleep,
+        _night(insights.nights, day)?.score,
     ],
-    goalMinutes: insights.targets.goalMinutes,
-    semanticLabel: 'Time asleep per night against your goal',
+    average: average,
+    semanticLabel: average == null
+        ? l10n.insightsScoreSemantic
+        : l10n.insightsScoreSemanticAverage(average),
   );
+
+  Widget _timeAsleepBars(AppLocalizations l10n, PeriodInsights insights) =>
+      GnNightBars.timeAsleep(
+        days: insights.period.days,
+        minutes: [
+          for (final day in insights.period.days)
+            _night(insights.nights, day)?.minutesAsleep,
+        ],
+        goalMinutes: insights.targets.goalMinutes,
+        semanticLabel: l10n.insightsTimeAsleepSemantic,
+      );
 
   static InsightsNight? _night(List<InsightsNight> nights, DateTime day) {
     for (final n in nights) {
@@ -391,7 +409,7 @@ class _PeriodRow extends StatelessWidget {
     required this.onNewer,
   });
 
-  final String span;
+  final InsightsSpan span;
   final PeriodInsights insights;
   final VoidCallback? onOlder;
   final VoidCallback? onNewer;
@@ -399,13 +417,17 @@ class _PeriodRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
+    final l10n = context.l10n;
     final previous = insights.previous;
+    final week = span == InsightsSpan.week;
     return Row(
       spacing: GnSpace.sm,
       children: [
         GnIconButton(
           icon: GnIcons.back,
-          semanticLabel: 'Previous $span',
+          semanticLabel: week
+              ? l10n.insightsPreviousWeek
+              : l10n.insightsPreviousMonth,
           bare: true,
           onPressed: onOlder,
         ),
@@ -417,11 +439,12 @@ class _PeriodRow extends StatelessWidget {
                 style: GnType.pageTitle.copyWith(color: gn.ink),
               ),
               Text(
-                [
-                  nightsLabel(insights.nights.length),
-                  if (previous != null)
-                    'against ${periodLabel(previous.period)}',
-                ].join(' · '),
+                previous == null
+                    ? nightsLabel(insights.nights.length)
+                    : l10n.insightsPeriodNightsAgainst(
+                        insights.nights.length,
+                        periodLabel(previous.period),
+                      ),
                 style: GnType.label.copyWith(
                   fontWeight: FontWeight.w400,
                   color: gn.inkMuted,
@@ -432,7 +455,7 @@ class _PeriodRow extends StatelessWidget {
         ),
         GnIconButton(
           icon: GnIcons.chevron,
-          semanticLabel: 'Next $span',
+          semanticLabel: week ? l10n.insightsNextWeek : l10n.insightsNextMonth,
           bare: true,
           onPressed: onNewer,
         ),
@@ -534,7 +557,9 @@ class _Spread extends StatelessWidget {
     final previous = before?.spread.round();
     return GnMetric(
       label: label,
-      value: '± ${gnFormatDuration(Duration(minutes: spread))}',
+      value: context.l10n.insightsSpreadValue(
+        gnFormatDuration(Duration(minutes: spread)),
+      ),
       change: previous == null ? null : spreadChange(spread, previous),
       better: previous == null || spread == previous ? null : spread < previous,
     );
@@ -548,13 +573,14 @@ class _DaylightLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
+    final l10n = context.l10n;
     return Wrap(
       spacing: 10,
       runSpacing: 4,
       children: [
         for (final (color, label) in [
-          (gn.stageLight.withValues(alpha: .85), 'Asleep'),
-          (gn.accent.withValues(alpha: .5), 'Daylight'),
+          (gn.stageLight.withValues(alpha: .85), l10n.insightsAsleep),
+          (gn.accent.withValues(alpha: .5), l10n.insightsDaylight),
         ])
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -635,6 +661,7 @@ class _FactorsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = context.watch<FactorsCubit>().state;
     final cubit = context.read<FactorsCubit>();
     final summary = state.summary;
@@ -643,14 +670,11 @@ class _FactorsCard extends StatelessWidget {
     final score = state.measure == FactorMeasure.score;
     final gathering = gatheringLine(summary.gatheringTags);
     return _InsightsCard(
-      title: 'Factors',
-      note: 'last 90 days',
+      title: l10n.insightsFactors,
+      note: l10n.insightsLast90Days,
       children: summary.ready.isEmpty
           ? [
-              const _Muted(
-                'A factor shows once it has 5 nights with it and 5 '
-                'without, in the last 90 days.',
-              ),
+              _Muted(l10n.insightsFactorsWaiting),
               Column(
                 children: [
                   for (final (i, progress) in summary.gathering.indexed)
@@ -659,14 +683,11 @@ class _FactorsCard extends StatelessWidget {
               ),
             ]
           : [
-              const _Muted(
-                'Your nights with each, against your nights without it. '
-                'Not a cause, only what happened.',
-              ),
+              _Muted(l10n.insightsFactorsIntro),
               GnSegmented(
-                options: const {
-                  FactorMeasure.score: 'Score',
-                  FactorMeasure.timeAsleep: 'Time asleep',
+                options: {
+                  FactorMeasure.score: l10n.insightsScore,
+                  FactorMeasure.timeAsleep: l10n.insightsTimeAsleep,
                 },
                 value: state.measure,
                 onChanged: cubit.showMeasure,
@@ -694,10 +715,8 @@ class _FactorsCard extends StatelessWidget {
               ),
               _Muted(
                 score
-                    ? 'Bars: score on those nights, against nights without. '
-                          'Tap one to read it.'
-                    : 'Bars: minutes asleep on those nights, against nights '
-                          'without. Tap one to read it.',
+                    ? l10n.insightsFactorBarsScore
+                    : l10n.insightsFactorBarsTimeAsleep,
               ),
               if (gathering != null) _Muted(gathering),
             ],

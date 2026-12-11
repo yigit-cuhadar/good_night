@@ -1,0 +1,16 @@
+{
+  "captureNotificationChannel": "Night",
+  "@captureNotificationChannel": {
+    "description": "Android's notification channel of the night being tracked, as Settings › Notifications lists it."
+  },
+  "captureNotificationTitle": "Tracking your night",
+  "@captureNotificationTitle": {
+    "description": "Android's notification while a night is tracked."
+  },
+  "captureMicrophoneOff": "Microphone is off.",
+  "@captureMicrophoneOff": {
+    "description": "Settings banner when the microphone was refused."
+  },
+  "captureMicrophoneOffMessage": "Without it the night cannot be measured.",
+  "captureAllowMicrophone": "Allow microphone"
+}

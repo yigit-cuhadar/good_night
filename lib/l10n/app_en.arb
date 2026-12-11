@@ -104,6 +104,20 @@
   "authErrorRecentLogin": "Sign in again to continue",
   "authErrorSignIn": "Could not sign in. Try again",
   "authErrorGeneric": "Something went wrong. Try again",
+  "captureNotificationChannel": "Night",
+  "@captureNotificationChannel": {
+    "description": "Android's notification channel of the night being tracked, as Settings › Notifications lists it."
+  },
+  "captureNotificationTitle": "Tracking your night",
+  "@captureNotificationTitle": {
+    "description": "Android's notification while a night is tracked."
+  },
+  "captureMicrophoneOff": "Microphone is off.",
+  "@captureMicrophoneOff": {
+    "description": "Settings banner when the microphone was refused."
+  },
+  "captureMicrophoneOffMessage": "Without it the night cannot be measured.",
+  "captureAllowMicrophone": "Allow microphone",
   "commonCancel": "Cancel",
   "commonRetry": "Retry",
   "feedbackTitle": "Help and feedback",
@@ -143,6 +157,767 @@
         "type": "int"
       },
       "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "hapticsNotSaved": "Could not save Haptics.",
+  "hapticsTitle": "Haptics",
+  "@hapticsTitle": {
+    "description": "Settings section, row and switch: the phone's small vibrations."
+  },
+  "hapticsSubtitle": "Small taps at key moments",
+  "healthNotReached": "Could not reach {source}.",
+  "@healthNotReached": {
+    "description": "source is the health store: Apple Health, Health Connect.",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthRowSubtitle": "Nights from your watch",
+  "@healthRowSubtitle": {
+    "description": "Settings › Health row, under the health store's name."
+  },
+  "healthNotInstalled": "Not installed",
+  "@healthNotInstalled": {
+    "description": "Settings › Health row: Health Connect is not on the phone."
+  },
+  "healthOff": "Off",
+  "@healthOff": {
+    "description": "Settings › Health row: the import is not connected."
+  },
+  "healthNoData": "No data yet",
+  "@healthNoData": {
+    "description": "Settings › Health row: connected, nothing came yet."
+  },
+  "healthReading": "Reading",
+  "@healthReading": {
+    "description": "Settings › Health row: nights are being read."
+  },
+  "healthOpenHealthApp": "Open the Health app",
+  "@healthOpenHealthApp": {
+    "description": "Opens Apple's Health app."
+  },
+  "healthOpenHealthConnect": "Open Health Connect",
+  "healthReadsSleep": "Sleep and its stages",
+  "@healthReadsSleep": {
+    "description": "One of the things read from the health store."
+  },
+  "healthReadsHeart": "Heart rate and HRV",
+  "@healthReadsHeart": {
+    "description": "One of the things read from the health store."
+  },
+  "healthReadsBreathing": "Breathing rate and blood oxygen",
+  "@healthReadsBreathing": {
+    "description": "One of the things read from the health store."
+  },
+  "healthReadsTemperature": "Wrist temperature",
+  "@healthReadsTemperature": {
+    "description": "One of the things read from the health store."
+  },
+  "healthReadsActivity": "Steps and workouts",
+  "@healthReadsActivity": {
+    "description": "One of the things read from the health store."
+  },
+  "healthOnlyReadsHealth": "GoodNight only reads. It never writes to Health.",
+  "@healthOnlyReadsHealth": {
+    "description": "Health is Apple's Health app."
+  },
+  "healthOnlyReadsHealthConnect": "GoodNight only reads. It never writes to Health Connect.",
+  "healthConnectNotInstalled": "Health Connect is not on this phone yet.",
+  "healthGetHealthConnect": "Get Health Connect",
+  "healthNothingFromHealth": "Nothing has come from Health yet.",
+  "@healthNothingFromHealth": {
+    "description": "Health is Apple's Health app."
+  },
+  "healthNothingFromHealthConnect": "Nothing has come from Health Connect yet.",
+  "healthNoDataIos": "iOS doesn't tell apps what you allowed. If you allowed sleep, your watch's next night shows up here in the morning. If nothing comes, turn GoodNight on in the Health app.",
+  "healthNoDataAndroid": "If your watch's app writes sleep to Health Connect, its next night shows up here in the morning.",
+  "healthOffMessage": "Nights from your watch come in each morning with their stages, and with them:",
+  "@healthOffMessage": {
+    "description": "Followed by the list of what is read."
+  },
+  "healthConnect": "Connect {source}",
+  "@healthConnect": {
+    "description": "source is the health store: Apple Health, Health Connect.",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthIosAsksNext": "iOS asks next.",
+  "healthHealthConnectAsksNext": "Health Connect asks next.",
+  "healthLastNight": "Last night from {source}.",
+  "@healthLastNight": {
+    "description": "source is where the last night came from: Apple Watch, Apple Health.",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthLastNightReadAt": "Last night from {source}, read at {time}.",
+  "@healthLastNightReadAt": {
+    "description": "source is where the last night came from: Apple Watch, Apple Health; time is when it was read: 07:02.",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsTitle": "Insights",
+  "@insightsTitle": {
+    "description": "The Insights tab's title."
+  },
+  "insightsFailedTitle": "Could not open your nights",
+  "insightsFailedMessage": "Something went wrong on this phone.",
+  "insightsTryAgain": "Try again",
+  "insightsWeek": "Week",
+  "@insightsWeek": {
+    "description": "The switch between a week's and a month's insights."
+  },
+  "insightsMonth": "Month",
+  "@insightsMonth": {
+    "description": "The switch between a week's and a month's insights."
+  },
+  "insightsPreviousWeek": "Previous week",
+  "@insightsPreviousWeek": {
+    "description": "Screen reader label of the button stepping back a week."
+  },
+  "insightsPreviousMonth": "Previous month",
+  "@insightsPreviousMonth": {
+    "description": "Screen reader label of the button stepping back a month."
+  },
+  "insightsNextWeek": "Next week",
+  "@insightsNextWeek": {
+    "description": "Screen reader label of the button stepping forward a week."
+  },
+  "insightsNextMonth": "Next month",
+  "@insightsNextMonth": {
+    "description": "Screen reader label of the button stepping forward a month."
+  },
+  "insightsPeriodSameMonth": "{firstDay} – {last}",
+  "@insightsPeriodSameMonth": {
+    "description": "A period within one month: 1 – 7 Dec. firstDay is the first day's number, last the last day as a short date.",
+    "placeholders": {
+      "firstDay": {
+        "type": "int"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsPeriod": "{first} – {last}",
+  "@insightsPeriod": {
+    "description": "A period across months: 8 Nov – 7 Dec, each a short date.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsPeriodAcrossYears": "{first} {firstYear} – {last} {lastYear}",
+  "@insightsPeriodAcrossYears": {
+    "description": "A period across years: 29 Dec 2026 – 4 Jan 2027. first and last are short dates without a year.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "firstYear": {
+        "type": "int"
+      },
+      "last": {
+        "type": "String"
+      },
+      "lastYear": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsNights": "{count, plural, =1{1 night} other{{count} nights}}",
+  "@insightsNights": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsPeriodNightsAgainst": "{count, plural, =1{1 night} other{{count} nights}} · against {period}",
+  "@insightsPeriodNightsAgainst": {
+    "description": "Under the period: the nights it has and the period it is compared with (8 Nov – 7 Dec).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsNightsToGo": "{count, plural, =1{One more night} =2{Two more nights} other{Three more nights}}",
+  "@insightsNightsToGo": {
+    "description": "The nights the first period still needs before it shows: 1, 2 or 3, so other is always three.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsFewNightsWeek": "{count, plural, =0{No nights this week} =1{Only 1 night this week} other{Only {count} nights this week}}",
+  "@insightsFewNightsWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsFewNightsMonth": "{count, plural, =0{No nights this month} =1{Only 1 night this month} other{Only {count} nights this month}}",
+  "@insightsFewNightsMonth": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsFirstWeekMessage": "Your first week shows here after three nights.",
+  "insightsFirstMonthMessage": "Your first month shows here after three nights.",
+  "insightsWeekNeedsNights": "A week needs three nights before it shows.",
+  "insightsMonthNeedsNights": "A month needs three nights before it shows.",
+  "insightsScore": "Score",
+  "insightsAverage": "average",
+  "@insightsAverage": {
+    "description": "Note beside a card's title: its figure is the period's average."
+  },
+  "insightsTimeAsleep": "Time asleep",
+  "insightsScoreSemantic": "Score per night",
+  "@insightsScoreSemantic": {
+    "description": "Screen reader label of the score bars."
+  },
+  "insightsScoreSemanticAverage": "Score per night, average {average}",
+  "@insightsScoreSemanticAverage": {
+    "description": "Screen reader label of the score bars.",
+    "placeholders": {
+      "average": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsTimeAsleepSemantic": "Time asleep per night against your goal",
+  "@insightsTimeAsleepSemantic": {
+    "description": "Screen reader label of the time asleep bars."
+  },
+  "insightsScoreSameWeek": "Same as the week before",
+  "insightsScoreSameMonth": "Same as the month before",
+  "insightsScoreChangeWeek": "{change} against the week before",
+  "@insightsScoreChangeWeek": {
+    "description": "The score's change with its sign: +4, −3.",
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsScoreChangeMonth": "{change} against the month before",
+  "@insightsScoreChangeMonth": {
+    "description": "The score's change with its sign: +4, −3.",
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsGoalExact": "exactly your goal",
+  "@insightsGoalExact": {
+    "description": "Beside the average time asleep."
+  },
+  "insightsGoalUnder": "{distance} under your {goal} goal",
+  "@insightsGoalUnder": {
+    "description": "Beside the average time asleep: 47 min under your 8 h goal.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsGoalOver": "{distance} over your {goal} goal",
+  "@insightsGoalOver": {
+    "description": "Beside the average time asleep: 12 min over your 8 h goal.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsGoalReached": "{reached} of {count, plural, =1{1 night} other{{count} nights}} reached your goal.",
+  "@insightsGoalReached": {
+    "description": "How many of the period's nights reached the sleep goal: 4 of 7 nights reached your goal.",
+    "placeholders": {
+      "reached": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsBedAndWake": "Bed and wake",
+  "insightsTargets": "targets {bed} – {wake}",
+  "@insightsTargets": {
+    "description": "The bed and wake time targets: targets 23:00 – 07:00.",
+    "placeholders": {
+      "bed": {
+        "type": "String"
+      },
+      "wake": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsClockRange": "{start} – {end}",
+  "@insightsClockRange": {
+    "description": "The typical bed and wake times: 23:10 – 06:55.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsOnAverage": "on average",
+  "insightsBedWakeSemantic": "Bed and wake times per night, on average {bed} to {wake}",
+  "@insightsBedWakeSemantic": {
+    "description": "Screen reader label of the bed and wake chart.",
+    "placeholders": {
+      "bed": {
+        "type": "String"
+      },
+      "wake": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsSunTitle": "Bed, wake and the sun",
+  "insightsDaylightLength": "Daylight {length}",
+  "@insightsDaylightLength": {
+    "description": "The newest day's length of daylight: Daylight 9 h 35 min.",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsSunSemantic": "Bed and wake times per night against daylight, sunset {sunset}, sunrise {sunrise}",
+  "@insightsSunSemantic": {
+    "description": "Screen reader label of the bed, wake and daylight chart.",
+    "placeholders": {
+      "sunset": {
+        "type": "String"
+      },
+      "sunrise": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsAsleep": "Asleep",
+  "@insightsAsleep": {
+    "description": "Legend of the daylight chart."
+  },
+  "insightsDaylight": "Daylight",
+  "@insightsDaylight": {
+    "description": "Legend of the daylight chart."
+  },
+  "insightsWakeAroundSunrise": "You wake around sunrise.",
+  "insightsWakeBeforeSunrise": "You wake about {duration} before sunrise.",
+  "@insightsWakeBeforeSunrise": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsWakeAfterSunrise": "You wake about {duration} after sunrise.",
+  "@insightsWakeAfterSunrise": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsDaysAsLong": "Days are as long as on {day}.",
+  "@insightsDaysAsLong": {
+    "description": "day is a date: 6 November, or 20 December 2025.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsDaysShorter": "Days are {duration} shorter than on {day}.",
+  "@insightsDaysShorter": {
+    "description": "day is a date: 6 November, or 20 December 2025.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsDaysLonger": "Days are {duration} longer than on {day}.",
+  "@insightsDaysLonger": {
+    "description": "day is a date: 6 November, or 20 December 2025.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsDayInYear": "{day} {year}",
+  "@insightsDayInYear": {
+    "description": "A date in another year: 20 December 2025. day is the date without its year.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsRegularity": "Regularity",
+  "insightsBedSpread": "Bed time spread",
+  "insightsWakeSpread": "Wake time spread",
+  "insightsSpreadValue": "± {duration}",
+  "@insightsSpreadValue": {
+    "description": "How far a night strays from the average time: ± 25 min.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsSpreadSame": "As steady as before",
+  "insightsSpreadSteadier": "{duration} steadier",
+  "@insightsSpreadSteadier": {
+    "description": "The spread shrank by this much against the period before.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsSpreadLessSteady": "{duration} less steady",
+  "@insightsSpreadLessSteady": {
+    "description": "The spread grew by this much against the period before.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsSpreadNote": "How far a night strays from your average time, on a usual night.",
+  "insightsStages": "Stages",
+  "insightsStagesNote": "{count, plural, =1{1 night} other{{count} nights}} · average night",
+  "@insightsStagesNote": {
+    "description": "The nights with stages, and that the shares are an average night's.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsSleepDebt": "Sleep debt",
+  "insightsDebtLastDays": "last 14 days",
+  "@insightsDebtLastDays": {
+    "description": "Note beside Sleep debt for the current period."
+  },
+  "insightsDebtOverLastDays": "over the last 14 days",
+  "@insightsDebtOverLastDays": {
+    "description": "Beside the sleep debt figure for the current period."
+  },
+  "insightsDebtOverTheseDays": "over these 14 days",
+  "@insightsDebtOverTheseDays": {
+    "description": "Beside the sleep debt figure for an earlier period."
+  },
+  "insightsDebtSemanticLastDays": "Sleep debt over the last 14 days: {debt}",
+  "@insightsDebtSemanticLastDays": {
+    "description": "Screen reader label of the sleep debt strip.",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsDebtSemanticPeriod": "Sleep debt over {period}: {debt}",
+  "@insightsDebtSemanticPeriod": {
+    "description": "Screen reader label of the sleep debt strip; period is 8 Nov – 21 Nov.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsDebtNote": "Each night under {goal} adds to it; each night over pays some back.",
+  "@insightsDebtNote": {
+    "description": "goal is the sleep goal: 8 h.",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsFactors": "Factors",
+  "insightsLast90Days": "last 90 days",
+  "@insightsLast90Days": {
+    "description": "Note beside Factors."
+  },
+  "insightsFactorsWaiting": "A factor shows once it has 5 nights with it and 5 without, in the last 90 days.",
+  "insightsFactorsIntro": "Your nights with each, against your nights without it. Not a cause, only what happened.",
+  "insightsFactorBarsScore": "Bars: score on those nights, against nights without. Tap one to read it.",
+  "insightsFactorBarsTimeAsleep": "Bars: minutes asleep on those nights, against nights without. Tap one to read it.",
+  "insightsFactorActiveDay": "Active day",
+  "insightsFactorWorkout": "Workout",
+  "insightsFactorLateWorkout": "Late workout",
+  "insightsTagCaffeineLate": "Late caffeine",
+  "@insightsTagCaffeineLate": {
+    "description": "A night tag's name as a factor's row reads."
+  },
+  "insightsTagAlcohol": "Alcohol",
+  "@insightsTagAlcohol": {
+    "description": "A night tag's name as a factor's row reads."
+  },
+  "insightsTagLateMeal": "Late meal",
+  "@insightsTagLateMeal": {
+    "description": "A night tag's name as a factor's row reads."
+  },
+  "insightsTagExercise": "Exercise",
+  "@insightsTagExercise": {
+    "description": "A night tag's name as a factor's row reads."
+  },
+  "insightsTagStress": "Stress",
+  "@insightsTagStress": {
+    "description": "A night tag's name as a factor's row reads."
+  },
+  "insightsTagScreenInBed": "Screen in bed",
+  "@insightsTagScreenInBed": {
+    "description": "A night tag's name as a factor's row reads."
+  },
+  "insightsTagNap": "Nap",
+  "@insightsTagNap": {
+    "description": "A night tag's name as a factor's row reads."
+  },
+  "insightsTagUnwell": "Unwell",
+  "@insightsTagUnwell": {
+    "description": "A night tag's name as a factor's row reads."
+  },
+  "insightsTagInSentenceCaffeineLate": "late caffeine",
+  "@insightsTagInSentenceCaffeineLate": {
+    "description": "A night tag's name inside a sentence, after another: Alcohol and late caffeine are still gathering nights."
+  },
+  "insightsTagInSentenceAlcohol": "alcohol",
+  "@insightsTagInSentenceAlcohol": {
+    "description": "A night tag's name inside a sentence, after another."
+  },
+  "insightsTagInSentenceLateMeal": "late meal",
+  "@insightsTagInSentenceLateMeal": {
+    "description": "A night tag's name inside a sentence, after another."
+  },
+  "insightsTagInSentenceExercise": "exercise",
+  "@insightsTagInSentenceExercise": {
+    "description": "A night tag's name inside a sentence, after another."
+  },
+  "insightsTagInSentenceStress": "stress",
+  "@insightsTagInSentenceStress": {
+    "description": "A night tag's name inside a sentence, after another."
+  },
+  "insightsTagInSentenceScreenInBed": "screen in bed",
+  "@insightsTagInSentenceScreenInBed": {
+    "description": "A night tag's name inside a sentence, after another."
+  },
+  "insightsTagInSentenceNap": "nap",
+  "@insightsTagInSentenceNap": {
+    "description": "A night tag's name inside a sentence, after another."
+  },
+  "insightsTagInSentenceUnwell": "unwell",
+  "@insightsTagInSentenceUnwell": {
+    "description": "A night tag's name inside a sentence, after another."
+  },
+  "insightsNightsWithCaffeineLate": "with late caffeine",
+  "@insightsNightsWithCaffeineLate": {
+    "description": "Which nights a factor went with, completing: On the 9 nights with late caffeine, …"
+  },
+  "insightsNightsWithAlcohol": "with alcohol",
+  "@insightsNightsWithAlcohol": {
+    "description": "Which nights a factor went with, completing: On the 9 nights with alcohol, …"
+  },
+  "insightsNightsWithLateMeal": "with a late meal",
+  "@insightsNightsWithLateMeal": {
+    "description": "Which nights a factor went with, completing: On the 9 nights with a late meal, …"
+  },
+  "insightsNightsWithExercise": "with exercise",
+  "@insightsNightsWithExercise": {
+    "description": "Which nights a factor went with, completing: On the 9 nights with exercise, …"
+  },
+  "insightsNightsWithStress": "with stress",
+  "@insightsNightsWithStress": {
+    "description": "Which nights a factor went with, completing: On the 9 nights with stress, …"
+  },
+  "insightsNightsWithScreenInBed": "with a screen in bed",
+  "@insightsNightsWithScreenInBed": {
+    "description": "Which nights a factor went with, completing: On the 9 nights with a screen in bed, …"
+  },
+  "insightsNightsAfterNap": "after a nap",
+  "@insightsNightsAfterNap": {
+    "description": "Which nights a factor went with, completing: On the 9 nights after a nap, …"
+  },
+  "insightsNightsWhenUnwell": "when you felt unwell",
+  "@insightsNightsWhenUnwell": {
+    "description": "Which nights a factor went with, completing: On the 9 nights when you felt unwell, …"
+  },
+  "insightsNightsAfterActiveDay": "after an active day",
+  "@insightsNightsAfterActiveDay": {
+    "description": "Which nights a factor went with, completing: On the 9 nights after an active day, …"
+  },
+  "insightsNightsAfterWorkout": "after a workout",
+  "@insightsNightsAfterWorkout": {
+    "description": "Which nights a factor went with, completing: On the 9 nights after a workout, …"
+  },
+  "insightsNightsAfterLateWorkout": "after a late workout",
+  "@insightsNightsAfterLateWorkout": {
+    "description": "Which nights a factor went with, completing: On the 9 nights after a late workout, …"
+  },
+  "insightsFactorSentence": "On the {count, plural, =1{1 night} other{{count} nights}} {nights}, {score, select, lower{your score was {points} lower} higher{your score was {points} higher} other{your score was the same}} and {slept, select, less{you slept {duration} less} more{you slept {duration} more} other{you slept as long}}.",
+  "@insightsFactorSentence": {
+    "description": "What happened on a factor's nights, never a cause. nights says which nights (with alcohol, after a nap); score is lower, higher or same, points the score's difference; slept is less, more or same, duration the time asleep's difference.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "nights": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      },
+      "slept": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsFactorSentenceFromSource": "From {source}. On the {count, plural, =1{1 night} other{{count} nights}} {nights}, {score, select, lower{your score was {points} lower} higher{your score was {points} higher} other{your score was the same}} and {slept, select, less{you slept {duration} less} more{you slept {duration} more} other{you slept as long}}.",
+  "@insightsFactorSentenceFromSource": {
+    "description": "What happened on a factor's nights, never a cause. nights says which nights (with alcohol, after a nap); score is lower, higher or same, points the score's difference; slept is less, more or same, duration the time asleep's difference. source is the health store: Apple Health, Health Connect.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "nights": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      },
+      "slept": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsFactorProgressWith": "{count} of {total, plural, =1{1 night} other{{total} nights}} with",
+  "@insightsFactorProgressWith": {
+    "description": "A factor still short on nights with it: 4 of 5 nights with.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsFactorProgressWithout": "{count} of {total, plural, =1{1 night} other{{total} nights}} without",
+  "@insightsFactorProgressWithout": {
+    "description": "A factor still short on nights without it: 1 of 5 nights without.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsGatheringOne": "{first} is still gathering nights.",
+  "@insightsGatheringOne": {
+    "description": "A night tag not ready as a factor yet; first is its name.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsGatheringTwo": "{first} and {second} are still gathering nights.",
+  "@insightsGatheringTwo": {
+    "description": "Two night tags not ready as factors yet; second is its name inside a sentence.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsGatheringMore": "{first}, {second} and {count, plural, =1{1 more tag} other{{count} more tags}} are still gathering nights.",
+  "@insightsGatheringMore": {
+    "description": "Night tags not ready as factors yet: two named, then the count of the rest.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
         "type": "int"
       }
     }
@@ -264,6 +1039,104 @@
   },
   "nightBedSubtitle": "From your goal and smart window",
   "nightSave": "Save",
+  "sunUpSince": "The sun has been up since {time}.",
+  "@sunUpSince": {
+    "description": "time is a clock time: 07:12.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sunUpSinceAbout": "The sun has been up since about {time}.",
+  "@sunUpSinceAbout": {
+    "description": "time is a clock time estimated from the time zone: 07:12.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sunSunriseAt": "Sunrise at {time}.",
+  "@sunSunriseAt": {
+    "description": "time is a clock time: 07:12.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sunSunriseAtAbout": "Sunrise at about {time}.",
+  "@sunSunriseAtAbout": {
+    "description": "time is a clock time estimated from the time zone: 07:12.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sunDaylightNow": "Ten minutes of daylight now helps you sleep tonight.",
+  "sunDaylightSoon": "Ten minutes of daylight soon after helps you sleep tonight.",
+  "@sunDaylightSoon": {
+    "description": "Soon after sunrise."
+  },
+  "sunSection": "Sun and sky",
+  "@sunSection": {
+    "description": "Settings section title."
+  },
+  "sunEstimated": "Sun times are estimated.",
+  "@sunEstimated": {
+    "description": "Settings banner when location is not allowed."
+  },
+  "sunAllowLocationMessage": "Allow location for your own sunrise and sunset.",
+  "sunAllowLocation": "Allow location",
+  "sunTimes": "Sun times",
+  "@sunTimes": {
+    "description": "Settings row of today's sunrise and sunset."
+  },
+  "sunNotKnownYet": "Not known yet",
+  "sunUpAllDay": "Sun up all day",
+  "@sunUpAllDay": {
+    "description": "Polar day: the sun does not set today."
+  },
+  "sunDownAllDay": "Sun down all day",
+  "@sunDownAllDay": {
+    "description": "Polar night: the sun does not rise today."
+  },
+  "sunAllDayFromTimeZone": "{times}, from your time zone",
+  "@sunAllDayFromTimeZone": {
+    "description": "times is Sun up all day or Sun down all day, estimated from the phone's time zone.",
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "sunTimesFromTimeZone": "About {sunrise} and {sunset}, from your time zone",
+  "@sunTimesFromTimeZone": {
+    "description": "Today's sunrise and sunset, estimated from the phone's time zone.",
+    "placeholders": {
+      "sunrise": {
+        "type": "String"
+      },
+      "sunset": {
+        "type": "String"
+      }
+    }
+  },
+  "sunFromLocation": "From your location",
+  "sunTimesValue": "{sunrise} · {sunset}",
+  "@sunTimesValue": {
+    "description": "Today's sunrise and sunset times.",
+    "placeholders": {
+      "sunrise": {
+        "type": "String"
+      },
+      "sunset": {
+        "type": "String"
+      }
+    }
+  },
   "trackedNightWakeUpBy": "Wake up by",
   "@trackedNightWakeUpBy": {
     "description": "The alarm's label above its time, and its sheet's title."

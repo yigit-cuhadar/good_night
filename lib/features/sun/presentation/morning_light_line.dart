@@ -2,6 +2,7 @@ import 'package:forge_sun/sun.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../tracked_night/presentation/night_figures.dart';
 
@@ -22,18 +23,20 @@ class MorningLightLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final sunrise = sun.sunrise!;
-    final at =
-        '${estimated ? 'about ' : ''}'
-        '${formatClock(context, sunrise.toLocal())}';
+    final at = formatClock(context, sunrise.toLocal());
     final up = !now.isBefore(sunrise);
     return GnBanner.info(
       icon: up ? GnIcons.sun : GnIcons.sunrise,
       iconColor: context.gn.accent,
-      lead: up ? 'The sun has been up since $at.' : 'Sunrise at $at.',
-      message: up
-          ? 'Ten minutes of daylight now helps you sleep tonight.'
-          : 'Ten minutes of daylight soon after helps you sleep tonight.',
+      lead: switch ((up, estimated)) {
+        (true, true) => l10n.sunUpSinceAbout(at),
+        (true, false) => l10n.sunUpSince(at),
+        (false, true) => l10n.sunSunriseAtAbout(at),
+        (false, false) => l10n.sunSunriseAt(at),
+      },
+      message: up ? l10n.sunDaylightNow : l10n.sunDaylightSoon,
     );
   }
 }

@@ -1,0 +1,106 @@
+{
+  "healthNotReached": "Could not reach {source}.",
+  "@healthNotReached": {
+    "description": "source is the health store: Apple Health, Health Connect.",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthRowSubtitle": "Nights from your watch",
+  "@healthRowSubtitle": {
+    "description": "Settings › Health row, under the health store's name."
+  },
+  "healthNotInstalled": "Not installed",
+  "@healthNotInstalled": {
+    "description": "Settings › Health row: Health Connect is not on the phone."
+  },
+  "healthOff": "Off",
+  "@healthOff": {
+    "description": "Settings › Health row: the import is not connected."
+  },
+  "healthNoData": "No data yet",
+  "@healthNoData": {
+    "description": "Settings › Health row: connected, nothing came yet."
+  },
+  "healthReading": "Reading",
+  "@healthReading": {
+    "description": "Settings › Health row: nights are being read."
+  },
+  "healthOpenHealthApp": "Open the Health app",
+  "@healthOpenHealthApp": {
+    "description": "Opens Apple's Health app."
+  },
+  "healthOpenHealthConnect": "Open Health Connect",
+  "healthReadsSleep": "Sleep and its stages",
+  "@healthReadsSleep": {
+    "description": "One of the things read from the health store."
+  },
+  "healthReadsHeart": "Heart rate and HRV",
+  "@healthReadsHeart": {
+    "description": "One of the things read from the health store."
+  },
+  "healthReadsBreathing": "Breathing rate and blood oxygen",
+  "@healthReadsBreathing": {
+    "description": "One of the things read from the health store."
+  },
+  "healthReadsTemperature": "Wrist temperature",
+  "@healthReadsTemperature": {
+    "description": "One of the things read from the health store."
+  },
+  "healthReadsActivity": "Steps and workouts",
+  "@healthReadsActivity": {
+    "description": "One of the things read from the health store."
+  },
+  "healthOnlyReadsHealth": "GoodNight only reads. It never writes to Health.",
+  "@healthOnlyReadsHealth": {
+    "description": "Health is Apple's Health app."
+  },
+  "healthOnlyReadsHealthConnect": "GoodNight only reads. It never writes to Health Connect.",
+  "healthConnectNotInstalled": "Health Connect is not on this phone yet.",
+  "healthGetHealthConnect": "Get Health Connect",
+  "healthNothingFromHealth": "Nothing has come from Health yet.",
+  "@healthNothingFromHealth": {
+    "description": "Health is Apple's Health app."
+  },
+  "healthNothingFromHealthConnect": "Nothing has come from Health Connect yet.",
+  "healthNoDataIos": "iOS doesn't tell apps what you allowed. If you allowed sleep, your watch's next night shows up here in the morning. If nothing comes, turn GoodNight on in the Health app.",
+  "healthNoDataAndroid": "If your watch's app writes sleep to Health Connect, its next night shows up here in the morning.",
+  "healthOffMessage": "Nights from your watch come in each morning with their stages, and with them:",
+  "@healthOffMessage": {
+    "description": "Followed by the list of what is read."
+  },
+  "healthConnect": "Connect {source}",
+  "@healthConnect": {
+    "description": "source is the health store: Apple Health, Health Connect.",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthIosAsksNext": "iOS asks next.",
+  "healthHealthConnectAsksNext": "Health Connect asks next.",
+  "healthLastNight": "Last night from {source}.",
+  "@healthLastNight": {
+    "description": "source is where the last night came from: Apple Watch, Apple Health.",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthLastNightReadAt": "Last night from {source}, read at {time}.",
+  "@healthLastNightReadAt": {
+    "description": "source is where the last night came from: Apple Watch, Apple Health; time is when it was read: 07:02.",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  }
+}

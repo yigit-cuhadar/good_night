@@ -1,0 +1,8 @@
+{
+  "hapticsNotSaved": "Could not save Haptics.",
+  "hapticsTitle": "Haptics",
+  "@hapticsTitle": {
+    "description": "Settings section, row and switch: the phone's small vibrations."
+  },
+  "hapticsSubtitle": "Small taps at key moments"
+}

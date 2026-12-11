@@ -29,15 +29,21 @@ void main() {
   });
 
   test('a later period counts the nights it has', () {
-    expect(fewNightsTitle(2, 'week'), 'Only 2 nights this week');
-    expect(fewNightsTitle(1, 'month'), 'Only 1 night this month');
-    expect(fewNightsTitle(0, 'week'), 'No nights this week');
+    expect(fewNightsTitle(2, InsightsSpan.week), 'Only 2 nights this week');
+    expect(fewNightsTitle(1, InsightsSpan.month), 'Only 1 night this month');
+    expect(fewNightsTitle(0, InsightsSpan.week), 'No nights this week');
   });
 
   test('a score is compared with the period before', () {
-    expect(scoreChange(76, 72, 'week'), '+4 against the week before');
-    expect(scoreChange(73, 76, 'month'), '−3 against the month before');
-    expect(scoreChange(76, 76, 'week'), 'Same as the week before');
+    expect(
+      scoreChange(76, 72, InsightsSpan.week),
+      '+4 against the week before',
+    );
+    expect(
+      scoreChange(73, 76, InsightsSpan.month),
+      '−3 against the month before',
+    );
+    expect(scoreChange(76, 76, InsightsSpan.week), 'Same as the week before');
   });
 
   test('a difference carries its sign', () {

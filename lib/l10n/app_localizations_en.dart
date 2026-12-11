@@ -270,6 +270,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authErrorGeneric => 'Something went wrong. Try again';
 
   @override
+  String get captureNotificationChannel => 'Night';
+
+  @override
+  String get captureNotificationTitle => 'Tracking your night';
+
+  @override
+  String get captureMicrophoneOff => 'Microphone is off.';
+
+  @override
+  String get captureMicrophoneOffMessage =>
+      'Without it the night cannot be measured.';
+
+  @override
+  String get captureAllowMicrophone => 'Allow microphone';
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override
@@ -323,6 +339,653 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String formatHoursMinutes(int hours, int minutes) {
     return '$hours h $minutes min';
+  }
+
+  @override
+  String get hapticsNotSaved => 'Could not save Haptics.';
+
+  @override
+  String get hapticsTitle => 'Haptics';
+
+  @override
+  String get hapticsSubtitle => 'Small taps at key moments';
+
+  @override
+  String healthNotReached(String source) {
+    return 'Could not reach $source.';
+  }
+
+  @override
+  String get healthRowSubtitle => 'Nights from your watch';
+
+  @override
+  String get healthNotInstalled => 'Not installed';
+
+  @override
+  String get healthOff => 'Off';
+
+  @override
+  String get healthNoData => 'No data yet';
+
+  @override
+  String get healthReading => 'Reading';
+
+  @override
+  String get healthOpenHealthApp => 'Open the Health app';
+
+  @override
+  String get healthOpenHealthConnect => 'Open Health Connect';
+
+  @override
+  String get healthReadsSleep => 'Sleep and its stages';
+
+  @override
+  String get healthReadsHeart => 'Heart rate and HRV';
+
+  @override
+  String get healthReadsBreathing => 'Breathing rate and blood oxygen';
+
+  @override
+  String get healthReadsTemperature => 'Wrist temperature';
+
+  @override
+  String get healthReadsActivity => 'Steps and workouts';
+
+  @override
+  String get healthOnlyReadsHealth =>
+      'GoodNight only reads. It never writes to Health.';
+
+  @override
+  String get healthOnlyReadsHealthConnect =>
+      'GoodNight only reads. It never writes to Health Connect.';
+
+  @override
+  String get healthConnectNotInstalled =>
+      'Health Connect is not on this phone yet.';
+
+  @override
+  String get healthGetHealthConnect => 'Get Health Connect';
+
+  @override
+  String get healthNothingFromHealth => 'Nothing has come from Health yet.';
+
+  @override
+  String get healthNothingFromHealthConnect =>
+      'Nothing has come from Health Connect yet.';
+
+  @override
+  String get healthNoDataIos =>
+      'iOS doesn\'t tell apps what you allowed. If you allowed sleep, your watch\'s next night shows up here in the morning. If nothing comes, turn GoodNight on in the Health app.';
+
+  @override
+  String get healthNoDataAndroid =>
+      'If your watch\'s app writes sleep to Health Connect, its next night shows up here in the morning.';
+
+  @override
+  String get healthOffMessage =>
+      'Nights from your watch come in each morning with their stages, and with them:';
+
+  @override
+  String healthConnect(String source) {
+    return 'Connect $source';
+  }
+
+  @override
+  String get healthIosAsksNext => 'iOS asks next.';
+
+  @override
+  String get healthHealthConnectAsksNext => 'Health Connect asks next.';
+
+  @override
+  String healthLastNight(String source) {
+    return 'Last night from $source.';
+  }
+
+  @override
+  String healthLastNightReadAt(String source, String time) {
+    return 'Last night from $source, read at $time.';
+  }
+
+  @override
+  String get insightsTitle => 'Insights';
+
+  @override
+  String get insightsFailedTitle => 'Could not open your nights';
+
+  @override
+  String get insightsFailedMessage => 'Something went wrong on this phone.';
+
+  @override
+  String get insightsTryAgain => 'Try again';
+
+  @override
+  String get insightsWeek => 'Week';
+
+  @override
+  String get insightsMonth => 'Month';
+
+  @override
+  String get insightsPreviousWeek => 'Previous week';
+
+  @override
+  String get insightsPreviousMonth => 'Previous month';
+
+  @override
+  String get insightsNextWeek => 'Next week';
+
+  @override
+  String get insightsNextMonth => 'Next month';
+
+  @override
+  String insightsPeriodSameMonth(int firstDay, String last) {
+    return '$firstDay – $last';
+  }
+
+  @override
+  String insightsPeriod(String first, String last) {
+    return '$first – $last';
+  }
+
+  @override
+  String insightsPeriodAcrossYears(
+    String first,
+    int firstYear,
+    String last,
+    int lastYear,
+  ) {
+    return '$first $firstYear – $last $lastYear';
+  }
+
+  @override
+  String insightsNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nights',
+      one: '1 night',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsPeriodNightsAgainst(int count, String period) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nights',
+      one: '1 night',
+    );
+    return '$_temp0 · against $period';
+  }
+
+  @override
+  String insightsNightsToGo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Three more nights',
+      two: 'Two more nights',
+      one: 'One more night',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsFewNightsWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Only $count nights this week',
+      one: 'Only 1 night this week',
+      zero: 'No nights this week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsFewNightsMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Only $count nights this month',
+      one: 'Only 1 night this month',
+      zero: 'No nights this month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsFirstWeekMessage =>
+      'Your first week shows here after three nights.';
+
+  @override
+  String get insightsFirstMonthMessage =>
+      'Your first month shows here after three nights.';
+
+  @override
+  String get insightsWeekNeedsNights =>
+      'A week needs three nights before it shows.';
+
+  @override
+  String get insightsMonthNeedsNights =>
+      'A month needs three nights before it shows.';
+
+  @override
+  String get insightsScore => 'Score';
+
+  @override
+  String get insightsAverage => 'average';
+
+  @override
+  String get insightsTimeAsleep => 'Time asleep';
+
+  @override
+  String get insightsScoreSemantic => 'Score per night';
+
+  @override
+  String insightsScoreSemanticAverage(int average) {
+    return 'Score per night, average $average';
+  }
+
+  @override
+  String get insightsTimeAsleepSemantic =>
+      'Time asleep per night against your goal';
+
+  @override
+  String get insightsScoreSameWeek => 'Same as the week before';
+
+  @override
+  String get insightsScoreSameMonth => 'Same as the month before';
+
+  @override
+  String insightsScoreChangeWeek(String change) {
+    return '$change against the week before';
+  }
+
+  @override
+  String insightsScoreChangeMonth(String change) {
+    return '$change against the month before';
+  }
+
+  @override
+  String get insightsGoalExact => 'exactly your goal';
+
+  @override
+  String insightsGoalUnder(String distance, String goal) {
+    return '$distance under your $goal goal';
+  }
+
+  @override
+  String insightsGoalOver(String distance, String goal) {
+    return '$distance over your $goal goal';
+  }
+
+  @override
+  String insightsGoalReached(int reached, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nights',
+      one: '1 night',
+    );
+    return '$reached of $_temp0 reached your goal.';
+  }
+
+  @override
+  String get insightsBedAndWake => 'Bed and wake';
+
+  @override
+  String insightsTargets(String bed, String wake) {
+    return 'targets $bed – $wake';
+  }
+
+  @override
+  String insightsClockRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get insightsOnAverage => 'on average';
+
+  @override
+  String insightsBedWakeSemantic(String bed, String wake) {
+    return 'Bed and wake times per night, on average $bed to $wake';
+  }
+
+  @override
+  String get insightsSunTitle => 'Bed, wake and the sun';
+
+  @override
+  String insightsDaylightLength(String length) {
+    return 'Daylight $length';
+  }
+
+  @override
+  String insightsSunSemantic(String sunset, String sunrise) {
+    return 'Bed and wake times per night against daylight, sunset $sunset, sunrise $sunrise';
+  }
+
+  @override
+  String get insightsAsleep => 'Asleep';
+
+  @override
+  String get insightsDaylight => 'Daylight';
+
+  @override
+  String get insightsWakeAroundSunrise => 'You wake around sunrise.';
+
+  @override
+  String insightsWakeBeforeSunrise(String duration) {
+    return 'You wake about $duration before sunrise.';
+  }
+
+  @override
+  String insightsWakeAfterSunrise(String duration) {
+    return 'You wake about $duration after sunrise.';
+  }
+
+  @override
+  String insightsDaysAsLong(String day) {
+    return 'Days are as long as on $day.';
+  }
+
+  @override
+  String insightsDaysShorter(String duration, String day) {
+    return 'Days are $duration shorter than on $day.';
+  }
+
+  @override
+  String insightsDaysLonger(String duration, String day) {
+    return 'Days are $duration longer than on $day.';
+  }
+
+  @override
+  String insightsDayInYear(String day, int year) {
+    return '$day $year';
+  }
+
+  @override
+  String get insightsRegularity => 'Regularity';
+
+  @override
+  String get insightsBedSpread => 'Bed time spread';
+
+  @override
+  String get insightsWakeSpread => 'Wake time spread';
+
+  @override
+  String insightsSpreadValue(String duration) {
+    return '± $duration';
+  }
+
+  @override
+  String get insightsSpreadSame => 'As steady as before';
+
+  @override
+  String insightsSpreadSteadier(String duration) {
+    return '$duration steadier';
+  }
+
+  @override
+  String insightsSpreadLessSteady(String duration) {
+    return '$duration less steady';
+  }
+
+  @override
+  String get insightsSpreadNote =>
+      'How far a night strays from your average time, on a usual night.';
+
+  @override
+  String get insightsStages => 'Stages';
+
+  @override
+  String insightsStagesNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nights',
+      one: '1 night',
+    );
+    return '$_temp0 · average night';
+  }
+
+  @override
+  String get insightsSleepDebt => 'Sleep debt';
+
+  @override
+  String get insightsDebtLastDays => 'last 14 days';
+
+  @override
+  String get insightsDebtOverLastDays => 'over the last 14 days';
+
+  @override
+  String get insightsDebtOverTheseDays => 'over these 14 days';
+
+  @override
+  String insightsDebtSemanticLastDays(String debt) {
+    return 'Sleep debt over the last 14 days: $debt';
+  }
+
+  @override
+  String insightsDebtSemanticPeriod(String period, String debt) {
+    return 'Sleep debt over $period: $debt';
+  }
+
+  @override
+  String insightsDebtNote(String goal) {
+    return 'Each night under $goal adds to it; each night over pays some back.';
+  }
+
+  @override
+  String get insightsFactors => 'Factors';
+
+  @override
+  String get insightsLast90Days => 'last 90 days';
+
+  @override
+  String get insightsFactorsWaiting =>
+      'A factor shows once it has 5 nights with it and 5 without, in the last 90 days.';
+
+  @override
+  String get insightsFactorsIntro =>
+      'Your nights with each, against your nights without it. Not a cause, only what happened.';
+
+  @override
+  String get insightsFactorBarsScore =>
+      'Bars: score on those nights, against nights without. Tap one to read it.';
+
+  @override
+  String get insightsFactorBarsTimeAsleep =>
+      'Bars: minutes asleep on those nights, against nights without. Tap one to read it.';
+
+  @override
+  String get insightsFactorActiveDay => 'Active day';
+
+  @override
+  String get insightsFactorWorkout => 'Workout';
+
+  @override
+  String get insightsFactorLateWorkout => 'Late workout';
+
+  @override
+  String get insightsTagCaffeineLate => 'Late caffeine';
+
+  @override
+  String get insightsTagAlcohol => 'Alcohol';
+
+  @override
+  String get insightsTagLateMeal => 'Late meal';
+
+  @override
+  String get insightsTagExercise => 'Exercise';
+
+  @override
+  String get insightsTagStress => 'Stress';
+
+  @override
+  String get insightsTagScreenInBed => 'Screen in bed';
+
+  @override
+  String get insightsTagNap => 'Nap';
+
+  @override
+  String get insightsTagUnwell => 'Unwell';
+
+  @override
+  String get insightsTagInSentenceCaffeineLate => 'late caffeine';
+
+  @override
+  String get insightsTagInSentenceAlcohol => 'alcohol';
+
+  @override
+  String get insightsTagInSentenceLateMeal => 'late meal';
+
+  @override
+  String get insightsTagInSentenceExercise => 'exercise';
+
+  @override
+  String get insightsTagInSentenceStress => 'stress';
+
+  @override
+  String get insightsTagInSentenceScreenInBed => 'screen in bed';
+
+  @override
+  String get insightsTagInSentenceNap => 'nap';
+
+  @override
+  String get insightsTagInSentenceUnwell => 'unwell';
+
+  @override
+  String get insightsNightsWithCaffeineLate => 'with late caffeine';
+
+  @override
+  String get insightsNightsWithAlcohol => 'with alcohol';
+
+  @override
+  String get insightsNightsWithLateMeal => 'with a late meal';
+
+  @override
+  String get insightsNightsWithExercise => 'with exercise';
+
+  @override
+  String get insightsNightsWithStress => 'with stress';
+
+  @override
+  String get insightsNightsWithScreenInBed => 'with a screen in bed';
+
+  @override
+  String get insightsNightsAfterNap => 'after a nap';
+
+  @override
+  String get insightsNightsWhenUnwell => 'when you felt unwell';
+
+  @override
+  String get insightsNightsAfterActiveDay => 'after an active day';
+
+  @override
+  String get insightsNightsAfterWorkout => 'after a workout';
+
+  @override
+  String get insightsNightsAfterLateWorkout => 'after a late workout';
+
+  @override
+  String insightsFactorSentence(
+    int count,
+    String nights,
+    String score,
+    int points,
+    String slept,
+    String duration,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nights',
+      one: '1 night',
+    );
+    String _temp1 = intl.Intl.selectLogic(score, {
+      'lower': 'your score was $points lower',
+      'higher': 'your score was $points higher',
+      'other': 'your score was the same',
+    });
+    String _temp2 = intl.Intl.selectLogic(slept, {
+      'less': 'you slept $duration less',
+      'more': 'you slept $duration more',
+      'other': 'you slept as long',
+    });
+    return 'On the $_temp0 $nights, $_temp1 and $_temp2.';
+  }
+
+  @override
+  String insightsFactorSentenceFromSource(
+    int count,
+    String nights,
+    String score,
+    int points,
+    String slept,
+    String duration,
+    String source,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nights',
+      one: '1 night',
+    );
+    String _temp1 = intl.Intl.selectLogic(score, {
+      'lower': 'your score was $points lower',
+      'higher': 'your score was $points higher',
+      'other': 'your score was the same',
+    });
+    String _temp2 = intl.Intl.selectLogic(slept, {
+      'less': 'you slept $duration less',
+      'more': 'you slept $duration more',
+      'other': 'you slept as long',
+    });
+    return 'From $source. On the $_temp0 $nights, $_temp1 and $_temp2.';
+  }
+
+  @override
+  String insightsFactorProgressWith(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total nights',
+      one: '1 night',
+    );
+    return '$count of $_temp0 with';
+  }
+
+  @override
+  String insightsFactorProgressWithout(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total nights',
+      one: '1 night',
+    );
+    return '$count of $_temp0 without';
+  }
+
+  @override
+  String insightsGatheringOne(String first) {
+    return '$first is still gathering nights.';
+  }
+
+  @override
+  String insightsGatheringTwo(String first, String second) {
+    return '$first and $second are still gathering nights.';
+  }
+
+  @override
+  String insightsGatheringMore(String first, String second, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more tags',
+      one: '1 more tag',
+    );
+    return '$first, $second and $_temp0 are still gathering nights.';
   }
 
   @override
@@ -493,6 +1156,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nightSave => 'Save';
+
+  @override
+  String sunUpSince(String time) {
+    return 'The sun has been up since $time.';
+  }
+
+  @override
+  String sunUpSinceAbout(String time) {
+    return 'The sun has been up since about $time.';
+  }
+
+  @override
+  String sunSunriseAt(String time) {
+    return 'Sunrise at $time.';
+  }
+
+  @override
+  String sunSunriseAtAbout(String time) {
+    return 'Sunrise at about $time.';
+  }
+
+  @override
+  String get sunDaylightNow =>
+      'Ten minutes of daylight now helps you sleep tonight.';
+
+  @override
+  String get sunDaylightSoon =>
+      'Ten minutes of daylight soon after helps you sleep tonight.';
+
+  @override
+  String get sunSection => 'Sun and sky';
+
+  @override
+  String get sunEstimated => 'Sun times are estimated.';
+
+  @override
+  String get sunAllowLocationMessage =>
+      'Allow location for your own sunrise and sunset.';
+
+  @override
+  String get sunAllowLocation => 'Allow location';
+
+  @override
+  String get sunTimes => 'Sun times';
+
+  @override
+  String get sunNotKnownYet => 'Not known yet';
+
+  @override
+  String get sunUpAllDay => 'Sun up all day';
+
+  @override
+  String get sunDownAllDay => 'Sun down all day';
+
+  @override
+  String sunAllDayFromTimeZone(String times) {
+    return '$times, from your time zone';
+  }
+
+  @override
+  String sunTimesFromTimeZone(String sunrise, String sunset) {
+    return 'About $sunrise and $sunset, from your time zone';
+  }
+
+  @override
+  String get sunFromLocation => 'From your location';
+
+  @override
+  String sunTimesValue(String sunrise, String sunset) {
+    return '$sunrise · $sunset';
+  }
 
   @override
   String get trackedNightWakeUpBy => 'Wake up by';

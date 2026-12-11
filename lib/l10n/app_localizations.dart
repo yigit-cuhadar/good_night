@@ -568,6 +568,36 @@ abstract class AppLocalizations {
   /// **'Something went wrong. Try again'**
   String get authErrorGeneric;
 
+  /// Android's notification channel of the night being tracked, as Settings › Notifications lists it.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get captureNotificationChannel;
+
+  /// Android's notification while a night is tracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking your night'**
+  String get captureNotificationTitle;
+
+  /// Settings banner when the microphone was refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone is off.'**
+  String get captureMicrophoneOff;
+
+  /// No description provided for @captureMicrophoneOffMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Without it the night cannot be measured.'**
+  String get captureMicrophoneOffMessage;
+
+  /// No description provided for @captureAllowMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone'**
+  String get captureAllowMicrophone;
+
   /// No description provided for @commonCancel.
   ///
   /// In en, this message translates to:
@@ -663,6 +693,884 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{hours} h {minutes} min'**
   String formatHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @hapticsNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save Haptics.'**
+  String get hapticsNotSaved;
+
+  /// Settings section, row and switch: the phone's small vibrations.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptics'**
+  String get hapticsTitle;
+
+  /// No description provided for @hapticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Small taps at key moments'**
+  String get hapticsSubtitle;
+
+  /// source is the health store: Apple Health, Health Connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach {source}.'**
+  String healthNotReached(String source);
+
+  /// Settings › Health row, under the health store's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Nights from your watch'**
+  String get healthRowSubtitle;
+
+  /// Settings › Health row: Health Connect is not on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get healthNotInstalled;
+
+  /// Settings › Health row: the import is not connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get healthOff;
+
+  /// Settings › Health row: connected, nothing came yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet'**
+  String get healthNoData;
+
+  /// Settings › Health row: nights are being read.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get healthReading;
+
+  /// Opens Apple's Health app.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Health app'**
+  String get healthOpenHealthApp;
+
+  /// No description provided for @healthOpenHealthConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Health Connect'**
+  String get healthOpenHealthConnect;
+
+  /// One of the things read from the health store.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep and its stages'**
+  String get healthReadsSleep;
+
+  /// One of the things read from the health store.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate and HRV'**
+  String get healthReadsHeart;
+
+  /// One of the things read from the health store.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathing rate and blood oxygen'**
+  String get healthReadsBreathing;
+
+  /// One of the things read from the health store.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrist temperature'**
+  String get healthReadsTemperature;
+
+  /// One of the things read from the health store.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps and workouts'**
+  String get healthReadsActivity;
+
+  /// Health is Apple's Health app.
+  ///
+  /// In en, this message translates to:
+  /// **'GoodNight only reads. It never writes to Health.'**
+  String get healthOnlyReadsHealth;
+
+  /// No description provided for @healthOnlyReadsHealthConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'GoodNight only reads. It never writes to Health Connect.'**
+  String get healthOnlyReadsHealthConnect;
+
+  /// No description provided for @healthConnectNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect is not on this phone yet.'**
+  String get healthConnectNotInstalled;
+
+  /// No description provided for @healthGetHealthConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Health Connect'**
+  String get healthGetHealthConnect;
+
+  /// Health is Apple's Health app.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has come from Health yet.'**
+  String get healthNothingFromHealth;
+
+  /// No description provided for @healthNothingFromHealthConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has come from Health Connect yet.'**
+  String get healthNothingFromHealthConnect;
+
+  /// No description provided for @healthNoDataIos.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS doesn\'t tell apps what you allowed. If you allowed sleep, your watch\'s next night shows up here in the morning. If nothing comes, turn GoodNight on in the Health app.'**
+  String get healthNoDataIos;
+
+  /// No description provided for @healthNoDataAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'If your watch\'s app writes sleep to Health Connect, its next night shows up here in the morning.'**
+  String get healthNoDataAndroid;
+
+  /// Followed by the list of what is read.
+  ///
+  /// In en, this message translates to:
+  /// **'Nights from your watch come in each morning with their stages, and with them:'**
+  String get healthOffMessage;
+
+  /// source is the health store: Apple Health, Health Connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect {source}'**
+  String healthConnect(String source);
+
+  /// No description provided for @healthIosAsksNext.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS asks next.'**
+  String get healthIosAsksNext;
+
+  /// No description provided for @healthHealthConnectAsksNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect asks next.'**
+  String get healthHealthConnectAsksNext;
+
+  /// source is where the last night came from: Apple Watch, Apple Health.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night from {source}.'**
+  String healthLastNight(String source);
+
+  /// source is where the last night came from: Apple Watch, Apple Health; time is when it was read: 07:02.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night from {source}, read at {time}.'**
+  String healthLastNightReadAt(String source, String time);
+
+  /// The Insights tab's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get insightsTitle;
+
+  /// No description provided for @insightsFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open your nights'**
+  String get insightsFailedTitle;
+
+  /// No description provided for @insightsFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong on this phone.'**
+  String get insightsFailedMessage;
+
+  /// No description provided for @insightsTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get insightsTryAgain;
+
+  /// The switch between a week's and a month's insights.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get insightsWeek;
+
+  /// The switch between a week's and a month's insights.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get insightsMonth;
+
+  /// Screen reader label of the button stepping back a week.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get insightsPreviousWeek;
+
+  /// Screen reader label of the button stepping back a month.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get insightsPreviousMonth;
+
+  /// Screen reader label of the button stepping forward a week.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get insightsNextWeek;
+
+  /// Screen reader label of the button stepping forward a month.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get insightsNextMonth;
+
+  /// A period within one month: 1 – 7 Dec. firstDay is the first day's number, last the last day as a short date.
+  ///
+  /// In en, this message translates to:
+  /// **'{firstDay} – {last}'**
+  String insightsPeriodSameMonth(int firstDay, String last);
+
+  /// A period across months: 8 Nov – 7 Dec, each a short date.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} – {last}'**
+  String insightsPeriod(String first, String last);
+
+  /// A period across years: 29 Dec 2026 – 4 Jan 2027. first and last are short dates without a year.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} {firstYear} – {last} {lastYear}'**
+  String insightsPeriodAcrossYears(
+    String first,
+    int firstYear,
+    String last,
+    int lastYear,
+  );
+
+  /// No description provided for @insightsNights.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 night} other{{count} nights}}'**
+  String insightsNights(int count);
+
+  /// Under the period: the nights it has and the period it is compared with (8 Nov – 7 Dec).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 night} other{{count} nights}} · against {period}'**
+  String insightsPeriodNightsAgainst(int count, String period);
+
+  /// The nights the first period still needs before it shows: 1, 2 or 3, so other is always three.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One more night} =2{Two more nights} other{Three more nights}}'**
+  String insightsNightsToGo(int count);
+
+  /// No description provided for @insightsFewNightsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No nights this week} =1{Only 1 night this week} other{Only {count} nights this week}}'**
+  String insightsFewNightsWeek(int count);
+
+  /// No description provided for @insightsFewNightsMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No nights this month} =1{Only 1 night this month} other{Only {count} nights this month}}'**
+  String insightsFewNightsMonth(int count);
+
+  /// No description provided for @insightsFirstWeekMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first week shows here after three nights.'**
+  String get insightsFirstWeekMessage;
+
+  /// No description provided for @insightsFirstMonthMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first month shows here after three nights.'**
+  String get insightsFirstMonthMessage;
+
+  /// No description provided for @insightsWeekNeedsNights.
+  ///
+  /// In en, this message translates to:
+  /// **'A week needs three nights before it shows.'**
+  String get insightsWeekNeedsNights;
+
+  /// No description provided for @insightsMonthNeedsNights.
+  ///
+  /// In en, this message translates to:
+  /// **'A month needs three nights before it shows.'**
+  String get insightsMonthNeedsNights;
+
+  /// No description provided for @insightsScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get insightsScore;
+
+  /// Note beside a card's title: its figure is the period's average.
+  ///
+  /// In en, this message translates to:
+  /// **'average'**
+  String get insightsAverage;
+
+  /// No description provided for @insightsTimeAsleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Time asleep'**
+  String get insightsTimeAsleep;
+
+  /// Screen reader label of the score bars.
+  ///
+  /// In en, this message translates to:
+  /// **'Score per night'**
+  String get insightsScoreSemantic;
+
+  /// Screen reader label of the score bars.
+  ///
+  /// In en, this message translates to:
+  /// **'Score per night, average {average}'**
+  String insightsScoreSemanticAverage(int average);
+
+  /// Screen reader label of the time asleep bars.
+  ///
+  /// In en, this message translates to:
+  /// **'Time asleep per night against your goal'**
+  String get insightsTimeAsleepSemantic;
+
+  /// No description provided for @insightsScoreSameWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the week before'**
+  String get insightsScoreSameWeek;
+
+  /// No description provided for @insightsScoreSameMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the month before'**
+  String get insightsScoreSameMonth;
+
+  /// The score's change with its sign: +4, −3.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} against the week before'**
+  String insightsScoreChangeWeek(String change);
+
+  /// The score's change with its sign: +4, −3.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} against the month before'**
+  String insightsScoreChangeMonth(String change);
+
+  /// Beside the average time asleep.
+  ///
+  /// In en, this message translates to:
+  /// **'exactly your goal'**
+  String get insightsGoalExact;
+
+  /// Beside the average time asleep: 47 min under your 8 h goal.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} under your {goal} goal'**
+  String insightsGoalUnder(String distance, String goal);
+
+  /// Beside the average time asleep: 12 min over your 8 h goal.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} over your {goal} goal'**
+  String insightsGoalOver(String distance, String goal);
+
+  /// How many of the period's nights reached the sleep goal: 4 of 7 nights reached your goal.
+  ///
+  /// In en, this message translates to:
+  /// **'{reached} of {count, plural, =1{1 night} other{{count} nights}} reached your goal.'**
+  String insightsGoalReached(int reached, int count);
+
+  /// No description provided for @insightsBedAndWake.
+  ///
+  /// In en, this message translates to:
+  /// **'Bed and wake'**
+  String get insightsBedAndWake;
+
+  /// The bed and wake time targets: targets 23:00 – 07:00.
+  ///
+  /// In en, this message translates to:
+  /// **'targets {bed} – {wake}'**
+  String insightsTargets(String bed, String wake);
+
+  /// The typical bed and wake times: 23:10 – 06:55.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String insightsClockRange(String start, String end);
+
+  /// No description provided for @insightsOnAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'on average'**
+  String get insightsOnAverage;
+
+  /// Screen reader label of the bed and wake chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Bed and wake times per night, on average {bed} to {wake}'**
+  String insightsBedWakeSemantic(String bed, String wake);
+
+  /// No description provided for @insightsSunTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bed, wake and the sun'**
+  String get insightsSunTitle;
+
+  /// The newest day's length of daylight: Daylight 9 h 35 min.
+  ///
+  /// In en, this message translates to:
+  /// **'Daylight {length}'**
+  String insightsDaylightLength(String length);
+
+  /// Screen reader label of the bed, wake and daylight chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Bed and wake times per night against daylight, sunset {sunset}, sunrise {sunrise}'**
+  String insightsSunSemantic(String sunset, String sunrise);
+
+  /// Legend of the daylight chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Asleep'**
+  String get insightsAsleep;
+
+  /// Legend of the daylight chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Daylight'**
+  String get insightsDaylight;
+
+  /// No description provided for @insightsWakeAroundSunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'You wake around sunrise.'**
+  String get insightsWakeAroundSunrise;
+
+  /// No description provided for @insightsWakeBeforeSunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'You wake about {duration} before sunrise.'**
+  String insightsWakeBeforeSunrise(String duration);
+
+  /// No description provided for @insightsWakeAfterSunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'You wake about {duration} after sunrise.'**
+  String insightsWakeAfterSunrise(String duration);
+
+  /// day is a date: 6 November, or 20 December 2025.
+  ///
+  /// In en, this message translates to:
+  /// **'Days are as long as on {day}.'**
+  String insightsDaysAsLong(String day);
+
+  /// day is a date: 6 November, or 20 December 2025.
+  ///
+  /// In en, this message translates to:
+  /// **'Days are {duration} shorter than on {day}.'**
+  String insightsDaysShorter(String duration, String day);
+
+  /// day is a date: 6 November, or 20 December 2025.
+  ///
+  /// In en, this message translates to:
+  /// **'Days are {duration} longer than on {day}.'**
+  String insightsDaysLonger(String duration, String day);
+
+  /// A date in another year: 20 December 2025. day is the date without its year.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} {year}'**
+  String insightsDayInYear(String day, int year);
+
+  /// No description provided for @insightsRegularity.
+  ///
+  /// In en, this message translates to:
+  /// **'Regularity'**
+  String get insightsRegularity;
+
+  /// No description provided for @insightsBedSpread.
+  ///
+  /// In en, this message translates to:
+  /// **'Bed time spread'**
+  String get insightsBedSpread;
+
+  /// No description provided for @insightsWakeSpread.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake time spread'**
+  String get insightsWakeSpread;
+
+  /// How far a night strays from the average time: ± 25 min.
+  ///
+  /// In en, this message translates to:
+  /// **'± {duration}'**
+  String insightsSpreadValue(String duration);
+
+  /// No description provided for @insightsSpreadSame.
+  ///
+  /// In en, this message translates to:
+  /// **'As steady as before'**
+  String get insightsSpreadSame;
+
+  /// The spread shrank by this much against the period before.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} steadier'**
+  String insightsSpreadSteadier(String duration);
+
+  /// The spread grew by this much against the period before.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} less steady'**
+  String insightsSpreadLessSteady(String duration);
+
+  /// No description provided for @insightsSpreadNote.
+  ///
+  /// In en, this message translates to:
+  /// **'How far a night strays from your average time, on a usual night.'**
+  String get insightsSpreadNote;
+
+  /// No description provided for @insightsStages.
+  ///
+  /// In en, this message translates to:
+  /// **'Stages'**
+  String get insightsStages;
+
+  /// The nights with stages, and that the shares are an average night's.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 night} other{{count} nights}} · average night'**
+  String insightsStagesNote(int count);
+
+  /// No description provided for @insightsSleepDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep debt'**
+  String get insightsSleepDebt;
+
+  /// Note beside Sleep debt for the current period.
+  ///
+  /// In en, this message translates to:
+  /// **'last 14 days'**
+  String get insightsDebtLastDays;
+
+  /// Beside the sleep debt figure for the current period.
+  ///
+  /// In en, this message translates to:
+  /// **'over the last 14 days'**
+  String get insightsDebtOverLastDays;
+
+  /// Beside the sleep debt figure for an earlier period.
+  ///
+  /// In en, this message translates to:
+  /// **'over these 14 days'**
+  String get insightsDebtOverTheseDays;
+
+  /// Screen reader label of the sleep debt strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep debt over the last 14 days: {debt}'**
+  String insightsDebtSemanticLastDays(String debt);
+
+  /// Screen reader label of the sleep debt strip; period is 8 Nov – 21 Nov.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep debt over {period}: {debt}'**
+  String insightsDebtSemanticPeriod(String period, String debt);
+
+  /// goal is the sleep goal: 8 h.
+  ///
+  /// In en, this message translates to:
+  /// **'Each night under {goal} adds to it; each night over pays some back.'**
+  String insightsDebtNote(String goal);
+
+  /// No description provided for @insightsFactors.
+  ///
+  /// In en, this message translates to:
+  /// **'Factors'**
+  String get insightsFactors;
+
+  /// Note beside Factors.
+  ///
+  /// In en, this message translates to:
+  /// **'last 90 days'**
+  String get insightsLast90Days;
+
+  /// No description provided for @insightsFactorsWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'A factor shows once it has 5 nights with it and 5 without, in the last 90 days.'**
+  String get insightsFactorsWaiting;
+
+  /// No description provided for @insightsFactorsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your nights with each, against your nights without it. Not a cause, only what happened.'**
+  String get insightsFactorsIntro;
+
+  /// No description provided for @insightsFactorBarsScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Bars: score on those nights, against nights without. Tap one to read it.'**
+  String get insightsFactorBarsScore;
+
+  /// No description provided for @insightsFactorBarsTimeAsleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Bars: minutes asleep on those nights, against nights without. Tap one to read it.'**
+  String get insightsFactorBarsTimeAsleep;
+
+  /// No description provided for @insightsFactorActiveDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Active day'**
+  String get insightsFactorActiveDay;
+
+  /// No description provided for @insightsFactorWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get insightsFactorWorkout;
+
+  /// No description provided for @insightsFactorLateWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Late workout'**
+  String get insightsFactorLateWorkout;
+
+  /// A night tag's name as a factor's row reads.
+  ///
+  /// In en, this message translates to:
+  /// **'Late caffeine'**
+  String get insightsTagCaffeineLate;
+
+  /// A night tag's name as a factor's row reads.
+  ///
+  /// In en, this message translates to:
+  /// **'Alcohol'**
+  String get insightsTagAlcohol;
+
+  /// A night tag's name as a factor's row reads.
+  ///
+  /// In en, this message translates to:
+  /// **'Late meal'**
+  String get insightsTagLateMeal;
+
+  /// A night tag's name as a factor's row reads.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get insightsTagExercise;
+
+  /// A night tag's name as a factor's row reads.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress'**
+  String get insightsTagStress;
+
+  /// A night tag's name as a factor's row reads.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen in bed'**
+  String get insightsTagScreenInBed;
+
+  /// A night tag's name as a factor's row reads.
+  ///
+  /// In en, this message translates to:
+  /// **'Nap'**
+  String get insightsTagNap;
+
+  /// A night tag's name as a factor's row reads.
+  ///
+  /// In en, this message translates to:
+  /// **'Unwell'**
+  String get insightsTagUnwell;
+
+  /// A night tag's name inside a sentence, after another: Alcohol and late caffeine are still gathering nights.
+  ///
+  /// In en, this message translates to:
+  /// **'late caffeine'**
+  String get insightsTagInSentenceCaffeineLate;
+
+  /// A night tag's name inside a sentence, after another.
+  ///
+  /// In en, this message translates to:
+  /// **'alcohol'**
+  String get insightsTagInSentenceAlcohol;
+
+  /// A night tag's name inside a sentence, after another.
+  ///
+  /// In en, this message translates to:
+  /// **'late meal'**
+  String get insightsTagInSentenceLateMeal;
+
+  /// A night tag's name inside a sentence, after another.
+  ///
+  /// In en, this message translates to:
+  /// **'exercise'**
+  String get insightsTagInSentenceExercise;
+
+  /// A night tag's name inside a sentence, after another.
+  ///
+  /// In en, this message translates to:
+  /// **'stress'**
+  String get insightsTagInSentenceStress;
+
+  /// A night tag's name inside a sentence, after another.
+  ///
+  /// In en, this message translates to:
+  /// **'screen in bed'**
+  String get insightsTagInSentenceScreenInBed;
+
+  /// A night tag's name inside a sentence, after another.
+  ///
+  /// In en, this message translates to:
+  /// **'nap'**
+  String get insightsTagInSentenceNap;
+
+  /// A night tag's name inside a sentence, after another.
+  ///
+  /// In en, this message translates to:
+  /// **'unwell'**
+  String get insightsTagInSentenceUnwell;
+
+  /// Which nights a factor went with, completing: On the 9 nights with late caffeine, …
+  ///
+  /// In en, this message translates to:
+  /// **'with late caffeine'**
+  String get insightsNightsWithCaffeineLate;
+
+  /// Which nights a factor went with, completing: On the 9 nights with alcohol, …
+  ///
+  /// In en, this message translates to:
+  /// **'with alcohol'**
+  String get insightsNightsWithAlcohol;
+
+  /// Which nights a factor went with, completing: On the 9 nights with a late meal, …
+  ///
+  /// In en, this message translates to:
+  /// **'with a late meal'**
+  String get insightsNightsWithLateMeal;
+
+  /// Which nights a factor went with, completing: On the 9 nights with exercise, …
+  ///
+  /// In en, this message translates to:
+  /// **'with exercise'**
+  String get insightsNightsWithExercise;
+
+  /// Which nights a factor went with, completing: On the 9 nights with stress, …
+  ///
+  /// In en, this message translates to:
+  /// **'with stress'**
+  String get insightsNightsWithStress;
+
+  /// Which nights a factor went with, completing: On the 9 nights with a screen in bed, …
+  ///
+  /// In en, this message translates to:
+  /// **'with a screen in bed'**
+  String get insightsNightsWithScreenInBed;
+
+  /// Which nights a factor went with, completing: On the 9 nights after a nap, …
+  ///
+  /// In en, this message translates to:
+  /// **'after a nap'**
+  String get insightsNightsAfterNap;
+
+  /// Which nights a factor went with, completing: On the 9 nights when you felt unwell, …
+  ///
+  /// In en, this message translates to:
+  /// **'when you felt unwell'**
+  String get insightsNightsWhenUnwell;
+
+  /// Which nights a factor went with, completing: On the 9 nights after an active day, …
+  ///
+  /// In en, this message translates to:
+  /// **'after an active day'**
+  String get insightsNightsAfterActiveDay;
+
+  /// Which nights a factor went with, completing: On the 9 nights after a workout, …
+  ///
+  /// In en, this message translates to:
+  /// **'after a workout'**
+  String get insightsNightsAfterWorkout;
+
+  /// Which nights a factor went with, completing: On the 9 nights after a late workout, …
+  ///
+  /// In en, this message translates to:
+  /// **'after a late workout'**
+  String get insightsNightsAfterLateWorkout;
+
+  /// What happened on a factor's nights, never a cause. nights says which nights (with alcohol, after a nap); score is lower, higher or same, points the score's difference; slept is less, more or same, duration the time asleep's difference.
+  ///
+  /// In en, this message translates to:
+  /// **'On the {count, plural, =1{1 night} other{{count} nights}} {nights}, {score, select, lower{your score was {points} lower} higher{your score was {points} higher} other{your score was the same}} and {slept, select, less{you slept {duration} less} more{you slept {duration} more} other{you slept as long}}.'**
+  String insightsFactorSentence(
+    int count,
+    String nights,
+    String score,
+    int points,
+    String slept,
+    String duration,
+  );
+
+  /// What happened on a factor's nights, never a cause. nights says which nights (with alcohol, after a nap); score is lower, higher or same, points the score's difference; slept is less, more or same, duration the time asleep's difference. source is the health store: Apple Health, Health Connect.
+  ///
+  /// In en, this message translates to:
+  /// **'From {source}. On the {count, plural, =1{1 night} other{{count} nights}} {nights}, {score, select, lower{your score was {points} lower} higher{your score was {points} higher} other{your score was the same}} and {slept, select, less{you slept {duration} less} more{you slept {duration} more} other{you slept as long}}.'**
+  String insightsFactorSentenceFromSource(
+    int count,
+    String nights,
+    String score,
+    int points,
+    String slept,
+    String duration,
+    String source,
+  );
+
+  /// A factor still short on nights with it: 4 of 5 nights with.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total, plural, =1{1 night} other{{total} nights}} with'**
+  String insightsFactorProgressWith(int count, int total);
+
+  /// A factor still short on nights without it: 1 of 5 nights without.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total, plural, =1{1 night} other{{total} nights}} without'**
+  String insightsFactorProgressWithout(int count, int total);
+
+  /// A night tag not ready as a factor yet; first is its name.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} is still gathering nights.'**
+  String insightsGatheringOne(String first);
+
+  /// Two night tags not ready as factors yet; second is its name inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} are still gathering nights.'**
+  String insightsGatheringTwo(String first, String second);
+
+  /// Night tags not ready as factors yet: two named, then the count of the rest.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second} and {count, plural, =1{1 more tag} other{{count} more tags}} are still gathering nights.'**
+  String insightsGatheringMore(String first, String second, int count);
 
   /// The tab listing every night.
   ///
@@ -963,6 +1871,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get nightSave;
+
+  /// time is a clock time: 07:12.
+  ///
+  /// In en, this message translates to:
+  /// **'The sun has been up since {time}.'**
+  String sunUpSince(String time);
+
+  /// time is a clock time estimated from the time zone: 07:12.
+  ///
+  /// In en, this message translates to:
+  /// **'The sun has been up since about {time}.'**
+  String sunUpSinceAbout(String time);
+
+  /// time is a clock time: 07:12.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise at {time}.'**
+  String sunSunriseAt(String time);
+
+  /// time is a clock time estimated from the time zone: 07:12.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise at about {time}.'**
+  String sunSunriseAtAbout(String time);
+
+  /// No description provided for @sunDaylightNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Ten minutes of daylight now helps you sleep tonight.'**
+  String get sunDaylightNow;
+
+  /// Soon after sunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'Ten minutes of daylight soon after helps you sleep tonight.'**
+  String get sunDaylightSoon;
+
+  /// Settings section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun and sky'**
+  String get sunSection;
+
+  /// Settings banner when location is not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun times are estimated.'**
+  String get sunEstimated;
+
+  /// No description provided for @sunAllowLocationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location for your own sunrise and sunset.'**
+  String get sunAllowLocationMessage;
+
+  /// No description provided for @sunAllowLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location'**
+  String get sunAllowLocation;
+
+  /// Settings row of today's sunrise and sunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun times'**
+  String get sunTimes;
+
+  /// No description provided for @sunNotKnownYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not known yet'**
+  String get sunNotKnownYet;
+
+  /// Polar day: the sun does not set today.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun up all day'**
+  String get sunUpAllDay;
+
+  /// Polar night: the sun does not rise today.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun down all day'**
+  String get sunDownAllDay;
+
+  /// times is Sun up all day or Sun down all day, estimated from the phone's time zone.
+  ///
+  /// In en, this message translates to:
+  /// **'{times}, from your time zone'**
+  String sunAllDayFromTimeZone(String times);
+
+  /// Today's sunrise and sunset, estimated from the phone's time zone.
+  ///
+  /// In en, this message translates to:
+  /// **'About {sunrise} and {sunset}, from your time zone'**
+  String sunTimesFromTimeZone(String sunrise, String sunset);
+
+  /// No description provided for @sunFromLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'From your location'**
+  String get sunFromLocation;
+
+  /// Today's sunrise and sunset times.
+  ///
+  /// In en, this message translates to:
+  /// **'{sunrise} · {sunset}'**
+  String sunTimesValue(String sunrise, String sunset);
 
   /// The alarm's label above its time, and its sheet's title.
   ///
