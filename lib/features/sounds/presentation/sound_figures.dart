@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
 import '../../tracked_night/presentation/night_figures.dart';
@@ -29,14 +30,14 @@ extension SoundGroupFigures on SoundGroup {
   /// "Snoring · 4 min", in whole minutes and at least one, as the night's
   /// summary counts snoring; "Cough · 2 s" for the others, and a loud noise
   /// adds "kind unknown".
-  String get line {
+  String line(AppLocalizations l10n) {
     final ms = length.inMilliseconds;
     final amount = kind == SoundKind.snoring
-        ? '${math.max(1, (ms / 60000).round())} min'
-        : '${(ms / 1000).round().clamp(1, 9999)} s';
+        ? l10n.formatMinutes(math.max(1, (ms / 60000).round()))
+        : l10n.soundsSeconds((ms / 1000).round().clamp(1, 9999));
     return kind == SoundKind.noise
-        ? '${kindName(kind)} · $amount · kind unknown'
-        : '${kindName(kind)} · $amount';
+        ? l10n.soundsGroupLineUnknown(kindName(l10n, kind), amount)
+        : l10n.soundsGroupLine(kindName(l10n, kind), amount);
   }
 }
 
@@ -47,27 +48,33 @@ GnSound soundOf(SoundKind kind) => switch (kind) {
   SoundKind.noise => GnSound.noise,
 };
 
-String kindName(SoundKind kind) => switch (kind) {
-  SoundKind.snoring => 'Snoring',
-  SoundKind.cough => 'Cough',
-  SoundKind.speech => 'Talking',
-  SoundKind.noise => 'Loud noise',
+String kindName(AppLocalizations l10n, SoundKind kind) => switch (kind) {
+  SoundKind.snoring => l10n.soundsKindSnoring,
+  SoundKind.cough => l10n.soundsKindCough,
+  SoundKind.speech => l10n.soundsKindSpeech,
+  SoundKind.noise => l10n.soundsKindNoise,
 };
 
 /// The list's filter chip of [kind].
-String chipName(SoundKind kind) =>
-    kind == SoundKind.noise ? 'Noise' : kindName(kind);
+String chipName(AppLocalizations l10n, SoundKind kind) =>
+    kind == SoundKind.noise ? l10n.soundsChipNoise : kindName(l10n, kind);
 
 /// What the list says when its chip of [kind] lists no row: none
 /// [heard], in the words of the quiet night's card, or none with a clip
 /// left.
-String noRowsOf(SoundKind kind, {required bool heard}) => heard
-    ? 'No ${kindName(kind).toLowerCase()} clips left.'
+String noRowsOf(AppLocalizations l10n, SoundKind kind, {required bool heard}) =>
+    heard
+    ? switch (kind) {
+        SoundKind.snoring => l10n.soundsNoClipsSnoring,
+        SoundKind.cough => l10n.soundsNoClipsCough,
+        SoundKind.speech => l10n.soundsNoClipsSpeech,
+        SoundKind.noise => l10n.soundsNoClipsNoise,
+      }
     : switch (kind) {
-        SoundKind.snoring => 'No snoring heard.',
-        SoundKind.cough => 'No coughing heard.',
-        SoundKind.speech => 'No talking heard.',
-        SoundKind.noise => 'No loud noises heard.',
+        SoundKind.snoring => l10n.soundsNoneSnoring,
+        SoundKind.cough => l10n.soundsNoneCough,
+        SoundKind.speech => l10n.soundsNoneSpeech,
+        SoundKind.noise => l10n.soundsNoneNoise,
       };
 
 /// "02:40" on the phone's clock.
@@ -79,5 +86,5 @@ String soundClock(BuildContext context, SoundEvent event, Night night) =>
 String soundSpan(BuildContext context, SoundGroup group, Night night) {
   final from = formatClock(context, group.at.add(night.startOffset));
   final to = formatClock(context, group.end.add(night.startOffset));
-  return from == to ? from : '$from–$to';
+  return from == to ? from : context.l10n.soundsSpan(from, to);
 }

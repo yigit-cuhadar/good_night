@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
 import '../../tracked_night/presentation/night_figures.dart';
@@ -86,6 +87,7 @@ class _Card extends StatelessWidget {
     final kind = soundsCardKind(night, events);
     if (kind == null) return const SizedBox.shrink();
     final c = context.gn;
+    final l10n = context.l10n;
     final note = GnType.bodySm.copyWith(color: c.ink);
     // Counted as the sounds list lists them; the lane marks every event.
     final groups = groupSounds(events);
@@ -111,8 +113,14 @@ class _Card extends StatelessWidget {
     final played = night.soundsPlayed.isEmpty
         ? null
         : Text(
-            'Shaded: your sounds were playing, '
-            '${night.soundsPlayed.map((p) => '${clock(p.from)} – ${clock(p.to)}').join(', ')}.',
+            l10n.soundsCardShaded(
+              night.soundsPlayed
+                  .map(
+                    (p) =>
+                        l10n.soundsCardPlayedSpan(clock(p.from), clock(p.to)),
+                  )
+                  .join(', '),
+            ),
             style: GnType.bodySm.copyWith(
               fontSize: 12,
               height: 16 / 12,
@@ -124,13 +132,7 @@ class _Card extends StatelessWidget {
       spacing: 10,
       children: [
         GnIcon(GnIcons.note, size: 22, color: c.inkSubtle),
-        Expanded(
-          child: Text(
-            "Your sounds played all night, so the night's sounds were not "
-            'listened for.',
-            style: note,
-          ),
-        ),
+        Expanded(child: Text(l10n.soundsCardAllNight, style: note)),
       ],
     );
     final listen = DecoratedBox(
@@ -139,8 +141,8 @@ class _Card extends StatelessWidget {
       ),
       child: GnListRow(
         icon: clips > 0 ? GnIcons.play : GnIcons.clock,
-        title: clips > 0 ? 'Listen to the night' : "See the night's sounds",
-        value: clips > 0 ? _count(clips, 'clip') : '${groups.length}',
+        title: clips > 0 ? l10n.soundsCardListen : l10n.soundsCardSee,
+        value: clips > 0 ? l10n.soundsCardClips(clips) : '${groups.length}',
         onTap: () => context.push(Routes.nightSounds(night.day)),
       ),
     );
@@ -153,13 +155,13 @@ class _Card extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Sounds',
+                  l10n.soundsCardTitle,
                   style: GnType.title.copyWith(color: c.ink),
                 ),
               ),
               Text(switch (kind) {
-                SoundsCardKind.quiet => 'None',
-                SoundsCardKind.heard => _count(groups.length, 'sound'),
+                SoundsCardKind.quiet => l10n.soundsCardNone,
+                SoundsCardKind.heard => l10n.soundsCardSounds(groups.length),
                 _ => '',
               }, style: GnType.bodySm.copyWith(color: c.inkMuted)),
             ],
@@ -171,13 +173,7 @@ class _Card extends StatelessWidget {
                 spacing: 10,
                 children: [
                   GnIcon(GnIcons.mic, size: 22, color: c.inkSubtle),
-                  Expanded(
-                    child: Text(
-                      'To hear snoring and talking, start the night on '
-                      'Tonight with the phone on the bed.',
-                      style: note,
-                    ),
-                  ),
+                  Expanded(child: Text(l10n.soundsCardWearable, style: note)),
                 ],
               ),
             ],
@@ -189,12 +185,7 @@ class _Card extends StatelessWidget {
                 spacing: 10,
                 children: [
                   const GnSoundGlyph(GnSound.snoring, size: 26, muted: true),
-                  Expanded(
-                    child: Text(
-                      'A quiet night. No snoring, coughing or talking heard.',
-                      style: note,
-                    ),
-                  ),
+                  Expanded(child: Text(l10n.soundsCardQuiet, style: note)),
                 ],
               ),
             ],
@@ -231,18 +222,23 @@ class _Counts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
+    final l10n = context.l10n;
     final summary = night.sounds!;
     final noises = groups?.where((g) => g.kind == SoundKind.noise).length;
     final counts = [
-      (GnSound.snoring, '${summary.snoringMinutes} min', 'Snoring'),
+      (
+        GnSound.snoring,
+        l10n.formatMinutes(summary.snoringMinutes),
+        l10n.soundsCardSnoring,
+      ),
       (
         GnSound.cough,
         '${summary.coughs}',
-        summary.coughs == 1 ? 'Cough' : 'Coughs',
+        l10n.soundsCardCoughs(summary.coughs),
       ),
-      (GnSound.talking, '${summary.talking}', 'Talking'),
+      (GnSound.talking, '${summary.talking}', l10n.soundsCardTalking),
       if (noises != null)
-        (GnSound.noise, '$noises', noises == 1 ? 'Loud noise' : 'Loud noises'),
+        (GnSound.noise, '$noises', l10n.soundsCardNoises(noises)),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -253,7 +249,7 @@ class _Counts extends StatelessWidget {
           for (final (sound, value, label) in counts)
             Expanded(
               child: Semantics(
-                label: '$value $label',
+                label: l10n.soundsCardCount(value, label),
                 excludeSemantics: true,
                 child: Column(
                   spacing: 2,
@@ -284,5 +280,3 @@ class _Counts extends StatelessWidget {
     );
   }
 }
-
-String _count(int n, String noun) => '$n ${n == 1 ? noun : '${noun}s'}';

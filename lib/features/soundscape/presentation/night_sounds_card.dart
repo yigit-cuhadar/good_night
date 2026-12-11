@@ -3,6 +3,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
 import 'sound_mix_cubit.dart';
@@ -30,13 +31,15 @@ class _Card extends StatelessWidget {
     final state = context.watch<SoundMixCubit>().state;
     final title = state.title;
     if (title == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final timer = soundTimerLabel(l10n, state.timer);
     return GnCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 6,
         children: [
           Text(
-            'Sounds',
+            l10n.soundscapeCardTitle,
             style: GnType.bodySm.copyWith(
               fontWeight: FontWeight.w800,
               color: c.inkMuted,
@@ -44,9 +47,9 @@ class _Card extends StatelessWidget {
           ),
           GnTappable(
             onTap: () => showMixerSheet(context, context.read<SoundMixCubit>()),
-            semanticLabel:
-                'Sounds: $title, '
-                '${state.playing ? soundTimerLabel(state.timer) : 'off'}',
+            semanticLabel: state.playing
+                ? l10n.soundscapeCardOn(title, timer)
+                : l10n.soundscapeCardOffLabel(title),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 44),
               child: Row(
@@ -60,7 +63,7 @@ class _Card extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    state.playing ? soundTimerLabel(state.timer) : 'Off',
+                    state.playing ? timer : l10n.soundscapeCardOff,
                     style: GnType.body.copyWith(
                       fontWeight: FontWeight.w800,
                       color: state.playing ? c.accent : c.inkMuted,
@@ -73,8 +76,7 @@ class _Card extends StatelessWidget {
           ),
           if (state.playing && state.timer == null)
             Text(
-              "Your sounds play all night, so tonight's sounds will not be "
-              'listened for.',
+              l10n.soundscapeCardAllNight,
               style: GnType.bodySm.copyWith(color: c.ink),
             ),
         ],

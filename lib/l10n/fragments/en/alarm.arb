@@ -1,0 +1,48 @@
+{
+  "alarmNotificationTitle": "Good morning",
+  "@alarmNotificationTitle": {
+    "description": "The ringing alarm's notification."
+  },
+  "alarmNotificationSnooze": "Snooze",
+  "alarmNotificationStop": "Stop",
+  "alarmChannel": "Alarm",
+  "@alarmChannel": {
+    "description": "Android's notification channel of the alarm."
+  },
+  "alarmSettingsUnreadable": "Could not read the alarm settings. Showing the defaults.",
+  "alarmSettingsNotSaved": "Could not save the alarm settings.",
+  "alarmSection": "Alarm",
+  "alarmNotificationsOffLead": "Notifications are off:",
+  "alarmNotificationsOffMessage": "Snooze and Stop only in the app.",
+  "@alarmNotificationsOffMessage": {
+    "description": "Snooze and Stop are the alarm's buttons."
+  },
+  "alarmTurnOn": "Turn on",
+  "alarmSmartWindow": "Smart window",
+  "@alarmSmartWindow": {
+    "description": "How long before the wake time the alarm may ring, in light sleep."
+  },
+  "alarmSmartWindowOff": "Rings at your wake time",
+  "alarmSmartWindowOn": "Where Night setup starts",
+  "@alarmSmartWindowOn": {
+    "description": "Night setup is the screen before a night."
+  },
+  "alarmSmartWindowMessage": "Night setup starts here each night.",
+  "alarmSnooze": "Snooze",
+  "alarmSnoozeMessage": "How long until it rings again.",
+  "alarmSnoozeLimit": "Snooze limit",
+  "alarmSnoozeLimitMessage": "After the last snooze, the alarm offers only Stop.",
+  "alarmOff": "Off",
+  "@alarmOff": {
+    "description": "No smart window."
+  },
+  "alarmNoLimit": "No limit",
+  "alarmSnoozes": "{count, plural, =1{1 snooze} other{{count} snoozes}}",
+  "@alarmSnoozes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

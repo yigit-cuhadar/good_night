@@ -4,6 +4,7 @@ import 'package:forge_notifications/forge_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../night/domain/scoring_targets_reader.dart';
 import 'data/drift_alarm_settings_repository.dart';
 import 'data/in_app_alarm_repository.dart';
@@ -19,14 +20,18 @@ import 'presentation/alarm_settings_cubit.dart';
 class AlarmModule implements FeatureModule {
   const AlarmModule();
 
-  /// The ringing notification's title and actions.
-  static const look = AlarmLook(
-    title: 'Good morning',
-    snooze: 'Snooze',
-    stop: 'Stop',
-    channel: 'Alarm',
-    androidIcon: 'ic_notification',
-  );
+  /// The ringing notification's title and actions, in the app's language
+  /// as the alarm is scheduled.
+  static AlarmLook look() {
+    final l10n = currentLocalizations();
+    return AlarmLook(
+      title: l10n.alarmNotificationTitle,
+      snooze: l10n.alarmNotificationSnooze,
+      stop: l10n.alarmNotificationStop,
+      channel: l10n.alarmChannel,
+      androidIcon: 'ic_notification',
+    );
+  }
 
   /// Rising over a minute, a dawn rather than a bell. The alarm tones are
   /// bundled, never downloaded, so an alarm rings whatever is on the

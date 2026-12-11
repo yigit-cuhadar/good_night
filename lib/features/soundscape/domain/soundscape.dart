@@ -8,15 +8,22 @@ class SoundLayerInfo extends Equatable {
   const SoundLayerInfo({
     required this.id,
     required this.name,
+    this.names = const {},
     this.scatter = false,
   });
 
   final String id;
+
+  /// In English; [names] has it in other languages, by language code.
   final String name;
+  final Map<String, String> names;
   final bool scatter;
 
+  /// Its name in [language], else in English.
+  String nameIn(String language) => names[language] ?? name;
+
   @override
-  List<Object?> get props => [id, name, scatter];
+  List<Object?> get props => [id, name, names, scatter];
 }
 
 /// A layer of a mix at [volume], above 0 to 1, and, for a scatter sound,
@@ -50,16 +57,23 @@ class SoundTheme extends Equatable {
   const SoundTheme({
     required this.id,
     required this.name,
+    this.names = const {},
     required this.layers,
     this.inactive = const [],
     this.hasScene = false,
   });
 
   final String id;
+
+  /// In English; [names] has it in other languages, by language code.
   final String name;
+  final Map<String, String> names;
   final List<SoundMixLayer> layers;
   final List<String> inactive;
   final bool hasScene;
+
+  /// Its name in [language], else in English.
+  String nameIn(String language) => names[language] ?? name;
 
   SoundMix get mix => SoundMix(theme: id, layers: layers);
 
@@ -70,7 +84,7 @@ class SoundTheme extends Equatable {
       inactive.contains(layer) || layers.any((l) => l.id == layer);
 
   @override
-  List<Object?> get props => [id, name, layers, inactive, hasScene];
+  List<Object?> get props => [id, name, names, layers, inactive, hasScene];
 }
 
 /// The app's sounds, as the downloaded catalog lists them: every layer and

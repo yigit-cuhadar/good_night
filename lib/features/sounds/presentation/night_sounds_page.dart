@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
@@ -34,14 +35,17 @@ class NightSoundsPage extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
-            GnTopBar(title: 'Night sounds', onLeading: context.pop),
+            GnTopBar(
+              title: context.l10n.soundsPageTitle,
+              onLeading: context.pop,
+            ),
             Expanded(
               child: BlocConsumer<NightSoundsCubit, NightSoundsState>(
                 listenWhen: (before, now) =>
                     now.failure != null && now.failure != before.failure,
                 listener: (context, _) => showGnSnackbar(
                   context,
-                  'Could not delete the clip. Try again.',
+                  context.l10n.soundsDeleteFailed,
                   error: true,
                 ),
                 builder: (context, state) => switch (state) {
@@ -55,9 +59,9 @@ class NightSoundsPage extends StatelessWidget {
                       padding: const EdgeInsets.all(GnSpace.lg),
                       child: GnStatusView.empty(
                         art: const Puff(state: PuffState.concerned, size: 120),
-                        title: 'This night is gone',
-                        message: 'It may have been deleted.',
-                        actionLabel: 'Back',
+                        title: context.l10n.soundsNightGoneTitle,
+                        message: context.l10n.soundsNightGoneMessage,
+                        actionLabel: context.l10n.soundsBack,
                         onAction: context.pop,
                       ),
                     ),
@@ -67,9 +71,9 @@ class NightSoundsPage extends StatelessWidget {
                       padding: const EdgeInsets.all(GnSpace.lg),
                       child: GnStatusView.error(
                         art: const Puff(state: PuffState.concerned, size: 120),
-                        title: 'Could not open the night',
-                        message: 'Go back and try again.',
-                        actionLabel: 'Back',
+                        title: context.l10n.soundsNightFailedTitle,
+                        message: context.l10n.soundsNightFailedMessage,
+                        actionLabel: context.l10n.soundsBack,
                         onAction: context.pop,
                       ),
                     ),
@@ -94,6 +98,7 @@ class _List extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
+    final l10n = context.l10n;
     final cubit = context.read<NightSoundsCubit>();
     final muted = GnType.bodySm.copyWith(color: c.inkMuted);
     final rows = state.listed;
@@ -113,17 +118,16 @@ class _List extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
             state.clipDeleted
-                ? '$title · $clips ${clips == 1 ? 'clip' : 'clips'}'
-                : '$title · ${state.groups.length} '
-                      '${state.groups.length == 1 ? 'sound' : 'sounds'}',
+                ? l10n.soundsHeaderClips(title, clips)
+                : l10n.soundsHeaderSounds(title, state.groups.length),
             style: muted,
           ),
         ),
         const SizedBox(height: 12),
         if (state.clipsOff) ...[
           GnBanner.info(
-            message: 'Clips are off, so these sounds have no recording.',
-            link: 'Settings',
+            message: l10n.soundsClipsOff,
+            link: l10n.soundsSettingsLink,
             onLink: () => context.push(Routes.settings),
           ),
           const SizedBox(height: 12),
@@ -134,13 +138,13 @@ class _List extends StatelessWidget {
             spacing: 8,
             children: [
               GnChip.tag(
-                'All',
+                l10n.soundsChipAll,
                 selected: state.filter == null,
                 onTap: () => cubit.filter(null),
               ),
               for (final kind in SoundKind.values)
                 GnChip.tag(
-                  chipName(kind),
+                  chipName(l10n, kind),
                   selected: state.filter == kind,
                   onTap: () => cubit.filter(kind),
                 ),
@@ -156,7 +160,7 @@ class _List extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
             child: Text(
-              noRowsOf(empty, heard: state.filterHeard),
+              noRowsOf(l10n, empty, heard: state.filterHeard),
               style: muted,
               textAlign: TextAlign.center,
             ),
@@ -165,7 +169,7 @@ class _List extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
             child: Text(
-              more == 1 ? '1 more sound.' : '$more more sounds.',
+              l10n.soundsMore(more),
               style: muted,
               textAlign: TextAlign.center,
             ),
@@ -175,16 +179,17 @@ class _List extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, SoundGroup group) {
+    final l10n = context.l10n;
     final row = GnListRow(
       leading: GnSoundGlyph(group.glyph),
       title: soundSpan(context, group, night),
-      subtitle: group.line,
+      subtitle: group.line(l10n),
       muted: group.kind == SoundKind.noise,
       onTap: group.playable ? () => _play(context, group) : null,
       trailing: group.playable
           ? GnIconButton(
               icon: GnIcons.play,
-              semanticLabel: 'Play',
+              semanticLabel: l10n.soundsPlay,
               onPressed: () => _play(context, group),
             )
           : null,
@@ -192,7 +197,7 @@ class _List extends StatelessWidget {
     if (!group.playable) return row;
     return GnSwipeAction(
       key: ValueKey(group.id),
-      label: 'Delete',
+      label: l10n.soundsDelete,
       icon: GnIcons.trash,
       onAction: () => _delete(context, group),
       child: row,
@@ -220,8 +225,8 @@ class _List extends StatelessWidget {
     final count = group.clips.length;
     final snackbar = showGnSnackbar(
       context,
-      count == 1 ? 'Clip deleted' : '$count sounds deleted',
-      actionLabel: 'Undo',
+      context.l10n.soundsDeleted(count),
+      actionLabel: context.l10n.soundsUndo,
       onAction: () {
         undone = true;
         cubit.undo(group);
@@ -259,23 +264,26 @@ Future<SoundGroup?> showClipSheet(
         final clip = cubit.clip;
         final row = rows[state.index];
         final count = row.clips.length;
+        final l10n = context.l10n;
         return GnClipSheet(
           sound: clip.glyph,
-          title: kindName(clip.kind),
-          subtitle:
-              '${soundClock(context, clip, night)} · '
-              '${state.index + 1} of ${rows.length}',
+          title: kindName(l10n, clip.kind),
+          subtitle: l10n.soundsClipPlace(
+            soundClock(context, clip, night),
+            state.index + 1,
+            rows.length,
+          ),
           levels: state.waveform,
           position: state.playback.position,
           length: state.playback.length == Duration.zero
               ? clip.length
               : state.playback.length,
           playing: state.playback.playing,
-          error: state.failure == null ? null : 'Could not play this clip.',
+          error: state.failure == null ? null : l10n.soundsClipNotPlayed,
           onPlayPause: cubit.playPause,
           onPrevious: cubit.hasPrevious ? cubit.previous : null,
           onNext: cubit.hasNext ? cubit.next : null,
-          deleteLabel: count == 1 ? 'Delete' : 'Delete $count sounds',
+          deleteLabel: l10n.soundsDeleteSounds(count),
           onDelete: () => Navigator.pop(sheetContext, row),
           onClose: () => Navigator.pop(sheetContext),
         );

@@ -3,6 +3,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/on_resume.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/alarm_settings.dart';
@@ -24,26 +25,29 @@ class AlarmSettingsSection extends StatelessWidget {
       listener: (context, state) => showGnSnackbar(
         context,
         state.unreadable
-            ? 'Could not read the alarm settings. Showing the defaults.'
-            : 'Could not save the alarm settings.',
+            ? context.l10n.alarmSettingsUnreadable
+            : context.l10n.alarmSettingsNotSaved,
         error: true,
       ),
       builder: (context, state) {
         final cubit = context.read<AlarmSettingsCubit>();
         final settings = state.settings;
+        final l10n = context.l10n;
+        String window(Duration window) => windowLabel(l10n, window);
+        String limit(int? limit) => snoozeLimitLabel(l10n, limit);
         return OnResume(
           onResume: cubit.checkAccess,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const GnSectionLabel('Alarm'),
+              GnSectionLabel(l10n.alarmSection),
               const SizedBox(height: GnSpace.sm),
               if (state.refused) ...[
                 GnBanner.settings(
                   icon: GnIcons.bell,
-                  lead: 'Notifications are off:',
-                  message: 'Snooze and Stop only in the app.',
-                  actionLabel: 'Turn on',
+                  lead: l10n.alarmNotificationsOffLead,
+                  message: l10n.alarmNotificationsOffMessage,
+                  actionLabel: l10n.alarmTurnOn,
                   onAction: cubit.turnOnNotifications,
                 ),
                 const SizedBox(height: GnSpace.sm),
@@ -52,31 +56,29 @@ class AlarmSettingsSection extends StatelessWidget {
                 children: [
                   GnListRow(
                     icon: GnIcons.alarm,
-                    title: 'Smart window',
+                    title: l10n.alarmSmartWindow,
                     subtitle: settings?.window == AlarmSettings.off
-                        ? 'Rings at your wake time'
-                        : 'Where Night setup starts',
-                    value: settings == null
-                        ? null
-                        : windowLabel(settings.window),
+                        ? l10n.alarmSmartWindowOff
+                        : l10n.alarmSmartWindowOn,
+                    value: settings == null ? null : window(settings.window),
                     onTap: settings == null
                         ? null
                         : () => _pick(
                             context,
-                            title: 'Smart window',
-                            message: 'Night setup starts here each night.',
+                            title: l10n.alarmSmartWindow,
+                            message: l10n.alarmSmartWindowMessage,
                             options: const [
                               AlarmSettings.off,
                               ...AlarmSettings.windows,
                             ],
                             picked: settings.window,
-                            label: windowLabel,
+                            label: window,
                             onPicked: cubit.setWindow,
                           ),
                   ),
                   GnListRow(
                     icon: GnIcons.moon,
-                    title: 'Snooze',
+                    title: l10n.alarmSnooze,
                     value: settings == null
                         ? null
                         : minutesLabel(settings.snooze),
@@ -84,8 +86,8 @@ class AlarmSettingsSection extends StatelessWidget {
                         ? null
                         : () => _pick(
                             context,
-                            title: 'Snooze',
-                            message: 'How long until it rings again.',
+                            title: l10n.alarmSnooze,
+                            message: l10n.alarmSnoozeMessage,
                             options: AlarmSettings.snoozes,
                             picked: settings.snooze,
                             label: minutesLabel,
@@ -94,21 +96,19 @@ class AlarmSettingsSection extends StatelessWidget {
                   ),
                   GnListRow(
                     icon: GnIcons.repeat,
-                    title: 'Snooze limit',
+                    title: l10n.alarmSnoozeLimit,
                     value: settings == null
                         ? null
-                        : snoozeLimitLabel(settings.snoozeLimit),
+                        : limit(settings.snoozeLimit),
                     onTap: settings == null
                         ? null
                         : () => _pick(
                             context,
-                            title: 'Snooze limit',
-                            message:
-                                'After the last snooze, the alarm offers only '
-                                'Stop.',
+                            title: l10n.alarmSnoozeLimit,
+                            message: l10n.alarmSnoozeLimitMessage,
                             options: AlarmSettings.snoozeLimits,
                             picked: settings.snoozeLimit,
-                            label: snoozeLimitLabel,
+                            label: limit,
                             onPicked: cubit.setSnoozeLimit,
                           ),
                   ),
@@ -121,16 +121,17 @@ class AlarmSettingsSection extends StatelessWidget {
     ),
   );
 
-  static String minutesLabel(Duration length) => '${length.inMinutes} min';
+  /// "5 min"; every length offered is under an hour.
+  static String minutesLabel(Duration length) => gnFormatDuration(length);
 
-  static String windowLabel(Duration window) =>
-      window == AlarmSettings.off ? 'Off' : minutesLabel(window);
+  static String windowLabel(AppLocalizations l10n, Duration window) =>
+      window == AlarmSettings.off ? l10n.alarmOff : minutesLabel(window);
 
-  static String snoozeLimitLabel(int? limit) => switch (limit) {
-    null => 'No limit',
-    1 => '1 snooze',
-    _ => '$limit snoozes',
-  };
+  static String snoozeLimitLabel(AppLocalizations l10n, int? limit) =>
+      switch (limit) {
+        null => l10n.alarmNoLimit,
+        final count => l10n.alarmSnoozes(count),
+      };
 
   /// A sheet of [options]; a tap picks one and closes it.
   static Future<void> _pick<T>(

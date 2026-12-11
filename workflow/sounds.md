@@ -35,6 +35,11 @@ anything was ever downloaded.
   grouped by the theme that owns it. So every layer belongs to exactly
   one theme, in its ring or its inactive and not both: the tool refuses
   a catalog where one is in two themes or in none (a trial in none).
+- `l10n` on a layer or theme: its name in the app's other languages,
+  `{"<code>": "<name>"}` (`tr`, `es`, `de`, `fr`, `pt`, `it`, `ja`,
+  `ko`); `name` is English and the app falls back to it. The tool
+  refuses another code or an empty name, and publishes `l10n` only on
+  an entry that has one.
 - `alarmTones`: one 25 s candidate each.
 - `suffixes`: the ending shared by every prompt of a sort (an ambience
   asks for nothing that begins or ends within the clip; every prompt
@@ -44,9 +49,10 @@ An id never changes once published: saved mixes name layers by id. A
 replaced take keeps its layer's id and gets a new file.
 
 The published `sounds/catalog.json` has `version`, `main`, `layers`
-(`id`, `name`, `kind`, `files` of `{path, bytes, sha256}`, and the gaps
-of a scatter layer) and `themes` (`id`, `name`, `layers`, `inactive`, and
-`scene` as `{path, bytes, sha256}` when it has one).
+(`id`, `name`, `l10n` when it has one, `kind`, `files` of `{path,
+bytes, sha256}`, and the gaps of a scatter layer) and `themes` (`id`,
+`name`, `l10n` when it has one, `layers`, `inactive`, and `scene` as
+`{path, bytes, sha256}` when it has one).
 
 ## Licence and plan
 

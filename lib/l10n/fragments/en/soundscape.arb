@@ -1,0 +1,125 @@
+{
+  "soundscapeMyMix": "My mix",
+  "@soundscapeMyMix": {
+    "description": "The user's own mix of sounds."
+  },
+  "soundscapeMixSaved": "Mix saved.",
+  "soundscapeMixNotSaved": "Could not save the mix.",
+  "soundscapeTryAgain": "Try again",
+  "soundscapeNotPlayed": "Could not play the sounds.",
+  "soundscapeNotDownloadedNamed": "Could not download {name}.",
+  "@soundscapeNotDownloadedNamed": {
+    "description": "name: a sound's or a theme's name, or My mix.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "soundscapeNotDownloaded": "Could not download the sounds.",
+  "soundscapeGettingSounds": "Getting the sounds",
+  "soundscapeStopSounds": "Stop the sounds",
+  "soundscapePlaySounds": "Play the sounds",
+  "soundscapeSaveMix": "Save mix",
+  "soundscapeAllNight": "All night",
+  "@soundscapeAllNight": {
+    "description": "The sleep timer: the sounds play until stopped."
+  },
+  "soundscapeTimerTitle": "Stop sounds after",
+  "soundscapeMixerTitle": "Sounds",
+  "soundscapeAllSoundsTitle": "All sounds",
+  "soundscapeAllSoundsMessage": "Tap a sound to add it to your mix.",
+  "soundscapeMixFullLead": "Your mix is full.",
+  "soundscapeMixFullMessage": "{count, plural, other{It holds {count} sounds: take one out of the ring to add another.}}",
+  "@soundscapeMixFullMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soundscapeMinutesLeft": "{minutes, plural, =1{1 min left} other{{minutes} min left}}",
+  "@soundscapeMinutesLeft": {
+    "description": "The sleep timer's whole minutes left.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "soundscapeControlLine": "{title} · {left}",
+  "@soundscapeControlLine": {
+    "description": "The mix playing and its time left: Night garden · 12 min left.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "soundscapeGetting": "Getting {title}",
+  "@soundscapeGetting": {
+    "description": "title: the mix's name.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "soundscapePause": "Pause {title}",
+  "@soundscapePause": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "soundscapePlay": "Play {title}",
+  "@soundscapePlay": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "soundscapeCardTitle": "Sounds",
+  "soundscapeCardOn": "Sounds: {title}, {timer}",
+  "@soundscapeCardOn": {
+    "description": "Read aloud: the mix and its sleep timer, 45 min or All night.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "timer": {
+        "type": "String"
+      }
+    }
+  },
+  "soundscapeCardOffLabel": "Sounds: {title}, off",
+  "@soundscapeCardOffLabel": {
+    "description": "Read aloud: the mix, not playing.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "soundscapeCardOff": "Off",
+  "soundscapeCardAllNight": "Your sounds play all night, so tonight's sounds will not be listened for.",
+  "soundscapePageFailedTitle": "Sounds could not open",
+  "soundscapePageFailedMessage": "Close the app and open it again.",
+  "soundscapePageLabel": "SOUNDS",
+  "@soundscapePageLabel": {
+    "description": "The Sounds tab's small heading, in capitals where the language has them."
+  },
+  "soundscapePlaybackChannel": "Sounds",
+  "@soundscapePlaybackChannel": {
+    "description": "Android's notification channel of the sounds playing."
+  },
+  "soundscapePlaybackTitle": "Your sounds are playing",
+  "@soundscapePlaybackTitle": {
+    "description": "The notification while the sounds play."
+  }
+}

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
@@ -84,6 +85,13 @@ void main() {
     expect(calls, ['sync', 'sync']);
   });
 
+  test('plans again when a language is picked, in it', () async {
+    addTearDown(() => pickedLanguage.value = null);
+    pickedLanguage.value = 'en';
+    await pumpEventQueue();
+    expect(calls, ['sync']);
+  });
+
   test('on resume follows the time zone, then plans again', () async {
     binding
       ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
@@ -97,5 +105,9 @@ void main() {
     expect(reminder.hasListener, isFalse);
     expect(alarm.hasListener, isFalse);
     expect(targets.hasListener, isFalse);
+    pickedLanguage.value = 'en';
+    addTearDown(() => pickedLanguage.value = null);
+    await pumpEventQueue();
+    expect(calls, isEmpty);
   });
 }

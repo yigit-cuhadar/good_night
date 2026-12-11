@@ -5,6 +5,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
 import 'sound_mix_cubit.dart';
@@ -52,18 +53,19 @@ class _ControlState extends State<_Control> {
       fontWeight: FontWeight.w700,
       color: color,
     );
+    final l10n = context.l10n;
     final left = switch (state.endsAt) {
       _ when !state.playing => null,
-      null => 'All night',
-      final end => '${_minutesLeft(end, state.timer)} min left',
+      null => l10n.soundscapeAllNight,
+      final end => l10n.soundscapeMinutesLeft(_minutesLeft(end, state.timer)),
     };
     return GnTappable(
       onTap: state.starting ? null : context.read<SoundMixCubit>().togglePlay,
       semanticLabel: state.starting
-          ? 'Getting $title'
+          ? l10n.soundscapeGetting(title)
           : state.playing
-          ? 'Pause $title'
-          : 'Play $title',
+          ? l10n.soundscapePause(title)
+          : l10n.soundscapePlay(title),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
         child: Row(
@@ -78,7 +80,10 @@ class _ControlState extends State<_Control> {
                 size: 16,
                 color: color,
               ),
-            Text(left == null ? title : '$title · $left', style: style),
+            Text(
+              left == null ? title : l10n.soundscapeControlLine(title, left),
+              style: style,
+            ),
           ],
         ),
       ),

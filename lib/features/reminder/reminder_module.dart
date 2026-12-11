@@ -3,6 +3,7 @@ import 'package:forge_notifications/forge_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/widgets/gn_time_format.dart';
 import 'data/device_bedtime_reminder_repository.dart';
 import 'data/drift_reminder_settings_repository.dart';
@@ -20,24 +21,29 @@ import 'presentation/reminder_settings_cubit.dart';
 class ReminderModule implements FeatureModule {
   const ReminderModule();
 
-  /// Not time-sensitive: Focus holds it back.
-  static const channel = NotificationChannel(
-    id: 'bedtime',
-    name: 'Bedtime reminder',
-    description: 'A note before your target bed time.',
-    importance: Importance.defaultImportance,
-  );
+  /// Not time-sensitive: Focus holds it back. Named in the app's language
+  /// as the notifications are initialised.
+  static NotificationChannel channel() {
+    final l10n = currentLocalizations();
+    return NotificationChannel(
+      id: 'bedtime',
+      name: l10n.reminderChannelName,
+      description: l10n.reminderChannelDescription,
+      importance: Importance.defaultImportance,
+    );
+  }
 
   /// The copy of `content/notifications.txt`, with the bed time as the
-  /// phone writes times.
+  /// phone writes times, in the app's language as the reminder is planned.
   static ({String title, String body}) text(DateTime bed, int goalMinutes) {
     final use24h =
         WidgetsBinding.instance.platformDispatcher.alwaysUse24HourFormat;
     final time = gnFormatTime(TimeOfDay.fromDateTime(bed), use24h: use24h);
     final goal = gnFormatDuration(Duration(minutes: goalMinutes));
+    final l10n = currentLocalizations();
     return (
-      title: 'Time to wind down',
-      body: 'Bed at $time keeps your $goal goal.',
+      title: l10n.reminderNotificationTitle,
+      body: l10n.reminderNotificationBody(time, goal),
     );
   }
 
@@ -46,7 +52,7 @@ class ReminderModule implements FeatureModule {
     sl
       ..registerSingletonAsync<Notifications>(() async {
         final notifications = LocalNotifications(
-          channel: channel,
+          channel: channel(),
           androidIcon: 'ic_notification',
         );
         // On failure every call fails and is logged by its caller; the app

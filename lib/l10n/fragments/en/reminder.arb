@@ -1,0 +1,65 @@
+{
+  "reminderChannelName": "Bedtime reminder",
+  "@reminderChannelName": {
+    "description": "Android's notification channel."
+  },
+  "reminderChannelDescription": "A note before your target bed time.",
+  "reminderNotificationTitle": "Time to wind down",
+  "reminderNotificationBody": "Bed at {time} keeps your {goal} goal.",
+  "@reminderNotificationBody": {
+    "description": "time: the bed time, 22:45; goal: the sleep goal, 8 h.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderUnreadable": "Could not read the bedtime reminder. Showing the default.",
+  "reminderNotSaved": "Could not save the bedtime reminder.",
+  "reminderSection": "Notifications",
+  "reminderTitle": "Bedtime reminder",
+  "reminderOff": "Off",
+  "reminderNotificationsOff": "Notifications are off: the reminder can't show.",
+  "reminderSheetMessage": "Before bed at {time}, from your wake time and sleep goal.",
+  "@reminderSheetMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderAt": "At {time}",
+  "@reminderAt": {
+    "description": "When the reminder shows: At 22:15.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderRemindMe": "Remind me",
+  "reminderLeadBefore": "{minutes, plural, =1{1 min before} other{{minutes} min before}}",
+  "@reminderLeadBefore": {
+    "description": "How long before bed the reminder shows.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderRefusedTitle": "Notifications are off",
+  "reminderRefusedMessage": "Your reminder is on, but {system} won't show it until notifications are allowed.",
+  "@reminderRefusedMessage": {
+    "description": "system: iOS or Android.",
+    "placeholders": {
+      "system": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTurnOn": "Turn on",
+  "reminderNotNow": "Not now"
+}

@@ -1,0 +1,260 @@
+{
+  "soundsSettingsUnreadable": "Could not read Save clips. Showing the default.",
+  "soundsSettingsNotSaved": "Could not save Save clips.",
+  "soundsSettingsSection": "Night sounds",
+  "@soundsSettingsSection": {
+    "description": "Settings section of the sounds heard in the night."
+  },
+  "soundsSaveClips": "Save clips",
+  "@soundsSaveClips": {
+    "description": "Switch: keep short recordings of the sounds heard in the night."
+  },
+  "soundsSaveClipsSubtitle": "Sounds are noted either way",
+  "soundsQuestionsTitle": "Help Puff learn",
+  "@soundsQuestionsTitle": {
+    "description": "Puff is the app's mascot."
+  },
+  "soundsQuestionsCount": "{count, plural, =1{One sound we weren’t sure about.} =2{Two sounds we weren’t sure about.} other{Three sounds we weren’t sure about.}}",
+  "@soundsQuestionsCount": {
+    "description": "Under Help Puff learn: how many sounds of the night it asks about, one to three.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soundsStopClip": "Stop the clip",
+  "soundsPlayClip": "Play the clip",
+  "soundsQuestionsThanks": "Thanks! That helps Puff learn.",
+  "soundsYes": "Yes",
+  "soundsNo": "No",
+  "soundsWhatWasIt": "What was it?",
+  "soundsSomethingElse": "Something else",
+  "soundsAskSnoring": "Was this snoring?",
+  "soundsAskCough": "Was this a cough?",
+  "soundsAskSpeech": "Was this talking?",
+  "soundsAskNoise": "Was this a loud noise?",
+  "soundsKindSnoring": "Snoring",
+  "soundsKindCough": "Cough",
+  "soundsKindSpeech": "Talking",
+  "soundsKindNoise": "Loud noise",
+  "soundsSeconds": "{seconds} s",
+  "@soundsSeconds": {
+    "description": "A sound's length in seconds: 2 s.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "soundsGroupLine": "{kind} · {amount}",
+  "@soundsGroupLine": {
+    "description": "A row of the night's sounds: Cough · 2 s.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "soundsGroupLineUnknown": "{kind} · {amount} · kind unknown",
+  "@soundsGroupLineUnknown": {
+    "description": "A row of a loud noise of unknown kind: Loud noise · 3 s · kind unknown.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "soundsChipAll": "All",
+  "@soundsChipAll": {
+    "description": "Filter chip: every sound."
+  },
+  "soundsChipNoise": "Noise",
+  "@soundsChipNoise": {
+    "description": "Filter chip: loud noises."
+  },
+  "soundsNoClipsSnoring": "No snoring clips left.",
+  "soundsNoClipsCough": "No cough clips left.",
+  "soundsNoClipsSpeech": "No talking clips left.",
+  "soundsNoClipsNoise": "No loud noise clips left.",
+  "soundsNoneSnoring": "No snoring heard.",
+  "soundsNoneCough": "No coughing heard.",
+  "soundsNoneSpeech": "No talking heard.",
+  "soundsNoneNoise": "No loud noises heard.",
+  "soundsSpan": "{from}–{to}",
+  "@soundsSpan": {
+    "description": "From one time to another: 02:40–02:52.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "soundsPageTitle": "Night sounds",
+  "soundsDeleteFailed": "Could not delete the clip. Try again.",
+  "soundsNightGoneTitle": "This night is gone",
+  "soundsNightGoneMessage": "It may have been deleted.",
+  "soundsBack": "Back",
+  "soundsNightFailedTitle": "Could not open the night",
+  "soundsNightFailedMessage": "Go back and try again.",
+  "soundsHeaderClips": "{count, plural, =1{{night} · 1 clip} other{{night} · {count} clips}}",
+  "@soundsHeaderClips": {
+    "description": "The night, as its title reads, and its clips left.",
+    "placeholders": {
+      "night": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soundsHeaderSounds": "{count, plural, =1{{night} · 1 sound} other{{night} · {count} sounds}}",
+  "@soundsHeaderSounds": {
+    "description": "The night, as its title reads, and the sounds heard.",
+    "placeholders": {
+      "night": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soundsClipsOff": "Clips are off, so these sounds have no recording.",
+  "soundsSettingsLink": "Settings",
+  "soundsMore": "{count, plural, =1{1 more sound.} other{{count} more sounds.}}",
+  "@soundsMore": {
+    "description": "Under the list: sounds not listed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soundsPlay": "Play",
+  "soundsDelete": "Delete",
+  "soundsDeleted": "{count, plural, =1{Clip deleted} other{{count} sounds deleted}}",
+  "@soundsDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soundsUndo": "Undo",
+  "soundsClipPlace": "{time} · {index} of {total}",
+  "@soundsClipPlace": {
+    "description": "A clip's time, and its place among the clips played: 02:40 · 2 of 5.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "soundsClipNotPlayed": "Could not play this clip.",
+  "soundsDeleteSounds": "{count, plural, =1{Delete} other{Delete {count} sounds}}",
+  "@soundsDeleteSounds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soundsCardTitle": "Sounds",
+  "soundsCardShaded": "Shaded: your sounds were playing, {spans}.",
+  "@soundsCardShaded": {
+    "description": "spans: the times the sounds played, 23:10 – 23:55, comma-separated.",
+    "placeholders": {
+      "spans": {
+        "type": "String"
+      }
+    }
+  },
+  "soundsCardPlayedSpan": "{from} – {to}",
+  "@soundsCardPlayedSpan": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "soundsCardAllNight": "Your sounds played all night, so the night's sounds were not listened for.",
+  "soundsCardListen": "Listen to the night",
+  "soundsCardSee": "See the night's sounds",
+  "soundsCardClips": "{count, plural, =1{1 clip} other{{count} clips}}",
+  "@soundsCardClips": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soundsCardSounds": "{count, plural, =1{1 sound} other{{count} sounds}}",
+  "@soundsCardSounds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soundsCardNone": "None",
+  "@soundsCardNone": {
+    "description": "No sounds were heard."
+  },
+  "soundsCardWearable": "To hear snoring and talking, start the night on Tonight with the phone on the bed.",
+  "@soundsCardWearable": {
+    "description": "Tonight is the name of the app's tab."
+  },
+  "soundsCardQuiet": "A quiet night. No snoring, coughing or talking heard.",
+  "soundsCardSnoring": "Snoring",
+  "soundsCardCoughs": "{count, plural, =1{Cough} other{Coughs}}",
+  "@soundsCardCoughs": {
+    "description": "Under the number of coughs.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soundsCardTalking": "Talking",
+  "soundsCardNoises": "{count, plural, =1{Loud noise} other{Loud noises}}",
+  "@soundsCardNoises": {
+    "description": "Under the number of loud noises.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soundsCardCount": "{value} {label}",
+  "@soundsCardCount": {
+    "description": "Read aloud for a count: 3 Coughs, 12 min Snoring.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  }
+}

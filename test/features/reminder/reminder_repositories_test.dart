@@ -7,6 +7,7 @@ import 'package:good_night/features/reminder/data/device_bedtime_reminder_reposi
 import 'package:good_night/features/reminder/data/drift_reminder_settings_repository.dart';
 import 'package:good_night/features/reminder/domain/bedtime_reminder_plan.dart';
 import 'package:good_night/features/reminder/domain/reminder_settings.dart';
+import 'package:good_night/features/reminder/reminder_module.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockNotifications extends Mock implements Notifications {}
@@ -135,6 +136,14 @@ void main() {
           .thenAnswer((_) async => const Err(UnknownFailure('tz')));
       expect((await repository.refreshTimeZone()).isOk, isFalse);
     });
+  });
+
+  test('a reminder reads as content/notifications.txt, at the phone clock', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    expect(ReminderModule.text(DateTime(2026, 12, 11, 22, 30), 8 * 60), (
+      title: 'Time to wind down',
+      body: 'Bed at 10:30 PM keeps your 8 h goal.',
+    ));
   });
 }
 

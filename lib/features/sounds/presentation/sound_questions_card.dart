@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
 import '../domain/sound_event.dart';
@@ -21,14 +22,18 @@ class SoundQuestionsCard extends StatelessWidget {
     final state = context.watch<SoundQuestionsCubit>().state;
     if (state.questions.isEmpty) return const SizedBox.shrink();
     final c = context.gn;
+    final l10n = context.l10n;
     return GnCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 4,
         children: [
-          Text('Help Puff learn', style: GnType.title.copyWith(color: c.ink)),
           Text(
-            '${_count(state.questions.length)} we weren’t sure about.',
+            l10n.soundsQuestionsTitle,
+            style: GnType.title.copyWith(color: c.ink),
+          ),
+          Text(
+            l10n.soundsQuestionsCount(state.questions.length),
             style: GnType.bodySm.copyWith(color: c.inkMuted),
           ),
           for (final (i, q) in state.questions.indexed)
@@ -46,12 +51,6 @@ class SoundQuestionsCard extends StatelessWidget {
       ),
     );
   }
-
-  static String _count(int n) => switch (n) {
-    1 => 'One sound',
-    2 => 'Two sounds',
-    _ => 'Three sounds',
-  };
 }
 
 class _Row extends StatelessWidget {
@@ -64,6 +63,7 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
+    final l10n = context.l10n;
     final cubit = context.read<SoundQuestionsCubit>();
     final thanked = question.step == SoundQuestionStep.thanked;
     final head = Row(
@@ -79,7 +79,7 @@ class _Row extends StatelessWidget {
         else
           GnIconButton(
             icon: playing ? GnIcons.pause : GnIcons.play,
-            semanticLabel: playing ? 'Stop the clip' : 'Play the clip',
+            semanticLabel: playing ? l10n.soundsStopClip : l10n.soundsPlayClip,
             toggled: playing,
             onPressed: () => cubit.play(question),
           ),
@@ -89,8 +89,8 @@ class _Row extends StatelessWidget {
             children: [
               Text(
                 thanked
-                    ? 'Thanks! That helps Puff learn.'
-                    : _ask(question.event.kind),
+                    ? l10n.soundsQuestionsThanks
+                    : _ask(l10n, question.event.kind),
                 style: GnType.body.copyWith(color: c.ink),
               ),
               Text(at, style: GnType.bodySm.copyWith(color: c.inkMuted)),
@@ -125,12 +125,12 @@ class _Row extends StatelessWidget {
                   runSpacing: GnSpace.sm,
                   children: [
                     GnChip.tag(
-                      'Yes',
+                      l10n.soundsYes,
                       selected: false,
                       onTap: () => cubit.yes(question),
                     ),
                     GnChip.tag(
-                      'No',
+                      l10n.soundsNo,
                       selected: no,
                       onTap: () => cubit.no(question),
                     ),
@@ -138,7 +138,7 @@ class _Row extends StatelessWidget {
                 ),
                 if (no) ...[
                   Text(
-                    'What was it?',
+                    l10n.soundsWhatWasIt,
                     style: GnType.bodySm.copyWith(color: c.inkMuted),
                   ),
                   Wrap(
@@ -148,8 +148,8 @@ class _Row extends StatelessWidget {
                       for (final kind in question.otherKinds)
                         GnChip.tag(
                           kind == SoundKind.noise
-                              ? 'Something else'
-                              : kindName(kind),
+                              ? l10n.soundsSomethingElse
+                              : kindName(l10n, kind),
                           selected: false,
                           onTap: () => cubit.wasIt(question, kind),
                         ),
@@ -164,11 +164,11 @@ class _Row extends StatelessWidget {
     );
   }
 
-  static String _ask(SoundKind kind) => switch (kind) {
-    SoundKind.snoring => 'Was this snoring?',
-    SoundKind.cough => 'Was this a cough?',
-    SoundKind.speech => 'Was this talking?',
+  static String _ask(AppLocalizations l10n, SoundKind kind) => switch (kind) {
+    SoundKind.snoring => l10n.soundsAskSnoring,
+    SoundKind.cough => l10n.soundsAskCough,
+    SoundKind.speech => l10n.soundsAskSpeech,
     // Noise is never asked about.
-    SoundKind.noise => 'Was this a loud noise?',
+    SoundKind.noise => l10n.soundsAskNoise,
   };
 }

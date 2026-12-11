@@ -116,6 +116,79 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t save your choice. Try again';
 
   @override
+  String get alarmNotificationTitle => 'Good morning';
+
+  @override
+  String get alarmNotificationSnooze => 'Snooze';
+
+  @override
+  String get alarmNotificationStop => 'Stop';
+
+  @override
+  String get alarmChannel => 'Alarm';
+
+  @override
+  String get alarmSettingsUnreadable =>
+      'Could not read the alarm settings. Showing the defaults.';
+
+  @override
+  String get alarmSettingsNotSaved => 'Could not save the alarm settings.';
+
+  @override
+  String get alarmSection => 'Alarm';
+
+  @override
+  String get alarmNotificationsOffLead => 'Notifications are off:';
+
+  @override
+  String get alarmNotificationsOffMessage => 'Snooze and Stop only in the app.';
+
+  @override
+  String get alarmTurnOn => 'Turn on';
+
+  @override
+  String get alarmSmartWindow => 'Smart window';
+
+  @override
+  String get alarmSmartWindowOff => 'Rings at your wake time';
+
+  @override
+  String get alarmSmartWindowOn => 'Where Night setup starts';
+
+  @override
+  String get alarmSmartWindowMessage => 'Night setup starts here each night.';
+
+  @override
+  String get alarmSnooze => 'Snooze';
+
+  @override
+  String get alarmSnoozeMessage => 'How long until it rings again.';
+
+  @override
+  String get alarmSnoozeLimit => 'Snooze limit';
+
+  @override
+  String get alarmSnoozeLimitMessage =>
+      'After the last snooze, the alarm offers only Stop.';
+
+  @override
+  String get alarmOff => 'Off';
+
+  @override
+  String get alarmNoLimit => 'No limit';
+
+  @override
+  String alarmSnoozes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count snoozes',
+      one: '1 snooze',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get appTitle => 'GoodNight';
 
   @override
@@ -1972,6 +2045,523 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingSoundsFailedBody =>
       'GoodNight tries again by itself in a moment.';
+
+  @override
+  String get reminderChannelName => 'Bedtime reminder';
+
+  @override
+  String get reminderChannelDescription =>
+      'A note before your target bed time.';
+
+  @override
+  String get reminderNotificationTitle => 'Time to wind down';
+
+  @override
+  String reminderNotificationBody(String time, String goal) {
+    return 'Bed at $time keeps your $goal goal.';
+  }
+
+  @override
+  String get reminderUnreadable =>
+      'Could not read the bedtime reminder. Showing the default.';
+
+  @override
+  String get reminderNotSaved => 'Could not save the bedtime reminder.';
+
+  @override
+  String get reminderSection => 'Notifications';
+
+  @override
+  String get reminderTitle => 'Bedtime reminder';
+
+  @override
+  String get reminderOff => 'Off';
+
+  @override
+  String get reminderNotificationsOff =>
+      'Notifications are off: the reminder can\'t show.';
+
+  @override
+  String reminderSheetMessage(String time) {
+    return 'Before bed at $time, from your wake time and sleep goal.';
+  }
+
+  @override
+  String reminderAt(String time) {
+    return 'At $time';
+  }
+
+  @override
+  String get reminderRemindMe => 'Remind me';
+
+  @override
+  String reminderLeadBefore(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min before',
+      one: '1 min before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderRefusedTitle => 'Notifications are off';
+
+  @override
+  String reminderRefusedMessage(String system) {
+    return 'Your reminder is on, but $system won\'t show it until notifications are allowed.';
+  }
+
+  @override
+  String get reminderTurnOn => 'Turn on';
+
+  @override
+  String get reminderNotNow => 'Not now';
+
+  @override
+  String get soundsSettingsUnreadable =>
+      'Could not read Save clips. Showing the default.';
+
+  @override
+  String get soundsSettingsNotSaved => 'Could not save Save clips.';
+
+  @override
+  String get soundsSettingsSection => 'Night sounds';
+
+  @override
+  String get soundsSaveClips => 'Save clips';
+
+  @override
+  String get soundsSaveClipsSubtitle => 'Sounds are noted either way';
+
+  @override
+  String get soundsQuestionsTitle => 'Help Puff learn';
+
+  @override
+  String soundsQuestionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Three sounds we weren’t sure about.',
+      two: 'Two sounds we weren’t sure about.',
+      one: 'One sound we weren’t sure about.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundsStopClip => 'Stop the clip';
+
+  @override
+  String get soundsPlayClip => 'Play the clip';
+
+  @override
+  String get soundsQuestionsThanks => 'Thanks! That helps Puff learn.';
+
+  @override
+  String get soundsYes => 'Yes';
+
+  @override
+  String get soundsNo => 'No';
+
+  @override
+  String get soundsWhatWasIt => 'What was it?';
+
+  @override
+  String get soundsSomethingElse => 'Something else';
+
+  @override
+  String get soundsAskSnoring => 'Was this snoring?';
+
+  @override
+  String get soundsAskCough => 'Was this a cough?';
+
+  @override
+  String get soundsAskSpeech => 'Was this talking?';
+
+  @override
+  String get soundsAskNoise => 'Was this a loud noise?';
+
+  @override
+  String get soundsKindSnoring => 'Snoring';
+
+  @override
+  String get soundsKindCough => 'Cough';
+
+  @override
+  String get soundsKindSpeech => 'Talking';
+
+  @override
+  String get soundsKindNoise => 'Loud noise';
+
+  @override
+  String soundsSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String soundsGroupLine(String kind, String amount) {
+    return '$kind · $amount';
+  }
+
+  @override
+  String soundsGroupLineUnknown(String kind, String amount) {
+    return '$kind · $amount · kind unknown';
+  }
+
+  @override
+  String get soundsChipAll => 'All';
+
+  @override
+  String get soundsChipNoise => 'Noise';
+
+  @override
+  String get soundsNoClipsSnoring => 'No snoring clips left.';
+
+  @override
+  String get soundsNoClipsCough => 'No cough clips left.';
+
+  @override
+  String get soundsNoClipsSpeech => 'No talking clips left.';
+
+  @override
+  String get soundsNoClipsNoise => 'No loud noise clips left.';
+
+  @override
+  String get soundsNoneSnoring => 'No snoring heard.';
+
+  @override
+  String get soundsNoneCough => 'No coughing heard.';
+
+  @override
+  String get soundsNoneSpeech => 'No talking heard.';
+
+  @override
+  String get soundsNoneNoise => 'No loud noises heard.';
+
+  @override
+  String soundsSpan(String from, String to) {
+    return '$from–$to';
+  }
+
+  @override
+  String get soundsPageTitle => 'Night sounds';
+
+  @override
+  String get soundsDeleteFailed => 'Could not delete the clip. Try again.';
+
+  @override
+  String get soundsNightGoneTitle => 'This night is gone';
+
+  @override
+  String get soundsNightGoneMessage => 'It may have been deleted.';
+
+  @override
+  String get soundsBack => 'Back';
+
+  @override
+  String get soundsNightFailedTitle => 'Could not open the night';
+
+  @override
+  String get soundsNightFailedMessage => 'Go back and try again.';
+
+  @override
+  String soundsHeaderClips(String night, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$night · $count clips',
+      one: '$night · 1 clip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String soundsHeaderSounds(String night, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$night · $count sounds',
+      one: '$night · 1 sound',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundsClipsOff =>
+      'Clips are off, so these sounds have no recording.';
+
+  @override
+  String get soundsSettingsLink => 'Settings';
+
+  @override
+  String soundsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more sounds.',
+      one: '1 more sound.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundsPlay => 'Play';
+
+  @override
+  String get soundsDelete => 'Delete';
+
+  @override
+  String soundsDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sounds deleted',
+      one: 'Clip deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundsUndo => 'Undo';
+
+  @override
+  String soundsClipPlace(String time, int index, int total) {
+    return '$time · $index of $total';
+  }
+
+  @override
+  String get soundsClipNotPlayed => 'Could not play this clip.';
+
+  @override
+  String soundsDeleteSounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count sounds',
+      one: 'Delete',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundsCardTitle => 'Sounds';
+
+  @override
+  String soundsCardShaded(String spans) {
+    return 'Shaded: your sounds were playing, $spans.';
+  }
+
+  @override
+  String soundsCardPlayedSpan(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get soundsCardAllNight =>
+      'Your sounds played all night, so the night\'s sounds were not listened for.';
+
+  @override
+  String get soundsCardListen => 'Listen to the night';
+
+  @override
+  String get soundsCardSee => 'See the night\'s sounds';
+
+  @override
+  String soundsCardClips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clips',
+      one: '1 clip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String soundsCardSounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sounds',
+      one: '1 sound',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundsCardNone => 'None';
+
+  @override
+  String get soundsCardWearable =>
+      'To hear snoring and talking, start the night on Tonight with the phone on the bed.';
+
+  @override
+  String get soundsCardQuiet =>
+      'A quiet night. No snoring, coughing or talking heard.';
+
+  @override
+  String get soundsCardSnoring => 'Snoring';
+
+  @override
+  String soundsCardCoughs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Coughs',
+      one: 'Cough',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundsCardTalking => 'Talking';
+
+  @override
+  String soundsCardNoises(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Loud noises',
+      one: 'Loud noise',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String soundsCardCount(String value, String label) {
+    return '$value $label';
+  }
+
+  @override
+  String get soundscapeMyMix => 'My mix';
+
+  @override
+  String get soundscapeMixSaved => 'Mix saved.';
+
+  @override
+  String get soundscapeMixNotSaved => 'Could not save the mix.';
+
+  @override
+  String get soundscapeTryAgain => 'Try again';
+
+  @override
+  String get soundscapeNotPlayed => 'Could not play the sounds.';
+
+  @override
+  String soundscapeNotDownloadedNamed(String name) {
+    return 'Could not download $name.';
+  }
+
+  @override
+  String get soundscapeNotDownloaded => 'Could not download the sounds.';
+
+  @override
+  String get soundscapeGettingSounds => 'Getting the sounds';
+
+  @override
+  String get soundscapeStopSounds => 'Stop the sounds';
+
+  @override
+  String get soundscapePlaySounds => 'Play the sounds';
+
+  @override
+  String get soundscapeSaveMix => 'Save mix';
+
+  @override
+  String get soundscapeAllNight => 'All night';
+
+  @override
+  String get soundscapeTimerTitle => 'Stop sounds after';
+
+  @override
+  String get soundscapeMixerTitle => 'Sounds';
+
+  @override
+  String get soundscapeAllSoundsTitle => 'All sounds';
+
+  @override
+  String get soundscapeAllSoundsMessage => 'Tap a sound to add it to your mix.';
+
+  @override
+  String get soundscapeMixFullLead => 'Your mix is full.';
+
+  @override
+  String soundscapeMixFullMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'It holds $count sounds: take one out of the ring to add another.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String soundscapeMinutesLeft(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min left',
+      one: '1 min left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String soundscapeControlLine(String title, String left) {
+    return '$title · $left';
+  }
+
+  @override
+  String soundscapeGetting(String title) {
+    return 'Getting $title';
+  }
+
+  @override
+  String soundscapePause(String title) {
+    return 'Pause $title';
+  }
+
+  @override
+  String soundscapePlay(String title) {
+    return 'Play $title';
+  }
+
+  @override
+  String get soundscapeCardTitle => 'Sounds';
+
+  @override
+  String soundscapeCardOn(String title, String timer) {
+    return 'Sounds: $title, $timer';
+  }
+
+  @override
+  String soundscapeCardOffLabel(String title) {
+    return 'Sounds: $title, off';
+  }
+
+  @override
+  String get soundscapeCardOff => 'Off';
+
+  @override
+  String get soundscapeCardAllNight =>
+      'Your sounds play all night, so tonight\'s sounds will not be listened for.';
+
+  @override
+  String get soundscapePageFailedTitle => 'Sounds could not open';
+
+  @override
+  String get soundscapePageFailedMessage => 'Close the app and open it again.';
+
+  @override
+  String get soundscapePageLabel => 'SOUNDS';
+
+  @override
+  String get soundscapePlaybackChannel => 'Sounds';
+
+  @override
+  String get soundscapePlaybackTitle => 'Your sounds are playing';
 
   @override
   String sunUpSince(String time) {

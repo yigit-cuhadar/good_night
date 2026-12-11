@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_soundscape/forge_soundscape.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../capture/domain/night_capture_repository.dart';
 
 /// The OS side of playing: [take] as the sounds start, [giveUp] once they
@@ -90,10 +91,11 @@ class AndroidPlaybackAudio implements PlaybackAudio {
 
   @override
   Future<void> take() async {
+    final l10n = currentLocalizations();
     try {
       await _service.start(
-        channelName: 'Sounds',
-        title: 'Your sounds are playing',
+        channelName: l10n.soundscapePlaybackChannel,
+        title: l10n.soundscapePlaybackTitle,
         androidIcon: 'ic_notification',
       );
     } on PlatformException catch (error) {

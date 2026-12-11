@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/scene/theme_scene.dart';
 import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
@@ -78,23 +79,29 @@ class MixNotices extends StatelessWidget {
       BlocListener<SoundMixCubit, SoundMixState>(
         listenWhen: (before, now) => now.notices != before.notices,
         listener: (context, state) => switch (state.notice) {
-          SoundMixNotice.saved => showGnSnackbar(context, 'Mix saved.'),
+          SoundMixNotice.saved => showGnSnackbar(
+            context,
+            context.l10n.soundscapeMixSaved,
+          ),
           SoundMixNotice.notSaved => showGnSnackbar(
             context,
-            'Could not save the mix.',
-            actionLabel: 'Try again',
+            context.l10n.soundscapeMixNotSaved,
+            actionLabel: context.l10n.soundscapeTryAgain,
             onAction: context.read<SoundMixCubit>().save,
             error: true,
           ),
           SoundMixNotice.notPlayed => showGnSnackbar(
             context,
-            'Could not play the sounds.',
+            context.l10n.soundscapeNotPlayed,
             error: true,
           ),
           SoundMixNotice.notDownloaded => showGnSnackbar(
             context,
-            'Could not download ${state.failedName ?? 'the sounds'}.',
-            actionLabel: 'Try again',
+            switch (state.failedName) {
+              final name? => context.l10n.soundscapeNotDownloadedNamed(name),
+              null => context.l10n.soundscapeNotDownloaded,
+            },
+            actionLabel: context.l10n.soundscapeTryAgain,
             onAction: context.read<SoundMixCubit>().retryDownload,
             error: true,
           ),
@@ -158,6 +165,7 @@ class _MixOrbsState extends State<MixOrbs> {
           final mix = state.mix;
           if (library == null || mix == null) return const SizedBox.shrink();
           final cubit = context.read<SoundMixCubit>();
+          final language = context.l10n.localeName;
           SoundOrb orb(
             String id,
             double volume, {
@@ -165,7 +173,7 @@ class _MixOrbsState extends State<MixOrbs> {
             int? frequency,
           }) => SoundOrb(
             id: id,
-            label: library.layer(id)?.name ?? id,
+            label: library.layer(id)?.nameIn(language) ?? id,
             icon: layerIcon(id),
             volume: volume,
             waiting: waiting,
@@ -247,11 +255,12 @@ class ThemeChips extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocBuilder<SoundMixCubit, SoundMixState>(
         builder: (context, state) {
+          final l10n = context.l10n;
           final chips = [
             if (state.myMix != null)
-              (id: SoundMixState.myMixChip, name: 'My mix'),
+              (id: SoundMixState.myMixChip, name: l10n.soundscapeMyMix),
             for (final t in state.library?.themes ?? const <SoundTheme>[])
-              (id: t.id, name: t.name),
+              (id: t.id, name: t.nameIn(l10n.localeName)),
           ];
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -287,6 +296,7 @@ class MixControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
+    final l10n = context.l10n;
     final cubit = context.read<SoundMixCubit>();
     final state = context.watch<SoundMixCubit>().state;
     final ready = state.mix != null;
@@ -296,7 +306,7 @@ class MixControls extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           GnChip.action(
-            soundTimerLabel(state.timer),
+            soundTimerLabel(l10n, state.timer),
             icon: GnIcons.timer,
             onScene: onScene,
             onTap: () => pickSoundTimer(context),
@@ -304,10 +314,10 @@ class MixControls extends StatelessWidget {
           GnTappable(
             onTap: ready && !state.starting ? cubit.togglePlay : null,
             semanticLabel: state.starting
-                ? 'Getting the sounds'
+                ? l10n.soundscapeGettingSounds
                 : state.playing
-                ? 'Stop the sounds'
-                : 'Play the sounds',
+                ? l10n.soundscapeStopSounds
+                : l10n.soundscapePlaySounds,
             child: Container(
               width: 64,
               height: 64,
@@ -334,7 +344,7 @@ class MixControls extends StatelessWidget {
             ),
           ),
           GnChip.action(
-            'Save mix',
+            l10n.soundscapeSaveMix,
             icon: GnIcons.heart,
             onScene: onScene,
             onTap: ready ? cubit.save : null,
@@ -346,23 +356,25 @@ class MixControls extends StatelessWidget {
 }
 
 /// "45 min", or "All night" for no timer.
-String soundTimerLabel(Duration? timer) =>
-    timer == null ? 'All night' : '${timer.inMinutes} min';
+String soundTimerLabel(AppLocalizations l10n, Duration? timer) => timer == null
+    ? l10n.soundscapeAllNight
+    : l10n.formatMinutes(timer.inMinutes);
 
 /// The timer's sheet (TP A): the five lengths, the [SoundMixCubit]'s
 /// ticked; a tap sets it.
 Future<void> pickSoundTimer(BuildContext context) async {
   final cubit = context.read<SoundMixCubit>();
   final c = context.gn;
+  final l10n = context.l10n;
   final picked = await presentGnSheet<({Duration? timer})>(
     context,
     builder: (sheetContext) => GnBottomSheet(
-      title: 'Stop sounds after',
+      title: l10n.soundscapeTimerTitle,
       child: GnListCard(
         children: [
           for (final timer in soundTimers)
             GnListRow(
-              title: soundTimerLabel(timer),
+              title: soundTimerLabel(l10n, timer),
               trailing: timer == cubit.state.timer
                   ? GnIcon(GnIcons.check, size: 20, color: c.accent)
                   : const SizedBox.shrink(),
@@ -385,7 +397,7 @@ Future<void> showMixerSheet(BuildContext context, SoundMixCubit cubit) =>
         value: cubit,
         child: MixNotices(
           child: GnBottomSheet(
-            title: 'Sounds',
+            title: context.l10n.soundscapeMixerTitle,
             onClose: () => Navigator.pop(sheetContext),
             child: const Column(
               mainAxisSize: MainAxisSize.min,
@@ -415,8 +427,8 @@ Future<void> showAllSounds(BuildContext context, SoundMixCubit cubit) =>
         value: cubit,
         child: MixNotices(
           child: GnBottomSheet(
-            title: 'All sounds',
-            message: 'Tap a sound to add it to your mix.',
+            title: context.l10n.soundscapeAllSoundsTitle,
+            message: context.l10n.soundscapeAllSoundsMessage,
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 maxHeight: MediaQuery.sizeOf(sheetContext).height * .6,
@@ -437,19 +449,18 @@ class _Library extends StatelessWidget {
     final cubit = context.read<SoundMixCubit>();
     final library = state.library;
     if (library == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
         if (state.full)
-          const GnBanner.info(
-            lead: 'Your mix is full.',
-            message:
-                'It holds 9 sounds: take one out of the ring to add '
-                'another.',
+          GnBanner.info(
+            lead: l10n.soundscapeMixFullLead,
+            message: l10n.soundscapeMixFullMessage(SoundMix.maxLayers),
           ),
         for (final theme in state.libraryThemes) ...[
-          GnSectionLabel(theme.name),
+          GnSectionLabel(theme.nameIn(l10n.localeName)),
           Wrap(
             spacing: 4,
             runSpacing: 12,
@@ -461,7 +472,7 @@ class _Library extends StatelessWidget {
                     final waiting = state.waiting[id];
                     final locked = state.full && !inMix && waiting == null;
                     return LibraryOrb(
-                      label: library.layer(id)?.name ?? id,
+                      label: library.layer(id)?.nameIn(l10n.localeName) ?? id,
                       icon: layerIcon(id),
                       inMix: inMix,
                       waiting: waiting,
