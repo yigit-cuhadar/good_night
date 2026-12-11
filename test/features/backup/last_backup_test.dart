@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/features/backup/presentation/last_backup_cubit.dart';
 
 void main() {
@@ -6,7 +7,7 @@ void main() {
   String text(Duration? ago) => LastBackupState(
     now: now,
     at: ago == null ? null : now.subtract(ago),
-  ).text;
+  ).text(currentLocalizations());
 
   test('the backup line counts from now', () {
     expect(text(null), 'Not backed up yet');

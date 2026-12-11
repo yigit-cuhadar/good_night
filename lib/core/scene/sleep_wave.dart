@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import '../mascot/puff.dart';
 import '../widgets/gn_time_format.dart';
 import 'sky_bodies.dart';
@@ -261,21 +262,18 @@ List<(String, double, double?)> _captions(
   SleepWaveAct act,
   String wake,
   String from,
+  AppLocalizations l10n,
 ) => switch (act) {
   SleepWaveAct.night => [
-    ('Sleep comes in waves, about every 90 minutes.', .06, 2.46),
-    ('Light, then deep, then light again.', 2.7, 5.1),
-    ('Waking from deep sleep is what feels heavy.', 5.34, null),
+    (l10n.coreSleepWaveWaves, .06, 2.46),
+    (l10n.coreSleepWaveLightDeep, 2.7, 5.1),
+    (l10n.coreSleepWaveHeavy, 5.34, null),
   ],
   SleepWaveAct.show => [
-    ('You wake up by $wake. The night flows on.', .08, 5.12),
-    ('A plain alarm at $wake would land in a deep valley.', 5.52, 8.32),
-    ('From $from on, it waits for your lightest moment.', 8.72, 11.84),
-    (
-      'A little early, in light sleep: a better morning, not lost sleep.',
-      12.24,
-      null,
-    ),
+    (l10n.coreSleepWaveWakeUpBy(wake), .08, 5.12),
+    (l10n.coreSleepWaveValley(wake), 5.52, 8.32),
+    (l10n.coreSleepWaveWaits(from), 8.72, 11.84),
+    (l10n.coreSleepWaveEarly, 12.24, null),
   ],
   SleepWaveAct.choice => const [],
 };
@@ -462,6 +460,7 @@ class _Scene extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
+    final l10n = context.l10n;
     final layout = _Layout(size);
     final s = layout.s;
     final valley = layout.onScreen(
@@ -473,9 +472,9 @@ class _Scene extends StatelessWidget {
     final from = clock(wake - windowMinutes.round());
     final captions = [
       if (act == SleepWaveAct.show)
-        for (final caption in _captions(SleepWaveAct.night, '', ''))
+        for (final caption in _captions(SleepWaveAct.night, '', '', l10n))
           if (caption.$3 == null) (caption.$1, frame.legend),
-      for (final (text, inAt, outAt) in _captions(act, clock(wake), from))
+      for (final (text, inAt, outAt) in _captions(act, clock(wake), from, l10n))
         (
           text,
           sleepWaveCaption(
@@ -635,7 +634,7 @@ class _WhatIf extends StatelessWidget {
             spacing: GnSpace.xs,
             children: [
               Text(
-                'WHAT IF',
+                context.l10n.coreSleepWaveWhatIf,
                 style: GnType.label.copyWith(
                   fontSize: 10,
                   letterSpacing: 1,
@@ -644,7 +643,7 @@ class _WhatIf extends StatelessWidget {
               ),
               const Puff(state: PuffState.concerned, size: 64),
               Text(
-                'A plain $wake alarm: groggy',
+                context.l10n.coreSleepWavePlain(wake),
                 textAlign: TextAlign.center,
                 style: GnType.label.copyWith(
                   fontWeight: FontWeight.w800,
@@ -813,7 +812,7 @@ class _WavePainter extends CustomPainter {
       if (plainLabel) {
         _text(
           canvas,
-          'a plain alarm',
+          currentLocalizations().coreSleepWavePlainAlarm,
           GnType.label.copyWith(
             fontSize: 11,
             fontWeight: FontWeight.w800,
@@ -890,7 +889,7 @@ class _WavePainter extends CustomPainter {
     }
     _text(
       canvas,
-      'Wake up by ${clock(wake)}',
+      currentLocalizations().coreSleepWaveWakeBy(clock(wake)),
       strong,
       const Offset(sleepWaveWakeX, 16),
       align: _Align.base,
@@ -900,14 +899,14 @@ class _WavePainter extends CustomPainter {
       final a = frame.legend;
       _text(
         canvas,
-        'light',
+        currentLocalizations().coreSleepWaveLight,
         small.copyWith(color: c.inkSubtle.withValues(alpha: a)),
         const Offset(2, 56),
         align: _Align.baseStart,
       );
       _text(
         canvas,
-        'deep',
+        currentLocalizations().coreSleepWaveDeep,
         small.copyWith(color: c.stageLight.withValues(alpha: a)),
         const Offset(2, 196),
         align: _Align.baseStart,
@@ -925,7 +924,7 @@ class _WavePainter extends CustomPainter {
       );
       _text(
         canvas,
-        'about 90 min',
+        currentLocalizations().coreSleepWaveCycle,
         strong.copyWith(color: c.accent.withValues(alpha: a)),
         const Offset(270, 39),
         align: _Align.base,

@@ -9,5 +9,9 @@
   "feedbackFailed": "Couldn't send your message. Try again.",
   "feedbackOffline": "No internet connection",
   "feedbackEmptyMessage": "Write a message first",
-  "feedbackBadEmail": "Enter a valid email, or leave it empty"
+  "feedbackBadEmail": "Enter a valid email, or leave it empty",
+  "feedbackEmailHint": "you@example.com",
+  "@feedbackEmailHint": {
+    "description": "An example email address in the empty field."
+  }
 }

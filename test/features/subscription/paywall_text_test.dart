@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_purchases/forge_purchases.dart';
+import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/features/subscription/presentation/paywall_text.dart';
 
 const _yearly = Plan(
@@ -31,6 +32,7 @@ PaywallText _text(
   List<Plan> plans = const [_yearly, _monthly],
   bool reminds = true,
 }) => PaywallText(
+  l10n: currentLocalizations(),
   plans: plans,
   selected: selected,
   locale: 'en_US',
@@ -53,7 +55,7 @@ void main() {
     });
 
     test('the plans: the trial chip, the monthly equivalent, no trial', () {
-      expect(planName(_yearly), 'Yearly');
+      expect(planName(_yearly, currentLocalizations()), 'Yearly');
       expect(text.planChip(_yearly), '7 days free');
       expect(text.planLine(_yearly), r'$49.99/year · $4.17/month');
       expect(text.planChip(_monthly), isNull);
@@ -198,6 +200,7 @@ void main() {
       trial: OfferPeriod(7, PeriodUnit.day),
     );
     final text = PaywallText(
+      l10n: currentLocalizations(),
       plans: const [euro],
       selected: euro,
       locale: 'de_DE',
@@ -210,36 +213,36 @@ void main() {
   });
 
   group('outcomes', () {
+    String? message(PaywallOutcome outcome, [Failure? failure]) =>
+        paywallOutcomeMessage(outcome, failure, currentLocalizations());
+
     test('a cancelled, bought or restored one says nothing', () {
       for (final outcome in [
         PaywallOutcome.cancelled,
         PaywallOutcome.purchased,
         PaywallOutcome.restored,
       ]) {
-        expect(paywallOutcomeMessage(outcome, null), isNull);
+        expect(message(outcome), isNull);
       }
     });
 
     test('the others say what happened', () {
       expect(
-        paywallOutcomeMessage(PaywallOutcome.nothingToRestore, null),
+        message(PaywallOutcome.nothingToRestore),
         'No subscription found to restore.',
       );
       expect(
-        paywallOutcomeMessage(PaywallOutcome.failed, const NetworkFailure()),
+        message(PaywallOutcome.failed, const NetworkFailure()),
         "You're offline. Connect and try again.",
       );
       expect(
-        paywallOutcomeMessage(
+        message(
           PaywallOutcome.failed,
           const PurchaseFailure(PurchaseFailureReason.alreadyOwned),
         ),
         'You already have this plan. Try Restore.',
       );
-      expect(
-        paywallOutcomeMessage(PaywallOutcome.pending, null),
-        contains('approval'),
-      );
+      expect(message(PaywallOutcome.pending), contains('approval'));
     });
   });
 }

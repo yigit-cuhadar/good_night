@@ -2,11 +2,13 @@ import 'dart:ui' show Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:good_night/core/design/design.dart';
+import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/core/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _app(Widget child, {bool withScaffold = false}) => MaterialApp(
   theme: gnTheme(),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
   home: withScaffold
       ? Scaffold(body: Center(child: child))
       : Material(child: Center(child: child)),

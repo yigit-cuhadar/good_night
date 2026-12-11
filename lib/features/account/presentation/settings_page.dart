@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../alarm/presentation/alarm_settings_section.dart';
 import '../../backup/presentation/last_backup_cubit.dart';
@@ -57,7 +58,10 @@ class _Settings extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            GnTopBar(title: 'Settings', onLeading: context.pop),
+            GnTopBar(
+              title: context.l10n.accountSettingsTitle,
+              onLeading: context.pop,
+            ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
@@ -83,19 +87,19 @@ class _Settings extends StatelessWidget {
                   const SizedBox(height: GnSpace.md),
                   const SunSettingsSection(),
                   const SizedBox(height: GnSpace.md),
-                  const GnSectionLabel('Account'),
+                  GnSectionLabel(context.l10n.accountSettingsAccount),
                   const SizedBox(height: GnSpace.sm),
                   const _AccountCard(),
                   // Its own gap above: it shows nothing without a subscription.
                   const SubscriptionSettingsSection(),
                   const SizedBox(height: GnSpace.md),
-                  const GnSectionLabel('Help'),
+                  GnSectionLabel(context.l10n.accountSettingsHelp),
                   const SizedBox(height: GnSpace.sm),
                   GnListCard(
                     children: [
                       GnListRow(
                         icon: GnIcons.chat,
-                        title: 'Help and feedback',
+                        title: context.l10n.accountSettingsHelpFeedback,
                         onTap: () => context.push(Routes.feedback),
                       ),
                     ],
@@ -123,7 +127,7 @@ class _Settings extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: GnSpace.md),
-                  const GnSectionLabel('Data and privacy'),
+                  GnSectionLabel(context.l10n.accountSettingsDataPrivacy),
                   const SizedBox(height: GnSpace.sm),
                   const _PrivacyCard(),
                   const SizedBox(height: GnSpace.md),
@@ -165,8 +169,8 @@ class _AccountCard extends StatelessWidget {
         children: [
           GnListRow(
             icon: GnIcons.lock,
-            title: 'Create an account',
-            subtitle: 'Keep your nights if you change phones',
+            title: context.l10n.accountCreate,
+            subtitle: context.l10n.accountCreateInfo,
             onTap: () => showKeepYourNightsSheet(
               context,
               onUseEmail: () => context.push(Routes.auth),
@@ -174,7 +178,7 @@ class _AccountCard extends StatelessWidget {
           ),
           GnListRow(
             icon: GnIcons.mail,
-            title: 'Sign in',
+            title: context.l10n.accountSignIn,
             onTap: () => context.push(Routes.signIn),
           ),
         ],
@@ -189,23 +193,32 @@ class _AccountCard extends StatelessWidget {
           create: (_) => sl<LastBackupCubit>(),
           child: BlocBuilder<LastBackupCubit, LastBackupState>(
             builder: (context, backup) => GnListRow(
-              icon: method?.$3 ?? GnIcons.mail,
-              title: user.email ?? 'Signed in',
+              icon: method?.$2 ?? GnIcons.mail,
+              title: user.email ?? context.l10n.accountSignedIn,
               singleLine: true,
-              subtitle: backup.text,
-              value: method?.$2,
+              subtitle: backup.text(context.l10n),
+              value: switch (method?.$1) {
+                null => null,
+                // Names, not translated.
+                SignInMethod.apple => 'Apple',
+                SignInMethod.google => 'Google',
+                SignInMethod.email => context.l10n.accountMethodEmail,
+              },
             ),
           ),
         ),
-        GnListRow(title: 'Sign out', onTap: context.read<AuthCubit>().signOut),
+        GnListRow(
+          title: context.l10n.accountSignOut,
+          onTap: context.read<AuthCubit>().signOut,
+        ),
       ],
     );
   }
 
   static const _methods = [
-    (SignInMethod.apple, 'Apple', GnIcons.apple),
-    (SignInMethod.google, 'Google', GnIcons.google),
-    (SignInMethod.email, 'Email', GnIcons.mail),
+    (SignInMethod.apple, GnIcons.apple),
+    (SignInMethod.google, GnIcons.google),
+    (SignInMethod.email, GnIcons.mail),
   ];
 }
 
@@ -228,13 +241,13 @@ class _PrivacyCard extends StatelessWidget {
         children: [
           GnListRow(
             icon: GnIcons.insights,
-            title: 'Share usage analytics',
-            subtitle: 'Never a sleep value',
+            title: context.l10n.accountShareAnalytics,
+            subtitle: context.l10n.accountShareAnalyticsInfo,
             onTap: answer == null ? null : () => answer(!state.sharing),
             trailing: GnSwitch(
               value: state.sharing,
               onChanged: answer,
-              semanticLabel: 'Share usage analytics',
+              semanticLabel: context.l10n.accountShareAnalytics,
             ),
           ),
           // Placeholder until the app has its privacy policy.

@@ -50,6 +50,7 @@ void main() {
       expect(gnFormatShortMonth(2026, 12), 'Dec');
       expect(gnFormatDate(DateTime(2026, 11, 6)), '6 November');
       expect(gnFormatShortDate(DateTime(2026, 11, 8)), '8 Nov');
+      expect(gnFormatShortDateWithYear(DateTime(2027, 11, 8)), '8 Nov 2027');
     });
 
     test('a UTC day is read by its own fields', () {

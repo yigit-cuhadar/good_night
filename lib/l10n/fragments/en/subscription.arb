@@ -1,0 +1,389 @@
+{
+  "subscriptionPlanMonthly": "Monthly",
+  "subscriptionPlanYearly": "Yearly",
+  "subscriptionPlanLifetime": "Lifetime",
+  "subscriptionPerMonth": "{price}/month",
+  "@subscriptionPerMonth": {
+    "description": "A price billed each month: $9.99/month.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionPerYear": "{price}/year",
+  "@subscriptionPerYear": {
+    "description": "A price billed each year: $49.99/year.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTitle": "Get GoodNight",
+  "subscriptionTitleTrial": "Try GoodNight free",
+  "subscriptionSubscribe": "Subscribe",
+  "subscriptionTryFor": "Try for {price}",
+  "@subscriptionTryFor": {
+    "description": "The paywall's button for a plan with a free trial; price is zero in the plan's currency: Try for $0.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTermsMonthly": "{price}. Renews monthly until cancelled.",
+  "@subscriptionTermsMonthly": {
+    "description": "Under the paywall's button; price is shown bold: $9.99/month.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTermsYearly": "{price}. Renews yearly until cancelled.",
+  "@subscriptionTermsYearly": {
+    "description": "Under the paywall's button; price is shown bold: $49.99/year.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTermsTrialMonthly": "{trial} free, then {price}. Renews monthly until cancelled.",
+  "@subscriptionTermsTrialMonthly": {
+    "description": "Under the paywall's button; trial is the trial's length (7 days), price is shown bold: $9.99/month.",
+    "placeholders": {
+      "trial": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTermsTrialYearly": "{trial} free, then {price}. Renews yearly until cancelled.",
+  "@subscriptionTermsTrialYearly": {
+    "description": "Under the paywall's button; trial is the trial's length (7 days), price is shown bold: $49.99/year.",
+    "placeholders": {
+      "trial": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@subscriptionDays": {
+    "description": "A free trial's length.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionWeeks": "{count, plural, =1{1 week} other{{count} weeks}}",
+  "@subscriptionWeeks": {
+    "description": "A free trial's length.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@subscriptionMonths": {
+    "description": "A free trial's length.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionYears": "{count, plural, =1{1 year} other{{count} years}}",
+  "@subscriptionYears": {
+    "description": "A free trial's length.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionTrialChip": "{trial} free",
+  "@subscriptionTrialChip": {
+    "description": "A plan's chip; trial is the trial's length: 7 days free.",
+    "placeholders": {
+      "trial": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionNoTrial": "no trial",
+  "@subscriptionNoTrial": {
+    "description": "Beside a plan's price when another plan has a free trial."
+  },
+  "subscriptionToday": "Today",
+  "subscriptionTodayFree": "Full access, free",
+  "subscriptionDay": "Day {day}",
+  "@subscriptionDay": {
+    "description": "A day of the free trial, counted from today as day 1.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionReminderLine": "We remind you it ends tomorrow",
+  "subscriptionCheckDate": "Check the date in Settings",
+  "subscriptionChargeLine": "{price} starts, unless you cancel",
+  "@subscriptionChargeLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTodayPaid": "{price}, full access",
+  "@subscriptionTodayPaid": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionEveryMonth": "Every month",
+  "subscriptionEveryYear": "Every year",
+  "subscriptionRenewsLine": "{price} renews, until you cancel",
+  "@subscriptionRenewsLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionNothingBefore": "Cancel any time. Nothing is charged before day\u00a0{day}.",
+  "@subscriptionNothingBefore": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionCancelInSettings": "Cancel any time in Settings.",
+  "subscriptionFreeDays": "{count, plural, =1{free day} other{{count}-day free trial}}",
+  "@subscriptionFreeDays": {
+    "description": "A free trial named by its length, put in subscriptionTrialElsewhere.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionFreeWeeks": "{count, plural, =1{free week} other{{count}-week free trial}}",
+  "@subscriptionFreeWeeks": {
+    "description": "A free trial named by its length, put in subscriptionTrialElsewhere.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionFreeMonths": "{count, plural, =1{free month} other{{count}-month free trial}}",
+  "@subscriptionFreeMonths": {
+    "description": "A free trial named by its length, put in subscriptionTrialElsewhere.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionFreeYears": "{count, plural, =1{free year} other{{count}-year free trial}}",
+  "@subscriptionFreeYears": {
+    "description": "A free trial named by its length, put in subscriptionTrialElsewhere.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionTrialElsewhere": "The {trial} comes with {trialPlan}. {plan} starts today at {price}.",
+  "@subscriptionTrialElsewhere": {
+    "description": "The picked plan has no free trial and another has. trial is the trial's name (free week), trialPlan that plan's name (Yearly), plan the picked plan's name (Monthly).",
+    "placeholders": {
+      "trial": {
+        "type": "String"
+      },
+      "trialPlan": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionShieldTitle": "Nothing charged",
+  "subscriptionShieldLine": "before day\u00a0{day}",
+  "@subscriptionShieldLine": {
+    "description": "Under subscriptionShieldTitle.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionShieldCancelTitle": "Cancel",
+  "subscriptionShieldCancelLine": "any time",
+  "@subscriptionShieldCancelLine": {
+    "description": "Under subscriptionShieldCancelTitle: Cancel any time."
+  },
+  "subscriptionShieldRemind": "Free until day\u00a0{day}, then {price} unless you cancel. We remind you on day\u00a0{reminder}.",
+  "@subscriptionShieldRemind": {
+    "description": "price is shown bold: $49.99/year.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      },
+      "reminder": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionShieldCheckDate": "Free until day\u00a0{day}, then {price} unless you cancel. Check the date in Settings.",
+  "@subscriptionShieldCheckDate": {
+    "description": "price is shown bold: $49.99/year.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionShieldFree": "Free until day\u00a0{day}, then {price} unless you cancel.",
+  "@subscriptionShieldFree": {
+    "description": "price is shown bold: $49.99/year.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionShieldMonthly": "{price} today, then every month until you cancel.",
+  "@subscriptionShieldMonthly": {
+    "description": "price is shown bold: $9.99.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionShieldYearly": "{price} today, then every year until you cancel.",
+  "@subscriptionShieldYearly": {
+    "description": "price is shown bold: $49.99.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionNothingToRestore": "No subscription found to restore.",
+  "subscriptionNotEntitled": "Your purchase went through but is not active yet. Try Restore.",
+  "subscriptionPending": "Waiting for approval. GoodNight opens once it is approved.",
+  "subscriptionOffline": "You're offline. Connect and try again.",
+  "subscriptionStoreUnavailable": "Purchases aren't available on this device.",
+  "subscriptionPlanUnavailable": "This plan isn't available right now.",
+  "subscriptionAlreadyOwned": "You already have this plan. Try Restore.",
+  "subscriptionFailed": "Something went wrong. Try again.",
+  "subscriptionFinishFailed": "Could not finish. Try again.",
+  "subscriptionTryAgain": "Try again",
+  "subscriptionLastStep": "Last step",
+  "@subscriptionLastStep": {
+    "description": "Over the paywall's title when it ends onboarding."
+  },
+  "subscriptionLoadFailedTitle": "Couldn't load the plans",
+  "subscriptionLoadFailedMessage": "Check your connection and try again.",
+  "subscriptionRestore": "Restore",
+  "subscriptionRestoring": "Restoring…",
+  "subscriptionTerms": "Terms",
+  "subscriptionPrivacy": "Privacy",
+  "subscriptionReminderChannel": "Trial reminder",
+  "@subscriptionReminderChannel": {
+    "description": "The notification channel's name in the phone's settings."
+  },
+  "subscriptionReminderChannelInfo": "A note the day before your free trial ends.",
+  "subscriptionReminderTitle": "Your free trial ends tomorrow",
+  "subscriptionReminderBody": "Nothing is charged if you cancel today.",
+  "subscriptionRowTitle": "GoodNight {plan}",
+  "@subscriptionRowTitle": {
+    "description": "Settings' subscription row; plan is the plan's name: GoodNight Yearly.",
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionEnds": "Ends {date}",
+  "@subscriptionEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTrialUntil": "Trial until {date}",
+  "@subscriptionTrialUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTrialUntilThen": "Trial until {date}, then {price}",
+  "@subscriptionTrialUntilThen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionRenews": "Renews {date}",
+  "@subscriptionRenews": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionRenewsAt": "Renews {date} at {price}",
+  "@subscriptionRenewsAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionBillingIssue": "Your store couldn't take the last payment. Update it in Manage subscription.",
+  "subscriptionManageFailed": "Couldn't open your store's subscriptions.",
+  "subscriptionSection": "Subscription",
+  "subscriptionManage": "Manage subscription",
+  "subscriptionDeleteTitle": "You have an active subscription",
+  "subscriptionDeleteMessage": "Deleting your account doesn't cancel it. Your store keeps billing until you cancel it there.",
+  "subscriptionDeleteContinue": "Continue to delete"
+}

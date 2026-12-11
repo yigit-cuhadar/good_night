@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:good_night/core/design/design.dart';
+import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/core/widgets/listening_ring.dart';
 import 'package:good_night/core/widgets/sound_glyph.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,6 +47,7 @@ void main() {
         tester.pumpWidget(
           MaterialApp(
             theme: gnTheme(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             home: Center(child: ring),
           ),
         );

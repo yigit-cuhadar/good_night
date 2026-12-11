@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import 'gn_tappable.dart';
 
 /// A quiet line under what cannot notify while notifications are refused:
@@ -38,7 +39,7 @@ class GnNotificationsOffLine extends StatelessWidget {
             GnTappable(
               onTap: onTurnOn,
               child: Text(
-                'Turn on',
+                context.l10n.coreTurnOn,
                 style: style.copyWith(
                   fontWeight: FontWeight.w800,
                   color: c.accent,

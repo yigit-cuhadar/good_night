@@ -116,6 +116,69 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t save your choice. Try again';
 
   @override
+  String get accountDeleteAlmostDoneTitle => 'Almost done';
+
+  @override
+  String get accountDeleteAlmostDoneBody =>
+      'your data is deleted, but your sign-in is not yet. Try again to finish.';
+
+  @override
+  String get accountKeepNightsTitle => 'Keep your nights';
+
+  @override
+  String get accountKeepNightsMessage =>
+      'An account keeps your nights if you change phones.';
+
+  @override
+  String get accountDeletedTitle => 'Account deleted';
+
+  @override
+  String get accountDeletedMessage =>
+      'Your nights are gone from this phone and from our server.';
+
+  @override
+  String get accountDeletedStartAgain => 'Start again';
+
+  @override
+  String get accountSettingsTitle => 'Settings';
+
+  @override
+  String get accountSettingsAccount => 'Account';
+
+  @override
+  String get accountSettingsHelp => 'Help';
+
+  @override
+  String get accountSettingsHelpFeedback => 'Help and feedback';
+
+  @override
+  String get accountSettingsDataPrivacy => 'Data and privacy';
+
+  @override
+  String get accountCreate => 'Create an account';
+
+  @override
+  String get accountCreateInfo => 'Keep your nights if you change phones';
+
+  @override
+  String get accountSignIn => 'Sign in';
+
+  @override
+  String get accountSignedIn => 'Signed in';
+
+  @override
+  String get accountSignOut => 'Sign out';
+
+  @override
+  String get accountMethodEmail => 'Email';
+
+  @override
+  String get accountShareAnalytics => 'Share usage analytics';
+
+  @override
+  String get accountShareAnalyticsInfo => 'Never a sleep value';
+
+  @override
   String get alarmNotificationTitle => 'Good morning';
 
   @override
@@ -190,6 +253,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appTitle => 'GoodNight';
+
+  @override
+  String get appStartFailedTitle => 'Could not start';
+
+  @override
+  String get appStartFailedMessage => 'Check your connection and try again.';
+
+  @override
+  String get appTryAgain => 'Try again';
 
   @override
   String get authSignIn => 'Sign in';
@@ -343,6 +415,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authErrorGeneric => 'Something went wrong. Try again';
 
   @override
+  String get authSignInWithApple => 'Sign in with Apple';
+
+  @override
+  String get authEmailHint => 'you@example.com';
+
+  @override
+  String get authPasswordHint => 'At least 6 characters';
+
+  @override
+  String get authOrWithEmail => 'or with email';
+
+  @override
+  String get backupNotYet => 'Not backed up yet';
+
+  @override
+  String get backupJustNow => 'Backed up · just now';
+
+  @override
+  String backupMinutesAgo(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Backed up · $minutes min ago',
+      one: 'Backed up · 1 min ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupHoursAgo(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Backed up · $hours h ago',
+      one: 'Backed up · 1 h ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupYesterday => 'Backed up · yesterday';
+
+  @override
+  String backupDaysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Backed up · $days days ago',
+      one: 'Backed up · 1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupExport => 'Export my nights';
+
+  @override
+  String get backupExportInfo => 'Every night\'s summary, as CSV and JSON';
+
+  @override
+  String get backupDeleteAll => 'Delete all nights';
+
+  @override
+  String get backupDeleteAllTitle => 'Delete all nights?';
+
+  @override
+  String get backupDeleteAllMessage =>
+      'Every night, clip and log goes, on this phone and on our server. Your account and settings stay.';
+
+  @override
+  String get backupDeleteAllFailed => 'Couldn\'t delete all nights. Try again.';
+
+  @override
+  String get backupExportFailed => 'Couldn\'t export your nights. Try again.';
+
+  @override
+  String get backupDeletedAll => 'All nights deleted';
+
+  @override
   String get captureNotificationChannel => 'Night';
 
   @override
@@ -363,6 +514,475 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonRetry => 'Retry';
+
+  @override
+  String get coreStageAwake => 'Awake';
+
+  @override
+  String get coreStageRem => 'REM';
+
+  @override
+  String get coreStageLight => 'Light';
+
+  @override
+  String get coreStageDeep => 'Deep';
+
+  @override
+  String coreStageDuration(String stage, String duration) {
+    return '$stage $duration';
+  }
+
+  @override
+  String coreStagesLabel(String summary) {
+    return 'Sleep stages: $summary';
+  }
+
+  @override
+  String coreStageShare(String stage, String percent, String duration) {
+    return '$stage $percent, $duration';
+  }
+
+  @override
+  String coreSharePercent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String corePercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get coreSoundSnoring => 'Snoring';
+
+  @override
+  String get coreSoundCough => 'Cough';
+
+  @override
+  String get coreSoundTalking => 'Talking';
+
+  @override
+  String get coreSoundNoise => 'Noise';
+
+  @override
+  String coreSoundHeard(String sound) {
+    return '$sound, heard';
+  }
+
+  @override
+  String get coreBed => 'Bed';
+
+  @override
+  String get coreWake => 'Wake';
+
+  @override
+  String coreNightTime(String name, String time) {
+    return '$name $time';
+  }
+
+  @override
+  String coreNightTimeNote(String name, String time, String note) {
+    return '$name $time, $note';
+  }
+
+  @override
+  String get coreHoldLabel => 'Hold to end night';
+
+  @override
+  String get coreHoldHint => 'Hold to end';
+
+  @override
+  String get coreHoldDone => 'Good morning';
+
+  @override
+  String get coreHoldKeep => 'Keep holding…';
+
+  @override
+  String get coreClipDelete => 'Delete';
+
+  @override
+  String coreClipPlayed(String position, String length) {
+    return 'Played $position of $length';
+  }
+
+  @override
+  String get coreClipPrevious => 'Previous clip';
+
+  @override
+  String get coreClipNext => 'Next clip';
+
+  @override
+  String get corePause => 'Pause';
+
+  @override
+  String get corePlay => 'Play';
+
+  @override
+  String get coreClose => 'Close';
+
+  @override
+  String get coreBack => 'Back';
+
+  @override
+  String get coreSettings => 'Settings';
+
+  @override
+  String get coreTurnOn => 'Turn on';
+
+  @override
+  String get corePlacementLabel =>
+      'The phone on the mattress by the pillow, face down';
+
+  @override
+  String get coreTabTonight => 'Tonight';
+
+  @override
+  String get coreTabJournal => 'Journal';
+
+  @override
+  String get coreTabInsights => 'Insights';
+
+  @override
+  String get coreTabSounds => 'Sounds';
+
+  @override
+  String get coreScoreNone => 'No score.';
+
+  @override
+  String coreScoreNoneReason(String reason) {
+    return 'No score. $reason';
+  }
+
+  @override
+  String coreScore(int score) {
+    return 'Score $score';
+  }
+
+  @override
+  String coreScoreWord(int score, String word) {
+    return 'Score $score, $word';
+  }
+
+  @override
+  String get coreSounds => 'Sounds';
+
+  @override
+  String get coreSoundsNone => 'Sounds: none';
+
+  @override
+  String coreSoundsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sounds: $count through the night',
+      one: 'Sounds: 1 through the night',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get corePlayMusic => 'Play music';
+
+  @override
+  String get coreMuteMusic => 'Mute music';
+
+  @override
+  String coreProgressSteps(int done, int steps) {
+    return '$done of $steps';
+  }
+
+  @override
+  String get coreMetricNoValue => 'no value';
+
+  @override
+  String get coreMetricBetter => 'better';
+
+  @override
+  String get coreMetricWorse => 'worse';
+
+  @override
+  String get coreHours => 'Hours';
+
+  @override
+  String get coreMinutes => 'Minutes';
+
+  @override
+  String get coreHoursUnit => 'h';
+
+  @override
+  String get coreMinutesUnit => 'min';
+
+  @override
+  String get coreAmPm => 'AM or PM';
+
+  @override
+  String get coreMoodAwful => 'Awful';
+
+  @override
+  String get coreMoodPoor => 'Poor';
+
+  @override
+  String get coreMoodOkay => 'Okay';
+
+  @override
+  String get coreMoodGood => 'Good';
+
+  @override
+  String get coreMoodGreat => 'Great';
+
+  @override
+  String get coreMoodLabel => 'How do you feel';
+
+  @override
+  String coreTimeRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get coreDeleteNightTitle => 'Delete this night?';
+
+  @override
+  String coreDeleteNightMessage(String day, String times) {
+    return '$day, $times. It cannot be brought back.';
+  }
+
+  @override
+  String get coreDeleteNight => 'Delete night';
+
+  @override
+  String get coreKeepIt => 'Keep it';
+
+  @override
+  String coreSunsetAt(String time) {
+    return 'sunset $time';
+  }
+
+  @override
+  String coreSunriseAt(String time) {
+    return 'sunrise $time';
+  }
+
+  @override
+  String coreBpm(int bpm) {
+    return '$bpm bpm';
+  }
+
+  @override
+  String get coreSunset => 'Sunset';
+
+  @override
+  String get coreSunrise => 'Sunrise';
+
+  @override
+  String coreSunsetTime(String time) {
+    return 'Sunset $time';
+  }
+
+  @override
+  String coreSunriseTime(String time) {
+    return 'Sunrise $time';
+  }
+
+  @override
+  String get corePuffIdle => 'Puff, idle';
+
+  @override
+  String get corePuffSleepy => 'Puff, sleepy';
+
+  @override
+  String get corePuffAsleep => 'Puff, asleep';
+
+  @override
+  String get corePuffWaking => 'Puff, waking';
+
+  @override
+  String get corePuffHappy => 'Puff, happy';
+
+  @override
+  String get corePuffConcerned => 'Puff, concerned';
+
+  @override
+  String get corePuffCelebrating => 'Puff, celebrating';
+
+  @override
+  String get coreSleepWaveWaves =>
+      'Sleep comes in waves, about every 90 minutes.';
+
+  @override
+  String get coreSleepWaveLightDeep => 'Light, then deep, then light again.';
+
+  @override
+  String get coreSleepWaveHeavy =>
+      'Waking from deep sleep is what feels heavy.';
+
+  @override
+  String coreSleepWaveWakeUpBy(String time) {
+    return 'You wake up by $time. The night flows on.';
+  }
+
+  @override
+  String coreSleepWaveValley(String time) {
+    return 'A plain alarm at $time would land in a deep valley.';
+  }
+
+  @override
+  String coreSleepWaveWaits(String time) {
+    return 'From $time on, it waits for your lightest moment.';
+  }
+
+  @override
+  String get coreSleepWaveEarly =>
+      'A little early, in light sleep: a better morning, not lost sleep.';
+
+  @override
+  String get coreSleepWaveWhatIf => 'WHAT IF';
+
+  @override
+  String coreSleepWavePlain(String time) {
+    return 'A plain $time alarm: groggy';
+  }
+
+  @override
+  String get coreSleepWavePlainAlarm => 'a plain alarm';
+
+  @override
+  String coreSleepWaveWakeBy(String time) {
+    return 'Wake up by $time';
+  }
+
+  @override
+  String get coreSleepWaveLight => 'light';
+
+  @override
+  String get coreSleepWaveDeep => 'deep';
+
+  @override
+  String get coreSleepWaveCycle => 'about 90 min';
+
+  @override
+  String get coreTourPhoneRests =>
+      'Your phone rests on the mattress, by your pillow.';
+
+  @override
+  String get coreTourFeelsBreathing =>
+      'It feels your even breathing and small movements.';
+
+  @override
+  String get coreTourBecomeStages =>
+      'They become your sleep stages: light, deep, awake.';
+
+  @override
+  String get coreTourMicrophone => 'The microphone hears the night, too.';
+
+  @override
+  String get coreTourSoundsKinds =>
+      'Snoring, a cough, a few words in your sleep.';
+
+  @override
+  String get coreTourEachLands => 'Each lands on your night, at its time.';
+
+  @override
+  String get coreTourBreathing => 'Breathing, movement';
+
+  @override
+  String get coreTourStages => 'Stages';
+
+  @override
+  String get coreTapToSkip => 'Tap to skip';
+
+  @override
+  String get coreTourNightTitle => 'Friday night';
+
+  @override
+  String get coreTourScoreWord => 'Good';
+
+  @override
+  String get coreTourSource => 'Phone · stages estimated';
+
+  @override
+  String get coreTourHowWeMeasure => 'How we measure';
+
+  @override
+  String coreTourInBed(String duration) {
+    return '$duration in bed';
+  }
+
+  @override
+  String coreClips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clips',
+      one: '1 clip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coreTourTimeAsleep => 'Time asleep';
+
+  @override
+  String get coreTourFellAsleepIn => 'Fell asleep in';
+
+  @override
+  String get coreTourEfficiency => 'Efficiency';
+
+  @override
+  String get coreTourWokeUp => 'Woke up';
+
+  @override
+  String coreTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      one: '1 time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coreSkip => 'Skip';
+
+  @override
+  String get coreYourMix => 'Your mix';
+
+  @override
+  String get coreAllSounds => 'All sounds';
+
+  @override
+  String get coreOrbCloseLevel => 'Close its level';
+
+  @override
+  String get coreOrbSetLevel => 'Set its level';
+
+  @override
+  String coreOrbDownloading(String name) {
+    return '$name, downloading';
+  }
+
+  @override
+  String coreOrbInMix(String name) {
+    return '$name, in your mix';
+  }
+
+  @override
+  String coreOrbNotInMix(String name) {
+    return '$name, not in your mix';
+  }
+
+  @override
+  String coreOrbVolume(String name) {
+    return '$name volume';
+  }
+
+  @override
+  String get coreHowOften => 'How often';
+
+  @override
+  String coreHowOftenOf(int n, int count) {
+    return 'How often, $n of $count';
+  }
 
   @override
   String get feedbackTitle => 'Help and feedback';
@@ -398,6 +1018,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedbackBadEmail => 'Enter a valid email, or leave it empty';
+
+  @override
+  String get feedbackEmailHint => 'you@example.com';
 
   @override
   String formatMinutes(int minutes) {
@@ -2564,6 +3187,376 @@ class AppLocalizationsEn extends AppLocalizations {
   String get soundscapePlaybackTitle => 'Your sounds are playing';
 
   @override
+  String get subscriptionPlanMonthly => 'Monthly';
+
+  @override
+  String get subscriptionPlanYearly => 'Yearly';
+
+  @override
+  String get subscriptionPlanLifetime => 'Lifetime';
+
+  @override
+  String subscriptionPerMonth(String price) {
+    return '$price/month';
+  }
+
+  @override
+  String subscriptionPerYear(String price) {
+    return '$price/year';
+  }
+
+  @override
+  String get subscriptionTitle => 'Get GoodNight';
+
+  @override
+  String get subscriptionTitleTrial => 'Try GoodNight free';
+
+  @override
+  String get subscriptionSubscribe => 'Subscribe';
+
+  @override
+  String subscriptionTryFor(String price) {
+    return 'Try for $price';
+  }
+
+  @override
+  String subscriptionTermsMonthly(String price) {
+    return '$price. Renews monthly until cancelled.';
+  }
+
+  @override
+  String subscriptionTermsYearly(String price) {
+    return '$price. Renews yearly until cancelled.';
+  }
+
+  @override
+  String subscriptionTermsTrialMonthly(String trial, String price) {
+    return '$trial free, then $price. Renews monthly until cancelled.';
+  }
+
+  @override
+  String subscriptionTermsTrialYearly(String trial, String price) {
+    return '$trial free, then $price. Renews yearly until cancelled.';
+  }
+
+  @override
+  String subscriptionDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionTrialChip(String trial) {
+    return '$trial free';
+  }
+
+  @override
+  String get subscriptionNoTrial => 'no trial';
+
+  @override
+  String get subscriptionToday => 'Today';
+
+  @override
+  String get subscriptionTodayFree => 'Full access, free';
+
+  @override
+  String subscriptionDay(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get subscriptionReminderLine => 'We remind you it ends tomorrow';
+
+  @override
+  String get subscriptionCheckDate => 'Check the date in Settings';
+
+  @override
+  String subscriptionChargeLine(String price) {
+    return '$price starts, unless you cancel';
+  }
+
+  @override
+  String subscriptionTodayPaid(String price) {
+    return '$price, full access';
+  }
+
+  @override
+  String get subscriptionEveryMonth => 'Every month';
+
+  @override
+  String get subscriptionEveryYear => 'Every year';
+
+  @override
+  String subscriptionRenewsLine(String price) {
+    return '$price renews, until you cancel';
+  }
+
+  @override
+  String subscriptionNothingBefore(int day) {
+    return 'Cancel any time. Nothing is charged before day $day.';
+  }
+
+  @override
+  String get subscriptionCancelInSettings => 'Cancel any time in Settings.';
+
+  @override
+  String subscriptionFreeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-day free trial',
+      one: 'free day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionFreeWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-week free trial',
+      one: 'free week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionFreeMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-month free trial',
+      one: 'free month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionFreeYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-year free trial',
+      one: 'free year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionTrialElsewhere(
+    String trial,
+    String trialPlan,
+    String plan,
+    String price,
+  ) {
+    return 'The $trial comes with $trialPlan. $plan starts today at $price.';
+  }
+
+  @override
+  String get subscriptionShieldTitle => 'Nothing charged';
+
+  @override
+  String subscriptionShieldLine(int day) {
+    return 'before day $day';
+  }
+
+  @override
+  String get subscriptionShieldCancelTitle => 'Cancel';
+
+  @override
+  String get subscriptionShieldCancelLine => 'any time';
+
+  @override
+  String subscriptionShieldRemind(int day, String price, int reminder) {
+    return 'Free until day $day, then $price unless you cancel. We remind you on day $reminder.';
+  }
+
+  @override
+  String subscriptionShieldCheckDate(int day, String price) {
+    return 'Free until day $day, then $price unless you cancel. Check the date in Settings.';
+  }
+
+  @override
+  String subscriptionShieldFree(int day, String price) {
+    return 'Free until day $day, then $price unless you cancel.';
+  }
+
+  @override
+  String subscriptionShieldMonthly(String price) {
+    return '$price today, then every month until you cancel.';
+  }
+
+  @override
+  String subscriptionShieldYearly(String price) {
+    return '$price today, then every year until you cancel.';
+  }
+
+  @override
+  String get subscriptionNothingToRestore =>
+      'No subscription found to restore.';
+
+  @override
+  String get subscriptionNotEntitled =>
+      'Your purchase went through but is not active yet. Try Restore.';
+
+  @override
+  String get subscriptionPending =>
+      'Waiting for approval. GoodNight opens once it is approved.';
+
+  @override
+  String get subscriptionOffline => 'You\'re offline. Connect and try again.';
+
+  @override
+  String get subscriptionStoreUnavailable =>
+      'Purchases aren\'t available on this device.';
+
+  @override
+  String get subscriptionPlanUnavailable =>
+      'This plan isn\'t available right now.';
+
+  @override
+  String get subscriptionAlreadyOwned =>
+      'You already have this plan. Try Restore.';
+
+  @override
+  String get subscriptionFailed => 'Something went wrong. Try again.';
+
+  @override
+  String get subscriptionFinishFailed => 'Could not finish. Try again.';
+
+  @override
+  String get subscriptionTryAgain => 'Try again';
+
+  @override
+  String get subscriptionLastStep => 'Last step';
+
+  @override
+  String get subscriptionLoadFailedTitle => 'Couldn\'t load the plans';
+
+  @override
+  String get subscriptionLoadFailedMessage =>
+      'Check your connection and try again.';
+
+  @override
+  String get subscriptionRestore => 'Restore';
+
+  @override
+  String get subscriptionRestoring => 'Restoring…';
+
+  @override
+  String get subscriptionTerms => 'Terms';
+
+  @override
+  String get subscriptionPrivacy => 'Privacy';
+
+  @override
+  String get subscriptionReminderChannel => 'Trial reminder';
+
+  @override
+  String get subscriptionReminderChannelInfo =>
+      'A note the day before your free trial ends.';
+
+  @override
+  String get subscriptionReminderTitle => 'Your free trial ends tomorrow';
+
+  @override
+  String get subscriptionReminderBody =>
+      'Nothing is charged if you cancel today.';
+
+  @override
+  String subscriptionRowTitle(String plan) {
+    return 'GoodNight $plan';
+  }
+
+  @override
+  String subscriptionEnds(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String subscriptionTrialUntil(String date) {
+    return 'Trial until $date';
+  }
+
+  @override
+  String subscriptionTrialUntilThen(String date, String price) {
+    return 'Trial until $date, then $price';
+  }
+
+  @override
+  String subscriptionRenews(String date) {
+    return 'Renews $date';
+  }
+
+  @override
+  String subscriptionRenewsAt(String date, String price) {
+    return 'Renews $date at $price';
+  }
+
+  @override
+  String get subscriptionBillingIssue =>
+      'Your store couldn\'t take the last payment. Update it in Manage subscription.';
+
+  @override
+  String get subscriptionManageFailed =>
+      'Couldn\'t open your store\'s subscriptions.';
+
+  @override
+  String get subscriptionSection => 'Subscription';
+
+  @override
+  String get subscriptionManage => 'Manage subscription';
+
+  @override
+  String get subscriptionDeleteTitle => 'You have an active subscription';
+
+  @override
+  String get subscriptionDeleteMessage =>
+      'Deleting your account doesn\'t cancel it. Your store keeps billing until you cancel it there.';
+
+  @override
+  String get subscriptionDeleteContinue => 'Continue to delete';
+
+  @override
   String sunUpSince(String time) {
     return 'The sun has been up since $time.';
   }
@@ -2633,6 +3626,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String sunTimesValue(String sunrise, String sunset) {
     return '$sunrise · $sunset';
   }
+
+  @override
+  String get tonightGoodMorning => 'Good morning';
+
+  @override
+  String get tonightGoodAfternoon => 'Good afternoon';
+
+  @override
+  String get tonightGoodEvening => 'Good evening';
+
+  @override
+  String get tonightCheckIn => 'Check in';
+
+  @override
+  String get tonightSeeNight => 'See my night';
+
+  @override
+  String get tonightStartSleep => 'Start sleep';
+
+  @override
+  String tonightSourceAppleWatch(String source) {
+    return 'Apple Watch · via $source';
+  }
+
+  @override
+  String tonightSourceWatch(String source) {
+    return 'Your watch · via $source';
+  }
+
+  @override
+  String get tonightTitle => 'Tonight';
+
+  @override
+  String tonightLastNightScore(int score) {
+    return 'Last night $score';
+  }
+
+  @override
+  String get tonightAllowMicrophone => 'Allow the microphone';
+
+  @override
+  String tonightNoPhoneWatch(String link) {
+    return 'Your nights come from your watch. $link to measure with the phone too.';
+  }
+
+  @override
+  String tonightNoPhoneJournal(String link) {
+    return 'Your nights come from the Journal. $link to measure with the phone.';
+  }
+
+  @override
+  String get tonightLastNight => 'Last night';
+
+  @override
+  String tonightTimeRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get tonightAsleep => 'asleep';
+
+  @override
+  String get tonightInBed => 'in bed';
+
+  @override
+  String get tonightToFallAsleep => 'to fall asleep';
+
+  @override
+  String get tonightEstimated => 'Estimated from the phone';
 
   @override
   String get trackedNightWakeUpBy => 'Wake up by';

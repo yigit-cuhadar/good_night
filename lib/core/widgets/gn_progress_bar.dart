@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 
 /// The amber fill on the sunken track, 6 px. [GnProgressBar.steps] is the
 /// segmented form of a short flow.
@@ -80,7 +81,9 @@ class GnProgressBar extends StatelessWidget {
       );
     }
     return Semantics(
-      value: value != null ? '${(value! * 100).round()}%' : '$done of $steps',
+      value: value != null
+          ? context.l10n.corePercent((value! * 100).round())
+          : context.l10n.coreProgressSteps(done!, steps!),
       child: bar,
     );
   }

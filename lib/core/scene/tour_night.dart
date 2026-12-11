@@ -5,7 +5,6 @@ import '../widgets/stage_chart.dart';
 /// one the night tour measures and the morning report replays (GoodNight
 /// Studio › MattressCut, SoundGlyph, ReplaySky).
 abstract final class TourNight {
-  static const title = 'Friday night';
   static final bed = DateTime(2026, 12, 4, 23, 40);
   static final wake = DateTime(2026, 12, 5, 7, 5);
   static const score = 82;

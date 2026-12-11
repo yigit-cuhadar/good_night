@@ -29,7 +29,7 @@ void main() {
       final m = at(20, 0);
       expect(m.phase, ScenePhase.dusk);
       expect(m.puff, PuffState.idle);
-      expect(m.greeting, 'Good evening');
+      expect(m.greeting, Greeting.evening);
       expect(m.weekday, 'Tuesday');
     });
 
@@ -37,21 +37,21 @@ void main() {
       final m = at(23, 30);
       expect(m.phase, ScenePhase.night);
       expect(m.puff, PuffState.sleepy);
-      expect(m.greeting, 'Good evening');
+      expect(m.greeting, Greeting.evening);
     });
 
     test('the hour before waking is dawn and Puff wakes', () {
       final m = at(6, 15);
       expect(m.phase, ScenePhase.dawn);
       expect(m.puff, PuffState.waking);
-      expect(m.greeting, 'Good morning');
+      expect(m.greeting, Greeting.morning);
     });
 
     test('the afternoon is day with an idle Puff', () {
       final m = at(14, 0);
       expect(m.phase, ScenePhase.day);
       expect(m.puff, PuffState.idle);
-      expect(m.greeting, 'Good afternoon');
+      expect(m.greeting, Greeting.afternoon);
     });
   });
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../domain/backup_usecases.dart';
 
 class LastBackupState extends Equatable {
@@ -14,19 +15,18 @@ class LastBackupState extends Equatable {
   /// The time [text] counts from, moved on every minute.
   final DateTime now;
 
-  /// "Backed up · 2 min ago", or "Not backed up yet".
-  String get text {
+  /// "Backed up · 2 min ago", or "Not backed up yet", in [l10n]'s words.
+  String text(AppLocalizations l10n) {
     final at = this.at;
-    if (at == null) return 'Not backed up yet';
+    if (at == null) return l10n.backupNotYet;
     final ago = now.difference(at);
-    final when = switch (ago) {
-      _ when ago.inMinutes < 1 => 'just now',
-      _ when ago.inHours < 1 => '${ago.inMinutes} min ago',
-      _ when ago.inDays < 1 => '${ago.inHours} h ago',
-      _ when ago.inDays < 2 => 'yesterday',
-      _ => '${ago.inDays} days ago',
+    return switch (ago) {
+      _ when ago.inMinutes < 1 => l10n.backupJustNow,
+      _ when ago.inHours < 1 => l10n.backupMinutesAgo(ago.inMinutes),
+      _ when ago.inDays < 1 => l10n.backupHoursAgo(ago.inHours),
+      _ when ago.inDays < 2 => l10n.backupYesterday,
+      _ => l10n.backupDaysAgo(ago.inDays),
     };
-    return 'Backed up · $when';
   }
 
   @override

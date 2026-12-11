@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import '../mascot/puff.dart';
 
 /// Where the phone sleeps: the bed from above, the duvet, Puff asleep on
@@ -15,7 +16,7 @@ class PlacementArt extends StatelessWidget {
   Widget build(BuildContext context) {
     final height = width * 112 / 150;
     return Semantics(
-      label: 'The phone on the mattress by the pillow, face down',
+      label: context.l10n.corePlacementLabel,
       image: true,
       excludeSemantics: true,
       child: SizedBox(

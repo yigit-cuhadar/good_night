@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_purchases/forge_purchases.dart';
+import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/features/subscription/data/store_subscription_management.dart';
 import 'package:good_night/features/subscription/domain/subscription_usecases.dart';
 import 'package:good_night/features/subscription/presentation/subscription_settings_cubit.dart';
@@ -27,7 +28,7 @@ final _now = DateTime(2026, 12, 7, 21);
 void main() {
   group('the Subscription row', () {
     ({String title, String? line}) row(Entitlement e, [Plan? plan]) =>
-        subscriptionRow(e, plan, now: _now);
+        subscriptionRow(e, plan, currentLocalizations(), now: _now);
 
     test('a renewing trial: its end and the price after it', () {
       final e = Entitlement(

@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import 'puff_motion.dart';
 import 'puff_painter.dart';
 import 'puff_pose.dart';
@@ -111,7 +112,15 @@ class _PuffState extends State<Puff> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Puff, ${widget.state.name}',
+    label: switch (widget.state) {
+      PuffState.idle => context.l10n.corePuffIdle,
+      PuffState.sleepy => context.l10n.corePuffSleepy,
+      PuffState.asleep => context.l10n.corePuffAsleep,
+      PuffState.waking => context.l10n.corePuffWaking,
+      PuffState.happy => context.l10n.corePuffHappy,
+      PuffState.concerned => context.l10n.corePuffConcerned,
+      PuffState.celebrating => context.l10n.corePuffCelebrating,
+    },
     image: true,
     child: ExcludeSemantics(
       child: RepaintBoundary(

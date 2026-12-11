@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/haptics/domain/haptic_moments.dart';
 import '../../features/haptics/presentation/haptics.dart';
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import '../scene/sky_bodies.dart';
 import 'gn_tappable.dart';
 
@@ -391,7 +392,7 @@ class _SoundOrbsState extends State<SoundOrbs>
               SoundOrbsGeometry.ringRadius +
               6,
           child: Text(
-            'Your mix',
+            context.l10n.coreYourMix,
             textAlign: TextAlign.center,
             style: GnType.bodySm.copyWith(
               color: c.inkMuted,
@@ -420,7 +421,7 @@ class _SoundOrbsState extends State<SoundOrbs>
         onTap: widget.onAllSounds,
         child: Semantics(
           button: true,
-          label: 'All sounds',
+          label: context.l10n.coreAllSounds,
           excludeSemantics: true,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -438,7 +439,10 @@ class _SoundOrbsState extends State<SoundOrbs>
                 ),
               ),
               const SizedBox(height: GnSpace.xs),
-              Text('All sounds', style: orbLabelStyle(context, c.ink)),
+              Text(
+                context.l10n.coreAllSounds,
+                style: orbLabelStyle(context, c.ink),
+              ),
             ],
           ),
         ),
@@ -505,14 +509,14 @@ class _Orb extends StatelessWidget {
       onTapHint: onTap == null
           ? null
           : selected
-          ? 'Close its level'
-          : 'Set its level',
-      label:
-          '${placed.orb.label}, ${waiting != null
-              ? 'downloading'
-              : ring
-              ? 'in your mix'
-              : 'not in your mix'}',
+          ? context.l10n.coreOrbCloseLevel
+          : context.l10n.coreOrbSetLevel,
+      label: _orbLabel(
+        context.l10n,
+        placed.orb.label,
+        waiting: waiting != null,
+        inMix: ring,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -576,6 +580,19 @@ class _Orb extends StatelessWidget {
 
 /// An orb's label in [color], with a soft dark shadow that reads over the
 /// brightest part of any theme's scene.
+/// An orb read aloud: its [name] and whether it is downloading or in the
+/// mix.
+String _orbLabel(
+  AppLocalizations l10n,
+  String name, {
+  required bool waiting,
+  required bool inMix,
+}) => waiting
+    ? l10n.coreOrbDownloading(name)
+    : inMix
+    ? l10n.coreOrbInMix(name)
+    : l10n.coreOrbNotInMix(name);
+
 TextStyle orbLabelStyle(BuildContext context, Color color) =>
     GnType.label.copyWith(
       fontSize: 11,
@@ -632,12 +649,14 @@ class SoundLevelBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.gn;
     final volume = orb.volume.clamp(.1, 1).toDouble();
-    final percent = '${(volume * 100).round()}%';
+    final l10n = context.l10n;
+    String percentOf(num volume) => l10n.corePercent((volume * 100).round());
+    final percent = percentOf(volume);
     final text = GnType.title.copyWith(fontSize: 14, color: c.ink);
     final figures = text.copyWith(fontFeatures: GnType.data.fontFeatures);
     // As wide as the widest value, so the slider keeps its length.
     final widest = TextPainter(
-      text: TextSpan(text: '100%', style: figures),
+      text: TextSpan(text: percentOf(1), style: figures),
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
@@ -648,10 +667,10 @@ class SoundLevelBar extends StatelessWidget {
     final frequency = orb.frequency;
     final level = Semantics(
       slider: true,
-      label: '${orb.label} volume',
+      label: l10n.coreOrbVolume(orb.label),
       value: percent,
-      increasedValue: '${(math.min(1, volume + .1) * 100).round()}%',
-      decreasedValue: '${(math.max(.1, volume - .1) * 100).round()}%',
+      increasedValue: percentOf(math.min(1, volume + .1)),
+      decreasedValue: percentOf(math.max(.1, volume - .1)),
       onIncrease: volume < 1 ? () => onChanged(math.min(1, volume + .1)) : null,
       onDecrease: volume > .1
           ? () => onChanged(math.max(.1, volume - .1))
@@ -819,7 +838,7 @@ class SoundLevelBar extends StatelessWidget {
           child: SizedBox(
             width: _name,
             child: Text(
-              'How often',
+              context.l10n.coreHowOften,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: GnType.title.copyWith(
@@ -848,7 +867,7 @@ class SoundLevelBar extends StatelessWidget {
     final c = context.gn;
     return GnTappable(
       onTap: () => onFrequency(n),
-      semanticLabel: 'How often, $n of $frequencies',
+      semanticLabel: context.l10n.coreHowOftenOf(n, frequencies),
       selected: picked,
       child: SizedBox(
         height: _row,
@@ -964,12 +983,12 @@ class LibraryOrb extends StatelessWidget {
         child: Semantics(
           button: true,
           selected: inMix,
-          label:
-              '$label, ${waiting != null
-                  ? 'downloading'
-                  : inMix
-                  ? 'in your mix'
-                  : 'not in your mix'}',
+          label: _orbLabel(
+            context.l10n,
+            label,
+            waiting: waiting != null,
+            inMix: inMix,
+          ),
           excludeSemantics: true,
           child: SizedBox(
             width: cell,

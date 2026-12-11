@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import 'gn_bottom_sheet.dart';
 import 'gn_button.dart';
 import 'gn_icon_button.dart';
@@ -32,7 +33,7 @@ class GnClipSheet extends StatelessWidget {
     required this.onNext,
     required this.onDelete,
     required this.onClose,
-    this.deleteLabel = 'Delete',
+    this.deleteLabel,
     this.error,
   });
 
@@ -56,8 +57,9 @@ class GnClipSheet extends StatelessWidget {
   final VoidCallback? onNext;
   final VoidCallback onDelete;
 
-  /// What Delete says, such as how many sounds it deletes.
-  final String deleteLabel;
+  /// What Delete says, such as how many sounds it deletes; Delete by
+  /// default.
+  final String? deleteLabel;
   final VoidCallback onClose;
 
   static String _clock(Duration d) =>
@@ -79,7 +81,10 @@ class GnClipSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(
-            label: 'Played ${_clock(position)} of ${_clock(length)}',
+            label: context.l10n.coreClipPlayed(
+              _clock(position),
+              _clock(length),
+            ),
             excludeSemantics: true,
             child: CustomPaint(
               size: const Size.fromHeight(56),
@@ -108,20 +113,20 @@ class GnClipSheet extends StatelessWidget {
             children: [
               GnIconButton(
                 icon: GnIcons.previous,
-                semanticLabel: 'Previous clip',
+                semanticLabel: context.l10n.coreClipPrevious,
                 onPressed: onPrevious,
               ),
               _PlayButton(playing: playing, onTap: onPlayPause),
               GnIconButton(
                 icon: GnIcons.next,
-                semanticLabel: 'Next clip',
+                semanticLabel: context.l10n.coreClipNext,
                 onPressed: onNext,
               ),
             ],
           ),
           const SizedBox(height: 14),
           GnButton(
-            label: deleteLabel,
+            label: deleteLabel ?? context.l10n.coreClipDelete,
             icon: GnIcons.trash,
             kind: GnButtonKind.danger,
             fullWidth: true,
@@ -145,7 +150,7 @@ class _PlayButton extends StatelessWidget {
     final c = context.gn;
     return GnTappable(
       onTap: onTap,
-      semanticLabel: playing ? 'Pause' : 'Play',
+      semanticLabel: playing ? context.l10n.corePause : context.l10n.corePlay,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: c.accent,

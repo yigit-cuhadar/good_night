@@ -35,5 +35,34 @@
   "accountPrivacyShareUsage": "Share usage data",
   "accountPrivacyShareUsageInfo": "Usage statistics and crash reports",
   "accountPrivacyPolicy": "Privacy policy",
-  "accountPrivacySaveFailed": "Couldn't save your choice. Try again"
+  "accountPrivacySaveFailed": "Couldn't save your choice. Try again",
+  "accountDeleteAlmostDoneTitle": "Almost done",
+  "accountDeleteAlmostDoneBody": "your data is deleted, but your sign-in is not yet. Try again to finish.",
+  "@accountDeleteAlmostDoneBody": {
+    "description": "Under the banner's title Almost done; it starts in lower case as the end of that sentence."
+  },
+  "accountKeepNightsTitle": "Keep your nights",
+  "accountKeepNightsMessage": "An account keeps your nights if you change phones.",
+  "accountDeletedTitle": "Account deleted",
+  "accountDeletedMessage": "Your nights are gone from this phone and from our server.",
+  "accountDeletedStartAgain": "Start again",
+  "accountSettingsTitle": "Settings",
+  "accountSettingsAccount": "Account",
+  "accountSettingsHelp": "Help",
+  "accountSettingsHelpFeedback": "Help and feedback",
+  "accountSettingsDataPrivacy": "Data and privacy",
+  "accountCreate": "Create an account",
+  "accountCreateInfo": "Keep your nights if you change phones",
+  "accountSignIn": "Sign in",
+  "accountSignedIn": "Signed in",
+  "@accountSignedIn": {
+    "description": "In place of the email of an account that has none."
+  },
+  "accountSignOut": "Sign out",
+  "accountMethodEmail": "Email",
+  "@accountMethodEmail": {
+    "description": "How the user signed in, beside Apple and Google."
+  },
+  "accountShareAnalytics": "Share usage analytics",
+  "accountShareAnalyticsInfo": "Never a sleep value"
 }

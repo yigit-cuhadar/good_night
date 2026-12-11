@@ -1,9 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 
 /// A sound of the night as the app names it.
 enum GnSound { snoring, cough, talking, noise }
+
+/// [sound]'s name in [l10n]'s words.
+String gnSoundName(GnSound sound, AppLocalizations l10n) => switch (sound) {
+  GnSound.snoring => l10n.coreSoundSnoring,
+  GnSound.cough => l10n.coreSoundCough,
+  GnSound.talking => l10n.coreSoundTalking,
+  GnSound.noise => l10n.coreSoundNoise,
+};
 
 /// The glyph of a [GnSound], drawn on a 56 grid: snoring a violet wave,
 /// a cough a moonlight burst, talking amber rings, each with a glow; a

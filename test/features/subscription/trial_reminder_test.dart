@@ -117,7 +117,12 @@ void main() {
           title: 'Your free trial ends tomorrow',
           body: 'Nothing is charged if you cancel today.',
           payload: 'trial',
-          channel: DeviceTrialReminderRepository.channel,
+          channel: any(
+            named: 'channel',
+            that: isA<NotificationChannel>()
+                .having((c) => c.id, 'id', 'trial')
+                .having((c) => c.name, 'name', 'Trial reminder'),
+          ),
         ),
       ).called(1);
     });

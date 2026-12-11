@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import '../widgets/gn_time_format.dart';
 import '../widgets/sound_glyph.dart';
 import '../widgets/stage_chart.dart';
@@ -359,7 +360,7 @@ class _Words extends StatelessWidget {
             child: Opacity(
               opacity: _span(t, .58, .73) * (1 - _span(t, 7.25, 7.4)),
               child: Text(
-                'Tap to skip',
+                context.l10n.coreTapToSkip,
                 textAlign: TextAlign.center,
                 style: GnType.bodySm.copyWith(color: c.inkMuted),
               ),

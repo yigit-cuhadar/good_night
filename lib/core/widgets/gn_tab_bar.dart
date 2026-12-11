@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import 'gn_tappable.dart';
 
 /// The four tabs on the deep ground with a hairline above: Tonight, Journal,
@@ -14,11 +15,11 @@ class GnTabBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  static const _tabs = [
-    (GnIcons.moon, 'Tonight'),
-    (GnIcons.journal, 'Journal'),
-    (GnIcons.insights, 'Insights'),
-    (GnIcons.sounds, 'Sounds'),
+  static List<(GnIconData, String)> _tabs(AppLocalizations l10n) => [
+    (GnIcons.moon, l10n.coreTabTonight),
+    (GnIcons.journal, l10n.coreTabJournal),
+    (GnIcons.insights, l10n.coreTabInsights),
+    (GnIcons.sounds, l10n.coreTabSounds),
   ];
 
   @override
@@ -38,11 +39,11 @@ class GnTabBar extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (var i = 0; i < _tabs.length; i++)
+              for (final (i, (icon, label)) in _tabs(context.l10n).indexed)
                 Expanded(
                   child: _Tab(
-                    icon: _tabs[i].$1,
-                    label: _tabs[i].$2,
+                    icon: icon,
+                    label: label,
                     current: i == currentIndex,
                     bottom: math.max(24, inset),
                     onTap: () => onTap(i),

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/haptics/domain/haptic_moments.dart';
 import '../../features/haptics/presentation/haptics.dart';
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import '../mascot/puff.dart';
 import '../scene/sky_bodies.dart';
 
@@ -18,8 +19,17 @@ import '../scene/sky_bodies.dart';
 class MoodSlider extends StatefulWidget {
   const MoodSlider({super.key, required this.value, required this.onChanged});
 
-  /// The words of the stops, 1 to 5.
-  static const words = ['Awful', 'Poor', 'Okay', 'Good', 'Great'];
+  /// The words of the stops, 1 to 5, in the app's language now.
+  static List<String> get words {
+    final l10n = currentLocalizations();
+    return [
+      l10n.coreMoodAwful,
+      l10n.coreMoodPoor,
+      l10n.coreMoodOkay,
+      l10n.coreMoodGood,
+      l10n.coreMoodGreat,
+    ];
+  }
 
   /// Puff along the stops, 1 to 5.
   static const puffs = [
@@ -47,7 +57,7 @@ class _MoodSliderState extends State<MoodSlider> {
 
   /// The stops run between the centres of the pill's round ends.
   static const _end = _track / 2;
-  static const words = MoodSlider.words;
+  static List<String> get words => MoodSlider.words;
 
   // The stop last sent: the value only comes back a frame later, and two
   // drag updates in one frame must not tick twice.
@@ -74,7 +84,7 @@ class _MoodSliderState extends State<MoodSlider> {
     final c = context.gn;
     return Semantics(
       slider: true,
-      label: 'How do you feel',
+      label: context.l10n.coreMoodLabel,
       value: words[value - 1],
       increasedValue: value < 5 ? words[value] : null,
       decreasedValue: value > 1 ? words[value - 2] : null,

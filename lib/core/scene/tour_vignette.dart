@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import '../mascot/puff.dart';
 import '../widgets/widgets.dart';
 import 'replay_sky.dart';
@@ -67,7 +68,7 @@ class _TourVignetteState extends State<TourVignette> {
       child: _playing
           ? ReplaySky(
               key: ValueKey(_run),
-              title: TourNight.title,
+              title: context.l10n.coreTourNightTitle,
               bed: TourNight.bed,
               wake: TourNight.wake,
               moon: _moon,
@@ -130,6 +131,7 @@ class _Report extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
+    final l10n = context.l10n;
     final muted = GnType.bodySm.copyWith(color: gn.inkMuted);
     final use24h = gnUse24h(context);
     String clock(int minutes) => gnFormatTime(
@@ -157,13 +159,13 @@ class _Report extends StatelessWidget {
         children: [
           SceneHeader.page(
             phase: ScenePhase.dawn,
-            title: TourNight.title,
+            title: l10n.coreTourNightTitle,
             onBack: () {},
             ring: KeyedSubtree(
               key: ringKey,
-              child: const GnScoreRing(
+              child: GnScoreRing(
                 score: TourNight.score,
-                word: 'Good',
+                word: l10n.coreTourScoreWord,
                 size: GnScoreRingSize.scene,
               ),
             ),
@@ -187,8 +189,8 @@ class _Report extends StatelessWidget {
                     children: [
                       GnSourceNote(
                         icon: GnIcons.info,
-                        text: 'Phone · stages estimated',
-                        link: 'How we measure',
+                        text: l10n.coreTourSource,
+                        link: l10n.coreTourHowWeMeasure,
                         onLink: () {},
                       ),
                       GnCard(
@@ -196,7 +198,14 @@ class _Report extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           spacing: 10,
                           children: [
-                            header('Stages', '7 h 25 min in bed'),
+                            header(
+                              l10n.coreTourStages,
+                              l10n.coreTourInBed(
+                                gnFormatDuration(
+                                  Duration(minutes: TourNight.minutes),
+                                ),
+                              ),
+                            ),
                             KeyedSubtree(
                               key: chartKey,
                               child: GnStageChart(
@@ -211,26 +220,38 @@ class _Report extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            header('Sounds', '3 clips'),
-                            for (final (title, length, at) in const [
-                              ('Snoring', '12 min', 180),
-                              ('Cough', null, 258),
-                              ('Snoring', '8 min', 330),
+                            header(l10n.coreSounds, l10n.coreClips(3)),
+                            for (final (sound, length, at) in const [
+                              (GnSound.snoring, Duration(minutes: 12), 180),
+                              (GnSound.cough, null, 258),
+                              (GnSound.snoring, Duration(minutes: 8), 330),
                             ])
                               GnListRow(
                                 icon: GnIcons.play,
-                                title: title,
-                                value: [?length, clock(at)].join(' · '),
+                                title: gnSoundName(sound, l10n),
+                                value: [
+                                  if (length != null) gnFormatDuration(length),
+                                  clock(at),
+                                ].join(' · '),
                               ),
                           ],
                         ),
                       ),
-                      for (final pair in const [
+                      for (final pair in [
                         [
-                          ('Time asleep', '7 h 10 min'),
-                          ('Fell asleep in', '14 min'),
+                          (
+                            l10n.coreTourTimeAsleep,
+                            gnFormatDuration(const Duration(minutes: 430)),
+                          ),
+                          (
+                            l10n.coreTourFellAsleepIn,
+                            gnFormatDuration(const Duration(minutes: 14)),
+                          ),
                         ],
-                        [('Efficiency', '97 %'), ('Woke up', '2 times')],
+                        [
+                          (l10n.coreTourEfficiency, l10n.coreSharePercent(97)),
+                          (l10n.coreTourWokeUp, l10n.coreTimes(2)),
+                        ],
                       ])
                         Row(
                           spacing: 10,

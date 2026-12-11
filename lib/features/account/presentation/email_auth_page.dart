@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/widgets.dart';
 import 'auth_strings.dart';
@@ -197,7 +198,7 @@ class _EmailFormState extends State<_EmailForm> {
                       if (!_signUp) ...[
                         if (socialProviders.contains(SocialProvider.apple)) ...[
                           GnButton(
-                            label: 'Sign in with Apple',
+                            label: context.l10n.authSignInWithApple,
                             kind: GnButtonKind.ink,
                             icon: GnIcons.apple,
                             fullWidth: true,
@@ -220,7 +221,7 @@ class _EmailFormState extends State<_EmailForm> {
                       ],
                       GnTextField(
                         label: s.email,
-                        hint: 'you@example.com',
+                        hint: context.l10n.authEmailHint,
                         controller: _email,
                         enabled: !busy,
                         errorText: _emailError,
@@ -231,7 +232,7 @@ class _EmailFormState extends State<_EmailForm> {
                       const SizedBox(height: GnSpace.md),
                       GnTextField(
                         label: s.password,
-                        hint: _signUp ? 'At least 6 characters' : null,
+                        hint: _signUp ? context.l10n.authPasswordHint : null,
                         controller: _password,
                         enabled: !busy,
                         obscureText: true,
@@ -282,7 +283,10 @@ class _EmailFormState extends State<_EmailForm> {
                   ),
                   // Placeholders until the app has its legal pages.
                   child: Text(
-                    'By continuing you agree to the Terms and Privacy Policy.',
+                    context.l10n.authTerms(
+                      context.l10n.authTermsLink,
+                      context.l10n.authPrivacyLink,
+                    ),
                     textAlign: TextAlign.center,
                     style: GnType.bodySm.copyWith(color: gn.inkMuted),
                   ),
@@ -309,7 +313,7 @@ class _OrWithEmail extends StatelessWidget {
       children: [
         line,
         Text(
-          'or with email',
+          context.l10n.authOrWithEmail,
           style: GnType.bodySm.copyWith(color: gn.inkMuted),
         ),
         line,
@@ -443,10 +447,7 @@ class _CheckYourEmailViewState extends State<_CheckYourEmailView> {
                   children: [
                     GnButton(
                       label: state.resendIn > 0
-                          ? s.resendIn.replaceAll(
-                              '{seconds}',
-                              '${state.resendIn}',
-                            )
+                          ? context.l10n.authResendIn('${state.resendIn}')
                           : s.resendEmail,
                       kind: GnButtonKind.secondary,
                       fullWidth: true,

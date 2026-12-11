@@ -2,23 +2,31 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_purchases/forge_purchases.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../domain/subscription_usecases.dart';
 
-String planName(Plan plan) => switch (plan.period) {
-  PlanPeriod.monthly => 'Monthly',
-  PlanPeriod.yearly => 'Yearly',
-  PlanPeriod.lifetime => 'Lifetime',
+String planName(Plan plan, AppLocalizations l10n) => switch (plan.period) {
+  PlanPeriod.monthly => l10n.subscriptionPlanMonthly,
+  PlanPeriod.yearly => l10n.subscriptionPlanYearly,
+  PlanPeriod.lifetime => l10n.subscriptionPlanLifetime,
 };
 
 /// `$39.99/year`.
-String perPeriod(Plan plan) => switch (plan.period) {
-  PlanPeriod.monthly => '${plan.price}/month',
-  PlanPeriod.yearly => '${plan.price}/year',
+String perPeriod(Plan plan, AppLocalizations l10n) => switch (plan.period) {
+  PlanPeriod.monthly => l10n.subscriptionPerMonth(plan.price),
+  PlanPeriod.yearly => l10n.subscriptionPerYear(plan.price),
   PlanPeriod.lifetime => plan.price,
 };
 
 /// Text with one bold run: [before], [bold], [after].
 typedef BoldText = ({String before, String bold, String after});
+
+/// The sentence [sentence] makes with [bold] in its place, split around it.
+BoldText _boldIn(String Function(String bold) sentence, String bold) {
+  const marker = '\u0000';
+  final [before, after] = sentence(marker).split(marker);
+  return (before: before, bold: bold, after: after);
+}
 
 /// A node of the trial timeline, without its icon: [kind] picks that.
 typedef TimelineNode = ({TimelineKind kind, String title, String line});
@@ -29,8 +37,10 @@ enum TimelineKind { today, reminder, charge }
 /// studio writes them (GoodNight Studio › Paywall · timeline and shield).
 /// Prices are the store's; the monthly equivalent and the trial's zero are
 /// formatted for [locale] in the plan's currency. Days count from [today].
+/// The words are [l10n]'s.
 class PaywallText {
   PaywallText({
+    required this.l10n,
     required this.plans,
     required this.selected,
     required String locale,
@@ -46,6 +56,7 @@ class PaywallText {
          final trial => trialChargeDay(trial, today),
        };
 
+  final AppLocalizations l10n;
   final List<Plan> plans;
   final Plan selected;
 
@@ -57,42 +68,47 @@ class PaywallText {
   /// The day the selected plan's trial is charged; null without a trial.
   final int? _chargeDay;
 
-  String get title =>
-      selected.trial == null ? 'Get GoodNight' : 'Try GoodNight free';
+  String get title => selected.trial == null
+      ? l10n.subscriptionTitle
+      : l10n.subscriptionTitleTrial;
 
   /// "Try for" the zero price in the plan's currency, or Subscribe.
   String get action => selected.trial == null
-      ? 'Subscribe'
-      : 'Try for ${_money(selected, 0, digits: 0)}';
+      ? l10n.subscriptionSubscribe
+      : l10n.subscriptionTryFor(_money(selected, 0, digits: 0));
 
   /// Under the button: what is billed and how it renews, the billed amount
   /// bold, the page's most prominent price (App Review 3.1.2).
   BoldText get terms {
-    final renews = 'Renews ${_adverb(selected)} until cancelled.';
-    return switch (selected.trial) {
-      null => (before: '', bold: perPeriod(selected), after: '. $renews'),
-      final trial => (
-        before: '${_length(trial)} free, then ',
-        bold: perPeriod(selected),
-        after: '. $renews',
+    final monthly = selected.period == PlanPeriod.monthly;
+    return _boldIn(switch (selected.trial) {
+      null when monthly => l10n.subscriptionTermsMonthly,
+      null => l10n.subscriptionTermsYearly,
+      final trial when monthly => (price) => l10n.subscriptionTermsTrialMonthly(
+        _length(trial),
+        price,
       ),
-    };
+      final trial => (price) => l10n.subscriptionTermsTrialYearly(
+        _length(trial),
+        price,
+      ),
+    }, perPeriod(selected, l10n));
   }
 
   /// The plan's chip: its free trial.
   String? planChip(Plan plan) => switch (plan.trial) {
     null => null,
-    final trial => '${_length(trial)} free',
+    final trial => l10n.subscriptionTrialChip(_length(trial)),
   };
 
   /// A plan's price line: Yearly with what it is a month, a plan without a
   /// trial saying so beside one that has.
   String planLine(Plan plan) => [
-    perPeriod(plan),
+    perPeriod(plan, l10n),
     if (plan.period == PlanPeriod.yearly)
-      '${_money(plan, plan.priceAmount / 12)}/month'
+      l10n.subscriptionPerMonth(_money(plan, plan.priceAmount / 12))
     else if (plan.trial == null && plans.any((p) => p.trial != null))
-      'no trial',
+      l10n.subscriptionNoTrial,
   ].join(' · ');
 
   /// Paywall A's story of the selected plan: today, the reminder the day
@@ -100,39 +116,45 @@ class PaywallText {
   /// the renewal.
   List<TimelineNode> get timeline => switch (_chargeDay) {
     final day? => [
-      (kind: TimelineKind.today, title: 'Today', line: 'Full access, free'),
+      (
+        kind: TimelineKind.today,
+        title: l10n.subscriptionToday,
+        line: l10n.subscriptionTodayFree,
+      ),
       if (day > 1)
         (
           kind: TimelineKind.reminder,
-          title: 'Day ${day - 1}',
+          title: l10n.subscriptionDay(day - 1),
           line: reminds
-              ? 'We remind you it ends tomorrow'
-              : 'Check the date in Settings',
+              ? l10n.subscriptionReminderLine
+              : l10n.subscriptionCheckDate,
         ),
       (
         kind: TimelineKind.charge,
-        title: 'Day $day',
-        line: '${perPeriod(selected)} starts, unless you cancel',
+        title: l10n.subscriptionDay(day),
+        line: l10n.subscriptionChargeLine(perPeriod(selected, l10n)),
       ),
     ],
     null => [
       (
         kind: TimelineKind.today,
-        title: 'Today',
-        line: '${selected.price}, full access',
+        title: l10n.subscriptionToday,
+        line: l10n.subscriptionTodayPaid(selected.price),
       ),
       (
         kind: TimelineKind.charge,
-        title: 'Every ${_unit(selected)}',
-        line: '${selected.price} renews, until you cancel',
+        title: _monthly(selected)
+            ? l10n.subscriptionEveryMonth
+            : l10n.subscriptionEveryYear,
+        line: l10n.subscriptionRenewsLine(selected.price),
       ),
     ],
   };
 
   /// The timeline's underlined sentence.
   String get timelineSentence => switch (_chargeDay) {
-    final day? => 'Cancel any time. Nothing is charged before day\u00a0$day.',
-    null => 'Cancel any time in Settings.',
+    final day? => l10n.subscriptionNothingBefore(day),
+    null => l10n.subscriptionCancelInSettings,
   };
 
   /// Paywall A's note when the picked plan has no trial and another has:
@@ -141,32 +163,42 @@ class PaywallText {
     if (selected.trial != null) return null;
     final other = plans.where((p) => p.trial != null).firstOrNull;
     if (other == null) return null;
-    return 'The ${_freeTrial(other.trial!)} comes with ${planName(other)}. '
-        '${planName(selected)} starts today at ${selected.price}.';
+    return l10n.subscriptionTrialElsewhere(
+      _freeTrial(other.trial!),
+      planName(other, l10n),
+      planName(selected, l10n),
+      selected.price,
+    );
   }
 
   /// Paywall C's shield: its two lines.
   ({String title, String line}) get shield => switch (_chargeDay) {
-    final day? => (title: 'Nothing charged', line: 'before day\u00a0$day'),
-    null => (title: 'Cancel', line: 'any time'),
+    final day? => (
+      title: l10n.subscriptionShieldTitle,
+      line: l10n.subscriptionShieldLine(day),
+    ),
+    null => (
+      title: l10n.subscriptionShieldCancelTitle,
+      line: l10n.subscriptionShieldCancelLine,
+    ),
   };
 
   /// Paywall C's line under the shield.
   BoldText get shieldBelow => switch (_chargeDay) {
-    final day? => (
-      before: 'Free until day\u00a0$day, then ',
-      bold: perPeriod(selected),
-      after: switch ((day > 1, reminds)) {
-        (true, true) =>
-          ' unless you cancel. We remind you on day\u00a0${day - 1}.',
-        (true, false) => ' unless you cancel. Check the date in Settings.',
-        (false, _) => ' unless you cancel.',
-      },
-    ),
-    null => (
-      before: '',
-      bold: selected.price,
-      after: ' today, then every ${_unit(selected)} until you cancel.',
+    final day? => _boldIn(switch ((day > 1, reminds)) {
+      (true, true) => (price) => l10n.subscriptionShieldRemind(
+        day,
+        price,
+        day - 1,
+      ),
+      (true, false) => (price) => l10n.subscriptionShieldCheckDate(day, price),
+      (false, _) => (price) => l10n.subscriptionShieldFree(day, price),
+    }, perPeriod(selected, l10n)),
+    null => _boldIn(
+      _monthly(selected)
+          ? l10n.subscriptionShieldMonthly
+          : l10n.subscriptionShieldYearly,
+      selected.price,
     ),
   };
 
@@ -177,50 +209,52 @@ class PaywallText {
         decimalDigits: digits,
       ).format(amount);
 
-  String _unit(Plan plan) => switch (plan.period) {
-    PlanPeriod.monthly => 'month',
-    PlanPeriod.yearly || PlanPeriod.lifetime => 'year',
-  };
-
-  String _adverb(Plan plan) => switch (plan.period) {
-    PlanPeriod.monthly => 'monthly',
-    PlanPeriod.yearly || PlanPeriod.lifetime => 'yearly',
-  };
+  static bool _monthly(Plan plan) => plan.period == PlanPeriod.monthly;
 
   /// `7 days`, `1 month`.
-  static String _length(OfferPeriod period) {
-    final unit = period.unit.name;
-    return '${period.count} ${period.count == 1 ? unit : '${unit}s'}';
-  }
+  String _length(OfferPeriod period) => switch (period.unit) {
+    PeriodUnit.day => l10n.subscriptionDays(period.count),
+    PeriodUnit.week => l10n.subscriptionWeeks(period.count),
+    PeriodUnit.month => l10n.subscriptionMonths(period.count),
+    PeriodUnit.year => l10n.subscriptionYears(period.count),
+  };
 
   /// `free week`, `free month`, `3-day free trial`.
-  static String _freeTrial(OfferPeriod period) => switch (period) {
-    OfferPeriod(count: 7, unit: PeriodUnit.day) ||
-    OfferPeriod(count: 1, unit: PeriodUnit.week) => 'free week',
-    OfferPeriod(count: 1, :final unit) => 'free ${unit.name}',
-    OfferPeriod(:final count, :final unit) => '$count-${unit.name} free trial',
+  String _freeTrial(OfferPeriod period) => switch (period) {
+    OfferPeriod(count: 7, unit: PeriodUnit.day) => l10n.subscriptionFreeWeeks(
+      1,
+    ),
+    OfferPeriod(:final count, unit: PeriodUnit.day) =>
+      l10n.subscriptionFreeDays(count),
+    OfferPeriod(:final count, unit: PeriodUnit.week) =>
+      l10n.subscriptionFreeWeeks(count),
+    OfferPeriod(:final count, unit: PeriodUnit.month) =>
+      l10n.subscriptionFreeMonths(count),
+    OfferPeriod(:final count, unit: PeriodUnit.year) =>
+      l10n.subscriptionFreeYears(count),
   };
 }
 
 /// What a purchase or restore that did not go through says; null for one
 /// the user cancelled, which says nothing.
-String? paywallOutcomeMessage(PaywallOutcome outcome, Failure? failure) =>
-    switch (outcome) {
-      PaywallOutcome.purchased || PaywallOutcome.restored => null,
-      PaywallOutcome.cancelled => null,
-      PaywallOutcome.nothingToRestore => 'No subscription found to restore.',
-      PaywallOutcome.notEntitled =>
-        'Your purchase went through but is not active yet. Try Restore.',
-      PaywallOutcome.pending =>
-        'Waiting for approval. GoodNight opens once it is approved.',
-      PaywallOutcome.failed => switch (failure) {
-        NetworkFailure() => "You're offline. Connect and try again.",
-        PurchaseFailure(reason: PurchaseFailureReason.storeUnavailable) =>
-          "Purchases aren't available on this device.",
-        PurchaseFailure(reason: PurchaseFailureReason.productNotAvailable) =>
-          "This plan isn't available right now.",
-        PurchaseFailure(reason: PurchaseFailureReason.alreadyOwned) =>
-          'You already have this plan. Try Restore.',
-        _ => 'Something went wrong. Try again.',
-      },
-    };
+String? paywallOutcomeMessage(
+  PaywallOutcome outcome,
+  Failure? failure,
+  AppLocalizations l10n,
+) => switch (outcome) {
+  PaywallOutcome.purchased || PaywallOutcome.restored => null,
+  PaywallOutcome.cancelled => null,
+  PaywallOutcome.nothingToRestore => l10n.subscriptionNothingToRestore,
+  PaywallOutcome.notEntitled => l10n.subscriptionNotEntitled,
+  PaywallOutcome.pending => l10n.subscriptionPending,
+  PaywallOutcome.failed => switch (failure) {
+    NetworkFailure() => l10n.subscriptionOffline,
+    PurchaseFailure(reason: PurchaseFailureReason.storeUnavailable) =>
+      l10n.subscriptionStoreUnavailable,
+    PurchaseFailure(reason: PurchaseFailureReason.productNotAvailable) =>
+      l10n.subscriptionPlanUnavailable,
+    PurchaseFailure(reason: PurchaseFailureReason.alreadyOwned) =>
+      l10n.subscriptionAlreadyOwned,
+    _ => l10n.subscriptionFailed,
+  },
+};

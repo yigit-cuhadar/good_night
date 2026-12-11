@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import 'gn_time_format.dart';
 import 'sound_glyph.dart';
 import 'stage_chart.dart';
@@ -53,8 +54,8 @@ class GnSoundLane extends StatelessWidget {
     final use24h = gnUse24h(context);
     return Semantics(
       label: marks.isEmpty
-          ? 'Sounds: none'
-          : 'Sounds: ${marks.length} through the night',
+          ? context.l10n.coreSoundsNone
+          : context.l10n.coreSoundsCount(marks.length),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -67,7 +68,7 @@ class GnSoundLane extends StatelessWidget {
                   width: GnStageChart.barsLeft,
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('Sounds', style: small),
+                    child: Text(context.l10n.coreSounds, style: small),
                   ),
                 ),
                 Expanded(

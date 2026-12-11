@@ -5,6 +5,7 @@ import 'package:forge_purchases/forge_purchases.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/panorama.dart';
 import '../../../core/widgets/gn_tappable.dart';
@@ -52,6 +53,7 @@ class PaywallPage extends StatelessWidget {
               final message = paywallOutcomeMessage(
                 state.outcome!,
                 state.failure,
+                context.l10n,
               );
               if (message == null) return;
               showGnSnackbar(
@@ -67,8 +69,8 @@ class PaywallPage extends StatelessWidget {
                   now.failure != null && before.failure != now.failure,
               listener: (context, _) => showGnSnackbar(
                 context,
-                'Could not finish. Try again.',
-                actionLabel: 'Try again',
+                context.l10n.subscriptionFinishFailed,
+                actionLabel: context.l10n.subscriptionTryAgain,
                 onAction: context.read<PaywallStageCubit>().finish,
                 error: true,
               ),
@@ -127,6 +129,7 @@ class _Paywall extends StatelessWidget {
     final text = selected == null
         ? null
         : PaywallText(
+            l10n: context.l10n,
             plans: state.plans,
             selected: selected,
             locale: View.of(context).platformDispatcher.locale.toString(),
@@ -139,8 +142,9 @@ class _Paywall extends StatelessWidget {
         _Header(
           // Nothing until the plans say whether there is a trial.
           title:
-              text?.title ?? (state.loadFailure == null ? '' : 'Get GoodNight'),
-          eyebrow: onboarding ? 'Last step' : null,
+              text?.title ??
+              (state.loadFailure == null ? '' : context.l10n.subscriptionTitle),
+          eyebrow: onboarding ? context.l10n.subscriptionLastStep : null,
           music: onboarding,
         ),
         Expanded(
@@ -328,7 +332,7 @@ class _Plans extends StatelessWidget {
                 for (final (i, plan) in state.plans.indexed) ...[
                   if (i > 0) const SizedBox(height: 8),
                   GnPlanOption(
-                    name: planName(plan),
+                    name: planName(plan, context.l10n),
                     chip: text.planChip(plan),
                     price: text.planLine(plan),
                     picked: plan == state.selected,
@@ -402,9 +406,9 @@ class _LoadFailed extends StatelessWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: GnSpace.gutter),
             child: GnStatusView.error(
-              title: "Couldn't load the plans",
-              message: 'Check your connection and try again.',
-              actionLabel: 'Try again',
+              title: context.l10n.subscriptionLoadFailedTitle,
+              message: context.l10n.subscriptionLoadFailedMessage,
+              actionLabel: context.l10n.subscriptionTryAgain,
               onAction: context.read<AppPaywallCubit>().load,
             ),
           ),
@@ -434,12 +438,12 @@ class _Links extends StatelessWidget {
         children: [
           _Link(
             label: state.status == PaywallStatus.restoring
-                ? 'Restoring…'
-                : 'Restore',
+                ? context.l10n.subscriptionRestoring
+                : context.l10n.subscriptionRestore,
             onTap: restorable ? context.read<AppPaywallCubit>().restore : null,
           ),
-          _Link(label: 'Terms', onTap: () {}),
-          _Link(label: 'Privacy', onTap: () {}),
+          _Link(label: context.l10n.subscriptionTerms, onTap: () {}),
+          _Link(label: context.l10n.subscriptionPrivacy, onTap: () {}),
         ],
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 
 /// A tile with a name, a figure and an optional change against the user's own
 /// average: green when [better], red when worse, in ink when it held (null;
@@ -35,13 +36,13 @@ class GnMetric extends StatelessWidget {
     return Semantics(
       label: [
         label,
-        value ?? 'no value',
+        value ?? context.l10n.coreMetricNoValue,
         if (change != null)
           [
             change,
             ?switch (better) {
-              true => 'better',
-              false => 'worse',
+              true => context.l10n.coreMetricBetter,
+              false => context.l10n.coreMetricWorse,
               null => null,
             },
           ].join(', '),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import '../mascot/puff.dart';
 import '../scene/night_scene.dart';
 import '../scene/top_bar_fade.dart';
@@ -120,12 +121,12 @@ class SceneHeader extends StatelessWidget {
             if (onSkip != null)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: _skip(white),
+                child: _skip(context, white),
               )
             else
               GnIconButton(
                 icon: GnIcons.settings,
-                semanticLabel: 'Settings',
+                semanticLabel: context.l10n.coreSettings,
                 onPressed: onSettings,
                 onScene: true,
               ),
@@ -135,7 +136,7 @@ class SceneHeader extends StatelessWidget {
     } else {
       final back = GnIconButton(
         icon: GnIcons.back,
-        semanticLabel: 'Back',
+        semanticLabel: context.l10n.coreBack,
         onPressed: onBack,
         onScene: true,
       );
@@ -157,7 +158,9 @@ class SceneHeader extends StatelessWidget {
             const SizedBox(width: 12),
             SizedBox(
               width: GnHitArea.size,
-              child: progress != null && onSkip != null ? _skip(white) : null,
+              child: progress != null && onSkip != null
+                  ? _skip(context, white)
+                  : null,
             ),
           ],
         ),
@@ -195,11 +198,11 @@ class SceneHeader extends StatelessWidget {
     );
   }
 
-  Widget _skip(Color white) => GnTappable(
+  Widget _skip(BuildContext context, Color white) => GnTappable(
     onTap: onSkip,
     child: GnHitArea(
       child: Text(
-        'Skip',
+        context.l10n.coreSkip,
         textAlign: TextAlign.right,
         style: GnType.title.copyWith(
           fontSize: 15,
