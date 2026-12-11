@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/on_resume.dart';
 import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
@@ -75,6 +76,7 @@ class _TonightState extends State<_Tonight> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = context.watch<TonightCubit>().state;
     final sun = context.watch<SunCubit>().state;
     final moment = TonightMoment.at(
@@ -93,7 +95,11 @@ class _TonightState extends State<_Tonight> {
           moon: moment.moon,
           arc: moment.arc,
           eyebrow: moment.weekday,
-          title: moment.greeting,
+          title: switch (moment.greeting) {
+            Greeting.morning => l10n.tonightGoodMorning,
+            Greeting.afternoon => l10n.tonightGoodAfternoon,
+            Greeting.evening => l10n.tonightGoodEvening,
+          },
           puff: morning ? last.puff : moment.puff,
           height: morning ? 318 : 392,
           onSettings: () => context.push(Routes.settings),
@@ -120,7 +126,9 @@ class _TonightState extends State<_Tonight> {
                           now: _now,
                         ),
                       GnButton(
-                        label: last.mood == null ? 'Check in' : 'See my night',
+                        label: last.mood == null
+                            ? l10n.tonightCheckIn
+                            : l10n.tonightSeeNight,
                         fullWidth: true,
                         onPressed: () => context.push(
                           last.mood == null
@@ -134,11 +142,11 @@ class _TonightState extends State<_Tonight> {
                         bedTime: state.bedTime,
                         wakeTime: state.targets.wakeTime,
                         lastNight: last,
-                        source: _source(state.measurement),
+                        source: _source(state.measurement, l10n),
                       ),
                       if (state.phoneMeasures)
                         GnButton(
-                          label: 'Start sleep',
+                          label: l10n.tonightStartSleep,
                           fullWidth: true,
                           onPressed: () => context.push(Routes.nightSetup),
                         )
@@ -159,14 +167,12 @@ class _TonightState extends State<_Tonight> {
 /// The source line of nights from the watch alone: "Apple Watch · via
 /// Apple Health" on iOS, "Your watch · via Health Connect" otherwise; null
 /// while the phone measures or with no watch.
-String? _source(Measurement measurement) {
+String? _source(Measurement measurement, AppLocalizations l10n) {
   if (measurement.measured != Measured.watch) return null;
-  final watch =
-      measurement.watch == PlanWatch.appleWatch &&
+  return measurement.watch == PlanWatch.appleWatch &&
           defaultTargetPlatform == TargetPlatform.iOS
-      ? 'Apple Watch'
-      : 'Your watch';
-  return '$watch · via $healthSourceName';
+      ? l10n.tonightSourceAppleWatch(healthSourceName)
+      : l10n.tonightSourceWatch(healthSourceName);
 }
 
 /// Tonight's plan: the target bed and wake times, last night's score
@@ -199,12 +205,14 @@ class _TonightCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Tonight',
+                  context.l10n.tonightTitle,
                   style: GnType.title.copyWith(color: context.gn.ink),
                 ),
               ),
               if (last != null && last.scored)
-                GnChip.status('Last night ${last.score.total}'),
+                GnChip.status(
+                  context.l10n.tonightLastNightScore(last.score.total),
+                ),
             ],
           ),
           GnNightTimes(bed: clock(bedTime), wake: clock(wakeTime)),
@@ -236,21 +244,22 @@ class _NoPhoneNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
-    final lead = watch
-        ? 'Your nights come from your watch.'
-        : 'Your nights come from the Journal.';
-    final tail = watch
-        ? 'to measure with the phone too.'
-        : 'to measure with the phone.';
-    const link = 'Allow the microphone';
+    final l10n = context.l10n;
+    final link = l10n.tonightAllowMicrophone;
+    final sentence = watch
+        ? l10n.tonightNoPhoneWatch
+        : l10n.tonightNoPhoneJournal;
+    // The link's place in the sentence, which styles it apart.
+    const marker = '\u0000';
+    final [before, after] = sentence(marker).split(marker);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: GnTappable(
         onTap: onAllow,
-        semanticLabel: '$lead $link $tail',
+        semanticLabel: sentence(link),
         child: Text.rich(
           TextSpan(
-            text: '$lead ',
+            text: before,
             children: [
               TextSpan(
                 text: link,
@@ -261,7 +270,7 @@ class _NoPhoneNote extends StatelessWidget {
                   decorationColor: c.accent,
                 ),
               ),
-              TextSpan(text: ' $tail'),
+              TextSpan(text: after),
             ],
           ),
           textAlign: TextAlign.center,
@@ -315,13 +324,15 @@ class _LastNightCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Last night',
+                    context.l10n.tonightLastNight,
                     style: GnType.title.copyWith(color: c.ink),
                   ),
                 ),
                 Text(
-                  '${formatClock(context, night.localStart)} – '
-                  '${formatClock(context, night.localEnd)}',
+                  context.l10n.tonightTimeRange(
+                    formatClock(context, night.localStart),
+                    formatClock(context, night.localEnd),
+                  ),
                   style: GnType.bodySm.copyWith(color: c.inkMuted),
                 ),
               ],
@@ -335,11 +346,16 @@ class _LastNightCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 7,
                     children: [
-                      fact(asleep, night.hasStages ? 'asleep' : 'in bed'),
+                      fact(
+                        asleep,
+                        night.hasStages
+                            ? context.l10n.tonightAsleep
+                            : context.l10n.tonightInBed,
+                      ),
                       if (latency != null)
                         fact(
                           gnFormatDuration(Duration(minutes: latency)),
-                          'to fall asleep',
+                          context.l10n.tonightToFallAsleep,
                         ),
                     ],
                   ),
@@ -354,7 +370,7 @@ class _LastNightCard extends StatelessWidget {
               ),
               if (night.source == NightSource.phone)
                 Text(
-                  'Estimated from the phone',
+                  context.l10n.tonightEstimated,
                   style: GnType.bodySm.copyWith(color: c.inkMuted),
                 ),
             ],

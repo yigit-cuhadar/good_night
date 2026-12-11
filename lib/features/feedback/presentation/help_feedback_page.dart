@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import 'feedback_strings.dart';
 
@@ -115,7 +116,7 @@ class _HelpFeedbackViewState extends State<_HelpFeedbackView> {
                               const SizedBox(height: GnSpace.md),
                               GnTextField(
                                 label: _s.email,
-                                hint: 'you@example.com',
+                                hint: context.l10n.feedbackEmailHint,
                                 controller: _email,
                                 enabled: !sending,
                                 keyboardType: TextInputType.emailAddress,

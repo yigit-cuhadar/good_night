@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import 'chart_paint.dart';
 import 'gn_time_format.dart';
 
@@ -381,6 +382,7 @@ class _NightsChartPainter extends CustomPainter {
     required List<double> dawns,
     required ({String sunset, String sunrise}) labels,
   }) {
+    final l10n = currentLocalizations();
     // Through each slot's centre, flat to the plot's edges.
     List<Offset> line(List<double> ys) => [
       Offset(left, ys.first),
@@ -412,8 +414,8 @@ class _NightsChartPainter extends CustomPainter {
       );
     }
     for (final (text, at) in [
-      ('sunset ${labels.sunset}', sunset.last.dy - _sunLabelGap),
-      ('sunrise ${labels.sunrise}', sunrise.last.dy + _sunLabelGap),
+      (l10n.coreSunsetAt(labels.sunset), sunset.last.dy - _sunLabelGap),
+      (l10n.coreSunriseAt(labels.sunrise), sunrise.last.dy + _sunLabelGap),
     ]) {
       GnChartPaint.label(
         canvas,

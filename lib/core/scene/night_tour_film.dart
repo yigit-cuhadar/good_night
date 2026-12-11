@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import '../mascot/puff_motion.dart' show PuffKeys;
 import '../widgets/gn_time_format.dart';
 import '../widgets/sound_glyph.dart';
@@ -166,16 +167,16 @@ List<double> measuringCaptionsAt(double t) =>
 List<double> soundsCaptionsAt(double t) =>
     _captions(t, const [.63, 4.27, 7.63], const [3.92, 7.0], .21);
 
-const _measuringCaptions = [
-  'Your phone rests on the mattress, by your pillow.',
-  'It feels your even breathing and small movements.',
-  'They become your sleep stages: light, deep, awake.',
+List<String> _measuringCaptions(AppLocalizations l10n) => [
+  l10n.coreTourPhoneRests,
+  l10n.coreTourFeelsBreathing,
+  l10n.coreTourBecomeStages,
 ];
 
-const _soundsCaptions = [
-  'The microphone hears the night, too.',
-  'Snoring, a cough, a few words in your sleep.',
-  'Each lands on your night, at its time.',
+List<String> _soundsCaptions(AppLocalizations l10n) => [
+  l10n.coreTourMicrophone,
+  l10n.coreTourSoundsKinds,
+  l10n.coreTourEachLands,
 ];
 
 /// Onboarding's night tour (GoodNight Studio › MattressCut and
@@ -259,7 +260,7 @@ class _Measuring extends StatelessWidget {
         _StagesCard(box: box, opacity: card.opacity, drawn: card.drawn),
         _Captions(
           box: box,
-          lines: _measuringCaptions,
+          lines: _measuringCaptions(context.l10n),
           shown: measuringCaptionsAt(t),
         ),
       ],
@@ -300,7 +301,11 @@ class _Sounds extends StatelessWidget {
                 ),
               ),
             ),
-        _Captions(box: box, lines: _soundsCaptions, shown: soundsCaptionsAt(t)),
+        _Captions(
+          box: box,
+          lines: _soundsCaptions(context.l10n),
+          shown: soundsCaptionsAt(t),
+        ),
       ],
     );
   }
@@ -386,14 +391,14 @@ class _StagesCard extends StatelessWidget {
                         ),
                         Flexible(
                           child: Text(
-                            'Breathing, movement',
+                            context.l10n.coreTourBreathing,
                             style: head,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         Text('→', style: head.copyWith(color: gn.inkSubtle)),
-                        Text('Stages', style: head),
+                        Text(context.l10n.coreTourStages, style: head),
                       ],
                     ),
                     Row(
@@ -405,11 +410,15 @@ class _StagesCard extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              for (final name in ['Awake', 'Light', 'Deep'])
+                              for (final stage in const [
+                                SleepStage.awake,
+                                SleepStage.light,
+                                SleepStage.deep,
+                              ])
                                 SizedBox(
                                   height: 26,
                                   child: Text(
-                                    name,
+                                    gnStageName(stage, context.l10n),
                                     style: lane.copyWith(height: 22 / 11),
                                   ),
                                 ),

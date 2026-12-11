@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import 'gn_button.dart';
 import 'gn_icon_button.dart';
 
@@ -98,7 +99,7 @@ class GnBottomSheet extends StatelessWidget {
                   const SizedBox(width: 12),
                   GnIconButton(
                     icon: GnIcons.close,
-                    semanticLabel: 'Close',
+                    semanticLabel: context.l10n.coreClose,
                     onPressed: onClose,
                   ),
                 ],

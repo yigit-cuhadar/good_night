@@ -2,6 +2,7 @@ import 'package:forge_sun/sun.dart';
 
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/night_scene.dart';
+import '../../../core/widgets/gn_time_format.dart';
 import '../../night/domain/night.dart';
 import '../../sun/domain/sky.dart';
 import '../../night/domain/sleep_targets.dart';
@@ -63,9 +64,9 @@ class TonightMoment {
     arc: moonArcAt(time, bedtime: bedtime, wake: wake),
     puff: puffAt(time.hour * 60 + time.minute, bedtime: bedtime, wake: wake),
     greeting: switch (time.hour) {
-      >= 5 && < 12 => 'Good morning',
-      >= 12 && < 18 => 'Good afternoon',
-      _ => 'Good evening',
+      >= 5 && < 12 => Greeting.morning,
+      >= 12 && < 18 => Greeting.afternoon,
+      _ => Greeting.evening,
     },
     weekday: weekdayOf(time),
   );
@@ -79,23 +80,16 @@ class TonightMoment {
     required this.weekday,
   });
 
-  /// "Monday" for a [time] on a Monday.
-  static String weekdayOf(DateTime time) => _weekdays[time.weekday - 1];
-
-  static const _weekdays = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
+  /// "Monday" for a [time] on a Monday, in the app's language.
+  static String weekdayOf(DateTime time) => gnFormatWeekday(time);
 
   final ScenePhase phase;
   final SceneMoon moon;
   final double arc;
   final PuffState puff;
-  final String greeting;
+  final Greeting greeting;
   final String weekday;
 }
+
+/// Tonight's greeting by the time of day.
+enum Greeting { morning, afternoon, evening }

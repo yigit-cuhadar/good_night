@@ -4,6 +4,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import '../mascot/puff.dart';
 import 'sound_glyph.dart';
 
@@ -166,13 +167,6 @@ class _Kind extends StatelessWidget {
   final GnSound sound;
   final bool lit;
 
-  static String label(GnSound sound) => switch (sound) {
-    GnSound.snoring => 'Snoring',
-    GnSound.cough => 'Cough',
-    GnSound.talking => 'Talking',
-    GnSound.noise => 'Noise',
-  };
-
   static GnIconData icon(GnSound sound) => switch (sound) {
     GnSound.snoring => GnIcons.snoring,
     GnSound.cough => GnIcons.cough,
@@ -184,7 +178,9 @@ class _Kind extends StatelessWidget {
   Widget build(BuildContext context) {
     final gn = context.gn;
     return Semantics(
-      label: '${label(sound)}${lit ? ', heard' : ''}',
+      label: lit
+          ? context.l10n.coreSoundHeard(gnSoundName(sound, context.l10n))
+          : gnSoundName(sound, context.l10n),
       excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -216,7 +212,7 @@ class _Kind extends StatelessWidget {
           SizedBox(
             height: ListeningRingGeometry.kindLabel,
             child: Text(
-              label(sound),
+              gnSoundName(sound, context.l10n),
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.visible,

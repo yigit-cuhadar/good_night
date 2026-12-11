@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/widgets.dart';
 
@@ -19,10 +20,9 @@ class AccountDeletedPage extends StatelessWidget {
           padding: const EdgeInsets.all(GnSpace.lg),
           child: GnStatusView.empty(
             art: const Puff(state: PuffState.idle, size: 120),
-            title: 'Account deleted',
-            message:
-                'Your nights are gone from this phone and from our server.',
-            actionLabel: 'Start again',
+            title: context.l10n.accountDeletedTitle,
+            message: context.l10n.accountDeletedMessage,
+            actionLabel: context.l10n.accountDeletedStartAgain,
             onAction: onStartAgain,
           ),
         ),

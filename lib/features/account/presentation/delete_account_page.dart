@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/widgets.dart';
 import 'delete_account.dart';
@@ -100,11 +101,8 @@ class _DeleteAccountView extends StatelessWidget {
                           const SizedBox(height: GnSpace.md),
                           GnBanner(
                             icon: GnIcons.info,
-                            title: 'Almost done',
-                            message: s.almostDone.replaceFirst(
-                              'Almost done: ',
-                              '',
-                            ),
+                            title: context.l10n.accountDeleteAlmostDoneTitle,
+                            message: context.l10n.accountDeleteAlmostDoneBody,
                           ),
                         ],
                       ],

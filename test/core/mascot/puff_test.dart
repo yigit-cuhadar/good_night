@@ -1,13 +1,18 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/core/mascot/puff.dart';
 import 'package:material_ui/material_ui.dart';
 
-Widget _host(Widget child, {bool tickers = true}) => Directionality(
-  textDirection: TextDirection.ltr,
-  child: TickerMode(
-    enabled: tickers,
-    child: Center(child: child),
+Widget _host(Widget child, {bool tickers = true}) => Localizations(
+  locale: const Locale('en'),
+  delegates: AppLocalizations.localizationsDelegates,
+  child: Directionality(
+    textDirection: TextDirection.ltr,
+    child: TickerMode(
+      enabled: tickers,
+      child: Center(child: child),
+    ),
   ),
 );
 

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import 'gn_time_format.dart';
 import 'gn_wheel.dart';
 
@@ -36,7 +37,7 @@ class GnTimeWheel extends StatelessWidget {
     return GnWheelFrame(
       children: [
         GnWheelColumn(
-          semanticLabel: 'Hours',
+          semanticLabel: context.l10n.coreHours,
           count: use24h ? 24 : 12,
           // The 12-hour wheel reads 12, 1 … 11 like a clock face.
           labelOf: (i) => use24h
@@ -47,7 +48,7 @@ class GnTimeWheel extends StatelessWidget {
         ),
         const GnWheelText(':'),
         GnWheelColumn(
-          semanticLabel: 'Minutes',
+          semanticLabel: context.l10n.coreMinutes,
           count: _minuteCount,
           labelOf: (i) => (i * minuteStep).toString().padLeft(2, '0'),
           selected: minuteIndex,
@@ -55,10 +56,10 @@ class GnTimeWheel extends StatelessWidget {
         ),
         if (!use24h)
           GnWheelColumn(
-            semanticLabel: 'AM or PM',
+            semanticLabel: context.l10n.coreAmPm,
             count: 2,
             loop: false,
-            labelOf: (i) => i == 0 ? 'AM' : 'PM',
+            labelOf: (i) => gnDayPeriod(pm: i == 1),
             selected: pm ? 1 : 0,
             onSelected: (i) => onChanged(time(afternoon: i == 1)),
           ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import 'gn_icon_button.dart';
 
 /// The music button over the scene (GoodNight Studio › IconButton, music):
@@ -105,7 +106,9 @@ class _GnMusicButtonState extends State<GnMusicButton>
         curve: Curves.easeOut,
         child: GnIconButton(
           icon: GnIcons.music,
-          semanticLabel: widget.muted ? 'Play music' : 'Mute music',
+          semanticLabel: widget.muted
+              ? context.l10n.corePlayMusic
+              : context.l10n.coreMuteMusic,
           onPressed: widget.onPressed,
           onScene: true,
         ),

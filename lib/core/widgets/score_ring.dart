@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 
 /// Where a [GnScoreRing] sits, which sets its size and colours.
 enum GnScoreRingSize {
@@ -62,9 +63,15 @@ class GnScoreRing extends StatelessWidget {
         : (size == GnScoreRingSize.small ? null : word);
     const duration = Duration(milliseconds: 600);
     return Semantics(
-      label: score == null
-          ? 'No score. ${emptyReason ?? ''}'.trim()
-          : 'Score $score${word == null ? '' : ', $word'}',
+      label: switch ((score, emptyReason, word)) {
+        (null, null, _) => context.l10n.coreScoreNone,
+        (null, final reason?, _) => context.l10n.coreScoreNoneReason(reason),
+        (final score?, _, null) => context.l10n.coreScore(score),
+        (final score?, _, final word?) => context.l10n.coreScoreWord(
+          score,
+          word,
+        ),
+      },
       excludeSemantics: true,
       child: SizedBox.square(
         dimension: size.diameter,

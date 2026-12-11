@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import 'gn_time_format.dart';
 
 /// Bed and wake times split by a hairline, with an optional line under
@@ -14,7 +15,7 @@ class GnNightTimes extends StatelessWidget {
     this.onBedTap,
     this.onWakeTap,
     this.wakeNote,
-    this.wakeName = 'Wake',
+    this.wakeName,
   });
 
   final TimeOfDay bed;
@@ -25,8 +26,9 @@ class GnNightTimes extends StatelessWidget {
   /// Under Wake, such as "Smart, from 06:30".
   final String? wakeNote;
 
-  /// Over the wake time: "Wake up by" where the plan is set.
-  final String wakeName;
+  /// Over the wake time: "Wake up by" where the plan is set; Wake by
+  /// default.
+  final String? wakeName;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +39,7 @@ class GnNightTimes extends StatelessWidget {
         Expanded(
           child: _Time(
             icon: GnIcons.bed,
-            name: 'Bed',
+            name: context.l10n.coreBed,
             time: gnFormatTime(bed, use24h: use24h),
             onTap: onBedTap,
           ),
@@ -51,7 +53,7 @@ class GnNightTimes extends StatelessWidget {
         Expanded(
           child: _Time(
             icon: GnIcons.alarm,
-            name: wakeName,
+            name: wakeName ?? context.l10n.coreWake,
             time: gnFormatTime(wake, use24h: use24h),
             note: wakeNote,
             onTap: onWakeTap,
@@ -82,7 +84,10 @@ class _Time extends StatelessWidget {
     final gn = context.gn;
     return Semantics(
       button: onTap != null,
-      label: '$name $time${note == null ? '' : ', $note'}',
+      label: switch (note) {
+        null => context.l10n.coreNightTime(name, time),
+        final note => context.l10n.coreNightTimeNote(name, time, note),
+      },
       excludeSemantics: true,
       onTap: onTap,
       child: GestureDetector(

@@ -3,6 +3,7 @@ import 'package:forge_purchases/forge_purchases.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import 'subscription_settings_cubit.dart';
 import 'subscription_status_text.dart';
@@ -26,13 +27,14 @@ class SubscriptionSettingsSection extends StatelessWidget {
     final row = subscriptionRow(
       entitlement,
       cubit.state.planOf(entitlement.productId),
+      context.l10n,
       now: DateTime.now(),
     );
     return BlocListener<SubscriptionSettingsCubit, SubscriptionSettingsState>(
       listenWhen: (before, now) => now.manageFailed > before.manageFailed,
       listener: (context, _) => showGnSnackbar(
         context,
-        "Couldn't open your store's subscriptions.",
+        context.l10n.subscriptionManageFailed,
         error: true,
       ),
       child: Padding(
@@ -40,7 +42,7 @@ class SubscriptionSettingsSection extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const GnSectionLabel('Subscription'),
+            GnSectionLabel(context.l10n.subscriptionSection),
             const SizedBox(height: GnSpace.sm),
             GnListCard(
               children: [
@@ -50,7 +52,10 @@ class SubscriptionSettingsSection extends StatelessWidget {
                   subtitle: row.line,
                 ),
                 if (entitlement.hasBillingIssue) const _BillingIssue(),
-                GnListRow(title: 'Manage subscription', onTap: cubit.manage),
+                GnListRow(
+                  title: context.l10n.subscriptionManage,
+                  onTap: cubit.manage,
+                ),
               ],
             ),
           ],
@@ -78,7 +83,7 @@ class _BillingIssue extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              billingIssueLine,
+              context.l10n.subscriptionBillingIssue,
               style: GnType.bodySm.copyWith(color: c.inkMuted),
             ),
           ),
@@ -99,20 +104,19 @@ Future<bool> confirmDeleteWithSubscription(BuildContext context) async {
   };
   if (!renews) return true;
   final manage = context.read<SubscriptionSettingsCubit>().manage;
+  final l10n = context.l10n;
   final choice = await showGnDialog<bool>(
     context,
-    title: 'You have an active subscription',
-    message:
-        "Deleting your account doesn't cancel it. Your store keeps billing "
-        'until you cancel it there.',
+    title: l10n.subscriptionDeleteTitle,
+    message: l10n.subscriptionDeleteMessage,
     actionsBuilder: (dialogContext) => [
       GnButton(
-        label: 'Manage subscription',
+        label: l10n.subscriptionManage,
         fullWidth: true,
         onPressed: () => Navigator.pop(dialogContext, false),
       ),
       GnButton(
-        label: 'Continue to delete',
+        label: l10n.subscriptionDeleteContinue,
         kind: GnButtonKind.text,
         onPressed: () => Navigator.pop(dialogContext, true),
       ),

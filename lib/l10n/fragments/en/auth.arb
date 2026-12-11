@@ -64,5 +64,15 @@
   "authErrorInvalidEmail": "Email address is not valid",
   "authErrorRecentLogin": "Sign in again to continue",
   "authErrorSignIn": "Could not sign in. Try again",
-  "authErrorGeneric": "Something went wrong. Try again"
+  "authErrorGeneric": "Something went wrong. Try again",
+  "authSignInWithApple": "Sign in with Apple",
+  "authEmailHint": "you@example.com",
+  "@authEmailHint": {
+    "description": "An example email address in the empty field."
+  },
+  "authPasswordHint": "At least 6 characters",
+  "authOrWithEmail": "or with email",
+  "@authOrWithEmail": {
+    "description": "Between the sign-in buttons and the email form."
+  }
 }

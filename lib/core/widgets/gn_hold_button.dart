@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 
 /// The Hold form of the button, which ends the night in Sleep mode: a dim
 /// pill on the sleep ground. Holding runs [progress] forward and fills the
@@ -14,14 +15,16 @@ class GnHoldButton extends StatefulWidget {
     super.key,
     required this.progress,
     required this.onComplete,
-    this.label = 'Hold to end night',
+    this.label,
     this.bright = false,
   });
 
   /// About two seconds long.
   final AnimationController progress;
   final VoidCallback onComplete;
-  final String label;
+
+  /// Hold to end night by default.
+  final String? label;
   final bool bright;
 
   @override
@@ -64,10 +67,12 @@ class _GnHoldButtonState extends State<GnHoldButton> {
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
+    final l10n = context.l10n;
+    final restLabel = widget.label ?? l10n.coreHoldLabel;
     return Semantics(
       button: true,
-      label: widget.label,
-      hint: 'Hold to end',
+      label: restLabel,
+      hint: l10n.coreHoldHint,
       onLongPress: () => widget.progress.value = 1,
       excludeSemantics: true,
       child: Listener(
@@ -82,10 +87,10 @@ class _GnHoldButtonState extends State<GnHoldButton> {
             final fill = c.accent.withValues(alpha: .45);
             final rest = widget.bright ? _lit : _dim;
             final label = widget.progress.isCompleted
-                ? 'Good morning'
+                ? l10n.coreHoldDone
                 : held
-                ? 'Keep holding…'
-                : widget.label;
+                ? l10n.coreHoldKeep
+                : restLabel;
             return Container(
               height: 54,
               width: double.infinity,

@@ -93,7 +93,7 @@ class _NightBarsPainter extends CustomPainter {
     double y(num value) => _bottom - (value.clamp(0, max) / max) * _bottom;
     final gridLines = _score
         ? const [(50, '50'), (100, '100')]
-        : const [(4 * 60, '4 h')];
+        : [(4 * 60, gnFormatDuration(const Duration(hours: 4)))];
     final (lineValue, lineColor, lineText) = _score
         ? (average, colors.ink.withValues(alpha: .7), '${average ?? ''}')
         : (

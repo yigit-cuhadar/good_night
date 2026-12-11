@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import 'auth_strings.dart';
 
@@ -90,8 +91,8 @@ class _KeepYourNightsState extends State<_KeepYourNights> {
         builder: (context, state) {
           final busy = state.isLoading;
           return GnBottomSheet(
-            title: 'Keep your nights',
-            message: 'An account keeps your nights if you change phones.',
+            title: context.l10n.accountKeepNightsTitle,
+            message: context.l10n.accountKeepNightsMessage,
             onClose: () => Navigator.pop(context),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

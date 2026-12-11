@@ -274,6 +274,126 @@ abstract class AppLocalizations {
   /// **'Couldn\'t save your choice. Try again'**
   String get accountPrivacySaveFailed;
 
+  /// No description provided for @accountDeleteAlmostDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost done'**
+  String get accountDeleteAlmostDoneTitle;
+
+  /// Under the banner's title Almost done; it starts in lower case as the end of that sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'your data is deleted, but your sign-in is not yet. Try again to finish.'**
+  String get accountDeleteAlmostDoneBody;
+
+  /// No description provided for @accountKeepNightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your nights'**
+  String get accountKeepNightsTitle;
+
+  /// No description provided for @accountKeepNightsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'An account keeps your nights if you change phones.'**
+  String get accountKeepNightsMessage;
+
+  /// No description provided for @accountDeletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get accountDeletedTitle;
+
+  /// No description provided for @accountDeletedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your nights are gone from this phone and from our server.'**
+  String get accountDeletedMessage;
+
+  /// No description provided for @accountDeletedStartAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get accountDeletedStartAgain;
+
+  /// No description provided for @accountSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get accountSettingsTitle;
+
+  /// No description provided for @accountSettingsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountSettingsAccount;
+
+  /// No description provided for @accountSettingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get accountSettingsHelp;
+
+  /// No description provided for @accountSettingsHelpFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and feedback'**
+  String get accountSettingsHelpFeedback;
+
+  /// No description provided for @accountSettingsDataPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Data and privacy'**
+  String get accountSettingsDataPrivacy;
+
+  /// No description provided for @accountCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get accountCreate;
+
+  /// No description provided for @accountCreateInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your nights if you change phones'**
+  String get accountCreateInfo;
+
+  /// No description provided for @accountSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get accountSignIn;
+
+  /// In place of the email of an account that has none.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get accountSignedIn;
+
+  /// No description provided for @accountSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountSignOut;
+
+  /// How the user signed in, beside Apple and Google.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get accountMethodEmail;
+
+  /// No description provided for @accountShareAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Share usage analytics'**
+  String get accountShareAnalytics;
+
+  /// No description provided for @accountShareAnalyticsInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Never a sleep value'**
+  String get accountShareAnalyticsInfo;
+
   /// The ringing alarm's notification.
   ///
   /// In en, this message translates to:
@@ -405,6 +525,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'GoodNight'**
   String get appTitle;
+
+  /// No description provided for @appStartFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start'**
+  String get appStartFailedTitle;
+
+  /// No description provided for @appStartFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get appStartFailedMessage;
+
+  /// No description provided for @appTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get appTryAgain;
 
   /// No description provided for @authSignIn.
   ///
@@ -694,6 +832,114 @@ abstract class AppLocalizations {
   /// **'Something went wrong. Try again'**
   String get authErrorGeneric;
 
+  /// No description provided for @authSignInWithApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Apple'**
+  String get authSignInWithApple;
+
+  /// An example email address in the empty field.
+  ///
+  /// In en, this message translates to:
+  /// **'you@example.com'**
+  String get authEmailHint;
+
+  /// No description provided for @authPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 6 characters'**
+  String get authPasswordHint;
+
+  /// Between the sign-in buttons and the email form.
+  ///
+  /// In en, this message translates to:
+  /// **'or with email'**
+  String get authOrWithEmail;
+
+  /// No description provided for @backupNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not backed up yet'**
+  String get backupNotYet;
+
+  /// No description provided for @backupJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Backed up · just now'**
+  String get backupJustNow;
+
+  /// When the last backup ran.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{Backed up · 1 min ago} other{Backed up · {minutes} min ago}}'**
+  String backupMinutesAgo(int minutes);
+
+  /// When the last backup ran.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{Backed up · 1 h ago} other{Backed up · {hours} h ago}}'**
+  String backupHoursAgo(int hours);
+
+  /// No description provided for @backupYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Backed up · yesterday'**
+  String get backupYesterday;
+
+  /// When the last backup ran.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Backed up · 1 day ago} other{Backed up · {days} days ago}}'**
+  String backupDaysAgo(int days);
+
+  /// No description provided for @backupExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export my nights'**
+  String get backupExport;
+
+  /// No description provided for @backupExportInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Every night\'s summary, as CSV and JSON'**
+  String get backupExportInfo;
+
+  /// No description provided for @backupDeleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all nights'**
+  String get backupDeleteAll;
+
+  /// No description provided for @backupDeleteAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all nights?'**
+  String get backupDeleteAllTitle;
+
+  /// No description provided for @backupDeleteAllMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Every night, clip and log goes, on this phone and on our server. Your account and settings stay.'**
+  String get backupDeleteAllMessage;
+
+  /// No description provided for @backupDeleteAllFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete all nights. Try again.'**
+  String get backupDeleteAllFailed;
+
+  /// No description provided for @backupExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export your nights. Try again.'**
+  String get backupExportFailed;
+
+  /// No description provided for @backupDeletedAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All nights deleted'**
+  String get backupDeletedAll;
+
   /// Android's notification channel of the night being tracked, as Settings › Notifications lists it.
   ///
   /// In en, this message translates to:
@@ -735,6 +981,756 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get commonRetry;
+
+  /// No description provided for @coreStageAwake.
+  ///
+  /// In en, this message translates to:
+  /// **'Awake'**
+  String get coreStageAwake;
+
+  /// No description provided for @coreStageRem.
+  ///
+  /// In en, this message translates to:
+  /// **'REM'**
+  String get coreStageRem;
+
+  /// No description provided for @coreStageLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get coreStageLight;
+
+  /// No description provided for @coreStageDeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep'**
+  String get coreStageDeep;
+
+  /// A sleep stage and its time: Deep 1 h 20 min.
+  ///
+  /// In en, this message translates to:
+  /// **'{stage} {duration}'**
+  String coreStageDuration(String stage, String duration);
+
+  /// Read aloud for the stage chart; summary lists each stage and its time.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep stages: {summary}'**
+  String coreStagesLabel(String summary);
+
+  /// Read aloud: a stage, its share and its time on an average night: Deep 18 %, 1 h 20 min.
+  ///
+  /// In en, this message translates to:
+  /// **'{stage} {percent}, {duration}'**
+  String coreStageShare(String stage, String percent, String duration);
+
+  /// A share: 18 %.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} %'**
+  String coreSharePercent(int percent);
+
+  /// A level or progress: 60%.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String corePercent(int percent);
+
+  /// No description provided for @coreSoundSnoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoring'**
+  String get coreSoundSnoring;
+
+  /// No description provided for @coreSoundCough.
+  ///
+  /// In en, this message translates to:
+  /// **'Cough'**
+  String get coreSoundCough;
+
+  /// No description provided for @coreSoundTalking.
+  ///
+  /// In en, this message translates to:
+  /// **'Talking'**
+  String get coreSoundTalking;
+
+  /// No description provided for @coreSoundNoise.
+  ///
+  /// In en, this message translates to:
+  /// **'Noise'**
+  String get coreSoundNoise;
+
+  /// Read aloud for a sound kind heard tonight.
+  ///
+  /// In en, this message translates to:
+  /// **'{sound}, heard'**
+  String coreSoundHeard(String sound);
+
+  /// Over the bedtime.
+  ///
+  /// In en, this message translates to:
+  /// **'Bed'**
+  String get coreBed;
+
+  /// Over the wake time.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake'**
+  String get coreWake;
+
+  /// Read aloud: Bed 23:30.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {time}'**
+  String coreNightTime(String name, String time);
+
+  /// Read aloud: Wake 07:00, Smart, from 06:30.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {time}, {note}'**
+  String coreNightTimeNote(String name, String time, String note);
+
+  /// No description provided for @coreHoldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to end night'**
+  String get coreHoldLabel;
+
+  /// No description provided for @coreHoldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to end'**
+  String get coreHoldHint;
+
+  /// No description provided for @coreHoldDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get coreHoldDone;
+
+  /// No description provided for @coreHoldKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep holding…'**
+  String get coreHoldKeep;
+
+  /// No description provided for @coreClipDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get coreClipDelete;
+
+  /// Read aloud: Played 0:12 of 0:40.
+  ///
+  /// In en, this message translates to:
+  /// **'Played {position} of {length}'**
+  String coreClipPlayed(String position, String length);
+
+  /// No description provided for @coreClipPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous clip'**
+  String get coreClipPrevious;
+
+  /// No description provided for @coreClipNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next clip'**
+  String get coreClipNext;
+
+  /// No description provided for @corePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get corePause;
+
+  /// No description provided for @corePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get corePlay;
+
+  /// No description provided for @coreClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get coreClose;
+
+  /// No description provided for @coreBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get coreBack;
+
+  /// No description provided for @coreSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get coreSettings;
+
+  /// No description provided for @coreTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get coreTurnOn;
+
+  /// No description provided for @corePlacementLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone on the mattress by the pillow, face down'**
+  String get corePlacementLabel;
+
+  /// No description provided for @coreTabTonight.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight'**
+  String get coreTabTonight;
+
+  /// No description provided for @coreTabJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal'**
+  String get coreTabJournal;
+
+  /// No description provided for @coreTabInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get coreTabInsights;
+
+  /// No description provided for @coreTabSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds'**
+  String get coreTabSounds;
+
+  /// No description provided for @coreScoreNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No score.'**
+  String get coreScoreNone;
+
+  /// Read aloud; reason says why the night has no score.
+  ///
+  /// In en, this message translates to:
+  /// **'No score. {reason}'**
+  String coreScoreNoneReason(String reason);
+
+  /// Read aloud: Score 82.
+  ///
+  /// In en, this message translates to:
+  /// **'Score {score}'**
+  String coreScore(int score);
+
+  /// Read aloud: Score 82, Good.
+  ///
+  /// In en, this message translates to:
+  /// **'Score {score}, {word}'**
+  String coreScoreWord(int score, String word);
+
+  /// No description provided for @coreSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds'**
+  String get coreSounds;
+
+  /// No description provided for @coreSoundsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds: none'**
+  String get coreSoundsNone;
+
+  /// Read aloud for the sounds lane.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Sounds: 1 through the night} other{Sounds: {count} through the night}}'**
+  String coreSoundsCount(int count);
+
+  /// No description provided for @corePlayMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Play music'**
+  String get corePlayMusic;
+
+  /// No description provided for @coreMuteMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute music'**
+  String get coreMuteMusic;
+
+  /// Read aloud: steps done of all steps.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {steps}'**
+  String coreProgressSteps(int done, int steps);
+
+  /// No description provided for @coreMetricNoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'no value'**
+  String get coreMetricNoValue;
+
+  /// No description provided for @coreMetricBetter.
+  ///
+  /// In en, this message translates to:
+  /// **'better'**
+  String get coreMetricBetter;
+
+  /// No description provided for @coreMetricWorse.
+  ///
+  /// In en, this message translates to:
+  /// **'worse'**
+  String get coreMetricWorse;
+
+  /// No description provided for @coreHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get coreHours;
+
+  /// No description provided for @coreMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get coreMinutes;
+
+  /// Beside the hours wheel.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get coreHoursUnit;
+
+  /// Beside the minutes wheel.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get coreMinutesUnit;
+
+  /// No description provided for @coreAmPm.
+  ///
+  /// In en, this message translates to:
+  /// **'AM or PM'**
+  String get coreAmPm;
+
+  /// No description provided for @coreMoodAwful.
+  ///
+  /// In en, this message translates to:
+  /// **'Awful'**
+  String get coreMoodAwful;
+
+  /// No description provided for @coreMoodPoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get coreMoodPoor;
+
+  /// No description provided for @coreMoodOkay.
+  ///
+  /// In en, this message translates to:
+  /// **'Okay'**
+  String get coreMoodOkay;
+
+  /// No description provided for @coreMoodGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get coreMoodGood;
+
+  /// No description provided for @coreMoodGreat.
+  ///
+  /// In en, this message translates to:
+  /// **'Great'**
+  String get coreMoodGreat;
+
+  /// No description provided for @coreMoodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you feel'**
+  String get coreMoodLabel;
+
+  /// When a night began and ended: 23:30 – 06:40.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String coreTimeRange(String start, String end);
+
+  /// No description provided for @coreDeleteNightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this night?'**
+  String get coreDeleteNightTitle;
+
+  /// day is the night's date (Sat 12 Dec), times when it began and ended.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {times}. It cannot be brought back.'**
+  String coreDeleteNightMessage(String day, String times);
+
+  /// No description provided for @coreDeleteNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete night'**
+  String get coreDeleteNight;
+
+  /// No description provided for @coreKeepIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get coreKeepIt;
+
+  /// A label on the chart.
+  ///
+  /// In en, this message translates to:
+  /// **'sunset {time}'**
+  String coreSunsetAt(String time);
+
+  /// A label on the chart.
+  ///
+  /// In en, this message translates to:
+  /// **'sunrise {time}'**
+  String coreSunriseAt(String time);
+
+  /// A heart rate.
+  ///
+  /// In en, this message translates to:
+  /// **'{bpm} bpm'**
+  String coreBpm(int bpm);
+
+  /// No description provided for @coreSunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get coreSunset;
+
+  /// No description provided for @coreSunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise'**
+  String get coreSunrise;
+
+  /// No description provided for @coreSunsetTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset {time}'**
+  String coreSunsetTime(String time);
+
+  /// No description provided for @coreSunriseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise {time}'**
+  String coreSunriseTime(String time);
+
+  /// Read aloud for the mascot Puff and its mood.
+  ///
+  /// In en, this message translates to:
+  /// **'Puff, idle'**
+  String get corePuffIdle;
+
+  /// No description provided for @corePuffSleepy.
+  ///
+  /// In en, this message translates to:
+  /// **'Puff, sleepy'**
+  String get corePuffSleepy;
+
+  /// No description provided for @corePuffAsleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Puff, asleep'**
+  String get corePuffAsleep;
+
+  /// No description provided for @corePuffWaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Puff, waking'**
+  String get corePuffWaking;
+
+  /// No description provided for @corePuffHappy.
+  ///
+  /// In en, this message translates to:
+  /// **'Puff, happy'**
+  String get corePuffHappy;
+
+  /// No description provided for @corePuffConcerned.
+  ///
+  /// In en, this message translates to:
+  /// **'Puff, concerned'**
+  String get corePuffConcerned;
+
+  /// No description provided for @corePuffCelebrating.
+  ///
+  /// In en, this message translates to:
+  /// **'Puff, celebrating'**
+  String get corePuffCelebrating;
+
+  /// No description provided for @coreSleepWaveWaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep comes in waves, about every 90 minutes.'**
+  String get coreSleepWaveWaves;
+
+  /// No description provided for @coreSleepWaveLightDeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Light, then deep, then light again.'**
+  String get coreSleepWaveLightDeep;
+
+  /// No description provided for @coreSleepWaveHeavy.
+  ///
+  /// In en, this message translates to:
+  /// **'Waking from deep sleep is what feels heavy.'**
+  String get coreSleepWaveHeavy;
+
+  /// No description provided for @coreSleepWaveWakeUpBy.
+  ///
+  /// In en, this message translates to:
+  /// **'You wake up by {time}. The night flows on.'**
+  String coreSleepWaveWakeUpBy(String time);
+
+  /// No description provided for @coreSleepWaveValley.
+  ///
+  /// In en, this message translates to:
+  /// **'A plain alarm at {time} would land in a deep valley.'**
+  String coreSleepWaveValley(String time);
+
+  /// time is when the smart wake window opens.
+  ///
+  /// In en, this message translates to:
+  /// **'From {time} on, it waits for your lightest moment.'**
+  String coreSleepWaveWaits(String time);
+
+  /// No description provided for @coreSleepWaveEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'A little early, in light sleep: a better morning, not lost sleep.'**
+  String get coreSleepWaveEarly;
+
+  /// No description provided for @coreSleepWaveWhatIf.
+  ///
+  /// In en, this message translates to:
+  /// **'WHAT IF'**
+  String get coreSleepWaveWhatIf;
+
+  /// No description provided for @coreSleepWavePlain.
+  ///
+  /// In en, this message translates to:
+  /// **'A plain {time} alarm: groggy'**
+  String coreSleepWavePlain(String time);
+
+  /// No description provided for @coreSleepWavePlainAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'a plain alarm'**
+  String get coreSleepWavePlainAlarm;
+
+  /// No description provided for @coreSleepWaveWakeBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake up by {time}'**
+  String coreSleepWaveWakeBy(String time);
+
+  /// The top of the sleep wave: light sleep.
+  ///
+  /// In en, this message translates to:
+  /// **'light'**
+  String get coreSleepWaveLight;
+
+  /// The bottom of the sleep wave: deep sleep.
+  ///
+  /// In en, this message translates to:
+  /// **'deep'**
+  String get coreSleepWaveDeep;
+
+  /// The length of one sleep cycle.
+  ///
+  /// In en, this message translates to:
+  /// **'about 90 min'**
+  String get coreSleepWaveCycle;
+
+  /// No description provided for @coreTourPhoneRests.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone rests on the mattress, by your pillow.'**
+  String get coreTourPhoneRests;
+
+  /// No description provided for @coreTourFeelsBreathing.
+  ///
+  /// In en, this message translates to:
+  /// **'It feels your even breathing and small movements.'**
+  String get coreTourFeelsBreathing;
+
+  /// No description provided for @coreTourBecomeStages.
+  ///
+  /// In en, this message translates to:
+  /// **'They become your sleep stages: light, deep, awake.'**
+  String get coreTourBecomeStages;
+
+  /// No description provided for @coreTourMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone hears the night, too.'**
+  String get coreTourMicrophone;
+
+  /// No description provided for @coreTourSoundsKinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoring, a cough, a few words in your sleep.'**
+  String get coreTourSoundsKinds;
+
+  /// No description provided for @coreTourEachLands.
+  ///
+  /// In en, this message translates to:
+  /// **'Each lands on your night, at its time.'**
+  String get coreTourEachLands;
+
+  /// No description provided for @coreTourBreathing.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathing, movement'**
+  String get coreTourBreathing;
+
+  /// No description provided for @coreTourStages.
+  ///
+  /// In en, this message translates to:
+  /// **'Stages'**
+  String get coreTourStages;
+
+  /// No description provided for @coreTapToSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to skip'**
+  String get coreTapToSkip;
+
+  /// The title of the example night the tour shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday night'**
+  String get coreTourNightTitle;
+
+  /// The example night's score word.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get coreTourScoreWord;
+
+  /// No description provided for @coreTourSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone · stages estimated'**
+  String get coreTourSource;
+
+  /// No description provided for @coreTourHowWeMeasure.
+  ///
+  /// In en, this message translates to:
+  /// **'How we measure'**
+  String get coreTourHowWeMeasure;
+
+  /// No description provided for @coreTourInBed.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} in bed'**
+  String coreTourInBed(String duration);
+
+  /// No description provided for @coreClips.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 clip} other{{count} clips}}'**
+  String coreClips(int count);
+
+  /// No description provided for @coreTourTimeAsleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Time asleep'**
+  String get coreTourTimeAsleep;
+
+  /// No description provided for @coreTourFellAsleepIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Fell asleep in'**
+  String get coreTourFellAsleepIn;
+
+  /// No description provided for @coreTourEfficiency.
+  ///
+  /// In en, this message translates to:
+  /// **'Efficiency'**
+  String get coreTourEfficiency;
+
+  /// No description provided for @coreTourWokeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Woke up'**
+  String get coreTourWokeUp;
+
+  /// How many times: woke up 2 times.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 time} other{{count} times}}'**
+  String coreTimes(int count);
+
+  /// No description provided for @coreSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get coreSkip;
+
+  /// No description provided for @coreYourMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mix'**
+  String get coreYourMix;
+
+  /// No description provided for @coreAllSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'All sounds'**
+  String get coreAllSounds;
+
+  /// What tapping a sound in the mix does.
+  ///
+  /// In en, this message translates to:
+  /// **'Close its level'**
+  String get coreOrbCloseLevel;
+
+  /// What tapping a sound in the mix does.
+  ///
+  /// In en, this message translates to:
+  /// **'Set its level'**
+  String get coreOrbSetLevel;
+
+  /// Read aloud for a sound.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, downloading'**
+  String coreOrbDownloading(String name);
+
+  /// Read aloud for a sound.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, in your mix'**
+  String coreOrbInMix(String name);
+
+  /// Read aloud for a sound.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, not in your mix'**
+  String coreOrbNotInMix(String name);
+
+  /// Read aloud for a sound's volume slider.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} volume'**
+  String coreOrbVolume(String name);
+
+  /// How often a sound plays.
+  ///
+  /// In en, this message translates to:
+  /// **'How often'**
+  String get coreHowOften;
+
+  /// Read aloud for a choice of how often a sound plays.
+  ///
+  /// In en, this message translates to:
+  /// **'How often, {n} of {count}'**
+  String coreHowOftenOf(int n, int count);
 
   /// No description provided for @feedbackTitle.
   ///
@@ -801,6 +1797,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a valid email, or leave it empty'**
   String get feedbackBadEmail;
+
+  /// An example email address in the empty field.
+  ///
+  /// In en, this message translates to:
+  /// **'you@example.com'**
+  String get feedbackEmailHint;
 
   /// A duration under an hour: 49 min.
   ///
@@ -3959,6 +4961,485 @@ abstract class AppLocalizations {
   /// **'Your sounds are playing'**
   String get soundscapePlaybackTitle;
 
+  /// No description provided for @subscriptionPlanMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get subscriptionPlanMonthly;
+
+  /// No description provided for @subscriptionPlanYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get subscriptionPlanYearly;
+
+  /// No description provided for @subscriptionPlanLifetime.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime'**
+  String get subscriptionPlanLifetime;
+
+  /// A price billed each month: $9.99/month.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/month'**
+  String subscriptionPerMonth(String price);
+
+  /// A price billed each year: $49.99/year.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/year'**
+  String subscriptionPerYear(String price);
+
+  /// No description provided for @subscriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get GoodNight'**
+  String get subscriptionTitle;
+
+  /// No description provided for @subscriptionTitleTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Try GoodNight free'**
+  String get subscriptionTitleTrial;
+
+  /// No description provided for @subscriptionSubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get subscriptionSubscribe;
+
+  /// The paywall's button for a plan with a free trial; price is zero in the plan's currency: Try for $0.
+  ///
+  /// In en, this message translates to:
+  /// **'Try for {price}'**
+  String subscriptionTryFor(String price);
+
+  /// Under the paywall's button; price is shown bold: $9.99/month.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}. Renews monthly until cancelled.'**
+  String subscriptionTermsMonthly(String price);
+
+  /// Under the paywall's button; price is shown bold: $49.99/year.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}. Renews yearly until cancelled.'**
+  String subscriptionTermsYearly(String price);
+
+  /// Under the paywall's button; trial is the trial's length (7 days), price is shown bold: $9.99/month.
+  ///
+  /// In en, this message translates to:
+  /// **'{trial} free, then {price}. Renews monthly until cancelled.'**
+  String subscriptionTermsTrialMonthly(String trial, String price);
+
+  /// Under the paywall's button; trial is the trial's length (7 days), price is shown bold: $49.99/year.
+  ///
+  /// In en, this message translates to:
+  /// **'{trial} free, then {price}. Renews yearly until cancelled.'**
+  String subscriptionTermsTrialYearly(String trial, String price);
+
+  /// A free trial's length.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String subscriptionDays(int count);
+
+  /// A free trial's length.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week} other{{count} weeks}}'**
+  String subscriptionWeeks(int count);
+
+  /// A free trial's length.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String subscriptionMonths(int count);
+
+  /// A free trial's length.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year} other{{count} years}}'**
+  String subscriptionYears(int count);
+
+  /// A plan's chip; trial is the trial's length: 7 days free.
+  ///
+  /// In en, this message translates to:
+  /// **'{trial} free'**
+  String subscriptionTrialChip(String trial);
+
+  /// Beside a plan's price when another plan has a free trial.
+  ///
+  /// In en, this message translates to:
+  /// **'no trial'**
+  String get subscriptionNoTrial;
+
+  /// No description provided for @subscriptionToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get subscriptionToday;
+
+  /// No description provided for @subscriptionTodayFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Full access, free'**
+  String get subscriptionTodayFree;
+
+  /// A day of the free trial, counted from today as day 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String subscriptionDay(int day);
+
+  /// No description provided for @subscriptionReminderLine.
+  ///
+  /// In en, this message translates to:
+  /// **'We remind you it ends tomorrow'**
+  String get subscriptionReminderLine;
+
+  /// No description provided for @subscriptionCheckDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the date in Settings'**
+  String get subscriptionCheckDate;
+
+  /// No description provided for @subscriptionChargeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} starts, unless you cancel'**
+  String subscriptionChargeLine(String price);
+
+  /// No description provided for @subscriptionTodayPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}, full access'**
+  String subscriptionTodayPaid(String price);
+
+  /// No description provided for @subscriptionEveryMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get subscriptionEveryMonth;
+
+  /// No description provided for @subscriptionEveryYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Every year'**
+  String get subscriptionEveryYear;
+
+  /// No description provided for @subscriptionRenewsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} renews, until you cancel'**
+  String subscriptionRenewsLine(String price);
+
+  /// No description provided for @subscriptionNothingBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel any time. Nothing is charged before day {day}.'**
+  String subscriptionNothingBefore(int day);
+
+  /// No description provided for @subscriptionCancelInSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel any time in Settings.'**
+  String get subscriptionCancelInSettings;
+
+  /// A free trial named by its length, put in subscriptionTrialElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{free day} other{{count}-day free trial}}'**
+  String subscriptionFreeDays(int count);
+
+  /// A free trial named by its length, put in subscriptionTrialElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{free week} other{{count}-week free trial}}'**
+  String subscriptionFreeWeeks(int count);
+
+  /// A free trial named by its length, put in subscriptionTrialElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{free month} other{{count}-month free trial}}'**
+  String subscriptionFreeMonths(int count);
+
+  /// A free trial named by its length, put in subscriptionTrialElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{free year} other{{count}-year free trial}}'**
+  String subscriptionFreeYears(int count);
+
+  /// The picked plan has no free trial and another has. trial is the trial's name (free week), trialPlan that plan's name (Yearly), plan the picked plan's name (Monthly).
+  ///
+  /// In en, this message translates to:
+  /// **'The {trial} comes with {trialPlan}. {plan} starts today at {price}.'**
+  String subscriptionTrialElsewhere(
+    String trial,
+    String trialPlan,
+    String plan,
+    String price,
+  );
+
+  /// No description provided for @subscriptionShieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing charged'**
+  String get subscriptionShieldTitle;
+
+  /// Under subscriptionShieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'before day {day}'**
+  String subscriptionShieldLine(int day);
+
+  /// No description provided for @subscriptionShieldCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get subscriptionShieldCancelTitle;
+
+  /// Under subscriptionShieldCancelTitle: Cancel any time.
+  ///
+  /// In en, this message translates to:
+  /// **'any time'**
+  String get subscriptionShieldCancelLine;
+
+  /// price is shown bold: $49.99/year.
+  ///
+  /// In en, this message translates to:
+  /// **'Free until day {day}, then {price} unless you cancel. We remind you on day {reminder}.'**
+  String subscriptionShieldRemind(int day, String price, int reminder);
+
+  /// price is shown bold: $49.99/year.
+  ///
+  /// In en, this message translates to:
+  /// **'Free until day {day}, then {price} unless you cancel. Check the date in Settings.'**
+  String subscriptionShieldCheckDate(int day, String price);
+
+  /// price is shown bold: $49.99/year.
+  ///
+  /// In en, this message translates to:
+  /// **'Free until day {day}, then {price} unless you cancel.'**
+  String subscriptionShieldFree(int day, String price);
+
+  /// price is shown bold: $9.99.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} today, then every month until you cancel.'**
+  String subscriptionShieldMonthly(String price);
+
+  /// price is shown bold: $49.99.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} today, then every year until you cancel.'**
+  String subscriptionShieldYearly(String price);
+
+  /// No description provided for @subscriptionNothingToRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscription found to restore.'**
+  String get subscriptionNothingToRestore;
+
+  /// No description provided for @subscriptionNotEntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your purchase went through but is not active yet. Try Restore.'**
+  String get subscriptionNotEntitled;
+
+  /// No description provided for @subscriptionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval. GoodNight opens once it is approved.'**
+  String get subscriptionPending;
+
+  /// No description provided for @subscriptionOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Connect and try again.'**
+  String get subscriptionOffline;
+
+  /// No description provided for @subscriptionStoreUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases aren\'t available on this device.'**
+  String get subscriptionStoreUnavailable;
+
+  /// No description provided for @subscriptionPlanUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan isn\'t available right now.'**
+  String get subscriptionPlanUnavailable;
+
+  /// No description provided for @subscriptionAlreadyOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have this plan. Try Restore.'**
+  String get subscriptionAlreadyOwned;
+
+  /// No description provided for @subscriptionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get subscriptionFailed;
+
+  /// No description provided for @subscriptionFinishFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not finish. Try again.'**
+  String get subscriptionFinishFailed;
+
+  /// No description provided for @subscriptionTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get subscriptionTryAgain;
+
+  /// Over the paywall's title when it ends onboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Last step'**
+  String get subscriptionLastStep;
+
+  /// No description provided for @subscriptionLoadFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the plans'**
+  String get subscriptionLoadFailedTitle;
+
+  /// No description provided for @subscriptionLoadFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get subscriptionLoadFailedMessage;
+
+  /// No description provided for @subscriptionRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get subscriptionRestore;
+
+  /// No description provided for @subscriptionRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring…'**
+  String get subscriptionRestoring;
+
+  /// No description provided for @subscriptionTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get subscriptionTerms;
+
+  /// No description provided for @subscriptionPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get subscriptionPrivacy;
+
+  /// The notification channel's name in the phone's settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial reminder'**
+  String get subscriptionReminderChannel;
+
+  /// No description provided for @subscriptionReminderChannelInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'A note the day before your free trial ends.'**
+  String get subscriptionReminderChannelInfo;
+
+  /// No description provided for @subscriptionReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your free trial ends tomorrow'**
+  String get subscriptionReminderTitle;
+
+  /// No description provided for @subscriptionReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is charged if you cancel today.'**
+  String get subscriptionReminderBody;
+
+  /// Settings' subscription row; plan is the plan's name: GoodNight Yearly.
+  ///
+  /// In en, this message translates to:
+  /// **'GoodNight {plan}'**
+  String subscriptionRowTitle(String plan);
+
+  /// No description provided for @subscriptionEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String subscriptionEnds(String date);
+
+  /// No description provided for @subscriptionTrialUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial until {date}'**
+  String subscriptionTrialUntil(String date);
+
+  /// No description provided for @subscriptionTrialUntilThen.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial until {date}, then {price}'**
+  String subscriptionTrialUntilThen(String date, String price);
+
+  /// No description provided for @subscriptionRenews.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews {date}'**
+  String subscriptionRenews(String date);
+
+  /// No description provided for @subscriptionRenewsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews {date} at {price}'**
+  String subscriptionRenewsAt(String date, String price);
+
+  /// No description provided for @subscriptionBillingIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Your store couldn\'t take the last payment. Update it in Manage subscription.'**
+  String get subscriptionBillingIssue;
+
+  /// No description provided for @subscriptionManageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open your store\'s subscriptions.'**
+  String get subscriptionManageFailed;
+
+  /// No description provided for @subscriptionSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get subscriptionSection;
+
+  /// No description provided for @subscriptionManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get subscriptionManage;
+
+  /// No description provided for @subscriptionDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have an active subscription'**
+  String get subscriptionDeleteTitle;
+
+  /// No description provided for @subscriptionDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account doesn\'t cancel it. Your store keeps billing until you cancel it there.'**
+  String get subscriptionDeleteMessage;
+
+  /// No description provided for @subscriptionDeleteContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to delete'**
+  String get subscriptionDeleteContinue;
+
   /// time is a clock time: 07:12.
   ///
   /// In en, this message translates to:
@@ -4066,6 +5547,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{sunrise} · {sunset}'**
   String sunTimesValue(String sunrise, String sunset);
+
+  /// No description provided for @tonightGoodMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get tonightGoodMorning;
+
+  /// No description provided for @tonightGoodAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get tonightGoodAfternoon;
+
+  /// No description provided for @tonightGoodEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get tonightGoodEvening;
+
+  /// No description provided for @tonightCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get tonightCheckIn;
+
+  /// No description provided for @tonightSeeNight.
+  ///
+  /// In en, this message translates to:
+  /// **'See my night'**
+  String get tonightSeeNight;
+
+  /// No description provided for @tonightStartSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Start sleep'**
+  String get tonightStartSleep;
+
+  /// Where the nights come from; source is the health store: Apple Health.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Watch · via {source}'**
+  String tonightSourceAppleWatch(String source);
+
+  /// Where the nights come from; source is the health store: Health Connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Your watch · via {source}'**
+  String tonightSourceWatch(String source);
+
+  /// No description provided for @tonightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight'**
+  String get tonightTitle;
+
+  /// Last night's sleep score, 0 to 100.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night {score}'**
+  String tonightLastNightScore(int score);
+
+  /// A link inside tonightNoPhoneWatch and tonightNoPhoneJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone'**
+  String get tonightAllowMicrophone;
+
+  /// link is tonightAllowMicrophone, shown as a link.
+  ///
+  /// In en, this message translates to:
+  /// **'Your nights come from your watch. {link} to measure with the phone too.'**
+  String tonightNoPhoneWatch(String link);
+
+  /// link is tonightAllowMicrophone, shown as a link.
+  ///
+  /// In en, this message translates to:
+  /// **'Your nights come from the Journal. {link} to measure with the phone.'**
+  String tonightNoPhoneJournal(String link);
+
+  /// No description provided for @tonightLastNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night'**
+  String get tonightLastNight;
+
+  /// When last night began and ended: 23:10 – 07:02.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String tonightTimeRange(String start, String end);
+
+  /// Under a duration: 7 h 5 min asleep.
+  ///
+  /// In en, this message translates to:
+  /// **'asleep'**
+  String get tonightAsleep;
+
+  /// Under a duration: 7 h 5 min in bed.
+  ///
+  /// In en, this message translates to:
+  /// **'in bed'**
+  String get tonightInBed;
+
+  /// Under a duration: 12 min to fall asleep.
+  ///
+  /// In en, this message translates to:
+  /// **'to fall asleep'**
+  String get tonightToFallAsleep;
+
+  /// No description provided for @tonightEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from the phone'**
+  String get tonightEstimated;
 
   /// The alarm's label above its time, and its sheet's title.
   ///

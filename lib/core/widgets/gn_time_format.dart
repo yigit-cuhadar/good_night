@@ -47,6 +47,10 @@ String gnFormatTime(TimeOfDay time, {required bool use24h}) {
   return twelve.format(at).replaceAll('\u202f', ' ');
 }
 
+/// "AM" or, when [pm], "PM", as [gnFormatTime] writes them.
+String gnDayPeriod({required bool pm}) =>
+    DateFormat('a', _locale()).format(DateTime(2000, 1, 1, pm ? 12 : 0));
+
 /// The time [elapsed] after [start].
 TimeOfDay gnTimeAfter(TimeOfDay start, Duration elapsed) {
   final minutes = (start.hour * 60 + start.minute + elapsed.inMinutes) % 1440;
@@ -99,6 +103,10 @@ String gnFormatDate(DateTime day) =>
 /// "8 Nov", from [day]'s own month and day fields.
 String gnFormatShortDate(DateTime day) =>
     DateFormat.MMMd(_dateLocale()).format(_fields(day));
+
+/// "8 Nov 2027", from [day]'s own year, month and day fields.
+String gnFormatShortDateWithYear(DateTime day) =>
+    DateFormat.yMMMd(_dateLocale()).format(_fields(day));
 
 /// "M" … "S": [day]'s weekday in one letter or sign.
 String gnWeekdayLetter(DateTime day) =>

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import 'gn_button.dart';
 import 'gn_icon_button.dart';
 
@@ -46,7 +47,9 @@ class GnTopBar extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: GnIconButton(
                       icon: close ? GnIcons.close : GnIcons.back,
-                      semanticLabel: close ? 'Close' : 'Back',
+                      semanticLabel: close
+                          ? context.l10n.coreClose
+                          : context.l10n.coreBack,
                       onPressed: onLeading,
                       bare: true,
                     ),

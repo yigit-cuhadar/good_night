@@ -2,11 +2,20 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import 'gn_time_format.dart';
 
 /// A stage of sleep, top lane to bottom lane. REM has a lane only in a
 /// chart that holds it ([gnStageLanes]).
 enum SleepStage { awake, rem, light, deep }
+
+/// [stage]'s name in [l10n]'s words.
+String gnStageName(SleepStage stage, AppLocalizations l10n) => switch (stage) {
+  SleepStage.awake => l10n.coreStageAwake,
+  SleepStage.rem => l10n.coreStageRem,
+  SleepStage.light => l10n.coreStageLight,
+  SleepStage.deep => l10n.coreStageDeep,
+};
 
 /// The lanes [segments] are drawn in, top to bottom: awake, light and deep,
 /// with REM under awake when a segment is REM.
@@ -120,12 +129,7 @@ class GnStageChart extends StatelessWidget {
     final use24h = gnUse24h(context);
     final colors = gnStageColors(gn);
     final lanes = gnStageLanes(segments);
-    final names = {
-      SleepStage.awake: 'Awake',
-      SleepStage.rem: 'REM',
-      SleepStage.light: 'Light',
-      SleepStage.deep: 'Deep',
-    };
+    final l10n = context.l10n;
     final length = segments.fold(Duration.zero, (sum, s) => sum + s.duration);
     final small = GnType.data.copyWith(fontSize: 11, color: gn.inkMuted);
 
@@ -140,11 +144,14 @@ class GnStageChart extends StatelessWidget {
 
     final summary = [
       for (final stage in lanes)
-        '${names[stage]} ${gnFormatDuration(_total(stage))}',
+        l10n.coreStageDuration(
+          gnStageName(stage, l10n),
+          gnFormatDuration(_total(stage)),
+        ),
     ].join(', ');
 
     return Semantics(
-      label: 'Sleep stages: $summary',
+      label: l10n.coreStagesLabel(summary),
       excludeSemantics: true,
       child: compact
           ? LayoutBuilder(builder: (context, box) => bars(box.maxWidth))
@@ -164,7 +171,7 @@ class GnStageChart extends StatelessWidget {
                           children: [
                             for (final stage in lanes)
                               Text(
-                                names[stage]!,
+                                gnStageName(stage, l10n),
                                 style: small,
                                 softWrap: false,
                                 overflow: TextOverflow.visible,
@@ -211,7 +218,10 @@ class GnStageChart extends StatelessWidget {
                             child: const SizedBox.square(dimension: 9),
                           ),
                           Text(
-                            '${names[stage]} ${gnFormatDuration(_total(stage))}',
+                            l10n.coreStageDuration(
+                              gnStageName(stage, l10n),
+                              gnFormatDuration(_total(stage)),
+                            ),
                             style: GnType.data.copyWith(color: gn.inkMuted),
                           ),
                         ],

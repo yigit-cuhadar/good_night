@@ -37,6 +37,35 @@
   "accountPrivacyShareUsageInfo": "Usage statistics and crash reports",
   "accountPrivacyPolicy": "Privacy policy",
   "accountPrivacySaveFailed": "Couldn't save your choice. Try again",
+  "accountDeleteAlmostDoneTitle": "Almost done",
+  "accountDeleteAlmostDoneBody": "your data is deleted, but your sign-in is not yet. Try again to finish.",
+  "@accountDeleteAlmostDoneBody": {
+    "description": "Under the banner's title Almost done; it starts in lower case as the end of that sentence."
+  },
+  "accountKeepNightsTitle": "Keep your nights",
+  "accountKeepNightsMessage": "An account keeps your nights if you change phones.",
+  "accountDeletedTitle": "Account deleted",
+  "accountDeletedMessage": "Your nights are gone from this phone and from our server.",
+  "accountDeletedStartAgain": "Start again",
+  "accountSettingsTitle": "Settings",
+  "accountSettingsAccount": "Account",
+  "accountSettingsHelp": "Help",
+  "accountSettingsHelpFeedback": "Help and feedback",
+  "accountSettingsDataPrivacy": "Data and privacy",
+  "accountCreate": "Create an account",
+  "accountCreateInfo": "Keep your nights if you change phones",
+  "accountSignIn": "Sign in",
+  "accountSignedIn": "Signed in",
+  "@accountSignedIn": {
+    "description": "In place of the email of an account that has none."
+  },
+  "accountSignOut": "Sign out",
+  "accountMethodEmail": "Email",
+  "@accountMethodEmail": {
+    "description": "How the user signed in, beside Apple and Google."
+  },
+  "accountShareAnalytics": "Share usage analytics",
+  "accountShareAnalyticsInfo": "Never a sleep value",
   "alarmNotificationTitle": "Good morning",
   "@alarmNotificationTitle": {
     "description": "The ringing alarm's notification."
@@ -84,6 +113,9 @@
     }
   },
   "appTitle": "GoodNight",
+  "appStartFailedTitle": "Could not start",
+  "appStartFailedMessage": "Check your connection and try again.",
+  "appTryAgain": "Try again",
   "authSignIn": "Sign in",
   "authSignUp": "Create account",
   "authSignInWithEmail": "Sign in with email",
@@ -150,6 +182,54 @@
   "authErrorRecentLogin": "Sign in again to continue",
   "authErrorSignIn": "Could not sign in. Try again",
   "authErrorGeneric": "Something went wrong. Try again",
+  "authSignInWithApple": "Sign in with Apple",
+  "authEmailHint": "you@example.com",
+  "@authEmailHint": {
+    "description": "An example email address in the empty field."
+  },
+  "authPasswordHint": "At least 6 characters",
+  "authOrWithEmail": "or with email",
+  "@authOrWithEmail": {
+    "description": "Between the sign-in buttons and the email form."
+  },
+  "backupNotYet": "Not backed up yet",
+  "backupJustNow": "Backed up · just now",
+  "backupMinutesAgo": "{minutes, plural, =1{Backed up · 1 min ago} other{Backed up · {minutes} min ago}}",
+  "@backupMinutesAgo": {
+    "description": "When the last backup ran.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "backupHoursAgo": "{hours, plural, =1{Backed up · 1 h ago} other{Backed up · {hours} h ago}}",
+  "@backupHoursAgo": {
+    "description": "When the last backup ran.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "backupYesterday": "Backed up · yesterday",
+  "backupDaysAgo": "{days, plural, =1{Backed up · 1 day ago} other{Backed up · {days} days ago}}",
+  "@backupDaysAgo": {
+    "description": "When the last backup ran.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "backupExport": "Export my nights",
+  "backupExportInfo": "Every night's summary, as CSV and JSON",
+  "backupDeleteAll": "Delete all nights",
+  "backupDeleteAllTitle": "Delete all nights?",
+  "backupDeleteAllMessage": "Every night, clip and log goes, on this phone and on our server. Your account and settings stay.",
+  "backupDeleteAllFailed": "Couldn't delete all nights. Try again.",
+  "backupExportFailed": "Couldn't export your nights. Try again.",
+  "backupDeletedAll": "All nights deleted",
   "captureNotificationChannel": "Night",
   "@captureNotificationChannel": {
     "description": "Android's notification channel of the night being tracked, as Settings › Notifications lists it."
@@ -166,6 +246,470 @@
   "captureAllowMicrophone": "Allow microphone",
   "commonCancel": "Cancel",
   "commonRetry": "Retry",
+  "coreStageAwake": "Awake",
+  "coreStageRem": "REM",
+  "coreStageLight": "Light",
+  "coreStageDeep": "Deep",
+  "coreStageDuration": "{stage} {duration}",
+  "@coreStageDuration": {
+    "description": "A sleep stage and its time: Deep 1 h 20 min.",
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "coreStagesLabel": "Sleep stages: {summary}",
+  "@coreStagesLabel": {
+    "description": "Read aloud for the stage chart; summary lists each stage and its time.",
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "coreStageShare": "{stage} {percent}, {duration}",
+  "@coreStageShare": {
+    "description": "Read aloud: a stage, its share and its time on an average night: Deep 18 %, 1 h 20 min.",
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "coreSharePercent": "{percent} %",
+  "@coreSharePercent": {
+    "description": "A share: 18 %.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "corePercent": "{percent}%",
+  "@corePercent": {
+    "description": "A level or progress: 60%.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "coreSoundSnoring": "Snoring",
+  "coreSoundCough": "Cough",
+  "coreSoundTalking": "Talking",
+  "coreSoundNoise": "Noise",
+  "coreSoundHeard": "{sound}, heard",
+  "@coreSoundHeard": {
+    "description": "Read aloud for a sound kind heard tonight.",
+    "placeholders": {
+      "sound": {
+        "type": "String"
+      }
+    }
+  },
+  "coreBed": "Bed",
+  "@coreBed": {
+    "description": "Over the bedtime."
+  },
+  "coreWake": "Wake",
+  "@coreWake": {
+    "description": "Over the wake time."
+  },
+  "coreNightTime": "{name} {time}",
+  "@coreNightTime": {
+    "description": "Read aloud: Bed 23:30.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "coreNightTimeNote": "{name} {time}, {note}",
+  "@coreNightTimeNote": {
+    "description": "Read aloud: Wake 07:00, Smart, from 06:30.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "coreHoldLabel": "Hold to end night",
+  "coreHoldHint": "Hold to end",
+  "coreHoldDone": "Good morning",
+  "coreHoldKeep": "Keep holding…",
+  "coreClipDelete": "Delete",
+  "coreClipPlayed": "Played {position} of {length}",
+  "@coreClipPlayed": {
+    "description": "Read aloud: Played 0:12 of 0:40.",
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "coreClipPrevious": "Previous clip",
+  "coreClipNext": "Next clip",
+  "corePause": "Pause",
+  "corePlay": "Play",
+  "coreClose": "Close",
+  "coreBack": "Back",
+  "coreSettings": "Settings",
+  "coreTurnOn": "Turn on",
+  "corePlacementLabel": "The phone on the mattress by the pillow, face down",
+  "coreTabTonight": "Tonight",
+  "coreTabJournal": "Journal",
+  "coreTabInsights": "Insights",
+  "coreTabSounds": "Sounds",
+  "coreScoreNone": "No score.",
+  "coreScoreNoneReason": "No score. {reason}",
+  "@coreScoreNoneReason": {
+    "description": "Read aloud; reason says why the night has no score.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "coreScore": "Score {score}",
+  "@coreScore": {
+    "description": "Read aloud: Score 82.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "coreScoreWord": "Score {score}, {word}",
+  "@coreScoreWord": {
+    "description": "Read aloud: Score 82, Good.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "coreSounds": "Sounds",
+  "coreSoundsNone": "Sounds: none",
+  "coreSoundsCount": "{count, plural, =1{Sounds: 1 through the night} other{Sounds: {count} through the night}}",
+  "@coreSoundsCount": {
+    "description": "Read aloud for the sounds lane.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "corePlayMusic": "Play music",
+  "coreMuteMusic": "Mute music",
+  "coreProgressSteps": "{done} of {steps}",
+  "@coreProgressSteps": {
+    "description": "Read aloud: steps done of all steps.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "steps": {
+        "type": "int"
+      }
+    }
+  },
+  "coreMetricNoValue": "no value",
+  "coreMetricBetter": "better",
+  "coreMetricWorse": "worse",
+  "coreHours": "Hours",
+  "coreMinutes": "Minutes",
+  "coreHoursUnit": "h",
+  "@coreHoursUnit": {
+    "description": "Beside the hours wheel."
+  },
+  "coreMinutesUnit": "min",
+  "@coreMinutesUnit": {
+    "description": "Beside the minutes wheel."
+  },
+  "coreAmPm": "AM or PM",
+  "coreMoodAwful": "Awful",
+  "coreMoodPoor": "Poor",
+  "coreMoodOkay": "Okay",
+  "coreMoodGood": "Good",
+  "coreMoodGreat": "Great",
+  "coreMoodLabel": "How do you feel",
+  "coreTimeRange": "{start} – {end}",
+  "@coreTimeRange": {
+    "description": "When a night began and ended: 23:30 – 06:40.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "coreDeleteNightTitle": "Delete this night?",
+  "coreDeleteNightMessage": "{day}, {times}. It cannot be brought back.",
+  "@coreDeleteNightMessage": {
+    "description": "day is the night's date (Sat 12 Dec), times when it began and ended.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "coreDeleteNight": "Delete night",
+  "coreKeepIt": "Keep it",
+  "coreSunsetAt": "sunset {time}",
+  "@coreSunsetAt": {
+    "description": "A label on the chart.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "coreSunriseAt": "sunrise {time}",
+  "@coreSunriseAt": {
+    "description": "A label on the chart.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "coreBpm": "{bpm} bpm",
+  "@coreBpm": {
+    "description": "A heart rate.",
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "coreSunset": "Sunset",
+  "coreSunrise": "Sunrise",
+  "coreSunsetTime": "Sunset {time}",
+  "@coreSunsetTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "coreSunriseTime": "Sunrise {time}",
+  "@coreSunriseTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "corePuffIdle": "Puff, idle",
+  "@corePuffIdle": {
+    "description": "Read aloud for the mascot Puff and its mood."
+  },
+  "corePuffSleepy": "Puff, sleepy",
+  "corePuffAsleep": "Puff, asleep",
+  "corePuffWaking": "Puff, waking",
+  "corePuffHappy": "Puff, happy",
+  "corePuffConcerned": "Puff, concerned",
+  "corePuffCelebrating": "Puff, celebrating",
+  "coreSleepWaveWaves": "Sleep comes in waves, about every 90 minutes.",
+  "coreSleepWaveLightDeep": "Light, then deep, then light again.",
+  "coreSleepWaveHeavy": "Waking from deep sleep is what feels heavy.",
+  "coreSleepWaveWakeUpBy": "You wake up by {time}. The night flows on.",
+  "@coreSleepWaveWakeUpBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "coreSleepWaveValley": "A plain alarm at {time} would land in a deep valley.",
+  "@coreSleepWaveValley": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "coreSleepWaveWaits": "From {time} on, it waits for your lightest moment.",
+  "@coreSleepWaveWaits": {
+    "description": "time is when the smart wake window opens.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "coreSleepWaveEarly": "A little early, in light sleep: a better morning, not lost sleep.",
+  "coreSleepWaveWhatIf": "WHAT IF",
+  "coreSleepWavePlain": "A plain {time} alarm: groggy",
+  "@coreSleepWavePlain": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "coreSleepWavePlainAlarm": "a plain alarm",
+  "coreSleepWaveWakeBy": "Wake up by {time}",
+  "@coreSleepWaveWakeBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "coreSleepWaveLight": "light",
+  "@coreSleepWaveLight": {
+    "description": "The top of the sleep wave: light sleep."
+  },
+  "coreSleepWaveDeep": "deep",
+  "@coreSleepWaveDeep": {
+    "description": "The bottom of the sleep wave: deep sleep."
+  },
+  "coreSleepWaveCycle": "about 90 min",
+  "@coreSleepWaveCycle": {
+    "description": "The length of one sleep cycle."
+  },
+  "coreTourPhoneRests": "Your phone rests on the mattress, by your pillow.",
+  "coreTourFeelsBreathing": "It feels your even breathing and small movements.",
+  "coreTourBecomeStages": "They become your sleep stages: light, deep, awake.",
+  "coreTourMicrophone": "The microphone hears the night, too.",
+  "coreTourSoundsKinds": "Snoring, a cough, a few words in your sleep.",
+  "coreTourEachLands": "Each lands on your night, at its time.",
+  "coreTourBreathing": "Breathing, movement",
+  "coreTourStages": "Stages",
+  "coreTapToSkip": "Tap to skip",
+  "coreTourNightTitle": "Friday night",
+  "@coreTourNightTitle": {
+    "description": "The title of the example night the tour shows."
+  },
+  "coreTourScoreWord": "Good",
+  "@coreTourScoreWord": {
+    "description": "The example night's score word."
+  },
+  "coreTourSource": "Phone · stages estimated",
+  "coreTourHowWeMeasure": "How we measure",
+  "coreTourInBed": "{duration} in bed",
+  "@coreTourInBed": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "coreClips": "{count, plural, =1{1 clip} other{{count} clips}}",
+  "@coreClips": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coreTourTimeAsleep": "Time asleep",
+  "coreTourFellAsleepIn": "Fell asleep in",
+  "coreTourEfficiency": "Efficiency",
+  "coreTourWokeUp": "Woke up",
+  "coreTimes": "{count, plural, =1{1 time} other{{count} times}}",
+  "@coreTimes": {
+    "description": "How many times: woke up 2 times.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coreSkip": "Skip",
+  "coreYourMix": "Your mix",
+  "coreAllSounds": "All sounds",
+  "coreOrbCloseLevel": "Close its level",
+  "@coreOrbCloseLevel": {
+    "description": "What tapping a sound in the mix does."
+  },
+  "coreOrbSetLevel": "Set its level",
+  "@coreOrbSetLevel": {
+    "description": "What tapping a sound in the mix does."
+  },
+  "coreOrbDownloading": "{name}, downloading",
+  "@coreOrbDownloading": {
+    "description": "Read aloud for a sound.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coreOrbInMix": "{name}, in your mix",
+  "@coreOrbInMix": {
+    "description": "Read aloud for a sound.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coreOrbNotInMix": "{name}, not in your mix",
+  "@coreOrbNotInMix": {
+    "description": "Read aloud for a sound.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coreOrbVolume": "{name} volume",
+  "@coreOrbVolume": {
+    "description": "Read aloud for a sound's volume slider.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coreHowOften": "How often",
+  "@coreHowOften": {
+    "description": "How often a sound plays."
+  },
+  "coreHowOftenOf": "How often, {n} of {count}",
+  "@coreHowOftenOf": {
+    "description": "Read aloud for a choice of how often a sound plays.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "feedbackTitle": "Help and feedback",
   "feedbackMessage": "Message",
   "feedbackMessageHint": "Tell us what happened or what you would like…",
@@ -177,6 +721,10 @@
   "feedbackOffline": "No internet connection",
   "feedbackEmptyMessage": "Write a message first",
   "feedbackBadEmail": "Enter a valid email, or leave it empty",
+  "feedbackEmailHint": "you@example.com",
+  "@feedbackEmailHint": {
+    "description": "An example email address in the empty field."
+  },
   "formatMinutes": "{minutes} min",
   "@formatMinutes": {
     "description": "A duration under an hour: 49 min.",
@@ -2246,6 +2794,393 @@
   "@soundscapePlaybackTitle": {
     "description": "The notification while the sounds play."
   },
+  "subscriptionPlanMonthly": "Monthly",
+  "subscriptionPlanYearly": "Yearly",
+  "subscriptionPlanLifetime": "Lifetime",
+  "subscriptionPerMonth": "{price}/month",
+  "@subscriptionPerMonth": {
+    "description": "A price billed each month: $9.99/month.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionPerYear": "{price}/year",
+  "@subscriptionPerYear": {
+    "description": "A price billed each year: $49.99/year.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTitle": "Get GoodNight",
+  "subscriptionTitleTrial": "Try GoodNight free",
+  "subscriptionSubscribe": "Subscribe",
+  "subscriptionTryFor": "Try for {price}",
+  "@subscriptionTryFor": {
+    "description": "The paywall's button for a plan with a free trial; price is zero in the plan's currency: Try for $0.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTermsMonthly": "{price}. Renews monthly until cancelled.",
+  "@subscriptionTermsMonthly": {
+    "description": "Under the paywall's button; price is shown bold: $9.99/month.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTermsYearly": "{price}. Renews yearly until cancelled.",
+  "@subscriptionTermsYearly": {
+    "description": "Under the paywall's button; price is shown bold: $49.99/year.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTermsTrialMonthly": "{trial} free, then {price}. Renews monthly until cancelled.",
+  "@subscriptionTermsTrialMonthly": {
+    "description": "Under the paywall's button; trial is the trial's length (7 days), price is shown bold: $9.99/month.",
+    "placeholders": {
+      "trial": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTermsTrialYearly": "{trial} free, then {price}. Renews yearly until cancelled.",
+  "@subscriptionTermsTrialYearly": {
+    "description": "Under the paywall's button; trial is the trial's length (7 days), price is shown bold: $49.99/year.",
+    "placeholders": {
+      "trial": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@subscriptionDays": {
+    "description": "A free trial's length.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionWeeks": "{count, plural, =1{1 week} other{{count} weeks}}",
+  "@subscriptionWeeks": {
+    "description": "A free trial's length.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@subscriptionMonths": {
+    "description": "A free trial's length.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionYears": "{count, plural, =1{1 year} other{{count} years}}",
+  "@subscriptionYears": {
+    "description": "A free trial's length.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionTrialChip": "{trial} free",
+  "@subscriptionTrialChip": {
+    "description": "A plan's chip; trial is the trial's length: 7 days free.",
+    "placeholders": {
+      "trial": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionNoTrial": "no trial",
+  "@subscriptionNoTrial": {
+    "description": "Beside a plan's price when another plan has a free trial."
+  },
+  "subscriptionToday": "Today",
+  "subscriptionTodayFree": "Full access, free",
+  "subscriptionDay": "Day {day}",
+  "@subscriptionDay": {
+    "description": "A day of the free trial, counted from today as day 1.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionReminderLine": "We remind you it ends tomorrow",
+  "subscriptionCheckDate": "Check the date in Settings",
+  "subscriptionChargeLine": "{price} starts, unless you cancel",
+  "@subscriptionChargeLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTodayPaid": "{price}, full access",
+  "@subscriptionTodayPaid": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionEveryMonth": "Every month",
+  "subscriptionEveryYear": "Every year",
+  "subscriptionRenewsLine": "{price} renews, until you cancel",
+  "@subscriptionRenewsLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionNothingBefore": "Cancel any time. Nothing is charged before day {day}.",
+  "@subscriptionNothingBefore": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionCancelInSettings": "Cancel any time in Settings.",
+  "subscriptionFreeDays": "{count, plural, =1{free day} other{{count}-day free trial}}",
+  "@subscriptionFreeDays": {
+    "description": "A free trial named by its length, put in subscriptionTrialElsewhere.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionFreeWeeks": "{count, plural, =1{free week} other{{count}-week free trial}}",
+  "@subscriptionFreeWeeks": {
+    "description": "A free trial named by its length, put in subscriptionTrialElsewhere.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionFreeMonths": "{count, plural, =1{free month} other{{count}-month free trial}}",
+  "@subscriptionFreeMonths": {
+    "description": "A free trial named by its length, put in subscriptionTrialElsewhere.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionFreeYears": "{count, plural, =1{free year} other{{count}-year free trial}}",
+  "@subscriptionFreeYears": {
+    "description": "A free trial named by its length, put in subscriptionTrialElsewhere.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionTrialElsewhere": "The {trial} comes with {trialPlan}. {plan} starts today at {price}.",
+  "@subscriptionTrialElsewhere": {
+    "description": "The picked plan has no free trial and another has. trial is the trial's name (free week), trialPlan that plan's name (Yearly), plan the picked plan's name (Monthly).",
+    "placeholders": {
+      "trial": {
+        "type": "String"
+      },
+      "trialPlan": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionShieldTitle": "Nothing charged",
+  "subscriptionShieldLine": "before day {day}",
+  "@subscriptionShieldLine": {
+    "description": "Under subscriptionShieldTitle.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionShieldCancelTitle": "Cancel",
+  "subscriptionShieldCancelLine": "any time",
+  "@subscriptionShieldCancelLine": {
+    "description": "Under subscriptionShieldCancelTitle: Cancel any time."
+  },
+  "subscriptionShieldRemind": "Free until day {day}, then {price} unless you cancel. We remind you on day {reminder}.",
+  "@subscriptionShieldRemind": {
+    "description": "price is shown bold: $49.99/year.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      },
+      "reminder": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionShieldCheckDate": "Free until day {day}, then {price} unless you cancel. Check the date in Settings.",
+  "@subscriptionShieldCheckDate": {
+    "description": "price is shown bold: $49.99/year.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionShieldFree": "Free until day {day}, then {price} unless you cancel.",
+  "@subscriptionShieldFree": {
+    "description": "price is shown bold: $49.99/year.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionShieldMonthly": "{price} today, then every month until you cancel.",
+  "@subscriptionShieldMonthly": {
+    "description": "price is shown bold: $9.99.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionShieldYearly": "{price} today, then every year until you cancel.",
+  "@subscriptionShieldYearly": {
+    "description": "price is shown bold: $49.99.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionNothingToRestore": "No subscription found to restore.",
+  "subscriptionNotEntitled": "Your purchase went through but is not active yet. Try Restore.",
+  "subscriptionPending": "Waiting for approval. GoodNight opens once it is approved.",
+  "subscriptionOffline": "You're offline. Connect and try again.",
+  "subscriptionStoreUnavailable": "Purchases aren't available on this device.",
+  "subscriptionPlanUnavailable": "This plan isn't available right now.",
+  "subscriptionAlreadyOwned": "You already have this plan. Try Restore.",
+  "subscriptionFailed": "Something went wrong. Try again.",
+  "subscriptionFinishFailed": "Could not finish. Try again.",
+  "subscriptionTryAgain": "Try again",
+  "subscriptionLastStep": "Last step",
+  "@subscriptionLastStep": {
+    "description": "Over the paywall's title when it ends onboarding."
+  },
+  "subscriptionLoadFailedTitle": "Couldn't load the plans",
+  "subscriptionLoadFailedMessage": "Check your connection and try again.",
+  "subscriptionRestore": "Restore",
+  "subscriptionRestoring": "Restoring…",
+  "subscriptionTerms": "Terms",
+  "subscriptionPrivacy": "Privacy",
+  "subscriptionReminderChannel": "Trial reminder",
+  "@subscriptionReminderChannel": {
+    "description": "The notification channel's name in the phone's settings."
+  },
+  "subscriptionReminderChannelInfo": "A note the day before your free trial ends.",
+  "subscriptionReminderTitle": "Your free trial ends tomorrow",
+  "subscriptionReminderBody": "Nothing is charged if you cancel today.",
+  "subscriptionRowTitle": "GoodNight {plan}",
+  "@subscriptionRowTitle": {
+    "description": "Settings' subscription row; plan is the plan's name: GoodNight Yearly.",
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionEnds": "Ends {date}",
+  "@subscriptionEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTrialUntil": "Trial until {date}",
+  "@subscriptionTrialUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionTrialUntilThen": "Trial until {date}, then {price}",
+  "@subscriptionTrialUntilThen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionRenews": "Renews {date}",
+  "@subscriptionRenews": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionRenewsAt": "Renews {date} at {price}",
+  "@subscriptionRenewsAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionBillingIssue": "Your store couldn't take the last payment. Update it in Manage subscription.",
+  "subscriptionManageFailed": "Couldn't open your store's subscriptions.",
+  "subscriptionSection": "Subscription",
+  "subscriptionManage": "Manage subscription",
+  "subscriptionDeleteTitle": "You have an active subscription",
+  "subscriptionDeleteMessage": "Deleting your account doesn't cancel it. Your store keeps billing until you cancel it there.",
+  "subscriptionDeleteContinue": "Continue to delete",
   "sunUpSince": "The sun has been up since {time}.",
   "@sunUpSince": {
     "description": "time is a clock time: 07:12.",
@@ -2344,6 +3279,88 @@
       }
     }
   },
+  "tonightGoodMorning": "Good morning",
+  "tonightGoodAfternoon": "Good afternoon",
+  "tonightGoodEvening": "Good evening",
+  "tonightCheckIn": "Check in",
+  "tonightSeeNight": "See my night",
+  "tonightStartSleep": "Start sleep",
+  "tonightSourceAppleWatch": "Apple Watch · via {source}",
+  "@tonightSourceAppleWatch": {
+    "description": "Where the nights come from; source is the health store: Apple Health.",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightSourceWatch": "Your watch · via {source}",
+  "@tonightSourceWatch": {
+    "description": "Where the nights come from; source is the health store: Health Connect.",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightTitle": "Tonight",
+  "tonightLastNightScore": "Last night {score}",
+  "@tonightLastNightScore": {
+    "description": "Last night's sleep score, 0 to 100.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "tonightAllowMicrophone": "Allow the microphone",
+  "@tonightAllowMicrophone": {
+    "description": "A link inside tonightNoPhoneWatch and tonightNoPhoneJournal."
+  },
+  "tonightNoPhoneWatch": "Your nights come from your watch. {link} to measure with the phone too.",
+  "@tonightNoPhoneWatch": {
+    "description": "link is tonightAllowMicrophone, shown as a link.",
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightNoPhoneJournal": "Your nights come from the Journal. {link} to measure with the phone.",
+  "@tonightNoPhoneJournal": {
+    "description": "link is tonightAllowMicrophone, shown as a link.",
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightLastNight": "Last night",
+  "tonightTimeRange": "{start} – {end}",
+  "@tonightTimeRange": {
+    "description": "When last night began and ended: 23:10 – 07:02.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightAsleep": "asleep",
+  "@tonightAsleep": {
+    "description": "Under a duration: 7 h 5 min asleep."
+  },
+  "tonightInBed": "in bed",
+  "@tonightInBed": {
+    "description": "Under a duration: 7 h 5 min in bed."
+  },
+  "tonightToFallAsleep": "to fall asleep",
+  "@tonightToFallAsleep": {
+    "description": "Under a duration: 12 min to fall asleep."
+  },
+  "tonightEstimated": "Estimated from the phone",
   "trackedNightWakeUpBy": "Wake up by",
   "@trackedNightWakeUpBy": {
     "description": "The alarm's label above its time, and its sheet's title."

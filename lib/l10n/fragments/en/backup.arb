@@ -1,0 +1,40 @@
+{
+  "backupNotYet": "Not backed up yet",
+  "backupJustNow": "Backed up · just now",
+  "backupMinutesAgo": "{minutes, plural, =1{Backed up · 1 min ago} other{Backed up · {minutes} min ago}}",
+  "@backupMinutesAgo": {
+    "description": "When the last backup ran.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "backupHoursAgo": "{hours, plural, =1{Backed up · 1 h ago} other{Backed up · {hours} h ago}}",
+  "@backupHoursAgo": {
+    "description": "When the last backup ran.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "backupYesterday": "Backed up · yesterday",
+  "backupDaysAgo": "{days, plural, =1{Backed up · 1 day ago} other{Backed up · {days} days ago}}",
+  "@backupDaysAgo": {
+    "description": "When the last backup ran.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "backupExport": "Export my nights",
+  "backupExportInfo": "Every night's summary, as CSV and JSON",
+  "backupDeleteAll": "Delete all nights",
+  "backupDeleteAllTitle": "Delete all nights?",
+  "backupDeleteAllMessage": "Every night, clip and log goes, on this phone and on our server. Your account and settings stay.",
+  "backupDeleteAllFailed": "Couldn't delete all nights. Try again.",
+  "backupExportFailed": "Couldn't export your nights. Try again.",
+  "backupDeletedAll": "All nights deleted"
+}

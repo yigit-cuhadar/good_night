@@ -6,10 +6,12 @@ import 'package:forge_core/forge_core.dart' show Equatable;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import '../mascot/puff.dart';
 import '../mascot/puff_motion.dart' show PuffKeys;
 import '../scene/star_field.dart' show starTwinkle;
 import 'bottom_actions.dart';
+import 'gn_time_format.dart';
 
 /// What a [PermissionVignette] shows.
 enum PermissionPicture {
@@ -169,7 +171,7 @@ class _PermissionVignetteState extends State<PermissionVignette>
   /// The picture's fixed text, laid out once for its colours.
   TextPainter? _labelFor(GnColors gn) {
     final (String? text, double size) = switch (widget.picture) {
-      PermissionPicture.health => ('58 bpm', 12),
+      PermissionPicture.health => (currentLocalizations().coreBpm(58), 12),
       PermissionPicture.bedtimeNudge => (widget.time, 15),
       PermissionPicture.alarms => (widget.time, 13),
       _ => (null, 0),
@@ -356,10 +358,14 @@ const _skyStars = [
 /// year's first month.
 class _SkyTexts {
   _SkyTexts(this.sky, this.gn)
-    : sunset = _painter(_pill('Sunset', sky?.sunset), 12, gn.ink),
-      sunrise = _painter(_pill('Sunrise', sky?.sunrise), 12, gn.onAccentSoft),
+    : sunset = _painter(_sunset(sky?.sunset), 12, gn.ink),
+      sunrise = _painter(_sunrise(sky?.sunrise), 12, gn.onAccentSoft),
       today = sky == null ? null : _painter(sky.label, 12, gn.ink),
-      january = _painter('JAN', 10, gn.inkSubtle);
+      january = _painter(
+        gnFormatShortMonth(2000, DateTime.january).toUpperCase(),
+        10,
+        gn.inkSubtle,
+      );
 
   final VignetteSky? sky;
   final GnColors gn;
@@ -368,8 +374,15 @@ class _SkyTexts {
   final TextPainter? today;
   final TextPainter january;
 
-  static String _pill(String name, String? time) =>
-      time == null ? name : '$name $time';
+  static String _sunset(String? time) {
+    final l10n = currentLocalizations();
+    return time == null ? l10n.coreSunset : l10n.coreSunsetTime(time);
+  }
+
+  static String _sunrise(String? time) {
+    final l10n = currentLocalizations();
+    return time == null ? l10n.coreSunrise : l10n.coreSunriseTime(time);
+  }
 
   static TextPainter _painter(String text, double size, Color colour) =>
       TextPainter(

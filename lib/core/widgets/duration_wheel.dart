@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import 'gn_wheel.dart';
 
 /// The time wheel's look for a length: hours and minutes (steps of five) with
@@ -42,22 +43,22 @@ class GnDurationWheel extends StatelessWidget {
     return GnWheelFrame(
       children: [
         GnWheelColumn(
-          semanticLabel: 'Hours',
+          semanticLabel: context.l10n.coreHours,
           count: max.inHours - firstHour + 1,
           loop: false,
           labelOf: (i) => (firstHour + i).toString(),
           selected: hour - firstHour,
           onSelected: (i) => change(firstHour + i, minuteIndex),
         ),
-        const GnWheelText('h', unit: true),
+        GnWheelText(context.l10n.coreHoursUnit, unit: true),
         GnWheelColumn(
-          semanticLabel: 'Minutes',
+          semanticLabel: context.l10n.coreMinutes,
           count: _perHour,
           labelOf: (i) => (i * _minuteStep).toString().padLeft(2, '0'),
           selected: minuteIndex,
           onSelected: (i) => change(hour, i),
         ),
-        const GnWheelText('min', unit: true),
+        GnWheelText(context.l10n.coreMinutesUnit, unit: true),
       ],
     );
   }

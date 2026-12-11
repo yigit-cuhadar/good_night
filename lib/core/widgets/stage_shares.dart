@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import 'gn_time_format.dart';
 import 'stage_chart.dart';
 
@@ -16,13 +17,6 @@ class GnStageShares extends StatelessWidget {
   /// Top lane first, as [SleepStage] orders them.
   final List<GnStageShare> shares;
 
-  static const names = {
-    SleepStage.awake: 'Awake',
-    SleepStage.rem: 'REM',
-    SleepStage.light: 'Light',
-    SleepStage.deep: 'Deep',
-  };
-
   @override
   Widget build(BuildContext context) {
     final gn = context.gn;
@@ -32,12 +26,17 @@ class GnStageShares extends StatelessWidget {
       SleepStage.light: gn.stageLight,
       SleepStage.deep: gn.stageDeep,
     };
-    String percent(double share) => '${(share * 100).round()} %';
+    final l10n = context.l10n;
+    String percent(double share) =>
+        l10n.coreSharePercent((share * 100).round());
     return Semantics(
       label: [
         for (final s in shares)
-          '${names[s.stage]} ${percent(s.share)}, '
-              '${gnFormatDuration(s.average)}',
+          l10n.coreStageShare(
+            gnStageName(s.stage, l10n),
+            percent(s.share),
+            gnFormatDuration(s.average),
+          ),
       ].join('; '),
       excludeSemantics: true,
       child: Column(
@@ -79,7 +78,7 @@ class GnStageShares extends StatelessWidget {
                     ),
                     Expanded(
                       child: Text(
-                        names[s.stage]!,
+                        gnStageName(s.stage, l10n),
                         style: GnType.body.copyWith(
                           fontSize: 14,
                           color: gn.ink,

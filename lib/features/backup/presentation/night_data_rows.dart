@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/widgets.dart';
 import 'night_data_cubit.dart';
@@ -21,8 +22,8 @@ class ExportNightsRow extends StatelessWidget {
     );
     return GnListRow(
       icon: GnIcons.export,
-      title: 'Export my nights',
-      subtitle: "Every night's summary, as CSV and JSON",
+      title: context.l10n.backupExport,
+      subtitle: context.l10n.backupExportInfo,
       onTap: idle ? context.read<NightDataCubit>().export : null,
     );
   }
@@ -38,7 +39,7 @@ class DeleteAllNightsRow extends StatelessWidget {
     );
     return GnListRow(
       icon: GnIcons.journal,
-      title: 'Delete all nights',
+      title: context.l10n.backupDeleteAll,
       destructive: true,
       onTap: idle
           ? () async {
@@ -53,19 +54,17 @@ class DeleteAllNightsRow extends StatelessWidget {
       await showGnDialog<bool>(
         context,
         art: const Puff(state: PuffState.concerned, size: 72),
-        title: 'Delete all nights?',
-        message:
-            'Every night, clip and log goes, on this phone and on our '
-            'server. Your account and settings stay.',
+        title: context.l10n.backupDeleteAllTitle,
+        message: context.l10n.backupDeleteAllMessage,
         actionsBuilder: (dialogContext) => [
           GnButton(
-            label: 'Delete all nights',
+            label: context.l10n.backupDeleteAll,
             kind: GnButtonKind.danger,
             fullWidth: true,
             onPressed: () => Navigator.pop(dialogContext, true),
           ),
           GnButton(
-            label: 'Cancel',
+            label: context.l10n.commonCancel,
             kind: GnButtonKind.text,
             onPressed: () => Navigator.pop(dialogContext, false),
           ),
@@ -90,15 +89,16 @@ class NightDataListener extends StatelessWidget {
         listener: (context, state) => showGnSnackbar(
           context,
           state.failed == NightDataAction.deleteAll
-              ? "Couldn't delete all nights. Try again."
-              : "Couldn't export your nights. Try again.",
+              ? context.l10n.backupDeleteAllFailed
+              : context.l10n.backupExportFailed,
           error: true,
         ),
       ),
       BlocListener<NightDataCubit, NightDataState>(
         listenWhen: (previous, current) =>
             current.deletions != previous.deletions,
-        listener: (context, _) => showGnSnackbar(context, 'All nights deleted'),
+        listener: (context, _) =>
+            showGnSnackbar(context, context.l10n.backupDeletedAll),
       ),
     ],
     child: child,

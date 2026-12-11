@@ -1,0 +1,84 @@
+{
+  "tonightGoodMorning": "Good morning",
+  "tonightGoodAfternoon": "Good afternoon",
+  "tonightGoodEvening": "Good evening",
+  "tonightCheckIn": "Check in",
+  "tonightSeeNight": "See my night",
+  "tonightStartSleep": "Start sleep",
+  "tonightSourceAppleWatch": "Apple Watch · via {source}",
+  "@tonightSourceAppleWatch": {
+    "description": "Where the nights come from; source is the health store: Apple Health.",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightSourceWatch": "Your watch · via {source}",
+  "@tonightSourceWatch": {
+    "description": "Where the nights come from; source is the health store: Health Connect.",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightTitle": "Tonight",
+  "tonightLastNightScore": "Last night {score}",
+  "@tonightLastNightScore": {
+    "description": "Last night's sleep score, 0 to 100.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "tonightAllowMicrophone": "Allow the microphone",
+  "@tonightAllowMicrophone": {
+    "description": "A link inside tonightNoPhoneWatch and tonightNoPhoneJournal."
+  },
+  "tonightNoPhoneWatch": "Your nights come from your watch. {link} to measure with the phone too.",
+  "@tonightNoPhoneWatch": {
+    "description": "link is tonightAllowMicrophone, shown as a link.",
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightNoPhoneJournal": "Your nights come from the Journal. {link} to measure with the phone.",
+  "@tonightNoPhoneJournal": {
+    "description": "link is tonightAllowMicrophone, shown as a link.",
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightLastNight": "Last night",
+  "tonightTimeRange": "{start} – {end}",
+  "@tonightTimeRange": {
+    "description": "When last night began and ended: 23:10 – 07:02.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightAsleep": "asleep",
+  "@tonightAsleep": {
+    "description": "Under a duration: 7 h 5 min asleep."
+  },
+  "tonightInBed": "in bed",
+  "@tonightInBed": {
+    "description": "Under a duration: 7 h 5 min in bed."
+  },
+  "tonightToFallAsleep": "to fall asleep",
+  "@tonightToFallAsleep": {
+    "description": "Under a duration: 12 min to fall asleep."
+  },
+  "tonightEstimated": "Estimated from the phone"
+}

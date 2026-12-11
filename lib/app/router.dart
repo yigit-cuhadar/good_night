@@ -7,6 +7,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/design/design.dart';
+import '../core/l10n/l10n.dart';
 import '../core/mascot/puff.dart';
 import '../core/widgets/widgets.dart';
 import '../features/account/presentation/account_deleted_page.dart';
@@ -245,15 +246,15 @@ GoRouter buildRouter(
       ),
       GoRoute(
         path: Routes.startFailed,
-        builder: (_, _) => Scaffold(
+        builder: (context, _) => Scaffold(
           body: Center(
             child: Padding(
               padding: const EdgeInsets.all(GnSpace.lg),
               child: GnStatusView.error(
                 art: const Puff(state: PuffState.concerned, size: 120),
-                title: 'Could not start',
-                message: 'Check your connection and try again.',
-                actionLabel: 'Try again',
+                title: context.l10n.appStartFailedTitle,
+                message: context.l10n.appStartFailedMessage,
+                actionLabel: context.l10n.appTryAgain,
                 onAction: auth.retryGuestSignIn,
               ),
             ),
