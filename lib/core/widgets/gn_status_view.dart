@@ -5,8 +5,9 @@ import 'gn_button.dart';
 
 /// A page with nothing to show: a [art] slot at the top (Puff idle for empty,
 /// concerned for an error), a title, a line and one action (an empty page
-/// may have none). Empty uses a small primary button, error a small
-/// secondary one.
+/// may have none; a null [onAction] turns it off). Empty uses a small
+/// primary button, error a small secondary one, [busy] with a spinner while
+/// it works (Retry).
 class GnStatusView extends StatelessWidget {
   const GnStatusView.empty({
     super.key,
@@ -15,8 +16,9 @@ class GnStatusView extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.art,
-  }) : assert((actionLabel == null) == (onAction == null)),
+  }) : assert(actionLabel != null || onAction == null),
        _error = false,
+       busy = false,
        icon = null;
 
   const GnStatusView.error({
@@ -26,6 +28,7 @@ class GnStatusView extends StatelessWidget {
     required this.actionLabel,
     required this.onAction,
     this.art,
+    this.busy = false,
   }) : _error = true,
        icon = null;
 
@@ -40,6 +43,7 @@ class GnStatusView extends StatelessWidget {
     required String this.actionLabel,
     required this.onAction,
   }) : art = null,
+       busy = false,
        _error = true;
 
   final String title;
@@ -48,6 +52,7 @@ class GnStatusView extends StatelessWidget {
   final VoidCallback? onAction;
   final Widget? art;
   final bool _error;
+  final bool busy;
 
   /// The no-art form's icon; null in the others.
   final GnIconData? icon;
@@ -100,6 +105,7 @@ class GnStatusView extends StatelessWidget {
                 label: actionLabel!,
                 onPressed: onAction,
                 small: true,
+                busy: busy,
                 kind: _error ? GnButtonKind.secondary : GnButtonKind.primary,
               )
             else ...[

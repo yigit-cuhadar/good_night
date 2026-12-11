@@ -2,6 +2,7 @@ import {
   AccountData,
   AdminUsersConfig,
   AnnouncementsConfig,
+  AppSettingsConfig,
   DashboardConfig,
   DeleteAccountConfig,
   GuestCleanupConfig,
@@ -156,4 +157,22 @@ export const dashboardConfig: DashboardConfig = {
   metrics: nightMetrics,
   // Written only with RevenueCat; named because the type needs it.
   collections: { dashboard: "dashboard", revenueSnapshots: "dashboardRevenue" },
+};
+
+/**
+ * The keys the panel's App settings edit: the app gate's Remote Config
+ * defaults (`AppGateModule.remoteConfigDefaults`, in the app's
+ * `remoteConfigDefaults`). `sound_model` is set by `soundModelReset` and
+ * the training's ship script, not here.
+ */
+export const appSettingsConfig: AppSettingsConfig = {
+  region: REGION,
+  keys: {
+    maintenance: { kind: "boolean", valueType: "BOOLEAN" },
+    maintenance_message: { kind: "text", valueType: "STRING" },
+    min_version_ios: { kind: "version", valueType: "STRING" },
+    min_version_android: { kind: "version", valueType: "STRING" },
+    recommended_version_ios: { kind: "version", valueType: "STRING" },
+    recommended_version_android: { kind: "version", valueType: "STRING" },
+  },
 };

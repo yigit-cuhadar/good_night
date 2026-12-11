@@ -21,6 +21,7 @@ void main() {
     bool running = false,
     bool? deleted = false,
     bool deleting = false,
+    bool gateClosed = false,
   }) => gateRedirect(
     location,
     auth: auth,
@@ -30,6 +31,7 @@ void main() {
     nightRunning: running,
     accountDeleted: deleted,
     deleting: deleting,
+    gateClosed: gateClosed,
   );
 
   group('before the gate knows', () {
@@ -186,6 +188,20 @@ void main() {
     test('an entitlement not known yet blocks nothing', () {
       expect(at(Routes.splash, stage: done, entitled: null), Routes.home);
       expect(at(Routes.settings, stage: done, entitled: null), isNull);
+    });
+
+    test("the paywall waits while the gate's page is over the app", () {
+      String? closed(String location) =>
+          at(location, stage: done, entitled: false, gateClosed: true);
+      expect(closed(Routes.home), isNull);
+      expect(closed(Routes.splash), Routes.home);
+      expect(closed(Routes.paywall), Routes.home);
+      expect(closed(Routes.sleep), isNull);
+      // Before onboarding is done, its own paywall step stays.
+      expect(
+        at(Routes.paywall, stage: paywall, entitled: false, gateClosed: true),
+        isNull,
+      );
     });
 
     test('before onboarding is done, the entitlement changes nothing', () {

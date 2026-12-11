@@ -10,8 +10,8 @@ import '../domain/app_language.dart';
 import 'language_settings_cubit.dart';
 
 /// Settings › Language: the phone's language, with the one it gives now
-/// under it, then every language the app has, each in itself; the picked
-/// one is ticked and a tap picks at once.
+/// under it, then every language the app has, each in itself, as Choice
+/// rows (Studio › Settings · Language); a tap picks at once.
 class LanguagePage extends StatelessWidget {
   const LanguagePage({super.key});
 
@@ -27,44 +27,38 @@ class LanguagePage extends StatelessWidget {
         final l10n = context.l10n;
         final picked = state.language;
         final cubit = context.read<LanguageSettingsCubit>();
+        final languages = offeredLanguages();
         return Scaffold(
           body: SafeArea(
             child: Column(
               children: [
                 GnTopBar(title: l10n.languageTitle, onLeading: context.pop),
                 Expanded(
-                  child: ListView(
+                  child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(
                       GnSpace.gutter,
-                      GnSpace.xs,
+                      GnSpace.md,
                       GnSpace.gutter,
                       GnSpace.lg,
                     ),
-                    children: [
-                      GnListCard(
-                        children: [
-                          for (final language in offeredLanguages())
-                            GnListRow(
-                              title: language == AppLanguage.automatic
-                                  ? l10n.languagePhone
-                                  : language.ownName,
-                              subtitle: language == AppLanguage.automatic
-                                  ? shownLanguage(language).ownName
-                                  : null,
-                              onTap: picked == null
-                                  ? null
-                                  : () => cubit.pick(language),
-                              trailing: language == picked
-                                  ? GnIcon(
-                                      GnIcons.check,
-                                      size: 20,
-                                      color: context.gn.accent,
-                                    )
-                                  : const SizedBox.shrink(),
-                            ),
-                        ],
-                      ),
-                    ],
+                    itemCount: languages.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 9),
+                    itemBuilder: (context, index) {
+                      final language = languages[index];
+                      final automatic = language == AppLanguage.automatic;
+                      return GnChoice(
+                        label: automatic
+                            ? l10n.languagePhone
+                            : language.ownName,
+                        subtitle: automatic
+                            ? shownLanguage(language).ownName
+                            : null,
+                        picked: language == picked,
+                        onTap: picked == null
+                            ? null
+                            : () => cubit.pick(language),
+                      );
+                    },
                   ),
                 ),
               ],

@@ -12,4 +12,7 @@ abstract final class AdminFunctions {
   static const soundModelReset = 'soundModelReset';
   static const dashboardRange = 'dashboardRange';
   static const dashboardRefresh = 'dashboardRefresh';
+  static const appSettingsGet = 'appSettingsGet';
+  static const appSettingsPublish = 'appSettingsPublish';
+  static const appSettingsHistory = 'appSettingsHistory';
 }

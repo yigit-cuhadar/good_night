@@ -1834,6 +1834,66 @@ abstract class AppLocalizations {
   /// **'{hours} h {minutes} min'**
   String formatHoursMinutes(int hours, int minutes);
 
+  /// No description provided for @gateUpdateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to update'**
+  String get gateUpdateRequiredTitle;
+
+  /// No description provided for @gateUpdateRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of GoodNight is no longer supported. Update to keep tracking your nights.'**
+  String get gateUpdateRequiredMessage;
+
+  /// Opens the app's page in the store.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get gateUpdate;
+
+  /// No description provided for @gateMaintenanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Down for maintenance'**
+  String get gateMaintenanceTitle;
+
+  /// Shown when the server sends no maintenance message of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re making some improvements. Try again in a little while.'**
+  String get gateMaintenanceMessage;
+
+  /// No description provided for @gateTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get gateTryAgain;
+
+  /// The Try again button while it checks whether maintenance is over.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking'**
+  String get gateChecking;
+
+  /// No description provided for @gateUpdateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is ready'**
+  String get gateUpdateAvailableTitle;
+
+  /// No description provided for @gateUpdateAvailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Update GoodNight for the latest fixes and improvements.'**
+  String get gateUpdateAvailableMessage;
+
+  /// Dismisses the offer of an update.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get gateLater;
+
   /// No description provided for @hapticsNotSaved.
   ///
   /// In en, this message translates to:
@@ -4348,6 +4408,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get reminderNotNow;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoying GoodNight?'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer helps us improve.'**
+  String get reviewMessage;
+
+  /// No description provided for @reviewYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes!'**
+  String get reviewYes;
+
+  /// No description provided for @reviewNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not really'**
+  String get reviewNo;
+
+  /// No description provided for @reviewClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get reviewClose;
+
+  /// After the user answered that they do not enjoy the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for telling us'**
+  String get reviewThanksTitle;
+
+  /// No description provided for @reviewThanksMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what to improve and we will look into it.'**
+  String get reviewThanksMessage;
+
+  /// Opens the feedback form.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to us'**
+  String get reviewWriteToUs;
 
   /// No description provided for @soundsSettingsUnreadable.
   ///

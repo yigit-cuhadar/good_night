@@ -172,6 +172,10 @@ Updated 2026-12-11. Keep this block and Open true with every change.
      checked: left their rules and functions on dev, the Cloud Tasks
      grants, the panel on dev and the device checks (Open › An agent can do
      now), and the APNs key (Open › Waits on the owner).
+     Features 25 (the review prompt) and 26 (the app gate), the Language
+     page's Choice rows (LG1 A) and the panel's App settings (part of
+     29) are merged, unit-tested only; left: their deploy and device
+     checks (Open › An agent can do now).
 - **Branches**: no feature PR is open. main is pinned at forge v0.112.0
   (`c683e9a`, the onboarding pieces, the gate's own pages, RevenueCat
   sync, `arb_check.py` in CI); `functions/` uses `forge_functions`
@@ -1053,16 +1057,17 @@ OS versions.
   the strings, extracted in five parallel slices by folder
   (`workflow/l10n.md` › Who writes which fragment), each its own PR; then
   the eight languages' fragments, the permission texts per language and
-  the catalog's `l10n.<code>` names, by agents. The Language page's rows
-  become Choice rows as the studio draws them (Settings · Language, LG1
-  A).
+  the catalog's `l10n.<code>` names, by agents. The Language page's
+  Choice rows (LG1 A) are built; left: the page on the simulator, both
+  states the studio draws.
 - Features 25 to 33 (Feature notes › Review prompt, › App gate, › Push
   and announcements, › RevenueCat, offers and App Check, › Live
   Activity, › Admin panel). 30 comes before 29 and 31. The studio draws
   the review prompt, the gate's three screens, the Live Activity
   (NightLiveActivity), the alarm's lock-screen notification and the
   paywall's win-back offer, approved by the owner (2026-12-11,
-  `design/decisions.md`, Yeni ekranlar); build them to match.
+  `design/decisions.md`, Yeni ekranlar); build them to match. The
+  review prompt, the gate and the panel's App settings are built.
 - Features 27 and 28 (Feature notes › Push and announcements), on dev
   first, then prod at release:
   1. `firebase deploy --only firestore:rules,functions --project
@@ -1098,6 +1103,36 @@ OS versions.
      Push and announcements). Free and Premium reach only their users.
   6. On the emulator: the same push on channel `announcements` with the
      crescent icon, in the background and in front.
+- Features 25 and 26 and App settings, to deploy and check:
+  - Deploy to dev: `firebase deploy --only firestore:rules,functions:appSettingsGet,functions:appSettingsPublish,functions:appSettingsHistory --project goodnight-dev`
+    (the rules accept feedback's `rating` source), then the panel
+    (`tools/deploy_admin.sh dev`).
+  - In Chrome against dev, App settings under App: the six gate keys
+    and no `sound_model`; publish `maintenance` on and off, a version
+    key and back, and see the history.
+  - Review prompt on the simulator (Feature notes › Review prompt):
+    the question (Puff happy, ✕) and the thanks (Puff calm); Yes runs
+    the store's prompt; Not really → Write to us opens Help and feedback
+    and the message reaches the inbox with source `rating`; a
+    `review_prompt` event in DebugView. Each rule: a third kept tracked
+    night's report asks after its replay, not during it, and not for a
+    manual or Health night; a third opened day asks on Tonight, not
+    when another tab, Settings or a sheet is in front; never again in
+    the same version; a later ask only at a best-of-30 report 30 days
+    on (set the history in shared preferences); none before onboarding
+    is done (a night running at launch) and none over a gate page.
+  - App gate on the simulator, with dev's Remote Config (or the panel):
+    maintenance with and without a message, Try again busy then the
+    app back; `min_version_ios` above 1.0.0 shows Time to update with
+    Update off (no App Store id yet); `recommended_version_ios` shows
+    the sheet over Tonight once, Later and a tap on the scrim close it,
+    and it does not return for that version. Each held moment: set
+    maintenance during a tracked night, a ringing alarm and Morning
+    check-in, and see the page only once they end (the report after
+    check-in, Tonight after a discard); a lapsed user (Fake store, end
+    the subscription) sees the page and not the paywall, and the
+    paywall again once maintenance ends. Back on Android does nothing
+    on a page and closes the sheet (emulator).
 - Feature 32's device check (Feature notes › RevenueCat, offers and App
   Check): a debug build on the simulator, then on the owner's iPhone and
   the emulator, prints its debug token in the native log; add each on
@@ -1126,7 +1161,9 @@ OS versions.
   admin panel (Open › An agent can do now).
 - A TestFlight build (asked 2026-12-10): App Store Connect has no app
   for `com.goodnightsleep.app`, and its API cannot create one. RevenueCat's
-  store products and the offers (features 30, 31) wait on it too. The
+  store products and the offers (features 30, 31) wait on it too, and
+  so does the gate's Update on iOS: put the app's Apple id in
+  `GateModule.appStoreId` (`lib/features/gate/gate_module.dart`). The
   owner creates the app on the website; then the forge's upload script
   (the forge's release workflow, TestFlight) uploads `main`.
   Without a RevenueCat key the release build has no store, so nobody
@@ -1209,6 +1246,11 @@ Reference: read only what the work at hand needs.
   is on in both projects with App Attest registered for the iOS app;
   monitoring only. Both projects still hold a stray `com.goodnight.app`
   registration (iOS on dev; iOS and Android on prod), unused by the app.
+- Remote Config: `sound_model` (Sounds and model) and the app gate's six
+  keys (Feature notes › App gate), which the panel's App settings
+  publish through `appSettingsPublish`; release builds fetch at most
+  every 12 hours (`remoteConfigFetchInterval`), the gate's keys also at
+  start and on resume.
 - Google Analytics is linked to both Firebase projects; each property
   keeps event and user data 14 months, as the privacy policy says (set
   2026-12-08).
@@ -3300,6 +3342,12 @@ Apple's model. The rest are build calls.
   card, on RevenueCat (feature 30). Two additions are built in the forge
   for both apps: Sync from RevenueCat on a user's page and a refunds and
   billing-issues card on the Dashboard.
+- App settings is built (`lib/admin/app_settings_keys.dart`, group App):
+  the gate's six keys only, as `appSettingsConfig` in
+  `functions/src/config.ts`, kept in step by `admin_wiring_test` and
+  `config.test.ts`; `sound_model` stays on Sounds and model. Through
+  forge_functions' `appSettingsGet`, `appSettingsPublish` and
+  `appSettingsHistory`.
 
 ### Languages
 
@@ -3320,8 +3368,8 @@ The owner's picks (2026-12-11), feature 24:
   Language section after Haptics, one row with the language in use
   written in itself, opening a page: Phone's language (with the one it
   gives now under it), then each language the app has strings for,
-  marked when picked (as Choice rows, LG1 A: the code's ListRows with a
-  tick change to match); a tap picks at once and the app changes language.
+  marked when picked (Choice rows, LG1 A); a tap picks at once and the
+  app changes language.
   Until the translations, that is Phone's language and English.
 - Times follow the phone's 12- or 24-hour clock in each language's form;
   dates in English are written the British way (Sat 12 Dec), as the
@@ -3345,6 +3393,21 @@ GetWorkout's:
   the last ask. Never twice in one app version.
 - Never during a night, a ringing alarm, check-in or onboarding, and
   never over the paywall.
+- Built (`lib/features/review`, `AppReviewModule.rules`): forge_review's
+  cubit and history on the device; the app's own Dialog (studio ›
+  Night report · review prompt), its ✕ and a tap outside close it
+  unanswered. A night's moment is its report's replay ending or being
+  skipped, for a kept phone or merged night, id its day; its highlight
+  is a score at least as high as every scored night among the last 30
+  up to it (a tie counts), and a night without a score counts but is
+  never one. An opened day counts at Tonight's launch and on each
+  return to the app while Tonight is mounted. It asks only when the
+  page's route is on top (no dialog, sheet, page or paywall over it),
+  Tonight's tab is in front, the gate shows nothing and, for a report,
+  onboarding is done; an ask that finds the page covered is spent
+  unseen, as forge_review records it at once. Not really, then Write
+  to us, opens Help and feedback at `/feedback` with source `rating`.
+  The event `review_prompt` is logged when the dialog shows.
 
 ### App gate
 
@@ -3354,6 +3417,21 @@ The owner's picks (2026-12-11), feature 26, on `forge_app_gate`:
   Config and are drawn in the app's own components (studio first).
 - The gate is held back while a tracked night runs, the alarm rings or
   Morning check-in is open, and applies as soon as they end.
+- Built (`lib/features/gate`, forge_app_gate): its Remote Config keys
+  (`min_version_ios`, `min_version_android`, `recommended_version_ios`,
+  `recommended_version_android`, `maintenance`, `maintenance_message`)
+  in the app's `remoteConfigDefaults`, checked before the first frame
+  from what the last launch fetched, then fetched at start, on resume
+  (at most every 5 minutes) and on Try again. The pages are StatusViews
+  (update required: Puff idle; maintenance: Puff concerned, the
+  server's text or the app's own line), the offer a BottomSheet over
+  the app. The hold follows the router's open pages (`GateHold`):
+  Sleep mode, which covers the night, its ringing alarm and the
+  check-in after it, Morning check-in's own page, and the splash, so a
+  night running at launch never sees a page flash first. While a page
+  is up the lapsed user's paywall waits (`gateRedirect`'s `gateClosed`).
+  Update opens the Play page by package name; on iOS it stays off until
+  `GateModule.appStoreId` is filled (Open › Waits on the owner).
 
 ### Push and announcements
 

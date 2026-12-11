@@ -10,6 +10,7 @@ import '../../night/domain/night_tag.dart';
 import '../../night/domain/night_usecases.dart';
 
 import '../../night/domain/night.dart';
+import '../../review/domain/review_usecases.dart';
 import '../../sounds/domain/sound_usecases.dart';
 import '../domain/ended_night.dart';
 import '../domain/tracked_night_usecases.dart';
@@ -28,6 +29,7 @@ class NightReportState extends Equatable {
     this.tagOrder = NightTag.values,
     this.workouts = const [],
     this.failedTagSaves = 0,
+    this.reviewMoment,
   });
 
   final NightReportStatus status;
@@ -57,6 +59,10 @@ class NightReportState extends Equatable {
   /// Counts tag changes that could not be saved; each is told once.
   final int failedTagSaves;
 
+  /// A kept tracked night's report, once its replay is over: a moment the
+  /// review prompt may ask at.
+  final NightReviewMoment? reviewMoment;
+
   NightReportState copyWith({
     NightReportStatus? status,
     bool? replay,
@@ -64,6 +70,7 @@ class NightReportState extends Equatable {
     List<NightTag>? tagOrder,
     List<DateTime>? workouts,
     int? failedTagSaves,
+    NightReviewMoment? reviewMoment,
   }) => NightReportState(
     status: status ?? this.status,
     night: night,
@@ -73,6 +80,7 @@ class NightReportState extends Equatable {
     tagOrder: tagOrder ?? this.tagOrder,
     workouts: workouts ?? this.workouts,
     failedTagSaves: failedTagSaves ?? this.failedTagSaves,
+    reviewMoment: reviewMoment ?? this.reviewMoment,
   );
 
   @override
@@ -85,13 +93,15 @@ class NightReportState extends Equatable {
     tagOrder,
     workouts,
     failedTagSaves,
+    reviewMoment,
   ];
 }
 
 /// The report of the night of [day], with the tags in their order and the
 /// health store's workouts of the evening before. A night that was not
 /// kept comes as [ended] and is shown as it is; only a kept night can be
-/// deleted or have its tags changed.
+/// deleted or have its tags changed. A kept night's replay ends in its
+/// review moment.
 class NightReportCubit extends Cubit<NightReportState> {
   NightReportCubit(
     this.day,
@@ -103,6 +113,7 @@ class NightReportCubit extends Cubit<NightReportState> {
     this._pickedTags,
     this._setTags,
     this._activity,
+    this._reviewMoment,
   ) : super(const NightReportState());
 
   final DateTime day;
@@ -114,6 +125,7 @@ class NightReportCubit extends Cubit<NightReportState> {
   final GetPickedTags _pickedTags;
   final SetNightTags _setTags;
   final ReadDayActivity _activity;
+  final GetNightReviewMoment _reviewMoment;
   List<NightTag>? _tagOrder;
   List<DateTime>? _workouts;
   var _updates = 0;
@@ -186,6 +198,7 @@ class NightReportCubit extends Cubit<NightReportState> {
         tagOrder: state.tagOrder,
         workouts: state.workouts,
         failedTagSaves: state.failedTagSaves,
+        reviewMoment: state.reviewMoment,
       ),
     );
   }
@@ -217,10 +230,16 @@ class NightReportCubit extends Cubit<NightReportState> {
     emit(state.copyWith(failedTagSaves: state.failedTagSaves + 1));
   }
 
-  /// The replay ended or was skipped.
-  void replayed() {
+  /// The replay ended or was skipped; a kept night's report is then a
+  /// review moment.
+  Future<void> replayed() async {
     _replay = false;
     emit(state.copyWith(replay: false));
+    final night = state.night;
+    if (night == null || !(ended?.saved ?? true)) return;
+    final moment = (await _reviewMoment(night)).valueOrNull;
+    if (isClosed || moment == null) return;
+    emit(state.copyWith(reviewMoment: moment));
   }
 
   /// Deletes the night shown, with its sounds and log. Only a night shown

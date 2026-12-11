@@ -1,9 +1,14 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_admin/forge_admin.dart';
 import 'package:good_night/admin/admin_bootstrap.dart';
 import 'package:good_night/admin/admin_functions.dart';
 import 'package:good_night/admin/admin_router.dart';
+import 'package:good_night/app/bootstrap.dart';
+import 'package:good_night/app/functions_region.dart';
+import 'package:good_night/app/remote_config_fetch.dart';
+import 'package:good_night/features/capture/data/remote_sound_model_repository.dart';
 
 /// The panel's callables and reply settings, against `functions/`.
 void main() {
@@ -22,6 +27,9 @@ void main() {
       AdminFunctions.soundModelReset,
       AdminFunctions.dashboardRange,
       AdminFunctions.dashboardRefresh,
+      AdminFunctions.appSettingsGet,
+      AdminFunctions.appSettingsPublish,
+      AdminFunctions.appSettingsHistory,
     ]) {
       expect(index, contains('export const $name ='));
     }
@@ -67,5 +75,53 @@ void main() {
         'crashFreeUsers',
       ],
     );
+  });
+
+  group('App settings', () {
+    final specs = appSettingsSetup.specs;
+
+    test(
+      'call the callables in the region, with the release fetch interval',
+      () {
+        expect(appSettingsSetup.functionsRegion, functionsRegion);
+        expect(appSettingsSetup.fetchInterval, remoteConfigFetchInterval);
+      },
+    );
+
+    test("edit the app's Remote Config keys with its defaults, but the "
+        'sound model', () {
+      expect(
+        {for (final spec in specs) spec.key: spec.appDefault},
+        {
+          for (final MapEntry(:key, :value) in remoteConfigDefaults.entries)
+            if (key != RemoteSoundModelRepository.key) key: '$value',
+        },
+      );
+    });
+
+    test('check each key as functions/src/config.ts does', () {
+      final kinds = {
+        SettingKind.toggle: 'boolean',
+        SettingKind.text: 'text',
+        SettingKind.version: 'version',
+      };
+      final configured = {
+        for (final match in RegExp(
+          r'^    (\w+): \{ kind: "(\w+)"',
+          multiLine: true,
+        ).allMatches(config.substring(config.indexOf('appSettingsConfig'))))
+          match.group(1)!: match.group(2)!,
+      };
+      expect(configured, {
+        for (final spec in specs) spec.key: kinds[spec.kind],
+      });
+    });
+
+    test('sit in the menu under App', () {
+      final section = adminSections.singleWhere(
+        (section) => section.path == AdminRoutes.appSettings,
+      );
+      expect((section.group, section.label), ('App', 'App settings'));
+    });
   });
 }

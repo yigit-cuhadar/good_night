@@ -83,3 +83,29 @@ Widget largeChoices(BuildContext context) {
     ),
   );
 }
+
+@widgetbook.UseCase(name: 'With a line under (Language)', type: GnChoice)
+Widget subtitledChoice(BuildContext context) {
+  var phone = true;
+  return frame(
+    StatefulBuilder(
+      builder: (context, setState) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 9,
+        children: [
+          GnChoice(
+            label: "Phone's language",
+            subtitle: 'English',
+            picked: phone,
+            onTap: () => setState(() => phone = true),
+          ),
+          GnChoice(
+            label: 'English',
+            picked: !phone,
+            onTap: () => setState(() => phone = false),
+          ),
+        ],
+      ),
+    ),
+  );
+}
