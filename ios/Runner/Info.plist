@@ -34,6 +34,16 @@
 				<string>$(GOOGLE_REVERSED_CLIENT_ID)</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).night</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>goodnight</string>
+			</array>
+		</dict>
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
@@ -42,6 +52,8 @@
 	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
 	<false/>
 	<key>FirebaseCrashlyticsCollectionEnabled</key>
+	<false/>
+	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
 	<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS</key>
 	<false/>
@@ -59,6 +71,8 @@
 	<string>GoodNight uses your approximate location to show the real sunrise and sunset in its sky and to suggest morning light.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>GoodNight listens through the night for snoring and other sounds.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

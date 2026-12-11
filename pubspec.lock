@@ -838,6 +838,15 @@ packages:
       url: "https://github.com/yigit-cuhadar/MobileAppForge.git"
     source: git
     version: "0.1.0"
+  forge_live_activity:
+    dependency: "direct main"
+    description:
+      path: "packages/forge_live_activity"
+      ref: c683e9addc4745d60227d304398d48213209c51a
+      resolved-ref: c683e9addc4745d60227d304398d48213209c51a
+      url: "https://github.com/yigit-cuhadar/MobileAppForge.git"
+    source: git
+    version: "0.1.0"
   forge_messaging:
     dependency: "direct main"
     description:

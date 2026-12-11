@@ -13,6 +13,7 @@ import '../../../core/mascot/puff.dart';
 import '../../../core/scene/night_scene.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../alarm/domain/alarm_entities.dart';
+import '../../night_activity/presentation/night_lock_screen_cubit.dart';
 import '../../soundscape/presentation/sleep_sounds_control.dart';
 import '../../sun/presentation/sun_cubit.dart';
 import '../domain/ended_night.dart';
@@ -30,15 +31,35 @@ import 'sleep_cubit.dart';
 /// the moon and raises the sun; full, the dawn fills the screen and
 /// Morning check-in opens on it while the night is analysed behind it.
 /// While the alarm rings or is snoozed, the same screen shows it with
-/// Snooze and Hold to stop, which ends the night the same way.
+/// Snooze and Hold to stop, which ends the night the same way. Tonight's
+/// alarm shows on the lock screen meanwhile ([NightLockScreenCubit]).
 class SleepPage extends StatelessWidget {
   const SleepPage({super.key});
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (_) =>
-        SleepCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl())
-          ..start(),
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (_) => SleepCubit(
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+        )..start(),
+      ),
+      // Tonight's alarm on the lock screen, from the first frame.
+      BlocProvider(
+        lazy: false,
+        create: (context) =>
+            NightLockScreenCubit(context.read<SleepCubit>(), sl(), sl(), sl()),
+      ),
+    ],
     child: const _Sleep(),
   );
 }
@@ -95,6 +116,7 @@ class _SleepState extends State<_Sleep>
     if (state != AppLifecycleState.resumed) return;
     setState(() => _now = DateTime.now());
     context.read<SleepCubit>().check();
+    context.read<NightLockScreenCubit>().shown();
   }
 
   @override

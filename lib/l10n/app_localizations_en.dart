@@ -1861,6 +1861,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nightSave => 'Save';
 
   @override
+  String nightActivityWakeUpBy(String time) {
+    return 'Wake up by $time';
+  }
+
+  @override
+  String nightActivitySmartFrom(String time) {
+    return 'Smart from $time';
+  }
+
+  @override
+  String get nightActivitySnoozed => 'Snoozed';
+
+  @override
+  String nightActivityRingsAgainAt(String time) {
+    return 'Rings again at $time';
+  }
+
+  @override
+  String get nightActivityGoodMorning => 'Good morning';
+
+  @override
+  String nightActivityWakeUpByRangAt(String wake, String rang) {
+    return 'Wake up by $wake · rang at $rang';
+  }
+
+  @override
+  String get nightActivityTapToEnd => 'Tap to end your night';
+
+  @override
+  String nightActivitySnooze(String duration) {
+    return 'Snooze $duration';
+  }
+
+  @override
+  String get nightActivityStop => 'Stop';
+
+  @override
   String get onboardingContinue => 'Continue';
 
   @override

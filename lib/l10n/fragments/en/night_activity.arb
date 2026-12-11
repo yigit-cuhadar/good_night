@@ -1,0 +1,66 @@
+{
+  "nightActivityWakeUpBy": "Wake up by {time}",
+  "@nightActivityWakeUpBy": {
+    "description": "The night's Live Activity: the alarm's set time.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nightActivitySmartFrom": "Smart from {time}",
+  "@nightActivitySmartFrom": {
+    "description": "The night's Live Activity: when smart wake may start ringing.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nightActivitySnoozed": "Snoozed",
+  "@nightActivitySnoozed": {
+    "description": "The night's Live Activity while the alarm is snoozed."
+  },
+  "nightActivityRingsAgainAt": "Rings again at {time}",
+  "@nightActivityRingsAgainAt": {
+    "description": "The night's Live Activity: when the snoozed alarm rings again.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nightActivityGoodMorning": "Good morning",
+  "@nightActivityGoodMorning": {
+    "description": "The night's Live Activity while the alarm rings, and after the alarm time."
+  },
+  "nightActivityWakeUpByRangAt": "Wake up by {wake} · rang at {rang}",
+  "@nightActivityWakeUpByRangAt": {
+    "description": "The night's Live Activity while the alarm rings: its set time and when it rang.",
+    "placeholders": {
+      "wake": {
+        "type": "String"
+      },
+      "rang": {
+        "type": "String"
+      }
+    }
+  },
+  "nightActivityTapToEnd": "Tap to end your night",
+  "@nightActivityTapToEnd": {
+    "description": "The night's Live Activity after the alarm time: a tap opens the app."
+  },
+  "nightActivitySnooze": "Snooze {duration}",
+  "@nightActivitySnooze": {
+    "description": "The night's Live Activity: a button that snoozes the ringing alarm for a duration, such as Snooze 5 min.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "nightActivityStop": "Stop",
+  "@nightActivityStop": {
+    "description": "The night's Live Activity: a button that stops the ringing alarm."
+  }
+}
