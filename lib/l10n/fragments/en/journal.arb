@@ -1,0 +1,76 @@
+{
+  "journalTitle": "Journal",
+  "@journalTitle": {
+    "description": "The tab listing every night."
+  },
+  "journalAddNight": "Add night",
+  "@journalAddNight": {
+    "description": "Adds a night by hand: a button and its sheet's title."
+  },
+  "journalDeleteFailed": "Could not delete the night. Try again.",
+  "journalLoadFailedTitle": "Could not open your nights",
+  "journalLoadFailedMessage": "Something went wrong on this phone.",
+  "journalTryAgain": "Try again",
+  "journalEmptyTitle": "No nights yet",
+  "journalEmptyMessage": "Your nights will gather here, one a morning.",
+  "journalMonthAverages": "Avg {score} · {duration}",
+  "@journalMonthAverages": {
+    "description": "A month's average sleep score and average night length.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "journalDelete": "Delete",
+  "journalManual": "Manual",
+  "@journalManual": {
+    "description": "Chip on a night added by hand."
+  },
+  "journalEditNight": "Edit night",
+  "journalAddNightMessage": "Bed and wake times give a partial score.",
+  "journalEditNightMessage": "Added by you · partial score",
+  "journalSave": "Save",
+  "journalDeleteNight": "Delete night",
+  "journalWakeNotAfterBed": "Wake time must be after bed time",
+  "journalTooLong": "{hours, plural, =1{A night can be at most 1 hour} other{A night can be at most {hours} hours}}",
+  "@journalTooLong": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "journalInFuture": "This night has not ended yet",
+  "journalWokeUpOn": "Woke up on",
+  "@journalWokeUpOn": {
+    "description": "The day the night ended, when the sleeper woke up."
+  },
+  "journalDayTaken": "You already have a night on {day}",
+  "@journalDayTaken": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "journalOpenIt": "Open it",
+  "journalBedTime": "Bed time",
+  "journalWakeTime": "Wake time",
+  "journalInBed": "{duration} in bed",
+  "@journalInBed": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "journalSaveFailed": "Could not save the night. Try again.",
+  "journalWokeUpOnMessage": "The night belongs to the day you woke up.",
+  "journalDone": "Done",
+  "journalToday": "Today",
+  "journalYesterday": "Yesterday"
+}

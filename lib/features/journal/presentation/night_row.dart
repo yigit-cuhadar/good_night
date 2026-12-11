@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/delete_night_dialog.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
@@ -34,7 +35,7 @@ class NightRow extends StatelessWidget implements GnFullWidthRow {
   Widget build(BuildContext context) {
     final manual = night.source == NightSource.manual;
     return GnSwipeAction(
-      label: 'Delete',
+      label: context.l10n.journalDelete,
       icon: GnIcons.trash,
       onAction: onDelete,
       child: GnListRow(
@@ -43,7 +44,7 @@ class NightRow extends StatelessWidget implements GnFullWidthRow {
           size: GnScoreRingSize.small,
         ),
         title: gnFormatDay(night.day),
-        badge: manual ? const GnChip.status('Manual') : null,
+        badge: manual ? GnChip.status(context.l10n.journalManual) : null,
         subtitle: nightTimes(context, night),
         value: gnFormatDuration(Duration(minutes: night.minutesAsleep)),
         valueNote: night.fromWearable ? night.wearableName : null,

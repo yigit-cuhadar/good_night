@@ -3,6 +3,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/sleep_targets.dart';
 import 'sleep_settings_cubit.dart';
@@ -22,12 +23,13 @@ class SleepSettingsSection extends StatelessWidget {
       listener: (context, state) => showGnSnackbar(
         context,
         state.reading
-            ? 'Could not read your sleep targets.'
-            : 'Could not save your sleep targets.',
+            ? context.l10n.nightTargetsReadFailed
+            : context.l10n.nightTargetsSaveFailed,
         error: true,
       ),
       builder: (context, state) {
         final cubit = context.read<SleepSettingsCubit>();
+        final l10n = context.l10n;
         final targets = state.targets;
         final bed = state.bedTime;
         final use24h = gnUse24h(context);
@@ -38,13 +40,13 @@ class SleepSettingsSection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const GnSectionLabel('Sleep'),
+            GnSectionLabel(l10n.nightSettingsSection),
             const SizedBox(height: GnSpace.sm),
             GnListCard(
               children: [
                 GnListRow(
                   icon: GnIcons.bed,
-                  title: 'Sleep goal',
+                  title: l10n.nightSleepGoal,
                   value: targets == null
                       ? null
                       : gnFormatDuration(
@@ -56,7 +58,7 @@ class SleepSettingsSection extends StatelessWidget {
                 ),
                 GnListRow(
                   icon: GnIcons.alarm,
-                  title: 'Wake up by',
+                  title: l10n.nightWakeUpBy,
                   value: targets == null ? null : time(targets.wakeTime),
                   onTap: targets == null
                       ? null
@@ -64,8 +66,8 @@ class SleepSettingsSection extends StatelessWidget {
                 ),
                 GnListRow(
                   icon: GnIcons.bed,
-                  title: 'Bed',
-                  subtitle: 'From your goal and smart window',
+                  title: l10n.nightBed,
+                  subtitle: l10n.nightBedSubtitle,
                   value: bed == null ? null : time(bed),
                   muted: true,
                 ),
@@ -87,9 +89,9 @@ class SleepSettingsSection extends StatelessWidget {
       context,
       builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, setState) => GnBottomSheet(
-          title: 'Sleep goal',
+          title: sheetContext.l10n.nightSleepGoal,
           onClose: () => Navigator.pop(sheetContext),
-          actionLabel: 'Save',
+          actionLabel: sheetContext.l10n.nightSave,
           onAction: () => Navigator.pop(sheetContext, picked),
           child: GnDurationWheel(
             value: picked,
@@ -123,9 +125,9 @@ class SleepSettingsSection extends StatelessWidget {
       context,
       builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, setState) => GnBottomSheet(
-          title: 'Wake up by',
+          title: sheetContext.l10n.nightWakeUpBy,
           onClose: () => Navigator.pop(sheetContext),
-          actionLabel: 'Save',
+          actionLabel: sheetContext.l10n.nightSave,
           onAction: () =>
               Navigator.pop(sheetContext, picked.hour * 60 + picked.minute),
           child: GnTimeWheel(

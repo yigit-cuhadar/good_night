@@ -1,0 +1,30 @@
+{
+  "nightTagCaffeineLate": "Late caffeine",
+  "@nightTagCaffeineLate": {
+    "description": "A tag of what may have affected the night: caffeine late in the day."
+  },
+  "nightTagAlcohol": "Alcohol",
+  "nightTagLateMeal": "Late meal",
+  "nightTagExercise": "Exercise",
+  "nightTagStress": "Stress",
+  "nightTagScreenInBed": "Screen in bed",
+  "nightTagNap": "Nap",
+  "nightTagUnwell": "Unwell",
+  "nightTargetsReadFailed": "Could not read your sleep targets.",
+  "nightTargetsSaveFailed": "Could not save your sleep targets.",
+  "nightSettingsSection": "Sleep",
+  "@nightSettingsSection": {
+    "description": "Settings' section of the sleep goal and wake time."
+  },
+  "nightSleepGoal": "Sleep goal",
+  "@nightSleepGoal": {
+    "description": "How long the sleeper aims to sleep."
+  },
+  "nightWakeUpBy": "Wake up by",
+  "nightBed": "Bed",
+  "@nightBed": {
+    "description": "The target bed time."
+  },
+  "nightBedSubtitle": "From your goal and smart window",
+  "nightSave": "Save"
+}

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/delete_night_dialog.dart';
 import '../../../core/widgets/widgets.dart';
@@ -26,8 +27,8 @@ class JournalPage extends StatelessWidget {
       child: Column(
         children: [
           GnTopBar(
-            title: 'Journal',
-            actionLabel: 'Add night',
+            title: context.l10n.journalTitle,
+            actionLabel: context.l10n.journalAddNight,
             actionIcon: GnIcons.add,
             onAction: () => showManualNightSheet(context),
           ),
@@ -37,7 +38,7 @@ class JournalPage extends StatelessWidget {
                   now.failedDeletes > before.failedDeletes,
               listener: (context, _) => showGnSnackbar(
                 context,
-                'Could not delete the night. Try again.',
+                context.l10n.journalDeleteFailed,
                 error: true,
               ),
               child: const _Body(),
@@ -63,17 +64,17 @@ class _Body extends StatelessWidget {
       JournalStatus.failed => _Centred(
         GnStatusView.error(
           art: const Puff(state: PuffState.concerned, size: 120),
-          title: 'Could not open your nights',
-          message: 'Something went wrong on this phone.',
-          actionLabel: 'Try again',
+          title: context.l10n.journalLoadFailedTitle,
+          message: context.l10n.journalLoadFailedMessage,
+          actionLabel: context.l10n.journalTryAgain,
           onAction: context.read<JournalCubit>().start,
         ),
       ),
-      JournalStatus.ready when state.months.isEmpty => const _Centred(
+      JournalStatus.ready when state.months.isEmpty => _Centred(
         GnStatusView.empty(
-          art: Puff(state: PuffState.idle, size: 120),
-          title: 'No nights yet',
-          message: 'Your nights will gather here, one a morning.',
+          art: const Puff(state: PuffState.idle, size: 120),
+          title: context.l10n.journalEmptyTitle,
+          message: context.l10n.journalEmptyMessage,
         ),
       ),
       JournalStatus.ready => ListView(
@@ -88,10 +89,13 @@ class _Body extends StatelessWidget {
             if (i > 0) const SizedBox(height: 14),
             GnSectionLabel(
               gnFormatMonth(month.year, month.month),
-              note: [
-                if (month.averageScore case final score?) 'Avg $score',
-                gnFormatDuration(month.averageLength),
-              ].join(' · '),
+              note: switch (month.averageScore) {
+                final score? => context.l10n.journalMonthAverages(
+                  score,
+                  gnFormatDuration(month.averageLength),
+                ),
+                null => gnFormatDuration(month.averageLength),
+              },
             ),
             const SizedBox(height: 10),
             GnListCard(

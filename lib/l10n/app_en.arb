@@ -147,6 +147,80 @@
       }
     }
   },
+  "journalTitle": "Journal",
+  "@journalTitle": {
+    "description": "The tab listing every night."
+  },
+  "journalAddNight": "Add night",
+  "@journalAddNight": {
+    "description": "Adds a night by hand: a button and its sheet's title."
+  },
+  "journalDeleteFailed": "Could not delete the night. Try again.",
+  "journalLoadFailedTitle": "Could not open your nights",
+  "journalLoadFailedMessage": "Something went wrong on this phone.",
+  "journalTryAgain": "Try again",
+  "journalEmptyTitle": "No nights yet",
+  "journalEmptyMessage": "Your nights will gather here, one a morning.",
+  "journalMonthAverages": "Avg {score} · {duration}",
+  "@journalMonthAverages": {
+    "description": "A month's average sleep score and average night length.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "journalDelete": "Delete",
+  "journalManual": "Manual",
+  "@journalManual": {
+    "description": "Chip on a night added by hand."
+  },
+  "journalEditNight": "Edit night",
+  "journalAddNightMessage": "Bed and wake times give a partial score.",
+  "journalEditNightMessage": "Added by you · partial score",
+  "journalSave": "Save",
+  "journalDeleteNight": "Delete night",
+  "journalWakeNotAfterBed": "Wake time must be after bed time",
+  "journalTooLong": "{hours, plural, =1{A night can be at most 1 hour} other{A night can be at most {hours} hours}}",
+  "@journalTooLong": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "journalInFuture": "This night has not ended yet",
+  "journalWokeUpOn": "Woke up on",
+  "@journalWokeUpOn": {
+    "description": "The day the night ended, when the sleeper woke up."
+  },
+  "journalDayTaken": "You already have a night on {day}",
+  "@journalDayTaken": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "journalOpenIt": "Open it",
+  "journalBedTime": "Bed time",
+  "journalWakeTime": "Wake time",
+  "journalInBed": "{duration} in bed",
+  "@journalInBed": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "journalSaveFailed": "Could not save the night. Try again.",
+  "journalWokeUpOnMessage": "The night belongs to the day you woke up.",
+  "journalDone": "Done",
+  "journalToday": "Today",
+  "journalYesterday": "Yesterday",
   "languageTitle": "Language",
   "languagePhone": "Phone's language",
   "@languagePhone": {
@@ -161,5 +235,502 @@
       }
     }
   },
-  "languageSaveFailed": "Could not save the language."
+  "languageSaveFailed": "Could not save the language.",
+  "nightTagCaffeineLate": "Late caffeine",
+  "@nightTagCaffeineLate": {
+    "description": "A tag of what may have affected the night: caffeine late in the day."
+  },
+  "nightTagAlcohol": "Alcohol",
+  "nightTagLateMeal": "Late meal",
+  "nightTagExercise": "Exercise",
+  "nightTagStress": "Stress",
+  "nightTagScreenInBed": "Screen in bed",
+  "nightTagNap": "Nap",
+  "nightTagUnwell": "Unwell",
+  "nightTargetsReadFailed": "Could not read your sleep targets.",
+  "nightTargetsSaveFailed": "Could not save your sleep targets.",
+  "nightSettingsSection": "Sleep",
+  "@nightSettingsSection": {
+    "description": "Settings' section of the sleep goal and wake time."
+  },
+  "nightSleepGoal": "Sleep goal",
+  "@nightSleepGoal": {
+    "description": "How long the sleeper aims to sleep."
+  },
+  "nightWakeUpBy": "Wake up by",
+  "nightBed": "Bed",
+  "@nightBed": {
+    "description": "The target bed time."
+  },
+  "nightBedSubtitle": "From your goal and smart window",
+  "nightSave": "Save",
+  "trackedNightWakeUpBy": "Wake up by",
+  "@trackedNightWakeUpBy": {
+    "description": "The alarm's label above its time, and its sheet's title."
+  },
+  "trackedNightWakeUpByTime": "Wake up by {time}",
+  "@trackedNightWakeUpByTime": {
+    "description": "The alarm's wake time.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightAlarmOff": "Off",
+  "@trackedNightAlarmOff": {
+    "description": "In place of the alarm's time when the alarm is off tonight."
+  },
+  "trackedNightAlarmTonight": "Alarm tonight",
+  "@trackedNightAlarmTonight": {
+    "description": "The switch that turns tonight's alarm on or off, for screen readers."
+  },
+  "trackedNightWindowOff": "Off",
+  "@trackedNightWindowOff": {
+    "description": "The smart wake window chip for no window."
+  },
+  "trackedNightAlarmTooLate": "{hours, plural, =1{Can ring at most 1 hour after you start.} other{Can ring at most {hours} hours after you start.}}",
+  "@trackedNightAlarmTooLate": {
+    "description": "Why the alarm's time cannot ring: it is too long after the night starts.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "trackedNightSmartWindow": "Between {from} and {wake}, at your lightest moment.",
+  "@trackedNightSmartWindow": {
+    "description": "When smart wake may ring: two clock times.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "wake": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightAlarmNotificationsOff": "Notifications are off: Snooze and Stop only in the app.",
+  "trackedNightNoAlarmTonight": "No alarm tonight. End the night yourself in the morning.",
+  "trackedNightWakeSheetMessage": "Smart wake may ring earlier, never later.",
+  "trackedNightSave": "Save",
+  "trackedNightCheckInOpenFailedTitle": "Could not open the night",
+  "trackedNightCheckInOpenFailedMessage": "Go back and try again.",
+  "trackedNightBack": "Back",
+  "trackedNightFinishFailed": "Could not finish the night. Try again.",
+  "trackedNightFinishFailedLater": "Could not finish the night. Try again, or go back: it is finished the next time GoodNight opens.",
+  "trackedNightBackToTonight": "Back to Tonight",
+  "@trackedNightBackToTonight": {
+    "description": "Leaves check-in for the Tonight tab."
+  },
+  "trackedNightGoodMorning": "Good morning",
+  "trackedNightHowDoYouFeel": "How do you feel?",
+  "trackedNightCheckInNight": "{night} · {start} – {end}",
+  "@trackedNightCheckInNight": {
+    "description": "Check-in's night: its name (Friday night) and its bed and wake times.",
+    "placeholders": {
+      "night": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightNoteLabel": "Note",
+  "trackedNightNoteHint": "Anything about the night? (optional)",
+  "trackedNightSeeMyNight": "See my night",
+  "trackedNightTagsTonight": "Tonight",
+  "@trackedNightTagsTonight": {
+    "description": "Night setup's card of tonight's tags."
+  },
+  "trackedNightTagsHealthSource": "Workouts and steps come from {store}.",
+  "@trackedNightTagsHealthSource": {
+    "description": "store is the phone's health app: Apple Health or Health Connect.",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightTagsTitle": "Tags",
+  "@trackedNightTagsTitle": {
+    "description": "The night's tags (caffeine, stress, a nap) as a card and a sheet title."
+  },
+  "trackedNightTagsEdit": "Edit",
+  "trackedNightTagsNone": "No tags for this night.",
+  "trackedNightWorkoutAt": "Workout {time}",
+  "@trackedNightWorkoutAt": {
+    "description": "A workout the evening before the night, with when it started.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightWorkoutFrom": "Workout {time} came from {store}.",
+  "@trackedNightWorkoutFrom": {
+    "description": "store is the phone's health app: Apple Health or Health Connect.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightDone": "Done",
+  "trackedNightDeleteFailed": "Could not delete the night. Try again.",
+  "trackedNightAnswerSaveFailed": "Could not save your answer. Try again.",
+  "trackedNightTagsSaveFailed": "Could not save the tags. Try again.",
+  "trackedNightGoneTitle": "This night is gone",
+  "trackedNightGoneMessage": "It may have been deleted.",
+  "trackedNightStoppedPartial": "Stopped at {time} · partial night",
+  "@trackedNightStoppedPartial": {
+    "description": "A night that ended before morning: when GoodNight stopped.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightWhy": "Why",
+  "@trackedNightWhy": {
+    "description": "Link explaining why a night is partial."
+  },
+  "trackedNightSources": "Sources",
+  "@trackedNightSources": {
+    "description": "Where a watch's night came from: a link and its sheet's title."
+  },
+  "trackedNightHowWeMeasure": "How we measure",
+  "trackedNightInterruptedBanner": "GoodNight stopped at {time}, so the rest of the night was not measured. This is what it caught.",
+  "@trackedNightInterruptedBanner": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightNoMovementTitle": "No movement felt",
+  "trackedNightNoMovementMessage": "Tonight, put the phone on the mattress by your pillow, face down.",
+  "trackedNightStages": "Stages",
+  "@trackedNightStages": {
+    "description": "Sleep stages: awake, light, deep, REM."
+  },
+  "trackedNightMeasuredSpan": "{start} – {end} measured",
+  "@trackedNightMeasuredSpan": {
+    "description": "The part of a partial night that was measured: two clock times.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightInBed": "{duration} in bed",
+  "@trackedNightInBed": {
+    "description": "How long the night lasted from bed to wake.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightFeltAwful": "You felt awful",
+  "trackedNightFeltPoor": "You felt poor",
+  "trackedNightFeltOkay": "You felt okay",
+  "trackedNightFeltGood": "You felt good",
+  "trackedNightFeltGreat": "You felt great",
+  "trackedNightDeleteNight": "Delete night",
+  "trackedNightAsleepUntil": "Asleep until {time}",
+  "@trackedNightAsleepUntil": {
+    "description": "Time asleep in a partial night, with when it stopped.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightTimeAsleep": "Time asleep",
+  "trackedNightFellAsleepIn": "Fell asleep in",
+  "trackedNightNotRecorded": "Not recorded",
+  "@trackedNightNotRecorded": {
+    "description": "In place of how long falling asleep took, when the watch did not record bed time."
+  },
+  "trackedNightNeverSettled": "Never settled",
+  "@trackedNightNeverSettled": {
+    "description": "In place of how long falling asleep took, when the sleeper never fell asleep."
+  },
+  "trackedNightEfficiency": "Efficiency",
+  "@trackedNightEfficiency": {
+    "description": "Sleep efficiency: the share of the time in bed spent asleep."
+  },
+  "trackedNightEfficiencyValue": "{percent} %",
+  "@trackedNightEfficiencyValue": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "trackedNightWokeUp": "Woke up",
+  "@trackedNightWokeUp": {
+    "description": "How many times the sleeper woke up in the night."
+  },
+  "trackedNightAwakenings": "{count, plural, =1{1 time} other{{count} times}}",
+  "@trackedNightAwakenings": {
+    "description": "How many times the sleeper woke up.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trackedNightLowestHeartRate": "Lowest heart rate",
+  "trackedNightHeartRateValue": "{rate} bpm",
+  "@trackedNightHeartRateValue": {
+    "description": "Beats per minute.",
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "trackedNightHeartRateVariability": "Heart rate variability",
+  "trackedNightHrvValue": "{milliseconds} ms",
+  "@trackedNightHrvValue": {
+    "placeholders": {
+      "milliseconds": {
+        "type": "int"
+      }
+    }
+  },
+  "trackedNightHowWeMeasureMessage": "Phone stages are estimates.",
+  "trackedNightGotIt": "Got it",
+  "trackedNightMovementTitle": "Movement",
+  "trackedNightMovementBody": "On the mattress the phone feels you turn. Long still stretches count as light or deep sleep.",
+  "trackedNightSoundTitle": "Sound",
+  "trackedNightSoundBody": "The microphone hears how loud the room is.",
+  "trackedNightEstimateTitle": "An estimate, not a diagnosis",
+  "trackedNightEstimateBody": "A phone cannot see REM sleep. A watch with a heart rate sensor measures more closely.",
+  "trackedNightSourcesMessage": "{watch} measured this night. GoodNight read it from {store}.",
+  "@trackedNightSourcesMessage": {
+    "description": "watch is the device that measured the night (Apple Watch); store is the phone's health app.",
+    "placeholders": {
+      "watch": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightSourcesStages": "From {watch}, which measures with your heart rate.",
+  "@trackedNightSourcesStages": {
+    "placeholders": {
+      "watch": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightSourcesTimesOnly": "{watch} gave the times of your sleep, no stages.",
+  "@trackedNightSourcesTimesOnly": {
+    "placeholders": {
+      "watch": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightSourcesHeartRateTitle": "Heart rate",
+  "trackedNightSourcesHeartRate": "From {watch}, read from {store}.",
+  "@trackedNightSourcesHeartRate": {
+    "placeholders": {
+      "watch": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightSourcesSoundsTitle": "Sounds",
+  "trackedNightSourcesSoundsPhone": "From the phone on your bed.",
+  "trackedNightSourcesSoundsNone": "Start the night on Tonight with the phone on the bed to hear snoring and talking.",
+  "trackedNightSourcePhoneLowSignal": "Phone · times only, no stages",
+  "@trackedNightSourcePhoneLowSignal": {
+    "description": "Where a night came from and what it holds: the phone, which felt too little for stages."
+  },
+  "trackedNightSourcePhoneTimes": "Phone · times only",
+  "trackedNightSourcePhoneStages": "Phone · stages estimated",
+  "trackedNightSourceManual": "Manual · times only",
+  "@trackedNightSourceManual": {
+    "description": "A night the sleeper added by hand."
+  },
+  "trackedNightSourceHealthTimes": "{store} · times only",
+  "@trackedNightSourceHealthTimes": {
+    "description": "A night from the phone's health app (Apple Health, Health Connect) without stages.",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightSourceWatch": "{watch} · via {store}",
+  "@trackedNightSourceWatch": {
+    "description": "A night a watch measured, read from the phone's health app: Apple Watch · via Apple Health.",
+    "placeholders": {
+      "watch": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightSourceWatchTimes": "{watch} · via {store} · times only",
+  "@trackedNightSourceWatchTimes": {
+    "placeholders": {
+      "watch": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightTitle": "{weekday} night",
+  "@trackedNightTitle": {
+    "description": "A night named for the evening it began: Friday night.",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightOlderTitle": "{weekday} {date}",
+  "@trackedNightOlderTitle": {
+    "description": "A night older than a week, named for the evening it began: Tuesday 24 Nov.",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightScorePartial": "Partial",
+  "@trackedNightScorePartial": {
+    "description": "In the score ring: the night's score is partial."
+  },
+  "trackedNightScorePoor": "Poor",
+  "@trackedNightScorePoor": {
+    "description": "The word for a sleep score under 60."
+  },
+  "trackedNightScoreFair": "Fair",
+  "trackedNightScoreGood": "Good",
+  "trackedNightScoreGreat": "Great",
+  "trackedNightScoreTooShort": "Too short",
+  "@trackedNightScoreTooShort": {
+    "description": "In place of the score: the night was too short to score."
+  },
+  "trackedNightMicrophoneDenied": "Turn on the microphone in Settings to measure the night.",
+  "trackedNightAlarmUnsupported": "This phone cannot set the alarm. Turn it off tonight.",
+  "trackedNightStartFailed": "Could not start the night. Try again.",
+  "trackedNightNotificationsOffTitle": "Notifications are off",
+  "trackedNightNotificationsOffMessage": "The alarm still rings, but your locked phone will show no Snooze or Stop. Turn them on to stop it from the lock screen.",
+  "trackedNightTurnOn": "Turn on",
+  "@trackedNightTurnOn": {
+    "description": "Turns notifications on."
+  },
+  "trackedNightStartAnyway": "Start anyway",
+  "@trackedNightStartAnyway": {
+    "description": "Starts the night with notifications off."
+  },
+  "trackedNightSetupTitle": "Before you sleep",
+  "trackedNightPlacementTitle": "Phone on the mattress",
+  "trackedNightPlacementMessage": "By your pillow, face down. It feels you move and hears the room.",
+  "trackedNightCharging": "Charging. You are set for the night.",
+  "trackedNightPlugInTitle": "Plug in the charger",
+  "trackedNightPlugInMessage": "Measuring all night uses a lot of battery.",
+  "trackedNightStart": "Start",
+  "@trackedNightStart": {
+    "description": "Starts measuring the night."
+  },
+  "trackedNightShortTitle": "A short one",
+  "@trackedNightShortTitle": {
+    "description": "Title of the question asked when a night is ended after only a few minutes."
+  },
+  "trackedNightShortMessage": "{minutes, plural, =1{1 minute is too short to measure a night. Discard it?} other{{minutes} minutes is too short to measure a night. Discard it?}}",
+  "@trackedNightShortMessage": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "trackedNightDiscard": "Discard",
+  "trackedNightKeepIt": "Keep it",
+  "trackedNightDiscardFailed": "Could not discard the night.",
+  "trackedNightNoAlarm": "No alarm",
+  "trackedNightSmartFrom": "Smart from {time}",
+  "@trackedNightSmartFrom": {
+    "description": "When smart wake may start ringing.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightRingsAgainAt": "Rings again at {time}",
+  "@trackedNightRingsAgainAt": {
+    "description": "When a snoozed alarm rings again.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightWakeUpByRangAt": "Wake up by {wake} · rang at {rang}",
+  "@trackedNightWakeUpByRangAt": {
+    "description": "The alarm's set time and when it rang.",
+    "placeholders": {
+      "wake": {
+        "type": "String"
+      },
+      "rang": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightRangAt": "rang at {time}",
+  "@trackedNightRangAt": {
+    "description": "When the alarm rang, alone on a line.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightSnoozed": "Snoozed",
+  "trackedNightSnooze": "Snooze {duration}",
+  "@trackedNightSnooze": {
+    "description": "Snoozes the ringing alarm for a duration: Snooze 9 min.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedNightNoSnoozesLeft": "No snoozes left",
+  "trackedNightHoldToStop": "Hold to stop",
+  "@trackedNightHoldToStop": {
+    "description": "A button held down to stop the ringing alarm."
+  }
 }
