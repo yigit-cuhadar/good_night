@@ -30,15 +30,14 @@ export const trainingBucket = (): string =>
 
 /**
  * GoodNight's RevenueCat project, whose `premium` entitlement every product
- * is attached to (`entitlementId` in the app). The ids are placeholders
- * until the project exists (SPEC › Open); the secret is an API v2 key with
+ * is attached to (`entitlementId` in the app). The secret is an API v2 key with
  * `charts_metrics:overview:read`, `customer_information:customers:read_write`
  * and `customer_information:subscriptions:read`.
  */
 const revenueCat: RevenueCatProject = {
-  projectId: "PROJECT_ID",
+  projectId: "projeb955c02",
   entitlement: "premium",
-  entitlementId: "ENTITLEMENT_ID",
+  entitlementId: "entl1c33b0c0a5",
   apiKeySecret: "REVENUECAT_API_KEY",
 };
 
