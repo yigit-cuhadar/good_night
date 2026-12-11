@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/scene/night_scene.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../tonight/presentation/tonight_moment.dart';
@@ -55,6 +56,7 @@ class _CheckInViewState extends State<CheckInView> {
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
+    final l10n = context.l10n;
     final cubit = context.read<CheckInCubit>();
     final state = context.watch<CheckInCubit>().state;
     return BlocListener<CheckInCubit, CheckInState>(
@@ -68,11 +70,12 @@ class _CheckInViewState extends State<CheckInView> {
             showGnSnackbar(
               context,
               leave == null
-                  ? 'Could not finish the night. Try again.'
-                  : 'Could not finish the night. Try again, or go back: '
-                        'it is finished the next time GoodNight opens.',
+                  ? l10n.trackedNightFinishFailed
+                  : l10n.trackedNightFinishFailedLater,
               error: true,
-              actionLabel: leave == null ? null : 'Back to Tonight',
+              actionLabel: leave == null
+                  ? null
+                  : l10n.trackedNightBackToTonight,
               onAction: leave,
             );
           case CheckInStatus.editing:
@@ -88,7 +91,7 @@ class _CheckInViewState extends State<CheckInView> {
             eyebrow: TonightMoment.weekdayOf(DateTime.now()),
             // Morning check-in follows the ring, which says good morning at
             // any hour.
-            title: 'Good morning',
+            title: l10n.trackedNightGoodMorning,
             puff: MoodSlider.puffs[state.mood - 1],
             onSkip: cubit.skip,
             height: CheckInView.headerHeight,
@@ -120,7 +123,7 @@ class _CheckInViewState extends State<CheckInView> {
                             spacing: 2,
                             children: [
                               Text(
-                                'How do you feel?',
+                                l10n.trackedNightHowDoYouFeel,
                                 style: GnType.title.copyWith(
                                   fontSize: 20,
                                   height: 26 / 20,
@@ -128,9 +131,11 @@ class _CheckInViewState extends State<CheckInView> {
                                 ),
                               ),
                               Text(
-                                '${widget.title} · '
-                                '${formatClock(context, widget.start)} – '
-                                '${formatClock(context, widget.end)}',
+                                l10n.trackedNightCheckInNight(
+                                  widget.title,
+                                  formatClock(context, widget.start),
+                                  formatClock(context, widget.end),
+                                ),
                                 style: GnType.bodySm.copyWith(
                                   color: c.inkMuted,
                                 ),
@@ -140,15 +145,15 @@ class _CheckInViewState extends State<CheckInView> {
                         ),
                         MoodSlider(value: state.mood, onChanged: cubit.setMood),
                         GnTextField(
-                          label: 'Note',
-                          hint: 'Anything about the night? (optional)',
+                          label: l10n.trackedNightNoteLabel,
+                          hint: l10n.trackedNightNoteHint,
                           controller: _note,
                           textInputAction: TextInputAction.done,
                           onChanged: cubit.setNote,
                         ),
                         const Spacer(),
                         GnButton(
-                          label: 'See my night',
+                          label: l10n.trackedNightSeeMyNight,
                           fullWidth: true,
                           busy: state.status == CheckInStatus.saving,
                           onPressed: state.status == CheckInStatus.loading

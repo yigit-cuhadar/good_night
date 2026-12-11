@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/night_scene.dart';
 import '../../../core/widgets/widgets.dart';
@@ -112,19 +113,17 @@ class _SleepState extends State<_Sleep>
     final discard = await showGnDialog<bool>(
       context,
       art: const Puff(state: PuffState.concerned, size: 72),
-      title: 'A short one',
-      message:
-          '$minutes ${minutes == 1 ? 'minute is' : 'minutes is'} too short to '
-          'measure a night. Discard it?',
+      title: context.l10n.trackedNightShortTitle,
+      message: context.l10n.trackedNightShortMessage(minutes),
       actionsBuilder: (dialogContext) => [
         GnButton(
-          label: 'Discard',
+          label: dialogContext.l10n.trackedNightDiscard,
           kind: GnButtonKind.danger,
           fullWidth: true,
           onPressed: () => Navigator.pop(dialogContext, true),
         ),
         GnButton(
-          label: 'Keep it',
+          label: dialogContext.l10n.trackedNightKeepIt,
           kind: GnButtonKind.text,
           onPressed: () => Navigator.pop(dialogContext, false),
         ),
@@ -150,7 +149,11 @@ class _SleepState extends State<_Sleep>
       case SleepPhase.discarded:
         context.go(Routes.home);
       case SleepPhase.asleep when state.discardFailed:
-        showGnSnackbar(context, 'Could not discard the night.', error: true);
+        showGnSnackbar(
+          context,
+          context.l10n.trackedNightDiscardFailed,
+          error: true,
+        );
       case SleepPhase.asleep || SleepPhase.discarding:
     }
   }
@@ -374,7 +377,7 @@ class _AlarmLine extends StatelessWidget {
         spacing: 6,
         children: [
           GnIcon(GnIcons.alarm, size: 16, color: color),
-          Text('No alarm', style: style),
+          Text(context.l10n.trackedNightNoAlarm, style: style),
         ],
       );
     }
@@ -387,14 +390,21 @@ class _AlarmLine extends StatelessWidget {
           spacing: 6,
           children: [
             GnIcon(GnIcons.alarm, size: 16, color: color),
-            Text('Wake up by ${formatClock(context, local)}', style: style),
+            Text(
+              context.l10n.trackedNightWakeUpByTime(
+                formatClock(context, local),
+              ),
+              style: style,
+            ),
           ],
         ),
         if (window != null)
           Opacity(
             opacity: .85,
             child: Text(
-              'Smart from ${formatClock(context, local.subtract(window))}',
+              context.l10n.trackedNightSmartFrom(
+                formatClock(context, local.subtract(window)),
+              ),
               style: style.copyWith(fontSize: 12),
             ),
           ),
@@ -414,23 +424,30 @@ class _RingingLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
+    final l10n = context.l10n;
     final snoozed = alarm.phase == AlarmPhase.snoozed;
     final at = alarm.at?.toLocal();
     final rangAt = alarm.rangAt?.toLocal();
     final again = alarm.ringsAgainAt?.toLocal();
+    String clock(DateTime local) => formatClock(context, local);
     final line = snoozed
         ? again == null
               ? null
-              : 'Rings again at ${formatClock(context, again)}'
-        : [
-            if (at != null) 'Wake up by ${formatClock(context, at)}',
-            if (rangAt != null) 'rang at ${formatClock(context, rangAt)}',
-          ].join(' · ');
+              : l10n.trackedNightRingsAgainAt(clock(again))
+        : switch ((at, rangAt)) {
+            (final at?, final rangAt?) => l10n.trackedNightWakeUpByRangAt(
+              clock(at),
+              clock(rangAt),
+            ),
+            (final at?, null) => l10n.trackedNightWakeUpByTime(clock(at)),
+            (null, final rangAt?) => l10n.trackedNightRangAt(clock(rangAt)),
+            (null, null) => null,
+          };
     return Column(
       spacing: 6,
       children: [
         Text(
-          snoozed ? 'Snoozed' : 'Good morning',
+          snoozed ? l10n.trackedNightSnoozed : l10n.trackedNightGoodMorning,
           style: GnType.heading.copyWith(
             fontSize: 26,
             height: 32 / 26,
@@ -438,7 +455,7 @@ class _RingingLine extends StatelessWidget {
             color: c.ink,
           ),
         ),
-        if (line != null && line.isNotEmpty)
+        if (line != null)
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 6,
@@ -485,7 +502,7 @@ class _RingingPills extends StatelessWidget {
       children: [
         if (!snoozed && canSnooze && snooze != null)
           GnButton(
-            label: 'Snooze ${snooze.inMinutes} min',
+            label: context.l10n.trackedNightSnooze(gnFormatDuration(snooze)),
             fullWidth: true,
             onPressed: onSnooze,
           )
@@ -494,7 +511,7 @@ class _RingingPills extends StatelessWidget {
             height: 44,
             child: Center(
               child: Text(
-                'No snoozes left',
+                context.l10n.trackedNightNoSnoozesLeft,
                 style: GnType.bodySm.copyWith(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -506,7 +523,7 @@ class _RingingPills extends StatelessWidget {
         GnHoldButton(
           progress: hold,
           onComplete: onStop,
-          label: 'Hold to stop',
+          label: context.l10n.trackedNightHoldToStop,
           bright: true,
         ),
       ],

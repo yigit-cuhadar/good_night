@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../alarm/domain/alarm_plan.dart';
@@ -56,6 +57,7 @@ class AlarmCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
+    final l10n = context.l10n;
     final window = alarm.window;
     final wake = formatWake(context, alarm.wake);
     return GnCard(
@@ -72,7 +74,7 @@ class AlarmCard extends StatelessWidget {
                   spacing: 2,
                   children: [
                     Text(
-                      'Wake up by',
+                      l10n.trackedNightWakeUpBy,
                       style: GnType.bodySm.copyWith(
                         fontWeight: FontWeight.w800,
                         color: c.inkMuted,
@@ -80,7 +82,7 @@ class AlarmCard extends StatelessWidget {
                     ),
                     if (alarm.on)
                       GnTappable(
-                        semanticLabel: 'Wake up by $wake',
+                        semanticLabel: l10n.trackedNightWakeUpByTime(wake),
                         onTap: () => _pickWake(context),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -109,7 +111,7 @@ class AlarmCard extends StatelessWidget {
                             color: c.inkSubtle,
                           ),
                           Text(
-                            'Off',
+                            l10n.trackedNightAlarmOff,
                             style: GnType.time.copyWith(color: c.inkSubtle),
                           ),
                         ],
@@ -120,7 +122,7 @@ class AlarmCard extends StatelessWidget {
               GnSwitch(
                 value: alarm.on,
                 onChanged: onOn,
-                semanticLabel: 'Alarm tonight',
+                semanticLabel: l10n.trackedNightAlarmTonight,
               ),
             ],
           ),
@@ -131,7 +133,9 @@ class AlarmCard extends StatelessWidget {
                 for (final option in [null, ...AlarmSettings.windows])
                   Expanded(
                     child: GnChip.tag(
-                      option == null ? 'Off' : '${option.inMinutes} min',
+                      option == null
+                          ? l10n.trackedNightWindowOff
+                          : gnFormatDuration(option),
                       selected: option == window,
                       onTap: () => onWindow(option),
                       wide: true,
@@ -141,25 +145,25 @@ class AlarmCard extends StatelessWidget {
             ),
             if (tooLate)
               Text(
-                'Can ring at most ${longestNight.inHours} hours after you '
-                'start.',
+                l10n.trackedNightAlarmTooLate(longestNight.inHours),
                 style: GnType.bodySm.copyWith(color: c.ink),
               )
             else if (window != null)
               Text(
-                'Between ${formatWake(context, smartFrom(alarm.wake, window))} '
-                'and $wake, at your lightest moment.',
+                l10n.trackedNightSmartWindow(
+                  formatWake(context, smartFrom(alarm.wake, window)),
+                  wake,
+                ),
                 style: GnType.bodySm.copyWith(color: c.ink),
               ),
             if (notificationsOff)
               GnNotificationsOffLine(
-                message:
-                    'Notifications are off: Snooze and Stop only in the app.',
+                message: l10n.trackedNightAlarmNotificationsOff,
                 onTurnOn: onTurnOnNotifications,
               ),
           ] else
             Text(
-              'No alarm tonight. End the night yourself in the morning.',
+              l10n.trackedNightNoAlarmTonight,
               style: GnType.bodySm.copyWith(color: c.inkMuted),
             ),
         ],
@@ -178,10 +182,10 @@ class AlarmCard extends StatelessWidget {
       context,
       builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, setState) => GnBottomSheet(
-          title: 'Wake up by',
-          message: 'Smart wake may ring earlier, never later.',
+          title: context.l10n.trackedNightWakeUpBy,
+          message: context.l10n.trackedNightWakeSheetMessage,
           onClose: () => Navigator.pop(sheetContext),
-          actionLabel: 'Save',
+          actionLabel: context.l10n.trackedNightSave,
           onAction: () =>
               Navigator.pop(sheetContext, picked.hour * 60 + picked.minute),
           child: GnTimeWheel(

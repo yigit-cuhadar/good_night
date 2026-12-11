@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night_tag.dart';
 import '../../night/presentation/night_tag_text.dart';
@@ -61,14 +62,16 @@ class TonightTagsCard extends StatelessWidget {
         spacing: 6,
         children: [
           Text(
-            'Tonight',
+            context.l10n.trackedNightTagsTonight,
             style: GnType.bodySm.copyWith(
               fontWeight: FontWeight.w800,
               color: c.inkMuted,
             ),
           ),
           TagChips(order: order, picked: picked, onToggle: onToggle),
-          _HealthLine('Workouts and steps come from $healthSourceName.'),
+          _HealthLine(
+            context.l10n.trackedNightTagsHealthSource(healthSourceName),
+          ),
         ],
       ),
     );
@@ -108,11 +111,14 @@ class NightTagsCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('Tags', style: GnType.title.copyWith(color: c.ink)),
+                child: Text(
+                  context.l10n.trackedNightTagsTitle,
+                  style: GnType.title.copyWith(color: c.ink),
+                ),
               ),
               if (onEdit != null)
                 GnButton(
-                  label: 'Edit',
+                  label: context.l10n.trackedNightTagsEdit,
                   kind: GnButtonKind.text,
                   small: true,
                   onPressed: onEdit,
@@ -121,7 +127,7 @@ class NightTagsCard extends StatelessWidget {
           ),
           if (picked.isEmpty && workouts.isEmpty)
             Text(
-              'No tags for this night.',
+              context.l10n.trackedNightTagsNone,
               style: GnType.bodySm.copyWith(color: c.inkMuted),
             )
           else
@@ -132,7 +138,9 @@ class NightTagsCard extends StatelessWidget {
                 for (final tag in picked) GnChip.picked(tagLabel(tag)),
                 for (final at in workouts)
                   GnChip.status(
-                    'Workout ${formatClock(context, at)}',
+                    context.l10n.trackedNightWorkoutAt(
+                      formatClock(context, at),
+                    ),
                     icon: GnIcons.heart,
                   ),
               ],
@@ -159,10 +167,10 @@ Future<Set<NightTag>?> showTagsSheet(
     var picked = tags;
     return StatefulBuilder(
       builder: (context, setState) => GnBottomSheet(
-        title: 'Tags',
+        title: context.l10n.trackedNightTagsTitle,
         message: title,
         onClose: () => Navigator.pop(sheetContext),
-        actionLabel: 'Done',
+        actionLabel: context.l10n.trackedNightDone,
         onAction: () => Navigator.pop(sheetContext, picked),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -179,8 +187,10 @@ Future<Set<NightTag>?> showTagsSheet(
             ),
             for (final at in workouts)
               _HealthLine(
-                'Workout ${formatClock(context, at)} came from '
-                '$healthSourceName.',
+                context.l10n.trackedNightWorkoutFrom(
+                  formatClock(context, at),
+                  healthSourceName,
+                ),
               ),
           ],
         ),

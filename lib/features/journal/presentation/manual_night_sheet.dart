@@ -3,6 +3,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
 import '../../night/domain/night_usecases.dart';
@@ -31,45 +32,47 @@ class _ManualNightSheet extends StatelessWidget {
   const _ManualNightSheet();
 
   @override
-  Widget build(BuildContext context) =>
-      BlocConsumer<ManualNightCubit, ManualNightState>(
-        listenWhen: (before, now) => before.status != now.status,
-        listener: (context, state) {
-          if (state.status
-              case ManualNightStatus.saved || ManualNightStatus.deleted) {
-            Navigator.pop(context);
-          }
-        },
-        builder: (context, state) {
-          final cubit = context.read<ManualNightCubit>();
-          final editing = state.editing;
-          return GnBottomSheet(
-            title: editing == null ? 'Add night' : 'Edit night',
-            message: editing == null
-                ? 'Bed and wake times give a partial score.'
-                : 'Added by you · partial score',
-            onClose: () => Navigator.pop(context),
-            actionLabel: editing == null ? 'Add night' : 'Save',
-            onAction: state.canSave ? cubit.save : null,
-            secondaryAction: editing == null
-                ? null
-                : GnButton(
-                    label: 'Delete night',
-                    kind: GnButtonKind.textDanger,
-                    onPressed: state.status == ManualNightStatus.editing
-                        ? () async {
-                            if (await confirmDeleteNight(context, editing)) {
-                              await cubit.delete();
-                            }
-                          }
-                        : null,
-                  ),
-            child: state.status == ManualNightStatus.loading
-                ? const SizedBox(height: gnWheelHeight)
-                : _Fields(state: state),
-          );
-        },
+  Widget build(
+    BuildContext context,
+  ) => BlocConsumer<ManualNightCubit, ManualNightState>(
+    listenWhen: (before, now) => before.status != now.status,
+    listener: (context, state) {
+      if (state.status
+          case ManualNightStatus.saved || ManualNightStatus.deleted) {
+        Navigator.pop(context);
+      }
+    },
+    builder: (context, state) {
+      final cubit = context.read<ManualNightCubit>();
+      final editing = state.editing;
+      final l10n = context.l10n;
+      return GnBottomSheet(
+        title: editing == null ? l10n.journalAddNight : l10n.journalEditNight,
+        message: editing == null
+            ? l10n.journalAddNightMessage
+            : l10n.journalEditNightMessage,
+        onClose: () => Navigator.pop(context),
+        actionLabel: editing == null ? l10n.journalAddNight : l10n.journalSave,
+        onAction: state.canSave ? cubit.save : null,
+        secondaryAction: editing == null
+            ? null
+            : GnButton(
+                label: l10n.journalDeleteNight,
+                kind: GnButtonKind.textDanger,
+                onPressed: state.status == ManualNightStatus.editing
+                    ? () async {
+                        if (await confirmDeleteNight(context, editing)) {
+                          await cubit.delete();
+                        }
+                      }
+                    : null,
+              ),
+        child: state.status == ManualNightStatus.loading
+            ? const SizedBox(height: gnWheelHeight)
+            : _Fields(state: state),
       );
+    },
+  );
 }
 
 class _Fields extends StatelessWidget {
@@ -85,10 +88,11 @@ class _Fields extends StatelessWidget {
       child: const SizedBox(height: 1),
     );
     final taken = state.taken;
+    final l10n = context.l10n;
     final timesError = switch (state.timesInvalid) {
-      NightInvalid.wakeNotAfterBed => 'Wake time must be after bed time',
-      NightInvalid.tooLong => 'A night can be at most 16 hours',
-      NightInvalid.inFuture => 'This night has not ended yet',
+      NightInvalid.wakeNotAfterBed => l10n.journalWakeNotAfterBed,
+      NightInvalid.tooLong => l10n.journalTooLong(longestManualNight.inHours),
+      NightInvalid.inFuture => l10n.journalInFuture,
       _ => null,
     };
     return Column(
@@ -101,7 +105,7 @@ class _Fields extends StatelessWidget {
             line,
             GnListRow(
               icon: GnIcons.calendar,
-              title: 'Woke up on',
+              title: l10n.journalWokeUpOn,
               value: gnFormatDay(state.day),
               valueError: taken != null,
               onTap: () async {
@@ -114,11 +118,11 @@ class _Fields extends StatelessWidget {
         ),
         if (taken != null)
           GnFieldError(
-            'You already have a night on ${gnFormatDay(taken.day)}',
+            l10n.journalDayTaken(gnFormatDay(taken.day)),
             // A tracked night opens its Night report from here (feature 7).
             action: taken.source == NightSource.manual
                 ? GnButton(
-                    label: 'Open it',
+                    label: l10n.journalOpenIt,
                     kind: GnButtonKind.text,
                     small: true,
                     onPressed: () => Navigator.pop(context, taken),
@@ -130,7 +134,7 @@ class _Fields extends StatelessWidget {
           children: [
             Expanded(
               child: _TimeField(
-                label: 'Bed time',
+                label: l10n.journalBedTime,
                 icon: GnIcons.bed,
                 minute: state.bedMinute,
                 onChanged: cubit.setBed,
@@ -138,7 +142,7 @@ class _Fields extends StatelessWidget {
             ),
             Expanded(
               child: _TimeField(
-                label: 'Wake time',
+                label: l10n.journalWakeTime,
                 icon: GnIcons.alarm,
                 minute: state.wakeMinute,
                 onChanged: cubit.setWake,
@@ -150,12 +154,11 @@ class _Fields extends StatelessWidget {
           GnFieldError(timesError)
         else if (taken == null)
           Text(
-            '${gnFormatDuration(state.inBed)} in bed',
+            l10n.journalInBed(gnFormatDuration(state.inBed)),
             textAlign: TextAlign.center,
             style: GnType.bodySm.copyWith(color: context.gn.inkMuted),
           ),
-        if (state.failed)
-          const GnFieldError('Could not save the night. Try again.'),
+        if (state.failed) GnFieldError(l10n.journalSaveFailed),
       ],
     );
   }
@@ -209,24 +212,24 @@ Future<DateTime?> _pickDay(BuildContext context, DateTime current) {
     context,
     builder: (sheetContext) => StatefulBuilder(
       builder: (sheetContext, setState) => GnBottomSheet(
-        title: 'Woke up on',
-        message: 'The night belongs to the day you woke up.',
+        title: sheetContext.l10n.journalWokeUpOn,
+        message: sheetContext.l10n.journalWokeUpOnMessage,
         onClose: () => Navigator.pop(sheetContext),
-        actionLabel: 'Done',
+        actionLabel: sheetContext.l10n.journalDone,
         onAction: () =>
             Navigator.pop(sheetContext, dayAt(count - 1 - selected)),
         child: GnWheelFrame(
           children: [
             GnWheelColumn(
-              semanticLabel: 'Woke up on',
+              semanticLabel: sheetContext.l10n.journalWokeUpOn,
               count: count,
               loop: false,
               width: 220,
               selected: selected,
               onSelected: (index) => setState(() => selected = index),
               labelOf: (index) => switch (count - 1 - index) {
-                0 => 'Today',
-                1 => 'Yesterday',
+                0 => sheetContext.l10n.journalToday,
+                1 => sheetContext.l10n.journalYesterday,
                 final ago => gnFormatDay(dayAt(ago)),
               },
             ),

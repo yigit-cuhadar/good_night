@@ -3,6 +3,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night_usecases.dart';
@@ -55,9 +56,9 @@ class CheckInPage extends StatelessWidget {
                   padding: const EdgeInsets.all(GnSpace.lg),
                   child: GnStatusView.error(
                     art: const Puff(state: PuffState.concerned, size: 120),
-                    title: 'Could not open the night',
-                    message: 'Go back and try again.',
-                    actionLabel: 'Back',
+                    title: context.l10n.trackedNightCheckInOpenFailedTitle,
+                    message: context.l10n.trackedNightCheckInOpenFailedMessage,
+                    actionLabel: context.l10n.trackedNightBack,
                     onAction: onBack,
                   ),
                 ),

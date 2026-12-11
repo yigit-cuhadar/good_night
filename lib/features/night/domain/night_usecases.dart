@@ -58,21 +58,22 @@ ManualNightTimes manualNightTimes(
   );
 }
 
+/// The longest night that can be added by hand.
+const longestManualNight = Duration(hours: 16);
+
 /// What is wrong with [times] on their own, at [now]; null when nothing.
 /// Whether the day is free needs the store, so [AddManualNight] and
 /// [EditManualNight] check that.
 NightInvalid? checkManualNight(ManualNightTimes times, DateTime now) {
   final length = times.wake.toUtc().difference(times.bed.toUtc());
   if (length <= Duration.zero) return NightInvalid.wakeNotAfterBed;
-  if (length > _ManualNightUseCase.maxLength) return NightInvalid.tooLong;
+  if (length > longestManualNight) return NightInvalid.tooLong;
   if (times.wake.toUtc().isAfter(now.toUtc())) return NightInvalid.inFuture;
   return null;
 }
 
 abstract class _ManualNightUseCase {
   _ManualNightUseCase(this._nights, this._targets, this._sun, this._now);
-
-  static const maxLength = Duration(hours: 16);
 
   final NightRepository _nights;
   final ScoringTargetsReader _targets;

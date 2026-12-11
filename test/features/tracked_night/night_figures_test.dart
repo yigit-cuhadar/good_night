@@ -101,7 +101,7 @@ void main() {
     });
 
     test("a wearable's night names what measured it, through the store", () {
-      final watch = Night(
+      Night watchNight(List<NightSegment> timeline) => Night(
         day: day,
         start: manual.start,
         startOffset: Duration.zero,
@@ -109,13 +109,20 @@ void main() {
         endOffset: Duration.zero,
         source: NightSource.merged,
         minutesAsleep: 480,
-        timeline: [NightSegment(manual.start, manual.end, NightStage.rem)],
+        timeline: timeline,
         score: manual.score,
         scoreVersion: manual.scoreVersion,
         sourceName: 'Apple Watch',
         updatedAt: manual.updatedAt,
       );
+      final watch = watchNight([
+        NightSegment(manual.start, manual.end, NightStage.rem),
+      ]);
       expect(watch.sourceNote, 'Apple Watch · via $healthSourceName');
+      expect(
+        watchNight([]).sourceNote,
+        'Apple Watch · via $healthSourceName · times only',
+      );
       expect(watch.segments.single.stage, SleepStage.rem);
       expect(
         night(source: NightSource.health).sourceNote,

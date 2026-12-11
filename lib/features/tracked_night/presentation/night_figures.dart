@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
@@ -29,15 +30,30 @@ extension NightFigures on Night {
 
   /// Where the night came from and what it holds: "Phone · stages
   /// estimated", "Manual · times only", "Apple Watch · via Apple Health".
-  String get sourceNote => switch (source) {
-    NightSource.phone when lowSignal => 'Phone · times only, no stages',
-    NightSource.phone when !hasStages => 'Phone · times only',
-    NightSource.phone => 'Phone · stages estimated',
-    NightSource.manual => 'Manual · times only',
-    NightSource.health || NightSource.merged =>
-      '${sourceName == null ? healthSourceName : '$sourceName · via $healthSourceName'}'
-          '${hasStages ? '' : ' · times only'}',
-  };
+  String get sourceNote {
+    final l10n = currentLocalizations();
+    return switch (source) {
+      NightSource.phone when lowSignal => l10n.trackedNightSourcePhoneLowSignal,
+      NightSource.phone when !hasStages => l10n.trackedNightSourcePhoneTimes,
+      NightSource.phone => l10n.trackedNightSourcePhoneStages,
+      NightSource.manual => l10n.trackedNightSourceManual,
+      NightSource.health || NightSource.merged => switch ((
+        sourceName,
+        hasStages,
+      )) {
+        (null, true) => healthSourceName,
+        (null, false) => l10n.trackedNightSourceHealthTimes(healthSourceName),
+        (final watch?, true) => l10n.trackedNightSourceWatch(
+          watch,
+          healthSourceName,
+        ),
+        (final watch?, false) => l10n.trackedNightSourceWatchTimes(
+          watch,
+          healthSourceName,
+        ),
+      },
+    };
+  }
 
   /// "Friday night", from the evening it began.
   String get title => nightTitle(localStart);
@@ -54,7 +70,10 @@ extension NightFigures on Night {
     ).difference(DateTime.utc(began.year, began.month, began.day)).inDays;
     return daysAgo < 7
         ? title
-        : '${_weekdays[began.weekday - 1]} ${gnFormatShortDate(began)}';
+        : currentLocalizations().trackedNightOlderTitle(
+            gnFormatWeekday(began),
+            gnFormatShortDate(began),
+          );
   }
 
   /// Good nights make Puff happy; a poor, broken or short one concerned.
@@ -63,20 +82,25 @@ extension NightFigures on Night {
       : PuffState.concerned;
 
   /// The score's word, or Partial for a partial score.
-  String get scoreWord => score.partial
-      ? 'Partial'
-      : switch (ScoreBand.of(score.total)) {
-          ScoreBand.poor => 'Poor',
-          ScoreBand.fair => 'Fair',
-          ScoreBand.good => 'Good',
-          ScoreBand.great => 'Great',
-        };
+  String get scoreWord {
+    final l10n = currentLocalizations();
+    return score.partial
+        ? l10n.trackedNightScorePartial
+        : switch (ScoreBand.of(score.total)) {
+            ScoreBand.poor => l10n.trackedNightScorePoor,
+            ScoreBand.fair => l10n.trackedNightScoreFair,
+            ScoreBand.good => l10n.trackedNightScoreGood,
+            ScoreBand.great => l10n.trackedNightScoreGreat,
+          };
+  }
 
   GnScoreRing ring(GnScoreRingSize size) => scored
       ? GnScoreRing(score: score.total, word: scoreWord, size: size)
       : GnScoreRing(
           score: null,
-          emptyReason: interrupted ? 'Partial' : 'Too short',
+          emptyReason: interrupted
+              ? currentLocalizations().trackedNightScorePartial
+              : currentLocalizations().trackedNightScoreTooShort,
           size: size,
         );
 
@@ -101,17 +125,7 @@ String get healthSourceName => switch (defaultTargetPlatform) {
 
 /// "Friday night", for a night that began at [localStart].
 String nightTitle(DateTime localStart) =>
-    '${_weekdays[localStart.weekday - 1]} night';
-
-const _weekdays = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
+    currentLocalizations().trackedNightTitle(gnFormatWeekday(localStart));
 
 TimeOfDay clockOf(DateTime local) =>
     TimeOfDay(hour: local.hour, minute: local.minute);

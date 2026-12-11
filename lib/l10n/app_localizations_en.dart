@@ -326,6 +326,113 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get journalTitle => 'Journal';
+
+  @override
+  String get journalAddNight => 'Add night';
+
+  @override
+  String get journalDeleteFailed => 'Could not delete the night. Try again.';
+
+  @override
+  String get journalLoadFailedTitle => 'Could not open your nights';
+
+  @override
+  String get journalLoadFailedMessage => 'Something went wrong on this phone.';
+
+  @override
+  String get journalTryAgain => 'Try again';
+
+  @override
+  String get journalEmptyTitle => 'No nights yet';
+
+  @override
+  String get journalEmptyMessage =>
+      'Your nights will gather here, one a morning.';
+
+  @override
+  String journalMonthAverages(int score, String duration) {
+    return 'Avg $score · $duration';
+  }
+
+  @override
+  String get journalDelete => 'Delete';
+
+  @override
+  String get journalManual => 'Manual';
+
+  @override
+  String get journalEditNight => 'Edit night';
+
+  @override
+  String get journalAddNightMessage =>
+      'Bed and wake times give a partial score.';
+
+  @override
+  String get journalEditNightMessage => 'Added by you · partial score';
+
+  @override
+  String get journalSave => 'Save';
+
+  @override
+  String get journalDeleteNight => 'Delete night';
+
+  @override
+  String get journalWakeNotAfterBed => 'Wake time must be after bed time';
+
+  @override
+  String journalTooLong(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'A night can be at most $hours hours',
+      one: 'A night can be at most 1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get journalInFuture => 'This night has not ended yet';
+
+  @override
+  String get journalWokeUpOn => 'Woke up on';
+
+  @override
+  String journalDayTaken(String day) {
+    return 'You already have a night on $day';
+  }
+
+  @override
+  String get journalOpenIt => 'Open it';
+
+  @override
+  String get journalBedTime => 'Bed time';
+
+  @override
+  String get journalWakeTime => 'Wake time';
+
+  @override
+  String journalInBed(String duration) {
+    return '$duration in bed';
+  }
+
+  @override
+  String get journalSaveFailed => 'Could not save the night. Try again.';
+
+  @override
+  String get journalWokeUpOnMessage =>
+      'The night belongs to the day you woke up.';
+
+  @override
+  String get journalDone => 'Done';
+
+  @override
+  String get journalToday => 'Today';
+
+  @override
+  String get journalYesterday => 'Yesterday';
+
+  @override
   String get languageTitle => 'Language';
 
   @override
@@ -338,4 +445,523 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageSaveFailed => 'Could not save the language.';
+
+  @override
+  String get nightTagCaffeineLate => 'Late caffeine';
+
+  @override
+  String get nightTagAlcohol => 'Alcohol';
+
+  @override
+  String get nightTagLateMeal => 'Late meal';
+
+  @override
+  String get nightTagExercise => 'Exercise';
+
+  @override
+  String get nightTagStress => 'Stress';
+
+  @override
+  String get nightTagScreenInBed => 'Screen in bed';
+
+  @override
+  String get nightTagNap => 'Nap';
+
+  @override
+  String get nightTagUnwell => 'Unwell';
+
+  @override
+  String get nightTargetsReadFailed => 'Could not read your sleep targets.';
+
+  @override
+  String get nightTargetsSaveFailed => 'Could not save your sleep targets.';
+
+  @override
+  String get nightSettingsSection => 'Sleep';
+
+  @override
+  String get nightSleepGoal => 'Sleep goal';
+
+  @override
+  String get nightWakeUpBy => 'Wake up by';
+
+  @override
+  String get nightBed => 'Bed';
+
+  @override
+  String get nightBedSubtitle => 'From your goal and smart window';
+
+  @override
+  String get nightSave => 'Save';
+
+  @override
+  String get trackedNightWakeUpBy => 'Wake up by';
+
+  @override
+  String trackedNightWakeUpByTime(String time) {
+    return 'Wake up by $time';
+  }
+
+  @override
+  String get trackedNightAlarmOff => 'Off';
+
+  @override
+  String get trackedNightAlarmTonight => 'Alarm tonight';
+
+  @override
+  String get trackedNightWindowOff => 'Off';
+
+  @override
+  String trackedNightAlarmTooLate(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Can ring at most $hours hours after you start.',
+      one: 'Can ring at most 1 hour after you start.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trackedNightSmartWindow(String from, String wake) {
+    return 'Between $from and $wake, at your lightest moment.';
+  }
+
+  @override
+  String get trackedNightAlarmNotificationsOff =>
+      'Notifications are off: Snooze and Stop only in the app.';
+
+  @override
+  String get trackedNightNoAlarmTonight =>
+      'No alarm tonight. End the night yourself in the morning.';
+
+  @override
+  String get trackedNightWakeSheetMessage =>
+      'Smart wake may ring earlier, never later.';
+
+  @override
+  String get trackedNightSave => 'Save';
+
+  @override
+  String get trackedNightCheckInOpenFailedTitle => 'Could not open the night';
+
+  @override
+  String get trackedNightCheckInOpenFailedMessage => 'Go back and try again.';
+
+  @override
+  String get trackedNightBack => 'Back';
+
+  @override
+  String get trackedNightFinishFailed =>
+      'Could not finish the night. Try again.';
+
+  @override
+  String get trackedNightFinishFailedLater =>
+      'Could not finish the night. Try again, or go back: it is finished the next time GoodNight opens.';
+
+  @override
+  String get trackedNightBackToTonight => 'Back to Tonight';
+
+  @override
+  String get trackedNightGoodMorning => 'Good morning';
+
+  @override
+  String get trackedNightHowDoYouFeel => 'How do you feel?';
+
+  @override
+  String trackedNightCheckInNight(String night, String start, String end) {
+    return '$night · $start – $end';
+  }
+
+  @override
+  String get trackedNightNoteLabel => 'Note';
+
+  @override
+  String get trackedNightNoteHint => 'Anything about the night? (optional)';
+
+  @override
+  String get trackedNightSeeMyNight => 'See my night';
+
+  @override
+  String get trackedNightTagsTonight => 'Tonight';
+
+  @override
+  String trackedNightTagsHealthSource(String store) {
+    return 'Workouts and steps come from $store.';
+  }
+
+  @override
+  String get trackedNightTagsTitle => 'Tags';
+
+  @override
+  String get trackedNightTagsEdit => 'Edit';
+
+  @override
+  String get trackedNightTagsNone => 'No tags for this night.';
+
+  @override
+  String trackedNightWorkoutAt(String time) {
+    return 'Workout $time';
+  }
+
+  @override
+  String trackedNightWorkoutFrom(String time, String store) {
+    return 'Workout $time came from $store.';
+  }
+
+  @override
+  String get trackedNightDone => 'Done';
+
+  @override
+  String get trackedNightDeleteFailed =>
+      'Could not delete the night. Try again.';
+
+  @override
+  String get trackedNightAnswerSaveFailed =>
+      'Could not save your answer. Try again.';
+
+  @override
+  String get trackedNightTagsSaveFailed =>
+      'Could not save the tags. Try again.';
+
+  @override
+  String get trackedNightGoneTitle => 'This night is gone';
+
+  @override
+  String get trackedNightGoneMessage => 'It may have been deleted.';
+
+  @override
+  String trackedNightStoppedPartial(String time) {
+    return 'Stopped at $time · partial night';
+  }
+
+  @override
+  String get trackedNightWhy => 'Why';
+
+  @override
+  String get trackedNightSources => 'Sources';
+
+  @override
+  String get trackedNightHowWeMeasure => 'How we measure';
+
+  @override
+  String trackedNightInterruptedBanner(String time) {
+    return 'GoodNight stopped at $time, so the rest of the night was not measured. This is what it caught.';
+  }
+
+  @override
+  String get trackedNightNoMovementTitle => 'No movement felt';
+
+  @override
+  String get trackedNightNoMovementMessage =>
+      'Tonight, put the phone on the mattress by your pillow, face down.';
+
+  @override
+  String get trackedNightStages => 'Stages';
+
+  @override
+  String trackedNightMeasuredSpan(String start, String end) {
+    return '$start – $end measured';
+  }
+
+  @override
+  String trackedNightInBed(String duration) {
+    return '$duration in bed';
+  }
+
+  @override
+  String get trackedNightFeltAwful => 'You felt awful';
+
+  @override
+  String get trackedNightFeltPoor => 'You felt poor';
+
+  @override
+  String get trackedNightFeltOkay => 'You felt okay';
+
+  @override
+  String get trackedNightFeltGood => 'You felt good';
+
+  @override
+  String get trackedNightFeltGreat => 'You felt great';
+
+  @override
+  String get trackedNightDeleteNight => 'Delete night';
+
+  @override
+  String trackedNightAsleepUntil(String time) {
+    return 'Asleep until $time';
+  }
+
+  @override
+  String get trackedNightTimeAsleep => 'Time asleep';
+
+  @override
+  String get trackedNightFellAsleepIn => 'Fell asleep in';
+
+  @override
+  String get trackedNightNotRecorded => 'Not recorded';
+
+  @override
+  String get trackedNightNeverSettled => 'Never settled';
+
+  @override
+  String get trackedNightEfficiency => 'Efficiency';
+
+  @override
+  String trackedNightEfficiencyValue(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get trackedNightWokeUp => 'Woke up';
+
+  @override
+  String trackedNightAwakenings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      one: '1 time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trackedNightLowestHeartRate => 'Lowest heart rate';
+
+  @override
+  String trackedNightHeartRateValue(int rate) {
+    return '$rate bpm';
+  }
+
+  @override
+  String get trackedNightHeartRateVariability => 'Heart rate variability';
+
+  @override
+  String trackedNightHrvValue(int milliseconds) {
+    return '$milliseconds ms';
+  }
+
+  @override
+  String get trackedNightHowWeMeasureMessage => 'Phone stages are estimates.';
+
+  @override
+  String get trackedNightGotIt => 'Got it';
+
+  @override
+  String get trackedNightMovementTitle => 'Movement';
+
+  @override
+  String get trackedNightMovementBody =>
+      'On the mattress the phone feels you turn. Long still stretches count as light or deep sleep.';
+
+  @override
+  String get trackedNightSoundTitle => 'Sound';
+
+  @override
+  String get trackedNightSoundBody =>
+      'The microphone hears how loud the room is.';
+
+  @override
+  String get trackedNightEstimateTitle => 'An estimate, not a diagnosis';
+
+  @override
+  String get trackedNightEstimateBody =>
+      'A phone cannot see REM sleep. A watch with a heart rate sensor measures more closely.';
+
+  @override
+  String trackedNightSourcesMessage(String watch, String store) {
+    return '$watch measured this night. GoodNight read it from $store.';
+  }
+
+  @override
+  String trackedNightSourcesStages(String watch) {
+    return 'From $watch, which measures with your heart rate.';
+  }
+
+  @override
+  String trackedNightSourcesTimesOnly(String watch) {
+    return '$watch gave the times of your sleep, no stages.';
+  }
+
+  @override
+  String get trackedNightSourcesHeartRateTitle => 'Heart rate';
+
+  @override
+  String trackedNightSourcesHeartRate(String watch, String store) {
+    return 'From $watch, read from $store.';
+  }
+
+  @override
+  String get trackedNightSourcesSoundsTitle => 'Sounds';
+
+  @override
+  String get trackedNightSourcesSoundsPhone => 'From the phone on your bed.';
+
+  @override
+  String get trackedNightSourcesSoundsNone =>
+      'Start the night on Tonight with the phone on the bed to hear snoring and talking.';
+
+  @override
+  String get trackedNightSourcePhoneLowSignal =>
+      'Phone · times only, no stages';
+
+  @override
+  String get trackedNightSourcePhoneTimes => 'Phone · times only';
+
+  @override
+  String get trackedNightSourcePhoneStages => 'Phone · stages estimated';
+
+  @override
+  String get trackedNightSourceManual => 'Manual · times only';
+
+  @override
+  String trackedNightSourceHealthTimes(String store) {
+    return '$store · times only';
+  }
+
+  @override
+  String trackedNightSourceWatch(String watch, String store) {
+    return '$watch · via $store';
+  }
+
+  @override
+  String trackedNightSourceWatchTimes(String watch, String store) {
+    return '$watch · via $store · times only';
+  }
+
+  @override
+  String trackedNightTitle(String weekday) {
+    return '$weekday night';
+  }
+
+  @override
+  String trackedNightOlderTitle(String weekday, String date) {
+    return '$weekday $date';
+  }
+
+  @override
+  String get trackedNightScorePartial => 'Partial';
+
+  @override
+  String get trackedNightScorePoor => 'Poor';
+
+  @override
+  String get trackedNightScoreFair => 'Fair';
+
+  @override
+  String get trackedNightScoreGood => 'Good';
+
+  @override
+  String get trackedNightScoreGreat => 'Great';
+
+  @override
+  String get trackedNightScoreTooShort => 'Too short';
+
+  @override
+  String get trackedNightMicrophoneDenied =>
+      'Turn on the microphone in Settings to measure the night.';
+
+  @override
+  String get trackedNightAlarmUnsupported =>
+      'This phone cannot set the alarm. Turn it off tonight.';
+
+  @override
+  String get trackedNightStartFailed => 'Could not start the night. Try again.';
+
+  @override
+  String get trackedNightNotificationsOffTitle => 'Notifications are off';
+
+  @override
+  String get trackedNightNotificationsOffMessage =>
+      'The alarm still rings, but your locked phone will show no Snooze or Stop. Turn them on to stop it from the lock screen.';
+
+  @override
+  String get trackedNightTurnOn => 'Turn on';
+
+  @override
+  String get trackedNightStartAnyway => 'Start anyway';
+
+  @override
+  String get trackedNightSetupTitle => 'Before you sleep';
+
+  @override
+  String get trackedNightPlacementTitle => 'Phone on the mattress';
+
+  @override
+  String get trackedNightPlacementMessage =>
+      'By your pillow, face down. It feels you move and hears the room.';
+
+  @override
+  String get trackedNightCharging => 'Charging. You are set for the night.';
+
+  @override
+  String get trackedNightPlugInTitle => 'Plug in the charger';
+
+  @override
+  String get trackedNightPlugInMessage =>
+      'Measuring all night uses a lot of battery.';
+
+  @override
+  String get trackedNightStart => 'Start';
+
+  @override
+  String get trackedNightShortTitle => 'A short one';
+
+  @override
+  String trackedNightShortMessage(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes is too short to measure a night. Discard it?',
+      one: '1 minute is too short to measure a night. Discard it?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trackedNightDiscard => 'Discard';
+
+  @override
+  String get trackedNightKeepIt => 'Keep it';
+
+  @override
+  String get trackedNightDiscardFailed => 'Could not discard the night.';
+
+  @override
+  String get trackedNightNoAlarm => 'No alarm';
+
+  @override
+  String trackedNightSmartFrom(String time) {
+    return 'Smart from $time';
+  }
+
+  @override
+  String trackedNightRingsAgainAt(String time) {
+    return 'Rings again at $time';
+  }
+
+  @override
+  String trackedNightWakeUpByRangAt(String wake, String rang) {
+    return 'Wake up by $wake · rang at $rang';
+  }
+
+  @override
+  String trackedNightRangAt(String time) {
+    return 'rang at $time';
+  }
+
+  @override
+  String get trackedNightSnoozed => 'Snoozed';
+
+  @override
+  String trackedNightSnooze(String duration) {
+    return 'Snooze $duration';
+  }
+
+  @override
+  String get trackedNightNoSnoozesLeft => 'No snoozes left';
+
+  @override
+  String get trackedNightHoldToStop => 'Hold to stop';
 }

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/night_scene.dart';
 import '../../../core/scene/replay_sky.dart';
@@ -75,7 +76,7 @@ class NightReportPage extends StatelessWidget {
           listenWhen: (before, now) => now.failedDeletes > before.failedDeletes,
           listener: (context, _) => showGnSnackbar(
             context,
-            'Could not delete the night. Try again.',
+            context.l10n.trackedNightDeleteFailed,
             error: true,
           ),
         ),
@@ -85,7 +86,7 @@ class NightReportPage extends StatelessWidget {
                 now.failedAnswers > before.failedAnswers,
             listener: (context, _) => showGnSnackbar(
               context,
-              'Could not save your answer. Try again.',
+              context.l10n.trackedNightAnswerSaveFailed,
               error: true,
             ),
           ),
@@ -94,7 +95,7 @@ class NightReportPage extends StatelessWidget {
               now.failedTagSaves > before.failedTagSaves,
           listener: (context, _) => showGnSnackbar(
             context,
-            'Could not save the tags. Try again.',
+            context.l10n.trackedNightTagsSaveFailed,
             error: true,
           ),
         ),
@@ -124,9 +125,9 @@ class NightReportPage extends StatelessWidget {
                   padding: const EdgeInsets.all(GnSpace.lg),
                   child: GnStatusView.empty(
                     art: const Puff(state: PuffState.concerned, size: 120),
-                    title: 'This night is gone',
-                    message: 'It may have been deleted.',
-                    actionLabel: 'Back',
+                    title: context.l10n.trackedNightGoneTitle,
+                    message: context.l10n.trackedNightGoneMessage,
+                    actionLabel: context.l10n.trackedNightBack,
                     onAction: () => _back(context),
                   ),
                 ),
@@ -230,6 +231,7 @@ class _ReportState extends State<_Report> {
 
   Widget _content(BuildContext context, Night night) {
     final c = context.gn;
+    final l10n = context.l10n;
     final stopped = formatClock(context, night.localEnd);
     final inBed = gnFormatDuration(night.end.difference(night.start));
     final mood = night.mood;
@@ -263,13 +265,13 @@ class _ReportState extends State<_Report> {
                   GnSourceNote(
                     icon: GnIcons.info,
                     text: night.interrupted
-                        ? 'Stopped at $stopped · partial night'
+                        ? l10n.trackedNightStoppedPartial(stopped)
                         : night.sourceNote,
                     link: night.interrupted
-                        ? 'Why'
+                        ? l10n.trackedNightWhy
                         : night.fromWearable
-                        ? 'Sources'
-                        : 'How we measure',
+                        ? l10n.trackedNightSources
+                        : l10n.trackedNightHowWeMeasure,
                     onLink: () => night.fromWearable
                         ? showNightSources(context, night)
                         : showHowWeMeasure(context),
@@ -277,17 +279,13 @@ class _ReportState extends State<_Report> {
                   ),
                   if (night.interrupted)
                     GnBanner.info(
-                      message:
-                          'GoodNight stopped at $stopped, so the rest of the '
-                          'night was not measured. This is what it caught.',
+                      message: l10n.trackedNightInterruptedBanner(stopped),
                     )
                   else if (night.lowSignal)
-                    const GnBanner(
+                    GnBanner(
                       icon: GnIcons.movement,
-                      title: 'No movement felt',
-                      message:
-                          'Tonight, put the phone on the mattress by your '
-                          'pillow, face down.',
+                      title: l10n.trackedNightNoMovementTitle,
+                      message: l10n.trackedNightNoMovementMessage,
                     ),
                   if (night.hasStages) ...[
                     GnCard(
@@ -299,15 +297,17 @@ class _ReportState extends State<_Report> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  'Stages',
+                                  l10n.trackedNightStages,
                                   style: GnType.title.copyWith(color: c.ink),
                                 ),
                               ),
                               Text(
                                 night.interrupted
-                                    ? '${formatClock(context, night.localStart)}'
-                                          ' – $stopped measured'
-                                    : '$inBed in bed',
+                                    ? l10n.trackedNightMeasuredSpan(
+                                        formatClock(context, night.localStart),
+                                        stopped,
+                                      )
+                                    : l10n.trackedNightInBed(inBed),
                                 style: GnType.bodySm.copyWith(
                                   color: c.inkMuted,
                                 ),
@@ -336,7 +336,7 @@ class _ReportState extends State<_Report> {
                       child: GnNightTimes(
                         bed: clockOf(night.localStart),
                         wake: clockOf(night.localEnd),
-                        wakeNote: '$inBed in bed',
+                        wakeNote: l10n.trackedNightInBed(inBed),
                       ),
                     ),
                     SoundsCard(night: night, kept: widget.kept),
@@ -358,9 +358,7 @@ class _ReportState extends State<_Report> {
                             state: MoodSlider.puffs[mood - 1],
                             size: 40,
                           ),
-                          title:
-                              'You felt '
-                              '${MoodSlider.words[mood - 1].toLowerCase()}',
+                          title: _felt(l10n, mood),
                           subtitle: night.note,
                           onTap: widget.kept
                               ? () => context.push(
@@ -373,7 +371,7 @@ class _ReportState extends State<_Report> {
                   if (widget.kept)
                     Center(
                       child: GnButton(
-                        label: 'Delete night',
+                        label: l10n.trackedNightDeleteNight,
                         kind: GnButtonKind.textDanger,
                         onPressed: widget.deletable
                             ? () => _delete(context, night)
@@ -388,6 +386,15 @@ class _ReportState extends State<_Report> {
       ),
     );
   }
+
+  /// "You felt okay", for the check-in's [mood] of 1 to 5.
+  static String _felt(AppLocalizations l10n, int mood) => switch (mood) {
+    1 => l10n.trackedNightFeltAwful,
+    2 => l10n.trackedNightFeltPoor,
+    3 => l10n.trackedNightFeltOkay,
+    4 => l10n.trackedNightFeltGood,
+    _ => l10n.trackedNightFeltGreat,
+  };
 }
 
 /// Time asleep, time to fall asleep, efficiency and awakenings, then a
@@ -408,34 +415,47 @@ class _Metrics extends StatelessWidget {
     final latency = night.latencyMinutes;
     final efficiency = night.efficiency;
     final awakenings = night.awakenings;
+    final l10n = context.l10n;
     final tiles = [
       GnMetric(
-        label: night.interrupted ? 'Asleep until $stopped' : 'Time asleep',
+        label: night.interrupted
+            ? l10n.trackedNightAsleepUntil(stopped)
+            : l10n.trackedNightTimeAsleep,
         value: gnFormatDuration(Duration(minutes: night.minutesAsleep)),
       ),
       GnMetric(
-        label: 'Fell asleep in',
+        label: l10n.trackedNightFellAsleepIn,
         value: latency == null
             ? null
             : gnFormatDuration(Duration(minutes: latency)),
         // A wearable without in-bed time does not say when bed began.
-        missingReason: night.fromWearable ? 'Not recorded' : 'Never settled',
+        missingReason: night.fromWearable
+            ? l10n.trackedNightNotRecorded
+            : l10n.trackedNightNeverSettled,
       ),
       GnMetric(
-        label: 'Efficiency',
-        value: efficiency == null ? null : '${(efficiency * 100).round()} %',
+        label: l10n.trackedNightEfficiency,
+        value: efficiency == null
+            ? null
+            : l10n.trackedNightEfficiencyValue((efficiency * 100).round()),
       ),
       GnMetric(
-        label: 'Woke up',
+        label: l10n.trackedNightWokeUp,
         value: awakenings == null
             ? null
-            : '$awakenings ${awakenings == 1 ? 'time' : 'times'}',
+            : l10n.trackedNightAwakenings(awakenings),
       ),
       if (vitals.lowestHeartRate case final rate?)
-        GnMetric(label: 'Lowest heart rate', value: '$rate bpm'),
+        GnMetric(
+          label: l10n.trackedNightLowestHeartRate,
+          value: l10n.trackedNightHeartRateValue(rate),
+        ),
       // iOS records SDNN, Health Connect RMSSD; a night has one of them.
       if (vitals.hrvSdnn ?? vitals.hrvRmssd case final hrv?)
-        GnMetric(label: 'Heart rate variability', value: '${hrv.round()} ms'),
+        GnMetric(
+          label: l10n.trackedNightHeartRateVariability,
+          value: l10n.trackedNightHrvValue(hrv.round()),
+        ),
     ];
     return Column(
       spacing: 10,
@@ -466,33 +486,30 @@ Future<void> showHowWeMeasure(BuildContext context) => presentGnSheet<void>(
   context,
   builder: (sheetContext) {
     void close() => Navigator.pop(sheetContext);
+    final l10n = sheetContext.l10n;
     return GnBottomSheet(
       art: const Puff(state: PuffState.idle, size: 56),
-      title: 'How we measure',
-      message: 'Phone stages are estimates.',
+      title: l10n.trackedNightHowWeMeasure,
+      message: l10n.trackedNightHowWeMeasureMessage,
       onClose: close,
-      actionLabel: 'Got it',
+      actionLabel: l10n.trackedNightGotIt,
       onAction: close,
-      child: const GnListCard(
+      child: GnListCard(
         children: [
           GnListRow(
             icon: GnIcons.movement,
-            title: 'Movement',
-            subtitle:
-                'On the mattress the phone feels you turn. Long still '
-                'stretches count as light or deep sleep.',
+            title: l10n.trackedNightMovementTitle,
+            subtitle: l10n.trackedNightMovementBody,
           ),
           GnListRow(
             icon: GnIcons.mic,
-            title: 'Sound',
-            subtitle: 'The microphone hears how loud the room is.',
+            title: l10n.trackedNightSoundTitle,
+            subtitle: l10n.trackedNightSoundBody,
           ),
           GnListRow(
             icon: GnIcons.info,
-            title: 'An estimate, not a diagnosis',
-            subtitle:
-                'A phone cannot see REM sleep. A watch with a heart rate '
-                'sensor measures more closely.',
+            title: l10n.trackedNightEstimateTitle,
+            subtitle: l10n.trackedNightEstimateBody,
           ),
         ],
       ),
@@ -508,42 +525,42 @@ Future<void> showNightSources(BuildContext context, Night night) =>
       builder: (sheetContext) {
         void close() => Navigator.pop(sheetContext);
         final watch = night.wearableName;
+        final l10n = sheetContext.l10n;
         return GnBottomSheet(
           art: const Puff(state: PuffState.idle, size: 56),
-          title: 'Sources',
-          message:
-              '$watch measured this night. GoodNight read it from '
-              '$healthSourceName.',
+          title: l10n.trackedNightSources,
+          message: l10n.trackedNightSourcesMessage(watch, healthSourceName),
           onClose: close,
-          actionLabel: 'Got it',
+          actionLabel: l10n.trackedNightGotIt,
           onAction: close,
           child: GnListCard(
             children: [
               GnListRow(
                 icon: GnIcons.moon,
-                title: 'Stages',
+                title: l10n.trackedNightStages,
                 subtitle: night.hasStages
-                    ? 'From $watch, which measures with your heart rate.'
-                    : '$watch gave the times of your sleep, no stages.',
+                    ? l10n.trackedNightSourcesStages(watch)
+                    : l10n.trackedNightSourcesTimesOnly(watch),
               ),
               GnListRow(
                 icon: GnIcons.heart,
-                title: 'Heart rate',
-                subtitle: 'From $watch, read from $healthSourceName.',
+                title: l10n.trackedNightSourcesHeartRateTitle,
+                subtitle: l10n.trackedNightSourcesHeartRate(
+                  watch,
+                  healthSourceName,
+                ),
               ),
               if (night.source == NightSource.merged)
-                const GnListRow(
+                GnListRow(
                   icon: GnIcons.mic,
-                  title: 'Sounds',
-                  subtitle: 'From the phone on your bed.',
+                  title: l10n.trackedNightSourcesSoundsTitle,
+                  subtitle: l10n.trackedNightSourcesSoundsPhone,
                 )
               else
-                const GnListRow(
+                GnListRow(
                   icon: GnIcons.mic,
-                  title: 'Sounds',
-                  subtitle:
-                      'Start the night on Tonight with the phone on the bed '
-                      'to hear snoring and talking.',
+                  title: l10n.trackedNightSourcesSoundsTitle,
+                  subtitle: l10n.trackedNightSourcesSoundsNone,
                 ),
             ],
           ),

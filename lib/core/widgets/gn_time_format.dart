@@ -100,5 +100,9 @@ String gnFormatShortDate(DateTime day) =>
 String gnWeekdayLetter(DateTime day) =>
     DateFormat('EEEEE', _dateLocale()).format(_fields(day));
 
+/// "Friday": [day]'s weekday in full.
+String gnFormatWeekday(DateTime day) =>
+    DateFormat.EEEE(_dateLocale()).format(_fields(day));
+
 /// [day]'s year, month and day as a local date, whether [day] is UTC or not.
 DateTime _fields(DateTime day) => DateTime(day.year, day.month, day.day);

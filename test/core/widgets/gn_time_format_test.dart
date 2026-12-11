@@ -61,5 +61,6 @@ void main() {
     final week = [for (var i = 0; i < 7; i++) DateTime.utc(2026, 12, 7 + i)];
     expect(GnChartPaint.dayLabels(week), ['M', 'T', 'W', 'T', 'F', 'S', 'S']);
     expect(gnWeekdayLetter(DateTime.utc(2026, 12, 13)), 'S');
+    expect(gnFormatWeekday(DateTime.utc(2026, 12, 13)), 'Sunday');
   });
 }

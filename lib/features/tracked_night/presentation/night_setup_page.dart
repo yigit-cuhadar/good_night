@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../alarm/domain/alarm_entities.dart';
 import '../../capture/domain/capture_entities.dart';
@@ -37,10 +38,10 @@ class NightSetupPage extends StatelessWidget {
           case NightSetupStatus.failed:
             showGnSnackbar(context, switch (state.failure) {
               CaptureFailure(reason: CaptureFailureReason.microphoneDenied) =>
-                'Turn on the microphone in Settings to measure the night.',
+                context.l10n.trackedNightMicrophoneDenied,
               AlarmFailure(reason: AlarmFailureReason.unsupported) =>
-                'This phone cannot set the alarm. Turn it off tonight.',
-              _ => 'Could not start the night. Try again.',
+                context.l10n.trackedNightAlarmUnsupported,
+              _ => context.l10n.trackedNightStartFailed,
             }, error: true);
           case NightSetupStatus.ready || NightSetupStatus.starting:
         }
@@ -56,21 +57,19 @@ class NightSetupPage extends StatelessWidget {
     final turnOn = await presentGnSheet<bool>(
       context,
       builder: (sheetContext) => GnBottomSheet(
-        title: 'Notifications are off',
-        message:
-            'The alarm still rings, but your locked phone will show no '
-            'Snooze or Stop. Turn them on to stop it from the lock screen.',
+        title: sheetContext.l10n.trackedNightNotificationsOffTitle,
+        message: sheetContext.l10n.trackedNightNotificationsOffMessage,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
             GnButton(
-              label: 'Turn on',
+              label: sheetContext.l10n.trackedNightTurnOn,
               fullWidth: true,
               onPressed: () => Navigator.pop(sheetContext, true),
             ),
             GnButton(
-              label: 'Start anyway',
+              label: sheetContext.l10n.trackedNightStartAnyway,
               kind: GnButtonKind.secondary,
               fullWidth: true,
               onPressed: () => Navigator.pop(sheetContext, false),
@@ -119,6 +118,7 @@ class _NightSetupState extends State<_NightSetup> {
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
+    final l10n = context.l10n;
     final state = context.watch<NightSetupCubit>().state;
     final cubit = context.read<NightSetupCubit>();
     final alarm = state.alarm;
@@ -127,7 +127,7 @@ class _NightSetupState extends State<_NightSetup> {
         child: Column(
           children: [
             GnTopBar(
-              title: 'Before you sleep',
+              title: l10n.trackedNightSetupTitle,
               onLeading: context.pop,
               close: true,
             ),
@@ -159,15 +159,14 @@ class _NightSetupState extends State<_NightSetup> {
                                   spacing: GnSpace.xs,
                                   children: [
                                     Text(
-                                      'Phone on the mattress',
+                                      l10n.trackedNightPlacementTitle,
                                       textAlign: TextAlign.center,
                                       style: GnType.title.copyWith(
                                         color: c.ink,
                                       ),
                                     ),
                                     Text(
-                                      'By your pillow, face down. It feels '
-                                      'you move and hears the room.',
+                                      l10n.trackedNightPlacementMessage,
                                       textAlign: TextAlign.center,
                                       style: GnType.bodySm.copyWith(
                                         color: c.inkMuted,
@@ -182,14 +181,13 @@ class _NightSetupState extends State<_NightSetup> {
                             GnBanner.info(
                               icon: GnIcons.check,
                               iconColor: c.success,
-                              message: 'Charging. You are set for the night.',
+                              message: l10n.trackedNightCharging,
                             )
                           else
-                            const GnBanner(
+                            GnBanner(
                               icon: GnIcons.plug,
-                              title: 'Plug in the charger',
-                              message:
-                                  'Measuring all night uses a lot of battery.',
+                              title: l10n.trackedNightPlugInTitle,
+                              message: l10n.trackedNightPlugInMessage,
                             ),
                           if (alarm != null)
                             AlarmCard(
@@ -217,7 +215,7 @@ class _NightSetupState extends State<_NightSetup> {
                           ),
                           const Spacer(),
                           GnButton(
-                            label: 'Start',
+                            label: l10n.trackedNightStart,
                             fullWidth: true,
                             busy: state.status == NightSetupStatus.starting,
                             onPressed: alarm == null || state.alarmTooLate
