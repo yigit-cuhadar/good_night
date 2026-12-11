@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "Henüz yedeklenmedi",
+  "backupJustNow": "Yedeklendi · az önce",
+  "backupMinutesAgo": "{minutes, plural, =1{Yedeklendi · 1 dk önce} other{Yedeklendi · {minutes} dk önce}}",
+  "backupHoursAgo": "{hours, plural, =1{Yedeklendi · 1 sa önce} other{Yedeklendi · {hours} sa önce}}",
+  "backupYesterday": "Yedeklendi · dün",
+  "backupDaysAgo": "{days, plural, =1{Yedeklendi · 1 gün önce} other{Yedeklendi · {days} gün önce}}",
+  "backupExport": "Gecelerimi dışa aktar",
+  "backupExportInfo": "Her gecenin özeti, CSV ve JSON olarak",
+  "backupDeleteAll": "Tüm geceleri sil",
+  "backupDeleteAllTitle": "Tüm geceler silinsin mi?",
+  "backupDeleteAllMessage": "Tüm geceler, ses kayıtları ve günlükler hem bu telefondan hem sunucumuzdan silinir. Hesabın ve ayarların kalır.",
+  "backupDeleteAllFailed": "Tüm geceler silinemedi. Tekrar dene.",
+  "backupExportFailed": "Gecelerin dışa aktarılamadı. Tekrar dene.",
+  "backupDeletedAll": "Tüm geceler silindi"
+}

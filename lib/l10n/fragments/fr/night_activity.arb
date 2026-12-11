@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "Réveil au plus tard à {time}",
+  "nightActivitySmartFrom": "Intelligent dès {time}",
+  "nightActivitySnoozed": "Répétée",
+  "nightActivityRingsAgainAt": "Sonne à nouveau à {time}",
+  "nightActivityGoodMorning": "Bonjour",
+  "nightActivityWakeUpByRangAt": "Réveil au plus tard à {wake} · a sonné à {rang}",
+  "nightActivityTapToEnd": "Touche pour terminer ta nuit",
+  "nightActivitySnooze": "Répéter {duration}",
+  "nightActivityStop": "Arrêter"
+}

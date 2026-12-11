@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "Buenos días",
+  "tonightGoodAfternoon": "Buenas tardes",
+  "tonightGoodEvening": "Buenas noches",
+  "tonightCheckIn": "¿Cómo dormiste?",
+  "tonightSeeNight": "Ver mi noche",
+  "tonightStartSleep": "Empezar a dormir",
+  "tonightSourceAppleWatch": "Apple Watch · a través de {source}",
+  "tonightSourceWatch": "Tu reloj · a través de {source}",
+  "tonightTitle": "Esta noche",
+  "tonightLastNightScore": "Anoche {score}",
+  "tonightAllowMicrophone": "Permite el micrófono",
+  "tonightNoPhoneWatch": "Tus noches vienen de tu reloj. {link} para medir también con el teléfono.",
+  "tonightNoPhoneJournal": "Tus noches vienen del Diario. {link} para medir con el teléfono.",
+  "tonightLastNight": "Anoche",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "dormido",
+  "tonightInBed": "en la cama",
+  "tonightToFallAsleep": "para dormirte",
+  "tonightEstimated": "Estimado con el teléfono"
+}

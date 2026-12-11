@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "Güneş {time} itibarıyla doğmuş durumda.",
+  "sunUpSinceAbout": "Güneş yaklaşık {time} itibarıyla doğmuş durumda.",
+  "sunSunriseAt": "Gün doğumu: {time}.",
+  "sunSunriseAtAbout": "Gün doğumu: yaklaşık {time}.",
+  "sunDaylightNow": "Şimdi on dakika gün ışığı almak bu gece uyumana yardımcı olur.",
+  "sunDaylightSoon": "Gün doğumundan kısa süre sonra on dakika gün ışığı almak bu gece uyumana yardımcı olur.",
+  "sunSection": "Güneş ve gökyüzü",
+  "sunEstimated": "Güneş saatleri tahminidir.",
+  "sunAllowLocationMessage": "Kendi gün doğumun ve gün batımın için konuma izin ver.",
+  "sunAllowLocation": "Konuma izin ver",
+  "sunTimes": "Güneş saatleri",
+  "sunNotKnownYet": "Henüz bilinmiyor",
+  "sunUpAllDay": "Güneş gün boyu batmıyor",
+  "sunDownAllDay": "Güneş gün boyu doğmuyor",
+  "sunAllDayFromTimeZone": "{times}, saat diliminden",
+  "sunTimesFromTimeZone": "Yaklaşık {sunrise} ve {sunset}, saat diliminden",
+  "sunFromLocation": "Konumundan",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

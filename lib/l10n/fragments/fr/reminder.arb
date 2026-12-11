@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Rappel du coucher",
+  "reminderChannelDescription": "Une note avant ton heure de coucher visée.",
+  "reminderNotificationTitle": "C'est l'heure de te détendre",
+  "reminderNotificationBody": "Au lit à {time} pour tenir ton objectif de {goal}.",
+  "reminderUnreadable": "Impossible de lire le rappel du coucher. Valeur par défaut affichée.",
+  "reminderNotSaved": "Impossible d'enregistrer le rappel du coucher.",
+  "reminderSection": "Notifications",
+  "reminderTitle": "Rappel du coucher",
+  "reminderOff": "Désactivé",
+  "reminderNotificationsOff": "Notifications désactivées : le rappel ne peut pas s'afficher.",
+  "reminderSheetMessage": "Avant le coucher à {time}, d'après ton heure de réveil et ton objectif de sommeil.",
+  "reminderAt": "À {time}",
+  "reminderRemindMe": "Me le rappeler",
+  "reminderLeadBefore": "{minutes, plural, one{{minutes} min avant} other{{minutes} min avant}}",
+  "reminderRefusedTitle": "Notifications désactivées",
+  "reminderRefusedMessage": "Ton rappel est activé, mais {system} ne l'affichera pas tant que les notifications ne sont pas autorisées.",
+  "reminderTurnOn": "Activer",
+  "reminderNotNow": "Plus tard"
+}

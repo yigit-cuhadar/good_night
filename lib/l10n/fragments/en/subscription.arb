@@ -4,7 +4,7 @@
   "subscriptionPlanLifetime": "Lifetime",
   "subscriptionPerMonth": "{price}/month",
   "@subscriptionPerMonth": {
-    "description": "A price billed each month: $9.99/month.",
+    "description": "A price billed each month: $7.99/month.",
     "placeholders": {
       "price": {
         "type": "String"
@@ -13,7 +13,7 @@
   },
   "subscriptionPerYear": "{price}/year",
   "@subscriptionPerYear": {
-    "description": "A price billed each year: $49.99/year.",
+    "description": "A price billed each year: $39.99/year.",
     "placeholders": {
       "price": {
         "type": "String"
@@ -34,7 +34,7 @@
   },
   "subscriptionTermsMonthly": "{price}. Renews monthly until cancelled.",
   "@subscriptionTermsMonthly": {
-    "description": "Under the paywall's button; price is shown bold: $9.99/month.",
+    "description": "Under the paywall's button; price is shown bold: $7.99/month.",
     "placeholders": {
       "price": {
         "type": "String"
@@ -43,7 +43,7 @@
   },
   "subscriptionTermsYearly": "{price}. Renews yearly until cancelled.",
   "@subscriptionTermsYearly": {
-    "description": "Under the paywall's button; price is shown bold: $49.99/year.",
+    "description": "Under the paywall's button; price is shown bold: $39.99/year.",
     "placeholders": {
       "price": {
         "type": "String"
@@ -52,7 +52,7 @@
   },
   "subscriptionTermsTrialMonthly": "{trial} free, then {price}. Renews monthly until cancelled.",
   "@subscriptionTermsTrialMonthly": {
-    "description": "Under the paywall's button; trial is the trial's length (7 days), price is shown bold: $9.99/month.",
+    "description": "Under the paywall's button; trial is the trial's length (7 days), price is shown bold: $7.99/month.",
     "placeholders": {
       "trial": {
         "type": "String"
@@ -64,7 +64,7 @@
   },
   "subscriptionTermsTrialYearly": "{trial} free, then {price}. Renews yearly until cancelled.",
   "@subscriptionTermsTrialYearly": {
-    "description": "Under the paywall's button; trial is the trial's length (7 days), price is shown bold: $49.99/year.",
+    "description": "Under the paywall's button; trial is the trial's length (7 days), price is shown bold: $39.99/year.",
     "placeholders": {
       "trial": {
         "type": "String"
@@ -242,7 +242,7 @@
   },
   "subscriptionShieldRemind": "Free until day\u00a0{day}, then {price} unless you cancel. We remind you on day\u00a0{reminder}.",
   "@subscriptionShieldRemind": {
-    "description": "price is shown bold: $49.99/year.",
+    "description": "price is shown bold: $39.99/year.",
     "placeholders": {
       "day": {
         "type": "int"
@@ -257,7 +257,7 @@
   },
   "subscriptionShieldCheckDate": "Free until day\u00a0{day}, then {price} unless you cancel. Check the date in Settings.",
   "@subscriptionShieldCheckDate": {
-    "description": "price is shown bold: $49.99/year.",
+    "description": "price is shown bold: $39.99/year.",
     "placeholders": {
       "day": {
         "type": "int"
@@ -269,7 +269,7 @@
   },
   "subscriptionShieldFree": "Free until day\u00a0{day}, then {price} unless you cancel.",
   "@subscriptionShieldFree": {
-    "description": "price is shown bold: $49.99/year.",
+    "description": "price is shown bold: $39.99/year.",
     "placeholders": {
       "day": {
         "type": "int"
@@ -281,7 +281,7 @@
   },
   "subscriptionShieldMonthly": "{price} today, then every month until you cancel.",
   "@subscriptionShieldMonthly": {
-    "description": "price is shown bold: $9.99.",
+    "description": "price is shown bold: $7.99.",
     "placeholders": {
       "price": {
         "type": "String"
@@ -290,7 +290,7 @@
   },
   "subscriptionShieldYearly": "{price} today, then every year until you cancel.",
   "@subscriptionShieldYearly": {
-    "description": "price is shown bold: $49.99.",
+    "description": "price is shown bold: $39.99.",
     "placeholders": {
       "price": {
         "type": "String"
@@ -487,7 +487,7 @@
   },
   "subscriptionShieldRemindDate": "Free until {date}, then {price} unless you cancel. We remind you on {reminder}.",
   "@subscriptionShieldRemindDate": {
-    "description": "Under the shield of a win-back offer; price is shown bold: $49.99/year; date and reminder are dates: 12 Jan, 11 Jan.",
+    "description": "Under the shield of a win-back offer; price is shown bold: $39.99/year; date and reminder are dates: 12 Jan, 11 Jan.",
     "placeholders": {
       "date": {
         "type": "String"
@@ -502,7 +502,7 @@
   },
   "subscriptionShieldCheckSettingsDate": "Free until {date}, then {price} unless you cancel. Check the date in Settings.",
   "@subscriptionShieldCheckSettingsDate": {
-    "description": "Under the shield of a win-back offer with notifications off; price is shown bold: $49.99/year; date: 12 Jan.",
+    "description": "Under the shield of a win-back offer with notifications off; price is shown bold: $39.99/year; date: 12 Jan.",
     "placeholders": {
       "date": {
         "type": "String"
@@ -514,7 +514,7 @@
   },
   "subscriptionShieldFreeDate": "Free until {date}, then {price} unless you cancel.",
   "@subscriptionShieldFreeDate": {
-    "description": "Under the shield of a win-back offer too short for a reminder; price is shown bold: $49.99/year; date: 12 Jan.",
+    "description": "Under the shield of a win-back offer too short for a reminder; price is shown bold: $39.99/year; date: 12 Jan.",
     "placeholders": {
       "date": {
         "type": "String"

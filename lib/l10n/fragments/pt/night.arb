@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Cafeína tarde",
+  "nightTagAlcohol": "Álcool",
+  "nightTagLateMeal": "Jantar tarde",
+  "nightTagExercise": "Exercício",
+  "nightTagStress": "Estresse",
+  "nightTagScreenInBed": "Tela na cama",
+  "nightTagNap": "Cochilo",
+  "nightTagUnwell": "Mal-estar",
+  "nightTargetsReadFailed": "Não foi possível ler suas metas de sono.",
+  "nightTargetsSaveFailed": "Não foi possível salvar suas metas de sono.",
+  "nightSettingsSection": "Sono",
+  "nightSleepGoal": "Meta de sono",
+  "nightWakeUpBy": "Acordar até",
+  "nightBed": "Deitar",
+  "nightBedSubtitle": "Pela sua meta e janela inteligente",
+  "nightSave": "Salvar"
+}

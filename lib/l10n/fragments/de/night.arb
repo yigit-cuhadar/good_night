@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Spätes Koffein",
+  "nightTagAlcohol": "Alkohol",
+  "nightTagLateMeal": "Spätes Essen",
+  "nightTagExercise": "Sport",
+  "nightTagStress": "Stress",
+  "nightTagScreenInBed": "Bildschirm im Bett",
+  "nightTagNap": "Nickerchen",
+  "nightTagUnwell": "Unwohl",
+  "nightTargetsReadFailed": "Deine Schlafziele konnten nicht gelesen werden.",
+  "nightTargetsSaveFailed": "Deine Schlafziele konnten nicht gespeichert werden.",
+  "nightSettingsSection": "Schlaf",
+  "nightSleepGoal": "Schlafziel",
+  "nightWakeUpBy": "Aufwachen bis",
+  "nightBed": "Bett",
+  "nightBedSubtitle": "Aus deinem Ziel und smarten Zeitfenster",
+  "nightSave": "Sichern"
+}

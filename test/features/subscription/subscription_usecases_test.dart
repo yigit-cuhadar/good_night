@@ -10,15 +10,15 @@ class _MockRepository extends Mock implements PurchasesRepository {}
 const _monthly = Plan(
   id: 'm',
   period: PlanPeriod.monthly,
-  price: r'$9.99',
-  priceAmount: 9.99,
+  price: r'$7.99',
+  priceAmount: 7.99,
   currencyCode: 'USD',
 );
 const _yearly = Plan(
   id: 'y',
   period: PlanPeriod.yearly,
-  price: r'$49.99',
-  priceAmount: 49.99,
+  price: r'$39.99',
+  priceAmount: 39.99,
   currencyCode: 'USD',
 );
 
@@ -70,8 +70,8 @@ void main() {
       Plan plan(PlanPeriod period, WinBackOffer offer) => Plan(
         id: period.name,
         period: period,
-        price: r'$9.99',
-        priceAmount: 9.99,
+        price: r'$7.99',
+        priceAmount: 7.99,
         currencyCode: 'USD',
         winBack: offer,
       );
@@ -92,7 +92,7 @@ void main() {
       );
       plans = (await GetPaywallOffering(repository)()).valueOrNull!.plans;
       expect(plans.single.winBack, isNull);
-      expect(plans.single.price, r'$9.99');
+      expect(plans.single.price, r'$7.99');
     });
 
     test('passes a failure on', () async {

@@ -5,7 +5,15 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_it.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_ko.dart';
+import 'app_localizations_pt.dart';
+import 'app_localizations_tr.dart';
 
 // ignore_for_file: type=lint
 
@@ -92,7 +100,17 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('de'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('pt'),
+    Locale('tr'),
+  ];
 
   /// No description provided for @accountDeleteRemovesData.
   ///
@@ -5153,13 +5171,13 @@ abstract class AppLocalizations {
   /// **'Lifetime'**
   String get subscriptionPlanLifetime;
 
-  /// A price billed each month: $9.99/month.
+  /// A price billed each month: $7.99/month.
   ///
   /// In en, this message translates to:
   /// **'{price}/month'**
   String subscriptionPerMonth(String price);
 
-  /// A price billed each year: $49.99/year.
+  /// A price billed each year: $39.99/year.
   ///
   /// In en, this message translates to:
   /// **'{price}/year'**
@@ -5189,25 +5207,25 @@ abstract class AppLocalizations {
   /// **'Try for {price}'**
   String subscriptionTryFor(String price);
 
-  /// Under the paywall's button; price is shown bold: $9.99/month.
+  /// Under the paywall's button; price is shown bold: $7.99/month.
   ///
   /// In en, this message translates to:
   /// **'{price}. Renews monthly until cancelled.'**
   String subscriptionTermsMonthly(String price);
 
-  /// Under the paywall's button; price is shown bold: $49.99/year.
+  /// Under the paywall's button; price is shown bold: $39.99/year.
   ///
   /// In en, this message translates to:
   /// **'{price}. Renews yearly until cancelled.'**
   String subscriptionTermsYearly(String price);
 
-  /// Under the paywall's button; trial is the trial's length (7 days), price is shown bold: $9.99/month.
+  /// Under the paywall's button; trial is the trial's length (7 days), price is shown bold: $7.99/month.
   ///
   /// In en, this message translates to:
   /// **'{trial} free, then {price}. Renews monthly until cancelled.'**
   String subscriptionTermsTrialMonthly(String trial, String price);
 
-  /// Under the paywall's button; trial is the trial's length (7 days), price is shown bold: $49.99/year.
+  /// Under the paywall's button; trial is the trial's length (7 days), price is shown bold: $39.99/year.
   ///
   /// In en, this message translates to:
   /// **'{trial} free, then {price}. Renews yearly until cancelled.'**
@@ -5380,31 +5398,31 @@ abstract class AppLocalizations {
   /// **'any time'**
   String get subscriptionShieldCancelLine;
 
-  /// price is shown bold: $49.99/year.
+  /// price is shown bold: $39.99/year.
   ///
   /// In en, this message translates to:
   /// **'Free until day {day}, then {price} unless you cancel. We remind you on day {reminder}.'**
   String subscriptionShieldRemind(int day, String price, int reminder);
 
-  /// price is shown bold: $49.99/year.
+  /// price is shown bold: $39.99/year.
   ///
   /// In en, this message translates to:
   /// **'Free until day {day}, then {price} unless you cancel. Check the date in Settings.'**
   String subscriptionShieldCheckDate(int day, String price);
 
-  /// price is shown bold: $49.99/year.
+  /// price is shown bold: $39.99/year.
   ///
   /// In en, this message translates to:
   /// **'Free until day {day}, then {price} unless you cancel.'**
   String subscriptionShieldFree(int day, String price);
 
-  /// price is shown bold: $9.99.
+  /// price is shown bold: $7.99.
   ///
   /// In en, this message translates to:
   /// **'{price} today, then every month until you cancel.'**
   String subscriptionShieldMonthly(String price);
 
-  /// price is shown bold: $49.99.
+  /// price is shown bold: $39.99.
   ///
   /// In en, this message translates to:
   /// **'{price} today, then every year until you cancel.'**
@@ -5680,7 +5698,7 @@ abstract class AppLocalizations {
   /// **'before {date}'**
   String subscriptionShieldLineDate(String date);
 
-  /// Under the shield of a win-back offer; price is shown bold: $49.99/year; date and reminder are dates: 12 Jan, 11 Jan.
+  /// Under the shield of a win-back offer; price is shown bold: $39.99/year; date and reminder are dates: 12 Jan, 11 Jan.
   ///
   /// In en, this message translates to:
   /// **'Free until {date}, then {price} unless you cancel. We remind you on {reminder}.'**
@@ -5690,13 +5708,13 @@ abstract class AppLocalizations {
     String reminder,
   );
 
-  /// Under the shield of a win-back offer with notifications off; price is shown bold: $49.99/year; date: 12 Jan.
+  /// Under the shield of a win-back offer with notifications off; price is shown bold: $39.99/year; date: 12 Jan.
   ///
   /// In en, this message translates to:
   /// **'Free until {date}, then {price} unless you cancel. Check the date in Settings.'**
   String subscriptionShieldCheckSettingsDate(String date, String price);
 
-  /// Under the shield of a win-back offer too short for a reminder; price is shown bold: $49.99/year; date: 12 Jan.
+  /// Under the shield of a win-back offer too short for a reminder; price is shown bold: $39.99/year; date: 12 Jan.
   ///
   /// In en, this message translates to:
   /// **'Free until {date}, then {price} unless you cancel.'**
@@ -6679,8 +6697,17 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'it',
+    'ja',
+    'ko',
+    'pt',
+    'tr',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -6689,8 +6716,24 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'it':
+      return AppLocalizationsIt();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'ko':
+      return AppLocalizationsKo();
+    case 'pt':
+      return AppLocalizationsPt();
+    case 'tr':
+      return AppLocalizationsTr();
   }
 
   throw FlutterError(

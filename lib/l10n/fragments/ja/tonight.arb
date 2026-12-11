@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "おはようございます",
+  "tonightGoodAfternoon": "こんにちは",
+  "tonightGoodEvening": "こんばんは",
+  "tonightCheckIn": "チェックイン",
+  "tonightSeeNight": "夜の記録を見る",
+  "tonightStartSleep": "睡眠を開始",
+  "tonightSourceAppleWatch": "Apple Watch・{source}経由",
+  "tonightSourceWatch": "ウォッチ・{source}経由",
+  "tonightTitle": "今夜",
+  "tonightLastNightScore": "昨夜 {score}",
+  "tonightAllowMicrophone": "マイクを許可",
+  "tonightNoPhoneWatch": "夜の記録はウォッチから届きます。スマートフォンでも計測するには、{link}してください。",
+  "tonightNoPhoneJournal": "夜の記録は日誌から届きます。スマートフォンで計測するには、{link}してください。",
+  "tonightLastNight": "昨夜",
+  "tonightTimeRange": "{start}～{end}",
+  "tonightAsleep": "睡眠",
+  "tonightInBed": "ベッドで",
+  "tonightToFallAsleep": "入眠まで",
+  "tonightEstimated": "スマートフォンからの推定"
+}

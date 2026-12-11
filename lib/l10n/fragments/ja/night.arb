@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "遅いカフェイン",
+  "nightTagAlcohol": "お酒",
+  "nightTagLateMeal": "遅い食事",
+  "nightTagExercise": "運動",
+  "nightTagStress": "ストレス",
+  "nightTagScreenInBed": "ベッドで画面",
+  "nightTagNap": "昼寝",
+  "nightTagUnwell": "体調不良",
+  "nightTargetsReadFailed": "睡眠の目標を読み込めませんでした。",
+  "nightTargetsSaveFailed": "睡眠の目標を保存できませんでした。",
+  "nightSettingsSection": "睡眠",
+  "nightSleepGoal": "睡眠時間の目標",
+  "nightWakeUpBy": "起床時刻",
+  "nightBed": "就寝",
+  "nightBedSubtitle": "目標とスマート起床から算出",
+  "nightSave": "保存"
+}

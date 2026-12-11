@@ -13,7 +13,6 @@ import '../core/design/design.dart';
 import '../core/l10n/l10n.dart';
 import '../features/account/domain/account_deleted.dart';
 import '../features/account/presentation/account_deleted_gate.dart';
-import '../features/gate/gate_module.dart';
 import '../features/gate/presentation/gate_hold.dart';
 import '../features/gate/presentation/gate_pages.dart';
 import '../features/haptics/presentation/haptics.dart';
@@ -129,19 +128,15 @@ class _AppState extends State<App> {
                 child: AppGate(
                   strings: gateStrings(context.l10n),
                   updateRequiredBuilder: (_, onUpdate) =>
-                      GateUpdateRequiredPage(
-                        onUpdate: GateModule.storeKnown ? onUpdate : null,
-                      ),
+                      GateUpdateRequiredPage(onUpdate: onUpdate),
                   maintenanceBuilder: (_, message, retrying, onRetry) =>
                       GateMaintenancePage(
                         message: message,
                         retrying: retrying,
                         onRetry: onRetry,
                       ),
-                  updateSheetBuilder: (_, onUpdate, onLater) => GateUpdateSheet(
-                    onUpdate: GateModule.storeKnown ? onUpdate : null,
-                    onLater: onLater,
-                  ),
+                  updateSheetBuilder: (_, onUpdate, onLater) =>
+                      GateUpdateSheet(onUpdate: onUpdate, onLater: onLater),
                   hold: _gateHold,
                   child: child!,
                 ),
