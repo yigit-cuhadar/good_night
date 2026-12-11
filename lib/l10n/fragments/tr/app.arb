@@ -1,0 +1,6 @@
+{
+  "appTitle": "GoodNight",
+  "appStartFailedTitle": "Başlatılamadı",
+  "appStartFailedMessage": "Bağlantını kontrol edip tekrar dene.",
+  "appTryAgain": "Tekrar dene"
+}

@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "늦은 카페인",
+  "nightTagAlcohol": "음주",
+  "nightTagLateMeal": "늦은 식사",
+  "nightTagExercise": "운동",
+  "nightTagStress": "스트레스",
+  "nightTagScreenInBed": "침대에서 화면",
+  "nightTagNap": "낮잠",
+  "nightTagUnwell": "몸이 안 좋음",
+  "nightTargetsReadFailed": "수면 목표를 읽지 못했어요.",
+  "nightTargetsSaveFailed": "수면 목표를 저장하지 못했어요.",
+  "nightSettingsSection": "수면",
+  "nightSleepGoal": "수면 목표",
+  "nightWakeUpBy": "기상 시간",
+  "nightBed": "취침",
+  "nightBedSubtitle": "수면 목표와 스마트 알람 구간으로 계산해요",
+  "nightSave": "저장"
+}

@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "就寝リマインダー",
+  "reminderChannelDescription": "目標の就寝時刻の前にお知らせします。",
+  "reminderNotificationTitle": "そろそろ休む準備を",
+  "reminderNotificationBody": "{time}に寝れば、目標の{goal}を守れます。",
+  "reminderUnreadable": "就寝リマインダーを読み込めませんでした。初期設定を表示しています。",
+  "reminderNotSaved": "就寝リマインダーを保存できませんでした。",
+  "reminderSection": "通知",
+  "reminderTitle": "就寝リマインダー",
+  "reminderOff": "オフ",
+  "reminderNotificationsOff": "通知がオフです：リマインダーを表示できません。",
+  "reminderSheetMessage": "就寝時刻{time}の前に。起床時刻と睡眠の目標から算出します。",
+  "reminderAt": "{time}",
+  "reminderRemindMe": "お知らせのタイミング",
+  "reminderLeadBefore": "{minutes, plural, other{{minutes}分前}}",
+  "reminderRefusedTitle": "通知がオフです",
+  "reminderRefusedMessage": "リマインダーはオンですが、通知を許可するまで{system}は表示しません。",
+  "reminderTurnOn": "オンにする",
+  "reminderNotNow": "今はしない"
+}

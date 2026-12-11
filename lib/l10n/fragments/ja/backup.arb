@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "まだバックアップされていません",
+  "backupJustNow": "バックアップ済み・たった今",
+  "backupMinutesAgo": "{minutes, plural, other{バックアップ済み・{minutes}分前}}",
+  "backupHoursAgo": "{hours, plural, other{バックアップ済み・{hours}時間前}}",
+  "backupYesterday": "バックアップ済み・昨日",
+  "backupDaysAgo": "{days, plural, other{バックアップ済み・{days}日前}}",
+  "backupExport": "夜の記録を書き出す",
+  "backupExportInfo": "すべての夜のまとめをCSVとJSONで",
+  "backupDeleteAll": "すべての夜を削除",
+  "backupDeleteAllTitle": "すべての夜を削除しますか？",
+  "backupDeleteAllMessage": "すべての夜、クリップ、ログが、このスマートフォンとサーバーから削除されます。アカウントと設定は残ります。",
+  "backupDeleteAllFailed": "すべての夜を削除できませんでした。もう一度お試しください。",
+  "backupExportFailed": "夜の記録を書き出せませんでした。もう一度お試しください。",
+  "backupDeletedAll": "すべての夜を削除しました"
+}

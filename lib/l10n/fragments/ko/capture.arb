@@ -1,0 +1,7 @@
+{
+  "captureNotificationChannel": "밤",
+  "captureNotificationTitle": "밤을 기록하고 있어요",
+  "captureMicrophoneOff": "마이크가 꺼져 있어요.",
+  "captureMicrophoneOffMessage": "마이크 없이는 밤을 측정할 수 없어요.",
+  "captureAllowMicrophone": "마이크 허용"
+}

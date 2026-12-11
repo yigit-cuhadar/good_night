@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Guten Morgen",
+  "alarmNotificationSnooze": "Schlummern",
+  "alarmNotificationStop": "Stopp",
+  "alarmChannel": "Wecker",
+  "alarmSettingsUnreadable": "Die Weckereinstellungen konnten nicht gelesen werden. Es werden die Standardwerte angezeigt.",
+  "alarmSettingsNotSaved": "Die Weckereinstellungen konnten nicht gespeichert werden.",
+  "alarmSection": "Wecker",
+  "alarmNotificationsOffLead": "Mitteilungen sind aus:",
+  "alarmNotificationsOffMessage": "Schlummern und Stopp nur in der App.",
+  "alarmTurnOn": "Einschalten",
+  "alarmSmartWindow": "Smartes Zeitfenster",
+  "alarmSmartWindowOff": "Klingelt zu deiner Weckzeit",
+  "alarmSmartWindowOn": "Wo die Nachtvorbereitung beginnt",
+  "alarmSmartWindowMessage": "Die Nachtvorbereitung beginnt jede Nacht hier.",
+  "alarmSnooze": "Schlummern",
+  "alarmSnoozeMessage": "Wie lange es dauert, bis er wieder klingelt.",
+  "alarmSnoozeLimit": "Schlummer-Limit",
+  "alarmSnoozeLimitMessage": "Nach dem letzten Schlummern bietet der Wecker nur noch Stopp an.",
+  "alarmOff": "Aus",
+  "alarmNoLimit": "Kein Limit",
+  "alarmSnoozes": "{count, plural, =1{1-mal Schlummern} other{{count}-mal Schlummern}}"
+}

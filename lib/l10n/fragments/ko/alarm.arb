@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "좋은 아침이에요",
+  "alarmNotificationSnooze": "다시 알림",
+  "alarmNotificationStop": "중단",
+  "alarmChannel": "알람",
+  "alarmSettingsUnreadable": "알람 설정을 읽지 못했어요. 기본값을 보여 드려요.",
+  "alarmSettingsNotSaved": "알람 설정을 저장하지 못했어요.",
+  "alarmSection": "알람",
+  "alarmNotificationsOffLead": "알림이 꺼져 있어요:",
+  "alarmNotificationsOffMessage": "다시 알림과 중단은 앱 안에서만 할 수 있어요.",
+  "alarmTurnOn": "켜기",
+  "alarmSmartWindow": "스마트 알람 구간",
+  "alarmSmartWindowOff": "기상 시간에 울려요",
+  "alarmSmartWindowOn": "밤 준비의 기본값",
+  "alarmSmartWindowMessage": "매일 밤 밤 준비 화면이 이 값으로 시작해요.",
+  "alarmSnooze": "다시 알림",
+  "alarmSnoozeMessage": "다시 울리기까지의 시간이에요.",
+  "alarmSnoozeLimit": "다시 알림 횟수 제한",
+  "alarmSnoozeLimitMessage": "마지막 다시 알림 뒤에는 중단만 할 수 있어요.",
+  "alarmOff": "끔",
+  "alarmNoLimit": "제한 없음",
+  "alarmSnoozes": "{count, plural, other{{count}회}}"
+}

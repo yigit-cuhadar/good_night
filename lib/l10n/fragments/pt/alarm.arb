@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Bom dia",
+  "alarmNotificationSnooze": "Soneca",
+  "alarmNotificationStop": "Parar",
+  "alarmChannel": "Alarme",
+  "alarmSettingsUnreadable": "Não foi possível ler os ajustes do alarme. Mostrando o padrão.",
+  "alarmSettingsNotSaved": "Não foi possível salvar os ajustes do alarme.",
+  "alarmSection": "Alarme",
+  "alarmNotificationsOffLead": "Notificações desativadas:",
+  "alarmNotificationsOffMessage": "Soneca e Parar só no app.",
+  "alarmTurnOn": "Ativar",
+  "alarmSmartWindow": "Janela inteligente",
+  "alarmSmartWindowOff": "Toca no seu horário de acordar",
+  "alarmSmartWindowOn": "Onde começa o preparo da noite",
+  "alarmSmartWindowMessage": "O preparo da noite começa aqui toda noite.",
+  "alarmSnooze": "Soneca",
+  "alarmSnoozeMessage": "Quanto tempo até tocar de novo.",
+  "alarmSnoozeLimit": "Limite de sonecas",
+  "alarmSnoozeLimitMessage": "Depois da última soneca, o alarme oferece só Parar.",
+  "alarmOff": "Desativada",
+  "alarmNoLimit": "Sem limite",
+  "alarmSnoozes": "{count, plural, one{{count} soneca} other{{count} sonecas}}"
+}

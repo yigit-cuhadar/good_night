@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "Güncelleme zamanı",
+  "gateUpdateRequiredMessage": "GoodNight'ın bu sürümü artık desteklenmiyor. Gecelerini izlemeye devam etmek için güncelle.",
+  "gateUpdate": "Güncelle",
+  "gateMaintenanceTitle": "Bakımdayız",
+  "gateMaintenanceMessage": "Bazı iyileştirmeler yapıyoruz. Biraz sonra tekrar dene.",
+  "gateTryAgain": "Tekrar dene",
+  "gateChecking": "Kontrol ediliyor",
+  "gateUpdateAvailableTitle": "Yeni bir sürüm hazır",
+  "gateUpdateAvailableMessage": "En son düzeltmeler ve iyileştirmeler için GoodNight'ı güncelle.",
+  "gateLater": "Sonra"
+}

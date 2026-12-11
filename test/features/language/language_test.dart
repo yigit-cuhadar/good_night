@@ -99,15 +99,17 @@ void main() {
   });
 
   group('the app\'s locale', () {
-    test('a picked language the app has no strings for gives English', () {
-      expect(pickedLocale('tr'), const Locale('en'));
+    test('a picked language gives its strings, an unknown one English', () {
+      expect(pickedLocale('tr'), const Locale('tr'));
+      expect(pickedLocale('nl'), const Locale('en'));
       expect(pickedLocale(null), isNull);
       pickedLanguage.value = 'ko';
-      expect(currentLocalizations().localeName, 'en');
+      addTearDown(() => pickedLanguage.value = null);
+      expect(currentLocalizations().localeName, 'ko');
     });
 
     test('Settings offers the phone\'s and each language with strings', () {
-      expect(offeredLanguages(), [AppLanguage.automatic, AppLanguage.english]);
+      expect(offeredLanguages(), AppLanguage.values);
       expect(shownLanguage(AppLanguage.automatic), AppLanguage.english);
       expect(shownLanguage(AppLanguage.korean), AppLanguage.korean);
     });

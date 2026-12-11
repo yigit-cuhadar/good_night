@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Promemoria della nanna",
+  "reminderChannelDescription": "Un avviso prima dell'ora in cui vuoi andare a letto.",
+  "reminderNotificationTitle": "È ora di rilassarsi",
+  "reminderNotificationBody": "A letto alle {time} per rispettare l'obiettivo di {goal}.",
+  "reminderUnreadable": "Impossibile leggere il promemoria della nanna. Viene mostrato quello predefinito.",
+  "reminderNotSaved": "Impossibile salvare il promemoria della nanna.",
+  "reminderSection": "Notifiche",
+  "reminderTitle": "Promemoria della nanna",
+  "reminderOff": "No",
+  "reminderNotificationsOff": "Le notifiche sono disattivate: il promemoria non può comparire.",
+  "reminderSheetMessage": "Prima di andare a letto alle {time}, in base all'ora della sveglia e all'obiettivo di sonno.",
+  "reminderAt": "Alle {time}",
+  "reminderRemindMe": "Ricordamelo",
+  "reminderLeadBefore": "{minutes, plural, =1{1 min prima} other{{minutes} min prima}}",
+  "reminderRefusedTitle": "Le notifiche sono disattivate",
+  "reminderRefusedMessage": "Il promemoria è attivo, ma {system} non lo mostrerà finché le notifiche non saranno consentite.",
+  "reminderTurnOn": "Attiva",
+  "reminderNotNow": "Non ora"
+}

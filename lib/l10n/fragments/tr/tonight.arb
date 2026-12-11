@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "Günaydın",
+  "tonightGoodAfternoon": "İyi günler",
+  "tonightGoodEvening": "İyi akşamlar",
+  "tonightCheckIn": "Kendini yokla",
+  "tonightSeeNight": "Gecemi gör",
+  "tonightStartSleep": "Uykuyu başlat",
+  "tonightSourceAppleWatch": "Apple Watch · {source} üzerinden",
+  "tonightSourceWatch": "Saatin · {source} üzerinden",
+  "tonightTitle": "Bu gece",
+  "tonightLastNightScore": "Dün gece {score}",
+  "tonightAllowMicrophone": "Mikrofona izin ver",
+  "tonightNoPhoneWatch": "Gecelerin saatinden geliyor. Telefonla da ölçmek için: {link}.",
+  "tonightNoPhoneJournal": "Gecelerin Günlük'ten geliyor. Telefonla ölçmek için: {link}.",
+  "tonightLastNight": "Dün gece",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "uyku",
+  "tonightInBed": "yatakta",
+  "tonightToFallAsleep": "uykuya dalma",
+  "tonightEstimated": "Telefondan tahmin edildi"
+}

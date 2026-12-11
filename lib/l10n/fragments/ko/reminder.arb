@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "취침 알림",
+  "reminderChannelDescription": "목표 취침 시간 전에 알려 드려요.",
+  "reminderNotificationTitle": "이제 하루를 마무리할 시간이에요",
+  "reminderNotificationBody": "{time}에 잠자리에 들면 {goal} 목표를 지킬 수 있어요.",
+  "reminderUnreadable": "취침 알림 설정을 읽지 못했어요. 기본값을 보여 드려요.",
+  "reminderNotSaved": "취침 알림 설정을 저장하지 못했어요.",
+  "reminderSection": "알림",
+  "reminderTitle": "취침 알림",
+  "reminderOff": "끔",
+  "reminderNotificationsOff": "알림이 꺼져 있어서 취침 알림을 보여 줄 수 없어요.",
+  "reminderSheetMessage": "기상 시간과 수면 목표로 정한 취침 시간 {time} 전에 알려 드려요.",
+  "reminderAt": "{time}에",
+  "reminderRemindMe": "알림 시점",
+  "reminderLeadBefore": "{minutes, plural, other{{minutes}분 전}}",
+  "reminderRefusedTitle": "알림이 꺼져 있어요",
+  "reminderRefusedMessage": "취침 알림은 켜져 있지만, 알림을 허용하기 전까지 {system}에서 보여 주지 않아요.",
+  "reminderTurnOn": "켜기",
+  "reminderNotNow": "나중에"
+}

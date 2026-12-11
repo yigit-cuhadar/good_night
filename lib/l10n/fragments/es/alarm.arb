@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Buenos días",
+  "alarmNotificationSnooze": "Posponer",
+  "alarmNotificationStop": "Detener",
+  "alarmChannel": "Alarma",
+  "alarmSettingsUnreadable": "No se pudieron leer los ajustes de la alarma. Se muestran los predeterminados.",
+  "alarmSettingsNotSaved": "No se pudieron guardar los ajustes de la alarma.",
+  "alarmSection": "Alarma",
+  "alarmNotificationsOffLead": "Las notificaciones están desactivadas:",
+  "alarmNotificationsOffMessage": "Posponer y Detener solo en la app.",
+  "alarmTurnOn": "Activar",
+  "alarmSmartWindow": "Ventana inteligente",
+  "alarmSmartWindowOff": "Suena a tu hora de despertar",
+  "alarmSmartWindowOn": "Valor inicial de Antes de dormir",
+  "alarmSmartWindowMessage": "Antes de dormir empieza con este valor cada noche.",
+  "alarmSnooze": "Posponer",
+  "alarmSnoozeMessage": "Cuánto tarda en volver a sonar.",
+  "alarmSnoozeLimit": "Límite de posposiciones",
+  "alarmSnoozeLimitMessage": "Tras la última posposición, la alarma solo ofrece Detener.",
+  "alarmOff": "Ninguna",
+  "alarmNoLimit": "Sin límite",
+  "alarmSnoozes": "{count, plural, =1{1 posposición} other{{count} posposiciones}}"
+}

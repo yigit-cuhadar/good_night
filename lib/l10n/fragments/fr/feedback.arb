@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Aide et avis",
+  "feedbackMessage": "Message",
+  "feedbackMessageHint": "Dis-nous ce qui s'est passé ou ce que tu aimerais…",
+  "feedbackEmail": "E-mail pour notre réponse",
+  "feedbackNote": "On ajoute la version de l'app, ton appareil et l'identifiant de ton compte pour t'aider plus vite.",
+  "feedbackSend": "Envoyer",
+  "feedbackSent": "Merci ! Ton message est en route.",
+  "feedbackFailed": "Impossible d'envoyer ton message. Réessaie.",
+  "feedbackOffline": "Pas de connexion Internet",
+  "feedbackEmptyMessage": "Écris d'abord un message",
+  "feedbackBadEmail": "Saisis un e-mail valide, ou laisse vide",
+  "feedbackEmailHint": "toi@exemple.com"
+}

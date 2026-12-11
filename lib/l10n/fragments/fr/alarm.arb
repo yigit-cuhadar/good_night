@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Bonjour",
+  "alarmNotificationSnooze": "Répéter",
+  "alarmNotificationStop": "Arrêter",
+  "alarmChannel": "Alarme",
+  "alarmSettingsUnreadable": "Impossible de lire les réglages de l'alarme. Valeurs par défaut affichées.",
+  "alarmSettingsNotSaved": "Impossible d'enregistrer les réglages de l'alarme.",
+  "alarmSection": "Alarme",
+  "alarmNotificationsOffLead": "Notifications désactivées :",
+  "alarmNotificationsOffMessage": "Répéter et Arrêter seulement dans l'app.",
+  "alarmTurnOn": "Activer",
+  "alarmSmartWindow": "Fenêtre intelligente",
+  "alarmSmartWindowOff": "Sonne à ton heure de réveil",
+  "alarmSmartWindowOn": "Point de départ d'Avant de dormir",
+  "alarmSmartWindowMessage": "Avant de dormir part d'ici chaque soir.",
+  "alarmSnooze": "Répéter",
+  "alarmSnoozeMessage": "Délai avant qu'elle sonne à nouveau.",
+  "alarmSnoozeLimit": "Limite de répétitions",
+  "alarmSnoozeLimitMessage": "Après la dernière répétition, l'alarme ne propose plus qu'Arrêter.",
+  "alarmOff": "Désactivée",
+  "alarmNoLimit": "Sans limite",
+  "alarmSnoozes": "{count, plural, one{{count} répétition} other{{count} répétitions}}"
+}

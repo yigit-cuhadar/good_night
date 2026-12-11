@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "업데이트할 시간이에요",
+  "gateUpdateRequiredMessage": "이 버전의 GoodNight는 더 이상 지원되지 않아요. 계속 밤을 기록하려면 업데이트하세요.",
+  "gateUpdate": "업데이트",
+  "gateMaintenanceTitle": "점검 중이에요",
+  "gateMaintenanceMessage": "더 나아지도록 손보는 중이에요. 잠시 후에 다시 시도하세요.",
+  "gateTryAgain": "다시 시도",
+  "gateChecking": "확인 중",
+  "gateUpdateAvailableTitle": "새 버전이 나왔어요",
+  "gateUpdateAvailableMessage": "최신 수정 사항과 개선 사항을 받으려면 GoodNight를 업데이트하세요.",
+  "gateLater": "나중에"
+}

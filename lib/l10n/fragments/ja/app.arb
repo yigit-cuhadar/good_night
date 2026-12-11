@@ -1,0 +1,6 @@
+{
+  "appTitle": "GoodNight",
+  "appStartFailedTitle": "起動できませんでした",
+  "appStartFailedMessage": "接続を確認して、もう一度お試しください。",
+  "appTryAgain": "もう一度試す"
+}

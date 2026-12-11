@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "좋은 아침이에요",
+  "tonightGoodAfternoon": "좋은 오후예요",
+  "tonightGoodEvening": "좋은 저녁이에요",
+  "tonightCheckIn": "체크인",
+  "tonightSeeNight": "내 밤 보기",
+  "tonightStartSleep": "수면 시작",
+  "tonightSourceAppleWatch": "Apple Watch · {source} 경유",
+  "tonightSourceWatch": "내 워치 · {source} 경유",
+  "tonightTitle": "오늘 밤",
+  "tonightLastNightScore": "지난밤 {score}",
+  "tonightAllowMicrophone": "마이크를 허용",
+  "tonightNoPhoneWatch": "밤 기록을 워치에서 가져와요. 휴대폰으로도 측정하려면 {link}하세요.",
+  "tonightNoPhoneJournal": "밤 기록을 일지에서 가져와요. 휴대폰으로 측정하려면 {link}하세요.",
+  "tonightLastNight": "지난밤",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "수면",
+  "tonightInBed": "침대에서",
+  "tonightToFallAsleep": "잠들기까지",
+  "tonightEstimated": "휴대폰으로 추정"
+}

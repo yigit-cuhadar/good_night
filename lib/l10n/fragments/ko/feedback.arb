@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "도움말 및 피드백",
+  "feedbackMessage": "메시지",
+  "feedbackMessageHint": "무슨 일이 있었는지, 무엇을 원하는지 알려 주세요…",
+  "feedbackEmail": "답장 받을 이메일",
+  "feedbackNote": "더 빨리 도와드릴 수 있도록 앱 버전, 기기, 계정 ID를 함께 보내요.",
+  "feedbackSend": "보내기",
+  "feedbackSent": "고마워요! 메시지를 보냈어요.",
+  "feedbackFailed": "메시지를 보내지 못했어요. 다시 시도하세요.",
+  "feedbackOffline": "인터넷에 연결되어 있지 않아요",
+  "feedbackEmptyMessage": "먼저 메시지를 작성하세요",
+  "feedbackBadEmail": "올바른 이메일을 입력하거나 비워 두세요",
+  "feedbackEmailHint": "you@example.com"
+}

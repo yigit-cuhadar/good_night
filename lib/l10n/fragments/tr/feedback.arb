@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Yardım ve geri bildirim",
+  "feedbackMessage": "Mesaj",
+  "feedbackMessageHint": "Ne olduğunu ya da ne istediğini anlat…",
+  "feedbackEmail": "Cevabımız için e-posta",
+  "feedbackNote": "Sana daha hızlı yardım edebilmek için uygulama sürümünü, cihazını ve hesap kimliğini ekliyoruz.",
+  "feedbackSend": "Gönder",
+  "feedbackSent": "Teşekkürler! Mesajın yola çıktı.",
+  "feedbackFailed": "Mesajın gönderilemedi. Tekrar dene.",
+  "feedbackOffline": "İnternet bağlantısı yok",
+  "feedbackEmptyMessage": "Önce bir mesaj yaz",
+  "feedbackBadEmail": "Geçerli bir e-posta gir ya da boş bırak",
+  "feedbackEmailHint": "sen@ornek.com"
+}

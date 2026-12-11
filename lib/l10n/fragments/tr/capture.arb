@@ -1,0 +1,7 @@
+{
+  "captureNotificationChannel": "Gece",
+  "captureNotificationTitle": "Gecen izleniyor",
+  "captureMicrophoneOff": "Mikrofon kapalı.",
+  "captureMicrophoneOffMessage": "Mikrofon olmadan gece ölçülemez.",
+  "captureAllowMicrophone": "Mikrofona izin ver"
+}
