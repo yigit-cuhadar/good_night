@@ -37,8 +37,9 @@ PurchasesBackend purchasesBackend({
 }
 
 /// The fake store's plans until the store products exist: yearly with a
-/// week's trial, as the studio draws it, and monthly without. Their prices
-/// are examples (SPEC › Open).
+/// week's trial and, for a lapsed subscriber, a free month's win-back offer,
+/// as the studio draws them, and monthly without. Their prices are examples
+/// (SPEC › Open).
 const fakePlans = [
   Plan(
     id: 'goodnight_yearly',
@@ -47,6 +48,10 @@ const fakePlans = [
     priceAmount: 49.99,
     currencyCode: 'USD',
     trial: OfferPeriod(7, PeriodUnit.day),
+    winBack: WinBackOffer.free(
+      'goodnight_yearly_winback',
+      OfferPeriod(1, PeriodUnit.month),
+    ),
   ),
   Plan(
     id: 'goodnight_monthly',

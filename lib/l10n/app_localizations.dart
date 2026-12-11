@@ -5560,6 +5560,94 @@ abstract class AppLocalizations {
   /// **'Continue to delete'**
   String get subscriptionDeleteContinue;
 
+  /// The paywall's button for a win-back offer of count free days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Start free day} other{Start {count} free days}}'**
+  String subscriptionStartFreeDays(int count);
+
+  /// The paywall's button for a win-back offer of count free weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Start free week} other{Start {count} free weeks}}'**
+  String subscriptionStartFreeWeeks(int count);
+
+  /// The paywall's button for a win-back offer of count free months.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Start free month} other{Start {count} free months}}'**
+  String subscriptionStartFreeMonths(int count);
+
+  /// The paywall's button for a win-back offer of count free years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Start free year} other{Start {count} free years}}'**
+  String subscriptionStartFreeYears(int count);
+
+  /// Today's line on the paywall's timeline for a win-back offer of count free days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Full access, free for a day} other{Full access, free for {count} days}}'**
+  String subscriptionTodayFreeDays(int count);
+
+  /// Today's line on the paywall's timeline for a win-back offer of count free weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Full access, free for a week} other{Full access, free for {count} weeks}}'**
+  String subscriptionTodayFreeWeeks(int count);
+
+  /// Today's line on the paywall's timeline for a win-back offer of count free months.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Full access, free for a month} other{Full access, free for {count} months}}'**
+  String subscriptionTodayFreeMonths(int count);
+
+  /// Today's line on the paywall's timeline for a win-back offer of count free years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Full access, free for a year} other{Full access, free for {count} years}}'**
+  String subscriptionTodayFreeYears(int count);
+
+  /// The yearly plan's chip for a lapsed subscriber's win-back offer; length is the free time: 1 month.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back · {length} free'**
+  String subscriptionWinBackChip(String length);
+
+  /// Under the timeline of a win-back offer; date is the charge's date: 12 Jan.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel any time. Nothing is charged before {date}.'**
+  String subscriptionNothingBeforeDate(String date);
+
+  /// Under Nothing charged on the shield of a win-back offer; date: 12 Jan.
+  ///
+  /// In en, this message translates to:
+  /// **'before {date}'**
+  String subscriptionShieldLineDate(String date);
+
+  /// Under the shield of a win-back offer; price is shown bold: $49.99/year; date and reminder are dates: 12 Jan, 11 Jan.
+  ///
+  /// In en, this message translates to:
+  /// **'Free until {date}, then {price} unless you cancel. We remind you on {reminder}.'**
+  String subscriptionShieldRemindDate(
+    String date,
+    String price,
+    String reminder,
+  );
+
+  /// Under the shield of a win-back offer with notifications off; price is shown bold: $49.99/year; date: 12 Jan.
+  ///
+  /// In en, this message translates to:
+  /// **'Free until {date}, then {price} unless you cancel. Check the date in Settings.'**
+  String subscriptionShieldCheckSettingsDate(String date, String price);
+
+  /// Under the shield of a win-back offer too short for a reminder; price is shown bold: $49.99/year; date: 12 Jan.
+  ///
+  /// In en, this message translates to:
+  /// **'Free until {date}, then {price} unless you cancel.'**
+  String subscriptionShieldFreeDate(String date, String price);
+
   /// time is a clock time: 07:12.
   ///
   /// In en, this message translates to:

@@ -4,17 +4,22 @@ import {
   adminDeleteUserFunction,
   adminFindUserFunction,
   adminGetUserFunction,
+  adminGrantPremiumFunction,
   adminListUsersFunction,
+  adminRevokePremiumFunction,
   adminSetAdminFunction,
+  adminSyncPremiumFunction,
   cancelAnnouncementFunction,
   appSettingsGetFunction,
   appSettingsHistoryFunction,
   appSettingsPublishFunction,
+  dashboardBillingFunction,
   dashboardNightlyFunction,
   dashboardRangeFunction,
   dashboardRefreshFunction,
   deleteAccountFunction,
   guestCleanupFunction,
+  revenueCatWebhookFunction,
   sendAnnouncementFunction,
   sendScheduledAnnouncementFunction,
   sendSupportReplyFunction,
@@ -28,6 +33,7 @@ import {
   dashboardConfig,
   deleteAccountConfig,
   guestCleanupConfig,
+  revenueCatWebhookConfig,
   supportReplyConfig,
 } from "./config";
 import {
@@ -51,6 +57,13 @@ export const adminSetAdmin = adminSetAdminFunction(adminUsersConfig);
 export const appSettingsGet = appSettingsGetFunction(appSettingsConfig);
 export const appSettingsHistory = appSettingsHistoryFunction(appSettingsConfig);
 export const appSettingsPublish = appSettingsPublishFunction(appSettingsConfig);
+export const adminGrantPremium = adminGrantPremiumFunction(adminUsersConfig);
+export const adminRevokePremium = adminRevokePremiumFunction(adminUsersConfig);
+export const adminSyncPremium = adminSyncPremiumFunction(adminUsersConfig);
+export const revenueCatWebhook = revenueCatWebhookFunction(
+  revenueCatWebhookConfig,
+);
+export const dashboardBilling = dashboardBillingFunction(dashboardConfig);
 export const dashboardNightly = dashboardNightlyFunction(dashboardConfig);
 export const dashboardRange = dashboardRangeFunction(dashboardConfig);
 export const dashboardRefresh = dashboardRefreshFunction(dashboardConfig);

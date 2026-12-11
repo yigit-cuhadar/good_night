@@ -7,6 +7,7 @@ import 'package:forge_core/forge_core.dart';
 import '../app/functions_region.dart';
 import '../app/remote_config_fetch.dart';
 import '../features/feedback/feedback_module.dart';
+import '../features/subscription/domain/paywall_variant.dart';
 import '../l10n/app_localizations.dart';
 import 'admin_functions.dart';
 import 'admin_router.dart';
@@ -17,12 +18,14 @@ import 'night_metrics.dart';
 import 'sounds/domain/sounds_usecases.dart';
 import 'sounds/sounds_module.dart';
 
-/// Without Premium actions: the app sells through no RevenueCat yet.
 const usersSetup = UsersSetup(
   functionsRegion: functionsRegion,
   listFunction: AdminFunctions.listUsers,
   findFunction: AdminFunctions.findUser,
   getFunction: AdminFunctions.getUser,
+  grantPremiumFunction: AdminFunctions.grantPremium,
+  revokePremiumFunction: AdminFunctions.revokePremium,
+  syncPremiumFunction: AdminFunctions.syncPremium,
   setAdminFunction: AdminFunctions.setAdmin,
   deleteFunction: AdminFunctions.deleteUser,
   activity: NightActivity(),
@@ -56,13 +59,13 @@ AnnouncementsSetup announcementsSetup(LoadSoundsOverview loadSounds) =>
       ),
     );
 
-/// As `dashboardConfig` in `functions/src/config.ts` has it: no paywall
-/// test, and no revenue without RevenueCat.
+/// As `dashboardConfig` in `functions/src/config.ts` has it.
 const dashboardSetup = DashboardSetup(
   functionsRegion: functionsRegion,
   collection: 'dashboard',
   rangeFunction: AdminFunctions.dashboardRange,
   refreshFunction: AdminFunctions.dashboardRefresh,
+  billingFunction: AdminFunctions.dashboardBilling,
   funnel: [
     FunnelStep(
       'onboardingComplete',
@@ -77,6 +80,13 @@ const dashboardSetup = DashboardSetup(
     FunnelStep('paywallSeen', 'Paywall seen'),
   ],
   metrics: NightMetrics(),
+  // `dashboardConfig.paywallTest` counts these arms and plans; the arm is
+  // the Offering metadata's paywall, not a Remote Config key.
+  paywallTest: PaywallTestSetup(
+    key: paywallVariantKey,
+    arms: {'timeline': 'A · Timeline', 'shield': 'C · Shield'},
+    plans: {'yearly': 'Yearly', 'monthly': 'Monthly'},
+  ),
 );
 
 const appSettingsSetup = AppSettingsSetup(
