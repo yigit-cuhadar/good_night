@@ -1319,7 +1319,17 @@ Reference: read only what the work at hand needs.
   key is uploaded in the dashboard, the API cannot), entitlement
   `premium` (`entl1c33b0c0a5`), offerings `timeline`
   (`ofrngdbaa362552`, current) and `shield` (`ofrng3ba2489446`) with
-  metadata `paywall`, no products yet. RevenueCat's own starter
+  metadata `paywall`, each with `$rc_annual` and `$rc_monthly`. App
+  Store subscriptions (group "GoodNight Premium"):
+  `goodnight.premium.yearly` ($39.99, 7 days free) and
+  `goodnight.premium.monthly` ($7.99) in 175 territories at Apple's
+  equalized prices, both on `premium`; they lack a review screenshot
+  and go to review with the first build. No Play products, win-back or
+  promotional offers yet. A sandbox webhook reaches dev's
+  `revenueCatWebhook`; prod's comes with its deploy. Dev's
+  `SUPPORT_GMAIL_APP_PASSWORD` holds a placeholder so functions deploy;
+  `sendSupportReply` stays out of deploys until the app password is
+  stored. RevenueCat's own starter
   entries (a Test Store app, `goodnight_pro`, offering `default`) are
   unused. The
   webhook's URL per project once deployed:
