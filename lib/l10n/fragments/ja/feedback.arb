@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "ヘルプとフィードバック",
+  "feedbackMessage": "メッセージ",
+  "feedbackMessageHint": "起きたことや、ご要望をお聞かせください…",
+  "feedbackEmail": "返信先のメールアドレス",
+  "feedbackNote": "より早くお手伝いできるよう、アプリのバージョン、デバイス、アカウントIDを添えて送信します。",
+  "feedbackSend": "送信",
+  "feedbackSent": "ありがとうございます！メッセージを送信しました。",
+  "feedbackFailed": "メッセージを送信できませんでした。もう一度お試しください。",
+  "feedbackOffline": "インターネットに接続されていません",
+  "feedbackEmptyMessage": "まずメッセージを書いてください",
+  "feedbackBadEmail": "有効なメールアドレスを入力するか、空欄のままにしてください",
+  "feedbackEmailHint": "you@example.com"
+}

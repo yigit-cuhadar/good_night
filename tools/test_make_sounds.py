@@ -203,6 +203,8 @@ class CatalogTest(unittest.TestCase):
 
     def test_the_published_catalog_names_in_other_languages_only_when_it_has_them(self):
         catalog = json.loads(json.dumps(self.catalog))
+        for entry in catalog['layers'] + catalog['themes']:
+            entry.pop('l10n', None)
         storm = next(t for t in catalog['themes'] if t['id'] == 'storm')
         storm['l10n'] = {'de': 'Gewitter'}
         thunder = next(layer for layer in catalog['layers'] if layer['id'] == 'near_thunder')

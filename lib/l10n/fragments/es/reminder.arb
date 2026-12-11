@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Recordatorio para dormir",
+  "reminderChannelDescription": "Un aviso antes de tu hora objetivo de acostarte.",
+  "reminderNotificationTitle": "Hora de relajarte",
+  "reminderNotificationBody": "Acostarte a las {time} cumple tu objetivo de {goal}.",
+  "reminderUnreadable": "No se pudo leer el recordatorio para dormir. Se muestra el predeterminado.",
+  "reminderNotSaved": "No se pudo guardar el recordatorio para dormir.",
+  "reminderSection": "Notificaciones",
+  "reminderTitle": "Recordatorio para dormir",
+  "reminderOff": "Desactivado",
+  "reminderNotificationsOff": "Las notificaciones están desactivadas: el recordatorio no puede mostrarse.",
+  "reminderSheetMessage": "Antes de acostarte a las {time}, según tu hora de despertar y tu objetivo de sueño.",
+  "reminderAt": "A las {time}",
+  "reminderRemindMe": "Recordarme",
+  "reminderLeadBefore": "{minutes, plural, =1{1 min antes} other{{minutes} min antes}}",
+  "reminderRefusedTitle": "Las notificaciones están desactivadas",
+  "reminderRefusedMessage": "Tu recordatorio está activado, pero {system} no lo mostrará hasta que permitas las notificaciones.",
+  "reminderTurnOn": "Activar",
+  "reminderNotNow": "Ahora no"
+}

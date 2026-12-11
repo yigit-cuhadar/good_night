@@ -29,7 +29,17 @@
    "kind": "loop",
    "batch": 1,
    "suffix": "melodic",
-   "prompt": "A warm, slow ambient synth pad, soft swells drifting between two gentle chords, deep and smooth, no melody that resolves"
+   "prompt": "A warm, slow ambient synth pad, soft swells drifting between two gentle chords, deep and smooth, no melody that resolves",
+   "l10n": {
+    "tr": "Bahçe tınısı",
+    "es": "Pad del jardín",
+    "de": "Gartenklang",
+    "fr": "Nappe du jardin",
+    "pt": "Pad do jardim",
+    "it": "Pad del giardino",
+    "ja": "庭のシンセ",
+    "ko": "정원 패드"
+   }
   },
   {
    "id": "crickets",
@@ -39,7 +49,17 @@
    "suffix": "none",
    "prompt": "Distant crickets on a quiet summer night",
    "candidates": 11,
-   "takes": 1
+   "takes": 1,
+   "l10n": {
+    "tr": "Cırcır böcekleri",
+    "es": "Grillos",
+    "de": "Grillen",
+    "fr": "Grillons",
+    "pt": "Grilos",
+    "it": "Grilli",
+    "ja": "コオロギ",
+    "ko": "귀뚜라미"
+   }
   },
   {
    "id": "garden_fountain",
@@ -49,7 +69,17 @@
    "suffix": "ambience",
    "prompt": "A small stone garden fountain at night, a gentle soft trickle of water into a shallow basin, close, calm and steady, natural recording, no splashing, no hiss",
    "candidates": 2,
-   "takes": 2
+   "takes": 2,
+   "l10n": {
+    "tr": "Bahçe çeşmesi",
+    "es": "Fuente del jardín",
+    "de": "Gartenbrunnen",
+    "fr": "Fontaine du jardin",
+    "pt": "Fonte do jardim",
+    "it": "Fontana in giardino",
+    "ja": "庭の噴水",
+    "ko": "정원 분수"
+   }
   },
   {
    "id": "pond_frogs",
@@ -59,7 +89,17 @@
    "suffix": "ambience",
    "prompt": "Distant frogs by a garden pond on a warm night, soft mellow sparse croaks far away, calm and quiet, natural field recording, no close frogs, no insects, no hiss",
    "candidates": 2,
-   "takes": 2
+   "takes": 2,
+   "l10n": {
+    "tr": "Gölet kurbağaları",
+    "es": "Ranas lejanas",
+    "de": "Teichfrösche",
+    "fr": "Grenouilles de la mare",
+    "pt": "Sapos ao longe",
+    "it": "Rane nello stagno",
+    "ja": "池のカエル",
+    "ko": "연못 개구리"
+   }
   },
   {
    "id": "wind_chimes",
@@ -73,7 +113,17 @@
    "suffix": "shot",
    "prompt": "One soft wind chime phrase, a few gentle bamboo and metal tones touched by a breeze, ringing out and fading away",
    "candidates": 48,
-   "promptInfluence": 0.3
+   "promptInfluence": 0.3,
+   "l10n": {
+    "tr": "Rüzgâr çanları",
+    "es": "Campanillas de viento",
+    "de": "Windspiel",
+    "fr": "Carillon à vent",
+    "pt": "Sinos de vento",
+    "it": "Campane a vento",
+    "ja": "ウィンドチャイム",
+    "ko": "풍경 소리"
+   }
   },
   {
    "id": "roof_rain",
@@ -83,7 +133,17 @@
    "suffix": "none",
    "prompt": "Soft steady rain on a cabin roof",
    "candidates": 7,
-   "takes": 4
+   "takes": 4,
+   "l10n": {
+    "tr": "Çatıda yağmur",
+    "es": "Lluvia en el tejado",
+    "de": "Regen auf dem Dach",
+    "fr": "Pluie sur le toit",
+    "pt": "Chuva no telhado",
+    "it": "Pioggia sul tetto",
+    "ja": "屋根の雨",
+    "ko": "지붕 위 빗소리"
+   }
   },
   {
    "id": "fireplace",
@@ -91,7 +151,17 @@
    "kind": "loop",
    "batch": 1,
    "suffix": "ambience",
-   "prompt": "A wood fire crackling in a fireplace close by, small soft pops over a warm low hiss, steady and even, no loud snaps"
+   "prompt": "A wood fire crackling in a fireplace close by, small soft pops over a warm low hiss, steady and even, no loud snaps",
+   "l10n": {
+    "tr": "Şömine",
+    "es": "Chimenea",
+    "de": "Kaminfeuer",
+    "fr": "Feu de cheminée",
+    "pt": "Lareira",
+    "it": "Caminetto",
+    "ja": "暖炉",
+    "ko": "벽난로"
+   }
   },
   {
    "id": "eave_drips",
@@ -103,7 +173,17 @@
    "minGapSeconds": 8,
    "maxGapSeconds": 25,
    "suffix": "shot",
-   "prompt": "A few slow water drops falling from a roof eave into a small puddle, soft and close"
+   "prompt": "A few slow water drops falling from a roof eave into a small puddle, soft and close",
+   "l10n": {
+    "tr": "Saçak damlaları",
+    "es": "Goteo del alero",
+    "de": "Tropfen von der Traufe",
+    "fr": "Gouttes de gouttière",
+    "pt": "Gotas do beiral",
+    "it": "Gocce dalla grondaia",
+    "ja": "軒のしずく",
+    "ko": "처마 물방울"
+   }
   },
   {
    "id": "far_thunder",
@@ -115,7 +195,17 @@
    "minGapSeconds": 40,
    "maxGapSeconds": 120,
    "suffix": "shot",
-   "prompt": "One distant thunder roll heard from indoors, a low soft rumble that fades out completely, no sharp crack, no rain"
+   "prompt": "One distant thunder roll heard from indoors, a low soft rumble that fades out completely, no sharp crack, no rain",
+   "l10n": {
+    "tr": "Uzak gök gürültüsü",
+    "es": "Trueno lejano",
+    "de": "Fernes Donnern",
+    "fr": "Tonnerre lointain",
+    "pt": "Trovão distante",
+    "it": "Tuono lontano",
+    "ja": "遠くの雷",
+    "ko": "먼 천둥"
+   }
   },
   {
    "id": "brown_noise",
@@ -124,7 +214,17 @@
    "batch": 1,
    "synth": true,
    "takes": 2,
-   "gainDb": -4
+   "gainDb": -4,
+   "l10n": {
+    "tr": "Kahverengi gürültü",
+    "es": "Ruido marrón",
+    "de": "Braunes Rauschen",
+    "fr": "Bruit brun",
+    "pt": "Ruído marrom",
+    "it": "Rumore marrone",
+    "ja": "ブラウンノイズ",
+    "ko": "브라운 노이즈"
+   }
   },
   {
    "id": "pink_noise",
@@ -133,7 +233,17 @@
    "batch": 1,
    "synth": true,
    "takes": 2,
-   "gainDb": -4
+   "gainDb": -4,
+   "l10n": {
+    "tr": "Pembe gürültü",
+    "es": "Ruido rosa",
+    "de": "Rosa Rauschen",
+    "fr": "Bruit rose",
+    "pt": "Ruído rosa",
+    "it": "Rumore rosa",
+    "ja": "ピンクノイズ",
+    "ko": "핑크 노이즈"
+   }
   },
   {
    "id": "white_noise",
@@ -142,155 +252,341 @@
    "batch": 1,
    "synth": true,
    "takes": 2,
-   "gainDb": -4
+   "gainDb": -4,
+   "l10n": {
+    "tr": "Beyaz gürültü",
+    "es": "Ruido blanco",
+    "de": "Weißes Rauschen",
+    "fr": "Bruit blanc",
+    "pt": "Ruído branco",
+    "it": "Rumore bianco",
+    "ja": "ホワイトノイズ",
+    "ko": "화이트 노이즈"
+   }
   },
   {
    "id": "slow_waves",
    "name": "Slow waves",
    "kind": "loop",
-   "batch": 2, "candidates": 6,
+   "batch": 2,
+   "candidates": 6,
    "suffix": "ambience",
-   "prompt": "Slow ocean waves washing onto a sandy beach at night, wide and unhurried, soft foam drawing back, no seagulls"
+   "prompt": "Slow ocean waves washing onto a sandy beach at night, wide and unhurried, soft foam drawing back, no seagulls",
+   "l10n": {
+    "tr": "Yavaş dalgalar",
+    "es": "Olas lentas",
+    "de": "Sanfte Wellen",
+    "fr": "Vagues lentes",
+    "pt": "Ondas lentas",
+    "it": "Onde lente",
+    "ja": "ゆるやかな波",
+    "ko": "잔잔한 파도"
+   }
   },
   {
    "id": "sea_breeze",
    "name": "Sea breeze",
    "kind": "loop",
-   "batch": 2, "candidates": 6,
+   "batch": 2,
+   "candidates": 6,
    "suffix": "ambience",
-   "prompt": "A soft steady sea breeze on an open shore at night, airy and low, no gusts, no waves"
+   "prompt": "A soft steady sea breeze on an open shore at night, airy and low, no gusts, no waves",
+   "l10n": {
+    "tr": "Deniz meltemi",
+    "es": "Brisa marina",
+    "de": "Meeresbrise",
+    "fr": "Brise marine",
+    "pt": "Brisa do mar",
+    "it": "Brezza marina",
+    "ja": "海風",
+    "ko": "바닷바람"
+   }
   },
   {
    "id": "harbour_creaks",
    "name": "Harbour creaks",
    "kind": "scatter",
-   "batch": 2, "candidates": 12,
+   "batch": 2,
+   "candidates": 12,
    "takes": 6,
    "seconds": 5,
    "minGapSeconds": 20,
    "maxGapSeconds": 60,
    "suffix": "shot",
-   "prompt": "A wooden boat hull and its mooring rope creaking softly once in a calm harbour at night"
+   "prompt": "A wooden boat hull and its mooring rope creaking softly once in a calm harbour at night",
+   "l10n": {
+    "tr": "Liman gıcırtıları",
+    "es": "Crujidos del puerto",
+    "de": "Knarzen im Hafen",
+    "fr": "Craquements du port",
+    "pt": "Rangidos do porto",
+    "it": "Scricchiolii del porto",
+    "ja": "港のきしみ",
+    "ko": "항구의 삐걱임"
+   }
   },
   {
    "id": "buoy_bell",
    "name": "Buoy bell",
    "kind": "scatter",
-   "batch": 2, "candidates": 12,
+   "batch": 2,
+   "candidates": 12,
    "takes": 6,
    "seconds": 5,
    "minGapSeconds": 40,
    "maxGapSeconds": 120,
    "suffix": "shot",
-   "prompt": "One distant buoy bell ringing softly twice over calm water, fading away"
+   "prompt": "One distant buoy bell ringing softly twice over calm water, fading away",
+   "l10n": {
+    "tr": "Şamandıra çanı",
+    "es": "Campana de boya",
+    "de": "Bojenglocke",
+    "fr": "Cloche de bouée",
+    "pt": "Sino da boia",
+    "it": "Campana della boa",
+    "ja": "ブイの鐘",
+    "ko": "부표 종소리"
+   }
   },
   {
    "id": "forest_stream",
    "name": "Forest stream",
    "kind": "loop",
-   "batch": 2, "candidates": 6,
+   "batch": 2,
+   "candidates": 6,
    "suffix": "ambience",
-   "prompt": "A small forest stream flowing over stones, a gentle steady trickle and babble, close and calm"
+   "prompt": "A small forest stream flowing over stones, a gentle steady trickle and babble, close and calm",
+   "l10n": {
+    "tr": "Orman deresi",
+    "es": "Arroyo del bosque",
+    "de": "Waldbach",
+    "fr": "Ruisseau en forêt",
+    "pt": "Riacho na floresta",
+    "it": "Ruscello nel bosco",
+    "ja": "森の小川",
+    "ko": "숲속 시냇물"
+   }
   },
   {
    "id": "pine_wind",
    "name": "Pine wind",
    "kind": "loop",
-   "batch": 2, "candidates": 6,
+   "batch": 2,
+   "candidates": 6,
    "suffix": "ambience",
-   "prompt": "Soft wind through tall pine trees at night, slow gentle swells, deep and airy, no whistling"
+   "prompt": "Soft wind through tall pine trees at night, slow gentle swells, deep and airy, no whistling",
+   "l10n": {
+    "tr": "Çamlarda rüzgâr",
+    "es": "Viento en los pinos",
+    "de": "Wind in den Kiefern",
+    "fr": "Vent dans les pins",
+    "pt": "Vento nos pinheiros",
+    "it": "Vento tra i pini",
+    "ja": "松林の風",
+    "ko": "소나무 바람"
+   }
   },
   {
    "id": "frog_pond",
    "name": "Frog pond",
    "kind": "loop",
-   "batch": 2, "candidates": 6,
+   "batch": 2,
+   "candidates": 6,
    "suffix": "ambience",
-   "prompt": "Frogs softly croaking around a pond on a summer night, a distant even chorus, no birds, no crickets"
+   "prompt": "Frogs softly croaking around a pond on a summer night, a distant even chorus, no birds, no crickets",
+   "l10n": {
+    "tr": "Kurbağalı gölet",
+    "es": "Estanque de ranas",
+    "de": "Froschteich",
+    "fr": "Mare aux grenouilles",
+    "pt": "Lagoa de sapos",
+    "it": "Stagno delle rane",
+    "ja": "カエルの池",
+    "ko": "개구리 연못"
+   }
   },
   {
    "id": "owl",
    "name": "Owl",
    "kind": "scatter",
-   "batch": 2, "candidates": 12,
+   "batch": 2,
+   "candidates": 12,
    "takes": 6,
    "seconds": 5,
    "minGapSeconds": 25,
    "maxGapSeconds": 90,
    "suffix": "shot",
-   "prompt": "One owl hooting softly twice in a distant forest at night"
+   "prompt": "One owl hooting softly twice in a distant forest at night",
+   "l10n": {
+    "tr": "Baykuş",
+    "es": "Búho",
+    "de": "Eule",
+    "fr": "Chouette",
+    "pt": "Coruja",
+    "it": "Gufo",
+    "ja": "フクロウ",
+    "ko": "부엉이"
+   }
   },
   {
    "id": "wolf_howl",
    "name": "Wolf howl",
    "kind": "scatter",
-   "batch": 2, "candidates": 4,
+   "batch": 2,
+   "candidates": 4,
    "takes": 4,
    "seconds": 6,
    "minGapSeconds": 60,
    "maxGapSeconds": 180,
    "suffix": "shot",
-   "prompt": "One long soft wolf howl very far away across a forest valley at night, echoing gently and fading out completely, no barking, no growling, no other animals"
+   "prompt": "One long soft wolf howl very far away across a forest valley at night, echoing gently and fading out completely, no barking, no growling, no other animals",
+   "l10n": {
+    "tr": "Kurt uluması",
+    "es": "Aullido de lobo",
+    "de": "Wolfsheulen",
+    "fr": "Hurlement de loup",
+    "pt": "Uivo de lobo",
+    "it": "Ululato del lupo",
+    "ja": "オオカミの遠吠え",
+    "ko": "늑대 울음"
+   }
   },
   {
    "id": "room_fan",
    "name": "Room fan",
    "kind": "loop",
-   "batch": 2, "candidates": 6,
+   "batch": 2,
+   "candidates": 6,
    "suffix": "ambience",
-   "prompt": "An electric fan on low speed in a quiet bedroom, steady soft hum and airflow, no rattling, no clicks"
+   "prompt": "An electric fan on low speed in a quiet bedroom, steady soft hum and airflow, no rattling, no clicks",
+   "l10n": {
+    "tr": "Oda vantilatörü",
+    "es": "Ventilador",
+    "de": "Ventilator",
+    "fr": "Ventilateur",
+    "pt": "Ventilador",
+    "it": "Ventilatore",
+    "ja": "扇風機",
+    "ko": "선풍기"
+   }
   },
   {
    "id": "heavy_rain",
    "name": "Heavy rain",
    "kind": "loop",
-   "batch": 3, "candidates": 2,
+   "batch": 3,
+   "candidates": 2,
    "suffix": "ambience",
-   "prompt": "Heavy steady rain on a roof and windows, a dense even downpour with gurgling gutters, no thunder"
+   "prompt": "Heavy steady rain on a roof and windows, a dense even downpour with gurgling gutters, no thunder",
+   "l10n": {
+    "tr": "Sağanak yağmur",
+    "es": "Lluvia intensa",
+    "de": "Starkregen",
+    "fr": "Pluie battante",
+    "pt": "Chuva forte",
+    "it": "Pioggia battente",
+    "ja": "大雨",
+    "ko": "폭우"
+   }
   },
   {
    "id": "gale_wind",
    "name": "Gale wind",
    "kind": "loop",
-   "batch": 3, "candidates": 2,
+   "batch": 3,
+   "candidates": 2,
    "suffix": "ambience",
-   "prompt": "Strong steady wind around a house at night, deep moaning swells, no banging, no whistling"
+   "prompt": "Strong steady wind around a house at night, deep moaning swells, no banging, no whistling",
+   "l10n": {
+    "tr": "Fırtına rüzgârı",
+    "es": "Vendaval",
+    "de": "Sturmwind",
+    "fr": "Vent de tempête",
+    "pt": "Ventania",
+    "it": "Vento di burrasca",
+    "ja": "強風",
+    "ko": "강풍"
+   }
   },
   {
    "id": "near_thunder",
    "name": "Near thunder",
    "kind": "scatter",
-   "batch": 3, "candidates": 8,
+   "batch": 3,
+   "candidates": 8,
    "takes": 12,
    "seconds": 8,
    "minGapSeconds": 20,
    "maxGapSeconds": 60,
    "suffix": "shot",
-   "prompt": "One thunder roll close by heard from indoors, a deep rolling boom that fades out completely, no sharp crack, no rain"
+   "prompt": "One thunder roll close by heard from indoors, a deep rolling boom that fades out completely, no sharp crack, no rain",
+   "l10n": {
+    "tr": "Yakın gök gürültüsü",
+    "es": "Trueno cercano",
+    "de": "Nahes Donnern",
+    "fr": "Tonnerre proche",
+    "pt": "Trovão próximo",
+    "it": "Tuono vicino",
+    "ja": "近くの雷",
+    "ko": "가까운 천둥"
+   }
   },
   {
    "id": "cabin_rumble",
    "name": "Cabin rumble",
    "kind": "loop",
-   "batch": 3, "candidates": 2,
+   "batch": 3,
+   "candidates": 2,
    "suffix": "ambience",
-   "prompt": "Inside a night train sleeping cabin, the deep steady rumble and soft hum of the moving carriage, even"
+   "prompt": "Inside a night train sleeping cabin, the deep steady rumble and soft hum of the moving carriage, even",
+   "l10n": {
+    "tr": "Vagon uğultusu",
+    "es": "Rumor del vagón",
+    "de": "Rumpeln im Abteil",
+    "fr": "Grondement du wagon",
+    "pt": "Ronco da cabine",
+    "it": "Rombo della carrozza",
+    "ja": "車内の走行音",
+    "ko": "객실의 울림"
+   }
   },
   {
    "id": "rain_on_glass",
    "name": "Rain on glass",
    "kind": "loop",
-   "batch": 3, "candidates": 2,
+   "batch": 3,
+   "candidates": 2,
    "suffix": "ambience",
-   "prompt": "Rain softly streaming and tapping on a window pane, close and even, gentle"
+   "prompt": "Rain softly streaming and tapping on a window pane, close and even, gentle",
+   "l10n": {
+    "tr": "Camda yağmur",
+    "es": "Lluvia en el cristal",
+    "de": "Regen am Fenster",
+    "fr": "Pluie sur la vitre",
+    "pt": "Chuva na janela",
+    "it": "Pioggia sul vetro",
+    "ja": "窓を打つ雨",
+    "ko": "창문 빗소리"
+   }
   },
   {
    "id": "rail_clack",
    "name": "Rail clack",
    "kind": "loop",
-   "batch": 3, "candidates": 2,
+   "batch": 3,
+   "candidates": 2,
    "suffix": "ambience",
-   "prompt": "Train wheels clacking softly over rail joints at a steady slow pace, heard from inside the carriage, distant and even"
+   "prompt": "Train wheels clacking softly over rail joints at a steady slow pace, heard from inside the carriage, distant and even",
+   "l10n": {
+    "tr": "Ray tıkırtısı",
+    "es": "Traqueteo del tren",
+    "de": "Schienenrattern",
+    "fr": "Cliquetis des rails",
+    "pt": "Trilhos",
+    "it": "Sferragliare dei binari",
+    "ja": "線路の音",
+    "ko": "철로 소리"
+   }
   },
   {
    "id": "far_horn",
@@ -302,7 +598,17 @@
    "minGapSeconds": 60,
    "maxGapSeconds": 180,
    "suffix": "shot",
-   "prompt": "One distant train horn sounding softly far away at night, fading out"
+   "prompt": "One distant train horn sounding softly far away at night, fading out",
+   "l10n": {
+    "tr": "Uzak düdük",
+    "es": "Bocina lejana",
+    "de": "Fernes Signalhorn",
+    "fr": "Sifflet lointain",
+    "pt": "Apito distante",
+    "it": "Fischio lontano",
+    "ja": "遠くの汽笛",
+    "ko": "먼 기적 소리"
+   }
   }
  ],
  "themes": [
@@ -317,7 +623,17 @@
    },
    "inactive": [
     "pond_frogs"
-   ]
+   ],
+   "l10n": {
+    "tr": "Gece bahçesi",
+    "es": "Jardín nocturno",
+    "de": "Nachtgarten",
+    "fr": "Jardin de nuit",
+    "pt": "Jardim noturno",
+    "it": "Giardino notturno",
+    "ja": "夜の庭",
+    "ko": "밤의 정원"
+   }
   },
   {
    "id": "rainy_cabin",
@@ -329,7 +645,17 @@
    },
    "inactive": [
     "far_thunder"
-   ]
+   ],
+   "l10n": {
+    "tr": "Yağmurlu kulübe",
+    "es": "Cabaña con lluvia",
+    "de": "Hütte im Regen",
+    "fr": "Cabane sous la pluie",
+    "pt": "Cabana na chuva",
+    "it": "Baita sotto la pioggia",
+    "ja": "雨の山小屋",
+    "ko": "비 오는 오두막"
+   }
   },
   {
    "id": "still_room",
@@ -341,7 +667,17 @@
     "pink_noise",
     "white_noise",
     "room_fan"
-   ]
+   ],
+   "l10n": {
+    "tr": "Sessiz oda",
+    "es": "Habitación en calma",
+    "de": "Stilles Zimmer",
+    "fr": "Chambre calme",
+    "pt": "Quarto silencioso",
+    "it": "Stanza quieta",
+    "ja": "静かな部屋",
+    "ko": "고요한 방"
+   }
   },
   {
    "id": "ocean_shore",
@@ -353,7 +689,17 @@
    },
    "inactive": [
     "buoy_bell"
-   ]
+   ],
+   "l10n": {
+    "tr": "Okyanus kıyısı",
+    "es": "Orilla del mar",
+    "de": "Meeresufer",
+    "fr": "Bord de mer",
+    "pt": "Beira-mar",
+    "it": "Riva del mare",
+    "ja": "海辺",
+    "ko": "바닷가"
+   }
   },
   {
    "id": "forest_night",
@@ -366,7 +712,17 @@
    },
    "inactive": [
     "owl"
-   ]
+   ],
+   "l10n": {
+    "tr": "Ormanda gece",
+    "es": "Noche en el bosque",
+    "de": "Waldnacht",
+    "fr": "Forêt la nuit",
+    "pt": "Noite na floresta",
+    "it": "Notte nel bosco",
+    "ja": "森の夜",
+    "ko": "숲속의 밤"
+   }
   },
   {
    "id": "storm",
@@ -376,7 +732,17 @@
     "gale_wind": 0.45,
     "near_thunder": 0.6
    },
-   "inactive": []
+   "inactive": [],
+   "l10n": {
+    "tr": "Fırtına",
+    "es": "Tormenta",
+    "de": "Gewitter",
+    "fr": "Orage",
+    "pt": "Tempestade",
+    "it": "Temporale",
+    "ja": "嵐",
+    "ko": "폭풍"
+   }
   },
   {
    "id": "night_train",
@@ -388,7 +754,17 @@
    },
    "inactive": [
     "far_horn"
-   ]
+   ],
+   "l10n": {
+    "tr": "Gece treni",
+    "es": "Tren nocturno",
+    "de": "Nachtzug",
+    "fr": "Train de nuit",
+    "pt": "Trem noturno",
+    "it": "Treno notturno",
+    "ja": "夜行列車",
+    "ko": "야간열차"
+   }
   }
  ],
  "alarmTones": [

@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Schlafenszeit-Erinnerung",
+  "reminderChannelDescription": "Ein Hinweis vor deiner geplanten Schlafenszeit.",
+  "reminderNotificationTitle": "Zeit zum Runterkommen",
+  "reminderNotificationBody": "Ins Bett um {time}, dann erreichst du dein Ziel von {goal}.",
+  "reminderUnreadable": "Die Schlafenszeit-Erinnerung konnte nicht gelesen werden. Es wird der Standardwert angezeigt.",
+  "reminderNotSaved": "Die Schlafenszeit-Erinnerung konnte nicht gespeichert werden.",
+  "reminderSection": "Mitteilungen",
+  "reminderTitle": "Schlafenszeit-Erinnerung",
+  "reminderOff": "Aus",
+  "reminderNotificationsOff": "Mitteilungen sind aus: Die Erinnerung kann nicht erscheinen.",
+  "reminderSheetMessage": "Vor dem Schlafengehen um {time}, abgeleitet aus deiner Aufwachzeit und deinem Schlafziel.",
+  "reminderAt": "Um {time}",
+  "reminderRemindMe": "Erinnere mich",
+  "reminderLeadBefore": "{minutes, plural, =1{1 Min. vorher} other{{minutes} Min. vorher}}",
+  "reminderRefusedTitle": "Mitteilungen sind aus",
+  "reminderRefusedMessage": "Deine Erinnerung ist an, aber {system} zeigt sie erst an, wenn Mitteilungen erlaubt sind.",
+  "reminderTurnOn": "Einschalten",
+  "reminderNotNow": "Nicht jetzt"
+}

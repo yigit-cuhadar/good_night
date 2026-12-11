@@ -1,0 +1,6 @@
+{
+  "languageTitle": "Dil",
+  "languagePhone": "Telefonun dili",
+  "languagePhoneNow": "Telefonun dili ({language})",
+  "languageSaveFailed": "Dil kaydedilemedi."
+}

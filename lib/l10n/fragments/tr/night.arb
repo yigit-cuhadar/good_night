@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Geç kafein",
+  "nightTagAlcohol": "Alkol",
+  "nightTagLateMeal": "Geç yemek",
+  "nightTagExercise": "Egzersiz",
+  "nightTagStress": "Stres",
+  "nightTagScreenInBed": "Yatakta ekran",
+  "nightTagNap": "Şekerleme",
+  "nightTagUnwell": "Rahatsızlık",
+  "nightTargetsReadFailed": "Uyku hedeflerin okunamadı.",
+  "nightTargetsSaveFailed": "Uyku hedeflerin kaydedilemedi.",
+  "nightSettingsSection": "Uyku",
+  "nightSleepGoal": "Uyku hedefi",
+  "nightWakeUpBy": "En geç uyanma",
+  "nightBed": "Yatış",
+  "nightBedSubtitle": "Hedefine ve akıllı aralığına göre",
+  "nightSave": "Kaydet"
+}

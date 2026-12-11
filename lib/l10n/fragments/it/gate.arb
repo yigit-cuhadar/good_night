@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "È ora di aggiornare",
+  "gateUpdateRequiredMessage": "Questa versione di GoodNight non è più supportata. Aggiorna per continuare a monitorare le tue notti.",
+  "gateUpdate": "Aggiorna",
+  "gateMaintenanceTitle": "In manutenzione",
+  "gateMaintenanceMessage": "Stiamo facendo alcuni miglioramenti. Riprova tra poco.",
+  "gateTryAgain": "Riprova",
+  "gateChecking": "Verifica",
+  "gateUpdateAvailableTitle": "È pronta una nuova versione",
+  "gateUpdateAvailableMessage": "Aggiorna GoodNight per le ultime correzioni e i miglioramenti.",
+  "gateLater": "Più tardi"
+}

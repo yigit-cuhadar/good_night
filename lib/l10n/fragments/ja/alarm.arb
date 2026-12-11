@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "おはようございます",
+  "alarmNotificationSnooze": "スヌーズ",
+  "alarmNotificationStop": "停止",
+  "alarmChannel": "アラーム",
+  "alarmSettingsUnreadable": "アラームの設定を読み込めませんでした。初期設定を表示しています。",
+  "alarmSettingsNotSaved": "アラームの設定を保存できませんでした。",
+  "alarmSection": "アラーム",
+  "alarmNotificationsOffLead": "通知がオフです：",
+  "alarmNotificationsOffMessage": "スヌーズと停止はアプリ内でのみ使えます。",
+  "alarmTurnOn": "オンにする",
+  "alarmSmartWindow": "スマート起床",
+  "alarmSmartWindowOff": "起床時刻に鳴ります",
+  "alarmSmartWindowOn": "ナイトセットアップの開始時刻",
+  "alarmSmartWindowMessage": "毎晩ナイトセットアップはここから始まります。",
+  "alarmSnooze": "スヌーズ",
+  "alarmSnoozeMessage": "もう一度鳴るまでの時間です。",
+  "alarmSnoozeLimit": "スヌーズの上限",
+  "alarmSnoozeLimitMessage": "最後のスヌーズのあとは、停止だけが表示されます。",
+  "alarmOff": "オフ",
+  "alarmNoLimit": "上限なし",
+  "alarmSnoozes": "{count, plural, other{{count}回}}"
+}

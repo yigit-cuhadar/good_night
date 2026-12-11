@@ -163,8 +163,9 @@ Updated 2026-12-11. Keep this block and Open true with every change.
      Features). Feature 24's slice 0 is merged: strings in
      `lib/l10n/fragments` (`workflow/l10n.md`), Settings › Language,
      intl formatters and the forge packages' text on keys, English only.
-     Next: its five extraction slices in parallel, then the translations
-     (Open › An agent can do now). Feature 32, App Check, is set up in
+     Its strings are extracted and translated into the eight other
+     languages by agents (2026-12-11); left: publishing the catalog's
+     names and the device check (Open › An agent can do now). Feature 32, App Check, is set up in
      monitoring on both projects (Feature notes › RevenueCat, offers and
      App Check); left: its device check (Open › An agent can do now).
      Features 27 and 28, push, announcements and the device registry, are
@@ -1055,15 +1056,13 @@ OS versions.
   the forge's `tools/set_admin.sh`; the panel signs in with email and
   password, so the owner's prod account is created without a password
   and they set one with Forgot password.
-- Feature 24 (Feature notes › Languages): slice 0 is merged; left on
-  the simulator, Settings › Language (the row, the page, a pick and the
-  phone's language) and that nothing reads differently in English. Next
-  the strings, extracted in five parallel slices by folder
-  (`workflow/l10n.md` › Who writes which fragment), each its own PR; then
-  the eight languages' fragments, the permission texts per language and
-  the catalog's `l10n.<code>` names, by agents. The Language page's
-  Choice rows (LG1 A) are built; left: the page on the simulator, both
-  states the studio draws.
+- Feature 24 (Feature notes › Languages): every string is on a key and
+  translated. Left: publish the catalog with its names (`python3
+  tools/make_sounds.py publish --project goodnight-dev`, then
+  `goodnight-prod`); on the simulator, Settings › Language (the row, the
+  page's two states the studio draws, a pick and the phone's language),
+  that nothing reads differently in English, and each language on the
+  main screens for clipped or overflowing text.
 - Features 25 to 33 (Feature notes › Review prompt, › App gate, › Push
   and announcements, › RevenueCat, offers and App Check, › Live
   Activity, › Admin panel). 30 comes before 29 and 31. The studio draws
@@ -1186,8 +1185,8 @@ OS versions.
   creates or reuses a key with Apple Push Notifications service in the
   developer account and uploads it in both Firebase projects (Project
   settings › Cloud Messaging › Apple app configuration).
-- A native review of each language's strings (feature 24), once the
-  agents' translations are in.
+- A native review of each language's strings (feature 24): the agents'
+  translations are in (`lib/l10n/fragments/<code>`).
 
 - The support Gmail's app password (feature 23, Support inbox
   replies): on goodnight.support@gmail.com, 2-Step Verification on,
@@ -3459,7 +3458,9 @@ The owner's picks (2026-12-11), feature 24:
   gives now under it), then each language the app has strings for,
   marked when picked (Choice rows, LG1 A); a tap picks at once and the
   app changes language.
-  Until the translations, that is Phone's language and English.
+  All nine have strings (agents' translations, 2026-12-11). French and
+  Portuguese plurals use `one`, never `=1` beside it: gen-l10n reads
+  both as the same case, and their `one` covers 0.
 - Times follow the phone's 12- or 24-hour clock in each language's form;
   dates in English are written the British way (Sat 12 Dec), as the
   studio draws them; weeks start on Monday in every language.

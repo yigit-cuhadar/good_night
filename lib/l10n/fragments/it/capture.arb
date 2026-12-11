@@ -1,0 +1,7 @@
+{
+  "captureNotificationChannel": "Notte",
+  "captureNotificationTitle": "Monitoraggio della notte",
+  "captureMicrophoneOff": "Il microfono è disattivato.",
+  "captureMicrophoneOffMessage": "Senza microfono la notte non può essere misurata.",
+  "captureAllowMicrophone": "Consenti microfono"
+}

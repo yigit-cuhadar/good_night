@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Buongiorno",
+  "alarmNotificationSnooze": "Posticipa",
+  "alarmNotificationStop": "Stop",
+  "alarmChannel": "Sveglia",
+  "alarmSettingsUnreadable": "Impossibile leggere le impostazioni della sveglia. Vengono mostrate quelle predefinite.",
+  "alarmSettingsNotSaved": "Impossibile salvare le impostazioni della sveglia.",
+  "alarmSection": "Sveglia",
+  "alarmNotificationsOffLead": "Le notifiche sono disattivate:",
+  "alarmNotificationsOffMessage": "Posticipa e Stop solo nell'app.",
+  "alarmTurnOn": "Attiva",
+  "alarmSmartWindow": "Finestra smart",
+  "alarmSmartWindowOff": "Suona all'ora della sveglia",
+  "alarmSmartWindowOn": "Dove inizia Prepara la notte",
+  "alarmSmartWindowMessage": "Prepara la notte inizia qui ogni notte.",
+  "alarmSnooze": "Posticipa",
+  "alarmSnoozeMessage": "Quanto tempo prima che suoni di nuovo.",
+  "alarmSnoozeLimit": "Limite posticipi",
+  "alarmSnoozeLimitMessage": "Dopo l'ultimo posticipo, la sveglia offre solo Stop.",
+  "alarmOff": "No",
+  "alarmNoLimit": "Nessun limite",
+  "alarmSnoozes": "{count, plural, =1{1 posticipo} other{{count} posticipi}}"
+}

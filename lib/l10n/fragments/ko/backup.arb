@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "아직 백업되지 않았어요",
+  "backupJustNow": "백업됨 · 방금",
+  "backupMinutesAgo": "{minutes, plural, other{백업됨 · {minutes}분 전}}",
+  "backupHoursAgo": "{hours, plural, other{백업됨 · {hours}시간 전}}",
+  "backupYesterday": "백업됨 · 어제",
+  "backupDaysAgo": "{days, plural, other{백업됨 · {days}일 전}}",
+  "backupExport": "내 밤 기록 내보내기",
+  "backupExportInfo": "모든 밤의 요약을 CSV와 JSON으로",
+  "backupDeleteAll": "모든 밤 기록 삭제",
+  "backupDeleteAllTitle": "모든 밤 기록을 삭제할까요?",
+  "backupDeleteAllMessage": "모든 밤 기록, 녹음 클립, 기록이 이 휴대폰과 서버에서 삭제돼요. 계정과 설정은 그대로 남아요.",
+  "backupDeleteAllFailed": "모든 밤 기록을 삭제하지 못했어요. 다시 시도하세요.",
+  "backupExportFailed": "밤 기록을 내보내지 못했어요. 다시 시도하세요.",
+  "backupDeletedAll": "모든 밤 기록이 삭제됐어요"
+}

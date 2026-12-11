@@ -1,0 +1,6 @@
+{
+  "languageTitle": "言語",
+  "languagePhone": "スマートフォンの言語",
+  "languagePhoneNow": "スマートフォンの言語（{language}）",
+  "languageSaveFailed": "言語を保存できませんでした。"
+}
