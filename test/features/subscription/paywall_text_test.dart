@@ -7,23 +7,23 @@ import 'package:good_night/features/subscription/presentation/paywall_text.dart'
 const _yearly = Plan(
   id: 'y',
   period: PlanPeriod.yearly,
-  price: r'$49.99',
-  priceAmount: 49.99,
+  price: r'$39.99',
+  priceAmount: 39.99,
   currencyCode: 'USD',
   trial: OfferPeriod(7, PeriodUnit.day),
 );
 const _monthly = Plan(
   id: 'm',
   period: PlanPeriod.monthly,
-  price: r'$9.99',
-  priceAmount: 9.99,
+  price: r'$7.99',
+  priceAmount: 7.99,
   currencyCode: 'USD',
 );
 const _yearlyNoTrial = Plan(
   id: 'y',
   period: PlanPeriod.yearly,
-  price: r'$49.99',
-  priceAmount: 49.99,
+  price: r'$39.99',
+  priceAmount: 39.99,
   currencyCode: 'USD',
 );
 
@@ -49,7 +49,7 @@ void main() {
       expect(text.action, r'Try for $0');
       expect(text.terms, (
         before: '7 days free, then ',
-        bold: r'$49.99/year',
+        bold: r'$39.99/year',
         after: '. Renews yearly until cancelled.',
       ));
     });
@@ -57,9 +57,9 @@ void main() {
     test('the plans: the trial chip, the monthly equivalent, no trial', () {
       expect(planName(_yearly, currentLocalizations()), 'Yearly');
       expect(text.planChip(_yearly), '7 days free');
-      expect(text.planLine(_yearly), r'$49.99/year · $4.17/month');
+      expect(text.planLine(_yearly), r'$39.99/year · $3.33/month');
       expect(text.planChip(_monthly), isNull);
-      expect(text.planLine(_monthly), r'$9.99/month · no trial');
+      expect(text.planLine(_monthly), r'$7.99/month · no trial');
     });
 
     test('the timeline: today, the reminder the day before, the charge', () {
@@ -73,7 +73,7 @@ void main() {
         (
           kind: TimelineKind.charge,
           title: 'Day 7',
-          line: r'$49.99/year starts, unless you cancel',
+          line: r'$39.99/year starts, unless you cancel',
         ),
       ]);
       expect(
@@ -90,7 +90,7 @@ void main() {
       ));
       expect(text.shieldBelow, (
         before: 'Free until day\u00a07, then ',
-        bold: r'$49.99/year',
+        bold: r'$39.99/year',
         after: ' unless you cancel. We remind you on day\u00a06.',
       ));
     });
@@ -117,18 +117,18 @@ void main() {
       expect(text.action, 'Subscribe');
       expect(text.terms, (
         before: '',
-        bold: r'$9.99/month',
+        bold: r'$7.99/month',
         after: '. Renews monthly until cancelled.',
       ));
     });
 
     test('the timeline is the payment and its renewal', () {
       expect(text.timeline, [
-        (kind: TimelineKind.today, title: 'Today', line: r'$9.99, full access'),
+        (kind: TimelineKind.today, title: 'Today', line: r'$7.99, full access'),
         (
           kind: TimelineKind.charge,
           title: 'Every month',
-          line: r'$9.99 renews, until you cancel',
+          line: r'$7.99 renews, until you cancel',
         ),
       ]);
       expect(text.timelineSentence, 'Cancel any time in Settings.');
@@ -137,7 +137,7 @@ void main() {
     test('says where the free week is', () {
       expect(
         text.trialElsewhere,
-        r'The free week comes with Yearly. Monthly starts today at $9.99.',
+        r'The free week comes with Yearly. Monthly starts today at $7.99.',
       );
     });
 
@@ -145,7 +145,7 @@ void main() {
       expect(text.shield, (title: 'Cancel', line: 'any time'));
       expect(text.shieldBelow, (
         before: '',
-        bold: r'$9.99',
+        bold: r'$7.99',
         after: ' today, then every month until you cancel.',
       ));
     });
@@ -156,7 +156,7 @@ void main() {
     expect(text.title, 'Get GoodNight');
     expect(text.action, 'Subscribe');
     expect(text.planChip(_yearlyNoTrial), isNull);
-    expect(text.planLine(_monthly), r'$9.99/month');
+    expect(text.planLine(_monthly), r'$7.99/month');
     expect(text.trialElsewhere, isNull);
     expect(text.timeline.last.title, 'Every year');
   });
@@ -165,8 +165,8 @@ void main() {
     const short = Plan(
       id: 'y',
       period: PlanPeriod.yearly,
-      price: r'$49.99',
-      priceAmount: 49.99,
+      price: r'$39.99',
+      priceAmount: 39.99,
       currencyCode: 'USD',
       trial: OfferPeriod(3, PeriodUnit.day),
     );
@@ -177,8 +177,8 @@ void main() {
     const oneDay = Plan(
       id: 'y',
       period: PlanPeriod.yearly,
-      price: r'$49.99',
-      priceAmount: 49.99,
+      price: r'$39.99',
+      priceAmount: 39.99,
       currencyCode: 'USD',
       trial: OfferPeriod(1, PeriodUnit.day),
     );
@@ -195,8 +195,8 @@ void main() {
     const winBack = Plan(
       id: 'y',
       period: PlanPeriod.yearly,
-      price: r'$49.99',
-      priceAmount: 49.99,
+      price: r'$39.99',
+      priceAmount: 39.99,
       currencyCode: 'USD',
       winBack: WinBackOffer.free('wb', OfferPeriod(1, PeriodUnit.month)),
     );
@@ -213,13 +213,13 @@ void main() {
       final yearly = text(winBack);
       expect(yearly.title, 'Try GoodNight free');
       expect(yearly.planChip(winBack), 'Welcome back · 1 month free');
-      expect(yearly.planLine(winBack), r'$49.99/year · $4.17/month');
-      expect(yearly.planLine(_monthly), r'$9.99/month · no trial');
+      expect(yearly.planLine(winBack), r'$39.99/year · $3.33/month');
+      expect(yearly.planLine(_monthly), r'$7.99/month · no trial');
       expect(yearly.planChip(_monthly), isNull);
       expect(yearly.action, 'Start free month');
       expect(yearly.terms, (
         before: '1 month free, then ',
-        bold: r'$49.99/year',
+        bold: r'$39.99/year',
         after: '. Renews yearly until cancelled.',
       ));
     });
@@ -240,7 +240,7 @@ void main() {
         (
           kind: TimelineKind.charge,
           title: '12 Jan',
-          line: r'$49.99/year starts, unless you cancel',
+          line: r'$39.99/year starts, unless you cancel',
         ),
       ]);
       expect(
@@ -255,7 +255,7 @@ void main() {
       expect(yearly.shield, (title: 'Nothing charged', line: 'before 12 Jan'));
       expect(yearly.shieldBelow, (
         before: 'Free until 12 Jan, then ',
-        bold: r'$49.99/year',
+        bold: r'$39.99/year',
         after: ' unless you cancel. We remind you on 11 Jan.',
       ));
       expect(
@@ -270,7 +270,7 @@ void main() {
       expect(monthly.action, 'Subscribe');
       expect(
         monthly.trialElsewhere,
-        r'The free month comes with Yearly. Monthly starts today at $9.99.',
+        r'The free month comes with Yearly. Monthly starts today at $7.99.',
       );
     });
   });
@@ -279,8 +279,8 @@ void main() {
     const euro = Plan(
       id: 'y',
       period: PlanPeriod.yearly,
-      price: '49,99 €',
-      priceAmount: 49.99,
+      price: '39,99 €',
+      priceAmount: 39.99,
       currencyCode: 'EUR',
       trial: OfferPeriod(7, PeriodUnit.day),
     );
@@ -294,7 +294,7 @@ void main() {
     );
     // The locale's own spacing: a no-break space before the sign.
     expect(text.action, 'Try for 0\u00a0€');
-    expect(text.planLine(euro), '49,99 €/year · 4,17\u00a0€/month');
+    expect(text.planLine(euro), '39,99 €/year · 3,33\u00a0€/month');
   });
 
   group('outcomes', () {

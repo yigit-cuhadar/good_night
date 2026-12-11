@@ -189,9 +189,8 @@ Updated 2026-12-11. Keep this block and Open true with every change.
 - **Waits on the owner**: the support Gmail's app password (feature
   23), the APNs auth key (feature 27), a native review of the
   translations (feature 24), recorded nights, a legal review of mandatory consent, deleting an Apple account (feature 1), the design picks of
-  later batches, an Android test phone, the App Store Connect app for
-  a TestFlight build, the store
-  products and their prices with RevenueCat Pro, the release drafts'
+  later batches, an Android test phone, the RevenueCat project and its
+  store products with RevenueCat Pro, the release drafts'
   legal review and the controller's name and address (Open › Waits on
   the owner).
 - **Waits outside**: the store name and Play's closed test (Open › Waits
@@ -300,10 +299,10 @@ wake in a light phase, check in and read the report.
   started to use the app; there is no free tier. Yearly has a 7-day free
   trial, monthly none, and both paywalls are A/B tested on RevenueCat
   Experiments, which needs RevenueCat Pro (P4 A: the trial is what makes
-  starting easy, the test picks the paywall that converts); prices are
-  chosen when the store products are made. RevenueCat is connected now
-  (owner, 2026-12-11; feature 30), its store products once the App Store
-  Connect app exists.
+  starting easy, the test picks the paywall that converts). Prices:
+  $39.99 a year and $7.99 a month, GetWorkout's (owner, 2026-12-11).
+  RevenueCat is connected now (owner, 2026-12-11; feature 30), its store
+  products once the RevenueCat project exists.
 - Languages: en, tr, es, de, fr, pt, it, ja, ko, as GetWorkout (owner,
   2026-12-11): the app follows the phone's language and Settings ›
   Language picks one; agents translate and a native review waits (Open ›
@@ -1163,7 +1162,7 @@ OS versions.
   - App gate on the simulator, with dev's Remote Config (or the panel):
     maintenance with and without a message, Try again busy then the
     app back; `min_version_ios` above 1.0.0 shows Time to update with
-    Update off (no App Store id yet); `recommended_version_ios` shows
+    Update opening the App Store page; `recommended_version_ios` shows
     the sheet over Tonight once, Later and a tap on the scrim close it,
     and it does not return for that version. Each held moment: set
     maintenance during a tracked night, a ringing alarm and Morning
@@ -1179,6 +1178,16 @@ OS versions.
   its requests verified in dev's App Check metrics. A profile build on
   the iPhone is signed with the App Attest entitlement and its requests
   show verified without a token.
+- A TestFlight build (asked 2026-12-10): App Store Connect has the app
+  (Apple id `6846035734`, "GoodNight: Sleep Tracker", 2026-12-11; the
+  gate's Update opens its page); the forge's upload script (the forge's
+  release workflow, TestFlight) uploads `main`. RevenueCat's store
+  products and the offers (features 30, 31) wait on the RevenueCat
+  project (Open › Waits on the owner). Without a RevenueCat key the
+  release build has no store, so nobody is entitled; whether the
+  paywall then locks the app is not checked. Prod has the sound catalog
+  and the rules; its functions and training bucket are as this list
+  says, at release.
 
 ### Waits on the owner
 
@@ -1197,18 +1206,6 @@ OS versions.
   app passwords page for that account for now (2026-12-10). Waiting on
   it: `sendSupportReply` on dev and prod, the test reply, and prod's
   admin panel (Open › An agent can do now).
-- A TestFlight build (asked 2026-12-10): App Store Connect has no app
-  for `com.goodnightsleep.app`, and its API cannot create one. RevenueCat's
-  store products and the offers (features 30, 31) wait on it too, and
-  so does the gate's Update on iOS: put the app's Apple id in
-  `GateModule.appStoreId` (`lib/features/gate/gate_module.dart`). The
-  owner creates the app on the website; then the forge's upload script
-  (the forge's release workflow, TestFlight) uploads `main`.
-  Without a RevenueCat key the release build has no store, so nobody
-  is entitled; whether the paywall then locks the app is not checked.
-  Prod has the sound catalog and the rules; its functions and training
-  bucket are as Open › An agent can do now says, at release.
-
 - Deleting an Apple account on the simulator, which asks Apple for a
   fresh code and revokes it: the owner signs in with Apple again (the
   dev account linked on 2026-12-04 is still there), an agent deletes it.
@@ -1226,15 +1223,15 @@ OS versions.
 - An Android phone for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi (feature 18).
 - The RevenueCat project on its Pro plan (free under $2.5k monthly
-  tracked revenue, then 1 % of it), and the store products with their
-  prices, come with the store setup (feature 15, P4 A); until then the
-  fake's prices are examples ($49.99 a year with 7 days free, $9.99 a
-  month). No GoodNight project exists yet (read 2026-12-11; the
+  tracked revenue, then 1 % of it), and the store products at their
+  prices (Decisions, Monetization), come with the store setup (feature
+  15, P4 A); until then the fake store sells at those prices ($39.99 a
+  year with 7 days free, $7.99 a month). No GoodNight project exists yet (read 2026-12-11; the
   Keychain's `REVENUECAT_SECRET_KEY` sees only GetWorkout's): the owner
   creates it in RevenueCat's dashboard and stores its API v2 secret key
   with `tools/secret.sh set GOODNIGHT_REVENUECAT_SECRET_KEY` (permissions
   in Operations); an agent then makes the apps, entitlement, offerings,
-  webhooks and, once App Store Connect has the app, the products
+  webhooks and, in the App Store Connect app, the products
   through RevenueCat's API (Open › An agent can do now, features 29 to
   31).
 - Where the privacy policy and terms pages are hosted: the paywall, both
@@ -1252,7 +1249,7 @@ OS versions.
   the controller's name and postal address (placeholders), the mandatory
   consent, the transfer safeguards per provider, that no backups of the
   database or storage are kept, and governing law and courts. The store
-  name, prices and URLs stay TBD until set.
+  name and URLs stay TBD until set.
 
 ### Waits outside
 
@@ -3519,8 +3516,8 @@ The owner's picks (2026-12-11), feature 26, on `forge_app_gate`:
   check-in after it, Morning check-in's own page, and the splash, so a
   night running at launch never sees a page flash first. While a page
   is up the lapsed user's paywall waits (`gateRedirect`'s `gateClosed`).
-  Update opens the Play page by package name; on iOS it stays off until
-  `GateModule.appStoreId` is filled (Open › Waits on the owner).
+  Update opens the Play page by package name and, on iOS, the App Store
+  page by the app's Apple id (`GateModule`).
 
 ### Push and announcements
 
@@ -3607,8 +3604,8 @@ Built (features 27 and 28), as GetWorkout's:
 The owner's picks (2026-12-11), features 30 to 32:
 
 - RevenueCat is connected now: the project, the entitlement `premium`,
-  the offerings and the keys; the store products once the App Store
-  Connect app exists. `revenueCatWebhook` writes `entitlements/{uid}`
+  the offerings and the keys; the store products in the App Store
+  Connect app. `revenueCatWebhook` writes `entitlements/{uid}`
   and `revenueEvents`; nothing in the app gates on them (Feature notes ›
   Paywall).
 - Offers: the win-back offer for lapsed subscribers on the paywall (iOS
@@ -3639,7 +3636,7 @@ RevenueCat project exists (Open › An agent can do now):
   another plan's, or a discount, is left out and the plan is bought at
   its price. The title stays "Try GoodNight free"; the chip reads
   "Welcome back · 1 month free", the button "Start free month", the
-  terms "1 month free, then $49.99/year. Renews yearly until
+  terms "1 month free, then $39.99/year. Renews yearly until
   cancelled."; paywall A's steps and paywall C's shield name the
   reminder and the charge by date ("11 Jan", "12 Jan"), where a trial
   names day numbers. Monthly reads as before, its "no trial" and the

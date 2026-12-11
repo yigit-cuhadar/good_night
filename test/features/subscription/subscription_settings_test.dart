@@ -18,8 +18,8 @@ class _MockManage extends Mock implements ManageSubscription {}
 const _yearly = Plan(
   id: 'y',
   period: PlanPeriod.yearly,
-  price: r'$49.99',
-  priceAmount: 49.99,
+  price: r'$39.99',
+  priceAmount: 39.99,
   currencyCode: 'USD',
 );
 
@@ -39,7 +39,7 @@ void main() {
       );
       expect(row(e, _yearly), (
         title: 'GoodNight Yearly',
-        line: r'Trial until 14 Dec, then $49.99/year',
+        line: r'Trial until 14 Dec, then $39.99/year',
       ));
       expect(row(e), (title: 'GoodNight', line: 'Trial until 14 Dec'));
     });
@@ -50,7 +50,7 @@ void main() {
         willRenew: true,
         expiresAt: DateTime(2027, 12, 14, 21),
       );
-      expect(row(e, _yearly).line, r'Renews 14 Dec 2027 at $49.99/year');
+      expect(row(e, _yearly).line, r'Renews 14 Dec 2027 at $39.99/year');
       expect(row(e).line, 'Renews 14 Dec 2027');
     });
 
