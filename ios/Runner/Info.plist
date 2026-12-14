@@ -73,6 +73,8 @@
 	<true/>
 	<key>NSHealthShareUsageDescription</key>
 	<string>GoodNight reads your sleep, its stages, heart rate, breathing, blood oxygen, wrist temperature, steps and workouts from Apple Health to explain your nights. It never writes to Apple Health.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>GoodNight never writes to Apple Health. It only reads your sleep and vitals to explain your nights.</string>
 	<key>NSLocationDefaultAccuracyReduced</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
