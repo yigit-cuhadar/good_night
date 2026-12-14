@@ -1125,8 +1125,7 @@ OS versions.
      and map them under its retention offers, then flip
      `PurchasesModule(customerCenter: true)` in `subscription_module.dart`
      (false now; Manage subscription opens the store's page meanwhile).
-  7. The subscriptions' review screenshot in App Store Connect; the
-     Play products, and RevenueCat's Play service account key (the
+  7. The Play products, and RevenueCat's Play service account key (the
      owner uploads it in RevenueCat's dashboard).
 - Features 27 and 28 (Feature notes › Push and announcements), on dev
   first, then prod at release; steps 1 to 3 are done on dev
@@ -1231,7 +1230,7 @@ OS versions.
   Sounds tab's names in German; paywall A's sentence in German wrapped
   on two lines, each underlined as wide as itself; paywall C's shield
   (win-back) in German, French and Portuguese with both lines inside it
-  and no "..". The saved mix's rules go to prod with the release.
+  and no "..". The saved mix's rules are on prod since 2026-12-14.
   Left: the update sheet's line at body size and the review dialog's ✕
   muted; showing either needs dev's Remote Config changed (the app gate,
   shared with the owner's iPhone) or a night that meets the review
@@ -1254,14 +1253,18 @@ OS versions.
   refused for a missing `NSHealthUpdateUsageDescription`, added since;
   its archive needed `xcodebuild archive -allowProvisioningUpdates` with
   the App Store Connect key to renew the provisioning profile for App
-  Attest and push. Build 157 (2026-12-14) was delivered with an
-  ITMS-90683 warning for a missing
-  `NSLocationAlwaysAndWhenInUseUsageDescription` (Feature notes ›
-  Languages), added since; the next upload carries it. Left: add
-  testers. Prod has the sound catalog
-  and the rules without features 25 to 33's; their functions, grants
-  and secrets and the training bucket are as this list says, at
-  release.
+  Attest and push. Build 157 (`main`, 2026-12-14) is valid and in the
+  TestFlight group Internal (every build), with the owner's App Store
+  Connect account invited; the other account there has only the
+  Customer Support role, so it cannot be an internal tester until it
+  is given the app. Build 157 was delivered with an ITMS-90683 warning
+  for a missing `NSLocationAlwaysAndWhenInUseUsageDescription`
+  (Feature notes › Languages), added since; build 158 (`main`) carries
+  it. Prod has the sound catalog and the
+  repo's Firestore rules (deployed 2026-12-14, features 25 to 33's
+  included); their functions, grants and secrets and the training
+  bucket are as this list says, at release, so on TestFlight training
+  uploads fail and the account deletion's function is not checked.
 
 ### Waits on the owner
 
