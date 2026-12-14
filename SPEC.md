@@ -1277,8 +1277,8 @@ OS versions.
   Customer Support role, so it cannot be an internal tester until it
   is given the app. Build 157 was delivered with an ITMS-90683 warning
   for a missing `NSLocationAlwaysAndWhenInUseUsageDescription`
-  (Feature notes › Languages), added since; build 158 (`main`) carries
-  it. Prod has the sound catalog and the
+  (Feature notes › Languages), added since; build 158 (`main`, 2026-12-14) carries
+  it, delivered without warnings and valid in the Internal group. Prod has the sound catalog and the
   repo's Firestore rules (deployed 2026-12-14, features 25 to 33's
   included); their functions, grants and secrets and the training
   bucket are as this list says, at release, so on TestFlight training
