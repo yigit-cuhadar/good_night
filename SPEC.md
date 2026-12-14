@@ -201,10 +201,11 @@ Updated 2026-12-14. Keep this block and Open true with every change.
      Feature 33, the night's Live Activity, is built and checked on the
      simulator (2026-12-11); left: Google sign-in and the owner's
      iPhone (Open › An agent can do now).
-- **Branches**: no feature PR is open. main is pinned at forge v0.113.0
-  (`0999d07`, admin Premium for users RevenueCat has not seen, the
-  Users table when narrow); `functions/` uses `forge_functions`
-  v0.113.0; the Training workflow
+- **Branches**: no feature PR is open. main is pinned at forge v0.118.0
+  (`a84a923`, forge_ui right to left and an overrides-only regional ARB
+  file such as `app_zh_TW.arb`); `functions/` uses `forge_functions`
+  v0.118.0, which changes nothing since v0.113.0 deployed to dev; the
+  Training workflow
   installs `forge_sound_training` at v0.107.0 (`b54988d`, its
   `FORGE_REF`).
 - **Waits on the owner**: the support Gmail's app password (feature
