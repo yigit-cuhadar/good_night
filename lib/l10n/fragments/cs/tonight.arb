@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "Dobré ráno",
+  "tonightGoodAfternoon": "Dobré odpoledne",
+  "tonightGoodEvening": "Dobrý večer",
+  "tonightCheckIn": "Jaká byla noc?",
+  "tonightSeeNight": "Zobrazit mou noc",
+  "tonightStartSleep": "Začít spánek",
+  "tonightSourceAppleWatch": "Apple Watch · přes {source}",
+  "tonightSourceWatch": "Tvoje hodinky · přes {source}",
+  "tonightTitle": "Dnes",
+  "tonightLastNightScore": "Minulá noc {score}",
+  "tonightAllowMicrophone": "Povol mikrofon",
+  "tonightNoPhoneWatch": "Tvoje noci přicházejí z hodinek. {link} a měř i telefonem.",
+  "tonightNoPhoneJournal": "Tvoje noci přicházejí z Deníku. {link} a měř telefonem.",
+  "tonightLastNight": "Minulá noc",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "spánku",
+  "tonightInBed": "v posteli",
+  "tonightToFallAsleep": "do usnutí",
+  "tonightEstimated": "Odhad z telefonu"
+}

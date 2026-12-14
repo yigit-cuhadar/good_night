@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Sent koffein",
+  "nightTagAlcohol": "Alkohol",
+  "nightTagLateMeal": "Sent måltid",
+  "nightTagExercise": "Trening",
+  "nightTagStress": "Stress",
+  "nightTagScreenInBed": "Skjerm i sengen",
+  "nightTagNap": "Lur",
+  "nightTagUnwell": "Uvel",
+  "nightTargetsReadFailed": "Kunne ikke lese søvnmålene dine.",
+  "nightTargetsSaveFailed": "Kunne ikke lagre søvnmålene dine.",
+  "nightSettingsSection": "Søvn",
+  "nightSleepGoal": "Søvnmål",
+  "nightWakeUpBy": "Våkne innen",
+  "nightBed": "Leggetid",
+  "nightBedSubtitle": "Fra målet ditt og det smarte vinduet",
+  "nightSave": "Lagre"
+}

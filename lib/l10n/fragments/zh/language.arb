@@ -1,0 +1,6 @@
+{
+  "languageTitle": "語言",
+  "languagePhone": "手機的語言",
+  "languagePhoneNow": "手機的語言（{language}）",
+  "languageSaveFailed": "無法儲存語言設定。"
+}

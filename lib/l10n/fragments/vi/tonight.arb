@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "Chào buổi sáng",
+  "tonightGoodAfternoon": "Chào buổi chiều",
+  "tonightGoodEvening": "Chào buổi tối",
+  "tonightCheckIn": "Ghi cảm nhận",
+  "tonightSeeNight": "Xem đêm của tôi",
+  "tonightStartSleep": "Bắt đầu ngủ",
+  "tonightSourceAppleWatch": "Apple Watch · qua {source}",
+  "tonightSourceWatch": "Đồng hồ của bạn · qua {source}",
+  "tonightTitle": "Đêm nay",
+  "tonightLastNightScore": "Đêm qua {score}",
+  "tonightAllowMicrophone": "Cho phép micrô",
+  "tonightNoPhoneWatch": "Các đêm lấy từ đồng hồ của bạn. {link} để đo bằng cả điện thoại.",
+  "tonightNoPhoneJournal": "Các đêm lấy từ Nhật ký. {link} để đo bằng điện thoại.",
+  "tonightLastNight": "Đêm qua",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "ngủ",
+  "tonightInBed": "trên giường",
+  "tonightToFallAsleep": "để vào giấc",
+  "tonightEstimated": "Ước tính từ điện thoại"
+}

@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "早安",
+  "alarmNotificationSnooze": "貪睡",
+  "alarmNotificationStop": "停止",
+  "alarmChannel": "鬧鐘",
+  "alarmSettingsUnreadable": "無法讀取鬧鐘設定，正在顯示預設值。",
+  "alarmSettingsNotSaved": "無法儲存鬧鐘設定。",
+  "alarmSection": "鬧鐘",
+  "alarmNotificationsOffLead": "通知已關閉：",
+  "alarmNotificationsOffMessage": "只能在 App 內貪睡或停止。",
+  "alarmTurnOn": "開啟",
+  "alarmSmartWindow": "智慧時段",
+  "alarmSmartWindowOff": "在起床時間響起",
+  "alarmSmartWindowOn": "睡前準備的起點",
+  "alarmSmartWindowMessage": "每晚的睡前準備都從這裡開始。",
+  "alarmSnooze": "貪睡",
+  "alarmSnoozeMessage": "多久後再次響起。",
+  "alarmSnoozeLimit": "貪睡上限",
+  "alarmSnoozeLimitMessage": "最後一次貪睡後，鬧鐘只會顯示停止。",
+  "alarmOff": "關閉",
+  "alarmNoLimit": "無上限",
+  "alarmSnoozes": "{count, plural, other{{count} 次}}"
+}

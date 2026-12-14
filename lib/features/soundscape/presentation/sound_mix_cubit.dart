@@ -103,7 +103,7 @@ class SoundMixState extends Equatable {
   /// language now.
   String? get title {
     final l10n = currentLocalizations();
-    return custom ? l10n.soundscapeMyMix : theme?.nameIn(l10n.localeName);
+    return custom ? l10n.soundscapeMyMix : theme?.nameIn(l10n.languageCode);
   }
 
   /// The id of the chip picked: [myMixChip] or the theme's.
@@ -160,9 +160,9 @@ class SoundMixState extends Equatable {
     final l10n = currentLocalizations();
     return switch (failedDownload) {
       (kind: SoundDownloadKind.layer, :final id) =>
-        library?.layer(id)?.nameIn(l10n.localeName),
+        library?.layer(id)?.nameIn(l10n.languageCode),
       (kind: SoundDownloadKind.theme, id: myMixChip) => l10n.soundscapeMyMix,
-      (kind: _, :final id) => library?.theme(id)?.nameIn(l10n.localeName),
+      (kind: _, :final id) => library?.theme(id)?.nameIn(l10n.languageCode),
       null => null,
     };
   }

@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "תזכורת לשינה",
+  "reminderChannelDescription": "הודעה לפני שעת השינה שלך.",
+  "reminderNotificationTitle": "הגיע הזמן להירגע",
+  "reminderNotificationBody": "שינה ב-{time} שומרת על יעד ה-{goal} שלך.",
+  "reminderUnreadable": "לא ניתן לקרוא את התזכורת לשינה. מוצגת ברירת המחדל.",
+  "reminderNotSaved": "לא ניתן לשמור את התזכורת לשינה.",
+  "reminderSection": "התראות",
+  "reminderTitle": "תזכורת לשינה",
+  "reminderOff": "כבויה",
+  "reminderNotificationsOff": "ההתראות כבויות: התזכורת לא תוצג.",
+  "reminderSheetMessage": "לפני שינה ב-{time}, לפי שעת ההשכמה ויעד השינה שלך.",
+  "reminderAt": "ב-{time}",
+  "reminderRemindMe": "להזכיר לי",
+  "reminderLeadBefore": "{minutes, plural, one{דקה לפני} two{2 דק׳ לפני} other{{minutes} דק׳ לפני}}",
+  "reminderRefusedTitle": "ההתראות כבויות",
+  "reminderRefusedMessage": "התזכורת פועלת, אבל {system} לא יציג אותה עד שההתראות יאושרו.",
+  "reminderTurnOn": "הפעלה",
+  "reminderNotNow": "לא עכשיו"
+}

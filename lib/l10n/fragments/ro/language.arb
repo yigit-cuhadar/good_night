@@ -1,0 +1,6 @@
+{
+  "languageTitle": "Limbă",
+  "languagePhone": "Limba telefonului",
+  "languagePhoneNow": "Limba telefonului ({language})",
+  "languageSaveFailed": "Nu am putut salva limba."
+}

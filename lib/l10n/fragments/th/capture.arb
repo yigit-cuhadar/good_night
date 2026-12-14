@@ -1,0 +1,7 @@
+{
+  "captureNotificationChannel": "คืน",
+  "captureNotificationTitle": "กำลังติดตามคืนของคุณ",
+  "captureMicrophoneOff": "ไมโครโฟนปิดอยู่",
+  "captureMicrophoneOffMessage": "หากไม่มีไมโครโฟนจะวัดคืนไม่ได้",
+  "captureAllowMicrophone": "อนุญาตไมโครโฟน"
+}

@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Påminnelse om leggetid",
+  "reminderChannelDescription": "En påminnelse før den planlagte leggetiden din.",
+  "reminderNotificationTitle": "På tide å roe ned",
+  "reminderNotificationBody": "Legg deg kl. {time}, så holder du målet ditt på {goal}.",
+  "reminderUnreadable": "Kunne ikke lese påminnelsen om leggetid. Viser standardverdien.",
+  "reminderNotSaved": "Kunne ikke lagre påminnelsen om leggetid.",
+  "reminderSection": "Varsler",
+  "reminderTitle": "Påminnelse om leggetid",
+  "reminderOff": "Av",
+  "reminderNotificationsOff": "Varsler er av: påminnelsen kan ikke vises.",
+  "reminderSheetMessage": "Før leggetid kl. {time}, ut fra vekketiden og søvnmålet ditt.",
+  "reminderAt": "Kl. {time}",
+  "reminderRemindMe": "Minn meg på",
+  "reminderLeadBefore": "{minutes, plural, one{1 min før} other{{minutes} min før}}",
+  "reminderRefusedTitle": "Varsler er av",
+  "reminderRefusedMessage": "Påminnelsen din er på, men {system} viser den ikke før varsler er tillatt.",
+  "reminderTurnOn": "Slå på",
+  "reminderNotNow": "Ikke nå"
+}

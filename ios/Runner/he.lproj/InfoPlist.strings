@@ -1,0 +1,6 @@
+/* The permission texts in Hebrew; en.lproj has the English (workflow/l10n.md). */
+"NSHealthShareUsageDescription" = "GoodNight קורא מ-Apple Health את השינה שלך, את שלביה, דופק, נשימה, חמצן בדם, טמפרטורת פרק כף היד, צעדים ואימונים, כדי להסביר את הלילות שלך. הוא אף פעם לא כותב ל-Apple Health.";
+"NSHealthUpdateUsageDescription" = "GoodNight אף פעם לא כותב ל-Apple Health. הוא רק קורא את השינה והמדדים החיוניים שלך כדי להסביר את הלילות שלך.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "GoodNight משתמש במיקום המשוער שלך רק בזמן השימוש באפליקציה, כדי להציג את הזריחה והשקיעה האמיתיות בשמיים שלו ולהציע אור בוקר. הוא אף פעם לא עוקב אחרי המיקום שלך ברקע.";
+"NSLocationWhenInUseUsageDescription" = "GoodNight משתמש במיקום המשוער שלך כדי להציג את הזריחה והשקיעה האמיתיות בשמיים שלו ולהציע אור בוקר.";
+"NSMicrophoneUsageDescription" = "GoodNight מקשיב לאורך הלילה לנחירות ולצלילים אחרים.";

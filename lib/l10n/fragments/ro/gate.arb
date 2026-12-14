@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "E timpul pentru actualizare",
+  "gateUpdateRequiredMessage": "Această versiune GoodNight nu mai este acceptată. Actualizează ca să-ți urmărești în continuare nopțile.",
+  "gateUpdate": "Actualizează",
+  "gateMaintenanceTitle": "Lucrări de mentenanță",
+  "gateMaintenanceMessage": "Facem câteva îmbunătățiri. Încearcă din nou puțin mai târziu.",
+  "gateTryAgain": "Încearcă din nou",
+  "gateChecking": "Verificăm",
+  "gateUpdateAvailableTitle": "O versiune nouă e gata",
+  "gateUpdateAvailableMessage": "Actualizează GoodNight pentru cele mai noi remedieri și îmbunătățiri.",
+  "gateLater": "Mai târziu"
+}

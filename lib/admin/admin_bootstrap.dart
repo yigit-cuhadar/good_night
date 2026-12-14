@@ -8,7 +8,7 @@ import '../app/functions_region.dart';
 import '../app/remote_config_fetch.dart';
 import '../features/feedback/feedback_module.dart';
 import '../features/subscription/domain/paywall_variant.dart';
-import '../l10n/app_localizations.dart';
+import '../core/l10n/l10n.dart';
 import 'admin_functions.dart';
 import 'admin_router.dart';
 import 'announcement_destinations.dart';
@@ -49,10 +49,7 @@ AnnouncementsSetup announcementsSetup(LoadSoundsOverview loadSounds) =>
       functionsRegion: functionsRegion,
       sendFunction: AdminFunctions.sendAnnouncement,
       cancelFunction: AdminFunctions.cancelAnnouncement,
-      languages: {
-        for (final locale in AppLocalizations.supportedLocales)
-          locale.toString(),
-      },
+      languages: {for (final locale in appLocales) languageCodeOf(locale)},
       opens: 'Tonight',
       destinations: announcementDestinations(
         themes: catalogThemeSearch(loadSounds),

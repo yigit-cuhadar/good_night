@@ -166,8 +166,13 @@ Updated 2026-12-14. Keep this block and Open true with every change.
      Its strings are extracted and translated into the eight other
      languages by agents (2026-12-11), the catalog's names are published
      (version 6) and Turkish, German and Japanese are checked on the
-     simulator; left: the other languages and the native review (Open ›
-     An agent can do now, › Waits on the owner). Feature 32, App Check, is set up in
+     simulator. GetWorkout's fifteen other languages followed
+     (2026-12-14, Feature notes › Languages): strings, permission texts
+     and the catalog's names (version 7, dev and prod), Arabic and Hebrew
+     right to left. Left: the other
+     languages on the main screens, the native review and the store
+     listings at release (Open › An agent can do now, › Waits on the
+     owner). Feature 32, App Check, is set up in
      monitoring on both projects (Feature notes › RevenueCat, offers and
      App Check); left: registering debug tokens and its device check
      (Open › An agent can do now).
@@ -196,10 +201,11 @@ Updated 2026-12-14. Keep this block and Open true with every change.
      Feature 33, the night's Live Activity, is built and checked on the
      simulator (2026-12-11); left: Google sign-in and the owner's
      iPhone (Open › An agent can do now).
-- **Branches**: no feature PR is open. main is pinned at forge v0.113.0
-  (`0999d07`, admin Premium for users RevenueCat has not seen, the
-  Users table when narrow); `functions/` uses `forge_functions`
-  v0.113.0; the Training workflow
+- **Branches**: no feature PR is open. main is pinned at forge v0.118.0
+  (`a84a923`, forge_ui right to left and an overrides-only regional ARB
+  file such as `app_zh_TW.arb`); `functions/` uses `forge_functions`
+  v0.118.0, which changes nothing since v0.113.0 deployed to dev; the
+  Training workflow
   installs `forge_sound_training` at v0.107.0 (`b54988d`, its
   `FORGE_REF`).
 - **Waits on the owner**: the support Gmail's app password (feature
@@ -321,8 +327,9 @@ wake in a light phase, check in and read the report.
   $39.99 a year and $7.99 a month, GetWorkout's (owner, 2026-12-11).
   RevenueCat is connected now (owner, 2026-12-11; feature 30), its store
   products in the App Store Connect app.
-- Languages: en, tr, es, de, fr, pt, it, ja, ko, as GetWorkout (owner,
-  2026-12-11): the app follows the phone's language and Settings ›
+- Languages: en, tr, es, de, fr, pt, it, ja, ko (owner, 2026-12-11), and
+  since 2026-12-14 GetWorkout's others, zh-Hant, pl, nl, ar, he, id, vi,
+  th, sv, da, nb, cs, ro, uk, hu: the app follows the phone's language and Settings ›
   Language picks one; agents translate and a native review waits (Open ›
   Waits on the owner). The privacy policy and terms stay English. Feature
   24, Feature notes › Languages.
@@ -496,8 +503,8 @@ translations. 25 to 28 build on forge packages GetWorkout uses; 29 needs
 30; 31 needs 30 and the store products.
 
 - [ ] 24. Languages — Settings › Language, every screen, the permission
-  texts — the app follows the phone among en, tr, es, de, fr, pt, it, ja
-  and ko, English for any other; Settings picks one; every string,
+  texts — the app follows the phone among its 24 languages (Decisions),
+  English for any other; Settings picks one; every string,
   notification, time, date and duration and the sound catalog's 29 layer
   and 7 theme names show in the language picked.
 - [ ] 25. Review prompt — the app's question, the store's prompt, the
@@ -1079,8 +1086,18 @@ OS versions.
   (version 6, 2026-12-11). Checked on the simulator (2026-12-11, iPhone
   16 Pro, iOS 27): Settings › Language, English unchanged, and Turkish,
   German and Japanese on the main screens, nothing clipped in Turkish
-  and Japanese. Left: the other languages on the main screens for
-  clipped or overflowing text.
+  and Japanese. The fifteen languages added on 2026-12-14 are checked on
+  the simulator (2026-12-14, iPhone 17, iOS 27): Arabic through
+  onboarding, the tabs, Sounds, the paywall and account deletion,
+  Polish and Thai on the tabs, Sounds and the paywall, Traditional
+  Chinese on Settings and Tonight. A long sound name (Polish "Ogrodowa
+  harmonia") still runs under its neighbour's orb on the Sounds ring,
+  as Italian's longest does. Their catalog names are on dev and prod
+  (version 7, 2026-12-14), and the announcement functions with
+  the new languages are on dev only, as features 25 to 33's are. Left:
+  the other languages on the main screens for clipped or overflowing
+  text, and the store listings of the 22 languages beyond English and
+  Turkish at release.
 - Features 25 to 33 (Feature notes › Review prompt, › App gate, › Push
   and announcements, › RevenueCat, offers and App Check, › Live
   Activity, › Admin panel). 30 comes before 29 and 31. The studio draws
@@ -1259,8 +1276,8 @@ OS versions.
   Customer Support role, so it cannot be an internal tester until it
   is given the app. Build 157 was delivered with an ITMS-90683 warning
   for a missing `NSLocationAlwaysAndWhenInUseUsageDescription`
-  (Feature notes › Languages), added since; build 158 (`main`) carries
-  it. Prod has the sound catalog and the
+  (Feature notes › Languages), added since; build 158 (`main`, 2026-12-14) carries
+  it, delivered without warnings and valid in the Internal group. Prod has the sound catalog and the
   repo's Firestore rules (deployed 2026-12-14, features 25 to 33's
   included); their functions, grants and secrets and the training
   bucket are as this list says, at release, so on TestFlight training
@@ -1273,7 +1290,7 @@ OS versions.
 - RevenueCat's Play service account key: the owner uploads it in
   RevenueCat's dashboard (the API cannot).
 - A native review of each language's strings (feature 24): the agents'
-  translations are in (`lib/l10n/fragments/<code>`).
+  translations are in (`lib/l10n/fragments/<code>`), all 23.
 
 - The support Gmail's app password (feature 23, Support inbox
   replies): on goodnight.support@gmail.com, 2-Step Verification on,
@@ -3539,8 +3556,12 @@ Apple's model. The rest are build calls.
 
 The owner's picks (2026-12-11), feature 24:
 
-- The nine languages of GetWorkout: en, tr, es, de, fr, pt, it, ja, ko.
-  The app follows the phone's language, English when it has none of
+- The nine languages en, tr, es, de, fr, pt, it, ja, ko; since
+  2026-12-14 also GetWorkout's fifteen others: zh-Hant, pl, nl, ar, he,
+  id, vi, th, sv, da, nb, cs, ro, uk, hu, agents' translations in the
+  address GetWorkout uses (pl ty, nl je, zh-Hant 你 in Taiwan usage, ar
+  neutral or masculine singular, he the infinitive, sv/da/nb du, cs ty,
+  ro tu, uk ти, hu te, id kamu, vi bạn, th คุณ). The app follows the phone's language, English when it has none of
   them, and Settings › Language picks one.
 - Agents translate; a native review stays open (Open › Waits on the
   owner). The store listings are written per language at release. The
@@ -3556,7 +3577,7 @@ The owner's picks (2026-12-11), feature 24:
   gives now under it), then each language the app has strings for,
   marked when picked (Choice rows, LG1 A); a tap picks at once and the
   app changes language.
-  All nine have strings (agents' translations, 2026-12-11). French and
+  All have strings (agents' translations, 2026-12-11 and 2026-12-14). French and
   Portuguese plurals use `one`, never `=1` beside it: gen-l10n reads
   both as the same case, and their `one` covers 0.
 - A short date ends a sentence in no language: German, French and
@@ -3565,6 +3586,21 @@ The owner's picks (2026-12-11), feature 24:
 - Times follow the phone's 12- or 24-hour clock in each language's form;
   dates in English are written the British way (Sat 12 Dec), as the
   studio draws them; weeks start on Monday in every language.
+- Traditional Chinese is code `zh-Hant` (the setting, `l10n.zh-Hant`,
+  topic `announcements_zh-Hant`) and runs as locale `zh_TW`, so dates
+  and Material's texts are Traditional; its strings are `zh`'s, and the
+  app's locales leave bare `zh` out, so every Chinese phone, mainland
+  ones too, gets Traditional Chinese (`lib/core/l10n/l10n.dart`).
+- Arabic and Hebrew are right to left: layout is by start and end, back
+  arrows and chevrons mirror, and a list row swipes toward its start.
+  Charts, the sound lane, the mood slider and the sound ring's sliders
+  run left to right in every language, as they are painted; a painted
+  label takes its own text's direction. A time reads hours then minutes
+  left to right in the wheel too, an onward arrow points toward the
+  end (`context.onwardArrow`), and Arabic writes Latin digits, as its
+  apps mostly do and as the wheels and charts print them.
+- A night's title is capitalized, as a title, where the language writes
+  weekdays lowercase ("Fredagsnatt").
 - iOS lists the languages with strings in `CFBundleLocalizations` and
   takes the permission texts from `<code>.lproj/InfoPlist.strings`;
   `NSHealthUpdateUsageDescription` is there only because App Store
@@ -3710,7 +3746,8 @@ Built (features 27 and 28), as GetWorkout's:
   session through `soundsOverview`; reload the panel after publishing a
   catalog). Functions `sendAnnouncement`, `sendScheduledAnnouncement` (a
   Cloud Tasks queue) and `cancelAnnouncement` take `announcementsConfig`
-  (all nine languages, so a new translation needs no deploy).
+  (the app's languages; a new language is added there and the three
+  functions deployed).
 
 ### RevenueCat, offers and App Check
 

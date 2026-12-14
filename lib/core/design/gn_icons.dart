@@ -33,7 +33,10 @@ abstract final class GnIcons {
   static const bed = GnIconData(
     '<path d="M3 18V7M3 14h18v4M21 14v-2.5A3.5 3.5 0 0 0 17.5 8H11v6"/><circle cx="7" cy="11" r="1.8"/>',
   );
-  static const back = GnIconData('<path d="M15 18l-6-6 6-6"/>');
+  static const back = GnIconData(
+    '<path d="M15 18l-6-6 6-6"/>',
+    matchTextDirection: true,
+  );
   static const check = GnIconData('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
   static const sun = GnIconData(
     '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
@@ -63,7 +66,10 @@ abstract final class GnIcons {
   static const clock = GnIconData(
     '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   );
-  static const chevron = GnIconData('<path d="M9 6l6 6-6 6"/>');
+  static const chevron = GnIconData(
+    '<path d="M9 6l6 6-6 6"/>',
+    matchTextDirection: true,
+  );
   static const calendar = GnIconData(
     '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',
   );

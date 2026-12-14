@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/core/widgets/chart_paint.dart';
 import 'package:good_night/core/widgets/gn_time_format.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,6 +31,23 @@ void main() {
         '12:00 PM',
       );
     });
+  });
+
+  test('Arabic times and dates keep Latin digits', () {
+    pickedLanguage.value = 'ar';
+    addTearDown(() => pickedLanguage.value = null);
+    final time = gnFormatTime(
+      const TimeOfDay(hour: 7, minute: 30),
+      use24h: false,
+    );
+    expect(time, contains('7:30'));
+    expect(gnFormatDay(DateTime(2026, 12, 9)), contains('9'));
+  });
+
+  test('a month heading is capitalized where months are lowercase', () {
+    pickedLanguage.value = 'pl';
+    addTearDown(() => pickedLanguage.value = null);
+    expect(gnFormatMonth(2026, 12), 'Grudzień 2026');
   });
 
   test('gnFormatDuration writes minutes, hours, or both', () {

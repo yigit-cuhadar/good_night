@@ -17,6 +17,21 @@
 		<string>it</string>
 		<string>ja</string>
 		<string>ko</string>
+		<string>zh-Hant</string>
+		<string>pl</string>
+		<string>nl</string>
+		<string>ar</string>
+		<string>he</string>
+		<string>id</string>
+		<string>vi</string>
+		<string>th</string>
+		<string>sv</string>
+		<string>da</string>
+		<string>nb</string>
+		<string>cs</string>
+		<string>ro</string>
+		<string>uk</string>
+		<string>hu</string>
 	</array>
 	<key>CFBundleDisplayName</key>
 	<string>GoodNight</string>

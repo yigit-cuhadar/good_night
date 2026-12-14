@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "صباح الخير",
+  "alarmNotificationSnooze": "غفوة",
+  "alarmNotificationStop": "إيقاف",
+  "alarmChannel": "المنبّه",
+  "alarmSettingsUnreadable": "تعذّرت قراءة إعدادات المنبّه. تُعرض الإعدادات الافتراضية.",
+  "alarmSettingsNotSaved": "تعذّر حفظ إعدادات المنبّه.",
+  "alarmSection": "المنبّه",
+  "alarmNotificationsOffLead": "الإشعارات متوقفة:",
+  "alarmNotificationsOffMessage": "الغفوة والإيقاف داخل التطبيق فقط.",
+  "alarmTurnOn": "تشغيل",
+  "alarmSmartWindow": "النافذة الذكية",
+  "alarmSmartWindowOff": "يرنّ في موعد استيقاظك",
+  "alarmSmartWindowOn": "حيث يبدأ إعداد الليلة",
+  "alarmSmartWindowMessage": "يبدأ إعداد الليلة من هنا كل ليلة.",
+  "alarmSnooze": "الغفوة",
+  "alarmSnoozeMessage": "المدة حتى يرنّ مجددًا.",
+  "alarmSnoozeLimit": "حدّ الغفوات",
+  "alarmSnoozeLimitMessage": "بعد آخر غفوة، لا يعرض المنبّه سوى الإيقاف.",
+  "alarmOff": "معطّلة",
+  "alarmNoLimit": "بلا حدّ",
+  "alarmSnoozes": "{count, plural, zero{{count} غفوة} one{غفوة واحدة} two{غفوتان} few{{count} غفوات} many{{count} غفوة} other{{count} غفوة}}"
+}

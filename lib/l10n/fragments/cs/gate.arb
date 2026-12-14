@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "Čas na aktualizaci",
+  "gateUpdateRequiredMessage": "Tato verze GoodNight už není podporována. Aktualizuj a sleduj své noci dál.",
+  "gateUpdate": "Aktualizovat",
+  "gateMaintenanceTitle": "Probíhá údržba",
+  "gateMaintenanceMessage": "Děláme pár vylepšení. Zkus to za chvíli znovu.",
+  "gateTryAgain": "Zkusit znovu",
+  "gateChecking": "Ověřuji",
+  "gateUpdateAvailableTitle": "Je tu nová verze",
+  "gateUpdateAvailableMessage": "Aktualizuj GoodNight na nejnovější opravy a vylepšení.",
+  "gateLater": "Později"
+}

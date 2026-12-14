@@ -101,11 +101,29 @@ void main() {
   group('the app\'s locale', () {
     test('a picked language gives its strings, an unknown one English', () {
       expect(pickedLocale('tr'), const Locale('tr'));
-      expect(pickedLocale('nl'), const Locale('en'));
+      expect(pickedLocale('xx'), const Locale('en'));
       expect(pickedLocale(null), isNull);
       pickedLanguage.value = 'ko';
       addTearDown(() => pickedLanguage.value = null);
       expect(currentLocalizations().localeName, 'ko');
+    });
+
+    test('Traditional Chinese runs as zh_TW, and no phone gets bare zh', () {
+      expect(pickedLocale('zh-Hant'), const Locale('zh', 'TW'));
+      expect(appLocales, isNot(contains(const Locale('zh'))));
+      expect(appLocales, contains(const Locale('zh', 'TW')));
+      expect(languageCodeOf(const Locale('zh', 'TW')), 'zh-Hant');
+      expect(languageCodeOf(const Locale('nb')), 'nb');
+      pickedLanguage.value = 'zh-Hant';
+      addTearDown(() => pickedLanguage.value = null);
+      expect(currentLocalizations().localeName, 'zh_TW');
+      expect(currentLocalizations().languageCode, 'zh-Hant');
+    });
+
+    test('a label in Arabic or Hebrew is laid out right to left', () {
+      expect(textDirectionOf('7 h 5 min'), TextDirection.ltr);
+      expect(textDirectionOf('٢٩ نوفمبر'), TextDirection.rtl);
+      expect(textDirectionOf('29 בנוב׳'), TextDirection.rtl);
     });
 
     test('Settings offers the phone\'s and each language with strings', () {

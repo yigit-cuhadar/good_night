@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Súgó és visszajelzés",
+  "feedbackMessage": "Üzenet",
+  "feedbackMessageHint": "Írd le, mi történt, vagy mit szeretnél…",
+  "feedbackEmail": "E-mail a válaszunkhoz",
+  "feedbackNote": "Hozzáadjuk az app verzióját, az eszközödet és a fiókazonosítódat, hogy gyorsabban segíthessünk.",
+  "feedbackSend": "Küldés",
+  "feedbackSent": "Köszönjük! Az üzeneted úton van.",
+  "feedbackFailed": "Nem sikerült elküldeni az üzenetet. Próbáld újra.",
+  "feedbackOffline": "Nincs internetkapcsolat",
+  "feedbackEmptyMessage": "Előbb írj egy üzenetet",
+  "feedbackBadEmail": "Adj meg érvényes e-mailt, vagy hagyd üresen",
+  "feedbackEmailHint": "te@pelda.hu"
+}

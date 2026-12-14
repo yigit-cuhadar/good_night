@@ -57,49 +57,56 @@ class GnSoundLane extends StatelessWidget {
           ? context.l10n.coreSoundsNone
           : context.l10n.coreSoundsCount(marks.length),
       excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: _height,
-            child: Row(
-              children: [
-                SizedBox(
-                  width: GnStageChart.barsLeft,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(context.l10n.coreSounds, style: small),
-                  ),
-                ),
-                Expanded(
-                  child: CustomPaint(
-                    size: const Size.fromHeight(_height),
-                    painter: _LanePainter(
-                      marks: marks,
-                      shaded: shaded,
-                      band: c.surfaceSunken,
-                      line: c.lineStrong,
-                      colors: {
-                        for (final sound in GnSound.values)
-                          sound: GnSoundGlyph.colorOf(c, sound),
-                      },
+      // Its times run left to right in every language, as the stage chart's.
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: _height,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: GnStageChart.barsLeft,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(context.l10n.coreSounds, style: small),
                     ),
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: CustomPaint(
+                      size: const Size.fromHeight(_height),
+                      painter: _LanePainter(
+                        marks: marks,
+                        shaded: shaded,
+                        band: c.surfaceSunken,
+                        line: c.lineStrong,
+                        colors: {
+                          for (final sound in GnSound.values)
+                            sound: GnSoundGlyph.colorOf(c, sound),
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: GnStageChart.barsLeft, top: 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (final (_, at) in gnNightAxis(start, length))
-                  Text(gnFormatTime(at, use24h: use24h), style: small),
-              ],
+            Padding(
+              padding: const EdgeInsets.only(
+                left: GnStageChart.barsLeft,
+                top: 4,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (final (_, at) in gnNightAxis(start, length))
+                    Text(gnFormatTime(at, use24h: use24h), style: small),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

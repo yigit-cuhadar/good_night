@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart' show toBeginningOfSentenceCase;
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
@@ -123,9 +124,16 @@ String get healthSourceName => switch (defaultTargetPlatform) {
   _ => 'Health Connect',
 };
 
-/// "Friday night", for a night that began at [localStart].
-String nightTitle(DateTime localStart) =>
-    currentLocalizations().trackedNightTitle(gnFormatWeekday(localStart));
+/// "Friday night", for a night that began at [localStart]; capitalized,
+/// as a title is, where the language writes its weekdays lowercase
+/// ("fredagsnatt").
+String nightTitle(DateTime localStart) {
+  final l10n = currentLocalizations();
+  return toBeginningOfSentenceCase(
+    l10n.trackedNightTitle(gnFormatWeekday(localStart)),
+    l10n.localeName,
+  );
+}
 
 TimeOfDay clockOf(DateTime local) =>
     TimeOfDay(hour: local.hour, minute: local.minute);

@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "คาเฟอีนช่วงเย็น",
+  "nightTagAlcohol": "แอลกอฮอล์",
+  "nightTagLateMeal": "มื้อดึก",
+  "nightTagExercise": "ออกกำลังกาย",
+  "nightTagStress": "ความเครียด",
+  "nightTagScreenInBed": "จอบนเตียง",
+  "nightTagNap": "งีบหลับ",
+  "nightTagUnwell": "ไม่สบาย",
+  "nightTargetsReadFailed": "อ่านเป้าหมายการนอนไม่ได้",
+  "nightTargetsSaveFailed": "บันทึกเป้าหมายการนอนไม่ได้",
+  "nightSettingsSection": "การนอน",
+  "nightSleepGoal": "เป้าหมายการนอน",
+  "nightWakeUpBy": "ตื่นก่อน",
+  "nightBed": "เข้านอน",
+  "nightBedSubtitle": "จากเป้าหมายและช่วงปลุกอัจฉริยะ",
+  "nightSave": "บันทึก"
+}

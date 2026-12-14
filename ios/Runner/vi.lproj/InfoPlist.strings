@@ -1,0 +1,6 @@
+/* The permission texts in Vietnamese; en.lproj has the English (workflow/l10n.md). */
+"NSHealthShareUsageDescription" = "GoodNight đọc giấc ngủ, các giai đoạn ngủ, nhịp tim, nhịp thở, oxy trong máu, nhiệt độ cổ tay, số bước và bài tập của bạn từ Apple Health để giải thích các đêm của bạn. GoodNight không bao giờ ghi vào Apple Health.";
+"NSHealthUpdateUsageDescription" = "GoodNight không bao giờ ghi vào Apple Health. Ứng dụng chỉ đọc giấc ngủ và các chỉ số sức khỏe để giải thích các đêm của bạn.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "GoodNight chỉ dùng vị trí gần đúng của bạn khi bạn đang dùng ứng dụng, để hiện bình minh và hoàng hôn thật trên bầu trời của ứng dụng và gợi ý ánh sáng buổi sáng. GoodNight không bao giờ theo dõi vị trí của bạn trong nền.";
+"NSLocationWhenInUseUsageDescription" = "GoodNight dùng vị trí gần đúng của bạn để hiện bình minh và hoàng hôn thật trên bầu trời của ứng dụng và gợi ý ánh sáng buổi sáng.";
+"NSMicrophoneUsageDescription" = "GoodNight lắng nghe suốt đêm để nhận biết tiếng ngáy và các âm thanh khác.";

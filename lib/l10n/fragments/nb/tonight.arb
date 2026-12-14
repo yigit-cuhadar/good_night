@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "God morgen",
+  "tonightGoodAfternoon": "God ettermiddag",
+  "tonightGoodEvening": "God kveld",
+  "tonightCheckIn": "Sjekk inn",
+  "tonightSeeNight": "Se natten min",
+  "tonightStartSleep": "Start søvn",
+  "tonightSourceAppleWatch": "Apple Watch · via {source}",
+  "tonightSourceWatch": "Klokken din · via {source}",
+  "tonightTitle": "I natt",
+  "tonightLastNightScore": "Siste natt {score}",
+  "tonightAllowMicrophone": "Tillat mikrofonen",
+  "tonightNoPhoneWatch": "Nettene dine kommer fra klokken din. {link} for å måle med telefonen også.",
+  "tonightNoPhoneJournal": "Nettene dine kommer fra dagboken. {link} for å måle med telefonen.",
+  "tonightLastNight": "Siste natt",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "søvn",
+  "tonightInBed": "i sengen",
+  "tonightToFallAsleep": "å sovne",
+  "tonightEstimated": "Anslått av telefonen"
+}

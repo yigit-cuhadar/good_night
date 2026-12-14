@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Dzień dobry",
+  "alarmNotificationSnooze": "Drzemka",
+  "alarmNotificationStop": "Wyłącz",
+  "alarmChannel": "Budzik",
+  "alarmSettingsUnreadable": "Nie udało się odczytać ustawień budzika. Pokazujemy domyślne.",
+  "alarmSettingsNotSaved": "Nie udało się zapisać ustawień budzika.",
+  "alarmSection": "Budzik",
+  "alarmNotificationsOffLead": "Powiadomienia są wyłączone:",
+  "alarmNotificationsOffMessage": "Drzemka i Wyłącz tylko w aplikacji.",
+  "alarmTurnOn": "Włącz",
+  "alarmSmartWindow": "Okno budzenia",
+  "alarmSmartWindowOff": "Dzwoni o twojej porze pobudki",
+  "alarmSmartWindowOn": "Tu zaczyna się przygotowanie do nocy",
+  "alarmSmartWindowMessage": "Tu co noc zaczyna się przygotowanie do nocy.",
+  "alarmSnooze": "Drzemka",
+  "alarmSnoozeMessage": "Po jakim czasie zadzwoni znowu.",
+  "alarmSnoozeLimit": "Limit drzemek",
+  "alarmSnoozeLimitMessage": "Po ostatniej drzemce budzik oferuje tylko Wyłącz.",
+  "alarmOff": "Wył.",
+  "alarmNoLimit": "Bez limitu",
+  "alarmSnoozes": "{count, plural, =1{1 drzemka} few{{count} drzemki} many{{count} drzemek} other{{count} drzemki}}"
+}

@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Påminnelse om läggdags",
+  "reminderChannelDescription": "En påminnelse före din planerade läggdags.",
+  "reminderNotificationTitle": "Dags att varva ner",
+  "reminderNotificationBody": "Läggdags {time} håller ditt mål på {goal}.",
+  "reminderUnreadable": "Kunde inte läsa påminnelsen om läggdags. Visar standardvärdet.",
+  "reminderNotSaved": "Kunde inte spara påminnelsen om läggdags.",
+  "reminderSection": "Notiser",
+  "reminderTitle": "Påminnelse om läggdags",
+  "reminderOff": "Av",
+  "reminderNotificationsOff": "Notiser är av: påminnelsen kan inte visas.",
+  "reminderSheetMessage": "Före läggdags {time}, utifrån din väckningstid och ditt sömnmål.",
+  "reminderAt": "Kl. {time}",
+  "reminderRemindMe": "Påminn mig",
+  "reminderLeadBefore": "{minutes, plural, one{1 min före} other{{minutes} min före}}",
+  "reminderRefusedTitle": "Notiser är av",
+  "reminderRefusedMessage": "Din påminnelse är på, men {system} visar den inte förrän notiser är tillåtna.",
+  "reminderTurnOn": "Slå på",
+  "reminderNotNow": "Inte nu"
+}

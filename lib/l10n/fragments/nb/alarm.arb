@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "God morgen",
+  "alarmNotificationSnooze": "Slumre",
+  "alarmNotificationStop": "Stopp",
+  "alarmChannel": "Alarm",
+  "alarmSettingsUnreadable": "Kunne ikke lese alarminnstillingene. Viser standardverdiene.",
+  "alarmSettingsNotSaved": "Kunne ikke lagre alarminnstillingene.",
+  "alarmSection": "Alarm",
+  "alarmNotificationsOffLead": "Varsler er av:",
+  "alarmNotificationsOffMessage": "Slumre og Stopp bare i appen.",
+  "alarmTurnOn": "Slå på",
+  "alarmSmartWindow": "Smart vindu",
+  "alarmSmartWindowOff": "Ringer på vekketiden din",
+  "alarmSmartWindowOn": "Forhåndsvalgt før natten",
+  "alarmSmartWindowMessage": "Forhåndsvalgt hver kveld før natten.",
+  "alarmSnooze": "Slumre",
+  "alarmSnoozeMessage": "Hvor lenge til den ringer igjen.",
+  "alarmSnoozeLimit": "Slumregrense",
+  "alarmSnoozeLimitMessage": "Etter siste slumring tilbyr alarmen bare Stopp.",
+  "alarmOff": "Av",
+  "alarmNoLimit": "Ingen grense",
+  "alarmSnoozes": "{count, plural, one{1 gang} other{{count} ganger}}"
+}

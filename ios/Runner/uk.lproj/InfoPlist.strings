@@ -1,0 +1,6 @@
+/* The permission texts in Ukrainian; en.lproj has the English (workflow/l10n.md). */
+"NSHealthShareUsageDescription" = "GoodNight читає з Apple Health твій сон і його фази, пульс, дихання, кисень у крові, температуру зап’ястя, кроки й тренування, щоб пояснювати твої ночі. Він ніколи не записує в Apple Health.";
+"NSHealthUpdateUsageDescription" = "GoodNight ніколи не записує в Apple Health. Він лише читає твій сон і життєві показники, щоб пояснювати твої ночі.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "GoodNight використовує твоє приблизне розташування лише тоді, коли ти користуєшся застосунком, щоб показувати справжній схід і захід сонця на своєму небі й підказувати ранкове світло. Він ніколи не стежить за твоїм розташуванням у фоні.";
+"NSLocationWhenInUseUsageDescription" = "GoodNight використовує твоє приблизне розташування, щоб показувати справжній схід і захід сонця на своєму небі й підказувати ранкове світло.";
+"NSMicrophoneUsageDescription" = "GoodNight слухає всю ніч, чи немає хропіння та інших звуків.";

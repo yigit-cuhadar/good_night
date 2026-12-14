@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "De zon is op sinds {time}.",
+  "sunUpSinceAbout": "De zon is op sinds ongeveer {time}.",
+  "sunSunriseAt": "Zonsopkomst om {time}.",
+  "sunSunriseAtAbout": "Zonsopkomst om ongeveer {time}.",
+  "sunDaylightNow": "Tien minuten daglicht nu helpt je vannacht te slapen.",
+  "sunDaylightSoon": "Tien minuten daglicht kort daarna helpt je vannacht te slapen.",
+  "sunSection": "Zon en hemel",
+  "sunEstimated": "Zonnetijden zijn geschat.",
+  "sunAllowLocationMessage": "Sta locatie toe voor je eigen zonsopkomst en zonsondergang.",
+  "sunAllowLocation": "Locatie toestaan",
+  "sunTimes": "Zonnetijden",
+  "sunNotKnownYet": "Nog onbekend",
+  "sunUpAllDay": "Zon de hele dag op",
+  "sunDownAllDay": "Zon de hele dag onder",
+  "sunAllDayFromTimeZone": "{times}, uit je tijdzone",
+  "sunTimesFromTimeZone": "Ongeveer {sunrise} en {sunset}, uit je tijdzone",
+  "sunFromLocation": "Uit je locatie",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

@@ -104,9 +104,9 @@ class _Welcome extends StatelessWidget {
     fit: StackFit.expand,
     children: [
       const WelcomeStep(),
-      Positioned(
+      PositionedDirectional(
         top: MediaQuery.paddingOf(context).top + 6,
-        right: 18,
+        end: 18,
         child: const _MusicButton(),
       ),
     ],

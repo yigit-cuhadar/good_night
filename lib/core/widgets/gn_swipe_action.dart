@@ -6,8 +6,8 @@ import '../design/design.dart';
 import 'gn_card.dart';
 import 'gn_tappable.dart';
 
-/// A row of a [GnListCard] that swipes left to show one red action under
-/// it: [icon] over [label]. Tapping the action closes the row and calls
+/// A row of a [GnListCard] that swipes toward its start (left, right in
+/// right-to-left text) to show one red action under its end: [icon] over [label]. Tapping the action closes the row and calls
 /// [onAction]; tapping the row or swiping back closes it. Screen readers get
 /// the action as one of the row's actions.
 class GnSwipeAction extends StatefulWidget implements GnFullWidthRow {
@@ -50,11 +50,15 @@ class _GnSwipeActionState extends State<GnSwipeAction>
     _open.animateTo(target, curve: Curves.easeOut);
   }
 
+  /// 1 when the action is on the right, -1 in right-to-left text.
+  double get _side =>
+      Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0;
+
   void _drag(DragUpdateDetails details) =>
-      _open.value -= details.primaryDelta! / GnSwipeAction.actionWidth;
+      _open.value -= _side * details.primaryDelta! / GnSwipeAction.actionWidth;
 
   void _release(DragEndDetails details) {
-    final velocity = details.primaryVelocity ?? 0;
+    final velocity = _side * (details.primaryVelocity ?? 0);
     if (velocity.abs() > 300) return _settle(velocity < 0);
     _settle(_open.value > .5);
   }
@@ -76,10 +80,10 @@ class _GnSwipeActionState extends State<GnSwipeAction>
         onHorizontalDragEnd: _release,
         child: Stack(
           children: [
-            Positioned(
+            PositionedDirectional(
               top: 0,
               bottom: 0,
-              right: 0,
+              end: 0,
               width: GnSwipeAction.actionWidth,
               child: ExcludeSemantics(
                 child: GnTappable(
@@ -108,7 +112,10 @@ class _GnSwipeActionState extends State<GnSwipeAction>
             AnimatedBuilder(
               animation: _open,
               builder: (context, row) => Transform.translate(
-                offset: Offset(-GnSwipeAction.actionWidth * _open.value, 0),
+                offset: Offset(
+                  -_side * GnSwipeAction.actionWidth * _open.value,
+                  0,
+                ),
                 child: Stack(
                   children: [
                     row!,

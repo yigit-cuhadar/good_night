@@ -1,0 +1,6 @@
+/* The permission texts in Polish; en.lproj has the English (workflow/l10n.md). */
+"NSHealthShareUsageDescription" = "GoodNight odczytuje z Apple Health twój sen, jego fazy, tętno, oddech, saturację, temperaturę nadgarstka, kroki i treningi, by wyjaśniać twoje noce. Nigdy nie zapisuje niczego w Apple Health.";
+"NSHealthUpdateUsageDescription" = "GoodNight nigdy nie zapisuje niczego w Apple Health. Tylko odczytuje twój sen i parametry życiowe, by wyjaśniać twoje noce.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "GoodNight używa twojej przybliżonej lokalizacji tylko podczas korzystania z aplikacji, by pokazać prawdziwy wschód i zachód słońca na swoim niebie i podpowiedzieć poranne światło. Nigdy nie śledzi twojej lokalizacji w tle.";
+"NSLocationWhenInUseUsageDescription" = "GoodNight używa twojej przybliżonej lokalizacji, by pokazać prawdziwy wschód i zachód słońca na swoim niebie i podpowiedzieć poranne światło.";
+"NSMicrophoneUsageDescription" = "GoodNight nasłuchuje przez całą noc chrapania i innych dźwięków.";

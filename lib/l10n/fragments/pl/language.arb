@@ -1,0 +1,6 @@
+{
+  "languageTitle": "Język",
+  "languagePhone": "Język telefonu",
+  "languagePhoneNow": "Język telefonu ({language})",
+  "languageSaveFailed": "Nie udało się zapisać języka."
+}

@@ -1,0 +1,7 @@
+{
+  "captureNotificationChannel": "Nat",
+  "captureNotificationTitle": "Måler din nat",
+  "captureMicrophoneOff": "Mikrofonen er slået fra.",
+  "captureMicrophoneOffMessage": "Uden den kan natten ikke måles.",
+  "captureAllowMicrophone": "Tillad mikrofon"
+}

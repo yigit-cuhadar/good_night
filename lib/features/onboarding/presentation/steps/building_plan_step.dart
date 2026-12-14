@@ -180,7 +180,7 @@ class _LineRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '→ ${rollingDigits(result, worked)}',
+                      '${context.onwardArrow} ${rollingDigits(result, worked)}',
                       style: GnType.bodySm.copyWith(
                         color: gn.inkMuted,
                         fontFeatures: const [FontFeature.tabularFigures()],
@@ -233,7 +233,7 @@ class _Bar extends StatelessWidget {
           children: [
             ColoredBox(color: gn.ink.withValues(alpha: .12)),
             FractionallySizedBox(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               widthFactor: value,
               child: ColoredBox(color: gn.accent),
             ),

@@ -1,0 +1,5 @@
+{
+  "formatMinutes": "{minutes} хв",
+  "formatHours": "{hours} год",
+  "formatHoursMinutes": "{hours} год {minutes} хв"
+}

@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "Mặt trời đã lên từ {time}.",
+  "sunUpSinceAbout": "Mặt trời đã lên từ khoảng {time}.",
+  "sunSunriseAt": "Bình minh lúc {time}.",
+  "sunSunriseAtAbout": "Bình minh khoảng {time}.",
+  "sunDaylightNow": "Mười phút ánh sáng ban ngày lúc này giúp bạn ngủ ngon tối nay.",
+  "sunDaylightSoon": "Mười phút ánh sáng ban ngày ngay sau đó giúp bạn ngủ ngon tối nay.",
+  "sunSection": "Mặt trời và bầu trời",
+  "sunEstimated": "Giờ mặt trời là ước tính.",
+  "sunAllowLocationMessage": "Cho phép vị trí để có giờ bình minh và hoàng hôn của riêng bạn.",
+  "sunAllowLocation": "Cho phép vị trí",
+  "sunTimes": "Giờ mặt trời",
+  "sunNotKnownYet": "Chưa xác định",
+  "sunUpAllDay": "Mặt trời không lặn",
+  "sunDownAllDay": "Mặt trời không mọc",
+  "sunAllDayFromTimeZone": "{times}, theo múi giờ của bạn",
+  "sunTimesFromTimeZone": "Khoảng {sunrise} và {sunset}, theo múi giờ của bạn",
+  "sunFromLocation": "Theo vị trí của bạn",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

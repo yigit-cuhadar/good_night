@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Pozdní kofein",
+  "nightTagAlcohol": "Alkohol",
+  "nightTagLateMeal": "Pozdní jídlo",
+  "nightTagExercise": "Cvičení",
+  "nightTagStress": "Stres",
+  "nightTagScreenInBed": "Displej v posteli",
+  "nightTagNap": "Šlofík",
+  "nightTagUnwell": "Nevolnost",
+  "nightTargetsReadFailed": "Tvoje cíle spánku se nepodařilo načíst.",
+  "nightTargetsSaveFailed": "Tvoje cíle spánku se nepodařilo uložit.",
+  "nightSettingsSection": "Spánek",
+  "nightSleepGoal": "Cíl spánku",
+  "nightWakeUpBy": "Vstávat do",
+  "nightBed": "Čas spánku",
+  "nightBedSubtitle": "Podle tvého cíle a okna buzení",
+  "nightSave": "Uložit"
+}

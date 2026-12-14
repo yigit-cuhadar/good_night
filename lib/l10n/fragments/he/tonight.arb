@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "בוקר טוב",
+  "tonightGoodAfternoon": "צהריים טובים",
+  "tonightGoodEvening": "ערב טוב",
+  "tonightCheckIn": "איך ישנת?",
+  "tonightSeeNight": "הלילה שלי",
+  "tonightStartSleep": "התחלת שינה",
+  "tonightSourceAppleWatch": "Apple Watch · דרך {source}",
+  "tonightSourceWatch": "השעון שלך · דרך {source}",
+  "tonightTitle": "הלילה",
+  "tonightLastNightScore": "אתמול בלילה {score}",
+  "tonightAllowMicrophone": "לאפשר את המיקרופון",
+  "tonightNoPhoneWatch": "הלילות שלך מגיעים מהשעון. {link} כדי למדוד גם עם הטלפון.",
+  "tonightNoPhoneJournal": "הלילות שלך מגיעים מהיומן. {link} כדי למדוד עם הטלפון.",
+  "tonightLastNight": "אתמול בלילה",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "שינה",
+  "tonightInBed": "במיטה",
+  "tonightToFallAsleep": "עד ההירדמות",
+  "tonightEstimated": "הערכה מהטלפון"
+}

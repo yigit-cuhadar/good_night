@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Bedtijdherinnering",
+  "reminderChannelDescription": "Een seintje voor je geplande bedtijd.",
+  "reminderNotificationTitle": "Tijd om tot rust te komen",
+  "reminderNotificationBody": "Naar bed om {time} houdt je doel van {goal} haalbaar.",
+  "reminderUnreadable": "De bedtijdherinnering kon niet worden gelezen. De standaard wordt getoond.",
+  "reminderNotSaved": "De bedtijdherinnering kon niet worden bewaard.",
+  "reminderSection": "Meldingen",
+  "reminderTitle": "Bedtijdherinnering",
+  "reminderOff": "Uit",
+  "reminderNotificationsOff": "Meldingen staan uit: de herinnering kan niet verschijnen.",
+  "reminderSheetMessage": "Voor bedtijd om {time}, uit je wektijd en slaapdoel.",
+  "reminderAt": "Om {time}",
+  "reminderRemindMe": "Herinner me",
+  "reminderLeadBefore": "{minutes, plural, one{{minutes} min ervoor} other{{minutes} min ervoor}}",
+  "reminderRefusedTitle": "Meldingen staan uit",
+  "reminderRefusedMessage": "Je herinnering staat aan, maar {system} toont hem pas als meldingen zijn toegestaan.",
+  "reminderTurnOn": "Aanzetten",
+  "reminderNotNow": "Niet nu"
+}

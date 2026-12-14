@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "השמש זורחת מאז {time}.",
+  "sunUpSinceAbout": "השמש זורחת מאז {time} בערך.",
+  "sunSunriseAt": "זריחה ב-{time}.",
+  "sunSunriseAtAbout": "זריחה בערך ב-{time}.",
+  "sunDaylightNow": "עשר דקות של אור יום עכשיו יעזרו לך לישון הלילה.",
+  "sunDaylightSoon": "עשר דקות של אור יום זמן קצר אחרי הזריחה יעזרו לך לישון הלילה.",
+  "sunSection": "שמש ושמיים",
+  "sunEstimated": "זמני השמש משוערים.",
+  "sunAllowLocationMessage": "כדאי לאפשר מיקום לזריחה ולשקיעה שלך.",
+  "sunAllowLocation": "לאפשר מיקום",
+  "sunTimes": "זמני השמש",
+  "sunNotKnownYet": "עדיין לא ידוע",
+  "sunUpAllDay": "שמש כל היום",
+  "sunDownAllDay": "בלי שמש כל היום",
+  "sunAllDayFromTimeZone": "{times}, לפי אזור הזמן שלך",
+  "sunTimesFromTimeZone": "בערך {sunrise} ו-{sunset}, לפי אזור הזמן שלך",
+  "sunFromLocation": "לפי המיקום שלך",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "該更新了",
+  "gateUpdateRequiredMessage": "這個版本的 GoodNight 已不再支援。請更新以繼續記錄你的夜晚。",
+  "gateUpdate": "更新",
+  "gateMaintenanceTitle": "維護中",
+  "gateMaintenanceMessage": "我們正在進行一些改善，請稍後再試。",
+  "gateTryAgain": "再試一次",
+  "gateChecking": "檢查中",
+  "gateUpdateAvailableTitle": "新版本已推出",
+  "gateUpdateAvailableMessage": "更新 GoodNight，取得最新的修正與改善。",
+  "gateLater": "稍後"
+}

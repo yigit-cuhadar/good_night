@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "Bună dimineața",
+  "tonightGoodAfternoon": "Bună ziua",
+  "tonightGoodEvening": "Bună seara",
+  "tonightCheckIn": "Cum ai dormit?",
+  "tonightSeeNight": "Vezi noaptea",
+  "tonightStartSleep": "Începe somnul",
+  "tonightSourceAppleWatch": "Apple Watch · prin {source}",
+  "tonightSourceWatch": "Ceasul tău · prin {source}",
+  "tonightTitle": "Diseară",
+  "tonightLastNightScore": "Noaptea trecută {score}",
+  "tonightAllowMicrophone": "Permite microfonul",
+  "tonightNoPhoneWatch": "Nopțile tale vin de la ceas. {link} ca să măsori și cu telefonul.",
+  "tonightNoPhoneJournal": "Nopțile tale vin din Jurnal. {link} ca să măsori cu telefonul.",
+  "tonightLastNight": "Noaptea trecută",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "de somn",
+  "tonightInBed": "în pat",
+  "tonightToFallAsleep": "până la adormire",
+  "tonightEstimated": "Estimat de telefon"
+}

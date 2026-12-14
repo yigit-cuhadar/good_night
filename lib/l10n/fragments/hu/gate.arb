@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "Ideje frissíteni",
+  "gateUpdateRequiredMessage": "A GoodNight ezen verziója már nem támogatott. Frissíts, hogy tovább követhesd az éjszakáidat.",
+  "gateUpdate": "Frissítés",
+  "gateMaintenanceTitle": "Karbantartás",
+  "gateMaintenanceMessage": "Fejlesztéseken dolgozunk. Próbáld újra egy kicsit később.",
+  "gateTryAgain": "Újra",
+  "gateChecking": "Ellenőrzés",
+  "gateUpdateAvailableTitle": "Új verzió érhető el",
+  "gateUpdateAvailableMessage": "Frissítsd a GoodNightot a legújabb javításokért és fejlesztésekért.",
+  "gateLater": "Később"
+}

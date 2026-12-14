@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Pomoc i opinie",
+  "feedbackMessage": "Wiadomość",
+  "feedbackMessageHint": "Opisz, co się stało lub czego potrzebujesz…",
+  "feedbackEmail": "E-mail do odpowiedzi",
+  "feedbackNote": "Dołączamy wersję aplikacji, urządzenie i ID konta, by szybciej pomóc.",
+  "feedbackSend": "Wyślij",
+  "feedbackSent": "Dzięki! Twoja wiadomość jest w drodze.",
+  "feedbackFailed": "Nie udało się wysłać wiadomości. Spróbuj ponownie.",
+  "feedbackOffline": "Brak połączenia z internetem",
+  "feedbackEmptyMessage": "Najpierw napisz wiadomość",
+  "feedbackBadEmail": "Podaj poprawny e-mail lub zostaw puste pole",
+  "feedbackEmailHint": "ty@example.com"
+}

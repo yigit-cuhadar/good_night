@@ -36,8 +36,9 @@ anything was ever downloaded.
   one theme, in its ring or its inactive and not both: the tool refuses
   a catalog where one is in two themes or in none (a trial in none).
 - `l10n` on a layer or theme: its name in the app's other languages,
-  `{"<code>": "<name>"}` (`tr`, `es`, `de`, `fr`, `pt`, `it`, `ja`,
-  `ko`); `name` is English and the app falls back to it. The tool
+  `{"<code>": "<name>"}` (each of the app's languages but `en`, as
+  `LANGUAGES` in the tool lists them, `zh-Hant` for Traditional
+  Chinese); `name` is English and the app falls back to it. The tool
   refuses another code or an empty name, and publishes `l10n` only on
   an entry that has one.
 - `alarmTones`: one 25 s candidate each.

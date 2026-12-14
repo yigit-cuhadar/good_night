@@ -1,0 +1,6 @@
+/* The permission texts in Hungarian; en.lproj has the English (workflow/l10n.md). */
+"NSHealthShareUsageDescription" = "A GoodNight beolvassa az alvásodat, annak fázisait, a pulzusodat, a légzésedet, a véroxigénszintedet, a csuklóhőmérsékletedet, a lépéseidet és az edzéseidet az Apple Health appból, hogy megmagyarázza az éjszakáidat. Soha nem ír az Apple Health appba.";
+"NSHealthUpdateUsageDescription" = "A GoodNight soha nem ír az Apple Health appba. Csak beolvassa az alvásodat és az életjeleidet, hogy megmagyarázza az éjszakáidat.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "A GoodNight csak az app használata közben használja a hozzávetőleges helyedet, hogy az égboltján a valódi napkeltét és napnyugtát mutassa, és reggeli fényt javasoljon. A háttérben soha nem követi a helyedet.";
+"NSLocationWhenInUseUsageDescription" = "A GoodNight a hozzávetőleges helyedet használja, hogy az égboltján a valódi napkeltét és napnyugtát mutassa, és reggeli fényt javasoljon.";
+"NSMicrophoneUsageDescription" = "A GoodNight éjszaka figyel a horkolásra és más hangokra.";

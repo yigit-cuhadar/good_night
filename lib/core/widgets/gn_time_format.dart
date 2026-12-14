@@ -22,8 +22,13 @@ String _locale() {
 }
 
 /// Loaded on first use. The names are in the app, so loading only indexes
-/// them and is done once the call returns.
-final _dateNames = initializeDateFormatting();
+/// them and is done once the call returns. Digits are Latin in every
+/// language, as the app's other numbers are: Arabic's dates would
+/// otherwise take Arabic-Indic ones.
+final _dateNames = () {
+  DateFormat.useNativeDigitsByDefaultFor('ar', false);
+  return initializeDateFormatting();
+}();
 
 /// Dates in English are written the British way, as the studio draws them
 /// ("Sat 12 Dec"); every other language its own way.
@@ -88,9 +93,12 @@ String gnFormatDuration(Duration duration) {
 String gnFormatDay(DateTime day) =>
     DateFormat.MMMEd(_dateLocale()).format(_fields(day));
 
-/// "December 2026".
-String gnFormatMonth(int year, int month) =>
-    DateFormat.yMMMM(_dateLocale()).format(DateTime(year, month));
+/// "December 2026", capitalized as a heading where the language writes
+/// months lowercase ("Grudzień 2026").
+String gnFormatMonth(int year, int month) => toBeginningOfSentenceCase(
+  DateFormat.yMMMM(_dateLocale()).format(DateTime(year, month)),
+  _dateLocale(),
+);
 
 /// "Dec": [month]'s short name, standing alone.
 String gnFormatShortMonth(int year, int month) =>

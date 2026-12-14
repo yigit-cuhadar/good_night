@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "קפאין מאוחר",
+  "nightTagAlcohol": "אלכוהול",
+  "nightTagLateMeal": "ארוחה מאוחרת",
+  "nightTagExercise": "פעילות גופנית",
+  "nightTagStress": "לחץ",
+  "nightTagScreenInBed": "מסך במיטה",
+  "nightTagNap": "תנומה",
+  "nightTagUnwell": "לא בקו הבריאות",
+  "nightTargetsReadFailed": "לא ניתן לקרוא את יעדי השינה שלך.",
+  "nightTargetsSaveFailed": "לא ניתן לשמור את יעדי השינה שלך.",
+  "nightSettingsSection": "שינה",
+  "nightSleepGoal": "יעד שינה",
+  "nightWakeUpBy": "השכמה עד",
+  "nightBed": "שעת שינה",
+  "nightBedSubtitle": "לפי היעד והחלון החכם שלך",
+  "nightSave": "שמירה"
+}

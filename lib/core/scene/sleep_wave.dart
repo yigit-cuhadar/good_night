@@ -892,7 +892,7 @@ class _WavePainter extends CustomPainter {
       currentLocalizations().coreSleepWaveWakeBy(clock(wake)),
       strong,
       const Offset(sleepWaveWakeX, 16),
-      align: _Align.base,
+      align: _Align.baseNearEnd,
     );
 
     if (frame.legend > 0) {
@@ -1001,13 +1001,19 @@ class _WavePainter extends CustomPainter {
   }) {
     final painter = TextPainter(
       text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
+      textDirection: textDirectionOf(text),
     )..layout();
     final base = painter.computeDistanceToActualBaseline(
       TextBaseline.alphabetic,
     );
     final origin = switch (align) {
       _Align.base => at.translate(-painter.width / 2, -base),
+      // Centred, but reaching at most [_nearEnd] past [at], so a long
+      // translation stays in the film's last frame.
+      _Align.baseNearEnd => at.translate(
+        -math.max(painter.width / 2, painter.width - _nearEnd),
+        -base,
+      ),
       _Align.baseStart => at.translate(0, -base),
       _Align.topCenter => at.translate(-painter.width / 2, 0),
       _Align.endMiddle => at.translate(-painter.width, -painter.height / 2),
@@ -1023,4 +1029,9 @@ class _WavePainter extends CustomPainter {
 
 /// Where a label stands against its point: centred on its baseline, from
 /// the point on its baseline, centred under it, or ending at it.
-enum _Align { base, baseStart, topCenter, endMiddle }
+enum _Align { base, baseNearEnd, baseStart, topCenter, endMiddle }
+
+/// How far the wake label may reach past the wake line: in the show's
+/// last frame, zoomed 1.5 times, the line stands 87 of the studio's 390
+/// points from the screen's end.
+const _nearEnd = 50.0;

@@ -199,9 +199,9 @@ class _Header extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           const Panorama(position: 1),
-          Positioned(
-            left: 22,
-            right: 18,
+          PositionedDirectional(
+            start: 22,
+            end: 18,
             top: top + 6,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,8 +237,8 @@ class _Header extends StatelessWidget {
               ],
             ),
           ),
-          const Positioned(
-            right: 24,
+          const PositionedDirectional(
+            end: 24,
             bottom: 0,
             child: Puff(state: PuffState.celebrating, size: 96),
           ),

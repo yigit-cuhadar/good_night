@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "لم يُنسخ احتياطيًا بعد",
+  "backupJustNow": "نُسخ احتياطيًا · الآن",
+  "backupMinutesAgo": "{minutes, plural, zero{نُسخ احتياطيًا · منذ {minutes} د} one{نُسخ احتياطيًا · منذ دقيقة} two{نُسخ احتياطيًا · منذ دقيقتين} few{نُسخ احتياطيًا · منذ {minutes} دقائق} many{نُسخ احتياطيًا · منذ {minutes} دقيقة} other{نُسخ احتياطيًا · منذ {minutes} دقيقة}}",
+  "backupHoursAgo": "{hours, plural, zero{نُسخ احتياطيًا · منذ {hours} س} one{نُسخ احتياطيًا · منذ ساعة} two{نُسخ احتياطيًا · منذ ساعتين} few{نُسخ احتياطيًا · منذ {hours} ساعات} many{نُسخ احتياطيًا · منذ {hours} ساعة} other{نُسخ احتياطيًا · منذ {hours} ساعة}}",
+  "backupYesterday": "نُسخ احتياطيًا · أمس",
+  "backupDaysAgo": "{days, plural, zero{نُسخ احتياطيًا · منذ {days} يوم} one{نُسخ احتياطيًا · منذ يوم} two{نُسخ احتياطيًا · منذ يومين} few{نُسخ احتياطيًا · منذ {days} أيام} many{نُسخ احتياطيًا · منذ {days} يومًا} other{نُسخ احتياطيًا · منذ {days} يوم}}",
+  "backupExport": "تصدير لياليّ",
+  "backupExportInfo": "ملخّص كل ليلة بصيغتَي CSV وJSON",
+  "backupDeleteAll": "حذف كل الليالي",
+  "backupDeleteAllTitle": "حذف كل الليالي؟",
+  "backupDeleteAllMessage": "تُحذف كل ليلة ومقطع وسجلّ، على هذا الهاتف وعلى خادمنا. يبقى حسابك وإعداداتك.",
+  "backupDeleteAllFailed": "تعذّر حذف كل الليالي. حاول مرة أخرى.",
+  "backupExportFailed": "تعذّر تصدير لياليك. حاول مرة أخرى.",
+  "backupDeletedAll": "حُذفت كل الليالي"
+}

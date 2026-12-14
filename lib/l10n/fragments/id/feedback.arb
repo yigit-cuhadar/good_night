@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Bantuan dan masukan",
+  "feedbackMessage": "Pesan",
+  "feedbackMessageHint": "Ceritakan apa yang terjadi atau apa yang kamu inginkan…",
+  "feedbackEmail": "Email untuk balasan kami",
+  "feedbackNote": "Kami menambahkan versi aplikasi, perangkat, dan ID akunmu agar bisa membantu lebih cepat.",
+  "feedbackSend": "Kirim",
+  "feedbackSent": "Terima kasih! Pesanmu sedang dikirim.",
+  "feedbackFailed": "Tidak bisa mengirim pesanmu. Coba lagi.",
+  "feedbackOffline": "Tidak ada koneksi internet",
+  "feedbackEmptyMessage": "Tulis pesan dulu",
+  "feedbackBadEmail": "Masukkan email yang valid, atau biarkan kosong",
+  "feedbackEmailHint": "kamu@contoh.com"
+}

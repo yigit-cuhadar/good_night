@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "พระอาทิตย์ขึ้นตั้งแต่ {time}",
+  "sunUpSinceAbout": "พระอาทิตย์ขึ้นตั้งแต่ราว {time}",
+  "sunSunriseAt": "พระอาทิตย์ขึ้นเวลา {time}",
+  "sunSunriseAtAbout": "พระอาทิตย์ขึ้นราว {time}",
+  "sunDaylightNow": "รับแสงแดดสิบนาทีตอนนี้ช่วยให้คุณหลับคืนนี้",
+  "sunDaylightSoon": "รับแสงแดดสิบนาทีไม่นานหลังจากนั้นช่วยให้คุณหลับคืนนี้",
+  "sunSection": "ดวงอาทิตย์และท้องฟ้า",
+  "sunEstimated": "เวลาดวงอาทิตย์เป็นค่าประมาณ",
+  "sunAllowLocationMessage": "อนุญาตตำแหน่งเพื่อดูเวลาพระอาทิตย์ขึ้นและตกของคุณเอง",
+  "sunAllowLocation": "อนุญาตตำแหน่ง",
+  "sunTimes": "เวลาดวงอาทิตย์",
+  "sunNotKnownYet": "ยังไม่ทราบ",
+  "sunUpAllDay": "พระอาทิตย์ไม่ตกทั้งวัน",
+  "sunDownAllDay": "พระอาทิตย์ไม่ขึ้นทั้งวัน",
+  "sunAllDayFromTimeZone": "{times} จากเขตเวลาของคุณ",
+  "sunTimesFromTimeZone": "ราว {sunrise} และ {sunset} จากเขตเวลาของคุณ",
+  "sunFromLocation": "จากตำแหน่งของคุณ",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

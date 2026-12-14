@@ -1,0 +1,7 @@
+{
+  "captureNotificationChannel": "Nacht",
+  "captureNotificationTitle": "Je nacht wordt gemeten",
+  "captureMicrophoneOff": "De microfoon staat uit.",
+  "captureMicrophoneOffMessage": "Zonder microfoon kan de nacht niet worden gemeten.",
+  "captureAllowMicrophone": "Microfoon toestaan"
+}

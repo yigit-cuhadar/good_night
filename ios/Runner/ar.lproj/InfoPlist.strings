@@ -1,0 +1,6 @@
+/* The permission texts in Arabic; en.lproj has the English (workflow/l10n.md). */
+"NSHealthShareUsageDescription" = "يقرأ GoodNight نومك ومراحله ومعدل ضربات القلب والتنفّس وأكسجين الدم وحرارة المعصم والخطوات والتمارين من Apple Health ليشرح لياليك. ولا يكتب أبدًا في Apple Health.";
+"NSHealthUpdateUsageDescription" = "لا يكتب GoodNight أبدًا في Apple Health. بل يقرأ فقط نومك وعلاماتك الحيوية ليشرح لياليك.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "يستخدم GoodNight موقعك التقريبي فقط أثناء استخدامك التطبيق، ليعرض الشروق والغروب الحقيقيين في سمائه ويقترح ضوء الصباح. ولا يتتبّع موقعك أبدًا في الخلفية.";
+"NSLocationWhenInUseUsageDescription" = "يستخدم GoodNight موقعك التقريبي ليعرض الشروق والغروب الحقيقيين في سمائه ويقترح ضوء الصباح.";
+"NSMicrophoneUsageDescription" = "يصغي GoodNight طوال الليل إلى الشخير والأصوات الأخرى.";

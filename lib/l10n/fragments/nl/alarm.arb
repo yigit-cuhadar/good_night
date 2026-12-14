@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Goedemorgen",
+  "alarmNotificationSnooze": "Snooze",
+  "alarmNotificationStop": "Stop",
+  "alarmChannel": "Wekker",
+  "alarmSettingsUnreadable": "De wekkerinstellingen konden niet worden gelezen. De standaardwaarden worden getoond.",
+  "alarmSettingsNotSaved": "De wekkerinstellingen konden niet worden bewaard.",
+  "alarmSection": "Wekker",
+  "alarmNotificationsOffLead": "Meldingen staan uit:",
+  "alarmNotificationsOffMessage": "Snooze en Stop alleen in de app.",
+  "alarmTurnOn": "Aanzetten",
+  "alarmSmartWindow": "Slim venster",
+  "alarmSmartWindowOff": "Gaat af op je wektijd",
+  "alarmSmartWindowOn": "Waar de nachtvoorbereiding begint",
+  "alarmSmartWindowMessage": "De nachtvoorbereiding begint hier elke nacht.",
+  "alarmSnooze": "Snooze",
+  "alarmSnoozeMessage": "Hoelang tot hij weer afgaat.",
+  "alarmSnoozeLimit": "Snoozelimiet",
+  "alarmSnoozeLimitMessage": "Na de laatste snooze biedt de wekker alleen nog Stop.",
+  "alarmOff": "Uit",
+  "alarmNoLimit": "Geen limiet",
+  "alarmSnoozes": "{count, plural, one{{count} snooze} other{{count} snoozes}}"
+}

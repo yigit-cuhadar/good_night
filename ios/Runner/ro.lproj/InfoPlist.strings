@@ -1,0 +1,6 @@
+/* The permission texts in Romanian; en.lproj has the English (workflow/l10n.md). */
+"NSHealthShareUsageDescription" = "GoodNight citește din Apple Health somnul tău, fazele lui, pulsul, respirația, oxigenul din sânge, temperatura încheieturii, pașii și antrenamentele, ca să-ți explice nopțile. Nu scrie niciodată în Apple Health.";
+"NSHealthUpdateUsageDescription" = "GoodNight nu scrie niciodată în Apple Health. Doar îți citește somnul și semnele vitale, ca să-ți explice nopțile.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "GoodNight folosește locația ta aproximativă doar cât folosești aplicația, ca să arate răsăritul și apusul reale pe cerul său și să-ți sugereze lumina dimineții. Nu îți urmărește niciodată locația în fundal.";
+"NSLocationWhenInUseUsageDescription" = "GoodNight folosește locația ta aproximativă ca să arate răsăritul și apusul reale pe cerul său și să-ți sugereze lumina dimineții.";
+"NSMicrophoneUsageDescription" = "GoodNight ascultă toată noaptea sforăitul și alte sunete.";

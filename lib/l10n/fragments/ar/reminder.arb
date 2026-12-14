@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "تذكير موعد النوم",
+  "reminderChannelDescription": "تنبيه قبل موعد نومك المستهدف.",
+  "reminderNotificationTitle": "حان وقت الاسترخاء",
+  "reminderNotificationBody": "النوم عند {time} يحافظ على هدفك {goal}.",
+  "reminderUnreadable": "تعذّرت قراءة تذكير موعد النوم. يُعرض الإعداد الافتراضي.",
+  "reminderNotSaved": "تعذّر حفظ تذكير موعد النوم.",
+  "reminderSection": "الإشعارات",
+  "reminderTitle": "تذكير موعد النوم",
+  "reminderOff": "متوقف",
+  "reminderNotificationsOff": "الإشعارات متوقفة: لا يمكن عرض التذكير.",
+  "reminderSheetMessage": "قبل النوم عند {time}، حسب موعد استيقاظك وهدف نومك.",
+  "reminderAt": "عند {time}",
+  "reminderRemindMe": "ذكّرني",
+  "reminderLeadBefore": "{minutes, plural, zero{قبل {minutes} د} one{قبل دقيقة} two{قبل دقيقتين} few{قبل {minutes} دقائق} many{قبل {minutes} دقيقة} other{قبل {minutes} دقيقة}}",
+  "reminderRefusedTitle": "الإشعارات متوقفة",
+  "reminderRefusedMessage": "تذكيرك مفعّل، لكن {system} لن يعرضه حتى تسمح بالإشعارات.",
+  "reminderTurnOn": "تفعيل",
+  "reminderNotNow": "ليس الآن"
+}

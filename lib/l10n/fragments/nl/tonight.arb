@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "Goedemorgen",
+  "tonightGoodAfternoon": "Goedemiddag",
+  "tonightGoodEvening": "Goedenavond",
+  "tonightCheckIn": "Hoe sliep je?",
+  "tonightSeeNight": "Bekijk mijn nacht",
+  "tonightStartSleep": "Slaap starten",
+  "tonightSourceAppleWatch": "Apple Watch · via {source}",
+  "tonightSourceWatch": "Je horloge · via {source}",
+  "tonightTitle": "Vannacht",
+  "tonightLastNightScore": "Afgelopen nacht {score}",
+  "tonightAllowMicrophone": "Sta de microfoon toe",
+  "tonightNoPhoneWatch": "Je nachten komen van je horloge. {link} om ook met de telefoon te meten.",
+  "tonightNoPhoneJournal": "Je nachten komen uit het Dagboek. {link} om met de telefoon te meten.",
+  "tonightLastNight": "Afgelopen nacht",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "geslapen",
+  "tonightInBed": "in bed",
+  "tonightToFallAsleep": "om in te slapen",
+  "tonightEstimated": "Geschat door de telefoon"
+}

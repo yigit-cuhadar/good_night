@@ -106,6 +106,16 @@ class MergeTest(unittest.TestCase):
         with self.assertRaisesRegex(m.MergeError, "snake_case"):
             m.run(self.l10n, check=False)
 
+    def test_writes_zh_tw_empty_beside_zh_and_keeps_it(self):
+        self.fragment("en", "common", '{"commonOk": "OK"}')
+        self.assertEqual(m.run(self.l10n, check=False), [])
+        self.assertFalse((self.l10n / "app_zh_TW.arb").exists())
+        self.fragment("zh", "common", '{"commonOk": "好"}')
+        self.assertEqual(m.run(self.l10n, check=False), [])
+        text = (self.l10n / "app_zh_TW.arb").read_text(encoding="utf-8")
+        self.assertEqual(json.loads(text), {"@@locale": "zh_TW"})
+        self.assertEqual(m.run(self.l10n, check=True), [])
+
 
 if __name__ == "__main__":
     unittest.main()

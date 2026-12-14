@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "อรุณสวัสดิ์",
+  "tonightGoodAfternoon": "สวัสดีตอนบ่าย",
+  "tonightGoodEvening": "สวัสดีตอนเย็น",
+  "tonightCheckIn": "บันทึกความรู้สึก",
+  "tonightSeeNight": "ดูคืนของฉัน",
+  "tonightStartSleep": "เริ่มนอน",
+  "tonightSourceAppleWatch": "Apple Watch · ผ่าน {source}",
+  "tonightSourceWatch": "นาฬิกาของคุณ · ผ่าน {source}",
+  "tonightTitle": "คืนนี้",
+  "tonightLastNightScore": "เมื่อคืน {score}",
+  "tonightAllowMicrophone": "อนุญาตไมโครโฟน",
+  "tonightNoPhoneWatch": "คืนของคุณมาจากนาฬิกา {link} เพื่อวัดด้วยโทรศัพท์ด้วย",
+  "tonightNoPhoneJournal": "คืนของคุณมาจากสมุดบันทึก {link} เพื่อวัดด้วยโทรศัพท์",
+  "tonightLastNight": "เมื่อคืน",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "หลับ",
+  "tonightInBed": "บนเตียง",
+  "tonightToFallAsleep": "ก่อนหลับ",
+  "tonightEstimated": "ประมาณจากโทรศัพท์"
+}

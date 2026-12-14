@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "Fără copie de rezervă încă",
+  "backupJustNow": "Salvat · chiar acum",
+  "backupMinutesAgo": "{minutes, plural, one{Salvat · acum {minutes} min} few{Salvat · acum {minutes} min} other{Salvat · acum {minutes} min}}",
+  "backupHoursAgo": "{hours, plural, one{Salvat · acum {hours} h} few{Salvat · acum {hours} h} other{Salvat · acum {hours} h}}",
+  "backupYesterday": "Salvat · ieri",
+  "backupDaysAgo": "{days, plural, one{Salvat · acum {days} zi} few{Salvat · acum {days} zile} other{Salvat · acum {days} de zile}}",
+  "backupExport": "Exportă nopțile",
+  "backupExportInfo": "Rezumatul fiecărei nopți, în CSV și JSON",
+  "backupDeleteAll": "Șterge toate nopțile",
+  "backupDeleteAllTitle": "Ștergi toate nopțile?",
+  "backupDeleteAllMessage": "Fiecare noapte, înregistrare și jurnal dispare, de pe acest telefon și de pe serverul nostru. Contul și setările rămân.",
+  "backupDeleteAllFailed": "Nu am putut șterge toate nopțile. Încearcă din nou.",
+  "backupExportFailed": "Nu am putut exporta nopțile. Încearcă din nou.",
+  "backupDeletedAll": "Toate nopțile au fost șterse"
+}

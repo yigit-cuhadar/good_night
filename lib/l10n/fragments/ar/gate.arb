@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "حان وقت التحديث",
+  "gateUpdateRequiredMessage": "لم يعد هذا الإصدار من GoodNight مدعومًا. حدّثه لتواصل تتبّع لياليك.",
+  "gateUpdate": "تحديث",
+  "gateMaintenanceTitle": "متوقف للصيانة",
+  "gateMaintenanceMessage": "نُجري بعض التحسينات. حاول مرة أخرى بعد قليل.",
+  "gateTryAgain": "إعادة المحاولة",
+  "gateChecking": "جارٍ التحقق",
+  "gateUpdateAvailableTitle": "إصدار جديد جاهز",
+  "gateUpdateAvailableMessage": "حدّث GoodNight لتحصل على أحدث الإصلاحات والتحسينات.",
+  "gateLater": "لاحقًا"
+}

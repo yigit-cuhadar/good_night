@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Chào buổi sáng",
+  "alarmNotificationSnooze": "Báo lại",
+  "alarmNotificationStop": "Dừng",
+  "alarmChannel": "Báo thức",
+  "alarmSettingsUnreadable": "Không đọc được cài đặt báo thức. Đang hiển thị mặc định.",
+  "alarmSettingsNotSaved": "Không lưu được cài đặt báo thức.",
+  "alarmSection": "Báo thức",
+  "alarmNotificationsOffLead": "Thông báo đang tắt:",
+  "alarmNotificationsOffMessage": "Báo lại và Dừng chỉ có trong ứng dụng.",
+  "alarmTurnOn": "Bật",
+  "alarmSmartWindow": "Khung giờ thông minh",
+  "alarmSmartWindowOff": "Reo đúng giờ thức dậy",
+  "alarmSmartWindowOn": "Nơi bắt đầu Chuẩn bị đêm",
+  "alarmSmartWindowMessage": "Chuẩn bị đêm bắt đầu từ đây mỗi đêm.",
+  "alarmSnooze": "Báo lại",
+  "alarmSnoozeMessage": "Bao lâu thì báo thức reo lại.",
+  "alarmSnoozeLimit": "Giới hạn báo lại",
+  "alarmSnoozeLimitMessage": "Sau lần báo lại cuối, báo thức chỉ còn nút Dừng.",
+  "alarmOff": "Tắt",
+  "alarmNoLimit": "Không giới hạn",
+  "alarmSnoozes": "{count, plural, other{{count} lần báo lại}}"
+}

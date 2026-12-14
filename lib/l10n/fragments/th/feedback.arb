@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "ความช่วยเหลือและคำติชม",
+  "feedbackMessage": "ข้อความ",
+  "feedbackMessageHint": "เล่าให้เราฟังว่าเกิดอะไรขึ้น หรือคุณอยากได้อะไร…",
+  "feedbackEmail": "อีเมลสำหรับการตอบกลับ",
+  "feedbackNote": "เราแนบเวอร์ชันแอป อุปกรณ์ และ ID บัญชีไปด้วย เพื่อช่วยได้เร็วขึ้น",
+  "feedbackSend": "ส่ง",
+  "feedbackSent": "ขอบคุณ ข้อความของคุณกำลังส่งไป",
+  "feedbackFailed": "ส่งข้อความไม่ได้ ลองอีกครั้ง",
+  "feedbackOffline": "ไม่มีการเชื่อมต่ออินเทอร์เน็ต",
+  "feedbackEmptyMessage": "เขียนข้อความก่อน",
+  "feedbackBadEmail": "ป้อนอีเมลที่ถูกต้อง หรือเว้นว่างไว้",
+  "feedbackEmailHint": "you@example.com"
+}

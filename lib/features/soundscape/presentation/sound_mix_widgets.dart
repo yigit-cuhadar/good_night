@@ -165,7 +165,7 @@ class _MixOrbsState extends State<MixOrbs> {
           final mix = state.mix;
           if (library == null || mix == null) return const SizedBox.shrink();
           final cubit = context.read<SoundMixCubit>();
-          final language = context.l10n.localeName;
+          final language = context.l10n.languageCode;
           SoundOrb orb(
             String id,
             double volume, {
@@ -260,7 +260,7 @@ class ThemeChips extends StatelessWidget {
             if (state.myMix != null)
               (id: SoundMixState.myMixChip, name: l10n.soundscapeMyMix),
             for (final t in state.library?.themes ?? const <SoundTheme>[])
-              (id: t.id, name: t.nameIn(l10n.localeName)),
+              (id: t.id, name: t.nameIn(l10n.languageCode)),
           ];
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -460,7 +460,7 @@ class _Library extends StatelessWidget {
             message: l10n.soundscapeMixFullMessage(SoundMix.maxLayers),
           ),
         for (final theme in state.libraryThemes) ...[
-          GnSectionLabel(theme.nameIn(l10n.localeName)),
+          GnSectionLabel(theme.nameIn(l10n.languageCode)),
           Wrap(
             spacing: 4,
             runSpacing: 12,
@@ -472,7 +472,7 @@ class _Library extends StatelessWidget {
                     final waiting = state.waiting[id];
                     final locked = state.full && !inMix && waiting == null;
                     return LibraryOrb(
-                      label: library.layer(id)?.nameIn(l10n.localeName) ?? id,
+                      label: library.layer(id)?.nameIn(l10n.languageCode) ?? id,
                       icon: layerIcon(id),
                       inMix: inMix,
                       waiting: waiting,

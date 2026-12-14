@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "Сонце зійшло о {time}.",
+  "sunUpSinceAbout": "Сонце зійшло приблизно о {time}.",
+  "sunSunriseAt": "Схід сонця о {time}.",
+  "sunSunriseAtAbout": "Схід сонця приблизно о {time}.",
+  "sunDaylightNow": "Десять хвилин денного світла зараз допоможуть тобі заснути вночі.",
+  "sunDaylightSoon": "Десять хвилин денного світла невдовзі після нього допоможуть тобі заснути вночі.",
+  "sunSection": "Сонце й небо",
+  "sunEstimated": "Час сонця приблизний.",
+  "sunAllowLocationMessage": "Дозволь геолокацію, щоб бачити свій схід і захід сонця.",
+  "sunAllowLocation": "Дозволити геолокацію",
+  "sunTimes": "Схід і захід",
+  "sunNotKnownYet": "Ще невідомо",
+  "sunUpAllDay": "Сонце весь день",
+  "sunDownAllDay": "Без сонця весь день",
+  "sunAllDayFromTimeZone": "{times}, за твоїм часовим поясом",
+  "sunTimesFromTimeZone": "Близько {sunrise} і {sunset}, за твоїм часовим поясом",
+  "sunFromLocation": "За твоєю геолокацією",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

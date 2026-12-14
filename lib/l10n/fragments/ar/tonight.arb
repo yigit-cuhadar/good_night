@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "صباح الخير",
+  "tonightGoodAfternoon": "طاب نهارك",
+  "tonightGoodEvening": "مساء الخير",
+  "tonightCheckIn": "كيف نمت؟",
+  "tonightSeeNight": "عرض ليلتي",
+  "tonightStartSleep": "بدء النوم",
+  "tonightSourceAppleWatch": "Apple Watch · عبر {source}",
+  "tonightSourceWatch": "ساعتك · عبر {source}",
+  "tonightTitle": "الليلة",
+  "tonightLastNightScore": "الليلة الماضية {score}",
+  "tonightAllowMicrophone": "اسمح بالميكروفون",
+  "tonightNoPhoneWatch": "لياليك تأتي من ساعتك. {link} للقياس بالهاتف أيضًا.",
+  "tonightNoPhoneJournal": "لياليك تأتي من اليوميات. {link} للقياس بالهاتف.",
+  "tonightLastNight": "الليلة الماضية",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "من النوم",
+  "tonightInBed": "في السرير",
+  "tonightToFallAsleep": "حتى الغفو",
+  "tonightEstimated": "تقدير من الهاتف"
+}

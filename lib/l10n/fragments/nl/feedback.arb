@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Hulp en feedback",
+  "feedbackMessage": "Bericht",
+  "feedbackMessageHint": "Vertel wat er gebeurde of wat je zou willen…",
+  "feedbackEmail": "E-mail voor ons antwoord",
+  "feedbackNote": "We voegen je appversie, apparaat en account-ID toe zodat we sneller kunnen helpen.",
+  "feedbackSend": "Versturen",
+  "feedbackSent": "Bedankt! Je bericht is onderweg.",
+  "feedbackFailed": "Je bericht kon niet worden verstuurd. Probeer het opnieuw.",
+  "feedbackOffline": "Geen internetverbinding",
+  "feedbackEmptyMessage": "Schrijf eerst een bericht",
+  "feedbackBadEmail": "Voer een geldig e-mailadres in, of laat het leeg",
+  "feedbackEmailHint": "jij@voorbeeld.nl"
+}

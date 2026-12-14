@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "晚間咖啡因",
+  "nightTagAlcohol": "喝酒",
+  "nightTagLateMeal": "吃宵夜",
+  "nightTagExercise": "運動",
+  "nightTagStress": "壓力",
+  "nightTagScreenInBed": "睡前滑手機",
+  "nightTagNap": "午睡",
+  "nightTagUnwell": "身體不適",
+  "nightTargetsReadFailed": "無法讀取你的睡眠目標。",
+  "nightTargetsSaveFailed": "無法儲存你的睡眠目標。",
+  "nightSettingsSection": "睡眠",
+  "nightSleepGoal": "睡眠目標",
+  "nightWakeUpBy": "起床時間",
+  "nightBed": "就寢",
+  "nightBedSubtitle": "依你的目標與智慧時段計算",
+  "nightSave": "儲存"
+}

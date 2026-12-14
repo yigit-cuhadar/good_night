@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "עדיין לא גובה",
+  "backupJustNow": "גובה · עכשיו",
+  "backupMinutesAgo": "{minutes, plural, one{גובה · לפני דקה} two{גובה · לפני 2 דק׳} other{גובה · לפני {minutes} דק׳}}",
+  "backupHoursAgo": "{hours, plural, one{גובה · לפני שעה} two{גובה · לפני שעתיים} other{גובה · לפני {hours} שע׳}}",
+  "backupYesterday": "גובה · אתמול",
+  "backupDaysAgo": "{days, plural, one{גובה · לפני יום} two{גובה · לפני יומיים} other{גובה · לפני {days} ימים}}",
+  "backupExport": "ייצוא הלילות שלי",
+  "backupExportInfo": "הסיכום של כל לילה, כ-CSV וכ-JSON",
+  "backupDeleteAll": "מחיקת כל הלילות",
+  "backupDeleteAllTitle": "למחוק את כל הלילות?",
+  "backupDeleteAllMessage": "כל לילה, קטע ויומן נמחקים, בטלפון הזה ובשרת שלנו. החשבון וההגדרות שלך נשארים.",
+  "backupDeleteAllFailed": "לא ניתן למחוק את כל הלילות. כדאי לנסות שוב.",
+  "backupExportFailed": "לא ניתן לייצא את הלילות שלך. כדאי לנסות שוב.",
+  "backupDeletedAll": "כל הלילות נמחקו"
+}

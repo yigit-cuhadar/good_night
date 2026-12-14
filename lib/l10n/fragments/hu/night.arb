@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Késői koffein",
+  "nightTagAlcohol": "Alkohol",
+  "nightTagLateMeal": "Késői étkezés",
+  "nightTagExercise": "Mozgás",
+  "nightTagStress": "Stressz",
+  "nightTagScreenInBed": "Képernyő az ágyban",
+  "nightTagNap": "Délutáni alvás",
+  "nightTagUnwell": "Rossz közérzet",
+  "nightTargetsReadFailed": "Nem sikerült beolvasni az alváscéljaidat.",
+  "nightTargetsSaveFailed": "Nem sikerült menteni az alváscéljaidat.",
+  "nightSettingsSection": "Alvás",
+  "nightSleepGoal": "Alváscél",
+  "nightWakeUpBy": "Ébredés eddig",
+  "nightBed": "Lefekvés",
+  "nightBedSubtitle": "A célodból és az okos időablakból",
+  "nightSave": "Mentés"
+}
