@@ -1254,7 +1254,11 @@ OS versions.
   refused for a missing `NSHealthUpdateUsageDescription`, added since;
   its archive needed `xcodebuild archive -allowProvisioningUpdates` with
   the App Store Connect key to renew the provisioning profile for App
-  Attest and push. Left: upload `main`, then add testers. Prod has the sound catalog
+  Attest and push. Build 157 (2026-12-14) was delivered with an
+  ITMS-90683 warning for a missing
+  `NSLocationAlwaysAndWhenInUseUsageDescription` (Feature notes ›
+  Languages), added since; the next upload carries it. Left: add
+  testers. Prod has the sound catalog
   and the rules without features 25 to 33's; their functions, grants
   and secrets and the training bucket are as this list says, at
   release.
@@ -3562,7 +3566,12 @@ The owner's picks (2026-12-11), feature 24:
   takes the permission texts from `<code>.lproj/InfoPlist.strings`;
   `NSHealthUpdateUsageDescription` is there only because App Store
   Connect refuses a HealthKit build without it, though the app never
-  writes to Apple Health.
+  writes to Apple Health. `NSLocationAlwaysAndWhenInUseUsageDescription`
+  is there only because geolocator's iOS plugin references the Always
+  request (ITMS-90683 on build 157): the app asks while in use only, so
+  iOS never shows it. A string rather than the plugin's
+  `BYPASS_PERMISSION_LOCATION_ALWAYS`, which Swift Package Manager reads
+  from each build's environment and a build without it would undo.
 
 ### Review prompt
 

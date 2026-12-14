@@ -1,5 +1,6 @@
 /* The permission texts in English; each language has its own lproj (workflow/l10n.md). Info.plist keeps the same English. */
 "NSHealthShareUsageDescription" = "GoodNight lit ton sommeil, ses phases, ta fréquence cardiaque, ta respiration, ton oxygène sanguin, la température de ton poignet, tes pas et tes entraînements depuis Apple Health pour t'expliquer tes nuits. Il n'écrit jamais dans Apple Health.";
 "NSHealthUpdateUsageDescription" = "GoodNight n'écrit jamais dans Apple Health. Il lit seulement ton sommeil et tes signes vitaux pour t'expliquer tes nuits.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "GoodNight utilise ta position approximative uniquement pendant que tu utilises l'app, pour afficher le vrai lever et coucher du soleil dans son ciel et te suggérer la lumière du matin. Il ne suit jamais ta position en arrière-plan.";
 "NSLocationWhenInUseUsageDescription" = "GoodNight utilise ta position approximative pour afficher le vrai lever et coucher du soleil dans son ciel et te suggérer la lumière du matin.";
 "NSMicrophoneUsageDescription" = "GoodNight écoute pendant la nuit pour détecter les ronflements et autres sons.";

@@ -75,6 +75,8 @@
 	<string>GoodNight reads your sleep, its stages, heart rate, breathing, blood oxygen, wrist temperature, steps and workouts from Apple Health to explain your nights. It never writes to Apple Health.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>GoodNight never writes to Apple Health. It only reads your sleep and vitals to explain your nights.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>GoodNight uses your approximate location only while you use the app, to show the real sunrise and sunset in its sky and to suggest morning light. It never follows your location in the background.</string>
 	<key>NSLocationDefaultAccuracyReduced</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
