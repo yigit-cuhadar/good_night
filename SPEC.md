@@ -168,8 +168,8 @@ Updated 2026-12-14. Keep this block and Open true with every change.
      (version 6) and Turkish, German and Japanese are checked on the
      simulator. GetWorkout's fifteen other languages followed
      (2026-12-14, Feature notes › Languages): strings, permission texts
-     and the catalog's names (dev's version 7), Arabic and Hebrew right
-     to left. Left: the catalog on prod at the owner's word, the other
+     and the catalog's names (version 7, dev and prod), Arabic and Hebrew
+     right to left. Left: the other
      languages on the main screens, the native review and the store
      listings at release (Open › An agent can do now, › Waits on the
      owner). Feature 32, App Check, is set up in
@@ -1091,10 +1091,8 @@ OS versions.
   Polish and Thai on the tabs, Sounds and the paywall, Traditional
   Chinese on Settings and Tonight. A long sound name (Polish "Ogrodowa
   harmonia") still runs under its neighbour's orb on the Sounds ring,
-  as Italian's longest does. Their catalog names are on dev (version 7); prod gets
-  the same catalog (`tools/make_sounds.py publish --project
-  goodnight-prod`, an empty release cache as in `workflow/sounds.md` ›
-  The cache) at the owner's word, and the announcement functions with
+  as Italian's longest does. Their catalog names are on dev and prod
+  (version 7, 2026-12-14), and the announcement functions with
   the new languages are on dev only, as features 25 to 33's are. Left:
   the other languages on the main screens for clipped or overflowing
   text, and the store listings of the 22 languages beyond English and
@@ -1292,9 +1290,6 @@ OS versions.
   RevenueCat's dashboard (the API cannot).
 - A native review of each language's strings (feature 24): the agents'
   translations are in (`lib/l10n/fragments/<code>`), all 23.
-- The sound catalog's names in the fifteen new languages on prod
-  (feature 24): dev has them (version 7); publishing to prod waits for
-  the owner's word.
 
 - The support Gmail's app password (feature 23, Support inbox
   replies): on goodnight.support@gmail.com, 2-Step Verification on,
