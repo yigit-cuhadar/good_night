@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Jó reggelt",
+  "alarmNotificationSnooze": "Szundi",
+  "alarmNotificationStop": "Leállítás",
+  "alarmChannel": "Ébresztő",
+  "alarmSettingsUnreadable": "Nem sikerült beolvasni az ébresztő beállításait. Az alapértékek látszanak.",
+  "alarmSettingsNotSaved": "Nem sikerült menteni az ébresztő beállításait.",
+  "alarmSection": "Ébresztő",
+  "alarmNotificationsOffLead": "Az értesítések ki vannak kapcsolva:",
+  "alarmNotificationsOffMessage": "Szundi és Leállítás csak az appban.",
+  "alarmTurnOn": "Bekapcsolás",
+  "alarmSmartWindow": "Okos időablak",
+  "alarmSmartWindowOff": "Az ébredési időben szól",
+  "alarmSmartWindowOn": "Itt kezdődik az Esti beállítás",
+  "alarmSmartWindowMessage": "Az Esti beállítás minden éjjel itt kezdődik.",
+  "alarmSnooze": "Szundi",
+  "alarmSnoozeMessage": "Mennyi idő múlva szól újra.",
+  "alarmSnoozeLimit": "Szundikorlát",
+  "alarmSnoozeLimitMessage": "Az utolsó szundi után az ébresztő csak Leállítást kínál.",
+  "alarmOff": "Ki",
+  "alarmNoLimit": "Nincs korlát",
+  "alarmSnoozes": "{count, plural, one{{count} szundi} other{{count} szundi}}"
+}

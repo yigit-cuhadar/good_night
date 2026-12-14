@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "Trezire până la {time}",
+  "nightActivitySmartFrom": "Trezire inteligentă de la {time}",
+  "nightActivitySnoozed": "Amânată",
+  "nightActivityRingsAgainAt": "Sună din nou la {time}",
+  "nightActivityGoodMorning": "Bună dimineața",
+  "nightActivityWakeUpByRangAt": "Trezire până la {wake} · a sunat la {rang}",
+  "nightActivityTapToEnd": "Atinge ca să-ți închei noaptea",
+  "nightActivitySnooze": "Amână {duration}",
+  "nightActivityStop": "Oprește"
+}

@@ -118,6 +118,8 @@ describe("config", () => {
     );
     assert.deepEqual(announcementsConfig.locales, [
       "en", "tr", "es", "de", "fr", "pt", "it", "ja", "ko",
+      "zh-Hant", "pl", "nl", "ar", "he", "id", "vi", "th",
+      "sv", "da", "nb", "cs", "ro", "uk", "hu",
     ]);
   });
 

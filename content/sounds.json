@@ -38,7 +38,22 @@
     "pt": "Pad do jardim",
     "it": "Pad del giardino",
     "ja": "庭のシンセ",
-    "ko": "정원 패드"
+    "ko": "정원 패드",
+    "zh-Hant": "花園合成音",
+    "pl": "Ogrodowa harmonia",
+    "nl": "Tuinklank",
+    "ar": "نغمة الحديقة",
+    "he": "צליל הגינה",
+    "id": "Nada taman",
+    "vi": "Nhạc nền vườn",
+    "th": "เสียงสวนนุ่ม",
+    "sv": "Trädgårdsklang",
+    "da": "Haveklang",
+    "nb": "Hageklang",
+    "cs": "Zahradní souzvuk",
+    "ro": "Sunet de grădină",
+    "uk": "Садовий синт",
+    "hu": "Kerti hangzás"
    }
   },
   {
@@ -58,7 +73,22 @@
     "pt": "Grilos",
     "it": "Grilli",
     "ja": "コオロギ",
-    "ko": "귀뚜라미"
+    "ko": "귀뚜라미",
+    "zh-Hant": "蟋蟀",
+    "pl": "Świerszcze",
+    "nl": "Krekels",
+    "ar": "صراصير الليل",
+    "he": "צרצרים",
+    "id": "Jangkrik",
+    "vi": "Dế kêu",
+    "th": "จิ้งหรีด",
+    "sv": "Syrsor",
+    "da": "Fårekyllinger",
+    "nb": "Sirisser",
+    "cs": "Cvrčci",
+    "ro": "Greieri",
+    "uk": "Цвіркуни",
+    "hu": "Tücskök"
    }
   },
   {
@@ -78,7 +108,22 @@
     "pt": "Fonte do jardim",
     "it": "Fontana in giardino",
     "ja": "庭の噴水",
-    "ko": "정원 분수"
+    "ko": "정원 분수",
+    "zh-Hant": "花園噴泉",
+    "pl": "Fontanna w ogrodzie",
+    "nl": "Tuinfontein",
+    "ar": "نافورة الحديقة",
+    "he": "מזרקה בגינה",
+    "id": "Air mancur taman",
+    "vi": "Đài phun nước",
+    "th": "น้ำพุในสวน",
+    "sv": "Trädgårdsfontän",
+    "da": "Havespringvand",
+    "nb": "Hagefontene",
+    "cs": "Zahradní fontána",
+    "ro": "Fântână în grădină",
+    "uk": "Садовий фонтан",
+    "hu": "Kerti szökőkút"
    }
   },
   {
@@ -98,7 +143,22 @@
     "pt": "Sapos ao longe",
     "it": "Rane nello stagno",
     "ja": "池のカエル",
-    "ko": "연못 개구리"
+    "ko": "연못 개구리",
+    "zh-Hant": "池塘蛙鳴",
+    "pl": "Żaby w stawie",
+    "nl": "Vijverkikkers",
+    "ar": "ضفادع البركة",
+    "he": "צפרדעים בבריכה",
+    "id": "Katak kolam",
+    "vi": "Ếch ao",
+    "th": "กบในบึง",
+    "sv": "Grodor i dammen",
+    "da": "Frøer i dammen",
+    "nb": "Frosker i dammen",
+    "cs": "Žáby v rybníku",
+    "ro": "Broaște în iaz",
+    "uk": "Жаби у ставку",
+    "hu": "Tavi békák"
    }
   },
   {
@@ -122,7 +182,22 @@
     "pt": "Sinos de vento",
     "it": "Campane a vento",
     "ja": "ウィンドチャイム",
-    "ko": "풍경 소리"
+    "ko": "풍경 소리",
+    "zh-Hant": "風鈴",
+    "pl": "Dzwonki wietrzne",
+    "nl": "Windgong",
+    "ar": "أجراس الريح",
+    "he": "פעמוני רוח",
+    "id": "Lonceng angin",
+    "vi": "Chuông gió",
+    "th": "กระดิ่งลม",
+    "sv": "Vindspel",
+    "da": "Vindklokker",
+    "nb": "Vindspill",
+    "cs": "Zvonkohra",
+    "ro": "Clopoței de vânt",
+    "uk": "Музика вітру",
+    "hu": "Szélcsengő"
    }
   },
   {
@@ -142,7 +217,22 @@
     "pt": "Chuva no telhado",
     "it": "Pioggia sul tetto",
     "ja": "屋根の雨",
-    "ko": "지붕 위 빗소리"
+    "ko": "지붕 위 빗소리",
+    "zh-Hant": "屋頂雨聲",
+    "pl": "Deszcz na dachu",
+    "nl": "Regen op het dak",
+    "ar": "مطر على السطح",
+    "he": "גשם על הגג",
+    "id": "Hujan di atap",
+    "vi": "Mưa trên mái",
+    "th": "ฝนบนหลังคา",
+    "sv": "Regn på taket",
+    "da": "Regn på taget",
+    "nb": "Regn på taket",
+    "cs": "Déšť na střeše",
+    "ro": "Ploaie pe acoperiș",
+    "uk": "Дощ по даху",
+    "hu": "Eső a tetőn"
    }
   },
   {
@@ -160,7 +250,22 @@
     "pt": "Lareira",
     "it": "Caminetto",
     "ja": "暖炉",
-    "ko": "벽난로"
+    "ko": "벽난로",
+    "zh-Hant": "壁爐",
+    "pl": "Kominek",
+    "nl": "Haardvuur",
+    "ar": "المدفأة",
+    "he": "אח בוערת",
+    "id": "Perapian",
+    "vi": "Lò sưởi",
+    "th": "เตาผิง",
+    "sv": "Brasa",
+    "da": "Pejs",
+    "nb": "Peis",
+    "cs": "Krb",
+    "ro": "Șemineu",
+    "uk": "Камін",
+    "hu": "Kandalló"
    }
   },
   {
@@ -182,7 +287,22 @@
     "pt": "Gotas do beiral",
     "it": "Gocce dalla grondaia",
     "ja": "軒のしずく",
-    "ko": "처마 물방울"
+    "ko": "처마 물방울",
+    "zh-Hant": "屋簷滴水",
+    "pl": "Krople z rynny",
+    "nl": "Druppende dakgoot",
+    "ar": "قطرات الأفاريز",
+    "he": "טפטוף מהמרזב",
+    "id": "Tetesan talang",
+    "vi": "Giọt mái hiên",
+    "th": "หยดน้ำชายคา",
+    "sv": "Droppar från takfoten",
+    "da": "Dryp fra tagskægget",
+    "nb": "Drypp fra takskjegget",
+    "cs": "Kapky z okapu",
+    "ro": "Picături din streașină",
+    "uk": "Краплі зі стріхи",
+    "hu": "Csepegő eresz"
    }
   },
   {
@@ -204,7 +324,22 @@
     "pt": "Trovão distante",
     "it": "Tuono lontano",
     "ja": "遠くの雷",
-    "ko": "먼 천둥"
+    "ko": "먼 천둥",
+    "zh-Hant": "遠方雷聲",
+    "pl": "Daleki grzmot",
+    "nl": "Verre donder",
+    "ar": "رعد بعيد",
+    "he": "רעם רחוק",
+    "id": "Guntur jauh",
+    "vi": "Sấm xa",
+    "th": "ฟ้าร้องไกล",
+    "sv": "Avlägset åskmuller",
+    "da": "Fjern torden",
+    "nb": "Fjern torden",
+    "cs": "Vzdálené hřmění",
+    "ro": "Tunet îndepărtat",
+    "uk": "Далекий грім",
+    "hu": "Távoli mennydörgés"
    }
   },
   {
@@ -223,7 +358,22 @@
     "pt": "Ruído marrom",
     "it": "Rumore marrone",
     "ja": "ブラウンノイズ",
-    "ko": "브라운 노이즈"
+    "ko": "브라운 노이즈",
+    "zh-Hant": "棕色噪音",
+    "pl": "Brązowy szum",
+    "nl": "Bruine ruis",
+    "ar": "ضوضاء بنية",
+    "he": "רעש חום",
+    "id": "Brown noise",
+    "vi": "Tiếng ồn nâu",
+    "th": "บราวน์นอยส์",
+    "sv": "Brunt brus",
+    "da": "Brun støj",
+    "nb": "Brun støy",
+    "cs": "Hnědý šum",
+    "ro": "Zgomot maro",
+    "uk": "Коричневий шум",
+    "hu": "Barna zaj"
    }
   },
   {
@@ -242,7 +392,22 @@
     "pt": "Ruído rosa",
     "it": "Rumore rosa",
     "ja": "ピンクノイズ",
-    "ko": "핑크 노이즈"
+    "ko": "핑크 노이즈",
+    "zh-Hant": "粉紅噪音",
+    "pl": "Różowy szum",
+    "nl": "Roze ruis",
+    "ar": "ضوضاء وردية",
+    "he": "רעש ורוד",
+    "id": "Pink noise",
+    "vi": "Tiếng ồn hồng",
+    "th": "พิงก์นอยส์",
+    "sv": "Rosa brus",
+    "da": "Lyserød støj",
+    "nb": "Rosa støy",
+    "cs": "Růžový šum",
+    "ro": "Zgomot roz",
+    "uk": "Рожевий шум",
+    "hu": "Rózsaszín zaj"
    }
   },
   {
@@ -261,7 +426,22 @@
     "pt": "Ruído branco",
     "it": "Rumore bianco",
     "ja": "ホワイトノイズ",
-    "ko": "화이트 노이즈"
+    "ko": "화이트 노이즈",
+    "zh-Hant": "白噪音",
+    "pl": "Biały szum",
+    "nl": "Witte ruis",
+    "ar": "ضوضاء بيضاء",
+    "he": "רעש לבן",
+    "id": "White noise",
+    "vi": "Tiếng ồn trắng",
+    "th": "ไวต์นอยส์",
+    "sv": "Vitt brus",
+    "da": "Hvid støj",
+    "nb": "Hvit støy",
+    "cs": "Bílý šum",
+    "ro": "Zgomot alb",
+    "uk": "Білий шум",
+    "hu": "Fehér zaj"
    }
   },
   {
@@ -280,7 +460,22 @@
     "pt": "Ondas lentas",
     "it": "Onde lente",
     "ja": "ゆるやかな波",
-    "ko": "잔잔한 파도"
+    "ko": "잔잔한 파도",
+    "zh-Hant": "輕柔海浪",
+    "pl": "Spokojne fale",
+    "nl": "Trage golven",
+    "ar": "أمواج هادئة",
+    "he": "גלים איטיים",
+    "id": "Ombak pelan",
+    "vi": "Sóng êm",
+    "th": "คลื่นช้า",
+    "sv": "Lugna vågor",
+    "da": "Rolige bølger",
+    "nb": "Rolige bølger",
+    "cs": "Pomalé vlny",
+    "ro": "Valuri lente",
+    "uk": "Повільні хвилі",
+    "hu": "Lassú hullámok"
    }
   },
   {
@@ -299,7 +494,22 @@
     "pt": "Brisa do mar",
     "it": "Brezza marina",
     "ja": "海風",
-    "ko": "바닷바람"
+    "ko": "바닷바람",
+    "zh-Hant": "海風",
+    "pl": "Morska bryza",
+    "nl": "Zeebries",
+    "ar": "نسيم البحر",
+    "he": "בריזה ימית",
+    "id": "Angin laut",
+    "vi": "Gió biển",
+    "th": "ลมทะเล",
+    "sv": "Havsbris",
+    "da": "Havbrise",
+    "nb": "Havbris",
+    "cs": "Mořský vánek",
+    "ro": "Briză marină",
+    "uk": "Морський бриз",
+    "hu": "Tengeri szellő"
    }
   },
   {
@@ -322,7 +532,22 @@
     "pt": "Rangidos do porto",
     "it": "Scricchiolii del porto",
     "ja": "港のきしみ",
-    "ko": "항구의 삐걱임"
+    "ko": "항구의 삐걱임",
+    "zh-Hant": "港口吱嘎聲",
+    "pl": "Skrzypienie w porcie",
+    "nl": "Krakende haven",
+    "ar": "صرير الميناء",
+    "he": "חריקות בנמל",
+    "id": "Derit pelabuhan",
+    "vi": "Cảng cót két",
+    "th": "เสียงเอี๊ยดท่าเรือ",
+    "sv": "Knarr i hamnen",
+    "da": "Knirken i havnen",
+    "nb": "Knirk i havna",
+    "cs": "Vrzání v přístavu",
+    "ro": "Scârțâit în port",
+    "uk": "Скрип у гавані",
+    "hu": "Nyikorgó kikötő"
    }
   },
   {
@@ -345,7 +570,22 @@
     "pt": "Sino da boia",
     "it": "Campana della boa",
     "ja": "ブイの鐘",
-    "ko": "부표 종소리"
+    "ko": "부표 종소리",
+    "zh-Hant": "浮標鐘聲",
+    "pl": "Dzwon boi",
+    "nl": "Boeibel",
+    "ar": "جرس العوّامة",
+    "he": "פעמון מצוף",
+    "id": "Lonceng pelampung",
+    "vi": "Chuông phao",
+    "th": "ระฆังทุ่นลอย",
+    "sv": "Bojklocka",
+    "da": "Bøjeklokke",
+    "nb": "Bøyeklokke",
+    "cs": "Zvon bóje",
+    "ro": "Clopot de geamandură",
+    "uk": "Дзвін буя",
+    "hu": "Bójaharang"
    }
   },
   {
@@ -364,7 +604,22 @@
     "pt": "Riacho na floresta",
     "it": "Ruscello nel bosco",
     "ja": "森の小川",
-    "ko": "숲속 시냇물"
+    "ko": "숲속 시냇물",
+    "zh-Hant": "森林溪流",
+    "pl": "Leśny strumień",
+    "nl": "Bosbeek",
+    "ar": "جدول الغابة",
+    "he": "פלג ביער",
+    "id": "Sungai hutan",
+    "vi": "Suối rừng",
+    "th": "ลำธารในป่า",
+    "sv": "Skogsbäck",
+    "da": "Skovbæk",
+    "nb": "Skogsbekk",
+    "cs": "Lesní potok",
+    "ro": "Pârâu în pădure",
+    "uk": "Лісовий струмок",
+    "hu": "Erdei patak"
    }
   },
   {
@@ -383,7 +638,22 @@
     "pt": "Vento nos pinheiros",
     "it": "Vento tra i pini",
     "ja": "松林の風",
-    "ko": "소나무 바람"
+    "ko": "소나무 바람",
+    "zh-Hant": "松林風聲",
+    "pl": "Wiatr w sosnach",
+    "nl": "Wind in de dennen",
+    "ar": "ريح الصنوبر",
+    "he": "רוח באורנים",
+    "id": "Angin pinus",
+    "vi": "Gió rừng thông",
+    "th": "ลมในป่าสน",
+    "sv": "Vind i tallarna",
+    "da": "Vind i fyrretræer",
+    "nb": "Vind i furuene",
+    "cs": "Vítr v borovicích",
+    "ro": "Vânt prin pini",
+    "uk": "Вітер у соснах",
+    "hu": "Szél a fenyők közt"
    }
   },
   {
@@ -402,7 +672,22 @@
     "pt": "Lagoa de sapos",
     "it": "Stagno delle rane",
     "ja": "カエルの池",
-    "ko": "개구리 연못"
+    "ko": "개구리 연못",
+    "zh-Hant": "青蛙池塘",
+    "pl": "Żabi staw",
+    "nl": "Kikkervijver",
+    "ar": "بركة الضفادع",
+    "he": "בריכת צפרדעים",
+    "id": "Kolam katak",
+    "vi": "Ao ếch",
+    "th": "บึงกบ",
+    "sv": "Grodtjärn",
+    "da": "Frødam",
+    "nb": "Froskedam",
+    "cs": "Žabí rybník",
+    "ro": "Iazul broaștelor",
+    "uk": "Жаб’ячий ставок",
+    "hu": "Békató"
    }
   },
   {
@@ -425,7 +710,22 @@
     "pt": "Coruja",
     "it": "Gufo",
     "ja": "フクロウ",
-    "ko": "부엉이"
+    "ko": "부엉이",
+    "zh-Hant": "貓頭鷹",
+    "pl": "Sowa",
+    "nl": "Uil",
+    "ar": "بومة",
+    "he": "ינשוף",
+    "id": "Burung hantu",
+    "vi": "Cú đêm",
+    "th": "นกฮูก",
+    "sv": "Uggla",
+    "da": "Ugle",
+    "nb": "Ugle",
+    "cs": "Sova",
+    "ro": "Bufniță",
+    "uk": "Сова",
+    "hu": "Bagoly"
    }
   },
   {
@@ -448,7 +748,22 @@
     "pt": "Uivo de lobo",
     "it": "Ululato del lupo",
     "ja": "オオカミの遠吠え",
-    "ko": "늑대 울음"
+    "ko": "늑대 울음",
+    "zh-Hant": "狼嚎",
+    "pl": "Wycie wilka",
+    "nl": "Wolfsgehuil",
+    "ar": "عواء الذئب",
+    "he": "יללת זאב",
+    "id": "Lolongan serigala",
+    "vi": "Sói tru",
+    "th": "หมาป่าหอน",
+    "sv": "Vargyl",
+    "da": "Ulvehyl",
+    "nb": "Ulvehyl",
+    "cs": "Vytí vlka",
+    "ro": "Urlet de lup",
+    "uk": "Вовче виття",
+    "hu": "Farkasüvöltés"
    }
   },
   {
@@ -467,7 +782,22 @@
     "pt": "Ventilador",
     "it": "Ventilatore",
     "ja": "扇風機",
-    "ko": "선풍기"
+    "ko": "선풍기",
+    "zh-Hant": "電風扇",
+    "pl": "Wentylator",
+    "nl": "Ventilator",
+    "ar": "مروحة الغرفة",
+    "he": "מאוורר",
+    "id": "Kipas angin",
+    "vi": "Quạt phòng",
+    "th": "พัดลม",
+    "sv": "Fläkt",
+    "da": "Ventilator",
+    "nb": "Vifte",
+    "cs": "Ventilátor",
+    "ro": "Ventilator",
+    "uk": "Вентилятор",
+    "hu": "Ventilátor"
    }
   },
   {
@@ -486,7 +816,22 @@
     "pt": "Chuva forte",
     "it": "Pioggia battente",
     "ja": "大雨",
-    "ko": "폭우"
+    "ko": "폭우",
+    "zh-Hant": "大雨",
+    "pl": "Ulewa",
+    "nl": "Stortregen",
+    "ar": "مطر غزير",
+    "he": "גשם כבד",
+    "id": "Hujan deras",
+    "vi": "Mưa lớn",
+    "th": "ฝนตกหนัก",
+    "sv": "Skyfall",
+    "da": "Kraftig regn",
+    "nb": "Styrtregn",
+    "cs": "Liják",
+    "ro": "Ploaie torențială",
+    "uk": "Злива",
+    "hu": "Zuhogó eső"
    }
   },
   {
@@ -505,7 +850,22 @@
     "pt": "Ventania",
     "it": "Vento di burrasca",
     "ja": "強風",
-    "ko": "강풍"
+    "ko": "강풍",
+    "zh-Hant": "狂風",
+    "pl": "Wichura",
+    "nl": "Stormwind",
+    "ar": "ريح عاصفة",
+    "he": "רוח סערה",
+    "id": "Angin kencang",
+    "vi": "Gió mạnh",
+    "th": "ลมแรง",
+    "sv": "Stormvind",
+    "da": "Stormvind",
+    "nb": "Kuling",
+    "cs": "Vichřice",
+    "ro": "Vânt de furtună",
+    "uk": "Штормовий вітер",
+    "hu": "Viharos szél"
    }
   },
   {
@@ -528,7 +888,22 @@
     "pt": "Trovão próximo",
     "it": "Tuono vicino",
     "ja": "近くの雷",
-    "ko": "가까운 천둥"
+    "ko": "가까운 천둥",
+    "zh-Hant": "近處雷聲",
+    "pl": "Bliski grzmot",
+    "nl": "Nabije donder",
+    "ar": "رعد قريب",
+    "he": "רעם קרוב",
+    "id": "Guntur dekat",
+    "vi": "Sấm gần",
+    "th": "ฟ้าร้องใกล้",
+    "sv": "Nära åska",
+    "da": "Nær torden",
+    "nb": "Nær torden",
+    "cs": "Blízké hřmění",
+    "ro": "Tunet apropiat",
+    "uk": "Близький грім",
+    "hu": "Közeli mennydörgés"
    }
   },
   {
@@ -547,7 +922,22 @@
     "pt": "Ronco da cabine",
     "it": "Rombo della carrozza",
     "ja": "車内の走行音",
-    "ko": "객실의 울림"
+    "ko": "객실의 울림",
+    "zh-Hant": "車廂轟隆聲",
+    "pl": "Szum w przedziale",
+    "nl": "Gerommel in de coupé",
+    "ar": "هدير المقصورة",
+    "he": "רעש הקרון",
+    "id": "Deru gerbong",
+    "vi": "Tiếng toa tàu",
+    "th": "เสียงในตู้รถไฟ",
+    "sv": "Mullret i kupén",
+    "da": "Rumlen i kupéen",
+    "nb": "Rumling i kupeen",
+    "cs": "Hukot v kupé",
+    "ro": "Huruit în vagon",
+    "uk": "Гуркіт у вагоні",
+    "hu": "Vonatfülke zaja"
    }
   },
   {
@@ -566,7 +956,22 @@
     "pt": "Chuva na janela",
     "it": "Pioggia sul vetro",
     "ja": "窓を打つ雨",
-    "ko": "창문 빗소리"
+    "ko": "창문 빗소리",
+    "zh-Hant": "雨打玻璃",
+    "pl": "Deszcz o szybę",
+    "nl": "Regen op het raam",
+    "ar": "مطر على الزجاج",
+    "he": "גשם על החלון",
+    "id": "Hujan di kaca",
+    "vi": "Mưa trên kính",
+    "th": "ฝนกระทบกระจก",
+    "sv": "Regn mot rutan",
+    "da": "Regn på ruden",
+    "nb": "Regn mot ruta",
+    "cs": "Déšť na okně",
+    "ro": "Ploaie pe geam",
+    "uk": "Дощ по склу",
+    "hu": "Eső az ablakon"
    }
   },
   {
@@ -585,7 +990,22 @@
     "pt": "Trilhos",
     "it": "Sferragliare dei binari",
     "ja": "線路の音",
-    "ko": "철로 소리"
+    "ko": "철로 소리",
+    "zh-Hant": "鐵軌聲",
+    "pl": "Stukot szyn",
+    "nl": "Ratelende rails",
+    "ar": "طقطقة القضبان",
+    "he": "נקישות מסילה",
+    "id": "Derak rel",
+    "vi": "Tiếng đường ray",
+    "th": "เสียงรางรถไฟ",
+    "sv": "Rälsdunk",
+    "da": "Skinneklik",
+    "nb": "Skinneklakk",
+    "cs": "Klapot kolejí",
+    "ro": "Țăcănit de șine",
+    "uk": "Стукіт коліс",
+    "hu": "Sínkattogás"
    }
   },
   {
@@ -607,7 +1027,22 @@
     "pt": "Apito distante",
     "it": "Fischio lontano",
     "ja": "遠くの汽笛",
-    "ko": "먼 기적 소리"
+    "ko": "먼 기적 소리",
+    "zh-Hant": "遠方汽笛",
+    "pl": "Daleki gwizd",
+    "nl": "Verre treinhoorn",
+    "ar": "صفير بعيد",
+    "he": "צפירה רחוקה",
+    "id": "Klakson kereta jauh",
+    "vi": "Còi tàu xa",
+    "th": "หวูดรถไฟไกล",
+    "sv": "Avlägsen tågvissla",
+    "da": "Fjernt togfløjt",
+    "nb": "Fjern togfløyte",
+    "cs": "Vzdálená houkačka",
+    "ro": "Fluier îndepărtat",
+    "uk": "Далекий гудок",
+    "hu": "Távoli kürtszó"
    }
   }
  ],
@@ -632,7 +1067,22 @@
     "pt": "Jardim noturno",
     "it": "Giardino notturno",
     "ja": "夜の庭",
-    "ko": "밤의 정원"
+    "ko": "밤의 정원",
+    "zh-Hant": "夜晚花園",
+    "pl": "Nocny ogród",
+    "nl": "Nachttuin",
+    "ar": "حديقة الليل",
+    "he": "גינת לילה",
+    "id": "Taman malam",
+    "vi": "Vườn đêm",
+    "th": "สวนยามค่ำ",
+    "sv": "Nattträdgård",
+    "da": "Nattehave",
+    "nb": "Natthage",
+    "cs": "Noční zahrada",
+    "ro": "Grădină noaptea",
+    "uk": "Нічний сад",
+    "hu": "Éjszakai kert"
    }
   },
   {
@@ -654,7 +1104,22 @@
     "pt": "Cabana na chuva",
     "it": "Baita sotto la pioggia",
     "ja": "雨の山小屋",
-    "ko": "비 오는 오두막"
+    "ko": "비 오는 오두막",
+    "zh-Hant": "雨中小屋",
+    "pl": "Chatka w deszczu",
+    "nl": "Hut in de regen",
+    "ar": "كوخ ماطر",
+    "he": "בקתה בגשם",
+    "id": "Pondok hujan",
+    "vi": "Nhà gỗ mưa",
+    "th": "กระท่อมยามฝน",
+    "sv": "Stuga i regnet",
+    "da": "Hytte i regn",
+    "nb": "Hytte i regnet",
+    "cs": "Chata v dešti",
+    "ro": "Cabană în ploaie",
+    "uk": "Хатинка під дощем",
+    "hu": "Esős kunyhó"
    }
   },
   {
@@ -676,7 +1141,22 @@
     "pt": "Quarto silencioso",
     "it": "Stanza quieta",
     "ja": "静かな部屋",
-    "ko": "고요한 방"
+    "ko": "고요한 방",
+    "zh-Hant": "靜謐房間",
+    "pl": "Cichy pokój",
+    "nl": "Stille kamer",
+    "ar": "غرفة ساكنة",
+    "he": "חדר שקט",
+    "id": "Kamar hening",
+    "vi": "Phòng tĩnh lặng",
+    "th": "ห้องเงียบสงบ",
+    "sv": "Stilla rum",
+    "da": "Stille værelse",
+    "nb": "Stille rom",
+    "cs": "Tichý pokoj",
+    "ro": "Cameră liniștită",
+    "uk": "Тиха кімната",
+    "hu": "Csendes szoba"
    }
   },
   {
@@ -698,7 +1178,22 @@
     "pt": "Beira-mar",
     "it": "Riva del mare",
     "ja": "海辺",
-    "ko": "바닷가"
+    "ko": "바닷가",
+    "zh-Hant": "海岸",
+    "pl": "Brzeg oceanu",
+    "nl": "Oceaankust",
+    "ar": "شاطئ المحيط",
+    "he": "חוף הים",
+    "id": "Tepi laut",
+    "vi": "Bờ biển",
+    "th": "ชายฝั่งทะเล",
+    "sv": "Havsstrand",
+    "da": "Havets bred",
+    "nb": "Havstrand",
+    "cs": "Břeh oceánu",
+    "ro": "Țărm de ocean",
+    "uk": "Берег океану",
+    "hu": "Óceánpart"
    }
   },
   {
@@ -721,7 +1216,22 @@
     "pt": "Noite na floresta",
     "it": "Notte nel bosco",
     "ja": "森の夜",
-    "ko": "숲속의 밤"
+    "ko": "숲속의 밤",
+    "zh-Hant": "森林之夜",
+    "pl": "Noc w lesie",
+    "nl": "Bosnacht",
+    "ar": "ليل الغابة",
+    "he": "לילה ביער",
+    "id": "Malam di hutan",
+    "vi": "Đêm rừng",
+    "th": "ป่ายามค่ำ",
+    "sv": "Skogsnatt",
+    "da": "Skovnat",
+    "nb": "Skogsnatt",
+    "cs": "Noc v lese",
+    "ro": "Noapte în pădure",
+    "uk": "Ніч у лісі",
+    "hu": "Erdei éjszaka"
    }
   },
   {
@@ -741,7 +1251,22 @@
     "pt": "Tempestade",
     "it": "Temporale",
     "ja": "嵐",
-    "ko": "폭풍"
+    "ko": "폭풍",
+    "zh-Hant": "暴風雨",
+    "pl": "Burza",
+    "nl": "Onweer",
+    "ar": "عاصفة",
+    "he": "סערה",
+    "id": "Badai",
+    "vi": "Giông bão",
+    "th": "พายุ",
+    "sv": "Oväder",
+    "da": "Tordenvejr",
+    "nb": "Uvær",
+    "cs": "Bouřka",
+    "ro": "Furtună",
+    "uk": "Гроза",
+    "hu": "Vihar"
    }
   },
   {
@@ -763,7 +1288,22 @@
     "pt": "Trem noturno",
     "it": "Treno notturno",
     "ja": "夜行列車",
-    "ko": "야간열차"
+    "ko": "야간열차",
+    "zh-Hant": "夜行列車",
+    "pl": "Nocny pociąg",
+    "nl": "Nachttrein",
+    "ar": "قطار الليل",
+    "he": "רכבת לילה",
+    "id": "Kereta malam",
+    "vi": "Tàu đêm",
+    "th": "รถไฟกลางคืน",
+    "sv": "Nattåg",
+    "da": "Nattog",
+    "nb": "Nattog",
+    "cs": "Noční vlak",
+    "ro": "Tren de noapte",
+    "uk": "Нічний потяг",
+    "hu": "Éjszakai vonat"
    }
   }
  ],

@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "เตือนก่อนนอน",
+  "reminderChannelDescription": "ข้อความก่อนถึงเวลาเข้านอนที่ตั้งไว้",
+  "reminderNotificationTitle": "ถึงเวลาผ่อนคลาย",
+  "reminderNotificationBody": "เข้านอนเวลา {time} เพื่อให้ได้ตามเป้าหมาย {goal}",
+  "reminderUnreadable": "อ่านการเตือนก่อนนอนไม่ได้ กำลังแสดงค่าเริ่มต้น",
+  "reminderNotSaved": "บันทึกการเตือนก่อนนอนไม่ได้",
+  "reminderSection": "การแจ้งเตือน",
+  "reminderTitle": "เตือนก่อนนอน",
+  "reminderOff": "ปิด",
+  "reminderNotificationsOff": "การแจ้งเตือนปิดอยู่: การเตือนจึงแสดงไม่ได้",
+  "reminderSheetMessage": "ก่อนเข้านอนเวลา {time} คำนวณจากเวลาตื่นและเป้าหมายการนอน",
+  "reminderAt": "เวลา {time}",
+  "reminderRemindMe": "เตือนฉัน",
+  "reminderLeadBefore": "{minutes, plural, other{{minutes} นาทีก่อน}}",
+  "reminderRefusedTitle": "การแจ้งเตือนปิดอยู่",
+  "reminderRefusedMessage": "การเตือนเปิดอยู่ แต่ {system} จะไม่แสดงจนกว่าจะอนุญาตการแจ้งเตือน",
+  "reminderTurnOn": "เปิด",
+  "reminderNotNow": "ไว้ทีหลัง"
+}

@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "Thức dậy trước {time}",
+  "nightActivitySmartFrom": "Báo thông minh từ {time}",
+  "nightActivitySnoozed": "Đang báo lại",
+  "nightActivityRingsAgainAt": "Reo lại lúc {time}",
+  "nightActivityGoodMorning": "Chào buổi sáng",
+  "nightActivityWakeUpByRangAt": "Thức dậy trước {wake} · đã reo lúc {rang}",
+  "nightActivityTapToEnd": "Chạm để kết thúc đêm",
+  "nightActivitySnooze": "Báo lại {duration}",
+  "nightActivityStop": "Dừng"
+}

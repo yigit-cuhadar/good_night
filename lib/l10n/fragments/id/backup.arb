@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "Belum dicadangkan",
+  "backupJustNow": "Dicadangkan · baru saja",
+  "backupMinutesAgo": "{minutes, plural, other{Dicadangkan · {minutes} mnt lalu}}",
+  "backupHoursAgo": "{hours, plural, other{Dicadangkan · {hours} j lalu}}",
+  "backupYesterday": "Dicadangkan · kemarin",
+  "backupDaysAgo": "{days, plural, other{Dicadangkan · {days} hari lalu}}",
+  "backupExport": "Ekspor malam-malamku",
+  "backupExportInfo": "Ringkasan setiap malam, sebagai CSV dan JSON",
+  "backupDeleteAll": "Hapus semua malam",
+  "backupDeleteAllTitle": "Hapus semua malam?",
+  "backupDeleteAllMessage": "Setiap malam, klip, dan catatan akan hilang, di ponsel ini dan di server kami. Akun dan pengaturanmu tetap ada.",
+  "backupDeleteAllFailed": "Tidak bisa menghapus semua malam. Coba lagi.",
+  "backupExportFailed": "Tidak bisa mengekspor malam-malammu. Coba lagi.",
+  "backupDeletedAll": "Semua malam dihapus"
+}

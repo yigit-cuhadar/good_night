@@ -100,7 +100,7 @@ class _GnTextFieldState extends State<GnTextField> {
         spacing: 6,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 4),
+            padding: const EdgeInsetsDirectional.only(start: 4),
             child: Text(
               widget.label,
               style: GnType.bodySm.copyWith(
@@ -115,7 +115,9 @@ class _GnTextFieldState extends State<GnTextField> {
               horizontal: 16,
               vertical: multiline ? 14 : 0,
             ),
-            alignment: multiline ? Alignment.topLeft : Alignment.centerLeft,
+            alignment: multiline
+                ? AlignmentDirectional.topStart
+                : AlignmentDirectional.centerStart,
             decoration: BoxDecoration(
               color: gn.surface,
               borderRadius: BorderRadius.circular(GnRadius.md),
@@ -152,7 +154,7 @@ class _GnTextFieldState extends State<GnTextField> {
           ),
           if (note != null)
             Padding(
-              padding: const EdgeInsets.only(left: 4),
+              padding: const EdgeInsetsDirectional.only(start: 4),
               child: Text(
                 note,
                 style: GnType.label.copyWith(

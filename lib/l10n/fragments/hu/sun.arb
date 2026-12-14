@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "A nap {time} óta fent van.",
+  "sunUpSinceAbout": "A nap nagyjából {time} óta fent van.",
+  "sunSunriseAt": "Napkelte: {time}.",
+  "sunSunriseAtAbout": "Napkelte: kb. {time}.",
+  "sunDaylightNow": "Tíz perc nappali fény most segít ma éjjel aludni.",
+  "sunDaylightSoon": "Tíz perc nappali fény röviddel utána segít ma éjjel aludni.",
+  "sunSection": "Nap és égbolt",
+  "sunEstimated": "A napkelte és napnyugta becsült.",
+  "sunAllowLocationMessage": "Engedélyezd a helymeghatározást a saját napkeltédhez és napnyugtádhoz.",
+  "sunAllowLocation": "Helymeghatározás engedélyezése",
+  "sunTimes": "Napkelte és napnyugta",
+  "sunNotKnownYet": "Még nem ismert",
+  "sunUpAllDay": "Egész nap fent a nap",
+  "sunDownAllDay": "Egész nap lent a nap",
+  "sunAllDayFromTimeZone": "{times}, az időzónád alapján",
+  "sunTimesFromTimeZone": "Kb. {sunrise} és {sunset}, az időzónád alapján",
+  "sunFromLocation": "A helyed alapján",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Cà phê muộn",
+  "nightTagAlcohol": "Rượu bia",
+  "nightTagLateMeal": "Ăn khuya",
+  "nightTagExercise": "Thể dục",
+  "nightTagStress": "Căng thẳng",
+  "nightTagScreenInBed": "Màn hình trên giường",
+  "nightTagNap": "Ngủ trưa",
+  "nightTagUnwell": "Không khỏe",
+  "nightTargetsReadFailed": "Không đọc được mục tiêu giấc ngủ.",
+  "nightTargetsSaveFailed": "Không lưu được mục tiêu giấc ngủ.",
+  "nightSettingsSection": "Giấc ngủ",
+  "nightSleepGoal": "Mục tiêu giấc ngủ",
+  "nightWakeUpBy": "Thức dậy trước",
+  "nightBed": "Đi ngủ",
+  "nightBedSubtitle": "Từ mục tiêu và khung giờ thông minh",
+  "nightSave": "Lưu"
+}

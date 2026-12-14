@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Нагадування про сон",
+  "reminderChannelDescription": "Нагадування перед запланованим часом сну.",
+  "reminderNotificationTitle": "Час заспокоїтися",
+  "reminderNotificationBody": "Ляжеш о {time} — і досягнеш мети {goal}.",
+  "reminderUnreadable": "Не вдалося прочитати нагадування про сон. Показуємо типове.",
+  "reminderNotSaved": "Не вдалося зберегти нагадування про сон.",
+  "reminderSection": "Сповіщення",
+  "reminderTitle": "Нагадування про сон",
+  "reminderOff": "Вимк.",
+  "reminderNotificationsOff": "Сповіщення вимкнено: нагадування не з’явиться.",
+  "reminderSheetMessage": "Перед сном о {time}, за твоїм часом підйому й метою сну.",
+  "reminderAt": "О {time}",
+  "reminderRemindMe": "Нагадати",
+  "reminderLeadBefore": "{minutes, plural, one{За {minutes} хв} few{За {minutes} хв} many{За {minutes} хв} other{За {minutes} хв}}",
+  "reminderRefusedTitle": "Сповіщення вимкнено",
+  "reminderRefusedMessage": "Нагадування увімкнене, але {system} не покаже його, доки не дозволиш сповіщення.",
+  "reminderTurnOn": "Увімкнути",
+  "reminderNotNow": "Не зараз"
+}

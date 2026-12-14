@@ -80,9 +80,9 @@ class GnDialog extends StatelessWidget {
               ),
             ),
             if (onClose != null)
-              Positioned(
+              PositionedDirectional(
                 top: 10,
-                right: 10,
+                end: 10,
                 child: GnIconButton(
                   icon: GnIcons.close,
                   semanticLabel: context.l10n.coreClose,

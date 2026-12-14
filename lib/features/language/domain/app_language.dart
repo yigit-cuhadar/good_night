@@ -11,11 +11,28 @@ enum AppLanguage {
   portuguese('pt', 'Português'),
   italian('it', 'Italiano'),
   japanese('ja', '日本語'),
-  korean('ko', '한국어');
+  korean('ko', '한국어'),
+  chineseTraditional('zh-Hant', '繁體中文'),
+  polish('pl', 'Polski'),
+  dutch('nl', 'Nederlands'),
+  arabic('ar', 'العربية'),
+  hebrew('he', 'עברית'),
+  indonesian('id', 'Bahasa Indonesia'),
+  vietnamese('vi', 'Tiếng Việt'),
+  thai('th', 'ไทย'),
+  swedish('sv', 'Svenska'),
+  danish('da', 'Dansk'),
+  norwegian('nb', 'Norsk bokmål'),
+  czech('cs', 'Čeština'),
+  romanian('ro', 'Română'),
+  ukrainian('uk', 'Українська'),
+  hungarian('hu', 'Magyar');
 
   const AppLanguage(this.code, this.ownName);
 
-  /// The language code; null for [automatic].
+  /// The app's code of the language (the stored setting, the catalog's
+  /// `l10n.<code>`, the announcement topics): ISO 639-1, but `zh-Hant`;
+  /// null for [automatic].
   final String? code;
 
   /// The language's name in itself, never translated; empty for

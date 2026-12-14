@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Godmorgen",
+  "alarmNotificationSnooze": "Snooze",
+  "alarmNotificationStop": "Stop",
+  "alarmChannel": "Alarm",
+  "alarmSettingsUnreadable": "Alarmindstillingerne kunne ikke læses. Viser standardindstillingerne.",
+  "alarmSettingsNotSaved": "Alarmindstillingerne kunne ikke gemmes.",
+  "alarmSection": "Alarm",
+  "alarmNotificationsOffLead": "Notifikationer er slået fra:",
+  "alarmNotificationsOffMessage": "Snooze og Stop kun i appen.",
+  "alarmTurnOn": "Slå til",
+  "alarmSmartWindow": "Smart vindue",
+  "alarmSmartWindowOff": "Ringer på dit vågnetidspunkt",
+  "alarmSmartWindowOn": "Hvor Før du sover starter",
+  "alarmSmartWindowMessage": "Før du sover starter her hver nat.",
+  "alarmSnooze": "Snooze",
+  "alarmSnoozeMessage": "Hvor længe, før den ringer igen.",
+  "alarmSnoozeLimit": "Snooze-grænse",
+  "alarmSnoozeLimitMessage": "Efter sidste snooze tilbyder alarmen kun Stop.",
+  "alarmOff": "Fra",
+  "alarmNoLimit": "Ingen grænse",
+  "alarmSnoozes": "{count, plural, one{1 snooze} other{{count} snoozes}}"
+}

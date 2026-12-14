@@ -1001,7 +1001,7 @@ class _WavePainter extends CustomPainter {
   }) {
     final painter = TextPainter(
       text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
+      textDirection: textDirectionOf(text),
     )..layout();
     final base = painter.computeDistanceToActualBaseline(
       TextBaseline.alphabetic,

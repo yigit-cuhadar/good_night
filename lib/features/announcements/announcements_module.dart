@@ -47,10 +47,7 @@ class AnnouncementsModule implements FeatureModule {
     MessagingModule(
       topics: LanguageTopics(
         AnnouncementTopics.prefix,
-        languages: [
-          for (final locale in AppLocalizations.supportedLocales)
-            locale.toString(),
-        ],
+        languages: [for (final locale in appLocales) languageCodeOf(locale)],
         segments: const [AnnouncementTopics.free, AnnouncementTopics.premium],
       ),
       notificationId: notificationId,
@@ -64,7 +61,7 @@ class AnnouncementsModule implements FeatureModule {
           sl(),
           sl(),
           sl<EntitlementGate>(),
-          language: () => currentLocale().toString(),
+          language: () => languageCodeOf(currentLocale()),
         ),
         dispose: (follower) => follower.stop(),
       );

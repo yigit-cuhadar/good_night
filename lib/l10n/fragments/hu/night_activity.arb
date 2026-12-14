@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "Ébredés {time}-ig",
+  "nightActivitySmartFrom": "Okos: {time} órától",
+  "nightActivitySnoozed": "Szundi",
+  "nightActivityRingsAgainAt": "Újra szól: {time}",
+  "nightActivityGoodMorning": "Jó reggelt",
+  "nightActivityWakeUpByRangAt": "Ébredés {wake}-ig · szólt: {rang}",
+  "nightActivityTapToEnd": "Koppints az éjszaka befejezéséhez",
+  "nightActivitySnooze": "Szundi {duration}",
+  "nightActivityStop": "Leállítás"
+}

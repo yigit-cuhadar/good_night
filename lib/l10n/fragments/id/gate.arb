@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "Saatnya memperbarui",
+  "gateUpdateRequiredMessage": "Versi GoodNight ini sudah tidak didukung. Perbarui untuk terus melacak malam-malammu.",
+  "gateUpdate": "Perbarui",
+  "gateMaintenanceTitle": "Sedang dalam pemeliharaan",
+  "gateMaintenanceMessage": "Kami sedang melakukan beberapa perbaikan. Coba lagi sebentar lagi.",
+  "gateTryAgain": "Coba lagi",
+  "gateChecking": "Memeriksa",
+  "gateUpdateAvailableTitle": "Versi baru sudah siap",
+  "gateUpdateAvailableMessage": "Perbarui GoodNight untuk perbaikan dan peningkatan terbaru.",
+  "gateLater": "Nanti"
+}

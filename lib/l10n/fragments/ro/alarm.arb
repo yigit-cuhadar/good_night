@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Bună dimineața",
+  "alarmNotificationSnooze": "Amână",
+  "alarmNotificationStop": "Oprește",
+  "alarmChannel": "Alarmă",
+  "alarmSettingsUnreadable": "Nu am putut citi setările alarmei. Afișăm valorile implicite.",
+  "alarmSettingsNotSaved": "Nu am putut salva setările alarmei.",
+  "alarmSection": "Alarmă",
+  "alarmNotificationsOffLead": "Notificările sunt oprite:",
+  "alarmNotificationsOffMessage": "Amână și Oprește doar în aplicație.",
+  "alarmTurnOn": "Activează",
+  "alarmSmartWindow": "Fereastră inteligentă",
+  "alarmSmartWindowOff": "Sună la ora de trezire",
+  "alarmSmartWindowOn": "Punctul de pornire pentru Pregătirea nopții",
+  "alarmSmartWindowMessage": "Pregătirea nopții pornește de aici în fiecare seară.",
+  "alarmSnooze": "Amânare",
+  "alarmSnoozeMessage": "Cât până sună din nou.",
+  "alarmSnoozeLimit": "Limită de amânări",
+  "alarmSnoozeLimitMessage": "După ultima amânare, alarma oferă doar Oprește.",
+  "alarmOff": "Oprit",
+  "alarmNoLimit": "Fără limită",
+  "alarmSnoozes": "{count, plural, one{o amânare} few{{count} amânări} other{{count} de amânări}}"
+}

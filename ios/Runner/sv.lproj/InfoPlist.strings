@@ -1,0 +1,6 @@
+/* The permission texts in Swedish; en.lproj has the English (workflow/l10n.md). */
+"NSHealthShareUsageDescription" = "GoodNight läser din sömn, dess stadier, puls, andning, syremättnad, handledstemperatur, steg och träningspass från Apple Health för att förklara dina nätter. Den skriver aldrig till Apple Health.";
+"NSHealthUpdateUsageDescription" = "GoodNight skriver aldrig till Apple Health. Den läser bara din sömn och dina vitala värden för att förklara dina nätter.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "GoodNight använder din ungefärliga plats bara medan du använder appen, för att visa den riktiga soluppgången och solnedgången på sin himmel och föreslå morgonljus. Den följer aldrig din plats i bakgrunden.";
+"NSLocationWhenInUseUsageDescription" = "GoodNight använder din ungefärliga plats för att visa den riktiga soluppgången och solnedgången på sin himmel och föreslå morgonljus.";
+"NSMicrophoneUsageDescription" = "GoodNight lyssnar under natten efter snarkning och andra ljud.";

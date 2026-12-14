@@ -1,0 +1,6 @@
+{
+  "languageTitle": "Sprog",
+  "languagePhone": "Telefonens sprog",
+  "languagePhoneNow": "Telefonens sprog ({language})",
+  "languageSaveFailed": "Sproget kunne ikke gemmes."
+}

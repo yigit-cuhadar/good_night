@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Trợ giúp và góp ý",
+  "feedbackMessage": "Tin nhắn",
+  "feedbackMessageHint": "Kể cho chúng tôi điều đã xảy ra hoặc điều bạn mong muốn…",
+  "feedbackEmail": "Email để nhận phản hồi",
+  "feedbackNote": "Chúng tôi đính kèm phiên bản ứng dụng, thiết bị và ID tài khoản để hỗ trợ nhanh hơn.",
+  "feedbackSend": "Gửi",
+  "feedbackSent": "Cảm ơn bạn! Tin nhắn đang được gửi đi.",
+  "feedbackFailed": "Không gửi được tin nhắn. Hãy thử lại.",
+  "feedbackOffline": "Không có kết nối internet",
+  "feedbackEmptyMessage": "Hãy viết tin nhắn trước",
+  "feedbackBadEmail": "Nhập email hợp lệ, hoặc để trống",
+  "feedbackEmailHint": "ban@example.com"
+}

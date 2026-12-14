@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "Pobudka do {time}",
+  "nightActivitySmartFrom": "Budzenie od {time}",
+  "nightActivitySnoozed": "Drzemka",
+  "nightActivityRingsAgainAt": "Zadzwoni znowu o {time}",
+  "nightActivityGoodMorning": "Dzień dobry",
+  "nightActivityWakeUpByRangAt": "Pobudka do {wake} · dzwonił o {rang}",
+  "nightActivityTapToEnd": "Dotknij, by zakończyć noc",
+  "nightActivitySnooze": "Drzemka {duration}",
+  "nightActivityStop": "Wyłącz"
+}

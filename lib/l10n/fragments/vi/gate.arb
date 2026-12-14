@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "Đã đến lúc cập nhật",
+  "gateUpdateRequiredMessage": "Phiên bản GoodNight này không còn được hỗ trợ. Hãy cập nhật để tiếp tục theo dõi các đêm.",
+  "gateUpdate": "Cập nhật",
+  "gateMaintenanceTitle": "Đang bảo trì",
+  "gateMaintenanceMessage": "Chúng tôi đang cải thiện vài thứ. Hãy thử lại sau ít phút.",
+  "gateTryAgain": "Thử lại",
+  "gateChecking": "Đang kiểm tra",
+  "gateUpdateAvailableTitle": "Đã có phiên bản mới",
+  "gateUpdateAvailableMessage": "Cập nhật GoodNight để có các bản sửa lỗi và cải tiến mới nhất.",
+  "gateLater": "Để sau"
+}

@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "太陽從 {time} 就升起了。",
+  "sunUpSinceAbout": "太陽大約從 {time} 就升起了。",
+  "sunSunriseAt": "日出時間 {time}。",
+  "sunSunriseAtAbout": "日出時間約 {time}。",
+  "sunDaylightNow": "現在曬十分鐘太陽，今晚會睡得更好。",
+  "sunDaylightSoon": "日出後不久曬十分鐘太陽，今晚會睡得更好。",
+  "sunSection": "太陽與天空",
+  "sunEstimated": "日出日落時間為估計值。",
+  "sunAllowLocationMessage": "允許取用位置，取得你所在地的日出與日落。",
+  "sunAllowLocation": "允許取用位置",
+  "sunTimes": "日出日落",
+  "sunNotKnownYet": "尚不清楚",
+  "sunUpAllDay": "整天不落",
+  "sunDownAllDay": "整天不升",
+  "sunAllDayFromTimeZone": "{times}，依你的時區推估",
+  "sunTimesFromTimeZone": "約 {sunrise} 和 {sunset}，依你的時區推估",
+  "sunFromLocation": "依你的位置",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

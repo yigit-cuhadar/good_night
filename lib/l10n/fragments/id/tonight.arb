@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "Selamat pagi",
+  "tonightGoodAfternoon": "Selamat siang",
+  "tonightGoodEvening": "Selamat malam",
+  "tonightCheckIn": "Check-in",
+  "tonightSeeNight": "Lihat malamku",
+  "tonightStartSleep": "Mulai tidur",
+  "tonightSourceAppleWatch": "Apple Watch · via {source}",
+  "tonightSourceWatch": "Jam tanganmu · via {source}",
+  "tonightTitle": "Malam Ini",
+  "tonightLastNightScore": "Semalam {score}",
+  "tonightAllowMicrophone": "Izinkan mikrofon",
+  "tonightNoPhoneWatch": "Malam-malammu berasal dari jam tanganmu. {link} untuk juga mengukur dengan ponsel.",
+  "tonightNoPhoneJournal": "Malam-malammu berasal dari Jurnal. {link} untuk mengukur dengan ponsel.",
+  "tonightLastNight": "Semalam",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "tidur",
+  "tonightInBed": "di tempat tidur",
+  "tonightToFallAsleep": "untuk tertidur",
+  "tonightEstimated": "Diperkirakan dari ponsel"
+}

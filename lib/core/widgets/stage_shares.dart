@@ -98,7 +98,7 @@ class GnStageShares extends StatelessWidget {
                       width: 84,
                       child: Text(
                         gnFormatDuration(s.average),
-                        textAlign: TextAlign.right,
+                        textAlign: TextAlign.end,
                         style: GnType.bodySm.copyWith(color: gn.inkMuted),
                       ),
                     ),

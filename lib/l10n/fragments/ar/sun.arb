@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "الشمس مشرقة منذ {time}.",
+  "sunUpSinceAbout": "الشمس مشرقة منذ {time} تقريبًا.",
+  "sunSunriseAt": "الشروق عند {time}.",
+  "sunSunriseAtAbout": "الشروق عند {time} تقريبًا.",
+  "sunDaylightNow": "عشر دقائق من ضوء النهار الآن تساعدك على النوم الليلة.",
+  "sunDaylightSoon": "عشر دقائق من ضوء النهار بعد الشروق بقليل تساعدك على النوم الليلة.",
+  "sunSection": "الشمس والسماء",
+  "sunEstimated": "أوقات الشمس تقديرية.",
+  "sunAllowLocationMessage": "اسمح بالموقع لتعرف شروقك وغروبك.",
+  "sunAllowLocation": "السماح بالموقع",
+  "sunTimes": "أوقات الشمس",
+  "sunNotKnownYet": "غير معروفة بعد",
+  "sunUpAllDay": "الشمس مشرقة طوال اليوم",
+  "sunDownAllDay": "الشمس غائبة طوال اليوم",
+  "sunAllDayFromTimeZone": "{times}، حسب منطقتك الزمنية",
+  "sunTimesFromTimeZone": "نحو {sunrise} و{sunset}، حسب منطقتك الزمنية",
+  "sunFromLocation": "حسب موقعك",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

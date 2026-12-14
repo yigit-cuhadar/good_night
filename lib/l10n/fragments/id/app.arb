@@ -1,0 +1,6 @@
+{
+  "appTitle": "GoodNight",
+  "appStartFailedTitle": "Tidak bisa dimulai",
+  "appStartFailedMessage": "Periksa koneksimu dan coba lagi.",
+  "appTryAgain": "Coba lagi"
+}

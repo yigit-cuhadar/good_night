@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "Chưa sao lưu",
+  "backupJustNow": "Đã sao lưu · vừa xong",
+  "backupMinutesAgo": "{minutes, plural, other{Đã sao lưu · {minutes} phút trước}}",
+  "backupHoursAgo": "{hours, plural, other{Đã sao lưu · {hours} giờ trước}}",
+  "backupYesterday": "Đã sao lưu · hôm qua",
+  "backupDaysAgo": "{days, plural, other{Đã sao lưu · {days} ngày trước}}",
+  "backupExport": "Xuất các đêm của tôi",
+  "backupExportInfo": "Tóm tắt từng đêm, dạng CSV và JSON",
+  "backupDeleteAll": "Xóa mọi đêm",
+  "backupDeleteAllTitle": "Xóa mọi đêm?",
+  "backupDeleteAllMessage": "Mọi đêm, đoạn ghi âm và nhật ký sẽ bị xóa, trên điện thoại này và máy chủ của chúng tôi. Tài khoản và cài đặt vẫn được giữ.",
+  "backupDeleteAllFailed": "Không thể xóa mọi đêm. Hãy thử lại.",
+  "backupExportFailed": "Không thể xuất các đêm. Hãy thử lại.",
+  "backupDeletedAll": "Đã xóa mọi đêm"
+}

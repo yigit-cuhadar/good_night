@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Memento de culcare",
+  "reminderChannelDescription": "Un mesaj înainte de ora de culcare.",
+  "reminderNotificationTitle": "E timpul să te liniștești",
+  "reminderNotificationBody": "Culcarea la {time} îți păstrează obiectivul de {goal}.",
+  "reminderUnreadable": "Nu am putut citi mementoul de culcare. Afișăm valoarea implicită.",
+  "reminderNotSaved": "Nu am putut salva mementoul de culcare.",
+  "reminderSection": "Notificări",
+  "reminderTitle": "Memento de culcare",
+  "reminderOff": "Oprit",
+  "reminderNotificationsOff": "Notificările sunt oprite: mementoul nu poate apărea.",
+  "reminderSheetMessage": "Înainte de culcare la {time}, după ora de trezire și obiectivul de somn.",
+  "reminderAt": "La {time}",
+  "reminderRemindMe": "Amintește-mi",
+  "reminderLeadBefore": "{minutes, plural, one{Cu {minutes} min înainte} few{Cu {minutes} min înainte} other{Cu {minutes} min înainte}}",
+  "reminderRefusedTitle": "Notificările sunt oprite",
+  "reminderRefusedMessage": "Mementoul e activ, dar {system} nu îl va afișa până nu permiți notificările.",
+  "reminderTurnOn": "Activează",
+  "reminderNotNow": "Nu acum"
+}

@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Przypomnienie o śnie",
+  "reminderChannelDescription": "Notka przed twoją porą snu.",
+  "reminderNotificationTitle": "Czas się wyciszyć",
+  "reminderNotificationBody": "Sen o {time} utrzyma twój cel {goal}.",
+  "reminderUnreadable": "Nie udało się odczytać przypomnienia. Pokazujemy domyślne.",
+  "reminderNotSaved": "Nie udało się zapisać przypomnienia.",
+  "reminderSection": "Powiadomienia",
+  "reminderTitle": "Przypomnienie o śnie",
+  "reminderOff": "Wył.",
+  "reminderNotificationsOff": "Powiadomienia są wyłączone: przypomnienie się nie pokaże.",
+  "reminderSheetMessage": "Przed snem o {time}, wg pory pobudki i celu snu.",
+  "reminderAt": "O {time}",
+  "reminderRemindMe": "Przypomnij mi",
+  "reminderLeadBefore": "{minutes, plural, =1{1 min przed} few{{minutes} min przed} many{{minutes} min przed} other{{minutes} min przed}}",
+  "reminderRefusedTitle": "Powiadomienia są wyłączone",
+  "reminderRefusedMessage": "Przypomnienie jest włączone, ale {system} go nie pokaże, dopóki nie zezwolisz na powiadomienia.",
+  "reminderTurnOn": "Włącz",
+  "reminderNotNow": "Nie teraz"
+}

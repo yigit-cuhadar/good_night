@@ -1,0 +1,6 @@
+/* The permission texts in Czech; en.lproj has the English (workflow/l10n.md). */
+"NSHealthShareUsageDescription" = "GoodNight čte z Apple Health tvůj spánek, jeho fáze, tep, dech, okysličení krve, teplotu zápěstí, kroky a tréninky, aby ti vysvětlil tvé noci. Do Apple Health nikdy nezapisuje.";
+"NSHealthUpdateUsageDescription" = "GoodNight do Apple Health nikdy nezapisuje. Jen čte tvůj spánek a životní funkce, aby ti vysvětlil tvé noci.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "GoodNight používá tvou přibližnou polohu jen při používání aplikace, aby na své obloze ukázal skutečný východ a západ slunce a doporučil ranní světlo. Tvou polohu nikdy nesleduje na pozadí.";
+"NSLocationWhenInUseUsageDescription" = "GoodNight používá tvou přibližnou polohu, aby na své obloze ukázal skutečný východ a západ slunce a doporučil ranní světlo.";
+"NSMicrophoneUsageDescription" = "GoodNight celou noc naslouchá chrápání a dalším zvukům.";

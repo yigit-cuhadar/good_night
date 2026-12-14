@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "Nog geen back-up",
+  "backupJustNow": "Back-up · zojuist",
+  "backupMinutesAgo": "{minutes, plural, one{Back-up · {minutes} min geleden} other{Back-up · {minutes} min geleden}}",
+  "backupHoursAgo": "{hours, plural, one{Back-up · {hours} u geleden} other{Back-up · {hours} u geleden}}",
+  "backupYesterday": "Back-up · gisteren",
+  "backupDaysAgo": "{days, plural, one{Back-up · {days} dag geleden} other{Back-up · {days} dagen geleden}}",
+  "backupExport": "Mijn nachten exporteren",
+  "backupExportInfo": "Het overzicht van elke nacht, als CSV en JSON",
+  "backupDeleteAll": "Alle nachten verwijderen",
+  "backupDeleteAllTitle": "Alle nachten verwijderen?",
+  "backupDeleteAllMessage": "Elke nacht, opname en notitie verdwijnt, op deze telefoon en op onze server. Je account en instellingen blijven.",
+  "backupDeleteAllFailed": "De nachten konden niet worden verwijderd. Probeer het opnieuw.",
+  "backupExportFailed": "Je nachten konden niet worden geëxporteerd. Probeer het opnieuw.",
+  "backupDeletedAll": "Alle nachten verwijderd"
+}

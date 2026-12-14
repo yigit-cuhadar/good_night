@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Допомога й відгуки",
+  "feedbackMessage": "Повідомлення",
+  "feedbackMessageHint": "Розкажи, що сталося або чого тобі хочеться…",
+  "feedbackEmail": "Email для відповіді",
+  "feedbackNote": "Ми додаємо версію застосунку, пристрій і ID акаунта, щоб допомогти швидше.",
+  "feedbackSend": "Надіслати",
+  "feedbackSent": "Дякуємо! Твоє повідомлення вже в дорозі.",
+  "feedbackFailed": "Не вдалося надіслати повідомлення. Спробуй ще раз.",
+  "feedbackOffline": "Немає з’єднання з інтернетом",
+  "feedbackEmptyMessage": "Спершу напиши повідомлення",
+  "feedbackBadEmail": "Введи правильний email або залиш поле порожнім",
+  "feedbackEmailHint": "ty@example.com"
+}

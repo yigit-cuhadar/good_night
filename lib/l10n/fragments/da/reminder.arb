@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Påmindelse om sengetid",
+  "reminderChannelDescription": "En besked før din planlagte sengetid.",
+  "reminderNotificationTitle": "Tid til at slappe af",
+  "reminderNotificationBody": "Sengetid kl. {time} holder dit mål på {goal}.",
+  "reminderUnreadable": "Påmindelsen om sengetid kunne ikke læses. Viser standarden.",
+  "reminderNotSaved": "Påmindelsen om sengetid kunne ikke gemmes.",
+  "reminderSection": "Notifikationer",
+  "reminderTitle": "Påmindelse om sengetid",
+  "reminderOff": "Fra",
+  "reminderNotificationsOff": "Notifikationer er slået fra: påmindelsen kan ikke vises.",
+  "reminderSheetMessage": "Før sengetid kl. {time}, ud fra din vågnetid og dit søvnmål.",
+  "reminderAt": "Kl. {time}",
+  "reminderRemindMe": "Påmind mig",
+  "reminderLeadBefore": "{minutes, plural, one{1 min før} other{{minutes} min før}}",
+  "reminderRefusedTitle": "Notifikationer er slået fra",
+  "reminderRefusedMessage": "Din påmindelse er slået til, men {system} viser den ikke, før notifikationer er tilladt.",
+  "reminderTurnOn": "Slå til",
+  "reminderNotNow": "Ikke nu"
+}

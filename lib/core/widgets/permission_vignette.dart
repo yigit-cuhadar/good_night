@@ -187,7 +187,7 @@ class _PermissionVignetteState extends State<PermissionVignette>
     );
     if (_label?.text != span) {
       _label?.dispose();
-      _label = TextPainter(text: span, textDirection: TextDirection.ltr)
+      _label = TextPainter(text: span, textDirection: textDirectionOf(text))
         ..layout();
     }
     return _label;
@@ -394,7 +394,7 @@ class _SkyTexts {
             color: colour,
           ),
         ),
-        textDirection: TextDirection.ltr,
+        textDirection: textDirectionOf(text),
       )..layout();
 
   void dispose() {

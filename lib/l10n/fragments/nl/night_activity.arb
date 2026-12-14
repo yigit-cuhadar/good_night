@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "Wakker uiterlijk {time}",
+  "nightActivitySmartFrom": "Slim vanaf {time}",
+  "nightActivitySnoozed": "Gesnoozed",
+  "nightActivityRingsAgainAt": "Gaat weer af om {time}",
+  "nightActivityGoodMorning": "Goedemorgen",
+  "nightActivityWakeUpByRangAt": "Wakker uiterlijk {wake} · ging af om {rang}",
+  "nightActivityTapToEnd": "Tik om je nacht te beëindigen",
+  "nightActivitySnooze": "Snooze {duration}",
+  "nightActivityStop": "Stop"
+}

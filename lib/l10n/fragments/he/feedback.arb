@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "עזרה ומשוב",
+  "feedbackMessage": "הודעה",
+  "feedbackMessageHint": "מה קרה או מה היית רוצה…",
+  "feedbackEmail": "אימייל לתשובה שלנו",
+  "feedbackNote": "אנחנו מצרפים את גרסת האפליקציה, המכשיר ומזהה החשבון כדי לעזור מהר יותר.",
+  "feedbackSend": "שליחה",
+  "feedbackSent": "תודה! ההודעה שלך בדרך.",
+  "feedbackFailed": "לא ניתן לשלוח את ההודעה. כדאי לנסות שוב.",
+  "feedbackOffline": "אין חיבור לאינטרנט",
+  "feedbackEmptyMessage": "יש לכתוב הודעה קודם",
+  "feedbackBadEmail": "יש להזין אימייל תקין, או להשאיר ריק",
+  "feedbackEmailHint": "you@example.com"
+}

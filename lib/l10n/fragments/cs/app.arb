@@ -1,0 +1,6 @@
+{
+  "appTitle": "GoodNight",
+  "appStartFailedTitle": "Nelze spustit",
+  "appStartFailedMessage": "Zkontroluj připojení a zkus to znovu.",
+  "appTryAgain": "Zkusit znovu"
+}

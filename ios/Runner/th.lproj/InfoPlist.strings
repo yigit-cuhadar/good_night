@@ -1,0 +1,6 @@
+/* The permission texts in Thai; en.lproj has the English (workflow/l10n.md). */
+"NSHealthShareUsageDescription" = "GoodNight อ่านการนอน ระยะการนอน อัตราการเต้นของหัวใจ การหายใจ ออกซิเจนในเลือด อุณหภูมิข้อมือ จำนวนก้าว และการออกกำลังกายของคุณจาก Apple Health เพื่ออธิบายคืนของคุณ GoodNight ไม่เขียนลงใน Apple Health เลย";
+"NSHealthUpdateUsageDescription" = "GoodNight ไม่เขียนลงใน Apple Health เลย แอปอ่านเพียงการนอนและสัญญาณชีพของคุณเพื่ออธิบายคืนของคุณ";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "GoodNight ใช้ตำแหน่งคร่าวๆ ของคุณเฉพาะขณะที่คุณใช้แอป เพื่อแสดงเวลาพระอาทิตย์ขึ้นและตกจริงบนท้องฟ้าในแอป และแนะนำแสงยามเช้า GoodNight ไม่ติดตามตำแหน่งของคุณในเบื้องหลังเลย";
+"NSLocationWhenInUseUsageDescription" = "GoodNight ใช้ตำแหน่งคร่าวๆ ของคุณเพื่อแสดงเวลาพระอาทิตย์ขึ้นและตกจริงบนท้องฟ้าในแอป และแนะนำแสงยามเช้า";
+"NSMicrophoneUsageDescription" = "GoodNight ฟังตลอดทั้งคืนเพื่อจับเสียงกรนและเสียงอื่นๆ";

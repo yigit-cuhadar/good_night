@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "På tide å oppdatere",
+  "gateUpdateRequiredMessage": "Denne versjonen av GoodNight støttes ikke lenger. Oppdater for å fortsette å følge nettene dine.",
+  "gateUpdate": "Oppdater",
+  "gateMaintenanceTitle": "Vedlikehold pågår",
+  "gateMaintenanceMessage": "Vi gjør noen forbedringer. Prøv igjen om en liten stund.",
+  "gateTryAgain": "Prøv igjen",
+  "gateChecking": "Sjekker",
+  "gateUpdateAvailableTitle": "En ny versjon er klar",
+  "gateUpdateAvailableMessage": "Oppdater GoodNight for de nyeste rettelsene og forbedringene.",
+  "gateLater": "Senere"
+}

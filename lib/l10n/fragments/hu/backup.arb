@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "Még nincs mentve",
+  "backupJustNow": "Mentve · épp most",
+  "backupMinutesAgo": "{minutes, plural, one{Mentve · {minutes} perce} other{Mentve · {minutes} perce}}",
+  "backupHoursAgo": "{hours, plural, one{Mentve · {hours} órája} other{Mentve · {hours} órája}}",
+  "backupYesterday": "Mentve · tegnap",
+  "backupDaysAgo": "{days, plural, one{Mentve · {days} napja} other{Mentve · {days} napja}}",
+  "backupExport": "Éjszakáim exportálása",
+  "backupExportInfo": "Minden éjszaka összegzése CSV-ben és JSON-ban",
+  "backupDeleteAll": "Minden éjszaka törlése",
+  "backupDeleteAllTitle": "Törlöd az összes éjszakát?",
+  "backupDeleteAllMessage": "Minden éjszaka, felvétel és napló törlődik ezen a telefonon és a szerverünkön. A fiókod és a beállításaid megmaradnak.",
+  "backupDeleteAllFailed": "Nem sikerült törölni az éjszakákat. Próbáld újra.",
+  "backupExportFailed": "Nem sikerült exportálni az éjszakáidat. Próbáld újra.",
+  "backupDeletedAll": "Minden éjszaka törölve"
+}

@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "Копії ще немає",
+  "backupJustNow": "Збережено · щойно",
+  "backupMinutesAgo": "{minutes, plural, one{Збережено · {minutes} хв тому} few{Збережено · {minutes} хв тому} many{Збережено · {minutes} хв тому} other{Збережено · {minutes} хв тому}}",
+  "backupHoursAgo": "{hours, plural, one{Збережено · {hours} год тому} few{Збережено · {hours} год тому} many{Збережено · {hours} год тому} other{Збережено · {hours} год тому}}",
+  "backupYesterday": "Збережено · учора",
+  "backupDaysAgo": "{days, plural, one{Збережено · {days} день тому} few{Збережено · {days} дні тому} many{Збережено · {days} днів тому} other{Збережено · {days} дня тому}}",
+  "backupExport": "Експортувати ночі",
+  "backupExportInfo": "Підсумок кожної ночі у CSV та JSON",
+  "backupDeleteAll": "Видалити всі ночі",
+  "backupDeleteAllTitle": "Видалити всі ночі?",
+  "backupDeleteAllMessage": "Усі ночі, записи та журнали буде видалено з цього телефона й нашого сервера. Акаунт і налаштування залишаться.",
+  "backupDeleteAllFailed": "Не вдалося видалити всі ночі. Спробуй ще раз.",
+  "backupExportFailed": "Не вдалося експортувати ночі. Спробуй ще раз.",
+  "backupDeletedAll": "Усі ночі видалено"
+}

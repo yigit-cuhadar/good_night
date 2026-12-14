@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "הגיע הזמן לעדכן",
+  "gateUpdateRequiredMessage": "הגרסה הזו של GoodNight כבר לא נתמכת. יש לעדכן כדי להמשיך לעקוב אחרי הלילות שלך.",
+  "gateUpdate": "עדכון",
+  "gateMaintenanceTitle": "בתחזוקה",
+  "gateMaintenanceMessage": "אנחנו מבצעים כמה שיפורים. כדאי לנסות שוב בעוד זמן קצר.",
+  "gateTryAgain": "לנסות שוב",
+  "gateChecking": "בבדיקה",
+  "gateUpdateAvailableTitle": "גרסה חדשה מוכנה",
+  "gateUpdateAvailableMessage": "כדאי לעדכן את GoodNight לתיקונים ולשיפורים האחרונים.",
+  "gateLater": "אחר כך"
+}

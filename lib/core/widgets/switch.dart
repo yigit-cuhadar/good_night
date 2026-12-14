@@ -37,7 +37,9 @@ class GnSwitch extends StatelessWidget {
             width: 51,
             height: 31,
             padding: const EdgeInsets.all(2),
-            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: value
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
             decoration: BoxDecoration(
               color: value ? gn.accent : gn.surfaceSunken,
               borderRadius: BorderRadius.circular(99),

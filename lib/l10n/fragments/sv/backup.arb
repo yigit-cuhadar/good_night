@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "Inte säkerhetskopierat än",
+  "backupJustNow": "Säkerhetskopierat · nyss",
+  "backupMinutesAgo": "{minutes, plural, one{Säkerhetskopierat · för 1 min sedan} other{Säkerhetskopierat · för {minutes} min sedan}}",
+  "backupHoursAgo": "{hours, plural, one{Säkerhetskopierat · för 1 tim sedan} other{Säkerhetskopierat · för {hours} tim sedan}}",
+  "backupYesterday": "Säkerhetskopierat · i går",
+  "backupDaysAgo": "{days, plural, one{Säkerhetskopierat · för 1 dag sedan} other{Säkerhetskopierat · för {days} dagar sedan}}",
+  "backupExport": "Exportera mina nätter",
+  "backupExportInfo": "Varje natts sammanfattning, som CSV och JSON",
+  "backupDeleteAll": "Radera alla nätter",
+  "backupDeleteAllTitle": "Radera alla nätter?",
+  "backupDeleteAllMessage": "Varje natt, klipp och logg försvinner, på den här telefonen och på vår server. Ditt konto och dina inställningar finns kvar.",
+  "backupDeleteAllFailed": "Kunde inte radera alla nätter. Försök igen.",
+  "backupExportFailed": "Kunde inte exportera dina nätter. Försök igen.",
+  "backupDeletedAll": "Alla nätter raderade"
+}

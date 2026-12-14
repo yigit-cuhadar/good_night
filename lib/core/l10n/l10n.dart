@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart' show Bidi;
 
 import '../../l10n/app_localizations.dart';
 
@@ -15,20 +16,44 @@ extension L10nContext on BuildContext {
 /// the app's `MaterialApp` and [currentLocalizations] read it.
 final pickedLanguage = ValueNotifier<String?>(null);
 
+/// The locales the app runs in: gen-l10n's without bare `zh`, which exists
+/// only because gen-l10n needs it beside `zh_TW`. So every Chinese phone,
+/// mainland and Hong Kong ones too, gets Traditional Chinese.
+final List<Locale> appLocales = [
+  for (final locale in AppLocalizations.supportedLocales)
+    if (locale != const Locale('zh')) locale,
+];
+
+/// The app's code of [locale]'s language (`AppLanguage.code`): the stored
+/// setting, the catalog's `l10n.<code>` and the announcement topics.
+/// Traditional Chinese is `zh-Hant`.
+String languageCodeOf(Locale locale) =>
+    locale.languageCode == 'zh' ? 'zh-Hant' : locale.languageCode;
+
+extension AppLanguageCodeOf on AppLocalizations {
+  /// The app's code of these strings' language ([languageCodeOf]).
+  String get languageCode => languageCodeOf(Locale(localeName.split('_')[0]));
+}
+
 /// The locale `MaterialApp` is given for [code]: the supported locale it
 /// resolves to, or null to let `MaterialApp` pick from the phone's.
+/// Traditional Chinese runs as `zh_TW`, so intl's dates and Material's own
+/// texts are Traditional too.
 Locale? pickedLocale(String? code) => code == null
     ? null
     : basicLocaleListResolution([
-        Locale(code),
-      ], AppLocalizations.supportedLocales);
+        code == 'zh-Hant' ? const Locale('zh', 'TW') : Locale(code),
+      ], appLocales);
 
 /// The phone's first language the app has, else English, as `MaterialApp`
 /// picks it with no language picked.
-Locale phoneLocale() => basicLocaleListResolution(
-  PlatformDispatcher.instance.locales,
-  AppLocalizations.supportedLocales,
-);
+Locale phoneLocale() =>
+    basicLocaleListResolution(PlatformDispatcher.instance.locales, appLocales);
+
+/// The direction a painter lays out [text] in, a chart's label or a
+/// picture's caption: right to left when it holds Arabic or Hebrew.
+TextDirection textDirectionOf(String text) =>
+    Bidi.detectRtlDirectionality(text) ? TextDirection.rtl : TextDirection.ltr;
 
 /// The app's language now: the picked one, else [phoneLocale].
 Locale currentLocale() => pickedLocale(pickedLanguage.value) ?? phoneLocale();

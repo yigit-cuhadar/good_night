@@ -158,45 +158,59 @@ class GnStageChart extends StatelessWidget {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  height: 78,
-                  child: Row(
-                    spacing: _laneNameGap,
+                // The lanes and their times run left to right in every
+                // language, as the painter draws them.
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SizedBox(
-                        width: _laneNameWidth,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        height: 78,
+                        child: Row(
+                          spacing: _laneNameGap,
                           children: [
-                            for (final stage in lanes)
+                            SizedBox(
+                              width: _laneNameWidth,
+                              child: Column(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceAround,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for (final stage in lanes)
+                                    Text(
+                                      gnStageName(stage, l10n),
+                                      style: small,
+                                      softWrap: false,
+                                      overflow: TextOverflow.visible,
+                                    ),
+                                ],
+                              ),
+                            ),
+                            Expanded(
+                              child: LayoutBuilder(
+                                builder: (context, box) => bars(box.maxWidth),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          left: _laneNameWidth + _laneNameGap,
+                          top: 4,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            for (final (_, at) in gnNightAxis(start, length))
                               Text(
-                                gnStageName(stage, l10n),
+                                gnFormatTime(at, use24h: use24h),
                                 style: small,
-                                softWrap: false,
-                                overflow: TextOverflow.visible,
                               ),
                           ],
                         ),
                       ),
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, box) => bars(box.maxWidth),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(
-                    left: _laneNameWidth + _laneNameGap,
-                    top: 4,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      for (final (_, at) in gnNightAxis(start, length))
-                        Text(gnFormatTime(at, use24h: use24h), style: small),
                     ],
                   ),
                 ),

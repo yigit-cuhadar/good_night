@@ -121,7 +121,7 @@ class GnSkeletonBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FractionallySizedBox(
     widthFactor: widthFactor,
-    alignment: Alignment.centerLeft,
+    alignment: AlignmentDirectional.centerStart,
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: context.gn.surfaceSunken,

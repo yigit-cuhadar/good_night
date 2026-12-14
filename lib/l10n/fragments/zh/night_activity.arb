@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "{time} 前起床",
+  "nightActivitySmartFrom": "{time} 起智慧喚醒",
+  "nightActivitySnoozed": "貪睡中",
+  "nightActivityRingsAgainAt": "{time} 再次響起",
+  "nightActivityGoodMorning": "早安",
+  "nightActivityWakeUpByRangAt": "{wake} 前起床 · {rang} 已響",
+  "nightActivityTapToEnd": "點一下結束你的夜晚",
+  "nightActivitySnooze": "貪睡 {duration}",
+  "nightActivityStop": "停止"
+}

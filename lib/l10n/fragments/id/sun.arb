@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "Matahari sudah terbit sejak {time}.",
+  "sunUpSinceAbout": "Matahari sudah terbit sejak sekitar {time}.",
+  "sunSunriseAt": "Matahari terbit pukul {time}.",
+  "sunSunriseAtAbout": "Matahari terbit sekitar pukul {time}.",
+  "sunDaylightNow": "Sepuluh menit cahaya siang sekarang membantumu tidur malam ini.",
+  "sunDaylightSoon": "Sepuluh menit cahaya siang segera setelahnya membantumu tidur malam ini.",
+  "sunSection": "Matahari dan langit",
+  "sunEstimated": "Waktu matahari diperkirakan.",
+  "sunAllowLocationMessage": "Izinkan lokasi untuk matahari terbit dan terbenam di tempatmu.",
+  "sunAllowLocation": "Izinkan lokasi",
+  "sunTimes": "Waktu matahari",
+  "sunNotKnownYet": "Belum diketahui",
+  "sunUpAllDay": "Matahari bersinar seharian",
+  "sunDownAllDay": "Matahari tak terbit seharian",
+  "sunAllDayFromTimeZone": "{times}, dari zona waktumu",
+  "sunTimesFromTimeZone": "Sekitar {sunrise} dan {sunset}, dari zona waktumu",
+  "sunFromLocation": "Dari lokasimu",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

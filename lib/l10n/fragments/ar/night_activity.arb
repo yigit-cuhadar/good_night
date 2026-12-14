@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "الاستيقاظ بحلول {time}",
+  "nightActivitySmartFrom": "ذكي من {time}",
+  "nightActivitySnoozed": "مؤجَّل",
+  "nightActivityRingsAgainAt": "يرنّ مجددًا {time}",
+  "nightActivityGoodMorning": "صباح الخير",
+  "nightActivityWakeUpByRangAt": "الاستيقاظ بحلول {wake} · رنّ {rang}",
+  "nightActivityTapToEnd": "انقر لإنهاء ليلتك",
+  "nightActivitySnooze": "غفوة {duration}",
+  "nightActivityStop": "إيقاف"
+}

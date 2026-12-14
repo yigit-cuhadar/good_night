@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "Soarele a răsărit la {time}.",
+  "sunUpSinceAbout": "Soarele a răsărit pe la {time}.",
+  "sunSunriseAt": "Răsăritul la {time}.",
+  "sunSunriseAtAbout": "Răsăritul pe la {time}.",
+  "sunDaylightNow": "Zece minute de lumină naturală acum te ajută să dormi la noapte.",
+  "sunDaylightSoon": "Zece minute de lumină naturală curând după răsărit te ajută să dormi la noapte.",
+  "sunSection": "Soare și cer",
+  "sunEstimated": "Orele soarelui sunt estimate.",
+  "sunAllowLocationMessage": "Permite locația pentru răsăritul și apusul tău.",
+  "sunAllowLocation": "Permite locația",
+  "sunTimes": "Orele soarelui",
+  "sunNotKnownYet": "Încă necunoscut",
+  "sunUpAllDay": "Soare toată ziua",
+  "sunDownAllDay": "Fără soare toată ziua",
+  "sunAllDayFromTimeZone": "{times}, după fusul tău orar",
+  "sunTimesFromTimeZone": "Pe la {sunrise} și {sunset}, după fusul tău orar",
+  "sunFromLocation": "După locația ta",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

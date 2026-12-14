@@ -94,85 +94,92 @@ class _MoodSliderState extends State<MoodSlider> {
       child: Padding(
         // The top leaves room for the bubble above the pill.
         padding: const EdgeInsets.fromLTRB(6, 44, 6, 4),
-        child: Column(
-          spacing: 10,
-          children: [
-            // Its fixed height answers intrinsic queries, which a
-            // LayoutBuilder cannot (the check-in measures its column).
-            SizedBox(
-              height: _track,
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final width = box.maxWidth;
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapUp: (d) => _pick(d.localPosition.dx, width),
-                    onHorizontalDragUpdate: (d) =>
-                        _pick(d.localPosition.dx, width),
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(end: (value - 1) / 4),
-                      duration: GnMotion.quick,
-                      curve: Curves.easeOut,
-                      builder: (context, fraction, _) {
-                        final x = _end + (width - 2 * _end) * fraction;
-                        return Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Positioned.fill(
-                              child: CustomPaint(
-                                painter: _DawnTrack(
-                                  fill: x + _end,
-                                  track: c.surfaceSunken,
-                                  dawn: [c.stageDeep, c.stageLight, c.accent],
-                                  stop: c.ink.withValues(alpha: .4),
+        // Low to high left to right in every language, as the track is
+        // painted.
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Column(
+            spacing: 10,
+            children: [
+              // Its fixed height answers intrinsic queries, which a
+              // LayoutBuilder cannot (the check-in measures its column).
+              SizedBox(
+                height: _track,
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final width = box.maxWidth;
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapUp: (d) => _pick(d.localPosition.dx, width),
+                      onHorizontalDragUpdate: (d) =>
+                          _pick(d.localPosition.dx, width),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(end: (value - 1) / 4),
+                        duration: GnMotion.quick,
+                        curve: Curves.easeOut,
+                        builder: (context, fraction, _) {
+                          final x = _end + (width - 2 * _end) * fraction;
+                          return Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Positioned.fill(
+                                child: CustomPaint(
+                                  painter: _DawnTrack(
+                                    fill: x + _end,
+                                    track: c.surfaceSunken,
+                                    dawn: [c.stageDeep, c.stageLight, c.accent],
+                                    stop: c.ink.withValues(alpha: .4),
+                                  ),
                                 ),
                               ),
-                            ),
-                            Positioned(
-                              left: x - _knob / 2,
-                              top: (_track - _knob) / 2,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: sceneSun,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: c.accent.withValues(alpha: .75),
-                                      blurRadius: 22,
-                                    ),
-                                    BoxShadow(
-                                      color: sceneSun.withValues(alpha: .22),
-                                      spreadRadius: 5,
-                                    ),
-                                  ],
+                              Positioned(
+                                left: x - _knob / 2,
+                                top: (_track - _knob) / 2,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: sceneSun,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: c.accent.withValues(alpha: .75),
+                                        blurRadius: 22,
+                                      ),
+                                      BoxShadow(
+                                        color: sceneSun.withValues(alpha: .22),
+                                        spreadRadius: 5,
+                                      ),
+                                    ],
+                                  ),
+                                  child: const SizedBox.square(
+                                    dimension: _knob,
+                                  ),
                                 ),
-                                child: const SizedBox.square(dimension: _knob),
                               ),
-                            ),
-                            Positioned(
-                              left: x,
-                              bottom: _track + 10,
-                              child: FractionalTranslation(
-                                translation: const Offset(-.5, 0),
-                                child: _Bubble(words[value - 1]),
+                              Positioned(
+                                left: x,
+                                bottom: _track + 10,
+                                child: FractionalTranslation(
+                                  translation: const Offset(-.5, 0),
+                                  child: _Bubble(words[value - 1]),
+                                ),
                               ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                  );
-                },
+                            ],
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
               ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (final end in [words.first, words.last])
-                  Text(end, style: GnType.bodySm.copyWith(color: c.inkMuted)),
-              ],
-            ),
-          ],
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (final end in [words.first, words.last])
+                    Text(end, style: GnType.bodySm.copyWith(color: c.inkMuted)),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

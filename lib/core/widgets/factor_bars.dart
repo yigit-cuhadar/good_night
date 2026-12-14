@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import 'gn_tappable.dart';
 
 /// One row of [GnFactorBars]: a factor's [name] and its [nights], its
@@ -160,7 +161,7 @@ class _BarPainter extends CustomPainter {
           color: colors.ink,
         ),
       ),
-      textDirection: TextDirection.ltr,
+      textDirection: textDirectionOf(label),
     )..layout();
     final x = share < 0
         ? left - _labelGap - text.width

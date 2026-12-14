@@ -176,9 +176,9 @@ class SceneHeader extends StatelessWidget {
           const Positioned(left: 0, right: 0, top: 0, child: TopBarFade()),
           Positioned(left: 0, right: 0, top: top + 6, child: bar),
           if (ring != null)
-            Positioned(
-              left: 24,
-              right: 20,
+            PositionedDirectional(
+              start: 24,
+              end: 20,
               bottom: 16,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -203,7 +203,7 @@ class SceneHeader extends StatelessWidget {
     child: GnHitArea(
       child: Text(
         context.l10n.coreSkip,
-        textAlign: TextAlign.right,
+        textAlign: TextAlign.end,
         style: GnType.title.copyWith(
           fontSize: 15,
           color: white.withValues(alpha: .85),

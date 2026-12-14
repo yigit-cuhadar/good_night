@@ -233,7 +233,7 @@ class _Bar extends StatelessWidget {
           children: [
             ColoredBox(color: gn.ink.withValues(alpha: .12)),
             FractionallySizedBox(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               widthFactor: value,
               child: ColoredBox(color: gn.accent),
             ),

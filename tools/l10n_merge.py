@@ -18,7 +18,9 @@ locale's keys must all be en's, and its missing keys only get a note
 Fails on a key outside its fragment's prefix, a key twice (in one file or
 across fragments), metadata without its key, and a fragment that is not
 one JSON object of strings. An app_<locale>.arb without a fragments
-folder is removed (--check: reported).
+folder is removed (--check: reported), but for REGIONAL's: gen-l10n needs
+app_zh_TW.arb beside app_zh.arb, and the tool writes it, empty, whenever
+zh has fragments (Traditional Chinese runs as zh_TW; its text is zh's).
 
 Tests: `cd tools && python3 -m unittest test_l10n_merge`.
 """
@@ -30,6 +32,8 @@ import sys
 from pathlib import Path
 
 TEMPLATE = "en"
+# Regional locales the app runs in with no keys of their own, by language.
+REGIONAL = {"zh_TW": "zh"}
 _NAME = re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
 
 
@@ -123,6 +127,9 @@ def merge(l10n):
         if missing:
             print(f"note: {locale} lacks {missing} key(s); English shows for them",
                   file=sys.stderr)
+    for regional, language in REGIONAL.items():
+        if language in merged:
+            merged[regional] = {"@@locale": regional}
     return {f"app_{locale}.arb": json.dumps(entries, ensure_ascii=False, indent=2) + "\n"
             for locale, entries in merged.items()}
 

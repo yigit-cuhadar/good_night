@@ -1,0 +1,6 @@
+{
+  "appTitle": "GoodNight",
+  "appStartFailedTitle": "Nem sikerült elindulni",
+  "appStartFailedMessage": "Ellenőrizd a kapcsolatot, és próbáld újra.",
+  "appTryAgain": "Újra"
+}

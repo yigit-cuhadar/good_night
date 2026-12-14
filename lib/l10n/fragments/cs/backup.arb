@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "Zatím nezálohováno",
+  "backupJustNow": "Záloha · právě teď",
+  "backupMinutesAgo": "{minutes, plural, =1{Záloha · před 1 min} few{Záloha · před {minutes} min} other{Záloha · před {minutes} min}}",
+  "backupHoursAgo": "{hours, plural, =1{Záloha · před 1 h} few{Záloha · před {hours} h} other{Záloha · před {hours} h}}",
+  "backupYesterday": "Záloha · včera",
+  "backupDaysAgo": "{days, plural, =1{Záloha · před 1 dnem} few{Záloha · před {days} dny} other{Záloha · před {days} dny}}",
+  "backupExport": "Exportovat moje noci",
+  "backupExportInfo": "Souhrn každé noci jako CSV a JSON",
+  "backupDeleteAll": "Smazat všechny noci",
+  "backupDeleteAllTitle": "Smazat všechny noci?",
+  "backupDeleteAllMessage": "Zmizí každá noc, nahrávka i záznam, v tomto telefonu i na našem serveru. Účet a nastavení zůstanou.",
+  "backupDeleteAllFailed": "Všechny noci se nepodařilo smazat. Zkus to znovu.",
+  "backupExportFailed": "Noci se nepodařilo exportovat. Zkus to znovu.",
+  "backupDeletedAll": "Všechny noci smazány"
+}

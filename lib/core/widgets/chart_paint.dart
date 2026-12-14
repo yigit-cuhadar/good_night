@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../l10n/l10n.dart';
 import 'gn_time_format.dart';
 
 /// Drawing shared by the Insights charts: their dashed lines and their
@@ -54,7 +55,7 @@ abstract final class GnChartPaint {
         color: color,
       ),
     ),
-    textDirection: TextDirection.ltr,
+    textDirection: textDirectionOf(text),
   )..layout();
 
   /// [text] with its vertical centre on [y]; [align] says whether [x] is

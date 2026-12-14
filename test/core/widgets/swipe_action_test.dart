@@ -10,20 +10,26 @@ void main() {
   late int edits;
   late int deletes;
 
-  Future<void> pumpRow(WidgetTester tester) async {
+  Future<void> pumpRow(
+    WidgetTester tester, {
+    TextDirection direction = TextDirection.ltr,
+  }) async {
     edits = 0;
     deletes = 0;
     await tester.pumpWidget(
       gnHarness(
-        GnListCard(
-          children: [
-            GnSwipeAction(
-              label: 'Delete',
-              icon: GnIcons.trash,
-              onAction: () => deletes++,
-              child: GnListRow(title: 'Wed 9 Dec', onTap: () => edits++),
-            ),
-          ],
+        Directionality(
+          textDirection: direction,
+          child: GnListCard(
+            children: [
+              GnSwipeAction(
+                label: 'Delete',
+                icon: GnIcons.trash,
+                onAction: () => deletes++,
+                child: GnListRow(title: 'Wed 9 Dec', onTap: () => edits++),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -47,6 +53,24 @@ void main() {
     expect(deletes, 1);
     expect(edits, 0);
     expect(rowLeft(tester), closed, reason: 'the row closes again');
+  });
+
+  testWidgets('in right-to-left text a swipe right reveals it on the left', (
+    tester,
+  ) async {
+    await pumpRow(tester, direction: TextDirection.rtl);
+    final closed = rowLeft(tester);
+
+    await tester.drag(find.text('Wed 9 Dec'), const Offset(-120, 0));
+    await tester.pumpAndSettle();
+    expect(rowLeft(tester), closed, reason: 'a swipe left does nothing');
+
+    await tester.drag(find.text('Wed 9 Dec'), const Offset(120, 0));
+    await tester.pumpAndSettle();
+    expect(rowLeft(tester), closed + GnSwipeAction.actionWidth);
+    final action = tester.getRect(find.text('Delete'));
+    final card = tester.getRect(find.byType(GnListCard));
+    expect(action.center.dx, lessThan(card.center.dx));
   });
 
   testWidgets('a short swipe springs back; a tap then edits', (tester) async {

@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "就寢提醒",
+  "reminderChannelDescription": "在目標就寢時間前提醒你。",
+  "reminderNotificationTitle": "該放鬆準備睡了",
+  "reminderNotificationBody": "{time} 上床，就能達成 {goal} 的目標。",
+  "reminderUnreadable": "無法讀取就寢提醒，正在顯示預設值。",
+  "reminderNotSaved": "無法儲存就寢提醒。",
+  "reminderSection": "通知",
+  "reminderTitle": "就寢提醒",
+  "reminderOff": "關閉",
+  "reminderNotificationsOff": "通知已關閉：無法顯示提醒。",
+  "reminderSheetMessage": "在 {time} 就寢前提醒，依你的起床時間與睡眠目標計算。",
+  "reminderAt": "{time}",
+  "reminderRemindMe": "提醒時間",
+  "reminderLeadBefore": "{minutes, plural, other{提前 {minutes} 分鐘}}",
+  "reminderRefusedTitle": "通知已關閉",
+  "reminderRefusedMessage": "提醒已開啟，但在允許通知前，{system} 不會顯示提醒。",
+  "reminderTurnOn": "開啟",
+  "reminderNotNow": "以後再說"
+}

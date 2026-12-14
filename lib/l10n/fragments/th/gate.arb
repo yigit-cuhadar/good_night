@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "ถึงเวลาอัปเดต",
+  "gateUpdateRequiredMessage": "GoodNight เวอร์ชันนี้ไม่รองรับแล้ว อัปเดตเพื่อติดตามคืนของคุณต่อ",
+  "gateUpdate": "อัปเดต",
+  "gateMaintenanceTitle": "ปิดปรับปรุงชั่วคราว",
+  "gateMaintenanceMessage": "เรากำลังปรับปรุงบางอย่าง ลองอีกครั้งในอีกสักครู่",
+  "gateTryAgain": "ลองอีกครั้ง",
+  "gateChecking": "กำลังตรวจสอบ",
+  "gateUpdateAvailableTitle": "มีเวอร์ชันใหม่แล้ว",
+  "gateUpdateAvailableMessage": "อัปเดต GoodNight เพื่อรับการแก้ไขและการปรับปรุงล่าสุด",
+  "gateLater": "ภายหลัง"
+}

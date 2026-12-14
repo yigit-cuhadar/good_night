@@ -1,0 +1,5 @@
+{
+  "formatMinutes": "{minutes} min",
+  "formatHours": "{hours} u",
+  "formatHoursMinutes": "{hours} u {minutes} min"
+}

@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Selamat pagi",
+  "alarmNotificationSnooze": "Tunda",
+  "alarmNotificationStop": "Hentikan",
+  "alarmChannel": "Alarm",
+  "alarmSettingsUnreadable": "Tidak bisa membaca pengaturan alarm. Menampilkan bawaan.",
+  "alarmSettingsNotSaved": "Tidak bisa menyimpan pengaturan alarm.",
+  "alarmSection": "Alarm",
+  "alarmNotificationsOffLead": "Notifikasi nonaktif:",
+  "alarmNotificationsOffMessage": "Tunda dan Hentikan hanya di aplikasi.",
+  "alarmTurnOn": "Aktifkan",
+  "alarmSmartWindow": "Jendela pintar",
+  "alarmSmartWindowOff": "Berbunyi di jam bangunmu",
+  "alarmSmartWindowOn": "Tempat Sebelum tidur dimulai",
+  "alarmSmartWindowMessage": "Sebelum tidur dimulai dari sini setiap malam.",
+  "alarmSnooze": "Tunda",
+  "alarmSnoozeMessage": "Berapa lama sampai berbunyi lagi.",
+  "alarmSnoozeLimit": "Batas tunda",
+  "alarmSnoozeLimitMessage": "Setelah tunda terakhir, alarm hanya menawarkan Hentikan.",
+  "alarmOff": "Nonaktif",
+  "alarmNoLimit": "Tanpa batas",
+  "alarmSnoozes": "{count, plural, other{{count} kali tunda}}"
+}

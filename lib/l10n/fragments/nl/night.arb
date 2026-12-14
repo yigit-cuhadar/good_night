@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Late cafeïne",
+  "nightTagAlcohol": "Alcohol",
+  "nightTagLateMeal": "Late maaltijd",
+  "nightTagExercise": "Sport",
+  "nightTagStress": "Stress",
+  "nightTagScreenInBed": "Scherm in bed",
+  "nightTagNap": "Dutje",
+  "nightTagUnwell": "Niet lekker",
+  "nightTargetsReadFailed": "Je slaapdoelen konden niet worden gelezen.",
+  "nightTargetsSaveFailed": "Je slaapdoelen konden niet worden bewaard.",
+  "nightSettingsSection": "Slaap",
+  "nightSleepGoal": "Slaapdoel",
+  "nightWakeUpBy": "Wakker uiterlijk",
+  "nightBed": "Bed",
+  "nightBedSubtitle": "Uit je doel en slimme venster",
+  "nightSave": "Bewaar"
+}

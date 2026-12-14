@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Cofeină târziu",
+  "nightTagAlcohol": "Alcool",
+  "nightTagLateMeal": "Masă târzie",
+  "nightTagExercise": "Sport",
+  "nightTagStress": "Stres",
+  "nightTagScreenInBed": "Ecran în pat",
+  "nightTagNap": "Somn de zi",
+  "nightTagUnwell": "Indispoziție",
+  "nightTargetsReadFailed": "Nu am putut citi obiectivele de somn.",
+  "nightTargetsSaveFailed": "Nu am putut salva obiectivele de somn.",
+  "nightSettingsSection": "Somn",
+  "nightSleepGoal": "Obiectiv de somn",
+  "nightWakeUpBy": "Trezire până la",
+  "nightBed": "Culcare",
+  "nightBedSubtitle": "După obiectiv și fereastra inteligentă",
+  "nightSave": "Salvează"
+}

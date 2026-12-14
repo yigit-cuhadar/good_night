@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Hjelp og tilbakemelding",
+  "feedbackMessage": "Melding",
+  "feedbackMessageHint": "Fortell oss hva som skjedde eller hva du ønsker deg…",
+  "feedbackEmail": "E-post for svaret vårt",
+  "feedbackNote": "Vi legger ved appversjonen, enheten og konto-ID-en din, så vi kan hjelpe raskere.",
+  "feedbackSend": "Send",
+  "feedbackSent": "Takk! Meldingen din er på vei.",
+  "feedbackFailed": "Kunne ikke sende meldingen din. Prøv igjen.",
+  "feedbackOffline": "Ingen internettilkobling",
+  "feedbackEmptyMessage": "Skriv en melding først",
+  "feedbackBadEmail": "Skriv inn en gyldig e-postadresse, eller la feltet stå tomt",
+  "feedbackEmailHint": "deg@eksempel.no"
+}

@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Ajutor și feedback",
+  "feedbackMessage": "Mesaj",
+  "feedbackMessageHint": "Spune-ne ce s-a întâmplat sau ce ți-ai dori…",
+  "feedbackEmail": "E-mail pentru răspuns",
+  "feedbackNote": "Adăugăm versiunea aplicației, dispozitivul și ID-ul contului ca să te putem ajuta mai repede.",
+  "feedbackSend": "Trimite",
+  "feedbackSent": "Mulțumim! Mesajul tău e pe drum.",
+  "feedbackFailed": "Nu am putut trimite mesajul. Încearcă din nou.",
+  "feedbackOffline": "Nu există conexiune la internet",
+  "feedbackEmptyMessage": "Scrie mai întâi un mesaj",
+  "feedbackBadEmail": "Introdu un e-mail valid sau lasă câmpul gol",
+  "feedbackEmailHint": "tu@exemplu.com"
+}

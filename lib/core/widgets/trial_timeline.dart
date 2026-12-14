@@ -61,8 +61,8 @@ class _TrialTimelineState extends State<TrialTimeline>
           Stack(
             children: [
               // From the first node's centre to the last's.
-              Positioned(
-                left: _nodeSize / 2 - 1.5,
+              PositionedDirectional(
+                start: _nodeSize / 2 - 1.5,
                 top: _nodeSize / 2,
                 bottom: _nodeSize / 2,
                 width: 3,

@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "Jó reggelt",
+  "tonightGoodAfternoon": "Jó napot",
+  "tonightGoodEvening": "Jó estét",
+  "tonightCheckIn": "Hogy aludtál?",
+  "tonightSeeNight": "Az éjszakám",
+  "tonightStartSleep": "Alvás indítása",
+  "tonightSourceAppleWatch": "Apple Watch · forrás: {source}",
+  "tonightSourceWatch": "Az órád · forrás: {source}",
+  "tonightTitle": "Ma éjjel",
+  "tonightLastNightScore": "Múlt éjjel {score}",
+  "tonightAllowMicrophone": "Engedélyezd a mikrofont",
+  "tonightNoPhoneWatch": "Az éjszakáid az órádról jönnek. {link}, hogy a telefon is mérjen.",
+  "tonightNoPhoneJournal": "Az éjszakáid a Naplóból jönnek. {link}, hogy a telefon mérjen.",
+  "tonightLastNight": "Múlt éjjel",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "alvás",
+  "tonightInBed": "ágyban",
+  "tonightToFallAsleep": "elalvás",
+  "tonightEstimated": "A telefon becslése"
+}

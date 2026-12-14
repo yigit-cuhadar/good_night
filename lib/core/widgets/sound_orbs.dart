@@ -789,31 +789,36 @@ class SoundLevelBar extends StatelessWidget {
         borderRadius: radius,
         child: BackdropFilter(
           filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: Container(
-            height: frequency == null ? height : tallHeight,
-            padding: const EdgeInsets.fromLTRB(GnSpace.sm, 0, GnSpace.md, 0),
-            decoration: BoxDecoration(
-              color: c.glass,
-              borderRadius: radius,
-              border: Border.all(color: Colors.white.withValues(alpha: .14)),
+          // Low to high left to right in every language, as the sliders
+          // are drawn.
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Container(
+              height: frequency == null ? height : tallHeight,
+              padding: const EdgeInsets.fromLTRB(GnSpace.sm, 0, GnSpace.md, 0),
+              decoration: BoxDecoration(
+                color: c.glass,
+                borderRadius: radius,
+                border: Border.all(color: Colors.white.withValues(alpha: .14)),
+              ),
+              child: frequency == null
+                  ? level
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(height: _row, child: level),
+                        Container(
+                          height: 1,
+                          margin: const EdgeInsets.only(left: _face + _gap),
+                          color: Colors.white.withValues(alpha: .1),
+                        ),
+                        SizedBox(
+                          height: _row,
+                          child: _frequencyRow(context, frequency),
+                        ),
+                      ],
+                    ),
             ),
-            child: frequency == null
-                ? level
-                : Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(height: _row, child: level),
-                      Container(
-                        height: 1,
-                        margin: const EdgeInsets.only(left: _face + _gap),
-                        color: Colors.white.withValues(alpha: .1),
-                      ),
-                      SizedBox(
-                        height: _row,
-                        child: _frequencyRow(context, frequency),
-                      ),
-                    ],
-                  ),
           ),
         ),
       ),

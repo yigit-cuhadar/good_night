@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Esti emlékeztető",
+  "reminderChannelDescription": "Egy jelzés a tervezett lefekvésed előtt.",
+  "reminderNotificationTitle": "Ideje lecsendesedni",
+  "reminderNotificationBody": "Ha {time}-kor lefekszel, megvan a célod: {goal}.",
+  "reminderUnreadable": "Nem sikerült beolvasni az esti emlékeztetőt. Az alapérték látszik.",
+  "reminderNotSaved": "Nem sikerült menteni az esti emlékeztetőt.",
+  "reminderSection": "Értesítések",
+  "reminderTitle": "Esti emlékeztető",
+  "reminderOff": "Ki",
+  "reminderNotificationsOff": "Az értesítések ki vannak kapcsolva: az emlékeztető nem jelenhet meg.",
+  "reminderSheetMessage": "A {time}-kori lefekvés előtt, az ébredési időd és az alváscélod alapján.",
+  "reminderAt": "{time}-kor",
+  "reminderRemindMe": "Emlékeztess",
+  "reminderLeadBefore": "{minutes, plural, one{{minutes} perccel előtte} other{{minutes} perccel előtte}}",
+  "reminderRefusedTitle": "Az értesítések ki vannak kapcsolva",
+  "reminderRefusedMessage": "Az emlékeztető be van kapcsolva, de az {system} csak akkor mutatja, ha engedélyezed az értesítéseket.",
+  "reminderTurnOn": "Bekapcsolás",
+  "reminderNotNow": "Most nem"
+}

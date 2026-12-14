@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "ตื่นก่อน {time}",
+  "nightActivitySmartFrom": "ปลุกอัจฉริยะตั้งแต่ {time}",
+  "nightActivitySnoozed": "เลื่อนปลุกแล้ว",
+  "nightActivityRingsAgainAt": "ปลุกอีกครั้งเวลา {time}",
+  "nightActivityGoodMorning": "อรุณสวัสดิ์",
+  "nightActivityWakeUpByRangAt": "ตื่นก่อน {wake} · ปลุกเมื่อ {rang}",
+  "nightActivityTapToEnd": "แตะเพื่อจบคืนของคุณ",
+  "nightActivitySnooze": "เลื่อนปลุก {duration}",
+  "nightActivityStop": "หยุด"
+}

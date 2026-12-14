@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Nhắc giờ ngủ",
+  "reminderChannelDescription": "Lời nhắc trước giờ ngủ mục tiêu.",
+  "reminderNotificationTitle": "Đến lúc thư giãn",
+  "reminderNotificationBody": "Ngủ lúc {time} để giữ mục tiêu {goal}.",
+  "reminderUnreadable": "Không đọc được lời nhắc giờ ngủ. Đang hiển thị mặc định.",
+  "reminderNotSaved": "Không lưu được lời nhắc giờ ngủ.",
+  "reminderSection": "Thông báo",
+  "reminderTitle": "Nhắc giờ ngủ",
+  "reminderOff": "Tắt",
+  "reminderNotificationsOff": "Thông báo đang tắt: lời nhắc không thể hiện.",
+  "reminderSheetMessage": "Trước giờ ngủ lúc {time}, tính từ giờ dậy và mục tiêu giấc ngủ.",
+  "reminderAt": "Lúc {time}",
+  "reminderRemindMe": "Nhắc tôi",
+  "reminderLeadBefore": "{minutes, plural, other{{minutes} phút trước}}",
+  "reminderRefusedTitle": "Thông báo đang tắt",
+  "reminderRefusedMessage": "Lời nhắc đã bật, nhưng {system} sẽ không hiện cho đến khi bạn cho phép thông báo.",
+  "reminderTurnOn": "Bật",
+  "reminderNotNow": "Để sau"
+}

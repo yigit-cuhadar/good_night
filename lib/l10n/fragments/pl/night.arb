@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Późna kofeina",
+  "nightTagAlcohol": "Alkohol",
+  "nightTagLateMeal": "Późny posiłek",
+  "nightTagExercise": "Ćwiczenia",
+  "nightTagStress": "Stres",
+  "nightTagScreenInBed": "Ekran w łóżku",
+  "nightTagNap": "Drzemka",
+  "nightTagUnwell": "Złe samopoczucie",
+  "nightTargetsReadFailed": "Nie udało się odczytać twoich celów snu.",
+  "nightTargetsSaveFailed": "Nie udało się zapisać twoich celów snu.",
+  "nightSettingsSection": "Sen",
+  "nightSleepGoal": "Cel snu",
+  "nightWakeUpBy": "Pobudka do",
+  "nightBed": "Pora snu",
+  "nightBedSubtitle": "Z twojego celu i okna budzenia",
+  "nightSave": "Zapisz"
+}

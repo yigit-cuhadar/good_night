@@ -50,7 +50,7 @@ class GnProgressBar extends StatelessWidget {
             duration: GnMotion.quick,
             builder: (context, fraction, _) => FractionallySizedBox(
               widthFactor: fraction,
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: c.accent,

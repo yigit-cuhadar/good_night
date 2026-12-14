@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "בוקר טוב",
+  "alarmNotificationSnooze": "נודניק",
+  "alarmNotificationStop": "עצירה",
+  "alarmChannel": "שעון מעורר",
+  "alarmSettingsUnreadable": "לא ניתן לקרוא את הגדרות השעון המעורר. מוצגות ברירות המחדל.",
+  "alarmSettingsNotSaved": "לא ניתן לשמור את הגדרות השעון המעורר.",
+  "alarmSection": "שעון מעורר",
+  "alarmNotificationsOffLead": "ההתראות כבויות:",
+  "alarmNotificationsOffMessage": "נודניק ועצירה רק באפליקציה.",
+  "alarmTurnOn": "הפעלה",
+  "alarmSmartWindow": "חלון חכם",
+  "alarmSmartWindowOff": "מצלצל בשעת ההשכמה שלך",
+  "alarmSmartWindowOn": "כאן מתחילה ההכנה ללילה",
+  "alarmSmartWindowMessage": "ההכנה ללילה מתחילה כאן בכל לילה.",
+  "alarmSnooze": "נודניק",
+  "alarmSnoozeMessage": "כמה זמן עד שיצלצל שוב.",
+  "alarmSnoozeLimit": "מגבלת נודניק",
+  "alarmSnoozeLimitMessage": "אחרי הנודניק האחרון, השעון המעורר מציע רק עצירה.",
+  "alarmOff": "כבוי",
+  "alarmNoLimit": "ללא הגבלה",
+  "alarmSnoozes": "{count, plural, one{נודניק אחד} two{2 נודניקים} other{{count} נודניקים}}"
+}

@@ -44,7 +44,7 @@ class GnTopBar extends StatelessWidget {
             child: onLeading == null
                 ? null
                 : Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: GnIconButton(
                       icon: close ? GnIcons.close : GnIcons.back,
                       semanticLabel: close
@@ -74,7 +74,7 @@ class GnTopBar extends StatelessWidget {
             child: actionLabel == null
                 ? null
                 : Align(
-                    alignment: Alignment.centerRight,
+                    alignment: AlignmentDirectional.centerEnd,
                     child: actionIcon != null
                         ? GnIconButton(
                             icon: actionIcon!,

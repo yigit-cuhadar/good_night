@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "المساعدة والملاحظات",
+  "feedbackMessage": "الرسالة",
+  "feedbackMessageHint": "أخبرنا بما حدث أو بما تودّه…",
+  "feedbackEmail": "بريد إلكتروني لردّنا",
+  "feedbackNote": "نضيف إصدار التطبيق والجهاز ومعرّف الحساب لنساعدك أسرع.",
+  "feedbackSend": "إرسال",
+  "feedbackSent": "شكرًا! رسالتك في الطريق.",
+  "feedbackFailed": "تعذّر إرسال رسالتك. حاول مرة أخرى.",
+  "feedbackOffline": "لا يوجد اتصال بالإنترنت",
+  "feedbackEmptyMessage": "اكتب رسالة أولًا",
+  "feedbackBadEmail": "أدخل بريدًا إلكترونيًا صالحًا، أو اتركه فارغًا",
+  "feedbackEmailHint": "you@example.com"
+}

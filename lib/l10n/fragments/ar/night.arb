@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "كافيين متأخر",
+  "nightTagAlcohol": "كحول",
+  "nightTagLateMeal": "وجبة متأخرة",
+  "nightTagExercise": "رياضة",
+  "nightTagStress": "توتر",
+  "nightTagScreenInBed": "شاشة في السرير",
+  "nightTagNap": "قيلولة",
+  "nightTagUnwell": "توعّك",
+  "nightTargetsReadFailed": "تعذّرت قراءة أهداف نومك.",
+  "nightTargetsSaveFailed": "تعذّر حفظ أهداف نومك.",
+  "nightSettingsSection": "النوم",
+  "nightSleepGoal": "هدف النوم",
+  "nightWakeUpBy": "الاستيقاظ بحلول",
+  "nightBed": "موعد النوم",
+  "nightBedSubtitle": "من هدفك ونافذة الاستيقاظ الذكي",
+  "nightSave": "حفظ"
+}

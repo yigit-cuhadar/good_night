@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "Våkne innen {time}",
+  "nightActivitySmartFrom": "Smart fra {time}",
+  "nightActivitySnoozed": "Slumrer",
+  "nightActivityRingsAgainAt": "Ringer igjen kl. {time}",
+  "nightActivityGoodMorning": "God morgen",
+  "nightActivityWakeUpByRangAt": "Våkne innen {wake} · ringte kl. {rang}",
+  "nightActivityTapToEnd": "Trykk for å avslutte natten",
+  "nightActivitySnooze": "Slumre {duration}",
+  "nightActivityStop": "Stopp"
+}

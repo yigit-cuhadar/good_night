@@ -1,0 +1,6 @@
+{
+  "languageTitle": "Nyelv",
+  "languagePhone": "A telefon nyelve",
+  "languagePhoneNow": "A telefon nyelve ({language})",
+  "languageSaveFailed": "Nem sikerült menteni a nyelvet."
+}

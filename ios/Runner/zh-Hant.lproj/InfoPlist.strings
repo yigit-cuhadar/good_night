@@ -1,0 +1,6 @@
+/* The permission texts in Traditional Chinese; en.lproj has the English (workflow/l10n.md). */
+"NSHealthShareUsageDescription" = "GoodNight 會從 Apple Health 讀取你的睡眠、睡眠階段、心率、呼吸、血氧、手腕溫度、步數和體能訓練，用來解讀你的夜晚。它絕不會寫入 Apple Health。";
+"NSHealthUpdateUsageDescription" = "GoodNight 絕不會寫入 Apple Health。它只會讀取你的睡眠和生命徵象，用來解讀你的夜晚。";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "GoodNight 只在你使用 App 時取用你的大致位置，在天空中顯示真實的日出與日落，並建議你曬曬晨光。它絕不會在背景中追蹤你的位置。";
+"NSLocationWhenInUseUsageDescription" = "GoodNight 會取用你的大致位置，在天空中顯示真實的日出與日落，並建議你曬曬晨光。";
+"NSMicrophoneUsageDescription" = "GoodNight 會整晚聆聽打鼾和其他聲音。";

@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "God morgon",
+  "alarmNotificationSnooze": "Snooza",
+  "alarmNotificationStop": "Stopp",
+  "alarmChannel": "Alarm",
+  "alarmSettingsUnreadable": "Kunde inte läsa alarminställningarna. Visar standardvärdena.",
+  "alarmSettingsNotSaved": "Kunde inte spara alarminställningarna.",
+  "alarmSection": "Alarm",
+  "alarmNotificationsOffLead": "Notiser är av:",
+  "alarmNotificationsOffMessage": "Snooza och Stopp bara i appen.",
+  "alarmTurnOn": "Slå på",
+  "alarmSmartWindow": "Smart fönster",
+  "alarmSmartWindowOff": "Ringer vid din väckningstid",
+  "alarmSmartWindowOn": "Förvalt inför natten",
+  "alarmSmartWindowMessage": "Förvalt varje kväll inför natten.",
+  "alarmSnooze": "Snooza",
+  "alarmSnoozeMessage": "Hur länge tills det ringer igen.",
+  "alarmSnoozeLimit": "Snoozegräns",
+  "alarmSnoozeLimitMessage": "Efter sista snoozen erbjuder alarmet bara Stopp.",
+  "alarmOff": "Av",
+  "alarmNoLimit": "Ingen gräns",
+  "alarmSnoozes": "{count, plural, one{1 gång} other{{count} gånger}}"
+}

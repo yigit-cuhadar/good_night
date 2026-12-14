@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "Jeszcze bez kopii",
+  "backupJustNow": "Kopia · przed chwilą",
+  "backupMinutesAgo": "{minutes, plural, =1{Kopia · 1 min temu} few{Kopia · {minutes} min temu} many{Kopia · {minutes} min temu} other{Kopia · {minutes} min temu}}",
+  "backupHoursAgo": "{hours, plural, =1{Kopia · 1 h temu} few{Kopia · {hours} h temu} many{Kopia · {hours} h temu} other{Kopia · {hours} h temu}}",
+  "backupYesterday": "Kopia · wczoraj",
+  "backupDaysAgo": "{days, plural, =1{Kopia · 1 dzień temu} few{Kopia · {days} dni temu} many{Kopia · {days} dni temu} other{Kopia · {days} dnia temu}}",
+  "backupExport": "Eksportuj moje noce",
+  "backupExportInfo": "Podsumowanie każdej nocy w CSV i JSON",
+  "backupDeleteAll": "Usuń wszystkie noce",
+  "backupDeleteAllTitle": "Usunąć wszystkie noce?",
+  "backupDeleteAllMessage": "Znikną wszystkie noce, nagrania i wpisy, na tym telefonie i na naszym serwerze. Konto i ustawienia zostają.",
+  "backupDeleteAllFailed": "Nie udało się usunąć wszystkich nocy. Spróbuj ponownie.",
+  "backupExportFailed": "Nie udało się wyeksportować nocy. Spróbuj ponownie.",
+  "backupDeletedAll": "Usunięto wszystkie noce"
+}

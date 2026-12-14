@@ -68,9 +68,7 @@ class LanguageSettingsCubit extends Cubit<LanguageSettingsState> {
 List<AppLanguage> offeredLanguages() => [
   for (final language in AppLanguage.values)
     if (language.code == null ||
-        AppLocalizations.supportedLocales.any(
-          (locale) => locale.languageCode == language.code,
-        ))
+        appLocales.any((locale) => languageCodeOf(locale) == language.code))
       language,
 ];
 
@@ -78,5 +76,5 @@ List<AppLanguage> offeredLanguages() => [
 /// [AppLanguage.automatic].
 AppLanguage shownLanguage(AppLanguage language) =>
     language == AppLanguage.automatic
-    ? AppLanguage.of(phoneLocale().languageCode)
+    ? AppLanguage.of(languageCodeOf(phoneLocale()))
     : language;

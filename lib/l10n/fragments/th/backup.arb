@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "ยังไม่ได้สำรองข้อมูล",
+  "backupJustNow": "สำรองแล้ว · เมื่อสักครู่",
+  "backupMinutesAgo": "{minutes, plural, other{สำรองแล้ว · {minutes} นาทีที่แล้ว}}",
+  "backupHoursAgo": "{hours, plural, other{สำรองแล้ว · {hours} ชม. ที่แล้ว}}",
+  "backupYesterday": "สำรองแล้ว · เมื่อวาน",
+  "backupDaysAgo": "{days, plural, other{สำรองแล้ว · {days} วันที่แล้ว}}",
+  "backupExport": "ส่งออกคืนของฉัน",
+  "backupExportInfo": "สรุปของทุกคืน เป็น CSV และ JSON",
+  "backupDeleteAll": "ลบทุกคืน",
+  "backupDeleteAllTitle": "ลบทุกคืนไหม",
+  "backupDeleteAllMessage": "ทุกคืน คลิป และบันทึกจะถูกลบ ทั้งบนโทรศัพท์เครื่องนี้และเซิร์ฟเวอร์ของเรา บัญชีและการตั้งค่ายังอยู่",
+  "backupDeleteAllFailed": "ลบทุกคืนไม่ได้ ลองอีกครั้ง",
+  "backupExportFailed": "ส่งออกคืนของคุณไม่ได้ ลองอีกครั้ง",
+  "backupDeletedAll": "ลบทุกคืนแล้ว"
+}

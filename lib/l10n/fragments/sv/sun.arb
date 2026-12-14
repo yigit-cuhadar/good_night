@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "Solen har varit uppe sedan {time}.",
+  "sunUpSinceAbout": "Solen har varit uppe sedan ungefär {time}.",
+  "sunSunriseAt": "Soluppgång kl. {time}.",
+  "sunSunriseAtAbout": "Soluppgång ungefär kl. {time}.",
+  "sunDaylightNow": "Tio minuter dagsljus nu hjälper dig att sova i natt.",
+  "sunDaylightSoon": "Tio minuter dagsljus strax efter hjälper dig att sova i natt.",
+  "sunSection": "Sol och himmel",
+  "sunEstimated": "Soltiderna är uppskattade.",
+  "sunAllowLocationMessage": "Tillåt plats för din egen soluppgång och solnedgång.",
+  "sunAllowLocation": "Tillåt plats",
+  "sunTimes": "Soltider",
+  "sunNotKnownYet": "Inte känt än",
+  "sunUpAllDay": "Solen uppe hela dagen",
+  "sunDownAllDay": "Solen nere hela dagen",
+  "sunAllDayFromTimeZone": "{times}, från din tidszon",
+  "sunTimesFromTimeZone": "Ungefär {sunrise} och {sunset}, från din tidszon",
+  "sunFromLocation": "Från din plats",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

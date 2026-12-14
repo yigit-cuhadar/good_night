@@ -1,0 +1,6 @@
+{
+  "appTitle": "GoodNight",
+  "appStartFailedTitle": "เริ่มแอปไม่ได้",
+  "appStartFailedMessage": "ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+  "appTryAgain": "ลองอีกครั้ง"
+}

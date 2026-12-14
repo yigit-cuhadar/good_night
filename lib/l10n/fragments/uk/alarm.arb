@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Доброго ранку",
+  "alarmNotificationSnooze": "Відкласти",
+  "alarmNotificationStop": "Стоп",
+  "alarmChannel": "Будильник",
+  "alarmSettingsUnreadable": "Не вдалося прочитати налаштування будильника. Показуємо типові.",
+  "alarmSettingsNotSaved": "Не вдалося зберегти налаштування будильника.",
+  "alarmSection": "Будильник",
+  "alarmNotificationsOffLead": "Сповіщення вимкнено:",
+  "alarmNotificationsOffMessage": "«Відкласти» і «Стоп» лише в застосунку.",
+  "alarmTurnOn": "Увімкнути",
+  "alarmSmartWindow": "Розумне вікно",
+  "alarmSmartWindowOff": "Дзвонить у час підйому",
+  "alarmSmartWindowOn": "Звідси стартує «Підготовка до сну»",
+  "alarmSmartWindowMessage": "«Підготовка до сну» щоночі починається звідси.",
+  "alarmSnooze": "Відкладення",
+  "alarmSnoozeMessage": "Через скільки він задзвонить знову.",
+  "alarmSnoozeLimit": "Ліміт відкладень",
+  "alarmSnoozeLimitMessage": "Після останнього відкладення будильник пропонує лише «Стоп».",
+  "alarmOff": "Вимк.",
+  "alarmNoLimit": "Без ліміту",
+  "alarmSnoozes": "{count, plural, one{{count} відкладення} few{{count} відкладення} many{{count} відкладень} other{{count} відкладення}}"
+}

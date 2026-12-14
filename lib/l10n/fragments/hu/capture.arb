@@ -1,0 +1,7 @@
+{
+  "captureNotificationChannel": "Éjszaka",
+  "captureNotificationTitle": "Az éjszakád rögzítése",
+  "captureMicrophoneOff": "A mikrofon ki van kapcsolva.",
+  "captureMicrophoneOffMessage": "Nélküle az éjszaka nem mérhető.",
+  "captureAllowMicrophone": "Mikrofon engedélyezése"
+}

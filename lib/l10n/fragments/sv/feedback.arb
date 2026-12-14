@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Hjälp och feedback",
+  "feedbackMessage": "Meddelande",
+  "feedbackMessageHint": "Berätta vad som hände eller vad du önskar dig…",
+  "feedbackEmail": "E-post för vårt svar",
+  "feedbackNote": "Vi lägger till din appversion, enhet och ditt konto-ID så att vi kan hjälpa dig snabbare.",
+  "feedbackSend": "Skicka",
+  "feedbackSent": "Tack! Ditt meddelande är på väg.",
+  "feedbackFailed": "Kunde inte skicka ditt meddelande. Försök igen.",
+  "feedbackOffline": "Ingen internetanslutning",
+  "feedbackEmptyMessage": "Skriv ett meddelande först",
+  "feedbackBadEmail": "Ange en giltig e-postadress eller lämna fältet tomt",
+  "feedbackEmailHint": "du@exempel.se"
+}

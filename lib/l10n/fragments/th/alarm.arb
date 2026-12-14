@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "อรุณสวัสดิ์",
+  "alarmNotificationSnooze": "เลื่อนปลุก",
+  "alarmNotificationStop": "หยุด",
+  "alarmChannel": "นาฬิกาปลุก",
+  "alarmSettingsUnreadable": "อ่านการตั้งค่านาฬิกาปลุกไม่ได้ กำลังแสดงค่าเริ่มต้น",
+  "alarmSettingsNotSaved": "บันทึกการตั้งค่านาฬิกาปลุกไม่ได้",
+  "alarmSection": "นาฬิกาปลุก",
+  "alarmNotificationsOffLead": "การแจ้งเตือนปิดอยู่:",
+  "alarmNotificationsOffMessage": "เลื่อนปลุกและหยุดได้ในแอปเท่านั้น",
+  "alarmTurnOn": "เปิด",
+  "alarmSmartWindow": "ช่วงปลุกอัจฉริยะ",
+  "alarmSmartWindowOff": "ปลุกตรงเวลาตื่น",
+  "alarmSmartWindowOn": "จุดเริ่มของการเตรียมคืน",
+  "alarmSmartWindowMessage": "การเตรียมคืนเริ่มที่นี่ทุกคืน",
+  "alarmSnooze": "เลื่อนปลุก",
+  "alarmSnoozeMessage": "นานเท่าไรก่อนจะปลุกอีกครั้ง",
+  "alarmSnoozeLimit": "จำนวนครั้งเลื่อนปลุก",
+  "alarmSnoozeLimitMessage": "หลังเลื่อนปลุกครั้งสุดท้าย นาฬิกาปลุกจะมีแค่ปุ่มหยุด",
+  "alarmOff": "ปิด",
+  "alarmNoLimit": "ไม่จำกัด",
+  "alarmSnoozes": "{count, plural, other{{count} ครั้ง}}"
+}

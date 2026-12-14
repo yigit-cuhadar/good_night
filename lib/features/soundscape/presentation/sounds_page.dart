@@ -121,9 +121,9 @@ class _SoundsPageState extends State<SoundsPage> {
                     ],
                   ),
                 ),
-                Positioned(
-                  left: 22,
-                  right: 18,
+                PositionedDirectional(
+                  start: 22,
+                  end: 18,
                   top: top + 6,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

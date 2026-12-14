@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "Ikke sikkerhetskopiert ennå",
+  "backupJustNow": "Sikkerhetskopiert · akkurat nå",
+  "backupMinutesAgo": "{minutes, plural, one{Sikkerhetskopiert · for 1 min siden} other{Sikkerhetskopiert · for {minutes} min siden}}",
+  "backupHoursAgo": "{hours, plural, one{Sikkerhetskopiert · for 1 t siden} other{Sikkerhetskopiert · for {hours} t siden}}",
+  "backupYesterday": "Sikkerhetskopiert · i går",
+  "backupDaysAgo": "{days, plural, one{Sikkerhetskopiert · for 1 dag siden} other{Sikkerhetskopiert · for {days} dager siden}}",
+  "backupExport": "Eksporter nettene mine",
+  "backupExportInfo": "Hver natts sammendrag, som CSV og JSON",
+  "backupDeleteAll": "Slett alle netter",
+  "backupDeleteAllTitle": "Slette alle netter?",
+  "backupDeleteAllMessage": "Hver natt, hvert klipp og hver logg forsvinner, på denne telefonen og på serveren vår. Kontoen og innstillingene dine blir værende.",
+  "backupDeleteAllFailed": "Kunne ikke slette alle netter. Prøv igjen.",
+  "backupExportFailed": "Kunne ikke eksportere nettene dine. Prøv igjen.",
+  "backupDeletedAll": "Alle netter er slettet"
+}

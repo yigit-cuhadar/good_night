@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "השכמה עד {time}",
+  "nightActivitySmartFrom": "חכם מ-{time}",
+  "nightActivitySnoozed": "בנודניק",
+  "nightActivityRingsAgainAt": "יצלצל שוב ב-{time}",
+  "nightActivityGoodMorning": "בוקר טוב",
+  "nightActivityWakeUpByRangAt": "השכמה עד {wake} · צלצל ב-{rang}",
+  "nightActivityTapToEnd": "הקשה לסיום הלילה",
+  "nightActivitySnooze": "נודניק {duration}",
+  "nightActivityStop": "עצירה"
+}

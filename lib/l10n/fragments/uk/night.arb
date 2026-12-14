@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Пізній кофеїн",
+  "nightTagAlcohol": "Алкоголь",
+  "nightTagLateMeal": "Пізня вечеря",
+  "nightTagExercise": "Спорт",
+  "nightTagStress": "Стрес",
+  "nightTagScreenInBed": "Екран у ліжку",
+  "nightTagNap": "Денний сон",
+  "nightTagUnwell": "Нездужання",
+  "nightTargetsReadFailed": "Не вдалося прочитати твої цілі сну.",
+  "nightTargetsSaveFailed": "Не вдалося зберегти твої цілі сну.",
+  "nightSettingsSection": "Сон",
+  "nightSleepGoal": "Мета сну",
+  "nightWakeUpBy": "Підйом до",
+  "nightBed": "Відбій",
+  "nightBedSubtitle": "За твоєю метою та розумним вікном",
+  "nightSave": "Зберегти"
+}

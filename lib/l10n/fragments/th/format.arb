@@ -1,0 +1,5 @@
+{
+  "formatMinutes": "{minutes} นาที",
+  "formatHours": "{hours} ชม.",
+  "formatHoursMinutes": "{hours} ชม. {minutes} นาที"
+}
