@@ -1086,8 +1086,12 @@ OS versions.
   16 Pro, iOS 27): Settings › Language, English unchanged, and Turkish,
   German and Japanese on the main screens, nothing clipped in Turkish
   and Japanese. The fifteen languages added on 2026-12-14 are checked on
-  the simulator in Arabic, Polish and Thai (onboarding, the tabs, Sounds,
-  the paywall). Their catalog names are on dev (version 7); prod gets
+  the simulator (2026-12-14, iPhone 17, iOS 27): Arabic through
+  onboarding, the tabs, Sounds, the paywall and account deletion,
+  Polish and Thai on the tabs, Sounds and the paywall, Traditional
+  Chinese on Settings and Tonight. A long sound name (Polish "Ogrodowa
+  harmonia") still runs under its neighbour's orb on the Sounds ring,
+  as Italian's longest does. Their catalog names are on dev (version 7); prod gets
   the same catalog (`tools/make_sounds.py publish --project
   goodnight-prod`, an empty release cache as in `workflow/sounds.md` ›
   The cache) at the owner's word, and the announcement functions with
@@ -3595,7 +3599,10 @@ The owner's picks (2026-12-11), feature 24:
   arrows and chevrons mirror, and a list row swipes toward its start.
   Charts, the sound lane, the mood slider and the sound ring's sliders
   run left to right in every language, as they are painted; a painted
-  label takes its own text's direction.
+  label takes its own text's direction. A time reads hours then minutes
+  left to right in the wheel too, an onward arrow points toward the
+  end (`context.onwardArrow`), and Arabic writes Latin digits, as its
+  apps mostly do and as the wheels and charts print them.
 - A night's title is capitalized, as a title, where the language writes
   weekdays lowercase ("Fredagsnatt").
 - iOS lists the languages with strings in `CFBundleLocalizations` and

@@ -2392,11 +2392,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get onboardingLevelUnknown => '– dB';
+  String get onboardingLevelUnknown => '– ديسيبل';
 
   @override
   String onboardingLevel(int level) {
-    return '$level dB';
+    return '$level ديسيبل';
   }
 
   @override
@@ -2404,7 +2404,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String onboardingRoomRests(int level) {
-    return 'هدوء غرفتك عند $level dB';
+    return 'هدوء غرفتك عند $level ديسيبل';
   }
 
   @override
@@ -2665,7 +2665,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String onboardingPlanRoomResult(int level) {
-    return 'يسجّل Puff الأصوات فوق $level dB';
+    return 'يسجّل Puff الأصوات فوق $level ديسيبل';
   }
 
   @override

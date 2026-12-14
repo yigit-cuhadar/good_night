@@ -397,11 +397,17 @@ class _StagesCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        Text('→', style: head.copyWith(color: gn.inkSubtle)),
+                        Text(
+                          context.onwardArrow,
+                          style: head.copyWith(color: gn.inkSubtle),
+                        ),
                         Text(context.l10n.coreTourStages, style: head),
                       ],
                     ),
+                    // The lanes run left to right in every language, as the
+                    // stage chart's.
                     Row(
+                      textDirection: TextDirection.ltr,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 8,
                       children: [

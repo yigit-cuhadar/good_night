@@ -9,6 +9,11 @@ export '../../l10n/app_localizations.dart';
 /// The app's strings in widgets: `context.l10n.journalTitle`.
 extension L10nContext on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
+
+  /// An arrow pointing onward in the text's direction: → or, right to
+  /// left, ←.
+  String get onwardArrow =>
+      Directionality.of(this) == TextDirection.rtl ? '←' : '→';
 }
 
 /// The language code picked in Settings › Language, or null to follow the

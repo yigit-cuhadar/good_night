@@ -705,6 +705,7 @@ class SoundLevelBar extends StatelessWidget {
             width: _name,
             child: Text(
               orb.label,
+              textDirection: textDirectionOf(orb.label),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: text,
@@ -844,6 +845,7 @@ class SoundLevelBar extends StatelessWidget {
             width: _name,
             child: Text(
               context.l10n.coreHowOften,
+              textDirection: textDirectionOf(context.l10n.coreHowOften),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: GnType.title.copyWith(

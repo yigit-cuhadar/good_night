@@ -34,26 +34,30 @@ class GnTimeWheel extends StatelessWidget {
       );
     }
 
+    final hours = GnWheelColumn(
+      semanticLabel: context.l10n.coreHours,
+      count: use24h ? 24 : 12,
+      // The 12-hour wheel reads 12, 1 … 11 like a clock face.
+      labelOf: (i) =>
+          use24h ? i.toString().padLeft(2, '0') : (i == 0 ? 12 : i).toString(),
+      selected: use24h ? value.hour : value.hourOfPeriod,
+      onSelected: (i) => onChanged(time(hour: i)),
+    );
+    final minutes = GnWheelColumn(
+      semanticLabel: context.l10n.coreMinutes,
+      count: _minuteCount,
+      labelOf: (i) => (i * minuteStep).toString().padLeft(2, '0'),
+      selected: minuteIndex,
+      onSelected: (i) => onChanged(time(minuteIdx: i)),
+    );
+    // Hours before minutes left to right in every language, as a time is
+    // written; AM/PM stays at the end.
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return GnWheelFrame(
       children: [
-        GnWheelColumn(
-          semanticLabel: context.l10n.coreHours,
-          count: use24h ? 24 : 12,
-          // The 12-hour wheel reads 12, 1 … 11 like a clock face.
-          labelOf: (i) => use24h
-              ? i.toString().padLeft(2, '0')
-              : (i == 0 ? 12 : i).toString(),
-          selected: use24h ? value.hour : value.hourOfPeriod,
-          onSelected: (i) => onChanged(time(hour: i)),
-        ),
+        rtl ? minutes : hours,
         const GnWheelText(':'),
-        GnWheelColumn(
-          semanticLabel: context.l10n.coreMinutes,
-          count: _minuteCount,
-          labelOf: (i) => (i * minuteStep).toString().padLeft(2, '0'),
-          selected: minuteIndex,
-          onSelected: (i) => onChanged(time(minuteIdx: i)),
-        ),
+        rtl ? hours : minutes,
         if (!use24h)
           GnWheelColumn(
             semanticLabel: context.l10n.coreAmPm,

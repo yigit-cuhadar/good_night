@@ -180,7 +180,7 @@ class _LineRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '→ ${rollingDigits(result, worked)}',
+                      '${context.onwardArrow} ${rollingDigits(result, worked)}',
                       style: GnType.bodySm.copyWith(
                         color: gn.inkMuted,
                         fontFeatures: const [FontFeature.tabularFigures()],

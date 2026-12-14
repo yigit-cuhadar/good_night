@@ -215,10 +215,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get alarmSmartWindowOff => 'Zvoní v čase vstávání';
 
   @override
-  String get alarmSmartWindowOn => 'Odtud začíná Před spaním';
+  String get alarmSmartWindowOn => 'Odtud začíná příprava na noc';
 
   @override
-  String get alarmSmartWindowMessage => 'Tady každou noc začíná Před spaním.';
+  String get alarmSmartWindowMessage =>
+      'Tady každou noc začíná příprava na noc.';
 
   @override
   String get alarmSnooze => 'Odložení';

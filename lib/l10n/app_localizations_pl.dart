@@ -217,10 +217,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get alarmSmartWindowOff => 'Dzwoni o twojej porze pobudki';
 
   @override
-  String get alarmSmartWindowOn => 'Tu zaczyna się Przed snem';
+  String get alarmSmartWindowOn => 'Tu zaczyna się przygotowanie do nocy';
 
   @override
-  String get alarmSmartWindowMessage => 'Tu co noc zaczyna się Przed snem.';
+  String get alarmSmartWindowMessage =>
+      'Tu co noc zaczyna się przygotowanie do nocy.';
 
   @override
   String get alarmSnooze => 'Drzemka';

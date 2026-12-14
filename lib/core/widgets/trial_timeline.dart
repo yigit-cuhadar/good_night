@@ -157,8 +157,8 @@ class _Node extends StatelessWidget {
 }
 
 /// [text], centred, with a hand-drawn amber stroke under each of its
-/// lines, as wide as the line, drawn left to right and line by line as
-/// [progress] goes from 0 to 1. Lines are spaced to leave the stroke room.
+/// lines, as wide as the line, drawn from where the line is read from and
+/// line by line as [progress] goes from 0 to 1. Lines are spaced to leave the stroke room.
 class _Underlined extends StatefulWidget {
   const _Underlined({
     required this.progress,
@@ -245,7 +245,9 @@ class _UnderlinePainter extends CustomPainter {
         () {
           final sx = line.width / 330;
           final top = line.baseline + drop;
-          Offset at(double x, double y) => Offset(line.left + x * sx, top + y);
+          final rtl = text.textDirection == TextDirection.rtl;
+          Offset at(double x, double y) =>
+              Offset(line.left + (rtl ? 330 - x : x) * sx, top + y);
           final p1 = at(2, 6);
           final c1 = at(80, 1);
           final c2 = at(180, 9);
