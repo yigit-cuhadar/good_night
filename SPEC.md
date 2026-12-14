@@ -5,7 +5,7 @@ Open, then only the sections they point to.
 
 ## Now
 
-Updated 2026-12-11. Keep this block and Open true with every change.
+Updated 2026-12-14. Keep this block and Open true with every change.
 
 - **State**: features 1 to 3, 6 and 7 are done: the owner picked Night
   Garden with Puff the cloud sheep and approved the studio. Both
@@ -35,8 +35,8 @@ Updated 2026-12-11. Keep this block and Open true with every change.
   2. Feature 8, the alarm the app rings itself with a rising tone
      (`forge_alarm`, forge v0.93.0), is merged and checked on the
      simulator. It rings the catalog's one tone, Dawn chime, which
-     replaced the draft. Left: a ring with Dawn chime on the simulator
-     and its device check (Open › An agent can do now).
+     replaced the draft. Left: its device check, where Dawn chime's
+     rise is heard (Open › An agent can do now).
   3. Feature 9 is merged and checked on the simulator; on the owner's
      iPhone clips are loud enough and play with the ringer switch off. Left: the rest of its
      device check (Open › An agent can do now).
@@ -113,7 +113,7 @@ Updated 2026-12-11. Keep this block and Open true with every change.
      backed up (MX B), and each theme's scene behind the ring (TS A),
      Still room's and Night train's own and each layer's own icon
      included (SR A, NT A, the icon picks, 2026-12-10).
-     Left: the scenes' simulator check, its device check and the
+     Left: the scenes' crossfade, its device check and the
      generated library (Open › An agent can do now, › Waits on the
      owner). The library's tool is built (`tools/make_sounds.py`,
      `workflow/sounds.md`): batches published to Storage's `sounds/`,
@@ -583,10 +583,10 @@ OS versions.
   the simulator (2026-12-06 and 2026-12-07) with the draft tone: it
   rings, snoozes, a snooze limit of 1 offers only Hold to stop, and it
   stops into check-in. The tone is now the catalog's Dawn chime
-  (`assets/alarm/dawn_chime.wav`); left on the simulator: Night setup's
-  alarm a minute ahead ringing it, rising. Left for the
+  (`assets/alarm/dawn_chime.wav`); an agent on the simulator cannot hear
+  it, so whether it rings rising is judged on the iPhone. Left for the
   owner's iPhone: a night with the alarm a few minutes ahead, the phone
-  locked and silenced, in Focus; it rings rising, snoozes and stops from
+  locked and silenced, in Focus; it rings Dawn chime rising, snoozes and stops from
   the notification into Morning check-in; smart wake rings early in the
   window; Night setup's 14-hour line, the wheel settling back and Start
   off past it; with notifications
@@ -981,11 +981,13 @@ OS versions.
 - Still room's and Night train's own scenes (SR A, NT A) and the
   layers' own icons (IG, IR, IO, IF and NI A, `design/decisions.md`,
   Scenes and layer icons) are built, unit-tested and drawn in the
-  studio, not yet seen on the simulator: both scenes behind the ring
-  in the Sounds tab (the fan turning, the curtains, the poles and hills
-  running past, the rain on the glass, the crossfade to and from
-  them), and the new icons in the ring, the floating orbs and All
-  sounds.
+  studio, and seen on the simulator (2026-12-14, iPhone 17): both scenes
+  behind the ring in the Sounds tab (the fan turning, the window and
+  curtains, the poles running past, the rain on the glass) with their
+  layers' own icons in the ring and the floating orbs, labels readable.
+  Left: the crossfade to and from them, and the icons in All sounds.
+  Seen in passing: the moon sits behind the theme chips' row, and Night
+  train's lamp glows behind the "SOUNDS" label.
 - Each theme's scene behind the Sounds tab's ring (TS A, without Puff)
   is checked on the simulator (2026-12-08): all seven scenes behind the
   ring and orbs with readable labels, the crossfade on a theme change,
@@ -1223,26 +1225,36 @@ OS versions.
   the iPhone is signed with the App Attest entitlement and its requests
   show verified without a token.
 - The fixes of the 2026-12-11 device check (PR "Fix the device check's
-  findings"):
-  1. The rules are deployed to dev (2026-12-11): the saved mix's rules
-     now fit a mix and a different My mix of 9
-     layers each within rules' 1000 expressions (Feature notes ›
-     Soundscapes). Left: no `permission-denied` for
-     `users/{uid}/settings/soundscape` at launch or on Sounds. Prod
-     with the release.
-  2. On the simulator: Sounds in Turkish, German or Japanese shows the
-     catalog's names one launch after a names-only catalog is first
-     read; paywall A's sentence underlined line by line where it wraps
-     (Yearly, every language); paywall C's shield in German (win-back)
-     with both lines inside it and no "..", in French and Portuguese
-     too; the update sheet's line at body size; the review dialog's ✕
-     muted.
+  findings"), checked on the simulator (2026-12-14) against dev: no
+  `permission-denied` at launch, on Sounds or on Save mix, whose
+  `users/{uid}/settings/soundscape` landed in dev's Firestore; the
+  Sounds tab's names in German; paywall A's sentence in German wrapped
+  on two lines, each underlined as wide as itself; paywall C's shield
+  (win-back) in German, French and Portuguese with both lines inside it
+  and no "..". The saved mix's rules go to prod with the release.
+  Left: the update sheet's line at body size and the review dialog's ✕
+  muted; showing either needs dev's Remote Config changed (the app gate,
+  shared with the owner's iPhone) or a night that meets the review
+  prompt, so they wait for the owner's word or iPhone.
+- An onboarding resumed mid-way on the simulator (2026-12-14): the
+  listening step's card read "Your room rests at 24 dB" and, a few steps
+  on, Building your plan read 13 dB. `ListeningStepCubit` keeps the
+  live resting level and Continue stores it, so the cause is not clear;
+  not seen again, as no second run was made. Check it on a fresh
+  onboarding.
 - A TestFlight build (asked 2026-12-10): App Store Connect has the app
   (Apple id `6846035734`, "GoodNight: Sleep Tracker", 2026-12-11; the
   gate's Update opens its page); the forge's upload script (the forge's
-  release workflow, TestFlight) uploads `main`. Without a RevenueCat key the
-  release build has no store, so nobody is entitled; whether the
-  paywall then locks the app is not checked. Prod has the sound catalog
+  release workflow, TestFlight) uploads `main`, with
+  `REVENUECAT_IOS_KEY` from the Keychain's
+  `GOODNIGHT_REVENUECAT_IOS_KEY` (without it the release build has no
+  store and the hard paywall locks every tester out). Both subscriptions
+  have their review screenshot and are Ready to Submit (2026-12-14), so
+  sandbox loads them. The first upload (2026-12-14, build 156) was
+  refused for a missing `NSHealthUpdateUsageDescription`, added since;
+  its archive needed `xcodebuild archive -allowProvisioningUpdates` with
+  the App Store Connect key to renew the provisioning profile for App
+  Attest and push. Left: upload `main`, then add testers. Prod has the sound catalog
   and the rules without features 25 to 33's; their functions, grants
   and secrets and the training bucket are as this list says, at
   release.
@@ -3547,7 +3559,10 @@ The owner's picks (2026-12-11), feature 24:
   dates in English are written the British way (Sat 12 Dec), as the
   studio draws them; weeks start on Monday in every language.
 - iOS lists the languages with strings in `CFBundleLocalizations` and
-  takes the three permission texts from `<code>.lproj/InfoPlist.strings`.
+  takes the permission texts from `<code>.lproj/InfoPlist.strings`;
+  `NSHealthUpdateUsageDescription` is there only because App Store
+  Connect refuses a HealthKit build without it, though the app never
+  writes to Apple Health.
 
 ### Review prompt
 
