@@ -94,7 +94,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accountPrivacyShareUsage => '分享使用資料';
 
   @override
-  String get accountPrivacyShareUsageInfo => '使用統計與當機報告';
+  String get accountPrivacyShareUsageInfo => '使用情形、當機報告與夜晚結果';
 
   @override
   String get accountPrivacyPolicy => '隱私權政策';
@@ -160,7 +160,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accountShareAnalytics => '分享使用分析';
 
   @override
-  String get accountShareAnalyticsInfo => '絕不包含任何睡眠數值';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      '絕不包含來自 Apple Health 的資料或錄音';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      '絕不包含來自 Health Connect 的資料或錄音';
 
   @override
   String get alarmNotificationTitle => '早安';
@@ -2015,11 +2020,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '每一晚都會備份到你的帳號，並協助訓練 GoodNight 的睡眠模型。';
 
   @override
-  String get onboardingConsentAnalyticsTitle => '使用分析，同一個按鈕';
+  String get onboardingConsentAnalyticsTitle => '使用情形與當機報告已開啟';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      '同意後也會分享 App 使用情形和當機報告，連結的是隨機 ID，而不是你的名字。絕不包含任何睡眠數值。';
+  String onboardingConsentAnalyticsBody(String store) {
+    return '連結的是隨機 ID，而不是你的名字。同意後也會加入手機測量的夜晚結果，但絕不包含來自 $store 的資料或錄音。你可以在「設定」中關閉。';
+  }
 
   @override
   String get onboardingConsentAgree => '同意並繼續';
@@ -2028,7 +2034,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingConsentPolicy => '閱讀隱私權政策';
 
   @override
-  String get onboardingConsentNotReady => '還沒準備好？在你同意之前，什麼都不會儲存。';
+  String get onboardingConsentNotReady => '還沒準備好？在你同意之前，你的回答只會留在這支手機上。';
 
   @override
   String get onboardingConsentFailed => '無法儲存你的同意，請再試一次。';
@@ -4301,7 +4307,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get accountPrivacyShareUsage => '共享使用数据';
 
   @override
-  String get accountPrivacyShareUsageInfo => '使用统计和崩溃报告';
+  String get accountPrivacyShareUsageInfo => '使用情况、崩溃报告和夜晚结果';
 
   @override
   String get accountPrivacyPolicy => '隐私政策';
@@ -4367,7 +4373,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get accountShareAnalytics => '共享使用分析';
 
   @override
-  String get accountShareAnalyticsInfo => '绝不包含任何睡眠数值';
+  String get accountShareAnalyticsInfoAppleHealth => '绝不包含来自“健康”App 的数据或录音';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      '绝不包含来自 Health Connect 的数据或录音';
 
   @override
   String get alarmNotificationTitle => '早上好';
@@ -6223,11 +6233,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '每一晚都会备份到你的账户，并帮助训练 GoodNight 的睡眠模型。';
 
   @override
-  String get onboardingConsentAnalyticsTitle => '使用分析，同一个按钮';
+  String get onboardingConsentAnalyticsTitle => '使用情况和崩溃报告已开启';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      '同意后也会共享 App 使用情况和崩溃报告，关联的是随机 ID，而不是你的名字。绝不包含任何睡眠数值。';
+  String onboardingConsentAnalyticsBody(String store) {
+    return '关联的是随机 ID，而不是你的名字。同意后也会加入手机测量的夜晚结果，但绝不包含来自 $store 的数据或录音。你可以在“设置”中关闭。';
+  }
 
   @override
   String get onboardingConsentAgree => '同意并继续';
@@ -6236,7 +6247,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onboardingConsentPolicy => '阅读隐私政策';
 
   @override
-  String get onboardingConsentNotReady => '还没准备好？在你同意之前，什么都不会保存。';
+  String get onboardingConsentNotReady => '还没准备好？在你同意之前，你的回答只会留在这部手机上。';
 
   @override
   String get onboardingConsentFailed => '无法保存你的同意，请再试一次。';

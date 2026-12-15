@@ -106,7 +106,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Usage statistics and crash reports';
+      'Usage, crash reports and night results';
 
   @override
   String get accountPrivacyPolicy => 'Privacy policy';
@@ -176,7 +176,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountShareAnalytics => 'Share usage analytics';
 
   @override
-  String get accountShareAnalyticsInfo => 'Never a sleep value';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Never Apple Health data or recordings';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Never Health Connect data or recordings';
 
   @override
   String get alarmNotificationTitle => 'Good morning';
@@ -2099,11 +2104,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Each night is backed up to your account and helps train GoodNight\'s sleep model.';
 
   @override
-  String get onboardingConsentAnalyticsTitle => 'Usage analytics, same button';
+  String get onboardingConsentAnalyticsTitle =>
+      'Usage and crash reports are on';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Agreeing also shares app usage and crash reports, linked to a random ID, not your name. Never a sleep value.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Linked to a random ID, not your name. Agreeing adds the results of nights your phone measures, never $store data or recordings. Turn them off in Settings.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Agree and continue';
@@ -2113,7 +2120,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Not ready? Nothing is saved until you agree.';
+      'Not ready? Your answers stay on this phone until you agree.';
 
   @override
   String get onboardingConsentFailed =>

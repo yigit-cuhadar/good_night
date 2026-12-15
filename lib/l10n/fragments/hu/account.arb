@@ -26,7 +26,7 @@
   "accountDeleteFailed": "Nem sikerült törölni az adataidat. Próbáld újra",
   "accountPrivacyTitle": "Adatvédelem",
   "accountPrivacyShareUsage": "Használati adatok megosztása",
-  "accountPrivacyShareUsageInfo": "Használati statisztikák és hibajelentések",
+  "accountPrivacyShareUsageInfo": "Használat, hibajelentések és az éjszakák eredményei",
   "accountPrivacyPolicy": "Adatvédelmi irányelvek",
   "accountPrivacySaveFailed": "Nem sikerült menteni. Próbáld újra",
   "accountDeleteAlmostDoneTitle": "Majdnem kész",
@@ -48,5 +48,6 @@
   "accountSignOut": "Kijelentkezés",
   "accountMethodEmail": "E-mail",
   "accountShareAnalytics": "Használati elemzések megosztása",
-  "accountShareAnalyticsInfo": "Alvásadat soha"
+  "accountShareAnalyticsInfoAppleHealth": "Apple Health-adat vagy felvétel soha",
+  "accountShareAnalyticsInfoHealthConnect": "Health Connect-adat vagy felvétel soha"
 }

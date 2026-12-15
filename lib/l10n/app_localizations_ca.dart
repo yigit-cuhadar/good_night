@@ -109,7 +109,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Estadístiques d\'ús i informes d\'errors';
+      'Ús, informes d\'errors i resultats de les nits';
 
   @override
   String get accountPrivacyPolicy => 'Política de privadesa';
@@ -179,7 +179,12 @@ class AppLocalizationsCa extends AppLocalizations {
   String get accountShareAnalytics => 'Comparteix analítiques d\'ús';
 
   @override
-  String get accountShareAnalyticsInfo => 'Mai cap dada de son';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Mai dades d\'Apple Health ni gravacions';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Mai dades de Health Connect ni gravacions';
 
   @override
   String get alarmNotificationTitle => 'Bon dia';
@@ -2129,11 +2134,12 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'Analítiques d\'ús, mateix botó';
+      'Informes d\'ús i d\'errors activats';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Si acceptes, també comparteixes l\'ús de l\'app i informes d\'errors, vinculats a un ID aleatori, no al teu nom. Mai cap dada de son.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Vinculats a un ID aleatori, no al teu nom. Si acceptes, també inclouen els resultats de les nits que mesura el telèfon, mai dades llegides a $store ni gravacions. Els pots desactivar a Ajustos.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Accepta i continua';
@@ -2143,7 +2149,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Encara no? No es desa res fins que acceptis.';
+      'Encara no? Les teves respostes es queden en aquest telèfon fins que acceptis.';
 
   @override
   String get onboardingConsentFailed =>

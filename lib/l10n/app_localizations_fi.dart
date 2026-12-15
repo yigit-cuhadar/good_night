@@ -107,7 +107,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Käyttötilastot ja kaatumisraportit';
+      'Käyttö, kaatumisraportit ja öiden tulokset';
 
   @override
   String get accountPrivacyPolicy => 'Tietosuojakäytäntö';
@@ -177,7 +177,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get accountShareAnalytics => 'Jaa käyttöanalytiikka';
 
   @override
-  String get accountShareAnalyticsInfo => 'Ei koskaan unitietoja';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Ei koskaan Apple Health -tietoja tai tallenteita';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Ei koskaan Health Connect -tietoja tai tallenteita';
 
   @override
   String get alarmNotificationTitle => 'Hyvää huomenta';
@@ -2108,11 +2113,12 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'Käyttöanalytiikka, sama painike';
+      'Käyttö- ja kaatumisraportit ovat päällä';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Hyväksymällä jaat myös sovelluksen käyttötiedot ja kaatumisraportit satunnaiseen tunnukseen liitettyinä, et nimelläsi. Ei koskaan unitietoja.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Liitetty satunnaiseen tunnukseen, ei nimeesi. Hyväksymällä mukaan tulevat myös puhelimesi mittaamien öiden tulokset, ei koskaan tietoja lähteestä $store eikä tallenteita. Voit poistaa ne käytöstä Asetuksista.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Hyväksy ja jatka';
@@ -2122,7 +2128,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Etkö ole valmis? Mitään ei tallenneta ennen kuin hyväksyt.';
+      'Etkö ole valmis? Vastauksesi pysyvät tässä puhelimessa, kunnes hyväksyt.';
 
   @override
   String get onboardingConsentFailed =>

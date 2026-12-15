@@ -106,7 +106,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Használati statisztikák és hibajelentések';
+      'Használat, hibajelentések és az éjszakák eredményei';
 
   @override
   String get accountPrivacyPolicy => 'Adatvédelmi irányelvek';
@@ -176,7 +176,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get accountShareAnalytics => 'Használati elemzések megosztása';
 
   @override
-  String get accountShareAnalyticsInfo => 'Alvásadat soha';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Apple Health-adat vagy felvétel soha';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Health Connect-adat vagy felvétel soha';
 
   @override
   String get alarmNotificationTitle => 'Jó reggelt';
@@ -2115,11 +2120,12 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'Használati elemzés, ugyanaz a gomb';
+      'A használati és hibajelentések be vannak kapcsolva';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Az elfogadással az app használatát és a hibajelentéseket is megosztod, egy véletlen azonosítóhoz kötve, nem a nevedhez. Alvásadatot soha.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Egy véletlen azonosítóhoz kötve, nem a nevedhez. Az elfogadással a telefonod által mért éjszakák eredményei is bekerülnek, de $store-adat vagy felvétel soha. A Beállításokban kikapcsolhatod őket.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Elfogadom és tovább';
@@ -2129,7 +2135,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Még nem állsz készen? Semmi sem mentődik, amíg el nem fogadod.';
+      'Még nem állsz készen? A válaszaid ezen a telefonon maradnak, amíg el nem fogadod.';
 
   @override
   String get onboardingConsentFailed =>

@@ -26,7 +26,7 @@
   "accountDeleteFailed": "Tietojasi ei voitu poistaa. Yritä uudelleen",
   "accountPrivacyTitle": "Tietosuoja",
   "accountPrivacyShareUsage": "Jaa käyttötiedot",
-  "accountPrivacyShareUsageInfo": "Käyttötilastot ja kaatumisraportit",
+  "accountPrivacyShareUsageInfo": "Käyttö, kaatumisraportit ja öiden tulokset",
   "accountPrivacyPolicy": "Tietosuojakäytäntö",
   "accountPrivacySaveFailed": "Valintaasi ei voitu tallentaa. Yritä uudelleen",
   "accountDeleteAlmostDoneTitle": "Melkein valmista",
@@ -48,5 +48,6 @@
   "accountSignOut": "Kirjaudu ulos",
   "accountMethodEmail": "Sähköposti",
   "accountShareAnalytics": "Jaa käyttöanalytiikka",
-  "accountShareAnalyticsInfo": "Ei koskaan unitietoja"
+  "accountShareAnalyticsInfoAppleHealth": "Ei koskaan Apple Health -tietoja tai tallenteita",
+  "accountShareAnalyticsInfoHealthConnect": "Ei koskaan Health Connect -tietoja tai tallenteita"
 }

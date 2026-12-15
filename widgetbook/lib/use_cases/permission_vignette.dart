@@ -169,10 +169,12 @@ class _StoryState extends State<_Story> {
                       ),
                       StoryRow(
                         icon: GnIcons.insights,
-                        title: 'Anonymous usage, same button',
+                        title: 'Usage and crash reports are on',
                         body:
-                            'Agreeing also shares which screens get used, '
-                            'without your name. Never a sleep value.',
+                            'Linked to a random ID, not your name. Agreeing '
+                            'adds the results of nights your phone measures, '
+                            'never Apple Health data or recordings. Turn them '
+                            'off in Settings.',
                       ),
                     ],
                     onTold: () => setState(() => _told = true),
@@ -193,7 +195,8 @@ class _StoryState extends State<_Story> {
                     onPressed: () => setState(() => _agreed = true),
                   ),
                   Text(
-                    'Not ready? Nothing is saved until you agree.',
+                    'Not ready? Your answers stay on this phone until you '
+                    'agree.',
                     textAlign: TextAlign.center,
                     style: GnType.bodySm.copyWith(color: gn.inkMuted),
                   ),

@@ -100,7 +100,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accountPrivacyShareUsage => '利用データを共有';
 
   @override
-  String get accountPrivacyShareUsageInfo => '利用統計とクラッシュレポート';
+  String get accountPrivacyShareUsageInfo => '利用状況、クラッシュレポート、夜の結果';
 
   @override
   String get accountPrivacyPolicy => 'プライバシーポリシー';
@@ -167,7 +167,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accountShareAnalytics => '利用状況の分析を共有';
 
   @override
-  String get accountShareAnalyticsInfo => '睡眠の数値は一切含みません';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Apple Healthのデータや録音は一切含みません';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Health Connectのデータや録音は一切含みません';
 
   @override
   String get alarmNotificationTitle => 'おはようございます';
@@ -2031,11 +2036,12 @@ class AppLocalizationsJa extends AppLocalizations {
       '毎晩の記録はアカウントにバックアップされ、GoodNightの睡眠モデルの学習に役立てられます。';
 
   @override
-  String get onboardingConsentAnalyticsTitle => '利用状況の分析（同じボタンで同意）';
+  String get onboardingConsentAnalyticsTitle => '利用状況とクラッシュレポートはオンです';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      '同意すると、アプリの利用状況とクラッシュレポートも共有されます。これらは名前ではなく、ランダムなIDにひも付けられます。睡眠の数値は一切含みません。';
+  String onboardingConsentAnalyticsBody(String store) {
+    return '名前ではなく、ランダムなIDにひも付けられます。同意すると、スマートフォンで計測した夜の結果も含まれますが、$storeのデータや録音は一切含みません。設定でオフにできます。';
+  }
 
   @override
   String get onboardingConsentAgree => '同意して続ける';
@@ -2044,7 +2050,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingConsentPolicy => 'プライバシーポリシーを読む';
 
   @override
-  String get onboardingConsentNotReady => 'まだ決められませんか？同意するまで何も保存されません。';
+  String get onboardingConsentNotReady =>
+      'まだ決められませんか？同意するまで、回答はこのスマートフォンにだけ保存されます。';
 
   @override
   String get onboardingConsentFailed => '同意を保存できませんでした。もう一度お試しください。';

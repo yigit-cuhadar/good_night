@@ -26,7 +26,7 @@
   "accountDeleteFailed": "تعذّر حذف بياناتك. حاول مرة أخرى",
   "accountPrivacyTitle": "الخصوصية",
   "accountPrivacyShareUsage": "مشاركة بيانات الاستخدام",
-  "accountPrivacyShareUsageInfo": "إحصاءات الاستخدام وتقارير الأعطال",
+  "accountPrivacyShareUsageInfo": "الاستخدام وتقارير الأعطال ونتائج الليالي",
   "accountPrivacyPolicy": "سياسة الخصوصية",
   "accountPrivacySaveFailed": "تعذّر حفظ اختيارك. حاول مرة أخرى",
   "accountDeleteAlmostDoneTitle": "اقتربنا",
@@ -48,5 +48,6 @@
   "accountSignOut": "تسجيل الخروج",
   "accountMethodEmail": "البريد الإلكتروني",
   "accountShareAnalytics": "مشاركة تحليلات الاستخدام",
-  "accountShareAnalyticsInfo": "لا قيم نوم أبدًا"
+  "accountShareAnalyticsInfoAppleHealth": "لا بيانات من Apple Health ولا تسجيلات أبدًا",
+  "accountShareAnalyticsInfoHealthConnect": "لا بيانات من Health Connect ولا تسجيلات أبدًا"
 }

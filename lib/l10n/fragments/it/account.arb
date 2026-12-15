@@ -26,7 +26,7 @@
   "accountDeleteFailed": "Impossibile eliminare i tuoi dati. Riprova",
   "accountPrivacyTitle": "Privacy",
   "accountPrivacyShareUsage": "Condividi dati di utilizzo",
-  "accountPrivacyShareUsageInfo": "Statistiche di utilizzo e report sugli arresti anomali",
+  "accountPrivacyShareUsageInfo": "Utilizzo, report sugli arresti anomali e risultati delle notti",
   "accountPrivacyPolicy": "Informativa sulla privacy",
   "accountPrivacySaveFailed": "Impossibile salvare la tua scelta. Riprova",
   "accountDeleteAlmostDoneTitle": "Quasi fatto",
@@ -48,5 +48,6 @@
   "accountSignOut": "Esci",
   "accountMethodEmail": "Email",
   "accountShareAnalytics": "Condividi analisi di utilizzo",
-  "accountShareAnalyticsInfo": "Mai un dato sul sonno"
+  "accountShareAnalyticsInfoAppleHealth": "Mai dati di Apple Health né registrazioni",
+  "accountShareAnalyticsInfoHealthConnect": "Mai dati di Health Connect né registrazioni"
 }

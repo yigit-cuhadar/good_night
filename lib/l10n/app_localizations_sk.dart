@@ -105,7 +105,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Štatistiky používania a hlásenia o pádoch';
+      'Používanie, hlásenia o pádoch a výsledky nocí';
 
   @override
   String get accountPrivacyPolicy => 'Zásady ochrany súkromia';
@@ -175,7 +175,12 @@ class AppLocalizationsSk extends AppLocalizations {
   String get accountShareAnalytics => 'Zdieľať analytiku používania';
 
   @override
-  String get accountShareAnalyticsInfo => 'Nikdy žiadne údaje o spánku';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Nikdy údaje z Apple Health ani nahrávky';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Nikdy údaje z Health Connect ani nahrávky';
 
   @override
   String get alarmNotificationTitle => 'Dobré ráno';
@@ -2144,11 +2149,12 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'Analytika používania, rovnaké tlačidlo';
+      'Štatistiky používania a hlásenia o pádoch sú zapnuté';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Súhlasom zdieľaš aj údaje o používaní a hlásenia o pádoch, prepojené s náhodným ID, nie s tvojím menom. Nikdy žiadne údaje o spánku.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Prepojené s náhodným ID, nie s tvojím menom. Súhlasom pridáš aj výsledky nocí, ktoré meria telefón, nikdy údaje z $store ani nahrávky. Vypnúť ich môžeš v Nastaveniach.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Súhlasím a pokračujem';
@@ -2158,7 +2164,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Ešte nie? Bez súhlasu sa nič neuloží.';
+      'Ešte nie? Tvoje odpovede zostanú v tomto telefóne, kým nebudeš súhlasiť.';
 
   @override
   String get onboardingConsentFailed =>

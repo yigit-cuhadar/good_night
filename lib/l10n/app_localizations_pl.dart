@@ -106,7 +106,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Statystyki użycia i raporty awarii';
+      'Użycie, raporty awarii i wyniki nocy';
 
   @override
   String get accountPrivacyPolicy => 'Polityka prywatności';
@@ -176,7 +176,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get accountShareAnalytics => 'Udostępniaj analitykę użycia';
 
   @override
-  String get accountShareAnalyticsInfo => 'Nigdy żadnych danych o śnie';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Nigdy dane z Apple Health ani nagrania';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Nigdy dane z Health Connect ani nagrania';
 
   @override
   String get alarmNotificationTitle => 'Dzień dobry';
@@ -2152,11 +2157,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'Analityka użycia, ten sam przycisk';
+      'Statystyki użycia i raporty awarii są włączone';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Zgoda obejmuje też dane o użyciu aplikacji i raporty awarii, powiązane z losowym ID, nie z imieniem. Nigdy żadnych danych o śnie.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Powiązane z losowym ID, nie z imieniem. Zgoda dodaje też wyniki nocy mierzonych przez telefon, nigdy dane z $store ani nagrania. Możesz je wyłączyć w Ustawieniach.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Zgadzam się i dalej';
@@ -2166,7 +2172,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Jeszcze nie? Nic nie zapiszemy bez twojej zgody.';
+      'Jeszcze nie? Twoje odpowiedzi zostaną na tym telefonie, dopóki się nie zgodzisz.';
 
   @override
   String get onboardingConsentFailed =>

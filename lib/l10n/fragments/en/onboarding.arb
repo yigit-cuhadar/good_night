@@ -85,11 +85,19 @@
   },
   "onboardingConsentWhereTitle": "Where it goes",
   "onboardingConsentWhereBody": "Each night is backed up to your account and helps train GoodNight's sleep model.",
-  "onboardingConsentAnalyticsTitle": "Usage analytics, same button",
-  "onboardingConsentAnalyticsBody": "Agreeing also shares app usage and crash reports, linked to a random ID, not your name. Never a sleep value.",
+  "onboardingConsentAnalyticsTitle": "Usage and crash reports are on",
+  "onboardingConsentAnalyticsBody": "Linked to a random ID, not your name. Agreeing adds the results of nights your phone measures, never {store} data or recordings. Turn them off in Settings.",
+  "@onboardingConsentAnalyticsBody": {
+    "description": "store: Apple Health or Health Connect. The results are the phone's own nights: score, time asleep, snores and the like.",
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
   "onboardingConsentAgree": "Agree and continue",
   "onboardingConsentPolicy": "Read the privacy policy",
-  "onboardingConsentNotReady": "Not ready? Nothing is saved until you agree.",
+  "onboardingConsentNotReady": "Not ready? Your answers stay on this phone until you agree.",
   "onboardingConsentFailed": "Could not save your consent. Try again.",
   "onboardingHealthPastTitle": "Your past nights",
   "onboardingHealthPastBody": "GoodNight reads the nights {store} already has, so your plan starts from them.",

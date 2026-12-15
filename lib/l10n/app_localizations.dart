@@ -325,7 +325,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountPrivacyShareUsageInfo.
   ///
   /// In en, this message translates to:
-  /// **'Usage statistics and crash reports'**
+  /// **'Usage, crash reports and night results'**
   String get accountPrivacyShareUsageInfo;
 
   /// No description provided for @accountPrivacyPolicy.
@@ -454,11 +454,17 @@ abstract class AppLocalizations {
   /// **'Share usage analytics'**
   String get accountShareAnalytics;
 
-  /// No description provided for @accountShareAnalyticsInfo.
+  /// Under Share usage analytics in Settings, on iPhone.
   ///
   /// In en, this message translates to:
-  /// **'Never a sleep value'**
-  String get accountShareAnalyticsInfo;
+  /// **'Never Apple Health data or recordings'**
+  String get accountShareAnalyticsInfoAppleHealth;
+
+  /// Under Share usage analytics in Settings, on Android.
+  ///
+  /// In en, this message translates to:
+  /// **'Never Health Connect data or recordings'**
+  String get accountShareAnalyticsInfoHealthConnect;
 
   /// The ringing alarm's notification.
   ///
@@ -3495,14 +3501,14 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingConsentAnalyticsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Usage analytics, same button'**
+  /// **'Usage and crash reports are on'**
   String get onboardingConsentAnalyticsTitle;
 
-  /// No description provided for @onboardingConsentAnalyticsBody.
+  /// store: Apple Health or Health Connect. The results are the phone's own nights: score, time asleep, snores and the like.
   ///
   /// In en, this message translates to:
-  /// **'Agreeing also shares app usage and crash reports, linked to a random ID, not your name. Never a sleep value.'**
-  String get onboardingConsentAnalyticsBody;
+  /// **'Linked to a random ID, not your name. Agreeing adds the results of nights your phone measures, never {store} data or recordings. Turn them off in Settings.'**
+  String onboardingConsentAnalyticsBody(String store);
 
   /// No description provided for @onboardingConsentAgree.
   ///
@@ -3519,7 +3525,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingConsentNotReady.
   ///
   /// In en, this message translates to:
-  /// **'Not ready? Nothing is saved until you agree.'**
+  /// **'Not ready? Your answers stay on this phone until you agree.'**
   String get onboardingConsentNotReady;
 
   /// No description provided for @onboardingConsentFailed.

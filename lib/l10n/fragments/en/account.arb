@@ -33,7 +33,7 @@
   "accountDeleteFailed": "Couldn't delete your data. Try again",
   "accountPrivacyTitle": "Privacy",
   "accountPrivacyShareUsage": "Share usage data",
-  "accountPrivacyShareUsageInfo": "Usage statistics and crash reports",
+  "accountPrivacyShareUsageInfo": "Usage, crash reports and night results",
   "accountPrivacyPolicy": "Privacy policy",
   "accountPrivacySaveFailed": "Couldn't save your choice. Try again",
   "accountDeleteAlmostDoneTitle": "Almost done",
@@ -64,5 +64,12 @@
     "description": "How the user signed in, beside Apple and Google."
   },
   "accountShareAnalytics": "Share usage analytics",
-  "accountShareAnalyticsInfo": "Never a sleep value"
+  "accountShareAnalyticsInfoAppleHealth": "Never Apple Health data or recordings",
+  "@accountShareAnalyticsInfoAppleHealth": {
+    "description": "Under Share usage analytics in Settings, on iPhone."
+  },
+  "accountShareAnalyticsInfoHealthConnect": "Never Health Connect data or recordings",
+  "@accountShareAnalyticsInfoHealthConnect": {
+    "description": "Under Share usage analytics in Settings, on Android."
+  }
 }

@@ -26,7 +26,7 @@
   "accountDeleteFailed": "Tidak dapat memadam data anda. Cuba lagi",
   "accountPrivacyTitle": "Privasi",
   "accountPrivacyShareUsage": "Kongsi data penggunaan",
-  "accountPrivacyShareUsageInfo": "Statistik penggunaan dan laporan ranap",
+  "accountPrivacyShareUsageInfo": "Penggunaan, laporan ranap dan hasil malam",
   "accountPrivacyPolicy": "Dasar privasi",
   "accountPrivacySaveFailed": "Tidak dapat menyimpan pilihan anda. Cuba lagi",
   "accountDeleteAlmostDoneTitle": "Hampir selesai",
@@ -48,5 +48,6 @@
   "accountSignOut": "Log keluar",
   "accountMethodEmail": "E-mel",
   "accountShareAnalytics": "Kongsi analitik penggunaan",
-  "accountShareAnalyticsInfo": "Tiada nilai tidur sama sekali"
+  "accountShareAnalyticsInfoAppleHealth": "Tiada data Apple Health atau rakaman sama sekali",
+  "accountShareAnalyticsInfoHealthConnect": "Tiada data Health Connect atau rakaman sama sekali"
 }

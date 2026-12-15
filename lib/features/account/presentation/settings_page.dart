@@ -243,7 +243,9 @@ class _PrivacyCard extends StatelessWidget {
           GnListRow(
             icon: GnIcons.insights,
             title: context.l10n.accountShareAnalytics,
-            subtitle: context.l10n.accountShareAnalyticsInfo,
+            subtitle: defaultTargetPlatform == TargetPlatform.android
+                ? context.l10n.accountShareAnalyticsInfoHealthConnect
+                : context.l10n.accountShareAnalyticsInfoAppleHealth,
             onTap: answer == null ? null : () => answer(!state.sharing),
             trailing: GnSwitch(
               value: state.sharing,

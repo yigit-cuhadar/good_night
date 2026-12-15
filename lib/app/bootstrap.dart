@@ -74,7 +74,9 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     env: env,
     collectUnanswered: AppAccountModule.collectUnanswered,
   );
-  // Collection stays off until the app applies an answer through telemetry.
+  // Collection stays off until the signed-in user's stored answer is read
+  // (`ConsentCubit`), so a no given on another device always wins over the
+  // default.
   await telemetry.restore(null);
   sl
     ..registerSingleton<AppEnv>(env)

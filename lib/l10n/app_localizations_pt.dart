@@ -108,7 +108,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Estatísticas de uso e relatórios de falhas';
+      'Uso, relatórios de falhas e resultados das noites';
 
   @override
   String get accountPrivacyPolicy => 'Política de privacidade';
@@ -178,7 +178,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get accountShareAnalytics => 'Compartilhar análises de uso';
 
   @override
-  String get accountShareAnalyticsInfo => 'Nunca um dado de sono';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Nunca dados do Apple Health nem gravações';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Nunca dados do Health Connect nem gravações';
 
   @override
   String get alarmNotificationTitle => 'Bom dia';
@@ -2117,11 +2122,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Cada noite tem backup na sua conta e ajuda a treinar o modelo de sono do GoodNight.';
 
   @override
-  String get onboardingConsentAnalyticsTitle => 'Análises de uso, mesmo botão';
+  String get onboardingConsentAnalyticsTitle =>
+      'Análises de uso e relatórios de falhas ativados';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Ao concordar, você também compartilha o uso do app e relatórios de falhas, ligados a um ID aleatório, não ao seu nome. Nunca um dado de sono.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Ligados a um ID aleatório, não ao seu nome. Ao concordar, entram também os resultados das noites medidas pelo seu celular, nunca dados do $store nem gravações. Você pode desativá-los em Ajustes.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Concordar e continuar';
@@ -2131,7 +2138,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Ainda não? Nada é salvo até você concordar.';
+      'Ainda não? Suas respostas ficam neste celular até você concordar.';
 
   @override
   String get onboardingConsentFailed =>

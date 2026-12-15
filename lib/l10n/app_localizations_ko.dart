@@ -97,7 +97,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get accountPrivacyShareUsage => '사용 데이터 공유';
 
   @override
-  String get accountPrivacyShareUsageInfo => '사용 통계 및 충돌 보고서';
+  String get accountPrivacyShareUsageInfo => '사용 정보, 충돌 보고서, 밤의 결과';
 
   @override
   String get accountPrivacyPolicy => '개인정보 처리방침';
@@ -164,7 +164,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get accountShareAnalytics => '사용 분석 공유';
 
   @override
-  String get accountShareAnalyticsInfo => '수면 수치는 절대 공유하지 않아요';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Apple Health 데이터나 녹음은 절대 공유하지 않아요';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Health Connect 데이터나 녹음은 절대 공유하지 않아요';
 
   @override
   String get alarmNotificationTitle => '좋은 아침이에요';
@@ -2033,11 +2038,12 @@ class AppLocalizationsKo extends AppLocalizations {
       '매일 밤 기록은 계정에 백업되고 GoodNight 수면 모델의 학습에 쓰여요.';
 
   @override
-  String get onboardingConsentAnalyticsTitle => '사용 분석도 같은 버튼으로';
+  String get onboardingConsentAnalyticsTitle => '사용 및 충돌 보고서가 켜져 있어요';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      '동의하면 앱 사용 정보와 충돌 보고서도 공유돼요. 이름이 아닌 무작위 ID와 연결돼요. 수면 수치는 절대 공유하지 않아요.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return '이름이 아닌 무작위 ID와 연결돼요. 동의하면 휴대폰이 측정한 밤의 결과도 포함되지만, $store 데이터나 녹음은 절대 포함되지 않아요. 설정에서 끌 수 있어요.';
+  }
 
   @override
   String get onboardingConsentAgree => '동의하고 계속';
@@ -2047,7 +2053,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      '아직 준비가 안 됐나요? 동의하기 전에는 아무것도 저장되지 않아요.';
+      '아직 준비가 안 됐나요? 동의하기 전까지 답변은 이 휴대폰에만 있어요.';
 
   @override
   String get onboardingConsentFailed => '동의를 저장하지 못했어요. 다시 시도하세요.';

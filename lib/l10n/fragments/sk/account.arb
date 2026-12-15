@@ -26,7 +26,7 @@
   "accountDeleteFailed": "Údaje sa nepodarilo zmazať. Skús to znova",
   "accountPrivacyTitle": "Súkromie",
   "accountPrivacyShareUsage": "Zdieľať údaje o používaní",
-  "accountPrivacyShareUsageInfo": "Štatistiky používania a hlásenia o pádoch",
+  "accountPrivacyShareUsageInfo": "Používanie, hlásenia o pádoch a výsledky nocí",
   "accountPrivacyPolicy": "Zásady ochrany súkromia",
   "accountPrivacySaveFailed": "Voľbu sa nepodarilo uložiť. Skús to znova",
   "accountDeleteAlmostDoneTitle": "Takmer hotovo",
@@ -48,5 +48,6 @@
   "accountSignOut": "Odhlásiť sa",
   "accountMethodEmail": "E-mail",
   "accountShareAnalytics": "Zdieľať analytiku používania",
-  "accountShareAnalyticsInfo": "Nikdy žiadne údaje o spánku"
+  "accountShareAnalyticsInfoAppleHealth": "Nikdy údaje z Apple Health ani nahrávky",
+  "accountShareAnalyticsInfoHealthConnect": "Nikdy údaje z Health Connect ani nahrávky"
 }

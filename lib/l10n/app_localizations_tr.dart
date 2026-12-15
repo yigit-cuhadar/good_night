@@ -106,7 +106,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Kullanım istatistikleri ve çökme raporları';
+      'Kullanım, çökme raporları ve gece sonuçları';
 
   @override
   String get accountPrivacyPolicy => 'Gizlilik politikası';
@@ -175,7 +175,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get accountShareAnalytics => 'Kullanım analizlerini paylaş';
 
   @override
-  String get accountShareAnalyticsInfo => 'Hiçbir uyku verisi paylaşılmaz';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Apple Health verisi ya da kayıtlar asla paylaşılmaz';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Health Connect verisi ya da kayıtlar asla paylaşılmaz';
 
   @override
   String get alarmNotificationTitle => 'Günaydın';
@@ -2103,11 +2108,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'Kullanım analizleri, aynı düğme';
+      'Kullanım ve çökme raporları açık';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Kabul etmek, uygulama kullanımını ve çökme raporlarını da paylaşır; bunlar adına değil, rastgele bir kimliğe bağlıdır. Hiçbir uyku verisi paylaşılmaz.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Adına değil, rastgele bir kimliğe bağlıdır. Kabul edersen telefonunun ölçtüğü gecelerin sonuçları da eklenir; $store verisi ya da kayıtlar asla eklenmez. Ayarlar\'dan kapatabilirsin.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Kabul et ve devam et';
@@ -2117,7 +2123,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Hazır değil misin? Kabul edene kadar hiçbir şey kaydedilmez.';
+      'Hazır değil misin? Kabul edene kadar cevapların bu telefonda kalır.';
 
   @override
   String get onboardingConsentFailed => 'Onayın kaydedilemedi. Tekrar dene.';

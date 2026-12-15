@@ -26,7 +26,7 @@
   "accountDeleteFailed": "आपका डेटा नहीं हटा सके। फिर से कोशिश करें",
   "accountPrivacyTitle": "निजता",
   "accountPrivacyShareUsage": "इस्तेमाल का डेटा शेयर करें",
-  "accountPrivacyShareUsageInfo": "इस्तेमाल के आंकड़े और क्रैश रिपोर्ट",
+  "accountPrivacyShareUsageInfo": "इस्तेमाल, क्रैश रिपोर्ट और रातों के नतीजे",
   "accountPrivacyPolicy": "निजता नीति",
   "accountPrivacySaveFailed": "आपकी पसंद सेव नहीं हो सकी। फिर से कोशिश करें",
   "accountDeleteAlmostDoneTitle": "लगभग हो गया",
@@ -48,5 +48,6 @@
   "accountSignOut": "साइन आउट करें",
   "accountMethodEmail": "ईमेल",
   "accountShareAnalytics": "इस्तेमाल के एनालिटिक्स शेयर करें",
-  "accountShareAnalyticsInfo": "नींद का कोई भी मान कभी नहीं"
+  "accountShareAnalyticsInfoAppleHealth": "Apple Health का डेटा या रिकॉर्डिंग कभी नहीं",
+  "accountShareAnalyticsInfoHealthConnect": "Health Connect का डेटा या रिकॉर्डिंग कभी नहीं"
 }

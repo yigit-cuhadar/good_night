@@ -107,7 +107,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'इस्तेमाल के आंकड़े और क्रैश रिपोर्ट';
+      'इस्तेमाल, क्रैश रिपोर्ट और रातों के नतीजे';
 
   @override
   String get accountPrivacyPolicy => 'निजता नीति';
@@ -177,7 +177,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get accountShareAnalytics => 'इस्तेमाल के एनालिटिक्स शेयर करें';
 
   @override
-  String get accountShareAnalyticsInfo => 'नींद का कोई भी मान कभी नहीं';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Apple Health का डेटा या रिकॉर्डिंग कभी नहीं';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Health Connect का डेटा या रिकॉर्डिंग कभी नहीं';
 
   @override
   String get alarmNotificationTitle => 'सुप्रभात';
@@ -2103,11 +2108,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'इस्तेमाल के एनालिटिक्स, यही बटन';
+      'इस्तेमाल और क्रैश रिपोर्ट चालू हैं';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'सहमति देने पर ऐप के इस्तेमाल और क्रैश रिपोर्ट भी शेयर होती हैं, जो किसी रैंडम ID से जुड़ी होती हैं, आपके नाम से नहीं। नींद का कोई भी मान कभी नहीं।';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'ये किसी रैंडम ID से जुड़ी होती हैं, आपके नाम से नहीं। सहमति देने पर आपके फ़ोन से मापी गई रातों के नतीजे भी जुड़ते हैं, $store का डेटा या रिकॉर्डिंग कभी नहीं। आप इन्हें सेटिंग्स में बंद कर सकते हैं।';
+  }
 
   @override
   String get onboardingConsentAgree => 'सहमत हूं और जारी रखें';
@@ -2117,7 +2123,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'अभी तैयार नहीं? आपकी सहमति तक कुछ सेव नहीं होता।';
+      'अभी तैयार नहीं? आपकी सहमति तक आपके जवाब इसी फ़ोन पर रहते हैं।';
 
   @override
   String get onboardingConsentFailed =>

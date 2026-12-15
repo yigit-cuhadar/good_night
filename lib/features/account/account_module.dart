@@ -23,9 +23,10 @@ class AppAccountModule implements FeatureModule {
   static const consentCollection = 'users';
   static const consentField = 'settings.analyticsConsent';
 
-  /// Opt-in: a user who never answered is not collected for, and the
-  /// consent switch shows off. `initFirebase` gets the same value.
-  static const collectUnanswered = false;
+  /// Opt-out: a user who never answered is collected for, and the consent
+  /// switch shows on (SPEC Decisions › Analytics). `initFirebase` gets the
+  /// same value.
+  static const collectUnanswered = true;
 
   /// The callable that deletes an account (`functions/src/index.ts`).
   static const deleteFunction = 'deleteAccount';

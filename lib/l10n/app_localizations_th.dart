@@ -104,7 +104,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'สถิติการใช้งานและรายงานข้อขัดข้อง';
+      'การใช้งาน รายงานข้อขัดข้อง และผลของแต่ละคืน';
 
   @override
   String get accountPrivacyPolicy => 'นโยบายความเป็นส่วนตัว';
@@ -173,7 +173,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get accountShareAnalytics => 'แชร์การวิเคราะห์การใช้งาน';
 
   @override
-  String get accountShareAnalyticsInfo => 'ไม่มีข้อมูลการนอนเด็ดขาด';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'ไม่มีข้อมูลจาก Apple Health หรือไฟล์บันทึกเสียงเด็ดขาด';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'ไม่มีข้อมูลจาก Health Connect หรือไฟล์บันทึกเสียงเด็ดขาด';
 
   @override
   String get alarmNotificationTitle => 'อรุณสวัสดิ์';
@@ -2062,11 +2067,12 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'การวิเคราะห์การใช้งาน ปุ่มเดียวกัน';
+      'การวิเคราะห์การใช้งานและรายงานข้อขัดข้องเปิดอยู่';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'การยอมรับยังรวมถึงการแชร์การใช้งานแอปและรายงานข้อขัดข้อง ซึ่งผูกกับ ID แบบสุ่ม ไม่ใช่ชื่อของคุณ ไม่มีข้อมูลการนอนเด็ดขาด';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'ผูกกับ ID แบบสุ่ม ไม่ใช่ชื่อของคุณ การยอมรับจะเพิ่มผลของคืนที่โทรศัพท์วัดได้ด้วย แต่ไม่มีข้อมูลจาก $store หรือไฟล์บันทึกเสียงเด็ดขาด คุณปิดได้ในการตั้งค่า';
+  }
 
   @override
   String get onboardingConsentAgree => 'ยอมรับและไปต่อ';
@@ -2076,7 +2082,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'ยังไม่พร้อมใช่ไหม จะไม่มีการบันทึกอะไรจนกว่าคุณจะยอมรับ';
+      'ยังไม่พร้อมใช่ไหม คำตอบของคุณจะอยู่ในโทรศัพท์เครื่องนี้จนกว่าคุณจะยอมรับ';
 
   @override
   String get onboardingConsentFailed => 'บันทึกความยินยอมไม่ได้ ลองอีกครั้ง';

@@ -109,7 +109,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Estadísticas de uso e informes de errores';
+      'Uso, informes de errores y resultados de las noches';
 
   @override
   String get accountPrivacyPolicy => 'Política de privacidad';
@@ -179,7 +179,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accountShareAnalytics => 'Compartir analíticas de uso';
 
   @override
-  String get accountShareAnalyticsInfo => 'Nunca un dato de sueño';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Nunca datos de Apple Health ni grabaciones';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Nunca datos de Health Connect ni grabaciones';
 
   @override
   String get alarmNotificationTitle => 'Buenos días';
@@ -2125,11 +2130,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'Analíticas de uso, mismo botón';
+      'Informes de uso y de errores activados';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Al aceptar, también compartes el uso de la app e informes de errores, vinculados a un ID aleatorio, no a tu nombre. Nunca un dato de sueño.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Vinculados a un ID aleatorio, no a tu nombre. Al aceptar, se suman los resultados de las noches que mide tu teléfono, nunca datos de $store ni grabaciones. Puedes desactivarlos en Ajustes.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Aceptar y continuar';
@@ -2139,7 +2145,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      '¿Aún no? No se guarda nada hasta que aceptes.';
+      '¿Aún no? Tus respuestas se quedan en este teléfono hasta que aceptes.';
 
   @override
   String get onboardingConsentFailed =>

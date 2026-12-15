@@ -107,7 +107,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Bruksstatistikk og krasjrapporter';
+      'Bruk, krasjrapporter og nettenes resultater';
 
   @override
   String get accountPrivacyPolicy => 'Personvernerklæring';
@@ -177,7 +177,12 @@ class AppLocalizationsNb extends AppLocalizations {
   String get accountShareAnalytics => 'Del bruksanalyse';
 
   @override
-  String get accountShareAnalyticsInfo => 'Aldri en søvnverdi';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Aldri data fra Apple Health eller opptak';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Aldri data fra Health Connect eller opptak';
 
   @override
   String get alarmNotificationTitle => 'God morgen';
@@ -2099,11 +2104,13 @@ class AppLocalizationsNb extends AppLocalizations {
       'Hver natt sikkerhetskopieres til kontoen din og hjelper med å trene GoodNights søvnmodell.';
 
   @override
-  String get onboardingConsentAnalyticsTitle => 'Bruksanalyse, samme knapp';
+  String get onboardingConsentAnalyticsTitle =>
+      'Bruks- og krasjrapporter er på';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Når du godtar, deler du også appbruk og krasjrapporter, knyttet til en tilfeldig ID, ikke navnet ditt. Aldri en søvnverdi.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Knyttet til en tilfeldig ID, ikke navnet ditt. Når du godtar, kommer også resultatene fra nettene telefonen måler med, aldri data fra $store eller opptak. Du kan slå dem av i Innstillinger.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Godta og fortsett';
@@ -2113,7 +2120,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Ikke klar? Ingenting lagres før du godtar.';
+      'Ikke klar? Svarene dine blir på denne telefonen til du godtar.';
 
   @override
   String get onboardingConsentFailed =>

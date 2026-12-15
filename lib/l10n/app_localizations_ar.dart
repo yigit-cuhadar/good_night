@@ -102,7 +102,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'إحصاءات الاستخدام وتقارير الأعطال';
+      'الاستخدام وتقارير الأعطال ونتائج الليالي';
 
   @override
   String get accountPrivacyPolicy => 'سياسة الخصوصية';
@@ -169,7 +169,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountShareAnalytics => 'مشاركة تحليلات الاستخدام';
 
   @override
-  String get accountShareAnalyticsInfo => 'لا قيم نوم أبدًا';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'لا بيانات من Apple Health ولا تسجيلات أبدًا';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'لا بيانات من Health Connect ولا تسجيلات أبدًا';
 
   @override
   String get alarmNotificationTitle => 'صباح الخير';
@@ -2164,11 +2169,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'تُنسخ كل ليلة احتياطيًا إلى حسابك وتساعد في تدريب نموذج النوم في GoodNight.';
 
   @override
-  String get onboardingConsentAnalyticsTitle => 'تحليلات الاستخدام، بالزر نفسه';
+  String get onboardingConsentAnalyticsTitle =>
+      'تقارير الاستخدام والأعطال مفعّلة';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'الموافقة تشارك أيضًا استخدام التطبيق وتقارير الأعطال، مرتبطة بمعرّف عشوائي لا باسمك. لا قيم نوم أبدًا.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'مرتبطة بمعرّف عشوائي لا باسمك. الموافقة تضيف نتائج الليالي التي يقيسها هاتفك، ولا بيانات من $store ولا تسجيلات أبدًا. يمكنك إيقافها من الإعدادات.';
+  }
 
   @override
   String get onboardingConsentAgree => 'موافقة ومتابعة';
@@ -2178,7 +2185,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'لست مستعدًا؟ لا يُحفظ شيء حتى توافق.';
+      'لست مستعدًا؟ تبقى إجاباتك على هذا الهاتف حتى توافق.';
 
   @override
   String get onboardingConsentFailed => 'تعذّر حفظ موافقتك. حاول مرة أخرى.';
