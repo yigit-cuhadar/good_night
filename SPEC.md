@@ -221,6 +221,11 @@ Everything still open, each item once; an item goes when done.
 - **The build for App Review**: from a `main` with all 33 languages and that
   fix, on version 1.0.0 with both subscriptions. First `spec/checks.md` › On
   the iOS simulator: the languages, the legal links and the paywall.
+- **Health Connect's privacy link** (`ViewPermissionUsageActivity` in the
+  Android manifest) opens the app, not the policy, which is published now.
+- **The trial reminder** says "Your free trial ends tomorrow" for a win-back's
+  free month too.
+- **Android's health source** shows as a package name, not the app's name.
 - **The other simulator, emulator and panel checks** of `spec/checks.md`.
 - **Prod**: `spec/release.md` › Prod, still to do, at the owner's word.
 - **App Store discovery**: three custom product pages tied to search keywords
@@ -241,6 +246,13 @@ Everything still open, each item once; an item goes when done.
 
 ### Waits on the owner
 
+- **Sex and birth year are asked and never used.** The privacy policy says
+  they compare the user's sleep with what is typical for their age and sex,
+  and onboarding that they tune the insights; nothing reads them. Drop the
+  questions, build the comparison, or change both texts, before App Review.
+- **No advice to see a doctor in the app** ("How we measure" says only "An
+  estimate, not a diagnosis"); the store descriptions have it. App Review
+  1.4.1 asks health apps to remind users: whether to add the line.
 - **Store screenshots**: App Store Connect takes no version to review without
   an iPhone set, nor Play a listing without phone screenshots. The planned
   ones were stopped and deleted; what replaces them is the owner's to say.

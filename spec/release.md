@@ -89,7 +89,8 @@ heart rate, sleep, HRV, respiratory rate, oxygen saturation); the foreground
 service declaration for `mediaPlayback` and `microphone`, not location: check
 the merged manifest, as a later geolocator may add
 `FOREGROUND_SERVICE_LOCATION`; the `USE_EXACT_ALARM` declaration (an alarm
-clock app). With the first upload: Play Integrity on prod with the Play app
+clock app); full-screen intents; a video of the microphone service; a review
+account that passes the paywall. With the first upload: Play Integrity on prod with the Play app
 signing SHA-256, its Cloud project linked in Play Console.
 
 ## Training access

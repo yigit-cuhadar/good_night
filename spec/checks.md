@@ -20,6 +20,10 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
 - Sounds: the quiet noise clips deleted after the morning pass; playback the
   morning after; a clip played during a night is not cut into it.
 - The training upload on Wi-Fi.
+- The battery an eight-hour night uses, plugged and unplugged.
+- The alarm's loudness while capturing (if too quiet, `mode: .default` in
+  `forge_night_capture`), and whether Bluetooth headphones take it when
+  capture is not running.
 
 **Health and Apple Watch**
 - A watch night in the Journal and its report (REM lane, Sources, vitals),
@@ -126,7 +130,8 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
 
 - Eight hours of capture with the screen off; the alarm and its notification;
   Health Connect; haptics with touch feedback off; a release build's backup
-  size.
+  size; the maker's battery saver leaving the capture service alone; the
+  alarm's 14-hour snooze deadline and deep Doze.
 
 ## In the admin panel (Chrome, dev)
 
