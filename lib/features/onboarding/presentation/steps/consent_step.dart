@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/design/design.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/legal_page.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/onboarding_moments.dart';
 import '../onboarding_cubit.dart';
@@ -106,14 +107,12 @@ class _ConsentStepState extends State<ConsentStep> {
               busy: state.agreeing,
               onPressed: _agree,
             ),
-            // Opens the privacy policy once its address is known (SPEC
-            // › Open › Waits on the owner).
             Center(
               child: GnButton(
                 label: context.l10n.onboardingConsentPolicy,
                 kind: GnButtonKind.text,
                 small: true,
-                onPressed: () {},
+                onPressed: LegalPage.privacy.open,
               ),
             ),
             Text(

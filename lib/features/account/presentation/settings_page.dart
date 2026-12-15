@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/legal_page.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../alarm/presentation/alarm_settings_section.dart';
 import '../../backup/presentation/last_backup_cubit.dart';
@@ -250,11 +251,10 @@ class _PrivacyCard extends StatelessWidget {
               semanticLabel: context.l10n.accountShareAnalytics,
             ),
           ),
-          // Placeholder until the app has its privacy policy.
           GnListRow(
             icon: GnIcons.info,
             title: context.privacyStrings.policy,
-            onTap: () {},
+            onTap: LegalPage.privacy.open,
           ),
           const ExportNightsRow(),
         ],

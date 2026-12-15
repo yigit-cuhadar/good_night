@@ -565,12 +565,13 @@ OS versions.
 
 ### An agent can do now
 
-- Before App Review: the paywall's Terms and Privacy links do nothing
-  (`paywall_page.dart`, Feature notes › Paywall) and App Review 3.1.2
-  needs them working: open the live pages. A build from a `main` that
-  has the 30 store languages (#160 and later; build 158 has nine) goes
-  on version 1.0.0 with both subscriptions. It must be iPhone only
-  (Decisions, Platforms): `TARGETED_DEVICE_FAMILY` is still 1,2.
+- Before App Review: a build from a `main` with the nine new languages
+  (below) goes on version 1.0.0 with both subscriptions; build 158 has
+  nine languages, opens no legal page and still runs on iPad. Check on
+  the simulator that the paywall's Terms and Privacy, Settings' Privacy
+  policy, the consent step's policy button and the email sign-in's terms
+  line open the pages in the browser (not checked yet: the simulator was
+  busy with the store screenshots).
 - Before the first release: the nine languages ru, zh-Hans, fi, el, hr,
   sk, ms, hi and ca (Decisions, Languages), as the fifteen of 2026-12-14
   were added: strings, permission texts, the catalog's names, store
@@ -3315,8 +3316,9 @@ and the catalog's layers.
 - Before the delete-account page, a subscriber whose plan renews gets a
   dialog (P3 A): Manage subscription opens the store's management and
   stays in Settings, Continue to delete goes on.
-- Terms and Privacy do nothing yet; their pages are live (Open › An
-  agent can do now).
+- Terms and Privacy open the hosted pages in the browser (`LegalPage`),
+  as do Settings' Privacy policy, the consent step's policy button and
+  the email sign-in's terms line.
 
 ### Account and backup
 
