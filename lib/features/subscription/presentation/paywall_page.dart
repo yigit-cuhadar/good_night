@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/legal_page.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/panorama.dart';
 import '../../../core/widgets/gn_tappable.dart';
@@ -420,7 +421,6 @@ class _LoadFailed extends StatelessWidget {
 }
 
 /// Restore, Terms and Privacy, small under the button (App Review 3.1.2).
-/// Terms and Privacy wait for their hosted pages (SPEC › Open).
 class _Links extends StatelessWidget {
   const _Links();
 
@@ -442,8 +442,14 @@ class _Links extends StatelessWidget {
                 : context.l10n.subscriptionRestore,
             onTap: restorable ? context.read<AppPaywallCubit>().restore : null,
           ),
-          _Link(label: context.l10n.subscriptionTerms, onTap: () {}),
-          _Link(label: context.l10n.subscriptionPrivacy, onTap: () {}),
+          _Link(
+            label: context.l10n.subscriptionTerms,
+            onTap: LegalPage.terms.open,
+          ),
+          _Link(
+            label: context.l10n.subscriptionPrivacy,
+            onTap: LegalPage.privacy.open,
+          ),
         ],
       ),
     );

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/legal_page.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/widgets.dart';
 import 'auth_strings.dart';
@@ -166,7 +167,6 @@ class _EmailFormState extends State<_EmailForm> {
 
   @override
   Widget build(BuildContext context) {
-    final gn = context.gn;
     final s = _s;
     return BlocConsumer<AuthFormCubit, AuthFormState>(
       listener: (context, state) => switch (state.status) {
@@ -274,28 +274,69 @@ class _EmailFormState extends State<_EmailForm> {
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(
                     GnSpace.gutter,
                     0,
                     GnSpace.gutter,
                     GnSpace.md,
                   ),
-                  // Placeholders until the app has its legal pages.
-                  child: Text(
-                    context.l10n.authTerms(
-                      context.l10n.authTermsLink,
-                      context.l10n.authPrivacyLink,
-                    ),
-                    textAlign: TextAlign.center,
-                    style: GnType.bodySm.copyWith(color: gn.inkMuted),
-                  ),
+                  child: _TermsLine(),
                 ),
               ],
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// The terms sentence, its Terms and Privacy Policy opening the pages.
+class _TermsLine extends StatelessWidget {
+  const _TermsLine();
+
+  static final _slot = RegExp(r'\{terms\}|\{privacy\}');
+
+  @override
+  Widget build(BuildContext context) {
+    final gn = context.gn;
+    final l10n = context.l10n;
+    final style = GnType.bodySm.copyWith(color: gn.inkMuted);
+    InlineSpan link(String label, LegalPage page) => WidgetSpan(
+      alignment: PlaceholderAlignment.baseline,
+      baseline: TextBaseline.alphabetic,
+      child: Semantics(
+        link: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: page.open,
+          child: Text(
+            label,
+            style: style.copyWith(color: gn.ink, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ),
+    );
+
+    final text = l10n.authTerms('{terms}', '{privacy}');
+    final spans = <InlineSpan>[];
+    var at = 0;
+    for (final slot in _slot.allMatches(text)) {
+      spans
+        ..add(TextSpan(text: text.substring(at, slot.start)))
+        ..add(
+          slot[0] == '{terms}'
+              ? link(l10n.authTermsLink, LegalPage.terms)
+              : link(l10n.authPrivacyLink, LegalPage.privacy),
+        );
+      at = slot.end;
+    }
+    spans.add(TextSpan(text: text.substring(at)));
+    return Text.rich(
+      TextSpan(children: spans),
+      textAlign: TextAlign.center,
+      style: style,
     );
   }
 }
