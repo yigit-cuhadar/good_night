@@ -1,0 +1,6 @@
+/* The permission texts in Greek; each language has its own lproj (workflow/l10n.md). Info.plist keeps the same English. */
+"NSHealthShareUsageDescription" = "Το GoodNight διαβάζει από το Apple Health τον ύπνο σου, τα στάδιά του, τον καρδιακό ρυθμό, την αναπνοή, το οξυγόνο αίματος, τη θερμοκρασία καρπού, τα βήματα και τις προπονήσεις σου, για να σου εξηγεί τις νύχτες σου. Δεν γράφει ποτέ στο Apple Health.";
+"NSHealthUpdateUsageDescription" = "Το GoodNight δεν γράφει ποτέ στο Apple Health. Διαβάζει μόνο τον ύπνο και τις ζωτικές ενδείξεις σου για να σου εξηγεί τις νύχτες σου.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Το GoodNight χρησιμοποιεί την κατά προσέγγιση τοποθεσία σου μόνο όσο χρησιμοποιείς την εφαρμογή, για να δείχνει στον ουρανό του την πραγματική ανατολή και δύση και να σου προτείνει πρωινό φως. Δεν παρακολουθεί ποτέ την τοποθεσία σου στο παρασκήνιο.";
+"NSLocationWhenInUseUsageDescription" = "Το GoodNight χρησιμοποιεί την κατά προσέγγιση τοποθεσία σου για να δείχνει στον ουρανό του την πραγματική ανατολή και δύση και να σου προτείνει πρωινό φως.";
+"NSMicrophoneUsageDescription" = "Το GoodNight ακούει όλη τη νύχτα για ροχαλητό και άλλους ήχους.";

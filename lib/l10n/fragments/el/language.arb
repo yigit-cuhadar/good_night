@@ -1,0 +1,6 @@
+{
+  "languageTitle": "Γλώσσα",
+  "languagePhone": "Γλώσσα κινητού",
+  "languagePhoneNow": "Γλώσσα κινητού ({language})",
+  "languageSaveFailed": "Δεν ήταν δυνατή η αποθήκευση της γλώσσας."
+}

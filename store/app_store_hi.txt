@@ -1,0 +1,99 @@
+App Store listing, Hindi (hi), for version 1.0. Enter it with that version
+and the Hindi screenshots of design/canvas/store-screenshots.html. The
+listing addresses the reader as "आप", as Indian consumer apps do, and keeps
+the everyday English loanwords the app keeps (ऐप, अलार्म, साउंड, सब्सक्रिप्शन,
+REM). App terms follow lib/l10n/fragments/hi (आज रात, डायरी, इनसाइट्स,
+साउंड, "हम कैसे मापते हैं", स्मार्ट वेक, स्मार्ट विंडो, चेक इन); the sound
+worlds are named as the sound catalog's Hindi names. Apple Health is the
+"स्वास्थ्य" app, the Apple Account "Apple खाता". The name is "नींद ट्रैकर":
+नींद is the word Hindi speakers type for sleep, and the English "Sleep
+Tracker" is already matched through the English listing. The subtitle says
+"hear your snoring" (खर्राटे सुनें) because "खर्राटे रिकॉर्डर" with the
+smart alarm runs past 30 characters; रिकॉर्डर goes to the keywords instead.
+The keywords repeat no word of the name or subtitle: the App Store already
+matches those. They add the romanised words Indian users type (neend,
+kharrate) and स्लीप, as people also search the English word in Devanagari.
+Digits stay Latin. The App Privacy answers and the age rating are in
+store/app_store_declarations.txt. The URLs go live with the legal pages
+(SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: नींद ट्रैकर
+
+SUBTITLE
+स्मार्ट अलार्म, खर्राटे सुनें
+
+KEYWORDS
+neend,kharrate,स्लीप,रिकॉर्डर,संगीत,बारिश,आवाज़,व्हाइट नॉइज़,साउंड,लोरी,आराम,REM,चक्र,गहरी,सोना
+
+PROMOTIONAL TEXT
+फ़ोन को बिस्तर पर रखें। सुबह देखें कि आप कैसे सोए और कमरे में क्या सुनाई दिया, और धीरे-धीरे तेज़ होते अलार्म के साथ अपनी सबसे हल्की नींद में जागें।
+
+SUBSCRIPTION DESCRIPTION
+नींद ट्रैकिंग, साउंड और अलार्म का पूरा एक्सेस
+
+WHAT'S NEW
+GoodNight का पहला वर्ज़न।
+
+DESCRIPTION
+GoodNight आपकी रात को मापता है और सुबह आपको उसके बारे में बताता है।
+
+फ़ोन को गद्दे पर रखें, या सोते समय अपनी घड़ी पहनें। हल्की नींद में जागें, चेक इन करें और पढ़ें कि क्या हुआ: आपको कब नींद आई, आप कैसे सोए और कमरे में कैसी आवाज़ें थीं। हफ़्तों में अपने पैटर्न देखें और समझें कि उन पर किसका असर पड़ता है।
+
+रात
+- बिस्तर पर फ़ोन: इसका मोशन सेंसर और माइक्रोफ़ोन जागने, हल्की और गहरी नींद का अनुमान देते हैं। इसे अनुमान ही लिखा जाता है, और "हम कैसे मापते हैं" तरीका समझाता है।
+- घड़ी के साथ: Apple Health आपकी घड़ी के चरण लाता है, REM समेत, साथ में हृदय गति, हृदय गति परिवर्तनशीलता, सांस की दर, ब्लड ऑक्सीजन और कलाई का तापमान। दोनों हों, तो चरण घड़ी से आते हैं और आवाज़ें फ़ोन से।
+- आवाज़ें: खर्राटे, खांसी और बड़बड़ाना रात की टाइमलाइन पर दर्ज होते हैं, सुनने के लिए क्लिप के साथ। जिन कुछ क्लिप के बारे में Puff सबसे कम पक्का होता है, उनके बारे में वह पूछता है और आपके जवाबों से सीखता है।
+- आपकी लॉक स्क्रीन और Dynamic Island रात और उसका अलार्म दिखाते हैं।
+
+सुबह
+- स्मार्ट वेक: एक समय और एक विंडो सेट करें। अलार्म विंडो के अंदर आपके सबसे हल्के पल में धीरे-धीरे तेज़ होती आवाज़ के साथ बजता है, आपके समय के बाद कभी नहीं। लॉक स्क्रीन से ही स्नूज़ करें या बंद करें।
+- रात का एक छोटा रीप्ले, फिर रिपोर्ट: स्कोर, चरण, कुल नींद, नींद आने में लगा समय, कितनी बार जागे और रात की आवाज़ें।
+- आप कैसा महसूस कर रहे हैं, इस पर एक छोटा चेक इन।
+
+हफ़्तों के साथ
+- हफ़्ते और महीने की इनसाइट्स: स्कोर, आपके लक्ष्य की तुलना में नींद, नियमितता, नींद का कर्ज़ और चरणों का हिस्सा।
+- देर से कैफ़ीन, शराब, व्यायाम या तनाव जैसे टैग, काफ़ी रातें होने पर, दिखाते हैं कि इनके साथ और इनके बिना आपकी रातें कैसे अलग होती हैं।
+- लोकेशन की अनुमति हो, तो सूर्योदय और सूर्यास्त मोटे तौर पर आपकी जगह से आते हैं: सुबह आपको धूप लेने का सुझाव मिलता है, और इनसाइट्स आपके दिनों की लंबाई को आपकी नींद के साथ दिखाता है।
+- डायरी हर रात को महीने के हिसाब से रखती है। कोई रात खुद जोड़ें या बदलें।
+
+नींद आने से पहले
+- सात साउंड वर्ल्ड, हर एक का अपना जीवंत नज़ारा: रात का बगीचा, बरसाती झोपड़ी, शांत कमरा, समुद्र तट, जंगल की रात, तूफ़ान और रात की ट्रेन।
+- आरामदेह नींद की आवाज़ें और हल्का नींद संगीत: छत पर बारिश, अंगीठी, धीमी लहरें, जंगल की धारा, झींगुर, पंखा, दूर की गरज, व्हाइट, पिंक और ब्राउन नॉइज़ और भी बहुत कुछ। अपना मिक्स बनाएं, हर लेयर का संतुलन सेट करें और धीरे-धीरे बंद होने वाला टाइमर लगाएं।
+- सोने का रिमाइंडर, सोने से पहले आपके चुने समय पर।
+
+PUFF
+एक छोटी बादल-भेड़ और एक जीवंत रात का बगीचा इस ऐप की जान हैं। नज़ारा आपके सूर्यास्त के साथ ढलता है और आपके सूर्योदय के साथ जागता है।
+
+आपकी रातें
+आपकी रातों का बैकअप आपके खाते में होता है, इसलिए नए फ़ोन पर वे वापस मिल जाती हैं। उन्हें CSV और JSON में एक्सपोर्ट करें, हटाएं, या अपना खाता हटाएं, सब कुछ सेटिंग्स से।
+
+GoodNight कोई मेडिकल डिवाइस नहीं है और किसी भी बीमारी का निदान नहीं करता। अगर आपको अपनी नींद को लेकर चिंता है, तो डॉक्टर से बात करें।
+
+सब्सक्रिप्शन
+GoodNight इस्तेमाल करने के लिए सब्सक्रिप्शन चाहिए। मासिक या सालाना प्लान चुनें; सालाना प्लान 7 दिन के मुफ़्त ट्रायल से शुरू होता है, और सूचनाएं चालू हों, तो GoodNight ट्रायल खत्म होने से एक दिन पहले आपको याद दिलाता है। खरीदारी की पुष्टि करने पर, या ट्रायल के साथ, ट्रायल खत्म होने पर, भुगतान आपके Apple खाते से लिया जाता है। सब्सक्रिप्शन अपने-आप रिन्यू होता है, जब तक कि मौजूदा अवधि खत्म होने से कम से कम 24 घंटे पहले उसे रद्द न किया जाए, और रिन्यूअल का शुल्क अवधि खत्म होने से पहले के 24 घंटों के अंदर लिया जाता है। ट्रायल खत्म होने से कम से कम 24 घंटे पहले उसे रद्द करें, तो कोई शुल्क नहीं लगता। अपने Apple खाते की सब्सक्रिप्शन सेटिंग्स में कभी भी अपना सब्सक्रिप्शन मैनेज करें या रद्द करें। सब्सक्राइब करने पर मुफ़्त ट्रायल का बचा हुआ हिस्सा खत्म हो जाता है।
+
+निजता नीति: https://goodnight-prod.web.app/privacy
+इस्तेमाल की शर्तें: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

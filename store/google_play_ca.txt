@@ -1,0 +1,78 @@
+Google Play listing, Catalan (ca), for version 1.0. Set it through the Play
+API with the Catalan screenshots of design/canvas/store-screenshots.html.
+Tu, as in the app; "mòbil" for the phone, as Catalan speakers say it. The
+app's own names follow its Catalan strings: Aquesta nit, Diari, Anàlisi,
+Sons, «Com mesurem», despertador intel·ligent, Posposa and Atura; Health
+Connect keeps its English name, as in the app. Data safety, content rating
+and the permission declarations are in store/google_play_declarations.txt.
+The URLs go live with the legal pages (SPEC, Open › Waits on the owner).
+
+Limits: title 30, short description 80, full description 4000.
+
+TITLE
+GoodNight: Sleep Tracker
+
+SHORT DESCRIPTION
+Alarma intel·ligent, roncs, sons relaxants i música suau per dormir
+
+FULL DESCRIPTION
+GoodNight mesura la teva nit i te l'explica al matí.
+
+Posa el mòbil sobre el matalàs o dorm amb el rellotge o la polsera. Desperta't en una fase lleugera, explica com et sents i descobreix què ha passat: quan t'has adormit, com has dormit i com sonava l'habitació. Amb les setmanes, veuràs els teus patrons i què els fa canviar.
+
+LA NIT
+- Mòbil al llit: el sensor de moviment i el micròfon estimen quan estàs despert i quan en son lleuger o profund. S'indica com a estimació, i «Com mesurem» n'explica el mètode.
+- Amb un rellotge o una polsera: Health Connect porta les seves fases, REM inclosa, amb la freqüència cardíaca, la variabilitat de la freqüència cardíaca, la freqüència respiratòria i l'oxigen en sang. Amb tots dos, les fases vénen del dispositiu que portes posat i els sons, del mòbil.
+- Sons: els roncs, la tos i la parla apareixen a la línia de temps de la nit, amb clips per escoltar. Puff et pregunta pels pocs clips dels quals està menys segur i aprèn de les teves respostes.
+- La nit i la seva alarma es queden a les notificacions, amb Posposa i Atura allà mateix.
+
+EL MATÍ
+- Despertador intel·ligent: tria una hora i una finestra. L'alarma sona amb un to que puja a poc a poc en el teu moment més lleuger dins de la finestra, mai més tard de la teva hora.
+- Un repàs ràpid de la nit i, després, l'informe: una puntuació, les fases, el temps dormint, quant has trigat a adormir-te, els despertars i els sons de la nit.
+- Un moment per explicar com et sents.
+
+AMB LES SETMANES
+- Anàlisi de la setmana i del mes: puntuació, son respecte al teu objectiu, regularitat, deute de son i repartiment de les fases.
+- Etiquetes com cafeïna tard, alcohol, exercici o estrès mostren, quan hi ha prou nits, com canvien les teves nits amb elles i sense elles.
+- Si permets la ubicació, la sortida i la posta del sol es calculen per a la teva zona aproximada: el matí et suggereix llum natural i Anàlisi posa la durada dels teus dies al costat del teu son.
+- El Diari guarda cada nit per mesos. Afegeix o edita una nit a mà.
+
+PER ADORMIR-TE
+- Set mons sonors, cadascun amb la seva pròpia escena viva: Jardí nocturn, Cabana amb pluja, Habitació en calma, Vora del mar, Nit al bosc, Tempesta i Tren nocturn.
+- Sons relaxants i música suau per dormir: pluja a la teulada, una llar de foc, onades lentes, un rierol del bosc, grills, un ventilador, un tro llunyà, soroll blanc, rosa i marró, i més. Crea la teva pròpia mescla, equilibra cada capa i posa un temporitzador que abaixa el volum a poc a poc.
+- Un recordatori per anar a dormir, a l'hora que triïs abans d'anar al llit.
+
+PUFF
+Una petita ovella de núvol i un jardí nocturn ple de vida acompanyen tota l'app. L'escena es fa fosca amb la teva posta de sol i es desperta amb la teva sortida del sol.
+
+LES TEVES NITS
+Les teves nits es desen al teu compte, així que un mòbil nou les recupera. Exporta-les en CSV i JSON, esborra-les o elimina el compte, tot des d'Ajustos.
+
+GoodNight no és un dispositiu mèdic i no diagnostica cap afecció. Si et preocupa el teu son, parla amb un metge.
+
+SUBSCRIPCIÓ
+Per fer servir GoodNight cal una subscripció. Tria un pla mensual o anual; el pla anual comença amb una prova gratuïta de 7 dies i, amb les notificacions activades, GoodNight t'avisa el dia abans que s'acabi. El pagament es carrega al teu compte de Google Play quan confirmes la compra o, amb la prova, quan s'acaba la prova. La subscripció es renova automàticament tret que es cancel·li abans del final del període actual. Gestiona-la o cancel·la-la quan vulguis a Subscripcions de Google Play.
+
+Política de privadesa: https://goodnight-prod.web.app/privacy
+Condicions d'ús: https://goodnight-prod.web.app/terms
+
+RELEASE NOTES (1.0)
+La primera versió de GoodNight.
+
+CONTACT DETAILS
+Email: goodnight.support@gmail.com
+Website: https://goodnight-prod.web.app/support
+Privacy policy: https://goodnight-prod.web.app/privacy (legal/privacy.html)
+
+CATEGORY
+Health & Fitness. Tags: sleep tracking, alarm clock, sounds.
+
+NOTES
+- Android differs from iOS: Health Connect instead of Apple Health, no
+  wrist temperature (forge_health reads it on iOS only), "watch or band".
+- Phone measurement on Android is feature 18, not built yet; the
+  description assumes it ships in 1.0 (SPEC Features).
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.

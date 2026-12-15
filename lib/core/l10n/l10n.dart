@@ -22,38 +22,76 @@ extension L10nContext on BuildContext {
 final pickedLanguage = ValueNotifier<String?>(null);
 
 /// The locales the app runs in: gen-l10n's without bare `zh`, which exists
-/// only because gen-l10n needs it beside `zh_TW`. So every Chinese phone,
-/// mainland and Hong Kong ones too, gets Traditional Chinese.
+/// only because gen-l10n needs it beside `zh_Hans` and `zh_TW`.
 final List<Locale> appLocales = [
   for (final locale in AppLocalizations.supportedLocales)
     if (locale != const Locale('zh')) locale,
 ];
 
+/// Simplified Chinese, code `zh-Hans`.
+const _simplifiedChinese = Locale.fromSubtags(
+  languageCode: 'zh',
+  scriptCode: 'Hans',
+);
+
+/// Traditional Chinese, code `zh-Hant`, runs as `zh_TW`, so intl's dates and
+/// Material's own texts are Traditional too.
+const _traditionalChinese = Locale('zh', 'TW');
+
 /// The app's code of [locale]'s language (`AppLanguage.code`): the stored
 /// setting, the catalog's `l10n.<code>` and the announcement topics.
-/// Traditional Chinese is `zh-Hant`.
-String languageCodeOf(Locale locale) =>
-    locale.languageCode == 'zh' ? 'zh-Hant' : locale.languageCode;
+/// Chinese is `zh-Hans` or `zh-Hant`.
+String languageCodeOf(Locale locale) => locale.languageCode != 'zh'
+    ? locale.languageCode
+    : locale.scriptCode == 'Hans'
+    ? 'zh-Hans'
+    : 'zh-Hant';
 
 extension AppLanguageCodeOf on AppLocalizations {
   /// The app's code of these strings' language ([languageCodeOf]).
-  String get languageCode => languageCodeOf(Locale(localeName.split('_')[0]));
+  String get languageCode {
+    final [language, ...rest] = localeName.split('_');
+    return languageCodeOf(
+      Locale.fromSubtags(
+        languageCode: language,
+        scriptCode: rest.firstOrNull?.length == 4 ? rest.first : null,
+      ),
+    );
+  }
 }
 
 /// The locale `MaterialApp` is given for [code]: the supported locale it
 /// resolves to, or null to let `MaterialApp` pick from the phone's.
-/// Traditional Chinese runs as `zh_TW`, so intl's dates and Material's own
-/// texts are Traditional too.
 Locale? pickedLocale(String? code) => code == null
     ? null
     : basicLocaleListResolution([
-        code == 'zh-Hant' ? const Locale('zh', 'TW') : Locale(code),
+        switch (code) {
+          'zh-Hans' => _simplifiedChinese,
+          'zh-Hant' => _traditionalChinese,
+          _ => Locale(code),
+        },
       ], appLocales);
+
+/// The app's locale for the phone's [languages], in its order: the first
+/// the app has, else English. A Chinese one is Simplified or Traditional by
+/// its script, or by its region when it names none (Taiwan, Hong Kong and
+/// Macau write Traditional). `MaterialApp` resolves with it too.
+Locale resolvePhoneLocale(List<Locale>? languages) =>
+    basicLocaleListResolution([
+      for (final locale in languages ?? const <Locale>[])
+        if (locale.languageCode != 'zh')
+          locale
+        else if (locale.scriptCode == 'Hant' ||
+            (locale.scriptCode == null &&
+                const {'TW', 'HK', 'MO'}.contains(locale.countryCode)))
+          _traditionalChinese
+        else
+          _simplifiedChinese,
+    ], appLocales);
 
 /// The phone's first language the app has, else English, as `MaterialApp`
 /// picks it with no language picked.
-Locale phoneLocale() =>
-    basicLocaleListResolution(PlatformDispatcher.instance.locales, appLocales);
+Locale phoneLocale() => resolvePhoneLocale(PlatformDispatcher.instance.locales);
 
 /// The direction a painter lays out [text] in, a chart's label or a
 /// picture's caption: right to left when it holds Arabic or Hebrew.

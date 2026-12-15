@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Bantuan dan maklum balas",
+  "feedbackMessage": "Mesej",
+  "feedbackMessageHint": "Beritahu kami apa yang berlaku atau apa yang anda mahukan…",
+  "feedbackEmail": "E-mel untuk balasan kami",
+  "feedbackNote": "Kami menambah versi apl, peranti dan ID akaun anda supaya kami dapat membantu dengan lebih pantas.",
+  "feedbackSend": "Hantar",
+  "feedbackSent": "Terima kasih! Mesej anda sedang dihantar.",
+  "feedbackFailed": "Tidak dapat menghantar mesej anda. Cuba lagi.",
+  "feedbackOffline": "Tiada sambungan internet",
+  "feedbackEmptyMessage": "Tulis mesej dahulu",
+  "feedbackBadEmail": "Masukkan e-mel yang sah, atau biarkan kosong",
+  "feedbackEmailHint": "anda@contoh.com"
+}

@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "Пора обновиться",
+  "gateUpdateRequiredMessage": "Эта версия GoodNight больше не поддерживается. Обнови приложение, чтобы и дальше отслеживать ночи.",
+  "gateUpdate": "Обновить",
+  "gateMaintenanceTitle": "Технические работы",
+  "gateMaintenanceMessage": "Мы кое-что улучшаем. Попробуй ещё раз чуть позже.",
+  "gateTryAgain": "Ещё раз",
+  "gateChecking": "Проверяем",
+  "gateUpdateAvailableTitle": "Готова новая версия",
+  "gateUpdateAvailableMessage": "Обнови GoodNight, чтобы получить свежие исправления и улучшения.",
+  "gateLater": "Позже"
+}

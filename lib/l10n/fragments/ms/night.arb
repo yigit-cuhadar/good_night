@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Kafein lewat",
+  "nightTagAlcohol": "Alkohol",
+  "nightTagLateMeal": "Makan lewat",
+  "nightTagExercise": "Riadah",
+  "nightTagStress": "Tekanan",
+  "nightTagScreenInBed": "Skrin di katil",
+  "nightTagNap": "Tidur sekejap",
+  "nightTagUnwell": "Tidak sihat",
+  "nightTargetsReadFailed": "Tidak dapat membaca sasaran tidur anda.",
+  "nightTargetsSaveFailed": "Tidak dapat menyimpan sasaran tidur anda.",
+  "nightSettingsSection": "Tidur",
+  "nightSleepGoal": "Matlamat tidur",
+  "nightWakeUpBy": "Bangun sebelum",
+  "nightBed": "Waktu tidur",
+  "nightBedSubtitle": "Daripada matlamat dan tetingkap pintar anda",
+  "nightSave": "Simpan"
+}

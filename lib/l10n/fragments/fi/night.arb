@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Myöhäinen kofeiini",
+  "nightTagAlcohol": "Alkoholi",
+  "nightTagLateMeal": "Myöhäinen ateria",
+  "nightTagExercise": "Liikunta",
+  "nightTagStress": "Stressi",
+  "nightTagScreenInBed": "Ruutu sängyssä",
+  "nightTagNap": "Päiväunet",
+  "nightTagUnwell": "Huonovointisuus",
+  "nightTargetsReadFailed": "Unitavoitteitasi ei voitu lukea.",
+  "nightTargetsSaveFailed": "Unitavoitteitasi ei voitu tallentaa.",
+  "nightSettingsSection": "Uni",
+  "nightSleepGoal": "Unitavoite",
+  "nightWakeUpBy": "Herää viimeistään",
+  "nightBed": "Nukkumaan",
+  "nightBedSubtitle": "Unitavoitteesi ja älyikkunasi mukaan",
+  "nightSave": "Tallenna"
+}

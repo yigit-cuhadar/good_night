@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Υπενθύμιση ύπνου",
+  "reminderChannelDescription": "Ένα σημείωμα πριν από την ώρα ύπνου που έχεις ορίσει.",
+  "reminderNotificationTitle": "Ώρα να χαλαρώσεις",
+  "reminderNotificationBody": "Με ύπνο στις {time} πετυχαίνεις τον στόχο των {goal} ύπνου.",
+  "reminderUnreadable": "Δεν ήταν δυνατή η ανάγνωση της υπενθύμισης ύπνου. Εμφανίζεται η προεπιλογή.",
+  "reminderNotSaved": "Δεν ήταν δυνατή η αποθήκευση της υπενθύμισης ύπνου.",
+  "reminderSection": "Ειδοποιήσεις",
+  "reminderTitle": "Υπενθύμιση ύπνου",
+  "reminderOff": "Ανενεργή",
+  "reminderNotificationsOff": "Οι ειδοποιήσεις είναι ανενεργές: η υπενθύμιση δεν μπορεί να εμφανιστεί.",
+  "reminderSheetMessage": "Πριν από τον ύπνο στις {time}, με βάση την ώρα ξυπνήματος και τον στόχο ύπνου σου.",
+  "reminderAt": "Στις {time}",
+  "reminderRemindMe": "Υπενθύμιση",
+  "reminderLeadBefore": "{minutes, plural, one{1 λεπτό πριν} other{{minutes} λεπτά πριν}}",
+  "reminderRefusedTitle": "Οι ειδοποιήσεις είναι ανενεργές",
+  "reminderRefusedMessage": "Η υπενθύμισή σου είναι ενεργή, αλλά το {system} δεν θα την εμφανίσει μέχρι να επιτρέψεις τις ειδοποιήσεις.",
+  "reminderTurnOn": "Ενεργοποίηση",
+  "reminderNotNow": "Όχι τώρα"
+}

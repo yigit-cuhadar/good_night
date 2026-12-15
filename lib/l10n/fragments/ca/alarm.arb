@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Bon dia",
+  "alarmNotificationSnooze": "Posposa",
+  "alarmNotificationStop": "Atura",
+  "alarmChannel": "Alarma",
+  "alarmSettingsUnreadable": "No s'han pogut llegir els ajustos de l'alarma. Es mostren els predeterminats.",
+  "alarmSettingsNotSaved": "No s'han pogut desar els ajustos de l'alarma.",
+  "alarmSection": "Alarma",
+  "alarmNotificationsOffLead": "Les notificacions estan desactivades:",
+  "alarmNotificationsOffMessage": "Posposa i Atura només a l'app.",
+  "alarmTurnOn": "Activa",
+  "alarmSmartWindow": "Finestra intel·ligent",
+  "alarmSmartWindowOff": "Sona a la teva hora de despertar",
+  "alarmSmartWindowOn": "Valor inicial d'Abans de dormir",
+  "alarmSmartWindowMessage": "Abans de dormir comença amb aquest valor cada nit.",
+  "alarmSnooze": "Posposa",
+  "alarmSnoozeMessage": "Quant triga a tornar a sonar.",
+  "alarmSnoozeLimit": "Límit de posposicions",
+  "alarmSnoozeLimitMessage": "Després de l'última posposició, l'alarma només ofereix Atura.",
+  "alarmOff": "Cap",
+  "alarmNoLimit": "Sense límit",
+  "alarmSnoozes": "{count, plural, =1{1 posposició} other{{count} posposicions}}"
+}

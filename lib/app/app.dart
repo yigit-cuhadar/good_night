@@ -116,6 +116,8 @@ class _AppState extends State<App> {
               ...GlobalMaterialLocalizations.delegates,
             ],
             supportedLocales: appLocales,
+            localeListResolutionCallback: (languages, _) =>
+                resolvePhoneLocale(languages),
             // One appearance, always dark (SPEC › Design).
             theme: gnTheme(),
             routerConfig: _router,

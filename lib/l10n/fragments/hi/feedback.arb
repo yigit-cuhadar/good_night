@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "मदद और फ़ीडबैक",
+  "feedbackMessage": "संदेश",
+  "feedbackMessageHint": "बताएं क्या हुआ या आप क्या चाहेंगे…",
+  "feedbackEmail": "हमारे जवाब के लिए ईमेल",
+  "feedbackNote": "हम आपका ऐप वर्ज़न, डिवाइस और खाता ID जोड़ते हैं ताकि जल्दी मदद कर सकें।",
+  "feedbackSend": "भेजें",
+  "feedbackSent": "धन्यवाद! आपका संदेश भेज दिया गया है।",
+  "feedbackFailed": "आपका संदेश नहीं भेजा जा सका। फिर से कोशिश करें।",
+  "feedbackOffline": "इंटरनेट कनेक्शन नहीं है",
+  "feedbackEmptyMessage": "पहले संदेश लिखें",
+  "feedbackBadEmail": "सही ईमेल डालें, या इसे खाली छोड़ दें",
+  "feedbackEmailHint": "you@example.com"
+}

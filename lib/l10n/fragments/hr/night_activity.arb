@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "Buđenje do {time}",
+  "nightActivitySmartFrom": "Pametno od {time}",
+  "nightActivitySnoozed": "Odgođeno",
+  "nightActivityRingsAgainAt": "Ponovno zvoni u {time}",
+  "nightActivityGoodMorning": "Dobro jutro",
+  "nightActivityWakeUpByRangAt": "Buđenje do {wake} · zazvonio u {rang}",
+  "nightActivityTapToEnd": "Dodirni za kraj noći",
+  "nightActivitySnooze": "Odgodi {duration}",
+  "nightActivityStop": "Zaustavi"
+}

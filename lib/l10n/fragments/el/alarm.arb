@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Καλημέρα",
+  "alarmNotificationSnooze": "Αναβολή",
+  "alarmNotificationStop": "Διακοπή",
+  "alarmChannel": "Ξυπνητήρι",
+  "alarmSettingsUnreadable": "Δεν ήταν δυνατή η ανάγνωση των ρυθμίσεων ξυπνητηριού. Εμφανίζονται οι προεπιλογές.",
+  "alarmSettingsNotSaved": "Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων ξυπνητηριού.",
+  "alarmSection": "Ξυπνητήρι",
+  "alarmNotificationsOffLead": "Οι ειδοποιήσεις είναι ανενεργές:",
+  "alarmNotificationsOffMessage": "«Αναβολή» και «Διακοπή» μόνο μέσα στην εφαρμογή.",
+  "alarmTurnOn": "Ενεργοποίηση",
+  "alarmSmartWindow": "Έξυπνο παράθυρο",
+  "alarmSmartWindowOff": "Χτυπά στην ώρα αφύπνισης",
+  "alarmSmartWindowOn": "Από εκεί ξεκινά η «Προετοιμασία νύχτας»",
+  "alarmSmartWindowMessage": "Η «Προετοιμασία νύχτας» ξεκινά εδώ κάθε βράδυ.",
+  "alarmSnooze": "Αναβολή",
+  "alarmSnoozeMessage": "Σε πόση ώρα χτυπά ξανά.",
+  "alarmSnoozeLimit": "Όριο αναβολών",
+  "alarmSnoozeLimitMessage": "Μετά την τελευταία αναβολή, το ξυπνητήρι προσφέρει μόνο «Διακοπή».",
+  "alarmOff": "Όχι",
+  "alarmNoLimit": "Χωρίς όριο",
+  "alarmSnoozes": "{count, plural, one{1 αναβολή} other{{count} αναβολές}}"
+}

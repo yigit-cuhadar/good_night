@@ -1,0 +1,6 @@
+/* The permission texts in Malay; en.lproj has the English (workflow/l10n.md). */
+"NSHealthShareUsageDescription" = "GoodNight membaca tidur anda, peringkatnya, kadar jantung, pernafasan, oksigen darah, suhu pergelangan tangan, langkah dan senaman daripada Apple Health untuk menerangkan malam anda. Ia tidak pernah menulis ke Apple Health.";
+"NSHealthUpdateUsageDescription" = "GoodNight tidak pernah menulis ke Apple Health. Ia hanya membaca tidur dan tanda vital anda untuk menerangkan malam anda.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "GoodNight menggunakan lokasi anggaran anda hanya semasa anda menggunakan apl, untuk menunjukkan waktu matahari terbit dan terbenam sebenar di langitnya dan mencadangkan cahaya pagi. Ia tidak pernah menjejak lokasi anda di latar belakang.";
+"NSLocationWhenInUseUsageDescription" = "GoodNight menggunakan lokasi anggaran anda untuk menunjukkan waktu matahari terbit dan terbenam sebenar di langitnya dan mencadangkan cahaya pagi.";
+"NSMicrophoneUsageDescription" = "GoodNight mendengar sepanjang malam untuk dengkuran dan bunyi lain.";

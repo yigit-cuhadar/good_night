@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "早上好",
+  "alarmNotificationSnooze": "稍后提醒",
+  "alarmNotificationStop": "停止",
+  "alarmChannel": "闹钟",
+  "alarmSettingsUnreadable": "无法读取闹钟设置，正在显示默认值。",
+  "alarmSettingsNotSaved": "无法保存闹钟设置。",
+  "alarmSection": "闹钟",
+  "alarmNotificationsOffLead": "通知已关闭：",
+  "alarmNotificationsOffMessage": "只能在 App 内稍后提醒或停止。",
+  "alarmTurnOn": "打开",
+  "alarmSmartWindow": "智能时段",
+  "alarmSmartWindowOff": "在起床时间响起",
+  "alarmSmartWindowOn": "睡前准备的起点",
+  "alarmSmartWindowMessage": "每晚的睡前准备都从这里开始。",
+  "alarmSnooze": "稍后提醒",
+  "alarmSnoozeMessage": "多久后再次响起。",
+  "alarmSnoozeLimit": "稍后提醒上限",
+  "alarmSnoozeLimitMessage": "最后一次稍后提醒后，闹钟只提供停止。",
+  "alarmOff": "关闭",
+  "alarmNoLimit": "无上限",
+  "alarmSnoozes": "{count, plural, other{{count} 次}}"
+}

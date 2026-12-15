@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "Ξύπνημα έως τις {time}",
+  "nightActivitySmartFrom": "Έξυπνο από τις {time}",
+  "nightActivitySnoozed": "Σε αναβολή",
+  "nightActivityRingsAgainAt": "Χτυπά ξανά στις {time}",
+  "nightActivityGoodMorning": "Καλημέρα",
+  "nightActivityWakeUpByRangAt": "Ξύπνημα έως τις {wake} · χτύπησε στις {rang}",
+  "nightActivityTapToEnd": "Πάτησε για να τελειώσει η νύχτα σου",
+  "nightActivitySnooze": "Αναβολή {duration}",
+  "nightActivityStop": "Διακοπή"
+}

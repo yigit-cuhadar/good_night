@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "尚未备份",
+  "backupJustNow": "已备份 · 刚刚",
+  "backupMinutesAgo": "{minutes, plural, other{已备份 · {minutes} 分钟前}}",
+  "backupHoursAgo": "{hours, plural, other{已备份 · {hours} 小时前}}",
+  "backupYesterday": "已备份 · 昨天",
+  "backupDaysAgo": "{days, plural, other{已备份 · {days} 天前}}",
+  "backupExport": "导出我的夜晚",
+  "backupExportInfo": "每晚的摘要，CSV 和 JSON 格式",
+  "backupDeleteAll": "删除所有夜晚",
+  "backupDeleteAllTitle": "要删除所有夜晚吗？",
+  "backupDeleteAllMessage": "每一晚、每段片段和记录都会从这部手机和我们的服务器上删除。你的账户和设置会保留。",
+  "backupDeleteAllFailed": "无法删除所有夜晚，请再试一次。",
+  "backupExportFailed": "无法导出你的夜晚，请再试一次。",
+  "backupDeletedAll": "已删除所有夜晚"
+}

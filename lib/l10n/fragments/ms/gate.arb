@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "Masa untuk kemas kini",
+  "gateUpdateRequiredMessage": "Versi GoodNight ini tidak lagi disokong. Kemas kini untuk terus menjejak malam anda.",
+  "gateUpdate": "Kemas kini",
+  "gateMaintenanceTitle": "Dalam penyelenggaraan",
+  "gateMaintenanceMessage": "Kami sedang membuat beberapa penambahbaikan. Cuba lagi sebentar nanti.",
+  "gateTryAgain": "Cuba lagi",
+  "gateChecking": "Menyemak",
+  "gateUpdateAvailableTitle": "Versi baharu sudah sedia",
+  "gateUpdateAvailableMessage": "Kemas kini GoodNight untuk pembaikan dan penambahbaikan terkini.",
+  "gateLater": "Nanti"
+}

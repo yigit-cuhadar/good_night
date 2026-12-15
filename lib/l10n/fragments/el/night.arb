@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Καφεΐνη αργά",
+  "nightTagAlcohol": "Αλκοόλ",
+  "nightTagLateMeal": "Γεύμα αργά",
+  "nightTagExercise": "Άσκηση",
+  "nightTagStress": "Άγχος",
+  "nightTagScreenInBed": "Οθόνη στο κρεβάτι",
+  "nightTagNap": "Υπνάκος",
+  "nightTagUnwell": "Αδιαθεσία",
+  "nightTargetsReadFailed": "Δεν ήταν δυνατή η ανάγνωση των στόχων ύπνου σου.",
+  "nightTargetsSaveFailed": "Δεν ήταν δυνατή η αποθήκευση των στόχων ύπνου σου.",
+  "nightSettingsSection": "Ύπνος",
+  "nightSleepGoal": "Στόχος ύπνου",
+  "nightWakeUpBy": "Ξύπνημα έως",
+  "nightBed": "Ώρα ύπνου",
+  "nightBedSubtitle": "Από τον στόχο σου και το έξυπνο παράθυρο",
+  "nightSave": "Αποθήκευση"
+}

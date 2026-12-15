@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Peringatan waktu tidur",
+  "reminderChannelDescription": "Nota sebelum waktu tidur sasaran anda.",
+  "reminderNotificationTitle": "Masa untuk bertenang",
+  "reminderNotificationBody": "Tidur pada {time} mengekalkan matlamat {goal} anda.",
+  "reminderUnreadable": "Tidak dapat membaca peringatan waktu tidur. Menunjukkan tetapan lalai.",
+  "reminderNotSaved": "Tidak dapat menyimpan peringatan waktu tidur.",
+  "reminderSection": "Pemberitahuan",
+  "reminderTitle": "Peringatan waktu tidur",
+  "reminderOff": "Mati",
+  "reminderNotificationsOff": "Pemberitahuan dimatikan: peringatan tidak dapat dipaparkan.",
+  "reminderSheetMessage": "Sebelum tidur pada {time}, daripada waktu bangun dan matlamat tidur anda.",
+  "reminderAt": "Pada {time}",
+  "reminderRemindMe": "Ingatkan saya",
+  "reminderLeadBefore": "{minutes, plural, other{{minutes} min sebelum}}",
+  "reminderRefusedTitle": "Pemberitahuan dimatikan",
+  "reminderRefusedMessage": "Peringatan anda dihidupkan, tetapi {system} tidak akan memaparkannya sehingga pemberitahuan dibenarkan.",
+  "reminderTurnOn": "Hidupkan",
+  "reminderNotNow": "Bukan sekarang"
+}

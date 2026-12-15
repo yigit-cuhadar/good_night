@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "Slnko vyšlo o {time}.",
+  "sunUpSinceAbout": "Slnko vyšlo okolo {time}.",
+  "sunSunriseAt": "Východ slnka o {time}.",
+  "sunSunriseAtAbout": "Východ slnka okolo {time}.",
+  "sunDaylightNow": "Desať minút denného svetla teraz ti pomôže večer zaspať.",
+  "sunDaylightSoon": "Desať minút denného svetla krátko po východe ti pomôže večer zaspať.",
+  "sunSection": "Slnko a obloha",
+  "sunEstimated": "Časy slnka sú odhadnuté.",
+  "sunAllowLocationMessage": "Povoľ polohu pre svoj vlastný východ a západ slnka.",
+  "sunAllowLocation": "Povoliť polohu",
+  "sunTimes": "Východ a západ",
+  "sunNotKnownYet": "Zatiaľ neznáme",
+  "sunUpAllDay": "Slnko celý deň",
+  "sunDownAllDay": "Celý deň bez slnka",
+  "sunAllDayFromTimeZone": "{times}, podľa časového pásma",
+  "sunTimesFromTimeZone": "Okolo {sunrise} a {sunset}, podľa časového pásma",
+  "sunFromLocation": "Podľa tvojej polohy",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

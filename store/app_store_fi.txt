@@ -1,0 +1,94 @@
+App Store listing, Finnish (fi), for version 1.0, translated from
+app_store_en.txt. Enter it with that version and the Finnish (fi)
+screenshots of design/canvas/store-screenshots.html. The listing addresses
+the reader as "sinä", as the app does. App terms follow
+lib/l10n/fragments/fi: Tänä yönä, Päiväkirja, Havainnot, Äänet, "Näin
+mittaamme", älykäs herätys, älyikkuna, vaiheet, Torkku and Lopeta. Apple
+Health is the Terveys app in Finnish, the Apple Account "Apple-tili", the
+Lock Screen "lukitusnäyttö". The keywords repeat no word of the name or
+subtitle: "kuorsaus" and "herätyskello" are there because the App Store
+does not split the subtitle's compounds "kuorsaustallennin" and
+"Älyherätys". The App Privacy answers and the age rating are in
+store/app_store_declarations.txt. The URLs go live with the legal pages
+(SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Unen seuranta
+
+SUBTITLE
+Älyherätys & kuorsaustallennin
+
+KEYWORDS
+kuorsaus,uni,uniäänet,unimusiikki,rentoutus,valkoinen,kohina,sade,unisykli,rem,herätyskello,unirytmi
+
+PROMOTIONAL TEXT
+Laita puhelin sängylle. Aamulla näet, miten nukuit ja mitä huone kuuli, ja heräät kevyimmästä unestasi hellästi voimistuvaan herätykseen.
+
+SUBSCRIPTION DESCRIPTION
+Täysi pääsy unen seurantaan, ääniin ja herätyksiin
+
+WHAT'S NEW
+GoodNightin ensimmäinen julkaisu.
+
+DESCRIPTION
+GoodNight mittaa yösi ja selittää sen aamulla.
+
+Laita puhelin patjalle tai pidä kelloa yöllä. Herää kevyessä vaiheessa, kirjaa olosi ja lue, mitä tapahtui: milloin nukahdit, miten nukuit ja miltä huoneessa kuulosti. Viikkojen mittaan näet toistuvat kuviosi ja sen, mikä niihin vaikuttaa.
+
+YÖ
+- Puhelin sängyllä: sen liiketunnistin ja mikrofoni antavat arvion valveillaolosta sekä kevyestä ja syvästä unesta. Se on merkitty arvioksi, ja "Näin mittaamme" kertoo menetelmästä.
+- Kellon kanssa: Terveys-appi tuo kellosi univaiheet REM mukaan lukien sekä sykkeen, sykevälivaihtelun, hengitystiheyden, veren happipitoisuuden ja ranteen lämpötilan. Kun käytössä ovat molemmat, vaiheet tulevat kellosta ja äänet puhelimesta.
+- Äänet: kuorsaus, yskiminen ja puhe näkyvät yön aikajanalla klippeinä, joita voit kuunnella. Puff kysyy niistä harvoista klipeistä, joista se on vähiten varma, ja oppii vastauksistasi.
+- Lukitusnäyttö ja Dynamic Island näyttävät yön ja sen herätyksen.
+
+AAMU
+- Älykäs herätys: valitse aika ja ikkuna. Herätys soi voimistuvalla äänellä kevyimpänä hetkenäsi ikkunan sisällä, ei koskaan valitsemaasi aikaa myöhemmin. Torkuta tai lopeta se suoraan lukitusnäytöltä.
+- Lyhyt kertaus yöstä, sitten raportti: pisteet, vaiheet, uniaika, nukahtamiseen kulunut aika, heräämiset ja yön äänet.
+- Nopea kirjaus siitä, miltä sinusta tuntuu.
+
+VIIKKOJEN MITTAAN
+- Havainnot viikolta ja kuukaudelta: pisteet, uni tavoitteeseesi verrattuna, säännöllisyys, univelka ja vaiheiden osuudet.
+- Tunnisteet, kuten myöhäinen kofeiini, alkoholi, liikunta tai stressi, näyttävät, kun öitä on tarpeeksi, miten yösi eroavat niiden kanssa ja ilman niitä.
+- Jos sallit sijainnin, auringonnousu ja -lasku tulevat likimääräisestä sijainnistasi: aamu ehdottaa päivänvaloa, ja Havainnot näyttää päiviesi pituuden unesi rinnalla.
+- Päiväkirja säilyttää jokaisen yön kuukausittain. Lisää tai muokkaa yötä käsin.
+
+NUKAHTAMINEN
+- Seitsemän äänimaailmaa, jokaisella oma elävä näkymänsä: Yöpuutarha, Mökki sateessa, Hiljainen huone, Meren ranta, Metsän yö, Myrsky ja Yöjuna.
+- Rentouttavia uniääniä ja pehmeää unimusiikkia: sade katolla, takkatuli, hitaat aallot, metsäpuro, sirkat, tuuletin, kaukainen ukkonen, valkoinen, vaaleanpunainen ja ruskea kohina ja paljon muuta. Tee oma miksisi, säädä jokaista kerrosta ja aseta ajastin, joka hiljentää äänet vähitellen.
+- Nukkumaanmenomuistutus valitsemaasi aikaan ennen nukkumaanmenoa.
+
+PUFF
+Pieni pilvilammas ja elävä yöpuutarha kantavat sovellusta. Näkymä laskeutuu auringonlaskusi mukana ja herää auringonnoususi mukana.
+
+YÖSI
+Yösi varmuuskopioidaan tilillesi, joten uusi puhelin saa ne takaisin. Vie ne CSV- ja JSON-muodossa, poista ne tai poista tilisi, kaikki Asetuksista.
+
+GoodNight ei ole lääkinnällinen laite eikä diagnosoi mitään sairautta. Jos olet huolissasi unestasi, keskustele lääkärin kanssa.
+
+TILAUS
+GoodNightin käyttö vaatii tilauksen. Valitse kuukausi- tai vuositilaus; vuositilaus alkaa 7 päivän ilmaisella kokeilulla, ja kun ilmoitukset ovat päällä, GoodNight muistuttaa sinua päivää ennen kokeilun päättymistä. Maksu veloitetaan Apple-tililtäsi, kun vahvistat oston, tai kokeilun kanssa, kun kokeilu päättyy. Tilaus uusiutuu automaattisesti, ellei sitä peruta vähintään 24 tuntia ennen kuluvan jakson päättymistä, ja uusiminen veloitetaan jakson viimeisten 24 tunnin aikana. Peru kokeilu vähintään 24 tuntia ennen sen päättymistä, niin mitään ei veloiteta. Hallitse tai peru tilauksesi milloin tahansa Apple-tilisi Tilaukset-asetuksissa. Ilmaisen kokeilun käyttämätön osa päättyy, kun tilaat.
+
+Tietosuojakäytäntö: https://goodnight-prod.web.app/privacy
+Käyttöehdot: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

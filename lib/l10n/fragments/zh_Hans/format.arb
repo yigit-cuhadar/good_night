@@ -1,0 +1,5 @@
+{
+  "formatMinutes": "{minutes} 分钟",
+  "formatHours": "{hours} 小时",
+  "formatHoursMinutes": "{hours} 小时 {minutes} 分钟"
+}

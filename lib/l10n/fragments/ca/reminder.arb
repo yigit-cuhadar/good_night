@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Recordatori per anar a dormir",
+  "reminderChannelDescription": "Un avís abans de la teva hora objectiu per anar a dormir.",
+  "reminderNotificationTitle": "Hora de relaxar-te",
+  "reminderNotificationBody": "Si te'n vas a dormir a les {time}, compliràs l'objectiu de {goal}.",
+  "reminderUnreadable": "No s'ha pogut llegir el recordatori per anar a dormir. Es mostra el predeterminat.",
+  "reminderNotSaved": "No s'ha pogut desar el recordatori per anar a dormir.",
+  "reminderSection": "Notificacions",
+  "reminderTitle": "Recordatori per anar a dormir",
+  "reminderOff": "Desactivat",
+  "reminderNotificationsOff": "Les notificacions estan desactivades: el recordatori no es pot mostrar.",
+  "reminderSheetMessage": "Abans d'anar a dormir a les {time}, segons la teva hora de despertar i l'objectiu de son.",
+  "reminderAt": "A les {time}",
+  "reminderRemindMe": "Recorda-m'ho",
+  "reminderLeadBefore": "{minutes, plural, =1{1 min abans} other{{minutes} min abans}}",
+  "reminderRefusedTitle": "Les notificacions estan desactivades",
+  "reminderRefusedMessage": "El recordatori està activat, però {system} no el mostrarà fins que permetis les notificacions.",
+  "reminderTurnOn": "Activa",
+  "reminderNotNow": "Ara no"
+}

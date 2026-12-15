@@ -1,0 +1,92 @@
+App Store listing, Catalan (ca), for version 1.0. Enter it with that
+version and the Catalan screenshots of design/canvas/store-screenshots.html.
+Tu, as in the app; "mòbil" for the phone, as Catalan speakers say it. The
+app's own names follow its Catalan strings: Aquesta nit, Diari, Anàlisi,
+Sons, «Com mesurem», despertador intel·ligent, Salut for Apple Health; the
+Apple Account is the «compte d'Apple» and the Lock Screen the «pantalla
+bloquejada», as Apple writes them in Catalan. The keywords repeat no word of
+the name or subtitle: the App Store already matches those; "dormir" is there
+because the name's "son" is the only sleep word in it. The App Privacy
+answers and the age rating are in store/app_store_declarations.txt. The URLs
+go live with the legal pages (SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Monitor de son
+
+SUBTITLE
+Alarma intel·ligent i roncs
+
+KEYWORDS
+música,relaxant,dormir,despertador,soroll,blanc,pluja,sons,cicle,fases,roncar,diari,rem,insomni
+
+PROMOTIONAL TEXT
+Posa el mòbil al llit. Al matí, mira com has dormit i què s'ha sentit a l'habitació, i desperta't en el son més lleuger amb una alarma que puja suau.
+
+SUBSCRIPTION DESCRIPTION
+Accés complet al son, els sons i les alarmes
+
+WHAT'S NEW
+La primera versió de GoodNight.
+
+DESCRIPTION
+GoodNight mesura la teva nit i te l'explica al matí.
+
+Posa el mòbil sobre el matalàs o dorm amb el rellotge. Desperta't en una fase lleugera, explica com et sents i descobreix què ha passat: quan t'has adormit, com has dormit i com sonava l'habitació. Amb les setmanes, veuràs els teus patrons i què els fa canviar.
+
+LA NIT
+- Mòbil al llit: el sensor de moviment i el micròfon estimen quan estàs despert i quan en son lleuger o profund. S'indica com a estimació, i «Com mesurem» n'explica el mètode.
+- Amb un rellotge: l'app Salut porta les fases del teu rellotge, REM inclosa, amb la freqüència cardíaca, la variabilitat de la freqüència cardíaca, la freqüència respiratòria, l'oxigen en sang i la temperatura del canell. Amb tots dos, les fases vénen del rellotge i els sons, del mòbil.
+- Sons: els roncs, la tos i la parla apareixen a la línia de temps de la nit, amb clips per escoltar. Puff et pregunta pels pocs clips dels quals està menys segur i aprèn de les teves respostes.
+- La pantalla bloquejada i la Dynamic Island mostren la nit i la seva alarma.
+
+EL MATÍ
+- Despertador intel·ligent: tria una hora i una finestra. L'alarma sona amb un to que puja a poc a poc en el teu moment més lleuger dins de la finestra, mai més tard de la teva hora. Posposa-la o atura-la des de la mateixa pantalla bloquejada.
+- Un repàs ràpid de la nit i, després, l'informe: una puntuació, les fases, el temps dormint, quant has trigat a adormir-te, els despertars i els sons de la nit.
+- Un moment per explicar com et sents.
+
+AMB LES SETMANES
+- Anàlisi de la setmana i del mes: puntuació, son respecte al teu objectiu, regularitat, deute de son i repartiment de les fases.
+- Etiquetes com cafeïna tard, alcohol, exercici o estrès mostren, quan hi ha prou nits, com canvien les teves nits amb elles i sense elles.
+- Si permets la ubicació, la sortida i la posta del sol es calculen per a la teva zona aproximada: el matí et suggereix llum natural i Anàlisi posa la durada dels teus dies al costat del teu son.
+- El Diari guarda cada nit per mesos. Afegeix o edita una nit a mà.
+
+PER ADORMIR-TE
+- Set mons sonors, cadascun amb la seva pròpia escena viva: Jardí nocturn, Cabana amb pluja, Habitació en calma, Vora del mar, Nit al bosc, Tempesta i Tren nocturn.
+- Sons relaxants i música suau per dormir: pluja a la teulada, una llar de foc, onades lentes, un rierol del bosc, grills, un ventilador, un tro llunyà, soroll blanc, rosa i marró, i més. Crea la teva pròpia mescla, equilibra cada capa i posa un temporitzador que abaixa el volum a poc a poc.
+- Un recordatori per anar a dormir, a l'hora que triïs abans d'anar al llit.
+
+PUFF
+Una petita ovella de núvol i un jardí nocturn ple de vida acompanyen tota l'app. L'escena es fa fosca amb la teva posta de sol i es desperta amb la teva sortida del sol.
+
+LES TEVES NITS
+Les teves nits es desen al teu compte, així que un mòbil nou les recupera. Exporta-les en CSV i JSON, esborra-les o elimina el compte, tot des d'Ajustos.
+
+GoodNight no és un dispositiu mèdic i no diagnostica cap afecció. Si et preocupa el teu son, parla amb un metge.
+
+SUBSCRIPCIÓ
+Per fer servir GoodNight cal una subscripció. Tria un pla mensual o anual; el pla anual comença amb una prova gratuïta de 7 dies i, amb les notificacions activades, GoodNight t'avisa el dia abans que s'acabi. El pagament es carrega al teu compte d'Apple quan confirmes la compra o, amb la prova, quan s'acaba la prova. La subscripció es renova automàticament tret que es cancel·li com a mínim 24 hores abans del final del període actual, i la renovació es cobra dins de les 24 hores anteriors al final del període. Cancel·la la prova com a mínim 24 hores abans que s'acabi i no se't cobrarà res. Gestiona o cancel·la la subscripció quan vulguis a Compte d'Apple › Subscripcions. Qualsevol part no utilitzada de la prova gratuïta es perd quan et subscrius.
+
+Política de privadesa: https://goodnight-prod.web.app/privacy
+Condicions d'ús: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

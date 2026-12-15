@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Βοήθεια και σχόλια",
+  "feedbackMessage": "Μήνυμα",
+  "feedbackMessageHint": "Πες μας τι συνέβη ή τι θα ήθελες…",
+  "feedbackEmail": "Email για την απάντησή μας",
+  "feedbackNote": "Προσθέτουμε την έκδοση της εφαρμογής, τη συσκευή και το ID του λογαριασμού σου για να βοηθήσουμε πιο γρήγορα.",
+  "feedbackSend": "Αποστολή",
+  "feedbackSent": "Ευχαριστούμε! Το μήνυμά σου στάλθηκε.",
+  "feedbackFailed": "Δεν ήταν δυνατή η αποστολή του μηνύματός σου. Δοκίμασε ξανά.",
+  "feedbackOffline": "Δεν υπάρχει σύνδεση στο διαδίκτυο",
+  "feedbackEmptyMessage": "Γράψε πρώτα ένα μήνυμα",
+  "feedbackBadEmail": "Γράψε ένα έγκυρο email ή άφησέ το κενό",
+  "feedbackEmailHint": "you@example.com"
+}

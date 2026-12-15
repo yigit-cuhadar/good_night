@@ -1,0 +1,79 @@
+Google Play listing, Malay (ms-MY), for version 1.0. Set it through the
+Play API with the Malay screenshots of design/canvas/store-screenshots.html.
+Like the app, the copy addresses the reader as "anda". App terms follow
+lib/l10n/fragments/ms: the Journal is "Jurnal", Insights "Pandangan", "How
+we measure" "Cara kami mengukur", smart wake "bangun pintar", stages
+"peringkat" and the notification buttons "Tunda" and "Henti". Health
+Connect and the noise layers (White, Pink and Brown noise) keep their
+English names, as in the app. The title stays English, as on every Play
+listing.
+
+Limits: title 30, short description 80, full description 4000.
+
+TITLE
+GoodNight: Sleep Tracker
+
+SHORT DESCRIPTION
+Penjejak tidur: penggera pintar, rakam dengkur, bunyi & muzik tidur menenangkan
+
+FULL DESCRIPTION
+GoodNight mengukur malam anda dan menerangkannya pada waktu pagi.
+
+Letakkan telefon di atas tilam, atau pakai jam tangan atau gelang semasa tidur. Bangun dalam fasa ringan, nyatakan perasaan anda, dan baca apa yang berlaku: bila anda terlelap, cara anda tidur dan bunyi di bilik. Dari minggu ke minggu, lihat corak anda dan apa yang mengubahnya.
+
+MALAM
+- Telefon di atas katil: penderia gerakan dan mikrofonnya memberikan anggaran terjaga, tidur ringan dan nyenyak. Ia dilabel sebagai anggaran, dan "Cara kami mengukur" menerangkan kaedahnya.
+- Dengan jam tangan atau gelang: Health Connect membawa masuk peringkatnya, termasuk REM, bersama kadar jantung, kebolehubahan kadar jantung, kadar pernafasan dan oksigen darah. Dengan kedua-duanya, peringkat datang daripada peranti boleh pakai dan bunyi daripada telefon.
+- Bunyi: dengkuran, batuk dan percakapan tercatat pada garis masa malam, dengan klip untuk didengar. Puff bertanya tentang beberapa klip yang paling diragui dan belajar daripada jawapan anda.
+- Malam dan penggeranya kekal dalam pemberitahuan anda, dengan Tunda dan Henti di situ juga.
+
+PAGI
+- Bangun pintar: tetapkan masa dan tetingkap. Penggera berbunyi dengan nada yang semakin kuat pada saat tidur anda paling ringan dalam tetingkap itu, tidak pernah selepas masa anda.
+- Ulang tayang ringkas malam anda, kemudian laporannya: skor, peringkat, masa tidur, tempoh untuk terlelap, berapa kali terjaga dan bunyi malam itu.
+- Semakan ringkas tentang perasaan anda.
+
+DARI MINGGU KE MINGGU
+- Pandangan untuk minggu dan bulan: skor, tidur berbanding matlamat anda, keteraturan, hutang tidur dan bahagian setiap peringkat.
+- Tag seperti kafein lewat, alkohol, riadah atau tekanan menunjukkan, apabila malam sudah cukup, bagaimana malam anda berbeza dengan dan tanpanya.
+- Jika lokasi dibenarkan, waktu matahari terbit dan terbenam ikut lokasi anggaran anda: pagi mencadangkan cahaya siang, dan Pandangan meletakkan panjang hari di sebelah tidur anda.
+- Jurnal menyimpan setiap malam mengikut bulan. Tambah atau edit malam secara manual.
+
+SEBELUM TIDUR
+- Tujuh dunia bunyi, setiap satu dengan pemandangan hidupnya sendiri: Taman malam, Pondok hujan, Bilik sunyi, Tepi pantai, Malam di hutan, Ribut dan Kereta api malam.
+- Bunyi tidur yang menenangkan dan muzik tidur yang lembut: hujan di bumbung, pendiang api, ombak perlahan, sungai hutan, cengkerik, kipas bilik, guruh jauh, white, pink dan brown noise dan banyak lagi. Cipta campuran sendiri, imbangkan setiap lapisan dan tetapkan pemasa yang beransur senyap.
+- Peringatan waktu tidur, pada masa yang anda pilih sebelum tidur.
+
+PUFF
+Seekor biri-biri awan kecil dan taman malam yang hidup menemani apl ini. Pemandangannya terbenam bersama matahari terbenam anda dan bangun bersama matahari terbit anda.
+
+MALAM ANDA
+Malam anda disandarkan ke akaun, jadi telefon baharu mendapatkannya semula. Eksport sebagai CSV dan JSON, padamkannya, atau padam akaun anda, semuanya dalam Tetapan.
+
+GoodNight bukan peranti perubatan dan tidak mendiagnosis sebarang keadaan. Jika bimbang tentang tidur anda, rujuk doktor.
+
+LANGGANAN
+GoodNight memerlukan langganan untuk digunakan. Pilih pelan bulanan atau tahunan; pelan tahunan bermula dengan percubaan percuma 7 hari, dan jika pemberitahuan dihidupkan, GoodNight mengingatkan anda sehari sebelum ia tamat. Bayaran dicaj ke akaun Google Play anda apabila anda mengesahkan pembelian atau, dengan percubaan, apabila percubaan tamat. Langganan diperbaharui secara automatik melainkan ia dibatalkan sebelum tempoh semasa tamat. Urus atau batalkannya bila-bila masa dalam Langganan Google Play.
+
+Dasar Privasi: https://goodnight-prod.web.app/privacy
+Terma Penggunaan: https://goodnight-prod.web.app/terms
+
+RELEASE NOTES (1.0)
+Keluaran pertama GoodNight.
+
+CONTACT DETAILS
+Email: goodnight.support@gmail.com
+Website: https://goodnight-prod.web.app/support
+Privacy policy: https://goodnight-prod.web.app/privacy (legal/privacy.html)
+
+CATEGORY
+Health & Fitness. Tags: sleep tracking, alarm clock, sounds.
+
+NOTES
+- Android differs from iOS: Health Connect instead of Apple Health, no
+  wrist temperature (forge_health reads it on iOS only), "watch or band".
+- Phone measurement on Android is feature 18, not built yet; the
+  description assumes it ships in 1.0 (SPEC Features).
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.

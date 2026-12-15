@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "早上好",
+  "tonightGoodAfternoon": "下午好",
+  "tonightGoodEvening": "晚上好",
+  "tonightCheckIn": "回顾昨晚",
+  "tonightSeeNight": "查看我的夜晚",
+  "tonightStartSleep": "开始睡眠",
+  "tonightSourceAppleWatch": "Apple Watch · 通过 {source}",
+  "tonightSourceWatch": "你的手表 · 通过 {source}",
+  "tonightTitle": "今晚",
+  "tonightLastNightScore": "昨晚 {score}",
+  "tonightAllowMicrophone": "允许使用麦克风",
+  "tonightNoPhoneWatch": "你的夜晚来自手表。{link}，也能用手机测量。",
+  "tonightNoPhoneJournal": "你的夜晚来自日志。{link}，就能用手机测量。",
+  "tonightLastNight": "昨晚",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "睡眠",
+  "tonightInBed": "在床上",
+  "tonightToFallAsleep": "入睡用时",
+  "tonightEstimated": "由手机估算"
+}

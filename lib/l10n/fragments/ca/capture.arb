@@ -1,0 +1,7 @@
+{
+  "captureNotificationChannel": "Nit",
+  "captureNotificationTitle": "Registrant la teva nit",
+  "captureMicrophoneOff": "El micròfon està desactivat.",
+  "captureMicrophoneOffMessage": "Sense el micròfon no es pot mesurar la nit.",
+  "captureAllowMicrophone": "Permet el micròfon"
+}

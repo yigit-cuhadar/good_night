@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "Sunce je izašlo u {time}.",
+  "sunUpSinceAbout": "Sunce je izašlo oko {time}.",
+  "sunSunriseAt": "Izlazak sunca u {time}.",
+  "sunSunriseAtAbout": "Izlazak sunca oko {time}.",
+  "sunDaylightNow": "Deset minuta dnevnog svjetla sada pomaže ti da večeras bolje spavaš.",
+  "sunDaylightSoon": "Deset minuta dnevnog svjetla ubrzo nakon toga pomaže ti da večeras bolje spavaš.",
+  "sunSection": "Sunce i nebo",
+  "sunEstimated": "Vremena sunca su procijenjena.",
+  "sunAllowLocationMessage": "Dopusti lokaciju za izlazak i zalazak sunca baš na tvom mjestu.",
+  "sunAllowLocation": "Dopusti lokaciju",
+  "sunTimes": "Izlazak i zalazak",
+  "sunNotKnownYet": "Još nije poznato",
+  "sunUpAllDay": "Sunce cijeli dan",
+  "sunDownAllDay": "Bez sunca cijeli dan",
+  "sunAllDayFromTimeZone": "{times}, prema tvojoj vremenskoj zoni",
+  "sunTimesFromTimeZone": "Oko {sunrise} i {sunset}, prema tvojoj vremenskoj zoni",
+  "sunFromLocation": "Prema tvojoj lokaciji",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

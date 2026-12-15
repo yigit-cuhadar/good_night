@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "Cal actualitzar",
+  "gateUpdateRequiredMessage": "Aquesta versió de GoodNight ja no és compatible. Actualitza-la per continuar registrant les teves nits.",
+  "gateUpdate": "Actualitza",
+  "gateMaintenanceTitle": "En manteniment",
+  "gateMaintenanceMessage": "Estem fent algunes millores. Torna-ho a provar d'aquí a una estona.",
+  "gateTryAgain": "Torna-ho a provar",
+  "gateChecking": "Comprovant",
+  "gateUpdateAvailableTitle": "Hi ha una versió nova",
+  "gateUpdateAvailableMessage": "Actualitza GoodNight per tenir les darreres correccions i millores.",
+  "gateLater": "Més tard"
+}

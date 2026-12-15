@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "देर से कैफ़ीन",
+  "nightTagAlcohol": "शराब",
+  "nightTagLateMeal": "देर से खाना",
+  "nightTagExercise": "व्यायाम",
+  "nightTagStress": "तनाव",
+  "nightTagScreenInBed": "बिस्तर में स्क्रीन",
+  "nightTagNap": "झपकी",
+  "nightTagUnwell": "तबीयत खराब",
+  "nightTargetsReadFailed": "आपके नींद के लक्ष्य पढ़े नहीं जा सके।",
+  "nightTargetsSaveFailed": "आपके नींद के लक्ष्य सेव नहीं हो सके।",
+  "nightSettingsSection": "नींद",
+  "nightSleepGoal": "नींद का लक्ष्य",
+  "nightWakeUpBy": "कब तक जागना है",
+  "nightBed": "सोने का समय",
+  "nightBedSubtitle": "आपके लक्ष्य और स्मार्ट विंडो से",
+  "nightSave": "सेव करें"
+}

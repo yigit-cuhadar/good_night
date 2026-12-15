@@ -144,7 +144,8 @@ CACHE = os.environ.get('GOOD_NIGHT_SOUNDS_CACHE', os.path.expanduser('~/Library/
 PROJECTS = ('goodnight-dev', 'goodnight-prod')
 # The app's languages besides English (`name`), as `l10n` names them.
 LANGUAGES = ('tr', 'es', 'de', 'fr', 'pt', 'it', 'ja', 'ko', 'zh-Hant', 'pl', 'nl',
-             'ar', 'he', 'id', 'vi', 'th', 'sv', 'da', 'nb', 'cs', 'ro', 'uk', 'hu')
+             'ar', 'he', 'id', 'vi', 'th', 'sv', 'da', 'nb', 'cs', 'ro', 'uk', 'hu',
+             'ru', 'zh-Hans', 'fi', 'el', 'hr', 'sk', 'ms', 'hi', 'ca')
 
 
 # ---------------------------------------------------------------- catalog

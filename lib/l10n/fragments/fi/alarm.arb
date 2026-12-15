@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Hyvää huomenta",
+  "alarmNotificationSnooze": "Torkku",
+  "alarmNotificationStop": "Lopeta",
+  "alarmChannel": "Herätys",
+  "alarmSettingsUnreadable": "Herätysasetuksia ei voitu lukea. Näytetään oletukset.",
+  "alarmSettingsNotSaved": "Herätysasetuksia ei voitu tallentaa.",
+  "alarmSection": "Herätys",
+  "alarmNotificationsOffLead": "Ilmoitukset ovat pois päältä:",
+  "alarmNotificationsOffMessage": "Torkku ja Lopeta vain sovelluksessa.",
+  "alarmTurnOn": "Ota käyttöön",
+  "alarmSmartWindow": "Älyikkuna",
+  "alarmSmartWindowOff": "Soi herätysaikanasi",
+  "alarmSmartWindowOn": "Oletus joka yölle",
+  "alarmSmartWindowMessage": "Tämä on oletus joka yö ennen nukkumaanmenoa.",
+  "alarmSnooze": "Torkku",
+  "alarmSnoozeMessage": "Kuinka pian se soi uudelleen.",
+  "alarmSnoozeLimit": "Torkkujen raja",
+  "alarmSnoozeLimitMessage": "Viimeisen torkun jälkeen herätys tarjoaa vain Lopeta-vaihtoehdon.",
+  "alarmOff": "Pois",
+  "alarmNoLimit": "Ei rajaa",
+  "alarmSnoozes": "{count, plural, one{1 torkku} other{{count} torkkua}}"
+}

@@ -1,0 +1,7 @@
+{
+  "captureNotificationChannel": "夜晚",
+  "captureNotificationTitle": "正在记录你的夜晚",
+  "captureMicrophoneOff": "麦克风已关闭。",
+  "captureMicrophoneOffMessage": "没有麦克风就无法测量夜晚。",
+  "captureAllowMicrophone": "允许使用麦克风"
+}

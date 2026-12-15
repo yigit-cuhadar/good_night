@@ -1,0 +1,7 @@
+{
+  "captureNotificationChannel": "Yö",
+  "captureNotificationTitle": "Yötäsi seurataan",
+  "captureMicrophoneOff": "Mikrofoni on pois päältä.",
+  "captureMicrophoneOffMessage": "Ilman sitä yötä ei voi mitata.",
+  "captureAllowMicrophone": "Salli mikrofoni"
+}

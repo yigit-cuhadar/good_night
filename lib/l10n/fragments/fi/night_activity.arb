@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "Herää viimeistään klo {time}",
+  "nightActivitySmartFrom": "Älykäs klo {time} alkaen",
+  "nightActivitySnoozed": "Torkulla",
+  "nightActivityRingsAgainAt": "Soi uudelleen klo {time}",
+  "nightActivityGoodMorning": "Hyvää huomenta",
+  "nightActivityWakeUpByRangAt": "Herää viimeistään {wake} · soi {rang}",
+  "nightActivityTapToEnd": "Lopeta yö napauttamalla",
+  "nightActivitySnooze": "Torkku {duration}",
+  "nightActivityStop": "Lopeta"
+}

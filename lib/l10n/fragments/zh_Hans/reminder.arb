@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "就寝提醒",
+  "reminderChannelDescription": "在目标就寝时间前提醒你。",
+  "reminderNotificationTitle": "该放松准备睡觉了",
+  "reminderNotificationBody": "{time} 上床，就能达成 {goal} 的目标。",
+  "reminderUnreadable": "无法读取就寝提醒，正在显示默认值。",
+  "reminderNotSaved": "无法保存就寝提醒。",
+  "reminderSection": "通知",
+  "reminderTitle": "就寝提醒",
+  "reminderOff": "关闭",
+  "reminderNotificationsOff": "通知已关闭：无法显示提醒。",
+  "reminderSheetMessage": "在 {time} 就寝前提醒，根据你的起床时间和睡眠目标计算。",
+  "reminderAt": "{time}",
+  "reminderRemindMe": "提醒时间",
+  "reminderLeadBefore": "{minutes, plural, other{提前 {minutes} 分钟}}",
+  "reminderRefusedTitle": "通知已关闭",
+  "reminderRefusedMessage": "提醒已打开，但在允许通知之前，{system} 不会显示提醒。",
+  "reminderTurnOn": "打开",
+  "reminderNotNow": "以后再说"
+}

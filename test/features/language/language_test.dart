@@ -108,16 +108,53 @@ void main() {
       expect(currentLocalizations().localeName, 'ko');
     });
 
-    test('Traditional Chinese runs as zh_TW, and no phone gets bare zh', () {
+    test('Traditional Chinese runs as zh_TW, Simplified as zh_Hans, and no '
+        'phone gets bare zh', () {
+      const simplified = Locale.fromSubtags(
+        languageCode: 'zh',
+        scriptCode: 'Hans',
+      );
       expect(pickedLocale('zh-Hant'), const Locale('zh', 'TW'));
+      expect(pickedLocale('zh-Hans'), simplified);
       expect(appLocales, isNot(contains(const Locale('zh'))));
-      expect(appLocales, contains(const Locale('zh', 'TW')));
+      expect(appLocales, containsAll([const Locale('zh', 'TW'), simplified]));
       expect(languageCodeOf(const Locale('zh', 'TW')), 'zh-Hant');
+      expect(languageCodeOf(simplified), 'zh-Hans');
       expect(languageCodeOf(const Locale('nb')), 'nb');
       pickedLanguage.value = 'zh-Hant';
       addTearDown(() => pickedLanguage.value = null);
       expect(currentLocalizations().localeName, 'zh_TW');
       expect(currentLocalizations().languageCode, 'zh-Hant');
+      pickedLanguage.value = 'zh-Hans';
+      expect(currentLocalizations().localeName, 'zh_Hans');
+      expect(currentLocalizations().languageCode, 'zh-Hans');
+    });
+
+    test('a Chinese phone gets the script it writes', () {
+      Locale chinese(String? script, String? country) => resolvePhoneLocale([
+        Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: script,
+          countryCode: country,
+        ),
+      ]);
+      const simplified = Locale.fromSubtags(
+        languageCode: 'zh',
+        scriptCode: 'Hans',
+      );
+      const traditional = Locale('zh', 'TW');
+      expect(chinese('Hans', 'CN'), simplified);
+      expect(chinese('Hans', 'SG'), simplified);
+      expect(chinese('Hant', 'TW'), traditional);
+      expect(chinese('Hant', 'HK'), traditional);
+      expect(chinese(null, 'HK'), traditional);
+      expect(chinese(null, 'CN'), simplified);
+      expect(chinese(null, null), simplified);
+      expect(
+        resolvePhoneLocale(const [Locale('xx'), Locale('hi', 'IN')]),
+        const Locale('hi'),
+      );
+      expect(resolvePhoneLocale(null), const Locale('en'));
     });
 
     test('a label in Arabic or Hebrew is laid out right to left', () {

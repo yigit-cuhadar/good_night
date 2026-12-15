@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Ohje ja palaute",
+  "feedbackMessage": "Viesti",
+  "feedbackMessageHint": "Kerro, mitä tapahtui tai mitä toivoisit…",
+  "feedbackEmail": "Sähköposti vastaustamme varten",
+  "feedbackNote": "Liitämme mukaan sovelluksen version, laitteen ja tilin tunnuksen, jotta voimme auttaa nopeammin.",
+  "feedbackSend": "Lähetä",
+  "feedbackSent": "Kiitos! Viestisi on matkalla.",
+  "feedbackFailed": "Viestiäsi ei voitu lähettää. Yritä uudelleen.",
+  "feedbackOffline": "Ei internetyhteyttä",
+  "feedbackEmptyMessage": "Kirjoita ensin viesti",
+  "feedbackBadEmail": "Anna kelvollinen sähköpostiosoite tai jätä kenttä tyhjäksi",
+  "feedbackEmailHint": "sinä@esimerkki.fi"
+}

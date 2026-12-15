@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Pomoc a spätná väzba",
+  "feedbackMessage": "Správa",
+  "feedbackMessageHint": "Napíš, čo sa stalo alebo čo by sa ti hodilo…",
+  "feedbackEmail": "E-mail na odpoveď",
+  "feedbackNote": "Pridáme verziu aplikácie, zariadenie a ID účtu, aby sme ti pomohli rýchlejšie.",
+  "feedbackSend": "Odoslať",
+  "feedbackSent": "Vďaka! Tvoja správa je na ceste.",
+  "feedbackFailed": "Správu sa nepodarilo odoslať. Skús to znova.",
+  "feedbackOffline": "Bez pripojenia na internet",
+  "feedbackEmptyMessage": "Najprv napíš správu",
+  "feedbackBadEmail": "Zadaj platný e-mail alebo pole nechaj prázdne",
+  "feedbackEmailHint": "ty@example.com"
+}

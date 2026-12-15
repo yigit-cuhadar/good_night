@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Ajuda i comentaris",
+  "feedbackMessage": "Missatge",
+  "feedbackMessageHint": "Explica'ns què ha passat o què t'agradaria…",
+  "feedbackEmail": "Correu per respondre't",
+  "feedbackNote": "Afegim la versió de l'app, el dispositiu i l'ID del compte per ajudar-te més de pressa.",
+  "feedbackSend": "Envia",
+  "feedbackSent": "Gràcies! El teu missatge ja és en camí.",
+  "feedbackFailed": "No s'ha pogut enviar el missatge. Torna-ho a provar.",
+  "feedbackOffline": "Sense connexió a internet",
+  "feedbackEmptyMessage": "Primer escriu un missatge",
+  "feedbackBadEmail": "Introdueix un correu vàlid o deixa-ho buit",
+  "feedbackEmailHint": "tu@exemple.com"
+}

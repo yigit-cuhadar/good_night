@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "Ei vielä varmuuskopioitu",
+  "backupJustNow": "Varmuuskopioitu · juuri nyt",
+  "backupMinutesAgo": "{minutes, plural, one{Varmuuskopioitu · 1 min sitten} other{Varmuuskopioitu · {minutes} min sitten}}",
+  "backupHoursAgo": "{hours, plural, one{Varmuuskopioitu · 1 t sitten} other{Varmuuskopioitu · {hours} t sitten}}",
+  "backupYesterday": "Varmuuskopioitu · eilen",
+  "backupDaysAgo": "{days, plural, one{Varmuuskopioitu · 1 päivä sitten} other{Varmuuskopioitu · {days} päivää sitten}}",
+  "backupExport": "Vie yöni",
+  "backupExportInfo": "Jokaisen yön yhteenveto CSV- ja JSON-muodossa",
+  "backupDeleteAll": "Poista kaikki yöt",
+  "backupDeleteAllTitle": "Poistetaanko kaikki yöt?",
+  "backupDeleteAllMessage": "Jokainen yö, klippi ja merkintä poistuu tästä puhelimesta ja palvelimeltamme. Tilisi ja asetuksesi säilyvät.",
+  "backupDeleteAllFailed": "Kaikkia öitä ei voitu poistaa. Yritä uudelleen.",
+  "backupExportFailed": "Öitäsi ei voitu viedä. Yritä uudelleen.",
+  "backupDeletedAll": "Kaikki yöt poistettu"
+}

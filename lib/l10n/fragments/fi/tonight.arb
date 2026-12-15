@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "Hyvää huomenta",
+  "tonightGoodAfternoon": "Hyvää päivää",
+  "tonightGoodEvening": "Hyvää iltaa",
+  "tonightCheckIn": "Kirjaa olo",
+  "tonightSeeNight": "Katso yöni",
+  "tonightStartSleep": "Aloita uni",
+  "tonightSourceAppleWatch": "Apple Watch · lähde: {source}",
+  "tonightSourceWatch": "Kellosi · lähde: {source}",
+  "tonightTitle": "Tänä yönä",
+  "tonightLastNightScore": "Viime yö {score}",
+  "tonightAllowMicrophone": "Salli mikrofoni",
+  "tonightNoPhoneWatch": "Yösi tulevat kellostasi. {link}, niin voit mitata myös puhelimella.",
+  "tonightNoPhoneJournal": "Yösi tulevat Päiväkirjasta. {link}, niin voit mitata puhelimella.",
+  "tonightLastNight": "Viime yö",
+  "tonightTimeRange": "{start}–{end}",
+  "tonightAsleep": "unta",
+  "tonightInBed": "sängyssä",
+  "tonightToFallAsleep": "nukahtamiseen",
+  "tonightEstimated": "Arvioitu puhelimella"
+}

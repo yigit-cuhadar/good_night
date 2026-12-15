@@ -1,0 +1,6 @@
+/* The permission texts in Hindi; en.lproj has the English (workflow/l10n.md). */
+"NSHealthShareUsageDescription" = "GoodNight आपकी रातों को समझाने के लिए Apple Health से आपकी नींद, उसके चरण, हृदय गति, सांस, ब्लड ऑक्सीजन, कलाई का तापमान, कदम और वर्कआउट पढ़ता है। यह Apple Health में कभी कुछ नहीं लिखता।";
+"NSHealthUpdateUsageDescription" = "GoodNight Apple Health में कभी कुछ नहीं लिखता। यह आपकी रातों को समझाने के लिए सिर्फ़ आपकी नींद और शरीर के संकेत पढ़ता है।";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "GoodNight आपकी अनुमानित लोकेशन सिर्फ़ तब इस्तेमाल करता है जब आप ऐप इस्तेमाल कर रहे हों, ताकि अपने आसमान में असली सूर्योदय और सूर्यास्त दिखा सके और सुबह की रोशनी का सुझाव दे सके। यह बैकग्राउंड में कभी आपकी लोकेशन ट्रैक नहीं करता।";
+"NSLocationWhenInUseUsageDescription" = "GoodNight आपकी अनुमानित लोकेशन इस्तेमाल करता है, ताकि अपने आसमान में असली सूर्योदय और सूर्यास्त दिखा सके और सुबह की रोशनी का सुझाव दे सके।";
+"NSMicrophoneUsageDescription" = "GoodNight पूरी रात खर्राटों और दूसरी आवाज़ों को सुनता है।";

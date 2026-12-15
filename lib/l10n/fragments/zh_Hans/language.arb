@@ -1,0 +1,6 @@
+{
+  "languageTitle": "语言",
+  "languagePhone": "手机语言",
+  "languagePhoneNow": "手机语言（{language}）",
+  "languageSaveFailed": "无法保存语言设置。"
+}

@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "Доброе утро",
+  "tonightGoodAfternoon": "Добрый день",
+  "tonightGoodEvening": "Добрый вечер",
+  "tonightCheckIn": "Как спалось?",
+  "tonightSeeNight": "Моя ночь",
+  "tonightStartSleep": "Начать сон",
+  "tonightSourceAppleWatch": "Apple Watch · через {source}",
+  "tonightSourceWatch": "Твои часы · через {source}",
+  "tonightTitle": "Сегодня",
+  "tonightLastNightScore": "Прошлая ночь {score}",
+  "tonightAllowMicrophone": "Разреши микрофон",
+  "tonightNoPhoneWatch": "Твои ночи приходят с часов. {link}, чтобы измерять и телефоном.",
+  "tonightNoPhoneJournal": "Твои ночи приходят из Журнала. {link}, чтобы измерять телефоном.",
+  "tonightLastNight": "Прошлая ночь",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "сна",
+  "tonightInBed": "в постели",
+  "tonightToFallAsleep": "на засыпание",
+  "tonightEstimated": "Оценка с телефона"
+}

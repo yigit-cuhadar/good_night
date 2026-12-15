@@ -1,0 +1,6 @@
+{
+  "languageTitle": "Kieli",
+  "languagePhone": "Puhelimen kieli",
+  "languagePhoneNow": "Puhelimen kieli ({language})",
+  "languageSaveFailed": "Kieltä ei voitu tallentaa."
+}
