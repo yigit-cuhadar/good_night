@@ -173,9 +173,8 @@ Updated 2026-12-15. Keep this block and Open true with every change.
      (2026-12-15): ru, zh-Hans, fi, el, hr, sk, ms, hi and ca, with
      their App Store listings entered (39 locales) and the catalog's
      names (version 8, dev and prod). Left: the other
-     languages on the main screens, the native review and the store
-     screenshots (Open › An agent can do now, › Waits on the
-     owner). Feature 32, App Check, is set up in
+     languages on the main screens and the native review (Open › An
+     agent can do now, › Waits on the owner). Feature 32, App Check, is set up in
      monitoring on both projects (Feature notes › RevenueCat, offers and
      App Check); left: registering debug tokens and its device check
      (Open › An agent can do now).
@@ -223,8 +222,8 @@ Updated 2026-12-15. Keep this block and Open true with every change.
 - **Store content**: the listings of 30 store locales are written
   (`store/app_store_<locale>.txt`, `store/google_play_<locale>.txt`) and
   entered in App Store Connect's version 1.0 (2026-12-15, the forge's
-  asc_listing tool); the screenshots are picked (`design/decisions.md`,
-  Store screenshots) and not made yet (Open › An agent can do now).
+  asc_listing tool). No screenshots: the owner stopped them and had
+  their design and work deleted (2026-12-15; Open › Waits on the owner).
   The rest of App Store Connect is set for version 1.0.0 (Operations);
   the owner's steps there are in Open › Waits on the owner.
 
@@ -574,13 +573,13 @@ OS versions.
   still runs on iPad. Check on the simulator that the paywall's Terms
   and Privacy, Settings' Privacy policy, the consent step's policy
   button and the email sign-in's terms line open the pages in the
-  browser (not checked yet: the simulator was busy with the store
-  screenshots), and the nine languages of 2026-12-15 on the main
-  screens for clipped text, Hindi and Simplified Chinese first (not
-  checked yet, for the same reason).
+  browser, and the nine languages of 2026-12-15 on the main screens
+  for clipped text, Hindi and Simplified Chinese first (neither checked
+  yet).
 - App Store discovery (owner, 2026-12-15): three custom product pages
   tied to search keywords (snoring, sleep sounds and white noise, smart
-  alarm), from the store screenshots once they exist; no in-app events;
+  alarm), each needing its own screenshots (none exist, Open › Waits
+  on the owner); no in-app events;
   no pre-order. The featuring nomination "GoodNight launch" (App Launch,
   iPhone) is a draft with 15 January 2027 as its date: set the real date
   and submit it once the build is in review.
@@ -589,14 +588,6 @@ OS versions.
   month paid, lapsed 1 to 12 months, every territory; owner,
   2026-12-15); App Store Connect refuses offers on unapproved
   subscriptions.
-- The store screenshots (`design/decisions.md`, Store screenshots): eight
-  1320x2868 per store locale, captured from the app on the iOS simulator
-  in each of the 33 app languages (a regional locale uses its language's)
-  with demo nights, composed on the Night garden scene with Puff and the
-  benefit captions in each language, no enlarged callout (owner,
-  2026-12-15), then uploaded to App Store Connect
-  (the forge's asc_screenshots tool) and kept for Play. GetWorkout's
-  store screenshots procedure and its tool/store scripts are the model.
 - Smart wake's film in the studio (`design/studio.html`, SleepWave and
   Onboarding · Smart wake) still draws the night act at 11.28 s with
   its stop before the show; the app plays 8 s and one movement
@@ -1332,6 +1323,10 @@ OS versions.
 
 ### Waits on the owner
 
+- Store screenshots: App Store Connect takes no version to review
+  without an iPhone screenshot set, nor Play a listing without phone
+  screenshots. The owner stopped the planned ones and had them deleted
+  (2026-12-15); what replaces them is theirs to say.
 - A night on the owner's iPhone for the Live Activity and push
   (features 27 and 33, Open › An agent can do now).
 - RevenueCat's Play service account key: the owner uploads it in
