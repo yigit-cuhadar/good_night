@@ -14,7 +14,7 @@ Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
 no spaces after them), description 4000, subscription description 55.
 
 NAME
-GoodNight: Sleep Tracker
+GoodNight: Slaaptracker
 
 SUBTITLE
 Slimme wekker, snurken opnemen

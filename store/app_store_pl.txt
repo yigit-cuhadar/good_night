@@ -13,13 +13,13 @@ Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
 no spaces after them), description 4000, subscription description 55.
 
 NAME
-GoodNight: Sleep Tracker
+GoodNight: Monitor snu
 
 SUBTITLE
 Inteligentny budzik, chrapanie
 
 KEYWORDS
-sen,spanie,muzyka,relaks,relaksacja,szum,biały,deszcz,dźwięki,cykl,fazy,zasypianie,monitor,wynik,REM
+sen,spanie,muzyka,relaks,relaksacja,szum,biały,deszcz,dźwięki,cykl,fazy,zasypianie,wynik,REM,tracker
 
 PROMOTIONAL TEXT
 Połóż telefon na łóżku. Rano zobacz, jak minęła noc i co było słychać w pokoju, a budź się w najpłytszym śnie przy łagodnie narastającym budziku.

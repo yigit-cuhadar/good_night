@@ -11,13 +11,13 @@ Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
 no spaces after them), description 4000, subscription description 55.
 
 NAME
-GoodNight: Sleep Tracker
+GoodNight: מעקב שינה
 
 SUBTITLE
 שעון מעורר חכם והקלטת נחירות
 
 KEYWORDS
-שינה,מוזיקה,מרגיעה,הרגעה,רגיעה,לשינה,רעש,לבן,גשם,צלילי,צלילים,מחזור,שלבי,מעקב,תובנות,נדודי,שקט,REM
+מוזיקה,מרגיעה,הרגעה,רגיעה,לשינה,רעש,לבן,גשם,צלילי,צלילים,מחזור,שלבי,תובנות,נדודי,שקט,REM
 
 PROMOTIONAL TEXT
 מניחים את הטלפון על המיטה. בבוקר רואים איך ישנת ומה החדר שמע, ומתעוררים ברגע הקל ביותר של השינה עם שעון מעורר שמתגבר בעדינות.

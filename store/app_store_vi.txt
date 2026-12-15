@@ -14,13 +14,13 @@ Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
 no spaces after them), description 4000, subscription description 55.
 
 NAME
-GoodNight: Sleep Tracker
+GoodNight: Theo dõi giấc ngủ
 
 SUBTITLE
 Báo thức thông minh & ghi ngáy
 
 KEYWORDS
-ngủ,nhạc,thư giãn,giấc,ngon,tiếng ồn trắng,mưa,âm thanh,chu kỳ,giai đoạn,REM,sâu,nhật ký,phân tích
+nhạc,thư giãn,ngon,tiếng ồn trắng,mưa,âm thanh,chu kỳ,giai đoạn,REM,sâu,nhật ký,phân tích,tracker
 
 PROMOTIONAL TEXT
 Đặt điện thoại lên giường. Sáng ra, xem bạn đã ngủ thế nào và căn phòng nghe thấy gì, rồi thức dậy lúc ngủ nông nhất với tiếng báo thức to dần thật êm.

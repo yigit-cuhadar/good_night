@@ -241,10 +241,14 @@ wake in a light phase, check in and read the report.
   Android application id `com.goodnightsleep.app`, as another team holds
   `com.goodnight.app`. The home-screen name is GoodNight on both
   platforms. The store name is "GoodNight: Sleep Tracker" on both stores
-  and in every locale (owner, 2026-12-15: "GoodNight" alone is taken),
-  with the subtitle "Smart alarm & snore recorder" in its locale's words.
+  ("GoodNight" alone is taken); on the App Store each non-English locale
+  puts its own search term after "GoodNight:" ("GoodNight: Uyku Takibi")
+  and drops that term from its keywords (owner, 2026-12-15: the goal is
+  reaching and being downloaded by as many people as possible). The
+  subtitle is "Smart alarm & snore recorder" in its locale's words.
 - Platforms: iOS and Android, both in v1 and both stores. Each feature is
-  built and checked on iOS first.
+  built and checked on iOS first. iOS is iPhone only (owner, 2026-12-15):
+  no iPad screenshots to make; iPads run it as an iPhone app.
 - Minimum OS: iOS 26, chosen for AlarmKit, which the alarm no longer
   uses (Feature notes › Alarm; lowering it is open); Android 14, where Health Connect is part
   of the system and the foreground service rules are the ones the test
@@ -336,7 +340,9 @@ wake in a light phase, check in and read the report.
   products in the App Store Connect app.
 - Languages: en, tr, es, de, fr, pt, it, ja, ko (owner, 2026-12-11), and
   since 2026-12-14 GetWorkout's others, zh-Hant, pl, nl, ar, he, id, vi,
-  th, sv, da, nb, cs, ro, uk, hu: the app follows the phone's language and Settings ›
+  th, sv, da, nb, cs, ro, uk, hu, and before the first release ru,
+  zh-Hans, fi, el, hr, sk, ms, hi and ca with their store listings, to
+  fill every App Store language (owner, 2026-12-15): the app follows the phone's language and Settings ›
   Language picks one; agents translate and a native review waits (Open ›
   Waits on the owner). The privacy policy and terms stay English. Feature
   24, Feature notes › Languages.
@@ -563,9 +569,18 @@ OS versions.
   (`paywall_page.dart`, Feature notes › Paywall) and App Review 3.1.2
   needs them working: open the live pages. A build from a `main` that
   has the 30 store languages (#160 and later; build 158 has nine) goes
-  on version 1.0.0 with both subscriptions. The app is iPhone and iPad
-  (`TARGETED_DEVICE_FAMILY` 1,2), so the version also needs 13-inch iPad
-  screenshots, or the app becomes iPhone only.
+  on version 1.0.0 with both subscriptions. It must be iPhone only
+  (Decisions, Platforms): `TARGETED_DEVICE_FAMILY` is still 1,2.
+- Before the first release: the nine languages ru, zh-Hans, fi, el, hr,
+  sk, ms, hi and ca (Decisions, Languages), as the fifteen of 2026-12-14
+  were added: strings, permission texts, the catalog's names, store
+  listings with the localized name, and screenshots.
+- App Store discovery (owner, 2026-12-15): three custom product pages
+  tied to search keywords (snoring, sleep sounds and white noise, smart
+  alarm), from the store screenshots once they exist; no in-app events;
+  no pre-order. The featuring nomination "GoodNight launch" (App Launch,
+  iPhone) is a draft with 15 January 2027 as its date: set the real date
+  and submit it once the build is in review.
 - After App Review approves the subscriptions: the yearly plan's
   win-back offer `goodnight_yearly_winback` (one month free, at least a
   month paid, lapsed 1 to 12 months, every territory; owner,

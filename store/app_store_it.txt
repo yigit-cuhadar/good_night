@@ -14,13 +14,13 @@ Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
 no spaces after them), description 4000, subscription description 55.
 
 NAME
-GoodNight: Sleep Tracker
+GoodNight: Monitor del sonno
 
 SUBTITLE
 Sveglia intelligente e russare
 
 KEYWORDS
-musica,rilassante,relax,sonno,dormire,rumore,bianco,pioggia,suoni,ciclo,fasi,nanna,analisi,rem,calma
+musica,rilassante,relax,dormire,rumore,bianco,pioggia,suoni,ciclo,fasi,nanna,analisi,rem,calma
 
 PROMOTIONAL TEXT
 Metti il telefono sul letto. Al mattino scopri come hai dormito e cosa ha sentito la stanza, e svegliati nel sonno più leggero con una sveglia che sale piano.

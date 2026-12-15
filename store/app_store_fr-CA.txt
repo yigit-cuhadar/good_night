@@ -15,13 +15,13 @@ Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
 no spaces after them), description 4000, subscription description 55.
 
 NAME
-GoodNight: Sleep Tracker
+GoodNight: Suivi du sommeil
 
 SUBTITLE
 Réveil intelligent, ronflement
 
 KEYWORDS
-musique,détente,relaxation,sommeil,dormir,sons,pluie,bruit,blanc,cycle,phases,coucher,ronfler,repos
+musique,détente,relaxation,dormir,sons,pluie,bruit,blanc,cycle,phases,coucher,ronfler,repos,tracker
 
 PROMOTIONAL TEXT
 Pose ton cellulaire sur le lit. Au matin, vois comment tu as dormi et ce que ta chambre a entendu, et réveille-toi en sommeil léger avec une alarme douce et croissante.

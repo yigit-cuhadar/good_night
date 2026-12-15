@@ -12,13 +12,13 @@ Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
 no spaces after them), description 4000, subscription description 55.
 
 NAME
-GoodNight: Sleep Tracker
+GoodNight: 수면 기록
 
 SUBTITLE
 스마트 알람 & 코골이 녹음
 
 KEYWORDS
-수면,음악,릴렉스,수면음악,힐링,백색소음,빗소리,ASMR,숙면,잠,수면패턴,수면주기,렘수면,수면기록,수면분석,수면부채,잠꼬대,취침,기상,자연소리
+음악,릴렉스,수면음악,힐링,백색소음,빗소리,ASMR,숙면,잠,수면패턴,수면주기,렘수면,수면기록,수면분석,수면부채,잠꼬대,취침,기상,자연소리
 
 PROMOTIONAL TEXT
 휴대폰을 침대 위에 올려 두세요. 아침에 어떻게 잤는지, 방에서 어떤 소리가 났는지 확인하고, 가장 얕게 잠든 순간 점점 커지는 알람으로 부드럽게 일어나세요.
