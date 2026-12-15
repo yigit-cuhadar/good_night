@@ -1,0 +1,90 @@
+App Store listing, Korean (ko), for version 1.0. Enter it with that
+version and the Korean screenshots of design/canvas/store-screenshots.html.
+App terms follow the app's Korean strings: smart wake is 스마트 알람,
+check-in is 체크인, the tabs are 오늘 밤, 일지, 인사이트 and 사운드, and
+Apple Health is 건강 앱. The keywords repeat no word of the name or
+subtitle: the App Store already matches those. 수면음악 is the compound
+Korean users type for sleep music. The App Privacy answers and the age
+rating are in store/app_store_declarations.txt. The URLs go live with the
+legal pages (SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+스마트 알람 & 코골이 녹음
+
+KEYWORDS
+수면,음악,릴렉스,수면음악,힐링,백색소음,빗소리,ASMR,숙면,잠,수면패턴,수면주기,렘수면,수면기록,수면분석,수면부채,잠꼬대,취침,기상,자연소리
+
+PROMOTIONAL TEXT
+휴대폰을 침대 위에 올려 두세요. 아침에 어떻게 잤는지, 방에서 어떤 소리가 났는지 확인하고, 가장 얕게 잠든 순간 점점 커지는 알람으로 부드럽게 일어나세요.
+
+SUBSCRIPTION DESCRIPTION
+수면 측정, 사운드, 알람의 모든 기능 이용
+
+WHAT'S NEW
+GoodNight의 첫 번째 버전이에요.
+
+DESCRIPTION
+GoodNight은 밤사이 수면을 측정하고 아침에 알기 쉽게 알려 줘요.
+
+휴대폰을 매트리스 위에 올려 두거나, 워치를 찬 채로 잠드세요. 얕은 수면 단계에서 깨어나 체크인하면 밤사이 무슨 일이 있었는지 볼 수 있어요. 언제 잠들었는지, 얼마나 잘 잤는지, 방에서 어떤 소리가 났는지요. 몇 주가 지나면 나의 수면 패턴과 그 패턴을 바꾸는 요인이 보여요.
+
+밤
+- 침대 위의 휴대폰: 동작 센서와 마이크로 깨어 있음, 얕은 수면, 깊은 수면을 추정해요. 추정값이라고 표시되며, '측정 방법'에서 방식을 설명해요.
+- 워치와 함께: 건강 앱에서 REM을 포함한 워치의 수면 단계와 심박수, 심박 변이도, 호흡수, 혈중 산소, 손목 온도를 가져와요. 둘 다 쓰면 단계는 워치에서, 소리는 휴대폰에서 가져와요.
+- 소리: 코골이, 기침, 잠꼬대가 밤의 타임라인에 표시되고, 클립으로 다시 들어 볼 수 있어요. Puff는 가장 확신이 없는 몇 개의 클립에 대해 물어보고, 답을 통해 배워요.
+- 잠금 화면과 Dynamic Island에 밤과 알람이 표시돼요.
+
+아침
+- 스마트 알람: 시각과 구간을 정하세요. 구간 안에서 가장 얕게 잠든 순간에 점점 커지는 소리로 알람이 울리고, 정한 시각보다 늦게 울리지는 않아요. 잠금 화면에서 바로 '다시 알림'이나 '중단'을 누를 수 있어요.
+- 밤을 짧게 다시 보여 준 뒤 리포트를 보여 줘요: 점수, 단계, 수면 시간, 잠들기까지 걸린 시간, 깬 횟수, 밤의 소리.
+- 기분을 남기는 짧은 체크인.
+
+몇 주에 걸쳐
+- 주간·월간 인사이트: 점수, 목표 대비 수면, 규칙성, 수면 부채, 단계별 비율.
+- 늦은 카페인, 음주, 운동, 스트레스 같은 태그: 밤이 충분히 쌓이면 태그가 있는 밤과 없는 밤이 어떻게 다른지 보여 줘요.
+- 위치를 허용하면 일출과 일몰을 대략적인 현재 위치로 계산해요. 아침에는 햇빛을 쬐도록 권하고, 인사이트에서는 낮의 길이를 수면과 나란히 보여 줘요.
+- 일지에는 모든 밤이 월별로 남아요. 밤을 직접 추가하거나 수정할 수도 있어요.
+
+잠들 때
+- 일곱 가지 사운드 세계, 저마다 살아 움직이는 장면과 함께: 밤의 정원, 비 오는 오두막, 고요한 방, 바닷가, 숲속의 밤, 폭풍, 야간열차.
+- 편안한 수면 사운드와 잔잔한 수면 음악: 지붕 위 빗소리, 벽난로, 잔잔한 파도, 숲속 시냇물, 귀뚜라미, 선풍기, 먼 천둥, 화이트·핑크·브라운 노이즈 등. 나만의 믹스를 만들고, 레이어마다 균형을 맞추고, 서서히 작아지는 타이머를 설정하세요.
+- 잠들기 전, 원하는 시각에 울리는 취침 알림.
+
+PUFF
+작은 구름 양 Puff와 살아 있는 밤의 정원이 앱을 이끌어요. 장면은 내가 있는 곳의 일몰과 함께 저물고 일출과 함께 깨어나요.
+
+나의 밤
+밤 기록은 계정에 백업되어 새 휴대폰에서도 그대로 돌아와요. CSV와 JSON으로 내보내기, 기록 삭제, 계정 삭제 모두 설정에서 할 수 있어요.
+
+GoodNight은 의료 기기가 아니며 어떤 질환도 진단하지 않아요. 수면이 걱정된다면 의사와 상담하세요.
+
+구독
+GoodNight을 사용하려면 구독이 필요해요. 월간 또는 연간 플랜을 선택하세요. 연간 플랜은 7일 무료 체험으로 시작하며, 알림을 켜 두면 체험이 끝나기 전날 GoodNight이 알려 드려요. 구매를 확인할 때, 또는 체험의 경우 체험이 끝날 때 Apple 계정으로 요금이 청구돼요. 현재 기간이 끝나기 최소 24시간 전에 해지하지 않으면 구독은 자동으로 갱신되며, 갱신 요금은 기간이 끝나기 전 24시간 이내에 청구돼요. 체험이 끝나기 최소 24시간 전에 해지하면 요금이 청구되지 않아요. 구독은 언제든지 Apple 계정의 구독 설정에서 관리하거나 해지할 수 있어요. 구독하면 무료 체험의 남은 기간은 소멸돼요.
+
+개인정보 처리방침: https://goodnight-prod.web.app/privacy
+이용약관: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

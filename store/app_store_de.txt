@@ -1,0 +1,92 @@
+App Store listing, German (de), for version 1.0. Enter it with that
+version and the German (de) screenshots of
+design/canvas/store-screenshots.html. Terms follow the app's German: the
+tabs Heute Nacht, Tagebuch, Einblicke and Klänge, "Smartes Wecken", "So
+messen wir"; recorded sounds are "Geräusche", the sounds to fall asleep to
+"Klänge". The subtitle uses "Schlafphasenwecker", what German users search
+for a smart alarm. The keywords repeat no word of the name or subtitle,
+except the compounds Schlafmusik and Entspannungsmusik, kept as search
+terms. The App Privacy answers and the age rating are in
+store/app_store_declarations.txt. The URLs go live with the legal pages
+(SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+Schlafphasenwecker, Schnarchen
+
+KEYWORDS
+schlafmusik,entspannungsmusik,entspannung,musik,einschlafen,schlafphasen,regen,rauschen,schlafzyklus
+
+PROMOTIONAL TEXT
+Leg dein Handy aufs Bett. Am Morgen siehst du, wie du geschlafen hast und was das Zimmer gehört hat, und wachst im leichtesten Schlaf mit sanft ansteigendem Wecker auf.
+
+SUBSCRIPTION DESCRIPTION
+Voller Zugriff auf Schlaftracking, Klänge und Wecker
+
+WHAT'S NEW
+Die erste Version von GoodNight.
+
+DESCRIPTION
+GoodNight misst deine Nacht und erklärt sie dir am Morgen.
+
+Leg dein Handy auf die Matratze oder trag deine Uhr im Bett. Wach in einer leichten Phase auf, mach deinen Check-in und lies, was passiert ist: wann du eingeschlafen bist, wie du geschlafen hast und wie dein Zimmer klang. Über die Wochen siehst du deine Muster und was sie verändert.
+
+DIE NACHT
+- Handy im Bett: Bewegungssensor und Mikrofon schätzen Wachsein, leichten und tiefen Schlaf. Das ist als Schätzung gekennzeichnet, und „So messen wir“ erklärt die Methode.
+- Mit einer Uhr: Apple Health bringt die Schlafphasen deiner Uhr, REM inklusive, dazu Herzfrequenz, HFV, Atemfrequenz, Blutsauerstoff und Handgelenktemperatur. Mit beiden kommen die Schlafphasen von der Uhr und die Geräusche vom Handy.
+- Geräusche: Schnarchen, Husten und Sprechen landen auf der Zeitleiste der Nacht, mit Clips zum Anhören. Puff fragt bei den paar Clips nach, bei denen es am unsichersten ist, und lernt aus deinen Antworten.
+- Dein Sperrbildschirm und die Dynamic Island zeigen die Nacht und ihren Wecker.
+
+DER MORGEN
+- Smartes Wecken: Stell eine Uhrzeit und ein Zeitfenster ein. Der Wecker klingelt mit ansteigendem Ton in deinem leichtesten Moment im Zeitfenster, nie nach deiner Uhrzeit. Schlummern oder Stopp direkt auf dem Sperrbildschirm.
+- Ein kurzer Rückblick auf die Nacht, dann der Bericht: ein Score, Schlafphasen, Schlafdauer, wie lange du zum Einschlafen gebraucht hast, Wachphasen und die Geräusche der Nacht.
+- Ein kurzer Check-in, wie du dich fühlst.
+
+ÜBER DIE WOCHEN
+- Einblicke für Woche und Monat: Score, Schlaf im Vergleich zu deinem Ziel, Regelmäßigkeit, Schlafdefizit und Phasenanteile.
+- Tags wie spätes Koffein, Alkohol, Sport oder Stress zeigen dir bei genug Nächten, wie sich deine Nächte mit und ohne sie unterscheiden.
+- Mit Standortfreigabe gelten Sonnenauf- und -untergang ungefähr für deinen Ort: Der Morgen rät dir zu Tageslicht, und Einblicke stellt die Länge deiner Tage neben deinen Schlaf.
+- Das Tagebuch bewahrt jede Nacht nach Monaten auf. Füg eine Nacht von Hand hinzu oder bearbeite sie.
+
+EINSCHLAFEN
+- Sieben Klangwelten, jede mit ihrer eigenen lebendigen Szene: Nachtgarten, Hütte im Regen, Stilles Zimmer, Meeresufer, Waldnacht, Gewitter und Nachtzug.
+- Entspannende Schlafklänge und sanfte Schlafmusik: Regen auf dem Dach, Kaminfeuer, sanfte Wellen, ein Waldbach, Grillen, ein Ventilator, fernes Donnern, weißes, rosa und braunes Rauschen und mehr. Misch deinen eigenen Mix, stimm jede Ebene ab und stell einen Timer, der sanft ausblendet.
+- Eine Schlafenszeit-Erinnerung zur Uhrzeit deiner Wahl vor dem Schlafengehen.
+
+PUFF
+Ein kleines Wolkenschaf und ein lebendiger Nachtgarten tragen die App. Die Szene geht mit deinem Sonnenuntergang unter und erwacht mit deinem Sonnenaufgang.
+
+DEINE NÄCHTE
+Deine Nächte sind in deinem Account gesichert, ein neues Handy bekommt sie zurück. Exportiere sie als CSV und JSON oder lösche sie oder deinen Account, alles in den Einstellungen.
+
+GoodNight ist kein Medizinprodukt und stellt keine Diagnosen. Wenn du dir Sorgen um deinen Schlaf machst, sprich mit einem Arzt.
+
+ABO
+GoodNight braucht ein Abo. Wähl einen Monats- oder Jahresplan; der Jahresplan beginnt mit einer 7-tägigen Gratis-Testphase, und mit Mitteilungen erinnert dich GoodNight am Tag vor ihrem Ende. Die Zahlung wird deinem Apple Account belastet, wenn du den Kauf bestätigst, oder, mit Testphase, an ihrem Ende. Das Abo verlängert sich automatisch, sofern es nicht mindestens 24 Stunden vor Ende des aktuellen Zeitraums gekündigt wird, und die Verlängerung wird innerhalb von 24 Stunden vor Ende des Zeitraums belastet. Kündige die Testphase mindestens 24 Stunden vor ihrem Ende, dann wird dir nichts berechnet. Verwalte oder kündige dein Abo jederzeit unter Apple Account › Abonnements. Mit dem Abschluss eines Abos verfällt ein ungenutzter Teil der Gratis-Testphase.
+
+Datenschutzerklärung: https://goodnight-prod.web.app/privacy
+Nutzungsbedingungen: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

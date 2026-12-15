@@ -15,7 +15,8 @@
         "training": ["goodnight-prod-training"]
       },
       "hosting": {
-        "admin": ["goodnight-admin"]
+        "admin": ["goodnight-admin"],
+        "legal": ["goodnight-prod"]
       }
     }
   }

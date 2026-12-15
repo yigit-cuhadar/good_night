@@ -1,0 +1,91 @@
+App Store listing, Japanese (ja), for version 1.0. Enter it with that
+version and the Japanese screenshots of design/canvas/store-screenshots.html.
+App terms follow the app's Japanese strings: smart wake is 「スマート起床」
+(the subtitle adds アラーム, the word people search), check-in is
+「チェックイン」, the tabs are 今夜, 日誌, インサイト and サウンド, and
+Apple Health is 「ヘルスケア」. The keywords repeat no word of the name or
+subtitle: the App Store already matches those. 睡眠用BGM is the term
+Japanese users type for sleep music. The App Privacy answers and the age
+rating are in store/app_store_declarations.txt. The URLs go live with the
+legal pages (SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+スマート起床アラーム・いびき録音
+
+KEYWORDS
+睡眠,音楽,リラックス,睡眠用BGM,ヒーリング,ホワイトノイズ,雨音,快眠,熟睡,入眠,睡眠サイクル,レム睡眠,睡眠記録,睡眠負債,寝言,就寝,目覚まし,環境音,スコア,睡眠アプリ
+
+PROMOTIONAL TEXT
+スマートフォンをベッドに置くだけ。朝には、どう眠れたか、部屋で何が聞こえていたかがわかります。眠りが最も浅いときに、だんだん大きくなるアラームでやさしく目覚めましょう。
+
+SUBSCRIPTION DESCRIPTION
+睡眠計測、サウンド、アラームのすべての機能
+
+WHAT'S NEW
+GoodNightの最初のバージョンです。
+
+DESCRIPTION
+GoodNightは、あなたの夜を計測し、朝にわかりやすく伝えます。
+
+スマートフォンをマットレスの上に置くか、ウォッチを着けたまま眠りましょう。眠りが浅いときに目覚めてチェックインすれば、夜に何があったかがわかります。いつ眠りについたか、どう眠れたか、部屋でどんな音がしていたか。数週間たつと、あなたの眠りのパターンと、それを左右するものが見えてきます。
+
+夜
+- ベッドの上のスマートフォン：モーションセンサーとマイクから、覚醒・浅い眠り・深い眠りを推定します。推定であることを明示し、「計測のしくみ」でその方法を説明しています。
+- ウォッチと一緒に：ヘルスケアから、レムを含むウォッチの睡眠ステージと、心拍数、心拍変動、呼吸数、血中酸素、手首皮膚温を取り込みます。両方を使うと、ステージはウォッチから、音はスマートフォンから取得します。
+- 音：いびき、咳、寝言が夜のタイムラインに記録され、クリップで聞き返せます。Puffは自信のないいくつかのクリップについてあなたに尋ね、その答えから学びます。
+- ロック画面とDynamic Islandに、夜の状態とアラームが表示されます。
+
+朝
+- スマート起床：時刻と幅を設定します。その幅の中で眠りが最も浅いときに、だんだん大きくなる音でアラームが鳴ります。設定した時刻より遅れることはありません。スヌーズや停止はロック画面から直接できます。
+- 夜の短いリプレイのあとにレポート：スコア、ステージ、睡眠時間、入眠までの時間、途中で目覚めた回数、夜の音。
+- 気分を記録する、かんたんなチェックイン。
+
+数週間をとおして
+- 週と月のインサイト：スコア、目標に対する睡眠時間、規則性、睡眠負債、ステージの割合。
+- 遅い時間のカフェイン、お酒、運動、ストレスなどのタグ：夜が十分にたまると、それがある夜とない夜の違いがわかります。
+- 位置情報を許可すると、日の出と日の入りはおおよその現在地から求めます。朝は日の光を浴びるよう提案し、インサイトでは日の長さと睡眠を並べて見られます。
+- 日誌にはすべての夜が月ごとに残ります。夜を手動で追加・編集することもできます。
+
+眠りにつくまで
+- 7つのサウンドの世界、それぞれに動く情景：夜の庭、雨の山小屋、静かな部屋、海辺、森の夜、嵐、夜行列車。
+- リラックスできる睡眠サウンドと、やさしい睡眠用BGM：屋根の雨、暖炉、ゆるやかな波、森の小川、コオロギ、扇風機、遠くの雷、ホワイトノイズ、ピンクノイズ、ブラウンノイズなど。自分だけのミックスを作り、レイヤーごとにバランスを整え、フェードアウトするタイマーを設定できます。
+- 就寝リマインダー：寝る前の、あなたが選んだ時刻にお知らせします。
+
+PUFF
+小さな雲のひつじPuffと、生きている夜の庭がアプリを彩ります。情景はあなたのいる場所の日の入りとともに暮れ、日の出とともに目覚めます。
+
+あなたの夜
+夜の記録はアカウントにバックアップされるので、新しいスマートフォンにもそのまま戻ります。CSVとJSONでの書き出し、記録の削除、アカウントの削除は、すべて設定から行えます。
+
+GoodNightは医療機器ではなく、いかなる病気の診断も行いません。睡眠について心配なことがあれば、医師に相談してください。
+
+サブスクリプション
+GoodNightのご利用にはサブスクリプションが必要です。月額プランと年額プランから選べます。年額プランは7日間の無料トライアルから始まり、通知をオンにしていれば、トライアル終了の前日にGoodNightがお知らせします。お支払いは購入の確定時、またはトライアルの場合はトライアル終了時に、Appleアカウントに請求されます。サブスクリプションは、現在の期間が終了する24時間前までに解約しない限り自動的に更新され、更新料金は期間終了前の24時間以内に請求されます。トライアル終了の24時間前までに解約すれば、料金は請求されません。サブスクリプションは、Appleアカウントの「サブスクリプション」設定でいつでも管理・解約できます。無料トライアルの未使用期間は、サブスクリプションに登録した時点で失効します。
+
+プライバシーポリシー：https://goodnight-prod.web.app/privacy
+利用規約：https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

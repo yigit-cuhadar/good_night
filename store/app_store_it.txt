@@ -1,0 +1,92 @@
+App Store listing, Italian (it), for version 1.0. Enter it with that
+version and the Italian (it) screenshots of
+design/canvas/store-screenshots.html. Terms follow the app's Italian: the
+tabs Stanotte, Diario, Analisi and Suoni, "sveglia smart", "Come
+misuriamo", "check-in", "report", "Posticipa" for snooze. The subtitle
+says "sveglia intelligente", what Italian users search for; the app's own
+"sveglia smart" stays in the description. The keywords repeat no word of
+the name or subtitle; they carry "sonno" and "dormire", since the name's
+"Sleep" stays English. The App Privacy answers and the age rating are in
+store/app_store_declarations.txt. The URLs go live with the legal pages
+(SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+Sveglia intelligente e russare
+
+KEYWORDS
+musica,rilassante,relax,sonno,dormire,rumore,bianco,pioggia,suoni,ciclo,fasi,nanna,analisi,rem,calma
+
+PROMOTIONAL TEXT
+Metti il telefono sul letto. Al mattino scopri come hai dormito e cosa ha sentito la stanza, e svegliati nel sonno più leggero con una sveglia che sale piano.
+
+SUBSCRIPTION DESCRIPTION
+Tutto il monitoraggio del sonno, i suoni e le sveglie
+
+WHAT'S NEW
+La prima versione di GoodNight.
+
+DESCRIPTION
+GoodNight misura la tua notte e te la spiega al mattino.
+
+Metti il telefono sul materasso o indossa l'orologio a letto. Svegliati in una fase leggera, fai il check-in e scopri cos'è successo: quando è arrivato il sonno, come hai dormito e cosa si sentiva nella stanza. Settimana dopo settimana, scopri le tue abitudini e cosa le cambia.
+
+LA NOTTE
+- Telefono sul letto: il sensore di movimento e il microfono stimano veglia, sonno leggero e sonno profondo. È indicata come stima, e "Come misuriamo" spiega il metodo.
+- Con un orologio: Apple Health porta le fasi del tuo orologio, REM compreso, con frequenza cardiaca, HRV, frequenza respiratoria, ossigeno nel sangue e temperatura del polso. Con entrambi, le fasi arrivano dall'orologio e i suoni dal telefono.
+- Suoni: russare, tosse e parlato finiscono sulla timeline della notte, con clip da ascoltare. Puff ti chiede delle poche clip su cui è meno sicuro e impara dalle tue risposte.
+- La schermata di blocco e la Dynamic Island mostrano la notte e la sua sveglia.
+
+IL MATTINO
+- Sveglia smart: imposta un orario e una finestra. La sveglia suona con un tono crescente nel tuo momento più leggero della finestra, mai dopo il tuo orario. Posticipa e Stop sono sulla schermata di blocco.
+- Un breve replay della notte, poi il report: un punteggio, le fasi, il tempo di sonno, quanto ci hai messo ad addormentarti, i risvegli e i suoni della notte.
+- Un rapido check-in su come ti senti.
+
+SETTIMANA DOPO SETTIMANA
+- Analisi della settimana e del mese: punteggio, sonno rispetto al tuo obiettivo, regolarità, debito di sonno e quota di ogni fase.
+- Tag come caffeina tardi, alcol, attività fisica o stress mostrano, quando le notti sono abbastanza, come cambiano le tue notti con e senza di loro.
+- Se consenti la posizione, alba e tramonto arrivano più o meno da dove ti trovi: il mattino ti suggerisce di prendere luce, e Analisi mette la durata delle tue giornate accanto al tuo sonno.
+- Il Diario conserva ogni notte, mese per mese. Aggiungi o modifica una notte a mano.
+
+ADDORMENTARSI
+- Sette mondi sonori, ognuno con la sua scena viva: Giardino notturno, Baita sotto la pioggia, Stanza quieta, Riva del mare, Notte nel bosco, Temporale e Treno notturno.
+- Suoni rilassanti per dormire e musica dolce per il sonno: pioggia sul tetto, un caminetto, onde lente, un ruscello nel bosco, grilli, un ventilatore, un tuono lontano, rumore bianco, rosa e marrone e altro ancora. Crea il tuo mix, regola ogni livello e imposta un timer che sfuma piano.
+- Un promemoria della nanna, all'ora che scegli.
+
+PUFF
+Una piccola pecorella-nuvola e un giardino notturno vivo animano l'app. La scena tramonta con il tuo tramonto e si sveglia con la tua alba.
+
+LE TUE NOTTI
+Le tue notti vengono salvate nel tuo account, così un nuovo telefono le ritrova. Esportale in CSV e JSON, eliminale o elimina il tuo account dalle Impostazioni.
+
+GoodNight non è un dispositivo medico e non diagnostica alcuna condizione. Se il tuo sonno ti preoccupa, parlane con un medico.
+
+ABBONAMENTO
+Per usare GoodNight serve un abbonamento. Scegli un piano mensile o annuale; il piano annuale inizia con una prova gratuita di 7 giorni e, con le notifiche attive, GoodNight te lo ricorda il giorno prima che finisca. Il pagamento viene addebitato sul tuo Account Apple quando confermi l'acquisto o, con la prova, alla sua fine. L'abbonamento si rinnova automaticamente a meno che non venga annullato almeno 24 ore prima della fine del periodo in corso, e il rinnovo viene addebitato nelle 24 ore precedenti la fine del periodo. Annulla la prova almeno 24 ore prima che finisca e non ti verrà addebitato nulla. Gestisci o annulla l'abbonamento in qualsiasi momento in Account Apple › Abbonamenti. Qualsiasi parte inutilizzata della prova gratuita va persa quando ti abboni.
+
+Informativa sulla privacy: https://goodnight-prod.web.app/privacy
+Termini di utilizzo: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

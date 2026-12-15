@@ -1,0 +1,78 @@
+Google Play listing, Vietnamese (vi), for version 1.0. Set it through the
+Play API with the Vietnamese screenshots of
+design/canvas/store-screenshots.html. App terms follow the app's Vietnamese
+strings: smart wake is "Đánh thức thông minh", check-in is "Ghi cảm nhận",
+and Health Connect keeps its name, as the app shows it. Data safety,
+content rating and the permission declarations are in
+store/google_play_declarations.txt. The URLs go live with the legal pages
+(SPEC, Open › Waits on the owner).
+
+Limits: title 30, short description 80, full description 4000.
+
+TITLE
+GoodNight: Sleep Tracker
+
+SHORT DESCRIPTION
+Theo dõi giấc ngủ, báo thức thông minh, ghi âm ngáy, âm thanh, nhạc ngủ thư giãn
+
+FULL DESCRIPTION
+GoodNight đo giấc ngủ mỗi đêm của bạn và giải thích cho bạn vào buổi sáng.
+
+Đặt điện thoại lên nệm, hoặc đeo đồng hồ hay vòng đeo tay khi đi ngủ. Thức dậy trong giai đoạn ngủ nông, ghi cảm nhận, rồi xem điều gì đã diễn ra: bạn ngủ lúc nào, ngủ ra sao và trong phòng có những âm thanh gì. Qua nhiều tuần, bạn sẽ thấy thói quen ngủ của mình và những gì tác động đến nó.
+
+ĐÊM
+- Điện thoại trên giường: cảm biến chuyển động và micrô ước tính các giai đoạn thức, ngủ nông và ngủ sâu. Kết quả được ghi rõ là ước tính, và "Cách chúng tôi đo" giải thích phương pháp.
+- Với đồng hồ hay vòng đeo tay: Health Connect đưa vào các giai đoạn ngủ, gồm cả REM, cùng nhịp tim, biến thiên nhịp tim, nhịp thở và nồng độ oxy trong máu. Khi dùng cả hai, giai đoạn ngủ lấy từ thiết bị đeo, còn âm thanh lấy từ điện thoại.
+- Âm thanh: tiếng ngáy, ho và nói mớ được đánh dấu trên dòng thời gian của đêm, kèm đoạn ghi âm để nghe lại. Puff hỏi bạn về vài đoạn mà nó ít chắc chắn nhất và học từ câu trả lời của bạn.
+- Đêm nay và báo thức luôn nằm trong thông báo, có sẵn nút Báo lại và Dừng ngay tại đó.
+
+BUỔI SÁNG
+- Đánh thức thông minh: chọn giờ và khung giờ. Báo thức reo với âm lượng to dần vào lúc bạn ngủ nông nhất trong khung giờ, không bao giờ muộn hơn giờ bạn đặt.
+- Một đoạn phát lại ngắn của đêm qua, rồi đến báo cáo: điểm, giai đoạn, thời gian ngủ, thời gian vào giấc, số lần thức giấc và âm thanh trong đêm.
+- Ghi cảm nhận nhanh về việc bạn thấy thế nào.
+
+QUA NHIỀU TUẦN
+- Phân tích theo tuần và theo tháng: điểm, giấc ngủ so với mục tiêu, độ đều đặn, nợ ngủ và tỷ lệ các giai đoạn.
+- Các thẻ như cà phê muộn, rượu bia, thể dục hay căng thẳng: khi đã đủ số đêm, bạn sẽ thấy các đêm có và không có chúng khác nhau thế nào.
+- Khi cho phép vị trí, giờ bình minh và hoàng hôn được tính theo nơi bạn ở (gần đúng): buổi sáng gợi ý bạn đón ánh nắng, và Phân tích đặt độ dài ban ngày cạnh giấc ngủ của bạn.
+- Nhật ký lưu mọi đêm theo tháng. Bạn có thể tự thêm hoặc sửa một đêm.
+
+VÀO GIẤC
+- Bảy thế giới âm thanh, mỗi thế giới có khung cảnh sống động riêng: Vườn đêm, Nhà gỗ mưa, Phòng tĩnh lặng, Bờ biển, Đêm rừng, Giông bão và Tàu đêm.
+- Âm thanh ngủ thư giãn và nhạc ngủ nhẹ nhàng: mưa trên mái, lò sưởi, sóng êm, suối rừng, dế kêu, quạt phòng, sấm xa, tiếng ồn trắng, hồng và nâu cùng nhiều âm thanh khác. Tạo bản phối của riêng bạn, cân chỉnh từng lớp và hẹn giờ để âm thanh nhỏ dần rồi tắt.
+- Nhắc giờ ngủ, vào thời điểm bạn chọn trước khi ngủ.
+
+PUFF
+Một chú cừu mây nhỏ tên Puff và khu vườn đêm sống động dẫn dắt ứng dụng. Khung cảnh chìm vào đêm theo hoàng hôn và thức dậy theo bình minh nơi bạn ở.
+
+CÁC ĐÊM CỦA BẠN
+Các đêm của bạn được sao lưu vào tài khoản, nên khi đổi điện thoại mới bạn vẫn có lại chúng. Xuất dưới dạng CSV và JSON, xóa chúng hoặc xóa tài khoản, tất cả trong Cài đặt.
+
+GoodNight không phải là thiết bị y tế và không chẩn đoán bất kỳ bệnh nào. Nếu bạn lo lắng về giấc ngủ của mình, hãy trao đổi với bác sĩ.
+
+GÓI ĐĂNG KÝ
+Cần có gói đăng ký để dùng GoodNight. Chọn gói Hằng tháng hoặc gói Hằng năm; gói Hằng năm bắt đầu với 7 ngày dùng thử miễn phí, và nếu bật thông báo, GoodNight sẽ nhắc bạn một ngày trước khi thời gian dùng thử kết thúc. Khoản thanh toán được tính vào tài khoản Google Play của bạn khi bạn xác nhận giao dịch mua hoặc, với bản dùng thử, khi thời gian dùng thử kết thúc. Gói tự động gia hạn trừ khi được hủy trước khi kỳ hiện tại kết thúc. Quản lý hoặc hủy bất cứ lúc nào trong mục Gói đăng ký của Google Play.
+
+Chính sách quyền riêng tư: https://goodnight-prod.web.app/privacy
+Điều khoản sử dụng: https://goodnight-prod.web.app/terms
+
+RELEASE NOTES (1.0)
+Phiên bản đầu tiên của GoodNight.
+
+CONTACT DETAILS
+Email: goodnight.support@gmail.com
+Website: https://goodnight-prod.web.app/support
+Privacy policy: https://goodnight-prod.web.app/privacy (legal/privacy.html)
+
+CATEGORY
+Health & Fitness. Tags: sleep tracking, alarm clock, sounds.
+
+NOTES
+- Android differs from iOS: Health Connect instead of Apple Health, no
+  wrist temperature (forge_health reads it on iOS only), "watch or band".
+- Phone measurement on Android is feature 18, not built yet; the
+  description assumes it ships in 1.0 (SPEC Features).
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.

@@ -1,0 +1,88 @@
+App Store listing, Turkish (tr), for version 1.0. Enter it with that version
+and the Turkish screenshots of design/canvas/store-screenshots.html. App terms
+follow the app's Turkish strings: Insights is "Analizler", the Journal
+"Günlük", smart wake "Akıllı uyandırma", stages "evreler" and the check-in
+"Kendini yokla"; Apple Health keeps its name. The keywords repeat no word of
+the name or subtitle; "uyku" is among them because the name says "Sleep" in
+English.
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+Akıllı alarm ve horlama kaydı
+
+KEYWORDS
+uyku,müzik,müziği,rahatlatıcı,rahatlama,beyaz,gürültü,yağmur,ses,sesleri,döngüsü,evreleri,takibi,REM
+
+PROMOTIONAL TEXT
+Telefonunu yatağa koy. Sabah nasıl uyuduğunu ve odanın neler duyduğunu gör; en hafif uykunda, yavaşça yükselen bir alarmla uyan.
+
+SUBSCRIPTION DESCRIPTION
+Uyku takibi, sesler ve alarmlara tam erişim
+
+WHAT'S NEW
+GoodNight'ın ilk sürümü.
+
+DESCRIPTION
+GoodNight geceni ölçer, sabah da sana anlatır.
+
+Telefonunu yatağın üstüne koy ya da yatarken saatini tak. Hafif bir evrede uyan, kendini yokla ve ne olduğunu oku: ne zaman uykuya daldığını, nasıl uyuduğunu ve odada neler duyulduğunu. Haftalar geçtikçe örüntülerini ve onları neyin değiştirdiğini gör.
+
+GECE
+- Telefon yatakta: hareket sensörü ve mikrofonu, uyanık, hafif ve derin uyku için bir tahmin verir. Bu tahmin olarak belirtilir; yöntemi "Nasıl ölçüyoruz" anlatır.
+- Saatle: Apple Health saatinin evrelerini REM dahil getirir; kalp atış hızı, kalp atış hızı değişkenliği, solunum hızı, kandaki oksijen ve bilek sıcaklığıyla birlikte. İkisi birden varsa evreler saatten, sesler telefondan gelir.
+- Sesler: horlama, öksürük ve konuşma, dinleyebileceğin kayıtlarla gecenin zaman çizelgesine düşer. Puff en az emin olduğu birkaç kaydı sana sorar ve cevaplarından öğrenir.
+- Kilit ekranın ve Dynamic Island geceyi ve alarmını gösterir.
+
+SABAH
+- Akıllı uyandırma: bir saat ve bir aralık belirle. Alarm, aralık içinde en hafif uyuduğun anda yükselen bir sesle çalar, asla belirlediğin saatten geç değil. Kilit ekranından hemen ertele ya da durdur.
+- Gecenin kısa bir tekrarı, ardından rapor: puan, evreler, uyku süresi, uykuya dalmanın ne kadar sürdüğü, uyanmalar ve gecenin sesleri.
+- Nasıl hissettiğine dair kısa bir yoklama.
+
+HAFTALAR BOYUNCA
+- Hafta ve ay için Analizler: puan, hedefine göre uyku, düzenlilik, uyku borcu ve evrelerin payı.
+- Geç kafein, alkol, egzersiz ya da stres gibi etiketler, yeterince gece birikince, gecelerinin bunlarla ve bunlar olmadan nasıl farklılaştığını gösterir.
+- Konum izni verirsen gün doğumu ve gün batımı aşağı yukarı bulunduğun yere göre hesaplanır: sabah sana gün ışığı önerir, Analizler de günlerinin uzunluğunu uykunun yanına koyar.
+- Günlük her geceyi aylara göre saklar. Bir geceyi elle ekle ya da düzenle.
+
+UYKUYA DALARKEN
+- Her biri kendi canlı manzarasıyla yedi ses dünyası: Gece bahçesi, Yağmurlu kulübe, Sessiz oda, Okyanus kıyısı, Ormanda gece, Fırtına ve Gece treni.
+- Rahatlatıcı uyku sesleri ve yumuşak uyku müziği: çatıda yağmur, şömine, yavaş dalgalar, orman deresi, cırcır böcekleri, oda vantilatörü, uzak gök gürültüsü, beyaz, pembe ve kahverengi gürültü ve daha fazlası. Kendi karışımını yap, her katmanın dengesini ayarla ve sesi yavaşça kısarak kapanan bir zamanlayıcı kur.
+- Yatmadan önce seçtiğin saatte bir yatma saati hatırlatıcısı.
+
+PUFF
+Küçük bir bulut koyun ve canlı bir gece bahçesi uygulamaya eşlik eder. Manzara senin gün batımınla kararır, gün doğumunla uyanır.
+
+GECELERİN
+Gecelerin hesabına yedeklenir; yeni bir telefonda hepsi geri gelir. Onları CSV ve JSON olarak dışa aktar, sil ya da hesabını sil; hepsi Ayarlar'dan.
+
+GoodNight tıbbi bir cihaz değildir ve hiçbir rahatsızlığa tanı koymaz. Uykun seni endişelendiriyorsa bir doktorla konuş.
+
+ABONELİK
+GoodNight'ı kullanmak için abonelik gerekir. Aylık ya da yıllık bir plan seç; yıllık plan 7 günlük ücretsiz denemeyle başlar ve bildirimler açıksa GoodNight, deneme bitmeden bir gün önce sana hatırlatır. Ödeme, satın almayı onayladığında ya da denemeyle başladıysan deneme bittiğinde Apple Hesabından alınır. Abonelik, geçerli dönemin bitiminden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir ve yenileme ücreti dönemin bitiminden önceki 24 saat içinde alınır. Denemeyi bitiminden en az 24 saat önce iptal edersen hiçbir ücret alınmaz. Aboneliğini istediğin zaman Apple Hesabı › Abonelikler'den yönetebilir ya da iptal edebilirsin. Abone olduğunda ücretsiz denemenin kullanılmayan kısmı sona erer.
+
+Gizlilik Politikası: https://goodnight-prod.web.app/privacy
+Kullanım Şartları: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

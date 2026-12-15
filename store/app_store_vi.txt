@@ -1,0 +1,92 @@
+App Store listing, Vietnamese (vi), for version 1.0. Enter it with that
+version and the Vietnamese screenshots of
+design/canvas/store-screenshots.html. App terms follow the app's Vietnamese
+strings: smart wake is "Đánh thức thông minh" (the subtitle says "Báo thức
+thông minh", the words people search), check-in is "Ghi cảm nhận", the tabs
+are Đêm nay, Nhật ký, Phân tích and Âm thanh, and Apple Health is the "Sức
+khỏe" app. The keywords repeat no word of the name or subtitle: the App
+Store already matches those; nhạc and thư giãn pair with ngủ for "nhạc
+ngủ" and "nhạc thư giãn". The App Privacy answers and the age rating are in
+store/app_store_declarations.txt. The URLs go live with the legal pages
+(SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+Báo thức thông minh & ghi ngáy
+
+KEYWORDS
+ngủ,nhạc,thư giãn,giấc,ngon,tiếng ồn trắng,mưa,âm thanh,chu kỳ,giai đoạn,REM,sâu,nhật ký,phân tích
+
+PROMOTIONAL TEXT
+Đặt điện thoại lên giường. Sáng ra, xem bạn đã ngủ thế nào và căn phòng nghe thấy gì, rồi thức dậy lúc ngủ nông nhất với tiếng báo thức to dần thật êm.
+
+SUBSCRIPTION DESCRIPTION
+Dùng đầy đủ theo dõi giấc ngủ, âm thanh và báo thức
+
+WHAT'S NEW
+Phiên bản đầu tiên của GoodNight.
+
+DESCRIPTION
+GoodNight đo giấc ngủ mỗi đêm của bạn và giải thích cho bạn vào buổi sáng.
+
+Đặt điện thoại lên nệm, hoặc đeo đồng hồ khi đi ngủ. Thức dậy trong giai đoạn ngủ nông, ghi cảm nhận, rồi xem điều gì đã diễn ra: bạn ngủ lúc nào, ngủ ra sao và trong phòng có những âm thanh gì. Qua nhiều tuần, bạn sẽ thấy thói quen ngủ của mình và những gì tác động đến nó.
+
+ĐÊM
+- Điện thoại trên giường: cảm biến chuyển động và micrô ước tính các giai đoạn thức, ngủ nông và ngủ sâu. Kết quả được ghi rõ là ước tính, và "Cách chúng tôi đo" giải thích phương pháp.
+- Với đồng hồ: ứng dụng Sức khỏe đưa vào các giai đoạn ngủ từ đồng hồ, gồm cả REM, cùng nhịp tim, biến thiên nhịp tim, nhịp thở, nồng độ oxy trong máu và nhiệt độ cổ tay. Khi dùng cả hai, giai đoạn ngủ lấy từ đồng hồ, còn âm thanh lấy từ điện thoại.
+- Âm thanh: tiếng ngáy, ho và nói mớ được đánh dấu trên dòng thời gian của đêm, kèm đoạn ghi âm để nghe lại. Puff hỏi bạn về vài đoạn mà nó ít chắc chắn nhất và học từ câu trả lời của bạn.
+- Màn hình khóa và Dynamic Island hiển thị đêm nay cùng báo thức.
+
+BUỔI SÁNG
+- Đánh thức thông minh: chọn giờ và khung giờ. Báo thức reo với âm lượng to dần vào lúc bạn ngủ nông nhất trong khung giờ, không bao giờ muộn hơn giờ bạn đặt. Báo lại hoặc dừng ngay trên màn hình khóa.
+- Một đoạn phát lại ngắn của đêm qua, rồi đến báo cáo: điểm, giai đoạn, thời gian ngủ, thời gian vào giấc, số lần thức giấc và âm thanh trong đêm.
+- Ghi cảm nhận nhanh về việc bạn thấy thế nào.
+
+QUA NHIỀU TUẦN
+- Phân tích theo tuần và theo tháng: điểm, giấc ngủ so với mục tiêu, độ đều đặn, nợ ngủ và tỷ lệ các giai đoạn.
+- Các thẻ như cà phê muộn, rượu bia, thể dục hay căng thẳng: khi đã đủ số đêm, bạn sẽ thấy các đêm có và không có chúng khác nhau thế nào.
+- Khi cho phép vị trí, giờ bình minh và hoàng hôn được tính theo nơi bạn ở (gần đúng): buổi sáng gợi ý bạn đón ánh nắng, và Phân tích đặt độ dài ban ngày cạnh giấc ngủ của bạn.
+- Nhật ký lưu mọi đêm theo tháng. Bạn có thể tự thêm hoặc sửa một đêm.
+
+VÀO GIẤC
+- Bảy thế giới âm thanh, mỗi thế giới có khung cảnh sống động riêng: Vườn đêm, Nhà gỗ mưa, Phòng tĩnh lặng, Bờ biển, Đêm rừng, Giông bão và Tàu đêm.
+- Âm thanh ngủ thư giãn và nhạc ngủ nhẹ nhàng: mưa trên mái, lò sưởi, sóng êm, suối rừng, dế kêu, quạt phòng, sấm xa, tiếng ồn trắng, hồng và nâu cùng nhiều âm thanh khác. Tạo bản phối của riêng bạn, cân chỉnh từng lớp và hẹn giờ để âm thanh nhỏ dần rồi tắt.
+- Nhắc giờ ngủ, vào thời điểm bạn chọn trước khi ngủ.
+
+PUFF
+Một chú cừu mây nhỏ tên Puff và khu vườn đêm sống động dẫn dắt ứng dụng. Khung cảnh chìm vào đêm theo hoàng hôn và thức dậy theo bình minh nơi bạn ở.
+
+CÁC ĐÊM CỦA BẠN
+Các đêm của bạn được sao lưu vào tài khoản, nên khi đổi điện thoại mới bạn vẫn có lại chúng. Xuất dưới dạng CSV và JSON, xóa chúng hoặc xóa tài khoản, tất cả trong Cài đặt.
+
+GoodNight không phải là thiết bị y tế và không chẩn đoán bất kỳ bệnh nào. Nếu bạn lo lắng về giấc ngủ của mình, hãy trao đổi với bác sĩ.
+
+GÓI ĐĂNG KÝ
+Cần có gói đăng ký để dùng GoodNight. Chọn gói Hằng tháng hoặc gói Hằng năm; gói Hằng năm bắt đầu với 7 ngày dùng thử miễn phí, và nếu bật thông báo, GoodNight sẽ nhắc bạn một ngày trước khi thời gian dùng thử kết thúc. Khoản thanh toán được tính vào Tài khoản Apple của bạn khi bạn xác nhận giao dịch mua hoặc, với bản dùng thử, khi thời gian dùng thử kết thúc. Gói đăng ký tự động gia hạn trừ khi được hủy ít nhất 24 giờ trước khi kỳ hiện tại kết thúc, và phí gia hạn được tính trong vòng 24 giờ trước khi kỳ kết thúc. Hủy bản dùng thử ít nhất 24 giờ trước khi kết thúc thì bạn sẽ không bị tính phí. Quản lý hoặc hủy gói đăng ký bất cứ lúc nào trong phần cài đặt Đăng ký của Tài khoản Apple. Mọi phần chưa dùng của thời gian dùng thử miễn phí sẽ mất khi bạn đăng ký.
+
+Chính sách quyền riêng tư: https://goodnight-prod.web.app/privacy
+Điều khoản sử dụng: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

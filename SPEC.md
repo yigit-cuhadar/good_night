@@ -5,7 +5,7 @@ Open, then only the sections they point to.
 
 ## Now
 
-Updated 2026-12-14. Keep this block and Open true with every change.
+Updated 2026-12-15. Keep this block and Open true with every change.
 
 - **State**: features 1 to 3, 6 and 7 are done: the owner picked Night
   Garden with Puff the cloud sheep and approved the studio. Both
@@ -217,8 +217,12 @@ Updated 2026-12-14. Keep this block and Open true with every change.
   drafts'
   legal review and the controller's name and address (Open › Waits on
   the owner).
-- **Waits outside**: the store name and Play's closed test (Open › Waits
-  outside).
+- **Waits outside**: Play's closed test (Open › Waits outside).
+- **Store content**: the listings of 30 store locales are written
+  (`store/app_store_<locale>.txt`, `store/google_play_<locale>.txt`) and
+  entered in App Store Connect's version 1.0 (2026-12-15, the forge's
+  asc_listing tool); the screenshots are picked (`design/decisions.md`,
+  Store screenshots) and not made yet (Open › An agent can do now).
 
 ## Product
 
@@ -235,7 +239,9 @@ wake in a light phase, check in and read the report.
 - Name: GoodNight, the owner's choice; repo `good_night`, bundle id and
   Android application id `com.goodnightsleep.app`, as another team holds
   `com.goodnight.app`. The home-screen name is GoodNight on both
-  platforms. The store name is not settled (Open › Waits outside).
+  platforms. The store name is "GoodNight: Sleep Tracker" on both stores
+  and in every locale (owner, 2026-12-15: "GoodNight" alone is taken),
+  with the subtitle "Smart alarm & snore recorder" in its locale's words.
 - Platforms: iOS and Android, both in v1 and both stores. Each feature is
   built and checked on iOS first.
 - Minimum OS: iOS 26, chosen for AlarmKit, which the alarm no longer
@@ -552,6 +558,14 @@ OS versions.
 
 ### An agent can do now
 
+- The store screenshots (`design/decisions.md`, Store screenshots): eight
+  1320x2868 per store locale, captured from the app on the iOS simulator
+  in each of the 24 app languages (a regional locale uses its language's)
+  with demo nights, composed on the Night garden scene with Puff and the
+  benefit captions in each language, no enlarged callout (owner,
+  2026-12-15), then uploaded to App Store Connect
+  (the forge's asc_screenshots tool) and kept for Play. GetWorkout's
+  store screenshots procedure and its tool/store scripts are the model.
 - Smart wake's film in the studio (`design/studio.html`, SleepWave and
   Onboarding · Smart wake) still draws the night act at 11.28 s with
   its stop before the show; the app plays 8 s and one movement
@@ -1096,8 +1110,7 @@ OS versions.
   (version 7, 2026-12-14), and the announcement functions with
   the new languages are on dev only, as features 25 to 33's are. Left:
   the other languages on the main screens for clipped or overflowing
-  text, and the store listings of the 22 languages beyond English and
-  Turkish at release.
+  text.
 - Features 25 to 33 (Feature notes › Review prompt, › App gate, › Push
   and announcements, › RevenueCat, offers and App Check, › Live
   Activity, › Admin panel). 30 comes before 29 and 31. The studio draws
@@ -1338,15 +1351,14 @@ OS versions.
   to the lawyer, only the consumer clause kept. The review still checks:
   the controller's name and postal address (placeholders), the mandatory
   consent, the transfer safeguards per provider, that no backups of the
-  database or storage are kept, and governing law and courts. The store
-  name and URLs stay TBD until set.
+  database or storage are kept, and governing law and courts. The
+  listings link `https://goodnight-prod.web.app/privacy`, `/terms` and
+  `/support` (`legal/support.html`): Hosting target `legal` on prod's
+  default site, deployed (`firebase deploy --only hosting:legal --project
+  goodnight-prod`) once the review clears the pages.
 
 ### Waits outside
 
-- Store name: the App Store has "Goodnight: Dating & Voice Chat" and
-  several "Good Night" apps (US search, 2026-12-04). The display name
-  needs a qualifier or a variant; trademarks and Google Play were not
-  checked.
 - Google Play: the developer account's verification, a closed test with
   12 testers for 14 days before production, the Health apps declaration
   (each type the manifest reads: steps, exercise, distance, calories,
@@ -3564,7 +3576,8 @@ The owner's picks (2026-12-11), feature 24:
   ro tu, uk ти, hu te, id kamu, vi bạn, th คุณ). The app follows the phone's language, English when it has none of
   them, and Settings › Language picks one.
 - Agents translate; a native review stays open (Open › Waits on the
-  owner). The store listings are written per language at release. The
+  owner). The store listings have 30 locales: the app's 24 and en-GB,
+  en-AU, en-CA, es-MX (Play es-419), fr-CA and pt-PT. The
   privacy policy and terms stay English. The admin panel stays English.
 - The sound catalog's 29 layer and 7 theme names are localized now: an
   `l10n.<code>` name beside each English one, English when one is

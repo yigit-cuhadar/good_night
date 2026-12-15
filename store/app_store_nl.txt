@@ -1,0 +1,92 @@
+App Store listing, Dutch (nl-NL), for version 1.0. Enter it with that
+version and the Dutch (nl) screenshots of
+design/canvas/store-screenshots.html. Terms follow the app's Dutch: the
+tabs Vannacht, Dagboek, Inzichten and Geluiden, "slim wekken", "Zo meten
+we", "rapport", "terugblik" for the replay; the app asks "Hoe sliep je?"
+where English checks in, so the listing does too. The subtitle says
+"slimme wekker", what Dutch users search for. The keywords repeat no word
+of the name or subtitle, except the compound slaapmuziek, kept as a search
+term. The App Privacy answers and the age rating are in
+store/app_store_declarations.txt. The URLs go live with the legal pages
+(SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+Slimme wekker, snurken opnemen
+
+KEYWORDS
+slaapmuziek,ontspanning,muziek,relax,slapen,witte,ruis,regen,geluiden,slaapcyclus,slaapfasen,bedtijd
+
+PROMOTIONAL TEXT
+Leg je telefoon op bed. Zie 's ochtends hoe je sliep en wat de kamer hoorde, en word wakker in je lichtste slaap met een wekker die zacht aanzwelt.
+
+SUBSCRIPTION DESCRIPTION
+Volledige toegang tot slaapmeting, geluiden en wekkers
+
+WHAT'S NEW
+De eerste versie van GoodNight.
+
+DESCRIPTION
+GoodNight meet je nacht en legt hem 's ochtends uit.
+
+Leg je telefoon op het matras of draag je horloge in bed. Word wakker in een lichte fase, vertel hoe je sliep en lees wat er gebeurde: wanneer je in slaap viel, hoe je sliep en hoe je kamer klonk. Zie over de weken je patronen en wat ze verandert.
+
+DE NACHT
+- Telefoon op bed: de bewegingssensor en microfoon schatten wakker, lichte en diepe slaap. Dat staat erbij als schatting, en "Zo meten we" legt de methode uit.
+- Met een horloge: Apple Health haalt de fasen van je horloge binnen, REM inbegrepen, met hartslag, HRV, ademfrequentie, zuurstof in bloed en polstemperatuur. Met allebei komen de fasen van het horloge en de geluiden van de telefoon.
+- Geluiden: snurken, hoesten en praten komen op de tijdlijn van de nacht, met fragmenten om te beluisteren. Puff vraagt naar de paar fragmenten waar hij het minst zeker van is en leert van je antwoorden.
+- Je toegangsscherm en het Dynamic Island tonen de nacht en de wekker.
+
+DE OCHTEND
+- Slim wekken: kies een tijd en een venster. De wekker gaat met een aanzwellende toon af op je lichtste moment in het venster, nooit later dan je tijd. Snooze en Stop staan op je toegangsscherm.
+- Een korte terugblik op de nacht, dan het rapport: een score, fasen, slaaptijd, hoe lang je deed over inslapen, keren wakker en de geluiden van de nacht.
+- Een korte vraag: hoe voel je je?
+
+OVER DE WEKEN
+- Inzichten voor de week en de maand: score, slaap tegenover je doel, regelmaat, slaapschuld en het aandeel van elke fase.
+- Tags zoals late cafeïne, alcohol, sport of stress laten zien, zodra er genoeg nachten zijn, hoe je nachten met en zonder die tags verschillen.
+- Met locatie aan komen zonsopkomst en zonsondergang van ongeveer waar je bent: de ochtend raadt je daglicht aan, en Inzichten zet de lengte van je dagen naast je slaap.
+- Het Dagboek bewaart elke nacht per maand. Voeg een nacht met de hand toe of bewerk er een.
+
+INSLAPEN
+- Zeven geluidswerelden, elk met een eigen levende scène: Nachttuin, Hut in de regen, Stille kamer, Oceaankust, Bosnacht, Onweer en Nachttrein.
+- Ontspannende slaapgeluiden en zachte slaapmuziek: regen op het dak, haardvuur, trage golven, een bosbeek, krekels, een ventilator, verre donder, witte, roze en bruine ruis en meer. Maak je eigen mix, stem elke laag af en zet een timer die het geluid langzaam laat wegsterven.
+- Een bedtijdherinnering, op de tijd die je kiest.
+
+PUFF
+Een klein wolkenschaapje en een levende nachttuin dragen de app. De scène gaat onder met jouw zonsondergang en wordt wakker met jouw zonsopkomst.
+
+JOUW NACHTEN
+Je nachten worden in je account bewaard, dus een nieuwe telefoon krijgt ze terug. Exporteer ze als CSV en JSON, verwijder ze of verwijder je account, allemaal via Instellingen.
+
+GoodNight is geen medisch hulpmiddel en stelt geen diagnose. Maak je je zorgen over je slaap, praat dan met een arts.
+
+ABONNEMENT
+Voor GoodNight heb je een abonnement nodig. Kies een maand- of jaarabonnement; het jaarabonnement begint met een gratis proefperiode van 7 dagen, en met meldingen aan herinnert GoodNight je de dag voordat die afloopt. De betaling wordt via je Apple-account in rekening gebracht wanneer je de aankoop bevestigt of, met de proefperiode, wanneer die afloopt. Het abonnement wordt automatisch verlengd, tenzij het minstens 24 uur voor het einde van de huidige periode wordt opgezegd, en de verlenging wordt binnen 24 uur voor het einde van de periode in rekening gebracht. Zeg de proefperiode minstens 24 uur voor het einde op en er wordt niets in rekening gebracht. Beheer of annuleer je abonnement op elk moment via Apple-account › Abonnementen. Een ongebruikt deel van de gratis proefperiode vervalt wanneer je een abonnement neemt.
+
+Privacybeleid: https://goodnight-prod.web.app/privacy
+Gebruiksvoorwaarden: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.
