@@ -174,7 +174,7 @@ export const dashboardConfig: DashboardConfig = {
     "com_goodnightsleep_app_IOS",
     "com_goodnightsleep_app_ANDROID",
   ],
-  // The app's events (SPEC › Feature notes › Admin panel).
+  // The app's events (`spec/admin-panel.md`).
   funnel: [
     {
       field: "onboardingComplete",

@@ -44,8 +44,7 @@ HEALTH & FITNESS
 
 LOCATION
 - Coarse Location. Purposes: App Functionality, Analytics.
-  The location itself stays on the device (SPEC Feature notes › Sun
-  times), but each backed-up night keeps its day's sunrise, sunset, civil
+  The location itself stays on the device (SPEC `spec/sun-times.md`), but each backed-up night keeps its day's sunrise, sunset, civil
   dawn and civil dusk, from which a rough location can be worked out; and
   Google Analytics derives country, region and city from the IP address.
 - Precise Location: NOT collected (NSLocationDefaultAccuracyReduced).
@@ -55,7 +54,7 @@ USER CONTENT
   The sound clips the user keeps are backed up to Cloud Storage
   (users/{uid}/clips). Every tracked night's loud sound segments go to the
   training store, also with Save clips off and also when the clip or the
-  night was deleted before upload (SPEC Feature notes › Training store).
+  night was deleted before upload (SPEC `spec/training-store.md`).
 - Customer Support. Purposes: App Functionality.
   Help and feedback messages (users/{uid}/feedback) with app version,
   platform, OS version, device model and locale.
@@ -115,7 +114,7 @@ ALSO CHECK BEFORE SUBMITTING
   file. Check the built app's privacy report (Xcode › Archive ›
   Generate Privacy Report) before the first upload.
 - Settings' "Privacy policy" row and the paywall's Terms and Privacy do
-  nothing until the pages are hosted (SPEC Feature notes › Paywall).
+  nothing until the pages are hosted (SPEC `spec/paywall.md`).
 
 ==========================================================================
 AGE RATING (the questionnaire as App Store Connect asks it since 2025)

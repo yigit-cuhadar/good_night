@@ -3,8 +3,7 @@ import 'package:forge_core/forge_core.dart';
 import '../../night/domain/sleep_targets.dart';
 import '../../profile/domain/profile.dart';
 
-/// Every step of onboarding, in the flow's order (SPEC › Feature notes ›
-/// Onboarding). The paywall follows on its own route.
+/// Every step of onboarding, in the flow's order (`spec/onboarding.md`). The paywall follows on its own route.
 enum OnboardingStep {
   welcome,
   reasons,

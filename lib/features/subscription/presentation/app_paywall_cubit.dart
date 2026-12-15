@@ -8,8 +8,7 @@ import '../domain/subscription_events.dart';
 
 /// The paywall's [PaywallCubit]. The first time its plans show it logs
 /// `paywall_view` for [_context] with their variant and tells RevenueCat,
-/// so an Experiment counts the view of its variant (SPEC › Feature notes ›
-/// Paywall); a first load that fails logs the view without one. A purchase
+/// so an Experiment counts the view of its variant (`spec/paywall.md`); a first load that fails logs the view without one. A purchase
 /// logs `paywall_purchase` with the variant and the plan.
 class AppPaywallCubit extends PaywallCubit {
   AppPaywallCubit({

@@ -1,5 +1,5 @@
 # Trains a sound model on the training store and compares it with the live
-# one on the gold set (SPEC › Feature notes › Training store). The repo is
+# one on the gold set (`spec/training-store.md`). The repo is
 # public: this job keeps nothing of a night. Its log and artifact hold only
 # the two model files and the report (counts and scores); the store is read
 # into the runner's temp folder, which goes with the runner.

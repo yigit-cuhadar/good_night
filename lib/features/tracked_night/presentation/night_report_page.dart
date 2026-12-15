@@ -35,7 +35,7 @@ import 'night_tags.dart';
 /// Night report: the score and Puff on the dawn scene, where the night came
 /// from, its stages, sounds and metrics (or only its times and sounds), and
 /// the check-in, and Delete night. Its first opening replays the night,
-/// then may ask for a review (SPEC › Feature notes › Review prompt).
+/// then may ask for a review (`spec/review-prompt.md`).
 /// [ended] carries a night that was not kept.
 class NightReportPage extends StatelessWidget {
   const NightReportPage({super.key, required this.day, this.ended});

@@ -3,7 +3,7 @@ import 'package:forge_core/forge_core.dart';
 import 'night.dart';
 
 /// The night store's analytics events, which the admin panel's Dashboard
-/// counts (SPEC › Feature notes › Admin panel).
+/// counts (`spec/admin-panel.md`).
 abstract interface class NightEvents {
   /// `night_kept`, with the [source] the night was stored with.
   Future<void> nightKept(NightSource source);

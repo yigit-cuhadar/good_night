@@ -7,7 +7,7 @@ import 'paywall_variant.dart';
 enum PaywallContext { onboarding, ended }
 
 /// The paywall's analytics events, which the admin panel's Dashboard counts
-/// (SPEC › Feature notes › Admin panel): its funnel, and its paywall test
+/// (`spec/admin-panel.md`): its funnel, and its paywall test
 /// by [PaywallVariant].
 abstract interface class SubscriptionEvents {
   /// `paywall_view`, with its [context] and, once the plans showed, the
