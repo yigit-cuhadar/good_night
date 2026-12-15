@@ -15,8 +15,7 @@ has it.
 - **Backend**: dev has everything; prod has the rules, the sound catalog and
   the legal pages. The rest of prod is `spec/release.md` › Prod, still to do.
 - **Next**:
-  1. The paywall's button, then the build for App Review (Open › An agent can
-     do now).
+  1. The build for App Review (Open › An agent can do now).
   2. Prod's functions, secrets and training bucket (`spec/release.md`).
   3. Tune `forge_sleep` on the owner's noted nights.
 - **Waits on the owner**: store screenshots, the review account's password and
@@ -135,6 +134,10 @@ wake in a light phase, check in and read the report.
   `revenueEvents` for the admin panel: the panel shows revenue, refunds and
   Premium, while nothing in the app gates on that record, so the store stays
   the one source of the entitlement.
+- The paywall's button keeps "Try for $0" (`subscriptionTryFor`), though Apple
+  rejected GetWorkout under 3.1.2(c) with that wording: the owner changes it
+  only if App Review rejects it here too. GetWorkout's `subscription_text.dart`
+  has the wording that replaced it.
 - Notifications: local ones (the bedtime and trial reminders, the alarm) and
   remote push for announcements through `forge_messaging`, as GetWorkout: the
   panel reaches users without a release. No new permission ask: a push follows
@@ -214,12 +217,8 @@ Everything still open, each item once; an item goes when done.
 
 ### An agent can do now
 
-- **The paywall's button** still reads "Try for $0" (`subscriptionTryFor`),
-  the wording Apple rejected GetWorkout for under 3.1.2(c). Name the trial or
-  say "Subscribe", as GetWorkout's `subscription_text.dart` does, in every
-  language, before the build below.
-- **The build for App Review**: from a `main` with all 33 languages and that
-  fix, on version 1.0.0 with both subscriptions. First `spec/checks.md` › On
+- **The build for App Review**: from a `main` with all 33 languages, on
+  version 1.0.0 with both subscriptions. First `spec/checks.md` › On
   the iOS simulator: the languages, the legal links and the paywall.
 - **Health Connect's privacy link** (`ViewPermissionUsageActivity` in the
   Android manifest) opens the app, not the policy, which is published now.
