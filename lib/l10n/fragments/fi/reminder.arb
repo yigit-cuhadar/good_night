@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Nukkumaanmenomuistutus",
+  "reminderChannelDescription": "Muistutus ennen tavoiteltua nukkumaanmenoaikaa.",
+  "reminderNotificationTitle": "Aika rauhoittua",
+  "reminderNotificationBody": "Nukkumaan klo {time}, niin unitavoitteesi {goal} täyttyy.",
+  "reminderUnreadable": "Nukkumaanmenomuistutusta ei voitu lukea. Näytetään oletus.",
+  "reminderNotSaved": "Nukkumaanmenomuistutusta ei voitu tallentaa.",
+  "reminderSection": "Ilmoitukset",
+  "reminderTitle": "Nukkumaanmenomuistutus",
+  "reminderOff": "Pois",
+  "reminderNotificationsOff": "Ilmoitukset ovat pois päältä: muistutus ei voi näkyä.",
+  "reminderSheetMessage": "Ennen nukkumaanmenoa klo {time}, heräämisaikasi ja unitavoitteesi mukaan.",
+  "reminderAt": "Klo {time}",
+  "reminderRemindMe": "Muistuta",
+  "reminderLeadBefore": "{minutes, plural, one{1 min ennen} other{{minutes} min ennen}}",
+  "reminderRefusedTitle": "Ilmoitukset ovat pois päältä",
+  "reminderRefusedMessage": "Muistutuksesi on päällä, mutta {system} ei näytä sitä ennen kuin ilmoitukset sallitaan.",
+  "reminderTurnOn": "Ota käyttöön",
+  "reminderNotNow": "Ei nyt"
+}

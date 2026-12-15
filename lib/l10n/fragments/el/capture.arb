@@ -1,0 +1,7 @@
+{
+  "captureNotificationChannel": "Νύχτα",
+  "captureNotificationTitle": "Καταγραφή της νύχτας σου",
+  "captureMicrophoneOff": "Το μικρόφωνο είναι ανενεργό.",
+  "captureMicrophoneOffMessage": "Χωρίς αυτό η νύχτα δεν μπορεί να μετρηθεί.",
+  "captureAllowMicrophone": "Επίτρεψε το μικρόφωνο"
+}

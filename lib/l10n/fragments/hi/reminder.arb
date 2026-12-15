@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "सोने का रिमाइंडर",
+  "reminderChannelDescription": "सोने के तय समय से पहले एक याद।",
+  "reminderNotificationTitle": "अब आराम का समय",
+  "reminderNotificationBody": "{time} पर सोने से आपका {goal} का लक्ष्य पूरा होगा।",
+  "reminderUnreadable": "सोने का रिमाइंडर पढ़ा नहीं जा सका। डिफ़ॉल्ट दिखा रहे हैं।",
+  "reminderNotSaved": "सोने का रिमाइंडर सेव नहीं हो सका।",
+  "reminderSection": "सूचनाएं",
+  "reminderTitle": "सोने का रिमाइंडर",
+  "reminderOff": "बंद",
+  "reminderNotificationsOff": "सूचनाएं बंद हैं: रिमाइंडर नहीं दिख सकता।",
+  "reminderSheetMessage": "{time} पर सोने से पहले, आपके जागने के समय और नींद के लक्ष्य के हिसाब से।",
+  "reminderAt": "{time} पर",
+  "reminderRemindMe": "याद दिलाएं",
+  "reminderLeadBefore": "{minutes, plural, one{{minutes} मिनट पहले} other{{minutes} मिनट पहले}}",
+  "reminderRefusedTitle": "सूचनाएं बंद हैं",
+  "reminderRefusedMessage": "आपका रिमाइंडर चालू है, पर जब तक सूचनाओं की अनुमति नहीं मिलती, {system} उसे नहीं दिखाएगा।",
+  "reminderTurnOn": "चालू करें",
+  "reminderNotNow": "अभी नहीं"
+}

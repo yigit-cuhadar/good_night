@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "Bangun sebelum {time}",
+  "nightActivitySmartFrom": "Pintar dari {time}",
+  "nightActivitySnoozed": "Ditunda",
+  "nightActivityRingsAgainAt": "Berbunyi semula pada {time}",
+  "nightActivityGoodMorning": "Selamat pagi",
+  "nightActivityWakeUpByRangAt": "Bangun sebelum {wake} · berbunyi pada {rang}",
+  "nightActivityTapToEnd": "Ketik untuk menamatkan malam anda",
+  "nightActivitySnooze": "Tunda {duration}",
+  "nightActivityStop": "Henti"
+}

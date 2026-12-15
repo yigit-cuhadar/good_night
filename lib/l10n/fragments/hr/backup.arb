@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "Još nema sigurnosne kopije",
+  "backupJustNow": "Spremljeno · upravo sada",
+  "backupMinutesAgo": "{minutes, plural, one{Spremljeno · prije {minutes} min} few{Spremljeno · prije {minutes} min} other{Spremljeno · prije {minutes} min}}",
+  "backupHoursAgo": "{hours, plural, one{Spremljeno · prije {hours} h} few{Spremljeno · prije {hours} h} other{Spremljeno · prije {hours} h}}",
+  "backupYesterday": "Spremljeno · jučer",
+  "backupDaysAgo": "{days, plural, one{Spremljeno · prije {days} dan} few{Spremljeno · prije {days} dana} other{Spremljeno · prije {days} dana}}",
+  "backupExport": "Izvezi moje noći",
+  "backupExportInfo": "Sažetak svake noći, kao CSV i JSON",
+  "backupDeleteAll": "Izbriši sve noći",
+  "backupDeleteAllTitle": "Izbrisati sve noći?",
+  "backupDeleteAllMessage": "Nestaje svaka noć, snimka i zapis, na ovom telefonu i na našem serveru. Tvoj račun i postavke ostaju.",
+  "backupDeleteAllFailed": "Brisanje svih noći nije uspjelo. Pokušaj ponovno.",
+  "backupExportFailed": "Izvoz noći nije uspio. Pokušaj ponovno.",
+  "backupDeletedAll": "Sve noći su izbrisane"
+}

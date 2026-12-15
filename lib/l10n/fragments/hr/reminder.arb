@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Podsjetnik za spavanje",
+  "reminderChannelDescription": "Obavijest prije ciljanog vremena lijeganja.",
+  "reminderNotificationTitle": "Vrijeme je za opuštanje",
+  "reminderNotificationBody": "Lijeganje u {time} čuva tvoj cilj od {goal}.",
+  "reminderUnreadable": "Učitavanje podsjetnika za spavanje nije uspjelo. Prikazan je zadani.",
+  "reminderNotSaved": "Spremanje podsjetnika za spavanje nije uspjelo.",
+  "reminderSection": "Obavijesti",
+  "reminderTitle": "Podsjetnik za spavanje",
+  "reminderOff": "Isključeno",
+  "reminderNotificationsOff": "Obavijesti su isključene: podsjetnik se ne može prikazati.",
+  "reminderSheetMessage": "Prije lijeganja u {time}, prema vremenu buđenja i cilju spavanja.",
+  "reminderAt": "U {time}",
+  "reminderRemindMe": "Podsjeti me",
+  "reminderLeadBefore": "{minutes, plural, one{{minutes} min prije} few{{minutes} min prije} other{{minutes} min prije}}",
+  "reminderRefusedTitle": "Obavijesti su isključene",
+  "reminderRefusedMessage": "Podsjetnik je uključen, ali {system} ga neće prikazati dok ne dopustiš obavijesti.",
+  "reminderTurnOn": "Uključi",
+  "reminderNotNow": "Ne sada"
+}

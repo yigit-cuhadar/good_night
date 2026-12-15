@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "Aika päivittää",
+  "gateUpdateRequiredMessage": "Tätä GoodNightin versiota ei enää tueta. Päivitä, niin voit jatkaa öidesi seurantaa.",
+  "gateUpdate": "Päivitä",
+  "gateMaintenanceTitle": "Huoltokatko",
+  "gateMaintenanceMessage": "Teemme parannuksia. Yritä hetken kuluttua uudelleen.",
+  "gateTryAgain": "Yritä uudelleen",
+  "gateChecking": "Tarkistetaan",
+  "gateUpdateAvailableTitle": "Uusi versio on valmis",
+  "gateUpdateAvailableMessage": "Päivitä GoodNight saadaksesi uusimmat korjaukset ja parannukset.",
+  "gateLater": "Myöhemmin"
+}

@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "Καλημέρα",
+  "tonightGoodAfternoon": "Καλό απόγευμα",
+  "tonightGoodEvening": "Καλησπέρα",
+  "tonightCheckIn": "Check-in",
+  "tonightSeeNight": "Η νύχτα μου",
+  "tonightStartSleep": "Έναρξη ύπνου",
+  "tonightSourceAppleWatch": "Apple Watch · μέσω {source}",
+  "tonightSourceWatch": "Το ρολόι σου · μέσω {source}",
+  "tonightTitle": "Απόψε",
+  "tonightLastNightScore": "Χθες βράδυ {score}",
+  "tonightAllowMicrophone": "Επίτρεψε το μικρόφωνο",
+  "tonightNoPhoneWatch": "Οι νύχτες σου έρχονται από το ρολόι σου. {link} για να μετράς και με το κινητό.",
+  "tonightNoPhoneJournal": "Οι νύχτες σου έρχονται από το Ημερολόγιο. {link} για να μετράς με το κινητό.",
+  "tonightLastNight": "Χθες βράδυ",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "ύπνος",
+  "tonightInBed": "στο κρεβάτι",
+  "tonightToFallAsleep": "για να αποκοιμηθείς",
+  "tonightEstimated": "Εκτίμηση από το κινητό"
+}

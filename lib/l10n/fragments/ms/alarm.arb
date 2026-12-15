@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Selamat pagi",
+  "alarmNotificationSnooze": "Tunda",
+  "alarmNotificationStop": "Henti",
+  "alarmChannel": "Penggera",
+  "alarmSettingsUnreadable": "Tidak dapat membaca tetapan penggera. Menunjukkan tetapan lalai.",
+  "alarmSettingsNotSaved": "Tidak dapat menyimpan tetapan penggera.",
+  "alarmSection": "Penggera",
+  "alarmNotificationsOffLead": "Pemberitahuan dimatikan:",
+  "alarmNotificationsOffMessage": "Tunda dan Henti hanya dalam apl.",
+  "alarmTurnOn": "Hidupkan",
+  "alarmSmartWindow": "Tetingkap pintar",
+  "alarmSmartWindowOff": "Berbunyi pada waktu bangun anda",
+  "alarmSmartWindowOn": "Tempat Sebelum tidur bermula",
+  "alarmSmartWindowMessage": "Sebelum tidur bermula di sini setiap malam.",
+  "alarmSnooze": "Tunda",
+  "alarmSnoozeMessage": "Berapa lama sebelum ia berbunyi semula.",
+  "alarmSnoozeLimit": "Had tunda",
+  "alarmSnoozeLimitMessage": "Selepas tunda terakhir, penggera hanya menawarkan Henti.",
+  "alarmOff": "Mati",
+  "alarmNoLimit": "Tiada had",
+  "alarmSnoozes": "{count, plural, other{{count} kali tunda}}"
+}

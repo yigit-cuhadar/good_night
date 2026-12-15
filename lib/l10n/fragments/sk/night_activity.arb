@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "Vstať do {time}",
+  "nightActivitySmartFrom": "Budenie od {time}",
+  "nightActivitySnoozed": "Odložené",
+  "nightActivityRingsAgainAt": "Znova zazvoní o {time}",
+  "nightActivityGoodMorning": "Dobré ráno",
+  "nightActivityWakeUpByRangAt": "Vstať do {wake} · zvonil o {rang}",
+  "nightActivityTapToEnd": "Ťukni a ukonči noc",
+  "nightActivitySnooze": "Odložiť o {duration}",
+  "nightActivityStop": "Vypnúť"
+}

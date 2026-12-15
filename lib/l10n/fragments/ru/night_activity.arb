@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "Подъём к {time}",
+  "nightActivitySmartFrom": "Умное окно с {time}",
+  "nightActivitySnoozed": "Отложен",
+  "nightActivityRingsAgainAt": "Снова в {time}",
+  "nightActivityGoodMorning": "Доброе утро",
+  "nightActivityWakeUpByRangAt": "Подъём к {wake} · звонил в {rang}",
+  "nightActivityTapToEnd": "Коснись, чтобы завершить ночь",
+  "nightActivitySnooze": "Отложить на {duration}",
+  "nightActivityStop": "Стоп"
+}

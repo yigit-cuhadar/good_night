@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "अपडेट का समय",
+  "gateUpdateRequiredMessage": "GoodNight का यह वर्ज़न अब काम नहीं करता। अपनी रातें ट्रैक करते रहने के लिए अपडेट करें।",
+  "gateUpdate": "अपडेट करें",
+  "gateMaintenanceTitle": "मेंटेनेंस चल रहा है",
+  "gateMaintenanceMessage": "हम कुछ सुधार कर रहे हैं। थोड़ी देर में फिर से कोशिश करें।",
+  "gateTryAgain": "फिर से कोशिश करें",
+  "gateChecking": "जांच रहे हैं",
+  "gateUpdateAvailableTitle": "नया वर्ज़न तैयार है",
+  "gateUpdateAvailableMessage": "नए सुधारों और बेहतरी के लिए GoodNight अपडेट करें।",
+  "gateLater": "बाद में"
+}

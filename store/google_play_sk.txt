@@ -1,0 +1,77 @@
+Google Play listing, Slovak (sk), for version 1.0. Set it through the Play
+API with the Slovak screenshots of design/canvas/store-screenshots.html. The
+listing addresses the reader as "ty", as the app does, and avoids gendered
+past tenses. App terms follow lib/l10n/fragments/sk. Health Connect keeps
+its name in Slovak. Data safety, content rating and the permission
+declarations are in store/google_play_declarations.txt. The URLs go live
+with the legal pages (SPEC, Open › Waits on the owner).
+
+Limits: title 30, short description 80, full description 4000.
+
+TITLE
+GoodNight: Sleep Tracker
+
+SHORT DESCRIPTION
+Chytrý budík, záznam chrápania, relaxačné zvuky a jemná hudba na spanie
+
+FULL DESCRIPTION
+GoodNight zmeria tvoju noc a ráno ti ju vysvetlí.
+
+Polož telefón na matrac alebo si do postele vezmi hodinky či náramok. Zobuď sa v ľahkej fáze, odpovedz, aká bola noc, a prečítaj si, čo sa dialo: kedy prišiel spánok, ako noc prebehla a čo bolo počuť v izbe. S pribúdajúcimi týždňami uvidíš svoje vzorce a to, čo ich ovplyvňuje.
+
+NOC
+- Telefón na posteli: jeho snímač pohybu a mikrofón odhadnú bdenie, ľahký a hlboký spánok. Výsledok je označený ako odhad a „Ako meriame“ vysvetľuje metódu.
+- S hodinkami alebo náramkom: Health Connect prenesie ich fázy vrátane REM, spolu s tepom, variabilitou tepu, frekvenciou dýchania a okysličením krvi. Keď máš oboje, fázy sú z hodiniek alebo náramku a zvuky z telefónu.
+- Zvuky: chrápanie, kašeľ a rozprávanie sa objavia na časovej osi noci, s nahrávkami na vypočutie. Puff sa opýta na tých pár nahrávok, ktorými si je najmenej istý, a učí sa z tvojich odpovedí.
+- Noc a jej budík zostávajú v upozorneniach, s tlačidlami Odložiť a Vypnúť priamo po ruke.
+
+RÁNO
+- Chytré budenie: nastav čas a okno budenia. Budík zazvoní silnejúcim tónom v tvojej najľahšej chvíli v okne, nikdy nie neskôr ako v tvoj čas.
+- Krátke zhrnutie noci a potom report: skóre, fázy, čas spánku, ako dlho trvalo zaspávanie, prebudenia a zvuky noci.
+- Rýchla otázka, ako sa cítiš.
+
+TÝŽDEŇ PO TÝŽDNI
+- Prehľady za týždeň a mesiac: skóre, spánok oproti tvojmu cieľu, pravidelnosť, spánkový dlh a podiel fáz.
+- Štítky ako neskorý kofeín, alkohol, cvičenie alebo stres ukážu, keď bude dosť nocí, čím sa tvoje noci s nimi a bez nich líšia.
+- S povolenou polohou sa východ a západ slnka počítajú približne podľa miesta, kde si: ráno ti pripomenie denné svetlo a Prehľady kladú dĺžku tvojich dní vedľa tvojho spánku.
+- Denník uchováva každú noc po mesiacoch. Noc môžeš pridať alebo upraviť aj ručne.
+
+ZASPÁVANIE
+- Sedem zvukových svetov, každý s vlastnou živou scénou: Nočná záhrada, Chata v daždi, Tichá izba, Breh oceánu, Noc v lese, Búrka a Nočný vlak.
+- Relaxačné zvuky na spanie a jemná hudba na spánok: dážď na streche, krb, pomalé vlny, lesný potok, svrčky, ventilátor, vzdialené hrmenie, biely, ružový a hnedý šum a mnoho ďalšieho. Namiešaj si vlastný mix, vyváž každú vrstvu a nastav časovač, ktorý zvuky pomaly stlmí.
+- Pripomienka spánku v čase, ktorý si vyberieš.
+
+PUFF
+Malá ovečka z obláčika a živá nočná záhrada ťa sprevádzajú celou aplikáciou. Scéna zaspáva s tvojím západom slnka a prebúdza sa s tvojím východom.
+
+TVOJE NOCI
+Tvoje noci sa zálohujú do tvojho účtu, takže ich nový telefón dostane späť. Exportuj ich ako CSV a JSON, zmaž ich alebo zmaž účet, všetko v Nastaveniach.
+
+GoodNight nie je zdravotnícka pomôcka a nediagnostikuje žiadne ochorenie. Ak ťa tvoj spánok znepokojuje, porozprávaj sa s lekárom.
+
+PREDPLATNÉ
+GoodNight sa používa s predplatným. Vyber si mesačný alebo ročný plán; ročný plán začína 7-dňovou skúšobnou verziou zadarmo a so zapnutými upozorneniami ti GoodNight deň pred jej koncom pripomenie, že končí. Platba sa strhne z tvojho účtu Google Play pri potvrdení nákupu, alebo pri skúšobnej verzii na jej konci. Predplatné sa automaticky obnoví, ak ho nezrušíš pred koncom aktuálneho obdobia. Spravovať alebo zrušiť ho môžeš kedykoľvek v sekcii Predplatné v Google Play.
+
+Zásady ochrany súkromia: https://goodnight-prod.web.app/privacy
+Podmienky používania: https://goodnight-prod.web.app/terms
+
+RELEASE NOTES (1.0)
+Prvá verzia GoodNight.
+
+CONTACT DETAILS
+Email: goodnight.support@gmail.com
+Website: https://goodnight-prod.web.app/support
+Privacy policy: https://goodnight-prod.web.app/privacy (legal/privacy.html)
+
+CATEGORY
+Health & Fitness. Tags: sleep tracking, alarm clock, sounds.
+
+NOTES
+- Android differs from iOS: Health Connect instead of Apple Health, no
+  wrist temperature (forge_health reads it on iOS only), "watch or band".
+- Phone measurement on Android is feature 18, not built yet; the
+  description assumes it ships in 1.0 (SPEC Features).
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.

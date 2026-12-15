@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "Encara sense còpia de seguretat",
+  "backupJustNow": "Còpia feta · ara mateix",
+  "backupMinutesAgo": "{minutes, plural, =1{Còpia feta · fa 1 min} other{Còpia feta · fa {minutes} min}}",
+  "backupHoursAgo": "{hours, plural, =1{Còpia feta · fa 1 h} other{Còpia feta · fa {hours} h}}",
+  "backupYesterday": "Còpia feta · ahir",
+  "backupDaysAgo": "{days, plural, =1{Còpia feta · fa 1 dia} other{Còpia feta · fa {days} dies}}",
+  "backupExport": "Exporta les meves nits",
+  "backupExportInfo": "El resum de cada nit, en CSV i JSON",
+  "backupDeleteAll": "Elimina totes les nits",
+  "backupDeleteAllTitle": "Vols eliminar totes les nits?",
+  "backupDeleteAllMessage": "S'esborren totes les nits, clips i registres, en aquest telèfon i al nostre servidor. El compte i els ajustos es mantenen.",
+  "backupDeleteAllFailed": "No s'han pogut eliminar totes les nits. Torna-ho a provar.",
+  "backupExportFailed": "No s'han pogut exportar les nits. Torna-ho a provar.",
+  "backupDeletedAll": "S'han eliminat totes les nits"
+}

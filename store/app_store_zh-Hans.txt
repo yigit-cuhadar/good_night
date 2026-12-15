@@ -1,0 +1,97 @@
+App Store listing, Simplified Chinese (zh-Hans), for version 1.0. Enter it
+with that version and the Simplified Chinese screenshots of
+design/canvas/store-screenshots.html. Mainland China is not one of the
+app's territories (no ICP filing), but zh-Hans is the listing that
+Singapore and Malaysia read, and that Simplified-Chinese phones see
+everywhere; it is written in mainland usage, the reader addressed as 你,
+with mainland punctuation (“” quotes). App terms follow
+lib/l10n/fragments/zh_Hans: smart wake is 智能唤醒, check-in 回顾昨晚, the
+tabs 今晚, 日志, 洞察 and 声音, Snooze 稍后提醒; Apple Health is the
+“健康”App, the Apple Account “Apple 账户”, the Lock Screen 锁定屏幕 and the
+Dynamic Island 灵动岛. The name uses 睡眠监测, the usual search term for a
+sleep tracker in Simplified Chinese. The keywords repeat no word of the
+name or subtitle (睡眠, 监测, 智能, 闹钟, 打鼾, 录音): the App Store already
+matches those; snoring is searched there as 打呼噜 and 鼾声. The App
+Privacy answers and the age rating are in store/app_store_declarations.txt.
+The URLs go live with the legal pages (SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: 睡眠监测
+
+SUBTITLE
+智能闹钟和打鼾录音
+
+KEYWORDS
+助眠,白噪音,雨声,放松,音乐,轻音乐,深睡,周期,快速眼动,REM,打呼噜,鼾声,梦话,入睡,作息,就寝,唤醒,分析,记录,自然声,心率,催眠,海浪,风扇,雷声,壁炉,熬夜,规律,森林
+
+PROMOTIONAL TEXT
+把手机放在床上就好。早上看看你睡得怎么样、房间里听到了什么，并在你睡得最浅的时刻，被渐渐变响的闹钟温柔唤醒。
+
+SUBSCRIPTION DESCRIPTION
+完整使用睡眠监测、声音和闹钟功能
+
+WHAT'S NEW
+GoodNight 的首个版本。
+
+DESCRIPTION
+GoodNight 测量你的夜晚，并在早上为你解读。
+
+把手机放在床垫上，或戴着手表入睡。在浅睡时醒来，回顾昨晚，看看发生了什么：你何时入睡、睡得怎么样、房间里有哪些声音。几周下来，你会看到自己的睡眠规律，以及影响它的因素。
+
+夜晚
+- 手机放在床上：通过运动传感器和麦克风，估计清醒、浅睡和深睡。结果会标注为估计值，“我们如何测量”会说明方法。
+- 搭配手表：从“健康”App 导入手表的睡眠阶段（包括快速眼动期），以及心率、心率变异性、呼吸频率、血氧和手腕温度。两者同时使用时，睡眠阶段来自手表，声音来自手机。
+- 声音：打鼾、咳嗽和梦话会标在夜晚的时间轴上，并附有可以播放的片段。Puff 会就最没把握的几个片段询问你，并从你的回答中学习。
+- 锁定屏幕和灵动岛会显示今晚的状态和闹钟。
+
+早晨
+- 智能唤醒：设置时间和时段。闹钟会在时段内你睡得最浅的时刻，以渐渐变响的铃声响起，绝不晚于你设定的时间。在锁定屏幕上就能直接稍后提醒或停止。
+- 先快速回放昨晚，再看报告：分数、睡眠阶段、睡眠时长、入睡用时、醒来次数和夜里的声音。
+- 快速回顾昨晚，记下你感觉如何。
+
+几周之间
+- 每周和每月的洞察：分数、睡眠与目标的对比、规律性、睡眠负债和各阶段占比。
+- 晚间咖啡因、饮酒、运动或压力等标签：积累足够的夜晚后，会显示有和没有这些因素的夜晚有何不同。
+- 允许访问位置后，日出和日落会根据你的大致所在地计算：早晨会建议你晒晒太阳，“洞察”则把白天的长度和你的睡眠并排呈现。
+- “日志”按月份保存每一晚。也可以手动添加或编辑某一晚。
+
+入睡
+- 七个声音世界，各有生动的场景：夜晚花园、雨中小屋、静谧房间、海岸、森林之夜、暴风雨和夜行列车。
+- 放松的助眠声音和轻柔的睡眠音乐：屋顶雨声、壁炉、轻柔海浪、森林溪流、蟋蟀、电风扇、远方雷声，以及白噪音、粉红噪音、棕色噪音等。打造你自己的混音，调节每一层的平衡，并设置会渐弱停止的定时器。
+- 就寝提醒：在你选择的睡前时间提醒你。
+
+PUFF
+小小的云朵绵羊 Puff 和一座生机勃勃的夜晚花园陪伴着整个 App。场景随你所在地的日落而入夜，随日出而苏醒。
+
+你的夜晚
+你的夜晚会备份到你的账户，换了新手机也能找回。你可以在“设置”中将它们导出为 CSV 和 JSON、删除它们，或删除你的账户。
+
+GoodNight 不是医疗器械，也不会诊断任何疾病。如果你担心自己的睡眠，请咨询医生。
+
+订阅
+使用 GoodNight 需要订阅。你可以选择月度或年度方案；年度方案以 7 天免费试用开始，打开通知的话，GoodNight 会在试用结束前一天提醒你。费用会在你确认购买时，或在试用期结束时，从你的 Apple 账户中扣除。除非在当前周期结束前至少 24 小时取消，否则订阅会自动续订，续订费用会在周期结束前 24 小时内扣除。在试用期结束前至少 24 小时取消，就不会被扣除任何费用。你可以随时在 Apple 账户的“订阅”设置中管理或取消订阅。订阅后，免费试用期中未使用的部分将会失效。
+
+隐私政策：https://goodnight-prod.web.app/privacy
+使用条款：https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "Bon dia",
+  "tonightGoodAfternoon": "Bona tarda",
+  "tonightGoodEvening": "Bon vespre",
+  "tonightCheckIn": "Com has dormit?",
+  "tonightSeeNight": "Mira la meva nit",
+  "tonightStartSleep": "Comença a dormir",
+  "tonightSourceAppleWatch": "Apple Watch · a través de {source}",
+  "tonightSourceWatch": "El teu rellotge · a través de {source}",
+  "tonightTitle": "Aquesta nit",
+  "tonightLastNightScore": "Ahir a la nit {score}",
+  "tonightAllowMicrophone": "Permet el micròfon",
+  "tonightNoPhoneWatch": "Les teves nits venen del rellotge. {link} per mesurar també amb el telèfon.",
+  "tonightNoPhoneJournal": "Les teves nits venen del Diari. {link} per mesurar amb el telèfon.",
+  "tonightLastNight": "Ahir a la nit",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "dormint",
+  "tonightInBed": "al llit",
+  "tonightToFallAsleep": "per adormir-te",
+  "tonightEstimated": "Estimat amb el telèfon"
+}

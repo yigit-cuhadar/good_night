@@ -1,0 +1,7 @@
+{
+  "captureNotificationChannel": "Ночь",
+  "captureNotificationTitle": "Отслеживаем твою ночь",
+  "captureMicrophoneOff": "Микрофон выключен.",
+  "captureMicrophoneOffMessage": "Без него ночь не измерить.",
+  "captureAllowMicrophone": "Разрешить микрофон"
+}

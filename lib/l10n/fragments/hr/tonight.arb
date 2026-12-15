@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "Dobro jutro",
+  "tonightGoodAfternoon": "Dobar dan",
+  "tonightGoodEvening": "Dobra večer",
+  "tonightCheckIn": "Kakva je bila noć?",
+  "tonightSeeNight": "Prikaži moju noć",
+  "tonightStartSleep": "Počni spavati",
+  "tonightSourceAppleWatch": "Apple Watch · izvor: {source}",
+  "tonightSourceWatch": "Tvoj sat · izvor: {source}",
+  "tonightTitle": "Večeras",
+  "tonightLastNightScore": "Prošla noć {score}",
+  "tonightAllowMicrophone": "Dopusti mikrofon",
+  "tonightNoPhoneWatch": "Tvoje noći dolaze sa sata. {link} i mjeri i telefonom.",
+  "tonightNoPhoneJournal": "Tvoje noći dolaze iz Dnevnika. {link} i mjeri telefonom.",
+  "tonightLastNight": "Prošla noć",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "sna",
+  "tonightInBed": "u krevetu",
+  "tonightToFallAsleep": "do usnivanja",
+  "tonightEstimated": "Procjena s telefona"
+}

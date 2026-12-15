@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Поздний кофеин",
+  "nightTagAlcohol": "Алкоголь",
+  "nightTagLateMeal": "Поздний ужин",
+  "nightTagExercise": "Спорт",
+  "nightTagStress": "Стресс",
+  "nightTagScreenInBed": "Экран в постели",
+  "nightTagNap": "Дневной сон",
+  "nightTagUnwell": "Недомогание",
+  "nightTargetsReadFailed": "Не удалось прочитать твои цели сна.",
+  "nightTargetsSaveFailed": "Не удалось сохранить твои цели сна.",
+  "nightSettingsSection": "Сон",
+  "nightSleepGoal": "Цель сна",
+  "nightWakeUpBy": "Подъём к",
+  "nightBed": "Отбой",
+  "nightBedSubtitle": "По твоей цели и умному окну",
+  "nightSave": "Сохранить"
+}

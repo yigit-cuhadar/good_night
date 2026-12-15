@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Помощь и отзывы",
+  "feedbackMessage": "Сообщение",
+  "feedbackMessageHint": "Расскажи, что случилось или чего тебе хочется…",
+  "feedbackEmail": "Email для ответа",
+  "feedbackNote": "Мы добавляем версию приложения, устройство и ID аккаунта, чтобы помочь быстрее.",
+  "feedbackSend": "Отправить",
+  "feedbackSent": "Спасибо! Твоё сообщение уже в пути.",
+  "feedbackFailed": "Не удалось отправить сообщение. Попробуй ещё раз.",
+  "feedbackOffline": "Нет подключения к интернету",
+  "feedbackEmptyMessage": "Сначала напиши сообщение",
+  "feedbackBadEmail": "Введи правильный email или оставь поле пустым",
+  "feedbackEmailHint": "you@example.com"
+}

@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Pripomienka spánku",
+  "reminderChannelDescription": "Upozornenie pred tvojím časom spánku.",
+  "reminderNotificationTitle": "Čas sa upokojiť",
+  "reminderNotificationBody": "Spánok o {time} udrží tvoj cieľ {goal}.",
+  "reminderUnreadable": "Pripomienku spánku sa nepodarilo načítať. Zobrazujeme predvolenú.",
+  "reminderNotSaved": "Pripomienku spánku sa nepodarilo uložiť.",
+  "reminderSection": "Upozornenia",
+  "reminderTitle": "Pripomienka spánku",
+  "reminderOff": "Vyp.",
+  "reminderNotificationsOff": "Upozornenia sú vypnuté: pripomienka sa nezobrazí.",
+  "reminderSheetMessage": "Pred spánkom o {time}, podľa času vstávania a cieľa spánku.",
+  "reminderAt": "O {time}",
+  "reminderRemindMe": "Pripomenúť",
+  "reminderLeadBefore": "{minutes, plural, one{1 min vopred} few{{minutes} min vopred} many{{minutes} min vopred} other{{minutes} min vopred}}",
+  "reminderRefusedTitle": "Upozornenia sú vypnuté",
+  "reminderRefusedMessage": "Pripomienka je zapnutá, ale {system} ju nezobrazí, kým nepovolíš upozornenia.",
+  "reminderTurnOn": "Zapnúť",
+  "reminderNotNow": "Teraz nie"
+}

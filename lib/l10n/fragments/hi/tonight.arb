@@ -1,0 +1,21 @@
+{
+  "tonightGoodMorning": "सुप्रभात",
+  "tonightGoodAfternoon": "नमस्ते",
+  "tonightGoodEvening": "शुभ संध्या",
+  "tonightCheckIn": "चेक इन करें",
+  "tonightSeeNight": "मेरी रात देखें",
+  "tonightStartSleep": "नींद शुरू करें",
+  "tonightSourceAppleWatch": "Apple Watch · {source} से",
+  "tonightSourceWatch": "आपकी घड़ी · {source} से",
+  "tonightTitle": "आज रात",
+  "tonightLastNightScore": "पिछली रात {score}",
+  "tonightAllowMicrophone": "माइक्रोफ़ोन की अनुमति दें",
+  "tonightNoPhoneWatch": "आपकी रातें आपकी घड़ी से आती हैं। फ़ोन से भी मापने के लिए {link}।",
+  "tonightNoPhoneJournal": "आपकी रातें डायरी से आती हैं। फ़ोन से मापने के लिए {link}।",
+  "tonightLastNight": "पिछली रात",
+  "tonightTimeRange": "{start} – {end}",
+  "tonightAsleep": "नींद",
+  "tonightInBed": "बिस्तर में",
+  "tonightToFallAsleep": "नींद आने में",
+  "tonightEstimated": "फ़ोन से अनुमानित"
+}

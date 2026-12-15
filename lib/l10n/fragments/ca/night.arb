@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Cafeïna tard",
+  "nightTagAlcohol": "Alcohol",
+  "nightTagLateMeal": "Sopar tard",
+  "nightTagExercise": "Exercici",
+  "nightTagStress": "Estrès",
+  "nightTagScreenInBed": "Pantalla al llit",
+  "nightTagNap": "Migdiada",
+  "nightTagUnwell": "Malestar",
+  "nightTargetsReadFailed": "No s'han pogut llegir els teus objectius de son.",
+  "nightTargetsSaveFailed": "No s'han pogut desar els teus objectius de son.",
+  "nightSettingsSection": "Son",
+  "nightSleepGoal": "Objectiu de son",
+  "nightWakeUpBy": "Despertar abans de",
+  "nightBed": "Anar a dormir",
+  "nightBedSubtitle": "Segons el teu objectiu i la finestra intel·ligent",
+  "nightSave": "Desa"
+}

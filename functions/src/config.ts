@@ -125,6 +125,7 @@ export const announcementsConfig: AnnouncementsConfig = {
     "en", "tr", "es", "de", "fr", "pt", "it", "ja", "ko",
     "zh-Hant", "pl", "nl", "ar", "he", "id", "vi", "th",
     "sv", "da", "nb", "cs", "ro", "uk", "hu",
+    "ru", "zh-Hans", "fi", "el", "hr", "sk", "ms", "hi", "ca",
   ],
   topicPrefix: "announcements",
   androidChannel: "announcements",

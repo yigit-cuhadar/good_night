@@ -1,0 +1,7 @@
+{
+  "captureNotificationChannel": "Noc",
+  "captureNotificationTitle": "Sledujeme tvoju noc",
+  "captureMicrophoneOff": "Mikrofón je vypnutý.",
+  "captureMicrophoneOffMessage": "Bez neho sa noc nedá zmerať.",
+  "captureAllowMicrophone": "Povoliť mikrofón"
+}

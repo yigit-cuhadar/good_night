@@ -1,12 +1,12 @@
 {
  "goodnight-dev": {
-  "date": "2026-12-14",
-  "sha256": "f1b98a37fc7be57223000a8a9ffc0a652c917e5ee80d7b4ec4e76ff54e926c7b",
-  "version": 7
+  "date": "2026-12-15",
+  "sha256": "7f73299cb816758cd6674a637bd350cd8976aaba4198a38288c125b82e9d9a0e",
+  "version": 8
  },
  "goodnight-prod": {
-  "date": "2026-12-14",
-  "sha256": "f1b98a37fc7be57223000a8a9ffc0a652c917e5ee80d7b4ec4e76ff54e926c7b",
-  "version": 7
+  "date": "2026-12-15",
+  "sha256": "7f73299cb816758cd6674a637bd350cd8976aaba4198a38288c125b82e9d9a0e",
+  "version": 8
  }
 }

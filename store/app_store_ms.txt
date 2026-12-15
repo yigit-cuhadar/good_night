@@ -1,0 +1,96 @@
+App Store listing, Malay (ms), for version 1.0. Enter it with that version
+and the Malay screenshots of design/canvas/store-screenshots.html. Like the
+app, the copy addresses the reader as "anda". App terms follow
+lib/l10n/fragments/ms: Tonight is "Malam ini", the Journal "Jurnal",
+Insights "Pandangan", Sounds "Bunyi", "How we measure" "Cara kami
+mengukur", smart wake "bangun pintar", the smart window "tetingkap pintar",
+stages "peringkat" and Snooze and Stop "Tunda" and "Henti". Apple Health and
+the noise layers (White, Pink and Brown noise) keep their English names, as
+in the app; the Apple Account is "Akaun Apple" and the Lock Screen "Skrin
+Kunci", as Apple writes them in Malay. The keywords repeat no word of the
+name or subtitle: the App Store already matches those; "berdengkur" is the
+verb beside the subtitle's "dengkur", and "tracker", "alarm" and "white
+noise" are the English words Malaysians also type. The App Privacy answers
+and the age rating are in store/app_store_declarations.txt. The URLs go
+live with the legal pages (SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Penjejak Tidur
+
+SUBTITLE
+Penggera pintar, rakam dengkur
+
+KEYWORDS
+muzik,relaks,tenang,white,noise,hujan,bunyi,kitaran,peringkat,berdengkur,insomnia,REM,tracker,alarm
+
+PROMOTIONAL TEXT
+Letakkan telefon di atas katil. Pada waktu pagi, lihat cara anda tidur dan apa yang didengar di bilik, dan bangun dalam tidur paling ringan dengan penggera yang lembut.
+
+SUBSCRIPTION DESCRIPTION
+Akses penuh ke penjejakan tidur, bunyi dan penggera
+
+WHAT'S NEW
+Keluaran pertama GoodNight.
+
+DESCRIPTION
+GoodNight mengukur malam anda dan menerangkannya pada waktu pagi.
+
+Letakkan telefon di atas tilam, atau pakai jam tangan semasa tidur. Bangun dalam fasa ringan, nyatakan perasaan anda, dan baca apa yang berlaku: bila anda terlelap, cara anda tidur dan bunyi di bilik. Dari minggu ke minggu, lihat corak anda dan apa yang mengubahnya.
+
+MALAM
+- Telefon di atas katil: penderia gerakan dan mikrofonnya memberikan anggaran terjaga, tidur ringan dan nyenyak. Ia dilabel sebagai anggaran, dan "Cara kami mengukur" menerangkan kaedahnya.
+- Dengan jam tangan: Apple Health membawa masuk peringkat jam tangan anda, termasuk REM, bersama kadar jantung, kebolehubahan kadar jantung, kadar pernafasan, oksigen darah dan suhu pergelangan tangan. Dengan kedua-duanya, peringkat datang daripada jam tangan dan bunyi daripada telefon.
+- Bunyi: dengkuran, batuk dan percakapan tercatat pada garis masa malam, dengan klip untuk didengar. Puff bertanya tentang beberapa klip yang paling diragui dan belajar daripada jawapan anda.
+- Skrin Kunci dan Dynamic Island menunjukkan malam anda dan penggeranya.
+
+PAGI
+- Bangun pintar: tetapkan masa dan tetingkap. Penggera berbunyi dengan nada yang semakin kuat pada saat tidur anda paling ringan dalam tetingkap itu, tidak pernah selepas masa anda. Tunda atau hentikannya terus dari Skrin Kunci.
+- Ulang tayang ringkas malam anda, kemudian laporannya: skor, peringkat, masa tidur, tempoh untuk terlelap, berapa kali terjaga dan bunyi malam itu.
+- Semakan ringkas tentang perasaan anda.
+
+DARI MINGGU KE MINGGU
+- Pandangan untuk minggu dan bulan: skor, tidur berbanding matlamat anda, keteraturan, hutang tidur dan bahagian setiap peringkat.
+- Tag seperti kafein lewat, alkohol, riadah atau tekanan menunjukkan, apabila malam sudah cukup, bagaimana malam anda berbeza dengan dan tanpanya.
+- Jika lokasi dibenarkan, waktu matahari terbit dan terbenam ikut lokasi anggaran anda: pagi mencadangkan cahaya siang, dan Pandangan meletakkan panjang hari di sebelah tidur anda.
+- Jurnal menyimpan setiap malam mengikut bulan. Tambah atau edit malam secara manual.
+
+SEBELUM TIDUR
+- Tujuh dunia bunyi, setiap satu dengan pemandangan hidupnya sendiri: Taman malam, Pondok hujan, Bilik sunyi, Tepi pantai, Malam di hutan, Ribut dan Kereta api malam.
+- Bunyi tidur yang menenangkan dan muzik tidur yang lembut: hujan di bumbung, pendiang api, ombak perlahan, sungai hutan, cengkerik, kipas bilik, guruh jauh, white, pink dan brown noise dan banyak lagi. Cipta campuran sendiri, imbangkan setiap lapisan dan tetapkan pemasa yang beransur senyap.
+- Peringatan waktu tidur, pada masa yang anda pilih sebelum tidur.
+
+PUFF
+Seekor biri-biri awan kecil dan taman malam yang hidup menemani apl ini. Pemandangannya terbenam bersama matahari terbenam anda dan bangun bersama matahari terbit anda.
+
+MALAM ANDA
+Malam anda disandarkan ke akaun, jadi telefon baharu mendapatkannya semula. Eksport sebagai CSV dan JSON, padamkannya, atau padam akaun anda, semuanya dalam Tetapan.
+
+GoodNight bukan peranti perubatan dan tidak mendiagnosis sebarang keadaan. Jika bimbang tentang tidur anda, rujuk doktor.
+
+LANGGANAN
+GoodNight memerlukan langganan untuk digunakan. Pilih pelan bulanan atau tahunan; pelan tahunan bermula dengan percubaan percuma 7 hari, dan jika pemberitahuan dihidupkan, GoodNight mengingatkan anda sehari sebelum ia tamat. Bayaran dicaj ke Akaun Apple anda apabila anda mengesahkan pembelian atau, dengan percubaan, apabila percubaan tamat. Langganan diperbaharui secara automatik melainkan ia dibatalkan sekurang-kurangnya 24 jam sebelum tamat tempoh semasa, dan pembaharuan dicaj dalam 24 jam sebelum tempoh itu tamat. Batalkan percubaan sekurang-kurangnya 24 jam sebelum ia tamat dan tiada caj dikenakan. Urus atau batalkan langganan anda bila-bila masa dalam tetapan Langganan Akaun Apple anda. Baki percubaan percuma yang tidak digunakan tamat apabila anda melanggan.
+
+Dasar Privasi: https://goodnight-prod.web.app/privacy
+Terma Penggunaan: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

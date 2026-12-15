@@ -1,0 +1,6 @@
+{
+  "appTitle": "GoodNight",
+  "appStartFailedTitle": "Käynnistys epäonnistui",
+  "appStartFailedMessage": "Tarkista yhteytesi ja yritä uudelleen.",
+  "appTryAgain": "Yritä uudelleen"
+}

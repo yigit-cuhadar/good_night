@@ -1,0 +1,6 @@
+/* The permission texts in Finnish; en.lproj has the English (workflow/l10n.md). */
+"NSHealthShareUsageDescription" = "GoodNight lukee unesi, sen vaiheet, sykkeen, hengityksen, veren happipitoisuuden, ranteen lämpötilan, askeleet ja treenit Terveys-apista selittääkseen yösi. Se ei koskaan kirjoita Terveys-appiin.";
+"NSHealthUpdateUsageDescription" = "GoodNight ei koskaan kirjoita Terveys-appiin. Se vain lukee unesi ja elintoimintojesi tiedot selittääkseen yösi.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "GoodNight käyttää likimääräistä sijaintiasi vain, kun käytät appia, näyttääkseen todellisen auringonnousun ja -laskun taivaallaan ja ehdottaakseen aamun valoa. Se ei koskaan seuraa sijaintiasi taustalla.";
+"NSLocationWhenInUseUsageDescription" = "GoodNight käyttää likimääräistä sijaintiasi näyttääkseen todellisen auringonnousun ja -laskun taivaallaan ja ehdottaakseen aamun valoa.";
+"NSMicrophoneUsageDescription" = "GoodNight kuuntelee läpi yön kuorsausta ja muita ääniä.";

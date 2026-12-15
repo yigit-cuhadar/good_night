@@ -4212,6 +4212,4214 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackedNightHoldToStop => '按住以停止';
 }
 
+/// The translations for Chinese, using the Han script (`zh_Hans`).
+class AppLocalizationsZhHans extends AppLocalizationsZh {
+  AppLocalizationsZhHans() : super('zh_Hans');
+
+  @override
+  String get accountDeleteRemovesData => '你在 App 中的数据';
+
+  @override
+  String accountDeleteRemovesSignIn(String email) {
+    return '你的登录信息（$email）';
+  }
+
+  @override
+  String get accountDeleteSubscriptionNote =>
+      '这不会取消你的订阅：在你到 App 商店取消之前，仍会继续扣费。';
+
+  @override
+  String get accountDeleteTitle => '删除账户';
+
+  @override
+  String get accountDeleteGuestTitle => '删除我的数据';
+
+  @override
+  String get accountDeleteIntro => '以下内容会立即从我们的服务器上永久删除：';
+
+  @override
+  String get accountDeleteAfter => '你将退出登录。此操作无法撤销。';
+
+  @override
+  String get accountDeleteAlmostDone => '快完成了：你的数据已删除，但登录信息尚未删除。请再试一次以完成。';
+
+  @override
+  String get accountDeleteFinish => '再试一次';
+
+  @override
+  String get accountDeleteConfirmTitle => '要删除所有内容吗？';
+
+  @override
+  String get accountDeleteConfirmBody => '你的数据将被永久删除。';
+
+  @override
+  String get accountDeleteConfirmAppleBody => '你的数据将被永久删除。请通过 Apple 登录以确认。';
+
+  @override
+  String get accountDeleteConfirm => '删除';
+
+  @override
+  String get accountDeleteSignInTitle => '确认是你本人';
+
+  @override
+  String get accountDeletePasswordBody => '输入密码以删除你的账户。';
+
+  @override
+  String get accountDeleteSignInBody => '请重新登录以删除你的账户。';
+
+  @override
+  String get accountDeleteSignInGoogleBody => '请重新通过 Google 登录以删除你的账户。';
+
+  @override
+  String get accountDeleteSignInAppleBody => '请重新通过 Apple 登录以删除你的账户。';
+
+  @override
+  String get accountDeleteSignInOr => '或';
+
+  @override
+  String get accountDeleteUnavailable => '目前还无法删除账户，因此没有删除任何内容。';
+
+  @override
+  String get accountDeleteOffline => '你目前处于离线状态，因此没有删除任何内容。请连接网络后再试一次。';
+
+  @override
+  String get accountDeletePasswordWrong => '密码不正确';
+
+  @override
+  String get accountDeleteOtherAccount => '这是另一个账户。请使用你在这里的账户登录。';
+
+  @override
+  String get accountDeleteTooManyRequests => '尝试次数过多，请稍后再试';
+
+  @override
+  String get accountDeleteFailed => '无法删除你的数据，请再试一次';
+
+  @override
+  String get accountPrivacyTitle => '隐私';
+
+  @override
+  String get accountPrivacyShareUsage => '共享使用数据';
+
+  @override
+  String get accountPrivacyShareUsageInfo => '使用统计和崩溃报告';
+
+  @override
+  String get accountPrivacyPolicy => '隐私政策';
+
+  @override
+  String get accountPrivacySaveFailed => '无法保存你的选择，请再试一次';
+
+  @override
+  String get accountDeleteAlmostDoneTitle => '快完成了';
+
+  @override
+  String get accountDeleteAlmostDoneBody => '你的数据已删除，但登录信息尚未删除。请再试一次以完成。';
+
+  @override
+  String get accountKeepNightsTitle => '保留你的夜晚';
+
+  @override
+  String get accountKeepNightsMessage => '有了账户，换手机也能保留你的夜晚。';
+
+  @override
+  String get accountDeletedTitle => '账户已删除';
+
+  @override
+  String get accountDeletedMessage => '你的夜晚已从这部手机和我们的服务器上删除。';
+
+  @override
+  String get accountDeletedStartAgain => '重新开始';
+
+  @override
+  String get accountSettingsTitle => '设置';
+
+  @override
+  String get accountSettingsAccount => '账户';
+
+  @override
+  String get accountSettingsHelp => '帮助';
+
+  @override
+  String get accountSettingsHelpFeedback => '帮助与反馈';
+
+  @override
+  String get accountSettingsDataPrivacy => '数据与隐私';
+
+  @override
+  String get accountCreate => '创建账户';
+
+  @override
+  String get accountCreateInfo => '换手机也能保留你的夜晚';
+
+  @override
+  String get accountSignIn => '登录';
+
+  @override
+  String get accountSignedIn => '已登录';
+
+  @override
+  String get accountSignOut => '退出登录';
+
+  @override
+  String get accountMethodEmail => '邮箱';
+
+  @override
+  String get accountShareAnalytics => '共享使用分析';
+
+  @override
+  String get accountShareAnalyticsInfo => '绝不包含任何睡眠数值';
+
+  @override
+  String get alarmNotificationTitle => '早上好';
+
+  @override
+  String get alarmNotificationSnooze => '稍后提醒';
+
+  @override
+  String get alarmNotificationStop => '停止';
+
+  @override
+  String get alarmChannel => '闹钟';
+
+  @override
+  String get alarmSettingsUnreadable => '无法读取闹钟设置，正在显示默认值。';
+
+  @override
+  String get alarmSettingsNotSaved => '无法保存闹钟设置。';
+
+  @override
+  String get alarmSection => '闹钟';
+
+  @override
+  String get alarmNotificationsOffLead => '通知已关闭：';
+
+  @override
+  String get alarmNotificationsOffMessage => '只能在 App 内稍后提醒或停止。';
+
+  @override
+  String get alarmTurnOn => '打开';
+
+  @override
+  String get alarmSmartWindow => '智能时段';
+
+  @override
+  String get alarmSmartWindowOff => '在起床时间响起';
+
+  @override
+  String get alarmSmartWindowOn => '睡前准备的起点';
+
+  @override
+  String get alarmSmartWindowMessage => '每晚的睡前准备都从这里开始。';
+
+  @override
+  String get alarmSnooze => '稍后提醒';
+
+  @override
+  String get alarmSnoozeMessage => '多久后再次响起。';
+
+  @override
+  String get alarmSnoozeLimit => '稍后提醒上限';
+
+  @override
+  String get alarmSnoozeLimitMessage => '最后一次稍后提醒后，闹钟只提供停止。';
+
+  @override
+  String get alarmOff => '关闭';
+
+  @override
+  String get alarmNoLimit => '无上限';
+
+  @override
+  String alarmSnoozes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get announcementsChannelName => 'GoodNight 最新消息';
+
+  @override
+  String get announcementsChannelDescription => '新声音、新功能和小贴士。';
+
+  @override
+  String get appTitle => 'GoodNight';
+
+  @override
+  String get appStartFailedTitle => '无法启动';
+
+  @override
+  String get appStartFailedMessage => '请检查网络连接后再试一次。';
+
+  @override
+  String get appTryAgain => '再试一次';
+
+  @override
+  String get authSignIn => '登录';
+
+  @override
+  String get authSignUp => '创建账户';
+
+  @override
+  String get authSignInWithEmail => '使用邮箱登录';
+
+  @override
+  String get authEmail => '邮箱';
+
+  @override
+  String get authPassword => '密码';
+
+  @override
+  String get authForgotPassword => '忘记密码？';
+
+  @override
+  String get authSwitchToSignUp => '还没有账户？创建一个';
+
+  @override
+  String get authSwitchToSignIn => '已有账户？登录';
+
+  @override
+  String get authContinueWithGoogle => '通过 Google 继续';
+
+  @override
+  String get authContinueWithApple => '通过 Apple 继续';
+
+  @override
+  String get authUseEmail => '改用邮箱';
+
+  @override
+  String get authOtherOptions => '其他方式';
+
+  @override
+  String get authContinueAsGuest => '以游客身份继续';
+
+  @override
+  String get authSigningIn => '正在登录…';
+
+  @override
+  String authTerms(String terms, String privacy) {
+    return '继续即表示你同意$terms和$privacy。';
+  }
+
+  @override
+  String get authTermsLink => '使用条款';
+
+  @override
+  String get authPrivacyLink => '隐私政策';
+
+  @override
+  String get authInvalidEmail => '请输入有效的邮箱地址';
+
+  @override
+  String get authShortPassword => '请至少使用 6 个字符';
+
+  @override
+  String get authResetSent => '重置密码的邮件已发送';
+
+  @override
+  String get authSignInFailed => '登录未完成，请再试一次。';
+
+  @override
+  String get authLinkFailed => '无法登录，请再试一次。';
+
+  @override
+  String get authNotNow => '以后再说';
+
+  @override
+  String get authReplaceGuestTitle => '要使用你现有的账户吗？';
+
+  @override
+  String get authReplaceGuestBody => '这部手机上的夜晚会保留。之后将改用该账户自己的设置。';
+
+  @override
+  String get authReplaceGuestConfirm => '使用现有账户';
+
+  @override
+  String get authVerifyEmailTitle => '请查收邮件';
+
+  @override
+  String get authVerifyEmailBody => '轻点我们发给你的链接，完成账户创建。确认后我们会立即继续。';
+
+  @override
+  String get authSentTo => '已发送至';
+
+  @override
+  String get authWaitingForVerification => '正在等待确认…';
+
+  @override
+  String get authResendEmail => '重新发送邮件';
+
+  @override
+  String authResendIn(String seconds) {
+    return '$seconds 秒后可重新发送';
+  }
+
+  @override
+  String get authEmailSent => '邮件已发送';
+
+  @override
+  String get authUseAnotherAccount => '使用其他邮箱';
+
+  @override
+  String get authChangeEmailTitle => '更改邮箱';
+
+  @override
+  String get authChangeEmailBody => '我们会发送新的链接。你的数据仍保留在这个账户中。';
+
+  @override
+  String get authNewEmail => '新邮箱';
+
+  @override
+  String get authSendLink => '发送链接';
+
+  @override
+  String get authSignOutInstead => '改为退出登录';
+
+  @override
+  String get authVerificationFailed => '出了点问题，请再试一次。';
+
+  @override
+  String get authTooManyEmails => '请等一分钟再发送下一封邮件。';
+
+  @override
+  String get authErrorWrongCredentials => '邮箱或密码不正确';
+
+  @override
+  String get authErrorEmailInUse => '这个邮箱已被注册';
+
+  @override
+  String get authErrorWeakPassword => '密码强度太弱';
+
+  @override
+  String get authErrorInvalidEmail => '邮箱地址无效';
+
+  @override
+  String get authErrorRecentLogin => '请重新登录以继续';
+
+  @override
+  String get authErrorSignIn => '无法登录，请再试一次';
+
+  @override
+  String get authErrorGeneric => '出了点问题，请再试一次';
+
+  @override
+  String get authSignInWithApple => '通过 Apple 登录';
+
+  @override
+  String get authEmailHint => 'you@example.com';
+
+  @override
+  String get authPasswordHint => '至少 6 个字符';
+
+  @override
+  String get authOrWithEmail => '或使用邮箱';
+
+  @override
+  String get backupNotYet => '尚未备份';
+
+  @override
+  String get backupJustNow => '已备份 · 刚刚';
+
+  @override
+  String backupMinutesAgo(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '已备份 · $minutes 分钟前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupHoursAgo(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '已备份 · $hours 小时前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupYesterday => '已备份 · 昨天';
+
+  @override
+  String backupDaysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '已备份 · $days 天前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupExport => '导出我的夜晚';
+
+  @override
+  String get backupExportInfo => '每晚的摘要，CSV 和 JSON 格式';
+
+  @override
+  String get backupDeleteAll => '删除所有夜晚';
+
+  @override
+  String get backupDeleteAllTitle => '要删除所有夜晚吗？';
+
+  @override
+  String get backupDeleteAllMessage =>
+      '每一晚、每段片段和记录都会从这部手机和我们的服务器上删除。你的账户和设置会保留。';
+
+  @override
+  String get backupDeleteAllFailed => '无法删除所有夜晚，请再试一次。';
+
+  @override
+  String get backupExportFailed => '无法导出你的夜晚，请再试一次。';
+
+  @override
+  String get backupDeletedAll => '已删除所有夜晚';
+
+  @override
+  String get captureNotificationChannel => '夜晚';
+
+  @override
+  String get captureNotificationTitle => '正在记录你的夜晚';
+
+  @override
+  String get captureMicrophoneOff => '麦克风已关闭。';
+
+  @override
+  String get captureMicrophoneOffMessage => '没有麦克风就无法测量夜晚。';
+
+  @override
+  String get captureAllowMicrophone => '允许使用麦克风';
+
+  @override
+  String get commonCancel => '取消';
+
+  @override
+  String get commonRetry => '重试';
+
+  @override
+  String get coreStageAwake => '清醒';
+
+  @override
+  String get coreStageRem => '快速眼动';
+
+  @override
+  String get coreStageLight => '浅睡';
+
+  @override
+  String get coreStageDeep => '深睡';
+
+  @override
+  String coreStageDuration(String stage, String duration) {
+    return '$stage $duration';
+  }
+
+  @override
+  String coreStagesLabel(String summary) {
+    return '睡眠阶段：$summary';
+  }
+
+  @override
+  String coreStageShare(String stage, String percent, String duration) {
+    return '$stage $percent，$duration';
+  }
+
+  @override
+  String coreSharePercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String corePercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get coreSoundSnoring => '打鼾';
+
+  @override
+  String get coreSoundCough => '咳嗽';
+
+  @override
+  String get coreSoundTalking => '梦话';
+
+  @override
+  String get coreSoundNoise => '声响';
+
+  @override
+  String coreSoundHeard(String sound) {
+    return '$sound，有听到';
+  }
+
+  @override
+  String get coreBed => '就寝';
+
+  @override
+  String get coreWake => '起床';
+
+  @override
+  String coreNightTime(String name, String time) {
+    return '$name $time';
+  }
+
+  @override
+  String coreNightTimeNote(String name, String time, String note) {
+    return '$name $time，$note';
+  }
+
+  @override
+  String get coreHoldLabel => '按住以结束夜晚';
+
+  @override
+  String get coreHoldHint => '按住以结束';
+
+  @override
+  String get coreHoldDone => '早上好';
+
+  @override
+  String get coreHoldKeep => '继续按住…';
+
+  @override
+  String get coreClipDelete => '删除';
+
+  @override
+  String coreClipPlayed(String position, String length) {
+    return '已播放 $position／$length';
+  }
+
+  @override
+  String get coreClipPrevious => '上一段片段';
+
+  @override
+  String get coreClipNext => '下一段片段';
+
+  @override
+  String get corePause => '暂停';
+
+  @override
+  String get corePlay => '播放';
+
+  @override
+  String get coreClose => '关闭';
+
+  @override
+  String get coreBack => '返回';
+
+  @override
+  String get coreSettings => '设置';
+
+  @override
+  String get coreTurnOn => '打开';
+
+  @override
+  String get corePlacementLabel => '手机屏幕朝下，放在枕头旁的床垫上';
+
+  @override
+  String get coreTabTonight => '今晚';
+
+  @override
+  String get coreTabJournal => '日志';
+
+  @override
+  String get coreTabInsights => '洞察';
+
+  @override
+  String get coreTabSounds => '声音';
+
+  @override
+  String get coreScoreNone => '没有分数。';
+
+  @override
+  String coreScoreNoneReason(String reason) {
+    return '没有分数。$reason';
+  }
+
+  @override
+  String coreScore(int score) {
+    return '分数 $score';
+  }
+
+  @override
+  String coreScoreWord(int score, String word) {
+    return '分数 $score，$word';
+  }
+
+  @override
+  String get coreSounds => '声音';
+
+  @override
+  String get coreSoundsNone => '声音：无';
+
+  @override
+  String coreSoundsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '声音：整晚 $count 次',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get corePlayMusic => '播放音乐';
+
+  @override
+  String get coreMuteMusic => '音乐静音';
+
+  @override
+  String coreProgressSteps(int done, int steps) {
+    return '第 $done 步，共 $steps 步';
+  }
+
+  @override
+  String get coreMetricNoValue => '没有数值';
+
+  @override
+  String get coreMetricBetter => '变好';
+
+  @override
+  String get coreMetricWorse => '变差';
+
+  @override
+  String get coreHours => '小时';
+
+  @override
+  String get coreMinutes => '分钟';
+
+  @override
+  String get coreHoursUnit => '小时';
+
+  @override
+  String get coreMinutesUnit => '分';
+
+  @override
+  String get coreAmPm => '上午或下午';
+
+  @override
+  String get coreMoodAwful => '很糟';
+
+  @override
+  String get coreMoodPoor => '不太好';
+
+  @override
+  String get coreMoodOkay => '还行';
+
+  @override
+  String get coreMoodGood => '不错';
+
+  @override
+  String get coreMoodGreat => '很棒';
+
+  @override
+  String get coreMoodLabel => '你感觉如何';
+
+  @override
+  String coreTimeRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get coreDeleteNightTitle => '要删除这一晚吗？';
+
+  @override
+  String coreDeleteNightMessage(String day, String times) {
+    return '$day，$times。删除后无法恢复。';
+  }
+
+  @override
+  String get coreDeleteNight => '删除夜晚';
+
+  @override
+  String get coreKeepIt => '保留';
+
+  @override
+  String coreSunsetAt(String time) {
+    return '日落 $time';
+  }
+
+  @override
+  String coreSunriseAt(String time) {
+    return '日出 $time';
+  }
+
+  @override
+  String coreBpm(int bpm) {
+    return '$bpm 次/分';
+  }
+
+  @override
+  String get coreSunset => '日落';
+
+  @override
+  String get coreSunrise => '日出';
+
+  @override
+  String coreSunsetTime(String time) {
+    return '日落 $time';
+  }
+
+  @override
+  String coreSunriseTime(String time) {
+    return '日出 $time';
+  }
+
+  @override
+  String get corePuffIdle => 'Puff，闲着';
+
+  @override
+  String get corePuffSleepy => 'Puff，困了';
+
+  @override
+  String get corePuffAsleep => 'Puff，睡着了';
+
+  @override
+  String get corePuffWaking => 'Puff，正在醒来';
+
+  @override
+  String get corePuffHappy => 'Puff，很开心';
+
+  @override
+  String get corePuffConcerned => 'Puff，有点担心';
+
+  @override
+  String get corePuffCelebrating => 'Puff，正在庆祝';
+
+  @override
+  String get coreSleepWaveWaves => '睡眠像波浪，大约每 90 分钟一个周期。';
+
+  @override
+  String get coreSleepWaveLightDeep => '先浅，再深，然后又变浅。';
+
+  @override
+  String get coreSleepWaveHeavy => '从深睡中醒来，才会觉得昏沉。';
+
+  @override
+  String coreSleepWaveWakeUpBy(String time) {
+    return '你会在 $time 前醒来，夜晚继续流淌。';
+  }
+
+  @override
+  String coreSleepWaveValley(String time) {
+    return '普通闹钟在 $time 响起，可能正落在深深的谷底。';
+  }
+
+  @override
+  String coreSleepWaveWaits(String time) {
+    return '从 $time 起，它会等待你睡得最浅的时刻。';
+  }
+
+  @override
+  String get coreSleepWaveEarly => '在浅睡时稍早醒来：换来更好的早晨，而不是少睡。';
+
+  @override
+  String get coreSleepWaveWhatIf => '如果';
+
+  @override
+  String coreSleepWavePlain(String time) {
+    return '$time 的普通闹钟：昏昏沉沉';
+  }
+
+  @override
+  String get coreSleepWavePlainAlarm => '普通闹钟';
+
+  @override
+  String coreSleepWaveWakeBy(String time) {
+    return '$time 前起床';
+  }
+
+  @override
+  String get coreSleepWaveLight => '浅';
+
+  @override
+  String get coreSleepWaveDeep => '深';
+
+  @override
+  String get coreSleepWaveCycle => '约 90 分钟';
+
+  @override
+  String get coreTourPhoneRests => '你的手机放在枕头旁的床垫上。';
+
+  @override
+  String get coreTourFeelsBreathing => '它能感知你平稳的呼吸和细微的动作。';
+
+  @override
+  String get coreTourBecomeStages => '这些会变成你的睡眠阶段：浅睡、深睡、清醒。';
+
+  @override
+  String get coreTourMicrophone => '麦克风也会聆听夜晚。';
+
+  @override
+  String get coreTourSoundsKinds => '打鼾、咳嗽、梦里的几句话。';
+
+  @override
+  String get coreTourEachLands => '每一个都会落在你夜晚中的那个时刻。';
+
+  @override
+  String get coreTourBreathing => '呼吸、动作';
+
+  @override
+  String get coreTourStages => '阶段';
+
+  @override
+  String get coreTapToSkip => '轻点即可跳过';
+
+  @override
+  String get coreTourNightTitle => '星期五晚上';
+
+  @override
+  String get coreTourScoreWord => '不错';
+
+  @override
+  String get coreTourSource => '手机 · 阶段为估计值';
+
+  @override
+  String get coreTourHowWeMeasure => '我们如何测量';
+
+  @override
+  String coreTourInBed(String duration) {
+    return '在床上 $duration';
+  }
+
+  @override
+  String coreClips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 段片段',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coreTourTimeAsleep => '睡眠时长';
+
+  @override
+  String get coreTourFellAsleepIn => '入睡用时';
+
+  @override
+  String get coreTourEfficiency => '睡眠效率';
+
+  @override
+  String get coreTourWokeUp => '醒来';
+
+  @override
+  String coreTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coreSkip => '跳过';
+
+  @override
+  String get coreYourMix => '你的混音';
+
+  @override
+  String get coreAllSounds => '所有声音';
+
+  @override
+  String get coreOrbCloseLevel => '关闭音量调节';
+
+  @override
+  String get coreOrbSetLevel => '调节音量';
+
+  @override
+  String coreOrbDownloading(String name) {
+    return '$name，正在下载';
+  }
+
+  @override
+  String coreOrbInMix(String name) {
+    return '$name，在你的混音中';
+  }
+
+  @override
+  String coreOrbNotInMix(String name) {
+    return '$name，不在你的混音中';
+  }
+
+  @override
+  String coreOrbVolume(String name) {
+    return '$name音量';
+  }
+
+  @override
+  String get coreHowOften => '频率';
+
+  @override
+  String coreHowOftenOf(int n, int count) {
+    return '频率，第 $n 级，共 $count 级';
+  }
+
+  @override
+  String get feedbackTitle => '帮助与反馈';
+
+  @override
+  String get feedbackMessage => '消息';
+
+  @override
+  String get feedbackMessageHint => '告诉我们发生了什么，或你希望有什么…';
+
+  @override
+  String get feedbackEmail => '用于回复的邮箱';
+
+  @override
+  String get feedbackNote => '我们会附上你的 App 版本、设备和账户 ID，以便更快地帮助你。';
+
+  @override
+  String get feedbackSend => '发送';
+
+  @override
+  String get feedbackSent => '谢谢！你的消息已发出。';
+
+  @override
+  String get feedbackFailed => '无法发送你的消息，请再试一次。';
+
+  @override
+  String get feedbackOffline => '没有网络连接';
+
+  @override
+  String get feedbackEmptyMessage => '请先写下消息';
+
+  @override
+  String get feedbackBadEmail => '请输入有效的邮箱地址，或留空';
+
+  @override
+  String get feedbackEmailHint => 'you@example.com';
+
+  @override
+  String formatMinutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String formatHours(int hours) {
+    return '$hours 小时';
+  }
+
+  @override
+  String formatHoursMinutes(int hours, int minutes) {
+    return '$hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String get gateUpdateRequiredTitle => '该更新了';
+
+  @override
+  String get gateUpdateRequiredMessage =>
+      '这个版本的 GoodNight 已不再受支持。请更新以继续记录你的夜晚。';
+
+  @override
+  String get gateUpdate => '更新';
+
+  @override
+  String get gateMaintenanceTitle => '维护中';
+
+  @override
+  String get gateMaintenanceMessage => '我们正在进行一些改进，请稍后再试。';
+
+  @override
+  String get gateTryAgain => '再试一次';
+
+  @override
+  String get gateChecking => '正在检查';
+
+  @override
+  String get gateUpdateAvailableTitle => '新版本已推出';
+
+  @override
+  String get gateUpdateAvailableMessage => '更新 GoodNight，获取最新的修复和改进。';
+
+  @override
+  String get gateLater => '稍后';
+
+  @override
+  String get hapticsNotSaved => '无法保存触感反馈设置。';
+
+  @override
+  String get hapticsTitle => '触感反馈';
+
+  @override
+  String get hapticsSubtitle => '在关键时刻轻轻振动';
+
+  @override
+  String healthNotReached(String source) {
+    return '无法连接到 $source。';
+  }
+
+  @override
+  String get healthRowSubtitle => '来自手表的夜晚';
+
+  @override
+  String get healthNotInstalled => '未安装';
+
+  @override
+  String get healthOff => '关闭';
+
+  @override
+  String get healthNoData => '暂无数据';
+
+  @override
+  String get healthReading => '正在读取';
+
+  @override
+  String get healthOpenHealthApp => '打开“健康”App';
+
+  @override
+  String get healthOpenHealthConnect => '打开 Health Connect';
+
+  @override
+  String get healthReadsSleep => '睡眠及睡眠阶段';
+
+  @override
+  String get healthReadsHeart => '心率和心率变异性';
+
+  @override
+  String get healthReadsBreathing => '呼吸频率和血氧';
+
+  @override
+  String get healthReadsTemperature => '手腕温度';
+
+  @override
+  String get healthReadsActivity => '步数和体能训练';
+
+  @override
+  String get healthOnlyReadsHealth => 'GoodNight 只读取，绝不会写入“健康”。';
+
+  @override
+  String get healthOnlyReadsHealthConnect =>
+      'GoodNight 只读取，绝不会写入 Health Connect。';
+
+  @override
+  String get healthConnectNotInstalled => '这部手机上还没有 Health Connect。';
+
+  @override
+  String get healthGetHealthConnect => '获取 Health Connect';
+
+  @override
+  String get healthNothingFromHealth => '还没有从“健康”收到任何数据。';
+
+  @override
+  String get healthNothingFromHealthConnect => '还没有从 Health Connect 收到任何数据。';
+
+  @override
+  String get healthNoDataIos =>
+      'iOS 不会告诉 App 你允许了哪些项目。如果你允许了睡眠，手表记录的下一晚会在早上出现在这里。如果什么都没收到，请在“健康”App 中为 GoodNight 打开权限。';
+
+  @override
+  String get healthNoDataAndroid =>
+      '如果你的手表 App 会将睡眠写入 Health Connect，下一晚会在早上出现在这里。';
+
+  @override
+  String get healthOffMessage => '手表记录的夜晚每天早上会连同睡眠阶段一起传来，还有：';
+
+  @override
+  String healthConnect(String source) {
+    return '连接 $source';
+  }
+
+  @override
+  String get healthIosAsksNext => '接下来 iOS 会询问你。';
+
+  @override
+  String get healthHealthConnectAsksNext => '接下来 Health Connect 会询问你。';
+
+  @override
+  String healthLastNight(String source) {
+    return '昨晚的数据来自 $source。';
+  }
+
+  @override
+  String healthLastNightReadAt(String source, String time) {
+    return '昨晚的数据来自 $source，于 $time 读取。';
+  }
+
+  @override
+  String get insightsTitle => '洞察';
+
+  @override
+  String get insightsFailedTitle => '无法打开你的夜晚';
+
+  @override
+  String get insightsFailedMessage => '这部手机上出了点问题。';
+
+  @override
+  String get insightsTryAgain => '再试一次';
+
+  @override
+  String get insightsWeek => '周';
+
+  @override
+  String get insightsMonth => '月';
+
+  @override
+  String get insightsPreviousWeek => '上一周';
+
+  @override
+  String get insightsPreviousMonth => '上个月';
+
+  @override
+  String get insightsNextWeek => '下一周';
+
+  @override
+  String get insightsNextMonth => '下个月';
+
+  @override
+  String insightsPeriodSameMonth(int firstDay, String last) {
+    return '$firstDay日 – $last';
+  }
+
+  @override
+  String insightsPeriod(String first, String last) {
+    return '$first – $last';
+  }
+
+  @override
+  String insightsPeriodAcrossYears(
+    String first,
+    int firstYear,
+    String last,
+    int lastYear,
+  ) {
+    return '$firstYear年$first – $lastYear年$last';
+  }
+
+  @override
+  String insightsNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 晚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsPeriodNightsAgainst(int count, String period) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 晚',
+    );
+    return '$_temp0 · 对比 $period';
+  }
+
+  @override
+  String insightsNightsToGo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还差 $count 晚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsFewNightsWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '本周只有 $count 晚',
+      zero: '本周没有夜晚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsFewNightsMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '本月只有 $count 晚',
+      zero: '本月没有夜晚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsFirstWeekMessage => '积累三晚后，你的第一周就会显示在这里。';
+
+  @override
+  String get insightsFirstMonthMessage => '积累三晚后，你的第一个月就会显示在这里。';
+
+  @override
+  String get insightsWeekNeedsNights => '一周需要三晚才会显示。';
+
+  @override
+  String get insightsMonthNeedsNights => '一个月需要三晚才会显示。';
+
+  @override
+  String get insightsScore => '分数';
+
+  @override
+  String get insightsAverage => '平均';
+
+  @override
+  String get insightsTimeAsleep => '睡眠时长';
+
+  @override
+  String get insightsScoreSemantic => '每晚分数';
+
+  @override
+  String insightsScoreSemanticAverage(int average) {
+    return '每晚分数，平均 $average';
+  }
+
+  @override
+  String get insightsTimeAsleepSemantic => '每晚睡眠时长与你的目标对比';
+
+  @override
+  String get insightsScoreSameWeek => '与上一周相同';
+
+  @override
+  String get insightsScoreSameMonth => '与上个月相同';
+
+  @override
+  String insightsScoreChangeWeek(String change) {
+    return '较上一周 $change';
+  }
+
+  @override
+  String insightsScoreChangeMonth(String change) {
+    return '较上个月 $change';
+  }
+
+  @override
+  String get insightsGoalExact => '刚好达到目标';
+
+  @override
+  String insightsGoalUnder(String distance, String goal) {
+    return '比 $goal 目标少 $distance';
+  }
+
+  @override
+  String insightsGoalOver(String distance, String goal) {
+    return '比 $goal 目标多 $distance';
+  }
+
+  @override
+  String insightsGoalReached(int reached, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 晚',
+    );
+    return '$_temp0中有 $reached 晚达成目标。';
+  }
+
+  @override
+  String get insightsBedAndWake => '就寝与起床';
+
+  @override
+  String insightsTargets(String bed, String wake) {
+    return '目标 $bed – $wake';
+  }
+
+  @override
+  String insightsClockRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get insightsOnAverage => '平均';
+
+  @override
+  String insightsBedWakeSemantic(String bed, String wake) {
+    return '每晚就寝与起床时间，平均 $bed 到 $wake';
+  }
+
+  @override
+  String get insightsSunTitle => '就寝、起床与太阳';
+
+  @override
+  String insightsDaylightLength(String length) {
+    return '日照 $length';
+  }
+
+  @override
+  String insightsSunSemantic(String sunset, String sunrise) {
+    return '每晚就寝与起床时间对比日照，日落 $sunset，日出 $sunrise';
+  }
+
+  @override
+  String get insightsAsleep => '睡眠';
+
+  @override
+  String get insightsDaylight => '日照';
+
+  @override
+  String get insightsWakeAroundSunrise => '你在日出前后醒来。';
+
+  @override
+  String insightsWakeBeforeSunrise(String duration) {
+    return '你在日出前约 $duration 醒来。';
+  }
+
+  @override
+  String insightsWakeAfterSunrise(String duration) {
+    return '你在日出后约 $duration 醒来。';
+  }
+
+  @override
+  String insightsDaysAsLong(String day) {
+    return '白天和 $day 一样长。';
+  }
+
+  @override
+  String insightsDaysShorter(String duration, String day) {
+    return '白天比 $day 短了 $duration。';
+  }
+
+  @override
+  String insightsDaysLonger(String duration, String day) {
+    return '白天比 $day 长了 $duration。';
+  }
+
+  @override
+  String insightsDayInYear(String day, int year) {
+    return '$year年$day';
+  }
+
+  @override
+  String get insightsRegularity => '规律性';
+
+  @override
+  String get insightsBedSpread => '就寝时间波动';
+
+  @override
+  String get insightsWakeSpread => '起床时间波动';
+
+  @override
+  String insightsSpreadValue(String duration) {
+    return '± $duration';
+  }
+
+  @override
+  String get insightsSpreadSame => '和之前一样稳定';
+
+  @override
+  String insightsSpreadSteadier(String duration) {
+    return '波动少了 $duration';
+  }
+
+  @override
+  String insightsSpreadLessSteady(String duration) {
+    return '波动多了 $duration';
+  }
+
+  @override
+  String get insightsSpreadNote => '平常的一晚，与你的平均时间相差多少。';
+
+  @override
+  String get insightsStages => '睡眠阶段';
+
+  @override
+  String insightsStagesNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 晚',
+    );
+    return '$_temp0 · 平均一晚';
+  }
+
+  @override
+  String get insightsSleepDebt => '睡眠负债';
+
+  @override
+  String get insightsDebtLastDays => '过去 14 天';
+
+  @override
+  String get insightsDebtOverLastDays => '过去 14 天内';
+
+  @override
+  String get insightsDebtOverTheseDays => '这 14 天内';
+
+  @override
+  String insightsDebtSemanticLastDays(String debt) {
+    return '过去 14 天的睡眠负债：$debt';
+  }
+
+  @override
+  String insightsDebtSemanticPeriod(String period, String debt) {
+    return '$period的睡眠负债：$debt';
+  }
+
+  @override
+  String insightsDebtNote(String goal) {
+    return '每晚睡不到 $goal 就会增加负债；睡得更久的夜晚会偿还一些。';
+  }
+
+  @override
+  String get insightsFactors => '因素';
+
+  @override
+  String get insightsLast90Days => '过去 90 天';
+
+  @override
+  String get insightsFactorsWaiting => '过去 90 天内，有该因素和没有该因素的夜晚各满 5 晚后，就会显示。';
+
+  @override
+  String get insightsFactorsIntro => '有该因素的夜晚，对比没有的夜晚。这不是原因，只是发生过的事。';
+
+  @override
+  String get insightsFactorBarsScore => '条形：那些夜晚的分数，对比没有的夜晚。轻点即可查看。';
+
+  @override
+  String get insightsFactorBarsTimeAsleep => '条形：那些夜晚的睡眠分钟数，对比没有的夜晚。轻点即可查看。';
+
+  @override
+  String get insightsFactorActiveDay => '活跃的一天';
+
+  @override
+  String get insightsFactorWorkout => '体能训练';
+
+  @override
+  String get insightsFactorLateWorkout => '晚间运动';
+
+  @override
+  String get insightsTagCaffeineLate => '晚间咖啡因';
+
+  @override
+  String get insightsTagAlcohol => '饮酒';
+
+  @override
+  String get insightsTagLateMeal => '吃夜宵';
+
+  @override
+  String get insightsTagExercise => '运动';
+
+  @override
+  String get insightsTagStress => '压力';
+
+  @override
+  String get insightsTagScreenInBed => '睡前刷手机';
+
+  @override
+  String get insightsTagNap => '午睡';
+
+  @override
+  String get insightsTagUnwell => '身体不适';
+
+  @override
+  String get insightsTagInSentenceCaffeineLate => '晚间咖啡因';
+
+  @override
+  String get insightsTagInSentenceAlcohol => '饮酒';
+
+  @override
+  String get insightsTagInSentenceLateMeal => '吃夜宵';
+
+  @override
+  String get insightsTagInSentenceExercise => '运动';
+
+  @override
+  String get insightsTagInSentenceStress => '压力';
+
+  @override
+  String get insightsTagInSentenceScreenInBed => '睡前刷手机';
+
+  @override
+  String get insightsTagInSentenceNap => '午睡';
+
+  @override
+  String get insightsTagInSentenceUnwell => '身体不适';
+
+  @override
+  String get insightsNightsWithCaffeineLate => '晚间摄入咖啡因';
+
+  @override
+  String get insightsNightsWithAlcohol => '饮酒';
+
+  @override
+  String get insightsNightsWithLateMeal => '吃了夜宵';
+
+  @override
+  String get insightsNightsWithExercise => '有运动';
+
+  @override
+  String get insightsNightsWithStress => '有压力';
+
+  @override
+  String get insightsNightsWithScreenInBed => '睡前刷手机';
+
+  @override
+  String get insightsNightsAfterNap => '午睡过后';
+
+  @override
+  String get insightsNightsWhenUnwell => '身体不适';
+
+  @override
+  String get insightsNightsAfterActiveDay => '活跃一天后';
+
+  @override
+  String get insightsNightsAfterWorkout => '体能训练后';
+
+  @override
+  String get insightsNightsAfterLateWorkout => '晚间运动后';
+
+  @override
+  String insightsFactorSentence(
+    int count,
+    String nights,
+    String score,
+    int points,
+    String slept,
+    String duration,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ' $count 晚',
+    );
+    String _temp1 = intl.Intl.selectLogic(score, {
+      'lower': '你的分数低了 $points 分',
+      'higher': '你的分数高了 $points 分',
+      'other': '你的分数相同',
+    });
+    String _temp2 = intl.Intl.selectLogic(slept, {
+      'less': '睡眠少了 $duration',
+      'more': '睡眠多了 $duration',
+      'other': '睡眠时长相同',
+    });
+    return '在$nights的$_temp0，$_temp1，$_temp2。';
+  }
+
+  @override
+  String insightsFactorSentenceFromSource(
+    int count,
+    String nights,
+    String score,
+    int points,
+    String slept,
+    String duration,
+    String source,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ' $count 晚',
+    );
+    String _temp1 = intl.Intl.selectLogic(score, {
+      'lower': '你的分数低了 $points 分',
+      'higher': '你的分数高了 $points 分',
+      'other': '你的分数相同',
+    });
+    String _temp2 = intl.Intl.selectLogic(slept, {
+      'less': '睡眠少了 $duration',
+      'more': '睡眠多了 $duration',
+      'other': '睡眠时长相同',
+    });
+    return '来自 $source。在$nights的$_temp0，$_temp1，$_temp2。';
+  }
+
+  @override
+  String insightsFactorProgressWith(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total 晚',
+    );
+    return '有：$count/$_temp0';
+  }
+
+  @override
+  String insightsFactorProgressWithout(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total 晚',
+    );
+    return '没有：$count/$_temp0';
+  }
+
+  @override
+  String insightsGatheringOne(String first) {
+    return '$first仍在积累夜晚。';
+  }
+
+  @override
+  String insightsGatheringTwo(String first, String second) {
+    return '$first和$second仍在积累夜晚。';
+  }
+
+  @override
+  String insightsGatheringMore(String first, String second, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ' $count 个标签',
+    );
+    return '$first、$second和其他$_temp0仍在积累夜晚。';
+  }
+
+  @override
+  String get journalTitle => '日志';
+
+  @override
+  String get journalAddNight => '添加夜晚';
+
+  @override
+  String get journalDeleteFailed => '无法删除这一晚，请再试一次。';
+
+  @override
+  String get journalLoadFailedTitle => '无法打开你的夜晚';
+
+  @override
+  String get journalLoadFailedMessage => '这部手机上出了点问题。';
+
+  @override
+  String get journalTryAgain => '再试一次';
+
+  @override
+  String get journalEmptyTitle => '还没有夜晚';
+
+  @override
+  String get journalEmptyMessage => '你的夜晚会在这里积累，每天早上一晚。';
+
+  @override
+  String journalMonthAverages(int score, String duration) {
+    return '平均 $score · $duration';
+  }
+
+  @override
+  String get journalDelete => '删除';
+
+  @override
+  String get journalManual => '手动';
+
+  @override
+  String get journalEditNight => '编辑夜晚';
+
+  @override
+  String get journalAddNightMessage => '就寝和起床时间可算出部分分数。';
+
+  @override
+  String get journalEditNightMessage => '由你添加 · 部分分数';
+
+  @override
+  String get journalSave => '保存';
+
+  @override
+  String get journalDeleteNight => '删除夜晚';
+
+  @override
+  String get journalWakeNotAfterBed => '起床时间必须晚于就寝时间';
+
+  @override
+  String journalTooLong(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '一晚最长 $hours 小时',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get journalInFuture => '这一晚还没结束';
+
+  @override
+  String get journalWokeUpOn => '起床日期';
+
+  @override
+  String journalDayTaken(String day) {
+    return '$day 已经有一晚了';
+  }
+
+  @override
+  String get journalOpenIt => '打开';
+
+  @override
+  String get journalBedTime => '就寝时间';
+
+  @override
+  String get journalWakeTime => '起床时间';
+
+  @override
+  String journalInBed(String duration) {
+    return '在床上 $duration';
+  }
+
+  @override
+  String get journalSaveFailed => '无法保存这一晚，请再试一次。';
+
+  @override
+  String get journalWokeUpOnMessage => '每一晚都归在你起床的那一天。';
+
+  @override
+  String get journalDone => '完成';
+
+  @override
+  String get journalToday => '今天';
+
+  @override
+  String get journalYesterday => '昨天';
+
+  @override
+  String get languageTitle => '语言';
+
+  @override
+  String get languagePhone => '手机语言';
+
+  @override
+  String languagePhoneNow(String language) {
+    return '手机语言（$language）';
+  }
+
+  @override
+  String get languageSaveFailed => '无法保存语言设置。';
+
+  @override
+  String get nightTagCaffeineLate => '晚间咖啡因';
+
+  @override
+  String get nightTagAlcohol => '饮酒';
+
+  @override
+  String get nightTagLateMeal => '吃夜宵';
+
+  @override
+  String get nightTagExercise => '运动';
+
+  @override
+  String get nightTagStress => '压力';
+
+  @override
+  String get nightTagScreenInBed => '睡前刷手机';
+
+  @override
+  String get nightTagNap => '午睡';
+
+  @override
+  String get nightTagUnwell => '身体不适';
+
+  @override
+  String get nightTargetsReadFailed => '无法读取你的睡眠目标。';
+
+  @override
+  String get nightTargetsSaveFailed => '无法保存你的睡眠目标。';
+
+  @override
+  String get nightSettingsSection => '睡眠';
+
+  @override
+  String get nightSleepGoal => '睡眠目标';
+
+  @override
+  String get nightWakeUpBy => '起床时间';
+
+  @override
+  String get nightBed => '就寝';
+
+  @override
+  String get nightBedSubtitle => '根据你的目标和智能时段计算';
+
+  @override
+  String get nightSave => '保存';
+
+  @override
+  String nightActivityWakeUpBy(String time) {
+    return '$time 前起床';
+  }
+
+  @override
+  String nightActivitySmartFrom(String time) {
+    return '$time 起智能唤醒';
+  }
+
+  @override
+  String get nightActivitySnoozed => '稍后提醒中';
+
+  @override
+  String nightActivityRingsAgainAt(String time) {
+    return '$time 再次响起';
+  }
+
+  @override
+  String get nightActivityGoodMorning => '早上好';
+
+  @override
+  String nightActivityWakeUpByRangAt(String wake, String rang) {
+    return '$wake 前起床 · $rang 已响';
+  }
+
+  @override
+  String get nightActivityTapToEnd => '轻点以结束你的夜晚';
+
+  @override
+  String nightActivitySnooze(String duration) {
+    return '稍后提醒 $duration';
+  }
+
+  @override
+  String get nightActivityStop => '停止';
+
+  @override
+  String get onboardingContinue => '继续';
+
+  @override
+  String get onboardingNotNow => '以后再说';
+
+  @override
+  String get onboardingTryAgain => '再试一次';
+
+  @override
+  String get onboardingSave => '保存';
+
+  @override
+  String get onboardingBack => '返回';
+
+  @override
+  String get onboardingHaveAccount => '我已经有账户了';
+
+  @override
+  String onboardingSystemAsksNext(String system) {
+    return '接下来 $system 会询问你。';
+  }
+
+  @override
+  String get onboardingStoreAppleHealth => '“健康”App';
+
+  @override
+  String get onboardingStoreHealthApp => '健康';
+
+  @override
+  String get onboardingStoreHealthConnect => 'Health Connect';
+
+  @override
+  String get onboardingFinishSignInFailed => '无法完成登录。';
+
+  @override
+  String get onboardingWelcomeTitle => '睡眠，温柔地测量';
+
+  @override
+  String get onboardingWelcomeBody => 'Puff 会陪你一起认识你的夜晚。回答几个问题，今晚就能开始。';
+
+  @override
+  String get onboardingWelcomeStart => '开始';
+
+  @override
+  String get onboardingReasonsTitle => '你为什么来这里？';
+
+  @override
+  String get onboardingReasonsSubtitle => '选出所有符合的项目，你的计划会据此量身定制。';
+
+  @override
+  String get onboardingReasonFallingAsleep => '入睡';
+
+  @override
+  String get onboardingReasonSleepingThrough => '一觉睡到天亮';
+
+  @override
+  String get onboardingReasonWakingRested => '醒来神清气爽';
+
+  @override
+  String get onboardingReasonUnderstandingSleep => '了解我的睡眠';
+
+  @override
+  String get onboardingReasonSnoring => '打鼾';
+
+  @override
+  String get onboardingFactorsTitle => '什么会影响你的睡眠？';
+
+  @override
+  String get onboardingFactorsSubtitle => '选出符合的项目。你的小贴士和 Puff 留意的声音都从这里开始。';
+
+  @override
+  String get onboardingFactorStress => '压力';
+
+  @override
+  String get onboardingFactorSnoring => '打鼾';
+
+  @override
+  String get onboardingFactorLateScreens => '睡前看屏幕';
+
+  @override
+  String get onboardingFactorIrregularSchedule => '作息不规律';
+
+  @override
+  String get onboardingFactorRacingThoughts => '思绪停不下来';
+
+  @override
+  String get onboardingFactorTemperature => '温度';
+
+  @override
+  String get onboardingFactorPartner => '伴侣';
+
+  @override
+  String get onboardingFactorChildren => '孩子';
+
+  @override
+  String get onboardingFactorPet => '宠物';
+
+  @override
+  String get onboardingFactorNoise => '噪音';
+
+  @override
+  String get onboardingFactorBathroomBreaks => '起夜上厕所';
+
+  @override
+  String get onboardingFactorCaffeine => '咖啡因';
+
+  @override
+  String get onboardingFactorAlcohol => '酒精';
+
+  @override
+  String get onboardingSexTitle => '你的生理性别是？';
+
+  @override
+  String get onboardingSexSubtitle => '睡眠在一生中会以不同方式变化。这只用来调整你的洞察。';
+
+  @override
+  String get onboardingSexFemale => '女性';
+
+  @override
+  String get onboardingSexMale => '男性';
+
+  @override
+  String get onboardingSexNotSaid => '不愿透露';
+
+  @override
+  String get onboardingAgeTitle => '你多大了？';
+
+  @override
+  String get onboardingAgeSubtitle => '你需要的睡眠量会随年龄变化。';
+
+  @override
+  String onboardingAgeUnit(int age) {
+    String _temp0 = intl.Intl.pluralLogic(age, locale: localeName, other: '岁');
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingAgeNotSaid => '不愿透露';
+
+  @override
+  String get onboardingConsentTitle => '你的睡眠数据';
+
+  @override
+  String get onboardingConsentProcessTitle => '我们处理的内容';
+
+  @override
+  String onboardingConsentProcessBody(String store) {
+    return '你夜里的动作和房间里的声音、你的回答，以及在你允许时来自 $store 的数据。';
+  }
+
+  @override
+  String get onboardingConsentWhereTitle => '数据去向';
+
+  @override
+  String get onboardingConsentWhereBody =>
+      '每一晚都会备份到你的账户，并帮助训练 GoodNight 的睡眠模型。';
+
+  @override
+  String get onboardingConsentAnalyticsTitle => '使用分析，同一个按钮';
+
+  @override
+  String get onboardingConsentAnalyticsBody =>
+      '同意后也会共享 App 使用情况和崩溃报告，关联的是随机 ID，而不是你的名字。绝不包含任何睡眠数值。';
+
+  @override
+  String get onboardingConsentAgree => '同意并继续';
+
+  @override
+  String get onboardingConsentPolicy => '阅读隐私政策';
+
+  @override
+  String get onboardingConsentNotReady => '还没准备好？在你同意之前，什么都不会保存。';
+
+  @override
+  String get onboardingConsentFailed => '无法保存你的同意，请再试一次。';
+
+  @override
+  String get onboardingHealthPastTitle => '你过去的夜晚';
+
+  @override
+  String onboardingHealthPastBody(String store) {
+    return 'GoodNight 会读取“$store”中已有的夜晚，让你的计划从这里开始。';
+  }
+
+  @override
+  String get onboardingHealthStagesTitle => '来自手表的睡眠阶段';
+
+  @override
+  String get onboardingHealthStagesBodyApple =>
+      '戴着 Apple Watch 睡觉，它的睡眠阶段和心率也会一起加入。';
+
+  @override
+  String get onboardingHealthStagesBodyAndroid => '戴着手表或手环睡觉，它的睡眠阶段和心率也会一起加入。';
+
+  @override
+  String get onboardingHealthReadOnlyTitle => '仅读取';
+
+  @override
+  String get onboardingHealthReadOnlyBody => '没有手表？GoodNight 一样能用。';
+
+  @override
+  String onboardingHealthAllow(String store) {
+    return '允许访问 $store';
+  }
+
+  @override
+  String get onboardingSleepSoFarTitle => '你目前的睡眠';
+
+  @override
+  String onboardingSleepSoFarSubtitle(String store) {
+    return '来自 $store。轻点时间即可更改。';
+  }
+
+  @override
+  String get onboardingSleepSoFarConfirm => '看起来没错';
+
+  @override
+  String get onboardingUsualSleepTitle => '你通常几点睡？';
+
+  @override
+  String get onboardingUsualSleepSubtitle => '你随时都可以更改。';
+
+  @override
+  String onboardingNoHistory(String store) {
+    return '$store 中还没有睡眠记录，先从你平常的时间开始吧。';
+  }
+
+  @override
+  String get onboardingBedTime => '就寝时间';
+
+  @override
+  String get onboardingWakeTime => '起床时间';
+
+  @override
+  String onboardingGoalLine(String goal) {
+    return '睡眠 $goal · 你的目标';
+  }
+
+  @override
+  String get onboardingGoalNote => '你可以在“设置”中更改。';
+
+  @override
+  String onboardingHealthNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你最近 $count 晚',
+      one: '你的昨晚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingHealthSource(String store, String source) {
+    return '$store · $source';
+  }
+
+  @override
+  String get onboardingInBedOnAverage => '平均在床上';
+
+  @override
+  String get onboardingUsualBedTime => '平常就寝时间';
+
+  @override
+  String get onboardingUsualWakeTime => '平常起床时间';
+
+  @override
+  String onboardingChartNights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最近 $count 晚',
+      one: '昨晚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingChartSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最近 $count 晚的就寝与起床时间',
+      one: '昨晚的就寝与起床时间',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingHealthSays(String time) {
+    return '“健康”显示 $time。选择你觉得准确的时间。';
+  }
+
+  @override
+  String onboardingTimeSemantics(String label, String time) {
+    return '$label，$time';
+  }
+
+  @override
+  String get onboardingWatchTitle => '你睡觉时会戴手表吗？';
+
+  @override
+  String onboardingWatchSubtitle(String store) {
+    return 'GoodNight 会从 $store 读取。';
+  }
+
+  @override
+  String get onboardingWatchPhoneOnly => '不会，只用手机';
+
+  @override
+  String get onboardingWatchApple => 'Apple Watch';
+
+  @override
+  String get onboardingWatchOther => '其他手表或手环';
+
+  @override
+  String get onboardingWatchAny => '手表或手环';
+
+  @override
+  String get onboardingWatchNote => '有手表时，睡眠阶段来自手表，声音来自手机。';
+
+  @override
+  String get onboardingTourMorningTitle => '每天早上，快速回放';
+
+  @override
+  String get onboardingTourMorningBody => '你的夜晚会在几秒内回放一遍，然后显示报告。';
+
+  @override
+  String get onboardingListeningFailed => '无法聆听你的房间。';
+
+  @override
+  String get onboardingListeningTitle => '来听听你的房间';
+
+  @override
+  String get onboardingListeningTryIt => '现在试试：说点什么或拍拍手，看音量升起来。';
+
+  @override
+  String get onboardingListeningAllow => '允许使用麦克风';
+
+  @override
+  String get onboardingListeningRefusedTitle => 'Puff 听不到你的房间';
+
+  @override
+  String get onboardingListeningRefusedBody =>
+      '没有麦克风，手机就听不到你的夜晚。你之后可以在“设置”中允许。';
+
+  @override
+  String get onboardingListeningPrompt => '咳一声、说说话，或发出一点声音。';
+
+  @override
+  String get onboardingRoomLevelUnknown => '室内音量未知';
+
+  @override
+  String onboardingRoomLevel(int level) {
+    String _temp0 = intl.Intl.pluralLogic(
+      level,
+      locale: localeName,
+      other: '室内音量 $level 分贝',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingLevelUnknown => '– dB';
+
+  @override
+  String onboardingLevel(int level) {
+    return '$level dB';
+  }
+
+  @override
+  String get onboardingOpenSettings => '打开设置';
+
+  @override
+  String onboardingRoomRests(int level) {
+    return '你的房间平时为 $level dB';
+  }
+
+  @override
+  String get onboardingRoomRestsNote => '夜里，Puff 会记下高于这个音量的声音。';
+
+  @override
+  String get onboardingAlarmSaveFailed => '无法保存你的闹钟。';
+
+  @override
+  String get onboardingWakeUpBy => '起床时间';
+
+  @override
+  String onboardingWakeUpBySemantics(String time) {
+    return '$time 前起床';
+  }
+
+  @override
+  String get onboardingWindowOff => '关闭';
+
+  @override
+  String onboardingAlarmAtWake(String wake) {
+    return '在 $wake 响起，即使你正处于深睡。';
+  }
+
+  @override
+  String onboardingAlarmBetween(String from, String wake) {
+    return '在 $from 到 $wake 之间，于你睡得最浅的时刻响起。';
+  }
+
+  @override
+  String onboardingBedStays(String bed, String goal) {
+    return '就寝时间保持在 $bed，让你睡满 $goal。';
+  }
+
+  @override
+  String onboardingBedMoves(String bed, String goal) {
+    return '就寝时间改为 $bed，让你仍能睡满 $goal。';
+  }
+
+  @override
+  String onboardingNeverAfter(String wake) {
+    return '绝不晚于 $wake。';
+  }
+
+  @override
+  String get onboardingSetAlarm => '设置闹钟';
+
+  @override
+  String get onboardingWakeSheetMessage => '智能唤醒可能会提早响起，但绝不会推迟。';
+
+  @override
+  String get onboardingFirstMixTitle => '这就是刚才播放的声音。';
+
+  @override
+  String get onboardingFirstMixBody =>
+      '打造你的专属混音：把声音拖进或拖出，轻点调节音量。你会立刻听到，并保存为你的第一个混音。';
+
+  @override
+  String get onboardingNudgeOff => '睡前提醒已关闭';
+
+  @override
+  String get onboardingNudgeTitle => '睡前轻声提醒';
+
+  @override
+  String onboardingNudgeNoteTitle(String time) {
+    return '在 $time 轻声提醒你';
+  }
+
+  @override
+  String onboardingNudgeLeadHalfHour(String bed) {
+    return '在 $bed 就寝前半小时。';
+  }
+
+  @override
+  String onboardingNudgeLeadHour(String bed) {
+    return '在 $bed 就寝前一小时。';
+  }
+
+  @override
+  String onboardingNudgeLeadMinutes(int minutes, String bed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '在 $bed 就寝前 $minutes 分钟。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingNudgeOnlyTitle => '只有这一条';
+
+  @override
+  String get onboardingNudgeOnlyBody => '没有新闻，没有优惠，只有你设置的提醒。';
+
+  @override
+  String get onboardingNudgeChangeTitle => '由你决定';
+
+  @override
+  String get onboardingNudgeChangeBody => '随时可在“设置”中调整或关闭。';
+
+  @override
+  String get onboardingNudgeAllow => '允许通知';
+
+  @override
+  String get onboardingNudgeDeclined => '暂时不提醒。随时可在“设置 › 通知”中打开。';
+
+  @override
+  String get onboardingNudgeOffTitle => '通知已关闭';
+
+  @override
+  String onboardingNudgeOffBody(String system, String time) {
+    return '你在设置闹钟时关闭了通知。到 $system 的“设置”中打开，提醒就会在 $time 出现。';
+  }
+
+  @override
+  String get onboardingNudgeTurnOn => '打开';
+
+  @override
+  String get onboardingLocationRealTitle => '真实的天空';
+
+  @override
+  String get onboardingLocationRealBody => '今晚的景色随你那里的日落而暗下，随日出而醒来。';
+
+  @override
+  String get onboardingLocationMorningTitle => '晨光';
+
+  @override
+  String get onboardingLocationMorningBody => '每天早上告诉你太阳何时升起，让你早点晒到阳光。';
+
+  @override
+  String get onboardingLocationSeasonsTitle => '你的季节';
+
+  @override
+  String get onboardingLocationSeasonsBody => '“洞察”会把白天的长度放在你的睡眠旁边。';
+
+  @override
+  String get onboardingLocationFromZone => '根据你的时区';
+
+  @override
+  String get onboardingLocationTitle => '属于你的天空';
+
+  @override
+  String get onboardingLocationAllow => '允许访问位置';
+
+  @override
+  String onboardingLocationPrivacy(String system) {
+    return '只用大致位置，而且只保留在这部手机上。接下来 $system 会询问你。';
+  }
+
+  @override
+  String get onboardingLocationRefused => '这样也可以。之后可在“设置 › 日出日落”中使用你的位置。';
+
+  @override
+  String onboardingLocationRefusedCity(String city) {
+    return '这样也可以。日出和日落会根据你的时区（$city）推算。之后可在“设置 › 日出日落”中使用你的位置。';
+  }
+
+  @override
+  String onboardingLocationSkyLabel(String month, String dayLength) {
+    return '$month · $dayLength';
+  }
+
+  @override
+  String get onboardingBuildingTitle => '正在制定你的计划';
+
+  @override
+  String get onboardingBuildingBody => '根据你的回答，一步一步来。';
+
+  @override
+  String get onboardingSeeMyPlan => '查看我的计划';
+
+  @override
+  String onboardingPlanTargets(String wake, String goal) {
+    return '$wake 起床，睡眠 $goal';
+  }
+
+  @override
+  String onboardingPlanTargetsResult(String bed, String lightsOut) {
+    return '$bed 上床，$lightsOut 前熄灯';
+  }
+
+  @override
+  String onboardingPlanConcernsTwo(String first, String second) {
+    return '$first、$second';
+  }
+
+  @override
+  String onboardingPlanConcernsThree(
+    String first,
+    String second,
+    String third,
+  ) {
+    return '$first、$second、$third';
+  }
+
+  @override
+  String onboardingPlanConcernsMore(
+    String first,
+    String second,
+    String third,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ' $count 项',
+    );
+    return '$first、$second、$third和其他$_temp0';
+  }
+
+  @override
+  String onboardingPlanConcernsResult(int count, String countWord) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你的报告会留意全部$countWord项',
+      two: '你的报告会留意这两项',
+      one: '你的报告会留意它',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingPlanCountWord(String count) {
+    String _temp0 = intl.Intl.selectLogic(count, {
+      '3': '三',
+      '4': '四',
+      '5': '五',
+      '6': '六',
+      '7': '七',
+      '8': '八',
+      '9': '九',
+      '10': '十',
+      'other': ' $count ',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingPlanRoomResult(int level) {
+    return 'Puff 会记下高于 $level dB 的声音';
+  }
+
+  @override
+  String onboardingPlanWatch(int count, String source) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$source，最近 $count 晚',
+      one: '$source，昨晚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingPlanWatchAverage(String asleep) {
+    return '平均 $asleep';
+  }
+
+  @override
+  String onboardingPlanWatchAverageGain(String asleep, String gain) {
+    return '平均 $asleep · 还差 $gain';
+  }
+
+  @override
+  String onboardingPlanSunrise(String time) {
+    return '你所在地的日出 $time';
+  }
+
+  @override
+  String onboardingPlanSmartWindow(String from, String wake) {
+    return '智能时段 $from – $wake';
+  }
+
+  @override
+  String onboardingPlanWakeAt(String wake) {
+    return '$wake 起床';
+  }
+
+  @override
+  String get onboardingConcernFallingAsleep => '入睡';
+
+  @override
+  String get onboardingConcernWakingAtNight => '半夜醒来';
+
+  @override
+  String get onboardingConcernWakingTired => '醒来仍疲倦';
+
+  @override
+  String get onboardingConcernSnoring => '打鼾';
+
+  @override
+  String get onboardingConcernUnderstandingSleep => '了解你的睡眠';
+
+  @override
+  String get onboardingConcernStress => '压力';
+
+  @override
+  String get onboardingConcernLateScreens => '睡前看屏幕';
+
+  @override
+  String get onboardingConcernIrregularSchedule => '作息不规律';
+
+  @override
+  String get onboardingConcernRacingThoughts => '思绪停不下来';
+
+  @override
+  String get onboardingConcernTemperature => '房间温度';
+
+  @override
+  String get onboardingConcernPartner => '伴侣';
+
+  @override
+  String get onboardingConcernChildren => '孩子';
+
+  @override
+  String get onboardingConcernPet => '宠物';
+
+  @override
+  String get onboardingConcernNoise => '噪音';
+
+  @override
+  String get onboardingConcernBathroomBreaks => '起夜上厕所';
+
+  @override
+  String get onboardingConcernCaffeine => '晚间咖啡因';
+
+  @override
+  String get onboardingConcernAlcohol => '酒精';
+
+  @override
+  String get onboardingSummaryChapter => '第 3 章 · 你的计划';
+
+  @override
+  String get onboardingSummaryTitle => '你的计划';
+
+  @override
+  String onboardingSummaryReminder(String time) {
+    return '$time 就寝提醒';
+  }
+
+  @override
+  String get onboardingStagesApple => '睡眠阶段来自你的 Apple Watch';
+
+  @override
+  String get onboardingStagesWatch => '睡眠阶段来自你的手表';
+
+  @override
+  String get onboardingSoundsPhone => '声音来自手机';
+
+  @override
+  String get onboardingMovementPhone => '动作来自床垫上的手机';
+
+  @override
+  String get onboardingJournalNights => '你在日志中添加的夜晚';
+
+  @override
+  String get onboardingJournalMicOff => '麦克风已关闭，所以手机不会测量';
+
+  @override
+  String get onboardingEveryNight => '每晚';
+
+  @override
+  String onboardingGoalPerNight(String goal) {
+    return '每晚 $goal';
+  }
+
+  @override
+  String onboardingSmartFrom(String time) {
+    return '$time 起智能唤醒';
+  }
+
+  @override
+  String get onboardingSignInFailed => '无法登录。';
+
+  @override
+  String get onboardingSignInTitle => '保留你的夜晚';
+
+  @override
+  String get onboardingSignInBody => '你的夜晚和订阅都会跟着账户走，无论是这部手机还是下一部。';
+
+  @override
+  String get onboardingSignInApple => '通过 Apple 登录';
+
+  @override
+  String get onboardingSignInGoogle => '通过 Google 继续';
+
+  @override
+  String get onboardingSignInEmail => '使用邮箱继续';
+
+  @override
+  String get onboardingSoundsGathering => '正在准备夜晚的声音';
+
+  @override
+  String get onboardingSoundsOfflineTitle => '声音需要网络连接';
+
+  @override
+  String get onboardingSoundsFailedTitle => '无法加载声音';
+
+  @override
+  String get onboardingSoundsOfflineBody => 'GoodNight 只需下载一次夜晚的声音，之后就能离线播放。';
+
+  @override
+  String get onboardingSoundsFailedBody => 'GoodNight 稍后会自动再试一次。';
+
+  @override
+  String get reminderChannelName => '就寝提醒';
+
+  @override
+  String get reminderChannelDescription => '在目标就寝时间前提醒你。';
+
+  @override
+  String get reminderNotificationTitle => '该放松准备睡觉了';
+
+  @override
+  String reminderNotificationBody(String time, String goal) {
+    return '$time 上床，就能达成 $goal 的目标。';
+  }
+
+  @override
+  String get reminderUnreadable => '无法读取就寝提醒，正在显示默认值。';
+
+  @override
+  String get reminderNotSaved => '无法保存就寝提醒。';
+
+  @override
+  String get reminderSection => '通知';
+
+  @override
+  String get reminderTitle => '就寝提醒';
+
+  @override
+  String get reminderOff => '关闭';
+
+  @override
+  String get reminderNotificationsOff => '通知已关闭：无法显示提醒。';
+
+  @override
+  String reminderSheetMessage(String time) {
+    return '在 $time 就寝前提醒，根据你的起床时间和睡眠目标计算。';
+  }
+
+  @override
+  String reminderAt(String time) {
+    return '$time';
+  }
+
+  @override
+  String get reminderRemindMe => '提醒时间';
+
+  @override
+  String reminderLeadBefore(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '提前 $minutes 分钟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderRefusedTitle => '通知已关闭';
+
+  @override
+  String reminderRefusedMessage(String system) {
+    return '提醒已打开，但在允许通知之前，$system 不会显示提醒。';
+  }
+
+  @override
+  String get reminderTurnOn => '打开';
+
+  @override
+  String get reminderNotNow => '以后再说';
+
+  @override
+  String get reviewTitle => '喜欢 GoodNight 吗？';
+
+  @override
+  String get reviewMessage => '你的回答能帮助我们改进。';
+
+  @override
+  String get reviewYes => '喜欢！';
+
+  @override
+  String get reviewNo => '不太喜欢';
+
+  @override
+  String get reviewClose => '关闭';
+
+  @override
+  String get reviewThanksTitle => '谢谢你告诉我们';
+
+  @override
+  String get reviewThanksMessage => '告诉我们哪里需要改进，我们会认真研究。';
+
+  @override
+  String get reviewWriteToUs => '给我们写信';
+
+  @override
+  String get soundsSettingsUnreadable => '无法读取“保存片段”，正在显示默认值。';
+
+  @override
+  String get soundsSettingsNotSaved => '无法保存“保存片段”。';
+
+  @override
+  String get soundsSettingsSection => '夜间声响';
+
+  @override
+  String get soundsSaveClips => '保存片段';
+
+  @override
+  String get soundsSaveClipsSubtitle => '无论如何都会记下声响';
+
+  @override
+  String get soundsQuestionsTitle => '帮 Puff 学习';
+
+  @override
+  String soundsQuestionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 个声响我们不太确定。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundsStopClip => '停止片段';
+
+  @override
+  String get soundsPlayClip => '播放片段';
+
+  @override
+  String get soundsQuestionsThanks => '谢谢！这能帮 Puff 学习。';
+
+  @override
+  String get soundsYes => '是';
+
+  @override
+  String get soundsNo => '不是';
+
+  @override
+  String get soundsWhatWasIt => '那是什么？';
+
+  @override
+  String get soundsSomethingElse => '其他';
+
+  @override
+  String get soundsAskSnoring => '这是打鼾吗？';
+
+  @override
+  String get soundsAskCough => '这是咳嗽吗？';
+
+  @override
+  String get soundsAskSpeech => '这是说梦话吗？';
+
+  @override
+  String get soundsAskNoise => '这是很大的声响吗？';
+
+  @override
+  String get soundsKindSnoring => '打鼾';
+
+  @override
+  String get soundsKindCough => '咳嗽';
+
+  @override
+  String get soundsKindSpeech => '梦话';
+
+  @override
+  String get soundsKindNoise => '大声响';
+
+  @override
+  String soundsSeconds(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String soundsGroupLine(String kind, String amount) {
+    return '$kind · $amount';
+  }
+
+  @override
+  String soundsGroupLineUnknown(String kind, String amount) {
+    return '$kind · $amount · 类型不明';
+  }
+
+  @override
+  String get soundsChipAll => '全部';
+
+  @override
+  String get soundsChipNoise => '声响';
+
+  @override
+  String get soundsNoClipsSnoring => '没有剩下的打鼾片段。';
+
+  @override
+  String get soundsNoClipsCough => '没有剩下的咳嗽片段。';
+
+  @override
+  String get soundsNoClipsSpeech => '没有剩下的梦话片段。';
+
+  @override
+  String get soundsNoClipsNoise => '没有剩下的大声响片段。';
+
+  @override
+  String get soundsNoneSnoring => '没有听到打鼾。';
+
+  @override
+  String get soundsNoneCough => '没有听到咳嗽。';
+
+  @override
+  String get soundsNoneSpeech => '没有听到梦话。';
+
+  @override
+  String get soundsNoneNoise => '没有听到大声响。';
+
+  @override
+  String soundsSpan(String from, String to) {
+    return '$from–$to';
+  }
+
+  @override
+  String get soundsPageTitle => '夜间声响';
+
+  @override
+  String get soundsDeleteFailed => '无法删除片段，请再试一次。';
+
+  @override
+  String get soundsNightGoneTitle => '这一晚不见了';
+
+  @override
+  String get soundsNightGoneMessage => '它可能已被删除。';
+
+  @override
+  String get soundsBack => '返回';
+
+  @override
+  String get soundsNightFailedTitle => '无法打开这一晚';
+
+  @override
+  String get soundsNightFailedMessage => '请返回后再试一次。';
+
+  @override
+  String soundsHeaderClips(String night, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$night · $count 段片段',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String soundsHeaderSounds(String night, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$night · $count 个声响',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundsClipsOff => '片段已关闭，所以这些声响没有录音。';
+
+  @override
+  String get soundsSettingsLink => '设置';
+
+  @override
+  String soundsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 个声响。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundsPlay => '播放';
+
+  @override
+  String get soundsDelete => '删除';
+
+  @override
+  String soundsDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已删除 $count 个声响',
+      one: '片段已删除',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundsUndo => '撤销';
+
+  @override
+  String soundsClipPlace(String time, int index, int total) {
+    return '$time · 第 $index 段，共 $total 段';
+  }
+
+  @override
+  String get soundsClipNotPlayed => '无法播放这段片段。';
+
+  @override
+  String soundsDeleteSounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '删除 $count 个声响',
+      one: '删除',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundsCardTitle => '声响';
+
+  @override
+  String soundsCardShaded(String spans) {
+    return '阴影处：你的声音正在播放，$spans。';
+  }
+
+  @override
+  String soundsCardPlayedSpan(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get soundsCardAllNight => '你的声音整晚都在播放，所以没有聆听夜里的声响。';
+
+  @override
+  String get soundsCardListen => '聆听这一晚';
+
+  @override
+  String get soundsCardSee => '查看这一晚的声响';
+
+  @override
+  String soundsCardClips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 段片段',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String soundsCardSounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个声响',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundsCardNone => '无';
+
+  @override
+  String get soundsCardWearable => '要听到打鼾和梦话，请把手机放在床上，从“今晚”开始这一晚。';
+
+  @override
+  String get soundsCardQuiet => '安静的一晚。没有听到打鼾、咳嗽或梦话。';
+
+  @override
+  String get soundsCardSnoring => '打鼾';
+
+  @override
+  String soundsCardCoughs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '咳嗽',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundsCardTalking => '梦话';
+
+  @override
+  String soundsCardNoises(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '大声响',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String soundsCardCount(String value, String label) {
+    return '$label $value';
+  }
+
+  @override
+  String get soundscapeMyMix => '我的混音';
+
+  @override
+  String get soundscapeMixSaved => '混音已保存。';
+
+  @override
+  String get soundscapeMixNotSaved => '无法保存混音。';
+
+  @override
+  String get soundscapeTryAgain => '再试一次';
+
+  @override
+  String get soundscapeNotPlayed => '无法播放声音。';
+
+  @override
+  String soundscapeNotDownloadedNamed(String name) {
+    return '无法下载“$name”。';
+  }
+
+  @override
+  String get soundscapeNotDownloaded => '无法下载声音。';
+
+  @override
+  String get soundscapeGettingSounds => '正在获取声音';
+
+  @override
+  String get soundscapeStopSounds => '停止声音';
+
+  @override
+  String get soundscapePlaySounds => '播放声音';
+
+  @override
+  String get soundscapeSaveMix => '保存混音';
+
+  @override
+  String get soundscapeAllNight => '整晚';
+
+  @override
+  String get soundscapeTimerTitle => '多久后停止';
+
+  @override
+  String get soundscapeMixerTitle => '声音';
+
+  @override
+  String get soundscapeAllSoundsTitle => '所有声音';
+
+  @override
+  String get soundscapeAllSoundsMessage => '轻点声音，即可加入你的混音。';
+
+  @override
+  String get soundscapeMixFullLead => '你的混音已满。';
+
+  @override
+  String soundscapeMixFullMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最多可放 $count 种声音：从圆环中移除一种，才能加入新的。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String soundscapeMinutesLeft(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '剩 $minutes 分钟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String soundscapeControlLine(String title, String left) {
+    return '$title · $left';
+  }
+
+  @override
+  String soundscapeGetting(String title) {
+    return '正在获取“$title”';
+  }
+
+  @override
+  String soundscapePause(String title) {
+    return '暂停“$title”';
+  }
+
+  @override
+  String soundscapePlay(String title) {
+    return '播放“$title”';
+  }
+
+  @override
+  String get soundscapeCardTitle => '声音';
+
+  @override
+  String soundscapeCardOn(String title, String timer) {
+    return '声音：$title，$timer';
+  }
+
+  @override
+  String soundscapeCardOffLabel(String title) {
+    return '声音：$title，关闭';
+  }
+
+  @override
+  String get soundscapeCardOff => '关闭';
+
+  @override
+  String get soundscapeCardAllNight => '你的声音会整晚播放，所以今晚不会聆听夜里的声响。';
+
+  @override
+  String get soundscapePageFailedTitle => '无法打开声音';
+
+  @override
+  String get soundscapePageFailedMessage => '请关闭 App 后重新打开。';
+
+  @override
+  String get soundscapePageLabel => '声音';
+
+  @override
+  String get soundscapePlaybackChannel => '声音';
+
+  @override
+  String get soundscapePlaybackTitle => '你的声音正在播放';
+
+  @override
+  String get subscriptionPlanMonthly => '月度';
+
+  @override
+  String get subscriptionPlanYearly => '年度';
+
+  @override
+  String get subscriptionPlanLifetime => '终身';
+
+  @override
+  String subscriptionPerMonth(String price) {
+    return '$price/月';
+  }
+
+  @override
+  String subscriptionPerYear(String price) {
+    return '$price/年';
+  }
+
+  @override
+  String get subscriptionTitle => '开始使用 GoodNight';
+
+  @override
+  String get subscriptionTitleTrial => '免费试用 GoodNight';
+
+  @override
+  String get subscriptionSubscribe => '订阅';
+
+  @override
+  String subscriptionTryFor(String price) {
+    return '以 $price 试用';
+  }
+
+  @override
+  String subscriptionTermsMonthly(String price) {
+    return '$price。每月自动续订，直到你取消为止。';
+  }
+
+  @override
+  String subscriptionTermsYearly(String price) {
+    return '$price。每年自动续订，直到你取消为止。';
+  }
+
+  @override
+  String subscriptionTermsTrialMonthly(String trial, String price) {
+    return '免费 $trial，之后 $price。每月自动续订，直到你取消为止。';
+  }
+
+  @override
+  String subscriptionTermsTrialYearly(String trial, String price) {
+    return '免费 $trial，之后 $price。每年自动续订，直到你取消为止。';
+  }
+
+  @override
+  String subscriptionDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 周',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionTrialChip(String trial) {
+    return '免费 $trial';
+  }
+
+  @override
+  String get subscriptionNoTrial => '无试用期';
+
+  @override
+  String get subscriptionToday => '今天';
+
+  @override
+  String get subscriptionTodayFree => '完整功能，免费';
+
+  @override
+  String subscriptionDay(int day) {
+    return '第 $day 天';
+  }
+
+  @override
+  String get subscriptionReminderLine => '结束前一天我们会提醒你';
+
+  @override
+  String get subscriptionCheckDate => '请在“设置”中查看日期';
+
+  @override
+  String subscriptionChargeLine(String price) {
+    return '除非你取消，否则开始收取 $price';
+  }
+
+  @override
+  String subscriptionTodayPaid(String price) {
+    return '$price，完整功能';
+  }
+
+  @override
+  String get subscriptionEveryMonth => '每月';
+
+  @override
+  String get subscriptionEveryYear => '每年';
+
+  @override
+  String subscriptionRenewsLine(String price) {
+    return '以 $price 续订，直到你取消';
+  }
+
+  @override
+  String subscriptionNothingBefore(int day) {
+    return '随时可取消。第 $day 天之前不会扣费。';
+  }
+
+  @override
+  String get subscriptionCancelInSettings => '随时可在“设置”中取消。';
+
+  @override
+  String subscriptionFreeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天免费试用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionFreeWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 周免费试用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionFreeMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个月免费试用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionFreeYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 年免费试用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionTrialElsewhere(
+    String trial,
+    String trialPlan,
+    String plan,
+    String price,
+  ) {
+    return '$trial仅限$trialPlan方案。$plan方案从今天起以 $price 开始。';
+  }
+
+  @override
+  String get subscriptionShieldTitle => '不会扣费';
+
+  @override
+  String subscriptionShieldLine(int day) {
+    return '第 $day 天之前';
+  }
+
+  @override
+  String get subscriptionShieldCancelTitle => '取消';
+
+  @override
+  String get subscriptionShieldCancelLine => '随时都可以';
+
+  @override
+  String subscriptionShieldRemind(int day, String price, int reminder) {
+    return '第 $day 天前免费，之后除非你取消，否则收取 $price。我们会在第 $reminder 天提醒你。';
+  }
+
+  @override
+  String subscriptionShieldCheckDate(int day, String price) {
+    return '第 $day 天前免费，之后除非你取消，否则收取 $price。请在“设置”中查看日期。';
+  }
+
+  @override
+  String subscriptionShieldFree(int day, String price) {
+    return '第 $day 天前免费，之后除非你取消，否则收取 $price。';
+  }
+
+  @override
+  String subscriptionShieldMonthly(String price) {
+    return '今天 $price，之后每月扣费，直到你取消。';
+  }
+
+  @override
+  String subscriptionShieldYearly(String price) {
+    return '今天 $price，之后每年扣费，直到你取消。';
+  }
+
+  @override
+  String get subscriptionNothingToRestore => '没有找到可恢复的订阅。';
+
+  @override
+  String get subscriptionNotEntitled => '你已完成购买，但尚未生效。请试试“恢复购买”。';
+
+  @override
+  String get subscriptionPending => '正在等待批准。批准后 GoodNight 就会打开。';
+
+  @override
+  String get subscriptionOffline => '你目前处于离线状态。请连接网络后再试一次。';
+
+  @override
+  String get subscriptionStoreUnavailable => '这部设备无法购买。';
+
+  @override
+  String get subscriptionPlanUnavailable => '这个方案目前不可用。';
+
+  @override
+  String get subscriptionAlreadyOwned => '你已拥有这个方案。请试试“恢复购买”。';
+
+  @override
+  String get subscriptionFailed => '出了点问题，请再试一次。';
+
+  @override
+  String get subscriptionFinishFailed => '无法完成，请再试一次。';
+
+  @override
+  String get subscriptionTryAgain => '再试一次';
+
+  @override
+  String get subscriptionLastStep => '最后一步';
+
+  @override
+  String get subscriptionLoadFailedTitle => '无法加载方案';
+
+  @override
+  String get subscriptionLoadFailedMessage => '请检查网络连接后再试一次。';
+
+  @override
+  String get subscriptionRestore => '恢复购买';
+
+  @override
+  String get subscriptionRestoring => '正在恢复…';
+
+  @override
+  String get subscriptionTerms => '条款';
+
+  @override
+  String get subscriptionPrivacy => '隐私';
+
+  @override
+  String get subscriptionReminderChannel => '试用提醒';
+
+  @override
+  String get subscriptionReminderChannelInfo => '在免费试用结束前一天提醒你。';
+
+  @override
+  String get subscriptionReminderTitle => '你的免费试用明天结束';
+
+  @override
+  String get subscriptionReminderBody => '今天取消就不会扣费。';
+
+  @override
+  String subscriptionRowTitle(String plan) {
+    return 'GoodNight $plan';
+  }
+
+  @override
+  String subscriptionEnds(String date) {
+    return '$date结束';
+  }
+
+  @override
+  String subscriptionTrialUntil(String date) {
+    return '试用至 $date';
+  }
+
+  @override
+  String subscriptionTrialUntilThen(String date, String price) {
+    return '试用至 $date，之后 $price';
+  }
+
+  @override
+  String subscriptionRenews(String date) {
+    return '$date续订';
+  }
+
+  @override
+  String subscriptionRenewsAt(String date, String price) {
+    return '$date以 $price 续订';
+  }
+
+  @override
+  String get subscriptionBillingIssue => '商店无法收取上一笔款项。请在“管理订阅”中更新。';
+
+  @override
+  String get subscriptionManageFailed => '无法打开商店的订阅页面。';
+
+  @override
+  String get subscriptionSection => '订阅';
+
+  @override
+  String get subscriptionManage => '管理订阅';
+
+  @override
+  String get subscriptionDeleteTitle => '你有生效中的订阅';
+
+  @override
+  String get subscriptionDeleteMessage => '删除账户并不会取消订阅。在你到商店取消之前，商店会继续扣费。';
+
+  @override
+  String get subscriptionDeleteContinue => '继续删除';
+
+  @override
+  String subscriptionStartFreeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '开始 $count 天免费试用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionStartFreeWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '开始 $count 周免费试用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionStartFreeMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '开始 $count 个月免费试用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionStartFreeYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '开始 $count 年免费试用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionTodayFreeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '完整功能，免费 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionTodayFreeWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '完整功能，免费 $count 周',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionTodayFreeMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '完整功能，免费 $count 个月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionTodayFreeYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '完整功能，免费 $count 年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subscriptionWinBackChip(String length) {
+    return '欢迎回来 · 免费 $length';
+  }
+
+  @override
+  String subscriptionNothingBeforeDate(String date) {
+    return '随时可取消。$date之前不会扣费。';
+  }
+
+  @override
+  String subscriptionShieldLineDate(String date) {
+    return '$date之前';
+  }
+
+  @override
+  String subscriptionShieldRemindDate(
+    String date,
+    String price,
+    String reminder,
+  ) {
+    return '$date前免费，之后除非你取消，否则收取 $price。我们会在$reminder提醒你。';
+  }
+
+  @override
+  String subscriptionShieldCheckSettingsDate(String date, String price) {
+    return '$date前免费，之后除非你取消，否则收取 $price。请在“设置”中查看日期。';
+  }
+
+  @override
+  String subscriptionShieldFreeDate(String date, String price) {
+    return '$date前免费，之后除非你取消，否则收取 $price。';
+  }
+
+  @override
+  String sunUpSince(String time) {
+    return '太阳从 $time 起就升起了。';
+  }
+
+  @override
+  String sunUpSinceAbout(String time) {
+    return '太阳大约从 $time 起就升起了。';
+  }
+
+  @override
+  String sunSunriseAt(String time) {
+    return '日出时间 $time。';
+  }
+
+  @override
+  String sunSunriseAtAbout(String time) {
+    return '日出时间约 $time。';
+  }
+
+  @override
+  String get sunDaylightNow => '现在晒十分钟太阳，今晚会睡得更好。';
+
+  @override
+  String get sunDaylightSoon => '日出后不久晒十分钟太阳，今晚会睡得更好。';
+
+  @override
+  String get sunSection => '太阳与天空';
+
+  @override
+  String get sunEstimated => '日出日落时间为估计值。';
+
+  @override
+  String get sunAllowLocationMessage => '允许访问位置，获取你所在地的日出和日落时间。';
+
+  @override
+  String get sunAllowLocation => '允许访问位置';
+
+  @override
+  String get sunTimes => '日出日落';
+
+  @override
+  String get sunNotKnownYet => '暂不清楚';
+
+  @override
+  String get sunUpAllDay => '全天不落';
+
+  @override
+  String get sunDownAllDay => '全天不升';
+
+  @override
+  String sunAllDayFromTimeZone(String times) {
+    return '$times，根据你的时区推算';
+  }
+
+  @override
+  String sunTimesFromTimeZone(String sunrise, String sunset) {
+    return '约 $sunrise 和 $sunset，根据你的时区推算';
+  }
+
+  @override
+  String get sunFromLocation => '根据你的位置';
+
+  @override
+  String sunTimesValue(String sunrise, String sunset) {
+    return '$sunrise · $sunset';
+  }
+
+  @override
+  String get tonightGoodMorning => '早上好';
+
+  @override
+  String get tonightGoodAfternoon => '下午好';
+
+  @override
+  String get tonightGoodEvening => '晚上好';
+
+  @override
+  String get tonightCheckIn => '回顾昨晚';
+
+  @override
+  String get tonightSeeNight => '查看我的夜晚';
+
+  @override
+  String get tonightStartSleep => '开始睡眠';
+
+  @override
+  String tonightSourceAppleWatch(String source) {
+    return 'Apple Watch · 通过 $source';
+  }
+
+  @override
+  String tonightSourceWatch(String source) {
+    return '你的手表 · 通过 $source';
+  }
+
+  @override
+  String get tonightTitle => '今晚';
+
+  @override
+  String tonightLastNightScore(int score) {
+    return '昨晚 $score';
+  }
+
+  @override
+  String get tonightAllowMicrophone => '允许使用麦克风';
+
+  @override
+  String tonightNoPhoneWatch(String link) {
+    return '你的夜晚来自手表。$link，也能用手机测量。';
+  }
+
+  @override
+  String tonightNoPhoneJournal(String link) {
+    return '你的夜晚来自日志。$link，就能用手机测量。';
+  }
+
+  @override
+  String get tonightLastNight => '昨晚';
+
+  @override
+  String tonightTimeRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get tonightAsleep => '睡眠';
+
+  @override
+  String get tonightInBed => '在床上';
+
+  @override
+  String get tonightToFallAsleep => '入睡用时';
+
+  @override
+  String get tonightEstimated => '由手机估算';
+
+  @override
+  String get trackedNightWakeUpBy => '起床时间';
+
+  @override
+  String trackedNightWakeUpByTime(String time) {
+    return '$time 前起床';
+  }
+
+  @override
+  String get trackedNightAlarmOff => '关闭';
+
+  @override
+  String get trackedNightAlarmTonight => '今晚的闹钟';
+
+  @override
+  String get trackedNightWindowOff => '关闭';
+
+  @override
+  String trackedNightAlarmTooLate(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '最多只能在开始后 $hours 小时内响起。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trackedNightSmartWindow(String from, String wake) {
+    return '在 $from 到 $wake 之间，于你睡得最浅的时刻响起。';
+  }
+
+  @override
+  String get trackedNightAlarmNotificationsOff => '通知已关闭：只能在 App 内稍后提醒或停止。';
+
+  @override
+  String get trackedNightNoAlarmTonight => '今晚没有闹钟。早上请自己结束这一晚。';
+
+  @override
+  String get trackedNightWakeSheetMessage => '智能唤醒可能会提早响起，但绝不会推迟。';
+
+  @override
+  String get trackedNightSave => '保存';
+
+  @override
+  String get trackedNightCheckInOpenFailedTitle => '无法打开这一晚';
+
+  @override
+  String get trackedNightCheckInOpenFailedMessage => '请返回后再试一次。';
+
+  @override
+  String get trackedNightBack => '返回';
+
+  @override
+  String get trackedNightFinishFailed => '无法结束这一晚，请再试一次。';
+
+  @override
+  String get trackedNightFinishFailedLater =>
+      '无法结束这一晚。请再试一次，或先返回：下次打开 GoodNight 时就会完成。';
+
+  @override
+  String get trackedNightBackToTonight => '回到“今晚”';
+
+  @override
+  String get trackedNightGoodMorning => '早上好';
+
+  @override
+  String get trackedNightHowDoYouFeel => '你感觉如何？';
+
+  @override
+  String trackedNightCheckInNight(String night, String start, String end) {
+    return '$night · $start – $end';
+  }
+
+  @override
+  String get trackedNightNoteLabel => '备注';
+
+  @override
+  String get trackedNightNoteHint => '关于这一晚有什么想记下的吗？（选填）';
+
+  @override
+  String get trackedNightSeeMyNight => '查看我的夜晚';
+
+  @override
+  String get trackedNightTagsTonight => '今晚';
+
+  @override
+  String trackedNightTagsHealthSource(String store) {
+    return '体能训练和步数来自 $store。';
+  }
+
+  @override
+  String get trackedNightTagsTitle => '标签';
+
+  @override
+  String get trackedNightTagsEdit => '编辑';
+
+  @override
+  String get trackedNightTagsNone => '这一晚没有标签。';
+
+  @override
+  String trackedNightWorkoutAt(String time) {
+    return '体能训练 $time';
+  }
+
+  @override
+  String trackedNightWorkoutFrom(String time, String store) {
+    return '$time 的体能训练来自 $store。';
+  }
+
+  @override
+  String get trackedNightDone => '完成';
+
+  @override
+  String get trackedNightDeleteFailed => '无法删除这一晚，请再试一次。';
+
+  @override
+  String get trackedNightAnswerSaveFailed => '无法保存你的回答，请再试一次。';
+
+  @override
+  String get trackedNightTagsSaveFailed => '无法保存标签，请再试一次。';
+
+  @override
+  String get trackedNightGoneTitle => '这一晚不见了';
+
+  @override
+  String get trackedNightGoneMessage => '它可能已被删除。';
+
+  @override
+  String trackedNightStoppedPartial(String time) {
+    return '于 $time 停止 · 部分夜晚';
+  }
+
+  @override
+  String get trackedNightWhy => '原因';
+
+  @override
+  String get trackedNightSources => '数据来源';
+
+  @override
+  String get trackedNightHowWeMeasure => '我们如何测量';
+
+  @override
+  String trackedNightInterruptedBanner(String time) {
+    return 'GoodNight 在 $time 停止了，所以之后的夜晚没有测量到。以下是它记录到的内容。';
+  }
+
+  @override
+  String get trackedNightNoMovementTitle => '没有感应到动作';
+
+  @override
+  String get trackedNightNoMovementMessage => '今晚请把手机屏幕朝下，放在枕头旁的床垫上。';
+
+  @override
+  String get trackedNightStages => '睡眠阶段';
+
+  @override
+  String trackedNightMeasuredSpan(String start, String end) {
+    return '已测量 $start – $end';
+  }
+
+  @override
+  String trackedNightInBed(String duration) {
+    return '在床上 $duration';
+  }
+
+  @override
+  String get trackedNightFeltAwful => '你感觉很糟';
+
+  @override
+  String get trackedNightFeltPoor => '你感觉不太好';
+
+  @override
+  String get trackedNightFeltOkay => '你感觉还行';
+
+  @override
+  String get trackedNightFeltGood => '你感觉不错';
+
+  @override
+  String get trackedNightFeltGreat => '你感觉很棒';
+
+  @override
+  String get trackedNightDeleteNight => '删除夜晚';
+
+  @override
+  String trackedNightAsleepUntil(String time) {
+    return '睡到 $time';
+  }
+
+  @override
+  String get trackedNightTimeAsleep => '睡眠时长';
+
+  @override
+  String get trackedNightFellAsleepIn => '入睡用时';
+
+  @override
+  String get trackedNightNotRecorded => '未记录';
+
+  @override
+  String get trackedNightNeverSettled => '未能入睡';
+
+  @override
+  String get trackedNightEfficiency => '睡眠效率';
+
+  @override
+  String trackedNightEfficiencyValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get trackedNightWokeUp => '醒来';
+
+  @override
+  String trackedNightAwakenings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trackedNightLowestHeartRate => '最低心率';
+
+  @override
+  String trackedNightHeartRateValue(int rate) {
+    return '$rate 次/分';
+  }
+
+  @override
+  String get trackedNightHeartRateVariability => '心率变异性';
+
+  @override
+  String trackedNightHrvValue(int milliseconds) {
+    return '$milliseconds 毫秒';
+  }
+
+  @override
+  String get trackedNightHowWeMeasureMessage => '手机测得的睡眠阶段是估计值。';
+
+  @override
+  String get trackedNightGotIt => '知道了';
+
+  @override
+  String get trackedNightMovementTitle => '动作';
+
+  @override
+  String get trackedNightMovementBody => '放在床垫上的手机能感知你翻身。长时间静止会算作浅睡或深睡。';
+
+  @override
+  String get trackedNightSoundTitle => '声音';
+
+  @override
+  String get trackedNightSoundBody => '麦克风会听房间里有多吵。';
+
+  @override
+  String get trackedNightEstimateTitle => '这是估计，不是诊断';
+
+  @override
+  String get trackedNightEstimateBody => '手机无法识别快速眼动睡眠。带心率传感器的手表能测得更精确。';
+
+  @override
+  String trackedNightSourcesMessage(String watch, String store) {
+    return '这一晚由 $watch 测量。GoodNight 从 $store 读取。';
+  }
+
+  @override
+  String trackedNightSourcesStages(String watch) {
+    return '来自 $watch，通过你的心率测量。';
+  }
+
+  @override
+  String trackedNightSourcesTimesOnly(String watch) {
+    return '$watch 只提供了你的睡眠时间，没有睡眠阶段。';
+  }
+
+  @override
+  String get trackedNightSourcesHeartRateTitle => '心率';
+
+  @override
+  String trackedNightSourcesHeartRate(String watch, String store) {
+    return '来自 $watch，从 $store 读取。';
+  }
+
+  @override
+  String get trackedNightSourcesSoundsTitle => '声响';
+
+  @override
+  String get trackedNightSourcesSoundsPhone => '来自你床上的手机。';
+
+  @override
+  String get trackedNightSourcesSoundsNone => '要听到打鼾和梦话，请把手机放在床上，从“今晚”开始这一晚。';
+
+  @override
+  String get trackedNightSourcePhoneLowSignal => '手机 · 仅时间，无睡眠阶段';
+
+  @override
+  String get trackedNightSourcePhoneTimes => '手机 · 仅时间';
+
+  @override
+  String get trackedNightSourcePhoneStages => '手机 · 阶段为估计值';
+
+  @override
+  String get trackedNightSourceManual => '手动 · 仅时间';
+
+  @override
+  String trackedNightSourceHealthTimes(String store) {
+    return '$store · 仅时间';
+  }
+
+  @override
+  String trackedNightSourceWatch(String watch, String store) {
+    return '$watch · 通过 $store';
+  }
+
+  @override
+  String trackedNightSourceWatchTimes(String watch, String store) {
+    return '$watch · 通过 $store · 仅时间';
+  }
+
+  @override
+  String trackedNightTitle(String weekday) {
+    return '$weekday晚上';
+  }
+
+  @override
+  String trackedNightOlderTitle(String weekday, String date) {
+    return '$date $weekday';
+  }
+
+  @override
+  String get trackedNightScorePartial => '部分';
+
+  @override
+  String get trackedNightScorePoor => '较差';
+
+  @override
+  String get trackedNightScoreFair => '一般';
+
+  @override
+  String get trackedNightScoreGood => '不错';
+
+  @override
+  String get trackedNightScoreGreat => '很棒';
+
+  @override
+  String get trackedNightScoreTooShort => '太短';
+
+  @override
+  String get trackedNightMicrophoneDenied => '请在“设置”中打开麦克风，才能测量夜晚。';
+
+  @override
+  String get trackedNightAlarmUnsupported => '这部手机无法设置闹钟。请关闭今晚的闹钟。';
+
+  @override
+  String get trackedNightStartFailed => '无法开始这一晚，请再试一次。';
+
+  @override
+  String get trackedNightNotificationsOffTitle => '通知已关闭';
+
+  @override
+  String get trackedNightNotificationsOffMessage =>
+      '闹钟仍会响，但锁定的手机不会显示“稍后提醒”或“停止”。打开通知，就能在锁定屏幕上关掉闹钟。';
+
+  @override
+  String get trackedNightTurnOn => '打开';
+
+  @override
+  String get trackedNightStartAnyway => '仍要开始';
+
+  @override
+  String get trackedNightSetupTitle => '睡前准备';
+
+  @override
+  String get trackedNightPlacementTitle => '手机放在床垫上';
+
+  @override
+  String get trackedNightPlacementMessage => '放在枕头旁，屏幕朝下。它能感知你的动作，听见房间里的声音。';
+
+  @override
+  String get trackedNightCharging => '正在充电。今晚准备就绪。';
+
+  @override
+  String get trackedNightPlugInTitle => '接上充电器';
+
+  @override
+  String get trackedNightPlugInMessage => '整晚测量会消耗很多电量。';
+
+  @override
+  String get trackedNightStart => '开始';
+
+  @override
+  String get trackedNightShortTitle => '有点短';
+
+  @override
+  String trackedNightShortMessage(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes 分钟太短，无法测量一晚。要舍弃吗？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trackedNightDiscard => '舍弃';
+
+  @override
+  String get trackedNightKeepIt => '保留';
+
+  @override
+  String get trackedNightDiscardFailed => '无法舍弃这一晚。';
+
+  @override
+  String get trackedNightNoAlarm => '无闹钟';
+
+  @override
+  String trackedNightSmartFrom(String time) {
+    return '$time 起智能唤醒';
+  }
+
+  @override
+  String trackedNightRingsAgainAt(String time) {
+    return '$time 再次响起';
+  }
+
+  @override
+  String trackedNightWakeUpByRangAt(String wake, String rang) {
+    return '$wake 前起床 · $rang 已响';
+  }
+
+  @override
+  String trackedNightRangAt(String time) {
+    return '$time 已响';
+  }
+
+  @override
+  String get trackedNightSnoozed => '稍后提醒中';
+
+  @override
+  String trackedNightSnooze(String duration) {
+    return '稍后提醒 $duration';
+  }
+
+  @override
+  String get trackedNightNoSnoozesLeft => '没有剩余的稍后提醒次数';
+
+  @override
+  String get trackedNightHoldToStop => '按住以停止';
+}
+
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
 class AppLocalizationsZhTw extends AppLocalizationsZh {
   AppLocalizationsZhTw() : super('zh_TW');

@@ -1,0 +1,6 @@
+/* The permission texts in Croatian; en.lproj has the English (workflow/l10n.md). */
+"NSHealthShareUsageDescription" = "GoodNight iz aplikacije Zdravlje čita tvoj san, njegove faze, puls, disanje, kisik u krvi, temperaturu zapešća, korake i treninge kako bi ti objasnio tvoje noći. Nikad ništa ne zapisuje u Zdravlje.";
+"NSHealthUpdateUsageDescription" = "GoodNight nikad ništa ne zapisuje u Zdravlje. Samo čita tvoj san i vitalne podatke kako bi ti objasnio tvoje noći.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "GoodNight koristi tvoju približnu lokaciju samo dok koristiš aplikaciju, kako bi na svom nebu prikazao stvarni izlazak i zalazak sunca te predložio jutarnje svjetlo. Nikad ne prati tvoju lokaciju u pozadini.";
+"NSLocationWhenInUseUsageDescription" = "GoodNight koristi tvoju približnu lokaciju kako bi na svom nebu prikazao stvarni izlazak i zalazak sunca te predložio jutarnje svjetlo.";
+"NSMicrophoneUsageDescription" = "GoodNight tijekom noći osluškuje hrkanje i druge zvukove.";

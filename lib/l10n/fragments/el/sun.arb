@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "Ο ήλιος έχει βγει από τις {time}.",
+  "sunUpSinceAbout": "Ο ήλιος έχει βγει περίπου από τις {time}.",
+  "sunSunriseAt": "Ανατολή στις {time}.",
+  "sunSunriseAtAbout": "Ανατολή περίπου στις {time}.",
+  "sunDaylightNow": "Δέκα λεπτά φως της ημέρας τώρα σε βοηθούν να κοιμηθείς απόψε.",
+  "sunDaylightSoon": "Δέκα λεπτά φως της ημέρας λίγο μετά σε βοηθούν να κοιμηθείς απόψε.",
+  "sunSection": "Ήλιος και ουρανός",
+  "sunEstimated": "Οι ώρες του ήλιου είναι κατ' εκτίμηση.",
+  "sunAllowLocationMessage": "Επίτρεψε την τοποθεσία για τη δική σου ανατολή και δύση.",
+  "sunAllowLocation": "Επίτρεψε την τοποθεσία",
+  "sunTimes": "Ώρες ηλίου",
+  "sunNotKnownYet": "Άγνωστες ακόμη",
+  "sunUpAllDay": "Ήλιος όλη μέρα",
+  "sunDownAllDay": "Χωρίς ήλιο όλη μέρα",
+  "sunAllDayFromTimeZone": "{times}, από τη ζώνη ώρας σου",
+  "sunTimesFromTimeZone": "Περίπου {sunrise} και {sunset}, από τη ζώνη ώρας σου",
+  "sunFromLocation": "Από την τοποθεσία σου",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

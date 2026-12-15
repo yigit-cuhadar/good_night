@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Dobro jutro",
+  "alarmNotificationSnooze": "Odgodi",
+  "alarmNotificationStop": "Zaustavi",
+  "alarmChannel": "Alarm",
+  "alarmSettingsUnreadable": "Učitavanje postavki alarma nije uspjelo. Prikazane su zadane.",
+  "alarmSettingsNotSaved": "Spremanje postavki alarma nije uspjelo.",
+  "alarmSection": "Alarm",
+  "alarmNotificationsOffLead": "Obavijesti su isključene:",
+  "alarmNotificationsOffMessage": "Odgodi i Zaustavi samo u aplikaciji.",
+  "alarmTurnOn": "Uključi",
+  "alarmSmartWindow": "Pametni prozor",
+  "alarmSmartWindowOff": "Zvoni u vrijeme buđenja",
+  "alarmSmartWindowOn": "Odavde počinje priprema za noć",
+  "alarmSmartWindowMessage": "Ovdje svake noći počinje priprema za noć.",
+  "alarmSnooze": "Odgoda",
+  "alarmSnoozeMessage": "Za koliko će ponovno zazvoniti.",
+  "alarmSnoozeLimit": "Ograničenje odgode",
+  "alarmSnoozeLimitMessage": "Nakon zadnje odgode alarm nudi samo Zaustavi.",
+  "alarmOff": "Isklj.",
+  "alarmNoLimit": "Bez ograničenja",
+  "alarmSnoozes": "{count, plural, one{{count} odgoda} few{{count} odgode} other{{count} odgoda}}"
+}

@@ -1,0 +1,16 @@
+{
+  "backupNotYet": "Belum disandarkan",
+  "backupJustNow": "Disandarkan · sebentar tadi",
+  "backupMinutesAgo": "{minutes, plural, other{Disandarkan · {minutes} min lalu}}",
+  "backupHoursAgo": "{hours, plural, other{Disandarkan · {hours} j lalu}}",
+  "backupYesterday": "Disandarkan · semalam",
+  "backupDaysAgo": "{days, plural, other{Disandarkan · {days} hari lalu}}",
+  "backupExport": "Eksport malam saya",
+  "backupExportInfo": "Ringkasan setiap malam, sebagai CSV dan JSON",
+  "backupDeleteAll": "Padam semua malam",
+  "backupDeleteAllTitle": "Padam semua malam?",
+  "backupDeleteAllMessage": "Setiap malam, klip dan log akan hilang, di telefon ini dan di pelayan kami. Akaun dan tetapan anda kekal.",
+  "backupDeleteAllFailed": "Tidak dapat memadam semua malam. Cuba lagi.",
+  "backupExportFailed": "Tidak dapat mengeksport malam anda. Cuba lagi.",
+  "backupDeletedAll": "Semua malam dipadam"
+}

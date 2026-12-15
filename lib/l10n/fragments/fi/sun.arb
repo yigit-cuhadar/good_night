@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "Aurinko on ollut ylhäällä klo {time} lähtien.",
+  "sunUpSinceAbout": "Aurinko on ollut ylhäällä noin klo {time} lähtien.",
+  "sunSunriseAt": "Auringonnousu klo {time}.",
+  "sunSunriseAtAbout": "Auringonnousu noin klo {time}.",
+  "sunDaylightNow": "Kymmenen minuuttia päivänvaloa nyt auttaa sinua nukkumaan tänä yönä.",
+  "sunDaylightSoon": "Kymmenen minuuttia päivänvaloa pian sen jälkeen auttaa sinua nukkumaan tänä yönä.",
+  "sunSection": "Aurinko ja taivas",
+  "sunEstimated": "Auringon ajat ovat arvioita.",
+  "sunAllowLocationMessage": "Salli sijainti, niin saat oman auringonnousu- ja -laskuaikasi.",
+  "sunAllowLocation": "Salli sijainti",
+  "sunTimes": "Auringon ajat",
+  "sunNotKnownYet": "Ei vielä tiedossa",
+  "sunUpAllDay": "Aurinko ylhäällä koko päivän",
+  "sunDownAllDay": "Aurinko laskeneena koko päivän",
+  "sunAllDayFromTimeZone": "{times}, aikavyöhykkeesi mukaan",
+  "sunTimesFromTimeZone": "Noin {sunrise} ja {sunset}, aikavyöhykkeesi mukaan",
+  "sunFromLocation": "Sijaintisi mukaan",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

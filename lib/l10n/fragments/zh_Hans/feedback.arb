@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "帮助与反馈",
+  "feedbackMessage": "消息",
+  "feedbackMessageHint": "告诉我们发生了什么，或你希望有什么…",
+  "feedbackEmail": "用于回复的邮箱",
+  "feedbackNote": "我们会附上你的 App 版本、设备和账户 ID，以便更快地帮助你。",
+  "feedbackSend": "发送",
+  "feedbackSent": "谢谢！你的消息已发出。",
+  "feedbackFailed": "无法发送你的消息，请再试一次。",
+  "feedbackOffline": "没有网络连接",
+  "feedbackEmptyMessage": "请先写下消息",
+  "feedbackBadEmail": "请输入有效的邮箱地址，或留空",
+  "feedbackEmailHint": "you@example.com"
+}

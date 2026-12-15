@@ -1,0 +1,11 @@
+{
+  "nightActivityWakeUpBy": "{time} तक जागें",
+  "nightActivitySmartFrom": "{time} से स्मार्ट",
+  "nightActivitySnoozed": "स्नूज़ किया गया",
+  "nightActivityRingsAgainAt": "{time} पर फिर बजेगा",
+  "nightActivityGoodMorning": "सुप्रभात",
+  "nightActivityWakeUpByRangAt": "{wake} तक जागें · {rang} पर बजा",
+  "nightActivityTapToEnd": "अपनी रात खत्म करने के लिए टैप करें",
+  "nightActivitySnooze": "स्नूज़ {duration}",
+  "nightActivityStop": "बंद करें"
+}

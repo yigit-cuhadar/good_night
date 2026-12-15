@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Dobré ráno",
+  "alarmNotificationSnooze": "Odložiť",
+  "alarmNotificationStop": "Vypnúť",
+  "alarmChannel": "Budík",
+  "alarmSettingsUnreadable": "Nastavenia budíka sa nepodarilo načítať. Zobrazujeme predvolené.",
+  "alarmSettingsNotSaved": "Nastavenia budíka sa nepodarilo uložiť.",
+  "alarmSection": "Budík",
+  "alarmNotificationsOffLead": "Upozornenia sú vypnuté:",
+  "alarmNotificationsOffMessage": "Odložiť a Vypnúť len v aplikácii.",
+  "alarmTurnOn": "Zapnúť",
+  "alarmSmartWindow": "Okno budenia",
+  "alarmSmartWindowOff": "Zvoní v čase vstávania",
+  "alarmSmartWindowOn": "Odtiaľto začína príprava na noc",
+  "alarmSmartWindowMessage": "Tu sa každú noc začína príprava na noc.",
+  "alarmSnooze": "Odloženie",
+  "alarmSnoozeMessage": "Po akom čase zazvoní znova.",
+  "alarmSnoozeLimit": "Limit odloženia",
+  "alarmSnoozeLimitMessage": "Po poslednom odložení ponúkne budík len Vypnúť.",
+  "alarmOff": "Vyp.",
+  "alarmNoLimit": "Bez limitu",
+  "alarmSnoozes": "{count, plural, one{1 odloženie} few{{count} odloženia} many{{count} odloženia} other{{count} odložení}}"
+}

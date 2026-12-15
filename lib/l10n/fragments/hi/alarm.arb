@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "सुप्रभात",
+  "alarmNotificationSnooze": "स्नूज़",
+  "alarmNotificationStop": "बंद करें",
+  "alarmChannel": "अलार्म",
+  "alarmSettingsUnreadable": "अलार्म सेटिंग्स पढ़ी नहीं जा सकीं। डिफ़ॉल्ट दिखा रहे हैं।",
+  "alarmSettingsNotSaved": "अलार्म सेटिंग्स सेव नहीं हो सकीं।",
+  "alarmSection": "अलार्म",
+  "alarmNotificationsOffLead": "सूचनाएं बंद हैं:",
+  "alarmNotificationsOffMessage": "स्नूज़ और बंद करें सिर्फ़ ऐप में।",
+  "alarmTurnOn": "चालू करें",
+  "alarmSmartWindow": "स्मार्ट विंडो",
+  "alarmSmartWindowOff": "आपके जागने के समय पर बजता है",
+  "alarmSmartWindowOn": "जहां से रात की तैयारी शुरू होती है",
+  "alarmSmartWindowMessage": "हर रात की तैयारी यहीं से शुरू होती है।",
+  "alarmSnooze": "स्नूज़",
+  "alarmSnoozeMessage": "फिर से बजने में कितना समय।",
+  "alarmSnoozeLimit": "स्नूज़ सीमा",
+  "alarmSnoozeLimitMessage": "आखिरी स्नूज़ के बाद अलार्म में सिर्फ़ बंद करें रहता है।",
+  "alarmOff": "बंद",
+  "alarmNoLimit": "कोई सीमा नहीं",
+  "alarmSnoozes": "{count, plural, one{{count} स्नूज़} other{{count} स्नूज़}}"
+}

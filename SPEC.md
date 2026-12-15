@@ -169,9 +169,12 @@ Updated 2026-12-15. Keep this block and Open true with every change.
      simulator. GetWorkout's fifteen other languages followed
      (2026-12-14, Feature notes › Languages): strings, permission texts
      and the catalog's names (version 7, dev and prod), Arabic and Hebrew
-     right to left. Left: the other
+     right to left. The nine others of App Store's set followed
+     (2026-12-15): ru, zh-Hans, fi, el, hr, sk, ms, hi and ca, with
+     their App Store listings entered (39 locales) and the catalog's
+     names (version 8, dev and prod). Left: the other
      languages on the main screens, the native review and the store
-     listings at release (Open › An agent can do now, › Waits on the
+     screenshots (Open › An agent can do now, › Waits on the
      owner). Feature 32, App Check, is set up in
      monitoring on both projects (Feature notes › RevenueCat, offers and
      App Check); left: registering debug tokens and its device check
@@ -340,9 +343,9 @@ wake in a light phase, check in and read the report.
   products in the App Store Connect app.
 - Languages: en, tr, es, de, fr, pt, it, ja, ko (owner, 2026-12-11), and
   since 2026-12-14 GetWorkout's others, zh-Hant, pl, nl, ar, he, id, vi,
-  th, sv, da, nb, cs, ro, uk, hu, and before the first release ru,
-  zh-Hans, fi, el, hr, sk, ms, hi and ca with their store listings, to
-  fill every App Store language (owner, 2026-12-15): the app follows the phone's language and Settings ›
+  th, sv, da, nb, cs, ro, uk, hu, and since 2026-12-15 ru, zh-Hans,
+  fi, el, hr, sk, ms, hi and ca with their store listings, filling every
+  App Store language (owner, 2026-12-15): the app follows the phone's language and Settings ›
   Language picks one; agents translate and a native review waits (Open ›
   Waits on the owner). The privacy policy and terms stay English. Feature
   24, Feature notes › Languages.
@@ -516,7 +519,7 @@ translations. 25 to 28 build on forge packages GetWorkout uses; 29 needs
 30; 31 needs 30 and the store products.
 
 - [ ] 24. Languages — Settings › Language, every screen, the permission
-  texts — the app follows the phone among its 24 languages (Decisions),
+  texts — the app follows the phone among its 33 languages (Decisions),
   English for any other; Settings picks one; every string,
   notification, time, date and duration and the sound catalog's 29 layer
   and 7 theme names show in the language picked.
@@ -565,17 +568,16 @@ OS versions.
 
 ### An agent can do now
 
-- Before App Review: a build from a `main` with the nine new languages
-  (below) goes on version 1.0.0 with both subscriptions; build 158 has
-  nine languages, opens no legal page and still runs on iPad. Check on
-  the simulator that the paywall's Terms and Privacy, Settings' Privacy
-  policy, the consent step's policy button and the email sign-in's terms
-  line open the pages in the browser (not checked yet: the simulator was
-  busy with the store screenshots).
-- Before the first release: the nine languages ru, zh-Hans, fi, el, hr,
-  sk, ms, hi and ca (Decisions, Languages), as the fifteen of 2026-12-14
-  were added: strings, permission texts, the catalog's names, store
-  listings with the localized name, and screenshots.
+- Before App Review: a build from a `main` with all 33 languages (the
+  nine of 2026-12-15 and later) goes on version 1.0.0 with both
+  subscriptions; build 158 has nine languages, opens no legal page and
+  still runs on iPad. Check on the simulator that the paywall's Terms
+  and Privacy, Settings' Privacy policy, the consent step's policy
+  button and the email sign-in's terms line open the pages in the
+  browser (not checked yet: the simulator was busy with the store
+  screenshots), and the nine languages of 2026-12-15 on the main
+  screens for clipped text, Hindi and Simplified Chinese first (not
+  checked yet, for the same reason).
 - App Store discovery (owner, 2026-12-15): three custom product pages
   tied to search keywords (snoring, sleep sounds and white noise, smart
   alarm), from the store screenshots once they exist; no in-app events;
@@ -589,7 +591,7 @@ OS versions.
   subscriptions.
 - The store screenshots (`design/decisions.md`, Store screenshots): eight
   1320x2868 per store locale, captured from the app on the iOS simulator
-  in each of the 24 app languages (a regional locale uses its language's)
+  in each of the 33 app languages (a regional locale uses its language's)
   with demo nights, composed on the Night garden scene with Puff and the
   benefit captions in each language, no enlarged callout (owner,
   2026-12-15), then uploaded to App Store Connect
@@ -1137,7 +1139,10 @@ OS versions.
   harmonia") still runs under its neighbour's orb on the Sounds ring,
   as Italian's longest does. Their catalog names are on dev and prod
   (version 7, 2026-12-14), and the announcement functions with
-  the new languages are on dev only, as features 25 to 33's are. Left:
+  the new languages are on dev only, as features 25 to 33's are. The
+  nine of 2026-12-15 (ru, zh-Hans, fi, el, hr, sk, ms, hi, ca): their
+  catalog names are on dev and prod (version 8), the announcement
+  functions with them on dev. Left:
   the other languages on the main screens for clipped or overflowing
   text.
 - Features 25 to 33 (Feature notes › Review prompt, › App gate, › Push
@@ -1332,7 +1337,8 @@ OS versions.
 - RevenueCat's Play service account key: the owner uploads it in
   RevenueCat's dashboard (the API cannot).
 - A native review of each language's strings (feature 24): the agents'
-  translations are in (`lib/l10n/fragments/<code>`), all 23.
+  translations are in (`lib/l10n/fragments/<code>`), all 32, and the
+  App Store listings of the nine added on 2026-12-15 (`store/`).
 
 - The support Gmail's app password (feature 23, Support inbox
   replies): on goodnight.support@gmail.com, 2-Step Verification on,
@@ -3626,10 +3632,13 @@ The owner's picks (2026-12-11), feature 24:
   id, vi, th, sv, da, nb, cs, ro, uk, hu, agents' translations in the
   address GetWorkout uses (pl ty, nl je, zh-Hant 你 in Taiwan usage, ar
   neutral or masculine singular, he the infinitive, sv/da/nb du, cs ty,
-  ro tu, uk ти, hu te, id kamu, vi bạn, th คุณ). The app follows the phone's language, English when it has none of
+  ro tu, uk ти, hu te, id kamu, vi bạn, th คุณ); since 2026-12-15 the
+  nine others App Store has: ru ты, zh-Hans 你 in mainland usage, fi
+  sinä, el εσύ, hr ti, sk ty, ms anda, hi आप (everyday Hindi, common
+  English loanwords kept, Latin digits), ca tu. The app follows the phone's language, English when it has none of
   them, and Settings › Language picks one.
 - Agents translate; a native review stays open (Open › Waits on the
-  owner). The store listings have 30 locales: the app's 24 and en-GB,
+  owner). The store listings have 39 locales, every one App Store has: the app's 33 and en-GB,
   en-AU, en-CA, es-MX (Play es-419), fr-CA and pt-PT. The
   privacy policy and terms stay English. The admin panel stays English.
 - The sound catalog's 29 layer and 7 theme names are localized now: an
@@ -3654,9 +3663,18 @@ The owner's picks (2026-12-11), feature 24:
   studio draws them; weeks start on Monday in every language.
 - Traditional Chinese is code `zh-Hant` (the setting, `l10n.zh-Hant`,
   topic `announcements_zh-Hant`) and runs as locale `zh_TW`, so dates
-  and Material's texts are Traditional; its strings are `zh`'s, and the
-  app's locales leave bare `zh` out, so every Chinese phone, mainland
-  ones too, gets Traditional Chinese (`lib/core/l10n/l10n.dart`).
+  and Material's texts are Traditional; its strings are `zh`'s.
+  Simplified Chinese is code `zh-Hans`, its fragments `zh_Hans/`, and
+  runs as locale `zh_Hans`. The app's locales leave bare `zh` out; a
+  Chinese phone gets the script it writes, by its region when it names
+  none (Taiwan, Hong Kong and Macau: Traditional), and `MaterialApp`
+  resolves the phone's languages the same way (`resolvePhoneLocale`,
+  `lib/core/l10n/l10n.dart`).
+- Where a language's plural `one` covers more than 1 (hr, ru, uk: 21,
+  31; hi: 0), `one` carries the count: gen-l10n reads `=1` as `one`, so
+  an `=1` text without it would show for 21 too.
+- Nunito has no Greek, Devanagari or Chinese letters: those, as Arabic,
+  Hebrew, Thai, Japanese and Korean, are drawn in the system's font.
 - Arabic and Hebrew are right to left: layout is by start and end, back
   arrows and chevrons mirror, and a list row swipes toward its start.
   Charts, the sound lane, the mood slider and the sound ring's sliders

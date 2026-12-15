@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "Солнце взошло в {time}.",
+  "sunUpSinceAbout": "Солнце взошло примерно в {time}.",
+  "sunSunriseAt": "Восход в {time}.",
+  "sunSunriseAtAbout": "Восход примерно в {time}.",
+  "sunDaylightNow": "Десять минут дневного света сейчас помогут тебе уснуть ночью.",
+  "sunDaylightSoon": "Десять минут дневного света вскоре после него помогут тебе уснуть ночью.",
+  "sunSection": "Солнце и небо",
+  "sunEstimated": "Время солнца примерное.",
+  "sunAllowLocationMessage": "Разреши геолокацию, чтобы видеть свой восход и закат.",
+  "sunAllowLocation": "Разрешить геолокацию",
+  "sunTimes": "Восход и закат",
+  "sunNotKnownYet": "Пока неизвестно",
+  "sunUpAllDay": "Солнце весь день",
+  "sunDownAllDay": "Без солнца весь день",
+  "sunAllDayFromTimeZone": "{times}, по твоему часовому поясу",
+  "sunTimesFromTimeZone": "Около {sunrise} и {sunset}, по твоему часовому поясу",
+  "sunFromLocation": "По твоей геолокации",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

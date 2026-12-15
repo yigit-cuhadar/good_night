@@ -1,0 +1,93 @@
+App Store listing, Croatian (hr), for version 1.0. Enter it with that
+version and the Croatian screenshots of design/canvas/store-screenshots.html.
+The listing addresses the reader as "ti", as the app does, and avoids
+gendered past tenses. App terms follow lib/l10n/fragments/hr (Večeras,
+Dnevnik, Uvidi, Zvukovi, "Kako mjerimo", pametno buđenje, pametni prozor).
+Apple Health is "Zdravlje" in Croatian, the Apple Account "Apple račun".
+The name uses "praćenje sna", the phrase Croatian users search for a sleep
+tracker; "spavanje" and "hrkanje" in the keywords are other forms than the
+name's "sna" and the subtitle's "hrkanja". The keywords repeat no word of
+the name or subtitle: the App Store already matches those. The App Privacy
+answers and the age rating are in store/app_store_declarations.txt. The
+URLs go live with the legal pages (SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Praćenje sna
+
+SUBTITLE
+Pametni alarm i snimač hrkanja
+
+KEYWORDS
+spavanje,san,hrkanje,glazba,opuštanje,bijeli,šum,kiša,zvukovi,ciklus,faze,budilica,dnevnik,REM
+
+PROMOTIONAL TEXT
+Stavi telefon na krevet. Ujutro pogledaj kakva je bila noć i što se čulo u sobi, a probudi se u najlakšem snu uz alarm koji se nježno pojačava.
+
+SUBSCRIPTION DESCRIPTION
+Puni pristup praćenju sna, zvukovima i alarmima
+
+WHAT'S NEW
+Prvo izdanje aplikacije GoodNight.
+
+DESCRIPTION
+GoodNight mjeri tvoju noć i ujutro ti je objašnjava.
+
+Stavi telefon na madrac ili nosi sat u krevetu. Probudi se u laganoj fazi, reci kako se osjećaš i pročitaj što se dogodilo: kada je došao san, kakva je bila noć i kako je zvučala soba. Iz tjedna u tjedan vidjet ćeš svoje obrasce i ono što na njih utječe.
+
+NOĆ
+- Telefon na krevetu: njegov senzor pokreta i mikrofon procjenjuju budnost, lagani i duboki san. Rezultat je označen kao procjena, a „Kako mjerimo“ objašnjava metodu.
+- Sa satom: aplikacija Zdravlje donosi faze s tvog sata, uključujući REM, uz puls, varijabilnost pulsa, brzinu disanja, kisik u krvi i temperaturu zapešća. Kad imaš oboje, faze dolaze sa sata, a zvukovi s telefona.
+- Zvukovi: hrkanje, kašalj i govor pojavljuju se na vremenskoj crti noći, sa snimkama za preslušavanje. Puff te pita za nekoliko snimaka u koje je najmanje siguran i uči iz tvojih odgovora.
+- Zaključani zaslon i Dynamic Island prikazuju noć i njezin alarm.
+
+JUTRO
+- Pametno buđenje: postavi vrijeme i prozor. Alarm zvoni tonom koji se pojačava u tvom najlakšem trenutku unutar prozora, nikad kasnije od tvog vremena. Odgodi ga ili zaustavi izravno sa zaključanog zaslona.
+- Kratka reprodukcija noći, a zatim izvješće: ocjena, faze, vrijeme sna, koliko je trajalo usnivanje, buđenja i zvukovi noći.
+- Kratko pitanje o tome kako se osjećaš.
+
+IZ TJEDNA U TJEDAN
+- Uvidi za tjedan i mjesec: ocjena, san u odnosu na tvoj cilj, pravilnost, dug sna i udio faza.
+- Oznake poput kasnog kofeina, alkohola, tjelovježbe ili stresa pokazuju, kad se skupi dovoljno noći, po čemu se tvoje noći s njima i bez njih razlikuju.
+- Uz dopuštenu lokaciju izlazak i zalazak sunca računaju se prema tome gdje si otprilike: jutro te podsjeća na dnevno svjetlo, a Uvidi stavljaju duljinu tvojih dana uz tvoj san.
+- Dnevnik čuva svaku noć po mjesecima. Noć možeš dodati ili urediti i ručno.
+
+USNIVANJE
+- Sedam zvučnih svjetova, svaki sa svojom živom scenom: Noćni vrt, Koliba na kiši, Tiha soba, Obala oceana, Noć u šumi, Oluja i Noćni vlak.
+- Opuštajući zvukovi za spavanje i nježna glazba za san: kiša po krovu, kamin, spori valovi, šumski potok, cvrčci, ventilator, daleka grmljavina, bijeli, ružičasti i smeđi šum i još mnogo toga. Složi vlastiti miks, uravnoteži svaki sloj i postavi mjerač vremena koji polako utišava zvuk.
+- Podsjetnik za spavanje, u vrijeme koje odabereš prije lijeganja.
+
+PUFF
+Mala ovčica od oblaka i živi noćni vrt prate te kroz cijelu aplikaciju. Scena zalazi s tvojim zalaskom sunca i budi se s tvojim izlaskom.
+
+TVOJE NOĆI
+Tvoje noći spremaju se kao sigurnosna kopija na tvoj račun, pa ih novi telefon dobiva natrag. Izvezi ih kao CSV i JSON, izbriši ih ili izbriši račun, sve u Postavkama.
+
+GoodNight nije medicinski proizvod i ne dijagnosticira nikakvo stanje. Ako te brine tvoj san, razgovaraj s liječnikom.
+
+PRETPLATA
+Za korištenje aplikacije GoodNight potrebna je pretplata. Odaberi mjesečni ili godišnji plan; godišnji plan počinje besplatnim probnim razdobljem od 7 dana, a uz uključene obavijesti GoodNight te dan prije kraja podsjeti da završava. Iznos se naplaćuje s tvog Apple računa kad potvrdiš kupnju ili, uz probno razdoblje, kad ono završi. Pretplata se automatski obnavlja ako je ne otkažeš najmanje 24 sata prije kraja trenutačnog razdoblja, a obnova se naplaćuje unutar 24 sata prije kraja razdoblja. Otkaži probno razdoblje najmanje 24 sata prije njegova kraja i ništa se neće naplatiti. Pretplatom možeš upravljati ili je otkazati bilo kada u postavkama Apple računa › Pretplate. Neiskorišteni dio besplatnog probnog razdoblja prestaje kad se pretplatiš.
+
+Pravila o privatnosti: https://goodnight-prod.web.app/privacy
+Uvjeti korištenja: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

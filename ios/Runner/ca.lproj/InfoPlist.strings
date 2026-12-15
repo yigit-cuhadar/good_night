@@ -1,0 +1,6 @@
+/* The permission texts in Catalan; en.lproj has the English (workflow/l10n.md). */
+"NSHealthShareUsageDescription" = "GoodNight llegeix el teu son, les seves fases, la freqüència cardíaca, la respiració, l'oxigen en sang, la temperatura del canell, els passos i els entrenaments de l'app Salut per explicar-te les teves nits. Mai escriu a l'app Salut.";
+"NSHealthUpdateUsageDescription" = "GoodNight mai escriu a l'app Salut. Només llegeix el teu son i les constants vitals per explicar-te les teves nits.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "GoodNight fa servir la teva ubicació aproximada només mentre utilitzes l'app, per mostrar la sortida i la posta del sol reals al seu cel i per suggerir-te llum al matí. Mai segueix la teva ubicació en segon pla.";
+"NSLocationWhenInUseUsageDescription" = "GoodNight fa servir la teva ubicació aproximada per mostrar la sortida i la posta del sol reals al seu cel i per suggerir-te llum al matí.";
+"NSMicrophoneUsageDescription" = "GoodNight escolta durant la nit per detectar roncs i altres sons.";

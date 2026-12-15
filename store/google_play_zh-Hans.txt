@@ -1,0 +1,81 @@
+Google Play listing, Simplified Chinese (zh-CN), for version 1.0. Set it
+through the Play API with the Simplified Chinese screenshots of
+design/canvas/store-screenshots.html. Google Play does not serve mainland
+China; zh-CN is the listing that Singapore and Malaysia read, and that
+Simplified-Chinese phones see everywhere. It is written in mainland usage,
+the reader addressed as 你, with mainland punctuation (“” quotes). App
+terms follow lib/l10n/fragments/zh_Hans: smart wake is 智能唤醒, check-in
+回顾昨晚, Snooze 稍后提醒, and Health Connect keeps its name, as the app
+shows it. Data safety, content rating and the permission declarations are
+in store/google_play_declarations.txt. The URLs go live with the legal
+pages (SPEC, Open › Waits on the owner).
+
+Limits: title 30, short description 80, full description 4000.
+
+TITLE
+GoodNight: Sleep Tracker
+
+SHORT DESCRIPTION
+睡眠监测，搭配智能闹钟、打鼾录音，以及放松的助眠声音和睡眠音乐
+
+FULL DESCRIPTION
+GoodNight 测量你的夜晚，并在早上为你解读。
+
+把手机放在床垫上，或戴着手表或手环入睡。在浅睡时醒来，回顾昨晚，看看发生了什么：你何时入睡、睡得怎么样、房间里有哪些声音。几周下来，你会看到自己的睡眠规律，以及影响它的因素。
+
+夜晚
+- 手机放在床上：通过运动传感器和麦克风，估计清醒、浅睡和深睡。结果会标注为估计值，“我们如何测量”会说明方法。
+- 搭配手表或手环：从 Health Connect 导入睡眠阶段（包括快速眼动期），以及心率、心率变异性、呼吸频率和血氧。两者同时使用时，睡眠阶段来自穿戴设备，声音来自手机。
+- 声音：打鼾、咳嗽和梦话会标在夜晚的时间轴上，并附有可以播放的片段。Puff 会就最没把握的几个片段询问你，并从你的回答中学习。
+- 今晚的状态和闹钟会保留在通知中，直接就能稍后提醒或停止。
+
+早晨
+- 智能唤醒：设置时间和时段。闹钟会在时段内你睡得最浅的时刻，以渐渐变响的铃声响起，绝不晚于你设定的时间。
+- 先快速回放昨晚，再看报告：分数、睡眠阶段、睡眠时长、入睡用时、醒来次数和夜里的声音。
+- 快速回顾昨晚，记下你感觉如何。
+
+几周之间
+- 每周和每月的洞察：分数、睡眠与目标的对比、规律性、睡眠负债和各阶段占比。
+- 晚间咖啡因、饮酒、运动或压力等标签：积累足够的夜晚后，会显示有和没有这些因素的夜晚有何不同。
+- 允许访问位置后，日出和日落会根据你的大致所在地计算：早晨会建议你晒晒太阳，“洞察”则把白天的长度和你的睡眠并排呈现。
+- “日志”按月份保存每一晚。也可以手动添加或编辑某一晚。
+
+入睡
+- 七个声音世界，各有生动的场景：夜晚花园、雨中小屋、静谧房间、海岸、森林之夜、暴风雨和夜行列车。
+- 放松的助眠声音和轻柔的睡眠音乐：屋顶雨声、壁炉、轻柔海浪、森林溪流、蟋蟀、电风扇、远方雷声，以及白噪音、粉红噪音、棕色噪音等。打造你自己的混音，调节每一层的平衡，并设置会渐弱停止的定时器。
+- 就寝提醒：在你选择的睡前时间提醒你。
+
+PUFF
+小小的云朵绵羊 Puff 和一座生机勃勃的夜晚花园陪伴着整个 App。场景随你所在地的日落而入夜，随日出而苏醒。
+
+你的夜晚
+你的夜晚会备份到你的账户，换了新手机也能找回。你可以在“设置”中将它们导出为 CSV 和 JSON、删除它们，或删除你的账户。
+
+GoodNight 不是医疗器械，也不会诊断任何疾病。如果你担心自己的睡眠，请咨询医生。
+
+订阅
+使用 GoodNight 需要订阅。你可以选择月度或年度方案；年度方案以 7 天免费试用开始，打开通知的话，GoodNight 会在试用结束前一天提醒你。费用会在你确认购买时，或在试用期结束时，从你的 Google Play 账号中扣除。除非在当前周期结束前取消，否则订阅会自动续订。你可以随时在 Google Play 的“订阅”中管理或取消。
+
+隐私政策：https://goodnight-prod.web.app/privacy
+使用条款：https://goodnight-prod.web.app/terms
+
+RELEASE NOTES (1.0)
+GoodNight 的首个版本。
+
+CONTACT DETAILS
+Email: goodnight.support@gmail.com
+Website: https://goodnight-prod.web.app/support
+Privacy policy: https://goodnight-prod.web.app/privacy (legal/privacy.html)
+
+CATEGORY
+Health & Fitness. Tags: sleep tracking, alarm clock, sounds.
+
+NOTES
+- Android differs from iOS: Health Connect instead of Apple Health, no
+  wrist temperature (forge_health reads it on iOS only), "watch or band".
+- Phone measurement on Android is feature 18, not built yet; the
+  description assumes it ships in 1.0 (SPEC Features).
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.

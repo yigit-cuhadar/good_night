@@ -1,0 +1,14 @@
+{
+  "feedbackTitle": "Pomoć i povratne informacije",
+  "feedbackMessage": "Poruka",
+  "feedbackMessageHint": "Napiši nam što se dogodilo ili što ti nedostaje…",
+  "feedbackEmail": "E-pošta za naš odgovor",
+  "feedbackNote": "Dodajemo verziju aplikacije, uređaj i ID računa kako bismo ti brže pomogli.",
+  "feedbackSend": "Pošalji",
+  "feedbackSent": "Hvala! Tvoja poruka je poslana.",
+  "feedbackFailed": "Slanje poruke nije uspjelo. Pokušaj ponovno.",
+  "feedbackOffline": "Nema internetske veze",
+  "feedbackEmptyMessage": "Najprije napiši poruku",
+  "feedbackBadEmail": "Unesi valjanu e-poštu ili ostavi polje prazno",
+  "feedbackEmailHint": "ti@primjer.com"
+}

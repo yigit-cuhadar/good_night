@@ -1,0 +1,6 @@
+{
+  "languageTitle": "Jezik",
+  "languagePhone": "Jezik telefona",
+  "languagePhoneNow": "Jezik telefona ({language})",
+  "languageSaveFailed": "Spremanje jezika nije uspjelo."
+}

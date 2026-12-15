@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "El sol ha sortit a les {time}.",
+  "sunUpSinceAbout": "El sol ha sortit cap a les {time}.",
+  "sunSunriseAt": "Surt el sol a les {time}.",
+  "sunSunriseAtAbout": "Surt el sol cap a les {time}.",
+  "sunDaylightNow": "Deu minuts de llum natural ara t'ajuden a dormir aquesta nit.",
+  "sunDaylightSoon": "Deu minuts de llum natural poc després t'ajuden a dormir aquesta nit.",
+  "sunSection": "Sol i cel",
+  "sunEstimated": "Les hores del sol són estimades.",
+  "sunAllowLocationMessage": "Permet la ubicació per veure la teva sortida i posta del sol.",
+  "sunAllowLocation": "Permet la ubicació",
+  "sunTimes": "Hores del sol",
+  "sunNotKnownYet": "Encara no se sap",
+  "sunUpAllDay": "Sol tot el dia",
+  "sunDownAllDay": "Sense sol tot el dia",
+  "sunAllDayFromTimeZone": "{times}, segons la teva zona horària",
+  "sunTimesFromTimeZone": "Cap a les {sunrise} i les {sunset}, segons la teva zona horària",
+  "sunFromLocation": "Segons la teva ubicació",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

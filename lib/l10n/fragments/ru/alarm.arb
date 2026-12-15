@@ -1,0 +1,23 @@
+{
+  "alarmNotificationTitle": "Доброе утро",
+  "alarmNotificationSnooze": "Отложить",
+  "alarmNotificationStop": "Стоп",
+  "alarmChannel": "Будильник",
+  "alarmSettingsUnreadable": "Не удалось прочитать настройки будильника. Показаны стандартные.",
+  "alarmSettingsNotSaved": "Не удалось сохранить настройки будильника.",
+  "alarmSection": "Будильник",
+  "alarmNotificationsOffLead": "Уведомления выключены:",
+  "alarmNotificationsOffMessage": "«Отложить» и «Стоп» только в приложении.",
+  "alarmTurnOn": "Включить",
+  "alarmSmartWindow": "Умное окно",
+  "alarmSmartWindowOff": "Звонит во время подъёма",
+  "alarmSmartWindowOn": "Отсюда начинается «Подготовка ко сну»",
+  "alarmSmartWindowMessage": "«Подготовка ко сну» каждую ночь начинается отсюда.",
+  "alarmSnooze": "Повтор сигнала",
+  "alarmSnoozeMessage": "Через сколько он зазвонит снова.",
+  "alarmSnoozeLimit": "Лимит повторов",
+  "alarmSnoozeLimitMessage": "После последнего повтора будильник предлагает только «Стоп».",
+  "alarmOff": "Выкл.",
+  "alarmNoLimit": "Без лимита",
+  "alarmSnoozes": "{count, plural, one{{count} повтор} few{{count} повтора} many{{count} повторов} other{{count} повтора}}"
+}

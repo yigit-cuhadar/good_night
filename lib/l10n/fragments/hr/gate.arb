@@ -1,0 +1,12 @@
+{
+  "gateUpdateRequiredTitle": "Vrijeme je za ažuriranje",
+  "gateUpdateRequiredMessage": "Ova verzija GoodNighta više nije podržana. Ažuriraj aplikaciju i nastavi pratiti svoje noći.",
+  "gateUpdate": "Ažuriraj",
+  "gateMaintenanceTitle": "Održavanje u tijeku",
+  "gateMaintenanceMessage": "Radimo na poboljšanjima. Pokušaj ponovno malo kasnije.",
+  "gateTryAgain": "Pokušaj ponovno",
+  "gateChecking": "Provjera",
+  "gateUpdateAvailableTitle": "Nova verzija je spremna",
+  "gateUpdateAvailableMessage": "Ažuriraj GoodNight za najnovije ispravke i poboljšanja.",
+  "gateLater": "Kasnije"
+}

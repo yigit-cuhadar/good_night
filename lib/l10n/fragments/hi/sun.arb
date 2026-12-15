@@ -1,0 +1,20 @@
+{
+  "sunUpSince": "सूरज {time} से निकला हुआ है।",
+  "sunUpSinceAbout": "सूरज लगभग {time} से निकला हुआ है।",
+  "sunSunriseAt": "सूर्योदय {time} पर।",
+  "sunSunriseAtAbout": "सूर्योदय लगभग {time} पर।",
+  "sunDaylightNow": "अभी दस मिनट की धूप आज रात अच्छी नींद में मदद करती है।",
+  "sunDaylightSoon": "उसके थोड़ी देर बाद दस मिनट की धूप आज रात अच्छी नींद में मदद करती है।",
+  "sunSection": "सूरज और आसमान",
+  "sunEstimated": "सूरज के समय अनुमानित हैं।",
+  "sunAllowLocationMessage": "अपने सूर्योदय और सूर्यास्त के लिए लोकेशन की अनुमति दें।",
+  "sunAllowLocation": "लोकेशन की अनुमति दें",
+  "sunTimes": "सूरज के समय",
+  "sunNotKnownYet": "अभी पता नहीं",
+  "sunUpAllDay": "सूरज पूरे दिन ऊपर",
+  "sunDownAllDay": "सूरज पूरे दिन नीचे",
+  "sunAllDayFromTimeZone": "{times}, आपके टाइम ज़ोन से",
+  "sunTimesFromTimeZone": "लगभग {sunrise} और {sunset}, आपके टाइम ज़ोन से",
+  "sunFromLocation": "आपकी लोकेशन से",
+  "sunTimesValue": "{sunrise} · {sunset}"
+}

@@ -1,0 +1,18 @@
+{
+  "nightTagCaffeineLate": "Kasni kofein",
+  "nightTagAlcohol": "Alkohol",
+  "nightTagLateMeal": "Kasni obrok",
+  "nightTagExercise": "Tjelovježba",
+  "nightTagStress": "Stres",
+  "nightTagScreenInBed": "Ekran u krevetu",
+  "nightTagNap": "Drijemež",
+  "nightTagUnwell": "Bolest",
+  "nightTargetsReadFailed": "Učitavanje tvojih ciljeva spavanja nije uspjelo.",
+  "nightTargetsSaveFailed": "Spremanje tvojih ciljeva spavanja nije uspjelo.",
+  "nightSettingsSection": "Spavanje",
+  "nightSleepGoal": "Cilj spavanja",
+  "nightWakeUpBy": "Buđenje do",
+  "nightBed": "Lijeganje",
+  "nightBedSubtitle": "Prema tvom cilju i pametnom prozoru",
+  "nightSave": "Spremi"
+}

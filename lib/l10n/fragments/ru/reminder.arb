@@ -1,0 +1,20 @@
+{
+  "reminderChannelName": "Напоминание о сне",
+  "reminderChannelDescription": "Напоминание перед запланированным отбоем.",
+  "reminderNotificationTitle": "Пора успокоиться",
+  "reminderNotificationBody": "Ляжешь в {time} — и достигнешь цели {goal}.",
+  "reminderUnreadable": "Не удалось прочитать напоминание о сне. Показано стандартное.",
+  "reminderNotSaved": "Не удалось сохранить напоминание о сне.",
+  "reminderSection": "Уведомления",
+  "reminderTitle": "Напоминание о сне",
+  "reminderOff": "Выкл.",
+  "reminderNotificationsOff": "Уведомления выключены: напоминание не появится.",
+  "reminderSheetMessage": "Перед сном в {time}, по твоему времени подъёма и цели сна.",
+  "reminderAt": "В {time}",
+  "reminderRemindMe": "Напомнить",
+  "reminderLeadBefore": "{minutes, plural, one{За {minutes} мин} few{За {minutes} мин} many{За {minutes} мин} other{За {minutes} мин}}",
+  "reminderRefusedTitle": "Уведомления выключены",
+  "reminderRefusedMessage": "Напоминание включено, но {system} не покажет его, пока не разрешишь уведомления.",
+  "reminderTurnOn": "Включить",
+  "reminderNotNow": "Не сейчас"
+}
