@@ -213,16 +213,17 @@ Updated 2026-12-15. Keep this block and Open true with every change.
   translations (feature 24), recorded nights, a night on their iPhone
   (Live Activity and push), a legal review of mandatory consent, deleting an Apple account (feature 1), the design picks of
   later batches, an Android test phone, RevenueCat Pro, RevenueCat's
-  Play service account key, the release
-  drafts'
-  legal review and the controller's name and address (Open › Waits on
-  the owner).
+  Play service account key, the published legal pages' review, and App
+  Store Connect's review password and server notification URL (Open ›
+  Waits on the owner).
 - **Waits outside**: Play's closed test (Open › Waits outside).
 - **Store content**: the listings of 30 store locales are written
   (`store/app_store_<locale>.txt`, `store/google_play_<locale>.txt`) and
   entered in App Store Connect's version 1.0 (2026-12-15, the forge's
   asc_listing tool); the screenshots are picked (`design/decisions.md`,
   Store screenshots) and not made yet (Open › An agent can do now).
+  The rest of App Store Connect is set for version 1.0.0 (Operations);
+  the owner's steps there are in Open › Waits on the owner.
 
 ## Product
 
@@ -558,6 +559,18 @@ OS versions.
 
 ### An agent can do now
 
+- Before App Review: the paywall's Terms and Privacy links do nothing
+  (`paywall_page.dart`, Feature notes › Paywall) and App Review 3.1.2
+  needs them working: open the live pages. A build from a `main` that
+  has the 30 store languages (#160 and later; build 158 has nine) goes
+  on version 1.0.0 with both subscriptions. The app is iPhone and iPad
+  (`TARGETED_DEVICE_FAMILY` 1,2), so the version also needs 13-inch iPad
+  screenshots, or the app becomes iPhone only.
+- After App Review approves the subscriptions: the yearly plan's
+  win-back offer `goodnight_yearly_winback` (one month free, at least a
+  month paid, lapsed 1 to 12 months, every territory; owner,
+  2026-12-15); App Store Connect refuses offers on unapproved
+  subscriptions.
 - The store screenshots (`design/decisions.md`, Store screenshots): eight
   1320x2868 per store locale, captured from the app on the iOS simulator
   in each of the 24 app languages (a regional locale uses its language's)
@@ -1337,8 +1350,6 @@ OS versions.
   year with 7 days free, $7.99 a month). The project exists
   (Operations); its Pro plan, for Experiments and Customer Center, is
   the owner's to turn on.
-- Where the privacy policy and terms pages are hosted: the paywall, both
-  stores and Health Connect need their URLs (feature 14).
 - The release drafts with the legal review above: the listings
   (`store/app_store_en.txt`, `store/google_play_en.txt`), the store
   declarations (`store/app_store_declarations.txt`,
@@ -1348,14 +1359,27 @@ OS versions.
   says analytics and crash reports are linked to a random ID; minimum age
   16 (Play: 16-17 and 18+); Alcohol and late caffeine rated None and No;
   Analytics keeps events 14 months (set, Operations); governing law left
-  to the lawyer, only the consumer clause kept. The review still checks:
-  the controller's name and postal address (placeholders), the mandatory
-  consent, the transfer safeguards per provider, that no backups of the
-  database or storage are kept, and governing law and courts. The
-  listings link `https://goodnight-prod.web.app/privacy`, `/terms` and
-  `/support` (`legal/support.html`): Hosting target `legal` on prod's
-  default site, deployed (`firebase deploy --only hosting:legal --project
-  goodnight-prod`) once the review clears the pages.
+  to the lawyer, only the consumer clause kept. The pages are published
+  before the review (owner, 2026-12-15) at
+  `https://goodnight-prod.web.app/privacy`, `/terms` and `/support`
+  (Hosting target `legal` on prod's default site, `firebase deploy --only
+  hosting:legal --project goodnight-prod`), with the owner as controller
+  at the address of their App Store Connect seller account. The review
+  still checks the mandatory consent, the transfer safeguards per
+  provider (the pages name the Data Privacy Framework or standard
+  contractual clauses), the retention of deleted data (no backups;
+  Firestore's one-hour version retention, Storage's seven-day soft delete
+  on the default bucket) and governing law and courts.
+- App Store Connect, version 1.0.0 (Operations): set the review
+  account's password from its reset mail (the forge's `LOCAL.md`), then
+  enter it in App Review
+  Information's Sign-In password; paste RevenueCat's Apple Server
+  Notification URL (RevenueCat › Apps › GoodNight (App Store), Reveal,
+  which asks for the owner's password) into App Information › App Store
+  Server Notifications, Production and Sandbox, Version 2; press Add for
+  Review and submit once Open › An agent can do now's App Store items
+  are done. The Digital Services Act trader status (Business) is In
+  Review since 2026-12-01, which the EU storefronts need.
 
 ### Waits outside
 
@@ -1448,6 +1472,17 @@ Reference: read only what the work at hand needs.
   `--dart-define=REVENUECAT_IOS_KEY` / `REVENUECAT_ANDROID_KEY`, kept in
   the Keychain as `GOODNIGHT_REVENUECAT_IOS_KEY` /
   `GOODNIGHT_REVENUECAT_ANDROID_KEY`.
+- App Store Connect (2026-12-15), version 1.0.0 (the build's own version
+  string): free, 174 territories (China mainland left out: it needs an
+  ICP filing, a security assessment and an AI content filing), manual
+  release, copyright "2026 Yiğit Çuhadar", content rights "uses
+  third-party content" (the licensed sounds and font), App Privacy
+  published as `store/app_store_declarations.txt` says, not a regulated
+  medical device. App Review contact is the owner with
+  goodnight.support@gmail.com; its sign-in account is on goodnight-prod
+  (the forge's `LOCAL.md`), without Premium: the reviewer starts the
+  sandbox trial. Both subscriptions have review
+  screenshots and notes. TestFlight has only the internal group.
 - Device checks: capture, alarm and background sound need a real phone; a
   night's test is one of the owner's nights.
 - The sound library: Storage's default bucket, `sounds/catalog.json` and
@@ -3265,7 +3300,8 @@ and the catalog's layers.
 - Before the delete-account page, a subscriber whose plan renews gets a
   dialog (P3 A): Manage subscription opens the store's management and
   stays in Settings, Continue to delete goes on.
-- Terms and Privacy do nothing until their pages are hosted (Open).
+- Terms and Privacy do nothing yet; their pages are live (Open › An
+  agent can do now).
 
 ### Account and backup
 

@@ -1,5 +1,6 @@
-App Store Connect declarations for GoodNight 1.0. DRAFT: nothing here is
-entered yet. Each answer says where in the code or SPEC it comes from; a
+App Store Connect declarations for GoodNight 1.0. App Privacy, content
+rights and the regulated medical device answer are entered (2026-12-15);
+the age rating is entered by the forge's App Store Connect tools. Each answer says where in the code or SPEC it comes from; a
 line marked OWNER waits on a question in SPEC Open › Waits on the owner.
 The privacy policy (legal/privacy.html) must say the same.
 
@@ -163,10 +164,9 @@ OTHER APP STORE CONNECT ANSWERS
 - Encryption (export compliance): only the system's HTTPS; no custom
   encryption. ios/Runner/Info.plist sets ITSAppUsesNonExemptEncryption
   to NO, so App Store Connect asks no question per build.
-- Content rights: the app ships its own sounds (generated under a paid
-  ElevenLabs plan, SPEC Decisions), the Nunito font (OFL) and Puff, drawn
-  in code. Answer "does not contain third-party content you lack rights
-  to" once the sounds are generated under the paid plan.
+- Content rights: "uses third-party content" with the rights to it: the
+  sounds (generated under a paid ElevenLabs plan, SPEC Decisions) and the
+  Nunito font (OFL); Puff is drawn in code.
 - Sign-in for App Review: the app starts as a guest, and an account is
   needed before the paywall, which a trial must pass. Give App Review a
   test account, and say in the review notes that the yearly plan's free
@@ -176,5 +176,4 @@ OTHER APP STORE CONNECT ANSWERS
   only, never written (5.1.3); the microphone records through the night
   for sound events, which is what keeps the session alive (background
   audio mode).
-- Availability: the owner picks the countries. English only (SPEC
-  Decisions).
+- Availability: every territory but China mainland (owner, 2026-12-15).
