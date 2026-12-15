@@ -1478,8 +1478,13 @@ Reference: read only what the work at hand needs.
   `goodnight.premium.yearly` ($39.99, 7 days free) and
   `goodnight.premium.monthly` ($7.99) in 175 territories at Apple's
   equalized prices, both on `premium`; they lack a review screenshot
-  and go to review with the first build. No Play products, win-back or
-  promotional offers yet. A sandbox webhook reaches dev's
+  and go to review with the first build; their names and descriptions
+  are in the 30 store locales (2026-12-15, the forge's
+  asc_subscriptions tool; descriptions up to 54 characters, which the
+  API took though Apple's help says 45). The app's categories (Health
+  and Fitness, then Lifestyle) and age rating answers (4+) come from
+  `store/app_store_app_info.json` (2026-12-15, asc_app_info). No Play
+  products, win-back or promotional offers yet. A sandbox webhook reaches dev's
   `revenueCatWebhook`; prod's comes with its deploy. Dev's
   `SUPPORT_GMAIL_APP_PASSWORD` holds a placeholder so functions deploy;
   `sendSupportReply` stays out of deploys until the app password is

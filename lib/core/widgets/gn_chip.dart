@@ -14,7 +14,7 @@ import 'gn_tappable.dart';
 /// downloads fills from the left with the accent at 40 % ([filling], 0 to
 /// 1), its glyph at full ink (DL3 A, DL3t B). A [wide] tag
 /// fills its width with the label centred, as the alarm's window chips do
-/// in a row of equal chips. A [large] tag, onboarding's answers, is 44
+/// in a row of equal chips, and scales a label that does not fit down. A [large] tag, onboarding's answers, is 44
 /// high with body-sized text.
 class GnChip extends StatelessWidget {
   const GnChip.status(this.label, {super.key, this.icon})
@@ -97,6 +97,22 @@ class GnChip extends StatelessWidget {
     };
     final share = filling?.clamp(0.0, 1.0);
     final fillColor = c.accent.withValues(alpha: .4);
+    final text = Text(
+      label,
+      style: GnType.label.copyWith(
+        color: foreground,
+        fontSize: large
+            ? 16
+            : wide
+            ? 13
+            : null,
+        height: large
+            ? 20 / 16
+            : wide
+            ? 18 / 13
+            : null,
+      ),
+    );
     final chip = DecoratedBox(
       decoration: BoxDecoration(
         color: fill,
@@ -111,12 +127,18 @@ class GnChip extends StatelessWidget {
       ),
       child: Padding(
         padding: switch ((large, wide)) {
-          (true, true) => const EdgeInsets.symmetric(vertical: 11),
+          (true, true) => const EdgeInsets.symmetric(
+            vertical: 11,
+            horizontal: 6,
+          ),
           (true, false) => const EdgeInsets.symmetric(
             vertical: 11,
             horizontal: 16,
           ),
-          (false, true) => const EdgeInsets.symmetric(vertical: 7),
+          (false, true) => const EdgeInsets.symmetric(
+            vertical: 7,
+            horizontal: 6,
+          ),
           _ => EdgeInsets.symmetric(
             vertical: line == null ? 4 : 3,
             horizontal: line == null ? 10 : 9,
@@ -134,22 +156,12 @@ class GnChip extends StatelessWidget {
               ),
               SizedBox(width: _kind == _Kind.add ? GnSpace.xs : 5),
             ],
-            Text(
-              label,
-              style: GnType.label.copyWith(
-                color: foreground,
-                fontSize: large
-                    ? 16
-                    : wide
-                    ? 13
-                    : null,
-                height: large
-                    ? 20 / 16
-                    : wide
-                    ? 18 / 13
-                    : null,
-              ),
-            ),
+            if (wide)
+              Flexible(
+                child: FittedBox(fit: BoxFit.scaleDown, child: text),
+              )
+            else
+              text,
             if (download) ...[
               const SizedBox(width: 5),
               Opacity(
