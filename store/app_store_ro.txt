@@ -13,13 +13,13 @@ Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
 no spaces after them), description 4000, subscription description 55.
 
 NAME
-GoodNight: Sleep Tracker
+GoodNight: Monitorizare somn
 
 SUBTITLE
 Alarmă inteligentă și sforăit
 
 KEYWORDS
-muzică,relaxantă,relaxare,somn,deșteptător,zgomot,alb,ploaie,sunete,cicluri,faze,culcare,jurnal,rem
+muzică,relaxantă,relaxare,deșteptător,zgomot,alb,ploaie,sunete,cicluri,faze,culcare,jurnal,rem
 
 PROMOTIONAL TEXT
 Pune telefonul pe pat. Dimineața vezi cum ai dormit și ce a auzit camera, iar alarma, cu un ton care crește ușor, te trezește când somnul tău e cel mai ușor.

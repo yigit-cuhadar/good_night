@@ -14,13 +14,13 @@ Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
 no spaces after them), description 4000, subscription description 55.
 
 NAME
-GoodNight: Sleep Tracker
+GoodNight: Monitor de sueño
 
 SUBTITLE
 Alarma inteligente y ronquidos
 
 KEYWORDS
-música,relajante,relajación,dormir,sueño,ruido,blanco,lluvia,sonidos,ciclo,etapas,fases,roncar,rem
+música,relajante,relajación,dormir,ruido,blanco,lluvia,sonidos,ciclo,etapas,fases,roncar,rem,tracker
 
 PROMOTIONAL TEXT
 Pon tu celular en la cama. En la mañana, mira cómo dormiste y qué escuchó la habitación, y despierta en tu sueño más ligero con una alarma que sube suave.

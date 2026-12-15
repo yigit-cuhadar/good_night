@@ -8,7 +8,7 @@ repeat no word of the name or subtitle, except "søvnmusik", the compound
 people search for.
 
 NAME
-GoodNight: Sleep Tracker
+GoodNight: Søvntracker
 
 SUBTITLE
 Smart vækkeur & snorkeoptager

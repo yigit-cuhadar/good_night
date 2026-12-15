@@ -7,7 +7,7 @@ Apple Account is "Apple-konto". The keywords repeat no word of the name or
 subtitle, except "sömnmusik", the compound people search for.
 
 NAME
-GoodNight: Sleep Tracker
+GoodNight: Sömnspårare
 
 SUBTITLE
 Smart väckarklocka & snarkning

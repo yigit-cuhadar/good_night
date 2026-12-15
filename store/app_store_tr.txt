@@ -10,13 +10,13 @@ Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
 no spaces after them), description 4000, subscription description 55.
 
 NAME
-GoodNight: Sleep Tracker
+GoodNight: Uyku Takibi
 
 SUBTITLE
 Akıllı alarm ve horlama kaydı
 
 KEYWORDS
-uyku,müzik,müziği,rahatlatıcı,rahatlama,beyaz,gürültü,yağmur,ses,sesleri,döngüsü,evreleri,takibi,REM
+müzik,müziği,rahatlatıcı,rahatlama,beyaz,gürültü,yağmur,ses,sesleri,döngüsü,evreleri,REM,tracker
 
 PROMOTIONAL TEXT
 Telefonunu yatağa koy. Sabah nasıl uyuduğunu ve odanın neler duyduğunu gör; en hafif uykunda, yavaşça yükselen bir alarmla uyan.
