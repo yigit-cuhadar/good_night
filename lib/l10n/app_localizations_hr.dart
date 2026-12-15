@@ -106,7 +106,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Statistika korištenja i izvješća o rušenju';
+      'Korištenje, izvješća o rušenju i rezultati noći';
 
   @override
   String get accountPrivacyPolicy => 'Pravila o privatnosti';
@@ -176,7 +176,12 @@ class AppLocalizationsHr extends AppLocalizations {
   String get accountShareAnalytics => 'Dijeli analitiku korištenja';
 
   @override
-  String get accountShareAnalyticsInfo => 'Nikad podaci o spavanju';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Nikad podaci iz aplikacije Zdravlje ni snimke';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Nikad podaci iz aplikacije Health Connect ni snimke';
 
   @override
   String get alarmNotificationTitle => 'Dobro jutro';
@@ -2130,11 +2135,12 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'Analitika korištenja, isti gumb';
+      'Izvješća o korištenju i rušenju su uključena';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Pristankom dijeliš i podatke o korištenju aplikacije te izvješća o rušenju, povezane s nasumičnim ID-om, a ne s tvojim imenom. Nikad podatke o spavanju.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Povezana su s nasumičnim ID-om, a ne s tvojim imenom. Pristankom se dodaju i rezultati noći koje mjeri tvoj telefon, nikad podaci iz aplikacije $store ni snimke. Možeš ih isključiti u Postavkama.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Prihvati i nastavi';
@@ -2144,7 +2150,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Još ne? Ništa se ne sprema dok ne pristaneš.';
+      'Još ne? Tvoji odgovori ostaju na ovom telefonu dok ne pristaneš.';
 
   @override
   String get onboardingConsentFailed =>

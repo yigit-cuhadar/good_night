@@ -104,7 +104,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get accountPrivacyShareUsage => 'שיתוף נתוני שימוש';
 
   @override
-  String get accountPrivacyShareUsageInfo => 'סטטיסטיקות שימוש ודוחות קריסה';
+  String get accountPrivacyShareUsageInfo => 'שימוש, דוחות קריסה ותוצאות לילות';
 
   @override
   String get accountPrivacyPolicy => 'מדיניות הפרטיות';
@@ -174,7 +174,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get accountShareAnalytics => 'שיתוף ניתוח שימוש';
 
   @override
-  String get accountShareAnalyticsInfo => 'אף פעם לא נתוני שינה';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'אף פעם לא נתונים מ-Apple Health או הקלטות';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'אף פעם לא נתונים מ-Health Connect או הקלטות';
 
   @override
   String get alarmNotificationTitle => 'בוקר טוב';
@@ -2104,11 +2109,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'כל לילה מגובה בחשבון שלך ועוזר לאמן את מודל השינה של GoodNight.';
 
   @override
-  String get onboardingConsentAnalyticsTitle => 'ניתוח שימוש, אותו כפתור';
+  String get onboardingConsentAnalyticsTitle =>
+      'ניתוח שימוש ודוחות קריסה פעילים';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'ההסכמה משתפת גם שימוש באפליקציה ודוחות קריסה, המקושרים למזהה אקראי ולא לשם שלך. אף פעם לא נתוני שינה.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'מקושרים למזהה אקראי ולא לשם שלך. ההסכמה מוסיפה את תוצאות הלילות שהטלפון מודד, אף פעם לא נתונים מ-$store או הקלטות. אפשר לכבות אותם בהגדרות.';
+  }
 
   @override
   String get onboardingConsentAgree => 'הסכמה והמשך';
@@ -2118,7 +2125,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'עוד לא? שום דבר לא נשמר עד שמסכימים.';
+      'עוד לא? התשובות שלך נשארות בטלפון הזה עד שמסכימים.';
 
   @override
   String get onboardingConsentFailed =>

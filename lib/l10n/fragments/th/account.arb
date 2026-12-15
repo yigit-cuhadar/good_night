@@ -26,7 +26,7 @@
   "accountDeleteFailed": "ลบข้อมูลไม่ได้ ลองอีกครั้ง",
   "accountPrivacyTitle": "ความเป็นส่วนตัว",
   "accountPrivacyShareUsage": "แชร์ข้อมูลการใช้งาน",
-  "accountPrivacyShareUsageInfo": "สถิติการใช้งานและรายงานข้อขัดข้อง",
+  "accountPrivacyShareUsageInfo": "การใช้งาน รายงานข้อขัดข้อง และผลของแต่ละคืน",
   "accountPrivacyPolicy": "นโยบายความเป็นส่วนตัว",
   "accountPrivacySaveFailed": "บันทึกตัวเลือกไม่ได้ ลองอีกครั้ง",
   "accountDeleteAlmostDoneTitle": "ใกล้เสร็จแล้ว",
@@ -48,5 +48,6 @@
   "accountSignOut": "ออกจากระบบ",
   "accountMethodEmail": "อีเมล",
   "accountShareAnalytics": "แชร์การวิเคราะห์การใช้งาน",
-  "accountShareAnalyticsInfo": "ไม่มีข้อมูลการนอนเด็ดขาด"
+  "accountShareAnalyticsInfoAppleHealth": "ไม่มีข้อมูลจาก Apple Health หรือไฟล์บันทึกเสียงเด็ดขาด",
+  "accountShareAnalyticsInfoHealthConnect": "ไม่มีข้อมูลจาก Health Connect หรือไฟล์บันทึกเสียงเด็ดขาด"
 }

@@ -26,7 +26,7 @@
   "accountDeleteFailed": "Verilerin silinemedi. Tekrar dene",
   "accountPrivacyTitle": "Gizlilik",
   "accountPrivacyShareUsage": "Kullanım verilerini paylaş",
-  "accountPrivacyShareUsageInfo": "Kullanım istatistikleri ve çökme raporları",
+  "accountPrivacyShareUsageInfo": "Kullanım, çökme raporları ve gece sonuçları",
   "accountPrivacyPolicy": "Gizlilik politikası",
   "accountPrivacySaveFailed": "Seçimin kaydedilemedi. Tekrar dene",
   "accountDeleteAlmostDoneTitle": "Neredeyse bitti",
@@ -48,5 +48,6 @@
   "accountSignOut": "Çıkış yap",
   "accountMethodEmail": "E-posta",
   "accountShareAnalytics": "Kullanım analizlerini paylaş",
-  "accountShareAnalyticsInfo": "Hiçbir uyku verisi paylaşılmaz"
+  "accountShareAnalyticsInfoAppleHealth": "Apple Health verisi ya da kayıtlar asla paylaşılmaz",
+  "accountShareAnalyticsInfoHealthConnect": "Health Connect verisi ya da kayıtlar asla paylaşılmaz"
 }

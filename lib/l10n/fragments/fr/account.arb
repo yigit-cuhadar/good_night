@@ -26,7 +26,7 @@
   "accountDeleteFailed": "Impossible de supprimer tes données. Réessaie",
   "accountPrivacyTitle": "Confidentialité",
   "accountPrivacyShareUsage": "Partager les données d'utilisation",
-  "accountPrivacyShareUsageInfo": "Statistiques d'utilisation et rapports de plantage",
+  "accountPrivacyShareUsageInfo": "Utilisation, rapports de plantage et résultats des nuits",
   "accountPrivacyPolicy": "Politique de confidentialité",
   "accountPrivacySaveFailed": "Impossible d'enregistrer ton choix. Réessaie",
   "accountDeleteAlmostDoneTitle": "Presque fini",
@@ -48,5 +48,6 @@
   "accountSignOut": "Se déconnecter",
   "accountMethodEmail": "E-mail",
   "accountShareAnalytics": "Partager les statistiques d'utilisation",
-  "accountShareAnalyticsInfo": "Jamais une donnée de sommeil"
+  "accountShareAnalyticsInfoAppleHealth": "Jamais de données d'Apple Health ni d'enregistrements",
+  "accountShareAnalyticsInfoHealthConnect": "Jamais de données de Health Connect ni d'enregistrements"
 }

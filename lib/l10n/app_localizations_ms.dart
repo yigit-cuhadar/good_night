@@ -108,7 +108,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Statistik penggunaan dan laporan ranap';
+      'Penggunaan, laporan ranap dan hasil malam';
 
   @override
   String get accountPrivacyPolicy => 'Dasar privasi';
@@ -178,7 +178,12 @@ class AppLocalizationsMs extends AppLocalizations {
   String get accountShareAnalytics => 'Kongsi analitik penggunaan';
 
   @override
-  String get accountShareAnalyticsInfo => 'Tiada nilai tidur sama sekali';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Tiada data Apple Health atau rakaman sama sekali';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Tiada data Health Connect atau rakaman sama sekali';
 
   @override
   String get alarmNotificationTitle => 'Selamat pagi';
@@ -2092,11 +2097,12 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'Analitik penggunaan, butang yang sama';
+      'Analitik penggunaan dan laporan ranap dihidupkan';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Bersetuju juga berkongsi penggunaan apl dan laporan ranap, dipautkan kepada ID rawak, bukan nama anda. Tiada nilai tidur sama sekali.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Dipautkan kepada ID rawak, bukan nama anda. Bersetuju turut menambah hasil malam yang diukur oleh telefon anda, tetapi tidak sekali-kali data $store atau rakaman. Anda boleh mematikannya dalam Tetapan.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Setuju dan teruskan';
@@ -2106,7 +2112,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Belum bersedia? Tiada apa-apa disimpan sehingga anda bersetuju.';
+      'Belum bersedia? Jawapan anda kekal pada telefon ini sehingga anda bersetuju.';
 
   @override
   String get onboardingConsentFailed =>

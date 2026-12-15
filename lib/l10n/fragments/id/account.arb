@@ -26,7 +26,7 @@
   "accountDeleteFailed": "Tidak bisa menghapus datamu. Coba lagi",
   "accountPrivacyTitle": "Privasi",
   "accountPrivacyShareUsage": "Bagikan data penggunaan",
-  "accountPrivacyShareUsageInfo": "Statistik penggunaan dan laporan error",
+  "accountPrivacyShareUsageInfo": "Penggunaan, laporan error, dan hasil malam",
   "accountPrivacyPolicy": "Kebijakan privasi",
   "accountPrivacySaveFailed": "Tidak bisa menyimpan pilihanmu. Coba lagi",
   "accountDeleteAlmostDoneTitle": "Hampir selesai",
@@ -48,5 +48,6 @@
   "accountSignOut": "Keluar",
   "accountMethodEmail": "Email",
   "accountShareAnalytics": "Bagikan analitik penggunaan",
-  "accountShareAnalyticsInfo": "Tanpa data tidur"
+  "accountShareAnalyticsInfoAppleHealth": "Tidak pernah data Apple Health atau rekaman",
+  "accountShareAnalyticsInfoHealthConnect": "Tidak pernah data Health Connect atau rekaman"
 }

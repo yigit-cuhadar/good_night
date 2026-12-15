@@ -26,7 +26,7 @@
   "accountDeleteFailed": "Không thể xóa dữ liệu. Hãy thử lại",
   "accountPrivacyTitle": "Quyền riêng tư",
   "accountPrivacyShareUsage": "Chia sẻ dữ liệu sử dụng",
-  "accountPrivacyShareUsageInfo": "Thống kê sử dụng và báo cáo lỗi",
+  "accountPrivacyShareUsageInfo": "Sử dụng, báo cáo lỗi và kết quả các đêm",
   "accountPrivacyPolicy": "Chính sách quyền riêng tư",
   "accountPrivacySaveFailed": "Không thể lưu lựa chọn. Hãy thử lại",
   "accountDeleteAlmostDoneTitle": "Sắp xong",
@@ -48,5 +48,6 @@
   "accountSignOut": "Đăng xuất",
   "accountMethodEmail": "Email",
   "accountShareAnalytics": "Chia sẻ phân tích sử dụng",
-  "accountShareAnalyticsInfo": "Không bao giờ có dữ liệu giấc ngủ"
+  "accountShareAnalyticsInfoAppleHealth": "Không bao giờ có dữ liệu Apple Health hay bản ghi âm",
+  "accountShareAnalyticsInfoHealthConnect": "Không bao giờ có dữ liệu Health Connect hay bản ghi âm"
 }

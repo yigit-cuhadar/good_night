@@ -26,7 +26,7 @@
   "accountDeleteFailed": "Nu am putut șterge datele. Încearcă din nou",
   "accountPrivacyTitle": "Confidențialitate",
   "accountPrivacyShareUsage": "Trimite date de utilizare",
-  "accountPrivacyShareUsageInfo": "Statistici de utilizare și rapoarte de erori",
+  "accountPrivacyShareUsageInfo": "Utilizare, rapoarte de erori și rezultatele nopților",
   "accountPrivacyPolicy": "Politica de confidențialitate",
   "accountPrivacySaveFailed": "Nu am putut salva alegerea. Încearcă din nou",
   "accountDeleteAlmostDoneTitle": "Aproape gata",
@@ -48,5 +48,6 @@
   "accountSignOut": "Deconectează-te",
   "accountMethodEmail": "E-mail",
   "accountShareAnalytics": "Trimite date de analiză",
-  "accountShareAnalyticsInfo": "Niciodată date despre somn"
+  "accountShareAnalyticsInfoAppleHealth": "Niciodată date din Apple Health sau înregistrări",
+  "accountShareAnalyticsInfoHealthConnect": "Niciodată date din Health Connect sau înregistrări"
 }

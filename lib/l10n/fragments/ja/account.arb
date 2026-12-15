@@ -26,7 +26,7 @@
   "accountDeleteFailed": "データを削除できませんでした。もう一度お試しください",
   "accountPrivacyTitle": "プライバシー",
   "accountPrivacyShareUsage": "利用データを共有",
-  "accountPrivacyShareUsageInfo": "利用統計とクラッシュレポート",
+  "accountPrivacyShareUsageInfo": "利用状況、クラッシュレポート、夜の結果",
   "accountPrivacyPolicy": "プライバシーポリシー",
   "accountPrivacySaveFailed": "設定を保存できませんでした。もう一度お試しください",
   "accountDeleteAlmostDoneTitle": "あと少しです",
@@ -48,5 +48,6 @@
   "accountSignOut": "サインアウト",
   "accountMethodEmail": "メール",
   "accountShareAnalytics": "利用状況の分析を共有",
-  "accountShareAnalyticsInfo": "睡眠の数値は一切含みません"
+  "accountShareAnalyticsInfoAppleHealth": "Apple Healthのデータや録音は一切含みません",
+  "accountShareAnalyticsInfoHealthConnect": "Health Connectのデータや録音は一切含みません"
 }

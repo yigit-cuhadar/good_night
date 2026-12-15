@@ -25,30 +25,28 @@ class _ConsentStepState extends State<ConsentStep> {
   var _told = false;
   var _agreed = false;
 
-  static List<StoryRow> _story(
-    AppLocalizations l10n, {
-    required bool android,
-  }) => [
-    StoryRow(
-      icon: GnIcons.movement,
-      title: l10n.onboardingConsentProcessTitle,
-      body: l10n.onboardingConsentProcessBody(
-        android
-            ? l10n.onboardingStoreHealthConnect
-            : l10n.onboardingStoreAppleHealth,
+  static List<StoryRow> _story(AppLocalizations l10n, {required bool android}) {
+    final store = android
+        ? l10n.onboardingStoreHealthConnect
+        : l10n.onboardingStoreAppleHealth;
+    return [
+      StoryRow(
+        icon: GnIcons.movement,
+        title: l10n.onboardingConsentProcessTitle,
+        body: l10n.onboardingConsentProcessBody(store),
       ),
-    ),
-    StoryRow(
-      icon: GnIcons.lock,
-      title: l10n.onboardingConsentWhereTitle,
-      body: l10n.onboardingConsentWhereBody,
-    ),
-    StoryRow(
-      icon: GnIcons.insights,
-      title: l10n.onboardingConsentAnalyticsTitle,
-      body: l10n.onboardingConsentAnalyticsBody,
-    ),
-  ];
+      StoryRow(
+        icon: GnIcons.lock,
+        title: l10n.onboardingConsentWhereTitle,
+        body: l10n.onboardingConsentWhereBody,
+      ),
+      StoryRow(
+        icon: GnIcons.insights,
+        title: l10n.onboardingConsentAnalyticsTitle,
+        body: l10n.onboardingConsentAnalyticsBody(store),
+      ),
+    ];
+  }
 
   void _agree() {
     setState(() => _agreed = true);

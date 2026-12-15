@@ -26,7 +26,7 @@
   "accountDeleteFailed": "Не удалось удалить данные. Попробуй ещё раз",
   "accountPrivacyTitle": "Конфиденциальность",
   "accountPrivacyShareUsage": "Делиться данными об использовании",
-  "accountPrivacyShareUsageInfo": "Статистика использования и отчёты о сбоях",
+  "accountPrivacyShareUsageInfo": "Использование, отчёты о сбоях и результаты ночей",
   "accountPrivacyPolicy": "Политика конфиденциальности",
   "accountPrivacySaveFailed": "Не удалось сохранить выбор. Попробуй ещё раз",
   "accountDeleteAlmostDoneTitle": "Почти готово",
@@ -48,5 +48,6 @@
   "accountSignOut": "Выйти",
   "accountMethodEmail": "Email",
   "accountShareAnalytics": "Делиться аналитикой",
-  "accountShareAnalyticsInfo": "Никаких данных о сне"
+  "accountShareAnalyticsInfoAppleHealth": "Никаких данных из Apple Health и записей",
+  "accountShareAnalyticsInfoHealthConnect": "Никаких данных из Health Connect и записей"
 }

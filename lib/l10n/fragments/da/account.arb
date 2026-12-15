@@ -26,7 +26,7 @@
   "accountDeleteFailed": "Dine data kunne ikke slettes. Prøv igen",
   "accountPrivacyTitle": "Privatliv",
   "accountPrivacyShareUsage": "Del brugsdata",
-  "accountPrivacyShareUsageInfo": "Brugsstatistik og nedbrudsrapporter",
+  "accountPrivacyShareUsageInfo": "Brug, nedbrudsrapporter og nætternes resultater",
   "accountPrivacyPolicy": "Privatlivspolitik",
   "accountPrivacySaveFailed": "Dit valg kunne ikke gemmes. Prøv igen",
   "accountDeleteAlmostDoneTitle": "Næsten færdig",
@@ -48,5 +48,6 @@
   "accountSignOut": "Log ud",
   "accountMethodEmail": "E-mail",
   "accountShareAnalytics": "Del brugsanalyser",
-  "accountShareAnalyticsInfo": "Aldrig en søvnværdi"
+  "accountShareAnalyticsInfoAppleHealth": "Aldrig data fra Apple Health eller optagelser",
+  "accountShareAnalyticsInfoHealthConnect": "Aldrig data fra Health Connect eller optagelser"
 }

@@ -26,7 +26,7 @@
   "accountDeleteFailed": "无法删除你的数据，请再试一次",
   "accountPrivacyTitle": "隐私",
   "accountPrivacyShareUsage": "共享使用数据",
-  "accountPrivacyShareUsageInfo": "使用统计和崩溃报告",
+  "accountPrivacyShareUsageInfo": "使用情况、崩溃报告和夜晚结果",
   "accountPrivacyPolicy": "隐私政策",
   "accountPrivacySaveFailed": "无法保存你的选择，请再试一次",
   "accountDeleteAlmostDoneTitle": "快完成了",
@@ -48,5 +48,6 @@
   "accountSignOut": "退出登录",
   "accountMethodEmail": "邮箱",
   "accountShareAnalytics": "共享使用分析",
-  "accountShareAnalyticsInfo": "绝不包含任何睡眠数值"
+  "accountShareAnalyticsInfoAppleHealth": "绝不包含来自“健康”App 的数据或录音",
+  "accountShareAnalyticsInfoHealthConnect": "绝不包含来自 Health Connect 的数据或录音"
 }

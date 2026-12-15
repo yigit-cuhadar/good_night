@@ -108,7 +108,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Statistiques d\'utilisation et rapports de plantage';
+      'Utilisation, rapports de plantage et résultats des nuits';
 
   @override
   String get accountPrivacyPolicy => 'Politique de confidentialité';
@@ -179,7 +179,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Partager les statistiques d\'utilisation';
 
   @override
-  String get accountShareAnalyticsInfo => 'Jamais une donnée de sommeil';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Jamais de données d\'Apple Health ni d\'enregistrements';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Jamais de données de Health Connect ni d\'enregistrements';
 
   @override
   String get alarmNotificationTitle => 'Bonjour';
@@ -2121,11 +2126,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'Statistiques d\'utilisation, même bouton';
+      'Statistiques d\'utilisation et rapports de plantage activés';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Accepter partage aussi l\'utilisation de l\'app et les rapports de plantage, liés à un identifiant aléatoire, pas à ton nom. Jamais une donnée de sommeil.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Liés à un identifiant aléatoire, pas à ton nom. En acceptant, s\'y ajoutent les résultats des nuits mesurées par ton téléphone, jamais de données lues dans $store ni d\'enregistrements. Tu peux les désactiver dans Réglages.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Accepter et continuer';
@@ -2135,7 +2141,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Pas prêt ? Rien n\'est enregistré tant que tu n\'acceptes pas.';
+      'Pas prêt ? Tes réponses restent sur ce téléphone tant que tu n\'acceptes pas.';
 
   @override
   String get onboardingConsentFailed =>

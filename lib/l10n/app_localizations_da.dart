@@ -106,7 +106,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Brugsstatistik og nedbrudsrapporter';
+      'Brug, nedbrudsrapporter og nætternes resultater';
 
   @override
   String get accountPrivacyPolicy => 'Privatlivspolitik';
@@ -176,7 +176,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get accountShareAnalytics => 'Del brugsanalyser';
 
   @override
-  String get accountShareAnalyticsInfo => 'Aldrig en søvnværdi';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Aldrig data fra Apple Health eller optagelser';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Aldrig data fra Health Connect eller optagelser';
 
   @override
   String get alarmNotificationTitle => 'Godmorgen';
@@ -2098,11 +2103,13 @@ class AppLocalizationsDa extends AppLocalizations {
       'Hver nat sikkerhedskopieres til din konto og hjælper med at træne GoodNights søvnmodel.';
 
   @override
-  String get onboardingConsentAnalyticsTitle => 'Brugsanalyser, samme knap';
+  String get onboardingConsentAnalyticsTitle =>
+      'Brugs- og nedbrudsrapporter er slået til';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Når du accepterer, deler du også appbrug og nedbrudsrapporter, knyttet til et tilfældigt id, ikke dit navn. Aldrig en søvnværdi.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Knyttet til et tilfældigt id, ikke dit navn. Når du accepterer, kommer resultaterne af de nætter, telefonen måler, med, aldrig data fra $store eller optagelser. Slå dem fra i Indstillinger.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Acceptér og fortsæt';
@@ -2112,7 +2119,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Ikke klar? Intet gemmes, før du accepterer.';
+      'Ikke klar? Dine svar bliver på denne telefon, indtil du accepterer.';
 
   @override
   String get onboardingConsentFailed =>

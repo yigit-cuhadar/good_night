@@ -26,7 +26,7 @@
   "accountDeleteFailed": "לא ניתן למחוק את הנתונים שלך. כדאי לנסות שוב",
   "accountPrivacyTitle": "פרטיות",
   "accountPrivacyShareUsage": "שיתוף נתוני שימוש",
-  "accountPrivacyShareUsageInfo": "סטטיסטיקות שימוש ודוחות קריסה",
+  "accountPrivacyShareUsageInfo": "שימוש, דוחות קריסה ותוצאות לילות",
   "accountPrivacyPolicy": "מדיניות הפרטיות",
   "accountPrivacySaveFailed": "לא ניתן לשמור את הבחירה שלך. כדאי לנסות שוב",
   "accountDeleteAlmostDoneTitle": "כמעט סיימנו",
@@ -48,5 +48,6 @@
   "accountSignOut": "התנתקות",
   "accountMethodEmail": "אימייל",
   "accountShareAnalytics": "שיתוף ניתוח שימוש",
-  "accountShareAnalyticsInfo": "אף פעם לא נתוני שינה"
+  "accountShareAnalyticsInfoAppleHealth": "אף פעם לא נתונים מ-Apple Health או הקלטות",
+  "accountShareAnalyticsInfoHealthConnect": "אף פעם לא נתונים מ-Health Connect או הקלטות"
 }

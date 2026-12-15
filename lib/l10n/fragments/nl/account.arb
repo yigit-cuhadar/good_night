@@ -26,7 +26,7 @@
   "accountDeleteFailed": "Je gegevens konden niet worden verwijderd. Probeer het opnieuw",
   "accountPrivacyTitle": "Privacy",
   "accountPrivacyShareUsage": "Gebruiksgegevens delen",
-  "accountPrivacyShareUsageInfo": "Gebruiksstatistieken en crashrapporten",
+  "accountPrivacyShareUsageInfo": "Gebruik, crashrapporten en resultaten van nachten",
   "accountPrivacyPolicy": "Privacybeleid",
   "accountPrivacySaveFailed": "Je keuze kon niet worden bewaard. Probeer het opnieuw",
   "accountDeleteAlmostDoneTitle": "Bijna klaar",
@@ -48,5 +48,6 @@
   "accountSignOut": "Uitloggen",
   "accountMethodEmail": "E-mail",
   "accountShareAnalytics": "Gebruiksanalyses delen",
-  "accountShareAnalyticsInfo": "Nooit een slaapwaarde"
+  "accountShareAnalyticsInfoAppleHealth": "Nooit gegevens uit Apple Health of opnames",
+  "accountShareAnalyticsInfoHealthConnect": "Nooit gegevens uit Health Connect of opnames"
 }

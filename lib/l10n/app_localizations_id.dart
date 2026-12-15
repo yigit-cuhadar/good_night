@@ -106,7 +106,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Statistik penggunaan dan laporan error';
+      'Penggunaan, laporan error, dan hasil malam';
 
   @override
   String get accountPrivacyPolicy => 'Kebijakan privasi';
@@ -176,7 +176,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get accountShareAnalytics => 'Bagikan analitik penggunaan';
 
   @override
-  String get accountShareAnalyticsInfo => 'Tanpa data tidur';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Tidak pernah data Apple Health atau rekaman';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Tidak pernah data Health Connect atau rekaman';
 
   @override
   String get alarmNotificationTitle => 'Selamat pagi';
@@ -2087,11 +2092,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'Analitik penggunaan, tombol yang sama';
+      'Analitik penggunaan dan laporan error aktif';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Dengan setuju, kamu juga membagikan penggunaan aplikasi dan laporan error, yang terhubung ke ID acak, bukan namamu. Tanpa data tidur sama sekali.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Terhubung ke ID acak, bukan namamu. Dengan setuju, hasil malam yang diukur ponselmu juga ikut, tapi tidak pernah data $store atau rekaman. Kamu bisa mematikannya di Pengaturan.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Setuju dan lanjutkan';
@@ -2101,7 +2107,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Belum siap? Tidak ada yang disimpan sampai kamu setuju.';
+      'Belum siap? Jawabanmu tetap di ponsel ini sampai kamu setuju.';
 
   @override
   String get onboardingConsentFailed =>

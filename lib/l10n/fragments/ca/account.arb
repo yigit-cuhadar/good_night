@@ -26,7 +26,7 @@
   "accountDeleteFailed": "No s'han pogut eliminar les dades. Torna-ho a provar",
   "accountPrivacyTitle": "Privadesa",
   "accountPrivacyShareUsage": "Comparteix dades d'ús",
-  "accountPrivacyShareUsageInfo": "Estadístiques d'ús i informes d'errors",
+  "accountPrivacyShareUsageInfo": "Ús, informes d'errors i resultats de les nits",
   "accountPrivacyPolicy": "Política de privadesa",
   "accountPrivacySaveFailed": "No s'ha pogut desar la teva elecció. Torna-ho a provar",
   "accountDeleteAlmostDoneTitle": "Gairebé fet",
@@ -48,5 +48,6 @@
   "accountSignOut": "Tanca la sessió",
   "accountMethodEmail": "Correu",
   "accountShareAnalytics": "Comparteix analítiques d'ús",
-  "accountShareAnalyticsInfo": "Mai cap dada de son"
+  "accountShareAnalyticsInfoAppleHealth": "Mai dades d'Apple Health ni gravacions",
+  "accountShareAnalyticsInfoHealthConnect": "Mai dades de Health Connect ni gravacions"
 }

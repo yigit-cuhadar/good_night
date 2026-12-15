@@ -107,7 +107,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Στατιστικά χρήσης και αναφορές σφαλμάτων';
+      'Χρήση, αναφορές σφαλμάτων και αποτελέσματα νυχτών';
 
   @override
   String get accountPrivacyPolicy => 'Πολιτική απορρήτου';
@@ -177,7 +177,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get accountShareAnalytics => 'Κοινοποίηση στατιστικών χρήσης';
 
   @override
-  String get accountShareAnalyticsInfo => 'Ποτέ τιμές ύπνου';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Ποτέ δεδομένα από το Apple Health ή ηχογραφήσεις';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Ποτέ δεδομένα από το Health Connect ή ηχογραφήσεις';
 
   @override
   String get alarmNotificationTitle => 'Καλημέρα';
@@ -2121,11 +2126,12 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'Στατιστικά χρήσης, με το ίδιο κουμπί';
+      'Στατιστικά χρήσης και αναφορές σφαλμάτων ενεργά';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Συμφωνώντας, κοινοποιείς επίσης δεδομένα χρήσης της εφαρμογής και αναφορές σφαλμάτων, συνδεδεμένα με ένα τυχαίο ID, όχι με το όνομά σου. Ποτέ τιμές ύπνου.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Συνδέονται με ένα τυχαίο ID, όχι με το όνομά σου. Συμφωνώντας, προστίθενται και τα αποτελέσματα των νυχτών που μετρά το κινητό σου, ποτέ δεδομένα από την εφαρμογή $store ή ηχογραφήσεις. Μπορείς να τα απενεργοποιήσεις στις Ρυθμίσεις.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Συμφωνώ και συνεχίζω';
@@ -2135,7 +2141,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Όχι ακόμη; Τίποτα δεν αποθηκεύεται μέχρι να συμφωνήσεις.';
+      'Όχι ακόμη; Οι απαντήσεις σου μένουν σε αυτό το κινητό μέχρι να συμφωνήσεις.';
 
   @override
   String get onboardingConsentFailed =>

@@ -107,7 +107,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Statistici de utilizare și rapoarte de erori';
+      'Utilizare, rapoarte de erori și rezultatele nopților';
 
   @override
   String get accountPrivacyPolicy => 'Politica de confidențialitate';
@@ -177,7 +177,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get accountShareAnalytics => 'Trimite date de analiză';
 
   @override
-  String get accountShareAnalyticsInfo => 'Niciodată date despre somn';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Niciodată date din Apple Health sau înregistrări';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Niciodată date din Health Connect sau înregistrări';
 
   @override
   String get alarmNotificationTitle => 'Bună dimineața';
@@ -2133,11 +2138,12 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'Analize de utilizare, același buton';
+      'Analizele de utilizare și rapoartele de erori sunt active';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Acordul trimite și date de utilizare și rapoarte de erori, legate de un ID aleatoriu, nu de numele tău. Niciodată date despre somn.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Legate de un ID aleatoriu, nu de numele tău. Acordul adaugă și rezultatele nopților măsurate de telefonul tău, niciodată date din $store sau înregistrări. Le poți opri din Setări.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Accept și continui';
@@ -2147,7 +2153,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Încă nu? Nimic nu se salvează până nu ești de acord.';
+      'Încă nu? Răspunsurile tale rămân pe acest telefon până ești de acord.';
 
   @override
   String get onboardingConsentFailed =>

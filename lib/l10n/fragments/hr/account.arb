@@ -26,7 +26,7 @@
   "accountDeleteFailed": "Brisanje podataka nije uspjelo. Pokušaj ponovno",
   "accountPrivacyTitle": "Privatnost",
   "accountPrivacyShareUsage": "Dijeli podatke o korištenju",
-  "accountPrivacyShareUsageInfo": "Statistika korištenja i izvješća o rušenju",
+  "accountPrivacyShareUsageInfo": "Korištenje, izvješća o rušenju i rezultati noći",
   "accountPrivacyPolicy": "Pravila o privatnosti",
   "accountPrivacySaveFailed": "Spremanje odabira nije uspjelo. Pokušaj ponovno",
   "accountDeleteAlmostDoneTitle": "Skoro gotovo",
@@ -48,5 +48,6 @@
   "accountSignOut": "Odjavi se",
   "accountMethodEmail": "E-pošta",
   "accountShareAnalytics": "Dijeli analitiku korištenja",
-  "accountShareAnalyticsInfo": "Nikad podaci o spavanju"
+  "accountShareAnalyticsInfoAppleHealth": "Nikad podaci iz aplikacije Zdravlje ni snimke",
+  "accountShareAnalyticsInfoHealthConnect": "Nikad podaci iz aplikacije Health Connect ni snimke"
 }

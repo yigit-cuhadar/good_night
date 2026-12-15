@@ -104,7 +104,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Статистика використання й звіти про збої';
+      'Використання, звіти про збої й результати ночей';
 
   @override
   String get accountPrivacyPolicy => 'Політика конфіденційності';
@@ -174,7 +174,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get accountShareAnalytics => 'Ділитися аналітикою';
 
   @override
-  String get accountShareAnalyticsInfo => 'Жодних даних про сон';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Жодних даних з Apple Health і записів';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Жодних даних з Health Connect і записів';
 
   @override
   String get alarmNotificationTitle => 'Доброго ранку';
@@ -2142,11 +2147,13 @@ class AppLocalizationsUk extends AppLocalizations {
       'Кожна ніч зберігається у твоєму акаунті й допомагає навчати модель сну GoodNight.';
 
   @override
-  String get onboardingConsentAnalyticsTitle => 'Аналітика — та сама кнопка';
+  String get onboardingConsentAnalyticsTitle =>
+      'Аналітику та звіти про збої увімкнено';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Погоджуючись, ти також ділишся даними використання й звітами про збої, прив’язаними до випадкового ID, а не до імені. Жодних даних про сон.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Прив’язані до випадкового ID, а не до імені. Погоджуючись, ти додаєш і результати ночей, які вимірює телефон, але ніколи дані з $store чи записи. Їх можна вимкнути в Налаштуваннях.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Погодитися й продовжити';
@@ -2156,7 +2163,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Ще не час? Нічого не зберігається, доки не погодишся.';
+      'Ще не час? Твої відповіді залишаються на цьому телефоні, доки не погодишся.';
 
   @override
   String get onboardingConsentFailed =>

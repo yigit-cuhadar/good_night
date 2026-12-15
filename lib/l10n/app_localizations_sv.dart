@@ -106,7 +106,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get accountPrivacyShareUsageInfo =>
-      'Användningsstatistik och kraschrapporter';
+      'Användning, kraschrapporter och nätternas resultat';
 
   @override
   String get accountPrivacyPolicy => 'Integritetspolicy';
@@ -176,7 +176,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get accountShareAnalytics => 'Dela användningsanalys';
 
   @override
-  String get accountShareAnalyticsInfo => 'Aldrig ett sömnvärde';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Aldrig data från Apple Health eller inspelningar';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Aldrig data från Health Connect eller inspelningar';
 
   @override
   String get alarmNotificationTitle => 'God morgon';
@@ -2103,11 +2108,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'Användningsanalys, samma knapp';
+      'Användnings- och kraschrapporter är på';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Genom att godkänna delar du också appanvändning och kraschrapporter, kopplade till ett slumpmässigt ID, inte ditt namn. Aldrig ett sömnvärde.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Kopplade till ett slumpmässigt ID, inte ditt namn. Godkänner du kommer även resultaten från nätterna telefonen mäter med, aldrig data från $store eller inspelningar. Stäng av dem i Inställningar.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Godkänn och fortsätt';
@@ -2117,7 +2123,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Inte redo? Inget sparas förrän du godkänner.';
+      'Inte redo? Dina svar stannar på den här telefonen tills du godkänner.';
 
   @override
   String get onboardingConsentFailed =>

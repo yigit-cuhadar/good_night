@@ -26,7 +26,7 @@
   "accountDeleteFailed": "Deine Daten konnten nicht gelöscht werden. Versuch es erneut",
   "accountPrivacyTitle": "Datenschutz",
   "accountPrivacyShareUsage": "Nutzungsdaten teilen",
-  "accountPrivacyShareUsageInfo": "Nutzungsstatistiken und Absturzberichte",
+  "accountPrivacyShareUsageInfo": "Nutzung, Absturzberichte und Ergebnisse der Nächte",
   "accountPrivacyPolicy": "Datenschutzerklärung",
   "accountPrivacySaveFailed": "Deine Auswahl konnte nicht gespeichert werden. Versuch es erneut",
   "accountDeleteAlmostDoneTitle": "Fast geschafft",
@@ -48,5 +48,6 @@
   "accountSignOut": "Abmelden",
   "accountMethodEmail": "E-Mail",
   "accountShareAnalytics": "Nutzungsanalysen teilen",
-  "accountShareAnalyticsInfo": "Nie ein Schlafwert"
+  "accountShareAnalyticsInfoAppleHealth": "Nie Daten aus Apple Health oder Aufnahmen",
+  "accountShareAnalyticsInfoHealthConnect": "Nie Daten aus Health Connect oder Aufnahmen"
 }

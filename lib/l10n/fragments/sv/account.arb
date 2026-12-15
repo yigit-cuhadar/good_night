@@ -26,7 +26,7 @@
   "accountDeleteFailed": "Kunde inte radera dina data. Försök igen",
   "accountPrivacyTitle": "Integritet",
   "accountPrivacyShareUsage": "Dela användningsdata",
-  "accountPrivacyShareUsageInfo": "Användningsstatistik och kraschrapporter",
+  "accountPrivacyShareUsageInfo": "Användning, kraschrapporter och nätternas resultat",
   "accountPrivacyPolicy": "Integritetspolicy",
   "accountPrivacySaveFailed": "Kunde inte spara ditt val. Försök igen",
   "accountDeleteAlmostDoneTitle": "Nästan klart",
@@ -48,5 +48,6 @@
   "accountSignOut": "Logga ut",
   "accountMethodEmail": "E-post",
   "accountShareAnalytics": "Dela användningsanalys",
-  "accountShareAnalyticsInfo": "Aldrig ett sömnvärde"
+  "accountShareAnalyticsInfoAppleHealth": "Aldrig data från Apple Health eller inspelningar",
+  "accountShareAnalyticsInfoHealthConnect": "Aldrig data från Health Connect eller inspelningar"
 }

@@ -82,23 +82,25 @@ wake in a light phase, check in and read the report.
   is in the database and is left out with it: settings go to the server and
   come back with the nights on a new phone.
 - Consent: health data is a special category under GDPR. The owner chose one
-  mandatory consent in onboarding that covers measurement, import and the
-  training store; without it the app cannot be used. The risk was put to the
-  owner: GDPR may hold consent invalid when it is a condition for something
-  the service does not need, App Review 5.1.1 and 5.1.3 ask permission for
-  health research, and a partner's voice can be recorded. The owner kept it
-  single and mandatory, measurement, import, the training store and analytics
-  all required: they accept the risk of rejection under App Review 5.1.1(ii)
-  and (iv) until the legal review (Open › Waits on the owner); the requirement
-  is one switch, so it can become optional. The consent is one "Agree and
-  continue" button, no checkbox, and the same button agrees to usage analytics
-  and crash reports: also the owner's call, against the same advice. They are
-  linked to a random ID (the uid), never the user's name, and never carry a
-  sleep value; the consent says so, and claims nothing about screens, which
-  the app does not log. No copy says a night or its sound stays on the phone,
-  and none advertises what is sent (owner's call); the consent names the
-  training store in one line, since consent must be informed, and the privacy
-  policy says the rest.
+  mandatory consent in onboarding, one "Agree and continue" button with no
+  checkbox, covering measurement, import, the training store and the night
+  results in analytics; without it the app cannot be used. It stays single and
+  mandatory until the legal review (Open › Waits on the owner), whose item
+  lists the risks the owner accepted; the requirement is one switch, so it can
+  become optional.
+- Analytics: Google Analytics and Crashlytics collect from the first launch
+  until the user turns them off in Settings (`collectUnanswered`), as in
+  GetWorkout (owner's call); the consent button also saves them as on. Linked
+  to a random ID (the uid), never the user's name.
+- Night results in analytics: once the consent is given, each night the phone
+  measured sends its score, minutes asleep, to fall asleep and awake, share of
+  estimated deep sleep and snore, sound and snooze counts (owner's call).
+  Nothing read from Apple Health or Health Connect, nor recordings, sex, age,
+  onboarding answers, tags, mood, notes, name or email: App Review 5.1.3 and
+  Health Connect's limited use forbid sending Health data on. No copy says a
+  night or its sound stays on the phone and none advertises what is sent
+  (owner's call); the consent names the training store and the night results,
+  since consent must be informed, and the privacy policy says the rest.
 - Sound kinds are found after the night, on the phone: overnight the
   microphone only cuts loud segments by level, and once it is off they are
   classified. iOS's built-in classifier fails with SoundAnalysis error 2 while
@@ -263,12 +265,23 @@ Everything still open, each item once; an item goes when done.
   build is on the version.
 - **Nights**: at least five with the phone on the bed, each with the bed and
   wake time noted, and `spec/checks.md` › On the owner's iPhone.
-- **A legal review** by a privacy lawyer, GDPR included: the mandatory consent
-  with bundled analytics, the training store (kept with no time limit until
-  the account is deleted, a deleted clip's training copy), the transfer
-  safeguards per provider, the retention of deleted data (Firestore's one-hour
-  versions, Storage's seven-day soft delete), governing law and courts. The
-  texts: `legal/`, `store/app_store_declarations.txt`,
+- **A legal review** by a privacy lawyer, GDPR included, of the risks the
+  owner accepted (Decisions, Consent and Analytics):
+  - the mandatory consent: GDPR may hold consent invalid when it is a
+    condition for something the service does not need; App Review 5.1.1(ii)
+    and (iv) and 5.1.3 ask permission for health research; a partner's voice
+    can be recorded;
+  - analytics and crash reports before any consent: in the EU, ePrivacy
+    (Article 5(3)) asks consent for storing or reading identifiers on the
+    device, which legitimate interest may not cover;
+  - health data (the night results) going to Google Analytics, in the United
+    States among others, under a consent the app cannot be used without;
+  - the training store (kept with no time limit until the account is deleted,
+    a deleted clip's training copy), the transfer safeguards per provider, the
+    retention of deleted data (Firestore's one-hour versions, Storage's
+    seven-day soft delete), governing law and courts.
+
+  The texts: `legal/`, `store/app_store_declarations.txt`,
   `store/google_play_declarations.txt`.
 - **The support Gmail's app password**: on goodnight.support@gmail.com, 2-Step
   Verification, then an app password stored with `tools/secret.sh set

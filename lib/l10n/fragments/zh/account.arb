@@ -26,7 +26,7 @@
   "accountDeleteFailed": "無法刪除你的資料，請再試一次",
   "accountPrivacyTitle": "隱私權",
   "accountPrivacyShareUsage": "分享使用資料",
-  "accountPrivacyShareUsageInfo": "使用統計與當機報告",
+  "accountPrivacyShareUsageInfo": "使用情形、當機報告與夜晚結果",
   "accountPrivacyPolicy": "隱私權政策",
   "accountPrivacySaveFailed": "無法儲存你的選擇，請再試一次",
   "accountDeleteAlmostDoneTitle": "快完成了",
@@ -48,5 +48,6 @@
   "accountSignOut": "登出",
   "accountMethodEmail": "電子郵件",
   "accountShareAnalytics": "分享使用分析",
-  "accountShareAnalyticsInfo": "絕不包含任何睡眠數值"
+  "accountShareAnalyticsInfoAppleHealth": "絕不包含來自 Apple Health 的資料或錄音",
+  "accountShareAnalyticsInfoHealthConnect": "絕不包含來自 Health Connect 的資料或錄音"
 }

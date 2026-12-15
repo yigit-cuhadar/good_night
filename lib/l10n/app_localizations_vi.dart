@@ -103,7 +103,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accountPrivacyShareUsage => 'Chia sẻ dữ liệu sử dụng';
 
   @override
-  String get accountPrivacyShareUsageInfo => 'Thống kê sử dụng và báo cáo lỗi';
+  String get accountPrivacyShareUsageInfo =>
+      'Sử dụng, báo cáo lỗi và kết quả các đêm';
 
   @override
   String get accountPrivacyPolicy => 'Chính sách quyền riêng tư';
@@ -172,7 +173,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accountShareAnalytics => 'Chia sẻ phân tích sử dụng';
 
   @override
-  String get accountShareAnalyticsInfo => 'Không bao giờ có dữ liệu giấc ngủ';
+  String get accountShareAnalyticsInfoAppleHealth =>
+      'Không bao giờ có dữ liệu Apple Health hay bản ghi âm';
+
+  @override
+  String get accountShareAnalyticsInfoHealthConnect =>
+      'Không bao giờ có dữ liệu Health Connect hay bản ghi âm';
 
   @override
   String get alarmNotificationTitle => 'Chào buổi sáng';
@@ -2070,11 +2076,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingConsentAnalyticsTitle =>
-      'Phân tích sử dụng, cùng nút này';
+      'Phân tích sử dụng và báo cáo lỗi đang bật';
 
   @override
-  String get onboardingConsentAnalyticsBody =>
-      'Đồng ý cũng là chia sẻ dữ liệu sử dụng ứng dụng và báo cáo lỗi, gắn với một ID ngẫu nhiên, không phải tên bạn. Không bao giờ có dữ liệu giấc ngủ.';
+  String onboardingConsentAnalyticsBody(String store) {
+    return 'Gắn với một ID ngẫu nhiên, không phải tên bạn. Khi đồng ý, kết quả các đêm do điện thoại đo cũng được thêm vào, nhưng không bao giờ có dữ liệu $store hay bản ghi âm. Bạn có thể tắt trong Cài đặt.';
+  }
 
   @override
   String get onboardingConsentAgree => 'Đồng ý và tiếp tục';
@@ -2084,7 +2091,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingConsentNotReady =>
-      'Chưa sẵn sàng? Chưa có gì được lưu cho đến khi bạn đồng ý.';
+      'Chưa sẵn sàng? Câu trả lời của bạn ở lại trên điện thoại này cho đến khi bạn đồng ý.';
 
   @override
   String get onboardingConsentFailed =>
