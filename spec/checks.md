@@ -1,0 +1,141 @@
+# Checks left
+
+What no one has seen work yet, by where it can be checked. Delete a line once
+it passes; a failure becomes an item under `SPEC.md` › Open.
+
+## On the owner's iPhone
+
+**A whole night** (phone on the bed, alarm set, then in the morning)
+- The alarm a few minutes ahead, phone locked and silenced, in Focus: Dawn
+  chime rings rising, snoozes and stops from its notification into Morning
+  check-in; smart wake rings early in the window.
+- The Live Activity: Snooze and Stop pressed on it while it rings and on the
+  notification; Stop alone at the snooze limit; past 8 hours from Start it is
+  gone and returns only when the app opens; under Sleep Focus.
+- Night setup's 14-hour line, the wheel settling back and Start off past it.
+- Notifications refused: the alarm card's line and Start's sheet, both gone
+  after allowing them in iOS Settings and coming back.
+- The night scene, Sleep mode and the ring at a real night hour: the risen sun
+  at the ring is not hidden by the dimmed scene or the buttons.
+- Sounds: the quiet noise clips deleted after the morning pass; playback the
+  morning after; a clip played during a night is not cut into it.
+- The training upload on Wi-Fi.
+- The battery an eight-hour night uses, plugged and unplugged.
+- The alarm's loudness while capturing (if too quiet, `mode: .default` in
+  `forge_night_capture`), and whether Bluetooth headphones take it when
+  capture is not running.
+
+**Health and Apple Watch**
+- A watch night in the Journal and its report (REM lane, Sources, vitals),
+  Insights' Stages with REM and its source name, and a tracked night merged
+  with the watch's night of the same day.
+- Onboarding's from-Health card: averages and source, the bars, editing a
+  time, Watch left out, the targets in Settings' Sleep section.
+- The workout chip in the report.
+
+**Onboarding**
+- A profile build: the opening's smoothness; Snoring, Cough and Talking
+  lighting as they are heard in the listening step.
+- The tour films' smoothness; the music bed with the silent switch on, stopped
+  when the app hides or the phone locks and back on return, fades and loop
+  point unheard, the microphone opening cleanly after it and the bed back
+  after the listening step, other apps' audio resuming.
+- The live level and its dB against the room; the resting level the plan step
+  shows is the listening step's (once seen 24 dB, then 13 dB).
+- Haptics: ticks, the tour's rings and landings, the chips, the wheels and
+  mood slider, the plan's rows; none with the Haptics switch off
+  (`forge_haptics`' library notes have the list).
+- The nudge: Turn on, allowing in iOS Settings and coming back moves on.
+- Which Settings page Tonight's "Allow the microphone" link opens.
+
+**Accounts**
+- Sign in with Apple and Continue with Google link the guest (same uid,
+  profile in place); an ID with an account asks "Use your existing account?"
+  and its profile stays; an ID with no account from Welcome's "I already have
+  an account" goes on with the questions and the consent.
+- Google sign-in still returns to the app with the Live Activity extension in
+  the build.
+
+**Reminders, sun, insights**
+- A bedtime reminder a few minutes ahead arrives locked, the alarm's Snooze
+  and Stop still work beside it; tonight's goes once a night runs; its time
+  follows a new goal or wake; the line goes after allowing notifications.
+- The trial reminder arrives.
+- Tonight's morning light line before and after sunrise, the microphone banner
+  once refused, first light from a real place.
+- Insights on real nights, the Month view's "Days are … than on …" line.
+
+**Soundscapes**
+- A theme plays on locked with the silent switch on; a 15-minute timer fades
+  over 30 s; loops take their crossfade without a click; thunder never repeats
+  back to back; First mix changes the bed at once and its pick is the Sounds
+  tab's after onboarding.
+- Beside a recording: sounds started before and during a night both keep it
+  recording with a sane noise level and no sound events while they play;
+  cutting resumes after the timer's fade; ending the night leaves them playing.
+- Night setup's mixer sheet (dragging does not close it), Sleep mode's control
+  with the time left, the report's shaded lane the next morning.
+- By ear, a scatter sound's gaps at frequency 1 and 5; by hand, tap against
+  drag and the pinch; the tab's frame rate; the crossfade between scenes.
+- The library offline: a first launch (the line, "Gathering the night's
+  sounds" after 2 s, Try again, the retry when the connection returns); a
+  theme change's failure snackbar and a dragged orb springing back; a snackbar
+  above Night setup's mixer sheet; all night in airplane mode, locked; a
+  catalog update (the saved mix plays in airplane mode on the next launch, the
+  new files land behind, the launch after plays them and the old are gone);
+  Play pressed with files missing and the page left.
+
+**Push and App Check**
+- An announcement to English, Everyone: the locked phone with a sound, a
+  banner in front, its tap opening each screen (Journal, Insights, Sounds,
+  Settings, a theme), from a cold start too; during a night, a ringing alarm
+  and check-in a tap stays where it is. Free and Premium reach only theirs.
+- A profile build's requests verified in dev's App Check without a token.
+- A downloaded sound model replaces the built-in one.
+
+## On the iOS simulator
+
+- The languages on the main screens for clipped text, Hindi and Simplified
+  Chinese first; the opened Terms, Privacy and policy links (paywall,
+  Settings, consent step, email sign-in).
+- The email path of the sign-in step (a throwaway address, the owner's yes):
+  same uid at the paywall; an existing account's profile unchanged; offline,
+  Try again; a relaunch at the paywall returns to it.
+- With seeded nights: Insights' Factors card (progress from three nights, bars
+  from five each way, the Score and Time asleep switch, a tapped row's
+  sentence), a night not kept showing no Edit.
+- The icons in All sounds.
+- The review prompt (`spec/review-prompt.md`): the question, the thanks, the
+  store's prompt, Write to us reaching the inbox with source `rating`, the
+  `review_prompt` event, and each of its rules.
+- The app gate, with dev's Remote Config: Try again busy, then the app back;
+  Update opening the store page; Later and the scrim closing the sheet for
+  that version; each held moment (night, ringing alarm, check-in); a lapsed
+  user sees the gate, not the paywall.
+- The paywall: the mute carried onto it, Cancel, Pending and No network, the
+  billing-issue line; the shield's win-back in English, whose purchase sets
+  the reminder a day before the month ends.
+- Sign out empties the device's token in the panel.
+- The Dashboard's events in DebugView; a registered App Check debug token's
+  requests verified.
+- The update sheet's line at body size and the review dialog's muted ✕.
+
+## On the Android emulator
+
+- The push on channel `announcements` with the crescent icon, in the
+  background and in front.
+- Back does nothing on a gate page and closes the update sheet.
+
+## On an Android phone (the owner has none yet)
+
+- Eight hours of capture with the screen off; the alarm and its notification;
+  Health Connect; haptics with touch feedback off; a release build's backup
+  size; the maker's battery saver leaving the capture service alone; the
+  alarm's 14-hour snooze deadline and deep Doze.
+
+## In the admin panel (Chrome, dev)
+
+- Publish `maintenance` on and off and a version key from App settings, then
+  its history; a sent announcement; the Dashboard with data (Refresh now, a
+  custom range); the paywall test card; a user deleted; the stale refusal of
+  going back to Apple's model.

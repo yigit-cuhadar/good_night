@@ -1,4 +1,4 @@
-/// The two paywalls of the A/B test (SPEC › Feature notes › Paywall): each
+/// The two paywalls of the A/B test (`spec/paywall.md`): each
 /// RevenueCat Experiment variant is an Offering whose metadata names its
 /// paywall under [paywallVariantKey].
 enum PaywallVariant {

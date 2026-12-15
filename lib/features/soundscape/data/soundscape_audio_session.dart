@@ -18,8 +18,7 @@ abstract interface class PlaybackAudio {
 
 /// The sounds' session, left alone while a night records (or its session
 /// cannot be read): the night's recording holds it, and on Android the
-/// night's foreground service keeps the app (Feature notes ›
-/// Soundscapes).
+/// night's foreground service keeps the app (`spec/soundscapes.md`).
 class SoundscapeAudioSession implements SoundscapeSession {
   const SoundscapeAudioSession(this._audio, this._capture);
 

@@ -11,8 +11,7 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockTelemetry extends Mock implements Telemetry {}
 
-/// The names the admin panel's Dashboard counts (SPEC › Feature notes ›
-/// Admin panel).
+/// The names the admin panel's Dashboard counts (`spec/admin-panel.md`).
 void main() {
   late _MockTelemetry telemetry;
 

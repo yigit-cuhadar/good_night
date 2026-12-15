@@ -15,7 +15,7 @@
 # compared against an older release cannot ship. For prod, the run's
 # candidate must be dev's live model (shipped to dev first): prod has no
 # gold set before release, so prod ships what the owner approved on dev
-# (SPEC › Feature notes › Training store). Runs with the owner's Firebase
+# (`spec/training-store.md`). Runs with the owner's Firebase
 # CLI login (the forge's tools/google_token.sh) and gh; never gcloud.
 set -euo pipefail
 

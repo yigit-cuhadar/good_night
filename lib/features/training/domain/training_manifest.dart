@@ -7,8 +7,7 @@ import 'training_entities.dart';
 /// changes, so training reads each manifest right.
 const trainingManifestVersion = 1;
 
-/// What the training store gets of a night (SPEC › Feature notes ›
-/// Training store): its times, stages and source, the health store's
+/// What the training store gets of a night (`spec/training-store.md`): its times, stages and source, the health store's
 /// vitals, its sounds with their models and labels, and its night log
 /// (epochs, segments, events) as written. Nothing else of the night goes:
 /// no score, check-in, note, tags or alarm. [night] is null for a night

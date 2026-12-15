@@ -1,0 +1,57 @@
+# Live Activity
+
+Tonight's alarm on the lock screen and in the Dynamic Island, iOS only, on
+`forge_live_activity`. Code: `lib/features/night_activity/` and the widget
+extension `ios/NightActivity/`.
+
+## When it shows
+
+- Only a night with the alarm on has one (the owner's choice). Sleep mode
+  keeps it (`NightLockScreenCubit`): it appears with the night's first alarm
+  status, follows the alarm and goes when the night ends or is discarded or
+  the alarm has stopped.
+- At launch one left from a night that no longer runs is removed.
+- Each return to the front shows it again, so one swiped away or ended by iOS
+  comes back. A failed call is logged once and not retried until then.
+
+## What it shows
+
+- The night, the snooze with its countdown, or the ringing alarm with Snooze
+  and Stop; Stop alone once Sleep mode offers no snooze.
+- Nothing can update it while the app does not run, so its stale date is the
+  alarm time, or a snooze's end: past it, it draws Good morning by itself.
+  Countdowns are the system's (`Text(timerInterval:)`), never updates.
+- Every word comes from the app in its language, inside the JSON; the
+  extension holds none. A key renamed in `ios_night_lock_screen.dart` is
+  renamed in `NightActivityContent.swift` too.
+- It draws in SF Rounded, not Nunito: the app's Nunito files share one
+  PostScript name.
+
+## Snooze and Stop
+
+- They are `LiveActivityIntent`s compiled into both targets and run in the
+  app's process. Snooze does not open the app; Stop does, unlocking. The
+  Runner shows the outcome at once, then Sleep mode's own snooze and stop
+  apply it, so each does what the notification's button does
+  (`spec/alarm.md`), which stays beside it.
+- A press counts only on the ring it was made on: the alarm rings now and this
+  ring began before the press. Presses older than a minute are dropped
+  (`IosNightLockScreen.pressMaxAge`), as the app runs while the alarm rings
+  and an older one was kept from an app that had ended. A dropped press shows
+  the true state again.
+
+## Opening the app
+
+- A tap opens `goodnight://night`, taken by `forge_live_activity`; during a
+  night the app is on Sleep mode.
+- `FlutterDeepLinkingEnabled` is false: it stops a URL no plugin took from
+  reaching the router, and changes nothing for Google sign-in, whose plugin
+  takes its own first.
+
+## iOS's limits
+
+- An activity lives 8 hours, then up to 4 more on the lock screen, ended. None
+  starts from the background, so past 8 hours a night's activity is gone until
+  the app comes to the front.
+- There are no push updates (`pushType: nil`): the app updates it while it
+  runs, which it does all night for the capture.

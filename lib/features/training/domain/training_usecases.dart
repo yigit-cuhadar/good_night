@@ -15,7 +15,7 @@ import 'training_repositories.dart';
 /// anything can delete them: called while the night is kept, before its
 /// sounds are (Save clips off deletes their files at once). The segments
 /// stay hidden on the phone until uploaded, whatever happens to the night
-/// or its clips after (SPEC › Feature notes › Training store).
+/// or its clips after (`spec/training-store.md`).
 class NightTrainingHold {
   NightTrainingHold(this._queue, this._files, {this._now = DateTime.now});
 

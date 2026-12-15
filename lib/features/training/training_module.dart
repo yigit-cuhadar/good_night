@@ -17,8 +17,7 @@ import 'domain/training_repositories.dart';
 import 'domain/training_usecases.dart';
 import 'presentation/training_upload_trigger.dart';
 
-/// Registers the training store's upload (SPEC › Feature notes › Training
-/// store) over the database, the nights, their sounds and onboarding,
+/// Registers the training store's upload (`spec/training-store.md`) over the database, the nights, their sounds and onboarding,
 /// which register first, and the [NightTrainingHold] the tracked night
 /// keeps its nights through. Uploads once there is a user, and at every
 /// return to the foreground ([TrainingUploadTrigger]).

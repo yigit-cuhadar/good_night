@@ -8,8 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 
 /// The delete-account page's text from the app's strings, with what this
-/// app's server deletes and that the store keeps billing (SPEC › Feature
-/// notes › Paywall).
+/// app's server deletes and that the store keeps billing (`spec/paywall.md`).
 DeleteAccountStrings localizedDeleteAccountStrings(AppLocalizations l10n) =>
     DeleteAccountStrings(
       removes: (email) => [

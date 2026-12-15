@@ -3,7 +3,8 @@
 Built with MobileAppForge. This repo is cloned at `apps/good_night` inside the
 forge; follow the forge's `AGENTS.md`.
 
-- State of the app and what to do next: `SPEC.md`.
+- State of the app and what to do next: `SPEC.md`. How its features behave:
+  `spec/`, one file per area.
 - Signs in with email, and with Apple on iOS and macOS (the Runners'
   entitlements).
 - Starts with Settings (from Home): Help & feedback (`forge_support`) and
@@ -26,5 +27,4 @@ forge; follow the forge's `AGENTS.md`.
   by hand (`gh workflow run training.yml -f project=dev`); its config is
   `training/config.json`. Access once per project:
   `tools/training_access.sh dev|prod`. Ship an approved run:
-  `tools/ship_sound_model.sh dev|prod <dev run id>`. Gold-set page: SPEC ›
-  Feature notes › Training store.
+  `tools/ship_sound_model.sh dev|prod <dev run id>`. Gold-set page: `spec/training-store.md`.

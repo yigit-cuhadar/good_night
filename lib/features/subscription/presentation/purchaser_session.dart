@@ -5,7 +5,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_purchases/forge_purchases.dart';
 
 /// Keeps the store's user equal to the signed-in user, so the entitlement
-/// follows the Firebase uid (SPEC › Feature notes › Paywall):
+/// follows the Firebase uid (`spec/paywall.md`):
 /// [EntitlementCubit] identifies the uid (a guest's too; linking keeps it)
 /// and resets when nobody is signed in. Until a switch succeeds the
 /// entitlement stays unknown, so a failed switch is retried after
