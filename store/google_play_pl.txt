@@ -1,0 +1,78 @@
+Google Play listing, Polish (pl-PL), for version 1.0. Set it through the
+Play API with the Polish screenshots of
+design/canvas/store-screenshots.html. The listing addresses the reader as
+"ty" in lower case, as the app does, and avoids gendered past tenses. App
+terms follow lib/l10n/fragments/pl. Health Connect keeps its name in Polish.
+Data safety, content rating and the permission declarations are in
+store/google_play_declarations.txt. The URLs go live with the legal pages
+(SPEC, Open › Waits on the owner).
+
+Limits: title 30, short description 80, full description 4000.
+
+TITLE
+GoodNight: Sleep Tracker
+
+SHORT DESCRIPTION
+Inteligentny budzik, nagrywanie chrapania, relaksujące dźwięki i muzyka do snu
+
+FULL DESCRIPTION
+GoodNight mierzy twoją noc i rano ją objaśnia.
+
+Połóż telefon na materacu albo śpij z zegarkiem lub opaską. Obudź się w płytkiej fazie, odpowiedz, jak minęła noc, i przeczytaj, co się działo: kiedy przyszedł sen, jak przebiegła noc i co było słychać w pokoju. Z tygodnia na tydzień zobaczysz swoje wzorce i to, co na nie wpływa.
+
+NOC
+- Telefon na łóżku: jego czujnik ruchu i mikrofon szacują czuwanie oraz sen płytki i głęboki. Wynik jest oznaczony jako szacunek, a „Jak mierzymy” wyjaśnia metodę.
+- Z zegarkiem lub opaską: Health Connect przenosi ich fazy, także REM, razem z tętnem, zmiennością tętna, częstością oddechu i saturacją. Gdy masz jedno i drugie, fazy pochodzą z zegarka lub opaski, a dźwięki z telefonu.
+- Dźwięki: chrapanie, kaszel i mowa trafiają na oś czasu nocy, z nagraniami do odsłuchania. Puff pyta o tych kilka nagrań, których jest najmniej pewny, i uczy się z twoich odpowiedzi.
+- Noc i jej budzik zostają w powiadomieniach, z przyciskami Drzemka i Wyłącz pod ręką.
+
+PORANEK
+- Inteligentne budzenie: ustaw godzinę i okno budzenia. Budzik zadzwoni narastającym dźwiękiem w chwili najpłytszego snu w tym oknie, nigdy później niż o twojej godzinie.
+- Krótka powtórka nocy, a potem raport: wynik, fazy, czas snu, jak długo trwało zasypianie, przebudzenia i dźwięki nocy.
+- Szybkie pytanie o to, jak się czujesz.
+
+Z TYGODNIA NA TYDZIEŃ
+- Wnioski za tydzień i miesiąc: wynik, sen wobec twojego celu, regularność, dług snu i udział faz.
+- Tagi, takie jak późna kofeina, alkohol, ćwiczenia czy stres, pokazują, gdy zbierze się dość nocy, czym różnią się twoje noce z nimi i bez nich.
+- Gdy zezwolisz na lokalizację, wschód i zachód słońca liczone są mniej więcej dla miejsca, w którym jesteś: poranek podpowiada światło dnia, a Wnioski zestawiają długość twoich dni z twoim snem.
+- Dziennik przechowuje każdą noc według miesięcy. Noc możesz dodać lub edytować ręcznie.
+
+ZASYPIANIE
+- Siedem światów dźwięków, każdy z własną żywą sceną: Nocny ogród, Chatka w deszczu, Cichy pokój, Brzeg oceanu, Noc w lesie, Burza i Nocny pociąg.
+- Relaksujące dźwięki do snu i łagodna muzyka do spania: deszcz na dachu, kominek, spokojne fale, leśny strumień, świerszcze, wentylator, daleki grzmot, biały, różowy i brązowy szum i wiele więcej. Stwórz własny miks, wyważ każdą warstwę i ustaw wyłącznik czasowy, który powoli wycisza dźwięk.
+- Przypomnienie o śnie o porze, którą wybierzesz.
+
+PUFF
+Mała owieczka z chmurki i żywy nocny ogród prowadzą przez aplikację. Scena zasypia z twoim zachodem słońca i budzi się z twoim wschodem.
+
+TWOJE NOCE
+Twoje noce mają kopię zapasową na twoim koncie, więc nowy telefon je odzyska. Eksportuj je jako CSV i JSON, usuń je albo usuń konto, wszystko w Ustawieniach.
+
+GoodNight nie jest wyrobem medycznym i nie diagnozuje żadnych schorzeń. Jeśli martwisz się swoim snem, porozmawiaj z lekarzem.
+
+SUBSKRYPCJA
+Korzystanie z GoodNight wymaga subskrypcji. Wybierz plan miesięczny lub roczny; plan roczny zaczyna się od 7-dniowego darmowego okresu próbnego, a przy włączonych powiadomieniach GoodNight przypomni ci dzień przed jego końcem. Płatność zostaje pobrana z twojego konta Google Play po potwierdzeniu zakupu lub, przy okresie próbnym, po jego zakończeniu. Subskrypcja odnawia się automatycznie, chyba że zostanie anulowana przed końcem bieżącego okresu. Możesz nią zarządzać lub ją anulować w dowolnym momencie w sekcji Subskrypcje w Google Play.
+
+Polityka prywatności: https://goodnight-prod.web.app/privacy
+Warunki korzystania: https://goodnight-prod.web.app/terms
+
+RELEASE NOTES (1.0)
+Pierwsza wersja GoodNight.
+
+CONTACT DETAILS
+Email: goodnight.support@gmail.com
+Website: https://goodnight-prod.web.app/support
+Privacy policy: https://goodnight-prod.web.app/privacy (legal/privacy.html)
+
+CATEGORY
+Health & Fitness. Tags: sleep tracking, alarm clock, sounds.
+
+NOTES
+- Android differs from iOS: Health Connect instead of Apple Health, no
+  wrist temperature (forge_health reads it on iOS only), "watch or band".
+- Phone measurement on Android is feature 18, not built yet; the
+  description assumes it ships in 1.0 (SPEC Features).
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.

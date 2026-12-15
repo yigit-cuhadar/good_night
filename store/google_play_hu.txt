@@ -1,0 +1,77 @@
+Google Play listing, Hungarian (hu-HU), for version 1.0. Set it through the
+Play API with the Hungarian screenshots of
+design/canvas/store-screenshots.html. The listing addresses the reader as
+"te", as the app does. App terms follow lib/l10n/fragments/hu. Health
+Connect keeps its name in Hungarian. Data safety, content rating and the
+permission declarations are in store/google_play_declarations.txt. The URLs
+go live with the legal pages (SPEC, Open › Waits on the owner).
+
+Limits: title 30, short description 80, full description 4000.
+
+TITLE
+GoodNight: Sleep Tracker
+
+SHORT DESCRIPTION
+Okos ébresztő, horkolásfigyelő, relaxáló alváshangok és lágy altatózene
+
+FULL DESCRIPTION
+A GoodNight megméri az éjszakádat, és reggel elmagyarázza.
+
+Tedd a telefont a matracra, vagy aludj órával vagy karpánttal. Ébredj könnyű fázisban, válaszold meg, hogy aludtál, és olvasd el, mi történt: mikor aludtál el, hogyan aludtál, és mi hallatszott a szobában. A hetek során meglátod a mintázataidat, és azt, mi hat rájuk.
+
+AZ ÉJSZAKA
+- Telefon az ágyon: a mozgásérzékelője és a mikrofonja megbecsüli az ébrenlétet, a könnyű és a mély alvást. Becslésként van jelölve, és az „Így mérünk” elmagyarázza a módszert.
+- Órával vagy karpánttal: a Health Connect behozza a fázisait, a REM-et is, a pulzussal, a szívritmus-variabilitással, a légzésszámmal és a véroxigénnel együtt. Ha mindkettő megvan, a fázisok az órától vagy karpánttól, a hangok a telefontól jönnek.
+- Hangok: a horkolás, a köhögés és a beszéd felkerül az éjszaka idővonalára, meghallgatható felvételekkel. Puff rákérdez arra a néhány felvételre, amelyben a legkevésbé biztos, és tanul a válaszaidból.
+- Az éjszaka és az ébresztője az értesítéseid között marad, kéznél a Szundi és a Leállítás gombbal.
+
+A REGGEL
+- Okos ébresztés: állíts be egy időpontot és egy időablakot. Az ébresztő erősödő hanggal szól az ablakon belül a legkönnyebb pillanatodban, de sosem később a megadott időnél.
+- Az éjszaka rövid visszajátszása, aztán a jelentés: pontszám, fázisok, alvásidő, mennyi idő alatt aludtál el, ébredések és az éjszaka hangjai.
+- Egy gyors kérdés arról, hogy érzed magad.
+
+HÉTRŐL HÉTRE
+- Elemzés a hétre és a hónapra: pontszám, alvás a célodhoz képest, rendszeresség, alvásadósság és a fázisok aránya.
+- Az olyan címkék, mint a késői koffein, az alkohol, a mozgás vagy a stressz, elég éjszaka után megmutatják, miben mások az éjszakáid velük és nélkülük.
+- Ha engedélyezed a helymeghatározást, a napkelte és a napnyugta nagyjából a tartózkodási helyedhez igazodik: a reggel napfényt javasol, az Elemzés pedig a nappalaid hosszát az alvásod mellé teszi.
+- A Napló hónapokra bontva őriz minden éjszakát. Egy éjszakát kézzel is hozzáadhatsz vagy szerkeszthetsz.
+
+ELALVÁS
+- Hét hangvilág, mindegyik saját élő jelenettel: Éjszakai kert, Esős kunyhó, Csendes szoba, Óceánpart, Erdei éjszaka, Vihar és Éjszakai vonat.
+- Relaxáló alváshangok és lágy altatózene: eső a tetőn, kandalló, lassú hullámok, erdei patak, tücskök, ventilátor, távoli mennydörgés, fehér, rózsaszín és barna zaj és még sok más. Keverd ki a saját mixedet, hangold össze a rétegeket, és állíts be egy időzítőt, amely lassan elhalkítja a hangokat.
+- Esti emlékeztető az általad választott időpontban.
+
+PUFF
+Egy kis felhőbárány és egy élő éjszakai kert kísér végig az appon. A jelenet a te napnyugtáddal alszik el, és a te napkeltéddel ébred.
+
+AZ ÉJSZAKÁID
+Az éjszakáidról mentés készül a fiókodba, így egy új telefon is visszakapja őket. Exportáld őket CSV és JSON formátumban, töröld őket, vagy töröld a fiókodat, mindezt a Beállításokban.
+
+A GoodNight nem orvostechnikai eszköz, és nem diagnosztizál semmilyen betegséget. Ha aggódsz az alvásod miatt, beszélj orvossal.
+
+ELŐFIZETÉS
+A GoodNight használatához előfizetés kell. Válassz havi vagy éves csomagot; az éves csomag 7 napos ingyenes próbaidővel indul, és ha be vannak kapcsolva az értesítések, a GoodNight a vége előtti napon emlékeztet. A díj a vásárlás megerősítésekor, próbaidő esetén annak végén terheli a Google Play-fiókodat. Az előfizetés automatikusan megújul, hacsak az aktuális időszak vége előtt le nem mondod. Bármikor kezelheted vagy lemondhatod a Google Play Előfizetések menüjében.
+
+Adatvédelmi irányelvek: https://goodnight-prod.web.app/privacy
+Felhasználási feltételek: https://goodnight-prod.web.app/terms
+
+RELEASE NOTES (1.0)
+A GoodNight első verziója.
+
+CONTACT DETAILS
+Email: goodnight.support@gmail.com
+Website: https://goodnight-prod.web.app/support
+Privacy policy: https://goodnight-prod.web.app/privacy (legal/privacy.html)
+
+CATEGORY
+Health & Fitness. Tags: sleep tracking, alarm clock, sounds.
+
+NOTES
+- Android differs from iOS: Health Connect instead of Apple Health, no
+  wrist temperature (forge_health reads it on iOS only), "watch or band".
+- Phone measurement on Android is feature 18, not built yet; the
+  description assumes it ships in 1.0 (SPEC Features).
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.

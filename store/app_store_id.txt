@@ -1,0 +1,90 @@
+App Store listing, Indonesian (id), for version 1.0. Enter it with that
+version and the Indonesian screenshots of design/canvas/store-screenshots.html.
+Like the app, the copy says "kamu" and "-mu". App terms follow the app's
+Indonesian strings: Insights is "Wawasan", the Journal "Jurnal", smart wake
+"Bangun pintar", stages "tahap" and the check-in "Check-in"; Apple Health
+and the noise layers (White, Pink and Brown noise) keep their English names,
+as in the app, and the Apple Account is "Akun Apple". The keywords repeat no
+word of the name or subtitle; "tidur" is among them because the name says
+"Sleep" in English.
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+Alarm pintar & perekam dengkur
+
+KEYWORDS
+tidur,musik,relaksasi,santai,menenangkan,white,noise,hujan,suara,siklus,tahap,ngorok,insomnia,REM
+
+PROMOTIONAL TEXT
+Letakkan ponselmu di kasur. Paginya, lihat bagaimana tidurmu dan apa yang terdengar di kamarmu, lalu bangun di tidur paling ringan dengan alarm yang perlahan mengeras.
+
+SUBSCRIPTION DESCRIPTION
+Akses penuh ke pelacakan tidur, suara, dan alarm
+
+WHAT'S NEW
+Versi pertama GoodNight.
+
+DESCRIPTION
+GoodNight mengukur malammu dan menjelaskannya di pagi hari.
+
+Letakkan ponselmu di kasur, atau pakai jam tanganmu saat tidur. Bangun di fase ringan, lakukan check-in, lalu baca apa yang terjadi: kapan kamu tertidur, bagaimana tidurmu, dan suara apa saja yang terdengar di kamarmu. Dari minggu ke minggu, lihat polamu dan apa yang mengubahnya.
+
+MALAM
+- Ponsel di kasur: sensor gerak dan mikrofonnya memberi perkiraan saat terjaga, tidur ringan, dan tidur dalam. Hasilnya ditandai sebagai perkiraan, dan "Cara kami mengukur" menjelaskan metodenya.
+- Dengan jam tangan: Apple Health membawa tahap dari jam tanganmu, termasuk REM, beserta detak jantung, variabilitas detak jantung, laju napas, oksigen darah, dan suhu pergelangan tangan. Jika memakai keduanya, tahap berasal dari jam tangan dan suara dari ponsel.
+- Suara: dengkuran, batuk, dan bicara muncul di linimasa malam, dengan klip yang bisa kamu dengarkan. Puff menanyakan beberapa klip yang paling tidak ia yakini dan belajar dari jawabanmu.
+- Layar kunci dan Dynamic Island menampilkan malammu dan alarmnya.
+
+PAGI
+- Bangun pintar: atur waktu dan jendela. Alarm berbunyi dengan nada yang makin keras pada saat tidurmu paling ringan dalam jendela itu, tidak pernah lebih lambat dari waktumu. Tunda atau hentikan langsung dari layar kunci.
+- Tayangan ulang singkat malammu, lalu laporannya: skor, tahap, waktu tidur, berapa lama kamu sampai tertidur, berapa kali terbangun, dan suara malam itu.
+- Check-in singkat tentang perasaanmu.
+
+DARI MINGGU KE MINGGU
+- Wawasan untuk minggu dan bulan: skor, tidur dibanding targetmu, keteraturan, utang tidur, dan porsi tiap tahap.
+- Tag seperti kafein larut, alkohol, olahraga, atau stres menunjukkan, setelah malammu cukup banyak, bagaimana malammu berbeda dengan dan tanpa hal itu.
+- Jika lokasi diizinkan, matahari terbit dan terbenam dihitung dari perkiraan tempatmu: pagi hari menyarankan cahaya siang, dan Wawasan menempatkan panjang harimu di samping tidurmu.
+- Jurnal menyimpan setiap malam per bulan. Tambahkan atau ubah malam secara manual.
+
+MENJELANG TIDUR
+- Tujuh dunia suara, masing-masing dengan pemandangan hidupnya sendiri: Taman malam, Pondok hujan, Kamar hening, Tepi laut, Malam di hutan, Badai, dan Kereta malam.
+- Suara tidur yang menenangkan dan musik tidur yang lembut: hujan di atap, perapian, ombak pelan, sungai hutan, jangkrik, kipas angin, guntur jauh, white, pink, dan brown noise, dan masih banyak lagi. Racik campuranmu sendiri, atur tiap lapisan, dan pasang timer yang memudar perlahan.
+- Pengingat waktu tidur, pada jam yang kamu pilih sebelum tidur.
+
+PUFF
+Seekor domba awan kecil dan taman malam yang hidup menemani aplikasi ini. Pemandangannya meredup bersama matahari terbenammu dan bangun bersama matahari terbitmu.
+
+MALAM-MALAMMU
+Malam-malammu dicadangkan ke akunmu, jadi ponsel baru akan mendapatkannya kembali. Ekspor sebagai CSV dan JSON, hapus, atau hapus akunmu, semuanya dari Pengaturan.
+
+GoodNight bukan perangkat medis dan tidak mendiagnosis kondisi apa pun. Jika kamu khawatir dengan tidurmu, bicaralah dengan dokter.
+
+LANGGANAN
+GoodNight memerlukan langganan untuk digunakan. Pilih paket bulanan atau tahunan; paket tahunan dimulai dengan uji coba gratis 7 hari, dan jika notifikasi aktif, GoodNight mengingatkanmu sehari sebelum uji coba berakhir. Pembayaran ditagihkan ke Akun Apple kamu saat kamu mengonfirmasi pembelian atau, jika kamu memulai uji coba, saat uji coba berakhir. Langganan diperpanjang otomatis kecuali dibatalkan paling lambat 24 jam sebelum periode saat ini berakhir, dan biaya perpanjangan ditagihkan dalam 24 jam sebelum periode berakhir. Batalkan uji coba paling lambat 24 jam sebelum berakhir, maka tidak ada biaya yang ditagihkan. Kelola atau batalkan langgananmu kapan saja di Akun Apple › Langganan. Sisa masa uji coba gratis yang belum terpakai akan hangus saat kamu berlangganan.
+
+Kebijakan Privasi: https://goodnight-prod.web.app/privacy
+Ketentuan Penggunaan: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

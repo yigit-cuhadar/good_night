@@ -1,0 +1,77 @@
+Google Play listing, Arabic (ar), for version 1.0. Set it through the Play
+API with the Arabic screenshots of design/canvas/store-screenshots.html. App
+terms follow the app's Arabic strings, which address the reader in the
+masculine singular: Insights is "الرؤى", the Journal "اليوميات", smart wake
+"الاستيقاظ الذكي", stages "المراحل", the check-in "كيف نمت؟" and the
+notification buttons "غفوة" and "إيقاف". GoodNight, Puff, Health Connect,
+REM, CSV and JSON stay in Latin script, as in the app.
+
+Limits: title 30, short description 80, full description 4000.
+
+TITLE
+GoodNight: Sleep Tracker
+
+SHORT DESCRIPTION
+تتبّع النوم مع منبه ذكي وتسجيل الشخير وأصوات نوم مريحة وموسيقى هادئة
+
+FULL DESCRIPTION
+يقيس GoodNight ليلتك ويشرحها لك في الصباح.
+
+ضع هاتفك على المرتبة، أو ارتدِ ساعتك أو سوارك في السرير. استيقظ في مرحلة نوم خفيف، وأجب عن سؤال «كيف نمت؟»، واقرأ ما حدث: متى غفوت، وكيف نمت، وما الأصوات التي سُمعت في غرفتك. ومع مرور الأسابيع، اكتشف أنماطك وما يغيّرها.
+
+الليل
+- الهاتف على السرير: يقدّم مستشعر الحركة والميكروفون فيه تقديرًا لفترات الاستيقاظ والنوم الخفيف والعميق. يُعرض على أنه تقدير، ويشرح قسم «كيف نقيس» الطريقة.
+- مع ساعة أو سوار: يجلب Health Connect مراحله، بما فيها REM، مع معدل ضربات القلب وتقلّبه ومعدل التنفّس وأكسجين الدم. وإذا استخدمت الاثنين معًا، تأتي المراحل من الجهاز القابل للارتداء والأصوات من الهاتف.
+- الأصوات: يظهر الشخير والسعال والكلام على الخط الزمني لليلة، مع مقاطع يمكنك الاستماع إليها. يسألك Puff عن المقاطع القليلة التي هو أقل ثقة بها، ويتعلّم من إجاباتك.
+- تبقى الليلة ومنبّهها في إشعاراتك، مع زرّي غفوة وإيقاف في المكان نفسه.
+
+الصباح
+- الاستيقاظ الذكي: حدّد وقتًا ونافذة. يرنّ المنبّه بنغمة متصاعدة في أخفّ لحظات نومك داخل النافذة، ولا يتأخر أبدًا عن وقتك.
+- إعادة قصيرة لليلة، ثم التقرير: النتيجة، والمراحل، ومدة النوم، والوقت الذي استغرقته لتغفو، ومرات الاستيقاظ، وأصوات الليلة.
+- سؤال سريع عن شعورك.
+
+على مدى الأسابيع
+- الرؤى للأسبوع والشهر: النتيجة، والنوم مقارنةً بهدفك، والانتظام، ودَين النوم، ونصيب كل مرحلة.
+- الوسوم، مثل الكافيين المتأخر والكحول والرياضة والتوتر، تُظهر حين تتجمّع ليالٍ كافية كيف تختلف لياليك معها ومن دونها.
+- إذا سمحت بالوصول إلى موقعك، يأتي وقتا الشروق والغروب من مكانك التقريبي: يقترح عليك الصباح ضوء النهار، وتضع الرؤى طول أيامك بجانب نومك.
+- تحفظ اليوميات كل ليلة حسب الشهر. أضف ليلة أو عدّلها يدويًا.
+
+حتى تغفو
+- سبعة عوالم صوتية، لكل منها مشهده الحي: حديقة الليل، وكوخ ماطر، وغرفة ساكنة، وشاطئ المحيط، وليل الغابة، وعاصفة، وقطار الليل.
+- أصوات نوم مريحة وموسيقى هادئة للنوم: مطر على السطح، والمدفأة، وأمواج هادئة، وجدول الغابة، وصراصير الليل، ومروحة الغرفة، ورعد بعيد، والضوضاء البيضاء والوردية والبنية، وغيرها. اصنع مزيجك الخاص، ووازن كل طبقة، واضبط مؤقتًا يخفت معه الصوت تدريجيًا.
+- تذكير موعد النوم، في الوقت الذي تختاره قبل النوم.
+
+Puff
+خروف سحابي صغير وحديقة ليلية حيّة يرافقانك في التطبيق. يغيب المشهد مع غروبك ويستيقظ مع شروقك.
+
+لياليك
+تُنسخ لياليك احتياطيًا إلى حسابك، فتعود إليك على أي هاتف جديد. صدّرها بصيغتَي CSV وJSON، أو احذفها، أو احذف حسابك، وكل ذلك من الإعدادات.
+
+GoodNight ليس جهازًا طبيًا ولا يشخّص أي حالة. إذا كان نومك يقلقك، فتحدّث إلى طبيب.
+
+الاشتراك
+يتطلب استخدام GoodNight اشتراكًا. اختر خطة شهرية أو سنوية؛ تبدأ الخطة السنوية بتجربة مجانية لمدة 7 أيام، وإذا كانت الإشعارات مفعّلة، يذكّرك GoodNight قبل انتهائها بيوم. يُخصم المبلغ من حسابك على Google Play عند تأكيد الشراء، أو عند انتهاء التجربة إن بدأت بها. يتجدد الاشتراك تلقائيًا ما لم يُلغَ قبل نهاية الفترة الحالية. يمكنك إدارته أو إلغاؤه في أي وقت من قسم الاشتراكات في Google Play.
+
+سياسة الخصوصية: https://goodnight-prod.web.app/privacy
+شروط الاستخدام: https://goodnight-prod.web.app/terms
+
+RELEASE NOTES (1.0)
+الإصدار الأول من GoodNight.
+
+CONTACT DETAILS
+Email: goodnight.support@gmail.com
+Website: https://goodnight-prod.web.app/support
+Privacy policy: https://goodnight-prod.web.app/privacy (legal/privacy.html)
+
+CATEGORY
+Health & Fitness. Tags: sleep tracking, alarm clock, sounds.
+
+NOTES
+- Android differs from iOS: Health Connect instead of Apple Health, no
+  wrist temperature (forge_health reads it on iOS only), "watch or band".
+- Phone measurement on Android is feature 18, not built yet; the
+  description assumes it ships in 1.0 (SPEC Features).
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.

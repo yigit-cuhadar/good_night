@@ -1,0 +1,78 @@
+Google Play listing, Japanese (ja), for version 1.0. Set it through the
+Play API with the Japanese screenshots of design/canvas/store-screenshots.html.
+App terms follow the app's Japanese strings: smart wake is 「スマート起床」,
+check-in is 「チェックイン」, and Health Connect keeps its name, as the app
+shows it. 睡眠用BGM is the term Japanese users type for sleep music. Data
+safety, content rating and the permission declarations are in
+store/google_play_declarations.txt. The URLs go live with the legal pages
+(SPEC, Open › Waits on the owner).
+
+Limits: title 30, short description 80, full description 4000.
+
+TITLE
+GoodNight: Sleep Tracker
+
+SHORT DESCRIPTION
+スマート起床アラーム、いびき録音、リラックスできる睡眠サウンドと睡眠用BGMつきの睡眠記録アプリ
+
+FULL DESCRIPTION
+GoodNightは、あなたの夜を計測し、朝にわかりやすく伝えます。
+
+スマートフォンをマットレスの上に置くか、ウォッチやバンドを着けたまま眠りましょう。眠りが浅いときに目覚めてチェックインすれば、夜に何があったかがわかります。いつ眠りについたか、どう眠れたか、部屋でどんな音がしていたか。数週間たつと、あなたの眠りのパターンと、それを左右するものが見えてきます。
+
+夜
+- ベッドの上のスマートフォン：モーションセンサーとマイクから、覚醒・浅い眠り・深い眠りを推定します。推定であることを明示し、「計測のしくみ」でその方法を説明しています。
+- ウォッチやバンドと一緒に：Health Connectから、レムを含む睡眠ステージと、心拍数、心拍変動、呼吸数、血中酸素を取り込みます。両方を使うと、ステージはウェアラブルから、音はスマートフォンから取得します。
+- 音：いびき、咳、寝言が夜のタイムラインに記録され、クリップで聞き返せます。Puffは自信のないいくつかのクリップについてあなたに尋ね、その答えから学びます。
+- 夜の状態とアラームは通知に表示され、そこから直接スヌーズや停止ができます。
+
+朝
+- スマート起床：時刻と幅を設定します。その幅の中で眠りが最も浅いときに、だんだん大きくなる音でアラームが鳴ります。設定した時刻より遅れることはありません。
+- 夜の短いリプレイのあとにレポート：スコア、ステージ、睡眠時間、入眠までの時間、途中で目覚めた回数、夜の音。
+- 気分を記録する、かんたんなチェックイン。
+
+数週間をとおして
+- 週と月のインサイト：スコア、目標に対する睡眠時間、規則性、睡眠負債、ステージの割合。
+- 遅い時間のカフェイン、お酒、運動、ストレスなどのタグ：夜が十分にたまると、それがある夜とない夜の違いがわかります。
+- 位置情報を許可すると、日の出と日の入りはおおよその現在地から求めます。朝は日の光を浴びるよう提案し、インサイトでは日の長さと睡眠を並べて見られます。
+- 日誌にはすべての夜が月ごとに残ります。夜を手動で追加・編集することもできます。
+
+眠りにつくまで
+- 7つのサウンドの世界、それぞれに動く情景：夜の庭、雨の山小屋、静かな部屋、海辺、森の夜、嵐、夜行列車。
+- リラックスできる睡眠サウンドと、やさしい睡眠用BGM：屋根の雨、暖炉、ゆるやかな波、森の小川、コオロギ、扇風機、遠くの雷、ホワイトノイズ、ピンクノイズ、ブラウンノイズなど。自分だけのミックスを作り、レイヤーごとにバランスを整え、フェードアウトするタイマーを設定できます。
+- 就寝リマインダー：寝る前の、あなたが選んだ時刻にお知らせします。
+
+PUFF
+小さな雲のひつじPuffと、生きている夜の庭がアプリを彩ります。情景はあなたのいる場所の日の入りとともに暮れ、日の出とともに目覚めます。
+
+あなたの夜
+夜の記録はアカウントにバックアップされるので、新しいスマートフォンにもそのまま戻ります。CSVとJSONでの書き出し、記録の削除、アカウントの削除は、すべて設定から行えます。
+
+GoodNightは医療機器ではなく、いかなる病気の診断も行いません。睡眠について心配なことがあれば、医師に相談してください。
+
+サブスクリプション
+GoodNightのご利用にはサブスクリプションが必要です。月額プランと年額プランから選べます。年額プランは7日間の無料トライアルから始まり、通知をオンにしていれば、トライアル終了の前日にGoodNightがお知らせします。お支払いは購入の確定時、またはトライアルの場合はトライアル終了時に、Google Playアカウントに請求されます。サブスクリプションは、現在の期間が終了する前に解約しない限り自動的に更新されます。Google Playの「定期購入」でいつでも管理・解約できます。
+
+プライバシーポリシー：https://goodnight-prod.web.app/privacy
+利用規約：https://goodnight-prod.web.app/terms
+
+RELEASE NOTES (1.0)
+GoodNightの最初のバージョンです。
+
+CONTACT DETAILS
+Email: goodnight.support@gmail.com
+Website: https://goodnight-prod.web.app/support
+Privacy policy: https://goodnight-prod.web.app/privacy (legal/privacy.html)
+
+CATEGORY
+Health & Fitness. Tags: sleep tracking, alarm clock, sounds.
+
+NOTES
+- Android differs from iOS: Health Connect instead of Apple Health, no
+  wrist temperature (forge_health reads it on iOS only), "watch or band".
+- Phone measurement on Android is feature 18, not built yet; the
+  description assumes it ships in 1.0 (SPEC Features).
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.

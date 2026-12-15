@@ -1,0 +1,85 @@
+App Store listing, Swedish (sv), for version 1.0, translated from
+app_store_en.txt. Enter it with that version and the Swedish (sv) screenshots
+of design/canvas/store-screenshots.html. App terms follow the app's Swedish
+strings: I natt, Dagbok, Insikter, Ljud, Smart väckning, "Så mäter vi",
+stadier (not faser). Apple Health keeps its name as the app shows it, and
+Apple Account is "Apple-konto". The keywords repeat no word of the name or
+subtitle, except "sömnmusik", the compound people search for.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+Smart väckarklocka & snarkning
+
+KEYWORDS
+sömnmusik,avslappning,avslappnande,musik,vitt,brus,regnljud,sömncykel,sömnfaser,läggdags,sömn,rem
+
+PROMOTIONAL TEXT
+Lägg telefonen på sängen. På morgonen ser du hur du sov och vad rummet hörde, och du vaknar i din lättaste sömn med ett mjukt stigande alarm.
+
+SUBSCRIPTION DESCRIPTION
+Full tillgång till sömnmätning, ljud och alarm
+
+WHAT'S NEW
+Den första versionen av GoodNight.
+
+DESCRIPTION
+GoodNight mäter din natt och förklarar den på morgonen.
+
+Lägg telefonen på madrassen eller ha klockan på dig i sängen. Vakna i en lätt fas, checka in och läs vad som hände: när du somnade, hur du sov och hur det lät i rummet. Med veckorna ser du dina mönster och vad som påverkar dem.
+
+NATTEN
+- Telefonen på sängen: rörelsesensorn och mikrofonen ger en uppskattning av vaken, lätt och djup sömn. Den är märkt som en uppskattning, och "Så mäter vi" förklarar metoden.
+- Med en klocka: Apple Health hämtar in klockans stadier, REM inräknat, med puls, pulsvariabilitet, andningsfrekvens, syremättnad och handledstemperatur. Med båda kommer stadierna från klockan och ljuden från telefonen.
+- Ljud: snarkning, hosta och prat hamnar på nattens tidslinje, med klipp att lyssna på. Puff frågar om de få klipp den är minst säker på och lär sig av dina svar.
+- Låsskärmen och Dynamic Island visar natten och dess alarm.
+
+MORGONEN
+- Smart väckning: välj en tid och ett fönster. Alarmet ringer med en stigande ton när din sömn är som lättast i fönstret, aldrig senare än din tid. Snooza eller stoppa det direkt från låsskärmen.
+- En kort repris av natten, sedan rapporten: poäng, stadier, sömntid, hur lång tid det tog att somna, uppvaknanden och nattens ljud.
+- Checka snabbt in och berätta hur du mår.
+
+UNDER VECKORNA
+- Insikter för veckan och månaden: poäng, sömn mot ditt mål, regelbundenhet, sömnskuld och stadiernas andelar.
+- Taggar som sent koffein, alkohol, träning eller stress visar, när det finns tillräckligt många nätter, hur dina nätter skiljer sig med och utan dem.
+- Om du tillåter plats kommer soluppgång och solnedgång från ungefär där du är: morgonen föreslår dagsljus, och Insikter visar längden på dina dagar bredvid din sömn.
+- Dagboken sparar varje natt per månad. Lägg till eller redigera en natt för hand.
+
+ATT SOMNA
+- Sju ljudvärldar, var och en med sin egen levande scen: Nattträdgård, Stuga i regnet, Stilla rum, Havsstrand, Skogsnatt, Oväder och Nattåg.
+- Avslappnande sömnljud och mjuk sömnmusik: regn på taket, en brasa, lugna vågor, en skogsbäck, syrsor, en fläkt, avlägset åskmuller, vitt, rosa och brunt brus med mera. Mixa ditt eget, balansera varje lager och ställ in en timer som tonar ut.
+- En påminnelse om läggdags, vid den tid du väljer innan du går och lägger dig.
+
+PUFF
+Ett litet molnfår och en levande nattträdgård bär appen. Scenen går ner med din solnedgång och vaknar med din soluppgång.
+
+DINA NÄTTER
+Dina nätter säkerhetskopieras till ditt konto, så att en ny telefon får tillbaka dem. Exportera dem som CSV och JSON, radera dem eller radera ditt konto, allt från Inställningar.
+
+GoodNight är ingen medicinteknisk produkt och ställer inte diagnos på något tillstånd. Om du är orolig för din sömn, prata med en läkare.
+
+PRENUMERATION
+GoodNight kräver en prenumeration. Välj en månadsplan eller en årsplan; årsplanen börjar med en gratis provperiod på 7 dagar, och med notiser påslagna påminner GoodNight dig dagen innan den slutar. Betalningen debiteras ditt Apple-konto när du bekräftar köpet eller, med provperioden, när provperioden slutar. Prenumerationen förnyas automatiskt om den inte avslutas minst 24 timmar före slutet av den aktuella perioden, och förnyelsen debiteras inom 24 timmar före periodens slut. Avsluta provperioden minst 24 timmar innan den slutar så debiteras ingenting. Hantera eller avsluta din prenumeration när som helst under Prenumerationer i inställningarna för ditt Apple-konto. Eventuell oanvänd del av en gratis provperiod förverkas när du tecknar en prenumeration.
+
+Integritetspolicy: https://goodnight-prod.web.app/privacy
+Användarvillkor: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

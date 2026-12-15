@@ -1,0 +1,89 @@
+App Store listing, Arabic (ar-SA), for version 1.0. Enter it with that
+version and the Arabic screenshots of design/canvas/store-screenshots.html.
+App terms follow the app's Arabic strings, which address the reader in the
+masculine singular: Insights is "الرؤى", the Journal "اليوميات", smart wake
+"الاستيقاظ الذكي", stages "المراحل" and the check-in "كيف نمت؟". GoodNight,
+Puff, Apple Health, Dynamic Island, REM, CSV and JSON stay in Latin script,
+as in the app. The keywords repeat no word of the name or subtitle; "نوم" is
+among them because the name says "Sleep" in English.
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+منبه ذكي وتسجيل الشخير
+
+KEYWORDS
+نوم,موسيقى,استرخاء,هادئة,مريحة,مهدئة,ضوضاء,بيضاء,مطر,اصوات,أصوات,دورة,مراحل,تتبع,تحليل,أرق,نعاس,REM
+
+PROMOTIONAL TEXT
+ضع هاتفك على السرير. في الصباح، اعرف كيف نمت وما الذي سمعته غرفتك، واستيقظ في أخفّ مراحل نومك على منبّه يعلو بلطف.
+
+SUBSCRIPTION DESCRIPTION
+وصول كامل إلى تتبّع النوم والأصوات والمنبّهات
+
+WHAT'S NEW
+الإصدار الأول من GoodNight.
+
+DESCRIPTION
+يقيس GoodNight ليلتك ويشرحها لك في الصباح.
+
+ضع هاتفك على المرتبة، أو ارتدِ ساعتك في السرير. استيقظ في مرحلة نوم خفيف، وأجب عن سؤال «كيف نمت؟»، واقرأ ما حدث: متى غفوت، وكيف نمت، وما الأصوات التي سُمعت في غرفتك. ومع مرور الأسابيع، اكتشف أنماطك وما يغيّرها.
+
+الليل
+- الهاتف على السرير: يقدّم مستشعر الحركة والميكروفون فيه تقديرًا لفترات الاستيقاظ والنوم الخفيف والعميق. يُعرض على أنه تقدير، ويشرح قسم «كيف نقيس» الطريقة.
+- مع ساعة: يجلب Apple Health مراحل ساعتك، بما فيها REM، مع معدل ضربات القلب وتقلّبه ومعدل التنفّس وأكسجين الدم وحرارة المعصم. وإذا استخدمت الاثنين معًا، تأتي المراحل من الساعة والأصوات من الهاتف.
+- الأصوات: يظهر الشخير والسعال والكلام على الخط الزمني لليلة، مع مقاطع يمكنك الاستماع إليها. يسألك Puff عن المقاطع القليلة التي هو أقل ثقة بها، ويتعلّم من إجاباتك.
+- تعرض شاشة القفل وDynamic Island الليلة ومنبّهها.
+
+الصباح
+- الاستيقاظ الذكي: حدّد وقتًا ونافذة. يرنّ المنبّه بنغمة متصاعدة في أخفّ لحظات نومك داخل النافذة، ولا يتأخر أبدًا عن وقتك. أجّله أو أوقفه مباشرةً من شاشة القفل.
+- إعادة قصيرة لليلة، ثم التقرير: النتيجة، والمراحل، ومدة النوم، والوقت الذي استغرقته لتغفو، ومرات الاستيقاظ، وأصوات الليلة.
+- سؤال سريع عن شعورك.
+
+على مدى الأسابيع
+- الرؤى للأسبوع والشهر: النتيجة، والنوم مقارنةً بهدفك، والانتظام، ودَين النوم، ونصيب كل مرحلة.
+- الوسوم، مثل الكافيين المتأخر والكحول والرياضة والتوتر، تُظهر حين تتجمّع ليالٍ كافية كيف تختلف لياليك معها ومن دونها.
+- إذا سمحت بالوصول إلى موقعك، يأتي وقتا الشروق والغروب من مكانك التقريبي: يقترح عليك الصباح ضوء النهار، وتضع الرؤى طول أيامك بجانب نومك.
+- تحفظ اليوميات كل ليلة حسب الشهر. أضف ليلة أو عدّلها يدويًا.
+
+حتى تغفو
+- سبعة عوالم صوتية، لكل منها مشهده الحي: حديقة الليل، وكوخ ماطر، وغرفة ساكنة، وشاطئ المحيط، وليل الغابة، وعاصفة، وقطار الليل.
+- أصوات نوم مريحة وموسيقى هادئة للنوم: مطر على السطح، والمدفأة، وأمواج هادئة، وجدول الغابة، وصراصير الليل، ومروحة الغرفة، ورعد بعيد، والضوضاء البيضاء والوردية والبنية، وغيرها. اصنع مزيجك الخاص، ووازن كل طبقة، واضبط مؤقتًا يخفت معه الصوت تدريجيًا.
+- تذكير موعد النوم، في الوقت الذي تختاره قبل النوم.
+
+Puff
+خروف سحابي صغير وحديقة ليلية حيّة يرافقانك في التطبيق. يغيب المشهد مع غروبك ويستيقظ مع شروقك.
+
+لياليك
+تُنسخ لياليك احتياطيًا إلى حسابك، فتعود إليك على أي هاتف جديد. صدّرها بصيغتَي CSV وJSON، أو احذفها، أو احذف حسابك، وكل ذلك من الإعدادات.
+
+GoodNight ليس جهازًا طبيًا ولا يشخّص أي حالة. إذا كان نومك يقلقك، فتحدّث إلى طبيب.
+
+الاشتراك
+يتطلب استخدام GoodNight اشتراكًا. اختر خطة شهرية أو سنوية؛ تبدأ الخطة السنوية بتجربة مجانية لمدة 7 أيام، وإذا كانت الإشعارات مفعّلة، يذكّرك GoodNight قبل انتهائها بيوم. يُخصم المبلغ من حساب Apple الخاص بك عند تأكيد الشراء، أو عند انتهاء التجربة إن بدأت بها. يتجدد الاشتراك تلقائيًا ما لم يُلغَ قبل 24 ساعة على الأقل من نهاية الفترة الحالية، ويُخصم مبلغ التجديد خلال الـ 24 ساعة السابقة لنهاية الفترة. ألغِ التجربة قبل 24 ساعة على الأقل من انتهائها ولن يُخصم أي مبلغ. يمكنك إدارة اشتراكك أو إلغاؤه في أي وقت من حساب Apple › الاشتراكات. يسقط أي جزء غير مستخدم من التجربة المجانية عند الاشتراك.
+
+سياسة الخصوصية: https://goodnight-prod.web.app/privacy
+شروط الاستخدام: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

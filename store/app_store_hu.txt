@@ -1,0 +1,92 @@
+App Store listing, Hungarian (hu), for version 1.0. Enter it with that
+version and the Hungarian screenshots of
+design/canvas/store-screenshots.html. The listing addresses the reader as
+"te", as the app does. App terms follow lib/l10n/fragments/hu (Ma éjjel,
+Napló, Elemzés, Hangok, "Így mérünk", okos ébresztés, okos időablak). Apple
+Health is "Egészség" in Hungarian, the Apple Account "Apple-fiók". The
+keywords repeat no word of the name or subtitle: the App Store already
+matches those; "horkolás" is there because searches split the subtitle's
+compound "horkolásfigyelő". The App Privacy answers and the age rating are
+in store/app_store_declarations.txt. The URLs go live with the legal pages
+(SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+Okos ébresztő, horkolásfigyelő
+
+KEYWORDS
+alvás,zene,relax,relaxáló,altató,horkolás,fehér,zaj,eső,hangok,ciklus,fázis,elalvás,napló,REM
+
+PROMOTIONAL TEXT
+Tedd a telefont az ágyra. Reggel megnézheted, hogy aludtál és mit hallott a szoba, és a legkönnyebb alvásodból ébredhetsz egy lágyan erősödő ébresztővel.
+
+SUBSCRIPTION DESCRIPTION
+Teljes hozzáférés: alvásmérés, hangok és ébresztők
+
+WHAT'S NEW
+A GoodNight első verziója.
+
+DESCRIPTION
+A GoodNight megméri az éjszakádat, és reggel elmagyarázza.
+
+Tedd a telefont a matracra, vagy aludj órával a csuklódon. Ébredj könnyű fázisban, válaszold meg, hogy aludtál, és olvasd el, mi történt: mikor aludtál el, hogyan aludtál, és mi hallatszott a szobában. A hetek során meglátod a mintázataidat, és azt, mi hat rájuk.
+
+AZ ÉJSZAKA
+- Telefon az ágyon: a mozgásérzékelője és a mikrofonja megbecsüli az ébrenlétet, a könnyű és a mély alvást. Becslésként van jelölve, és az „Így mérünk” elmagyarázza a módszert.
+- Órával: az Egészség app behozza az órád fázisait, a REM-et is, a pulzussal, a szívritmus-variabilitással, a légzésszámmal, a véroxigénnel és a csuklóhőmérséklettel együtt. Ha mindkettő megvan, a fázisok az órától, a hangok a telefontól jönnek.
+- Hangok: a horkolás, a köhögés és a beszéd felkerül az éjszaka idővonalára, meghallgatható felvételekkel. Puff rákérdez arra a néhány felvételre, amelyben a legkevésbé biztos, és tanul a válaszaidból.
+- A zárolási képernyő és a Dynamic Island mutatja az éjszakát és az ébresztőjét.
+
+A REGGEL
+- Okos ébresztés: állíts be egy időpontot és egy időablakot. Az ébresztő erősödő hanggal szól az ablakon belül a legkönnyebb pillanatodban, de sosem később a megadott időnél. Szundi vagy leállítás közvetlenül a zárolási képernyőről.
+- Az éjszaka rövid visszajátszása, aztán a jelentés: pontszám, fázisok, alvásidő, mennyi idő alatt aludtál el, ébredések és az éjszaka hangjai.
+- Egy gyors kérdés arról, hogy érzed magad.
+
+HÉTRŐL HÉTRE
+- Elemzés a hétre és a hónapra: pontszám, alvás a célodhoz képest, rendszeresség, alvásadósság és a fázisok aránya.
+- Az olyan címkék, mint a késői koffein, az alkohol, a mozgás vagy a stressz, elég éjszaka után megmutatják, miben mások az éjszakáid velük és nélkülük.
+- Ha engedélyezed a helymeghatározást, a napkelte és a napnyugta nagyjából a tartózkodási helyedhez igazodik: a reggel napfényt javasol, az Elemzés pedig a nappalaid hosszát az alvásod mellé teszi.
+- A Napló hónapokra bontva őriz minden éjszakát. Egy éjszakát kézzel is hozzáadhatsz vagy szerkeszthetsz.
+
+ELALVÁS
+- Hét hangvilág, mindegyik saját élő jelenettel: Éjszakai kert, Esős kunyhó, Csendes szoba, Óceánpart, Erdei éjszaka, Vihar és Éjszakai vonat.
+- Relaxáló alváshangok és lágy altatózene: eső a tetőn, kandalló, lassú hullámok, erdei patak, tücskök, ventilátor, távoli mennydörgés, fehér, rózsaszín és barna zaj és még sok más. Keverd ki a saját mixedet, hangold össze a rétegeket, és állíts be egy időzítőt, amely lassan elhalkítja a hangokat.
+- Esti emlékeztető az általad választott időpontban.
+
+PUFF
+Egy kis felhőbárány és egy élő éjszakai kert kísér végig az appon. A jelenet a te napnyugtáddal alszik el, és a te napkeltéddel ébred.
+
+AZ ÉJSZAKÁID
+Az éjszakáidról mentés készül a fiókodba, így egy új telefon is visszakapja őket. Exportáld őket CSV és JSON formátumban, töröld őket, vagy töröld a fiókodat, mindezt a Beállításokban.
+
+A GoodNight nem orvostechnikai eszköz, és nem diagnosztizál semmilyen betegséget. Ha aggódsz az alvásod miatt, beszélj orvossal.
+
+ELŐFIZETÉS
+A GoodNight használatához előfizetés kell. Válassz havi vagy éves csomagot; az éves csomag 7 napos ingyenes próbaidővel indul, és ha be vannak kapcsolva az értesítések, a GoodNight a vége előtti napon emlékeztet. A díj a vásárlás megerősítésekor, próbaidő esetén annak végén terheli az Apple-fiókodat. Az előfizetés automatikusan megújul, hacsak legalább 24 órával az aktuális időszak vége előtt le nem mondod, a megújítás díja pedig az időszak vége előtti 24 órában terheli a fiókodat. Ha a próbaidőt legalább 24 órával a vége előtt lemondod, semmit sem kell fizetned. Az előfizetésedet bármikor kezelheted vagy lemondhatod az Apple-fiók › Előfizetések beállításban. Az ingyenes próbaidő fel nem használt része elvész, amikor előfizetsz.
+
+Adatvédelmi irányelvek: https://goodnight-prod.web.app/privacy
+Felhasználási feltételek: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

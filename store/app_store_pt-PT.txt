@@ -1,0 +1,95 @@
+App Store listing, Portuguese (pt-PT), for Portugal, for version 1.0,
+adapted from app_store_pt.txt in European Portuguese (tu, "telemóvel",
+"ecrã", "ressonar", "subscrição", "avaliação gratuita"; no Brazilian
+gerunds). Enter it with that version and the Portuguese (pt) screenshots of
+design/canvas/store-screenshots.html. The app shows its Brazilian strings
+in Portugal, so every label it shows stays as it shows it: Hoje à noite,
+Diário, Análises, Sons, Ajustes, "Como medimos", despertar inteligente,
+check-in, the Saúde app for Apple Health, the tags (estresse), the sound
+worlds (Trem noturno) and the layers (ventilador, ruído marrom). The
+keywords repeat no word of the name or subtitle: the App Store already
+matches those; "dormir" and "sono" are there because the name's "Sleep" is
+English, and "ronco" because the app says it. The App Privacy answers and
+the age rating are in store/app_store_declarations.txt. The URLs go live
+with the legal pages (SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+Alarme inteligente e ressonar
+
+KEYWORDS
+música,relaxante,dormir,sono,despertador,ronco,gravar,ruído,branco,chuva,sons,ciclo,fases,rem,calma
+
+PROMOTIONAL TEXT
+Pousa o telemóvel na cama. De manhã, vê como dormiste e o que o quarto ouviu, e acorda no teu sono mais leve com um alarme que sobe devagar.
+
+SUBSCRIPTION DESCRIPTION
+Acesso total ao sono, aos sons e aos alarmes
+
+WHAT'S NEW
+A primeira versão do GoodNight.
+
+DESCRIPTION
+O GoodNight mede a tua noite e explica-a de manhã.
+
+Pousa o telemóvel no colchão ou dorme com o teu relógio. Acorda numa fase leve, faz o check-in e vê o que aconteceu: quando adormeceste, como dormiste e como soou o quarto. Com as semanas, vê os teus padrões e o que os faz mudar.
+
+A NOITE
+- Telemóvel na cama: o sensor de movimento e o microfone estimam quando estás acordado e quando estás em sono leve ou profundo. Isso aparece como uma estimativa, e "Como medimos" explica o método.
+- Com um relógio: a app Saúde traz as fases do teu relógio, REM incluído, com frequência cardíaca, variabilidade da frequência cardíaca, frequência respiratória, oxigénio no sangue e temperatura do pulso. Com os dois, as fases vêm do relógio e os sons, do telemóvel.
+- Sons: o ressonar, a tosse e a fala aparecem na linha do tempo da noite, com excertos para ouvir. O Puff pergunta pelos poucos excertos de que tem menos certeza e aprende com as tuas respostas.
+- O ecrã bloqueado e a Dynamic Island mostram a noite e o alarme.
+
+A MANHÃ
+- Despertar inteligente: escolhe uma hora e uma janela. O alarme toca com um som que sobe devagar no teu momento mais leve dentro da janela, nunca depois da tua hora. Usa Soneca ou Parar diretamente no ecrã bloqueado.
+- Um replay rápido da noite e, depois, o relatório: uma pontuação, as fases, o tempo a dormir, quanto demoraste a adormecer, os despertares e os sons da noite.
+- Um check-in rápido sobre como te sentes.
+
+AO LONGO DAS SEMANAS
+- Análises da semana e do mês: pontuação, sono comparado com a tua meta, regularidade, dívida de sono e a parte de cada fase.
+- Tags como cafeína tarde, álcool, exercício ou estresse mostram, quando já há noites suficientes, como as tuas noites mudam com e sem elas.
+- Com a localização permitida, o nascer e o pôr do sol vêm de onde estás, de forma aproximada: a manhã sugere luz do dia, e Análises põe a duração dos teus dias ao lado do teu sono.
+- O Diário guarda cada noite por mês. Adiciona ou edita uma noite à mão.
+
+PARA ADORMECER
+- Sete mundos sonoros, cada um com a sua própria cena viva: Jardim noturno, Cabana na chuva, Quarto silencioso, Beira-mar, Noite na floresta, Tempestade e Trem noturno.
+- Sons relaxantes e música suave para dormir: chuva no telhado, uma lareira, ondas lentas, um riacho na floresta, grilos, um ventilador, um trovão distante, ruído branco, rosa e marrom, e mais. Cria o teu mix, ajusta cada camada e define um temporizador que vai baixando o volume.
+- Um lembrete para dormir, à hora que escolheres antes de te deitares.
+
+PUFF
+Uma ovelhinha de nuvem e um jardim noturno vivo acompanham toda a app. A cena escurece com o teu pôr do sol e acorda com o teu nascer do sol.
+
+AS TUAS NOITES
+As tuas noites têm cópia de segurança na tua conta, por isso um telemóvel novo recupera-as. Exporta-as em CSV e JSON, apaga-as ou apaga a tua conta, tudo nos Ajustes.
+
+O GoodNight não é um dispositivo médico e não diagnostica nenhuma doença. Se estás preocupado com o teu sono, fala com um médico.
+
+SUBSCRIÇÃO
+O GoodNight precisa de uma subscrição para ser usado. Escolhe um plano mensal ou anual; o plano anual começa com uma avaliação gratuita de 7 dias e, com as notificações ativadas, o GoodNight avisa-te no dia antes de ela terminar. O pagamento é cobrado na tua Conta Apple quando confirmas a compra ou, com a avaliação, quando a avaliação termina. A subscrição é renovada automaticamente, a menos que seja cancelada pelo menos 24 horas antes do fim do período atual, e a renovação é cobrada nas 24 horas anteriores ao fim do período. Cancela a avaliação pelo menos 24 horas antes do fim e nada é cobrado. Gere ou cancela a tua subscrição quando quiseres em Conta Apple › Subscrições. Ao subscreveres, a parte não usada da avaliação gratuita é perdida.
+
+Política de Privacidade: https://goodnight-prod.web.app/privacy
+Termos de Utilização: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

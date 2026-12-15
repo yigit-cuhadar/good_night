@@ -1,0 +1,91 @@
+App Store listing, Czech (cs), for version 1.0. Enter it with that version
+and the Czech screenshots of design/canvas/store-screenshots.html. The
+listing addresses the reader as "ty", as the app does, and avoids gendered
+past tenses. App terms follow lib/l10n/fragments/cs (Dnes, Deník, Přehledy,
+Zvuky, "Jak měříme", chytré buzení, okno buzení). Apple Health is "Zdraví"
+in Czech; Apple keeps "Apple Account" in English there. The keywords repeat
+no word of the name or subtitle: the App Store already matches those. The
+App Privacy answers and the age rating are in
+store/app_store_declarations.txt. The URLs go live with the legal pages
+(SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+Chytrý budík, záznam chrápání
+
+KEYWORDS
+spánek,spaní,hudba,relax,relaxační,šum,bílý,déšť,zvuky,cyklus,fáze,usínání,monitor,skóre,deník,REM
+
+PROMOTIONAL TEXT
+Polož telefon na postel. Ráno uvidíš, jak noc proběhla a co bylo slyšet v pokoji, a vzbudíš se v nejlehčím spánku za jemně sílícího budíku.
+
+SUBSCRIPTION DESCRIPTION
+Plný přístup k měření spánku, zvukům a budíkům
+
+WHAT'S NEW
+První verze GoodNight.
+
+DESCRIPTION
+GoodNight změří tvou noc a ráno ti ji vysvětlí.
+
+Polož telefon na matraci, nebo si do postele vezmi hodinky. Probuď se v lehké fázi, odpověz, jaká byla noc, a přečti si, co se dělo: kdy přišel spánek, jak noc proběhla a co bylo slyšet v pokoji. S přibývajícími týdny uvidíš své vzorce a to, co je ovlivňuje.
+
+NOC
+- Telefon na posteli: jeho snímač pohybu a mikrofon odhadnou bdění, lehký a hluboký spánek. Výsledek je označený jako odhad a „Jak měříme“ vysvětluje metodu.
+- S hodinkami: aplikace Zdraví přenese fáze z hodinek včetně REM, spolu s tepem, variabilitou tepu, dechovou frekvencí, okysličením krve a teplotou zápěstí. Když máš obojí, fáze jsou z hodinek a zvuky z telefonu.
+- Zvuky: chrápání, kašel a mluvení se objeví na časové ose noci, s nahrávkami k poslechu. Puff se zeptá na těch pár nahrávek, kterými si je nejméně jistý, a učí se z tvých odpovědí.
+- Zamčená obrazovka a Dynamic Island ukazují noc a její budík.
+
+RÁNO
+- Chytré buzení: nastav čas a okno buzení. Budík zazvoní sílícím tónem v tvé nejlehčí chvíli v okně, nikdy později než v tvůj čas. Odložit nebo vypnout ho můžeš přímo na zamčené obrazovce.
+- Krátké shrnutí noci a pak report: skóre, fáze, doba spánku, jak dlouho trvalo usínání, probuzení a zvuky noci.
+- Rychlá otázka, jak se cítíš.
+
+TÝDEN PO TÝDNU
+- Přehledy za týden a měsíc: skóre, spánek oproti tvému cíli, pravidelnost, spánkový dluh a podíl fází.
+- Štítky jako pozdní kofein, alkohol, cvičení nebo stres ukážou, jakmile bude dost nocí, čím se tvé noci s nimi a bez nich liší.
+- S povolenou polohou se východ a západ slunce počítají zhruba podle místa, kde jsi: ráno ti připomene denní světlo a Přehledy staví délku tvých dnů vedle tvého spánku.
+- Deník uchovává každou noc po měsících. Noc můžeš přidat nebo upravit i ručně.
+
+USÍNÁNÍ
+- Sedm zvukových světů, každý s vlastní živou scénou: Noční zahrada, Chata v dešti, Tichý pokoj, Břeh oceánu, Noc v lese, Bouřka a Noční vlak.
+- Relaxační zvuky na spaní a jemná hudba ke spánku: déšť na střeše, krb, pomalé vlny, lesní potok, cvrčci, ventilátor, vzdálené hřmění, bílý, růžový a hnědý šum a mnoho dalšího. Namíchej si vlastní mix, vyvaž každou vrstvu a nastav časovač, který zvuky pomalu ztlumí.
+- Připomínka spánku v čase, který si vybereš.
+
+PUFF
+Malá ovečka z obláčku a živá noční zahrada tě provázejí celou aplikací. Scéna usíná s tvým západem slunce a probouzí se s tvým východem.
+
+TVOJE NOCI
+Tvoje noci se zálohují na tvůj účet, takže je nový telefon dostane zpět. Exportuj je jako CSV a JSON, smaž je nebo smaž účet, vše v Nastavení.
+
+GoodNight není zdravotnický prostředek a nediagnostikuje žádné onemocnění. Pokud tě tvůj spánek znepokojuje, promluv si s lékařem.
+
+PŘEDPLATNÉ
+GoodNight se používá s předplatným. Vyber si měsíční nebo roční plán; roční plán začíná 7denní zkušební verzí zdarma a se zapnutými oznámeními ti GoodNight den před jejím koncem připomene, že končí. Platba se strhne z tvého Apple Accountu při potvrzení nákupu, nebo u zkušební verze na jejím konci. Předplatné se automaticky obnoví, pokud ho nezrušíš alespoň 24 hodin před koncem aktuálního období, a obnovení se naúčtuje během 24 hodin před koncem období. Zruš zkušební verzi alespoň 24 hodin před jejím koncem a nic se ti nenaúčtuje. Předplatné můžeš kdykoli spravovat nebo zrušit v nastavení Apple Account › Předplatné. Nevyužitá část zkušební verze zdarma propadá, jakmile si předplatné pořídíš.
+
+Zásady ochrany osobních údajů: https://goodnight-prod.web.app/privacy
+Podmínky použití: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

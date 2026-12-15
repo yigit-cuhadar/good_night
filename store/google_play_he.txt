@@ -1,0 +1,77 @@
+Google Play listing, Hebrew (iw-IL), for version 1.0. Set it through the Play
+API with the Hebrew screenshots of design/canvas/store-screenshots.html. Like
+the app, the copy avoids gendered address (present-tense plural, "אפשר ל...",
+"שלך"). App terms follow the app's Hebrew strings: Insights is "תובנות", the
+Journal "יומן", smart wake "השכמה חכמה", stages "שלבים", the check-in "איך
+ישנת?" and the notification buttons "נודניק" and "עצירה". GoodNight, Puff,
+Health Connect, REM, CSV and JSON stay in Latin script, as in the app.
+
+Limits: title 30, short description 80, full description 4000.
+
+TITLE
+GoodNight: Sleep Tracker
+
+SHORT DESCRIPTION
+מעקב שינה עם שעון מעורר חכם, הקלטת נחירות, צלילים ומוזיקה מרגיעים לשינה
+
+FULL DESCRIPTION
+GoodNight מודד את הלילה שלך ומסביר אותו בבוקר.
+
+מניחים את הטלפון על המזרן, או עונדים שעון או צמיד למיטה. מתעוררים בשלב קל, עונים על "איך ישנת?" וקוראים מה קרה: מתי נרדמת, איך ישנת ומה נשמע בחדר. לאורך השבועות רואים את הדפוסים שלך ומה משפיע עליהם.
+
+בלילה
+- טלפון על המיטה: חיישן התנועה והמיקרופון שלו נותנים הערכה של ערות, שינה קלה ושינה עמוקה. היא מסומנת כהערכה, ו"איך אנחנו מודדים" מסביר את השיטה.
+- עם שעון או צמיד: Health Connect מביא את השלבים שלו, כולל REM, יחד עם דופק, השתנות הדופק, קצב נשימה וחמצן בדם. כשיש את שניהם, השלבים מגיעים מהמכשיר הלביש והצלילים מהטלפון.
+- צלילים: נחירות, שיעול ודיבור מופיעים על ציר הזמן של הלילה, עם קטעים להאזנה. Puff שואל על הקטעים המעטים שהוא הכי פחות בטוח בהם, ולומד מהתשובות שלך.
+- הלילה והשעון המעורר שלו נשארים בהתראות, עם נודניק ועצירה ממש שם.
+
+בבוקר
+- השכמה חכמה: קובעים שעה וחלון. השעון המעורר מצלצל בצליל הולך ומתגבר ברגע הקל ביותר שלך בתוך החלון, ואף פעם לא אחרי השעה שנקבעה.
+- שידור חוזר קצר של הלילה, ואחריו הדוח: ציון, שלבים, זמן שינה, כמה זמן לקח להירדם, התעוררויות והצלילים של הלילה.
+- שאלה קצרה: איך ההרגשה?
+
+לאורך השבועות
+- תובנות לשבוע ולחודש: ציון, שינה לעומת היעד שלך, סדירות, חוב שינה וחלוקת השלבים.
+- תגיות כמו קפאין מאוחר, אלכוהול, פעילות גופנית או לחץ מראות, אחרי שמצטברים מספיק לילות, במה הלילות שלך שונים איתן ובלעדיהן.
+- כשמאפשרים גישה למיקום, הזריחה והשקיעה מחושבות לפי המיקום המשוער שלך: הבוקר מציע אור יום, ו"תובנות" מציגות את אורך הימים שלך לצד השינה.
+- היומן שומר כל לילה לפי חודש. אפשר להוסיף או לערוך לילה ידנית.
+
+כדי להירדם
+- שבעה עולמות צליל, לכל אחד סצנה חיה משלו: גינת לילה, בקתה בגשם, חדר שקט, חוף הים, לילה ביער, סערה ורכבת לילה.
+- צלילי שינה מרגיעים ומוזיקה רכה לשינה: גשם על הגג, אח בוערת, גלים איטיים, פלג ביער, צרצרים, מאוורר, רעם רחוק, רעש לבן, ורוד וחום, ועוד. יוצרים מיקס משלך, מאזנים כל שכבה וקובעים טיימר שהצליל דועך איתו בהדרגה.
+- תזכורת לשינה, בשעה שבוחרים לפני השינה.
+
+Puff
+כבש ענן קטן וגינת לילה חיה מלווים את האפליקציה. הסצנה שוקעת עם השקיעה שלך ומתעוררת עם הזריחה שלך.
+
+הלילות שלך
+הלילות שלך מגובים בחשבון שלך, כך שבטלפון חדש הם חוזרים. אפשר לייצא אותם כ-CSV וכ-JSON, למחוק אותם או למחוק את החשבון, הכול מההגדרות.
+
+GoodNight אינו מכשיר רפואי ואינו מאבחן שום מצב רפואי. אם השינה שלך מדאיגה אותך, כדאי לדבר עם רופא.
+
+מינוי
+השימוש ב-GoodNight מחייב מינוי. אפשר לבחור מסלול חודשי או שנתי; המסלול השנתי מתחיל בתקופת ניסיון חינם של 7 ימים, וכשההתראות מופעלות, GoodNight מזכיר לך יום לפני שהיא מסתיימת. התשלום מחויב בחשבון Google Play שלך עם אישור הרכישה, או, כשמתחילים בתקופת ניסיון, כשהיא מסתיימת. המינוי מתחדש אוטומטית אלא אם הוא מבוטל לפני סוף התקופה הנוכחית. אפשר לנהל או לבטל אותו בכל עת בקטע המינויים של Google Play.
+
+מדיניות פרטיות: https://goodnight-prod.web.app/privacy
+תנאי שימוש: https://goodnight-prod.web.app/terms
+
+RELEASE NOTES (1.0)
+הגרסה הראשונה של GoodNight.
+
+CONTACT DETAILS
+Email: goodnight.support@gmail.com
+Website: https://goodnight-prod.web.app/support
+Privacy policy: https://goodnight-prod.web.app/privacy (legal/privacy.html)
+
+CATEGORY
+Health & Fitness. Tags: sleep tracking, alarm clock, sounds.
+
+NOTES
+- Android differs from iOS: Health Connect instead of Apple Health, no
+  wrist temperature (forge_health reads it on iOS only), "watch or band".
+- Phone measurement on Android is feature 18, not built yet; the
+  description assumes it ships in 1.0 (SPEC Features).
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.

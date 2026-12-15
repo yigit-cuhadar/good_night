@@ -1,28 +1,30 @@
-App Store listing, English (en-US). DRAFT: nothing here is entered in App
-Store Connect yet. Open › Waits on the owner names what the owner reviews.
-Placeholders are in [brackets]. The App Privacy answers and the age rating
-are in store/app_store_declarations.txt.
+App Store listing, English (en-US), for version 1.0. Enter it with that
+version and the screenshots of design/canvas/store-screenshots.html. The
+keywords repeat no word of the name or subtitle: the App Store already
+matches those. The App Privacy answers and the age rating are in
+store/app_store_declarations.txt. The URLs go live with the legal pages
+(SPEC, Open › Waits on the owner).
 
 Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
-no spaces after them), description 4000.
+no spaces after them), description 4000, subscription description 55.
 
 NAME
-[TBD: the store name waits outside (SPEC, Open › Waits outside). The app
-calls itself GoodNight; "GoodNight" alone is taken on the App Store, so the
-store name needs a qualifier, e.g. "GoodNight: Sleep Tracker".]
+GoodNight: Sleep Tracker
 
 SUBTITLE
-Sleep, gently measured
-(Alternative with more search weight: "Sleep tracker & smart alarm".)
-
-PROMOTIONAL TEXT
-Put your phone on the bed, or wear your watch. In the morning GoodNight
-shows how you slept and what it heard, and wakes you in light sleep.
+Smart alarm & snore recorder
 
 KEYWORDS
-tracker,snoring,snore,recorder,smart alarm,stages,score,journal,white noise,rain,bedtime,insights
-(No word of the name or the subtitle is repeated; check again once the name
-is settled.)
+snoring,music,relax,white,noise,rain,sounds,cycle,stages,score,bedtime,insights,calm,journal,rem
+
+PROMOTIONAL TEXT
+Put your phone on the bed. In the morning, see how you slept and what the room heard, and wake in your lightest sleep with a gently rising alarm.
+
+SUBSCRIPTION DESCRIPTION
+Full access to sleep tracking, sounds and alarms
+
+WHAT'S NEW
+The first version of GoodNight.
 
 DESCRIPTION
 GoodNight measures your night and explains it in the morning.
@@ -33,9 +35,10 @@ THE NIGHT
 - Phone on the bed: its movement sensor and microphone give an estimate of awake, light and deep sleep. It is labelled as an estimate, and "How we measure" explains the method.
 - With a watch: Apple Health brings in your watch's stages, REM included, with heart rate, heart rate variability, breathing rate, blood oxygen and wrist temperature. With both, the stages come from the watch and the sounds from the phone.
 - Sounds: snoring, coughing and talking land on the night's timeline, with clips to listen to. Puff asks about the few clips it is least sure of and learns from your answers.
+- Your lock screen and the Dynamic Island show the night and its alarm.
 
 THE MORNING
-- Smart wake: set a time and a window. The alarm rings with a rising tone at your lightest moment in the window, never later than your time.
+- Smart wake: set a time and a window. The alarm rings with a rising tone at your lightest moment in the window, never later than your time. Snooze or stop it right from the lock screen.
 - A short replay of the night, then the report: a score, stages, time asleep, how long you took to fall asleep, awakenings and the night's sounds.
 - A quick check-in on how you feel.
 
@@ -46,7 +49,8 @@ OVER THE WEEKS
 - The Journal keeps every night by month. Add or edit a night by hand.
 
 FALLING ASLEEP
-- Layered sounds: rain, wind, thunder, fireplace, ocean, stream, night forest, fan, white, pink and brown noise, and soft melodic loops. Mix your own, balance each layer and set a timer that fades out.
+- Seven sound worlds, each with its own living scene: Night garden, Rainy cabin, Still room, Ocean shore, Forest night, Storm and Night train.
+- Relaxing sleep sounds and soft sleep music: rain on the roof, a fireplace, slow waves, a forest stream, crickets, a room fan, distant thunder, white, pink and brown noise and more. Mix your own, balance each layer and set a timer that fades out.
 - A bedtime reminder, at the time you pick before bed.
 
 PUFF
@@ -60,22 +64,14 @@ GoodNight is not a medical device and does not diagnose any condition. If you ar
 SUBSCRIPTION
 GoodNight needs a subscription to use. Choose a monthly or a yearly plan; the yearly plan starts with a 7-day free trial, and with notifications on, GoodNight reminds you the day before it ends. Payment is charged to your Apple Account when you confirm the purchase or, with the trial, when the trial ends. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period, and the renewal is charged within the 24 hours before the period ends. Cancel the trial at least 24 hours before it ends and nothing is charged. Manage or cancel your subscription any time in your Apple Account's Subscriptions settings. Any unused part of a free trial ends when you subscribe.
 
-Privacy Policy: [URL TBD]/privacy
-Terms of Use: [URL TBD]/terms
-
-WHAT'S NEW (1.0)
-The first version of GoodNight.
+Privacy Policy: https://goodnight-prod.web.app/privacy
+Terms of Use: https://goodnight-prod.web.app/terms
 
 SUPPORT URL
-[URL TBD]/support (a page with the support email,
-goodnight.support@gmail.com; the hosting is not chosen yet, SPEC Open ›
-Waits on the owner)
-
-MARKETING URL
-[URL TBD, optional]
+https://goodnight-prod.web.app/support
 
 PRIVACY POLICY URL
-[URL TBD]/privacy (legal/privacy.html)
+https://goodnight-prod.web.app/privacy
 
 LICENSE AGREEMENT
 Apple's standard EULA; the description links GoodNight's own terms
@@ -83,10 +79,9 @@ Apple's standard EULA; the description links GoodNight's own terms
 
 NOTES
 - The description names features that are merged but not all checked on a
-  device yet (SPEC Now), and the soundscape library is still stand-ins:
-  check every line against the build that ships.
-- Layer names follow SPEC Feature notes › Soundscapes; the melodic loops
-  are a piano, an ambient pad and a kalimba.
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
 - The subscription paragraph follows Apple's guidance for auto-renewing
   subscriptions (App Review 3.1.2); prices are set with the store products
-  (SPEC Open › Waits on the owner) and are not named here.
+  and are not named here.

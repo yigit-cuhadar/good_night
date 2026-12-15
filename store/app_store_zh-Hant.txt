@@ -1,0 +1,92 @@
+App Store listing, Traditional Chinese (zh-Hant), for version 1.0. Enter
+it with that version and the Traditional Chinese screenshots of
+design/canvas/store-screenshots.html. Written for Taiwan; also read in Hong
+Kong and Macau. App terms follow the app's zh strings: smart wake is
+「智慧喚醒」, check-in is 「回顧昨晚」, the tabs are 今晚, 日誌, 洞察 and
+聲音, and Apple Health is the 「健康」 App. The subtitle uses 打呼, the
+everyday Taiwanese word for snoring; the description keeps the app's 打鼾,
+and the keywords carry it too. The keywords repeat no word of the name or
+subtitle: the App Store already matches those. The App Privacy answers and
+the age rating are in store/app_store_declarations.txt. The URLs go live
+with the legal pages (SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+智慧喚醒鬧鐘・打呼錄音
+
+KEYWORDS
+睡眠,音樂,放鬆,睡眠音樂,放鬆音樂,助眠,白噪音,雨聲,打鼾,睡眠週期,快速動眼,深眠,睡眠分析,睡眠紀錄,睡眠負債,就寢,夢話,自然音,舒眠,睡眠監測,入睡
+
+PROMOTIONAL TEXT
+把手機放在床上就好。早上看看你睡得如何、房間裡聽到了什麼，並在你睡得最淺的時刻，被逐漸變大的鬧鐘溫柔喚醒。
+
+SUBSCRIPTION DESCRIPTION
+完整使用睡眠追蹤、聲音和鬧鐘功能
+
+WHAT'S NEW
+GoodNight 的第一個版本。
+
+DESCRIPTION
+GoodNight 測量你的夜晚，並在早上為你解讀。
+
+把手機放在床墊上，或戴著手錶入睡。在淺眠時醒來，回顧昨晚，看看發生了什麼：你何時入睡、睡得如何、房間裡有哪些聲音。幾週下來，你會看見自己的睡眠模式，以及影響它的因素。
+
+夜晚
+- 手機放在床上：透過動作感測器和麥克風，估計清醒、淺眠和深眠。結果會標示為估計值，「我們如何測量」會說明方法。
+- 搭配手錶：從「健康」App 匯入手錶的睡眠階段（包括快速動眼期），以及心率、心率變異度、呼吸速率、血氧和手腕溫度。兩者並用時，睡眠階段來自手錶，聲音來自手機。
+- 聲音：打鼾、咳嗽和夢話會標在夜晚的時間軸上，並附上可以播放的片段。Puff 會針對最沒把握的幾個片段詢問你，並從你的回答中學習。
+- 鎖定畫面和動態島會顯示今晚的狀態和鬧鐘。
+
+早晨
+- 智慧喚醒：設定時間和時段。鬧鐘會在時段內你睡得最淺的時刻，以逐漸變大的鈴聲響起，絕不晚於你設定的時間。在鎖定畫面就能直接貪睡或停止。
+- 先快速重播昨晚，再看報告：分數、睡眠階段、睡眠時間、入睡耗時、醒來次數和夜裡的聲音。
+- 快速回顧昨晚，記下你感覺如何。
+
+數週之間
+- 每週和每月的洞察：分數、睡眠與目標的比較、規律性、睡眠負債和各階段比例。
+- 晚間咖啡因、喝酒、運動或壓力等標籤：累積足夠的夜晚後，會顯示有和沒有這些因素的夜晚有何不同。
+- 允許取用位置後，日出和日落會依你的大致所在地計算：早晨會建議你曬曬太陽，「洞察」則把白天的長度和你的睡眠並排呈現。
+- 「日誌」按月份保存每一晚。也可以手動新增或編輯某一晚。
+
+入睡
+- 七個聲音世界，各有生動的場景：夜晚花園、雨中小屋、靜謐房間、海岸、森林之夜、暴風雨和夜行列車。
+- 放鬆的助眠聲音和輕柔的睡眠音樂：屋頂雨聲、壁爐、輕柔海浪、森林溪流、蟋蟀、電風扇、遠方雷聲，以及白噪音、粉紅噪音、棕色噪音等。打造你自己的混音，調整每一層的平衡，並設定會漸弱停止的計時器。
+- 就寢提醒：在你選擇的睡前時間提醒你。
+
+PUFF
+小小的雲朵綿羊 Puff 和一座生機盎然的夜晚花園陪伴著整個 App。場景隨你所在地的日落而入夜，隨日出而甦醒。
+
+你的夜晚
+你的夜晚會備份到你的帳號，換了新手機也能找回。你可以在「設定」中將它們匯出為 CSV 和 JSON、刪除它們，或刪除你的帳號。
+
+GoodNight 不是醫療器材，也不會診斷任何疾病。如果你擔心自己的睡眠，請諮詢醫師。
+
+訂閱
+使用 GoodNight 需要訂閱。你可以選擇月訂閱或年訂閱方案；年訂閱方案以 7 天免費試用開始，開啟通知的話，GoodNight 會在試用結束前一天提醒你。費用會在你確認購買時，或在試用期結束時，從你的 Apple 帳號收取。除非在目前週期結束前至少 24 小時取消，否則訂閱會自動續訂，續訂費用會在週期結束前 24 小時內收取。在試用期結束前至少 24 小時取消，就不會被收取任何費用。你可以隨時在「Apple 帳號」的「訂閱項目」設定中管理或取消訂閱。訂閱後，免費試用期中未使用的部分將會失效。
+
+隱私權政策：https://goodnight-prod.web.app/privacy
+使用條款：https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

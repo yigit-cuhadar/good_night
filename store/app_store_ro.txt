@@ -1,0 +1,91 @@
+App Store listing, Romanian (ro), for version 1.0. Enter it with that
+version and the Romanian screenshots of design/canvas/store-screenshots.html.
+Tu, as in the app. The app's own names follow its Romanian strings:
+Diseară, Jurnal, Analize, Sunete, „Cum măsurăm”, trezirea inteligentă,
+„Cum ai dormit?” for the check-in, Sănătate for Apple Health. The keywords
+repeat no word of the name or subtitle: the App Store already matches
+those; "somn" is there because the name's "Sleep" is English, and
+"deșteptător" is the everyday word for an alarm clock. The App Privacy
+answers and the age rating are in store/app_store_declarations.txt. The
+URLs go live with the legal pages (SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+Alarmă inteligentă și sforăit
+
+KEYWORDS
+muzică,relaxantă,relaxare,somn,deșteptător,zgomot,alb,ploaie,sunete,cicluri,faze,culcare,jurnal,rem
+
+PROMOTIONAL TEXT
+Pune telefonul pe pat. Dimineața vezi cum ai dormit și ce a auzit camera, iar alarma, cu un ton care crește ușor, te trezește când somnul tău e cel mai ușor.
+
+SUBSCRIPTION DESCRIPTION
+Acces complet la somn, sunete și alarme
+
+WHAT'S NEW
+Prima versiune GoodNight.
+
+DESCRIPTION
+GoodNight îți măsoară noaptea și ți-o explică dimineața.
+
+Pune telefonul pe saltea sau dormi cu ceasul la mână. Trezește-te într-o fază ușoară, spune cum te simți și află ce s-a întâmplat: când ai adormit, cum ai dormit și cum a sunat camera. Cu timpul, îți vezi tiparele și ce le schimbă.
+
+NOAPTEA
+- Telefonul pe pat: senzorul de mișcare și microfonul estimează când ești treaz și când ești în somn ușor sau profund. Totul e marcat ca estimare, iar „Cum măsurăm” explică metoda.
+- Cu un ceas: aplicația Sănătate aduce fazele de pe ceas, inclusiv REM, împreună cu pulsul, variabilitatea ritmului cardiac, ritmul respirator, oxigenul din sânge și temperatura încheieturii. Cu amândouă, fazele vin de la ceas, iar sunetele de la telefon.
+- Sunete: sforăitul, tusea și vorbitul prin somn apar pe cronologia nopții, cu fragmente pe care le poți asculta. Puff te întreabă despre puținele fragmente de care e cel mai puțin sigur și învață din răspunsurile tale.
+- Ecranul de blocare și Dynamic Island arată noaptea și alarma ei.
+
+DIMINEAȚA
+- Trezire inteligentă: alegi o oră și o fereastră. Alarma sună cu un ton care crește treptat în momentul tău cel mai ușor din fereastră, niciodată mai târziu de ora ta. Amână sau oprește alarma direct din ecranul de blocare.
+- O reluare scurtă a nopții, apoi raportul: un scor, fazele, timpul de somn, cât ți-a luat să adormi, trezirile și sunetele nopții.
+- Un scurt răspuns despre cum te simți.
+
+DE-A LUNGUL SĂPTĂMÂNILOR
+- Analize pe săptămână și pe lună: scor, somn față de obiectivul tău, regularitate, datorie de somn și ponderea fazelor.
+- Etichete precum cofeină târziu, alcool, sport sau stres arată, când există destule nopți, cum diferă nopțile tale cu și fără ele.
+- Dacă permiți locația, răsăritul și apusul vin din locul aproximativ în care ești: dimineața îți sugerează lumină naturală, iar Analize pune lungimea zilelor lângă somnul tău.
+- Jurnalul păstrează fiecare noapte, pe luni. Adaugă sau editează manual o noapte.
+
+CA SĂ ADORMI
+- Șapte lumi sonore, fiecare cu scena ei vie: Grădină noaptea, Cabană în ploaie, Cameră liniștită, Țărm de ocean, Noapte în pădure, Furtună și Tren de noapte.
+- Sunete relaxante și muzică liniștită pentru somn: ploaie pe acoperiș, un șemineu, valuri lente, un pârâu în pădure, greieri, un ventilator, tunet îndepărtat, zgomot alb, roz și maro și multe altele. Fă-ți propriul mix, reglează fiecare strat și setează un temporizator care stinge sunetul treptat.
+- Un memento de culcare, la ora pe care o alegi înainte de somn.
+
+PUFF
+O oiță-nor și o grădină de noapte vie însoțesc toată aplicația. Scena apune odată cu apusul tău și se trezește odată cu răsăritul tău.
+
+NOPȚILE TALE
+Nopțile tale au o copie de rezervă în contul tău, așa că un telefon nou le primește înapoi. Exportă-le în CSV și JSON, șterge-le sau șterge-ți contul, totul din Setări.
+
+GoodNight nu este un dispozitiv medical și nu diagnostichează nicio afecțiune. Dacă ești îngrijorat de somnul tău, vorbește cu un medic.
+
+ABONAMENT
+GoodNight se folosește cu abonament. Alege un plan lunar sau anual; planul anual începe cu o perioadă de probă gratuită de 7 zile, iar cu notificările activate GoodNight îți amintește cu o zi înainte să se încheie. Plata se percepe din contul tău Apple când confirmi achiziția sau, cu perioada de probă, când aceasta se încheie. Abonamentul se reînnoiește automat dacă nu este anulat cu cel puțin 24 de ore înainte de sfârșitul perioadei curente, iar reînnoirea se percepe în cele 24 de ore dinaintea încheierii perioadei. Anulează perioada de probă cu cel puțin 24 de ore înainte să se încheie și nu plătești nimic. Poți gestiona sau anula abonamentul oricând din Cont Apple › Abonamente. Orice parte nefolosită a perioadei de probă gratuite se pierde când te abonezi.
+
+Politica de confidențialitate: https://goodnight-prod.web.app/privacy
+Termeni de utilizare: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

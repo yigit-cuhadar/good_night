@@ -1,0 +1,92 @@
+App Store listing, Spanish (es-MX), for Mexico and Latin America, for
+version 1.0, adapted from app_store_es.txt in Latin American usage (tú,
+"celular", "agregar", "administrar"). Enter it with that version and the
+Spanish (es) screenshots of design/canvas/store-screenshots.html. The app's
+own names follow its Spanish strings: Esta noche, Diario, Análisis,
+Sonidos, «Cómo medimos», despertar inteligente, Salud for Apple Health. The
+keywords repeat no word of the name or subtitle: the App Store already
+matches those; "dormir" is there because the name's "Sleep" is English, and
+"etapas" and "relajación" add the terms Latin Americans search for. The App
+Privacy answers and the age rating are in store/app_store_declarations.txt.
+The URLs go live with the legal pages (SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+Alarma inteligente y ronquidos
+
+KEYWORDS
+música,relajante,relajación,dormir,sueño,ruido,blanco,lluvia,sonidos,ciclo,etapas,fases,roncar,rem
+
+PROMOTIONAL TEXT
+Pon tu celular en la cama. En la mañana, mira cómo dormiste y qué escuchó la habitación, y despierta en tu sueño más ligero con una alarma que sube suave.
+
+SUBSCRIPTION DESCRIPTION
+Acceso completo al sueño, los sonidos y las alarmas
+
+WHAT'S NEW
+La primera versión de GoodNight.
+
+DESCRIPTION
+GoodNight mide tu noche y te la explica en la mañana.
+
+Pon tu celular sobre el colchón o duerme con tu reloj. Despierta en una fase ligera, cuenta cómo te sientes y descubre qué pasó: cuándo te dormiste, cómo dormiste y cómo sonó la habitación. Con las semanas, verás tus patrones y lo que los cambia.
+
+LA NOCHE
+- Celular en la cama: su sensor de movimiento y su micrófono estiman cuándo estás despierto y cuándo en sueño ligero o profundo. Se indica como una estimación, y «Cómo medimos» explica el método.
+- Con un reloj: la app Salud trae las fases de tu reloj, REM incluida, con la frecuencia cardíaca, la variabilidad de la frecuencia cardíaca, la frecuencia respiratoria, el oxígeno en la sangre y la temperatura de la muñeca. Con los dos, las fases vienen del reloj y los sonidos, del celular.
+- Sonidos: los ronquidos, la tos y el habla aparecen en la línea de tiempo de la noche, con clips para escuchar. Puff te pregunta por los pocos clips de los que está menos seguro y aprende de tus respuestas.
+- La pantalla bloqueada y la Dynamic Island muestran la noche y su alarma.
+
+EN LA MAÑANA
+- Despertar inteligente: elige una hora y una ventana. La alarma suena con un tono que sube poco a poco en tu momento más ligero dentro de la ventana, nunca más tarde de tu hora. Pospón o detén la alarma desde la pantalla bloqueada.
+- Un repaso rápido de la noche y, después, el informe: una puntuación, las fases, el tiempo dormido, cuánto tardaste en dormirte, los despertares y los sonidos de la noche.
+- Un momento para contar cómo te sientes.
+
+CON LAS SEMANAS
+- Análisis de la semana y del mes: puntuación, sueño comparado con tu objetivo, regularidad, deuda de sueño y reparto de las fases.
+- Etiquetas como cafeína tarde, alcohol, ejercicio o estrés muestran, cuando hay suficientes noches, cómo cambian tus noches con ellas y sin ellas.
+- Si permites la ubicación, el amanecer y el atardecer se calculan para tu zona aproximada: la mañana te sugiere luz del día y Análisis pone la duración de tus días junto a tu sueño.
+- El Diario guarda cada noche por mes. Agrega o edita una noche a mano.
+
+PARA DORMIRTE
+- Siete mundos sonoros, cada uno con su propia escena viva: Jardín nocturno, Cabaña con lluvia, Habitación en calma, Orilla del mar, Noche en el bosque, Tormenta y Tren nocturno.
+- Sonidos relajantes y música suave para dormir: lluvia en el tejado, una chimenea, olas lentas, un arroyo del bosque, grillos, un ventilador, un trueno lejano, ruido blanco, rosa y marrón, y más. Crea tu propia mezcla, equilibra cada capa y pon un temporizador que baja el volumen poco a poco.
+- Un recordatorio para dormir, a la hora que elijas antes de acostarte.
+
+PUFF
+Una pequeña oveja de nube y un jardín nocturno vivo acompañan toda la app. La escena anochece con tu atardecer y despierta con tu amanecer.
+
+TUS NOCHES
+Tus noches se respaldan en tu cuenta, así que un celular nuevo las recupera. Expórtalas en CSV y JSON, bórralas o elimina tu cuenta, todo desde Ajustes.
+
+GoodNight no es un dispositivo médico y no diagnostica ninguna afección. Si te preocupa tu sueño, habla con un médico.
+
+SUSCRIPCIÓN
+GoodNight necesita una suscripción para usarse. Elige un plan mensual o anual; el plan anual empieza con una prueba gratis de 7 días y, con las notificaciones activadas, GoodNight te avisa el día antes de que termine. El pago se cobra a tu cuenta de Apple al confirmar la compra o, con la prueba, cuando la prueba termina. La suscripción se renueva automáticamente a menos que se cancele al menos 24 horas antes del final del periodo actual, y la renovación se cobra dentro de las 24 horas previas al final del periodo. Cancela la prueba al menos 24 horas antes de que termine y no se te cobrará nada. Administra o cancela tu suscripción cuando quieras en Cuenta de Apple › Suscripciones. Cualquier parte no utilizada de la prueba gratis se pierde al suscribirte.
+
+Política de privacidad: https://goodnight-prod.web.app/privacy
+Términos de uso: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

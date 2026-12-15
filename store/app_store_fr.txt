@@ -1,0 +1,92 @@
+App Store listing, French (fr), for version 1.0. Enter it with that
+version and the French (fr) screenshots of
+design/canvas/store-screenshots.html. Terms follow the app's French: the
+tabs Ce soir, Journal, Analyses and Sons, "réveil intelligent", "Comment
+on mesure", "faire le point" for the check-in, "bilan" for the report,
+"offre" for a plan; REM is "sommeil paradoxal", as the app's stage name
+"Paradoxal". The keywords repeat no word of the name or subtitle; they
+carry "sommeil" and "dormir", since the name's "Sleep" stays English. The
+App Privacy answers and the age rating are in
+store/app_store_declarations.txt. The URLs go live with the legal pages
+(SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+Réveil intelligent, ronflement
+
+KEYWORDS
+sommeil,dormir,musique,relaxante,relaxation,bruit,blanc,pluie,sons,cycle,phases,coucher,analyse,rem
+
+PROMOTIONAL TEXT
+Pose ton téléphone sur le lit. Au matin, vois comment tu as dormi et ce que ta chambre a entendu, et réveille-toi en sommeil léger avec une alarme douce et croissante.
+
+SUBSCRIPTION DESCRIPTION
+Accès complet au suivi du sommeil, aux sons et alarmes
+
+WHAT'S NEW
+La première version de GoodNight.
+
+DESCRIPTION
+GoodNight mesure ta nuit et te l'explique au matin.
+
+Pose ton téléphone sur le matelas, ou porte ta montre au lit. Réveille-toi en phase légère, fais le point et découvre ce qui s'est passé : l'heure d'endormissement, la qualité de ton sommeil et ce que ta chambre a entendu. Au fil des semaines, vois tes tendances et ce qui les fait bouger.
+
+LA NUIT
+- Téléphone sur le lit : son capteur de mouvement et son micro estiment l'éveil, le sommeil léger et le sommeil profond. C'est indiqué comme une estimation, et « Comment on mesure » explique la méthode.
+- Avec une montre : Apple Health apporte les phases de ta montre, sommeil paradoxal compris, avec fréquence cardiaque, VFC, fréquence respiratoire, oxygène sanguin et température du poignet. Avec les deux, les phases viennent de la montre et les sons du téléphone.
+- Sons : ronflements, toux et paroles se placent sur la chronologie de la nuit, avec des extraits à écouter. Puff t'interroge sur les quelques extraits dont il est le moins sûr et apprend de tes réponses.
+- Ton écran verrouillé et la Dynamic Island affichent la nuit et son alarme.
+
+LE MATIN
+- Réveil intelligent : choisis une heure et une fenêtre. L'alarme sonne avec une tonalité croissante à ton moment le plus léger dans la fenêtre, jamais après ton heure. Répéter et Arrêter sont sur l'écran verrouillé.
+- Un résumé express de la nuit, puis le bilan : un score, les phases, le temps de sommeil, le temps d'endormissement, les réveils et les sons de la nuit.
+- Un rapide point sur ton ressenti.
+
+AU FIL DES SEMAINES
+- Des analyses de la semaine et du mois : score, sommeil par rapport à ton objectif, régularité, dette de sommeil et part de chaque phase.
+- Des tags comme caféine tardive, alcool, sport ou stress montrent, avec assez de nuits, en quoi tes nuits changent avec ou sans eux.
+- Avec la localisation, le lever et le coucher du soleil viennent à peu près de là où tu es : le matin t'invite à prendre la lumière du jour, et Analyses place la durée de tes journées à côté de ton sommeil.
+- Le Journal garde chaque nuit, mois par mois. Ajoute ou modifie une nuit à la main.
+
+S'ENDORMIR
+- Sept univers sonores, chacun avec sa propre scène vivante : Jardin de nuit, Cabane sous la pluie, Chambre calme, Bord de mer, Forêt la nuit, Orage et Train de nuit.
+- Des sons relaxants et une musique douce pour dormir : pluie sur le toit, feu de cheminée, vagues lentes, ruisseau en forêt, grillons, ventilateur, tonnerre lointain, bruit blanc, rose et brun, et plus encore. Compose ton mix, dose chaque couche et règle un minuteur qui s'éteint en fondu.
+- Un rappel du coucher, à l'heure de ton choix.
+
+PUFF
+Un petit mouton-nuage et un jardin de nuit vivant animent l'app. La scène se couche avec ton coucher de soleil et se réveille avec ton lever de soleil.
+
+TES NUITS
+Tes nuits sont sauvegardées sur ton compte : un nouveau téléphone les récupère. Exporte-les en CSV et JSON, supprime-les ou supprime ton compte depuis les Réglages.
+
+GoodNight n'est pas un dispositif médical et ne pose aucun diagnostic. Si ton sommeil t'inquiète, parles-en à un médecin.
+
+ABONNEMENT
+GoodNight nécessite un abonnement. Choisis une offre mensuelle ou annuelle ; l'offre annuelle commence par un essai gratuit de 7 jours et, si les notifications sont activées, GoodNight te le rappelle la veille de sa fin. Le paiement est débité sur ton compte Apple quand tu confirmes l'achat ou, avec l'essai, à sa fin. L'abonnement se renouvelle automatiquement sauf s'il est résilié au moins 24 heures avant la fin de la période en cours, et le renouvellement est débité dans les 24 heures précédant la fin de la période. Résilie l'essai au moins 24 heures avant sa fin et rien ne sera débité. Gère ou résilie ton abonnement à tout moment dans Compte Apple › Abonnements. Toute partie inutilisée de l'essai gratuit est perdue lorsque tu t'abonnes.
+
+Politique de confidentialité : https://goodnight-prod.web.app/privacy
+Conditions d'utilisation : https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

@@ -1,0 +1,91 @@
+App Store listing, Polish (pl), for version 1.0. Enter it with that version
+and the Polish screenshots of design/canvas/store-screenshots.html. The
+listing addresses the reader as "ty" in lower case, as the app does, and
+avoids gendered past tenses. App terms follow lib/l10n/fragments/pl (Dziś,
+Dziennik, Wnioski, Dźwięki, "Jak mierzymy", inteligentne budzenie, okno
+budzenia). Apple Health is "Zdrowie" in Polish, the Apple Account "konto
+Apple". The keywords repeat no word of the name or subtitle: the App Store
+already matches those. The App Privacy answers and the age rating are in
+store/app_store_declarations.txt. The URLs go live with the legal pages
+(SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+Inteligentny budzik, chrapanie
+
+KEYWORDS
+sen,spanie,muzyka,relaks,relaksacja,szum,biały,deszcz,dźwięki,cykl,fazy,zasypianie,monitor,wynik,REM
+
+PROMOTIONAL TEXT
+Połóż telefon na łóżku. Rano zobacz, jak minęła noc i co było słychać w pokoju, a budź się w najpłytszym śnie przy łagodnie narastającym budziku.
+
+SUBSCRIPTION DESCRIPTION
+Pełny dostęp do pomiaru snu, dźwięków i budzików
+
+WHAT'S NEW
+Pierwsza wersja GoodNight.
+
+DESCRIPTION
+GoodNight mierzy twoją noc i rano ją objaśnia.
+
+Połóż telefon na materacu albo śpij z zegarkiem. Obudź się w płytkiej fazie, odpowiedz, jak minęła noc, i przeczytaj, co się działo: kiedy przyszedł sen, jak przebiegła noc i co było słychać w pokoju. Z tygodnia na tydzień zobaczysz swoje wzorce i to, co na nie wpływa.
+
+NOC
+- Telefon na łóżku: jego czujnik ruchu i mikrofon szacują czuwanie oraz sen płytki i głęboki. Wynik jest oznaczony jako szacunek, a „Jak mierzymy” wyjaśnia metodę.
+- Z zegarkiem: aplikacja Zdrowie przenosi fazy z zegarka, także REM, razem z tętnem, zmiennością tętna, częstością oddechu, saturacją i temperaturą nadgarstka. Gdy masz jedno i drugie, fazy pochodzą z zegarka, a dźwięki z telefonu.
+- Dźwięki: chrapanie, kaszel i mowa trafiają na oś czasu nocy, z nagraniami do odsłuchania. Puff pyta o tych kilka nagrań, których jest najmniej pewny, i uczy się z twoich odpowiedzi.
+- Ekran blokady i Dynamic Island pokazują noc i jej budzik.
+
+PORANEK
+- Inteligentne budzenie: ustaw godzinę i okno budzenia. Budzik zadzwoni narastającym dźwiękiem w chwili najpłytszego snu w tym oknie, nigdy później niż o twojej godzinie. Drzemka i Wyłącz czekają od razu na ekranie blokady.
+- Krótka powtórka nocy, a potem raport: wynik, fazy, czas snu, jak długo trwało zasypianie, przebudzenia i dźwięki nocy.
+- Szybkie pytanie o to, jak się czujesz.
+
+Z TYGODNIA NA TYDZIEŃ
+- Wnioski za tydzień i miesiąc: wynik, sen wobec twojego celu, regularność, dług snu i udział faz.
+- Tagi, takie jak późna kofeina, alkohol, ćwiczenia czy stres, pokazują, gdy zbierze się dość nocy, czym różnią się twoje noce z nimi i bez nich.
+- Gdy zezwolisz na lokalizację, wschód i zachód słońca liczone są mniej więcej dla miejsca, w którym jesteś: poranek podpowiada światło dnia, a Wnioski zestawiają długość twoich dni z twoim snem.
+- Dziennik przechowuje każdą noc według miesięcy. Noc możesz dodać lub edytować ręcznie.
+
+ZASYPIANIE
+- Siedem światów dźwięków, każdy z własną żywą sceną: Nocny ogród, Chatka w deszczu, Cichy pokój, Brzeg oceanu, Noc w lesie, Burza i Nocny pociąg.
+- Relaksujące dźwięki do snu i łagodna muzyka do spania: deszcz na dachu, kominek, spokojne fale, leśny strumień, świerszcze, wentylator, daleki grzmot, biały, różowy i brązowy szum i wiele więcej. Stwórz własny miks, wyważ każdą warstwę i ustaw wyłącznik czasowy, który powoli wycisza dźwięk.
+- Przypomnienie o śnie o porze, którą wybierzesz.
+
+PUFF
+Mała owieczka z chmurki i żywy nocny ogród prowadzą przez aplikację. Scena zasypia z twoim zachodem słońca i budzi się z twoim wschodem.
+
+TWOJE NOCE
+Twoje noce mają kopię zapasową na twoim koncie, więc nowy telefon je odzyska. Eksportuj je jako CSV i JSON, usuń je albo usuń konto, wszystko w Ustawieniach.
+
+GoodNight nie jest wyrobem medycznym i nie diagnozuje żadnych schorzeń. Jeśli martwisz się swoim snem, porozmawiaj z lekarzem.
+
+SUBSKRYPCJA
+Korzystanie z GoodNight wymaga subskrypcji. Wybierz plan miesięczny lub roczny; plan roczny zaczyna się od 7-dniowego darmowego okresu próbnego, a przy włączonych powiadomieniach GoodNight przypomni ci dzień przed jego końcem. Płatność zostaje pobrana z twojego konta Apple po potwierdzeniu zakupu lub, przy okresie próbnym, po jego zakończeniu. Subskrypcja odnawia się automatycznie, chyba że zostanie anulowana co najmniej 24 godziny przed końcem bieżącego okresu, a opłata za odnowienie zostaje pobrana w ciągu 24 godzin przed końcem okresu. Anuluj okres próbny co najmniej 24 godziny przed jego końcem, a nic nie zostanie pobrane. Subskrypcją możesz zarządzać lub ją anulować w dowolnym momencie w ustawieniach konta Apple, w sekcji Subskrypcje. Niewykorzystana część darmowego okresu próbnego przepada w chwili wykupienia subskrypcji.
+
+Polityka prywatności: https://goodnight-prod.web.app/privacy
+Warunki korzystania: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

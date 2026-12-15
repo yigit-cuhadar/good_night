@@ -1,0 +1,86 @@
+App Store listing, English (en-AU), for Australia and New Zealand, adapted
+from app_store_en.txt for version 1.0. Enter it with that version and the
+en-AU screenshots of design/canvas/store-screenshots.html. The source already
+spells as Australians do ("labelled"); this adds Australian wording ("mobile",
+"straight from"). App terms are the app's English ones (Tonight, Journal,
+Insights, Sounds, smart wake, "How we measure"). The keywords repeat no word
+of the name or subtitle and are this storefront's own, with "relaxation" and
+"diary", the words searched here.
+
+NAME
+GoodNight: Sleep Tracker
+
+SUBTITLE
+Smart alarm & snore recorder
+
+KEYWORDS
+snoring,music,relax,relaxation,white,noise,rain,sounds,cycle,stages,bedtime,insights,diary,rem
+
+PROMOTIONAL TEXT
+Put your phone on the bed. In the morning, see how you slept and what the room heard, and wake in your lightest sleep with a gently rising alarm.
+
+SUBSCRIPTION DESCRIPTION
+Full access to sleep tracking, sounds and alarms
+
+WHAT'S NEW
+The first version of GoodNight.
+
+DESCRIPTION
+GoodNight measures your night and explains it in the morning.
+
+Put your phone on the mattress, or wear your watch to bed. Wake in a light phase, check in, and read what happened: when you fell asleep, how you slept and what the room sounded like. Over the weeks, see your patterns and what moves them.
+
+THE NIGHT
+- Phone on the bed: its movement sensor and microphone give an estimate of awake, light and deep sleep. It is labelled as an estimate, and "How we measure" explains the method.
+- With a watch: Apple Health brings in your watch's stages, REM included, with heart rate, heart rate variability, breathing rate, blood oxygen and wrist temperature. With both, the stages come from the watch and the sounds from the phone.
+- Sounds: snoring, coughing and talking land on the night's timeline, with clips to listen to. Puff asks about the few clips it is least sure of and learns from your answers.
+- Your lock screen and the Dynamic Island show the night and its alarm.
+
+THE MORNING
+- Smart wake: set a time and a window. The alarm rings with a rising tone at your lightest moment in the window, never later than your time. Snooze or stop it straight from the lock screen.
+- A short replay of the night, then the report: a score, stages, time asleep, how long you took to fall asleep, awakenings and the night's sounds.
+- A quick check-in on how you feel.
+
+OVER THE WEEKS
+- Insights for the week and the month: score, sleep against your goal, regularity, sleep debt and stage shares.
+- Tags such as late caffeine, alcohol, exercise or stress show, once there are enough nights, how your nights differ with and without them.
+- With location allowed, sunrise and sunset come from roughly where you are: the morning suggests daylight, and Insights sets the length of your days beside your sleep.
+- The Journal keeps every night by month. Add or edit a night by hand.
+
+FALLING ASLEEP
+- Seven sound worlds, each with its own living scene: Night garden, Rainy cabin, Still room, Ocean shore, Forest night, Storm and Night train.
+- Relaxing sleep sounds and soft sleep music: rain on the roof, a fireplace, slow waves, a forest stream, crickets, a room fan, distant thunder, white, pink and brown noise and more. Mix your own, balance each layer and set a timer that fades out.
+- A bedtime reminder, at the time you pick before bed.
+
+PUFF
+A small cloud sheep and a living night garden carry the app. The scene sets with your sunset and wakes with your sunrise.
+
+YOUR NIGHTS
+Your nights are backed up to your account, so a new mobile gets them back. Export them as CSV and JSON, delete them, or delete your account, all from Settings.
+
+GoodNight is not a medical device and does not diagnose any condition. If you are worried about your sleep, talk to a doctor.
+
+SUBSCRIPTION
+GoodNight needs a subscription to use. Choose a monthly or a yearly plan; the yearly plan starts with a 7-day free trial, and with notifications on, GoodNight reminds you the day before it ends. Payment is charged to your Apple Account when you confirm the purchase or, with the trial, when the trial ends. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period, and the renewal is charged within the 24 hours before the period ends. Cancel the trial at least 24 hours before it ends and nothing is charged. Manage or cancel your subscription any time in your Apple Account's Subscriptions settings. Any unused part of a free trial ends when you subscribe.
+
+Privacy Policy: https://goodnight-prod.web.app/privacy
+Terms of Use: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.
