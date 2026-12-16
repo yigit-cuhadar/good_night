@@ -95,6 +95,18 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
 
 ## On the iOS simulator
 
+A debug build may fail because Flutter writes `.iOS("15.0")` into
+`ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage/Package.swift`
+while `forge_night_capture` needs 26.0: set it there after each config step.
+
+- The account and consent changes: from the paywall, sign out, link a new
+  account: the consent alone, with its Account link, then the paywall; a
+  relaunch on that step returns to it; delete the account from the paywall's
+  sheet and from the consent step.
+- The link row on the paywall's shield variant and on the consent step, and in
+  German, Finnish, Arabic and Japanese, German also at the largest normal text
+  size; Restore's answer; no rotation; the main tabs with Premium without an
+  error.
 - The languages on the main screens for clipped text, Hindi and Simplified
   Chinese first; the opened Terms, Privacy and policy links (paywall,
   Settings, consent step, email sign-in).
