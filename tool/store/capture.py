@@ -16,8 +16,10 @@ reinstall), reseeds the demo nights for the launch's clock and takes the
 app's screens; then, grouped at the end, sets each language as the
 system's for its lock screen (one reboot each). It resumes where it
 stopped: a capture that passes the check is kept. Ends with check.
+The app's output goes to captures/<lang>/*.log.
 check: size, the clean status bar, no DEBUG banner, the app's language, the parts' boxes,
-the lock screen's wallpaper, language and Live Activity. Writes
+the lock screen's wallpaper, language and Live Activity, and lists the
+suspect lines of the app's output (exceptions, overflows). Writes
 build/store/capture_report.txt and exits 1 when something is wrong.
 
 Captures go to store/screenshots/captures/<lang>/<shot>.png, each app
@@ -29,6 +31,7 @@ Procedure: workflow/store-screenshots.md.
 import datetime
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -120,9 +123,9 @@ def clock():
     return f'GNT{sign}{abs(minutes) // 60}:{abs(minutes) % 60:02d}', f'40.0,{minutes / 4:.1f}'
 
 
-def launch(mode, lang, shots=()):
+def launch(mode, lang, log, shots=()):
     """Leaves the run's orders for the app's driver and starts it in [lang]
-    on its evening clock."""
+    on its evening clock, its output going to [log]."""
     sh('xcrun', 'simctl', 'terminate', SIM, BUNDLE, check=False)
     tz, place = clock()
     folder = shots_dir()
@@ -133,7 +136,7 @@ def launch(mode, lang, shots=()):
     with open(f'{folder}/run.json', 'w') as f:
         json.dump({'mode': mode, 'place': place, 'shots': ','.join(shots)}, f)
     apple, locale = LOCALES[lang]
-    sh('xcrun', 'simctl', 'launch', SIM, BUNDLE, '-AppleLanguages', f'({apple})', '-AppleLocale', locale,
+    sh('xcrun', 'simctl', 'launch', f'--stdout={log}', f'--stderr={log}', SIM, BUNDLE, '-AppleLanguages', f'({apple})', '-AppleLocale', locale,
        env=dict(os.environ, SIMCTL_CHILD_TZ=tz))
     return folder
 
@@ -235,10 +238,28 @@ def problems(lang, shot):
     return found
 
 
+# Lines in the app's output that a clean run never prints.
+SUSPECT = re.compile(r'EXCEPTION CAUGHT|Unhandled Exception|overflowed by|Another exception|'
+                     r'Missing message|Assertion failed|\bE/flutter|\[ERROR', re.I)
+
+
+def log_lines(lang):
+    """The suspect lines of [lang]'s app output, for the report."""
+    out = f'{CAPS}/{lang}'
+    found = []
+    for f in sorted(os.listdir(out)) if os.path.isdir(out) else []:
+        if f.endswith('.log'):
+            found += [f'{f}: {line.strip()[:160]}' for line in open(f'{out}/{f}', errors='replace')
+                      if SUSPECT.search(line)]
+    return found
+
+
 def check(langs):
     lines, bad = [], 0
     for lang in langs:
         issues = [f'{shot}: {", ".join(p)}' for shot in SHOTS + ['lock'] if (p := problems(lang, shot))]
+        if logged := log_lines(lang):
+            issues.append(f'{len(logged)} suspect log lines:\n    ' + '\n    '.join(logged[:20]))
         bad += bool(issues)
         lines.append(f'{lang}: ' + ('ok' if not issues else '; '.join(issues)))
     os.makedirs(os.path.dirname(REPORT), exist_ok=True)
@@ -259,7 +280,7 @@ def app_screens(lang, retake):
         if not todo:
             return True
         log(f'{lang}: {len(todo)} screens' + (' again' if attempt else ''))
-        folder = launch('run', lang, () if len(todo) == len(SHOTS) else todo)
+        folder = launch('run', lang, f'{out}/run-{attempt + 1}.log', () if len(todo) == len(SHOTS) else todo)
         result = follow(folder, out)
         if result != 'done':
             log(f'{lang}: the app said {result}')
@@ -273,7 +294,7 @@ def lock_screen(lang, retake, by_hand=False):
         return True
     log(f'{lang}: lock screen')
     system_language(lang)
-    folder = launch('lock', lang)
+    folder = launch('lock', lang, f'{out}/lock.log')
 
     def at_lock(name, path):
         if name != 'lock':

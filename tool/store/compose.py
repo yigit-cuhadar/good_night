@@ -24,7 +24,6 @@ import scene as sc
 
 CAPS = f'{sc.APP}/store/screenshots/captures'
 WORK = f'{sc.APP}/build/store/work'
-FONTS = f'{sc.APP}/build/store/fonts'  # tool/store/fonts.sh
 
 W, H = 390, 2868 / (1320 / 390)  # the stage, drawn 1320 wide
 SCALE = 1320 / 390
@@ -63,43 +62,29 @@ DEFAULT_PARTS = {
 RTL = {'ar', 'he'}
 HTML_LANG = {'pt': 'pt-BR', 'zh-Hant': 'zh-Hant-TW', 'zh-Hans': 'zh-Hans-CN', 'pt-PT': 'pt-PT',
              'es-MX': 'es-MX', 'fr-CA': 'fr-CA'}
-# Free fonts for the scripts Nunito lacks (fetched by tool/store/fonts.sh),
-# each with the system font that stands in until they are there. Separate
-# Chinese and Japanese fonts keep each region's own glyph forms.
-SCRIPT_FONT = {
-    'el': ('Noto Sans', ['NotoSans[wdth,wght].ttf'], 'Helvetica Neue'),
-    'ar': ('Baloo Bhaijaan 2', ['BalooBhaijaan2[wght].ttf'], 'Geeza Pro'),
-    'he': ('Rubik', ['Rubik[wght].ttf'], 'Arial Hebrew'),
-    'hi': ('Baloo 2', ['Baloo2[wght].ttf'], 'Kohinoor Devanagari'),
-    'th': ('Mitr', ['Mitr-Medium.ttf', 'Mitr-SemiBold.ttf'], 'Thonburi'),
-    'ja': ('M PLUS Rounded 1c', ['MPLUSRounded1c-Medium.ttf', 'MPLUSRounded1c-ExtraBold.ttf'], 'Hiragino Maru Gothic ProN'),
-    'ko': ('Noto Sans KR', ['NotoSansKR[wght].ttf'], 'Apple SD Gothic Neo'),
-    'zh-Hans': ('Noto Sans SC', ['NotoSansSC[wght].ttf'], 'PingFang SC'),
-    'zh-Hant': ('Noto Sans TC', ['NotoSansTC[wght].ttf'], 'PingFang TC'),
+# The scripts Nunito lacks take macOS's fonts, the ones the app falls back
+# to on an iPhone: (CSS family, its file and face for check_captions.py).
+# system-ui is the system's own cascade (SF Arabic, SF Hebrew, SF Pro).
+SF = '/System/Library/Fonts'
+SYSTEM_FONT = {
+    'ar': ('system-ui', f'{SF}/SFArabic.ttf', 0),
+    'he': ('system-ui', f'{SF}/SFHebrew.ttf', 0),
+    'el': ('system-ui', f'{SF}/SFNS.ttf', 0),
+    'hi': ('"Kohinoor Devanagari"', f'{SF}/Kohinoor.ttc', 0),
+    'th': ('Thonburi', f'{SF}/Supplemental/Thonburi.ttc', 0),
+    'ja': ('"Hiragino Sans"', f'{SF}/ヒラギノ角ゴシック W6.ttc', 0),
+    'ko': ('"Apple SD Gothic Neo"', f'{SF}/AppleSDGothicNeo.ttc', 0),
+    'zh-Hans': ('"PingFang SC"', '/System/Library/PrivateFrameworks/FontServices.framework/Versions/A/Resources/Reserved/PingFangUI.ttc', 0),
+    'zh-Hant': ('"PingFang TC"', '/System/Library/PrivateFrameworks/FontServices.framework/Versions/A/Resources/Reserved/PingFangUI.ttc', 1),
 }
 NUNITO = {400: 'Regular', 600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold'}
 
 
-def script_font(lang):
-    """(family, @font-face rules, missing files) for [lang]'s script."""
-    if lang not in SCRIPT_FONT:
-        return None, '', []
-    family, files, _ = SCRIPT_FONT[lang]
-    missing = [f for f in files if not os.path.exists(f'{FONTS}/{f}')]
-    rules = ''
-    for f in files:
-        weight = '100 900' if '[' in f else {'Medium': 500, 'SemiBold': 600, 'Bold': 700, 'ExtraBold': 800}[
-            re.search(r'-(\w+)\.ttf', f).group(1)]
-        rules += f'@font-face{{font-family:"{family}";font-weight:{weight};src:url("file://{FONTS}/{f}")}}'
-    return family, rules, missing
-
-
 def css(lang):
-    family, rules, _ = script_font(lang)
-    stack = ['Nunito'] + ([f'"{family}"', f'"{SCRIPT_FONT[lang][2]}"'] if family else []) + ['sans-serif']
+    stack = ['Nunito'] + ([SYSTEM_FONT[lang][0]] if lang in SYSTEM_FONT else []) + ['sans-serif']
     faces = ''.join(f'@font-face{{font-family:Nunito;font-weight:{w};src:url("file://{sc.APP}/assets/fonts/Nunito-{n}.ttf")}}'
                     for w, n in NUNITO.items())
-    return f"""{faces}{rules}
+    return f"""{faces}
 {sc.CSS}
 .out{{width:1320px;height:2868px;overflow:hidden;position:relative}}
 .ss{{width:{W}px;height:{H}px;position:absolute;left:0;top:0;transform-origin:0 0;transform:scale({SCALE});overflow:hidden;
@@ -107,8 +92,8 @@ def css(lang):
 .layer{{position:absolute;left:0;top:0}}
 .cap{{position:absolute;left:28px;top:52px;width:290px;z-index:9;color:#fff}}
 .cap[dir=rtl]{{left:auto;right:28px;text-align:right}}
-.cap h3{{margin:0;font-size:36px;line-height:1.08;font-weight:800;letter-spacing:-.01em}}
-.cap p{{margin:10px 0 0;font-size:16px;line-height:1.3;font-weight:600;color:#CFC8F2}}
+.cap h3{{margin:0;font-size:36px;line-height:1.08;font-weight:800;letter-spacing:-.01em;text-wrap:balance}}
+.cap p{{margin:10px 0 0;font-size:16px;line-height:1.3;font-weight:600;color:#CFC8F2;text-wrap:balance}}
 html[lang=ko] .cap{{word-break:keep-all}}
 html[lang=ja] .cap,html[lang^=zh] .cap{{word-break:auto-phrase;line-break:strict}}
 .cap[dir=rtl] h3,html[lang=th] .cap h3,html[lang=hi] .cap h3{{letter-spacing:0;line-height:1.2}}"""
@@ -248,10 +233,6 @@ def main(lang, only):
     work = f'{WORK}/{lang}'
     os.makedirs(out, exist_ok=True)
     caption = caption_for(lang)
-    _, _, missing = script_font(lang)
-    if missing:
-        print(f'warning: {lang} drawn in {SCRIPT_FONT[lang][2]}, a stand-in: run tool/store/fonts.sh for '
-              + ', '.join(missing), file=sys.stderr)
     if wallpaper_check(caps) is False:
         print(f'warning: {lang} lock: not the night wallpaper; set it and take lock again', file=sys.stderr)
     names = []
