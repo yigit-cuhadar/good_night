@@ -3219,7 +3219,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get subscriptionTitle => 'GoodNight 시작하기';
 
   @override
-  String get subscriptionTitleTrial => 'GoodNight 무료 체험';
+  String get subscriptionTitleTrial => 'GoodNight 무료로 시작하기';
 
   @override
   String get subscriptionSubscribe => '구독하기';

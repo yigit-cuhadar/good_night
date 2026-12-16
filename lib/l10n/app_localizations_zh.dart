@@ -3188,7 +3188,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get subscriptionTitle => '開始使用 GoodNight';
 
   @override
-  String get subscriptionTitleTrial => '免費試用 GoodNight';
+  String get subscriptionTitleTrial => '免費使用 GoodNight';
 
   @override
   String get subscriptionSubscribe => '訂閱';
@@ -7411,7 +7411,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get subscriptionTitle => '开始使用 GoodNight';
 
   @override
-  String get subscriptionTitleTrial => '免费试用 GoodNight';
+  String get subscriptionTitleTrial => '免费使用 GoodNight';
 
   @override
   String get subscriptionSubscribe => '订阅';

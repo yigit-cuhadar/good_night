@@ -86,6 +86,10 @@ abstract final class SoundOrbsGeometry {
   /// [labelWidth], breaks a word or stands taller than two lines at
   /// [labelSize] (large text), down to [labelMinSize].
   static double labelSizeOf(String name, TextStyle style, TextScaler scaler) {
+    final start = math.max(scaler.scale(labelSize), labelMinSize);
+    final key = (name, style, start);
+    if (_labelSizes[key] case final size?) return size;
+    if (_labelSizes.length >= 256) _labelSizes.clear();
     bool fits(double size) {
       final painter = TextPainter(
         text: TextSpan(
@@ -96,27 +100,38 @@ abstract final class SoundOrbsGeometry {
         textAlign: TextAlign.center,
       )..layout(maxWidth: labelWidth);
       final lines = painter.computeLineMetrics().length;
-      var start = 0;
+      var next = 0;
       var whole = true;
       for (var line = 1; line < lines && whole; line++) {
-        start = painter.getLineBoundary(TextPosition(offset: start)).end;
-        while (start < name.length && name[start].trim().isEmpty) {
-          start++;
+        next = painter.getLineBoundary(TextPosition(offset: next)).end;
+        while (next < name.length && name[next].trim().isEmpty) {
+          next++;
         }
         whole =
-            _breaksAnywhere(name.codeUnitAt(start)) ||
-            painter.getWordBoundary(TextPosition(offset: start)).start >= start;
+            _breaksAnywhere(name.codeUnitAt(next)) ||
+            painter.getWordBoundary(TextPosition(offset: next)).start >= next;
       }
       painter.dispose();
       return lines <= 2 && whole && lines * size <= 2 * labelSize;
     }
 
-    var size = math.max(scaler.scale(labelSize), labelMinSize);
-    while (size > labelMinSize && !fits(size)) {
-      size = math.max(size - .25, labelMinSize);
+    if (fits(start)) return _labelSizes[key] = start;
+    // The largest quarter point below start that fits, by bisection; the
+    // least size is taken whether it fits or not.
+    var low = 0;
+    var high = ((start - labelMinSize) / .25).ceil() - 1;
+    while (low < high) {
+      final mid = (low + high + 1) ~/ 2;
+      if (fits(labelMinSize + mid * .25)) {
+        low = mid;
+      } else {
+        high = mid - 1;
+      }
     }
-    return size;
+    return _labelSizes[key] = labelMinSize + low * .25;
   }
+
+  static final _labelSizes = <(String, TextStyle, double), double>{};
 
   /// The centre of the ring's orb [i] of [count].
   static Offset ringAt(int i, int count) {
