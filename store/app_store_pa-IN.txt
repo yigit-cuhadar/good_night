@@ -1,0 +1,93 @@
+App Store listing, Punjabi in Gurmukhi (pa-IN), for version 1.0, indexed in
+the India storefront. A store-only locale: the app is not translated into
+Punjabi (it runs in English and Hindi, as the description says), and the
+screenshots are the English ones. The copy says "ਤੁਸੀਂ", ends sentences with
+the danda and keeps the English loanwords Punjabi apps use in Gurmukhi (ਐਪ,
+ਅਲਾਰਮ, ਸਬਸਕ੍ਰਿਪਸ਼ਨ). In-app labels stay English with a gloss ("How we
+measure", Insights, Journal, smart wake, the sound worlds); Apple Health
+stays English, the Apple Account is "Apple ਖਾਤਾ". The name uses ਨੀਂਦ ਟ੍ਰੈਕਰ,
+the subtitle ਘੁਰਾੜੇ (snoring). Keywords: Gurmukhi words for music, rain,
+sounds, rest, calm, cycle, deep sleep, plus the assigned English heart, hrv,
+fireplace; none repeats the en-GB or hi listings or the name and subtitle.
+Digits stay Latin.
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: ਨੀਂਦ ਟ੍ਰੈਕਰ
+
+SUBTITLE
+ਸਮਾਰਟ ਅਲਾਰਮ ਤੇ ਘੁਰਾੜੇ ਰਿਕਾਰਡਰ
+
+KEYWORDS
+heart,hrv,fireplace,ਸੌਣਾ,ਸੰਗੀਤ,ਮਿਊਜ਼ਿਕ,ਮੀਂਹ,ਆਵਾਜ਼ਾਂ,ਲੋਰੀ,ਆਰਾਮ,ਸ਼ਾਂਤ,ਚੱਕਰ,ਡੂੰਘੀ,ਸਲੀਪ,ਦਿਲ,ਵ੍ਹਾਈਟ,ਨੌਇਜ਼
+
+PROMOTIONAL TEXT
+ਫ਼ੋਨ ਬਿਸਤਰੇ 'ਤੇ ਰੱਖੋ। ਸਵੇਰੇ ਵੇਖੋ ਕਿ ਤੁਸੀਂ ਕਿਵੇਂ ਸੁੱਤੇ ਅਤੇ ਕਮਰੇ ਵਿੱਚ ਕੀ ਸੁਣਿਆ ਗਿਆ, ਅਤੇ ਹੌਲੀ-ਹੌਲੀ ਤੇਜ਼ ਹੁੰਦੇ ਅਲਾਰਮ ਨਾਲ ਆਪਣੀ ਸਭ ਤੋਂ ਹਲਕੀ ਨੀਂਦ ਵਿੱਚ ਜਾਗੋ।
+
+SUBSCRIPTION DESCRIPTION
+ਨੀਂਦ ਟ੍ਰੈਕਿੰਗ, ਆਵਾਜ਼ਾਂ ਅਤੇ ਅਲਾਰਮ ਦਾ ਪੂਰਾ ਐਕਸੈਸ
+
+WHAT'S NEW
+GoodNight ਦਾ ਪਹਿਲਾ ਵਰਜ਼ਨ।
+
+DESCRIPTION
+GoodNight ਤੁਹਾਡੀ ਰਾਤ ਨੂੰ ਮਾਪਦਾ ਹੈ ਅਤੇ ਸਵੇਰੇ ਤੁਹਾਨੂੰ ਉਸ ਬਾਰੇ ਸਮਝਾਉਂਦਾ ਹੈ। ਐਪ ਖ਼ੁਦ ਅੰਗਰੇਜ਼ੀ ਅਤੇ ਹਿੰਦੀ ਵਿੱਚ ਹੈ, ਪੰਜਾਬੀ ਵਿੱਚ ਨਹੀਂ।
+
+ਫ਼ੋਨ ਗੱਦੇ 'ਤੇ ਰੱਖੋ, ਜਾਂ ਸੌਣ ਵੇਲੇ ਆਪਣੀ ਘੜੀ ਪਹਿਨੋ। ਹਲਕੀ ਨੀਂਦ ਵਿੱਚ ਜਾਗੋ, ਚੈੱਕ ਇਨ ਕਰੋ ਅਤੇ ਪੜ੍ਹੋ ਕਿ ਕੀ ਹੋਇਆ: ਤੁਹਾਨੂੰ ਕਦੋਂ ਨੀਂਦ ਆਈ, ਤੁਸੀਂ ਕਿਵੇਂ ਸੁੱਤੇ ਅਤੇ ਕਮਰੇ ਵਿੱਚ ਕਿਹੜੀਆਂ ਆਵਾਜ਼ਾਂ ਸਨ। ਹਫ਼ਤਿਆਂ ਦੌਰਾਨ ਆਪਣੇ ਪੈਟਰਨ ਵੇਖੋ ਅਤੇ ਸਮਝੋ ਕਿ ਉਨ੍ਹਾਂ 'ਤੇ ਕਿਸ ਦਾ ਅਸਰ ਪੈਂਦਾ ਹੈ।
+
+ਰਾਤ
+- ਬਿਸਤਰੇ 'ਤੇ ਫ਼ੋਨ: ਇਸ ਦਾ ਮੋਸ਼ਨ ਸੈਂਸਰ ਅਤੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਜਾਗਣ, ਹਲਕੀ ਅਤੇ ਡੂੰਘੀ ਨੀਂਦ ਦਾ ਅੰਦਾਜ਼ਾ ਦਿੰਦੇ ਹਨ। ਇਸ ਨੂੰ ਅੰਦਾਜ਼ਾ ਹੀ ਕਿਹਾ ਜਾਂਦਾ ਹੈ, ਅਤੇ "How we measure" (ਅਸੀਂ ਕਿਵੇਂ ਮਾਪਦੇ ਹਾਂ) ਤਰੀਕਾ ਸਮਝਾਉਂਦਾ ਹੈ।
+- ਘੜੀ ਨਾਲ: Apple Health ਤੁਹਾਡੀ ਘੜੀ ਦੇ ਪੜਾਅ ਲਿਆਉਂਦਾ ਹੈ, REM ਸਮੇਤ, ਨਾਲ ਹੀ ਦਿਲ ਦੀ ਧੜਕਣ ਤੇ ਉਸ ਦੀ ਪਰਿਵਰਤਨਸ਼ੀਲਤਾ, ਸਾਹ ਦੀ ਦਰ, ਖ਼ੂਨ ਵਿੱਚ ਆਕਸੀਜਨ ਅਤੇ ਗੁੱਟ ਦਾ ਤਾਪਮਾਨ। ਦੋਵੇਂ ਹੋਣ ਤਾਂ ਪੜਾਅ ਘੜੀ ਤੋਂ ਆਉਂਦੇ ਹਨ ਅਤੇ ਆਵਾਜ਼ਾਂ ਫ਼ੋਨ ਤੋਂ।
+- ਆਵਾਜ਼ਾਂ: ਘੁਰਾੜੇ, ਖੰਘ ਅਤੇ ਬੁੜਬੁੜਾਉਣਾ ਰਾਤ ਦੀ ਟਾਈਮਲਾਈਨ 'ਤੇ ਦਰਜ ਹੁੰਦੇ ਹਨ, ਸੁਣਨ ਲਈ ਕਲਿੱਪਾਂ ਨਾਲ। ਜਿਨ੍ਹਾਂ ਥੋੜ੍ਹੀਆਂ ਕਲਿੱਪਾਂ ਬਾਰੇ Puff ਨੂੰ ਸਭ ਤੋਂ ਘੱਟ ਯਕੀਨ ਹੁੰਦਾ ਹੈ, ਉਨ੍ਹਾਂ ਬਾਰੇ ਉਹ ਪੁੱਛਦਾ ਹੈ ਅਤੇ ਤੁਹਾਡੇ ਜਵਾਬਾਂ ਤੋਂ ਸਿੱਖਦਾ ਹੈ।
+- ਤੁਹਾਡੀ ਲੌਕ ਸਕ੍ਰੀਨ ਅਤੇ Dynamic Island ਰਾਤ ਅਤੇ ਉਸ ਦਾ ਅਲਾਰਮ ਵਿਖਾਉਂਦੇ ਹਨ।
+
+ਸਵੇਰ
+- Smart wake (ਸਮਾਰਟ ਜਾਗ): ਇੱਕ ਸਮਾਂ ਅਤੇ ਇੱਕ ਵਿੰਡੋ ਸੈੱਟ ਕਰੋ। ਅਲਾਰਮ ਵਿੰਡੋ ਦੇ ਅੰਦਰ ਤੁਹਾਡੇ ਸਭ ਤੋਂ ਹਲਕੇ ਪਲ ਵਿੱਚ ਹੌਲੀ-ਹੌਲੀ ਤੇਜ਼ ਹੁੰਦੀ ਧੁਨ ਨਾਲ ਵੱਜਦਾ ਹੈ, ਤੁਹਾਡੇ ਸਮੇਂ ਤੋਂ ਬਾਅਦ ਕਦੇ ਨਹੀਂ। ਲੌਕ ਸਕ੍ਰੀਨ ਤੋਂ ਹੀ ਸਨੂਜ਼ ਕਰੋ ਜਾਂ ਬੰਦ ਕਰੋ।
+- ਰਾਤ ਦਾ ਛੋਟਾ ਰੀਪਲੇਅ, ਫਿਰ ਰਿਪੋਰਟ: ਸਕੋਰ, ਪੜਾਅ, ਕੁੱਲ ਨੀਂਦ, ਨੀਂਦ ਆਉਣ ਵਿੱਚ ਲੱਗਾ ਸਮਾਂ, ਕਿੰਨੀ ਵਾਰ ਜਾਗੇ ਅਤੇ ਰਾਤ ਦੀਆਂ ਆਵਾਜ਼ਾਂ।
+- ਤੁਸੀਂ ਕਿਵੇਂ ਮਹਿਸੂਸ ਕਰਦੇ ਹੋ, ਇਸ 'ਤੇ ਛੋਟਾ ਚੈੱਕ ਇਨ।
+
+ਹਫ਼ਤਿਆਂ ਦੌਰਾਨ
+- ਹਫ਼ਤੇ ਅਤੇ ਮਹੀਨੇ ਦੀਆਂ Insights (ਝਲਕਾਂ): ਸਕੋਰ, ਤੁਹਾਡੇ ਟੀਚੇ ਦੇ ਮੁਕਾਬਲੇ ਨੀਂਦ, ਨਿਯਮਿਤਤਾ, ਨੀਂਦ ਦਾ ਕਰਜ਼ਾ ਅਤੇ ਪੜਾਵਾਂ ਦਾ ਹਿੱਸਾ।
+- ਦੇਰ ਨਾਲ ਕੈਫ਼ੀਨ, ਸ਼ਰਾਬ, ਕਸਰਤ ਜਾਂ ਤਣਾਅ ਵਰਗੇ ਟੈਗ, ਕਾਫ਼ੀ ਰਾਤਾਂ ਹੋਣ 'ਤੇ, ਵਿਖਾਉਂਦੇ ਹਨ ਕਿ ਇਨ੍ਹਾਂ ਨਾਲ ਅਤੇ ਇਨ੍ਹਾਂ ਤੋਂ ਬਿਨਾਂ ਤੁਹਾਡੀਆਂ ਰਾਤਾਂ ਕਿਵੇਂ ਵੱਖਰੀਆਂ ਹੁੰਦੀਆਂ ਹਨ।
+- ਲੋਕੇਸ਼ਨ ਦੀ ਇਜਾਜ਼ਤ ਹੋਵੇ ਤਾਂ ਸੂਰਜ ਚੜ੍ਹਨ ਅਤੇ ਡੁੱਬਣ ਦਾ ਸਮਾਂ ਮੋਟੇ ਤੌਰ 'ਤੇ ਤੁਹਾਡੀ ਥਾਂ ਤੋਂ ਆਉਂਦਾ ਹੈ: ਸਵੇਰ ਤੁਹਾਨੂੰ ਧੁੱਪ ਲੈਣ ਦਾ ਸੁਝਾਅ ਦਿੰਦੀ ਹੈ, ਅਤੇ Insights ਤੁਹਾਡੇ ਦਿਨਾਂ ਦੀ ਲੰਬਾਈ ਨੂੰ ਤੁਹਾਡੀ ਨੀਂਦ ਦੇ ਨਾਲ ਰੱਖਦਾ ਹੈ।
+- Journal (ਡਾਇਰੀ) ਹਰ ਰਾਤ ਨੂੰ ਮਹੀਨੇ ਦੇ ਹਿਸਾਬ ਨਾਲ ਸੰਭਾਲਦੀ ਹੈ। ਕੋਈ ਰਾਤ ਖ਼ੁਦ ਜੋੜੋ ਜਾਂ ਬਦਲੋ।
+
+ਨੀਂਦ ਆਉਣ ਤੋਂ ਪਹਿਲਾਂ
+- ਸੱਤ ਸਾਊਂਡ ਵਰਲਡ, ਹਰ ਇੱਕ ਦਾ ਆਪਣਾ ਜਿਊਂਦਾ ਨਜ਼ਾਰਾ: Night garden (ਰਾਤ ਦਾ ਬਾਗ਼), Rainy cabin (ਮੀਂਹ ਦੀ ਕੁੱਲੀ), Still room (ਸ਼ਾਂਤ ਕਮਰਾ), Ocean shore (ਸਮੁੰਦਰ ਕੰਢਾ), Forest night (ਜੰਗਲ ਦੀ ਰਾਤ), Storm (ਤੂਫ਼ਾਨ) ਅਤੇ Night train (ਰਾਤ ਦੀ ਰੇਲ)।
+- ਆਰਾਮਦਾਇਕ ਨੀਂਦ ਦੀਆਂ ਆਵਾਜ਼ਾਂ ਅਤੇ ਹਲਕਾ ਨੀਂਦ ਸੰਗੀਤ: ਛੱਤ 'ਤੇ ਮੀਂਹ, ਅੰਗੀਠੀ, ਹੌਲੀ ਲਹਿਰਾਂ, ਜੰਗਲ ਦੀ ਨਦੀ, ਬੀਂਡੇ, ਪੱਖਾ, ਦੂਰ ਦੀ ਗਰਜ, ਵ੍ਹਾਈਟ, ਪਿੰਕ ਅਤੇ ਬ੍ਰਾਊਨ ਨੌਇਜ਼ ਅਤੇ ਹੋਰ ਵੀ। ਆਪਣਾ ਮਿਕਸ ਬਣਾਓ, ਹਰ ਲੇਅਰ ਦਾ ਸੰਤੁਲਨ ਸੈੱਟ ਕਰੋ ਅਤੇ ਹੌਲੀ-ਹੌਲੀ ਬੰਦ ਹੋਣ ਵਾਲਾ ਟਾਈਮਰ ਲਗਾਓ।
+- ਸੌਣ ਦਾ ਰਿਮਾਈਂਡਰ, ਸੌਣ ਤੋਂ ਪਹਿਲਾਂ ਤੁਹਾਡੇ ਚੁਣੇ ਸਮੇਂ 'ਤੇ।
+
+PUFF
+ਇੱਕ ਛੋਟੀ ਬੱਦਲ-ਭੇਡ ਅਤੇ ਇੱਕ ਜਿਊਂਦਾ ਰਾਤ ਦਾ ਬਾਗ਼ ਇਸ ਐਪ ਦੀ ਜਾਨ ਹਨ। ਨਜ਼ਾਰਾ ਤੁਹਾਡੇ ਸੂਰਜ ਡੁੱਬਣ ਨਾਲ ਢਲਦਾ ਹੈ ਅਤੇ ਤੁਹਾਡੇ ਸੂਰਜ ਚੜ੍ਹਨ ਨਾਲ ਜਾਗਦਾ ਹੈ।
+
+ਤੁਹਾਡੀਆਂ ਰਾਤਾਂ
+ਤੁਹਾਡੀਆਂ ਰਾਤਾਂ ਦਾ ਬੈਕਅੱਪ ਤੁਹਾਡੇ ਖਾਤੇ ਵਿੱਚ ਹੁੰਦਾ ਹੈ, ਇਸ ਲਈ ਨਵੇਂ ਫ਼ੋਨ 'ਤੇ ਉਹ ਵਾਪਸ ਮਿਲ ਜਾਂਦੀਆਂ ਹਨ। ਉਨ੍ਹਾਂ ਨੂੰ CSV ਅਤੇ JSON ਵਿੱਚ ਐਕਸਪੋਰਟ ਕਰੋ, ਮਿਟਾਓ, ਜਾਂ ਆਪਣਾ ਖਾਤਾ ਮਿਟਾਓ, ਸਭ ਕੁਝ ਸੈਟਿੰਗਾਂ ਤੋਂ।
+
+GoodNight ਕੋਈ ਮੈਡੀਕਲ ਡਿਵਾਈਸ ਨਹੀਂ ਹੈ ਅਤੇ ਕਿਸੇ ਵੀ ਬਿਮਾਰੀ ਦਾ ਨਿਦਾਨ ਨਹੀਂ ਕਰਦਾ। ਜੇ ਤੁਹਾਨੂੰ ਆਪਣੀ ਨੀਂਦ ਬਾਰੇ ਚਿੰਤਾ ਹੈ, ਤਾਂ ਡਾਕਟਰ ਨਾਲ ਗੱਲ ਕਰੋ।
+
+ਸਬਸਕ੍ਰਿਪਸ਼ਨ
+GoodNight ਵਰਤਣ ਲਈ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਚਾਹੀਦੀ ਹੈ। ਮਹੀਨਾਵਾਰ ਜਾਂ ਸਾਲਾਨਾ ਪਲਾਨ ਚੁਣੋ; ਸਾਲਾਨਾ ਪਲਾਨ 7 ਦਿਨਾਂ ਦੇ ਮੁਫ਼ਤ ਟ੍ਰਾਇਲ ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ, ਅਤੇ ਸੂਚਨਾਵਾਂ ਚਾਲੂ ਹੋਣ ਤਾਂ GoodNight ਟ੍ਰਾਇਲ ਖ਼ਤਮ ਹੋਣ ਤੋਂ ਇੱਕ ਦਿਨ ਪਹਿਲਾਂ ਤੁਹਾਨੂੰ ਯਾਦ ਕਰਾਉਂਦਾ ਹੈ। ਖ਼ਰੀਦ ਦੀ ਪੁਸ਼ਟੀ ਕਰਨ 'ਤੇ, ਜਾਂ ਟ੍ਰਾਇਲ ਨਾਲ, ਟ੍ਰਾਇਲ ਖ਼ਤਮ ਹੋਣ 'ਤੇ, ਭੁਗਤਾਨ ਤੁਹਾਡੇ Apple ਖਾਤੇ ਤੋਂ ਲਿਆ ਜਾਂਦਾ ਹੈ। ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਆਪਣੇ-ਆਪ ਰੀਨਿਊ ਹੁੰਦੀ ਹੈ, ਜਦੋਂ ਤੱਕ ਮੌਜੂਦਾ ਮਿਆਦ ਖ਼ਤਮ ਹੋਣ ਤੋਂ ਘੱਟੋ-ਘੱਟ 24 ਘੰਟੇ ਪਹਿਲਾਂ ਉਸ ਨੂੰ ਰੱਦ ਨਾ ਕੀਤਾ ਜਾਵੇ, ਅਤੇ ਰੀਨਿਊਅਲ ਦਾ ਖ਼ਰਚਾ ਮਿਆਦ ਖ਼ਤਮ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਦੇ 24 ਘੰਟਿਆਂ ਦੇ ਅੰਦਰ ਲਿਆ ਜਾਂਦਾ ਹੈ। ਟ੍ਰਾਇਲ ਖ਼ਤਮ ਹੋਣ ਤੋਂ ਘੱਟੋ-ਘੱਟ 24 ਘੰਟੇ ਪਹਿਲਾਂ ਉਸ ਨੂੰ ਰੱਦ ਕਰੋ, ਤਾਂ ਕੋਈ ਖ਼ਰਚਾ ਨਹੀਂ ਲੱਗਦਾ। ਆਪਣੇ Apple ਖਾਤੇ ਦੀਆਂ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਕਦੇ ਵੀ ਆਪਣੀ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਮੈਨੇਜ ਕਰੋ ਜਾਂ ਰੱਦ ਕਰੋ। ਸਬਸਕ੍ਰਾਈਬ ਕਰਨ 'ਤੇ ਮੁਫ਼ਤ ਟ੍ਰਾਇਲ ਦਾ ਬਚਿਆ ਹੋਇਆ ਹਿੱਸਾ ਖ਼ਤਮ ਹੋ ਜਾਂਦਾ ਹੈ।
+
+ਪਰਦੇਦਾਰੀ ਨੀਤੀ: https://goodnight-prod.web.app/privacy
+ਵਰਤੋਂ ਦੀਆਂ ਸ਼ਰਤਾਂ: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

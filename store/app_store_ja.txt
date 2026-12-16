@@ -13,13 +13,13 @@ Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
 no spaces after them), description 4000, subscription description 55.
 
 NAME
-GoodNight: 睡眠記録
+GoodNight: 睡眠記録・睡眠計測
 
 SUBTITLE
-スマート起床アラーム・いびき録音
+スマート起床アラーム・いびき録音・自然音
 
 KEYWORDS
-睡眠,音楽,リラックス,睡眠用BGM,ヒーリング,ホワイトノイズ,雨音,快眠,熟睡,入眠,睡眠サイクル,レム睡眠,睡眠負債,寝言,就寝,目覚まし,環境音,スコア,睡眠アプリ
+睡眠,音楽,リラックス,睡眠用BGM,ヒーリング,ホワイトノイズ,雨音,快眠,熟睡,入眠,睡眠サイクル,レム睡眠,睡眠負債,寝言,就寝,目覚まし,環境音,スコア,睡眠アプリ,寝落ち,子守唄,波の音
 
 PROMOTIONAL TEXT
 スマートフォンをベッドに置くだけ。朝には、どう眠れたか、部屋で何が聞こえていたかがわかります。眠りが最も浅いときに、だんだん大きくなるアラームでやさしく目覚めましょう。

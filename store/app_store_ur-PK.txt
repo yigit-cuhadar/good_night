@@ -1,0 +1,95 @@
+App Store listing, Urdu (ur-PK), for version 1.0, indexed in the Pakistan
+and India storefronts. A store-only locale: the app is not translated into
+Urdu, the description says so near the top, and the screenshots are the
+English ones. The listing addresses the reader as "آپ", ends sentences
+with "۔" and keeps digits Latin. In-app labels stay in English where the
+English text quotes them ("How we measure", Insights, Journal, Smart wake,
+the sound worlds), with an Urdu gloss; Apple Health keeps its name (iOS
+has no Urdu), the Apple Account is "Apple اکاؤنٹ". The name uses نیند
+ٹریکر, as Urdu speakers say it. The keywords skip every word of the name,
+the subtitle and the en-GB and hi listings; they add Urdu-script words and
+the romanised Urdu Pakistanis type (khurrate, kharratay, sukoon, lori,
+barish), plus the assigned English sleepy, tired, cough.
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: نیند ٹریکر
+
+SUBTITLE
+اسمارٹ الارم اور خراٹے ریکارڈر
+
+KEYWORDS
+sleepy,tired,cough,khurrate,kharratay,sukoon,lori,barish,سونا,سکون,بارش,موسیقی,لوری,گہری,کھانسی,سلیپ
+
+PROMOTIONAL TEXT
+فون کو بستر پر رکھیں۔ صبح دیکھیں کہ آپ کیسے سوئے اور کمرے میں کیا سنائی دیا، اور آہستہ آہستہ تیز ہوتے الارم کے ساتھ اپنی سب سے ہلکی نیند میں جاگیں۔
+
+SUBSCRIPTION DESCRIPTION
+نیند ٹریکنگ، ساؤنڈز اور الارم تک مکمل رسائی
+
+WHAT'S NEW
+GoodNight کا پہلا ورژن۔
+
+DESCRIPTION
+GoodNight آپ کی رات کو ناپتا ہے اور صبح آپ کو اس کے بارے میں بتاتا ہے۔
+
+ایپ خود انگریزی اور 32 دیگر زبانوں میں ہے، جن میں ہندی اور عربی شامل ہیں، مگر اردو میں نہیں۔
+
+فون کو گدے پر رکھیں، یا سوتے وقت اپنی گھڑی پہنیں۔ ہلکی نیند میں جاگیں، چیک اِن کریں اور پڑھیں کہ کیا ہوا: آپ کو کب نیند آئی، آپ کیسے سوئے اور کمرے میں کیسی آوازیں تھیں۔ ہفتوں کے دوران اپنے پیٹرن دیکھیں اور جانیں کہ ان پر کس چیز کا اثر پڑتا ہے۔
+
+رات
+- بستر پر فون: اس کا موشن سینسر اور مائیکروفون جاگنے، ہلکی اور گہری نیند کا اندازہ دیتے ہیں۔ اسے اندازہ ہی لکھا جاتا ہے، اور "How we measure" (ہم کیسے ناپتے ہیں) طریقہ سمجھاتا ہے۔
+- گھڑی کے ساتھ: Apple Health آپ کی گھڑی سے نیند کے مراحل لاتا ہے، REM سمیت، اور ساتھ میں دل کی دھڑکن، دل کی دھڑکن میں تغیر، سانس کی رفتار، خون میں آکسیجن اور کلائی کا درجۂ حرارت۔ دونوں ہوں تو مراحل گھڑی سے آتے ہیں اور آوازیں فون سے۔
+- آوازیں: خراٹے، کھانسی اور نیند میں بولنا رات کی ٹائم لائن پر درج ہوتے ہیں، سننے کے لیے کلپس کے ساتھ۔ جن چند کلپس کے بارے میں Puff کو سب سے کم یقین ہوتا ہے، ان کے بارے میں وہ آپ سے پوچھتا ہے اور آپ کے جوابوں سے سیکھتا ہے۔
+- آپ کی لاک اسکرین اور Dynamic Island رات اور اس کا الارم دکھاتے ہیں۔
+
+صبح
+- Smart wake (اسمارٹ ویک): ایک وقت اور ایک ونڈو سیٹ کریں۔ الارم ونڈو کے اندر آپ کے سب سے ہلکے لمحے میں آہستہ آہستہ تیز ہوتی آواز کے ساتھ بجتا ہے، آپ کے وقت کے بعد کبھی نہیں۔ لاک اسکرین سے ہی اسنوز کریں یا بند کریں۔
+- رات کا ایک مختصر ری پلے، پھر رپورٹ: اسکور، مراحل، کل نیند، نیند آنے میں لگا وقت، کتنی بار جاگے اور رات کی آوازیں۔
+- آپ کیسا محسوس کر رہے ہیں، اس پر ایک مختصر چیک اِن۔
+
+ہفتوں کے ساتھ
+- ہفتے اور مہینے کی Insights: اسکور، آپ کے ہدف کے مقابلے میں نیند، باقاعدگی، نیند کا قرض اور ہر مرحلے کا حصہ۔
+- دیر سے کیفین، الکحل، ورزش یا ذہنی دباؤ جیسے ٹیگ، کافی راتیں ہونے پر، دکھاتے ہیں کہ ان کے ساتھ اور ان کے بغیر آپ کی راتیں کیسے مختلف ہوتی ہیں۔
+- لوکیشن کی اجازت ہو تو طلوعِ آفتاب اور غروبِ آفتاب کے اوقات تقریباً آپ کے مقام سے آتے ہیں: صبح آپ کو دھوپ لینے کا مشورہ ملتا ہے، اور Insights آپ کے دنوں کی لمبائی کو آپ کی نیند کے ساتھ دکھاتا ہے۔
+- Journal (ڈائری) ہر رات کو مہینے کے حساب سے رکھتا ہے۔ کوئی رات خود شامل کریں یا اس میں ترمیم کریں۔
+
+نیند آنے سے پہلے
+- سات ساؤنڈ ورلڈز، ہر ایک کا اپنا جیتا جاگتا منظر: Night garden (رات کا باغ)، Rainy cabin (برساتی کیبن)، Still room (خاموش کمرہ)، Ocean shore (سمندر کا کنارہ)، Forest night (جنگل کی رات)، Storm (طوفان) اور Night train (رات کی ٹرین)۔
+- پرسکون نیند کی آوازیں اور ہلکی نیند کی موسیقی: چھت پر بارش، آتش دان، دھیمی لہریں، جنگل کی ندی، جھینگر، کمرے کا پنکھا، دور کی گرج، وائٹ، پنک اور براؤن نوائز اور بہت کچھ۔ اپنا مکس بنائیں، ہر لیئر کا توازن سیٹ کریں اور آہستہ آہستہ بند ہونے والا ٹائمر لگائیں۔
+- سونے کا ریمائنڈر، سونے سے پہلے آپ کے چنے ہوئے وقت پر۔
+
+PUFF
+ایک ننھی بادل بھیڑ اور ایک جیتا جاگتا رات کا باغ اس ایپ کی جان ہیں۔ منظر آپ کے غروبِ آفتاب کے ساتھ ڈھلتا ہے اور آپ کے طلوعِ آفتاب کے ساتھ جاگتا ہے۔
+
+آپ کی راتیں
+آپ کی راتوں کا بیک اپ آپ کے اکاؤنٹ میں ہوتا ہے، اس لیے نئے فون پر وہ واپس مل جاتی ہیں۔ انہیں CSV اور JSON میں ایکسپورٹ کریں، ڈیلیٹ کریں، یا اپنا اکاؤنٹ ڈیلیٹ کریں، سب کچھ سیٹنگز سے۔
+
+GoodNight کوئی طبی آلہ نہیں ہے اور کسی بھی بیماری کی تشخیص نہیں کرتا۔ اگر آپ کو اپنی نیند کے بارے میں فکر ہے تو ڈاکٹر سے بات کریں۔
+
+سبسکرپشن
+GoodNight استعمال کرنے کے لیے سبسکرپشن ضروری ہے۔ ماہانہ یا سالانہ پلان چنیں؛ سالانہ پلان 7 دن کے مفت ٹرائل سے شروع ہوتا ہے، اور نوٹیفکیشنز آن ہوں تو GoodNight ٹرائل ختم ہونے سے ایک دن پہلے آپ کو یاد دلاتا ہے۔ ادائیگی خریداری کی تصدیق پر، یا ٹرائل کی صورت میں ٹرائل ختم ہونے پر، آپ کے Apple اکاؤنٹ سے لی جاتی ہے۔ سبسکرپشن خودبخود رینیو ہوتی ہے، جب تک کہ موجودہ مدت ختم ہونے سے کم از کم 24 گھنٹے پہلے اسے منسوخ نہ کیا جائے، اور رینیول کی رقم مدت ختم ہونے سے پہلے کے 24 گھنٹوں کے اندر لی جاتی ہے۔ ٹرائل ختم ہونے سے کم از کم 24 گھنٹے پہلے اسے منسوخ کر دیں تو کوئی رقم نہیں لی جاتی۔ اپنے Apple اکاؤنٹ کی سبسکرپشنز سیٹنگز میں کسی بھی وقت اپنی سبسکرپشن مینیج یا منسوخ کریں۔ سبسکرائب کرنے پر مفت ٹرائل کا غیر استعمال شدہ حصہ ختم ہو جاتا ہے۔
+
+پرائیویسی پالیسی: https://goodnight-prod.web.app/privacy
+استعمال کی شرائط: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.
