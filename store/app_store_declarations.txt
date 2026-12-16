@@ -1,6 +1,5 @@
 App Store Connect declarations for GoodNight 1.0. App Privacy, content
-rights and the regulated medical device answer are entered (2026-12-15),
-but for Health's Analytics purpose, which App Privacy must still get;
+rights and the regulated medical device answer are entered (2026-12-16);
 the age rating is entered by the forge's App Store Connect tools. Each answer says where in the code or SPEC it comes from; a
 line marked OWNER waits on a question in SPEC Open › Waits on the owner.
 The privacy policy (legal/privacy.html) must say the same.
@@ -19,6 +18,9 @@ recordAdAttribution).
 
 Every type below is "linked to the user": it is stored under, or sent with,
 the Firebase user ID, which an account links to an email address.
+App Store Connect saves a purpose added to a type later as NOT linked even
+though its dialog shows Yes: edit the type again, pick Yes, publish, and see
+that the preview has no "Data Not Linked to You".
 
 Analytics and Crashlytics collect from the first launch until the user
 turns them off (Settings › Share usage analytics; SPEC Decisions ›
