@@ -446,11 +446,8 @@ class _Links extends StatelessWidget {
         state.status == PaywallStatus.loadFailed;
     return Align(
       alignment: Alignment.bottomCenter,
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 4,
-        children: [
+      child: GnLinkRow(
+        links: [
           GnSmallLink(
             label: state.status == PaywallStatus.restoring
                 ? context.l10n.subscriptionRestoring
