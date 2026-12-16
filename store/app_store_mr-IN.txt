@@ -1,0 +1,95 @@
+App Store listing, Marathi (mr-IN), for version 1.0. A store-only locale:
+the app is not translated into Marathi, the description says it is in
+English, Hindi and 31 other languages, and the screenshots are the English
+ones. The listing addresses the reader as "तुम्ही" and keeps the loanwords
+Marathi apps use (ॲप, सेन्सर, सबस्क्रिप्शन, REM). In-app labels stay in
+English with a Marathi gloss ("How we measure", Insights, Journal, Smart
+wake, the sound world names). Apple Health keeps its name, the Apple
+Account is "Apple खाते". The name uses "झोप ट्रॅकर" (झोप is Marathi for
+sleep), the subtitle the Marathi words गजर (alarm) and घोरणे (snoring).
+The keywords repeat no word of the name or subtitle and none the India
+storefront already indexes from the en-GB and hi listings; they mix
+Marathi words with the romanised ones people type (zop, ghorne, gajar).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: झोप ट्रॅकर
+
+SUBTITLE
+स्मार्ट गजर आणि घोरणे रेकॉर्डर
+
+KEYWORDS
+zop,ghorne,gajar,निद्रा,अंगाई,angai,पाऊस,आवाज,विश्रांती,शांत,दैनंदिनी,गाढ,जाग,घड्याळ,wake,awake,mix
+
+PROMOTIONAL TEXT
+फोन बेडवर ठेवा. सकाळी पाहा की तुमची झोप कशी झाली आणि खोलीत काय ऐकू आले, आणि हळूहळू वाढणाऱ्या गजराने तुमच्या सर्वात हलक्या झोपेत जागे व्हा.
+
+SUBSCRIPTION DESCRIPTION
+झोप ट्रॅकिंग, आवाज आणि गजरांचा पूर्ण ॲक्सेस
+
+WHAT'S NEW
+GoodNight ची पहिली आवृत्ती.
+
+DESCRIPTION
+GoodNight तुमची रात्र मोजते आणि सकाळी ती समजावून सांगते.
+
+GoodNight ॲप इंग्रजी आणि हिंदीत (तसेच इतर 31 भाषांत) आहे, मराठीत नाही.
+
+फोन गादीवर ठेवा, किंवा झोपताना तुमचे घड्याळ घाला. हलक्या झोपेत जागे व्हा, चेक इन करा आणि काय घडले ते वाचा: तुम्हाला कधी झोप लागली, झोप कशी झाली आणि खोलीत कसे आवाज होते. आठवड्यांच्या ओघात तुमचे पॅटर्न पाहा आणि त्यांच्यावर कशाचा परिणाम होतो ते समजून घ्या.
+
+रात्र
+- बेडवर फोन: त्याचा मोशन सेन्सर आणि मायक्रोफोन जागेपणा, हलकी झोप आणि गाढ झोप यांचा अंदाज देतात. त्याला अंदाज असेच लेबल असते, आणि "How we measure" (आम्ही कसे मोजतो) ही पद्धत समजावून सांगते.
+- घड्याळासोबत: Apple Health तुमच्या घड्याळाचे झोपेचे टप्पे आणते, REM सह, तसेच हृदयगती, हृदयगतीतील चढउतार, श्वसनदर, रक्तातील ऑक्सिजन आणि मनगटाचे तापमान. दोन्ही असतील तर टप्पे घड्याळातून येतात आणि आवाज फोनमधून.
+- आवाज: घोरणे, खोकला आणि बोलणे रात्रीच्या टाइमलाइनवर नोंदवले जातात, ऐकण्यासाठी क्लिपसह. ज्या थोड्या क्लिपबद्दल Puff ला सर्वात कमी खात्री असते, त्यांच्याबद्दल तो विचारतो आणि तुमच्या उत्तरांतून शिकतो.
+- तुमची लॉक स्क्रीन आणि Dynamic Island रात्र आणि तिचा गजर दाखवतात.
+
+सकाळ
+- Smart wake (स्मार्ट वेक): एक वेळ आणि एक विंडो सेट करा. विंडोमधील तुमच्या सर्वात हलक्या क्षणी गजर हळूहळू वाढणाऱ्या आवाजात वाजतो, तुमच्या वेळेनंतर कधीच नाही. लॉक स्क्रीनवरूनच स्नूझ करा किंवा बंद करा.
+- रात्रीचा छोटा रिप्ले, मग रिपोर्ट: स्कोअर, टप्पे, एकूण झोप, झोप लागायला लागलेला वेळ, किती वेळा जाग आली आणि रात्रीचे आवाज.
+- तुम्हाला कसे वाटते याबद्दल एक छोटे चेक इन.
+
+आठवड्यांच्या ओघात
+- आठवडा आणि महिन्याचे Insights (निरीक्षणे): स्कोअर, तुमच्या ध्येयाच्या तुलनेत झोप, नियमितपणा, झोपेचे कर्ज आणि टप्प्यांचा वाटा.
+- उशिरा घेतलेले कॅफीन, मद्य, व्यायाम किंवा ताण असे टॅग, पुरेशा रात्री झाल्यावर, ते असताना आणि नसताना तुमच्या रात्री कशा वेगळ्या असतात ते दाखवतात.
+- लोकेशनची परवानगी असल्यास सूर्योदय आणि सूर्यास्त साधारण तुम्ही जिथे आहात तिथून घेतले जातात: सकाळ तुम्हाला सूर्यप्रकाश घेण्याचे सुचवते, आणि Insights तुमच्या दिवसांची लांबी तुमच्या झोपेशेजारी मांडते.
+- Journal (दैनंदिनी) प्रत्येक रात्र महिन्यानुसार ठेवते. एखादी रात्र स्वतः जोडा किंवा बदला.
+
+झोप लागताना
+- सात साउंड वर्ल्ड, प्रत्येकाचे स्वतःचे जिवंत दृश्य: Night garden (रात्रीची बाग), Rainy cabin (पावसातली झोपडी), Still room (शांत खोली), Ocean shore (समुद्रकिनारा), Forest night (जंगलातली रात्र), Storm (वादळ) आणि Night train (रात्रीची ट्रेन).
+- आरामदायी झोपेचे आवाज आणि हलके झोपेचे संगीत: छतावर पाऊस, शेकोटी, संथ लाटा, जंगलातला ओढा, रातकिडे, खोलीतला पंखा, दूरचा गडगडाट, व्हाइट, पिंक आणि ब्राउन नॉइज आणि बरेच काही. स्वतःचे मिक्स बनवा, प्रत्येक थराचा तोल सांभाळा आणि हळूहळू आवाज कमी करत बंद होणारा टायमर लावा.
+- झोपण्याआधी तुम्ही निवडलेल्या वेळी झोपेची आठवण.
+
+PUFF
+एक छोटी ढग-मेंढी आणि एक जिवंत रात्रीची बाग हे ॲप पुढे नेतात. दृश्य तुमच्या सूर्यास्तासोबत मावळते आणि तुमच्या सूर्योदयासोबत जागे होते.
+
+तुमच्या रात्री
+तुमच्या रात्रींचा बॅकअप तुमच्या खात्यात होतो, त्यामुळे नव्या फोनवर त्या परत मिळतात. त्या CSV आणि JSON मध्ये एक्सपोर्ट करा, हटवा, किंवा तुमचे खाते हटवा, हे सर्व Settings (सेटिंग्ज) मधून.
+
+GoodNight हे वैद्यकीय उपकरण नाही आणि कोणत्याही आजाराचे निदान करत नाही. तुम्हाला तुमच्या झोपेबद्दल काळजी वाटत असल्यास डॉक्टरांशी बोला.
+
+सबस्क्रिप्शन
+GoodNight वापरण्यासाठी सबस्क्रिप्शन आवश्यक आहे. मासिक किंवा वार्षिक प्लॅन निवडा; वार्षिक प्लॅन 7 दिवसांच्या मोफत ट्रायलने सुरू होतो, आणि नोटिफिकेशन्स सुरू असल्यास ट्रायल संपण्याच्या आदल्या दिवशी GoodNight तुम्हाला आठवण करून देते. खरेदीची पुष्टी करताच, किंवा ट्रायलसह असल्यास ट्रायल संपल्यावर, पेमेंट तुमच्या Apple खात्यातून घेतले जाते. सध्याचा कालावधी संपण्याच्या किमान 24 तास आधी रद्द न केल्यास सबस्क्रिप्शन आपोआप रिन्यू होते, आणि रिन्यूअलचे शुल्क कालावधी संपण्यापूर्वीच्या 24 तासांत घेतले जाते. ट्रायल संपण्याच्या किमान 24 तास आधी ते रद्द केल्यास कोणतेही शुल्क लागत नाही. तुमच्या Apple खात्याच्या Subscriptions सेटिंग्जमध्ये कधीही तुमचे सबस्क्रिप्शन व्यवस्थापित करा किंवा रद्द करा. सबस्क्राइब केल्यावर मोफत ट्रायलचा न वापरलेला भाग संपतो.
+
+गोपनीयता धोरण: https://goodnight-prod.web.app/privacy
+वापराच्या अटी: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.
