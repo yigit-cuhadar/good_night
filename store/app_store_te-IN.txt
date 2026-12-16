@@ -1,0 +1,99 @@
+App Store listing, Telugu (te-IN, indexed in the India storefront), for
+version 1.0. A store-only locale: the app is not translated into Telugu
+(it runs in English and Hindi), the description says so, and the
+screenshots are the English ones. The listing addresses the reader as
+"మీరు" and keeps the everyday loanwords Telugu apps use (యాప్, అలారం,
+ట్రాకర్, సబ్‌స్క్రిప్షన్). In-app labels stay in English ("How we
+measure", Smart wake, Insights, Journal, the sound worlds) without glosses
+but Journal's, to keep the description under 4000.
+Apple Health and REM stay in Latin letters; the Apple Account is "Apple
+ఖాతా". The name uses నిద్ర, the word Telugu speakers type for sleep. The
+keywords repeat no word of the name or subtitle and none of the en-GB or
+hi listings the India storefront already indexes; they add romanised
+Telugu (nidra, guraka), స్లీప్ in Telugu script, and the English words
+assigned to Telugu. The App Privacy answers and the age rating are in
+store/app_store_declarations.txt. The URLs go live with the legal pages
+(SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: నిద్ర ట్రాకర్
+
+SUBTITLE
+స్మార్ట్ అలారం, గురక రికార్డర్
+
+KEYWORDS
+nidra,guraka,స్లీప్,సంగీతం,వర్షం,శబ్దాలు,జోలపాట,విశ్రాంతి,ప్రశాంతత,వైట్ నాయిస్,పడక,insomnia,monitor
+
+PROMOTIONAL TEXT
+ఫోన్‌ను బెడ్ మీద పెట్టండి. ఉదయం మీరు ఎలా నిద్రపోయారో, గదిలో ఏం వినిపించిందో చూడండి, నెమ్మదిగా పెరిగే అలారంతో మీ అత్యంత తేలికపాటి నిద్రలో మేల్కొనండి.
+
+SUBSCRIPTION DESCRIPTION
+నిద్ర ట్రాకింగ్, శబ్దాలు, అలారాలకు పూర్తి యాక్సెస్
+
+WHAT'S NEW
+GoodNight మొదటి వెర్షన్.
+
+DESCRIPTION
+GoodNight మీ రాత్రిని కొలుస్తుంది, ఉదయాన్నే దాన్ని మీకు వివరిస్తుంది.
+
+GoodNight యాప్ ఇంగ్లీష్, హిందీ భాషల్లో ఉంటుంది, తెలుగులో కాదు.
+
+ఫోన్‌ను పరుపు మీద పెట్టండి, లేదా నిద్రపోయేటప్పుడు మీ వాచ్ పెట్టుకోండి. తేలికపాటి నిద్ర దశలో మేల్కొనండి, చెక్-ఇన్ చేయండి, ఏం జరిగిందో చదవండి: మీకు ఎప్పుడు నిద్ర పట్టింది, ఎలా నిద్రపోయారు, గదిలో ఎలాంటి శబ్దాలు వినిపించాయి. వారాలు గడిచేకొద్దీ మీ ప్యాటర్న్‌లను, వాటిని ఏవి ప్రభావితం చేస్తాయో చూడండి.
+
+రాత్రి
+- బెడ్ మీద ఫోన్: దాని మోషన్ సెన్సార్, మైక్రోఫోన్ మెలకువ, తేలికపాటి నిద్ర, గాఢ నిద్రల అంచనాను ఇస్తాయి. దీన్ని అంచనాగానే చూపిస్తారు, "How we measure" ఆ పద్ధతిని వివరిస్తుంది.
+- వాచ్‌తో: Apple Health మీ వాచ్ నిద్ర దశలను, REM సహా, తీసుకొస్తుంది, వాటితో పాటు హార్ట్ రేట్, హార్ట్ రేట్ వేరియబిలిటీ, శ్వాస రేటు, రక్తంలో ఆక్సిజన్, మణికట్టు ఉష్ణోగ్రత. రెండూ ఉంటే, దశలు వాచ్ నుంచి, శబ్దాలు ఫోన్ నుంచి వస్తాయి.
+- శబ్దాలు: గురక, దగ్గు, నిద్రలో మాట్లాడటం రాత్రి టైమ్‌లైన్‌పై నమోదవుతాయి, వినడానికి క్లిప్‌లతో సహా. తనకు అతి తక్కువ నమ్మకం ఉన్న కొన్ని క్లిప్‌ల గురించి Puff మిమ్మల్ని అడుగుతుంది, మీ సమాధానాల నుంచి నేర్చుకుంటుంది.
+- మీ లాక్ స్క్రీన్, Dynamic Island రాత్రిని, దాని అలారంను చూపిస్తాయి.
+
+ఉదయం
+- Smart wake: ఒక సమయం, ఒక విండో సెట్ చేయండి. విండోలో మీ అత్యంత తేలికపాటి నిద్ర క్షణంలో అలారం నెమ్మదిగా పెరిగే స్వరంతో మోగుతుంది, మీరు పెట్టిన సమయం కంటే ఎప్పుడూ ఆలస్యం కాదు. లాక్ స్క్రీన్ నుంచే స్నూజ్ చేయండి లేదా ఆపండి.
+- రాత్రి చిన్న రీప్లే, ఆ తర్వాత రిపోర్ట్: స్కోర్, దశలు, నిద్రపోయిన సమయం, నిద్ర పట్టడానికి పట్టిన సమయం, మధ్యలో మేల్కొన్న సార్లు, రాత్రి శబ్దాలు.
+- మీరు ఎలా ఫీల్ అవుతున్నారో ఒక చిన్న చెక్-ఇన్.
+
+వారాలు గడిచేకొద్దీ
+- వారానికి, నెలకు Insights: స్కోర్, మీ లక్ష్యంతో పోలిస్తే నిద్ర, క్రమబద్ధత, నిద్ర లోటు, దశల వాటా.
+- ఆలస్యంగా తీసుకున్న కెఫీన్, మద్యం, వ్యాయామం, ఒత్తిడి వంటి ట్యాగ్‌లు, తగినన్ని రాత్రులయ్యాక, అవి ఉన్నప్పుడు, లేనప్పుడు మీ రాత్రులు ఎలా భిన్నంగా ఉంటాయో చూపిస్తాయి.
+- లొకేషన్ అనుమతిస్తే, సూర్యోదయం, సూర్యాస్తమయం మీ సుమారు ప్రాంతం నుంచి వస్తాయి: ఉదయం పగటి వెలుతురులో గడపమని సూచన వస్తుంది, Insights మీ పగటి నిడివిని మీ నిద్ర పక్కన చూపిస్తుంది.
+- Journal (డైరీ) ప్రతి రాత్రిని నెలల వారీగా ఉంచుతుంది. ఏ రాత్రినైనా మీరే జోడించండి లేదా మార్చండి.
+
+నిద్ర పట్టే ముందు
+- ఏడు సౌండ్ వరల్డ్స్, ప్రతి దానికీ సొంత సజీవ దృశ్యం: Night garden, Rainy cabin, Still room, Ocean shore, Forest night, Storm, Night train.
+- విశ్రాంతినిచ్చే నిద్ర శబ్దాలు, మృదువైన నిద్ర సంగీతం: పైకప్పుపై వర్షం, చలిమంట, నెమ్మదైన అలలు, అడవి వాగు, కీచురాళ్లు, ఫ్యాన్, దూరంగా ఉరుములు, వైట్, పింక్, బ్రౌన్ నాయిస్, ఇంకా ఎన్నో. మీ సొంత మిక్స్ చేసుకోండి, ప్రతి లేయర్‌ను బ్యాలెన్స్ చేయండి, నెమ్మదిగా తగ్గిపోయే టైమర్ పెట్టండి.
+- నిద్రవేళ రిమైండర్, పడుకునే ముందు మీరు ఎంచుకున్న సమయానికి.
+
+PUFF
+ఒక చిన్న మేఘం గొర్రె, ఒక సజీవ రాత్రి తోట ఈ యాప్‌ను నడిపిస్తాయి. ఈ దృశ్యం మీ సూర్యాస్తమయంతో చీకటిపడుతుంది, మీ సూర్యోదయంతో మేల్కొంటుంది.
+
+మీ రాత్రులు
+మీ రాత్రుల బ్యాకప్ మీ ఖాతాలో ఉంటుంది, కాబట్టి కొత్త ఫోన్‌లో అవి తిరిగి వస్తాయి. వాటిని CSV, JSON గా ఎక్స్‌పోర్ట్ చేయండి, తొలగించండి, లేదా మీ ఖాతాను తొలగించండి, అన్నీ సెట్టింగ్స్ నుంచే.
+
+GoodNight వైద్య పరికరం కాదు, ఏ ఆరోగ్య సమస్యనూ నిర్ధారించదు. మీ నిద్ర గురించి మీకు ఆందోళనగా ఉంటే, డాక్టర్‌తో మాట్లాడండి.
+
+సబ్‌స్క్రిప్షన్
+GoodNight ఉపయోగించడానికి సబ్‌స్క్రిప్షన్ అవసరం. నెలవారీ లేదా సంవత్సర ప్లాన్‌ను ఎంచుకోండి; సంవత్సర ప్లాన్ 7 రోజుల ఉచిత ట్రయల్‌తో మొదలవుతుంది, నోటిఫికేషన్లు ఆన్‌లో ఉంటే, ట్రయల్ ముగియడానికి ఒక రోజు ముందు GoodNight మీకు గుర్తు చేస్తుంది. మీరు కొనుగోలును నిర్ధారించినప్పుడు, లేదా ట్రయల్‌తో అయితే ట్రయల్ ముగిసినప్పుడు, మీ Apple ఖాతా నుంచి చెల్లింపు వసూలు చేయబడుతుంది. ప్రస్తుత వ్యవధి ముగియడానికి కనీసం 24 గంటల ముందు రద్దు చేయకపోతే సబ్‌స్క్రిప్షన్ ఆటోమేటిక్‌గా రెన్యూ అవుతుంది, రెన్యూవల్ ఛార్జీ వ్యవధి ముగియడానికి ముందున్న 24 గంటల్లో వసూలు చేయబడుతుంది. ట్రయల్ ముగియడానికి కనీసం 24 గంటల ముందు దాన్ని రద్దు చేస్తే, ఎలాంటి ఛార్జీ పడదు. మీ Apple ఖాతాలోని సబ్‌స్క్రిప్షన్ల సెట్టింగ్స్‌లో ఎప్పుడైనా మీ సబ్‌స్క్రిప్షన్‌ను నిర్వహించండి లేదా రద్దు చేయండి. మీరు సబ్‌స్క్రైబ్ చేసినప్పుడు ఉచిత ట్రయల్‌లో ఉపయోగించని భాగం ముగిసిపోతుంది.
+
+గోప్యతా విధానం: https://goodnight-prod.web.app/privacy
+ఉపయోగ నిబంధనలు: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.
