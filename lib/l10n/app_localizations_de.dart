@@ -3650,9 +3650,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get subscriptionPrivacy => 'Datenschutz';
 
   @override
-  String get subscriptionAccount => 'Account';
-
-  @override
   String get subscriptionReminderChannel => 'Testphasen-Erinnerung';
 
   @override

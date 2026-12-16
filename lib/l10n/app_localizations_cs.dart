@@ -3645,9 +3645,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get subscriptionPrivacy => 'Soukromí';
 
   @override
-  String get subscriptionAccount => 'Účet';
-
-  @override
   String get subscriptionReminderChannel => 'Připomínka zkušební doby';
 
   @override

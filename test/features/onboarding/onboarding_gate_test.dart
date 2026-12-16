@@ -38,24 +38,24 @@ void main() {
 
   test('follows the consent owed', () async {
     final gate = OnboardingGate(watch);
-    expect(gate.consentOnly.value, isFalse);
+    expect(gate.consentOwedBy.value, isNull);
     kept.add(
       const Onboarding(
         progress: OnboardingProgress(
           stage: OnboardingStage.done,
-          consentOnly: true,
+          consentOwedBy: 'account',
         ),
       ),
     );
     await pumpEventQueue();
-    expect(gate.consentOnly.value, isTrue);
+    expect(gate.consentOwedBy.value, 'account');
     kept.add(
       const Onboarding(
         progress: OnboardingProgress(stage: OnboardingStage.done),
       ),
     );
     await pumpEventQueue();
-    expect(gate.consentOnly.value, isFalse);
+    expect(gate.consentOwedBy.value, isNull);
     gate.dispose();
   });
 

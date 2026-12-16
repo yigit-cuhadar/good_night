@@ -3663,9 +3663,6 @@ class AppLocalizationsHr extends AppLocalizations {
   String get subscriptionPrivacy => 'Privatnost';
 
   @override
-  String get subscriptionAccount => 'Račun';
-
-  @override
   String get subscriptionReminderChannel => 'Podsjetnik o probnom razdoblju';
 
   @override

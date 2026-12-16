@@ -65,7 +65,7 @@ void main() {
     const consentOnly = Onboarding(
       progress: OnboardingProgress(
         step: OnboardingStep.consent,
-        consentOnly: true,
+        consentOwedBy: 'account',
       ),
     );
     await repository.save(consentOnly);

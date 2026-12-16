@@ -3453,9 +3453,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get subscriptionPrivacy => '隱私權';
 
   @override
-  String get subscriptionAccount => '帳號';
-
-  @override
   String get subscriptionReminderChannel => '試用提醒';
 
   @override
@@ -7667,9 +7664,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get subscriptionPrivacy => '隐私';
-
-  @override
-  String get subscriptionAccount => '账户';
 
   @override
   String get subscriptionReminderChannel => '试用提醒';

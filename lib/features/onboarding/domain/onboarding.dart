@@ -236,18 +236,19 @@ class OnboardingProgress extends Equatable {
   const OnboardingProgress({
     this.step = OnboardingStep.welcome,
     this.stage = OnboardingStage.steps,
-    this.consentOnly = false,
+    this.consentOwedBy,
   });
 
   final OnboardingStep step;
   final OnboardingStage stage;
 
-  /// The consent is all that is left: an existing account signed in to
-  /// had not agreed, and agreeing ends the steps.
-  final bool consentOnly;
+  /// The uid of an account signed in to in the flow that had not agreed:
+  /// for it the consent is all that is left, and agreeing ends the steps.
+  /// Another user ignores it.
+  final String? consentOwedBy;
 
   @override
-  List<Object?> get props => [step, stage, consentOnly];
+  List<Object?> get props => [step, stage, consentOwedBy];
 }
 
 /// Onboarding as kept on the device. A fresh one, at Welcome in its steps,

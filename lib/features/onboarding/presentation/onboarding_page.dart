@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,16 +65,30 @@ class _Flow extends StatelessWidget {
         BlocProvider(lazy: false, create: (_) => sl<MusicBedCubit>()..start()),
         BlocProvider(create: (_) => sl<OnboardingCubit>()..load()),
       ],
-      // A guest past the steps signed in: the stage did not change, so the
-      // router is asked again from the paywall (home when entitled).
-      child: BlocListener<OnboardingCubit, OnboardingState>(
-        listenWhen: (before, now) =>
-            before.completing && !now.completing && now.failure == null,
-        listener: (context, _) {
-          if (context.read<OnboardingCubit>().pastSteps) {
-            context.go(Routes.paywall);
-          }
-        },
+      child: MultiBlocListener(
+        listeners: [
+          // Signed out from the consent's Account: the new guest's flow,
+          // at sign-in.
+          BlocListener<AuthCubit, AuthState>(
+            listenWhen: (before, now) =>
+                now is Authenticated &&
+                now.user.isAnonymous &&
+                (before is! Authenticated || before.user.id != now.user.id),
+            listener: (context, _) => context.read<OnboardingCubit>().load(),
+          ),
+          // A guest past the steps signed in: the stage did not change, so
+          // the router is asked again from the paywall (home when
+          // entitled).
+          BlocListener<OnboardingCubit, OnboardingState>(
+            listenWhen: (before, now) =>
+                before.completing && !now.completing && now.failure == null,
+            listener: (context, _) {
+              if (context.read<OnboardingCubit>().pastSteps) {
+                context.go(Routes.paywall);
+              }
+            },
+          ),
+        ],
         child: BlocConsumer<OnboardingCubit, OnboardingState>(
           listenWhen: (before, now) =>
               now.failure != null && before.failure != now.failure,

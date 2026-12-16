@@ -3636,9 +3636,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get subscriptionPrivacy => 'Απόρρητο';
 
   @override
-  String get subscriptionAccount => 'Λογαριασμός';
-
-  @override
   String get subscriptionReminderChannel => 'Υπενθύμιση δοκιμής';
 
   @override

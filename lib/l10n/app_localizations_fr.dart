@@ -3633,9 +3633,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get subscriptionPrivacy => 'Confidentialité';
 
   @override
-  String get subscriptionAccount => 'Compte';
-
-  @override
   String get subscriptionReminderChannel => 'Rappel de l\'essai';
 
   @override

@@ -8,13 +8,13 @@ import '../domain/onboarding_usecases.dart';
 
 /// Onboarding's stage, for the router; null until first read. A failed
 /// read counts as its steps, so the flow shows rather than the splash
-/// staying. [consentOnly] says whether an account owes the consent.
+/// staying. [consentOwedBy] names the account that owes the consent.
 class OnboardingGate extends ValueNotifier<OnboardingStage?> {
   OnboardingGate(WatchOnboarding watch) : super(null) {
     _subscription = watch().listen(
       (o) {
         value = o.progress.stage;
-        consentOnly.value = o.progress.consentOnly;
+        consentOwedBy.value = o.progress.consentOwedBy;
       },
       onError: (Object error, StackTrace stack) {
         Log.e('onboarding', 'stage not read', error, stack);
@@ -25,13 +25,13 @@ class OnboardingGate extends ValueNotifier<OnboardingStage?> {
 
   late final StreamSubscription<void> _subscription;
 
-  /// [OnboardingProgress.consentOnly]; false until read.
-  final consentOnly = ValueNotifier(false);
+  /// [OnboardingProgress.consentOwedBy]; null until read.
+  final consentOwedBy = ValueNotifier<String?>(null);
 
   @override
   void dispose() {
     _subscription.cancel();
-    consentOnly.dispose();
+    consentOwedBy.dispose();
     super.dispose();
   }
 }

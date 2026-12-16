@@ -3625,9 +3625,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get subscriptionPrivacy => 'Privacidade';
 
   @override
-  String get subscriptionAccount => 'Conta';
-
-  @override
   String get subscriptionReminderChannel => 'Lembrete do teste';
 
   @override

@@ -17,10 +17,22 @@ import '../../subscription/presentation/subscription_settings_cubit.dart';
 import '../../subscription/presentation/subscription_settings_section.dart';
 import 'delete_account.dart';
 
-/// The paywall's Account, for a signed-in user it keeps out of Settings
-/// (App Review 5.1.1(v)): Settings' account card and Delete account in a
-/// sheet. It closes when the user changes (signing out starts a new
-/// guest); Delete account opens Settings' page over the paywall.
+/// The small Account link of the paywall and of the consent an account
+/// owes, which keep it out of Settings: opens [showAccountSheet].
+class AccountLink extends StatelessWidget {
+  const AccountLink({super.key});
+
+  @override
+  Widget build(BuildContext context) => GnSmallLink(
+    label: context.l10n.accountSettingsAccount,
+    onTap: () => showAccountSheet(context),
+  );
+}
+
+/// The Account of the paywall or the consent owed, for a signed-in user
+/// they keep out of Settings (App Review 5.1.1(v)): Settings' account card
+/// and Delete account in a sheet. It closes when the user changes (signing out starts a new
+/// guest); Delete account opens Settings' page over it.
 Future<void> showAccountSheet(BuildContext context) {
   final router = GoRouter.of(context);
   return presentGnSheet<void>(

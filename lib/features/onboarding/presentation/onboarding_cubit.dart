@@ -58,7 +58,7 @@ class OnboardingState extends Equatable {
   /// nights, refused or not asked yet, and the wheels are asked.
   final HealthAverages? health;
 
-  /// The consent is all that is left ([OnboardingProgress.consentOnly]):
+  /// The consent is all that is left ([OnboardingProgress.consentOwedBy]):
   /// agreeing ends the steps, and there is no way back to the questions.
   final bool consentOnly;
 
@@ -176,7 +176,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// out now. Unreadable, the flow starts at Welcome. A guest past the
   /// steps (signed out at the paywall, or lapsed) needs an account to
   /// subscribe: it opens on the sign-in step, its stage unchanged. An
-  /// account owing the consent ([OnboardingProgress.consentOnly]) opens on
+  /// account owing the consent ([OnboardingProgress.consentOwedBy]) opens on
   /// it, whatever the stage.
   Future<void> load() async {
     final Onboarding saved;
@@ -188,7 +188,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         saved = const Onboarding();
     }
     final user = _currentUser();
-    if (user != null && user.isAnonymous) _guest = user.id;
+    // Loaded again after a sign-out, for the new guest.
+    _guest = user != null && user.isAnonymous ? user.id : null;
     final loaded = state.copyWith(
       answers: saved.answers,
       notificationsAllowed: await _allowed(),
@@ -200,8 +201,11 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     // Past the steps only an account owing the consent, or a guest (the
     // router) is here: the stage is kept, so an entitlement that comes
     // back lets it in again.
-    final consentOnly = _guest == null && saved.progress.consentOnly;
-    final back = _guest != null && pastSteps;
+    final owedBy = saved.progress.consentOwedBy;
+    // Owed by another user (a stale mark), it is ignored.
+    final consentOnly = _guest == null && owedBy != null && owedBy == user?.id;
+    // A guest past the steps, or signed out of the account owing it.
+    final back = _guest != null && (pastSteps || owedBy != null);
     final step = consentOnly
         ? OnboardingStep.consent
         : back
@@ -348,7 +352,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         OnboardingProgress(
           step: OnboardingStep.consent,
           stage: _stage,
-          consentOnly: true,
+          consentOwedBy: user.id,
         ),
         state.answers,
       );

@@ -24,7 +24,7 @@ void main() {
     bool? deleted = false,
     bool deleting = false,
     bool gateClosed = false,
-    bool consentOnly = false,
+    String? consentOwedBy,
   }) => gateRedirect(
     location,
     auth: auth,
@@ -35,7 +35,7 @@ void main() {
     accountDeleted: deleted,
     deleting: deleting,
     gateClosed: gateClosed,
-    consentOnly: consentOnly,
+    consentOwedBy: consentOwedBy,
   );
 
   group('before the gate knows', () {
@@ -137,8 +137,12 @@ void main() {
         'relaunch too', () {
       for (final stage in [paywall, done]) {
         for (final entitled in [true, false, null]) {
-          String? owing(String location) =>
-              at(location, stage: stage, entitled: entitled, consentOnly: true);
+          String? owing(String location) => at(
+            location,
+            stage: stage,
+            entitled: entitled,
+            consentOwedBy: 'account',
+          );
           expect(owing(Routes.splash), Routes.onboarding);
           expect(owing(Routes.home), Routes.onboarding);
           expect(owing(Routes.paywall), Routes.onboarding);
@@ -149,18 +153,18 @@ void main() {
 
     test('a launch check-in and a running night still come first', () {
       expect(
-        at(Routes.splash, stage: done, consentOnly: true, checkIn: day),
+        at(Routes.splash, stage: done, consentOwedBy: 'account', checkIn: day),
         checkInDay,
       );
       expect(
-        at(Routes.splash, stage: done, consentOnly: true, running: true),
+        at(Routes.splash, stage: done, consentOwedBy: 'account', running: true),
         Routes.sleep,
       );
       expect(
-        at(Routes.sleep, stage: done, consentOnly: true, running: true),
+        at(Routes.sleep, stage: done, consentOwedBy: 'account', running: true),
         isNull,
       );
-      expect(at(report, stage: done, consentOnly: true), isNull);
+      expect(at(report, stage: done, consentOwedBy: 'account'), isNull);
     });
 
     test('once agreed, an entitled account is home', () {
@@ -168,9 +172,37 @@ void main() {
       expect(at(Routes.onboarding, stage: paywall), Routes.paywall);
     });
 
+    test("its Account's Delete account opens; the rest stays closed", () {
+      for (final stage in [steps, paywall, done]) {
+        expect(
+          at(Routes.accountDelete, stage: stage, consentOwedBy: 'account'),
+          isNull,
+        );
+        expect(
+          at(Routes.settings, stage: stage, consentOwedBy: 'account'),
+          Routes.onboarding,
+        );
+      }
+      // Not owed: in the steps it stays closed.
+      expect(at(Routes.accountDelete), Routes.onboarding);
+    });
+
+    test('owed by another uid, it is ignored', () {
+      expect(at(Routes.home, stage: done, consentOwedBy: 'other'), isNull);
+      expect(
+        at(Routes.paywall, stage: paywall, consentOwedBy: 'other'),
+        isNull,
+      );
+    });
+
     test('a guest is at sign-in, not the consent', () {
       expect(
-        at(Routes.paywall, auth: guest, stage: paywall, consentOnly: true),
+        at(
+          Routes.paywall,
+          auth: guest,
+          stage: paywall,
+          consentOwedBy: 'account',
+        ),
         Routes.onboarding,
       );
     });

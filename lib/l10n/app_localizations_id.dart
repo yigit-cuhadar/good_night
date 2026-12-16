@@ -3578,9 +3578,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get subscriptionPrivacy => 'Privasi';
 
   @override
-  String get subscriptionAccount => 'Akun';
-
-  @override
   String get subscriptionReminderChannel => 'Pengingat uji coba';
 
   @override

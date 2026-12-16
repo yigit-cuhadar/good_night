@@ -3616,9 +3616,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get subscriptionPrivacy => 'Tietosuoja';
 
   @override
-  String get subscriptionAccount => 'Tili';
-
-  @override
   String get subscriptionReminderChannel => 'Kokeilumuistutus';
 
   @override

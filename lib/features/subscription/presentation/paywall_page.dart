@@ -10,7 +10,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/legal_page.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/panorama.dart';
-import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../account/presentation/account_sheet.dart';
 import '../../music_bed/presentation/music_bed_cubit.dart';
@@ -452,48 +451,23 @@ class _Links extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 4,
         children: [
-          _Link(
+          GnSmallLink(
             label: state.status == PaywallStatus.restoring
                 ? context.l10n.subscriptionRestoring
                 : context.l10n.subscriptionRestore,
             onTap: restorable ? context.read<AppPaywallCubit>().restore : null,
           ),
-          _Link(
+          GnSmallLink(
             label: context.l10n.subscriptionTerms,
             onTap: LegalPage.terms.open,
           ),
-          _Link(
+          GnSmallLink(
             label: context.l10n.subscriptionPrivacy,
             onTap: LegalPage.privacy.open,
           ),
-          if (inAccount)
-            _Link(
-              label: context.l10n.subscriptionAccount,
-              onTap: () => showAccountSheet(context),
-            ),
+          if (inAccount) const AccountLink(),
         ],
       ),
     );
   }
-}
-
-class _Link extends StatelessWidget {
-  const _Link({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => GnTappable(
-    onTap: onTap,
-    child: Container(
-      height: GnHitArea.size,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      alignment: Alignment.center,
-      child: Text(
-        label,
-        style: GnType.button.copyWith(fontSize: 13, color: context.gn.inkMuted),
-      ),
-    ),
-  );
 }

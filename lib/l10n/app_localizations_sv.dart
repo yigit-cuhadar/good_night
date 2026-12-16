@@ -3606,9 +3606,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get subscriptionPrivacy => 'Integritet';
 
   @override
-  String get subscriptionAccount => 'Konto';
-
-  @override
   String get subscriptionReminderChannel => 'Påminnelse om provperiod';
 
   @override

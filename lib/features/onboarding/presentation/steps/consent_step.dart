@@ -7,6 +7,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/legal_page.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/onboarding_moments.dart';
+import '../../../account/presentation/account_sheet.dart';
 import '../onboarding_cubit.dart';
 import 'step_layout.dart';
 
@@ -67,7 +68,9 @@ class _ConsentStepState extends State<ConsentStep> {
           error: true,
         );
       },
-      buildWhen: (before, now) => before.agreeing != now.agreeing,
+      buildWhen: (before, now) =>
+          before.agreeing != now.agreeing ||
+          before.consentOnly != now.consentOnly,
       builder: (context, state) => StepLayout(
         content: [
           Center(
@@ -113,6 +116,9 @@ class _ConsentStepState extends State<ConsentStep> {
                 onPressed: LegalPage.privacy.open,
               ),
             ),
+            // Owed by an account signed in to: its way to sign out or
+            // delete it instead (App Review 5.1.1(v)).
+            if (state.consentOnly) const Center(child: AccountLink()),
             Text(
               context.l10n.onboardingConsentNotReady,
               textAlign: TextAlign.center,

@@ -3637,9 +3637,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get subscriptionPrivacy => 'Privadesa';
 
   @override
-  String get subscriptionAccount => 'Compte';
-
-  @override
   String get subscriptionReminderChannel => 'Recordatori de la prova';
 
   @override

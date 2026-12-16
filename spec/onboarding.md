@@ -181,11 +181,13 @@
   on from Welcome, consent included.
 - Any account signed in to in the flow, existing or linked, at any stage,
   whose `healthConsent` is read as not saved owes the consent
-  (`consentOnly`, kept with the stage unchanged): the router opens only its
-  step, entitled or not, after a launch check-in or a running night; no Back.
-  Agreeing clears it and leads on to the paywall, or home when done and
-  entitled, leaving the account's profile and targets alone. A read that fails
-  (offline) goes on.
+  (`consentOwedBy`, its uid, kept with the stage unchanged; another user
+  ignores it): the router opens only its step, entitled or not, after a launch
+  check-in or a running night; no Back. The step then has the paywall's
+  Account link (sign out, which reopens the flow at sign-in for the new guest,
+  or Delete account). Agreeing clears it and leads on to the paywall, or home
+  when done and entitled, leaving the account's profile and targets alone. A
+  read that fails (offline) goes on.
 - A guest due at the paywall (signed out from its Account, or from Settings
   and lapsed) cannot subscribe: the router opens the steps at sign-in, and
   the stored stage stays, so an entitlement that comes back lets a done guest

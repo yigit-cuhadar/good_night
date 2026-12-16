@@ -3605,9 +3605,6 @@ class AppLocalizationsNb extends AppLocalizations {
   String get subscriptionPrivacy => 'Personvern';
 
   @override
-  String get subscriptionAccount => 'Konto';
-
-  @override
   String get subscriptionReminderChannel => 'Påminnelse om prøveperiode';
 
   @override

@@ -658,7 +658,7 @@ void main() {
             const Onboarding(
               progress: OnboardingProgress(
                 step: OnboardingStep.consent,
-                consentOnly: true,
+                consentOwedBy: 'account',
               ),
             ),
           ),
@@ -703,7 +703,7 @@ void main() {
             Onboarding(
               progress: OnboardingProgress(
                 step: OnboardingStep.consent,
-                consentOnly: true,
+                consentOwedBy: 'account',
               ),
               answers: answered,
             ),
@@ -825,6 +825,67 @@ void main() {
     );
   });
 
+  group('the consent owed', () {
+    const account = AuthUser(id: 'account');
+    void owedBy(String uid, [OnboardingStage stage = OnboardingStage.done]) =>
+        when(() => get()).thenAnswer(
+          (_) async => Ok(
+            Onboarding(
+              progress: OnboardingProgress(
+                step: OnboardingStep.consent,
+                stage: stage,
+                consentOwedBy: uid,
+              ),
+            ),
+          ),
+        );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'a relaunch for the same uid returns to it',
+      setUp: () {
+        owedBy('account');
+        when(() => currentUser()).thenReturn(account);
+      },
+      build: build,
+      act: (cubit) => cubit.load(),
+      expect: () => [
+        const OnboardingState(step: OnboardingStep.consent, consentOnly: true),
+      ],
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'a mark of another uid is ignored',
+      setUp: () {
+        owedBy('other', OnboardingStage.steps);
+        when(() => currentUser()).thenReturn(account);
+      },
+      build: build,
+      act: (cubit) => cubit.load(),
+      verify: (cubit) => expect(cubit.state.consentOnly, isFalse),
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      "signed out from the step's Account, the page loads the new guest "
+      'on the sign-in step, whatever the stage',
+      setUp: () {
+        owedBy('account', OnboardingStage.steps);
+        when(() => currentUser()).thenReturn(account);
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        expect(cubit.state.consentOnly, isTrue);
+        when(() => currentUser()).thenReturn(user);
+        await cubit.load();
+      },
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.signIn);
+        expect(cubit.state.consentOnly, isFalse);
+        verifyNever(() => keep(any()));
+      },
+    );
+  });
+
   group('a guest past the steps', () {
     // Signed out at the paywall, or lapsed: a new guest (u1), routed here.
     const account = AuthUser(id: 'account');
@@ -833,14 +894,14 @@ void main() {
     void saved(
       OnboardingStage stage, {
       OnboardingStep step = OnboardingStep.welcome,
-      bool consentOnly = false,
+      String? consentOwedBy,
     }) => when(() => get()).thenAnswer(
       (_) async => Ok(
         Onboarding(
           progress: OnboardingProgress(
             step: step,
             stage: stage,
-            consentOnly: consentOnly,
+            consentOwedBy: consentOwedBy,
           ),
           answers: answered,
         ),
@@ -884,7 +945,7 @@ void main() {
           OnboardingProgress(
             step: OnboardingStep.consent,
             stage: from,
-            consentOnly: true,
+            consentOwedBy: 'u1',
           ),
         );
         verifyNever(() => reachPaywall(any()));

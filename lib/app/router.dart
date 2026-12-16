@@ -114,7 +114,8 @@ List<SocialProvider> get socialProviders => [
 /// at the paywall as in its stage, and Sleep mode stays open for a night
 /// they are in. A guest due at the paywall (signed out there, or lapsed)
 /// is at onboarding's steps instead, which resume at sign-in, and so is an
-/// account owing the consent ([consentOnly]), entitled or not. An
+/// account owing the consent ([consentOwedBy] is its uid), entitled or
+/// not, with Delete account open from the step's Account. An
 /// entitlement not known yet (null) blocks nothing, and
 /// neither does one while the app gate is [gateClosed] (an update required
 /// or maintenance), whose page is over the app.
@@ -128,17 +129,19 @@ String? gateRedirect(
   bool? accountDeleted = false,
   bool deleting = false,
   bool gateClosed = false,
-  bool consentOnly = false,
+  String? consentOwedBy,
 }) {
   if (deleting) return null;
   final atGate = location == Routes.startFailed || location == Routes.splash;
   final lapsed =
       onboarding == OnboardingStage.done && entitled == false && !gateClosed;
   final guest = auth is Authenticated && auth.user.isAnonymous;
+  final owing =
+      !guest && auth is Authenticated && auth.user.id == consentOwedBy;
   final stage = switch (lapsed ? OnboardingStage.paywall : onboarding) {
     // An account owing the consent has only its step, whatever the stage
     // and the entitlement.
-    final _? when consentOnly && !guest => OnboardingStage.steps,
+    final _? when owing => OnboardingStage.steps,
     // A guest cannot subscribe: the account comes first, at the steps'
     // sign-in, where the flow resumes past the steps.
     OnboardingStage.paywall when guest => OnboardingStage.steps,
@@ -165,7 +168,12 @@ String? gateRedirect(
           ? Routes.home
           : null,
     Authenticated() =>
-      _opensBeforeDone(location, stage!, nightRunning: nightRunning || lapsed)
+      _opensBeforeDone(
+            location,
+            stage!,
+            nightRunning: nightRunning || lapsed,
+            owing: owing,
+          )
           ? null
           : _stageHome(stage),
   };
@@ -179,10 +187,14 @@ bool _opensBeforeDone(
   String location,
   OnboardingStage stage, {
   required bool nightRunning,
+  required bool owing,
 }) =>
     (stage == OnboardingStage.paywall
-        ? location == Routes.paywall || location == Routes.accountDelete
+        ? location == Routes.paywall
         : location.startsWith(Routes.onboarding)) ||
+    // The Account of the paywall or of the consent owed.
+    (stage == OnboardingStage.paywall || owing) &&
+        location == Routes.accountDelete ||
     nightRunning && location == Routes.sleep ||
     location.startsWith('/check-in/') ||
     location.startsWith('/report/');
@@ -214,7 +226,7 @@ GoRouter buildRouter(
   required Future<DateTime?> checkIn,
   required Future<bool> nightRunning,
   required ValueListenable<OnboardingStage?> onboarding,
-  required ValueListenable<bool> consentOnly,
+  required ValueListenable<String?> consentOwedBy,
   required ValueListenable<bool?> entitled,
   required ValueListenable<bool?> accountDeleted,
   required ValueListenable<bool> deleting,
@@ -242,7 +254,7 @@ GoRouter buildRouter(
         auth.stream.map((state) => state.runtimeType).distinct(),
       ),
       onboarding,
-      consentOnly,
+      consentOwedBy,
       entitled,
       accountDeleted,
       deleting,
@@ -260,7 +272,7 @@ GoRouter buildRouter(
         accountDeleted: accountDeleted.value,
         deleting: deleting.value,
         gateClosed: gateClosed.value,
-        consentOnly: consentOnly.value,
+        consentOwedBy: consentOwedBy.value,
       );
       final leaving =
           auth.state is Authenticated &&

@@ -3484,9 +3484,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get subscriptionPrivacy => '개인정보';
 
   @override
-  String get subscriptionAccount => '계정';
-
-  @override
   String get subscriptionReminderChannel => '체험 알림';
 
   @override

@@ -3605,9 +3605,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get subscriptionPrivacy => 'निजता';
 
   @override
-  String get subscriptionAccount => 'खाता';
-
-  @override
   String get subscriptionReminderChannel => 'ट्रायल रिमाइंडर';
 
   @override
