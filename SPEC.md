@@ -12,13 +12,13 @@ has it.
 - **TestFlight**: build 158 is with the internal group. It has nine languages,
   opens no legal page and still runs on iPad, so version 1.0.0 needs a newer
   build.
-- **Backend**: prod is set up as dev, but for `sendSupportReply`, the panel's
-  admin account and a sound model (`spec/release.md` › Prod, still to do).
+- **Backend**: prod is set up as dev, but for `sendSupportReply` and a
+  sound model (`spec/release.md` › Prod, still to do).
 - **Next**:
   1. The build for App Review (Open › An agent can do now).
   2. Tune `forge_sleep` on the owner's noted nights.
-- **Waits on the owner**: store screenshots, the review account's password and
-  Submit, nights on the iPhone, the legal review (Open › Waits on the owner).
+- **Waits on the owner**: nights on the iPhone, the legal review (Open › Waits
+  on the owner).
 - **Waits outside**: Apple's trader verification, Google Play's closed test
   (Open › Waits outside).
 
@@ -45,10 +45,10 @@ wake in a light phase, check in and read the report.
 - Platforms: iOS and Android, both in v1 and both stores. Each feature is
   built and checked on iOS first. iOS is iPhone only: no iPad screenshots to
   make; iPads run it as an iPhone app.
-- Minimum OS: iOS 26, chosen for AlarmKit, which the alarm no longer uses
-  (`spec/alarm.md`; lowering it is open); Android 14, where Health Connect is
-  part of the system and the foreground service rules are the ones the test
-  phone has. One code path each; widen after v1.
+- Minimum OS: iOS 26 for 1.0.0, then iOS 18 in an update once a phone on
+  iOS 18 has run it (no such simulator is left to download); Android 14,
+  where Health Connect is part of the system and the foreground service rules
+  are the ones the test phone has. One code path each; widen after v1.
 - Focus: measurement and analysis. Content for falling asleep is only the
   layered sounds; stories, breathing and an AI coach come after v1.
 - Sources: the phone's own measurement (microphone and accelerometer) and the
@@ -60,6 +60,9 @@ wake in a light phase, check in and read the report.
   1.4.1). No diagnosis: snoring is reported, apnea is never named.
 - Phone measurement needs the microphone on both platforms: recording is what
   keeps the app alive all night on iOS, and one rule is simpler than two.
+- Sex and birth year are asked in onboarding now and compared with what is
+  typical later (owner's call); the app itself gives no advice to see a
+  doctor, the store descriptions do (owner's call).
 - Nothing is written to the health store in v1: estimated stages would pollute
   it (App Review 5.1.3).
 - Local data: SQLite (drift) on the device is the source of truth; the cloud
@@ -225,6 +228,10 @@ Everything still open, each item once; an item goes when done.
 - **The build for App Review**: from a `main` with all 33 languages, on
   version 1.0.0 with both subscriptions. First `spec/checks.md` › On
   the iOS simulator: the languages, the legal links and the paywall.
+- **Store screenshots**: direction C, order 1 (branch `store-shots`), in all
+  33 languages; neither store takes a version or a listing without them.
+- **iOS 18**: the code is on branch `ios-18` (Forge v0.127.0 or later); its
+  checks are in that branch's `spec/checks.md`. It needs a phone on iOS 18.
 - **Health Connect's privacy link** (`ViewPermissionUsageActivity` in the
   Android manifest) opens the app, not the policy, which is published now.
 - **The trial reminder** says "Your free trial ends tomorrow" for a win-back's
@@ -249,22 +256,11 @@ Everything still open, each item once; an item goes when done.
 
 ### Waits on the owner
 
-- **Sex and birth year are asked and never used.** The privacy policy says
-  they compare the user's sleep with what is typical for their age and sex,
-  and onboarding that they tune the insights; nothing reads them. Drop the
-  questions, build the comparison, or change both texts, before App Review.
-- **No advice to see a doctor in the app** ("How we measure" says only "An
-  estimate, not a diagnosis"); the store descriptions have it. App Review
-  1.4.1 asks health apps to remind users: whether to add the line.
-- **Store screenshots**: App Store Connect takes no version to review without
-  an iPhone set, nor Play a listing without phone screenshots. The planned
-  ones were stopped and deleted; what replaces them is the owner's to say.
-- **App Store Connect**: set the review account's password from its reset mail
-  (the forge's `LOCAL.md`) and enter it in App Review Information; paste
-  RevenueCat's Apple Server Notification URL (RevenueCat › Apps › GoodNight
-  (App Store), Reveal) into App Information › App Store Server Notifications,
-  Production and Sandbox, Version 2; then Add for Review and submit once the
-  build is on the version.
+- **App Store Connect**: RevenueCat's Apple Server Notification URL
+  (RevenueCat › Apps › GoodNight (App Store), Reveal, which asks for the
+  account's password), stored with `tools/secret.sh set
+  GOODNIGHT_APPLE_NOTIFICATION_URL`; an agent then sets it for Production and
+  Sandbox, Version 2.
 - **Nights**: at least five with the phone on the bed, each with the bed and
   wake time noted, and `spec/checks.md` › On the owner's iPhone.
 - **A legal review** by a privacy lawyer, GDPR included, of the risks the
@@ -291,13 +287,10 @@ Everything still open, each item once; an item goes when done.
   `store/google_play_declarations.txt`.
 - **The support Gmail's app password**: on goodnight.support@gmail.com, 2-Step
   Verification, then an app password stored with `tools/secret.sh set
-  GOODNIGHT_SUPPORT_GMAIL_APP_PASSWORD`. The one in the Keychain is
-  refused by Gmail's SMTP login (535, username and password not accepted):
-  a new app password is needed. After it: a new
+  GOODNIGHT_SUPPORT_GMAIL_APP_PASSWORD`. The one in the Keychain is of
+  another account and refused; the owner set this aside. After it: a new
   `SUPPORT_GMAIL_APP_PASSWORD` version in both projects, `sendSupportReply`
   deployed, a test reply to the owner's own address.
-- **The prod panel's admin account**: which account gets the `admin` claim
-  (`spec/release.md` › Prod, still to do).
 - **Deleting an Apple account**, which revokes Sign in with Apple: the owner
   signs in with Apple, an agent deletes it. The simulator's Apple ID sheet
   failed with "Could Not Connect"; else on the iPhone.
@@ -306,8 +299,6 @@ Everything still open, each item once; an item goes when done.
   uploaded in its dashboard.
 - **An Android phone** for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi.
-- **The minimum iOS**: 26 was chosen for AlarmKit, which the alarm no longer
-  uses; whether to lower it.
 - **A scatter sound's two-row bar** in First mix covers "Your mix" and part of
   the All sounds orb until an empty tap closes it, and in the Sounds tab the
   All sounds label: whether that changes.
