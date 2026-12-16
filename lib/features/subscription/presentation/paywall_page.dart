@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
 import 'package:forge_purchases/forge_purchases.dart';
@@ -9,8 +10,8 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/legal_page.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/scene/panorama.dart';
-import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../account/presentation/account_sheet.dart';
 import '../../music_bed/presentation/music_bed_cubit.dart';
 import '../../onboarding/presentation/paywall_stage_cubit.dart';
 import '../domain/paywall_variant.dart';
@@ -427,59 +428,43 @@ class _LoadFailed extends StatelessWidget {
   );
 }
 
-/// Restore, Terms and Privacy, small under the button (App Review 3.1.2).
+/// Restore, Terms and Privacy, small under the button (App Review 3.1.2),
+/// wrapping onto centred lines when they do not fit. A signed-in account
+/// also gets Account, its way to sign out or delete it, as the paywall
+/// keeps it out of Settings (App Review 5.1.1(v)).
 class _Links extends StatelessWidget {
   const _Links();
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppPaywallCubit>().state;
+    final inAccount = context.select(
+      (AuthCubit auth) => auth.user?.isAnonymous == false,
+    );
     final restorable =
         state.status == PaywallStatus.ready ||
         state.status == PaywallStatus.loadFailed;
     return Align(
       alignment: Alignment.bottomCenter,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 4,
-        children: [
-          _Link(
+      child: GnLinkRow(
+        links: [
+          GnSmallLink(
             label: state.status == PaywallStatus.restoring
                 ? context.l10n.subscriptionRestoring
                 : context.l10n.subscriptionRestore,
             onTap: restorable ? context.read<AppPaywallCubit>().restore : null,
           ),
-          _Link(
+          GnSmallLink(
             label: context.l10n.subscriptionTerms,
             onTap: LegalPage.terms.open,
           ),
-          _Link(
+          GnSmallLink(
             label: context.l10n.subscriptionPrivacy,
             onTap: LegalPage.privacy.open,
           ),
+          if (inAccount) const AccountLink(),
         ],
       ),
     );
   }
-}
-
-class _Link extends StatelessWidget {
-  const _Link({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => GnTappable(
-    onTap: onTap,
-    child: Container(
-      height: GnHitArea.size,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      alignment: Alignment.center,
-      child: Text(
-        label,
-        style: GnType.button.copyWith(fontSize: 13, color: context.gn.inkMuted),
-      ),
-    ),
-  );
 }

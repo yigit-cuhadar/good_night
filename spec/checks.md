@@ -95,9 +95,12 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
 
 ## On the iOS simulator
 
-- The languages on the main screens for clipped text, Hindi and Simplified
-  Chinese first; the opened Terms, Privacy and policy links (paywall,
-  Settings, consent step, email sign-in).
+A debug build may fail because Flutter writes `.iOS("15.0")` into
+`ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage/Package.swift`
+while `forge_night_capture` needs 26.0: set it there after each config step.
+
+- The main tabs with Premium free of Dart errors in a log that carries them
+  (the simulator's unified log did not).
 - The email path of the sign-in step (a throwaway address, the owner's yes):
   same uid at the paywall; an existing account's profile unchanged; offline,
   Try again; a relaunch at the paywall returns to it.

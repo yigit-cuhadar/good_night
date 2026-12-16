@@ -18,6 +18,7 @@ export 'gn_icon_button.dart';
 export 'gn_list_row.dart';
 export 'gn_progress_bar.dart';
 export 'gn_section_label.dart';
+export 'gn_small_link.dart';
 export 'gn_snackbar.dart';
 export 'gn_status_view.dart';
 export 'gn_swipe_action.dart';

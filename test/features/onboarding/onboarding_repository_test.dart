@@ -60,6 +60,29 @@ void main() {
     expect((await repository.get()).valueOrNull, paywall);
   });
 
+  test('keeps the consent alone; a row from before it reads as the full '
+      'steps', () async {
+    const consentOnly = Onboarding(
+      progress: OnboardingProgress(
+        step: OnboardingStep.consent,
+        consentOwedBy: 'account',
+      ),
+    );
+    await repository.save(consentOnly);
+    expect((await repository.get()).valueOrNull, consentOnly);
+
+    await write(
+      '{"step":"consent","stage":"steps","answers":{"reasons":[],'
+      '"factors":[],"watchFound":false}}',
+    );
+    expect(
+      (await repository.get()).valueOrNull,
+      const Onboarding(
+        progress: OnboardingProgress(step: OnboardingStep.consent),
+      ),
+    );
+  });
+
   test('answers not given stay unanswered', () async {
     const at = Onboarding(
       progress: OnboardingProgress(step: OnboardingStep.sex),

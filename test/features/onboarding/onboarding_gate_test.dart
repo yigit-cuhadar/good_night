@@ -36,6 +36,29 @@ void main() {
     gate.dispose();
   });
 
+  test('follows the consent owed', () async {
+    final gate = OnboardingGate(watch);
+    expect(gate.consentOwedBy.value, isNull);
+    kept.add(
+      const Onboarding(
+        progress: OnboardingProgress(
+          stage: OnboardingStage.done,
+          consentOwedBy: 'account',
+        ),
+      ),
+    );
+    await pumpEventQueue();
+    expect(gate.consentOwedBy.value, 'account');
+    kept.add(
+      const Onboarding(
+        progress: OnboardingProgress(stage: OnboardingStage.done),
+      ),
+    );
+    await pumpEventQueue();
+    expect(gate.consentOwedBy.value, isNull);
+    gate.dispose();
+  });
+
   test('an error before any value shows onboarding, not the splash', () async {
     final gate = OnboardingGate(watch);
     var notified = 0;

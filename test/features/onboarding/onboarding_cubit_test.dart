@@ -23,6 +23,8 @@ class _MockGet extends Mock implements GetOnboarding {}
 
 class _MockSaveStep extends Mock implements SaveOnboardingStep {}
 
+class _MockKeep extends Mock implements KeepOnboarding {}
+
 class _MockReachPaywall extends Mock implements ReachOnboardingPaywall {}
 
 class _MockAccess extends Mock implements GetNotificationAccess {}
@@ -32,6 +34,8 @@ class _MockLocation extends Mock implements GetLocationAccess {}
 class _MockCurrentUser extends Mock implements GetCurrentUser {}
 
 class _MockRecordConsent extends Mock implements RecordConsent {}
+
+class _MockStoredProfile extends Mock implements GetStoredProfile {}
 
 class _MockSaveTargets extends Mock implements SaveSleepTargets {}
 
@@ -46,11 +50,13 @@ final telemetry = RecordingTelemetry();
 void main() {
   late _MockGet get;
   late _MockSaveStep saveStep;
+  late _MockKeep keep;
   late _MockReachPaywall reachPaywall;
   late _MockAccess access;
   late _MockLocation location;
   late _MockCurrentUser currentUser;
   late _MockRecordConsent recordConsent;
+  late _MockStoredProfile storedProfile;
   late _MockSaveTargets saveTargets;
   late _MockSaveProfile saveProfile;
   late _MockConnectHealth connectHealth;
@@ -65,6 +71,7 @@ void main() {
       step: OnboardingStep.welcome,
       answers: const OnboardingAnswers(),
     ));
+    registerFallbackValue(const Onboarding());
     registerFallbackValue(defaultTargets);
     registerFallbackValue((
       uid: '',
@@ -82,23 +89,28 @@ void main() {
   setUp(() {
     get = _MockGet();
     saveStep = _MockSaveStep();
+    keep = _MockKeep();
     reachPaywall = _MockReachPaywall();
     access = _MockAccess();
     location = _MockLocation();
     currentUser = _MockCurrentUser();
     recordConsent = _MockRecordConsent();
+    storedProfile = _MockStoredProfile();
     saveTargets = _MockSaveTargets();
     saveProfile = _MockSaveProfile();
     connectHealth = _MockConnectHealth();
     healthAverages = _MockHealthAverages();
     when(() => get()).thenAnswer((_) async => const Ok(Onboarding()));
     when(() => saveStep(any())).thenAnswer((_) async => const Ok(null));
+    when(() => keep(any())).thenAnswer((_) async => const Ok(null));
     when(() => reachPaywall(any())).thenAnswer((_) async => const Ok(null));
     when(() => access(any())).thenAnswer((_) async => const Ok(false));
     when(() => location(any()))
         .thenAnswer((_) async => const Ok(LocationAccess.askable));
     when(() => currentUser()).thenReturn(user);
     when(() => recordConsent(any())).thenAnswer((_) async => const Ok(null));
+    when(() => storedProfile(any()))
+        .thenAnswer((_) async => const Ok((consented: true, profile: null)));
     when(() => saveTargets(any())).thenAnswer((_) async => const Ok(null));
     when(() => saveProfile(any())).thenAnswer((_) async => const Ok(null));
     when(() => connectHealth(any()))
@@ -109,11 +121,13 @@ void main() {
   OnboardingCubit build() => OnboardingCubit(
     get,
     saveStep,
+    keep,
     reachPaywall,
     access,
     location,
     currentUser,
     recordConsent,
+    storedProfile,
     saveTargets,
     saveProfile,
     connectHealth,
@@ -543,6 +557,11 @@ void main() {
       watch: WatchAnswer.phoneOnly,
     );
 
+    const consentOnly = OnboardingState(
+      step: OnboardingStep.consent,
+      consentOnly: true,
+    );
+
     void signedInAs(AuthUser user) =>
         when(() => currentUser()).thenReturn(user);
 
@@ -601,6 +620,7 @@ void main() {
         const OnboardingState(step: OnboardingStep.welcome),
       ],
       verify: (_) {
+        verify(() => storedProfile('account')).called(1);
         verifyNever(() => saveProfile(any()));
         verify(
           () => reachPaywall((
@@ -609,6 +629,124 @@ void main() {
           )),
         ).called(1);
       },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'an account signed in from Welcome that never agreed gets the '
+      'consent, and agreeing reaches the paywall without the questions',
+      setUp: () => when(() => storedProfile('account'))
+          .thenAnswer((_) async => const Ok((consented: false, profile: null))),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        signedInAs(account);
+        await cubit.signedIn();
+        verifyNever(() => reachPaywall(any()));
+        await cubit.agree();
+      },
+      expect: () => [
+        const OnboardingState(step: OnboardingStep.welcome),
+        consentOnly,
+        consentOnly.copyWith(agreeing: true),
+        consentOnly,
+        consentOnly.copyWith(completing: true),
+        consentOnly,
+      ],
+      verify: (_) {
+        verify(
+          () => keep(
+            const Onboarding(
+              progress: OnboardingProgress(
+                step: OnboardingStep.consent,
+                consentOwedBy: 'account',
+              ),
+            ),
+          ),
+        ).called(1);
+        verifyNever(() => saveStep(any()));
+        verify(() => recordConsent('account')).called(1);
+        verify(
+          () => reachPaywall((
+            step: OnboardingStep.consent,
+            answers: const OnboardingAnswers(),
+          )),
+        ).called(1);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'an account whose consent cannot be read (offline) goes on to the '
+      'paywall',
+      setUp: () =>
+          when(() => storedProfile('account'))
+              .thenAnswer((_) async => const Err(failure)),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        signedInAs(account);
+        await cubit.signedIn();
+      },
+      verify: (cubit) {
+        expect(cubit.state.consentOnly, isFalse);
+        verify(() => reachPaywall(any())).called(1);
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'relaunched on the consent alone, there is no way back and agreeing '
+      "reaches the paywall without touching the account's profile or "
+      'targets',
+      setUp: () {
+        signedInAs(account);
+        when(() => get()).thenAnswer(
+          (_) async => const Ok(
+            Onboarding(
+              progress: OnboardingProgress(
+                step: OnboardingStep.consent,
+                consentOwedBy: 'account',
+              ),
+              answers: answered,
+            ),
+          ),
+        );
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        expect(cubit.state.canGoBack, isFalse);
+        await cubit.back();
+        await cubit.agree();
+      },
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.consent);
+        verify(() => recordConsent('account')).called(1);
+        verify(
+          () => reachPaywall((step: OnboardingStep.consent, answers: answered)),
+        ).called(1);
+        verifyNever(() => saveProfile(any()));
+        verifyNever(() => saveTargets(any()));
+        verifyNever(() => saveStep(any()));
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'signing in to an account that never agreed at the last step gets '
+      'the consent before the paywall',
+      setUp: () {
+        saved(OnboardingStep.signIn, answered);
+        when(
+          () => storedProfile('account'),
+        ).thenAnswer((_) async => const Ok((consented: false, profile: null)));
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        signedInAs(account);
+        await cubit.signedIn();
+        expect(cubit.state.step, OnboardingStep.consent);
+        await cubit.agree();
+      },
+      verify: (_) => verify(() => reachPaywall(any())).called(1),
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
@@ -683,6 +821,223 @@ void main() {
       verify: (_) {
         verify(() => saveProfile(any())).called(1);
         verify(() => reachPaywall(any())).called(2);
+      },
+    );
+  });
+
+  group('the consent owed', () {
+    const account = AuthUser(id: 'account');
+    void owedBy(String uid, [OnboardingStage stage = OnboardingStage.done]) =>
+        when(() => get()).thenAnswer(
+          (_) async => Ok(
+            Onboarding(
+              progress: OnboardingProgress(
+                step: OnboardingStep.consent,
+                stage: stage,
+                consentOwedBy: uid,
+              ),
+            ),
+          ),
+        );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'a relaunch for the same uid returns to it',
+      setUp: () {
+        owedBy('account');
+        when(() => currentUser()).thenReturn(account);
+      },
+      build: build,
+      act: (cubit) => cubit.load(),
+      expect: () => [
+        const OnboardingState(step: OnboardingStep.consent, consentOnly: true),
+      ],
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'a mark of another uid is ignored',
+      setUp: () {
+        owedBy('other', OnboardingStage.steps);
+        when(() => currentUser()).thenReturn(account);
+      },
+      build: build,
+      act: (cubit) => cubit.load(),
+      verify: (cubit) => expect(cubit.state.consentOnly, isFalse),
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      "signed out from the step's Account before the paywall, the new guest "
+      'starts at Welcome',
+      setUp: () {
+        owedBy('account', OnboardingStage.steps);
+        when(() => currentUser()).thenReturn(account);
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        expect(cubit.state.consentOnly, isTrue);
+        when(() => currentUser()).thenReturn(user);
+        await cubit.load();
+      },
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.welcome);
+        expect(cubit.state.consentOnly, isFalse);
+        verifyNever(() => keep(any()));
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      "signed out from the step's Account past the steps, the new guest is "
+      'back on the sign-in step',
+      setUp: () {
+        owedBy('account', OnboardingStage.paywall);
+        when(() => currentUser()).thenReturn(account);
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        expect(cubit.state.consentOnly, isTrue);
+        when(() => currentUser()).thenReturn(user);
+        await cubit.load();
+      },
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.signIn);
+        expect(cubit.state.consentOnly, isFalse);
+        verifyNever(() => keep(any()));
+      },
+    );
+  });
+
+  group('a guest past the steps', () {
+    // Signed out at the paywall, or lapsed: a new guest (u1), routed here.
+    const account = AuthUser(id: 'account');
+    const linked = AuthUser(id: 'u1');
+    const answered = OnboardingAnswers(watch: WatchAnswer.phoneOnly);
+    void saved(
+      OnboardingStage stage, {
+      OnboardingStep step = OnboardingStep.welcome,
+      String? consentOwedBy,
+    }) => when(() => get()).thenAnswer(
+      (_) async => Ok(
+        Onboarding(
+          progress: OnboardingProgress(
+            step: step,
+            stage: stage,
+            consentOwedBy: consentOwedBy,
+          ),
+          answers: answered,
+        ),
+      ),
+    );
+    void noConsent(String uid) => when(() => storedProfile(uid))
+        .thenAnswer((_) async => const Ok((consented: false, profile: null)));
+
+    for (final from in [OnboardingStage.paywall, OnboardingStage.done]) {
+      blocTest<OnboardingCubit, OnboardingState>(
+        'at the ${from.name} stage opens on the sign-in step and keeps the '
+        'stage',
+        setUp: () => saved(from),
+        build: build,
+        act: (cubit) => cubit.load(),
+        expect: () => [
+          const OnboardingState(step: OnboardingStep.signIn, answers: answered),
+        ],
+        verify: (cubit) {
+          expect(cubit.pastSteps, isTrue);
+          verifyNever(() => keep(any()));
+          verifyNever(() => saveStep(any()));
+        },
+      );
+
+      test('at the ${from.name} stage, a new account linked there owes the '
+          'consent: kept with the stage across a relaunch, then agreeing '
+          'leads on with the stage not lowered', () async {
+        saved(from);
+        noConsent('u1');
+        final first = build();
+        await first.load();
+        when(() => currentUser()).thenReturn(linked);
+        await first.signedIn();
+        expect(first.state.step, OnboardingStep.consent);
+        expect(first.state.consentOnly, isTrue);
+        final owed =
+            verify(() => keep(captureAny())).captured.single as Onboarding;
+        expect(
+          owed.progress,
+          OnboardingProgress(
+            step: OnboardingStep.consent,
+            stage: from,
+            consentOwedBy: 'u1',
+          ),
+        );
+        verifyNever(() => reachPaywall(any()));
+        await first.close();
+
+        // Relaunched: the router brings the account back to the consent.
+        when(() => get()).thenAnswer((_) async => Ok(owed));
+        final second = build();
+        await second.load();
+        expect(second.state.step, OnboardingStep.consent);
+        expect(second.state.consentOnly, isTrue);
+        expect(second.state.canGoBack, isFalse);
+        await second.agree();
+        verify(() => recordConsent('u1')).called(1);
+        if (from == OnboardingStage.done) {
+          verifyNever(() => reachPaywall(any()));
+          verify(
+            () => keep(
+              const Onboarding(
+                progress: OnboardingProgress(
+                  step: OnboardingStep.consent,
+                  stage: OnboardingStage.done,
+                ),
+                answers: answered,
+              ),
+            ),
+          ).called(1);
+        } else {
+          verify(
+            () =>
+                reachPaywall((step: OnboardingStep.consent, answers: answered)),
+          ).called(1);
+        }
+        verifyNever(() => saveProfile(any()));
+        await second.close();
+      });
+    }
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      'done, an existing account with the consent goes straight on, the '
+      'stage kept done',
+      setUp: () => saved(OnboardingStage.done),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        when(() => currentUser()).thenReturn(account);
+        await cubit.signedIn();
+      },
+      expect: () => [
+        const OnboardingState(step: OnboardingStep.signIn, answers: answered),
+        const OnboardingState(
+          step: OnboardingStep.signIn,
+          answers: answered,
+          completing: true,
+        ),
+        const OnboardingState(step: OnboardingStep.signIn, answers: answered),
+      ],
+      verify: (_) {
+        verify(() => storedProfile('account')).called(1);
+        verifyNever(() => reachPaywall(any()));
+        verify(
+          () => keep(
+            const Onboarding(
+              progress: OnboardingProgress(
+                step: OnboardingStep.signIn,
+                stage: OnboardingStage.done,
+              ),
+              answers: answered,
+            ),
+          ),
+        ).called(1);
       },
     );
   });

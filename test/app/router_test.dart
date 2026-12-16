@@ -4,7 +4,9 @@ import 'package:good_night/app/router.dart';
 import 'package:good_night/features/onboarding/domain/onboarding.dart';
 
 void main() {
-  const user = Authenticated(AuthUser(id: 'guest', isAnonymous: true));
+  // Past the steps only an account is at the paywall.
+  const user = Authenticated(AuthUser(id: 'account'));
+  const guest = Authenticated(AuthUser(id: 'guest', isAnonymous: true));
   const steps = OnboardingStage.steps;
   const paywall = OnboardingStage.paywall;
   const done = OnboardingStage.done;
@@ -22,6 +24,7 @@ void main() {
     bool? deleted = false,
     bool deleting = false,
     bool gateClosed = false,
+    String? consentOwedBy,
   }) => gateRedirect(
     location,
     auth: auth,
@@ -32,6 +35,7 @@ void main() {
     accountDeleted: deleted,
     deleting: deleting,
     gateClosed: gateClosed,
+    consentOwedBy: consentOwedBy,
   );
 
   group('before the gate knows', () {
@@ -88,8 +92,14 @@ void main() {
     });
 
     test('a user change stays in it', () {
-      expect(userChangedLocation(onboarding: steps), isNull);
-      expect(userChangedLocation(onboarding: null), isNull);
+      expect(
+        userChangedLocation(onboarding: steps, location: Routes.paywall),
+        isNull,
+      );
+      expect(
+        userChangedLocation(onboarding: null, location: Routes.paywall),
+        isNull,
+      );
       const other = Authenticated(AuthUser(id: 'account'));
       expect(at(Routes.onboarding, auth: other), isNull);
       expect(at(Routes.onboardingLink, auth: other), isNull);
@@ -103,12 +113,168 @@ void main() {
       expect(at(Routes.splash, stage: paywall), Routes.paywall);
       expect(at(Routes.paywall, stage: paywall), isNull);
       expect(at(Routes.home, stage: paywall), Routes.paywall);
-      expect(userChangedLocation(onboarding: paywall), isNull);
+      expect(
+        userChangedLocation(onboarding: paywall, location: Routes.paywall),
+        Routes.paywall,
+      );
+    });
+
+    test("its Account's Delete account opens; the rest of Settings does "
+        'not', () {
+      expect(at(Routes.accountDelete, stage: paywall), isNull);
+      expect(at(Routes.settings, stage: paywall), Routes.paywall);
+      expect(at(Routes.auth, stage: paywall), Routes.paywall);
     });
 
     test('a launch check-in still comes first', () {
       expect(at(Routes.splash, stage: paywall, checkIn: day), checkInDay);
       expect(at(report, stage: paywall), isNull);
+    });
+  });
+
+  group('an account owing the consent', () {
+    test('has only its step at any stage, entitled or not, after a '
+        'relaunch too', () {
+      for (final stage in [paywall, done]) {
+        for (final entitled in [true, false, null]) {
+          String? owing(String location) => at(
+            location,
+            stage: stage,
+            entitled: entitled,
+            consentOwedBy: 'account',
+          );
+          expect(owing(Routes.splash), Routes.onboarding);
+          expect(owing(Routes.home), Routes.onboarding);
+          expect(owing(Routes.paywall), Routes.onboarding);
+          expect(owing(Routes.onboarding), isNull);
+        }
+      }
+    });
+
+    test('a launch check-in and a running night still come first', () {
+      expect(
+        at(Routes.splash, stage: done, consentOwedBy: 'account', checkIn: day),
+        checkInDay,
+      );
+      expect(
+        at(Routes.splash, stage: done, consentOwedBy: 'account', running: true),
+        Routes.sleep,
+      );
+      expect(
+        at(Routes.sleep, stage: done, consentOwedBy: 'account', running: true),
+        isNull,
+      );
+      expect(at(report, stage: done, consentOwedBy: 'account'), isNull);
+    });
+
+    test('once agreed, an entitled account is home', () {
+      expect(at(Routes.onboarding, stage: done), Routes.home);
+      expect(at(Routes.onboarding, stage: paywall), Routes.paywall);
+    });
+
+    test("its Account's Delete account opens; the rest stays closed", () {
+      for (final stage in [steps, paywall, done]) {
+        expect(
+          at(Routes.accountDelete, stage: stage, consentOwedBy: 'account'),
+          isNull,
+        );
+        expect(
+          at(Routes.settings, stage: stage, consentOwedBy: 'account'),
+          Routes.onboarding,
+        );
+      }
+      // Not owed: in the steps it stays closed.
+      expect(at(Routes.accountDelete), Routes.onboarding);
+    });
+
+    test('owed by another uid, it is ignored', () {
+      expect(at(Routes.home, stage: done, consentOwedBy: 'other'), isNull);
+      expect(
+        at(Routes.paywall, stage: paywall, consentOwedBy: 'other'),
+        isNull,
+      );
+    });
+
+    test('a guest is at sign-in, not the consent', () {
+      expect(
+        at(
+          Routes.paywall,
+          auth: guest,
+          stage: paywall,
+          consentOwedBy: 'account',
+        ),
+        Routes.onboarding,
+      );
+    });
+  });
+
+  test("a user change on onboarding's pages moves nothing", () {
+    expect(
+      userChangedLocation(onboarding: done, location: Routes.onboardingLink),
+      isNull,
+    );
+    expect(
+      userChangedLocation(onboarding: paywall, location: Routes.onboarding),
+      isNull,
+    );
+    expect(
+      userChangedLocation(onboarding: done, location: Routes.auth),
+      Routes.home,
+    );
+  });
+
+  group('a guest due at the paywall', () {
+    // Signed out from the paywall's Account, or from Settings and lapsed.
+    test("is at the steps' sign-in instead, also after a relaunch", () {
+      expect(
+        at(Routes.paywall, auth: guest, stage: paywall),
+        Routes.onboarding,
+      );
+      expect(at(Routes.splash, auth: guest, stage: paywall), Routes.onboarding);
+      expect(at(Routes.onboarding, auth: guest, stage: paywall), isNull);
+      expect(at(Routes.onboardingSignIn, auth: guest, stage: paywall), isNull);
+      expect(
+        at(Routes.accountDelete, auth: guest, stage: paywall),
+        Routes.onboarding,
+      );
+    });
+
+    test('lapsed, the same; a launch check-in and a night still come '
+        'first', () {
+      String? lapsedGuest(String location, {DateTime? checkIn}) => at(
+        location,
+        auth: guest,
+        stage: done,
+        entitled: false,
+        checkIn: checkIn,
+      );
+      expect(lapsedGuest(Routes.splash), Routes.onboarding);
+      expect(lapsedGuest(Routes.home), Routes.onboarding);
+      expect(lapsedGuest(Routes.paywall), Routes.onboarding);
+      expect(lapsedGuest(Routes.onboarding), isNull);
+      expect(lapsedGuest(Routes.splash, checkIn: day), checkInDay);
+      expect(lapsedGuest(Routes.sleep), isNull);
+      expect(lapsedGuest(report), isNull);
+    });
+
+    test('done, its entitlement back (renewed, restored) lets it home '
+        'again', () {
+      expect(
+        at(Routes.onboarding, auth: guest, stage: done, entitled: false),
+        isNull,
+      );
+      expect(
+        at(Routes.onboarding, auth: guest, stage: done, entitled: true),
+        Routes.home,
+      );
+    });
+
+    test('an entitlement not known yet blocks nothing', () {
+      expect(at(Routes.home, auth: guest, stage: done, entitled: null), isNull);
+    });
+
+    test('signed in again, the paywall follows', () {
+      expect(at(Routes.onboarding, stage: paywall), Routes.paywall);
     });
   });
 
@@ -120,7 +286,10 @@ void main() {
       expect(at(Routes.home, stage: done), isNull);
       expect(at(Routes.settings, stage: done), isNull);
       expect(at(Routes.sleep, stage: done), isNull);
-      expect(userChangedLocation(onboarding: done), Routes.home);
+      expect(
+        userChangedLocation(onboarding: done, location: Routes.paywall),
+        Routes.home,
+      );
     });
 
     test('a launch check-in still comes first', () {
@@ -171,6 +340,12 @@ void main() {
       expect(lapsed(Routes.settings), Routes.paywall);
       expect(lapsed(Routes.onboarding), Routes.paywall);
       expect(lapsed(Routes.paywall), isNull);
+    });
+
+    test("the paywall's Account opens Delete account; Settings stays "
+        'closed', () {
+      expect(lapsed(Routes.accountDelete), isNull);
+      expect(lapsed(Routes.feedback), Routes.paywall);
     });
 
     test("a night's own pages stay open, Sleep mode included", () {
