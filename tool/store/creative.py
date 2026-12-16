@@ -1,10 +1,10 @@
 """Renders the text-free App Store images every language shares:
 store/creative/header.png (product page header, 3840x1646),
 store/creative/search.png (search results image, 3840x2560) and the
-promoted subscriptions' images, 1024x1024, a yearly and a monthly one in
-each direction (subscription-<direction>-<plan>.png), all RGB.
+promoted subscriptions' images, store/creative/subscription_yearly.png and
+subscription_monthly.png (1024x1024), all RGB.
 
-python3 tool/store/creative.py [header|search|subscription-<a|b|c>...]
+python3 tool/store/creative.py [header|search|subscription]
 The phone shows store/screenshots/captures/en/report.png. Needs Google Chrome
 (headless). The picks are in design/decisions.md › Store creative; the
 options are drawn in design/canvas/store-creative.html.
@@ -59,12 +59,12 @@ def search():
 # screenshot, not the app icon, little or no text). They are seen at about
 # 64 px with the app icon over the lower left corner, so that corner holds
 # nothing that matters and the two plans differ in shape and colour alone.
-# The app icon is a crescent: none of these shows one.
+# The app icon is a crescent: the moons here are a full one and a half one.
 SUB = 1024
 
 
 def half_moon(cx, cy, r):
-    """The first quarter: the right half lit, with its halo."""
+    """The first quarter: the right half lit, the rest faint, with its halo."""
     m, g = sc.uid('hm'), sc.uid('hmh')
     return (f'<defs><radialGradient id="{g}"><stop offset="0" stop-color="#FFE3A8" stop-opacity=".32"/>'
             f'<stop offset="1" stop-color="#FFE3A8" stop-opacity="0"/></radialGradient>'
@@ -77,7 +77,7 @@ def half_moon(cx, cy, r):
 def full_moon(cx, cy, r):
     """The full moon with its halo and soft seas."""
     g = sc.uid('fm')
-    seas = ''.join(f'<circle cx="{cx + dx * r:.1f}" cy="{cy + dy * r:.1f}" r="{rr * r:.1f}" fill="#E8C27E" opacity=".45"/>'
+    seas = ''.join(f'<circle cx="{cx + dx * r:.1f}" cy="{cy + dy * r:.1f}" r="{rr * r:.1f}" fill="#E8C27E" opacity=".32"/>'
                    for dx, dy, rr in ((-.32, -.2, .22), (.18, -.38, .14), (.28, .12, .2), (-.12, .36, .13)))
     return (f'<defs><radialGradient id="{g}"><stop offset="0" stop-color="#FFE3A8" stop-opacity=".42"/>'
             f'<stop offset="1" stop-color="#FFE3A8" stop-opacity="0"/></radialGradient></defs>'
@@ -85,78 +85,28 @@ def full_moon(cx, cy, r):
             f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#FFE3A8"/>{seas}')
 
 
-def ring(cx, cy, r, width, parts, colors):
-    """A ring of [parts] arcs with gaps, like the app's score ring split in
-    months or weeks."""
-    g = sc.uid('rg')
-    gap = 9  # degrees
-    out = (f'<defs><linearGradient id="{g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{colors[0]}"/>'
-           f'<stop offset="1" stop-color="{colors[1]}"/></linearGradient></defs>'
-           f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{colors[0]}" stroke-opacity=".16" stroke-width="{width * 3}"/>')
-    for i in range(parts):
-        a0 = math.radians(-90 + i * 360 / parts + gap / 2)
-        a1 = math.radians(-90 + (i + 1) * 360 / parts - gap / 2)
-        x0, y0, x1, y1 = cx + r * math.cos(a0), cy + r * math.sin(a0), cx + r * math.cos(a1), cy + r * math.sin(a1)
-        large = 1 if (a1 - a0) > math.pi else 0
-        out += (f'<path d="M{x0:.1f},{y0:.1f} A{r},{r} 0 {large} 1 {x1:.1f},{y1:.1f}" fill="none" stroke="url(#{g})"'
-                f' stroke-width="{width}" stroke-linecap="round"/>')
-    return out
-
-
-def sub_moon(plan):
-    """A: the garden under the moon, Puff asleep on the hill in front of it:
-    a full moon for the year, a half moon for the month."""
+def subscription(plan):
+    """The garden under the moon, no Puff: the full moon for the year, the
+    first quarter, as large, for the month."""
     r = sc.rng(51)
-    body = sc.sky(SUB, SUB, mid='#2A1C5E', low='#4B3384', mid_at=.6) + sc.stars(r, 150, SUB, 700, .8)
-    body += full_moon(600, 430, 235) if plan == 'yearly' else half_moon(600, 400, 150)
-    body += sc.hills(r, SUB, SUB, 780, .8, 51, glow_x=640)
-    return sc.svg(SUB, SUB, body) + sc.puff('asleep', 610, 812, 400)
+    body = sc.sky(SUB, SUB, mid='#2A1C5E', low='#4B3384', mid_at=.6) + sc.stars(r, 170, SUB, 760, .8)
+    body += full_moon(560, 420, 255) if plan == 'yearly' else half_moon(560, 420, 255)
+    body += sc.hills(r, SUB, SUB, 800, .8, 51, glow_x=600)
+    return sc.svg(SUB, SUB, body)
 
 
-def sub_ring(plan):
-    """B: Puff asleep inside a ring: twelve golden arcs for the year, four
-    lilac ones (weeks) for the month."""
-    r = sc.rng(52)
-    gold = plan == 'yearly'
-    body = (sc.sky(SUB, SUB, top='#120C30', mid='#22184F', low='#33236A', mid_at=.5) + sc.stars(r, 120, SUB, SUB, .8)
-            + ring(560, 470, 318, 40, 12 if gold else 4, ('#FFD38A', '#F4A95C') if gold else ('#C9BBFF', '#8E7BF2')))
-    return (sc.svg(SUB, SUB, body) + sc.glow(560, 560, 300, 170, .3)
-            + sc.puff('asleep', 560, 650, 420))
-
-
-def sub_sky(plan):
-    """C: H1's garden with the night's stage line; the year at dawn, warm,
-    the month at night, cool."""
-    r = sc.rng(53)
-    dawn = plan == 'yearly'
-    body = (sc.sky(SUB, SUB, top='#1A1240', mid='#7A3F7E', low='#F2A26A', mid_at=.5) if dawn
-            else sc.sky(SUB, SUB, mid='#261A57', low='#4B3384'))
-    body += sc.stars(r, 60 if dawn else 170, SUB, 520 if dawn else 760, .8)
-    if dawn:
-        g = sc.uid('sun')
-        body += (f'<defs><radialGradient id="{g}"><stop offset="0" stop-color="#FFE0A0" stop-opacity=".95"/>'
-                 f'<stop offset=".25" stop-color="#FFC27A" stop-opacity=".6"/><stop offset="1" stop-color="#F2A26A" stop-opacity="0"/>'
-                 f'</radialGradient></defs><circle cx="640" cy="720" r="420" fill="url(#{g})"/>'
-                 f'<circle cx="640" cy="735" r="120" fill="#FFD890"/>')
-    seq = [(0, .4), (1, 1.2), (2, 1.4), (1, 1), (2, 1), (1, 1.3), (0, .3), (1, 1.1), (0, .4)]
-    body += sc.ribbon(220, 1000, 250, 370, .8, seq, width=10, glow=.55)
-    body += sc.hills(r, SUB, SUB, 760, .8, 53, glow_x=640)
-    return sc.svg(SUB, SUB, body) + sc.puff('asleep', 640, 790, 420)
-
-
-SUBSCRIPTION = {'a': sub_moon, 'b': sub_ring, 'c': sub_sky}
 ART = {'header': header, 'search': search}
 
 
 def main(names, out=OUT):
     os.makedirs(out, exist_ok=True)
     for name in names or list(ART):
-        if name.startswith('subscription-'):
+        if name == 'subscription':
             for plan in ('yearly', 'monthly'):
-                art = SUBSCRIPTION[name.split('-')[1]](plan)
+                art = subscription(plan)
                 html = (f'<!DOCTYPE html><html><meta charset="utf-8"><style>{sc.CSS}</style>'
                         f'<div style="position:relative;overflow:hidden;width:{SUB}px;height:{SUB}px">{art}</div></html>')
-                png = f'{out}/{name}-{plan}.png'
+                png = f'{out}/subscription_{plan}.png'
                 sc.shoot(html, png, SUB, SUB, WORK)
                 print(png)
             continue

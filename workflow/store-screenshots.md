@@ -18,7 +18,7 @@ set for every language.
 | `tool/store/compose.py` | Captures + captions → `store/screenshots/<lang>/NN_<screen>.png`; `--wallpaper` draws `store/screenshots/lock_wallpaper.png` |
 | `tool/store/captions.json` | Headline and subline per language and screen; pt-PT, es-MX and fr-CA hold only what they word differently |
 | `tool/store/check_captions.py` | Two lines each, no word alone on a second line, every glyph in the font, no Chinese character of the other script |
-| `tool/store/creative.py` | `store/creative/header.png` (3840x1646), `search.png` (3840x2560) and the promoted subscriptions' 1024x1024 images, one direction of `design/canvas/subscription-images.html` at a time (`subscription-a`) |
+| `tool/store/creative.py` | `store/creative/header.png` (3840x1646), `search.png` (3840x2560) and the promoted subscriptions' `subscription_yearly.png` and `subscription_monthly.png` (1024x1024) |
 | `tool/store/scene.py` | The garden, phone and Puff the images share |
 
 Captions are set in Nunito; the scripts it lacks take macOS's fonts, the
