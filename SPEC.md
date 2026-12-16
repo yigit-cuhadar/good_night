@@ -12,12 +12,11 @@ has it.
 - **TestFlight**: build 158 is with the internal group. It has nine languages,
   opens no legal page and still runs on iPad, so version 1.0.0 needs a newer
   build.
-- **Backend**: dev has everything; prod has the rules, the sound catalog and
-  the legal pages. The rest of prod is `spec/release.md` › Prod, still to do.
+- **Backend**: prod is set up as dev, but for `sendSupportReply`, the panel's
+  admin account and a sound model (`spec/release.md` › Prod, still to do).
 - **Next**:
   1. The build for App Review (Open › An agent can do now).
-  2. Prod's functions, secrets and training bucket (`spec/release.md`).
-  3. Tune `forge_sleep` on the owner's noted nights.
+  2. Tune `forge_sleep` on the owner's noted nights.
 - **Waits on the owner**: store screenshots, the review account's password and
   Submit, nights on the iPhone, the legal review (Open › Waits on the owner).
 - **Waits outside**: Apple's trader verification, Google Play's closed test
@@ -232,7 +231,6 @@ Everything still open, each item once; an item goes when done.
   free month too.
 - **Android's health source** shows as a package name, not the app's name.
 - **The other simulator, emulator and panel checks** of `spec/checks.md`.
-- **Prod**: `spec/release.md` › Prod, still to do, at the owner's word.
 - **App Store discovery**: three custom product pages tied to search keywords
   (snoring, sleep sounds and white noise, smart alarm), each needing its own
   screenshots; no in-app events, no pre-order. The featuring nomination
@@ -293,10 +291,13 @@ Everything still open, each item once; an item goes when done.
   `store/google_play_declarations.txt`.
 - **The support Gmail's app password**: on goodnight.support@gmail.com, 2-Step
   Verification, then an app password stored with `tools/secret.sh set
-  GOODNIGHT_SUPPORT_GMAIL_APP_PASSWORD`. Google's identity check blocks that
-  page for the account and the owner has deferred it. After it: a new
+  GOODNIGHT_SUPPORT_GMAIL_APP_PASSWORD`. The one in the Keychain is
+  refused by Gmail's SMTP login (535, username and password not accepted):
+  a new app password is needed. After it: a new
   `SUPPORT_GMAIL_APP_PASSWORD` version in both projects, `sendSupportReply`
   deployed, a test reply to the owner's own address.
+- **The prod panel's admin account**: which account gets the `admin` claim
+  (`spec/release.md` › Prod, still to do).
 - **Deleting an Apple account**, which revokes Sign in with Apple: the owner
   signs in with Apple, an agent deletes it. The simulator's Apple ID sheet
   failed with "Could Not Connect"; else on the iPhone.
@@ -337,7 +338,7 @@ Everything still open, each item once; an item goes when done.
   goodnight-prod`. Admin panel: `tools/deploy_admin.sh <dev|prod>`.
 - **Functions' secrets**, per project: `APPLE_SIGN_IN_KEY`,
   `REVENUECAT_API_KEY`, `REVENUECAT_WEBHOOK_AUTHORIZATION`,
-  `SUPPORT_GMAIL_APP_PASSWORD` (dev holds a placeholder so functions deploy;
+  `SUPPORT_GMAIL_APP_PASSWORD` (both hold a placeholder so functions deploy;
   `sendSupportReply` stays out of deploys until the real one is stored).
 - **Keychain** (the forge's `tools/secret.sh`): `GOODNIGHT_REVENUECAT_IOS_KEY`
   and `GOODNIGHT_REVENUECAT_ANDROID_KEY`, passed to builds as
