@@ -85,8 +85,8 @@ PRIVACY POLICY URL
 https://goodnight-prod.web.app/privacy
 
 LICENSE AGREEMENT
-Apple's standard EULA; the description links GoodNight's own terms
-(legal/terms.html).
+GoodNight's own terms (legal/terms.html), entered as the custom EULA for
+every territory the app is available in.
 
 NOTES
 - The description names features that are merged but not all checked on a
