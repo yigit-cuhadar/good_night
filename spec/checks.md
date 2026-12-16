@@ -99,10 +99,8 @@ A debug build may fail because Flutter writes `.iOS("15.0")` into
 `ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage/Package.swift`
 while `forge_night_capture` needs 26.0: set it there after each config step.
 
-- The shield variant's link row in German, Finnish, Arabic and Japanese (the
-  fake store's variant resets on a relaunch, so pick the language in
-  Settings); the main tabs with Premium free of Dart errors in a log that
-  carries them (the simulator's unified log did not).
+- The main tabs with Premium free of Dart errors in a log that carries them
+  (the simulator's unified log did not).
 - The email path of the sign-in step (a throwaway address, the owner's yes):
   same uid at the paywall; an existing account's profile unchanged; offline,
   Try again; a relaunch at the paywall returns to it.
