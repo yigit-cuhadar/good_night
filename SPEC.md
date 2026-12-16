@@ -250,6 +250,17 @@ Everything still open, each item once; an item goes when done.
      nomination its real date and locales and submit it (a PATCH on it needs
      `"submitted": true` beside the date).
   9. Add for Review, submit; release by hand.
+- **App Store Connect, complete** (the owner's order, one task together with
+  the store screenshots): through the API and, for what it cannot do, the
+  website in Chrome, go through every menu of the app and enter every option
+  that can be set, with an entry of its own in every store language wherever a
+  field is per language. Costly, public or irreversible choices are asked
+  first, one question at a time. Empty on 2026-12-16 beyond the steps above:
+  the marketing and privacy choices URLs, custom product pages, in-app events,
+  an app preview video, subscription images and promoted purchases, offer
+  codes, TestFlight's test information; after approval the offers, product
+  page optimization and the cancel page's retention message. Names, subtitles
+  and keywords have room left in ja, ko and Chinese.
 - **Store screenshots**: direction C, order 1, the product page header and the
   search image are drawn and picked on branch `store-shots` (its
   store-screenshots workflow file has the steps). Left: run the capture on the
