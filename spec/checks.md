@@ -93,6 +93,19 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
 - A profile build's requests verified in dev's App Check without a token.
 - A downloaded sound model replaces the built-in one.
 
+## On iOS 18
+
+Once the app pins a forge release with `forge_night_capture` on iOS 18.
+- Simulator: install and launch; onboarding's listening step classifying; a
+  short night's morning pass; the Live Activity with Snooze (app stays shut)
+  and Stop (app opens); the alarm notification's Snooze and Stop; the
+  paywall and the win-back; Sign in with Apple; the icon.
+- iPhone: a whole night locked (recording in the background, a call's
+  interruption and resume, the morning pass once opened), the alarm's tone
+  through the silent switch and its loudness under the capture's
+  measurement mode, the time-sensitive notification in Focus, the Live
+  Activity's buttons on the locked phone.
+
 ## On the iOS simulator
 
 - The languages on the main screens for clipped text, Hindi and Simplified
