@@ -113,7 +113,8 @@ List<SocialProvider> get socialProviders => [
 /// the report. Once done, a user known not to be [entitled] is back
 /// at the paywall as in its stage, and Sleep mode stays open for a night
 /// they are in. A guest due at the paywall (signed out there, or lapsed)
-/// is at onboarding's steps instead, which resume at sign-in. An
+/// is at onboarding's steps instead, which resume at sign-in, and so is an
+/// account owing the consent ([consentOnly]), entitled or not. An
 /// entitlement not known yet (null) blocks nothing, and
 /// neither does one while the app gate is [gateClosed] (an update required
 /// or maintenance), whose page is over the app.
@@ -127,6 +128,7 @@ String? gateRedirect(
   bool? accountDeleted = false,
   bool deleting = false,
   bool gateClosed = false,
+  bool consentOnly = false,
 }) {
   if (deleting) return null;
   final atGate = location == Routes.startFailed || location == Routes.splash;
@@ -134,6 +136,9 @@ String? gateRedirect(
       onboarding == OnboardingStage.done && entitled == false && !gateClosed;
   final guest = auth is Authenticated && auth.user.isAnonymous;
   final stage = switch (lapsed ? OnboardingStage.paywall : onboarding) {
+    // An account owing the consent has only its step, whatever the stage
+    // and the entitlement.
+    final _? when consentOnly && !guest => OnboardingStage.steps,
     // A guest cannot subscribe: the account comes first, at the steps'
     // sign-in, where the flow resumes past the steps.
     OnboardingStage.paywall when guest => OnboardingStage.steps,
@@ -187,12 +192,18 @@ bool _opensBeforeDone(
 /// onboarding is done; the paywall at its stage, which [gateRedirect]
 /// turns into the steps' sign-in for a guest; in the steps, the flow
 /// stays, and its sign-in moves on to the paywall (Studio › D8 A).
-String? userChangedLocation({required OnboardingStage? onboarding}) =>
-    switch (onboarding) {
-      OnboardingStage.done => Routes.home,
-      OnboardingStage.paywall => Routes.paywall,
-      _ => null,
-    };
+/// A change made on onboarding's own pages (its sign-in) moves nothing:
+/// the flow goes on from there.
+String? userChangedLocation({
+  required OnboardingStage? onboarding,
+  required String location,
+}) => location.startsWith(Routes.onboarding)
+    ? null
+    : switch (onboarding) {
+        OnboardingStage.done => Routes.home,
+        OnboardingStage.paywall => Routes.paywall,
+        _ => null,
+      };
 
 /// All routes live here. The app always has a user, a guest at first;
 /// [Routes.startFailed] shows only when the guest could not be created.
@@ -203,6 +214,7 @@ GoRouter buildRouter(
   required Future<DateTime?> checkIn,
   required Future<bool> nightRunning,
   required ValueListenable<OnboardingStage?> onboarding,
+  required ValueListenable<bool> consentOnly,
   required ValueListenable<bool?> entitled,
   required ValueListenable<bool?> accountDeleted,
   required ValueListenable<bool> deleting,
@@ -230,6 +242,7 @@ GoRouter buildRouter(
         auth.stream.map((state) => state.runtimeType).distinct(),
       ),
       onboarding,
+      consentOnly,
       entitled,
       accountDeleted,
       deleting,
@@ -247,6 +260,7 @@ GoRouter buildRouter(
         accountDeleted: accountDeleted.value,
         deleting: deleting.value,
         gateClosed: gateClosed.value,
+        consentOnly: consentOnly.value,
       );
       final leaving =
           auth.state is Authenticated &&
@@ -502,7 +516,10 @@ GoRouter buildRouter(
     final uid = auth.user?.id;
     if (uid == null) return;
     if (shownUid != null && uid != shownUid) {
-      final to = userChangedLocation(onboarding: onboarding.value);
+      final to = userChangedLocation(
+        onboarding: onboarding.value,
+        location: router.routerDelegate.currentConfiguration.uri.path,
+      );
       if (to != null) router.go(to);
     }
     shownUid = uid;

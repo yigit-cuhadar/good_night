@@ -24,6 +24,7 @@ void main() {
     bool? deleted = false,
     bool deleting = false,
     bool gateClosed = false,
+    bool consentOnly = false,
   }) => gateRedirect(
     location,
     auth: auth,
@@ -34,6 +35,7 @@ void main() {
     accountDeleted: deleted,
     deleting: deleting,
     gateClosed: gateClosed,
+    consentOnly: consentOnly,
   );
 
   group('before the gate knows', () {
@@ -90,8 +92,14 @@ void main() {
     });
 
     test('a user change stays in it', () {
-      expect(userChangedLocation(onboarding: steps), isNull);
-      expect(userChangedLocation(onboarding: null), isNull);
+      expect(
+        userChangedLocation(onboarding: steps, location: Routes.paywall),
+        isNull,
+      );
+      expect(
+        userChangedLocation(onboarding: null, location: Routes.paywall),
+        isNull,
+      );
       const other = Authenticated(AuthUser(id: 'account'));
       expect(at(Routes.onboarding, auth: other), isNull);
       expect(at(Routes.onboardingLink, auth: other), isNull);
@@ -105,7 +113,10 @@ void main() {
       expect(at(Routes.splash, stage: paywall), Routes.paywall);
       expect(at(Routes.paywall, stage: paywall), isNull);
       expect(at(Routes.home, stage: paywall), Routes.paywall);
-      expect(userChangedLocation(onboarding: paywall), Routes.paywall);
+      expect(
+        userChangedLocation(onboarding: paywall, location: Routes.paywall),
+        Routes.paywall,
+      );
     });
 
     test("its Account's Delete account opens; the rest of Settings does "
@@ -119,6 +130,65 @@ void main() {
       expect(at(Routes.splash, stage: paywall, checkIn: day), checkInDay);
       expect(at(report, stage: paywall), isNull);
     });
+  });
+
+  group('an account owing the consent', () {
+    test('has only its step at any stage, entitled or not, after a '
+        'relaunch too', () {
+      for (final stage in [paywall, done]) {
+        for (final entitled in [true, false, null]) {
+          String? owing(String location) =>
+              at(location, stage: stage, entitled: entitled, consentOnly: true);
+          expect(owing(Routes.splash), Routes.onboarding);
+          expect(owing(Routes.home), Routes.onboarding);
+          expect(owing(Routes.paywall), Routes.onboarding);
+          expect(owing(Routes.onboarding), isNull);
+        }
+      }
+    });
+
+    test('a launch check-in and a running night still come first', () {
+      expect(
+        at(Routes.splash, stage: done, consentOnly: true, checkIn: day),
+        checkInDay,
+      );
+      expect(
+        at(Routes.splash, stage: done, consentOnly: true, running: true),
+        Routes.sleep,
+      );
+      expect(
+        at(Routes.sleep, stage: done, consentOnly: true, running: true),
+        isNull,
+      );
+      expect(at(report, stage: done, consentOnly: true), isNull);
+    });
+
+    test('once agreed, an entitled account is home', () {
+      expect(at(Routes.onboarding, stage: done), Routes.home);
+      expect(at(Routes.onboarding, stage: paywall), Routes.paywall);
+    });
+
+    test('a guest is at sign-in, not the consent', () {
+      expect(
+        at(Routes.paywall, auth: guest, stage: paywall, consentOnly: true),
+        Routes.onboarding,
+      );
+    });
+  });
+
+  test("a user change on onboarding's pages moves nothing", () {
+    expect(
+      userChangedLocation(onboarding: done, location: Routes.onboardingLink),
+      isNull,
+    );
+    expect(
+      userChangedLocation(onboarding: paywall, location: Routes.onboarding),
+      isNull,
+    );
+    expect(
+      userChangedLocation(onboarding: done, location: Routes.auth),
+      Routes.home,
+    );
   });
 
   group('a guest due at the paywall', () {
@@ -184,7 +254,10 @@ void main() {
       expect(at(Routes.home, stage: done), isNull);
       expect(at(Routes.settings, stage: done), isNull);
       expect(at(Routes.sleep, stage: done), isNull);
-      expect(userChangedLocation(onboarding: done), Routes.home);
+      expect(
+        userChangedLocation(onboarding: done, location: Routes.paywall),
+        Routes.home,
+      );
     });
 
     test('a launch check-in still comes first', () {
