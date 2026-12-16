@@ -2024,7 +2024,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return '連結的是隨機 ID，而不是你的名字。同意後也會加入手機測量的夜晚結果，但絕不包含來自 $store 的數值或錄音。你可以在「設定」中關閉。';
+    return '連結的是隨機 ID，而不是你的名字。同意後也會加入手機測量的夜晚結果及每晚的來源，但絕不包含來自 $store 的數值或錄音。你可以在「設定」中關閉。';
   }
 
   @override
@@ -6237,7 +6237,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return '关联的是随机 ID，而不是你的名字。同意后也会加入手机测量的夜晚结果，但绝不包含来自 $store 的数值或录音。你可以在“设置”中关闭。';
+    return '关联的是随机 ID，而不是你的名字。同意后也会加入手机测量的夜晚结果及每晚的来源，但绝不包含来自 $store 的数值或录音。你可以在“设置”中关闭。';
   }
 
   @override

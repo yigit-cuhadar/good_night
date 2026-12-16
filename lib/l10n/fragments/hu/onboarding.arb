@@ -50,7 +50,7 @@
   "onboardingConsentWhereTitle": "Hová kerül",
   "onboardingConsentWhereBody": "Minden éjszaka mentésre kerül a fiókodba, és segít tanítani a GoodNight alvásmodelljét.",
   "onboardingConsentAnalyticsTitle": "A használati és hibajelentések be vannak kapcsolva",
-  "onboardingConsentAnalyticsBody": "Egy véletlen azonosítóhoz kötve, nem a nevedhez. Az elfogadással a telefonod által mért éjszakák eredményei is bekerülnek, de {store}-értékek vagy felvétel soha. A Beállításokban kikapcsolhatod őket.",
+  "onboardingConsentAnalyticsBody": "Egy véletlen azonosítóhoz kötve, nem a nevedhez. Az elfogadással a telefonod által mért éjszakák eredményei és minden éjszaka forrása is bekerülnek, de {store}-értékek vagy felvétel soha. A Beállításokban kikapcsolhatod őket.",
   "onboardingConsentAgree": "Elfogadom és tovább",
   "onboardingConsentPolicy": "Adatvédelmi irányelvek",
   "onboardingConsentNotReady": "Még nem állsz készen? A válaszaid ezen a telefonon maradnak, amíg el nem fogadod.",

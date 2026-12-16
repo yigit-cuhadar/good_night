@@ -554,7 +554,7 @@
   "onboardingConsentWhereTitle": "Dokąd trafiają",
   "onboardingConsentWhereBody": "Każda noc trafia do kopii na twoim koncie i pomaga trenować model snu GoodNight.",
   "onboardingConsentAnalyticsTitle": "Statystyki użycia i raporty awarii są włączone",
-  "onboardingConsentAnalyticsBody": "Powiązane z losowym ID, nie z imieniem. Zgoda dodaje też wyniki nocy mierzonych przez telefon, nigdy wartości z {store} ani nagrania. Możesz je wyłączyć w Ustawieniach.",
+  "onboardingConsentAnalyticsBody": "Powiązane z losowym ID, nie z imieniem. Zgoda dodaje też wyniki nocy mierzonych przez telefon i źródło każdej nocy, nigdy wartości z {store} ani nagrania. Możesz je wyłączyć w Ustawieniach.",
   "onboardingConsentAgree": "Zgadzam się i dalej",
   "onboardingConsentPolicy": "Przeczytaj politykę prywatności",
   "onboardingConsentNotReady": "Jeszcze nie? Twoje odpowiedzi zostaną na tym telefonie, dopóki się nie zgodzisz.",

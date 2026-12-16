@@ -3504,10 +3504,10 @@ abstract class AppLocalizations {
   /// **'Usage and crash reports are on'**
   String get onboardingConsentAnalyticsTitle;
 
-  /// store: Apple Health or Health Connect. The results are the phone's own nights: score, time asleep, snores and the like. Values from the store are never sent; that a night came from it may be.
+  /// store: Apple Health or Health Connect. The results are the phone's own nights: score, time asleep, snores and the like. Where each night came from: the phone, the store, both, or entered by hand. Values from the store are never sent.
   ///
   /// In en, this message translates to:
-  /// **'Linked to a random ID, not your name. Agreeing adds the results of nights your phone measures, never values from {store}, or recordings. Turn them off in Settings.'**
+  /// **'Linked to a random ID, not your name. Agreeing adds the results of nights your phone measures and where each night came from, never values from {store}, or recordings. Turn them off in Settings.'**
   String onboardingConsentAnalyticsBody(String store);
 
   /// No description provided for @onboardingConsentAgree.

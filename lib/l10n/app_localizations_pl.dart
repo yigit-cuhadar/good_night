@@ -2161,7 +2161,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Powiązane z losowym ID, nie z imieniem. Zgoda dodaje też wyniki nocy mierzonych przez telefon, nigdy wartości z $store ani nagrania. Możesz je wyłączyć w Ustawieniach.';
+    return 'Powiązane z losowym ID, nie z imieniem. Zgoda dodaje też wyniki nocy mierzonych przez telefon i źródło każdej nocy, nigdy wartości z $store ani nagrania. Możesz je wyłączyć w Ustawieniach.';
   }
 
   @override

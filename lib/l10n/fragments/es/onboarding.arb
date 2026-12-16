@@ -50,7 +50,7 @@
   "onboardingConsentWhereTitle": "Adónde van",
   "onboardingConsentWhereBody": "Cada noche se guarda en una copia de seguridad en tu cuenta y ayuda a entrenar el modelo de sueño de GoodNight.",
   "onboardingConsentAnalyticsTitle": "Informes de uso y de errores activados",
-  "onboardingConsentAnalyticsBody": "Vinculados a un ID aleatorio, no a tu nombre. Al aceptar, se suman los resultados de las noches que mide tu teléfono, nunca valores de {store} ni grabaciones. Puedes desactivarlos en Ajustes.",
+  "onboardingConsentAnalyticsBody": "Vinculados a un ID aleatorio, no a tu nombre. Al aceptar, se suman los resultados de las noches que mide tu teléfono y el origen de cada noche, nunca valores de {store} ni grabaciones. Puedes desactivarlos en Ajustes.",
   "onboardingConsentAgree": "Aceptar y continuar",
   "onboardingConsentPolicy": "Leer la política de privacidad",
   "onboardingConsentNotReady": "¿Aún no? Tus respuestas se quedan en este teléfono hasta que aceptes.",

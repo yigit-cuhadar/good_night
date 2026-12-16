@@ -102,8 +102,9 @@ wake in a light phase, check in and read the report.
   name or email: App Review 5.1.3 and Health Connect's limited use forbid
   sending Health data on (`spec/analytics.md`). No copy says a
   night or its sound stays on the phone and none advertises what is sent
-  (owner's call); the consent names the training store and the night results,
-  since consent must be informed, and the privacy policy says the rest.
+  (owner's call); the consent names the training store, the night results
+  and each night's source, since consent must be informed, and the privacy
+  policy says the rest.
 - Sound kinds are found after the night, on the phone: overnight the
   microphone only cuts loud segments by level, and once it is off they are
   classified. iOS's built-in classifier fails with SoundAnalysis error 2 while

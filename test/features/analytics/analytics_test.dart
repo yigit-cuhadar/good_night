@@ -100,12 +100,13 @@ void main() {
     });
   });
 
-  test('never the Watch step, and no gap where it would be', () async {
+  test('Watch counts as Your sleep so far, and leaves no gap', () async {
     await analytics.onboardingStep(OnboardingStep.sleepSoFar);
     await analytics.onboardingStep(OnboardingStep.watch);
     await analytics.onboardingStep(OnboardingStep.tourNight);
     await analytics.onboardingStep(OnboardingStep.signIn);
     expect(telemetry.of('onboarding_step'), [
+      {'step': 'sleep_so_far', 'index': 7},
       {'step': 'sleep_so_far', 'index': 7},
       {'step': 'tour_night', 'index': 8},
       {'step': 'sign_in', 'index': OnboardingStep.values.length - 2},

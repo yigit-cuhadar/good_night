@@ -50,7 +50,7 @@
   "onboardingConsentWhereTitle": "資料去向",
   "onboardingConsentWhereBody": "每一晚都會備份到你的帳號，並協助訓練 GoodNight 的睡眠模型。",
   "onboardingConsentAnalyticsTitle": "使用情形與當機報告已開啟",
-  "onboardingConsentAnalyticsBody": "連結的是隨機 ID，而不是你的名字。同意後也會加入手機測量的夜晚結果，但絕不包含來自 {store} 的數值或錄音。你可以在「設定」中關閉。",
+  "onboardingConsentAnalyticsBody": "連結的是隨機 ID，而不是你的名字。同意後也會加入手機測量的夜晚結果及每晚的來源，但絕不包含來自 {store} 的數值或錄音。你可以在「設定」中關閉。",
   "onboardingConsentAgree": "同意並繼續",
   "onboardingConsentPolicy": "閱讀隱私權政策",
   "onboardingConsentNotReady": "還沒準備好？在你同意之前，你的回答只會留在這支手機上。",

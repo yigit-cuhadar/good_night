@@ -2114,7 +2114,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'מקושרים למזהה אקראי ולא לשם שלך. ההסכמה מוסיפה את תוצאות הלילות שהטלפון מודד, אף פעם לא ערכים מ-$store או הקלטות. אפשר לכבות אותם בהגדרות.';
+    return 'מקושרים למזהה אקראי ולא לשם שלך. ההסכמה מוסיפה את תוצאות הלילות שהטלפון מודד ואת המקור של כל לילה, אף פעם לא ערכים מ-$store או הקלטות. אפשר לכבות אותם בהגדרות.';
   }
 
   @override

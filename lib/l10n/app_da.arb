@@ -554,7 +554,7 @@
   "onboardingConsentWhereTitle": "Hvor det ender",
   "onboardingConsentWhereBody": "Hver nat sikkerhedskopieres til din konto og hjælper med at træne GoodNights søvnmodel.",
   "onboardingConsentAnalyticsTitle": "Brugs- og nedbrudsrapporter er slået til",
-  "onboardingConsentAnalyticsBody": "Knyttet til et tilfældigt id, ikke dit navn. Når du accepterer, kommer resultaterne af de nætter, telefonen måler, med, aldrig værdier fra {store} eller optagelser. Slå dem fra i Indstillinger.",
+  "onboardingConsentAnalyticsBody": "Knyttet til et tilfældigt id, ikke dit navn. Når du accepterer, kommer resultaterne af de nætter, telefonen måler, og hver nats kilde med, aldrig værdier fra {store} eller optagelser. Slå dem fra i Indstillinger.",
   "onboardingConsentAgree": "Acceptér og fortsæt",
   "onboardingConsentPolicy": "Læs privatlivspolitikken",
   "onboardingConsentNotReady": "Ikke klar? Dine svar bliver på denne telefon, indtil du accepterer.",

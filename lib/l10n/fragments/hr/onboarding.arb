@@ -50,7 +50,7 @@
   "onboardingConsentWhereTitle": "Kamo idu",
   "onboardingConsentWhereBody": "Svaka noć sprema se kao sigurnosna kopija na tvoj račun i pomaže u treniranju GoodNightova modela spavanja.",
   "onboardingConsentAnalyticsTitle": "Izvješća o korištenju i rušenju su uključena",
-  "onboardingConsentAnalyticsBody": "Povezana su s nasumičnim ID-om, a ne s tvojim imenom. Pristankom se dodaju i rezultati noći koje mjeri tvoj telefon, nikad vrijednosti iz aplikacije {store} ni snimke. Možeš ih isključiti u Postavkama.",
+  "onboardingConsentAnalyticsBody": "Povezana su s nasumičnim ID-om, a ne s tvojim imenom. Pristankom se dodaju i rezultati noći koje mjeri tvoj telefon i podrijetlo svake noći, nikad vrijednosti iz aplikacije {store} ni snimke. Možeš ih isključiti u Postavkama.",
   "onboardingConsentAgree": "Prihvati i nastavi",
   "onboardingConsentPolicy": "Pročitaj pravila o privatnosti",
   "onboardingConsentNotReady": "Još ne? Tvoji odgovori ostaju na ovom telefonu dok ne pristaneš.",

@@ -2174,7 +2174,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'مرتبطة بمعرّف عشوائي لا باسمك. الموافقة تضيف نتائج الليالي التي يقيسها هاتفك، ولا قيمًا من $store ولا تسجيلات أبدًا. يمكنك إيقافها من الإعدادات.';
+    return 'مرتبطة بمعرّف عشوائي لا باسمك. الموافقة تضيف نتائج الليالي التي يقيسها هاتفك ومصدر كل ليلة، ولا قيمًا من $store ولا تسجيلات أبدًا. يمكنك إيقافها من الإعدادات.';
   }
 
   @override

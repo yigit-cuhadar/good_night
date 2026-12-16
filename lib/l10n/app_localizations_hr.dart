@@ -2139,7 +2139,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Povezana su s nasumičnim ID-om, a ne s tvojim imenom. Pristankom se dodaju i rezultati noći koje mjeri tvoj telefon, nikad vrijednosti iz aplikacije $store ni snimke. Možeš ih isključiti u Postavkama.';
+    return 'Povezana su s nasumičnim ID-om, a ne s tvojim imenom. Pristankom se dodaju i rezultati noći koje mjeri tvoj telefon i podrijetlo svake noći, nikad vrijednosti iz aplikacije $store ni snimke. Možeš ih isključiti u Postavkama.';
   }
 
   @override

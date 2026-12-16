@@ -149,6 +149,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// The guest the flow began with; a sign-in that keeps its uid linked it.
   String? _guest;
 
+  /// The step `onboarding_step` last recorded ([Analytics.loggedStep]).
+  OnboardingStep? _logged;
+
   /// Resumes on the saved step, or on the next one shown when it is left
   /// out now. Unreadable, the flow starts at Welcome.
   Future<void> load() async {
@@ -175,7 +178,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         ? await _readHealth()
         : null;
     emit(loaded.copyWith(step: step, health: () => health));
-    unawaited(_analytics.onboardingStep(step));
+    _logStep(step, resumed: true);
   }
 
   /// The next step, with [answers] when the step gave some; after the last
@@ -296,9 +299,19 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     await _finish();
   }
 
+  /// Each resume, and a move only to another step than the one last
+  /// recorded: into or out of Watch, which counts as Your sleep so far,
+  /// logs nothing.
+  void _logStep(OnboardingStep step, {required bool resumed}) {
+    final logged = Analytics.loggedStep(step);
+    if (!resumed && logged == _logged) return;
+    _logged = logged;
+    unawaited(_analytics.onboardingStep(step));
+  }
+
   Future<void> _go(OnboardingState moved) async {
     emit(moved);
-    unawaited(_analytics.onboardingStep(moved.step!));
+    _logStep(moved.step!, resumed: false);
     final saved = await _saveStep((step: moved.step!, answers: moved.answers));
     if (saved case Err(:final failure)) {
       // Resuming falls back to an earlier step; the flow goes on.

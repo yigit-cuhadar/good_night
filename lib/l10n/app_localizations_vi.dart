@@ -2080,7 +2080,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Gắn với một ID ngẫu nhiên, không phải tên bạn. Khi đồng ý, kết quả các đêm do điện thoại đo cũng được thêm vào, nhưng không bao giờ có giá trị từ $store hay bản ghi âm. Bạn có thể tắt trong Cài đặt.';
+    return 'Gắn với một ID ngẫu nhiên, không phải tên bạn. Khi đồng ý, kết quả các đêm do điện thoại đo và nguồn của mỗi đêm cũng được thêm vào, nhưng không bao giờ có giá trị từ $store hay bản ghi âm. Bạn có thể tắt trong Cài đặt.';
   }
 
   @override

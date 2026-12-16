@@ -2109,7 +2109,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Knyttet til en tilfeldig ID, ikke navnet ditt. Når du godtar, kommer også resultatene fra nettene telefonen måler med, aldri verdier fra $store eller opptak. Du kan slå dem av i Innstillinger.';
+    return 'Knyttet til en tilfeldig ID, ikke navnet ditt. Når du godtar, kommer også resultatene fra nettene telefonen måler og hver natts kilde med, aldri verdier fra $store eller opptak. Du kan slå dem av i Innstillinger.';
   }
 
   @override

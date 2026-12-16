@@ -168,16 +168,22 @@ class Analytics
 
   // Onboarding.
 
-  /// A step showed, a resume and Back included, with its place in the
-  /// whole flow, whichever steps are left out. Never Watch: it shows only
-  /// when Health found no watch, so it and its place are left out.
-  Future<void> onboardingStep(OnboardingStep step) async {
-    if (step == OnboardingStep.watch) return;
-    await _log('onboarding_step', {
-      'step': _snake(step.name),
-      'index': _loggedSteps.indexOf(step),
+  /// A step showed, as [loggedStep] records it, with its place in the
+  /// whole flow, whichever steps are left out.
+  Future<void> onboardingStep(OnboardingStep step) {
+    final logged = loggedStep(step);
+    return _log('onboarding_step', {
+      'step': _snake(logged.name),
+      'index': _loggedSteps.indexOf(logged),
     });
   }
+
+  /// The step analytics records for [step]. Watch shows only when Health
+  /// found no watch, so it counts as Your sleep so far, the step before
+  /// it; the caller logs a move only when this changes, so a walk through
+  /// Watch logs the same as one without it.
+  static OnboardingStep loggedStep(OnboardingStep step) =>
+      step == OnboardingStep.watch ? OnboardingStep.sleepSoFar : step;
 
   static final _loggedSteps = [
     for (final step in OnboardingStep.values)

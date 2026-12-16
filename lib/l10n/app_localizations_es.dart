@@ -2134,7 +2134,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Vinculados a un ID aleatorio, no a tu nombre. Al aceptar, se suman los resultados de las noches que mide tu teléfono, nunca valores de $store ni grabaciones. Puedes desactivarlos en Ajustes.';
+    return 'Vinculados a un ID aleatorio, no a tu nombre. Al aceptar, se suman los resultados de las noches que mide tu teléfono y el origen de cada noche, nunca valores de $store ni grabaciones. Puedes desactivarlos en Ajustes.';
   }
 
   @override

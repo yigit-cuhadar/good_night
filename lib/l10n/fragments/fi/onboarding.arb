@@ -50,7 +50,7 @@
   "onboardingConsentWhereTitle": "Minne tiedot menevät",
   "onboardingConsentWhereBody": "Jokainen yö varmuuskopioidaan tilillesi ja auttaa kouluttamaan GoodNightin unimallia.",
   "onboardingConsentAnalyticsTitle": "Käyttö- ja kaatumisraportit ovat päällä",
-  "onboardingConsentAnalyticsBody": "Liitetty satunnaiseen tunnukseen, ei nimeesi. Hyväksymällä mukaan tulevat myös puhelimesi mittaamien öiden tulokset, ei koskaan arvoja lähteestä {store} eikä tallenteita. Voit poistaa ne käytöstä Asetuksista.",
+  "onboardingConsentAnalyticsBody": "Liitetty satunnaiseen tunnukseen, ei nimeesi. Hyväksymällä mukaan tulevat myös puhelimesi mittaamien öiden tulokset ja kunkin yön lähde, ei koskaan arvoja lähteestä {store} eikä tallenteita. Voit poistaa ne käytöstä Asetuksista.",
   "onboardingConsentAgree": "Hyväksy ja jatka",
   "onboardingConsentPolicy": "Lue tietosuojakäytäntö",
   "onboardingConsentNotReady": "Etkö ole valmis? Vastauksesi pysyvät tässä puhelimessa, kunnes hyväksyt.",

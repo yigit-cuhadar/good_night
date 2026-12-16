@@ -2142,7 +2142,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Legate de un ID aleatoriu, nu de numele tău. Acordul adaugă și rezultatele nopților măsurate de telefonul tău, niciodată valori din $store sau înregistrări. Le poți opri din Setări.';
+    return 'Legate de un ID aleatoriu, nu de numele tău. Acordul adaugă și rezultatele nopților măsurate de telefonul tău și sursa fiecărei nopți, niciodată valori din $store sau înregistrări. Le poți opri din Setări.';
   }
 
   @override

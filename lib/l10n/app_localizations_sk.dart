@@ -2153,7 +2153,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Prepojené s náhodným ID, nie s tvojím menom. Súhlasom pridáš aj výsledky nocí, ktoré meria telefón, nikdy hodnoty z $store ani nahrávky. Vypnúť ich môžeš v Nastaveniach.';
+    return 'Prepojené s náhodným ID, nie s tvojím menom. Súhlasom pridáš aj výsledky nocí, ktoré meria telefón, a odkiaľ každá noc pochádza, nikdy hodnoty z $store ani nahrávky. Vypnúť ich môžeš v Nastaveniach.';
   }
 
   @override

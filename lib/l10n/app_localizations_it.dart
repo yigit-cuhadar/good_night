@@ -2127,7 +2127,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Collegati a un ID casuale, non al tuo nome. Accettando si aggiungono i risultati delle notti misurate dal telefono, mai valori di $store né registrazioni. Puoi disattivarli in Impostazioni.';
+    return 'Collegati a un ID casuale, non al tuo nome. Accettando si aggiungono i risultati delle notti misurate dal telefono e la provenienza di ogni notte, mai valori di $store né registrazioni. Puoi disattivarli in Impostazioni.';
   }
 
   @override

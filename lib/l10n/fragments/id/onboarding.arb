@@ -50,7 +50,7 @@
   "onboardingConsentWhereTitle": "Ke mana datanya",
   "onboardingConsentWhereBody": "Setiap malam dicadangkan ke akunmu dan membantu melatih model tidur GoodNight.",
   "onboardingConsentAnalyticsTitle": "Analitik penggunaan dan laporan error aktif",
-  "onboardingConsentAnalyticsBody": "Terhubung ke ID acak, bukan namamu. Dengan setuju, hasil malam yang diukur ponselmu juga ikut, tapi tidak pernah nilai dari {store} atau rekaman. Kamu bisa mematikannya di Pengaturan.",
+  "onboardingConsentAnalyticsBody": "Terhubung ke ID acak, bukan namamu. Dengan setuju, hasil malam yang diukur ponselmu dan asal setiap malam juga ikut, tapi tidak pernah nilai dari {store} atau rekaman. Kamu bisa mematikannya di Pengaturan.",
   "onboardingConsentAgree": "Setuju dan lanjutkan",
   "onboardingConsentPolicy": "Baca kebijakan privasi",
   "onboardingConsentNotReady": "Belum siap? Jawabanmu tetap di ponsel ini sampai kamu setuju.",

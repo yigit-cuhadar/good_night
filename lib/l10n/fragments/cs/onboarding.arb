@@ -50,7 +50,7 @@
   "onboardingConsentWhereTitle": "Kam to jde",
   "onboardingConsentWhereBody": "Každá noc se zálohuje na tvůj účet a pomáhá trénovat spánkový model GoodNight.",
   "onboardingConsentAnalyticsTitle": "Statistiky používání a hlášení pádů jsou zapnuté",
-  "onboardingConsentAnalyticsBody": "Spojené s náhodným ID, ne se jménem. Souhlasem přidáš i výsledky nocí, které měří telefon, nikdy hodnoty z {store} ani nahrávky. Vypnout je můžeš v Nastavení.",
+  "onboardingConsentAnalyticsBody": "Spojené s náhodným ID, ne se jménem. Souhlasem přidáš i výsledky nocí, které měří telefon, a odkud každá noc pochází, nikdy hodnoty z {store} ani nahrávky. Vypnout je můžeš v Nastavení.",
   "onboardingConsentAgree": "Souhlasím a pokračuji",
   "onboardingConsentPolicy": "Přečíst zásady ochrany soukromí",
   "onboardingConsentNotReady": "Ještě ne? Tvoje odpovědi zůstanou v tomto telefonu, dokud nebudeš souhlasit.",

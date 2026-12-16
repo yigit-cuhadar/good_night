@@ -74,7 +74,8 @@ App activity
   Analytics). Screens opened, onboarding steps, answers to permission
   requests, sign-up and sign-in method, the paywall (layout, offer, plan,
   purchase, cancel, failure, restore, a page that did not load), nights
-  started (alarm and smart wake set or not), ended (how, snoozes) and
+  started (alarm and smart wake set or not) or not started (the kind of
+  reason: microphone, alarm, network...), ended (how, snoozes) and
   recovered, check-ins, reports, Journal, Insights, deleting a night,
   data export, sounds played, mixes saved and sound labels answered,
   settings changed, notification taps, the review prompt, feedback,

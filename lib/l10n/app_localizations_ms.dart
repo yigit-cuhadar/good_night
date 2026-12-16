@@ -2101,7 +2101,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Dipautkan kepada ID rawak, bukan nama anda. Bersetuju turut menambah hasil malam yang diukur oleh telefon anda, tetapi tidak sekali-kali nilai daripada $store atau rakaman. Anda boleh mematikannya dalam Tetapan.';
+    return 'Dipautkan kepada ID rawak, bukan nama anda. Bersetuju turut menambah hasil malam yang diukur oleh telefon anda dan sumber setiap malam, tetapi tidak sekali-kali nilai daripada $store atau rakaman. Anda boleh mematikannya dalam Tetapan.';
   }
 
   @override

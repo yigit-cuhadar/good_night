@@ -2109,7 +2109,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Linked to a random ID, not your name. Agreeing adds the results of nights your phone measures, never values from $store, or recordings. Turn them off in Settings.';
+    return 'Linked to a random ID, not your name. Agreeing adds the results of nights your phone measures and where each night came from, never values from $store, or recordings. Turn them off in Settings.';
   }
 
   @override

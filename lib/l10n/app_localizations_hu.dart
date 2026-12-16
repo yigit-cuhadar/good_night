@@ -2124,7 +2124,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Egy véletlen azonosítóhoz kötve, nem a nevedhez. Az elfogadással a telefonod által mért éjszakák eredményei is bekerülnek, de $store-értékek vagy felvétel soha. A Beállításokban kikapcsolhatod őket.';
+    return 'Egy véletlen azonosítóhoz kötve, nem a nevedhez. Az elfogadással a telefonod által mért éjszakák eredményei és minden éjszaka forrása is bekerülnek, de $store-értékek vagy felvétel soha. A Beállításokban kikapcsolhatod őket.';
   }
 
   @override

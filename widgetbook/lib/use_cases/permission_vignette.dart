@@ -172,9 +172,10 @@ class _StoryState extends State<_Story> {
                         title: 'Usage and crash reports are on',
                         body:
                             'Linked to a random ID, not your name. Agreeing '
-                            'adds the results of nights your phone measures, '
-                            'never values from Apple Health, or recordings. '
-                            'Turn them off in Settings.',
+                            'adds the results of nights your phone measures '
+                            'and where each night came from, never values '
+                            'from Apple Health, or recordings. Turn them off '
+                            'in Settings.',
                       ),
                     ],
                     onTold: () => setState(() => _told = true),

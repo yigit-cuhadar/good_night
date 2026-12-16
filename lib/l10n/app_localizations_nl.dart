@@ -2127,7 +2127,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Gekoppeld aan een willekeurige ID, niet aan je naam. Als je akkoord gaat, komen ook de resultaten van nachten die je telefoon meet erbij, nooit waarden uit $store of opnames. Je zet ze uit in Instellingen.';
+    return 'Gekoppeld aan een willekeurige ID, niet aan je naam. Als je akkoord gaat, komen ook de resultaten van nachten die je telefoon meet en de herkomst van elke nacht erbij, nooit waarden uit $store of opnames. Je zet ze uit in Instellingen.';
   }
 
   @override

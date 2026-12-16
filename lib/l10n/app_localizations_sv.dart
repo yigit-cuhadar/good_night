@@ -2112,7 +2112,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Kopplade till ett slumpmässigt ID, inte ditt namn. Godkänner du kommer även resultaten från nätterna telefonen mäter med, aldrig värden från $store eller inspelningar. Stäng av dem i Inställningar.';
+    return 'Kopplade till ett slumpmässigt ID, inte ditt namn. Godkänner du kommer även resultaten från nätterna telefonen mäter och varje natts källa med, aldrig värden från $store eller inspelningar. Stäng av dem i Inställningar.';
   }
 
   @override

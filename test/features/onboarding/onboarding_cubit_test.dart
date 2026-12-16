@@ -324,21 +324,92 @@ void main() {
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
-      'without a watch found, Watch is asked, and never logged',
+      'without a watch found, Watch is asked',
       setUp: () => saved(OnboardingStep.sleepSoFar),
       build: build,
       act: (cubit) async {
-        telemetry.events.clear();
         await cubit.load();
         await cubit.next();
       },
-      verify: (cubit) {
-        expect(cubit.state.step, OnboardingStep.watch);
-        expect(telemetry.of('onboarding_step'), [
+      verify: (cubit) => expect(cubit.state.step, OnboardingStep.watch),
+    );
+
+    group('onboarding_step logs the same with Watch as without', () {
+      const shown = OnboardingAnswers();
+      const found = OnboardingAnswers(watchFound: true);
+
+      /// Loads at [from] with [answers], takes the [moves], and returns the
+      /// steps logged and the steps the cubit went through.
+      Future<(List<Map<String, Object>>, List<OnboardingStep?>)> walk(
+        OnboardingStep from,
+        OnboardingAnswers answers,
+        List<Future<void> Function(OnboardingCubit)> moves,
+      ) async {
+        saved(from, answers);
+        telemetry.events.clear();
+        final cubit = build();
+        await cubit.load();
+        final steps = [cubit.state.step];
+        for (final move in moves) {
+          await move(cubit);
+          steps.add(cubit.state.step);
+        }
+        await cubit.close();
+        return (telemetry.of('onboarding_step'), steps);
+      }
+
+      Future<void> next(OnboardingCubit cubit) => cubit.next();
+      Future<void> back(OnboardingCubit cubit) => cubit.back();
+      const sleepSoFar = OnboardingStep.sleepSoFar;
+      const watch = OnboardingStep.watch;
+      const tourNight = OnboardingStep.tourNight;
+
+      test(
+        'forward, Back from Watch, and Back from Tour night then Next',
+        () async {
+          final (withWatch, walked) = await walk(sleepSoFar, shown, [
+            next, // Watch
+            back, // Your sleep so far
+            next, // Watch
+            next, // Tour night
+            back, // Watch
+            next, // Tour night
+          ]);
+          final (without, walkedWithout) = await walk(sleepSoFar, found, [
+            next, // Tour night
+            back, // Your sleep so far
+            next, // Tour night
+          ]);
+          expect(walked, [
+            sleepSoFar,
+            watch,
+            sleepSoFar,
+            watch,
+            tourNight,
+            watch,
+            tourNight,
+          ]);
+          expect(walkedWithout, [sleepSoFar, tourNight, sleepSoFar, tourNight]);
+          expect(withWatch, without);
+          expect(withWatch, [
+            {'step': 'sleep_so_far', 'index': 7},
+            {'step': 'tour_night', 'index': 8},
+            {'step': 'sleep_so_far', 'index': 7},
+            {'step': 'tour_night', 'index': 8},
+          ]);
+        },
+      );
+
+      test('a resume on Watch logs Your sleep so far', () async {
+        final (withWatch, walked) = await walk(watch, shown, []);
+        final (without, _) = await walk(sleepSoFar, found, []);
+        expect(walked, [watch]);
+        expect(withWatch, without);
+        expect(withWatch, [
           {'step': 'sleep_so_far', 'index': 7},
         ]);
-      },
-    );
+      });
+    });
 
     blocTest<OnboardingCubit, OnboardingState>(
       'notifications allowed at the alarm skip the nudge (R5 B)',

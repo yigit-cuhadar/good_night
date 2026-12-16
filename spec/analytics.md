@@ -5,7 +5,9 @@ Dashboard (`spec/admin-panel.md`). When it collects: SPEC › Decisions ›
 Analytics. The catalogue is `lib/features/analytics/domain/analytics.dart`;
 every feature logs through it, so everything is dropped while collection is
 off. Custom dimensions and metrics are registered from
-`analytics/definitions.json` with the forge's `tools/ga_definitions.py`.
+`analytics/definitions.json` with the forge's `tools/ga_definitions.py`:
+every parameter but `onboarding_step`'s `index`, left out on purpose, as it
+only repeats the order of `step` and BigQuery has it.
 
 ## What is never sent
 
@@ -16,8 +18,10 @@ off. Custom dimensions and metrics are registered from
   read from Apple Health or Health Connect or derived from it (times,
   stages, score, heart rate), a merged night's values included, though the
   phone measured it too (the privacy policy promises it); nor that Health
-  found a watch, so onboarding's Watch step is never logged and `index`
-  counts the flow without it. Never recordings or what a clip holds; sex,
+  found a watch: for `onboarding_step` Watch counts as Your sleep so far and
+  a move that logs the step last logged logs nothing, so a walk through
+  Watch, Back and a resume on it included, logs the same as one without it.
+  Never recordings or what a clip holds; sex,
   age, any onboarding answer (reasons, factors, the watch); tags, mood,
   notes; bed or wake targets; the dates of nights; names or emails.
   `Analytics.nightKept` is the one place a night's values are read, and its
@@ -46,7 +50,7 @@ nor does a dialog or sheet without a route.
 
 | Event | Parameters | When |
 |---|---|---|
-| `onboarding_step` | `step` (the step, snake_case), `index` (its place in the whole flow, counted without Watch) | each time a step shows: the one resumed at launch, each move, Back included |
+| `onboarding_step` | `step` (the step, snake_case; Watch is `sleep_so_far`), `index` (its place in the whole flow, counted without Watch) | each resume at launch, and each move, Back included, to a step other than the one last logged |
 | `onboarding_complete` | | the paywall stage first marks onboarding done |
 | `permission_result` | `permission` (`microphone`, `notifications`, `health`, `location`), `result` (`allowed`, `refused`, `not_now`, `unknown`), `where` (`onboarding`, `night_setup`, `tonight`, `settings`) | the system asked (never asked before), or Not now was tapped; see below |
 | `sign_up`, `login` | `method` | forge_analytics' `AccountAnalytics`: a guest links an account; another account is signed in to |
