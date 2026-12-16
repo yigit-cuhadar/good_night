@@ -71,6 +71,53 @@ abstract final class SoundOrbsGeometry {
   /// A waiting orb in the ring, while its sound downloads.
   static const waitingSize = 50.0;
 
+  /// An orb's name: the room between a ring orb's neighbours at the
+  /// themes' volumes, its size and the least it shrinks to.
+  static const labelWidth = 70.0;
+  static const labelSize = 11.0;
+  static const labelMinSize = 9.5;
+
+  /// Kana and Han, which a line may break between.
+  static bool _breaksAnywhere(int unit) =>
+      unit >= 0x3040 && unit <= 0x30FF || unit >= 0x3400 && unit <= 0x9FFF;
+
+  /// The size [name] is drawn at in [style] under [scaler]: the scaled
+  /// [labelSize], or smaller where that takes more than two lines of
+  /// [labelWidth], breaks a word or stands taller than two lines at
+  /// [labelSize] (large text), down to [labelMinSize].
+  static double labelSizeOf(String name, TextStyle style, TextScaler scaler) {
+    bool fits(double size) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: name,
+          style: style.copyWith(fontSize: size),
+        ),
+        textDirection: textDirectionOf(name),
+        textAlign: TextAlign.center,
+      )..layout(maxWidth: labelWidth);
+      final lines = painter.computeLineMetrics().length;
+      var start = 0;
+      var whole = true;
+      for (var line = 1; line < lines && whole; line++) {
+        start = painter.getLineBoundary(TextPosition(offset: start)).end;
+        while (start < name.length && name[start].trim().isEmpty) {
+          start++;
+        }
+        whole =
+            _breaksAnywhere(name.codeUnitAt(start)) ||
+            painter.getWordBoundary(TextPosition(offset: start)).start >= start;
+      }
+      painter.dispose();
+      return lines <= 2 && whole && lines * size <= 2 * labelSize;
+    }
+
+    var size = math.max(scaler.scale(labelSize), labelMinSize);
+    while (size > labelMinSize && !fits(size)) {
+      size = math.max(size - .25, labelMinSize);
+    }
+    return size;
+  }
+
   /// The centre of the ring's orb [i] of [count].
   static Offset ringAt(int i, int count) {
     if (count == 1) return ringCenter;
@@ -558,11 +605,8 @@ class _Orb extends StatelessWidget {
               ),
             ),
           const SizedBox(height: GnSpace.xs),
-          Text(
+          _OrbName(
             placed.orb.label,
-            maxLines: 1,
-            softWrap: false,
-            overflow: TextOverflow.visible,
             style: orbLabelStyle(
               context,
               waiting != null
@@ -578,8 +622,37 @@ class _Orb extends StatelessWidget {
   }
 }
 
-/// An orb's label in [color], with a soft dark shadow that reads over the
-/// brightest part of any theme's scene.
+/// An orb's [name] on up to two centred lines of
+/// [SoundOrbsGeometry.labelWidth], shrunk where it needs
+/// ([SoundOrbsGeometry.labelSizeOf]), so it stays clear of the orbs beside.
+class _OrbName extends StatelessWidget {
+  const _OrbName(this.name, {required this.style});
+
+  final String name;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final drawn = DefaultTextStyle.of(context).style.merge(style);
+    return SizedBox(
+      width: SoundOrbsGeometry.labelWidth,
+      child: Text(
+        name,
+        maxLines: 2,
+        textAlign: TextAlign.center,
+        textScaler: TextScaler.noScaling,
+        style: drawn.copyWith(
+          fontSize: SoundOrbsGeometry.labelSizeOf(
+            name,
+            drawn,
+            MediaQuery.textScalerOf(context),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// An orb read aloud: its [name] and whether it is downloading or in the
 /// mix.
 String _orbLabel(
@@ -593,9 +666,11 @@ String _orbLabel(
     ? l10n.coreOrbInMix(name)
     : l10n.coreOrbNotInMix(name);
 
+/// An orb's label in [color], with a soft dark shadow that reads over the
+/// brightest part of any theme's scene.
 TextStyle orbLabelStyle(BuildContext context, Color color) =>
     GnType.label.copyWith(
-      fontSize: 11,
+      fontSize: SoundOrbsGeometry.labelSize,
       fontWeight: FontWeight.w800,
       color: color,
       shadows: [

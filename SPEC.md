@@ -293,8 +293,6 @@ Everything still open, each item once; an item goes when done.
   on the page, run the Training workflow on dev, show the owner its report,
   then `tools/ship_sound_model.sh dev <run id>` (never run yet) and check that
   the next night records the new id (`spec/training-store.md`).
-- **A long sound name** (Polish "Ogrodowa harmonia", Italian's longest) runs
-  under its neighbour's orb on the Sounds ring.
 - **App Check debug tokens**: register one per debug install on dev (App Check
   › Apps › Manage debug tokens).
 
