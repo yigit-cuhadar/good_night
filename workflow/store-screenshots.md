@@ -54,6 +54,9 @@ Traps:
 - The checks of the lock screen (wallpaper colour, its date against
   English, the Live Activity's dark card) and of the green battery are
   thresholds tuned on English captures only.
+- The clip sheet reads "1 of 6" beside "Delete 25 sounds": the six are
+  the night's rows, the 25 the sounds the open row (a snoring episode)
+  groups. Not a capture fault; the clip shot hides the button anyway.
 - One simulator at a time, shared with every other session: nobody else
   may build or run on it during a run.
 

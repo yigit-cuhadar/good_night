@@ -26,7 +26,7 @@
     "sounds": ["Adorm-te en una escena viva", "Set mons sonors. Mescla les capes i posa un temporitzador amb fos"],
     "insights": ["Tendències d’un cop d’ull", "Puntuació, temps dormint i regularitat setmana a setmana"],
     "factors": ["Descobreix què t’ajuda a dormir", "Cafeïna, exercici, estrès: com canvien les teves nits"],
-    "lock": ["L’alarma, sense desbloquejar", "Mira a la pantalla bloquejada quan et despertarà"],
+    "lock": ["L’alarma sempre a la vista", "Mira a la pantalla bloquejada quan et despertarà"],
     "journal": ["Totes les nits en un diari", "Repassa-les per mesos o afegeix una nit a mà"]
   },
   "cs": {
@@ -36,7 +36,7 @@
     "sounds": ["Usínej v živé scéně", "Sedm zvukových světů. Namíchej vrstvy, nastav časovač se ztlumením"],
     "insights": ["Tvoje trendy na první pohled", "Skóre, doba spánku a pravidelnost v průběhu týdnů"],
     "factors": ["Zjisti, co ti pomáhá spát", "Kofein, trénink, stres: jak se tvoje noci liší"],
-    "lock": ["Budík na zamčené obrazovce", "Uvidíš, kdy tě vzbudí, bez odemykání"],
+    "lock": ["Budík vždy na očích", "Na zamčené obrazovce uvidíš, kdy tě vzbudí"],
     "journal": ["Každá noc v jednom deníku", "Listuj po měsících nebo přidej noc ručně"]
   },
   "da": {
@@ -60,13 +60,13 @@
     "journal": ["Jede Nacht in einem Tagebuch", "Blättere nach Monaten zurück oder trag eine Nacht von Hand ein"]
   },
   "el": {
-    "report": ["Δες πώς κοιμήθηκες", "Βαθμολογία, στάδια ύπνου και οι ήχοι της νύχτας"],
+    "report": ["Δες πώς πέρασε η νύχτα σου", "Βαθμολογία, στάδια ύπνου και οι ήχοι της νύχτας"],
     "wake": ["Ξύπνα στον πιο ελαφρύ σου ύπνο", "Ένα ξυπνητήρι που δυναμώνει απαλά, ποτέ μετά την ώρα σου"],
     "clip": ["Άκου τι άκουσε η νύχτα", "Ροχαλητό, βήχας και ομιλία στον ύπνο, σε κλιπ για αναπαραγωγή"],
     "sounds": ["Αποκοιμήσου σε ζωντανή σκηνή", "Επτά ηχητικοί κόσμοι. Ανάμειξε τα επίπεδα και άσε τα να σβήσουν"],
     "insights": ["Οι τάσεις σου με μια ματιά", "Βαθμολογία, χρόνος ύπνου και τακτικότητα ανά εβδομάδα"],
     "factors": ["Μάθε τι βοηθά τον ύπνο σου", "Καφεΐνη, προπόνηση, άγχος: πώς διαφέρουν οι νύχτες σου"],
-    "lock": ["Ξυπνητήρι χωρίς ξεκλείδωμα", "Δες στην οθόνη κλειδώματος πότε θα σε ξυπνήσει"],
+    "lock": ["Ξυπνητήρι πάντα σε θέα", "Δες στην οθόνη κλειδώματος πότε θα σε ξυπνήσει"],
     "journal": ["Κάθε νύχτα σε ένα ημερολόγιο", "Ξεφύλλισε ανά μήνα ή πρόσθεσε μια νύχτα με το χέρι"]
   },
   "es": {
@@ -83,11 +83,11 @@
     "report": ["Näe, miten nukuit", "Pisteet, univaiheet ja yön äänet"],
     "wake": ["Herää, kun unesi on kevyintä", "Hellästi voimistuva herätys, ei koskaan valitsemaasi aikaa myöhemmin"],
     "clip": ["Kuule, mitä yö kuuli", "Kuorsaus, yskä ja unipuhe klippeinä, joita voit toistaa"],
-    "sounds": ["Nukahda elävään näkymään", "Seitsemän äänimaailmaa. Miksaa kerrokset ja aseta hiljenevä ajastin"],
-    "insights": ["Trendisi yhdellä silmäyksellä", "Pisteet, uniaika ja säännöllisyys viikkojen mittaan"],
+    "sounds": ["Nukahda keskelle elävää näkymää", "Seitsemän äänimaailmaa. Miksaa kerrokset ja aseta hiljenevä ajastin"],
+    "insights": ["Kaikki trendit yhdellä katseella", "Pisteet, uniaika ja säännöllisyys viikkojen mittaan"],
     "factors": ["Opi, mikä auttaa sinua nukkumaan", "Kofeiini, treeni, stressi: miten yösi eroavat"],
     "lock": ["Herätys lukitusnäytöllä", "Näe, milloin se herättää sinut, avaamatta lukitusta"],
-    "journal": ["Kaikki yöt päiväkirjassa", "Selaa kuukausittain tai lisää yö käsin"]
+    "journal": ["Kaikki yöt yhdessä paikassa", "Selaa päiväkirjaa kuukausittain tai lisää yö käsin"]
   },
   "fr": {
     "report": ["Vois comment tu as dormi", "Un score, tes phases de sommeil et les sons de la nuit"],
@@ -126,12 +126,12 @@
     "sounds": ["Zaspi u živoj sceni", "Sedam zvučnih svjetova. Složi slojeve, postavi tajmer koji se stišava"],
     "insights": ["Tvoji trendovi na prvi pogled", "Ocjena, vrijeme sna i pravilnost kroz tjedne"],
     "factors": ["Saznaj što ti pomaže spavati", "Kofein, trening, stres: kako se tvoje noći razlikuju"],
-    "lock": ["Alarm, bez otključavanja", "Na zaključanom zaslonu vidi kad će te probuditi"],
+    "lock": ["Alarm uvijek na vidiku", "Na zaključanom zaslonu vidi kad će te probuditi"],
     "journal": ["Svaka noć u jednom dnevniku", "Listaj po mjesecima ili ručno dodaj noć"]
   },
   "hu": {
     "report": ["Nézd meg, hogyan aludtál", "Pontszám, alvásfázisok és az éjszaka hangjai"],
-    "wake": ["Ébredj könnyű alvásból", "Lágyan erősödő ébresztő, sosem később a megadott időnél"],
+    "wake": ["Ébredj fel könnyű alvásból", "Lágyan erősödő ébresztő, sosem később a megadott időnél"],
     "clip": ["Halld, mit hallott az éjszaka", "Horkolás, köhögés és alvás közbeni beszéd, lejátszható felvételekkel"],
     "sounds": ["Aludj el egy élő jelenetben", "Hét hangvilág. Keverd a rétegeket, állíts be halkuló időzítőt"],
     "insights": ["A trendjeid egy pillantással", "Pontszám, alvásidő és rendszeresség hétről hétre"],
@@ -140,9 +140,9 @@
     "journal": ["Minden éjszaka egy naplóban", "Lapozz vissza hónaponként, vagy adj hozzá egy éjszakát kézzel"]
   },
   "id": {
-    "report": ["Lihat bagaimana tidurmu", "Skor, tahap tidur, dan suara-suara malam itu"],
+    "report": ["Lihat bagaimana tidurmu semalam", "Skor, tahap tidur, dan suara-suara malam itu"],
     "wake": ["Bangun di tidur teringanmu", "Alarm yang makin keras perlahan, tidak pernah lewat dari waktumu"],
-    "clip": ["Dengar suara malammu", "Dengkuran, batuk, dan bicara saat tidur, dengan klip yang bisa diputar"],
+    "clip": ["Dengar apa yang terjadi semalam", "Dengkuran, batuk, dan bicara saat tidur, dengan klip yang bisa diputar"],
     "sounds": ["Terlelap di dunia suara", "Tujuh dunia yang hidup. Padukan lapisannya, pasang timer yang memudar"],
     "insights": ["Tren tidurmu dalam sekejap", "Skor, waktu tidur, dan keteraturan dari minggu ke minggu"],
     "factors": ["Lihat apa yang bantu tidurmu", "Kafein, latihan, stres: bedanya malam-malammu"],
@@ -170,7 +170,7 @@
     "journal": ["すべての夜を1冊の日誌に", "月ごとに振り返り、夜を手動で追加することも"]
   },
   "ko": {
-    "report": ["어떻게 잤는지 확인하세요", "점수, 수면 단계, 그리고 밤의 소리"],
+    "report": ["어떻게 잤는지 바로 보세요", "점수, 수면 단계, 그리고 밤의 소리"],
     "wake": ["가장 얕은 잠에서 깨어나세요", "점점 커지는 알람, 정한 시각보다 늦지 않아요"],
     "clip": ["밤에 들린 소리를 들어 보세요", "코골이, 기침, 잠꼬대를 클립으로 다시 들어요"],
     "sounds": ["살아 있는 장면 속에서 잠드세요", "일곱 가지 사운드 세계. 소리를 섞고, 서서히 꺼지는 타이머까지"],
@@ -246,7 +246,7 @@
     "sounds": ["Засыпай в живой сцене", "Семь звуковых миров. Смешивай слои, ставь таймер с затуханием"],
     "insights": ["Твои тренды с первого взгляда", "Оценка, время сна и регулярность по неделям"],
     "factors": ["Узнай, что помогает спать", "Кофеин, тренировки, стресс: чем отличаются твои ночи"],
-    "lock": ["Будильник, без разблокировки", "На экране блокировки видно, когда он разбудит"],
+    "lock": ["Будильник всегда на виду", "На экране блокировки видно, когда он разбудит"],
     "journal": ["Все ночи в одном журнале", "Листай по месяцам или добавь ночь вручную"]
   },
   "sk": {
@@ -256,7 +256,7 @@
     "sounds": ["Zaspávaj v živej scéne", "Sedem zvukových svetov. Namiešaj vrstvy, nastav časovač so stlmením"],
     "insights": ["Tvoje trendy na prvý pohľad", "Skóre, čas spánku a pravidelnosť v priebehu týždňov"],
     "factors": ["Zisti, čo ti pomáha spať", "Kofeín, tréning, stres: ako sa tvoje noci líšia"],
-    "lock": ["Budík, bez odomykania", "Na zamknutej obrazovke uvidíš, kedy ťa zobudí"],
+    "lock": ["Budík stále na očiach", "Na zamknutej obrazovke uvidíš, kedy ťa zobudí"],
     "journal": ["Každá noc v jednom denníku", "Listuj po mesiacoch alebo pridaj noc ručne"]
   },
   "sv": {
@@ -286,7 +286,7 @@
     "sounds": ["Canlı manzarayla uykuya dal", "Yedi ses dünyası. Katmanları karıştır, yavaşça kısılan zamanlayıcı kur"],
     "insights": ["Eğilimlerin bir bakışta", "Haftalar boyunca puan, uyku süresi ve düzenlilik"],
     "factors": ["Uykuna neyin iyi geldiğini öğren", "Kafein, antrenman, stres: gecelerin nasıl farklılaşıyor"],
-    "lock": ["Alarmın kilit ekranında", "Kilidi açmadan seni ne zaman uyandıracağını gör"],
+    "lock": ["Alarmın hep kilit ekranında", "Kilidi açmadan seni ne zaman uyandıracağını gör"],
     "journal": ["Tüm geceler tek bir günlükte", "Aylara göre geriye bak ya da bir geceyi elle ekle"]
   },
   "uk": {
@@ -296,7 +296,7 @@
     "sounds": ["Засинай у живій сцені", "Сім звукових світів. Змішуй шари, став таймер зі згасанням"],
     "insights": ["Твої тренди з першого погляду", "Оцінка, час сну та регулярність за тижнями"],
     "factors": ["Дізнайся, що допомагає спати", "Кофеїн, тренування, стрес: чим різняться твої ночі"],
-    "lock": ["Будильник без розблокування", "На замкненому екрані видно, коли він розбудить"],
+    "lock": ["Будильник завжди на виду", "На замкненому екрані видно, коли він розбудить"],
     "journal": ["Усі ночі в одному журналі", "Гортай за місяцями або додай ніч вручну"]
   },
   "vi": {
@@ -340,7 +340,7 @@
     "journal": ["Todas as noites num só diário", "Recua mês a mês ou adiciona uma noite à mão"]
   },
   "es-MX": {
-    "report": ["Mira cómo dormiste", "Puntuación, fases del sueño y los sonidos de la noche"],
+    "report": ["Mira cómo dormiste anoche", "Puntuación, fases del sueño y los sonidos de la noche"],
     "lock": ["Tu alarma, sin desbloquear", "Mira en la pantalla bloqueada cuándo te despertará"],
     "journal": ["Todas tus noches en un diario", "Repasa mes a mes o agrega una noche a mano"]
   },
