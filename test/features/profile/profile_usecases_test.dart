@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_account/forge_account.dart';
 import 'package:forge_core/forge_core.dart';
@@ -59,6 +61,27 @@ void main() {
 
       expect(result.failureOrNull, failure);
       verifyNever(() => repository.recordHealthConsent(any(), any()));
+    });
+
+    test('writes the server never answers (offline, queued) count as '
+        'recorded after the wait, both within it', () async {
+      final never = Completer<Result<void>>().future;
+      when(() => saveAnalytics((uid: 'u1', consent: true)))
+          .thenAnswer((_) => never);
+      when(() => repository.recordHealthConsent('u1', healthConsentVersion))
+          .thenAnswer((_) => never);
+
+      final waited = Stopwatch()..start();
+      final result = await RecordConsent(
+        repository,
+        saveAnalytics,
+        serverWait: const Duration(milliseconds: 100),
+      )('u1');
+
+      expect(result.isOk, isTrue);
+      expect(waited.elapsed, lessThan(const Duration(seconds: 1)));
+      verify(() => repository.recordHealthConsent('u1', healthConsentVersion))
+          .called(1);
     });
 
     test('returns the health consent failure', () async {

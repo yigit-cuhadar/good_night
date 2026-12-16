@@ -18,16 +18,40 @@ typedef SaveAnalyticsAnswer = UseCase<void, ({String uid, bool consent})>;
 /// carry the phone's night results (SPEC Decisions › Consent). Analytics
 /// is saved through forge_account first, so `ConsentCubit` applies it and
 /// the user's document exists for the health consent.
+///
+/// The server is waited for at most [serverWait] in all: offline,
+/// Firestore keeps both writes queued on the device, across relaunches,
+/// and sends them once online, so they count as recorded. A refusal
+/// within the wait (permission denied) is still a failure.
 class RecordConsent implements UseCase<void, String> {
-  const RecordConsent(this._repository, this._saveAnalyticsConsent);
+  const RecordConsent(
+    this._repository,
+    this._saveAnalyticsConsent, {
+    this.serverWait = const Duration(seconds: 5),
+  });
   final ProfileRepository _repository;
   final SaveAnalyticsAnswer _saveAnalyticsConsent;
+  final Duration serverWait;
 
   @override
   Future<Result<void>> call(String uid) async {
-    final analytics = await _saveAnalyticsConsent((uid: uid, consent: true));
+    final waited = Stopwatch()..start();
+    Future<Result<void>> queued(Future<Result<void>> write) {
+      final left = serverWait - waited.elapsed;
+      // Typed afresh: a mock's future may be of Ok or Err alone.
+      return write
+          .then<Result<void>>((result) => result)
+          .timeout(
+            left.isNegative ? Duration.zero : left,
+            onTimeout: () => const Ok(null),
+          );
+    }
+
+    final analytics = await queued(
+      _saveAnalyticsConsent((uid: uid, consent: true)),
+    );
     if (!analytics.isOk) return analytics;
-    return _repository.recordHealthConsent(uid, healthConsentVersion);
+    return queued(_repository.recordHealthConsent(uid, healthConsentVersion));
   }
 }
 
