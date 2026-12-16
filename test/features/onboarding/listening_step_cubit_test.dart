@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/capture/domain/capture_entities.dart';
 import 'package:good_night/features/capture/domain/capture_usecases.dart';
 import 'package:good_night/features/haptics/domain/haptic_moments.dart';
@@ -68,7 +69,8 @@ void main() {
     calls = [];
     now = DateTime(2026, 12, 7, 21);
     nextRoom();
-    when(() => allow()).thenAnswer((_) async => const Ok(true));
+    when(() => allow(PermissionWhere.onboarding))
+        .thenAnswer((_) async => const Ok(true));
     when(() => access()).thenAnswer((_) async => const Ok(true));
     when(() => blocked()).thenAnswer((_) async => const Ok(false));
     when(() => openSettings()).thenAnswer((_) async => const Ok(null));
@@ -127,7 +129,7 @@ void main() {
         cubit.state,
         const ListeningStepState(phase: ListeningPhase.refused),
       );
-      verifyNever(() => allow());
+      verifyNever(() => allow(PermissionWhere.onboarding));
       verifyNever(() => openSettings());
     });
 
@@ -182,7 +184,8 @@ void main() {
     });
 
     test('is left alone when the microphone is refused', () async {
-      when(() => allow()).thenAnswer((_) async => const Ok(false));
+      when(() => allow(PermissionWhere.onboarding))
+          .thenAnswer((_) async => const Ok(false));
       await cubit.allow();
       expect(cubit.state.phase, ListeningPhase.refused);
       verifyNever(() => bed.fadeOut());
@@ -372,7 +375,8 @@ void main() {
 
   group('refused', () {
     test('the ask refused shows the refusal, without a level', () async {
-      when(() => allow()).thenAnswer((_) async => const Ok(false));
+      when(() => allow(PermissionWhere.onboarding))
+          .thenAnswer((_) async => const Ok(false));
       await cubit.allow();
       expect(
         cubit.state,
@@ -397,7 +401,8 @@ void main() {
     });
 
     test('allowed in Settings meanwhile, listens on return', () async {
-      when(() => allow()).thenAnswer((_) async => const Ok(false));
+      when(() => allow(PermissionWhere.onboarding))
+          .thenAnswer((_) async => const Ok(false));
       await cubit.allow();
       binding
         ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
@@ -430,7 +435,8 @@ void main() {
 
     test('a failed ask fails the demo; Try again asks again', () async {
       const failure = UnknownFailure('plugin');
-      when(() => allow()).thenAnswer((_) async => const Err(failure));
+      when(() => allow(PermissionWhere.onboarding))
+          .thenAnswer((_) async => const Err(failure));
       await cubit.allow();
       expect(
         cubit.state,
@@ -440,7 +446,8 @@ void main() {
         ),
       );
       verifyNever(() => listen());
-      when(() => allow()).thenAnswer((_) async => const Ok(true));
+      when(() => allow(PermissionWhere.onboarding))
+          .thenAnswer((_) async => const Ok(true));
       await cubit.allow();
       expect(cubit.state.phase, ListeningPhase.listening);
     });

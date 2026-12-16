@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import '../../analytics/domain/analytics.dart';
+
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sun/sun.dart';
 
@@ -66,19 +70,33 @@ Future<SunDay?> sunOfNight(SunOfDay sunOfDay, DateTime day) async {
 /// refused; the next ask still requests first, since the user may have
 /// set it to ask again (iOS's Ask Next Time, Android's Ask every time),
 /// and opens the settings only when the system still refuses.
-class AllowLocation implements UseCase<void, NoParams> {
-  const AllowLocation(this._sun);
+class AllowLocation implements UseCase<void, PermissionWhere> {
+  const AllowLocation(this._sun, this._analytics);
   final SunRepository _sun;
+  final Analytics _analytics;
 
+  /// The system's answer to its first ask is logged as asked [params].
   @override
-  Future<Result<void>> call([NoParams params = const NoParams()]) async {
+  Future<Result<void>> call(PermissionWhere params) async {
     final access = await _sun.access();
     if (access case Err(:final failure)) return Err(failure);
     switch (access.valueOrNull!) {
       case LocationAccess.allowed:
         return const Ok(null);
       case LocationAccess.askable:
-        return (await _sun.request()).map((_) {});
+        final asked = await _sun.request();
+        if (asked case Ok(:final value)) {
+          unawaited(
+            _analytics.permissionResult(
+              PermissionKind.location,
+              value == LocationAccess.allowed
+                  ? PermissionResult.allowed
+                  : PermissionResult.refused,
+              params,
+            ),
+          );
+        }
+        return asked.map((_) {});
       case LocationAccess.refused:
         final asked = await _sun.request();
         if (asked case Err(:final failure)) return Err(failure);

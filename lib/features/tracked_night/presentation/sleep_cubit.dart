@@ -6,6 +6,7 @@ import 'package:forge_core/forge_core.dart';
 import '../../alarm/domain/alarm_entities.dart';
 import '../../alarm/domain/alarm_plan.dart';
 import '../../alarm/domain/alarm_usecases.dart';
+import '../../analytics/domain/analytics.dart';
 import '../../night/domain/night.dart';
 import '../../night/domain/night_usecases.dart';
 import '../../night/domain/sleep_targets.dart';
@@ -113,7 +114,8 @@ class SleepCubit extends Cubit<SleepState> {
     this._muteNightSounds,
     this._watchTargets,
     this._watchBedTime,
-    this._planReminders, {
+    this._planReminders,
+    this._analytics, {
     this._now = DateTime.now,
   }) : super(SleepState());
 
@@ -127,6 +129,7 @@ class SleepCubit extends Cubit<SleepState> {
   final WatchSleepTargets _watchTargets;
   final WatchTargetBedTime _watchBedTime;
   final SyncBedtimeReminder _planReminders;
+  final Analytics _analytics;
   final DateTime Function() _now;
   StreamSubscription<AlarmInfo>? _alarm;
   StreamSubscription<int>? _bedTime;
@@ -158,7 +161,8 @@ class SleepCubit extends Cubit<SleepState> {
         emit(_with(SleepPhase.asleep, startedAt: at));
         _replanReminders();
       case Ok():
-        _end();
+        // Capture ended itself, at its 14 hours.
+        _end(NightEndHow.limit);
       case Err():
       // Unknown for now; the next check asks again.
     }
@@ -176,7 +180,7 @@ class SleepCubit extends Cubit<SleepState> {
     }
     final started = await _getNightStart();
     if (isClosed || state.phase != SleepPhase.asleep) return;
-    if (started case Ok(value: null)) return _end();
+    if (started case Ok(value: null)) return _end(NightEndHow.limit);
     final woke = await _smartWake();
     if (woke case Err(:final failure)) {
       Log.d('alarm', 'Smart wake failed: ${failure.message}');
@@ -195,7 +199,7 @@ class SleepCubit extends Cubit<SleepState> {
   /// Hold to stop on the ringing alarm ends the night at once, as a stop
   /// from its notification does: no short-night question while it rings.
   void stopAlarm() {
-    if (state.phase == SleepPhase.asleep) _end();
+    if (state.phase == SleepPhase.asleep) _end(NightEndHow.alarmScreen);
   }
 
   /// The alarm stopped outside the app (its notification) ends the
@@ -211,7 +215,7 @@ class SleepCubit extends Cubit<SleepState> {
     _muteWanted = alarm.phase == AlarmPhase.alerting;
     _syncSounds();
     if (alarm.phase == AlarmPhase.stopped && state.phase == SleepPhase.asleep) {
-      _end();
+      _end(NightEndHow.alarmNotification);
     }
   }
 
@@ -254,12 +258,12 @@ class SleepCubit extends Cubit<SleepState> {
     if (at != null && _now().difference(at) < Night.shortest) {
       emit(_with(SleepPhase.confirmShort));
     } else {
-      _end();
+      _end(NightEndHow.hold);
     }
   }
 
   /// A short night is kept: checked in and reported with its times.
-  void keep() => _end();
+  void keep() => _end(NightEndHow.hold);
 
   /// The short-night question was dismissed: the night goes on.
   void resume() {
@@ -274,15 +278,34 @@ class SleepCubit extends Cubit<SleepState> {
       case Ok():
         emit(_with(SleepPhase.discarded));
         _replanReminders();
+        unawaited(
+          _analytics.nightEnd(
+            NightEndHow.hold,
+            NightEndResult.notKept,
+            snoozes: state.alarm?.snoozes ?? 0,
+          ),
+        );
       case Err(:final failure):
         Log.d('tracked night', 'Discard failed: ${failure.message}');
         emit(_with(SleepPhase.asleep, discardFailed: true));
     }
   }
 
-  void _end() {
+  /// Ends the night, and logs how and what became of it once it has,
+  /// with the snoozes until now.
+  void _end(NightEndHow how) {
     final ending = _endNight();
-    unawaited(ending.then((_) => _replanReminders()));
+    final snoozes = state.alarm?.snoozes ?? 0;
+    unawaited(
+      ending.then((ended) {
+        _replanReminders();
+        return _analytics.nightEnd(
+          how,
+          nightEndResult(ended),
+          snoozes: snoozes,
+        );
+      }),
+    );
     emit(
       SleepState(
         phase: SleepPhase.ended,

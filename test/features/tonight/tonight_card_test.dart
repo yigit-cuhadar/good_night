@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/capture/domain/capture_usecases.dart';
@@ -215,10 +216,12 @@ void main() {
         setUp: () {
           when(() => measurement())
               .thenAnswer((_) async => const Ok(_watchOnly));
-          when(() => allowMicrophone()).thenAnswer((_) async {
-            when(() => measurement()).thenAnswer((_) async => const Ok(_both));
-            return const Ok(true);
-          });
+          when(() => allowMicrophone(PermissionWhere.tonight))
+              .thenAnswer((_) async {
+                when(() => measurement())
+                    .thenAnswer((_) async => const Ok(_both));
+                return const Ok(true);
+              });
         },
         build: build,
         act: (cubit) async {
@@ -229,7 +232,8 @@ void main() {
           TonightState(measurement: _watchOnly),
           TonightState(measurement: _both),
         ],
-        verify: (_) => verify(() => allowMicrophone()).called(1),
+        verify: (_) =>
+            verify(() => allowMicrophone(PermissionWhere.tonight)).called(1),
       );
 
       blocTest<TonightCubit, TonightState>(
@@ -237,7 +241,7 @@ void main() {
         setUp: () {
           when(() => measurement())
               .thenAnswer((_) async => const Ok(_watchOnly));
-          when(() => allowMicrophone())
+          when(() => allowMicrophone(PermissionWhere.tonight))
               .thenAnswer((_) async => const Err(UnknownFailure('x')));
         },
         build: build,

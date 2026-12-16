@@ -6,7 +6,10 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/analytics/domain/analytics.dart';
 import '../features/announcements/announcements_module.dart';
+import '../features/reminder/data/device_bedtime_reminder_repository.dart';
+import '../features/subscription/data/device_trial_reminder_repository.dart';
 import 'router.dart';
 
 /// Where a page opens: its location, and whether it is pushed onto the
@@ -93,12 +96,30 @@ List<String> openLocations(RouteMatchList stack) {
   return open;
 }
 
-/// Opens the screen of each tapped announcement, a push's or one shown in
-/// front of the app ([announcementDestination]): at once, or once the app
-/// has started for a tap that launched it. Only the latest tap waits.
+/// What a tap's [payload] is for `notification_tap`, or null for a tap
+/// that is none of the app's notifications.
+NotificationKind? notificationKindOf(String? payload) => switch (payload) {
+  DeviceBedtimeReminderRepository.payload => NotificationKind.bedtime,
+  DeviceTrialReminderRepository.payload => NotificationKind.trial,
+  _ when isAnnouncementTap(payload) => NotificationKind.announcement,
+  _ => null,
+};
+
+/// Logs every tapped notification of the app, and opens the screen of each
+/// tapped announcement, a push's or one shown in front of the app
+/// ([announcementDestination]): at once, or once the app has started for a
+/// tap that launched it. Only the latest tap waits.
 class AnnouncementTaps {
-  AnnouncementTaps(this._router, NotificationTaps taps, this._entitled) {
+  AnnouncementTaps(
+    this._router,
+    NotificationTaps taps,
+    this._entitled,
+    Analytics analytics,
+  ) {
     _taps = taps.stream.listen((payload) {
+      if (notificationKindOf(payload) case final kind?) {
+        unawaited(analytics.notificationTap(kind));
+      }
       if (!isAnnouncementTap(payload)) return;
       _waiting = payload;
       _open();

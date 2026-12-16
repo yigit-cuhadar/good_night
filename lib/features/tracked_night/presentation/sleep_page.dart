@@ -51,6 +51,7 @@ class SleepPage extends StatelessWidget {
           sl(),
           sl(),
           sl(),
+          sl(),
         )..start(),
       ),
       // Tonight's alarm on the lock screen, from the first frame.
@@ -574,11 +575,15 @@ class _CheckIn extends StatelessWidget {
         var first = true;
         // The first load is the analysis already running; a retry after a
         // failure ends the night again.
-        return CheckInCubit(() {
-          if (!first) return sl<EndNight>()();
-          first = false;
-          return ending;
-        }, sl())..start();
+        return CheckInCubit(
+          () {
+            if (!first) return sl<EndNight>()();
+            first = false;
+            return ending;
+          },
+          sl(),
+          sl(),
+        )..start();
       },
       child: ColoredBox(
         color: context.gn.ground,

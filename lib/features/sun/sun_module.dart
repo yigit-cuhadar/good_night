@@ -19,7 +19,7 @@ class AppSunModule implements FeatureModule {
       )
       ..registerFactory(() => LocateSky(sl()))
       ..registerFactory(() => SunOfDay(sl()))
-      ..registerFactory(() => AllowLocation(sl()))
+      ..registerFactory(() => AllowLocation(sl(), sl()))
       ..registerFactory(() => OpenAppSettings(sl()))
       ..registerFactory(() => TimeZoneCity(sl()))
       ..registerFactory(() => GetLocationAccess(sl()))

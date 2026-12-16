@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../domain/health_usecases.dart';
 
 class HealthSettingsState extends Equatable {
@@ -55,7 +56,7 @@ class HealthSettingsCubit extends Cubit<HealthSettingsState> {
   Future<void> connect() async {
     if (state.busy) return;
     emit(HealthSettingsState(status: state.status, busy: true));
-    final result = await _connect();
+    final result = await _connect(PermissionWhere.settings);
     if (isClosed) return;
     emit(
       HealthSettingsState(

@@ -7,6 +7,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_health/domain.dart' show SleepVitals;
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/backup/data/zip_night_export_repository.dart';
 import 'package:good_night/features/backup/domain/backup_repositories.dart';
@@ -18,11 +19,15 @@ import 'package:mocktail/mocktail.dart';
 import '../night/night_fixtures.dart';
 import 'backup_fixtures.dart';
 
+import '../analytics/recording_telemetry.dart';
+
 class _MockExport extends Mock implements NightExportRepository {}
 
 class _MockExportNights extends Mock implements ExportNights {}
 
 class _MockDeleteAllNights extends Mock implements DeleteAllNights {}
+
+final telemetry = RecordingTelemetry();
 
 void main() {
   final monday = DateTime.utc(2026, 12, 7);
@@ -131,7 +136,7 @@ void main() {
       setUp: () {
         when(() => deleteAll(any())).thenAnswer((_) async => const Ok(null));
       },
-      build: () => NightDataCubit(export, deleteAll),
+      build: () => NightDataCubit(export, deleteAll, Analytics(telemetry)),
       act: (cubit) => cubit.deleteAll(),
       expect: () => const [
         NightDataState(running: NightDataAction.deleteAll),
@@ -146,7 +151,7 @@ void main() {
         when(() => deleteAll(any()))
             .thenAnswer((_) async => const Err(NetworkFailure()));
       },
-      build: () => NightDataCubit(export, deleteAll),
+      build: () => NightDataCubit(export, deleteAll, Analytics(telemetry)),
       act: (cubit) async {
         await Future.wait([cubit.export(), cubit.deleteAll()]);
         await cubit.deleteAll();

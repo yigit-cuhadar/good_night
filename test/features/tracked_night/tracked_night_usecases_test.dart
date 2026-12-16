@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
 import 'package:drift/native.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
@@ -27,6 +28,7 @@ import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.
 import 'package:good_night/features/training/domain/training_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../analytics/recording_telemetry.dart';
 import '../night/night_fixtures.dart';
 import '../sun/sun_fakes.dart';
 import '../soundscape/fakes.dart';
@@ -89,6 +91,11 @@ void main() {
   late FakeNightPlays plays;
   late _MockTrainingHold training;
   late _MockRecordNightKept recordKept;
+  late RecordingTelemetry telemetry;
+
+  /// The one night logged as kept since the last check.
+  KeptNight keptOnce() =>
+      verify(() => recordKept(captureAny())).captured.single as KeptNight;
   final now = DateTime.utc(2026, 12, 6, 7, 30);
   final day = DateTime.utc(2026, 12, 6);
   const path = '/nights/night-20261205-230000.jsonl';
@@ -101,7 +108,7 @@ void main() {
     registerFallbackValue((day: DateTime.utc(2026), log: nightLog()));
     registerFallbackValue(nightLog());
     registerFallbackValue((Night? night, NightDeletion? _) => night);
-    registerFallbackValue((before: null, kept: NightSource.phone));
+    registerFallbackValue((before: null, night: manualNight(day), heard: null));
   });
 
   setUp(() {
@@ -120,6 +127,7 @@ void main() {
     when(() => training.release(any())).thenAnswer((_) async {});
     recordKept = _MockRecordNightKept();
     when(() => recordKept(any())).thenAnswer((_) async {});
+    telemetry = RecordingTelemetry();
     when(() => settleSounds()).thenAnswer((_) async => const Ok(null));
     when(() => capture.deleteLog(any()))
         .thenAnswer((_) async => const Ok(null));
@@ -171,13 +179,32 @@ void main() {
       access(AlarmAccess.notDetermined);
       when(() => alarm.requestAccess())
           .thenAnswer((_) async => const Ok(AlarmAccess.denied));
-      expect((await AskAlarmNotifications(alarm)()).valueOrNull, isTrue);
+      expect(
+        (await AskAlarmNotifications(
+          alarm,
+          Analytics(telemetry),
+        )()).valueOrNull,
+        isTrue,
+      );
       verify(() => alarm.requestAccess()).called(1);
+      expect(telemetry.of('permission_result'), [
+        {
+          'permission': 'notifications',
+          'result': 'refused',
+          'where': 'night_setup',
+        },
+      ]);
     });
 
     test('does not ask again once answered', () async {
       access(AlarmAccess.authorized);
-      expect((await AskAlarmNotifications(alarm)()).valueOrNull, isFalse);
+      expect(
+        (await AskAlarmNotifications(
+          alarm,
+          Analytics(telemetry),
+        )()).valueOrNull,
+        isFalse,
+      );
       verifyNever(() => alarm.requestAccess());
     });
   });
@@ -673,17 +700,21 @@ void main() {
       when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
       dayHolds(null);
       await endNight()();
-      verify(() => recordKept((before: null, kept: NightSource.phone)))
-          .called(1);
+      final kept = keptOnce();
+      expect((kept.before, kept.night.source), (null, NightSource.phone));
+      // What the report's Sounds card counts goes with it.
+      expect(kept.heard, isNotNull);
     });
 
     test('logs the night that replaces a manual night', () async {
       when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
       dayHolds(manualNight(day));
       await endNight()();
-      verify(
-        () => recordKept((before: NightSource.manual, kept: NightSource.phone)),
-      ).called(1);
+      final kept = keptOnce();
+      expect(
+        (kept.before, kept.night.source),
+        (NightSource.manual, NightSource.phone),
+      );
     });
 
     test("logs the night merged into a wearable's", () async {
@@ -691,10 +722,12 @@ void main() {
       when(() => capture.readLog(path)).thenAnswer((_) async => Ok(log));
       dayHolds(wearableOn(NightSource.health));
       await endNight()();
-      verify(
-        () =>
-            recordKept((before: NightSource.health, kept: NightSource.merged)),
-      ).called(1);
+      final kept = keptOnce();
+      expect(
+        (kept.before, kept.night.source),
+        (NightSource.health, NightSource.merged),
+      );
+      expect(kept.heard?.snores, 1);
     });
 
     test(
@@ -889,6 +922,7 @@ void main() {
       plays,
       training,
       recordKept,
+      Analytics(telemetry),
       now: () => now,
     )();
 
@@ -935,8 +969,11 @@ void main() {
       expect(kept.single.night.day, day);
       verify(() => nights.save(kept.single.night)).called(1);
       verify(() => sounds(any())).called(1);
-      verify(() => recordKept((before: null, kept: NightSource.phone)))
-          .called(1);
+      final logged = keptOnce();
+      expect((logged.before, logged.night.source), (null, NightSource.phone));
+      expect(telemetry.of('night_recovered'), [
+        {'kind': 'unsaved'},
+      ]);
     });
 
     test('settles the sounds deleted nights left once the nights are '
@@ -1157,6 +1194,7 @@ void main() {
             plays,
             training,
             recordKept,
+            Analytics(telemetry),
             now: () => now,
           )()).valueOrNull!;
 
@@ -1407,8 +1445,14 @@ void main() {
       when(() => alarm.status()).thenAnswer((_) async => Ok(stopped));
     });
 
-    CheckInAfterAlarm checkIn() =>
-        CheckInAfterAlarm(alarm, capture, nights, endNight, recover);
+    CheckInAfterAlarm checkIn() => CheckInAfterAlarm(
+      alarm,
+      capture,
+      nights,
+      endNight,
+      recover,
+      Analytics(telemetry),
+    );
 
     test(
       'is null and touches nothing when the alarm was not stopped',
@@ -1434,6 +1478,9 @@ void main() {
       expect((await checkIn()()).valueOrNull, day);
       verify(() => endNight()).called(1);
       verifyNever(() => recover());
+      expect(telemetry.of('night_end'), [
+        {'how': 'ended_away', 'result': 'kept', 'snoozes': 1},
+      ]);
     });
 
     test('is null when the ended night is checked in already', () async {

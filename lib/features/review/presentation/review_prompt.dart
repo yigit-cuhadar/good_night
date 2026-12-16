@@ -11,7 +11,7 @@ import '../../../app/router.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
 import '../../../core/widgets/widgets.dart';
-import '../review_module.dart';
+import '../../analytics/domain/analytics.dart';
 
 /// Whether the page at [context] is what the user sees, so the review
 /// prompt may ask over it: its route is on top (no dialog, sheet or other
@@ -52,10 +52,18 @@ class ReviewPromptListener extends StatelessWidget {
 /// opens Help and feedback with the source `rating`.
 Future<void> _ask(BuildContext context) async {
   final cubit = context.read<ReviewPromptCubit>();
-  AppReviewModule.shown();
+  final analytics = context.read<Analytics>();
+  unawaited(analytics.reviewPrompt());
   final answer = await presentGnDialog<ReviewAnswer>(
     context,
     builder: (_) => const ReviewPromptDialog(),
+  );
+  unawaited(
+    analytics.reviewAnswer(switch (answer) {
+      ReviewAnswer.liked => ReviewReply.liked,
+      ReviewAnswer.writeToUs => ReviewReply.writeToUs,
+      null => ReviewReply.closed,
+    }),
   );
   if (!context.mounted) return;
   switch (answer) {

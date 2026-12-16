@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../../night/domain/night.dart';
 import '../../night/domain/night_usecases.dart';
 import '../../sounds/domain/sound_usecases.dart';
@@ -64,12 +65,17 @@ class JournalState extends Equatable {
 /// Every night on the device as months, newest first: it follows the months
 /// that hold nights and each month's nights.
 class JournalCubit extends Cubit<JournalState> {
-  JournalCubit(this._watchMonths, this._watchMonth, this._deleteNight)
-    : super(const JournalState(status: JournalStatus.loading));
+  JournalCubit(
+    this._watchMonths,
+    this._watchMonth,
+    this._deleteNight,
+    this._analytics,
+  ) : super(const JournalState(status: JournalStatus.loading));
 
   final WatchMonths _watchMonths;
   final WatchMonth _watchMonth;
   final DeleteNightAndSounds _deleteNight;
+  final Analytics _analytics;
 
   StreamSubscription<List<NightMonth>>? _monthsSubscription;
   final _monthSubscriptions = <NightMonth, StreamSubscription<List<Night>>>{};
@@ -87,6 +93,9 @@ class JournalCubit extends Cubit<JournalState> {
 
   Future<void> delete(Night night) async {
     final result = await _deleteNight(night.day);
+    if (result.isOk) {
+      unawaited(_analytics.nightDelete(night.source, NightDeleteWhere.journal));
+    }
     if (result.isOk || isClosed) return;
     emit(
       JournalState(

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_health/forge_health.dart' show SleepVitals;
 
+import '../../analytics/domain/analytics.dart';
 import '../../health/domain/day_activity.dart';
 import '../../health/domain/health_usecases.dart';
 import '../../night/domain/night_tag.dart';
@@ -101,7 +102,8 @@ class NightReportState extends Equatable {
 /// health store's workouts of the evening before. A night that was not
 /// kept comes as [ended] and is shown as it is; only a kept night can be
 /// deleted or have its tags changed. A kept night's replay ends in its
-/// review moment.
+/// review moment. Its first showing logs `report_open`, `first` when it
+/// replays.
 class NightReportCubit extends Cubit<NightReportState> {
   NightReportCubit(
     this.day,
@@ -114,6 +116,7 @@ class NightReportCubit extends Cubit<NightReportState> {
     this._setTags,
     this._activity,
     this._reviewMoment,
+    this._analytics,
   ) : super(const NightReportState());
 
   final DateTime day;
@@ -126,6 +129,7 @@ class NightReportCubit extends Cubit<NightReportState> {
   final SetNightTags _setTags;
   final ReadDayActivity _activity;
   final GetNightReviewMoment _reviewMoment;
+  final Analytics _analytics;
   List<NightTag>? _tagOrder;
   List<DateTime>? _workouts;
   var _updates = 0;
@@ -135,6 +139,7 @@ class NightReportCubit extends Cubit<NightReportState> {
   void start() {
     unawaited(_readTagsAndWorkouts());
     if (ended case EndedNight(saved: false, :final night)) {
+      unawaited(_analytics.reportOpen(night.source, first: true));
       return emit(
         NightReportState(
           status: NightReportStatus.ready,
@@ -174,6 +179,7 @@ class NightReportCubit extends Cubit<NightReportState> {
       final replay = night.source != NightSource.manual && !night.reportSeen;
       _replay = replay;
       if (replay) unawaited(_markReportSeen(day));
+      unawaited(_analytics.reportOpen(night.source, first: replay));
     }
     final wearable =
         night.source == NightSource.health ||
@@ -249,8 +255,12 @@ class NightReportCubit extends Cubit<NightReportState> {
     if (state.status != NightReportStatus.ready || !(ended?.saved ?? true)) {
       return;
     }
+    final source = state.night!.source;
     emit(state.copyWith(status: NightReportStatus.deleting));
     final result = await _deleteNight(day);
+    if (result.isOk) {
+      unawaited(_analytics.nightDelete(source, NightDeleteWhere.report));
+    }
     if (isClosed) return;
     emit(
       result.isOk

@@ -26,6 +26,6 @@ class AppHapticsModule implements FeatureModule {
         () => HapticsSwitchFollower(sl(), sl()),
         dispose: (follower) => follower.stop(),
       )
-      ..registerFactory(() => HapticsSettingsCubit(sl(), sl()));
+      ..registerFactory(() => HapticsSettingsCubit(sl(), sl(), sl()));
   }
 }

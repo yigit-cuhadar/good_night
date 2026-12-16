@@ -1,3 +1,5 @@
+import '../../analytics/domain/analytics.dart';
+
 import 'dart:math';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,7 +26,7 @@ class SleepSoundsControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => sl<SoundMixCubit>(param1: false)..load(),
+    create: (_) => sl<SoundMixCubit>(param1: SoundPlace.sleepMode)..load(),
     child: MixNotices(child: _Control(now: now)),
   );
 }

@@ -6,6 +6,7 @@ import 'package:forge_sun/sun.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:good_night/core/database/app_database.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/alarm/data/drift_alarm_settings_repository.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
@@ -20,6 +21,7 @@ import 'package:good_night/features/onboarding/data/drift_onboarding_repository.
 import 'package:good_night/features/onboarding/domain/onboarding.dart';
 import 'package:good_night/features/profile/domain/profile.dart';
 
+import '../analytics/recording_telemetry.dart';
 import '../sun/sun_fakes.dart';
 import 'night_fixtures.dart';
 
@@ -39,8 +41,6 @@ final needsEuDst = euDst || Platform.environment.containsKey('CI')
 
 class _MockRecordNightKept extends Mock implements RecordNightKept {}
 
-class _MockNightEvents extends Mock implements NightEvents {}
-
 class _MockFirstNight extends Mock implements FirstNightRepository {}
 
 void main() {
@@ -53,7 +53,11 @@ void main() {
   late _MockRecordNightKept kept;
 
   setUpAll(() {
-    registerFallbackValue((before: null, kept: NightSource.phone));
+    registerFallbackValue((
+      before: null,
+      night: manualNight(DateTime.utc(2026, 12, 4)),
+      heard: null,
+    ));
     registerFallbackValue(NightSource.phone);
   });
 
@@ -76,6 +80,11 @@ void main() {
       NightInvalid.of(result.failureOrNull!);
 
   group('AddManualNight', () {
+    List<NightSource> keptSources() => [
+      for (final k in verify(() => kept(captureAny())).captured)
+        (k as KeptNight).night.source,
+    ];
+
     test('keeps the sunrise and sunset of the wake day', () async {
       final sun = sunAt(lisbon);
       final withSun = AddManualNight(
@@ -268,7 +277,7 @@ void main() {
       ));
 
       expect(invalid(nap), NightInvalid.dayTaken);
-      verify(() => kept((before: null, kept: NightSource.manual))).called(1);
+      expect(keptSources(), [NightSource.manual]);
     });
 
     test('logs a manual night kept', () async {
@@ -277,7 +286,7 @@ void main() {
         wake: DateTime(2026, 12, 4, 7),
       ));
 
-      verify(() => kept((before: null, kept: NightSource.manual))).called(1);
+      expect(keptSources(), [NightSource.manual]);
     });
 
     test('logs nothing for a night refused', () async {
@@ -306,60 +315,77 @@ void main() {
   });
 
   group('RecordNightKept', () {
-    late _MockNightEvents events;
+    late RecordingTelemetry telemetry;
     late RecordNightKept record;
+    final day = DateTime.utc(2026, 12, 4);
+    Night of(NightSource source) => _withSource(manualNight(day), source);
+    KeptNight keptAs(NightSource source, {NightSource? before}) =>
+        (before: before, night: of(source), heard: null);
+    List<String> keptSources() => [
+      for (final p in telemetry.of('night_kept')) p['source']! as String,
+    ];
 
     setUp(() {
-      events = _MockNightEvents();
-      when(() => events.nightKept(any())).thenAnswer((_) async {});
-      when(() => events.firstNight()).thenAnswer((_) async {});
-      record = RecordNightKept(events, DriftFirstNightRepository(db));
+      telemetry = RecordingTelemetry();
+      record = RecordNightKept(
+        Analytics(telemetry),
+        DriftFirstNightRepository(db),
+      );
     });
 
     test('logs a new night with its source', () async {
-      await record((before: null, kept: NightSource.health));
+      await record(keptAs(NightSource.health));
 
-      verify(() => events.nightKept(NightSource.health)).called(1);
+      expect(keptSources(), ['health']);
     });
 
     test('logs a night whose source changed: replaced or merged', () async {
-      await record((before: NightSource.manual, kept: NightSource.phone));
-      await record((before: NightSource.phone, kept: NightSource.merged));
+      await record(keptAs(NightSource.phone, before: NightSource.manual));
+      await record(keptAs(NightSource.merged, before: NightSource.phone));
 
-      verify(() => events.nightKept(NightSource.phone)).called(1);
-      verify(() => events.nightKept(NightSource.merged)).called(1);
+      expect(keptSources(), ['phone', 'merged']);
     });
 
     test('logs nothing for a night written again with its source', () async {
-      await record((before: NightSource.health, kept: NightSource.health));
+      await record(keptAs(NightSource.health, before: NightSource.health));
 
-      verifyNever(() => events.nightKept(any()));
-      verifyNever(() => events.firstNight());
+      expect(telemetry.events, isEmpty);
     });
 
-    test('logs first_night once, with the first night not manual', () async {
-      await record((before: null, kept: NightSource.manual));
-      verifyNever(() => events.firstNight());
+    test('logs first_night once, for the first night the phone measured; '
+        'never for a manual night or a Health import', () async {
+      await record(keptAs(NightSource.manual));
+      await record(keptAs(NightSource.health));
+      await record(keptAs(NightSource.merged, before: NightSource.phone));
+      expect(telemetry.of('first_night'), isEmpty);
 
-      await record((before: null, kept: NightSource.phone));
-      await record((before: null, kept: NightSource.health));
+      await record(keptAs(NightSource.phone));
       // Another launch, the flag read from the database.
-      await RecordNightKept(events, DriftFirstNightRepository(db))((
-        before: null,
-        kept: NightSource.phone,
-      ));
+      await RecordNightKept(
+        Analytics(telemetry),
+        DriftFirstNightRepository(db),
+      )(keptAs(NightSource.phone));
 
-      verify(() => events.firstNight()).called(1);
-      verify(() => events.nightKept(NightSource.phone)).called(2);
+      expect(telemetry.of('first_night'), hasLength(1));
+      expect(keptSources().where((s) => s == 'phone'), hasLength(2));
     });
+
+    test(
+      'logs first_night for a tracked night merged into a Health night',
+      () async {
+        await record(keptAs(NightSource.merged, before: NightSource.health));
+
+        expect(telemetry.of('first_night'), hasLength(1));
+      },
+    );
 
     test('logs first_night once when two nights are kept at once', () async {
       await Future.wait([
-        record((before: null, kept: NightSource.phone)),
-        record((before: NightSource.phone, kept: NightSource.merged)),
+        record(keptAs(NightSource.phone)),
+        record(keptAs(NightSource.merged, before: NightSource.health)),
       ]);
 
-      verify(() => events.firstNight()).called(1);
+      expect(telemetry.of('first_night'), hasLength(1));
     });
 
     test('logs no first_night when the flag cannot be read', () async {
@@ -367,13 +393,12 @@ void main() {
       when(() => flag.logged())
           .thenAnswer((_) async => const Err(UnknownFailure('disk')));
 
-      await RecordNightKept(events, flag)((
-        before: null,
-        kept: NightSource.phone,
-      ));
+      await RecordNightKept(Analytics(telemetry), flag)(
+        keptAs(NightSource.phone),
+      );
 
-      verify(() => events.nightKept(NightSource.phone)).called(1);
-      verifyNever(() => events.firstNight());
+      expect(keptSources(), ['phone']);
+      expect(telemetry.of('first_night'), isEmpty);
       verifyNever(() => flag.markLogged());
     });
 
@@ -383,12 +408,11 @@ void main() {
       when(() => flag.markLogged())
           .thenAnswer((_) async => const Err(UnknownFailure('disk')));
 
-      await RecordNightKept(events, flag)((
-        before: null,
-        kept: NightSource.phone,
-      ));
+      await RecordNightKept(Analytics(telemetry), flag)(
+        keptAs(NightSource.phone),
+      );
 
-      verifyNever(() => events.firstNight());
+      expect(telemetry.of('first_night'), isEmpty);
     });
   });
 
@@ -734,3 +758,17 @@ void main() {
     });
   });
 }
+
+/// [night] as one of [source].
+Night _withSource(Night night, NightSource source) => Night(
+  day: night.day,
+  start: night.start,
+  startOffset: night.startOffset,
+  end: night.end,
+  endOffset: night.endOffset,
+  source: source,
+  minutesAsleep: night.minutesAsleep,
+  score: night.score,
+  scoreVersion: night.scoreVersion,
+  updatedAt: night.updatedAt,
+);

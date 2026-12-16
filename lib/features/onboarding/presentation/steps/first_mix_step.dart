@@ -1,3 +1,5 @@
+import '../../../analytics/domain/analytics.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,7 +25,7 @@ class FirstMixStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => sl<SoundMixCubit>(param1: true)..load(),
+    create: (_) => sl<SoundMixCubit>(param1: SoundPlace.firstMix)..load(),
     child: MixNotices(
       child: Builder(
         builder: (context) {

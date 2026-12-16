@@ -2,10 +2,12 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_purchases/forge_purchases.dart';
-import 'package:good_night/features/subscription/domain/paywall_variant.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/subscription/domain/subscription_events.dart';
 import 'package:good_night/features/subscription/presentation/app_paywall_cubit.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../analytics/recording_telemetry.dart';
 
 class _MockGetOffering extends Mock implements GetOffering {}
 
@@ -15,14 +17,13 @@ class _MockRestore extends Mock implements RestorePurchases {}
 
 class _MockTrack extends Mock implements TrackPaywallImpression {}
 
-class _MockEvents extends Mock implements SubscriptionEvents {}
-
 const _yearly = Plan(
   id: 'y',
   period: PlanPeriod.yearly,
   price: r'$39.99',
   priceAmount: 39.99,
   currencyCode: 'USD',
+  trial: OfferPeriod(3, PeriodUnit.day),
 );
 
 const _shield = Offering([_yearly], metadata: {'paywall': 'shield'});
@@ -31,13 +32,12 @@ void main() {
   late _MockGetOffering getOffering;
   late _MockTrack track;
   late _MockPurchasePlan purchasePlan;
-  late _MockEvents events;
+  late _MockRestore restore;
+  late RecordingTelemetry telemetry;
+  late bool entitled;
 
   setUpAll(() {
     registerFallbackValue(const NoParams());
-    registerFallbackValue(PaywallContext.ended);
-    registerFallbackValue(PaywallVariant.timeline);
-    registerFallbackValue(PlanPeriod.yearly);
     registerFallbackValue(_yearly);
   });
 
@@ -45,26 +45,27 @@ void main() {
     getOffering = _MockGetOffering();
     track = _MockTrack();
     purchasePlan = _MockPurchasePlan();
-    events = _MockEvents();
+    restore = _MockRestore();
+    telemetry = RecordingTelemetry();
+    entitled = false;
     when(() => track(any())).thenAnswer((_) async => const Ok(null));
-    when(() => events.paywallView(any(), any())).thenAnswer((_) async {});
-    when(() => events.paywallPurchase(any(), any())).thenAnswer((_) async {});
   });
 
   AppPaywallCubit build([PaywallContext context = PaywallContext.ended]) =>
       AppPaywallCubit(
         getOffering: getOffering,
         purchasePlan: purchasePlan,
-        restorePurchases: _MockRestore(),
+        restorePurchases: restore,
+        isEntitled: () => entitled,
         trackImpression: track,
-        events: events,
+        events: Analytics(telemetry),
         context: context,
       );
 
   for (final context in PaywallContext.values) {
     blocTest<AppPaywallCubit, PaywallState>(
-      'a failed load logs paywall_view once, with its context '
-      '(${context.name}) and no variant, also when it fails again',
+      'a failed load logs paywall_load_fail once, with its context '
+      '(${context.name}), also when it fails again; no view',
       setUp: () =>
           when(() => getOffering(any()))
               .thenAnswer((_) async => const Err(NetworkFailure())),
@@ -73,11 +74,17 @@ void main() {
         await cubit.load();
         await cubit.load();
       },
-      verify: (_) => verify(() => events.paywallView(context, null)).called(1),
+      verify: (_) {
+        expect(telemetry.of('paywall_load_fail'), [
+          {'context': context.name},
+        ]);
+        expect(telemetry.of('paywall_view'), isEmpty);
+      },
     );
   }
 
-  test('each paywall shown logs its view with the variant shown', () async {
+  test('each paywall shown logs its view once, with the variant and the '
+      "selected plan's offer, and sets paywall_arm", () async {
     when(() => getOffering(any())).thenAnswer((_) async => const Ok(_shield));
     for (var i = 0; i < 2; i++) {
       final cubit = build(PaywallContext.onboarding);
@@ -85,14 +92,25 @@ void main() {
       await cubit.load();
       await cubit.close();
     }
-    verify(
-      () =>
-          events.paywallView(PaywallContext.onboarding, PaywallVariant.shield),
-    ).called(2);
+    expect(telemetry.of('paywall_view'), [
+      for (var i = 0; i < 2; i++)
+        {'context': 'onboarding', 'paywall': 'shield', 'offer': 'trial'},
+    ]);
+    expect(telemetry.properties['paywall_arm'], 'shield');
   });
 
-  test('plans shown after a failed load log the view of their variant too, '
-      'the timeline when the offering names none', () async {
+  test('no view to a user already entitled', () async {
+    entitled = true;
+    when(() => getOffering(any())).thenAnswer((_) async => const Ok(_shield));
+    final cubit = build();
+    await cubit.load();
+    expect(telemetry.of('paywall_view'), isEmpty);
+    verifyNever(() => track(any()));
+    await cubit.close();
+  });
+
+  test('plans shown after a failed load log their view, the timeline when '
+      'the offering names none', () async {
     when(() => getOffering(any()))
         .thenAnswer((_) async => const Err(NetworkFailure()));
     final cubit = build();
@@ -100,15 +118,15 @@ void main() {
     when(() => getOffering(any()))
         .thenAnswer((_) async => const Ok(Offering([_yearly])));
     await cubit.load();
-    verifyInOrder([
-      () => events.paywallView(PaywallContext.ended, null),
-      () => events.paywallView(PaywallContext.ended, PaywallVariant.timeline),
+    expect(telemetry.of('paywall_load_fail'), hasLength(1));
+    expect(telemetry.of('paywall_view'), [
+      {'context': 'ended', 'paywall': 'timeline', 'offer': 'trial'},
     ]);
     await cubit.close();
   });
 
-  test('a purchase logs paywall_purchase with the variant and the plan; '
-      'a cancelled one logs nothing', () async {
+  test('a cancelled purchase logs paywall_purchase_fail with its reason; '
+      'a purchase paywall_purchase', () async {
     when(() => getOffering(any())).thenAnswer((_) async => const Ok(_shield));
     when(() => purchasePlan(any())).thenAnswer(
       (_) async => const Err(PurchaseFailure(PurchaseFailureReason.cancelled)),
@@ -116,13 +134,40 @@ void main() {
     final cubit = build();
     await cubit.load();
     await cubit.purchase();
-    verifyNever(() => events.paywallPurchase(any(), any()));
     when(() => purchasePlan(any()))
         .thenAnswer((_) async => const Ok(Entitlement(isActive: true)));
     await cubit.purchase();
-    verify(
-      () => events.paywallPurchase(PaywallVariant.shield, PlanPeriod.yearly),
-    ).called(1);
+    const plan = {
+      'paywall': 'shield',
+      'plan': 'yearly',
+      'context': 'ended',
+      'offer': 'trial',
+    };
+    expect(telemetry.of('paywall_purchase_fail'), [
+      {'reason': 'cancelled', ...plan},
+    ]);
+    expect(telemetry.of('paywall_purchase'), [plan]);
+    await cubit.close();
+  });
+
+  test('restores log their result', () async {
+    when(() => getOffering(any())).thenAnswer((_) async => const Ok(_shield));
+    final cubit = build();
+    await cubit.load();
+    when(() => restore(any()))
+        .thenAnswer((_) async => const Ok(Entitlement(isActive: false)));
+    await cubit.restore();
+    when(() => restore(any()))
+        .thenAnswer((_) async => const Err(NetworkFailure()));
+    await cubit.restore();
+    when(() => restore(any()))
+        .thenAnswer((_) async => const Ok(Entitlement(isActive: true)));
+    await cubit.restore();
+    expect(telemetry.of('paywall_restore'), [
+      {'result': 'nothing', 'context': 'ended'},
+      {'result': 'failed', 'context': 'ended'},
+      {'result': 'restored', 'context': 'ended'},
+    ]);
     await cubit.close();
   });
 

@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:forge_core/forge_core.dart';
+
+import '../../analytics/domain/analytics.dart';
 
 import '../../night/domain/night_repository.dart';
 import '../../sun/domain/sun_usecases.dart';
@@ -22,6 +26,16 @@ class RequestMicrophone implements UseCase<bool, NoParams> {
   @override
   Future<Result<bool>> call([NoParams params = const NoParams()]) =>
       _repository.requestMicrophone();
+}
+
+/// Whether the microphone was ever asked for on this install.
+class MicrophoneAsked implements UseCase<bool, NoParams> {
+  const MicrophoneAsked(this._repository);
+  final NightCaptureRepository _repository;
+
+  @override
+  Future<Result<bool>> call([NoParams params = const NoParams()]) =>
+      _repository.microphoneAsked();
 }
 
 /// The microphone was asked for and is not allowed: the system will not
@@ -55,21 +69,35 @@ class MicrophoneBlocked implements UseCase<bool, NoParams> {
   }
 }
 
-/// Asks for the microphone while the system still prompts, else opens
-/// the app's page in the system settings; whether it is allowed now.
-class AllowMicrophone implements UseCase<bool, NoParams> {
-  const AllowMicrophone(this._repository, this._openSettings);
+/// Asks for the microphone while the system still prompts, logging its
+/// answer as asked [PermissionWhere], else opens the app's page in the
+/// system settings; whether it is allowed now.
+class AllowMicrophone implements UseCase<bool, PermissionWhere> {
+  const AllowMicrophone(this._repository, this._openSettings, this._analytics);
   final NightCaptureRepository _repository;
   final OpenAppSettings _openSettings;
+  final Analytics _analytics;
 
   @override
-  Future<Result<bool>> call([NoParams params = const NoParams()]) async {
+  Future<Result<bool>> call(PermissionWhere params) async {
     final granted = await _repository.microphoneGranted();
     if (granted case Err() || Ok(value: true)) return granted;
     final askable = await _repository.microphoneAskable();
     if (askable case Err(:final failure)) return Err(failure);
-    if (askable.valueOrNull!) return _repository.requestMicrophone();
-    return (await _openSettings()).map((_) => false);
+    if (!askable.valueOrNull!) {
+      return (await _openSettings()).map((_) => false);
+    }
+    final asked = await _repository.requestMicrophone();
+    if (asked case Ok(:final value)) {
+      unawaited(
+        _analytics.permissionResult(
+          PermissionKind.microphone,
+          value ? PermissionResult.allowed : PermissionResult.refused,
+          params,
+        ),
+      );
+    }
+    return asked;
   }
 }
 

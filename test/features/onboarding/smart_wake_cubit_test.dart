@@ -2,12 +2,15 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/onboarding/presentation/smart_wake_cubit.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../analytics/recording_telemetry.dart';
 
 class _MockGetTargets extends Mock implements GetSleepTargets {}
 
@@ -22,6 +25,8 @@ class _MockAccess extends Mock implements GetNotificationAccess {}
 class _MockAsked extends Mock implements GetNotificationsAsked {}
 
 class _MockRequest extends Mock implements RequestNotificationAccess {}
+
+final telemetry = RecordingTelemetry();
 
 void main() {
   late _MockGetTargets getTargets;
@@ -74,6 +79,7 @@ void main() {
     access,
     asked,
     request,
+    Analytics(telemetry),
   );
 
   group('load', () {

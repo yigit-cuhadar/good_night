@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sun/sun.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../../sun/domain/sky.dart';
 import '../../sun/domain/sun_usecases.dart';
 
@@ -76,7 +77,8 @@ class LocationStepCubit extends Cubit<LocationStepState> {
   Future<void> allow() async {
     if (state.asking || state.answer != null) return;
     emit(state.copyWith(asking: true));
-    if ((await _allow()).failureOrNull case final failure?) {
+    if ((await _allow(PermissionWhere.onboarding)).failureOrNull
+        case final failure?) {
       Log.e('onboarding', 'Could not ask for location: ${failure.message}');
     }
     final access = await _access();

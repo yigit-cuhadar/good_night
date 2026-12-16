@@ -5,19 +5,17 @@ import '../../core/database/app_database.dart';
 import 'data/drift_first_night_repository.dart';
 import 'data/drift_night_repository.dart';
 import 'data/drift_sleep_targets_repository.dart';
-import 'data/telemetry_night_events.dart';
 import 'domain/night_events.dart';
 import 'domain/night_repository.dart';
 import 'domain/night_usecases.dart';
 import 'domain/sleep_targets_repository.dart';
 import 'presentation/sleep_settings_cubit.dart';
 
-/// Registers the device's database, the night store and its analytics
-/// events (over the [Telemetry] `bootstrap` registers), the sleep targets,
+/// Registers the device's database, the night store, the sleep targets,
 /// their use cases and Settings' Sleep section, which needs `AlarmModule`
 /// for the target bed time and `DeviceModule` for the database's backup
 /// exclusion; the manual nights' use cases also need the sun's `SunOfDay`,
-/// and the picked tags the onboarding's answers.
+/// the picked tags the onboarding's answers and `AnalyticsModule` the events.
 class NightModule implements FeatureModule {
   const NightModule();
 
@@ -32,7 +30,6 @@ class NightModule implements FeatureModule {
       ..registerLazySingleton<SleepTargetsRepository>(
         () => DriftSleepTargetsRepository(sl()),
       )
-      ..registerLazySingleton<NightEvents>(() => TelemetryNightEvents(sl()))
       ..registerLazySingleton<FirstNightRepository>(
         () => DriftFirstNightRepository(sl()),
       )

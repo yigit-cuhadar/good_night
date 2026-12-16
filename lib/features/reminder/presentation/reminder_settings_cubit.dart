@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../../alarm/domain/alarm_usecases.dart';
 import '../domain/bedtime_reminder_plan.dart';
 import '../domain/reminder_settings.dart';
@@ -108,6 +109,7 @@ class ReminderSettingsCubit extends Cubit<ReminderSettingsState> {
     this._requestAccess,
     this._getAsked,
     this._openSettings,
+    this._analytics,
   ) : super(const ReminderSettingsState());
 
   final GetReminderSettings _get;
@@ -117,6 +119,7 @@ class ReminderSettingsCubit extends Cubit<ReminderSettingsState> {
   final RequestNotificationAccess _requestAccess;
   final GetNotificationsAsked _getAsked;
   final OpenNotificationSettings _openSettings;
+  final Analytics _analytics;
   StreamSubscription<int>? _bedTime;
 
   Future<void> load() async {
@@ -153,7 +156,18 @@ class ReminderSettingsCubit extends Cubit<ReminderSettingsState> {
   Future<void> setOn(bool on) async {
     if (state.settings == null) return;
     if (on && state.allowed != true) {
+      // Never asked: the system asks now.
+      final systemAsks = state.asked == false;
       final allowed = (await _requestAccess(const NoParams())).valueOrNull;
+      if (systemAsks && allowed != null) {
+        unawaited(
+          _analytics.permissionResult(
+            PermissionKind.notifications,
+            allowed ? PermissionResult.allowed : PermissionResult.refused,
+            PermissionWhere.settings,
+          ),
+        );
+      }
       if (isClosed) return;
       emit(
         state.copyWith(
@@ -163,10 +177,18 @@ class ReminderSettingsCubit extends Cubit<ReminderSettingsState> {
         ),
       );
     }
-    await _pick((s) => s.copyWith(on: on));
+    await _pick(
+      SettingKind.reminder,
+      on ? 'on' : 'off',
+      (s) => s.copyWith(on: on),
+    );
   }
 
-  Future<void> setLead(Duration lead) => _pick((s) => s.copyWith(lead: lead));
+  Future<void> setLead(Duration lead) => _pick(
+    SettingKind.reminderLead,
+    '${lead.inMinutes}',
+    (s) => s.copyWith(lead: lead),
+  );
 
   /// The "Notifications are off" sheet was shown.
   void promptShown() {
@@ -180,13 +202,19 @@ class ReminderSettingsCubit extends Cubit<ReminderSettingsState> {
     }
   }
 
-  Future<void> _pick(ReminderSettings Function(ReminderSettings) change) async {
+  /// Saves [change] and logs [setting] picked as [option] once it is.
+  Future<void> _pick(
+    SettingKind setting,
+    String option,
+    ReminderSettings Function(ReminderSettings) change,
+  ) async {
     final before = state.settings;
     if (before == null) return;
     final after = change(before);
     if (after == before) return;
     emit(state.copyWith(settings: after));
     final result = await _save(after);
+    if (result.isOk) unawaited(_analytics.settingChange(setting, option));
     if (isClosed) return;
     if (result case Err(:final failure)) {
       emit(

@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../../alarm/domain/alarm_plan.dart';
 import '../../alarm/domain/alarm_settings.dart';
 import '../../alarm/domain/alarm_usecases.dart';
@@ -85,6 +88,7 @@ class SmartWakeCubit extends Cubit<SmartWakeState> {
     this._getAccess,
     this._getAsked,
     this._requestAccess,
+    this._analytics,
   ) : super(const SmartWakeState());
 
   final GetSleepTargets _getTargets;
@@ -94,6 +98,7 @@ class SmartWakeCubit extends Cubit<SmartWakeState> {
   final GetNotificationAccess _getAccess;
   final GetNotificationsAsked _getAsked;
   final RequestNotificationAccess _requestAccess;
+  final Analytics _analytics;
 
   /// Unreadable targets or settings start from the defaults.
   Future<void> load() async {
@@ -154,8 +159,19 @@ class SmartWakeCubit extends Cubit<SmartWakeState> {
     if (!((await _getAccess(const NoParams())).valueOrNull ?? false)) {
       // A refusal or failure still moves on: the alarm rings in the app.
       final asked = await _requestAccess(const NoParams());
-      if (asked case Err(:final failure)) {
-        Log.e('onboarding', 'notifications not asked: ${failure.message}');
+      switch (asked) {
+        case Ok(:final value) when state.systemAsks:
+          unawaited(
+            _analytics.permissionResult(
+              PermissionKind.notifications,
+              value ? PermissionResult.allowed : PermissionResult.refused,
+              PermissionWhere.onboarding,
+            ),
+          );
+        case Ok():
+          break;
+        case Err(:final failure):
+          Log.e('onboarding', 'notifications not asked: ${failure.message}');
       }
     }
     if (isClosed) return;

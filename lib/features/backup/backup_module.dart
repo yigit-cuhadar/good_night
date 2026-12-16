@@ -64,7 +64,7 @@ class BackupModule implements FeatureModule {
       )
       ..registerFactory(() => DeleteAllNights(sl(), sl()))
       ..registerFactory(() => ExportNights(sl(), sl()))
-      ..registerFactory(() => NightDataCubit(sl(), sl()))
+      ..registerFactory(() => NightDataCubit(sl(), sl(), sl()))
       ..registerFactory(() => WatchLastBackup(sl()))
       ..registerFactory(() => LastBackupCubit(sl()))
       ..registerFactory(() => WatchBackupChanges(sl(), sl()))

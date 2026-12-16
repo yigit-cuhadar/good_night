@@ -1,11 +1,13 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/capture/domain/capture_usecases.dart';
 import 'package:good_night/features/capture/domain/night_capture_repository.dart';
 import 'package:good_night/features/capture/presentation/microphone_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../analytics/recording_telemetry.dart';
 import '../sun/sun_fakes.dart';
 
 class _MockCapture extends Mock implements NightCaptureRepository {}
@@ -13,8 +15,10 @@ class _MockCapture extends Mock implements NightCaptureRepository {}
 void main() {
   late _MockCapture capture;
   late MockOpenAppSettings settings;
+  late RecordingTelemetry telemetry;
 
   setUp(() {
+    telemetry = RecordingTelemetry();
     capture = _MockCapture();
     settings = MockOpenAppSettings();
     when(() => settings()).thenAnswer((_) async => const Ok(null));
@@ -62,25 +66,37 @@ void main() {
 
     setUp(() => micIs(asked: true, granted: false));
 
-    test('while the system prompts: the prompt, never the settings', () async {
+    AllowMicrophone allow() =>
+        AllowMicrophone(capture, settings, Analytics(telemetry));
+
+    test('while the system prompts: the prompt, never the settings, and '
+        'its answer logged where it was asked', () async {
       askable(true);
       when(() => capture.requestMicrophone())
           .thenAnswer((_) async => const Ok(false));
-      expect((await AllowMicrophone(capture, settings)()).valueOrNull, isFalse);
+      expect((await allow()(PermissionWhere.tonight)).valueOrNull, isFalse);
       verify(() => capture.requestMicrophone()).called(1);
       verifyNever(() => settings());
+      expect(telemetry.of('permission_result'), [
+        {'permission': 'microphone', 'result': 'refused', 'where': 'tonight'},
+      ]);
     });
 
-    test('once it no longer prompts: the system settings', () async {
-      askable(false);
-      expect((await AllowMicrophone(capture, settings)()).valueOrNull, isFalse);
-      verify(() => settings()).called(1);
-      verifyNever(() => capture.requestMicrophone());
-    });
+    test(
+      'once it no longer prompts: the system settings, nothing logged',
+      () async {
+        askable(false);
+        expect((await allow()(PermissionWhere.settings)).valueOrNull, isFalse);
+        verify(() => settings()).called(1);
+        verifyNever(() => capture.requestMicrophone());
+        expect(telemetry.events, isEmpty);
+      },
+    );
 
     test('already granted: nothing', () async {
       micIs(asked: true, granted: true);
-      expect((await AllowMicrophone(capture, settings)()).valueOrNull, isTrue);
+      expect((await allow()(PermissionWhere.settings)).valueOrNull, isTrue);
+      expect(telemetry.events, isEmpty);
       verifyNever(() => capture.requestMicrophone());
       verifyNever(() => settings());
     });
@@ -89,7 +105,7 @@ void main() {
   group('MicrophoneCubit', () {
     MicrophoneCubit build() => MicrophoneCubit(
       MicrophoneRefused(capture),
-      AllowMicrophone(capture, settings),
+      AllowMicrophone(capture, settings, Analytics(telemetry)),
     );
 
     blocTest<MicrophoneCubit, bool>(

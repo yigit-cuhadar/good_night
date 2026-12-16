@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sun/sun.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/features/onboarding/presentation/location_step_cubit.dart';
 import 'package:good_night/features/onboarding/presentation/steps/location_step.dart';
@@ -41,7 +42,8 @@ void main() {
     access = _MockAccess();
     city = _MockCity();
     when(() => locate()).thenAnswer((_) async => const Ok(_askable));
-    when(() => allow()).thenAnswer((_) async => const Ok(null));
+    when(() => allow(PermissionWhere.onboarding))
+        .thenAnswer((_) async => const Ok(null));
     when(() => access())
         .thenAnswer((_) async => const Ok(LocationAccess.refused));
     when(() => city()).thenAnswer((_) async => const Ok('Lisbon'));
@@ -70,7 +72,7 @@ void main() {
         city: 'Lisbon',
       ),
     ],
-    verify: (_) => verifyNever(() => allow()),
+    verify: (_) => verifyNever(() => allow(PermissionWhere.onboarding)),
   );
 
   blocTest<LocationStepCubit, LocationStepState>(
@@ -89,7 +91,7 @@ void main() {
         city: 'Lisbon',
       ),
     ],
-    verify: (_) => verifyNever(() => allow()),
+    verify: (_) => verifyNever(() => allow(PermissionWhere.onboarding)),
   );
 
   blocTest<LocationStepCubit, LocationStepState>(
@@ -117,7 +119,7 @@ void main() {
       const LocationStepState(sky: _askable, answer: LocationAnswer.allowed),
     ],
     verify: (_) {
-      verify(() => allow()).called(1);
+      verify(() => allow(PermissionWhere.onboarding)).called(1);
       verifyNever(() => locate());
       verifyNever(() => city());
     },
@@ -144,7 +146,8 @@ void main() {
     build: build,
     seed: () => const LocationStepState(sky: _askable),
     act: (cubit) {
-      when(() => allow()).thenAnswer((_) async => const Err(_failure));
+      when(() => allow(PermissionWhere.onboarding))
+          .thenAnswer((_) async => const Err(_failure));
       when(() => access()).thenAnswer((_) async => const Err(_failure));
       when(() => city()).thenAnswer((_) async => const Ok(null));
       return cubit.allow();
@@ -182,7 +185,7 @@ void main() {
     ),
     act: (cubit) => cubit.allow(),
     expect: () => <LocationStepState>[],
-    verify: (_) => verifyNever(() => allow()),
+    verify: (_) => verifyNever(() => allow(PermissionWhere.onboarding)),
   );
 
   group('the note once refused', () {

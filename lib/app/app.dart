@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_account/forge_account.dart';
+import 'package:forge_analytics/forge_analytics.dart';
 import 'package:forge_app_gate/forge_app_gate.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
@@ -13,6 +14,8 @@ import '../core/design/design.dart';
 import '../core/l10n/l10n.dart';
 import '../features/account/domain/account_deleted.dart';
 import '../features/account/presentation/account_deleted_gate.dart';
+import '../features/analytics/domain/analytics.dart';
+import '../features/analytics/presentation/analytics_session.dart';
 import '../features/gate/presentation/gate_hold.dart';
 import '../features/gate/presentation/gate_pages.dart';
 import '../features/haptics/presentation/haptics.dart';
@@ -66,21 +69,33 @@ class _AppState extends State<App> {
   late final _sun = sl<SunCubit>()..refresh();
   late final AppLifecycleListener _lifecycle;
   late final AnnouncementTaps _announcementTaps;
+  final _analytics = sl<Analytics>();
+
+  /// A screen view each time another named screen comes in front.
+  late final ScreenViews _screenViews;
 
   @override
   void initState() {
     super.initState();
-    _announcementTaps = AnnouncementTaps(_router, sl(), sl<EntitlementGate>());
+    _announcementTaps = AnnouncementTaps(
+      _router,
+      sl(),
+      sl<EntitlementGate>(),
+      _analytics,
+    );
+    _screenViews = ScreenViews(_router, _analytics.screen);
     _lifecycle = AppLifecycleListener(
       onResume: () {
         _sun.refresh();
         sl<PurchaserSession>().resume();
+        sl<AnalyticsSession>().resume();
       },
     );
   }
 
   @override
   void dispose() {
+    _screenViews.dispose();
     unawaited(_announcementTaps.cancel());
     _lifecycle.dispose();
     _sun.close();
@@ -92,55 +107,58 @@ class _AppState extends State<App> {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider.value(value: sl<AuthCubit>()),
-        // Created with the app, so consent follows the user from the first
-        // auth event.
-        BlocProvider.value(value: sl<ConsentCubit>()),
-        BlocProvider.value(value: _sun),
-        BlocProvider.value(value: _gate),
-      ],
-      child: HapticsScope(
-        haptics: sl<Haptics>(),
-        child: ValueListenableBuilder(
-          valueListenable: pickedLanguage,
-          builder: (context, language, _) => MaterialApp.router(
-            onGenerateTitle: (context) => context.l10n.appTitle,
-            // Null follows the phone's languages.
-            locale: pickedLocale(language),
-            // material_ui's own delegates: flutter_localizations' (in the
-            // generated list) localize the framework's old Material types.
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              ...GlobalMaterialLocalizations.delegates,
-            ],
-            supportedLocales: appLocales,
-            localeListResolutionCallback: (languages, _) =>
-                resolvePhoneLocale(languages),
-            // One appearance, always dark (SPEC › Design).
-            theme: gnTheme(),
-            routerConfig: _router,
-            // Behaviour only: it draws nothing.
-            // Light status bar on the always-dark app, whatever the system's
-            // appearance.
-            builder: (context, child) => AnnotatedRegion(
-              value: SystemUiOverlayStyle.light,
-              child: KeyboardDismissal(
-                child: AppGate(
-                  strings: gateStrings(context.l10n),
-                  updateRequiredBuilder: (_, onUpdate) =>
-                      GateUpdateRequiredPage(onUpdate: onUpdate),
-                  maintenanceBuilder: (_, message, retrying, onRetry) =>
-                      GateMaintenancePage(
-                        message: message,
-                        retrying: retrying,
-                        onRetry: onRetry,
-                      ),
-                  updateSheetBuilder: (_, onUpdate, onLater) =>
-                      GateUpdateSheet(onUpdate: onUpdate, onLater: onLater),
-                  hold: _gateHold,
-                  child: child!,
+    return RepositoryProvider.value(
+      value: _analytics,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: sl<AuthCubit>()),
+          // Created with the app, so consent follows the user from the first
+          // auth event.
+          BlocProvider.value(value: sl<ConsentCubit>()),
+          BlocProvider.value(value: _sun),
+          BlocProvider.value(value: _gate),
+        ],
+        child: HapticsScope(
+          haptics: sl<Haptics>(),
+          child: ValueListenableBuilder(
+            valueListenable: pickedLanguage,
+            builder: (context, language, _) => MaterialApp.router(
+              onGenerateTitle: (context) => context.l10n.appTitle,
+              // Null follows the phone's languages.
+              locale: pickedLocale(language),
+              // material_ui's own delegates: flutter_localizations' (in the
+              // generated list) localize the framework's old Material types.
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                ...GlobalMaterialLocalizations.delegates,
+              ],
+              supportedLocales: appLocales,
+              localeListResolutionCallback: (languages, _) =>
+                  resolvePhoneLocale(languages),
+              // One appearance, always dark (SPEC › Design).
+              theme: gnTheme(),
+              routerConfig: _router,
+              // Behaviour only: it draws nothing.
+              // Light status bar on the always-dark app, whatever the system's
+              // appearance.
+              builder: (context, child) => AnnotatedRegion(
+                value: SystemUiOverlayStyle.light,
+                child: KeyboardDismissal(
+                  child: AppGate(
+                    strings: gateStrings(context.l10n),
+                    updateRequiredBuilder: (_, onUpdate) =>
+                        GateUpdateRequiredPage(onUpdate: onUpdate),
+                    maintenanceBuilder: (_, message, retrying, onRetry) =>
+                        GateMaintenancePage(
+                          message: message,
+                          retrying: retrying,
+                          onRetry: onRetry,
+                        ),
+                    updateSheetBuilder: (_, onUpdate, onLater) =>
+                        GateUpdateSheet(onUpdate: onUpdate, onLater: onLater),
+                    hold: _gateHold,
+                    child: child!,
+                  ),
                 ),
               ),
             ),

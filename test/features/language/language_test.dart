@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/features/language/data/drift_language_settings_repository.dart';
@@ -14,11 +15,15 @@ import 'package:good_night/features/language/presentation/language_follower.dart
 import 'package:good_night/features/language/presentation/language_settings_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../analytics/recording_telemetry.dart';
+
 class _MockWatch extends Mock implements WatchLanguage {}
 
 class _MockSave extends Mock implements SaveLanguage {}
 
 const _failure = UnknownFailure('disk');
+
+final telemetry = RecordingTelemetry();
 
 void main() {
   setUpAll(() => registerFallbackValue(AppLanguage.automatic));
@@ -187,7 +192,7 @@ void main() {
 
     blocTest<LanguageSettingsCubit, LanguageSettingsState>(
       'shows the language and saves a pick at once',
-      build: () => LanguageSettingsCubit(watch, save),
+      build: () => LanguageSettingsCubit(watch, save, Analytics(telemetry)),
       act: (cubit) async {
         cubit.start();
         languages.add(AppLanguage.automatic);
@@ -204,7 +209,7 @@ void main() {
 
     blocTest<LanguageSettingsCubit, LanguageSettingsState>(
       'a pick before the setting is read does nothing',
-      build: () => LanguageSettingsCubit(watch, save),
+      build: () => LanguageSettingsCubit(watch, save, Analytics(telemetry)),
       act: (cubit) => cubit.pick(AppLanguage.english),
       expect: () => const <LanguageSettingsState>[],
       verify: (_) => verifyNever(() => save(any())),
@@ -212,7 +217,7 @@ void main() {
 
     blocTest<LanguageSettingsCubit, LanguageSettingsState>(
       'a save that fails is taken back',
-      build: () => LanguageSettingsCubit(watch, save),
+      build: () => LanguageSettingsCubit(watch, save, Analytics(telemetry)),
       setUp: () =>
           when(() => save(any())).thenAnswer((_) async => const Err(_failure)),
       act: (cubit) async {

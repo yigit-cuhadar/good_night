@@ -4,6 +4,7 @@ import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
 import 'package:forge_sun/sun.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/health/domain/health_averages.dart';
 import 'package:good_night/features/health/domain/health_usecases.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
@@ -15,6 +16,8 @@ import 'package:good_night/features/profile/domain/profile.dart';
 import 'package:good_night/features/profile/domain/profile_usecases.dart';
 import 'package:good_night/features/sun/domain/sun_usecases.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../analytics/recording_telemetry.dart';
 
 class _MockGet extends Mock implements GetOnboarding {}
 
@@ -38,6 +41,8 @@ class _MockConnectHealth extends Mock implements ConnectHealth {}
 
 class _MockHealthAverages extends Mock implements GetHealthAverages {}
 
+final telemetry = RecordingTelemetry();
+
 void main() {
   late _MockGet get;
   late _MockSaveStep saveStep;
@@ -55,6 +60,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const NoParams());
+    registerFallbackValue(PermissionWhere.onboarding);
     registerFallbackValue((
       step: OnboardingStep.welcome,
       answers: const OnboardingAnswers(),
@@ -112,6 +118,7 @@ void main() {
     saveProfile,
     connectHealth,
     healthAverages,
+    Analytics(telemetry),
     now: () => DateTime(2026, 12, 7),
   );
 
@@ -250,6 +257,33 @@ void main() {
   });
 
   group('next and back', () {
+    blocTest<OnboardingCubit, OnboardingState>(
+      'logs each step shown, the resumed one and Back included, with its '
+      'place in the flow',
+      setUp: () => saved(OnboardingStep.reasons),
+      build: build,
+      act: (cubit) async {
+        telemetry.events.clear();
+        await cubit.load();
+        await cubit.next();
+        await cubit.back();
+      },
+      verify: (cubit) => expect(telemetry.of('onboarding_step'), [
+        for (final step in [
+          OnboardingStep.reasons,
+          cubit.state.steps[cubit.state.steps.indexOf(OnboardingStep.reasons) +
+              1],
+          OnboardingStep.reasons,
+        ])
+          {
+            'step': step == OnboardingStep.sleepSoFar
+                ? 'sleep_so_far'
+                : step.name,
+            'index': step.index,
+          },
+      ]),
+    );
+
     blocTest<OnboardingCubit, OnboardingState>(
       'moves on with the answers given and keeps them with the step',
       setUp: () => saved(OnboardingStep.reasons),

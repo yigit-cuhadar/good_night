@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
 
@@ -5,15 +7,19 @@ import '../../alarm/domain/alarm_entities.dart';
 import '../../alarm/domain/alarm_plan.dart';
 import '../../alarm/domain/alarm_repository.dart';
 import '../../alarm/domain/alarm_usecases.dart';
+import '../../analytics/domain/analytics.dart';
 import '../../capture/domain/capture_entities.dart';
 import '../../capture/domain/capture_usecases.dart';
 import '../../capture/domain/night_capture_repository.dart';
 import '../../night/domain/night.dart';
+import '../../night/domain/night_events.dart';
 import '../../night/domain/night_repository.dart';
 import '../../night/domain/night_tag.dart';
 import '../../night/domain/night_usecases.dart';
 import '../../night/domain/scoring_targets_reader.dart';
 import '../../sounds/domain/night_sounds_lock.dart';
+import '../../sounds/domain/sound_event.dart';
+import '../../sounds/domain/sound_groups.dart';
 import '../../sounds/domain/sound_usecases.dart';
 import '../../soundscape/domain/soundscape_repositories.dart';
 import '../../soundscape/domain/soundscape_usecases.dart';
@@ -97,16 +103,31 @@ class AlarmNotificationsRefused implements UseCase<bool, NoParams> {
 }
 
 /// As [AlarmNotificationsRefused], asking for notifications first when
-/// they were never asked.
+/// they were never asked, which Night setup's Start does; the system's
+/// answer is logged.
 class AskAlarmNotifications implements UseCase<bool, NoParams> {
-  const AskAlarmNotifications(this._alarm);
+  const AskAlarmNotifications(this._alarm, this._analytics);
   final AlarmRepository _alarm;
+  final Analytics _analytics;
 
   @override
   Future<Result<bool>> call([NoParams params = const NoParams()]) async {
     var access = await _alarm.access();
     if (access.valueOrNull == AlarmAccess.notDetermined) {
       access = await _alarm.requestAccess();
+      if (access.valueOrNull case final answer?) {
+        unawaited(
+          _analytics.permissionResult(
+            PermissionKind.notifications,
+            switch (answer) {
+              AlarmAccess.authorized => PermissionResult.allowed,
+              AlarmAccess.denied => PermissionResult.refused,
+              _ => PermissionResult.unknown,
+            },
+            PermissionWhere.nightSetup,
+          ),
+        );
+      }
     }
     return access.map((access) => access == AlarmAccess.denied);
   }
@@ -203,7 +224,7 @@ typedef _KeepRule = Night? Function(
 /// any ([NightTrainingHold]). A night not saved deletes its log with its
 /// clips, and its hold; a log that stays is deleted again by the
 /// next launch's recovery, which never keeps it ([RecordRecoveredNights]).
-/// A night saved is logged by [RecordNightKept].
+/// A night saved is logged by [RecordNightKept], behind.
 Future<Result<EndedNight>> _keep(
   NightRepository nights,
   NightCaptureRepository capture,
@@ -253,7 +274,10 @@ Future<Result<EndedNight>> _keep(
     });
   });
   if (kept case Ok(value: final written?)) {
-    await recordKept((before: before, kept: written.source));
+    // Logged behind: the night is saved and shown without waiting for it.
+    unawaited(
+      recordKept((before: before, night: written, heard: _heard(night, log))),
+    );
   }
   return switch (kept) {
     Ok(value: final written?) => Ok(EndedNight(written, saved: true)),
@@ -261,6 +285,16 @@ Future<Result<EndedNight>> _keep(
     Err(:final failure) =>
       training.release(night.day).then((_) => Err<EndedNight>(failure)),
   };
+}
+
+/// What [night]'s report counts of the sounds in its [log]: the groups
+/// its Sounds card lists, and the snoring among them.
+NightHeard _heard(Night night, NightLog log) {
+  final groups = groupSounds(soundEvents(night.day, log, clips: false));
+  return (
+    sounds: groups.length,
+    snores: groups.where((g) => g.kind == SoundKind.snoring).length,
+  );
 }
 
 typedef AnalysedNight = ({NightLog log, Night night});
@@ -368,6 +402,13 @@ class EndNight implements UseCase<EndedNight, NoParams> {
   }
 }
 
+/// What became of a night [ended]: kept, not kept or failed.
+NightEndResult nightEndResult(Result<EndedNight> ended) => switch (ended) {
+  Ok(value: EndedNight(saved: true)) => NightEndResult.kept,
+  Ok() => NightEndResult.notKept,
+  Err() => NightEndResult.failed,
+};
+
 /// Stops the night, cancels its alarm and deletes its log and sounds.
 class DiscardNight implements UseCase<void, NoParams> {
   const DiscardNight(this._capture, this._alarm);
@@ -414,7 +455,8 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
     this._tags,
     this._plays,
     this._training,
-    this._recordKept, {
+    this._recordKept,
+    this._analytics, {
     this._now = DateTime.now,
   });
 
@@ -432,6 +474,7 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
   final NightPlaysRepository _plays;
   final NightTrainingHold _training;
   final RecordNightKept _recordKept;
+  final Analytics _analytics;
   final DateTime Function() _now;
 
   @override
@@ -445,8 +488,9 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
     final logs = await _capture.logs();
     if (logs case Err(:final failure)) return Err(failure);
     final since = _now().subtract(recent);
+    final killed = recovered.valueOrNull!.toSet();
     final paths = {
-      ...recovered.valueOrNull!,
+      ...killed,
       for (final log in logs.valueOrNull!)
         if (log.end != NightLogEnd.open &&
             (log.startedAt?.isAfter(since) ?? false))
@@ -458,6 +502,13 @@ class RecordRecoveredNights implements UseCase<List<EndedNight>, NoParams> {
       switch (night) {
         case Ok(value: final ended?) when ended.saved:
           kept.add(ended);
+          unawaited(
+            _analytics.nightRecovered(
+              killed.contains(path)
+                  ? RecoveredKind.killed
+                  : RecoveredKind.unsaved,
+            ),
+          );
         case Ok():
           break;
         case Err(:final failure):
@@ -535,6 +586,7 @@ class CheckInAfterAlarm implements UseCase<DateTime?, NoParams> {
     this._nights,
     this._endNight,
     this._recover,
+    this._analytics,
   );
 
   final AlarmRepository _alarm;
@@ -542,6 +594,7 @@ class CheckInAfterAlarm implements UseCase<DateTime?, NoParams> {
   final NightRepository _nights;
   final EndNight _endNight;
   final RecordRecoveredNights _recover;
+  final Analytics _analytics;
 
   @override
   Future<Result<DateTime?>> call([NoParams params = const NoParams()]) async {
@@ -556,6 +609,13 @@ class CheckInAfterAlarm implements UseCase<DateTime?, NoParams> {
     final DateTime day;
     if (session.valueOrNull!.running) {
       final ended = await _endNight();
+      unawaited(
+        _analytics.nightEnd(
+          NightEndHow.endedAway,
+          nightEndResult(ended),
+          snoozes: status.valueOrNull!.snoozes,
+        ),
+      );
       if (ended case Err(:final failure)) return Err(failure);
       day = ended.valueOrNull!.night.day;
     } else {

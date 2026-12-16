@@ -22,11 +22,23 @@ class NightSetupPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) =>
-        NightSetupCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl())
+        NightSetupCubit(
+            sl(),
+            sl(),
+            sl(),
+            sl(),
+            sl(),
+            sl(),
+            sl(),
+            sl(),
+            sl(),
+            sl(),
+          )
           ..watchCharger()
           ..loadTagOrder()
           ..loadAlarm()
-          ..checkNotifications(),
+          ..checkNotifications()
+          ..checkMicrophone(),
     child: BlocListener<NightSetupCubit, NightSetupState>(
       listenWhen: (before, now) => before.status != now.status,
       listener: (context, state) {

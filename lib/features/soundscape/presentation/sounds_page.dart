@@ -1,3 +1,5 @@
+import '../../analytics/domain/analytics.dart';
+
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -32,7 +34,7 @@ class SoundsPage extends StatefulWidget {
 }
 
 class _SoundsPageState extends State<SoundsPage> {
-  late final _cubit = sl<SoundMixCubit>(param1: false);
+  late final _cubit = sl<SoundMixCubit>(param1: SoundPlace.sounds);
   late final Future<void> _loaded;
 
   @override

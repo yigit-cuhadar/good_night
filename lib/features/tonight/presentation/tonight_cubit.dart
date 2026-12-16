@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../../alarm/domain/alarm_plan.dart';
 import '../../alarm/domain/alarm_usecases.dart';
 import '../../capture/domain/capture_usecases.dart';
@@ -113,7 +114,9 @@ class TonightCubit extends Cubit<TonightState> {
   /// "Allow the microphone": asks for it, or opens the system settings once
   /// refused; allowed here, Start sleep comes back at once.
   Future<void> allowMicrophone() async {
-    if (await _allowMicrophone() case Err(:final failure)) {
+    if (await _allowMicrophone(PermissionWhere.tonight) case Err(
+      :final failure,
+    )) {
       Log.e('tonight', 'microphone not asked: ${failure.message}');
     }
     await checkMeasurement();

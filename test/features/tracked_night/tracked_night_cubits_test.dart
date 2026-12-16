@@ -5,10 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_health/forge_health.dart' show SleepVitals;
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/alarm/domain/alarm_plan.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/capture/domain/capture_entities.dart';
+import 'package:good_night/features/capture/domain/capture_usecases.dart';
 import 'package:good_night/features/health/domain/health_usecases.dart';
 import 'package:good_night/features/health/domain/day_activity.dart';
 import 'package:good_night/features/night/domain/night.dart';
@@ -26,6 +28,7 @@ import 'package:good_night/features/tracked_night/presentation/night_setup_cubit
 import 'package:good_night/features/tracked_night/presentation/sleep_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../analytics/recording_telemetry.dart';
 import '../night/night_fixtures.dart';
 import 'night_logs.dart';
 
@@ -76,6 +79,8 @@ class _MockDeleteNight extends Mock implements DeleteNightAndSounds {}
 
 class _MockGetPickedTags extends Mock implements GetPickedTags {}
 
+class _MockMicrophoneAsked extends Mock implements MicrophoneAsked {}
+
 class _MockSetNightTags extends Mock implements SetNightTags {}
 
 class _MockReadDayActivity extends Mock implements ReadDayActivity {}
@@ -100,8 +105,10 @@ void main() {
   });
 
   late _MockGetAlarmSettings getAlarmSettings;
+  late RecordingTelemetry telemetry;
 
   setUp(() {
+    telemetry = RecordingTelemetry();
     getAlarmSettings = _MockGetAlarmSettings();
     when(() => getAlarmSettings())
         .thenAnswer((_) async => const Ok(AlarmSettings()));
@@ -115,6 +122,7 @@ void main() {
     late _MockAskNotifications askNotifications;
     late _MockOpenAlarmSettings openSettings;
     late _MockGetPickedTags pickedTags;
+    late _MockMicrophoneAsked microphoneAsked;
     const plan = AlarmPlan(wake: 7 * 60, window: Duration(minutes: 30));
 
     setUp(() {
@@ -125,6 +133,8 @@ void main() {
       askNotifications = _MockAskNotifications();
       openSettings = _MockOpenAlarmSettings();
       pickedTags = _MockGetPickedTags();
+      microphoneAsked = _MockMicrophoneAsked();
+      when(() => microphoneAsked()).thenAnswer((_) async => const Ok(true));
       when(() => pickedTags())
           .thenAnswer((_) async => const Ok({NightTag.stress}));
       when(() => askNotifications()).thenAnswer((_) async => const Ok(false));
@@ -144,6 +154,8 @@ void main() {
       askNotifications,
       openSettings,
       pickedTags,
+      microphoneAsked,
+      Analytics(telemetry),
       now: () => evening,
     );
 
@@ -174,6 +186,14 @@ void main() {
         final plan =
             verify(() => startNight(captureAny())).captured.single as NightPlan;
         expect(plan.tags, {NightTag.nap});
+        expect(telemetry.of('night_start'), [
+          {
+            'alarm': '${plan.alarm.on}',
+            'smart_wake': '${plan.alarm.on && plan.alarm.window != null}',
+          },
+        ]);
+        // Not read as never asked: Start's ask is not logged.
+        expect(telemetry.of('permission_result'), isEmpty);
       },
     );
 
@@ -681,8 +701,39 @@ void main() {
             failure: failure,
           ),
         ],
+        verify: (_) => expect(telemetry.of('night_start_fail'), [
+          {
+            'reason': failure is CaptureFailure
+                ? 'microphone_denied'
+                : 'alarm_unsupported',
+          },
+        ]),
       );
     }
+
+    test(
+      "Start's first ask for the microphone logs the system's answer",
+      () async {
+        when(() => microphoneAsked()).thenAnswer((_) async => const Ok(false));
+        when(() => startNight(any())).thenAnswer(
+          (_) async =>
+              const Err(CaptureFailure(CaptureFailureReason.microphoneDenied)),
+        );
+        final cubit = build();
+        await cubit.checkMicrophone();
+        await cubit.loadAlarm();
+        await cubit.start();
+        await cubit.start();
+        expect(telemetry.of('permission_result'), [
+          {
+            'permission': 'microphone',
+            'result': 'refused',
+            'where': 'night_setup',
+          },
+        ]);
+        await cubit.close();
+      },
+    );
   });
 
   group('SleepCubit', () {
@@ -741,6 +792,7 @@ void main() {
       sleepTargets,
       watchBedTime,
       syncReminder,
+      Analytics(telemetry),
       now: () => now,
     );
 
@@ -798,6 +850,7 @@ void main() {
         verify(() => endNight()).called(1);
         // Once when the night is found running, once after it ended.
         verify(() => syncReminder()).called(2);
+        expect(telemetry.of('night_end').single['how'], 'hold');
       },
     );
 
@@ -1165,6 +1218,7 @@ void main() {
         sleepTargets,
         watchBedTime,
         syncReminder,
+        Analytics(telemetry),
         now: () => clock,
       ),
       act: (cubit) async {
@@ -1223,8 +1277,11 @@ void main() {
 
     blocTest<CheckInCubit, CheckInState>(
       'edits at once and checks in once the night is kept',
-      build: () =>
-          CheckInCubit(() async => Ok(EndedNight(night, saved: true)), checkIn),
+      build: () => CheckInCubit(
+        () async => Ok(EndedNight(night, saved: true)),
+        checkIn,
+        Analytics(telemetry),
+      ),
       act: (cubit) async {
         await cubit.start();
         cubit
@@ -1246,8 +1303,11 @@ void main() {
 
     blocTest<CheckInCubit, CheckInState>(
       'skipping reports the night without answers',
-      build: () =>
-          CheckInCubit(() async => Ok(EndedNight(night, saved: true)), checkIn),
+      build: () => CheckInCubit(
+        () async => Ok(EndedNight(night, saved: true)),
+        checkIn,
+        Analytics(telemetry),
+      ),
       act: (cubit) async {
         await cubit.start();
         await cubit.skip();
@@ -1267,6 +1327,7 @@ void main() {
       build: () => CheckInCubit(
         () async => Ok(EndedNight(night, saved: false)),
         checkIn,
+        Analytics(telemetry),
       ),
       act: (cubit) async {
         await cubit.start();
@@ -1291,6 +1352,7 @@ void main() {
               ? const Err(UnknownFailure('x'))
               : Ok(EndedNight(night, saved: true)),
           checkIn,
+          Analytics(telemetry),
         );
       },
       act: (cubit) async {
@@ -1321,6 +1383,7 @@ void main() {
           ),
         ),
         checkIn,
+        Analytics(telemetry),
         prefill: true,
       ),
       act: (cubit) => cubit.start(),
@@ -1388,6 +1451,7 @@ void main() {
       setTags,
       activity,
       reviewMoment,
+      Analytics(telemetry),
     );
 
     group('tags', () {
@@ -1466,6 +1530,7 @@ void main() {
           setTags,
           activity,
           reviewMoment,
+          Analytics(telemetry),
         )..start();
         await cubit.setTags({NightTag.alcohol});
         verifyNever(() => setTags(any()));
@@ -1559,6 +1624,7 @@ void main() {
         setTags,
         activity,
         reviewMoment,
+        Analytics(telemetry),
       ),
       act: (cubit) async {
         cubit.start();
@@ -1600,6 +1666,7 @@ void main() {
         setTags,
         activity,
         reviewMoment,
+        Analytics(telemetry),
       ),
       act: (cubit) => cubit.start(),
       expect: () => [
@@ -1794,6 +1861,7 @@ void main() {
           setTags,
           activity,
           reviewMoment,
+          Analytics(telemetry),
         ),
         act: (cubit) async {
           cubit.start();

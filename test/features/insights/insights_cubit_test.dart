@@ -1,3 +1,4 @@
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
 
 import 'dart:async';
@@ -11,6 +12,8 @@ import 'package:good_night/features/insights/domain/insights_usecases.dart';
 import 'package:good_night/features/insights/domain/period_summary.dart';
 import 'package:good_night/features/insights/presentation/insights_cubit.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../analytics/recording_telemetry.dart';
 
 class _WatchInsights extends Mock implements WatchInsights {}
 
@@ -34,6 +37,8 @@ PeriodInsights _insights(InsightsPeriod period) => PeriodInsights(
 final _week = _insights(InsightsPeriod(_d(12, 1), _d(12, 7)));
 final _weekBefore = _insights(InsightsPeriod(_d(11, 24), _d(11, 30)));
 final _month = _insights(InsightsPeriod(_d(11, 8), _d(12, 7)));
+
+final telemetry = RecordingTelemetry();
 
 void main() {
   late _WatchInsights watchInsights;
@@ -68,8 +73,12 @@ void main() {
     month.close();
   });
 
-  InsightsCubit build() =>
-      InsightsCubit(watchInsights, watchFirstDay, watchBedTime);
+  InsightsCubit build() => InsightsCubit(
+    watchInsights,
+    watchFirstDay,
+    watchBedTime,
+    Analytics(telemetry),
+  );
 
   group('InsightsState', () {
     test(

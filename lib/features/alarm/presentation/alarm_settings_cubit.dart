@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../domain/alarm_entities.dart';
 import '../domain/alarm_settings.dart';
 import '../domain/alarm_usecases.dart';
@@ -47,13 +50,19 @@ class AlarmSettingsState extends Equatable {
 /// refused is read with them and again by [checkAccess]; unknown counts as
 /// not refused.
 class AlarmSettingsCubit extends Cubit<AlarmSettingsState> {
-  AlarmSettingsCubit(this._get, this._save, this._access, this._openSettings)
-    : super(const AlarmSettingsState());
+  AlarmSettingsCubit(
+    this._get,
+    this._save,
+    this._access,
+    this._openSettings,
+    this._analytics,
+  ) : super(const AlarmSettingsState());
 
   final GetAlarmSettings _get;
   final SaveAlarmSettings _save;
   final GetAlarmAccess _access;
   final OpenAlarmSettings _openSettings;
+  final Analytics _analytics;
 
   Future<void> load() async {
     final result = await _get();
@@ -89,22 +98,38 @@ class AlarmSettingsCubit extends Cubit<AlarmSettingsState> {
     }
   }
 
-  Future<void> setSnooze(Duration snooze) =>
-      _pick((s) => s.copyWith(snooze: snooze));
+  Future<void> setSnooze(Duration snooze) => _pick(
+    SettingKind.snooze,
+    '${snooze.inMinutes}',
+    (s) => s.copyWith(snooze: snooze),
+  );
 
-  Future<void> setSnoozeLimit(int? limit) =>
-      _pick((s) => s.copyWith(snoozeLimit: () => limit));
+  /// Null is unlimited.
+  Future<void> setSnoozeLimit(int? limit) => _pick(
+    SettingKind.snoozeLimit,
+    limit == null ? 'unlimited' : '$limit',
+    (s) => s.copyWith(snoozeLimit: () => limit),
+  );
 
-  Future<void> setWindow(Duration window) =>
-      _pick((s) => s.copyWith(window: window));
+  Future<void> setWindow(Duration window) => _pick(
+    SettingKind.alarmWindow,
+    window == AlarmSettings.off ? 'off' : '${window.inMinutes}',
+    (s) => s.copyWith(window: window),
+  );
 
-  Future<void> _pick(AlarmSettings Function(AlarmSettings) change) async {
+  /// Saves [change] and logs [setting] picked as [option] once it is.
+  Future<void> _pick(
+    SettingKind setting,
+    String option,
+    AlarmSettings Function(AlarmSettings) change,
+  ) async {
     final before = state.settings;
     if (before == null) return;
     final after = change(before);
     if (after == before) return;
     emit(state._with(settings: after, failure: state.failure));
     final result = await _save(after);
+    if (result.isOk) unawaited(_analytics.settingChange(setting, option));
     if (isClosed) return;
     if (result case Err(:final failure)) {
       emit(state._with(settings: before, failure: failure));

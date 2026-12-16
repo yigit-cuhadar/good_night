@@ -76,17 +76,12 @@
 - Night numbers come from `night_kept`: a night is one user's day with the
   event, counted once, with the source of the day's last event, as the event
   fires again when a day's source changes. Nights with Health data are
-  `health` or `merged`.
+  `health` or `merged`. The First night tile counts the first night the phone
+  measured (`spec/analytics.md`).
 
 ## Events the app logs
 
-Each goes through its feature's events interface over `Telemetry`, so all
-follow the analytics consent.
+`spec/analytics.md`: the events, their parameters and what is never sent.
+The funnel is `sign_up`, `paywall_view`, `onboarding_complete`,
+`night_start`, `first_night`, `report_open`.
 
-| Event | When |
-|---|---|
-| `onboarding_complete` | the paywall stage first marks onboarding done |
-| `paywall_view` | once per paywall shown, with `context` (`onboarding` or `ended`) and `paywall`, the variant, once the plans show. A first load that fails logs it without the variant, and the plans showing later log it again with it |
-| `paywall_purchase` | a purchase makes the user entitled; with `paywall` and `plan` (`yearly` or `monthly`) |
-| `night_kept` | a write stores a night with a `source` (`phone`, `health`, `merged`, `manual`) its day did not hold. Never on an edit, a re-import, a restore or a check-in |
-| `first_night` | the first of those that is not manual, once per install (the `firstNight` setting) |

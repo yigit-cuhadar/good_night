@@ -174,18 +174,22 @@ export const dashboardConfig: DashboardConfig = {
     "com_goodnightsleep_app_IOS",
     "com_goodnightsleep_app_ANDROID",
   ],
-  // The app's events (`spec/admin-panel.md`).
+  // The app's events, in the order a new user meets them
+  // (`spec/analytics.md`).
   funnel: [
+    { field: "signedUp", event: "sign_up" },
+    { field: "paywallSeen", event: "paywall_view" },
     {
       field: "onboardingComplete",
       event: "onboarding_complete",
       tile: "onboardingCompleted",
     },
+    { field: "nightStarted", event: "night_start" },
     { field: "firstNight", event: "first_night", tile: "firstNight" },
-    { field: "paywallSeen", event: "paywall_view" },
+    { field: "reportOpened", event: "report_open" },
   ],
   // The paywall A/B test on RevenueCat Experiments: each variant an
-  // Offering whose metadata `paywall` the app logs (`SubscriptionEvents`).
+  // Offering whose metadata `paywall` the app logs (`Analytics`).
   paywallTest: {
     viewEvent: "paywall_view",
     purchaseEvent: "paywall_purchase",

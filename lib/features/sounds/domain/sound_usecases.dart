@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart' show NightLog;
 
+import '../../analytics/domain/analytics.dart';
 import '../../capture/domain/capture_usecases.dart';
 import '../../night/domain/night_usecases.dart';
 import 'night_sounds_lock.dart';
@@ -268,19 +269,24 @@ class WatchSoundQuestions {
 }
 
 /// Notes the user's answer about a sound: what it was, [SoundKind.noise]
-/// for none of the kinds; then backs up its event again, with the label.
+/// for none of the kinds; then backs up its event again, with the label,
+/// and logs `sound_label` (never the kind).
 class LabelSound
     implements UseCase<void, ({SoundEvent event, SoundKind label})> {
-  const LabelSound(this._events, this._backUp);
+  const LabelSound(this._events, this._backUp, this._analytics);
   final SoundEventRepository _events;
   final BackUpClips _backUp;
+  final Analytics _analytics;
 
   @override
   Future<Result<void>> call(
     ({SoundEvent event, SoundKind label}) params,
   ) async {
     final labelled = await _events.setLabel(params.event, params.label);
-    if (labelled.isOk) unawaited(_backUp());
+    if (labelled.isOk) {
+      unawaited(_backUp());
+      unawaited(_analytics.soundLabel());
+    }
     return labelled;
   }
 }

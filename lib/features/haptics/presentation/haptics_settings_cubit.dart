@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../domain/haptics_usecases.dart';
 
 class HapticsSettingsState extends Equatable {
@@ -21,11 +22,12 @@ class HapticsSettingsState extends Equatable {
 /// Settings › Haptics: the switch, saved at once and taken back when saving
 /// fails.
 class HapticsSettingsCubit extends Cubit<HapticsSettingsState> {
-  HapticsSettingsCubit(this._watch, this._save)
+  HapticsSettingsCubit(this._watch, this._save, this._analytics)
     : super(const HapticsSettingsState());
 
   final WatchHapticsOn _watch;
   final SaveHapticsOn _save;
+  final Analytics _analytics;
   StreamSubscription<bool>? _switch;
 
   /// A switch that cannot be read shows as on, as the app plays it.
@@ -42,6 +44,11 @@ class HapticsSettingsCubit extends Cubit<HapticsSettingsState> {
     if (before == null || before == on) return;
     emit(HapticsSettingsState(on: on, failure: state.failure));
     final result = await _save(on);
+    if (result.isOk) {
+      unawaited(
+        _analytics.settingChange(SettingKind.haptics, on ? 'on' : 'off'),
+      );
+    }
     if (isClosed) return;
     if (result case Err(:final failure)) {
       emit(HapticsSettingsState(on: before, failure: failure));
