@@ -5,6 +5,7 @@ import 'package:forge_core/forge_core.dart';
 
 import '../../alarm/domain/alarm_plan.dart';
 import '../../alarm/domain/alarm_usecases.dart';
+import '../../analytics/domain/analytics.dart';
 import '../../night/domain/night.dart';
 import '../../night/domain/night_usecases.dart';
 import '../../night/domain/sleep_targets.dart';
@@ -96,7 +97,8 @@ class ManualNightCubit extends Cubit<ManualNightState> {
     this._delete,
     this._getNight,
     this._getTargets,
-    this._getBedTime, {
+    this._getBedTime,
+    this._analytics, {
     Night? night,
     DateTime Function() now = DateTime.now,
   }) : _now = now,
@@ -108,6 +110,7 @@ class ManualNightCubit extends Cubit<ManualNightState> {
   final GetNight _getNight;
   final GetSleepTargets _getTargets;
   final GetTargetBedTime _getBedTime;
+  final Analytics _analytics;
   final DateTime Function() _now;
 
   /// Counts day checks, so an older answer never overwrites a newer one.
@@ -190,6 +193,11 @@ class ManualNightCubit extends Cubit<ManualNightState> {
       ),
     );
     final result = await _delete(editing.day);
+    if (result.isOk) {
+      unawaited(
+        _analytics.nightDelete(editing.source, NightDeleteWhere.journal),
+      );
+    }
     if (isClosed) return;
     emit(
       result.isOk

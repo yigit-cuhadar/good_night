@@ -4,12 +4,14 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/journal/presentation/manual_night_cubit.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../analytics/recording_telemetry.dart';
 import '../night/night_fixtures.dart';
 
 class _Add extends Mock implements AddManualNight {}
@@ -36,6 +38,7 @@ void main() {
   late _GetNight getNight;
   late _GetTargets getTargets;
   late _GetBedTime getBedTime;
+  late RecordingTelemetry telemetry;
 
   setUpAll(() {
     registerFallbackValue(DateTime(0));
@@ -55,6 +58,7 @@ void main() {
     getTargets = _GetTargets();
     when(() => getTargets()).thenAnswer((_) async => const Ok(defaultTargets));
     getBedTime = _GetBedTime();
+    telemetry = RecordingTelemetry();
     // A 45-minute window, so not the default bed time.
     when(() => getBedTime()).thenAnswer((_) async => const Ok(22 * 60 + 15));
     when(() => getNight(any())).thenAnswer((_) async => notFound);
@@ -67,6 +71,7 @@ void main() {
     getNight,
     getTargets,
     getBedTime,
+    Analytics(telemetry),
     night: night,
     now: () => now,
   );
@@ -323,6 +328,23 @@ void main() {
       },
       skip: 2,
       expect: () => [editing(failed: true)],
+      verify: (_) => expect(telemetry.events, isEmpty),
+    );
+
+    test(
+      'a deleted night is logged once, as manual, from the journal',
+      () async {
+        when(() => delete(any())).thenAnswer((_) async => const Ok(null));
+        final cubit = build(night: night);
+        await cubit.start();
+        await cubit.delete();
+        await pumpEventQueue();
+        expect(telemetry.of('night_delete'), [
+          {'source': 'manual', 'where': 'journal'},
+        ]);
+        expect(telemetry.events, hasLength(1));
+        await cubit.close();
+      },
     );
   });
 }
