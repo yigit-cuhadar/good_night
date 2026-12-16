@@ -5584,6 +5584,12 @@ abstract class AppLocalizations {
   /// **'Privacy'**
   String get subscriptionPrivacy;
 
+  /// The paywall's small link to the signed-in account, to sign out or delete it.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get subscriptionAccount;
+
   /// The notification channel's name in the phone's settings.
   ///
   /// In en, this message translates to:

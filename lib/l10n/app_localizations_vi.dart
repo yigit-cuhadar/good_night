@@ -3555,6 +3555,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get subscriptionPrivacy => 'Quyền riêng tư';
 
   @override
+  String get subscriptionAccount => 'Tài khoản';
+
+  @override
   String get subscriptionReminderChannel => 'Nhắc dùng thử';
 
   @override

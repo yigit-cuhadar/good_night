@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_account/forge_account.dart';
@@ -9,14 +7,12 @@ import 'package:forge_purchases/forge_purchases.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../analytics/domain/analytics.dart';
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/legal_page.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../alarm/presentation/alarm_settings_section.dart';
-import '../../backup/presentation/last_backup_cubit.dart';
 import '../../backup/presentation/night_data_cubit.dart';
 import '../../backup/presentation/night_data_rows.dart';
 import '../../haptics/presentation/haptics_settings_section.dart';
@@ -28,6 +24,7 @@ import '../../sounds/presentation/sound_settings_section.dart';
 import '../../subscription/presentation/subscription_settings_cubit.dart';
 import '../../subscription/presentation/subscription_settings_section.dart';
 import '../../sun/presentation/sun_settings_section.dart';
+import 'account_sheet.dart';
 import 'delete_account.dart';
 import 'keep_your_nights_sheet.dart';
 
@@ -159,8 +156,7 @@ class _Settings extends StatelessWidget {
 }
 
 /// A guest is offered to keep their nights in an account or to sign in to
-/// one they have; a signed-in user sees their email, how they signed in and
-/// when the last backup ran, and can sign out, which starts a new guest.
+/// one they have; a signed-in user gets [SignedInAccountCard].
 class _AccountCard extends StatelessWidget {
   const _AccountCard();
 
@@ -188,46 +184,8 @@ class _AccountCard extends StatelessWidget {
         ],
       );
     }
-    final method = _methods
-        .where((m) => user.signInMethods.contains(m.$1))
-        .firstOrNull;
-    return GnListCard(
-      children: [
-        BlocProvider(
-          create: (_) => sl<LastBackupCubit>(),
-          child: BlocBuilder<LastBackupCubit, LastBackupState>(
-            builder: (context, backup) => GnListRow(
-              icon: method?.$2 ?? GnIcons.mail,
-              title: user.email ?? context.l10n.accountSignedIn,
-              singleLine: true,
-              subtitle: backup.text(context.l10n),
-              value: switch (method?.$1) {
-                null => null,
-                // Names, not translated.
-                SignInMethod.apple => 'Apple',
-                SignInMethod.google => 'Google',
-                SignInMethod.email => context.l10n.accountMethodEmail,
-              },
-            ),
-          ),
-        ),
-        GnListRow(
-          title: context.l10n.accountSignOut,
-          onTap: () {
-            // Logged before, under the account signing out.
-            unawaited(context.read<Analytics>().signOut());
-            unawaited(context.read<AuthCubit>().signOut());
-          },
-        ),
-      ],
-    );
+    return const SignedInAccountCard();
   }
-
-  static const _methods = [
-    (SignInMethod.apple, GnIcons.apple),
-    (SignInMethod.google, GnIcons.google),
-    (SignInMethod.email, GnIcons.mail),
-  ];
 }
 
 /// The analytics consent switch and the privacy policy. The switch waits for

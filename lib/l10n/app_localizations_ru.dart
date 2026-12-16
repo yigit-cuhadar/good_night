@@ -3712,6 +3712,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get subscriptionPrivacy => 'Конфиденциальность';
 
   @override
+  String get subscriptionAccount => 'Аккаунт';
+
+  @override
   String get subscriptionReminderChannel => 'Напоминание о пробном периоде';
 
   @override

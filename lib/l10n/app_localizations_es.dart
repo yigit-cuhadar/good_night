@@ -3630,6 +3630,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get subscriptionPrivacy => 'Privacidad';
 
   @override
+  String get subscriptionAccount => 'Cuenta';
+
+  @override
   String get subscriptionReminderChannel => 'Recordatorio de la prueba';
 
   @override

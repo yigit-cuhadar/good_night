@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
 import 'package:forge_purchases/forge_purchases.dart';
@@ -11,6 +12,7 @@ import '../../../core/mascot/puff.dart';
 import '../../../core/scene/panorama.dart';
 import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../account/presentation/account_sheet.dart';
 import '../../music_bed/presentation/music_bed_cubit.dart';
 import '../../onboarding/presentation/paywall_stage_cubit.dart';
 import '../domain/paywall_variant.dart';
@@ -427,20 +429,27 @@ class _LoadFailed extends StatelessWidget {
   );
 }
 
-/// Restore, Terms and Privacy, small under the button (App Review 3.1.2).
+/// Restore, Terms and Privacy, small under the button (App Review 3.1.2),
+/// wrapping onto centred lines when they do not fit. A signed-in account
+/// also gets Account, its way to sign out or delete it, as the paywall
+/// keeps it out of Settings (App Review 5.1.1(v)).
 class _Links extends StatelessWidget {
   const _Links();
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppPaywallCubit>().state;
+    final inAccount = context.select(
+      (AuthCubit auth) => auth.user?.isAnonymous == false,
+    );
     final restorable =
         state.status == PaywallStatus.ready ||
         state.status == PaywallStatus.loadFailed;
     return Align(
       alignment: Alignment.bottomCenter,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 4,
         children: [
           _Link(
@@ -457,6 +466,11 @@ class _Links extends StatelessWidget {
             label: context.l10n.subscriptionPrivacy,
             onTap: LegalPage.privacy.open,
           ),
+          if (inAccount)
+            _Link(
+              label: context.l10n.subscriptionAccount,
+              onTap: () => showAccountSheet(context),
+            ),
         ],
       ),
     );

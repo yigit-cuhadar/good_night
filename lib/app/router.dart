@@ -108,8 +108,9 @@ List<SocialProvider> get socialProviders => [
 /// mode for a night [nightRunning] at launch; then
 /// the stage: onboarding's steps, every install alike (Studio › D1 B), or
 /// the paywall after sign-in. Before it is done only the stage's own
-/// pages open, with a launch check-in, Sleep mode while that night runs,
-/// and the report. Once done, a user known not to be [entitled] is back
+/// pages open (the paywall's include Delete account, which its Account
+/// opens), with a launch check-in, Sleep mode while that night runs, and
+/// the report. Once done, a user known not to be [entitled] is back
 /// at the paywall as in its stage, and Sleep mode stays open for a night
 /// they are in; an entitlement not known yet (null) blocks nothing, and
 /// neither does one while the app gate is [gateClosed] (an update required
@@ -167,7 +168,7 @@ bool _opensBeforeDone(
   required bool nightRunning,
 }) =>
     (stage == OnboardingStage.paywall
-        ? location == Routes.paywall
+        ? location == Routes.paywall || location == Routes.accountDelete
         : location.startsWith(Routes.onboarding)) ||
     nightRunning && location == Routes.sleep ||
     location.startsWith('/check-in/') ||

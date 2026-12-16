@@ -3624,6 +3624,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get subscriptionPrivacy => 'Adatvédelem';
 
   @override
+  String get subscriptionAccount => 'Fiók';
+
+  @override
   String get subscriptionReminderChannel => 'Próbaidő-emlékeztető';
 
   @override

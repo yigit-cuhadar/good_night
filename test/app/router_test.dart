@@ -106,6 +106,13 @@ void main() {
       expect(userChangedLocation(onboarding: paywall), isNull);
     });
 
+    test("its Account's Delete account opens; the rest of Settings does "
+        'not', () {
+      expect(at(Routes.accountDelete, stage: paywall), isNull);
+      expect(at(Routes.settings, stage: paywall), Routes.paywall);
+      expect(at(Routes.auth, stage: paywall), Routes.paywall);
+    });
+
     test('a launch check-in still comes first', () {
       expect(at(Routes.splash, stage: paywall, checkIn: day), checkInDay);
       expect(at(report, stage: paywall), isNull);
@@ -171,6 +178,12 @@ void main() {
       expect(lapsed(Routes.settings), Routes.paywall);
       expect(lapsed(Routes.onboarding), Routes.paywall);
       expect(lapsed(Routes.paywall), isNull);
+    });
+
+    test("the paywall's Account opens Delete account; Settings stays "
+        'closed', () {
+      expect(lapsed(Routes.accountDelete), isNull);
+      expect(lapsed(Routes.feedback), Routes.paywall);
     });
 
     test("a night's own pages stay open, Sleep mode included", () {

@@ -317,6 +317,10 @@
   "subscriptionRestoring": "Restoring…",
   "subscriptionTerms": "Terms",
   "subscriptionPrivacy": "Privacy",
+  "subscriptionAccount": "Account",
+  "@subscriptionAccount": {
+    "description": "The paywall's small link to the signed-in account, to sign out or delete it."
+  },
   "subscriptionReminderChannel": "Trial reminder",
   "@subscriptionReminderChannel": {
     "description": "The notification channel's name in the phone's settings."

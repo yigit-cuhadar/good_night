@@ -3533,6 +3533,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get subscriptionPrivacy => 'ความเป็นส่วนตัว';
 
   @override
+  String get subscriptionAccount => 'บัญชี';
+
+  @override
   String get subscriptionReminderChannel => 'เตือนช่วงทดลองใช้';
 
   @override

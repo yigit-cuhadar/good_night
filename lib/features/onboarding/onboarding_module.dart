@@ -78,6 +78,7 @@ class OnboardingModule implements FeatureModule {
           sl(),
           sl(),
           sl(),
+          sl(),
         ),
       )
       ..registerFactory(() => ProviderSignInCubit(sl()))

@@ -71,5 +71,9 @@ The app's own screen over `forge_purchases`' cubits
 - Deleting the account does not cancel the subscription, so a subscriber whose
   plan renews first gets a dialog that says so: Manage subscription, or
   Continue to delete (Apple's account-deletion guidance).
+- Without the entitlement Settings is closed, so the paywall's links add
+  Account for a signed-in account (App Review 5.1.1(v)): a sheet of Settings'
+  account card and Delete account, whose page is the one Settings page that
+  opens from the paywall.
 - Terms and Privacy open the hosted pages in the browser (`LegalPage`)
   everywhere they are linked.

@@ -3468,6 +3468,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get subscriptionPrivacy => 'プライバシー';
 
   @override
+  String get subscriptionAccount => 'アカウント';
+
+  @override
   String get subscriptionReminderChannel => '無料体験のお知らせ';
 
   @override

@@ -3702,6 +3702,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get subscriptionPrivacy => 'Súkromie';
 
   @override
+  String get subscriptionAccount => 'Účet';
+
+  @override
   String get subscriptionReminderChannel => 'Pripomienka skúšobnej doby';
 
   @override

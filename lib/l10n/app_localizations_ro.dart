@@ -3667,6 +3667,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get subscriptionPrivacy => 'Confidențialitate';
 
   @override
+  String get subscriptionAccount => 'Cont';
+
+  @override
   String get subscriptionReminderChannel => 'Memento perioadă de probă';
 
   @override

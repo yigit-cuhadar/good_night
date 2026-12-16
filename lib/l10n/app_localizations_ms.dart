@@ -3586,6 +3586,9 @@ class AppLocalizationsMs extends AppLocalizations {
   String get subscriptionPrivacy => 'Privasi';
 
   @override
+  String get subscriptionAccount => 'Akaun';
+
+  @override
   String get subscriptionReminderChannel => 'Peringatan percubaan';
 
   @override

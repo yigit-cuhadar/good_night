@@ -124,6 +124,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     this._locationAccess,
     this._currentUser,
     this._recordConsent,
+    this._storedProfile,
     this._saveTargets,
     this._saveProfile,
     this._connectHealth,
@@ -139,6 +140,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   final GetLocationAccess _locationAccess;
   final GetCurrentUser _currentUser;
   final RecordConsent _recordConsent;
+  final GetStoredProfile _storedProfile;
   final SaveSleepTargets _saveTargets;
   final SaveProfile _saveProfile;
   final ConnectHealth _connectHealth;
@@ -148,6 +150,10 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   /// The guest the flow began with; a sign-in that keeps its uid linked it.
   String? _guest;
+
+  /// Signed in to an existing account that never agreed: the consent
+  /// shows, and agreeing ends the steps. Kept only while the flow runs.
+  bool _consentThenPaywall = false;
 
   /// The step `onboarding_step` last recorded ([Analytics.loggedStep]).
   OnboardingStep? _logged;
@@ -213,6 +219,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       return;
     }
     emit(state.copyWith(agreeing: false));
+    if (_consentThenPaywall) return _finish();
     await _advance(null);
   }
 
@@ -285,7 +292,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// follows (Studio › D8 A); that account's profile is left as it is.
   /// The guest linked instead keeps its uid: its profile is written again,
   /// and from Welcome the questions go on, as no account had answered them
-  /// or agreed to the consent.
+  /// or agreed to the consent. An account with no consent saved, or whose
+  /// consent cannot be read, gets the consent step first (SPEC Decisions ›
+  /// Consent).
   Future<void> signedIn() async {
     final user = _currentUser();
     final inAccount = user != null && !user.isAnonymous;
@@ -296,7 +305,22 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       _keepProfile(state.answers);
       if (state.step != OnboardingStep.signIn) return _advance(null);
     }
+    if (inAccount && !await _consented(user.id)) {
+      _consentThenPaywall = true;
+      return _go(state.copyWith(step: OnboardingStep.consent));
+    }
     await _finish();
+  }
+
+  /// Unreadable counts as not given: agreeing again only stamps it anew.
+  Future<bool> _consented(String uid) async {
+    switch (await _storedProfile(uid)) {
+      case Ok(:final value):
+        return value.consented;
+      case Err(:final failure):
+        Log.e('onboarding', 'consent not read: ${failure.message}');
+        return false;
+    }
   }
 
   /// Each resume, and a move only to another step than the one last

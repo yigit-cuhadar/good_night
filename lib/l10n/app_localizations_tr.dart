@@ -3604,6 +3604,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get subscriptionPrivacy => 'Gizlilik';
 
   @override
+  String get subscriptionAccount => 'Hesap';
+
+  @override
   String get subscriptionReminderChannel => 'Deneme hatırlatıcısı';
 
   @override

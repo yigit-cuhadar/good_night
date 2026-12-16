@@ -3698,6 +3698,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get subscriptionPrivacy => 'Конфіденційність';
 
   @override
+  String get subscriptionAccount => 'Акаунт';
+
+  @override
   String get subscriptionReminderChannel => 'Нагадування про пробний період';
 
   @override

@@ -3714,6 +3714,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get subscriptionPrivacy => 'Prywatność';
 
   @override
+  String get subscriptionAccount => 'Konto';
+
+  @override
   String get subscriptionReminderChannel => 'Przypomnienie o okresie próbnym';
 
   @override

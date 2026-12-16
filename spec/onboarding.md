@@ -179,6 +179,10 @@
   account the remaining questions are skipped and the paywall follows. A link
   from there made a new account, which has agreed to nothing: the questions go
   on from Welcome, consent included.
+- An existing account signed in to, from Welcome or the last step, whose
+  `healthConsent` is not saved or cannot be read gets the consent step first,
+  and agreeing reaches the paywall. Relaunched on that step, the flow forgets
+  this and the questions go on after it.
 
 ## Layout
 

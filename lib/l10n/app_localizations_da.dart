@@ -3605,6 +3605,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get subscriptionPrivacy => 'Privatliv';
 
   @override
+  String get subscriptionAccount => 'Konto';
+
+  @override
   String get subscriptionReminderChannel => 'Påmindelse om prøveperiode';
 
   @override

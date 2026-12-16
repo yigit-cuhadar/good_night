@@ -3766,6 +3766,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get subscriptionPrivacy => 'الخصوصية';
 
   @override
+  String get subscriptionAccount => 'الحساب';
+
+  @override
   String get subscriptionReminderChannel => 'تذكير التجربة';
 
   @override

@@ -3619,6 +3619,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get subscriptionPrivacy => 'פרטיות';
 
   @override
+  String get subscriptionAccount => 'חשבון';
+
+  @override
   String get subscriptionReminderChannel => 'תזכורת לתקופת הניסיון';
 
   @override
