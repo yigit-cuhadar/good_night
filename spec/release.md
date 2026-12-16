@@ -25,28 +25,16 @@ with the build. Apple refuses offers on subscriptions it has not approved.
 
 ## Prod, still to do
 
-Dev has all of this. Until it is done on prod, TestFlight builds fail their
-training uploads and account deletion's function is unchecked.
+Prod is set up as dev (functions, secrets, training bucket and access,
+Cloud Tasks grants, webhook, admin panel on `goodnight-admin.web.app`),
+except:
 
-1. The secrets, or no functions deploy succeeds: `REVENUECAT_API_KEY` (API v2
-   key with `customer_information:customers:read_write`,
-   `customer_information:subscriptions:read`, `charts_metrics:overview:read`)
-   and `REVENUECAT_WEBHOOK_AUTHORIZATION` (the Keychain's
-   `GOODNIGHT_RC_WEBHOOK_AUTH_prod`).
-2. The bucket `goodnight-prod-training` as dev's: europe-west1, uniform
-   access, public access prevented, no soft delete (a deletion is final),
-   linked to Firebase.
-3. `firebase deploy --only storage,functions,firestore --project
-   goodnight-prod`. `sendSupportReply` waits for the support app password.
-4. The Cloud Tasks grants for scheduled announcements, below.
-5. RevenueCat's production webhook to
-   `https://europe-west1-goodnight-prod.cloudfunctions.net/revenueCatWebhook`.
-6. The admin panel: create the `goodnight-admin` site,
-   `tools/deploy_admin.sh prod`, the forge's `tools/set_admin.sh` for the
-   owner's account (made without a password; they set one with Forgot
-   password). The owner wants it after the support app password.
-7. `tools/training_access.sh prod`, then `tools/ship_sound_model.sh prod <dev
-   run id>` once a model is live on dev.
+1. `sendSupportReply`: prod's `SUPPORT_GMAIL_APP_PASSWORD` is the
+   placeholder until the support app password works (SPEC.md › Open).
+2. The panel's admin account: the forge's `tools/set_admin.sh` for the
+   account the owner names (made without a password; they set one with
+   Forgot password). The owner wants it after the support app password.
+3. `tools/ship_sound_model.sh prod <dev run id>` once a model is live on dev.
 
 ## Cloud Tasks grants
 
@@ -65,7 +53,9 @@ One project for both Firebase projects; ids in `functions/src/config.ts`.
 Entitlement `premium`; offerings `timeline` (current) and `shield`, with
 metadata `paywall`, each with `$rc_annual` and `$rc_monthly`. Its own starter
 entries (a Test Store app, `goodnight_pro`, offering `default`) are unused.
-The sandbox webhook reaches dev.
+The sandbox webhook `goodnight-dev` reaches dev; `goodnight-prod` takes
+sandbox and production events, as TestFlight and App Review buy in the
+sandbox on prod.
 
 Left, in order:
 1. A sandbox purchase writes `entitlements/{uid}` and a `revenueEvents`
