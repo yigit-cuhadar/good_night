@@ -115,6 +115,8 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
 - The paywall: the mute carried onto it, Cancel, Pending and No network, the
   billing-issue line; the shield's win-back in English, whose purchase sets
   the reminder a day before the month ends.
+- A win-back's free month in a few languages: Settings' "Free until" row
+  and the reminder's "free period" words fit, nowhere a trial.
 - Sign out empties the device's token in the panel.
 - The Dashboard's events in DebugView; a registered App Check debug token's
   requests verified.

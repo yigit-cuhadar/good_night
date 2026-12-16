@@ -3501,6 +3501,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String subscriptionWinBackElsewhere(
+    String trialPlan,
+    String length,
+    String plan,
+    String price,
+  ) {
+    return '$trialPlan comes with $length free. $plan starts today at $price.';
+  }
+
+  @override
   String get subscriptionShieldTitle => 'Nothing charged';
 
   @override
@@ -3598,14 +3608,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscriptionPrivacy => 'Privacy';
 
   @override
-  String get subscriptionReminderChannel => 'Trial reminder';
+  String get subscriptionReminderChannel => 'Free period reminder';
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'A note the day before your free trial ends.';
+      'A note the day before your free period ends.';
 
   @override
-  String get subscriptionReminderTitle => 'Your free trial ends tomorrow';
+  String get subscriptionReminderTitle => 'Your free period ends tomorrow';
 
   @override
   String get subscriptionReminderBody =>
@@ -3622,13 +3632,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String subscriptionTrialUntil(String date) {
-    return 'Trial until $date';
+  String subscriptionFreeUntil(String date) {
+    return 'Free until $date';
   }
 
   @override
-  String subscriptionTrialUntilThen(String date, String price) {
-    return 'Trial until $date, then $price';
+  String subscriptionFreeUntilThen(String date, String price) {
+    return 'Free until $date, then $price';
   }
 
   @override

@@ -6,9 +6,10 @@ import 'paywall_text.dart';
 
 /// Settings' Subscription row for an active [entitlement] (GoodNight
 /// Studio › Settings, P2 A): the plan by name when the store's [plan] is
-/// known, and its status: the trial's end and the price after it, the
-/// renewal and its price, or the end of one that will not renew. Dates
-/// carry their year only when it is not [now]'s. The words are [l10n]'s.
+/// known, and its status: the end of its free time and the price after
+/// it, the renewal and its price, or the end of one that will not renew.
+/// Dates carry their year only when it is not [now]'s. The words are
+/// [l10n]'s.
 ({String title, String? line}) subscriptionRow(
   Entitlement entitlement,
   Plan? plan,
@@ -32,8 +33,8 @@ import 'paywall_text.dart';
       (final date?, false, _) => l10n.subscriptionEnds(date),
       (final date?, true, true) =>
         price == null
-            ? l10n.subscriptionTrialUntil(date)
-            : l10n.subscriptionTrialUntilThen(date, price),
+            ? l10n.subscriptionFreeUntil(date)
+            : l10n.subscriptionFreeUntilThen(date, price),
       (final date?, true, false) =>
         price == null
             ? l10n.subscriptionRenews(date)

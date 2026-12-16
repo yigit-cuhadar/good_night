@@ -3355,7 +3355,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'เราจะเตือนว่าพรุ่งนี้หมดช่วงทดลอง';
+  String get subscriptionReminderLine => 'เราจะเตือนว่าพรุ่งนี้หมดช่วงใช้ฟรี';
 
   @override
   String get subscriptionCheckDate => 'ดูวันที่ในการตั้งค่า';
@@ -3437,6 +3437,16 @@ class AppLocalizationsTh extends AppLocalizations {
     String price,
   ) {
     return 'แผน$trialPlanมี$trial แผน$planเริ่มวันนี้ในราคา $price';
+  }
+
+  @override
+  String subscriptionWinBackElsewhere(
+    String trialPlan,
+    String length,
+    String plan,
+    String price,
+  ) {
+    return 'แผน$trialPlanใช้ฟรี $length แผน$planเริ่มวันนี้ในราคา $price';
   }
 
   @override
@@ -3533,14 +3543,14 @@ class AppLocalizationsTh extends AppLocalizations {
   String get subscriptionPrivacy => 'ความเป็นส่วนตัว';
 
   @override
-  String get subscriptionReminderChannel => 'เตือนช่วงทดลองใช้';
+  String get subscriptionReminderChannel => 'เตือนช่วงใช้ฟรี';
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'ข้อความหนึ่งวันก่อนช่วงทดลองใช้ฟรีสิ้นสุด';
+      'ข้อความหนึ่งวันก่อนช่วงใช้ฟรีสิ้นสุด';
 
   @override
-  String get subscriptionReminderTitle => 'ช่วงทดลองใช้ฟรีจะสิ้นสุดพรุ่งนี้';
+  String get subscriptionReminderTitle => 'ช่วงใช้ฟรีจะสิ้นสุดพรุ่งนี้';
 
   @override
   String get subscriptionReminderBody =>
@@ -3557,13 +3567,13 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String subscriptionTrialUntil(String date) {
-    return 'ทดลองใช้ถึง $date';
+  String subscriptionFreeUntil(String date) {
+    return 'ใช้ฟรีถึง $date';
   }
 
   @override
-  String subscriptionTrialUntilThen(String date, String price) {
-    return 'ทดลองใช้ถึง $date จากนั้น $price';
+  String subscriptionFreeUntilThen(String date, String price) {
+    return 'ใช้ฟรีถึง $date จากนั้น $price';
   }
 
   @override

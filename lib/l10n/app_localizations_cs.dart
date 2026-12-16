@@ -3549,6 +3549,16 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String subscriptionWinBackElsewhere(
+    String trialPlan,
+    String length,
+    String plan,
+    String price,
+  ) {
+    return 'Plán $trialPlan nabízí $length zdarma. Plán $plan začíná dnes za $price.';
+  }
+
+  @override
   String get subscriptionShieldTitle => 'Nic neplatíš';
 
   @override
@@ -3645,14 +3655,14 @@ class AppLocalizationsCs extends AppLocalizations {
   String get subscriptionPrivacy => 'Soukromí';
 
   @override
-  String get subscriptionReminderChannel => 'Připomínka zkušební doby';
+  String get subscriptionReminderChannel => 'Připomínka konce období zdarma';
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Upozornění den před koncem zkušební doby.';
+      'Upozornění den před koncem období zdarma.';
 
   @override
-  String get subscriptionReminderTitle => 'Zkušební doba zítra končí';
+  String get subscriptionReminderTitle => 'Období zdarma zítra končí';
 
   @override
   String get subscriptionReminderBody => 'Když dnes zrušíš, nic nezaplatíš.';
@@ -3668,13 +3678,13 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String subscriptionTrialUntil(String date) {
-    return 'Zkušební doba do $date';
+  String subscriptionFreeUntil(String date) {
+    return 'Zdarma do $date';
   }
 
   @override
-  String subscriptionTrialUntilThen(String date, String price) {
-    return 'Zkušební doba do $date, pak $price';
+  String subscriptionFreeUntilThen(String date, String price) {
+    return 'Zdarma do $date, pak $price';
   }
 
   @override

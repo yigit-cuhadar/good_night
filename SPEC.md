@@ -228,8 +228,6 @@ Everything still open, each item once; an item goes when done.
   the iOS simulator: the languages, the legal links and the paywall.
 - **Health Connect's privacy link** (`ViewPermissionUsageActivity` in the
   Android manifest) opens the app, not the policy, which is published now.
-- **The trial reminder** says "Your free trial ends tomorrow" for a win-back's
-  free month too.
 - **Android's health source** shows as a package name, not the app's name.
 - **The other simulator, emulator and panel checks** of `spec/checks.md`.
 - **Prod**: `spec/release.md` › Prod, still to do, at the owner's word.

@@ -3536,6 +3536,16 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String subscriptionWinBackElsewhere(
+    String trialPlan,
+    String length,
+    String plan,
+    String price,
+  ) {
+    return '$length δωρεάν με τη συνδρομή «$trialPlan». Η συνδρομή «$plan» ξεκινά σήμερα με $price.';
+  }
+
+  @override
   String get subscriptionShieldTitle => 'Καμία χρέωση';
 
   @override
@@ -3636,14 +3646,14 @@ class AppLocalizationsEl extends AppLocalizations {
   String get subscriptionPrivacy => 'Απόρρητο';
 
   @override
-  String get subscriptionReminderChannel => 'Υπενθύμιση δοκιμής';
+  String get subscriptionReminderChannel => 'Υπενθύμιση δωρεάν περιόδου';
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Ένα σημείωμα την ημέρα πριν λήξει η δωρεάν δοκιμή σου.';
+      'Ένα σημείωμα την ημέρα πριν λήξει η δωρεάν περίοδός σου.';
 
   @override
-  String get subscriptionReminderTitle => 'Η δωρεάν δοκιμή σου λήγει αύριο';
+  String get subscriptionReminderTitle => 'Η δωρεάν περίοδός σου λήγει αύριο';
 
   @override
   String get subscriptionReminderBody =>
@@ -3660,13 +3670,13 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String subscriptionTrialUntil(String date) {
-    return 'Δοκιμή έως τις $date';
+  String subscriptionFreeUntil(String date) {
+    return 'Δωρεάν έως τις $date';
   }
 
   @override
-  String subscriptionTrialUntilThen(String date, String price) {
-    return 'Δοκιμή έως τις $date, μετά $price';
+  String subscriptionFreeUntilThen(String date, String price) {
+    return 'Δωρεάν έως τις $date, μετά $price';
   }
 
   @override

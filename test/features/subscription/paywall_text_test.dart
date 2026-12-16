@@ -289,13 +289,14 @@ void main() {
       }
     });
 
-    test('monthly shows as before, pointing at the free month', () {
+    test('monthly shows as before, pointing at the free month without '
+        'calling it a trial', () {
       final monthly = text(_monthly);
       expect(monthly.title, 'Get GoodNight');
       expect(monthly.action, 'Subscribe');
       expect(
         monthly.trialElsewhere,
-        r'The free month comes with Yearly. Monthly starts today at $7.99.',
+        r'Yearly comes with 1 month free. Monthly starts today at $7.99.',
       );
     });
   });
