@@ -238,9 +238,11 @@ Everything still open, each item once; an item goes when done.
   1. The store screenshots, below. A change to the app after build 178 needs
      a new build from `main` (the forge's `tools/ios_upload.sh`, GoodNight's
      own RevenueCat key, `spec/release.md`), attached in its place.
-  2. On App Store Connect's website, attach both first subscriptions to the
-     version: their section shows now that a build is attached; the API cannot
-     do it.
+  2. Put both first subscriptions into the submission with the version: the
+     version page has no In-App Purchases and Subscriptions section (build 178
+     attached, both subscriptions ready to submit); each subscription's page
+     offers only its own Add for Review, which says the first subscription
+     goes with a new app version. The API cannot do it.
   3. The owner signs in once on build 178 with the reviewer's account, to see
      that the password saved in App Review Information works.
   4. Publish the accessibility declaration (a draft, Dark Interface only;
