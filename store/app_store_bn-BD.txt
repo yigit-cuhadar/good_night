@@ -1,0 +1,98 @@
+App Store listing, Bangla (bn-BD), for version 1.0. A store-only locale:
+the app is not translated into Bangla (it runs in English, Hindi and 31
+other languages), the description says so, and the screenshots are the
+English ones. Standard Bangla readable in West Bengal and Bangladesh,
+addressing the reader as "আপনি", with the loanwords people use (অ্যাপ,
+অ্যালার্ম, সাউন্ড, সাবস্ক্রিপশন). In-app labels stay in English as the
+screens show them ("How we measure", Insights, Journal, Smart wake, the
+sound world names with a Bangla gloss). The Apple Account is "Apple
+অ্যাকাউন্ট". The name uses ঘুম, the word Bangla speakers type for sleep;
+"recorder" does not fit the subtitle, so রেকর্ডার goes to the keywords.
+The keywords repeat no word of the name or subtitle and none already in
+the en-GB and hi listings India indexes; they add romanised ghum and nak
+daka, Bangla words for lullaby, rain, music and calm, and the English
+lullaby, asmr, score. Digits stay Latin. The App Privacy answers and the
+age rating are in store/app_store_declarations.txt.
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: ঘুম ট্র্যাকার
+
+SUBTITLE
+স্মার্ট অ্যালার্ম ও নাক ডাকা
+
+KEYWORDS
+ghum,nak daka,lullaby,asmr,score,রেকর্ডার,ঘুমপাড়ানি,গান,বৃষ্টি,শব্দ,মিউজিক,নয়েজ,শান্ত,বিশ্রাম
+
+PROMOTIONAL TEXT
+ফোনটি বিছানায় রাখুন। সকালে দেখুন কেমন ঘুমিয়েছেন আর ঘরে কী শোনা গেছে, আর ধীরে ধীরে জোরালো হওয়া অ্যালার্মে জেগে উঠুন আপনার সবচেয়ে হালকা ঘুমের সময়ে।
+
+SUBSCRIPTION DESCRIPTION
+ঘুম ট্র্যাকিং, সাউন্ড আর অ্যালার্মের পুরো অ্যাক্সেস
+
+WHAT'S NEW
+GoodNight-এর প্রথম ভার্সন।
+
+DESCRIPTION
+GoodNight আপনার রাত মাপে আর সকালে তা বুঝিয়ে বলে।
+
+অ্যাপটি নিজে ইংরেজি ও হিন্দিতে চলে, বাংলায় নয়।
+
+ফোনটি গদির ওপর রাখুন, অথবা ঘড়ি পরে ঘুমোতে যান। হালকা ঘুমের সময় জেগে উঠুন, চেক ইন করুন আর পড়ুন কী হয়েছিল: কখন ঘুম এসেছিল, কেমন ঘুমিয়েছেন আর ঘরে কেমন শব্দ ছিল। সপ্তাহের পর সপ্তাহ নিজের প্যাটার্ন দেখুন, আর দেখুন কী সেগুলো বদলে দেয়।
+
+রাত
+- বিছানায় ফোন: এর মোশন সেন্সর আর মাইক্রোফোন থেকে জেগে থাকা, হালকা ঘুম আর গভীর ঘুমের একটা আনুমানিক হিসাব পাওয়া যায়। এটিকে আনুমানিক বলেই দেখানো হয়, আর "How we measure" অংশে পদ্ধতিটি ব্যাখ্যা করা আছে।
+- ঘড়ির সঙ্গে: Apple Health আপনার ঘড়ির ঘুমের ধাপগুলো নিয়ে আসে, REM সহ, সঙ্গে হার্ট রেট, হার্ট রেট ভ্যারিয়েবিলিটি, শ্বাসের হার, রক্তের অক্সিজেন আর কবজির তাপমাত্রা। দুটোই থাকলে ধাপগুলো আসে ঘড়ি থেকে আর শব্দ আসে ফোন থেকে।
+- শব্দ: নাক ডাকা, কাশি আর ঘুমের মধ্যে কথা বলা রাতের টাইমলাইনে জায়গা পায়, শোনার জন্য ক্লিপসহ। যে অল্প কয়েকটি ক্লিপ নিয়ে Puff সবচেয়ে কম নিশ্চিত, সেগুলো নিয়ে সে আপনাকে জিজ্ঞেস করে আর আপনার উত্তর থেকে শেখে।
+- আপনার লক স্ক্রিন আর Dynamic Island-এ রাত আর তার অ্যালার্ম দেখা যায়।
+
+সকাল
+- Smart wake: একটা সময় আর একটা উইন্ডো সেট করুন। উইন্ডোর মধ্যে আপনার সবচেয়ে হালকা ঘুমের মুহূর্তে অ্যালার্ম ধীরে ধীরে বাড়তে থাকা সুরে বাজে, আপনার সময়ের পরে কখনোই নয়। লক স্ক্রিন থেকেই স্নুজ করুন বা বন্ধ করুন।
+- রাতের একটা ছোট রিপ্লে, তারপর রিপোর্ট: স্কোর, ধাপ, মোট ঘুম, ঘুম আসতে কত সময় লেগেছে, কতবার জেগেছেন আর রাতের শব্দগুলো।
+- আপনি কেমন বোধ করছেন, তা নিয়ে একটা ছোট চেক ইন।
+
+সপ্তাহ জুড়ে
+- সপ্তাহ আর মাসের Insights: স্কোর, লক্ষ্যের তুলনায় ঘুম, নিয়মিততা, ঘুমের ঘাটতি আর প্রতিটি ধাপের ভাগ।
+- দেরিতে ক্যাফেইন, অ্যালকোহল, ব্যায়াম বা স্ট্রেসের মতো ট্যাগ, যথেষ্ট রাত জমলে, দেখায় এগুলো থাকলে আর না থাকলে আপনার রাত কীভাবে আলাদা হয়।
+- লোকেশনের অনুমতি দিলে সূর্যোদয় আর সূর্যাস্ত আসে মোটামুটি আপনার অবস্থান থেকে: সকালে দিনের আলো নেওয়ার পরামর্শ আসে, আর Insights আপনার দিনের দৈর্ঘ্য ঘুমের পাশাপাশি দেখায়।
+- Journal প্রতিটি রাত মাস অনুযায়ী রেখে দেয়। কোনো রাত নিজে যোগ করুন বা বদলান।
+
+ঘুমিয়ে পড়ার আগে
+- সাতটি সাউন্ড ওয়ার্ল্ড, প্রতিটির নিজস্ব জীবন্ত দৃশ্য: Night garden (রাতের বাগান), Rainy cabin (বৃষ্টিভেজা কুটির), Still room (নিস্তব্ধ ঘর), Ocean shore (সাগরতীর), Forest night (বনের রাত), Storm (ঝড়) আর Night train (রাতের ট্রেন)।
+- আরামদায়ক ঘুমের শব্দ আর নরম ঘুমের মিউজিক: ছাদে বৃষ্টি, ফায়ারপ্লেস, ধীর ঢেউ, বনের ঝরনা, ঝিঁঝিঁ পোকা, ঘরের ফ্যান, দূরের মেঘের গর্জন, হোয়াইট, পিংক আর ব্রাউন নয়েজ এবং আরও অনেক কিছু। নিজের মিক্স বানান, প্রতিটি লেয়ারের ভারসাম্য ঠিক করুন আর এমন টাইমার সেট করুন যা ধীরে ধীরে মিলিয়ে যায়।
+- ঘুমোতে যাওয়ার রিমাইন্ডার, ঘুমের আগে আপনার বেছে নেওয়া সময়ে।
+
+PUFF
+একটা ছোট্ট মেঘ-ভেড়া আর একটা জীবন্ত রাতের বাগান অ্যাপটিকে প্রাণ দেয়। আপনার সূর্যাস্তের সঙ্গে দৃশ্যটি সন্ধ্যায় ঢলে পড়ে আর আপনার সূর্যোদয়ের সঙ্গে জেগে ওঠে।
+
+আপনার রাতগুলো
+আপনার রাতগুলোর ব্যাকআপ থাকে আপনার অ্যাকাউন্টে, তাই নতুন ফোনেও সেগুলো ফিরে পান। সেগুলো CSV আর JSON হিসেবে এক্সপোর্ট করুন, মুছে ফেলুন, বা আপনার অ্যাকাউন্ট মুছে দিন, সবই সেটিংস থেকে।
+
+GoodNight কোনো মেডিকেল ডিভাইস নয় এবং কোনো রোগ নির্ণয় করে না। নিজের ঘুম নিয়ে চিন্তা থাকলে একজন ডাক্তারের সঙ্গে কথা বলুন।
+
+সাবস্ক্রিপশন
+GoodNight ব্যবহার করতে সাবস্ক্রিপশন লাগে। মাসিক বা বার্ষিক প্ল্যান বেছে নিন; বার্ষিক প্ল্যান শুরু হয় 7 দিনের ফ্রি ট্রায়াল দিয়ে, আর নোটিফিকেশন চালু থাকলে ট্রায়াল শেষ হওয়ার আগের দিন GoodNight আপনাকে মনে করিয়ে দেয়। কেনাকাটা নিশ্চিত করার সময়, অথবা ট্রায়ালের ক্ষেত্রে ট্রায়াল শেষ হলে, আপনার Apple অ্যাকাউন্ট থেকে পেমেন্ট নেওয়া হয়। চলতি মেয়াদ শেষ হওয়ার অন্তত 24 ঘণ্টা আগে বাতিল না করলে সাবস্ক্রিপশন নিজে থেকেই রিনিউ হয়, আর মেয়াদ শেষ হওয়ার আগের 24 ঘণ্টার মধ্যে রিনিউয়ালের টাকা নেওয়া হয়। ট্রায়াল শেষ হওয়ার অন্তত 24 ঘণ্টা আগে তা বাতিল করলে কোনো টাকা নেওয়া হয় না। আপনার Apple অ্যাকাউন্টের Subscriptions সেটিংসে যেকোনো সময় সাবস্ক্রিপশন ম্যানেজ বা বাতিল করুন। সাবস্ক্রাইব করলে ফ্রি ট্রায়ালের অব্যবহৃত অংশ শেষ হয়ে যায়।
+
+প্রাইভেসি পলিসি: https://goodnight-prod.web.app/privacy
+ব্যবহারের শর্তাবলি: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

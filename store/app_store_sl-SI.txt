@@ -1,0 +1,98 @@
+App Store listing, Slovenian (sl-SI), for version 1.0. Store-only locale:
+the app is not translated into Slovenian (it runs in English and 32 other
+languages), the description says so in its second paragraph, and the
+screenshots are the English ones. The reader is addressed as "ti" and
+gendered past tenses are avoided. In-app labels stay in English with a
+Slovenian gloss ("How we measure", smart wake, Insights, Journal, the sound
+worlds); Apple Health keeps its name, the Apple Account is "račun Apple" as
+Apple's Slovenian pages write it. The name uses "spremljanje spanja", the
+phrase Slovenians use for sleep tracking; the subtitle keeps "pametna
+budilka" and "smrčanje" and drops "recorder" to fit 30. The keywords add
+Slovenian words only, none in the name or subtitle in any form and none in
+the en-US/en-GB fields the Slovenian storefront also matches (spanec,
+zaspati, snemanje and the like). The App Privacy answers and the age rating are in
+store/app_store_declarations.txt. The URLs go live with the legal pages
+(SPEC, Open › Waits on the owner).
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: Spremljanje spanja
+
+SUBTITLE
+Pametna budilka in smrčanje
+
+KEYWORDS
+spanec,zaspati,sledilnik,snemanje,zbujanje,glasba,sprostitev,beli,šum,dež,zvoki,cikel,faze,dnevnik
+
+PROMOTIONAL TEXT
+Postavi telefon na posteljo. Zjutraj poglej, kakšna je bila noč in kaj se je slišalo v sobi, zbudi pa se v najlažjem spancu ob alarmu, ki se nežno stopnjuje.
+
+SUBSCRIPTION DESCRIPTION
+Polni dostop do spremljanja spanja, zvokov in alarmov
+
+WHAT'S NEW
+Prva različica aplikacije GoodNight.
+
+DESCRIPTION
+GoodNight izmeri tvojo noč in ti jo zjutraj razloži.
+
+Aplikacija je v angleščini in še 32 drugih jezikih, med njimi v hrvaščini in nemščini, v slovenščini pa ni.
+
+Postavi telefon na vzmetnico ali v posteljo nosi uro. Zbudi se v lahki fazi, povej, kako se počutiš, in preberi, kaj se je zgodilo: kdaj je prišel spanec, kakšna je bila noč in kaj se je slišalo v sobi. Iz tedna v teden se pokažejo tvoji vzorci in to, kar nanje vpliva.
+
+NOČ
+- Telefon na postelji: njegov senzor gibanja in mikrofon ocenita budnost ter lahek in globok spanec. Rezultat je označen kot ocena, metodo pa pojasni razdelek "How we measure" (Kako merimo).
+- Z uro: Apple Health prinese faze z ure, vključno z REM, ter srčni utrip, variabilnost srčnega utripa, frekvenco dihanja, kisik v krvi in temperaturo zapestja. Če imaš oboje, faze pridejo z ure, zvoki pa s telefona.
+- Zvoki: smrčanje, kašelj in govorjenje se pojavijo na časovnici noči, s posnetki, ki jih lahko poslušaš. Puff te vpraša o nekaj posnetkih, pri katerih je najmanj prepričan, in se uči iz tvojih odgovorov.
+- Zaklenjeni zaslon in Dynamic Island prikazujeta noč in njen alarm.
+
+JUTRO
+- Smart wake (pametno bujenje): nastavi uro in okno. Alarm zazvoni z naraščajočim tonom v tvojem najlažjem trenutku znotraj okna, nikoli pozneje od nastavljene ure. Odloži ga ali ustavi kar z zaklenjenega zaslona.
+- Kratka ponovitev noči, nato poročilo: ocena, faze, čas spanja, koliko časa je trajalo uspavanje, prebujanja in zvoki noči.
+- Hitro vprašanje o tem, kako se počutiš.
+
+IZ TEDNA V TEDEN
+- Insights (vpogledi) za teden in mesec: ocena, spanec glede na tvoj cilj, rednost, dolg spanja in deleži faz.
+- Oznake, kot so pozen kofein, alkohol, vadba ali stres, pokažejo, ko se nabere dovolj noči, kako se tvoje noči z njimi in brez njih razlikujejo.
+- Če dovoliš dostop do lokacije, se sončni vzhod in zahod določita glede na to, kje približno si: jutro ti predlaga dnevno svetlobo, Insights pa postavijo dolžino tvojih dni ob tvoj spanec.
+- Journal (dnevnik) hrani vsako noč po mesecih. Noč lahko dodaš ali urediš tudi ročno.
+
+USPAVANJE
+- Sedem zvočnih svetov, vsak s svojim živim prizorom: Night garden (nočni vrt), Rainy cabin (koča v dežju), Still room (tiha soba), Ocean shore (morska obala), Forest night (noč v gozdu), Storm (nevihta) in Night train (nočni vlak).
+- Sproščujoči zvoki za spanje in nežna glasba za spanec: dež na strehi, kamin, počasni valovi, gozdni potok, murni, ventilator, oddaljeno grmenje, beli, roza in rjavi šum ter še veliko več. Sestavi svojo mešanico, uravnoteži vsako plast in nastavi časovnik, ki zvok počasi utiša.
+- Opomnik za odhod v posteljo, ob uri, ki jo izbereš.
+
+PUFF
+Majhna ovčka iz oblaka in živ nočni vrt te spremljata skozi vso aplikacijo. Prizor se umiri s tvojim sončnim zahodom in prebudi s tvojim sončnim vzhodom.
+
+TVOJE NOČI
+Tvoje noči se varnostno kopirajo v tvoj račun, zato jih nov telefon dobi nazaj. Izvozi jih kot CSV in JSON, izbriši jih ali izbriši svoj račun, vse v nastavitvah (Settings).
+
+GoodNight ni medicinski pripomoček in ne postavlja diagnoz nobenega stanja. Če te skrbi tvoj spanec, se pogovori z zdravnikom.
+
+NAROČNINA
+Za uporabo aplikacije GoodNight potrebuješ naročnino. Izberi mesečni ali letni paket; letni paket se začne s 7-dnevnim brezplačnim preizkusom, in če imaš vklopljena obvestila, te GoodNight dan pred njegovim koncem na to opomni. Plačilo se zaračuna tvojemu računu Apple, ko potrdiš nakup, oziroma pri preizkusu, ko se preizkus konča. Naročnina se samodejno podaljša, razen če jo prekličeš najmanj 24 ur pred koncem trenutnega obdobja, podaljšanje pa se zaračuna v 24 urah pred koncem obdobja. Če preizkus prekličeš najmanj 24 ur pred njegovim koncem, se ti ne zaračuna nič. Naročnino lahko kadar koli upravljaš ali prekličeš v nastavitvah računa Apple pod Naročnine. Neporabljeni del brezplačnega preizkusa preneha, ko se naročiš.
+
+Politika zasebnosti: https://goodnight-prod.web.app/privacy
+Pogoji uporabe: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+Apple's standard EULA; the description links GoodNight's own terms
+(legal/terms.html).
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.
