@@ -46,10 +46,10 @@ wake in a light phase, check in and read the report.
 - Platforms: iOS and Android, both in v1 and both stores. Each feature is
   built and checked on iOS first. iOS is iPhone only: no iPad screenshots to
   make; iPads run it as an iPhone app.
-- Minimum OS: iOS 26, chosen for AlarmKit, which the alarm no longer uses
-  (`spec/alarm.md`; lowering it is open); Android 14, where Health Connect is
-  part of the system and the foreground service rules are the ones the test
-  phone has. One code path each; widen after v1.
+- Minimum OS: iOS 18 (the owner's call, for reach, once the alarm no longer
+  used AlarmKit), as no native code needs newer; Android 14, where Health
+  Connect is part of the system and the foreground service rules are the ones
+  the test phone has. One code path each; widen after v1.
 - Focus: measurement and analysis. Content for falling asleep is only the
   layered sounds; stories, breathing and an AI coach come after v1.
 - Sources: the phone's own measurement (microphone and accelerometer) and the
@@ -305,8 +305,6 @@ Everything still open, each item once; an item goes when done.
   uploaded in its dashboard.
 - **An Android phone** for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi.
-- **The minimum iOS**: 26 was chosen for AlarmKit, which the alarm no longer
-  uses; whether to lower it.
 - **A scatter sound's two-row bar** in First mix covers "Your mix" and part of
   the All sounds orb until an empty tap closes it, and in the Sounds tab the
   All sounds label: whether that changes.
