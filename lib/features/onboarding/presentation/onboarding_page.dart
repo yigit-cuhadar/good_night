@@ -277,7 +277,10 @@ class _Chapter extends StatelessWidget {
                 GnIconButton(
                   icon: GnIcons.back,
                   semanticLabel: context.l10n.onboardingBack,
-                  onPressed: context.read<OnboardingCubit>().back,
+                  // Dimmed where there is no way back (the consent owed).
+                  onPressed: state.canGoBack
+                      ? context.read<OnboardingCubit>().back
+                      : null,
                   onScene: true,
                 ),
                 const SizedBox(width: 12),
