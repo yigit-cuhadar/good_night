@@ -51,6 +51,17 @@ class SaveOnboardingStep implements UseCase<void, OnboardingAt> {
   );
 }
 
+/// Keeps where the flow stands as given: the consent alone for an
+/// existing account that had not agreed, or a guest past the steps sent
+/// back to the sign-in step.
+class KeepOnboarding implements UseCase<void, Onboarding> {
+  const KeepOnboarding(this._repository);
+  final OnboardingRepository _repository;
+
+  @override
+  Future<Result<void>> call(Onboarding params) => _repository.save(params);
+}
+
 /// Ends the steps after sign-in: the paywall comes next, also after a
 /// relaunch.
 class ReachOnboardingPaywall implements UseCase<void, OnboardingAt> {

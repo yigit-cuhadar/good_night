@@ -33,6 +33,8 @@ The app's own screen over `forge_purchases`' cubits
   paywall, nothing else. Data on the device stays and is back with the
   entitlement. An alarm already set still rings, and Sleep mode stays open for
   a night under way, as do the launch check-in and the report.
+- Only an account reaches it: a guest due at it goes back to onboarding's
+  sign-in (`spec/onboarding.md` › Sign-in).
 - In onboarding the paywall is the last step and marks onboarding done as soon
   as the user is entitled: a trial, a restore or an account already
   subscribed. Once done, a lapsed user is back at the paywall, without the

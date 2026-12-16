@@ -4,7 +4,9 @@ import 'package:good_night/app/router.dart';
 import 'package:good_night/features/onboarding/domain/onboarding.dart';
 
 void main() {
-  const user = Authenticated(AuthUser(id: 'guest', isAnonymous: true));
+  // Past the steps only an account is at the paywall.
+  const user = Authenticated(AuthUser(id: 'account'));
+  const guest = Authenticated(AuthUser(id: 'guest', isAnonymous: true));
   const steps = OnboardingStage.steps;
   const paywall = OnboardingStage.paywall;
   const done = OnboardingStage.done;
@@ -103,7 +105,7 @@ void main() {
       expect(at(Routes.splash, stage: paywall), Routes.paywall);
       expect(at(Routes.paywall, stage: paywall), isNull);
       expect(at(Routes.home, stage: paywall), Routes.paywall);
-      expect(userChangedLocation(onboarding: paywall), isNull);
+      expect(userChangedLocation(onboarding: paywall), Routes.paywall);
     });
 
     test("its Account's Delete account opens; the rest of Settings does "
@@ -116,6 +118,49 @@ void main() {
     test('a launch check-in still comes first', () {
       expect(at(Routes.splash, stage: paywall, checkIn: day), checkInDay);
       expect(at(report, stage: paywall), isNull);
+    });
+  });
+
+  group('a guest due at the paywall', () {
+    // Signed out from the paywall's Account, or from Settings and lapsed.
+    test("is at the steps' sign-in instead, also after a relaunch", () {
+      expect(
+        at(Routes.paywall, auth: guest, stage: paywall),
+        Routes.onboarding,
+      );
+      expect(at(Routes.splash, auth: guest, stage: paywall), Routes.onboarding);
+      expect(at(Routes.onboarding, auth: guest, stage: paywall), isNull);
+      expect(at(Routes.onboardingSignIn, auth: guest, stage: paywall), isNull);
+      expect(
+        at(Routes.accountDelete, auth: guest, stage: paywall),
+        Routes.onboarding,
+      );
+    });
+
+    test('lapsed, the same; a launch check-in and a night still come '
+        'first', () {
+      String? lapsedGuest(String location, {DateTime? checkIn}) => at(
+        location,
+        auth: guest,
+        stage: done,
+        entitled: false,
+        checkIn: checkIn,
+      );
+      expect(lapsedGuest(Routes.splash), Routes.onboarding);
+      expect(lapsedGuest(Routes.home), Routes.onboarding);
+      expect(lapsedGuest(Routes.paywall), Routes.onboarding);
+      expect(lapsedGuest(Routes.onboarding), isNull);
+      expect(lapsedGuest(Routes.splash, checkIn: day), checkInDay);
+      expect(lapsedGuest(Routes.sleep), isNull);
+      expect(lapsedGuest(report), isNull);
+    });
+
+    test('an entitlement not known yet blocks nothing', () {
+      expect(at(Routes.home, auth: guest, stage: done, entitled: null), isNull);
+    });
+
+    test('signed in again, the paywall follows', () {
+      expect(at(Routes.onboarding, stage: paywall), Routes.paywall);
     });
   });
 

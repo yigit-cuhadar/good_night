@@ -236,13 +236,18 @@ class OnboardingProgress extends Equatable {
   const OnboardingProgress({
     this.step = OnboardingStep.welcome,
     this.stage = OnboardingStage.steps,
+    this.consentOnly = false,
   });
 
   final OnboardingStep step;
   final OnboardingStage stage;
 
+  /// The consent is all that is left: an existing account signed in to
+  /// had not agreed, and agreeing ends the steps.
+  final bool consentOnly;
+
   @override
-  List<Object?> get props => [step, stage];
+  List<Object?> get props => [step, stage, consentOnly];
 }
 
 /// Onboarding as kept on the device. A fresh one, at Welcome in its steps,

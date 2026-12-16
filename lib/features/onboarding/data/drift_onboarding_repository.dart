@@ -36,6 +36,7 @@ class DriftOnboardingRepository implements OnboardingRepository {
         stage:
             OnboardingStage.values.asNameMap()[json['stage']] ??
             OnboardingStage.steps,
+        consentOnly: json['consentOnly'] as bool? ?? false,
       ),
       answers: OnboardingAnswers(
         reasons: named(SleepReason.values, 'reasons'),
@@ -56,6 +57,7 @@ class DriftOnboardingRepository implements OnboardingRepository {
     return jsonEncode({
       'step': onboarding.progress.step.name,
       'stage': onboarding.progress.stage.name,
+      'consentOnly': onboarding.progress.consentOnly,
       'answers': {
         'reasons': [for (final r in a.reasons) r.name],
         'factors': [for (final f in a.factors) f.name],

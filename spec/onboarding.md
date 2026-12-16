@@ -180,9 +180,14 @@
   from there made a new account, which has agreed to nothing: the questions go
   on from Welcome, consent included.
 - An existing account signed in to, from Welcome or the last step, whose
-  `healthConsent` is not saved or cannot be read gets the consent step first,
-  and agreeing reaches the paywall. Relaunched on that step, the flow forgets
-  this and the questions go on after it.
+  `healthConsent` is read as not saved gets the consent step alone
+  (`consentOnly`, kept for a relaunch): no Back, and agreeing reaches the
+  paywall, leaving the account's profile and targets alone. A read that fails
+  (offline) goes on to the paywall.
+- A guest due at the paywall (signed out from its Account, or from Settings
+  and lapsed) cannot subscribe: the router opens the steps, which resume at
+  sign-in and keep that stage for a relaunch. The old account leads on as
+  above; a new account linked there gets the consent alone first.
 
 ## Layout
 

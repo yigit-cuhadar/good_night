@@ -49,6 +49,7 @@ class OnboardingModule implements FeatureModule {
       ..registerFactory(() => GetOnboarding(sl()))
       ..registerFactory(() => WatchOnboarding(sl()))
       ..registerFactory(() => SaveOnboardingStep(sl()))
+      ..registerFactory(() => KeepOnboarding(sl()))
       ..registerFactory(() => ReachOnboardingPaywall(sl()))
       ..registerFactory(() => CompleteOnboarding(sl(), sl()))
       ..registerFactory(() => RestoreOnboardingAnswers(sl()))
@@ -66,6 +67,7 @@ class OnboardingModule implements FeatureModule {
       )
       ..registerFactory(
         () => OnboardingCubit(
+          sl(),
           sl(),
           sl(),
           sl(),

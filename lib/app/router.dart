@@ -112,7 +112,9 @@ List<SocialProvider> get socialProviders => [
 /// opens), with a launch check-in, Sleep mode while that night runs, and
 /// the report. Once done, a user known not to be [entitled] is back
 /// at the paywall as in its stage, and Sleep mode stays open for a night
-/// they are in; an entitlement not known yet (null) blocks nothing, and
+/// they are in. A guest due at the paywall (signed out there, or lapsed)
+/// is at onboarding's steps instead, which resume at sign-in. An
+/// entitlement not known yet (null) blocks nothing, and
 /// neither does one while the app gate is [gateClosed] (an update required
 /// or maintenance), whose page is over the app.
 String? gateRedirect(
@@ -130,7 +132,13 @@ String? gateRedirect(
   final atGate = location == Routes.startFailed || location == Routes.splash;
   final lapsed =
       onboarding == OnboardingStage.done && entitled == false && !gateClosed;
-  final stage = lapsed ? OnboardingStage.paywall : onboarding;
+  final guest = auth is Authenticated && auth.user.isAnonymous;
+  final stage = switch (lapsed ? OnboardingStage.paywall : onboarding) {
+    // A guest cannot subscribe: the account comes first, at the steps'
+    // sign-in, where the flow resumes past the steps.
+    OnboardingStage.paywall when guest => OnboardingStage.steps,
+    final stage => stage,
+  };
   final target = switch (auth) {
     AuthUnknown() => Routes.splash,
     Unauthenticated() => Routes.startFailed,
@@ -176,10 +184,15 @@ bool _opensBeforeDone(
 
 /// Where a new user goes (signing out or deleting starts a new guest;
 /// signing in to an existing account replaces the guest): home once
-/// onboarding is done; before, the flow stays, and its sign-in moves on
-/// to the paywall (Studio › D8 A).
+/// onboarding is done; the paywall at its stage, which [gateRedirect]
+/// turns into the steps' sign-in for a guest; in the steps, the flow
+/// stays, and its sign-in moves on to the paywall (Studio › D8 A).
 String? userChangedLocation({required OnboardingStage? onboarding}) =>
-    onboarding == OnboardingStage.done ? Routes.home : null;
+    switch (onboarding) {
+      OnboardingStage.done => Routes.home,
+      OnboardingStage.paywall => Routes.paywall,
+      _ => null,
+    };
 
 /// All routes live here. The app always has a user, a guest at first;
 /// [Routes.startFailed] shows only when the guest could not be created.
