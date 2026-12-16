@@ -15,7 +15,8 @@ has it.
 - **Backend**: prod is set up as dev, but for `sendSupportReply` and a
   sound model (`spec/release.md` › Prod, still to do).
 - **Next**:
-  1. The build for App Review (Open › An agent can do now).
+  1. Sending 1.0.0 to App Review (Open › An agent can do now). The owner has
+     already said to submit it once everything is filled.
   2. Tune `forge_sleep` on the owner's noted nights.
 - **Waits on the owner**: nights on the iPhone, the legal review (Open › Waits
   on the owner).
@@ -225,17 +226,60 @@ Everything still open, each item once; an item goes when done.
 
 ### An agent can do now
 
-- **The build for App Review**: from a `main` with all 33 languages, on
-  version 1.0.0 with both subscriptions. First `spec/checks.md` › On
-  the iOS simulator: the languages, the legal links and the paywall.
-- **Store screenshots**: direction C, order 1 (branch `store-shots`), in all
-  33 languages; neither store takes a version or a listing without them.
+- **Sending 1.0.0 to App Review**, in this order:
+  1. Branch `review-fixes` (App Review 5.1.1(v) and 3.1.2): an Account link
+     with sign out and delete on the paywall and on the consent step shown
+     alone, the consent asked of any account that lacks it, portrait only.
+     Its `spec/checks.md` › On the iOS simulator opens with what is left to
+     see; its last commits have had no review. Then merge.
+  2. `spec/checks.md` › On the iOS simulator: the languages, the legal links
+     and the paywall.
+  3. The store screenshots, below.
+  4. The listings: enter the 11 store-only locales and the changed keywords
+     (the forge's `tools/asc_listing.py`), and the subscriptions' names in the
+     new locales (the forge's `tools/asc_subscriptions.py`).
+  5. The build, from `main`, with the forge's `tools/ios_upload.sh` and
+     GoodNight's own RevenueCat key (`spec/release.md`); attach it to version 1.0.0.
+  6. On App Store Connect's website, attach both first subscriptions to the
+     version: their section shows once a build is attached, and the API cannot
+     do it.
+  7. The owner signs in once on that build with the reviewer's account, to see
+     that the password saved in App Review Information works.
+  8. Publish the accessibility declaration (a draft, Dark Interface only;
+     published, it can be edited but not withdrawn). Give the featuring
+     nomination its real date and locales and submit it (a PATCH on it needs
+     `"submitted": true` beside the date).
+  9. Add for Review, submit; release by hand.
+- **App Store Connect, complete** (the owner's order, under way; the store
+  screenshots are a task of their own): through the API and, for what it cannot do, the
+  website in Chrome, go through every menu of the app and enter every option
+  that can be set, with an entry of its own in every store language wherever a
+  field is per language. Costly, public or irreversible choices are asked
+  first, one question at a time. Empty on 2026-12-16 beyond the steps above:
+  the marketing and privacy choices URLs, custom product pages, in-app events,
+  an app preview video, subscription images and promoted purchases, offer
+  codes, TestFlight's test information; after approval the offers, product
+  page optimization and the cancel page's retention message. Names, subtitles
+  and keywords have room left in ja, ko and Chinese.
+- **Store screenshots**: direction C, order 1, the product page header and the
+  search image are drawn and picked on branch `store-shots` (its
+  store-screenshots workflow file has the steps). Left: run the capture on the
+  simulator, never tried as a whole, in all 33 languages, looking for app bugs
+  in every raw capture (the owner's wish); compose, look, merge, upload with the
+  forge's `tools/asc_screenshots.py`. Neither store takes a version or a listing
+  without them. Header and search image go in as their own submission.
+- **Seen while capturing, not looked into**: every launch logs "guard:
+  TimeoutException after 0:00:20", by the code most likely forge_sun's
+  rough location fix on a simulator without a location, so the sky may come
+  late; Tonight leaves its lower half empty; Start spins until the notification prompt is answered; the
+  Journal names a night by its morning, the report by its evening.
+- **Listing words**: "estresse" in pt-PT is Brazilian; pt says "trechos" where
+  the app says "clipe"; zh-Hant mixes 打呼 and 打鼾; he addresses in the plural
+  where the app uses the infinitive.
 - **iOS 18**: the code is on branch `ios-18` (Forge v0.127.0 or later); its
   checks are in that branch's `spec/checks.md`. It needs a phone on iOS 18.
 - **Health Connect's privacy link** (`ViewPermissionUsageActivity` in the
   Android manifest) opens the app, not the policy, which is published now.
-- **The trial reminder** says "Your free trial ends tomorrow" for a win-back's
-  free month too.
 - **Android's health source** shows as a package name, not the app's name.
 - **The other simulator, emulator and panel checks** of `spec/checks.md`.
 - **App Store discovery**: three custom product pages tied to search keywords
@@ -249,9 +293,6 @@ Everything still open, each item once; an item goes when done.
   on the page, run the Training workflow on dev, show the owner its report,
   then `tools/ship_sound_model.sh dev <run id>` (never run yet) and check that
   the next night records the new id (`spec/training-store.md`).
-- **A long sound name** (Polish "Ogrodowa harmonia", Italian's longest,
-  Russian "Садовый синт", Greek "Ατμόσφαιρα κήπου", Finnish just touching)
-  runs under its neighbour's orb on the Sounds ring.
 - **App Check debug tokens**: register one per debug install on dev (App Check
   › Apps › Manage debug tokens).
 
@@ -262,6 +303,8 @@ Everything still open, each item once; an item goes when done.
   account's password), stored with `tools/secret.sh set
   GOODNIGHT_APPLE_NOTIFICATION_URL`; an agent then sets it for Production and
   Sandbox, Version 2.
+- **The Terms as the app's own EULA** on App Store Connect, as GetWorkout has
+  (recommended), or Apple's standard one, as now.
 - **Nights**: at least five with the phone on the bed, each with the bed and
   wake time noted, and `spec/checks.md` › On the owner's iPhone.
 - **A legal review** by a privacy lawyer, GDPR included, of the risks the

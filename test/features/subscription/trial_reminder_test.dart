@@ -121,7 +121,8 @@ void main() {
       repository = DeviceTrialReminderRepository(Future.value(notifications));
     });
 
-    test('schedules its own id on its own channel', () async {
+    test('schedules its own id on its own channel, in words that fit a '
+        "trial and a win-back's free month alike", () async {
       when(
         () => notifications.scheduleAt(
           any(),
@@ -138,14 +139,14 @@ void main() {
         () => notifications.scheduleAt(
           DeviceTrialReminderRepository.id,
           at,
-          title: 'Your free trial ends tomorrow',
+          title: 'Your free period ends tomorrow',
           body: 'Nothing is charged if you cancel today.',
           payload: 'trial',
           channel: any(
             named: 'channel',
             that: isA<NotificationChannel>()
                 .having((c) => c.id, 'id', 'trial')
-                .having((c) => c.name, 'name', 'Trial reminder'),
+                .having((c) => c.name, 'name', 'Free period reminder'),
           ),
         ),
       ).called(1);

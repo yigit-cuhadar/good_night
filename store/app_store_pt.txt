@@ -39,7 +39,7 @@ Deixe o celular no colchão ou durma com o seu relógio. Acorde numa fase leve, 
 A NOITE
 - Celular na cama: o sensor de movimento e o microfone estimam quando você está acordado e quando está em sono leve ou profundo. Isso aparece como uma estimativa, e "Como medimos" explica o método.
 - Com um relógio: o app Saúde traz as fases do seu relógio, REM incluído, com frequência cardíaca, variabilidade da frequência cardíaca, frequência respiratória, oxigênio no sangue e temperatura do pulso. Com os dois, as fases vêm do relógio e os sons, do celular.
-- Sons: ronco, tosse e fala aparecem na linha do tempo da noite, com trechos para ouvir. O Puff pergunta sobre os poucos trechos de que tem menos certeza e aprende com as suas respostas.
+- Sons: ronco, tosse e fala aparecem na linha do tempo da noite, com clipes para ouvir. O Puff pergunta sobre os poucos clipes de que tem menos certeza e aprende com as suas respostas.
 - A tela bloqueada e a Dynamic Island mostram a noite e o alarme.
 
 A MANHÃ

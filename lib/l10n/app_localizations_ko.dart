@@ -3219,7 +3219,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get subscriptionTitle => 'GoodNight 시작하기';
 
   @override
-  String get subscriptionTitleTrial => 'GoodNight 무료 체험';
+  String get subscriptionTitleTrial => 'GoodNight 무료로 시작하기';
 
   @override
   String get subscriptionSubscribe => '구독하기';
@@ -3394,6 +3394,16 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String subscriptionWinBackElsewhere(
+    String trialPlan,
+    String length,
+    String plan,
+    String price,
+  ) {
+    return '$trialPlan 요금제는 $length 무료예요. $plan 요금제는 오늘부터 $price에 시작돼요.';
+  }
+
+  @override
   String get subscriptionShieldTitle => '결제 없음';
 
   @override
@@ -3484,13 +3494,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get subscriptionPrivacy => '개인정보';
 
   @override
-  String get subscriptionReminderChannel => '체험 알림';
+  String get subscriptionReminderChannel => '무료 기간 알림';
 
   @override
-  String get subscriptionReminderChannelInfo => '무료 체험이 끝나기 전날 알려 드려요.';
+  String get subscriptionReminderChannelInfo => '무료 기간이 끝나기 전날 알려 드려요.';
 
   @override
-  String get subscriptionReminderTitle => '무료 체험이 내일 끝나요';
+  String get subscriptionReminderTitle => '무료 기간이 내일 끝나요';
 
   @override
   String get subscriptionReminderBody => '오늘 취소하면 결제되지 않아요.';
@@ -3506,13 +3516,13 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String subscriptionTrialUntil(String date) {
-    return '$date까지 체험';
+  String subscriptionFreeUntil(String date) {
+    return '$date까지 무료';
   }
 
   @override
-  String subscriptionTrialUntilThen(String date, String price) {
-    return '$date까지 체험, 이후 $price';
+  String subscriptionFreeUntilThen(String date, String price) {
+    return '$date까지 무료, 이후 $price';
   }
 
   @override

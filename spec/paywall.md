@@ -62,6 +62,9 @@ The app's own screen over `forge_purchases`' cubits
   will renew ends. It is set from the entitlement whenever that changes, and
   taken away once the trial will not renew, converted or ended, and on signing
   out. One already due stays. Its copy is in `content/notifications.txt`.
+- The store's entitlement does not tell a trial from a win-back's free month
+  (both are RevenueCat's trial period), so the reminder and Settings' status
+  say "free period" and "Free until", never "trial".
 - With notifications refused or never asked, the paywall's reminder line reads
   "Check the date in Settings" instead of promising it.
 

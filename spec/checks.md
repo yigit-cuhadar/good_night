@@ -120,6 +120,11 @@ while `forge_night_capture` needs 26.0: set it there after each config step.
 - The paywall: the mute carried onto it, Cancel, Pending and No network, the
   billing-issue line; the shield's win-back in English, whose purchase sets
   the reminder a day before the month ends.
+- A win-back's free month in a few languages: Settings' "Free until" row
+  and the reminder's "free period" words fit, nowhere a trial.
+- The Sounds ring's names on two lines, at standard and largest text, clear
+  of the orbs beside: Greek (Κουκουβάγια, Ανεμιστήρας, Καμπάνα σημαδούρας),
+  Hebrew, Hindi, Thai, Japanese, and Finnish "Kaukainen junan vihellys".
 - Sign out empties the device's token in the panel.
 - The Dashboard's events in DebugView; a registered App Check debug token's
   requests verified.

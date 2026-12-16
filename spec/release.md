@@ -11,8 +11,12 @@ Yiğit Çuhadar", "uses third-party content" (the licensed sounds and font), not
 a regulated medical device. App Privacy is published as
 `store/app_store_declarations.txt` says; categories and age rating (4+) come
 from `store/app_store_app_info.json`; the listings of 39 locales are entered
-from `store/`; its 11 store-only locales (`spec/languages.md`) are not yet. The reviewer's account is on goodnight-prod without Premium:
-they start the sandbox trial. TestFlight has only the internal group.
+from `store/`; its 11 store-only locales (`spec/languages.md`) are not yet.
+New territories are on, Apple silicon Macs and Vision Pro off, the billing
+grace period 16 days for every renewal. After any change of the territories,
+read them back: the website's confirm once switched China on although its box
+was empty. The reviewer's account is on goodnight-prod without Premium: they
+start the sandbox trial. TestFlight has only the internal group.
 
 A build needs `REVENUECAT_IOS_KEY` from the Keychain's
 `GOODNIGHT_REVENUECAT_IOS_KEY`: without it a release build has no store and

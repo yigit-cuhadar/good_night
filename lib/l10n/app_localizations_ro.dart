@@ -3569,6 +3569,16 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String subscriptionWinBackElsewhere(
+    String trialPlan,
+    String length,
+    String plan,
+    String price,
+  ) {
+    return 'Planul $trialPlan include $length gratis. Planul $plan începe azi la $price.';
+  }
+
+  @override
   String get subscriptionShieldTitle => 'Nimic de plată';
 
   @override
@@ -3667,7 +3677,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get subscriptionPrivacy => 'Confidențialitate';
 
   @override
-  String get subscriptionReminderChannel => 'Memento perioadă de probă';
+  String get subscriptionReminderChannel => 'Memento perioadă gratuită';
 
   @override
   String get subscriptionReminderChannelInfo =>
@@ -3690,13 +3700,13 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String subscriptionTrialUntil(String date) {
-    return 'Probă până pe $date';
+  String subscriptionFreeUntil(String date) {
+    return 'Gratis până pe $date';
   }
 
   @override
-  String subscriptionTrialUntilThen(String date, String price) {
-    return 'Probă până pe $date, apoi $price';
+  String subscriptionFreeUntilThen(String date, String price) {
+    return 'Gratis până pe $date, apoi $price';
   }
 
   @override

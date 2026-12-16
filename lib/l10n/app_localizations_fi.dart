@@ -3517,6 +3517,16 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String subscriptionWinBackElsewhere(
+    String trialPlan,
+    String length,
+    String plan,
+    String price,
+  ) {
+    return 'Tilaukseen $trialPlan kuuluu $length ilmaiseksi. $plan alkaa tänään hintaan $price.';
+  }
+
+  @override
   String get subscriptionShieldTitle => 'Ei veloitusta';
 
   @override
@@ -3616,14 +3626,14 @@ class AppLocalizationsFi extends AppLocalizations {
   String get subscriptionPrivacy => 'Tietosuoja';
 
   @override
-  String get subscriptionReminderChannel => 'Kokeilumuistutus';
+  String get subscriptionReminderChannel => 'Ilmaisjakson muistutus';
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Muistutus päivää ennen ilmaisen kokeilusi päättymistä.';
+      'Muistutus päivää ennen ilmaisjaksosi päättymistä.';
 
   @override
-  String get subscriptionReminderTitle => 'Ilmainen kokeilusi päättyy huomenna';
+  String get subscriptionReminderTitle => 'Ilmaisjaksosi päättyy huomenna';
 
   @override
   String get subscriptionReminderBody =>
@@ -3640,13 +3650,13 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String subscriptionTrialUntil(String date) {
-    return 'Kokeilu $date asti';
+  String subscriptionFreeUntil(String date) {
+    return 'Ilmainen $date asti';
   }
 
   @override
-  String subscriptionTrialUntilThen(String date, String price) {
-    return 'Kokeilu $date asti, sitten $price';
+  String subscriptionFreeUntilThen(String date, String price) {
+    return 'Ilmainen $date asti, sitten $price';
   }
 
   @override
