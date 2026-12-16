@@ -48,6 +48,6 @@
   "accountSignOut": "Sair",
   "accountMethodEmail": "E-mail",
   "accountShareAnalytics": "Compartilhar análises de uso",
-  "accountShareAnalyticsInfoAppleHealth": "Nunca dados do Apple Health nem gravações",
-  "accountShareAnalyticsInfoHealthConnect": "Nunca dados do Health Connect nem gravações"
+  "accountShareAnalyticsInfoAppleHealth": "Nunca valores do Apple Health nem gravações",
+  "accountShareAnalyticsInfoHealthConnect": "Nunca valores do Health Connect nem gravações"
 }

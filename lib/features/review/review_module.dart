@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_review/forge_review.dart';
 import 'package:get_it/get_it.dart';
@@ -7,8 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'domain/review_usecases.dart';
 
 /// Registers forge_review's prompt with the owner's [rules] and the night
-/// report's moment, over the night store (`NightModule`) and the
-/// [Telemetry] `bootstrap` registers.
+/// report's moment, over the night store (`NightModule`).
 class AppReviewModule implements FeatureModule {
   const AppReviewModule();
 
@@ -20,9 +17,6 @@ class AppReviewModule implements FeatureModule {
     firstAfterDays: 3,
     cooldown: Duration(days: 30),
   );
-
-  /// The prompt was shown.
-  static void shown() => unawaited(sl<Telemetry>().logEvent('review_prompt'));
 
   @override
   void register(GetIt sl) {

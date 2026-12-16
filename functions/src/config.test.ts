@@ -103,7 +103,14 @@ describe("config", () => {
     assert.equal(dashboardConfig.timeZone, guestCleanupConfig.timeZone);
     assert.deepEqual(
       dashboardConfig.funnel.map(({ event }) => event),
-      ["onboarding_complete", "first_night", "paywall_view"],
+      [
+        "sign_up",
+        "paywall_view",
+        "onboarding_complete",
+        "night_start",
+        "first_night",
+        "report_open",
+      ],
     );
     assert.equal(dashboardConfig.collections.dashboard, "dashboard");
   });

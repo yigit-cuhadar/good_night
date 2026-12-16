@@ -31,7 +31,7 @@ class TrackedNightModule implements FeatureModule {
       )
       ..registerFactory(() => StartNight(sl(), sl(), sl(), sl(), sl()))
       ..registerFactory(() => AlarmNotificationsRefused(sl()))
-      ..registerFactory(() => AskAlarmNotifications(sl()))
+      ..registerFactory(() => AskAlarmNotifications(sl(), sl()))
       ..registerFactory(() => GetNightStart(sl()))
       ..registerFactory(() => MuteNightSounds(sl()))
       ..registerFactory(
@@ -65,9 +65,12 @@ class TrackedNightModule implements FeatureModule {
           sl(),
           sl(),
           sl(),
+          sl(),
         ),
       )
-      ..registerFactory(() => CheckInAfterAlarm(sl(), sl(), sl(), sl(), sl()))
+      ..registerFactory(
+        () => CheckInAfterAlarm(sl(), sl(), sl(), sl(), sl(), sl()),
+      )
       ..registerFactory(() => CheckInNight(sl()))
       ..registerFactory(() => MarkReportSeen(sl()))
       ..registerFactory(() => WatchNightsSince(sl()))

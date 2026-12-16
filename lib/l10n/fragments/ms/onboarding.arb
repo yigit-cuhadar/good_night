@@ -50,7 +50,7 @@
   "onboardingConsentWhereTitle": "Ke mana ia pergi",
   "onboardingConsentWhereBody": "Setiap malam disandarkan ke akaun anda dan membantu melatih model tidur GoodNight.",
   "onboardingConsentAnalyticsTitle": "Analitik penggunaan dan laporan ranap dihidupkan",
-  "onboardingConsentAnalyticsBody": "Dipautkan kepada ID rawak, bukan nama anda. Bersetuju turut menambah hasil malam yang diukur oleh telefon anda, tetapi tidak sekali-kali data {store} atau rakaman. Anda boleh mematikannya dalam Tetapan.",
+  "onboardingConsentAnalyticsBody": "Dipautkan kepada ID rawak, bukan nama anda. Bersetuju turut menambah hasil malam yang diukur oleh telefon anda dan sumber setiap malam, tetapi tidak sekali-kali nilai daripada {store} atau rakaman. Anda boleh mematikannya dalam Tetapan.",
   "onboardingConsentAgree": "Setuju dan teruskan",
   "onboardingConsentPolicy": "Baca dasar privasi",
   "onboardingConsentNotReady": "Belum bersedia? Jawapan anda kekal pada telefon ini sehingga anda bersetuju.",

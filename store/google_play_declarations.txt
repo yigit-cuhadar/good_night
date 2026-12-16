@@ -53,8 +53,10 @@ Health and fitness
   wearable's stages and vitals from Health Connect (training store).
   Analytics also covers the results of nights the phone measured, sent
   to Google Analytics while analytics is on (score, minutes asleep, to
-  fall asleep and awake, share of estimated deep sleep, snore, sound and
-  snooze counts); nothing read from Health Connect goes there.
+  fall asleep and awake, share of estimated deep sleep, snore and sound
+  counts), and every night's source (phone, Health Connect, both, or
+  entered by hand); no value read from Health Connect goes there (no
+  times, stages, score or heart rate), only that a night came from it.
   Required because the consent is mandatory (SPEC Decisions, consent);
   it becomes optional only if the consent does.
 - Fitness info: not collected (steps and exercise from Health Connect
@@ -71,9 +73,13 @@ App activity
   Settings › Share usage analytics turns it off (SPEC Decisions ›
   Analytics). Screens opened, onboarding steps, answers to permission
   requests, sign-up and sign-in method, the paywall (layout, offer, plan,
-  purchase, cancel or failure), nights started, ended and recovered,
-  alarm use, reports, Journal, Insights and sounds used, settings
-  changed, notification taps, the review prompt and feedback.
+  purchase, cancel, failure, restore, a page that did not load), nights
+  started (alarm and smart wake set or not) or not started (the kind of
+  reason: microphone, alarm, network...), ended (how, snoozes) and
+  recovered, check-ins, reports, Journal, Insights, deleting a night,
+  data export, sounds played, mixes saved and sound labels answered,
+  settings changed, notification taps, the review prompt, feedback,
+  sign-out and account deletion.
 - Other user-generated content: App functionality; optional. Night notes,
   clip labels, Help and feedback messages.
 
@@ -215,8 +221,10 @@ so each is declared; forge_health's library docs):
 Data use (Health Connect's policy): health data is used only to show the
 user their sleep and to improve the app's sleep and sound models; never
 for advertising, never sold, never shared beyond the service providers in
-the privacy policy. Nothing read from Health Connect is sent to
-analytics or crash reports (Health Connect's limited use); the results
-analytics gets are of nights the phone measured. A wearable night's
+the privacy policy. No value read from Health Connect is sent to
+analytics or crash reports (Health Connect's limited use): analytics
+records only that a night came from Health Connect, never its times,
+stages, score or heart rate, and the results it gets are of nights the
+phone measured. A wearable night's
 stages and vitals do leave the device: the night summary to the backup, stages and vitals to the
 training store (store/app_store_declarations.txt, Health).

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
@@ -8,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/design/design.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../analytics/domain/analytics.dart';
 import 'feedback_strings.dart';
 
 /// Settings › Help and feedback (GoodNight Studio › Help and feedback), over
@@ -55,6 +58,9 @@ class _HelpFeedbackViewState extends State<_HelpFeedbackView> {
       listener: (context, state) {
         switch (state.status) {
           case FeedbackFormStatus.sent:
+            unawaited(
+              context.read<Analytics>().feedbackSend(state.draft.source),
+            );
             showGnSnackbar(context, _s.sent);
             context.pop();
           case FeedbackFormStatus.failed:

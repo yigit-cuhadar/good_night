@@ -61,6 +61,7 @@ class NightReportPage extends StatelessWidget {
           sl(),
           sl(),
           sl(),
+          sl(),
         )..start(),
       ),
       BlocProvider(create: (_) => sl<ReviewPromptCubit>()),

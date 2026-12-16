@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:forge_analytics/forge_analytics.dart';
 import 'package:forge_app_gate/forge_app_gate.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
@@ -16,6 +18,8 @@ import 'package:forge_remote_config/forge_remote_config.dart';
 import 'package:forge_sun/forge_sun.dart';
 
 import '../features/account/account_module.dart';
+import '../features/analytics/analytics_module.dart';
+import '../features/analytics/presentation/analytics_session.dart';
 import '../features/announcements/announcements_module.dart';
 import '../features/announcements/presentation/announcements_follower.dart';
 import '../features/backup/backup_module.dart';
@@ -52,6 +56,7 @@ import '../features/sun/sun_module.dart';
 import '../features/tracked_night/tracked_night_module.dart';
 import '../features/training/training_module.dart';
 import 'app.dart';
+import 'launch_telemetry.dart';
 import 'remote_config_fetch.dart';
 
 /// The app's Remote Config keys with their defaults. The admin panel's App
@@ -74,10 +79,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     env: env,
     collectUnanswered: AppAccountModule.collectUnanswered,
   );
-  // Collection stays off until the signed-in user's stored answer is read
-  // (`ConsentCubit`), so a no given on another device always wins over the
-  // default.
-  await telemetry.restore(null);
+  await startTelemetry(telemetry, FirebaseAuth.instance.currentUser?.uid);
   sl
     ..registerSingleton<AppEnv>(env)
     ..registerSingleton<Telemetry>(telemetry);
@@ -92,6 +94,8 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     GateModule(),
     // Everyone starts as a guest; linking is offered in Settings.
     AuthModule(guestStart: true, signOutAfterReinstall: true),
+    // Every event, user property and screen the app logs.
+    AnalyticsModule(),
     DeviceModule(),
     // Every install, guests included, with its push token (forge_messaging).
     DevicesModule(devices: AnnouncementsModule.devices),
@@ -130,6 +134,8 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     BackupModule(),
     AlarmDebugModule(),
   ]);
+  // A new user is followed before anything is logged for them.
+  sl<AccountAnalytics>();
   await sl<RemoteConfigRepository>().initialize();
   // The first frame shows the gate as the last launch's rules have it.
   await sl<AppGateCubit>().start();
@@ -143,6 +149,8 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
   sl<BackupFollower>().start();
   // The store's user follows the signed-in user from the first auth event.
   sl<PurchaserSession>();
+  // The user properties follow their sources from here.
+  sl<AnalyticsSession>();
   sl<TrialReminderFollower>().start();
   // This install is recorded for each user from the first auth event.
   sl<DeviceSession>();

@@ -6,6 +6,9 @@ import 'package:forge_core/forge_core.dart';
 import '../../alarm/domain/alarm_plan.dart';
 import '../../alarm/domain/alarm_settings.dart';
 import '../../alarm/domain/alarm_usecases.dart';
+import '../../analytics/domain/analytics.dart';
+import '../../capture/domain/capture_entities.dart';
+import '../../capture/domain/capture_usecases.dart';
 import '../../night/domain/sleep_targets.dart';
 import '../../night/domain/night_tag.dart';
 import '../../night/domain/night_usecases.dart';
@@ -100,7 +103,10 @@ class NightSetupCubit extends Cubit<NightSetupState> {
     this._notificationsRefused,
     this._askNotifications,
     this._openAlarmSettings,
-    this._pickedTags, {
+    this._pickedTags,
+    this._microphoneAsked,
+    this._microphoneGranted,
+    this._analytics, {
     this._now = DateTime.now,
   }) : super(const NightSetupState());
 
@@ -112,7 +118,14 @@ class NightSetupCubit extends Cubit<NightSetupState> {
   final AskAlarmNotifications _askNotifications;
   final OpenAlarmSettings _openAlarmSettings;
   final GetPickedTags _pickedTags;
+  final MicrophoneAsked _microphoneAsked;
+  final GetMicrophoneAccess _microphoneGranted;
+  final Analytics _analytics;
   final DateTime Function() _now;
+
+  /// The microphone was never asked for, so Start's ask is the system's;
+  /// null until read.
+  bool? _microphoneNew;
   StreamSubscription<bool>? _charging;
   Timer? _minute;
 
@@ -172,6 +185,12 @@ class NightSetupCubit extends Cubit<NightSetupState> {
     final refused = (await _notificationsRefused()).valueOrNull;
     if (isClosed || refused == null) return;
     emit(state.copyWith(notificationsOff: refused, failure: state.failure));
+  }
+
+  /// Reads whether the microphone was ever asked for, before Start asks.
+  Future<void> checkMicrophone() async {
+    final asked = (await _microphoneAsked()).valueOrNull;
+    _microphoneNew = asked == null ? null : !asked;
   }
 
   /// Opens the app's settings, where notifications are turned on, without
@@ -282,6 +301,7 @@ class NightSetupCubit extends Cubit<NightSetupState> {
 
   Future<void> _begin(AlarmPlan alarm) async {
     final result = await _startNight((alarm: alarm, tags: state.tags));
+    _logStart(alarm, result);
     if (isClosed) return;
     emit(switch (result) {
       Ok() => state.copyWith(status: NightSetupStatus.started),
@@ -290,6 +310,44 @@ class NightSetupCubit extends Cubit<NightSetupState> {
         failure: failure,
       ),
     });
+  }
+
+  /// `night_start` or `night_start_fail`, and the system's answer when
+  /// Start asked for the microphone for the first time.
+  void _logStart(AlarmPlan alarm, Result<void> result) {
+    unawaited(_logMicrophone(result));
+    unawaited(switch (result) {
+      Ok() => _analytics.nightStart(
+        alarm: alarm.on,
+        smartWake: alarm.on && alarm.window != null,
+      ),
+      Err(:final failure) => _analytics.nightStartFail(failure),
+    });
+  }
+
+  /// Once: refused, or allowed when Start got past the ask, a later
+  /// failure of the alarm or the capture included. An ask that failed
+  /// without an answer leaves it to the next Start.
+  Future<void> _logMicrophone(Result<void> result) async {
+    if (_microphoneNew != true) return;
+    _microphoneNew = false;
+    final allowed = switch (result) {
+      Ok() => true,
+      Err(
+        failure: CaptureFailure(reason: CaptureFailureReason.microphoneDenied),
+      ) =>
+        false,
+      Err() => (await _microphoneGranted()).valueOrNull == true ? true : null,
+    };
+    if (allowed == null) {
+      _microphoneNew = true;
+      return;
+    }
+    await _analytics.permissionResult(
+      PermissionKind.microphone,
+      allowed ? PermissionResult.allowed : PermissionResult.refused,
+      PermissionWhere.nightSetup,
+    );
   }
 
   @override

@@ -7,8 +7,6 @@ import 'package:get_it/get_it.dart';
 import '../music_bed/presentation/music_bed_cubit.dart';
 import 'data/drift_onboarding_repository.dart';
 import 'data/haptic_onboarding_moments.dart';
-import 'data/telemetry_onboarding_events.dart';
-import 'domain/onboarding_events.dart';
 import 'domain/onboarding_moments.dart';
 import 'domain/onboarding_repository.dart';
 import 'domain/onboarding_usecases.dart';
@@ -31,7 +29,7 @@ import 'presentation/smart_wake_cubit.dart';
 /// (notification access), `AppSunModule` (location), `ProfileModule`
 /// (consent and the profile), `HealthImportModule` (Health's step),
 /// `AppHapticsModule` (the moments' haptics), forge_auth's `AuthModule`
-/// and the [Telemetry] `bootstrap` registers (its event).
+/// and `AnalyticsModule` (its events).
 /// A profile write still due is retried once someone is signed in and at
 /// every return to the foreground ([ProfileRetryTrigger]).
 class OnboardingModule implements FeatureModule {
@@ -42,9 +40,6 @@ class OnboardingModule implements FeatureModule {
     sl
       ..registerLazySingleton<OnboardingRepository>(
         () => DriftOnboardingRepository(sl()),
-      )
-      ..registerLazySingleton<OnboardingEvents>(
-        () => TelemetryOnboardingEvents(sl()),
       )
       ..registerLazySingleton<OnboardingMoments>(
         () => HapticOnboardingMoments(sl()),
@@ -82,19 +77,22 @@ class OnboardingModule implements FeatureModule {
           sl(),
           sl(),
           sl(),
+          sl(),
         ),
       )
       ..registerFactory(() => ProviderSignInCubit(sl()))
       ..registerFactory(() => PaywallStageCubit(sl()))
       ..registerFactory(() => LocationStepCubit(sl(), sl(), sl(), sl()))
       ..registerFactory(
-        () => SmartWakeCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+        () => SmartWakeCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
       )
       ..registerFactoryParam<ListeningStepCubit, MusicBedCubit?, void>(
         (bed, _) =>
             ListeningStepCubit(sl(), sl(), sl(), sl(), sl(), sl(), bed: bed),
       )
-      ..registerFactory(() => BedtimeNudgeCubit(sl(), sl(), sl(), sl(), sl()))
+      ..registerFactory(
+        () => BedtimeNudgeCubit(sl(), sl(), sl(), sl(), sl(), sl()),
+      )
       ..registerFactory(() => SleepPlanCubit(sl()))
       ..registerFactory(() => PlanLinesCubit(sl()));
     unawaited(_start(sl));

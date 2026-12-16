@@ -1,12 +1,10 @@
-import 'dart:async';
-
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_support/forge_support.dart';
 import 'package:get_it/get_it.dart';
 
 /// Registers forge_support's feedback form, with messages in [path].
-/// Needs `AuthModule` for the current user, forge_device's `DeviceModule`
-/// and the [Telemetry] `bootstrap` registers.
+/// Needs `AuthModule` for the current user and forge_device's
+/// `DeviceModule`.
 class FeedbackModule implements FeatureModule {
   const FeedbackModule();
 
@@ -26,7 +24,9 @@ class FeedbackModule implements FeatureModule {
   static const ratingSource = 'rating';
   static const sources = [settingsSource, ratingSource];
 
-  static void _sent() => unawaited(sl<Telemetry>().logEvent('feedback_send'));
+  /// `feedback_send` is logged by `HelpFeedbackPage`, which knows the
+  /// source; forge_support's hook is not told it.
+  static void _sent() {}
 
   @override
   void register(GetIt sl) =>

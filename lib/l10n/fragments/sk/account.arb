@@ -48,6 +48,6 @@
   "accountSignOut": "Odhlásiť sa",
   "accountMethodEmail": "E-mail",
   "accountShareAnalytics": "Zdieľať analytiku používania",
-  "accountShareAnalyticsInfoAppleHealth": "Nikdy údaje z Apple Health ani nahrávky",
-  "accountShareAnalyticsInfoHealthConnect": "Nikdy údaje z Health Connect ani nahrávky"
+  "accountShareAnalyticsInfoAppleHealth": "Nikdy hodnoty z Apple Health ani nahrávky",
+  "accountShareAnalyticsInfoHealthConnect": "Nikdy hodnoty z Health Connect ani nahrávky"
 }

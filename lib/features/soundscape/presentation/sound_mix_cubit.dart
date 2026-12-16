@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../../../core/l10n/l10n.dart';
 import '../domain/soundscape.dart';
 import '../domain/soundscape_usecases.dart';
@@ -247,8 +248,9 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     this._onDevice,
     this._download,
     this._scenePicture,
-    this._saveMine, {
-    required this.firstMix,
+    this._saveMine,
+    this._analytics, {
+    required this.place,
   }) : super(const SoundMixState());
 
   /// A volume is saved once pinching has rested this long (in [firstMix]).
@@ -265,7 +267,13 @@ class SoundMixCubit extends Cubit<SoundMixState> {
   final DownloadSounds _download;
   final GetScenePicture _scenePicture;
   final SaveMyMix _saveMine;
-  final bool firstMix;
+  final Analytics _analytics;
+
+  /// Where the mixer is, for `sound_play`.
+  final SoundPlace place;
+
+  /// Onboarding's First mix: the music bed plays the mix.
+  bool get firstMix => place == SoundPlace.firstMix;
   StreamSubscription<SoundPlayback>? _playbacks;
   Timer? _saving;
 
@@ -609,6 +617,14 @@ class SoundMixCubit extends Cubit<SoundMixState> {
       _tell(SoundMixNotice.notPlayed);
       return;
     }
+    unawaited(
+      _analytics.soundPlay(
+        theme: mix.theme,
+        custom: state.library?.isCustom(mix) ?? false,
+        where: place,
+        timer: state.timer,
+      ),
+    );
     if (state.mix case final shown? when shown != mix) {
       await _apply(shown);
     }
@@ -634,6 +650,14 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     final mix = state.mix;
     if (mix == null) return;
     final saved = await _save(mix);
+    if (saved is Ok) {
+      unawaited(
+        _analytics.mixSave(
+          theme: mix.theme,
+          custom: state.library?.isCustom(mix) ?? false,
+        ),
+      );
+    }
     _tell(saved is Ok ? SoundMixNotice.saved : SoundMixNotice.notSaved);
   }
 

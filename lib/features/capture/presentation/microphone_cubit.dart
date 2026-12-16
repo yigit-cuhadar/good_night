@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../domain/capture_usecases.dart';
 
 /// Whether Settings shows the microphone's banner: asked for and refused.
@@ -19,7 +20,8 @@ class MicrophoneCubit extends Cubit<bool> {
   /// Asks again, or opens the system settings; their answer is read when
   /// the app comes back.
   Future<void> allow() async {
-    if ((await _allow()).failureOrNull case final failure?) {
+    if ((await _allow(PermissionWhere.settings)).failureOrNull
+        case final failure?) {
       Log.e('capture', 'Could not ask for the microphone: ${failure.message}');
     }
     await check();

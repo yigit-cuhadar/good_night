@@ -1,11 +1,14 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
 import 'package:good_night/features/alarm/domain/alarm_settings.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/alarm/presentation/alarm_settings_cubit.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../analytics/recording_telemetry.dart';
 
 class _MockGet extends Mock implements GetAlarmSettings {}
 
@@ -14,6 +17,8 @@ class _MockSave extends Mock implements SaveAlarmSettings {}
 class _MockAccess extends Mock implements GetAlarmAccess {}
 
 class _MockOpenSettings extends Mock implements OpenAlarmSettings {}
+
+final telemetry = RecordingTelemetry();
 
 void main() {
   late _MockGet get;
@@ -38,7 +43,7 @@ void main() {
   });
 
   AlarmSettingsCubit build() =>
-      AlarmSettingsCubit(get, save, access, openSettings);
+      AlarmSettingsCubit(get, save, access, openSettings, Analytics(telemetry));
 
   blocTest<AlarmSettingsCubit, AlarmSettingsState>(
     'refused notifications show the banner; Turn on opens the settings, '
@@ -104,9 +109,10 @@ void main() {
   );
 
   blocTest<AlarmSettingsCubit, AlarmSettingsState>(
-    'each pick is saved at once',
+    'each pick is saved at once, and logged as a code',
     build: build,
     act: (cubit) async {
+      telemetry.events.clear();
       await cubit.load();
       await cubit.setSnooze(const Duration(minutes: 10));
       await cubit.setSnoozeLimit(3);
@@ -128,7 +134,14 @@ void main() {
         ),
       ),
     ],
-    verify: (_) => verify(() => save(any())).called(3),
+    verify: (_) {
+      verify(() => save(any())).called(3);
+      expect(telemetry.of('setting_change'), [
+        {'setting': 'snooze', 'option': '10'},
+        {'setting': 'snooze_limit', 'option': '3'},
+        {'setting': 'alarm_window', 'option': '20'},
+      ]);
+    },
   );
 
   blocTest<AlarmSettingsCubit, AlarmSettingsState>(

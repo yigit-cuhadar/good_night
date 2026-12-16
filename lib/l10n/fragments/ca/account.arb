@@ -48,6 +48,6 @@
   "accountSignOut": "Tanca la sessió",
   "accountMethodEmail": "Correu",
   "accountShareAnalytics": "Comparteix analítiques d'ús",
-  "accountShareAnalyticsInfoAppleHealth": "Mai dades d'Apple Health ni gravacions",
-  "accountShareAnalyticsInfoHealthConnect": "Mai dades de Health Connect ni gravacions"
+  "accountShareAnalyticsInfoAppleHealth": "Mai valors d'Apple Health ni gravacions",
+  "accountShareAnalyticsInfoHealthConnect": "Mai valors de Health Connect ni gravacions"
 }

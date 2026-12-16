@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/onboarding/domain/onboarding_usecases.dart';
@@ -9,6 +10,8 @@ import 'package:good_night/features/onboarding/domain/sleep_plan.dart';
 import 'package:good_night/features/onboarding/presentation/bedtime_nudge_cubit.dart';
 import 'package:good_night/features/onboarding/presentation/steps/bedtime_nudge_step.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../analytics/recording_telemetry.dart';
 
 class _MockPlan extends Mock implements GetSleepPlan {}
 
@@ -19,6 +22,8 @@ class _MockAsked extends Mock implements GetNotificationsAsked {}
 class _MockRequest extends Mock implements RequestNotificationAccess {}
 
 class _MockOpen extends Mock implements OpenNotificationSettings {}
+
+final telemetry = RecordingTelemetry();
 
 void main() {
   late _MockPlan plan;
@@ -49,8 +54,14 @@ void main() {
     when(() => open(any())).thenAnswer((_) async => const Ok(null));
   });
 
-  BedtimeNudgeCubit build() =>
-      BedtimeNudgeCubit(plan, access, asked, request, open);
+  BedtimeNudgeCubit build() => BedtimeNudgeCubit(
+    plan,
+    access,
+    asked,
+    request,
+    open,
+    Analytics(telemetry),
+  );
 
   group('load', () {
     blocTest<BedtimeNudgeCubit, BedtimeNudgeState>(

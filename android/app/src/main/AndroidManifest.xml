@@ -96,6 +96,11 @@
         <meta-data
             android:name="google_analytics_default_allow_ad_personalization_signals"
             android:value="false" />
+        <!-- Screen views come from the router (forge_analytics), not the
+             activity's name. -->
+        <meta-data
+            android:name="google_analytics_automatic_screen_reporting_enabled"
+            android:value="false" />
         <!-- Announcements (forge_messaging): no push token until the app
              follows their topics, once notifications are allowed; a push
              in the background shows on their own channel, which the app

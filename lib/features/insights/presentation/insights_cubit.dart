@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../../alarm/domain/alarm_plan.dart';
 import '../../alarm/domain/alarm_usecases.dart';
 import '../domain/insights_usecases.dart';
@@ -69,12 +70,17 @@ class InsightsState extends Equatable {
 /// One period of Insights, Week or Month, stepped back and forth a whole
 /// period at a time, with the target bed time as Settings' window moves it.
 class InsightsCubit extends Cubit<InsightsState> {
-  InsightsCubit(this._watchInsights, this._watchFirstDay, this._watchBedTime)
-    : super(InsightsState());
+  InsightsCubit(
+    this._watchInsights,
+    this._watchFirstDay,
+    this._watchBedTime,
+    this._analytics,
+  ) : super(InsightsState());
 
   final WatchInsights _watchInsights;
   final WatchFirstInsightsDay _watchFirstDay;
   final WatchTargetBedTime _watchBedTime;
+  final Analytics _analytics;
 
   StreamSubscription<Result<PeriodInsights>>? _insights;
   StreamSubscription<DateTime?>? _firstDay;
@@ -92,9 +98,12 @@ class InsightsCubit extends Cubit<InsightsState> {
     _follow();
   }
 
-  /// The newest period of [span].
-  Future<void> showSpan(InsightsSpan span) =>
-      span == state.span ? Future.value() : _show(span, 0);
+  /// The newest period of [span], picked by the user.
+  Future<void> showSpan(InsightsSpan span) {
+    if (span == state.span) return Future.value();
+    unawaited(_analytics.insightsSpan(span));
+    return _show(span, 0);
+  }
 
   /// Ignored until the period shown has loaded.
   Future<void> older() =>

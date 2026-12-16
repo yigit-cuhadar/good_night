@@ -81,14 +81,14 @@
   <li>GoodNight measures your sleep with your phone's movement sensor and microphone, and, if you allow it, reads your sleep from Apple Health or Health Connect. This is data about your health, and we process it only with your explicit consent.</li>
   <li>Every night's summary, and every sound clip you keep, is backed up to your account on our servers, so a new phone gets them back. There is no switch for this; deleting your account removes it.</li>
   <li>Every night also goes to our training store, which we use to make the app's sound and sleep models better: its loud sound recordings, its movement and sound levels, its sounds and your answers about them, and, for a watch night, its stages and vitals. This happens even for clips or nights you later delete, and is kept until you delete your account.</li>
-  <li>Usage analytics and crash reports are on from the first launch, linked to a random user ID, never to your name or email. Once you agree to the processing of your health data, analytics also receives the results of each night the phone measures, such as its score and time asleep; never anything read from Apple Health or Health Connect, and never recordings. You can turn them off in <strong>Settings › Data and privacy</strong>.</li>
+  <li>Usage analytics and crash reports are on from the first launch, linked to a random user ID, never to your name or email. Once you agree to the processing of your health data, analytics also receives where each night came from (the phone, Apple Health or Health Connect, both, or entered by hand) and the results of each night the phone measures, such as its score and time asleep; never a value read from Apple Health or Health Connect, and never recordings. You can turn them off in <strong>Settings › Data and privacy</strong>.</li>
   <li>Your location, if you allow it, stays on your phone. Only each day's sunrise, sunset and twilight times are kept with your nights.</li>
   <li>We do not sell your data, show ads or track you across other apps.</li>
   <li>You can export your nights, delete them, or delete your account from inside the app. Section 12 lists what remains afterwards.</li>
 </ul>
 
 <h2 id="consent">3. Your consent</h2>
-<p>Before you can use GoodNight, the app asks you to agree, with one button ("Agree and continue"), to the processing of your sleep and health data described in this policy: measuring your nights, importing nights from Apple Health or Health Connect if you allow it, backing them up to your account, sending them to the training store, and sending the results of each night the phone measures to usage analytics (section 9).</p>
+<p>Before you can use GoodNight, the app asks you to agree, with one button ("Agree and continue"), to the processing of your sleep and health data described in this policy: measuring your nights, importing nights from Apple Health or Health Connect if you allow it, backing them up to your account, sending them to the training store, and sending to usage analytics where each night came from and the results of each night the phone measures (section 9).</p>
 <p>Usage analytics and crash reports themselves do not wait for this consent: they are on from the first launch, based on our legitimate interest, until you turn them off (section 9). Agreeing also saves your analytics choice as on.</p>
 <p>The app cannot be used without this consent. We record when you agreed and to which version of the consent text. You can turn analytics off at any time in Settings, which also stops sending night results. You can withdraw your consent to the processing of your health data at any time by deleting your account (section 12); because measuring and backing up your nights is what the app does, there is no way to keep using it without that processing. Withdrawing does not affect processing done before.</p>
 
@@ -109,7 +109,7 @@
     </tr>
     <tr>
       <td><strong>Your nights</strong>, as summaries: bed and wake times with their time zone, where the night came from (the phone, Apple Health or Health Connect, both, or added by hand) and the name of the watch or app that measured it, time asleep and awake, time to fall asleep, awakenings, sleep stages and their timeline, the score, your alarm (its time, window, when it rang, snoozes), your morning check-in (how you feel), your note and tags (late caffeine, alcohol, late meal, exercise, stress, screen in bed, nap, unwell), snoring minutes and counts of coughs and talking, the room's mean noise level, when the app's sounds played, and that day's sunrise, sunset, civil dawn and civil dusk.</td>
-      <td>Your reports, Journal and Insights; the backup of your nights; for nights the phone measured, their results in usage analytics (section 9).</td>
+      <td>Your reports, Journal and Insights; the backup of your nights; in usage analytics, where each night came from and, for nights the phone measured, their results (section 9).</td>
       <td>Explicit consent (health data)</td>
     </tr>
     <tr>
@@ -169,7 +169,7 @@
   <li><strong>Motion</strong>: the phone's movement sensor during a night, which needs no permission.</li>
   <li><strong>Health</strong>: section 7.</li>
   <li><strong>Location</strong>: approximate only, section 8.</li>
-  <li><strong>Notifications</strong>: the alarm's Snooze and Stop, the bedtime reminder and the reminder before a free trial ends. All are created on your phone; we send no push notifications.</li>
+  <li><strong>Notifications</strong>: the alarm's Snooze and Stop, the bedtime reminder and the reminder before a free trial ends. These are created on your phone; announcements about the app also arrive as push notifications.</li>
 </ul>
 
 <h2 id="night">5. How a night is measured</h2>
@@ -195,7 +195,7 @@
   <li>your sleep and its stages, and the night's heart rate, heart rate variability, breathing rate, blood oxygen and (iOS only) wrist temperature, to show your nights from a watch or band;</li>
   <li>steps and workouts (with their heart rate, distance and calories), to show in Insights whether an active day or a late workout goes with how you slept.</li>
 </ul>
-<p>The app <strong>never writes</strong> to Apple Health or Health Connect. Steps and workouts stay on your phone. A watch night's summary, including its stages, is backed up with your other nights (section 4), and its stages and vitals except wrist temperature go to the training store (section 6). Nothing read from Apple Health or Health Connect is sent to usage analytics or crash reports. Health data is never used for advertising, never sold and never shared beyond the providers in section 10. It is kept out of your phone's own backups (iCloud, Android backup). You can stop access at any time in the Health app (iOS) or Health Connect (Android).</p>
+<p>The app <strong>never writes</strong> to Apple Health or Health Connect. Steps and workouts stay on your phone. A watch night's summary, including its stages, is backed up with your other nights (section 4), and its stages and vitals except wrist temperature go to the training store (section 6). Usage analytics records that a night came from Apple Health or Health Connect (section 9), never a value read from them: no times, stages, score or heart rate. Nothing read from them is sent to crash reports. Health data is never used for advertising, never sold and never shared beyond the providers in section 10. It is kept out of your phone's own backups (iCloud, Android backup). You can stop access at any time in the Health app (iOS) or Health Connect (Android).</p>
 
 <h2 id="location">8. Location</h2>
 <p>If you allow it, the app reads your approximate location (never your precise one) when it opens, to work out sunrise and sunset on your phone: the scene's sky, the morning daylight suggestion and day length in Insights. The location stays on your phone and is never sent to us. Without it, the app estimates sunrise and sunset from your time zone. Each night keeps that day's sunrise, sunset, civil dawn and civil dusk and is backed up with them; together with the date, those times can show roughly where on Earth you were.</p>
@@ -207,19 +207,20 @@
   <li>the screens you open;</li>
   <li>the onboarding steps you reach and finish (not your answers);</li>
   <li>your answers to permission requests, such as the microphone, notifications, Health or location;</li>
-  <li>signing up and signing in, and with which method (Apple, Google or email);</li>
-  <li>the subscription page: which layout and offer you saw, the plan you chose, and whether you bought, cancelled or the purchase failed;</li>
-  <li>nights started and ended, and how a night ended; a night recovered after the app was interrupted;</li>
-  <li>for each night the phone measured, its results: sleep score, minutes asleep, minutes to fall asleep, minutes awake, the share of estimated deep sleep, the number of snores and of sounds, and the number of snoozes;</li>
-  <li>using the alarm, for example setting, snoozing or stopping it;</li>
-  <li>opening reports, the Journal and Insights, and the sounds you play;</li>
+  <li>signing up, signing in and signing out, and with which method (Apple, Google or email);</li>
+  <li>the subscription page: which layout and offer you saw or that it could not load, the plan you chose, whether you bought, cancelled or the purchase failed, and restoring a purchase;</li>
+  <li>nights started and ended: whether an alarm and smart wake were set, how the night ended and the number of snoozes; a night that could not be started, and the kind of reason (for example the microphone, the alarm or the network); a night recovered after the app was interrupted;</li>
+  <li>where each night came from (the phone, Apple Health or Health Connect, both, or entered by hand) and, for each night the phone measured, its results: sleep score, minutes asleep, minutes to fall asleep, minutes awake, the share of estimated deep sleep, and the number of snores and of sounds;</li>
+  <li>the morning check-in, answered or skipped (not your answers);</li>
+  <li>opening reports, the Journal and Insights; deleting a night; exporting your nights;</li>
+  <li>the sounds you play and the mixes you save; answering what a sound was (not your answer);</li>
   <li>settings you change;</li>
   <li>tapping a notification;</li>
   <li>the review prompt, sending feedback and deleting your account;</li>
   <li>Google Analytics' own events: first open, sessions and time in the app, app updates and purchases recorded by the store.</li>
 </ul>
 <p>Analytics also keeps a few properties of your account: your sign-in method, subscription state, the subscription page layout you were shown, whether the phone measures your nights, whether the bedtime reminder is on, and the app's language; and, with every event, your device model, OS and app version, language and approximate location (country, region and city, from your IP address).</p>
-<p><strong>What analytics never records:</strong> anything read from Apple Health or Health Connect, sound recordings or what is in them, your sex or age, your onboarding answers (what brings you here, what affects your sleep, whether you wear a watch), your tags, mood or notes, anything you type, your name or your email.</p>
+<p><strong>What analytics never records:</strong> any value read from Apple Health or Health Connect (only that a night came from there), sound recordings or what is in them, your sex or age, your onboarding answers (what brings you here, what affects your sleep, whether you wear a watch), your tags, mood or notes, anything you type, your name or your email.</p>
 <p><strong>Crashlytics</strong> records crashes and errors the app recovered from, where in the code they happened, and the device model, OS and app version.</p>
 <p><strong>Legal basis.</strong> Usage analytics and crash reports rest on our legitimate interest in understanding how the app is used, improving it and fixing bugs; you can object at any time with the switch below. The night results are health data: they are sent only after you gave the explicit consent in section 3, which covers them, and only while the switch is on.</p>
 <p>The <strong>Share usage analytics</strong> switch in <strong>Settings › Data and privacy</strong> turns both off. Your choice is saved with your account and applies on every phone you sign in to; on a new installation the app collects nothing for you until it has read your saved choice. Turning it off stops new collection; what was sent before is kept for the periods in section 11, and crash reports recorded while it was off are never sent. The Firebase installation ID and App Check (section 4) are not covered by the switch.</p>

@@ -180,11 +180,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Nie Daten aus Apple Health oder Aufnahmen';
+      'Nie Werte aus Apple Health oder Aufnahmen';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Nie Daten aus Health Connect oder Aufnahmen';
+      'Nie Werte aus Health Connect oder Aufnahmen';
 
   @override
   String get alarmNotificationTitle => 'Guten Morgen';
@@ -2139,7 +2139,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Verknüpft mit einer zufälligen ID, nicht mit deinem Namen. Mit deiner Zustimmung kommen die Ergebnisse der Nächte dazu, die dein Handy misst, nie Daten aus $store oder Aufnahmen. Ausschalten kannst du sie in den Einstellungen.';
+    return 'Verknüpft mit einer zufälligen ID, nicht mit deinem Namen. Mit deiner Zustimmung kommen die Ergebnisse der Nächte, die dein Handy misst, und die Herkunft jeder Nacht dazu, nie Werte aus $store oder Aufnahmen. Ausschalten kannst du sie in den Einstellungen.';
   }
 
   @override

@@ -64,12 +64,12 @@
     "description": "How the user signed in, beside Apple and Google."
   },
   "accountShareAnalytics": "Share usage analytics",
-  "accountShareAnalyticsInfoAppleHealth": "Never Apple Health data or recordings",
+  "accountShareAnalyticsInfoAppleHealth": "Never values from Apple Health, or recordings",
   "@accountShareAnalyticsInfoAppleHealth": {
-    "description": "Under Share usage analytics in Settings, on iPhone."
+    "description": "Under Share usage analytics in Settings, on iPhone. Values: times, stages, scores, heart rate; where a night came from may be sent."
   },
-  "accountShareAnalyticsInfoHealthConnect": "Never Health Connect data or recordings",
+  "accountShareAnalyticsInfoHealthConnect": "Never values from Health Connect, or recordings",
   "@accountShareAnalyticsInfoHealthConnect": {
-    "description": "Under Share usage analytics in Settings, on Android."
+    "description": "Under Share usage analytics in Settings, on Android. Values: times, stages, scores, heart rate; where a night came from may be sent."
   }
 }

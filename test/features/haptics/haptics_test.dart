@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_haptics/forge_haptics.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/haptics/data/drift_haptics_settings_repository.dart';
 import 'package:good_night/features/haptics/domain/haptic_moments.dart';
@@ -14,6 +15,8 @@ import 'package:good_night/features/haptics/presentation/haptics.dart';
 import 'package:good_night/features/haptics/presentation/haptics_settings_cubit.dart';
 import 'package:good_night/features/haptics/presentation/haptics_switch_follower.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../analytics/recording_telemetry.dart';
 
 class _MockWatch extends Mock implements WatchHapticsOn {}
 
@@ -26,6 +29,8 @@ HapticEvent _tap(int ms, double intensity, double sharpness) => HapticEvent(
   intensity: intensity,
   sharpness: sharpness,
 );
+
+final telemetry = RecordingTelemetry();
 
 void main() {
   group('Haptics', () {
@@ -257,7 +262,7 @@ void main() {
 
     blocTest<HapticsSettingsCubit, HapticsSettingsState>(
       'shows the switch and saves a flip at once',
-      build: () => HapticsSettingsCubit(watch, save),
+      build: () => HapticsSettingsCubit(watch, save, Analytics(telemetry)),
       act: (cubit) async {
         cubit.start();
         switches.add(true);
@@ -274,7 +279,7 @@ void main() {
 
     blocTest<HapticsSettingsCubit, HapticsSettingsState>(
       'a switch that cannot be read shows as on',
-      build: () => HapticsSettingsCubit(watch, save),
+      build: () => HapticsSettingsCubit(watch, save, Analytics(telemetry)),
       act: (cubit) async {
         cubit.start();
         switches.addError(StateError('db'));
@@ -285,7 +290,7 @@ void main() {
 
     blocTest<HapticsSettingsCubit, HapticsSettingsState>(
       'a flip before the switch is read does nothing',
-      build: () => HapticsSettingsCubit(watch, save),
+      build: () => HapticsSettingsCubit(watch, save, Analytics(telemetry)),
       act: (cubit) => cubit.setOn(false),
       expect: () => const <HapticsSettingsState>[],
       verify: (_) => verifyNever(() => save(any())),
@@ -293,7 +298,7 @@ void main() {
 
     blocTest<HapticsSettingsCubit, HapticsSettingsState>(
       'a save that fails is taken back',
-      build: () => HapticsSettingsCubit(watch, save),
+      build: () => HapticsSettingsCubit(watch, save, Analytics(telemetry)),
       setUp: () =>
           when(() => save(any())).thenAnswer((_) async => const Err(_failure)),
       act: (cubit) async {

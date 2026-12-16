@@ -6,6 +6,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
 import 'package:forge_sun/sun.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../../health/domain/health_averages.dart';
 import '../../health/domain/health_usecases.dart';
 import '../../night/domain/night_usecases.dart';
@@ -126,7 +127,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     this._saveTargets,
     this._saveProfile,
     this._connectHealth,
-    this._healthAverages, {
+    this._healthAverages,
+    this._analytics, {
     this._now = DateTime.now,
   }) : super(const OnboardingState());
 
@@ -141,10 +143,14 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   final SaveProfile _saveProfile;
   final ConnectHealth _connectHealth;
   final GetHealthAverages _healthAverages;
+  final Analytics _analytics;
   final DateTime Function() _now;
 
   /// The guest the flow began with; a sign-in that keeps its uid linked it.
   String? _guest;
+
+  /// The step `onboarding_step` last recorded ([Analytics.loggedStep]).
+  OnboardingStep? _logged;
 
   /// Resumes on the saved step, or on the next one shown when it is left
   /// out now. Unreadable, the flow starts at Welcome.
@@ -172,6 +178,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         ? await _readHealth()
         : null;
     emit(loaded.copyWith(step: step, health: () => health));
+    _logStep(step, resumed: true);
   }
 
   /// The next step, with [answers] when the step gave some; after the last
@@ -216,7 +223,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   Future<void> connectHealth() async {
     if (state.step != OnboardingStep.health || state.connectingHealth) return;
     emit(state.copyWith(connectingHealth: true));
-    if (await _connectHealth() case Err(:final failure)) {
+    if (await _connectHealth(PermissionWhere.onboarding) case Err(
+      :final failure,
+    )) {
       Log.e('onboarding', 'health not connected: ${failure.message}');
     }
     final health = await _readHealth();
@@ -250,6 +259,18 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     await _go(moved.copyWith(step: after.first));
   }
 
+  /// Not now on a permission's step: on, without asking.
+  Future<void> notNow(PermissionKind kind) async {
+    unawaited(
+      _analytics.permissionResult(
+        kind,
+        PermissionResult.notNow,
+        PermissionWhere.onboarding,
+      ),
+    );
+    await next();
+  }
+
   Future<void> back() async {
     final step = state.step;
     if (!state.canGoBack || state.completing) return;
@@ -278,8 +299,19 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     await _finish();
   }
 
+  /// Each resume, and a move only to another step than the one last
+  /// recorded: into or out of Watch, which counts as Your sleep so far,
+  /// logs nothing.
+  void _logStep(OnboardingStep step, {required bool resumed}) {
+    final logged = Analytics.loggedStep(step);
+    if (!resumed && logged == _logged) return;
+    _logged = logged;
+    unawaited(_analytics.onboardingStep(step));
+  }
+
   Future<void> _go(OnboardingState moved) async {
     emit(moved);
+    _logStep(moved.step!, resumed: false);
     final saved = await _saveStep((step: moved.step!, answers: moved.answers));
     if (saved case Err(:final failure)) {
       // Resuming falls back to an earlier step; the flow goes on.

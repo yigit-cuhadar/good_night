@@ -4,11 +4,14 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/reminder/domain/reminder_settings.dart';
 import 'package:good_night/features/reminder/domain/reminder_usecases.dart';
 import 'package:good_night/features/reminder/presentation/reminder_settings_cubit.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../analytics/recording_telemetry.dart';
 
 class _MockGet extends Mock implements GetReminderSettings {}
 
@@ -23,6 +26,8 @@ class _MockRequestAccess extends Mock implements RequestNotificationAccess {}
 class _MockGetAsked extends Mock implements GetNotificationsAsked {}
 
 class _MockOpenSettings extends Mock implements OpenNotificationSettings {}
+
+final telemetry = RecordingTelemetry();
 
 void main() {
   late _MockGet get;
@@ -67,6 +72,7 @@ void main() {
     requestAccess,
     getAsked,
     openSettings,
+    Analytics(telemetry),
   );
 
   void refused() {

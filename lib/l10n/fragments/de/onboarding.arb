@@ -50,7 +50,7 @@
   "onboardingConsentWhereTitle": "Wohin die Daten gehen",
   "onboardingConsentWhereBody": "Jede Nacht wird in deinem Account gesichert und hilft, das Schlafmodell von GoodNight zu trainieren.",
   "onboardingConsentAnalyticsTitle": "Nutzungs- und Absturzberichte sind an",
-  "onboardingConsentAnalyticsBody": "Verknüpft mit einer zufälligen ID, nicht mit deinem Namen. Mit deiner Zustimmung kommen die Ergebnisse der Nächte dazu, die dein Handy misst, nie Daten aus {store} oder Aufnahmen. Ausschalten kannst du sie in den Einstellungen.",
+  "onboardingConsentAnalyticsBody": "Verknüpft mit einer zufälligen ID, nicht mit deinem Namen. Mit deiner Zustimmung kommen die Ergebnisse der Nächte, die dein Handy misst, und die Herkunft jeder Nacht dazu, nie Werte aus {store} oder Aufnahmen. Ausschalten kannst du sie in den Einstellungen.",
   "onboardingConsentAgree": "Zustimmen und weiter",
   "onboardingConsentPolicy": "Datenschutzerklärung lesen",
   "onboardingConsentNotReady": "Noch nicht so weit? Deine Antworten bleiben auf diesem Handy, bis du zustimmst.",

@@ -157,7 +157,7 @@ class AddManualNight extends _ManualNightUseCase
     }
     final saved = await _nights.save(night);
     if (saved case Err(:final failure)) return Err(failure);
-    await _kept((before: null, kept: NightSource.manual));
+    await _kept((before: null, night: night, heard: null));
     return Ok(night);
   }
 }
@@ -198,16 +198,19 @@ class EditManualNight extends _ManualNightUseCase
   }
 }
 
-/// The source a day's night had before a write ([before], null without
-/// one) and the one it was stored with.
-typedef KeptNight = ({NightSource? before, NightSource kept});
+/// A write that stored [night]: the source its day's night had before
+/// ([before], null without one), and for a tracked night what its report
+/// counts of its sounds ([heard]).
+typedef KeptNight = ({NightSource? before, Night night, NightHeard? heard});
 
 /// Logs `night_kept` when a write stores a night with a source its day did
 /// not hold: a new night, a manual night replaced, a night merged. A night
 /// written again with its source (an edit, a re-import) logs nothing, and
-/// restores never call it. The first such night that is not manual also
-/// logs `first_night`, once per install. One for the app, so two keeps at
-/// once never both log `first_night`.
+/// restores never call it. The first night the phone measured also logs
+/// `first_night`, once per install: a phone night, or a tracked night
+/// merged into a Health night of its day. A Health import never does, nor
+/// a manual night, though an import merges into a phone night. One for the
+/// app, so two keeps at once never both log `first_night`.
 class RecordNightKept {
   RecordNightKept(this._events, this._firstNight);
 
@@ -216,13 +219,17 @@ class RecordNightKept {
   Future<void> _tail = Future.value();
 
   Future<void> call(KeptNight params) {
-    if (params.before == params.kept) return Future.value();
-    return _tail = _tail.then((_) => _record(params.kept));
+    if (params.before == params.night.source) return Future.value();
+    return _tail = _tail.then((_) => _record(params));
   }
 
-  Future<void> _record(NightSource kept) async {
-    await _events.nightKept(kept);
-    if (kept == NightSource.manual) return;
+  Future<void> _record(KeptNight params) async {
+    final kept = params.night.source;
+    await _events.nightKept(params.night, heard: params.heard);
+    final measured =
+        kept == NightSource.phone ||
+        kept == NightSource.merged && params.before == NightSource.health;
+    if (!measured) return;
     if ((await _firstNight.logged()).valueOrNull != false) return;
     if (await _firstNight.markLogged() case Err()) return;
     await _events.firstNight();

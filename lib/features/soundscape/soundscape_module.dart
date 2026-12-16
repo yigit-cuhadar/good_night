@@ -1,3 +1,5 @@
+import '../analytics/domain/analytics.dart';
+
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_device/forge_device.dart';
@@ -77,8 +79,8 @@ class SoundscapeModule implements FeatureModule {
       )
       ..registerFactory(() => HoldNightSoundsWhilePlaying(sl(), sl(), sl()))
       ..registerLazySingleton(() => NightSoundsHold(sl(), sl()))
-      ..registerFactoryParam<SoundMixCubit, bool, void>(
-        (firstMix, _) => SoundMixCubit(
+      ..registerFactoryParam<SoundMixCubit, SoundPlace, void>(
+        (place, _) => SoundMixCubit(
           sl(),
           sl(),
           sl(),
@@ -90,7 +92,8 @@ class SoundscapeModule implements FeatureModule {
           sl(),
           sl(),
           sl(),
-          firstMix: firstMix,
+          sl(),
+          place: place,
         ),
       );
   }

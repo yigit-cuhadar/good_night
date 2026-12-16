@@ -17,9 +17,16 @@ Future<void> showManualNightSheet(BuildContext context, {Night? night}) async {
   final open = await presentGnSheet<Night>(
     context,
     builder: (_) => BlocProvider(
-      create: (_) =>
-          ManualNightCubit(sl(), sl(), sl(), sl(), sl(), sl(), night: night)
-            ..start(),
+      create: (_) => ManualNightCubit(
+        sl(),
+        sl(),
+        sl(),
+        sl(),
+        sl(),
+        sl(),
+        sl(),
+        night: night,
+      )..start(),
       child: const _ManualNightSheet(),
     ),
   );

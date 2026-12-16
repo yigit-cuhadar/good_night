@@ -176,11 +176,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Apple Health verisi ya da kayıtlar asla paylaşılmaz';
+      'Apple Health değerleri ya da kayıtlar asla paylaşılmaz';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Health Connect verisi ya da kayıtlar asla paylaşılmaz';
+      'Health Connect değerleri ya da kayıtlar asla paylaşılmaz';
 
   @override
   String get alarmNotificationTitle => 'Günaydın';
@@ -2112,7 +2112,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Adına değil, rastgele bir kimliğe bağlıdır. Kabul edersen telefonunun ölçtüğü gecelerin sonuçları da eklenir; $store verisi ya da kayıtlar asla eklenmez. Ayarlar\'dan kapatabilirsin.';
+    return 'Adına değil, rastgele bir kimliğe bağlıdır. Kabul edersen telefonunun ölçtüğü gecelerin sonuçları ve her gecenin kaynağı da eklenir; $store değerleri ya da kayıtlar asla eklenmez. Ayarlar\'dan kapatabilirsin.';
   }
 
   @override

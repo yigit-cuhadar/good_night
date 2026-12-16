@@ -9,11 +9,10 @@ import 'data/device_account_data.dart';
 import 'data/drift_account_deleted_repository.dart';
 import 'domain/account_deleted.dart';
 import 'presentation/account_deleted_gate.dart';
-import 'data/telemetry_account_events.dart';
 
 /// Registers `forge_account` over `settings.analyticsConsent` of
 /// `users/{uid}` and the callable `deleteAccount`. Needs `AuthModule`,
-/// `BackupModule`, the database and the [Telemetry] `bootstrap` registers.
+/// `BackupModule`, the database and `AnalyticsModule` (its events).
 class AppAccountModule implements FeatureModule {
   const AppAccountModule();
 
@@ -55,9 +54,6 @@ class AppAccountModule implements FeatureModule {
       ..registerLazySingleton(
         () => AccountDeletedGate(sl()),
         dispose: (gate) => gate.dispose(),
-      )
-      ..registerLazySingleton<AccountEvents>(
-        () => TelemetryAccountEvents(sl()),
       );
   }
 }

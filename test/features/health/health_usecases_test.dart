@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_health/forge_health.dart';
 import 'package:good_night/core/database/app_database.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/health/data/drift_health_import_state_repository.dart';
 import 'package:good_night/features/health/domain/day_activity.dart';
 import 'package:good_night/features/health/domain/health_import_state.dart';
@@ -15,16 +16,14 @@ import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/night/data/drift_first_night_repository.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
-import 'package:good_night/features/night/domain/night_events.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../analytics/recording_telemetry.dart';
 import '../night/night_fixtures.dart';
 import '../sun/sun_fakes.dart';
 import '../tracked_night/night_logs.dart';
 import 'health_fixtures.dart';
-
-class _MockNightEvents extends Mock implements NightEvents {}
 
 void main() {
   final day = DateTime.utc(2026, 12, 6);
@@ -37,7 +36,7 @@ void main() {
   late FakeHealthSteps store;
   late int vitalsRead;
   late MockSunOfDay sun;
-  late _MockNightEvents events;
+  late RecordingTelemetry telemetry;
 
   GetHealthStatus status() => GetHealthStatus(
     GetHealthAvailability(store),
@@ -56,7 +55,7 @@ void main() {
       DriftAlarmSettingsRepository(db),
     ),
     sun,
-    RecordNightKept(events, DriftFirstNightRepository(db)),
+    RecordNightKept(Analytics(telemetry), DriftFirstNightRepository(db)),
     now: () => now,
   );
 
@@ -69,9 +68,7 @@ void main() {
     state = DriftHealthImportStateRepository(db);
     vitalsRead = 0;
     sun = noSun();
-    events = _MockNightEvents();
-    when(() => events.nightKept(any())).thenAnswer((_) async {});
-    when(() => events.firstNight()).thenAnswer((_) async {});
+    telemetry = RecordingTelemetry();
     store = FakeHealthSteps(
       readsSleep: true,
       sleepPermissionStatus: HealthPermission.undetermined,
@@ -128,12 +125,16 @@ void main() {
       expect(vitalsRead, 1);
     });
 
-    test('logs a night it keeps, and the first night, once', () async {
+    test('logs a night it keeps once, with only its source, no value read from '
+        'the store, '
+        'and never as the first night', () async {
       await connected();
       await import()();
       await import()();
-      verify(() => events.nightKept(NightSource.health)).called(1);
-      verify(() => events.firstNight()).called(1);
+      expect(telemetry.of('night_kept'), [
+        {'source': 'health'},
+      ]);
+      expect(telemetry.of('first_night'), isEmpty);
     });
 
     test("takes a phone night's sounds, alarm and check-in into a merged "
@@ -151,7 +152,11 @@ void main() {
       expect(night.sounds, tracked.sounds);
       expect(night.alarm, tracked.alarm);
       expect((night.mood, night.note), (4, 'Late tea'));
-      verify(() => events.nightKept(NightSource.merged)).called(1);
+      // A merged night's values come from the store: none are sent.
+      expect(telemetry.of('night_kept'), [
+        {'source': 'merged'},
+      ]);
+      expect(telemetry.of('first_night'), isEmpty);
     });
 
     test('never brings back a night deleted after it ended', () async {
@@ -230,7 +235,9 @@ void main() {
         expect((await import()()).valueOrNull, 0);
         expect((await nights.vitals(day)).valueOrNull, later);
         // The night changed in the store, not a new one.
-        verify(() => events.nightKept(NightSource.health)).called(1);
+        expect(telemetry.of('night_kept'), [
+          {'source': 'health'},
+        ]);
       },
     );
 
@@ -247,7 +254,9 @@ void main() {
       await nights.save(manualNight(day));
       await import()();
       expect((await nights.get(day)).valueOrNull!.source, NightSource.health);
-      verify(() => events.nightKept(NightSource.health)).called(1);
+      expect(telemetry.of('night_kept'), [
+        {'source': 'health'},
+      ]);
 
       final edited = Night(
         day: day,
@@ -370,16 +379,22 @@ void main() {
     test('asks, notes the connection and imports at once', () async {
       store.sleepPermissionStatus = HealthPermission.denied;
       store.grantOnRequest = HealthPermission.undetermined;
+      final telemetry = RecordingTelemetry();
       final connect = ConnectHealth(
         RequestHealthPermission(store),
         state,
         import(),
         status(),
+        Analytics(telemetry),
       );
-      final result = (await connect()).valueOrNull!;
+      final result = (await connect(PermissionWhere.onboarding)).valueOrNull!;
       expect(result.link, HealthLink.reading);
       expect(result.state.connected, isTrue);
       expect((await nights.get(day)).isOk, isTrue);
+      // Apple Health never says what was allowed.
+      expect(telemetry.of('permission_result'), [
+        {'permission': 'health', 'result': 'unknown', 'where': 'onboarding'},
+      ]);
     });
 
     test('a request that fails connects nothing', () async {
@@ -389,8 +404,12 @@ void main() {
         state,
         import(),
         status(),
+        Analytics(RecordingTelemetry()),
       );
-      expect((await connect()).failureOrNull, isA<HealthFailure>());
+      expect(
+        (await connect(PermissionWhere.settings)).failureOrNull,
+        isA<HealthFailure>(),
+      );
       expect((await state.get()).valueOrNull?.connected, isFalse);
     });
   });

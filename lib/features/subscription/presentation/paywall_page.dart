@@ -47,6 +47,13 @@ class PaywallPage extends StatelessWidget {
     child: Scaffold(
       body: MultiBlocListener(
         listeners: [
+          // First, before onboarding's stage finishes: a purchase left
+          // pending here and approved meanwhile is logged as bought.
+          BlocListener<EntitlementCubit, EntitlementState>(
+            listenWhen: (_, now) => now is EntitlementActive,
+            listener: (context, _) =>
+                context.read<AppPaywallCubit>().entitlementActivated(),
+          ),
           BlocListener<AppPaywallCubit, PaywallState>(
             listenWhen: (before, now) =>
                 now.outcome != null && before.outcome != now.outcome,

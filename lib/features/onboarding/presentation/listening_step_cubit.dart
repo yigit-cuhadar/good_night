@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../../capture/domain/capture_entities.dart';
 import '../../capture/domain/capture_usecases.dart';
 import '../../haptics/domain/haptic_moments.dart';
@@ -128,7 +129,7 @@ class ListeningStepCubit extends Cubit<ListeningStepState> {
   Future<void> allow() async {
     if (state.phase case ListeningPhase.ask || ListeningPhase.failed) {
       emit(const ListeningStepState(phase: ListeningPhase.asking));
-      final granted = await _allow();
+      final granted = await _allow(PermissionWhere.onboarding);
       if (isClosed) return;
       switch (granted) {
         case Err(:final failure):

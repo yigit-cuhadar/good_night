@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_analytics/forge_analytics.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/design/design.dart';
@@ -255,22 +256,28 @@ GoRouter buildRouter(
         // with its own SplashScreen puts it here.
         builder: (_, _) => const Scaffold(),
       ),
-      GoRoute(
-        path: Routes.accountDeleted,
-        builder: (_, _) => AccountDeletedPage(onStartAgain: onStartAgain),
+      namedScreen(
+        'account_deleted',
+        GoRoute(
+          path: Routes.accountDeleted,
+          builder: (_, _) => AccountDeletedPage(onStartAgain: onStartAgain),
+        ),
       ),
-      GoRoute(
-        path: Routes.startFailed,
-        builder: (context, _) => Scaffold(
-          body: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(GnSpace.lg),
-              child: GnStatusView.error(
-                art: const Puff(state: PuffState.concerned, size: 120),
-                title: context.l10n.appStartFailedTitle,
-                message: context.l10n.appStartFailedMessage,
-                actionLabel: context.l10n.appTryAgain,
-                onAction: auth.retryGuestSignIn,
+      namedScreen(
+        'start_failed',
+        GoRoute(
+          path: Routes.startFailed,
+          builder: (context, _) => Scaffold(
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(GnSpace.lg),
+                child: GnStatusView.error(
+                  art: const Puff(state: PuffState.concerned, size: 120),
+                  title: context.l10n.appStartFailedTitle,
+                  message: context.l10n.appStartFailedMessage,
+                  actionLabel: context.l10n.appTryAgain,
+                  onAction: auth.retryGuestSignIn,
+                ),
               ),
             ),
           ),
@@ -281,135 +288,196 @@ GoRouter buildRouter(
         branches: [
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: Routes.home,
-                builder: (_, _) => const TonightPage(),
+              namedScreen(
+                'tonight',
+                GoRoute(
+                  path: Routes.home,
+                  builder: (_, _) => const TonightPage(),
+                ),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: Routes.journal,
-                builder: (_, _) => const JournalPage(),
+              namedScreen(
+                'journal',
+                GoRoute(
+                  path: Routes.journal,
+                  builder: (_, _) => const JournalPage(),
+                ),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: Routes.insights,
-                builder: (_, _) => const InsightsPage(),
+              namedScreen(
+                'insights',
+                GoRoute(
+                  path: Routes.insights,
+                  builder: (_, _) => const InsightsPage(),
+                ),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: Routes.sounds,
-                builder: (_, state) =>
-                    SoundsPage(theme: state.uri.queryParameters['theme']),
+              namedScreen(
+                'sounds',
+                GoRoute(
+                  path: Routes.sounds,
+                  builder: (_, state) =>
+                      SoundsPage(theme: state.uri.queryParameters['theme']),
+                ),
               ),
             ],
           ),
         ],
       ),
-      GoRoute(
-        path: Routes.onboarding,
-        builder: (_, _) => const OnboardingPage(),
-        routes: [
-          GoRoute(
-            path: 'auth',
-            builder: (context, state) => _authPage(
-              state,
-              // Pops with whether it signed in, for the flow to finish.
-              onSignedIn: () {
-                if (context.mounted && context.canPop()) context.pop(true);
-              },
+      namedScreen(
+        'onboarding',
+        GoRoute(
+          path: Routes.onboarding,
+          builder: (_, _) => const OnboardingPage(),
+          routes: [
+            namedScreen(
+              'onboarding_email',
+              GoRoute(
+                path: 'auth',
+                builder: (context, state) => _authPage(
+                  state,
+                  // Pops with whether it signed in, for the flow to finish.
+                  onSignedIn: () {
+                    if (context.mounted && context.canPop()) context.pop(true);
+                  },
+                ),
+              ),
             ),
-          ),
-        ],
-      ),
-      GoRoute(
-        path: Routes.paywall,
-        builder: (_, _) => PaywallPage(
-          onboarding: onboarding.value == OnboardingStage.paywall,
+          ],
         ),
       ),
-      GoRoute(
-        path: Routes.ratingFeedback,
-        builder: (_, _) =>
-            const HelpFeedbackPage(source: FeedbackModule.ratingSource),
-      ),
-      GoRoute(
-        path: Routes.nightSetup,
-        builder: (_, _) => const NightSetupPage(),
-      ),
-      GoRoute(path: Routes.sleep, builder: (_, _) => const SleepPage()),
-      GoRoute(
-        path: '/report/:day',
-        builder: (_, state) => NightReportPage(
-          day: Routes.parseDay(state.pathParameters['day']!),
-          ended: state.extra as EndedNight?,
+      namedScreen(
+        'paywall',
+        GoRoute(
+          path: Routes.paywall,
+          builder: (_, _) => PaywallPage(
+            onboarding: onboarding.value == OnboardingStage.paywall,
+          ),
         ),
-        routes: [
-          GoRoute(
-            path: 'sounds',
-            builder: (_, state) => NightSoundsPage(
-              day: Routes.parseDay(state.pathParameters['day']!),
-            ),
-          ),
-        ],
       ),
-      GoRoute(
-        path: '/check-in/:day',
-        builder: (context, state) {
-          final day = Routes.parseDay(state.pathParameters['day']!);
-          return CheckInPage(
-            day: day,
-            // Opened at launch, it has nothing beneath it.
-            onBack: () =>
-                context.canPop() ? context.pop() : context.go(Routes.home),
-            onDone: (_) => state.uri.queryParameters['from'] == 'report'
-                ? context.pop()
-                : context.pushReplacement(Routes.report(day)),
-          );
-        },
+      namedScreen(
+        'feedback_rating',
+        GoRoute(
+          path: Routes.ratingFeedback,
+          builder: (_, _) =>
+              const HelpFeedbackPage(source: FeedbackModule.ratingSource),
+        ),
       ),
-      GoRoute(
-        path: Routes.settings,
-        builder: (_, _) => const SettingsPage(),
-        routes: [
-          GoRoute(
-            path: 'auth',
-            builder: (context, state) => _authPage(
-              state,
-              // A sign-in to another account may have gone home already.
-              onSignedIn: () {
-                if (context.mounted && context.canPop()) context.pop();
-              },
+      namedScreen(
+        'night_setup',
+        GoRoute(
+          path: Routes.nightSetup,
+          builder: (_, _) => const NightSetupPage(),
+        ),
+      ),
+      namedScreen(
+        'sleep_mode',
+        GoRoute(path: Routes.sleep, builder: (_, _) => const SleepPage()),
+      ),
+      namedScreen(
+        'night_report',
+        GoRoute(
+          path: '/report/:day',
+          builder: (_, state) => NightReportPage(
+            day: Routes.parseDay(state.pathParameters['day']!),
+            ended: state.extra as EndedNight?,
+          ),
+          routes: [
+            namedScreen(
+              'night_sounds',
+              GoRoute(
+                path: 'sounds',
+                builder: (_, state) => NightSoundsPage(
+                  day: Routes.parseDay(state.pathParameters['day']!),
+                ),
+              ),
             ),
-          ),
-          GoRoute(
-            path: 'feedback',
-            builder: (_, _) =>
-                const HelpFeedbackPage(source: FeedbackModule.settingsSource),
-          ),
-          GoRoute(path: 'language', builder: (_, _) => const LanguagePage()),
-          GoRoute(
-            path: 'capture-debug',
-            builder: (_, _) => const CaptureDebugPage(),
-          ),
-          GoRoute(
-            path: 'delete',
-            builder: (_, _) => const AccountDeletionPage(),
-          ),
-          GoRoute(
-            path: 'alarm-debug',
-            builder: (_, _) => const AlarmDebugPage(),
-          ),
-          GoRoute(path: 'fake-store', builder: (_, _) => const FakeStorePage()),
-        ],
+          ],
+        ),
+      ),
+      namedScreen(
+        'check_in',
+        GoRoute(
+          path: '/check-in/:day',
+          builder: (context, state) {
+            final day = Routes.parseDay(state.pathParameters['day']!);
+            return CheckInPage(
+              day: day,
+              // Opened at launch, it has nothing beneath it.
+              onBack: () =>
+                  context.canPop() ? context.pop() : context.go(Routes.home),
+              onDone: (_) => state.uri.queryParameters['from'] == 'report'
+                  ? context.pop()
+                  : context.pushReplacement(Routes.report(day)),
+            );
+          },
+        ),
+      ),
+      namedScreen(
+        'settings',
+        GoRoute(
+          path: Routes.settings,
+          builder: (_, _) => const SettingsPage(),
+          routes: [
+            namedScreen(
+              'settings_email',
+              GoRoute(
+                path: 'auth',
+                builder: (context, state) => _authPage(
+                  state,
+                  // A sign-in to another account may have gone home already.
+                  onSignedIn: () {
+                    if (context.mounted && context.canPop()) context.pop();
+                  },
+                ),
+              ),
+            ),
+            namedScreen(
+              'feedback',
+              GoRoute(
+                path: 'feedback',
+                builder: (_, _) => const HelpFeedbackPage(
+                  source: FeedbackModule.settingsSource,
+                ),
+              ),
+            ),
+            namedScreen(
+              'language',
+              GoRoute(
+                path: 'language',
+                builder: (_, _) => const LanguagePage(),
+              ),
+            ),
+            GoRoute(
+              path: 'capture-debug',
+              builder: (_, _) => const CaptureDebugPage(),
+            ),
+            namedScreen(
+              'account_delete',
+              GoRoute(
+                path: 'delete',
+                builder: (_, _) => const AccountDeletionPage(),
+              ),
+            ),
+            GoRoute(
+              path: 'alarm-debug',
+              builder: (_, _) => const AlarmDebugPage(),
+            ),
+            GoRoute(
+              path: 'fake-store',
+              builder: (_, _) => const FakeStorePage(),
+            ),
+          ],
+        ),
       ),
     ],
   );

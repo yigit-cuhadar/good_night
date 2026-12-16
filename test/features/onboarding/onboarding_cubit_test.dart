@@ -4,6 +4,7 @@ import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
 import 'package:forge_sun/sun.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/health/domain/health_averages.dart';
 import 'package:good_night/features/health/domain/health_usecases.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
@@ -15,6 +16,8 @@ import 'package:good_night/features/profile/domain/profile.dart';
 import 'package:good_night/features/profile/domain/profile_usecases.dart';
 import 'package:good_night/features/sun/domain/sun_usecases.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../analytics/recording_telemetry.dart';
 
 class _MockGet extends Mock implements GetOnboarding {}
 
@@ -38,6 +41,8 @@ class _MockConnectHealth extends Mock implements ConnectHealth {}
 
 class _MockHealthAverages extends Mock implements GetHealthAverages {}
 
+final telemetry = RecordingTelemetry();
+
 void main() {
   late _MockGet get;
   late _MockSaveStep saveStep;
@@ -55,6 +60,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const NoParams());
+    registerFallbackValue(PermissionWhere.onboarding);
     registerFallbackValue((
       step: OnboardingStep.welcome,
       answers: const OnboardingAnswers(),
@@ -112,6 +118,7 @@ void main() {
     saveProfile,
     connectHealth,
     healthAverages,
+    Analytics(telemetry),
     now: () => DateTime(2026, 12, 7),
   );
 
@@ -251,6 +258,36 @@ void main() {
 
   group('next and back', () {
     blocTest<OnboardingCubit, OnboardingState>(
+      'logs each step shown, the resumed one and Back included, with its '
+      'place in the flow',
+      setUp: () => saved(OnboardingStep.reasons),
+      build: build,
+      act: (cubit) async {
+        telemetry.events.clear();
+        await cubit.load();
+        await cubit.next();
+        await cubit.back();
+      },
+      verify: (cubit) => expect(telemetry.of('onboarding_step'), [
+        for (final step in [
+          OnboardingStep.reasons,
+          cubit.state.steps[cubit.state.steps.indexOf(OnboardingStep.reasons) +
+              1],
+          OnboardingStep.reasons,
+        ])
+          {
+            'step': step == OnboardingStep.sleepSoFar
+                ? 'sleep_so_far'
+                : step.name,
+            'index': OnboardingStep.values
+                .where((s) => s != OnboardingStep.watch)
+                .toList()
+                .indexOf(step),
+          },
+      ]),
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
       'moves on with the answers given and keeps them with the step',
       setUp: () => saved(OnboardingStep.reasons),
       build: build,
@@ -296,6 +333,83 @@ void main() {
       },
       verify: (cubit) => expect(cubit.state.step, OnboardingStep.watch),
     );
+
+    group('onboarding_step logs the same with Watch as without', () {
+      const shown = OnboardingAnswers();
+      const found = OnboardingAnswers(watchFound: true);
+
+      /// Loads at [from] with [answers], takes the [moves], and returns the
+      /// steps logged and the steps the cubit went through.
+      Future<(List<Map<String, Object>>, List<OnboardingStep?>)> walk(
+        OnboardingStep from,
+        OnboardingAnswers answers,
+        List<Future<void> Function(OnboardingCubit)> moves,
+      ) async {
+        saved(from, answers);
+        telemetry.events.clear();
+        final cubit = build();
+        await cubit.load();
+        final steps = [cubit.state.step];
+        for (final move in moves) {
+          await move(cubit);
+          steps.add(cubit.state.step);
+        }
+        await cubit.close();
+        return (telemetry.of('onboarding_step'), steps);
+      }
+
+      Future<void> next(OnboardingCubit cubit) => cubit.next();
+      Future<void> back(OnboardingCubit cubit) => cubit.back();
+      const sleepSoFar = OnboardingStep.sleepSoFar;
+      const watch = OnboardingStep.watch;
+      const tourNight = OnboardingStep.tourNight;
+
+      test(
+        'forward, Back from Watch, and Back from Tour night then Next',
+        () async {
+          final (withWatch, walked) = await walk(sleepSoFar, shown, [
+            next, // Watch
+            back, // Your sleep so far
+            next, // Watch
+            next, // Tour night
+            back, // Watch
+            next, // Tour night
+          ]);
+          final (without, walkedWithout) = await walk(sleepSoFar, found, [
+            next, // Tour night
+            back, // Your sleep so far
+            next, // Tour night
+          ]);
+          expect(walked, [
+            sleepSoFar,
+            watch,
+            sleepSoFar,
+            watch,
+            tourNight,
+            watch,
+            tourNight,
+          ]);
+          expect(walkedWithout, [sleepSoFar, tourNight, sleepSoFar, tourNight]);
+          expect(withWatch, without);
+          expect(withWatch, [
+            {'step': 'sleep_so_far', 'index': 7},
+            {'step': 'tour_night', 'index': 8},
+            {'step': 'sleep_so_far', 'index': 7},
+            {'step': 'tour_night', 'index': 8},
+          ]);
+        },
+      );
+
+      test('a resume on Watch logs Your sleep so far', () async {
+        final (withWatch, walked) = await walk(watch, shown, []);
+        final (without, _) = await walk(sleepSoFar, found, []);
+        expect(walked, [watch]);
+        expect(withWatch, without);
+        expect(withWatch, [
+          {'step': 'sleep_so_far', 'index': 7},
+        ]);
+      });
+    });
 
     blocTest<OnboardingCubit, OnboardingState>(
       'notifications allowed at the alarm skip the nudge (R5 B)',

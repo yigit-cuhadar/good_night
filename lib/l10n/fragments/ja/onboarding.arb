@@ -50,7 +50,7 @@
   "onboardingConsentWhereTitle": "データの行き先",
   "onboardingConsentWhereBody": "毎晩の記録はアカウントにバックアップされ、GoodNightの睡眠モデルの学習に役立てられます。",
   "onboardingConsentAnalyticsTitle": "利用状況とクラッシュレポートはオンです",
-  "onboardingConsentAnalyticsBody": "名前ではなく、ランダムなIDにひも付けられます。同意すると、スマートフォンで計測した夜の結果も含まれますが、{store}のデータや録音は一切含みません。設定でオフにできます。",
+  "onboardingConsentAnalyticsBody": "名前ではなく、ランダムなIDにひも付けられます。同意すると、スマートフォンで計測した夜の結果と各夜の記録元も含まれますが、{store}の値や録音は一切含みません。設定でオフにできます。",
   "onboardingConsentAgree": "同意して続ける",
   "onboardingConsentPolicy": "プライバシーポリシーを読む",
   "onboardingConsentNotReady": "まだ決められませんか？同意するまで、回答はこのスマートフォンにだけ保存されます。",

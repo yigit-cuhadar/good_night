@@ -50,7 +50,7 @@
   "onboardingConsentWhereTitle": "데이터가 가는 곳",
   "onboardingConsentWhereBody": "매일 밤 기록은 계정에 백업되고 GoodNight 수면 모델의 학습에 쓰여요.",
   "onboardingConsentAnalyticsTitle": "사용 및 충돌 보고서가 켜져 있어요",
-  "onboardingConsentAnalyticsBody": "이름이 아닌 무작위 ID와 연결돼요. 동의하면 휴대폰이 측정한 밤의 결과도 포함되지만, {store} 데이터나 녹음은 절대 포함되지 않아요. 설정에서 끌 수 있어요.",
+  "onboardingConsentAnalyticsBody": "이름이 아닌 무작위 ID와 연결돼요. 동의하면 휴대폰이 측정한 밤의 결과와 각 밤의 출처도 포함되지만, {store}의 값이나 녹음은 절대 포함되지 않아요. 설정에서 끌 수 있어요.",
   "onboardingConsentAgree": "동의하고 계속",
   "onboardingConsentPolicy": "개인정보 처리방침 읽기",
   "onboardingConsentNotReady": "아직 준비가 안 됐나요? 동의하기 전까지 답변은 이 휴대폰에만 있어요.",

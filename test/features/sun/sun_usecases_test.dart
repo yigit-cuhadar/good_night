@@ -1,11 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sun/sun.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/sun/domain/sky.dart';
 import 'package:good_night/features/sun/domain/sun_repository.dart';
 import 'package:good_night/features/sun/domain/sun_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../analytics/recording_telemetry.dart';
 import 'sun_fakes.dart';
 
 class _MockSun extends Mock implements SunRepository {}
@@ -116,7 +118,12 @@ void main() {
   });
 
   group('AllowLocation', () {
+    late RecordingTelemetry telemetry;
+    Future<Result<void>> allow(PermissionWhere where) =>
+        AllowLocation(sun, Analytics(telemetry))(where);
+
     setUp(() {
+      telemetry = RecordingTelemetry();
       when(() => sun.request())
           .thenAnswer((_) async => const Ok(LocationAccess.allowed));
       when(() => sun.openAppSettings()).thenAnswer((_) async => const Ok(null));
@@ -124,11 +131,14 @@ void main() {
           .thenAnswer((_) async => const Ok(null));
     });
 
-    test('askable: the prompt', () async {
+    test('askable: the prompt, its answer logged where it was asked', () async {
       accessIs(LocationAccess.askable);
-      expect((await AllowLocation(sun)()).isOk, isTrue);
+      expect((await allow(PermissionWhere.onboarding)).isOk, isTrue);
       verify(() => sun.request()).called(1);
       verifyNever(() => sun.openAppSettings());
+      expect(telemetry.of('permission_result'), [
+        {'permission': 'location', 'result': 'allowed', 'where': 'onboarding'},
+      ]);
     });
 
     test('refused: the prompt if the system shows it again (Ask Next '
@@ -136,7 +146,7 @@ void main() {
       accessIs(LocationAccess.refused);
       when(() => sun.request())
           .thenAnswer((_) async => const Ok(LocationAccess.askable));
-      expect((await AllowLocation(sun)()).isOk, isTrue);
+      expect((await allow(PermissionWhere.settings)).isOk, isTrue);
       verify(() => sun.request()).called(1);
       verifyNever(() => sun.openAppSettings());
     });
@@ -147,20 +157,20 @@ void main() {
         accessIs(LocationAccess.refused);
         when(() => sun.request())
             .thenAnswer((_) async => const Ok(LocationAccess.refused));
-        await AllowLocation(sun)();
+        await allow(PermissionWhere.settings);
         verify(() => sun.openAppSettings()).called(1);
       },
     );
 
     test('services off: the location settings', () async {
       accessIs(LocationAccess.off);
-      await AllowLocation(sun)();
+      await allow(PermissionWhere.settings);
       verify(() => sun.openLocationSettings()).called(1);
     });
 
     test('allowed: nothing', () async {
       accessIs(LocationAccess.allowed);
-      expect((await AllowLocation(sun)()).isOk, isTrue);
+      expect((await allow(PermissionWhere.settings)).isOk, isTrue);
       verifyNever(() => sun.request());
       verifyNever(() => sun.openAppSettings());
     });

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../analytics/domain/analytics.dart';
 import '../../../../core/design/design.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -133,7 +134,9 @@ class _LocationViewState extends State<_LocationView> {
                         kind: GnButtonKind.text,
                         onPressed: state.asking
                             ? null
-                            : () => context.read<OnboardingCubit>().next(),
+                            : () => context.read<OnboardingCubit>().notNow(
+                                PermissionKind.location,
+                              ),
                       ),
                     ),
                   ],

@@ -23,7 +23,9 @@ class InsightsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
     providers: [
-      BlocProvider(create: (_) => InsightsCubit(sl(), sl(), sl())..start()),
+      BlocProvider(
+        create: (_) => InsightsCubit(sl(), sl(), sl(), sl())..start(),
+      ),
       BlocProvider(create: (_) => FactorsCubit(sl())..start()),
     ],
     child: SafeArea(

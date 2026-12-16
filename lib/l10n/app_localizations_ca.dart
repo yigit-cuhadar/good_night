@@ -180,11 +180,11 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Mai dades d\'Apple Health ni gravacions';
+      'Mai valors d\'Apple Health ni gravacions';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Mai dades de Health Connect ni gravacions';
+      'Mai valors de Health Connect ni gravacions';
 
   @override
   String get alarmNotificationTitle => 'Bon dia';
@@ -2138,7 +2138,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Vinculats a un ID aleatori, no al teu nom. Si acceptes, també inclouen els resultats de les nits que mesura el telèfon, mai dades llegides a $store ni gravacions. Els pots desactivar a Ajustos.';
+    return 'Vinculats a un ID aleatori, no al teu nom. Si acceptes, també inclouen els resultats de les nits que mesura el telèfon i d\'on ve cada nit, mai valors llegits a $store ni gravacions. Els pots desactivar a Ajustos.';
   }
 
   @override

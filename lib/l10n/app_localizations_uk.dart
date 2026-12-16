@@ -175,11 +175,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Жодних даних з Apple Health і записів';
+      'Жодних значень з Apple Health і записів';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Жодних даних з Health Connect і записів';
+      'Жодних значень з Health Connect і записів';
 
   @override
   String get alarmNotificationTitle => 'Доброго ранку';
@@ -2152,7 +2152,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Прив’язані до випадкового ID, а не до імені. Погоджуючись, ти додаєш і результати ночей, які вимірює телефон, але ніколи дані з $store чи записи. Їх можна вимкнути в Налаштуваннях.';
+    return 'Прив’язані до випадкового ID, а не до імені. Погоджуючись, ти додаєш і результати ночей, які вимірює телефон, і джерело кожної ночі, але ніколи значення з $store чи записи. Їх можна вимкнути в Налаштуваннях.';
   }
 
   @override

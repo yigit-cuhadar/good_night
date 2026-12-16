@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sun/sun.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../domain/sky.dart';
 import '../domain/sun_usecases.dart';
 
@@ -68,7 +69,8 @@ class SunCubit extends Cubit<SunState> {
   /// The system's prompt, or its settings; a prompt answered here is
   /// read at once, settings when the app comes back.
   Future<void> allow() async {
-    if ((await _allow()).failureOrNull case final failure?) {
+    if ((await _allow(PermissionWhere.settings)).failureOrNull
+        case final failure?) {
       Log.e('sun', 'Could not ask for location: ${failure.message}');
     }
     await refresh();

@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sun/sun.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/sun/domain/sky.dart';
 import 'package:good_night/features/sun/domain/sun_usecases.dart';
 import 'package:good_night/features/sun/presentation/sun_cubit.dart';
@@ -26,7 +27,8 @@ void main() {
     locate = _MockLocate();
     allow = _MockAllow();
     when(() => locate()).thenAnswer((_) async => const Ok(_estimate));
-    when(() => allow()).thenAnswer((_) async => const Ok(null));
+    when(() => allow(PermissionWhere.settings))
+        .thenAnswer((_) async => const Ok(null));
   });
 
   SunCubit build() => SunCubit(locate, allow);
@@ -56,7 +58,7 @@ void main() {
       const SunState(sky: _allowed),
     ],
     verify: (cubit) {
-      verify(() => allow()).called(1);
+      verify(() => allow(PermissionWhere.settings)).called(1);
       expect(cubit.state.asks, isFalse);
     },
   );

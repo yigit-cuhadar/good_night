@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_sleep/forge_sleep.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/journal/presentation/journal_cubit.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
@@ -14,6 +15,8 @@ import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../night/night_fixtures.dart';
+
+import '../analytics/recording_telemetry.dart';
 
 class _WatchMonths extends Mock implements WatchMonths {}
 
@@ -52,6 +55,8 @@ Night _night(
   );
 }
 
+final telemetry = RecordingTelemetry();
+
 void main() {
   late _WatchMonths watchMonths;
   late _WatchMonth watchMonth;
@@ -76,7 +81,8 @@ void main() {
     when(() => watchMonth(2026, 11)).thenAnswer((_) => november.stream);
   });
 
-  JournalCubit build() => JournalCubit(watchMonths, watchMonth, deleteNight);
+  JournalCubit build() =>
+      JournalCubit(watchMonths, watchMonth, deleteNight, Analytics(telemetry));
 
   test('a month averages its scores and lengths, rounded', () {
     final month = JournalMonth(
@@ -259,6 +265,7 @@ void main() {
       WatchMonths(store),
       WatchMonth(store),
       deleteNight,
+      Analytics(telemetry),
     );
     addTearDown(cubit.close);
 

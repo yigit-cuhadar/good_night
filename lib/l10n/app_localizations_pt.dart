@@ -179,11 +179,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Nunca dados do Apple Health nem gravações';
+      'Nunca valores do Apple Health nem gravações';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Nunca dados do Health Connect nem gravações';
+      'Nunca valores do Health Connect nem gravações';
 
   @override
   String get alarmNotificationTitle => 'Bom dia';
@@ -2127,7 +2127,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Ligados a um ID aleatório, não ao seu nome. Ao concordar, entram também os resultados das noites medidas pelo seu celular, nunca dados do $store nem gravações. Você pode desativá-los em Ajustes.';
+    return 'Ligados a um ID aleatório, não ao seu nome. Ao concordar, entram também os resultados das noites medidas pelo seu celular e a origem de cada noite, nunca valores do $store nem gravações. Você pode desativá-los em Ajustes.';
   }
 
   @override

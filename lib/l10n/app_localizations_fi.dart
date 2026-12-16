@@ -178,11 +178,11 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Ei koskaan Apple Health -tietoja tai tallenteita';
+      'Ei koskaan Apple Health -arvoja tai tallenteita';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Ei koskaan Health Connect -tietoja tai tallenteita';
+      'Ei koskaan Health Connect -arvoja tai tallenteita';
 
   @override
   String get alarmNotificationTitle => 'Hyvää huomenta';
@@ -2117,7 +2117,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Liitetty satunnaiseen tunnukseen, ei nimeesi. Hyväksymällä mukaan tulevat myös puhelimesi mittaamien öiden tulokset, ei koskaan tietoja lähteestä $store eikä tallenteita. Voit poistaa ne käytöstä Asetuksista.';
+    return 'Liitetty satunnaiseen tunnukseen, ei nimeesi. Hyväksymällä mukaan tulevat myös puhelimesi mittaamien öiden tulokset ja kunkin yön lähde, ei koskaan arvoja lähteestä $store eikä tallenteita. Voit poistaa ne käytöstä Asetuksista.';
   }
 
   @override

@@ -50,7 +50,7 @@
   "onboardingConsentWhereTitle": "إلى أين تذهب",
   "onboardingConsentWhereBody": "تُنسخ كل ليلة احتياطيًا إلى حسابك وتساعد في تدريب نموذج النوم في GoodNight.",
   "onboardingConsentAnalyticsTitle": "تقارير الاستخدام والأعطال مفعّلة",
-  "onboardingConsentAnalyticsBody": "مرتبطة بمعرّف عشوائي لا باسمك. الموافقة تضيف نتائج الليالي التي يقيسها هاتفك، ولا بيانات من {store} ولا تسجيلات أبدًا. يمكنك إيقافها من الإعدادات.",
+  "onboardingConsentAnalyticsBody": "مرتبطة بمعرّف عشوائي لا باسمك. الموافقة تضيف نتائج الليالي التي يقيسها هاتفك ومصدر كل ليلة، ولا قيمًا من {store} ولا تسجيلات أبدًا. يمكنك إيقافها من الإعدادات.",
   "onboardingConsentAgree": "موافقة ومتابعة",
   "onboardingConsentPolicy": "قراءة سياسة الخصوصية",
   "onboardingConsentNotReady": "لست مستعدًا؟ تبقى إجاباتك على هذا الهاتف حتى توافق.",

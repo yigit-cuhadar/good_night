@@ -48,6 +48,6 @@
   "accountSignOut": "Đăng xuất",
   "accountMethodEmail": "Email",
   "accountShareAnalytics": "Chia sẻ phân tích sử dụng",
-  "accountShareAnalyticsInfoAppleHealth": "Không bao giờ có dữ liệu Apple Health hay bản ghi âm",
-  "accountShareAnalyticsInfoHealthConnect": "Không bao giờ có dữ liệu Health Connect hay bản ghi âm"
+  "accountShareAnalyticsInfoAppleHealth": "Không bao giờ có giá trị từ Apple Health hay bản ghi âm",
+  "accountShareAnalyticsInfoHealthConnect": "Không bao giờ có giá trị từ Health Connect hay bản ghi âm"
 }

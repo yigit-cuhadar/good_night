@@ -177,11 +177,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Tidak pernah data Apple Health atau rekaman';
+      'Tidak pernah nilai dari Apple Health atau rekaman';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Tidak pernah data Health Connect atau rekaman';
+      'Tidak pernah nilai dari Health Connect atau rekaman';
 
   @override
   String get alarmNotificationTitle => 'Selamat pagi';
@@ -2096,7 +2096,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Terhubung ke ID acak, bukan namamu. Dengan setuju, hasil malam yang diukur ponselmu juga ikut, tapi tidak pernah data $store atau rekaman. Kamu bisa mematikannya di Pengaturan.';
+    return 'Terhubung ke ID acak, bukan namamu. Dengan setuju, hasil malam yang diukur ponselmu dan asal setiap malam juga ikut, tapi tidak pernah nilai dari $store atau rekaman. Kamu bisa mematikannya di Pengaturan.';
   }
 
   @override

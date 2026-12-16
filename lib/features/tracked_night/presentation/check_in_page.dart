@@ -36,6 +36,7 @@ class CheckInPage extends StatelessWidget {
               (await getNight(day))
                   .map((night) => EndedNight(night, saved: true)),
           sl(),
+          sl(),
           prefill: true,
         )..start(),
         child: Builder(

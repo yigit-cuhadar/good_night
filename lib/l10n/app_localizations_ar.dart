@@ -170,11 +170,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'لا بيانات من Apple Health ولا تسجيلات أبدًا';
+      'لا قيم من Apple Health ولا تسجيلات أبدًا';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'لا بيانات من Health Connect ولا تسجيلات أبدًا';
+      'لا قيم من Health Connect ولا تسجيلات أبدًا';
 
   @override
   String get alarmNotificationTitle => 'صباح الخير';
@@ -2174,7 +2174,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'مرتبطة بمعرّف عشوائي لا باسمك. الموافقة تضيف نتائج الليالي التي يقيسها هاتفك، ولا بيانات من $store ولا تسجيلات أبدًا. يمكنك إيقافها من الإعدادات.';
+    return 'مرتبطة بمعرّف عشوائي لا باسمك. الموافقة تضيف نتائج الليالي التي يقيسها هاتفك ومصدر كل ليلة، ولا قيمًا من $store ولا تسجيلات أبدًا. يمكنك إيقافها من الإعدادات.';
   }
 
   @override

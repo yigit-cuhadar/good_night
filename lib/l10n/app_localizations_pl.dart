@@ -177,11 +177,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Nigdy dane z Apple Health ani nagrania';
+      'Nigdy wartości z Apple Health ani nagrania';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Nigdy dane z Health Connect ani nagrania';
+      'Nigdy wartości z Health Connect ani nagrania';
 
   @override
   String get alarmNotificationTitle => 'Dzień dobry';
@@ -2161,7 +2161,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Powiązane z losowym ID, nie z imieniem. Zgoda dodaje też wyniki nocy mierzonych przez telefon, nigdy dane z $store ani nagrania. Możesz je wyłączyć w Ustawieniach.';
+    return 'Powiązane z losowym ID, nie z imieniem. Zgoda dodaje też wyniki nocy mierzonych przez telefon i źródło każdej nocy, nigdy wartości z $store ani nagrania. Możesz je wyłączyć w Ustawieniach.';
   }
 
   @override

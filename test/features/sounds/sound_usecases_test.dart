@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/capture/domain/capture_usecases.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/sounds/domain/night_sounds_lock.dart';
@@ -12,6 +13,8 @@ import 'package:mocktail/mocktail.dart';
 
 import '../tracked_night/night_logs.dart';
 import 'sound_fixtures.dart';
+
+import '../analytics/recording_telemetry.dart';
 
 class _MockEvents extends Mock implements SoundEventRepository {}
 
@@ -26,6 +29,8 @@ class _MockBackUp extends Mock implements BackUpClips {}
 class _MockDeleteNight extends Mock implements DeleteNight {}
 
 class _MockPurgeLogs extends Mock implements PurgeDeletedNightLogs {}
+
+final telemetry = RecordingTelemetry();
 
 void main() {
   late _MockEvents events;
@@ -103,7 +108,7 @@ void main() {
     when(() => events.setLabel(any(), any()))
         .thenAnswer((_) async => const Ok(null));
     final event = sound('e000', confidence: .7);
-    final label = LabelSound(events, backUp);
+    final label = LabelSound(events, backUp, Analytics(telemetry));
     expect((await label((event: event, label: SoundKind.cough))).isOk, isTrue);
     verify(() => events.setLabel(event, SoundKind.cough)).called(1);
     verify(() => backUp()).called(1);

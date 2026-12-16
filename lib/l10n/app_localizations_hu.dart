@@ -177,11 +177,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Apple Health-adat vagy felvétel soha';
+      'Apple Health-értékek vagy felvétel soha';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Health Connect-adat vagy felvétel soha';
+      'Health Connect-értékek vagy felvétel soha';
 
   @override
   String get alarmNotificationTitle => 'Jó reggelt';
@@ -2124,7 +2124,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Egy véletlen azonosítóhoz kötve, nem a nevedhez. Az elfogadással a telefonod által mért éjszakák eredményei is bekerülnek, de $store-adat vagy felvétel soha. A Beállításokban kikapcsolhatod őket.';
+    return 'Egy véletlen azonosítóhoz kötve, nem a nevedhez. Az elfogadással a telefonod által mért éjszakák eredményei és minden éjszaka forrása is bekerülnek, de $store-értékek vagy felvétel soha. A Beállításokban kikapcsolhatod őket.';
   }
 
   @override

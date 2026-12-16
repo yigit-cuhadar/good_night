@@ -94,13 +94,17 @@ wake in a light phase, check in and read the report.
   to a random ID (the uid), never the user's name.
 - Night results in analytics: once the consent is given, each night the phone
   measured sends its score, minutes asleep, to fall asleep and awake, share of
-  estimated deep sleep and snore, sound and snooze counts (owner's call).
-  Nothing read from Apple Health or Health Connect, nor recordings, sex, age,
-  onboarding answers, tags, mood, notes, name or email: App Review 5.1.3 and
-  Health Connect's limited use forbid sending Health data on. No copy says a
+  estimated deep sleep and snore and sound counts (owner's call). Every night,
+  a merged one too, carries only its source (phone, health store, both, by
+  hand) on `night_kept`, `report_open` and `night_delete` (owner's call). Never
+  a value read from Apple Health or Health Connect (times, stages, score,
+  heart rate), nor recordings, sex, age, onboarding answers, tags, mood, notes,
+  name or email: App Review 5.1.3 and Health Connect's limited use forbid
+  sending Health data on (`spec/analytics.md`). No copy says a
   night or its sound stays on the phone and none advertises what is sent
-  (owner's call); the consent names the training store and the night results,
-  since consent must be informed, and the privacy policy says the rest.
+  (owner's call); the consent names the training store, the night results
+  and each night's source, since consent must be informed, and the privacy
+  policy says the rest.
 - Sound kinds are found after the night, on the phone: overnight the
   microphone only cuts loud segments by level, and once it is off they are
   classified. iOS's built-in classifier fails with SoundAnalysis error 2 while
@@ -276,6 +280,10 @@ Everything still open, each item once; an item goes when done.
     device, which legitimate interest may not cover;
   - health data (the night results) going to Google Analytics, in the United
     States among others, under a consent the app cannot be used without;
+  - the source label of a night from Apple Health or Health Connect in
+    analytics: that a night came from there is itself information read from
+    them, which App Review 5.1.3 and Health Connect's limited use may count
+    as sending Health data on;
   - the training store (kept with no time limit until the account is deleted,
     a deleted clip's training copy), the transfer safeguards per provider, the
     retention of deleted data (Firestore's one-hour versions, Storage's

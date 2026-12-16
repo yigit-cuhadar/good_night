@@ -21,7 +21,7 @@ class JournalPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => JournalCubit(sl(), sl(), sl())..start(),
+    create: (_) => JournalCubit(sl(), sl(), sl(), sl())..start(),
     child: SafeArea(
       bottom: false,
       child: Column(

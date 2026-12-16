@@ -48,6 +48,6 @@
   "accountSignOut": "Kirjaudu ulos",
   "accountMethodEmail": "Sähköposti",
   "accountShareAnalytics": "Jaa käyttöanalytiikka",
-  "accountShareAnalyticsInfoAppleHealth": "Ei koskaan Apple Health -tietoja tai tallenteita",
-  "accountShareAnalyticsInfoHealthConnect": "Ei koskaan Health Connect -tietoja tai tallenteita"
+  "accountShareAnalyticsInfoAppleHealth": "Ei koskaan Apple Health -arvoja tai tallenteita",
+  "accountShareAnalyticsInfoHealthConnect": "Ei koskaan Health Connect -arvoja tai tallenteita"
 }

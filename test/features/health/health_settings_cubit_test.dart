@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/health/domain/health_import_state.dart';
 import 'package:good_night/features/health/domain/health_usecases.dart';
 import 'package:good_night/features/health/presentation/health_settings_cubit.dart';
@@ -72,7 +73,8 @@ void main() {
     build: build,
     seed: () => const HealthSettingsState(status: off),
     setUp: () =>
-        when(() => connect()).thenAnswer((_) async => const Ok(noData)),
+        when(() => connect(PermissionWhere.settings))
+            .thenAnswer((_) async => const Ok(noData)),
     act: (cubit) => cubit.connect(),
     expect: () => [
       const HealthSettingsState(status: off, busy: true),
@@ -85,7 +87,8 @@ void main() {
     build: build,
     seed: () => const HealthSettingsState(status: off),
     setUp: () =>
-        when(() => connect()).thenAnswer((_) async => const Err(failure)),
+        when(() => connect(PermissionWhere.settings))
+            .thenAnswer((_) async => const Err(failure)),
     act: (cubit) => cubit.connect(),
     expect: () => [
       const HealthSettingsState(status: off, busy: true),

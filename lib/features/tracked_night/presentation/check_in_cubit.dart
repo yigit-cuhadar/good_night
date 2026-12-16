@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 
 import '../../../core/widgets/mood_slider.dart';
+import '../../analytics/domain/analytics.dart';
 import '../domain/ended_night.dart';
 import '../domain/tracked_night_usecases.dart';
 
@@ -45,11 +48,16 @@ class CheckInState extends Equatable {
 /// analysis still running behind the check-in, later a stored night whose
 /// answers it starts from ([prefill]).
 class CheckInCubit extends Cubit<CheckInState> {
-  CheckInCubit(this._load, this._checkIn, {this.prefill = false})
-    : super(const CheckInState());
+  CheckInCubit(
+    this._load,
+    this._checkIn,
+    this._analytics, {
+    this.prefill = false,
+  }) : super(const CheckInState());
 
   final Future<Result<EndedNight>> Function() _load;
   final CheckInNight _checkIn;
+  final Analytics _analytics;
   final bool prefill;
   late Future<Result<EndedNight>> _night;
 
@@ -107,6 +115,7 @@ class CheckInCubit extends Cubit<CheckInState> {
     if (isClosed) return;
     switch (result) {
       case Ok(:final value):
+        unawaited(_analytics.checkIn(answered: answer));
         emit(state.copyWith(status: CheckInStatus.done, ended: value));
       case Err():
         // Try loading again on the next tap.

@@ -64,17 +64,20 @@ const dashboardSetup = DashboardSetup(
   refreshFunction: AdminFunctions.dashboardRefresh,
   billingFunction: AdminFunctions.dashboardBilling,
   funnel: [
+    FunnelStep('signedUp', 'Signed up'),
+    FunnelStep('paywallSeen', 'Paywall seen'),
     FunnelStep(
       'onboardingComplete',
       'Onboarding complete',
       tile: DashboardTile.share('onboardingCompleted', 'Onboarding completed'),
     ),
+    FunnelStep('nightStarted', 'Night started'),
     FunnelStep(
       'firstNight',
       'First night',
       tile: DashboardTile.share('firstNight', 'First night'),
     ),
-    FunnelStep('paywallSeen', 'Paywall seen'),
+    FunnelStep('reportOpened', 'Report opened'),
   ],
   metrics: NightMetrics(),
   // `dashboardConfig.paywallTest` counts these arms and plans; the arm is

@@ -96,7 +96,16 @@ class ReminderModule implements FeatureModule {
         dispose: (follower) => follower.stop(),
       )
       ..registerFactory(
-        () => ReminderSettingsCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+        () => ReminderSettingsCubit(
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+        ),
       );
   }
 }

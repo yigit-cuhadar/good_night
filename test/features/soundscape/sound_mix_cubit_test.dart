@@ -3,24 +3,31 @@ import 'dart:async';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/soundscape/domain/soundscape.dart';
 import 'package:good_night/features/soundscape/domain/soundscape_usecases.dart';
 import 'package:good_night/features/soundscape/presentation/sound_mix_cubit.dart';
 
+import '../analytics/recording_telemetry.dart';
 import 'fakes.dart';
 
 void main() {
   late FakeLibrary sounds;
   late FakeSaved saved;
   late FakePlayer player;
+  late RecordingTelemetry telemetry;
 
   setUp(() {
+    telemetry = RecordingTelemetry();
     sounds = FakeLibrary();
     saved = FakeSaved();
     player = FakePlayer();
   });
 
-  SoundMixCubit create({bool firstMix = false}) => SoundMixCubit(
+  SoundMixCubit create({
+    SoundPlace place = SoundPlace.sounds,
+    bool firstMix = false,
+  }) => SoundMixCubit(
     GetSavedSounds(sounds, saved),
     SaveMix(sounds, saved),
     SetSoundTimer(player, saved),
@@ -32,7 +39,8 @@ void main() {
     DownloadSounds(sounds),
     GetScenePicture(sounds),
     SaveMyMix(saved),
-    firstMix: firstMix,
+    Analytics(telemetry),
+    place: firstMix ? SoundPlace.firstMix : place,
   );
 
   const stormMix = SoundMix(
@@ -417,6 +425,9 @@ void main() {
       expect(cubit.state.mix, mine);
       await cubit.save();
       expect(saved.mine.last, isTrue);
+      expect(telemetry.of('mix_save'), [
+        {'theme': 'night_garden', 'custom': 'true'},
+      ]);
       await cubit.close();
     });
 
@@ -472,19 +483,32 @@ void main() {
   });
 
   group('the controls', () {
-    test('play plays the mix with the timer, and stops', () async {
-      final cubit = create();
-      await cubit.load();
-      await cubit.togglePlay();
-      expect(player.played, [(mix: nightGarden.mix, timer: defaultSoundTimer)]);
-      await pumpEventQueue();
-      expect(cubit.state.playing, isTrue);
-      await cubit.togglePlay();
-      await pumpEventQueue();
-      expect(player.calls.last, 'stop');
-      expect(cubit.state.playing, isFalse);
-      await cubit.close();
-    });
+    test(
+      'play plays the mix with the timer, logged where, and stops',
+      () async {
+        final cubit = create(place: SoundPlace.nightSetup);
+        await cubit.load();
+        await cubit.togglePlay();
+        expect(player.played, [
+          (mix: nightGarden.mix, timer: defaultSoundTimer),
+        ]);
+        expect(telemetry.of('sound_play'), [
+          {
+            'theme': 'night_garden',
+            'custom': 'false',
+            'where': 'night_setup',
+            'timer': '45',
+          },
+        ]);
+        await pumpEventQueue();
+        expect(cubit.state.playing, isTrue);
+        await cubit.togglePlay();
+        await pumpEventQueue();
+        expect(player.calls.last, 'stop');
+        expect(cubit.state.playing, isFalse);
+        await cubit.close();
+      },
+    );
 
     test('a mix not on the device downloads first, busy meanwhile', () async {
       sounds.onDeviceFiles = const SoundFiles(layers: {'garden_pad'});

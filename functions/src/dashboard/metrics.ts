@@ -20,7 +20,7 @@ export interface NightCounts {
 /** The SQL of the app's report queries; `@` names are query parameters. */
 export const sql = {
   // `night_kept` carries the `source` its day's night was stored with
-  // (`TelemetryNightEvents`) and fires again when that source changes, so
+  // (the app's `Analytics.nightKept`) and fires again when that source changes, so
   // a night is a user's day with the event, of its last event's source.
   nightCounts: (events: string, inRange: string) => `
       SELECT

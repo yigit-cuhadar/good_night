@@ -48,6 +48,6 @@
   "accountSignOut": "Выйти",
   "accountMethodEmail": "Email",
   "accountShareAnalytics": "Делиться аналитикой",
-  "accountShareAnalyticsInfoAppleHealth": "Никаких данных из Apple Health и записей",
-  "accountShareAnalyticsInfoHealthConnect": "Никаких данных из Health Connect и записей"
+  "accountShareAnalyticsInfoAppleHealth": "Никаких значений из Apple Health и записей",
+  "accountShareAnalyticsInfoHealthConnect": "Никаких значений из Health Connect и записей"
 }

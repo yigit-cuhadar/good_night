@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_notifications/forge_notifications.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../domain/onboarding_usecases.dart';
 import '../domain/sleep_plan.dart';
 
@@ -66,6 +69,7 @@ class BedtimeNudgeCubit extends Cubit<BedtimeNudgeState> {
     this._getAsked,
     this._requestAccess,
     this._openSettings,
+    this._analytics,
   ) : super(const BedtimeNudgeState());
 
   final GetSleepPlan _plan;
@@ -73,6 +77,7 @@ class BedtimeNudgeCubit extends Cubit<BedtimeNudgeState> {
   final GetNotificationsAsked _getAsked;
   final RequestNotificationAccess _requestAccess;
   final OpenNotificationSettings _openSettings;
+  final Analytics _analytics;
 
   /// Unknown access is not allowed, and an unknown ask is none.
   Future<void> load() async {
@@ -96,8 +101,18 @@ class BedtimeNudgeCubit extends Cubit<BedtimeNudgeState> {
     if (state.asking || state.done) return;
     emit(state.copyWith(asking: true));
     final asked = await _requestAccess(const NoParams());
-    if (asked case Err(:final failure)) {
-      Log.e('onboarding', 'notifications not asked: ${failure.message}');
+    switch (asked) {
+      case Ok(:final value):
+        // Allow shows only when never asked: the system asked.
+        unawaited(
+          _analytics.permissionResult(
+            PermissionKind.notifications,
+            value ? PermissionResult.allowed : PermissionResult.refused,
+            PermissionWhere.onboarding,
+          ),
+        );
+      case Err(:final failure):
+        Log.e('onboarding', 'notifications not asked: ${failure.message}');
     }
     if (isClosed) return;
     emit(
@@ -124,8 +139,19 @@ class BedtimeNudgeCubit extends Cubit<BedtimeNudgeState> {
   }
 
   /// Not now, or Continue once refused: on without storing anything.
+  /// Only Not now (refused at the alarm) logs `not_now`.
   void notNow() {
-    if (!state.done) emit(state.copyWith(done: true));
+    if (state.done) return;
+    if (state.ask == NudgeAsk.refusedAtAlarm) {
+      unawaited(
+        _analytics.permissionResult(
+          PermissionKind.notifications,
+          PermissionResult.notNow,
+          PermissionWhere.onboarding,
+        ),
+      );
+    }
+    emit(state.copyWith(done: true));
   }
 
   Future<bool> _allowed() async =>

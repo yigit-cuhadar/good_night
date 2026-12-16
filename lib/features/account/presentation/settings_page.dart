@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_account/forge_account.dart';
@@ -7,6 +9,7 @@ import 'package:forge_purchases/forge_purchases.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/l10n/l10n.dart';
@@ -210,7 +213,11 @@ class _AccountCard extends StatelessWidget {
         ),
         GnListRow(
           title: context.l10n.accountSignOut,
-          onTap: context.read<AuthCubit>().signOut,
+          onTap: () {
+            // Logged before, under the account signing out.
+            unawaited(context.read<Analytics>().signOut());
+            unawaited(context.read<AuthCubit>().signOut());
+          },
         ),
       ],
     );

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../analytics/domain/analytics.dart';
 import '../../../../core/design/design.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -99,7 +100,9 @@ class _HealthStepState extends State<HealthStep> {
                 kind: GnButtonKind.text,
                 onPressed: state.connectingHealth
                     ? null
-                    : () => context.read<OnboardingCubit>().next(),
+                    : () => context.read<OnboardingCubit>().notNow(
+                        PermissionKind.health,
+                      ),
               ),
             ),
           ],

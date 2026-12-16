@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_health/domain.dart';
 
+import '../../analytics/domain/analytics.dart';
 import '../../night/domain/night.dart';
 import '../../night/domain/night_repository.dart';
 import '../../night/domain/night_usecases.dart';
@@ -235,7 +236,7 @@ class ImportHealthNights implements UseCase<int, NoParams> {
       switch (kept) {
         case Ok(value: final written?):
           saved++;
-          await _recordKept((before: before, kept: written.source));
+          await _recordKept((before: before, night: written, heard: null));
         case Ok():
           break;
         case Err(:final failure):
@@ -305,22 +306,39 @@ class GetHealthStatus implements UseCase<HealthStatus, NoParams> {
 }
 
 /// Asks the health store for access (once on iOS, which never says the
-/// answer), notes that the user connected it, imports what it gives
-/// (through the one import at a time) and says where the import stands.
-class ConnectHealth implements UseCase<HealthStatus, NoParams> {
-  const ConnectHealth(this._request, this._state, this._import, this._status);
+/// answer), logs its answer as asked [PermissionWhere], notes that the
+/// user connected it, imports what it gives (through the one import at a
+/// time) and says where the import stands.
+class ConnectHealth implements UseCase<HealthStatus, PermissionWhere> {
+  const ConnectHealth(
+    this._request,
+    this._state,
+    this._import,
+    this._status,
+    this._analytics,
+  );
 
   final RequestHealthPermission _request;
   final HealthImportStateRepository _state;
   final ImportHealthNights _import;
   final GetHealthStatus _status;
+  final Analytics _analytics;
 
   @override
-  Future<Result<HealthStatus>> call([
-    NoParams params = const NoParams(),
-  ]) async {
+  Future<Result<HealthStatus>> call(PermissionWhere params) async {
     final asked = await _request();
     if (asked case Err(:final failure)) return Err(failure);
+    unawaited(
+      _analytics.permissionResult(
+        PermissionKind.health,
+        switch (asked.valueOrNull!) {
+          HealthPermission.granted => PermissionResult.allowed,
+          HealthPermission.denied => PermissionResult.refused,
+          HealthPermission.undetermined => PermissionResult.unknown,
+        },
+        params,
+      ),
+    );
     final read = await _state.get();
     if (read case Err(:final failure)) return Err(failure);
     final state = read.valueOrNull!;

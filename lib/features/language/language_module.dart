@@ -23,6 +23,6 @@ class LanguageModule implements FeatureModule {
         () => LanguageFollower(sl()),
         dispose: (follower) => follower.stop(),
       )
-      ..registerFactory(() => LanguageSettingsCubit(sl(), sl()));
+      ..registerFactory(() => LanguageSettingsCubit(sl(), sl(), sl()));
   }
 }
