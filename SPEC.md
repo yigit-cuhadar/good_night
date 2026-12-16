@@ -286,11 +286,6 @@ Everything still open, each item once; an item goes when done.
 
 ### Waits on the owner
 
-- **App Store Connect**: RevenueCat's Apple Server Notification URL
-  (RevenueCat › Apps › GoodNight (App Store), Reveal, which asks for the
-  account's password), stored with `tools/secret.sh set
-  GOODNIGHT_APPLE_NOTIFICATION_URL`; an agent then sets it for Production and
-  Sandbox, Version 2.
 - **Nights**: at least five with the phone on the bed, each with the bed and
   wake time noted, and `spec/checks.md` › On the owner's iPhone.
 - **A legal review** by a privacy lawyer, GDPR included, of the risks the
