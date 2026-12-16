@@ -44,6 +44,11 @@ wake in a light phase, check in and read the report.
   term from its keywords (the goal is as many downloads as possible). The
   subtitle is "Smart alarm & snore recorder" in its locale's words.
   The en-US name keeps its 6 free characters (the owner's call).
+- App Store licence: the app's own Terms (`legal/terms.html`, with Apple's
+  minimum EULA terms in section 11) as the custom EULA, for every territory.
+- App Store offer codes: none for now (the owner); when a channel needs them,
+  one-time codes for a free month of the yearly plan, new and lapsed
+  subscribers.
 - App Store marketing URL: empty, with no landing page to make (the owner's
   call, 2026-12-17).
 - Platforms: iOS and Android, both in v1 and both stores. Each feature is
@@ -294,13 +299,6 @@ Everything still open, each item once; an item goes when done.
   account's password), stored with `tools/secret.sh set
   GOODNIGHT_APPLE_NOTIFICATION_URL`; an agent then sets it for Production and
   Sandbox, Version 2.
-- **The Terms as the custom EULA** (the owner's call): `legal/terms.html`
-  lacks Apple's minimum EULA terms, which GetWorkout's Terms carry under "If
-  you got the app from the Apple App Store" (only with Apple, not Apple's;
-  Usage Rules; Apple's refund as its only warranty duty; product and IP
-  claims; embargo; third-party terms; Apple as third-party beneficiary).
-  Once the text has them and is published, an agent enters it as the EULA
-  for the app's 174 territories.
 - **Nights**: at least five with the phone on the bed, each with the bed and
   wake time noted, and `spec/checks.md` › On the owner's iPhone.
 - **A legal review** by a privacy lawyer, GDPR included, of the risks the
