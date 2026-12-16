@@ -42,7 +42,7 @@ wake in a light phase, check in and read the report.
   search term after "GoodNight:" ("GoodNight: Uyku Takibi") and drops that
   term from its keywords (the goal is as many downloads as possible). The
   subtitle is "Smart alarm & snore recorder" in its locale's words.
-  The en-US name keeps its 6 free characters (the owner's call).
+  The en-US name keeps its 6 free characters: no word worth them fits.
 - App Store licence: the app's own Terms (`legal/terms.html`, with Apple's
   minimum EULA terms in section 11) as the custom EULA, for every territory.
 - App Store offer codes: none for now (the owner); when a channel needs them,
@@ -238,18 +238,19 @@ Everything still open, each item once; an item goes when done.
   1. The store screenshots, below. A change to the app after build 178 needs
      a new build from `main` (the forge's `tools/ios_upload.sh`, GoodNight's
      own RevenueCat key, `spec/release.md`), attached in its place.
-  2. Put both first subscriptions into the submission with the version: the
-     version page has no In-App Purchases and Subscriptions section (build 178
-     attached, both subscriptions ready to submit); each subscription's page
-     offers only its own Add for Review, which says the first subscription
-     goes with a new app version. The API cannot do it.
+  2. Only once the screenshots are in: on the website, Add for Review on the
+     version and on each of the two subscriptions' own pages, so all three
+     stand in one draft submission (a first subscription goes only with a new
+     version, whose page has no section for it; the API cannot do it). See
+     all three there before step 5.
   3. The owner signs in once on build 178 with the reviewer's account, to see
      that the password saved in App Review Information works.
-  4. Publish the accessibility declaration (a draft, Dark Interface only;
-     published, it can be edited but not withdrawn). Give the featuring
+  4. Give the featuring
      nomination its real date and locales and submit it (a PATCH on it needs
      `"submitted": true` beside the date).
-  5. Add for Review, submit; release by hand.
+  5. Submit the draft; release by hand. Then publish the accessibility
+     declaration (a draft, Dark Interface only; Apple takes it only for a
+     released app, and it can be edited but not withdrawn).
 - **App Store Connect, what is left** (everything else is entered): the
   three custom product pages (`store/custom_product_pages.json`, drafts with
   their texts in 50 locales) need their screenshots, then keywords once a
