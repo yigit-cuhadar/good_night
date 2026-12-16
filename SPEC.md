@@ -9,9 +9,8 @@ has it.
 - **State**: every v1 feature is built and on main; none is released. What has
   not been seen working yet is in `spec/checks.md`, most of it waiting for a
   night on the owner's iPhone.
-- **TestFlight**: build 158 is with the internal group. It has nine languages,
-  opens no legal page and still runs on iPad, so version 1.0.0 needs a newer
-  build.
+- **TestFlight**: build 178 (1.0.0) is with the internal group and attached
+  to version 1.0.0.
 - **Backend**: prod is set up as dev, but for `sendSupportReply` and a
   sound model (`spec/release.md` › Prod, still to do).
 - **Next**:
@@ -236,26 +235,19 @@ Everything still open, each item once; an item goes when done.
 ### An agent can do now
 
 - **Sending 1.0.0 to App Review**, in this order:
-  1. Branch `review-fixes` (App Review 5.1.1(v) and 3.1.2): an Account link
-     with sign out and delete on the paywall and on the consent step shown
-     alone, the consent asked of any account that lacks it, portrait only.
-     Its `spec/checks.md` › On the iOS simulator opens with what is left to
-     see; its last commits have had no review. Then merge.
-  2. `spec/checks.md` › On the iOS simulator: the languages, the legal links
-     and the paywall.
-  3. The store screenshots, below.
-  4. The build, from `main`, with the forge's `tools/ios_upload.sh` and
-     GoodNight's own RevenueCat key (`spec/release.md`); attach it to version 1.0.0.
-  5. On App Store Connect's website, attach both first subscriptions to the
-     version: their section shows once a build is attached, and the API cannot
+  1. The store screenshots, below. A change to the app after build 178 needs
+     a new build from `main` (the forge's `tools/ios_upload.sh`, GoodNight's
+     own RevenueCat key, `spec/release.md`), attached in its place.
+  2. On App Store Connect's website, attach both first subscriptions to the
+     version: their section shows now that a build is attached; the API cannot
      do it.
-  6. The owner signs in once on that build with the reviewer's account, to see
+  3. The owner signs in once on build 178 with the reviewer's account, to see
      that the password saved in App Review Information works.
-  7. Publish the accessibility declaration (a draft, Dark Interface only;
+  4. Publish the accessibility declaration (a draft, Dark Interface only;
      published, it can be edited but not withdrawn). Give the featuring
      nomination its real date and locales and submit it (a PATCH on it needs
      `"submitted": true` beside the date).
-  8. Add for Review, submit; release by hand.
+  5. Add for Review, submit; release by hand.
 - **App Store Connect, what is left** (everything else is entered): the
   three custom product pages (`store/custom_product_pages.json`, drafts with
   their texts in 50 locales) need their screenshots, then keywords once a
