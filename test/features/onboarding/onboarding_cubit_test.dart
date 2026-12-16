@@ -865,10 +865,31 @@ void main() {
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
-      "signed out from the step's Account, the page loads the new guest "
-      'on the sign-in step, whatever the stage',
+      "signed out from the step's Account before the paywall, the new guest "
+      'starts at Welcome',
       setUp: () {
         owedBy('account', OnboardingStage.steps);
+        when(() => currentUser()).thenReturn(account);
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        expect(cubit.state.consentOnly, isTrue);
+        when(() => currentUser()).thenReturn(user);
+        await cubit.load();
+      },
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.welcome);
+        expect(cubit.state.consentOnly, isFalse);
+        verifyNever(() => keep(any()));
+      },
+    );
+
+    blocTest<OnboardingCubit, OnboardingState>(
+      "signed out from the step's Account past the steps, the new guest is "
+      'back on the sign-in step',
+      setUp: () {
+        owedBy('account', OnboardingStage.paywall);
         when(() => currentUser()).thenReturn(account);
       },
       build: build,

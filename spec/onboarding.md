@@ -184,8 +184,8 @@
   (`consentOwedBy`, its uid, kept with the stage unchanged; another user
   ignores it): the router opens only its step, entitled or not, after a launch
   check-in or a running night; no Back. The step then has the paywall's
-  Account link (sign out, which reopens the flow at sign-in for the new guest,
-  or Delete account). Agreeing clears it and leads on to the paywall, or home
+  Account link (sign out, which reopens the flow for the new guest at
+  sign-in past the steps, else at Welcome; or Delete account). Agreeing clears it and leads on to the paywall, or home
   when done and entitled, leaving the account's profile and targets alone. A
   read that fails (offline) goes on.
 - A guest due at the paywall (signed out from its Account, or from Settings

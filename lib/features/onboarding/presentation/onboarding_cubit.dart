@@ -204,12 +204,15 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final owedBy = saved.progress.consentOwedBy;
     // Owed by another user (a stale mark), it is ignored.
     final consentOnly = _guest == null && owedBy != null && owedBy == user?.id;
-    // A guest past the steps, or signed out of the account owing it.
-    final back = _guest != null && (pastSteps || owedBy != null);
+    // A guest past the steps goes back to sign in; one signed out of the
+    // account owing it before then starts over, its answers being the
+    // account's.
     final step = consentOnly
         ? OnboardingStep.consent
-        : back
+        : _guest != null && pastSteps
         ? OnboardingStep.signIn
+        : _guest != null && owedBy != null
+        ? OnboardingStep.welcome
         : _from(loaded.steps, saved.progress.step);
     // Resumed on Your sleep so far: Health's nights are read again.
     final health = step == OnboardingStep.sleepSoFar
