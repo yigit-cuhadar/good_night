@@ -48,6 +48,6 @@
   "accountSignOut": "Αποσύνδεση",
   "accountMethodEmail": "Email",
   "accountShareAnalytics": "Κοινοποίηση στατιστικών χρήσης",
-  "accountShareAnalyticsInfoAppleHealth": "Ποτέ δεδομένα από το Apple Health ή ηχογραφήσεις",
-  "accountShareAnalyticsInfoHealthConnect": "Ποτέ δεδομένα από το Health Connect ή ηχογραφήσεις"
+  "accountShareAnalyticsInfoAppleHealth": "Ποτέ τιμές από το Apple Health ή ηχογραφήσεις",
+  "accountShareAnalyticsInfoHealthConnect": "Ποτέ τιμές από το Health Connect ή ηχογραφήσεις"
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -55,6 +56,7 @@ import '../features/sun/sun_module.dart';
 import '../features/tracked_night/tracked_night_module.dart';
 import '../features/training/training_module.dart';
 import 'app.dart';
+import 'launch_telemetry.dart';
 import 'remote_config_fetch.dart';
 
 /// The app's Remote Config keys with their defaults. The admin panel's App
@@ -77,10 +79,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     env: env,
     collectUnanswered: AppAccountModule.collectUnanswered,
   );
-  // Collection stays off until the signed-in user's stored answer is read
-  // (`ConsentCubit`), so a no given on another device always wins over the
-  // default.
-  await telemetry.restore(null);
+  await startTelemetry(telemetry, FirebaseAuth.instance.currentUser?.uid);
   sl
     ..registerSingleton<AppEnv>(env)
     ..registerSingleton<Telemetry>(telemetry);

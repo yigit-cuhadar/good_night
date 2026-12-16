@@ -33,6 +33,7 @@ class NightSetupPage extends StatelessWidget {
             sl(),
             sl(),
             sl(),
+            sl(),
           )
           ..watchCharger()
           ..loadTagOrder()

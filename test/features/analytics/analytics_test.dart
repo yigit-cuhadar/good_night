@@ -100,6 +100,18 @@ void main() {
     });
   });
 
+  test('never the Watch step, and no gap where it would be', () async {
+    await analytics.onboardingStep(OnboardingStep.sleepSoFar);
+    await analytics.onboardingStep(OnboardingStep.watch);
+    await analytics.onboardingStep(OnboardingStep.tourNight);
+    await analytics.onboardingStep(OnboardingStep.signIn);
+    expect(telemetry.of('onboarding_step'), [
+      {'step': 'sleep_so_far', 'index': 7},
+      {'step': 'tour_night', 'index': 8},
+      {'step': 'sign_in', 'index': OnboardingStep.values.length - 2},
+    ]);
+  });
+
   test('codes, never free text: onboarding steps in snake_case with their '
       'place, flags as strings', () async {
     await analytics.onboardingStep(OnboardingStep.sleepSoFar);
@@ -120,7 +132,7 @@ void main() {
       [
         [
           'onboarding_step',
-          {'step': 'sleep_so_far', 'index': OnboardingStep.sleepSoFar.index},
+          {'step': 'sleep_so_far', 'index': 7},
         ],
         [
           'night_start',

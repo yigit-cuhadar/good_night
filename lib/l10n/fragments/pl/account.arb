@@ -48,6 +48,6 @@
   "accountSignOut": "Wyloguj się",
   "accountMethodEmail": "E-mail",
   "accountShareAnalytics": "Udostępniaj analitykę użycia",
-  "accountShareAnalyticsInfoAppleHealth": "Nigdy dane z Apple Health ani nagrania",
-  "accountShareAnalyticsInfoHealthConnect": "Nigdy dane z Health Connect ani nagrania"
+  "accountShareAnalyticsInfoAppleHealth": "Nigdy wartości z Apple Health ani nagrania",
+  "accountShareAnalyticsInfoHealthConnect": "Nigdy wartości z Health Connect ani nagrania"
 }

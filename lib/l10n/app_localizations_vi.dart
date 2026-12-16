@@ -174,11 +174,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Không bao giờ có dữ liệu Apple Health hay bản ghi âm';
+      'Không bao giờ có giá trị từ Apple Health hay bản ghi âm';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Không bao giờ có dữ liệu Health Connect hay bản ghi âm';
+      'Không bao giờ có giá trị từ Health Connect hay bản ghi âm';
 
   @override
   String get alarmNotificationTitle => 'Chào buổi sáng';
@@ -2080,7 +2080,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Gắn với một ID ngẫu nhiên, không phải tên bạn. Khi đồng ý, kết quả các đêm do điện thoại đo cũng được thêm vào, nhưng không bao giờ có dữ liệu $store hay bản ghi âm. Bạn có thể tắt trong Cài đặt.';
+    return 'Gắn với một ID ngẫu nhiên, không phải tên bạn. Khi đồng ý, kết quả các đêm do điện thoại đo cũng được thêm vào, nhưng không bao giờ có giá trị từ $store hay bản ghi âm. Bạn có thể tắt trong Cài đặt.';
   }
 
   @override

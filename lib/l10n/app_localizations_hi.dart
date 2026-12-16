@@ -178,11 +178,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Apple Health का डेटा या रिकॉर्डिंग कभी नहीं';
+      'Apple Health के मान या रिकॉर्डिंग कभी नहीं';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Health Connect का डेटा या रिकॉर्डिंग कभी नहीं';
+      'Health Connect के मान या रिकॉर्डिंग कभी नहीं';
 
   @override
   String get alarmNotificationTitle => 'सुप्रभात';
@@ -2112,7 +2112,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'ये किसी रैंडम ID से जुड़ी होती हैं, आपके नाम से नहीं। सहमति देने पर आपके फ़ोन से मापी गई रातों के नतीजे भी जुड़ते हैं, $store का डेटा या रिकॉर्डिंग कभी नहीं। आप इन्हें सेटिंग्स में बंद कर सकते हैं।';
+    return 'ये किसी रैंडम ID से जुड़ी होती हैं, आपके नाम से नहीं। सहमति देने पर आपके फ़ोन से मापी गई रातों के नतीजे भी जुड़ते हैं, $store के मान या रिकॉर्डिंग कभी नहीं। आप इन्हें सेटिंग्स में बंद कर सकते हैं।';
   }
 
   @override

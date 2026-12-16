@@ -50,7 +50,7 @@
   "onboardingConsentWhereTitle": "Vart det tar vägen",
   "onboardingConsentWhereBody": "Varje natt säkerhetskopieras till ditt konto och hjälper till att träna GoodNights sömnmodell.",
   "onboardingConsentAnalyticsTitle": "Användnings- och kraschrapporter är på",
-  "onboardingConsentAnalyticsBody": "Kopplade till ett slumpmässigt ID, inte ditt namn. Godkänner du kommer även resultaten från nätterna telefonen mäter med, aldrig data från {store} eller inspelningar. Stäng av dem i Inställningar.",
+  "onboardingConsentAnalyticsBody": "Kopplade till ett slumpmässigt ID, inte ditt namn. Godkänner du kommer även resultaten från nätterna telefonen mäter med, aldrig värden från {store} eller inspelningar. Stäng av dem i Inställningar.",
   "onboardingConsentAgree": "Godkänn och fortsätt",
   "onboardingConsentPolicy": "Läs integritetspolicyn",
   "onboardingConsentNotReady": "Inte redo? Dina svar stannar på den här telefonen tills du godkänner.",

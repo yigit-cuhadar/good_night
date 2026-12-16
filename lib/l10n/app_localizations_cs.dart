@@ -175,11 +175,11 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Nikdy data z Apple Health ani nahrávky';
+      'Nikdy hodnoty z Apple Health ani nahrávky';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Nikdy data z Health Connect ani nahrávky';
+      'Nikdy hodnoty z Health Connect ani nahrávky';
 
   @override
   String get alarmNotificationTitle => 'Dobré ráno';
@@ -2126,7 +2126,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Spojené s náhodným ID, ne se jménem. Souhlasem přidáš i výsledky nocí, které měří telefon, nikdy data z $store ani nahrávky. Vypnout je můžeš v Nastavení.';
+    return 'Spojené s náhodným ID, ne se jménem. Souhlasem přidáš i výsledky nocí, které měří telefon, nikdy hodnoty z $store ani nahrávky. Vypnout je můžeš v Nastavení.';
   }
 
   @override

@@ -454,16 +454,16 @@ abstract class AppLocalizations {
   /// **'Share usage analytics'**
   String get accountShareAnalytics;
 
-  /// Under Share usage analytics in Settings, on iPhone.
+  /// Under Share usage analytics in Settings, on iPhone. Values: times, stages, scores, heart rate; where a night came from may be sent.
   ///
   /// In en, this message translates to:
-  /// **'Never Apple Health data or recordings'**
+  /// **'Never values from Apple Health, or recordings'**
   String get accountShareAnalyticsInfoAppleHealth;
 
-  /// Under Share usage analytics in Settings, on Android.
+  /// Under Share usage analytics in Settings, on Android. Values: times, stages, scores, heart rate; where a night came from may be sent.
   ///
   /// In en, this message translates to:
-  /// **'Never Health Connect data or recordings'**
+  /// **'Never values from Health Connect, or recordings'**
   String get accountShareAnalyticsInfoHealthConnect;
 
   /// The ringing alarm's notification.
@@ -3504,10 +3504,10 @@ abstract class AppLocalizations {
   /// **'Usage and crash reports are on'**
   String get onboardingConsentAnalyticsTitle;
 
-  /// store: Apple Health or Health Connect. The results are the phone's own nights: score, time asleep, snores and the like.
+  /// store: Apple Health or Health Connect. The results are the phone's own nights: score, time asleep, snores and the like. Values from the store are never sent; that a night came from it may be.
   ///
   /// In en, this message translates to:
-  /// **'Linked to a random ID, not your name. Agreeing adds the results of nights your phone measures, never {store} data or recordings. Turn them off in Settings.'**
+  /// **'Linked to a random ID, not your name. Agreeing adds the results of nights your phone measures, never values from {store}, or recordings. Turn them off in Settings.'**
   String onboardingConsentAnalyticsBody(String store);
 
   /// No description provided for @onboardingConsentAgree.

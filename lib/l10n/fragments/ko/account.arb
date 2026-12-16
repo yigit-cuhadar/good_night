@@ -48,6 +48,6 @@
   "accountSignOut": "로그아웃",
   "accountMethodEmail": "이메일",
   "accountShareAnalytics": "사용 분석 공유",
-  "accountShareAnalyticsInfoAppleHealth": "Apple Health 데이터나 녹음은 절대 공유하지 않아요",
-  "accountShareAnalyticsInfoHealthConnect": "Health Connect 데이터나 녹음은 절대 공유하지 않아요"
+  "accountShareAnalyticsInfoAppleHealth": "Apple Health의 값이나 녹음은 절대 공유하지 않아요",
+  "accountShareAnalyticsInfoHealthConnect": "Health Connect의 값이나 녹음은 절대 공유하지 않아요"
 }

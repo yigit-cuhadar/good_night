@@ -48,6 +48,6 @@
   "accountSignOut": "Log ud",
   "accountMethodEmail": "E-mail",
   "accountShareAnalytics": "Del brugsanalyser",
-  "accountShareAnalyticsInfoAppleHealth": "Aldrig data fra Apple Health eller optagelser",
-  "accountShareAnalyticsInfoHealthConnect": "Aldrig data fra Health Connect eller optagelser"
+  "accountShareAnalyticsInfoAppleHealth": "Aldrig værdier fra Apple Health eller optagelser",
+  "accountShareAnalyticsInfoHealthConnect": "Aldrig værdier fra Health Connect eller optagelser"
 }

@@ -48,6 +48,6 @@
   "accountSignOut": "Logg av",
   "accountMethodEmail": "E-post",
   "accountShareAnalytics": "Del bruksanalyse",
-  "accountShareAnalyticsInfoAppleHealth": "Aldri data fra Apple Health eller opptak",
-  "accountShareAnalyticsInfoHealthConnect": "Aldri data fra Health Connect eller opptak"
+  "accountShareAnalyticsInfoAppleHealth": "Aldri verdier fra Apple Health eller opptak",
+  "accountShareAnalyticsInfoHealthConnect": "Aldri verdier fra Health Connect eller opptak"
 }

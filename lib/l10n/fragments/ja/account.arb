@@ -48,6 +48,6 @@
   "accountSignOut": "サインアウト",
   "accountMethodEmail": "メール",
   "accountShareAnalytics": "利用状況の分析を共有",
-  "accountShareAnalyticsInfoAppleHealth": "Apple Healthのデータや録音は一切含みません",
-  "accountShareAnalyticsInfoHealthConnect": "Health Connectのデータや録音は一切含みません"
+  "accountShareAnalyticsInfoAppleHealth": "Apple Healthの値や録音は一切含みません",
+  "accountShareAnalyticsInfoHealthConnect": "Health Connectの値や録音は一切含みません"
 }

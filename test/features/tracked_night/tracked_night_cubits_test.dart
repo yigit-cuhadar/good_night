@@ -81,6 +81,8 @@ class _MockGetPickedTags extends Mock implements GetPickedTags {}
 
 class _MockMicrophoneAsked extends Mock implements MicrophoneAsked {}
 
+class _MockMicrophoneAccess extends Mock implements GetMicrophoneAccess {}
+
 class _MockSetNightTags extends Mock implements SetNightTags {}
 
 class _MockReadDayActivity extends Mock implements ReadDayActivity {}
@@ -123,6 +125,7 @@ void main() {
     late _MockOpenAlarmSettings openSettings;
     late _MockGetPickedTags pickedTags;
     late _MockMicrophoneAsked microphoneAsked;
+    late _MockMicrophoneAccess microphoneGranted;
     const plan = AlarmPlan(wake: 7 * 60, window: Duration(minutes: 30));
 
     setUp(() {
@@ -135,6 +138,8 @@ void main() {
       pickedTags = _MockGetPickedTags();
       microphoneAsked = _MockMicrophoneAsked();
       when(() => microphoneAsked()).thenAnswer((_) async => const Ok(true));
+      microphoneGranted = _MockMicrophoneAccess();
+      when(() => microphoneGranted()).thenAnswer((_) async => const Ok(true));
       when(() => pickedTags())
           .thenAnswer((_) async => const Ok({NightTag.stress}));
       when(() => askNotifications()).thenAnswer((_) async => const Ok(false));
@@ -155,6 +160,7 @@ void main() {
       openSettings,
       pickedTags,
       microphoneAsked,
+      microphoneGranted,
       Analytics(telemetry),
       now: () => evening,
     );
@@ -728,6 +734,59 @@ void main() {
           {
             'permission': 'microphone',
             'result': 'refused',
+            'where': 'night_setup',
+          },
+        ]);
+        await cubit.close();
+      },
+    );
+
+    test('a first ask allowed before the alarm failed logs allowed once, '
+        'then, and not on the next Start', () async {
+      when(() => microphoneAsked()).thenAnswer((_) async => const Ok(false));
+      when(() => startNight(any())).thenAnswer(
+        (_) async => const Err(AlarmFailure(AlarmFailureReason.failed)),
+      );
+      final cubit = build();
+      await cubit.checkMicrophone();
+      await cubit.loadAlarm();
+      await cubit.start();
+      await pumpEventQueue();
+      expect(telemetry.of('permission_result'), [
+        {
+          'permission': 'microphone',
+          'result': 'allowed',
+          'where': 'night_setup',
+        },
+      ]);
+      when(() => startNight(any())).thenAnswer((_) async => const Ok(null));
+      await cubit.start();
+      await pumpEventQueue();
+      expect(telemetry.of('permission_result'), hasLength(1));
+      await cubit.close();
+    });
+
+    test(
+      'an ask that failed without an answer leaves it to the next Start',
+      () async {
+        when(() => microphoneAsked()).thenAnswer((_) async => const Ok(false));
+        when(() => microphoneGranted())
+            .thenAnswer((_) async => const Ok(false));
+        when(() => startNight(any()))
+            .thenAnswer((_) async => const Err(UnknownFailure('no answer')));
+        final cubit = build();
+        await cubit.checkMicrophone();
+        await cubit.loadAlarm();
+        await cubit.start();
+        await pumpEventQueue();
+        expect(telemetry.of('permission_result'), isEmpty);
+        when(() => startNight(any())).thenAnswer((_) async => const Ok(null));
+        await cubit.start();
+        await pumpEventQueue();
+        expect(telemetry.of('permission_result'), [
+          {
+            'permission': 'microphone',
+            'result': 'allowed',
             'where': 'night_setup',
           },
         ]);

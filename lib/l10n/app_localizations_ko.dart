@@ -165,11 +165,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Apple Health 데이터나 녹음은 절대 공유하지 않아요';
+      'Apple Health의 값이나 녹음은 절대 공유하지 않아요';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Health Connect 데이터나 녹음은 절대 공유하지 않아요';
+      'Health Connect의 값이나 녹음은 절대 공유하지 않아요';
 
   @override
   String get alarmNotificationTitle => '좋은 아침이에요';
@@ -2042,7 +2042,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return '이름이 아닌 무작위 ID와 연결돼요. 동의하면 휴대폰이 측정한 밤의 결과도 포함되지만, $store 데이터나 녹음은 절대 포함되지 않아요. 설정에서 끌 수 있어요.';
+    return '이름이 아닌 무작위 ID와 연결돼요. 동의하면 휴대폰이 측정한 밤의 결과도 포함되지만, $store의 값이나 녹음은 절대 포함되지 않아요. 설정에서 끌 수 있어요.';
   }
 
   @override

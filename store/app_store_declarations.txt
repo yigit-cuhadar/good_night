@@ -46,8 +46,10 @@ HEALTH & FITNESS
   goal, bed and wake targets, whether a watch is worn). Analytics: with
   analytics on, each night the phone measured sends its results to Google
   Analytics (score, minutes asleep, to fall asleep and awake, share of
-  estimated deep sleep, snore, sound and snooze counts). Nothing read from
-  Apple Health is ever sent there (App Review 5.1.3).
+  estimated deep sleep, snore and sound counts), and every night its
+  source (phone, Apple Health, both, or entered by hand). No value read
+  from Apple Health is ever sent there: no times, stages, score or heart
+  rate (App Review 5.1.3); only that a night came from it.
 - Fitness: NOT collected. Steps and workouts are read from Apple Health
   for Insights' factors and never leave the device.
 
@@ -91,9 +93,12 @@ USAGE DATA
   sessions, engagement, app updates, purchases) and the app's own:
   screens opened, onboarding steps, answers to permission requests,
   sign-up and sign-in method, the paywall (layout, offer, plan, purchase,
-  cancel or failure), nights started, ended and recovered, alarm use,
-  reports, Journal, Insights and sounds used, settings changed,
-  notification taps, the review prompt, feedback and account deletion;
+  cancel, failure, restore, a page that did not load), nights started
+  (alarm and smart wake set or not), ended (how, snoozes) and recovered,
+  check-ins, reports, Journal, Insights, deleting a night, data export,
+  sounds played, mixes saved and sound labels answered, settings changed,
+  notification taps, the review prompt, feedback, sign-out and account
+  deletion;
   user properties for sign-in method, subscription state, paywall layout,
   phone measurement, the reminder and the app language. RevenueCat
   records paywall impressions for Experiments.
@@ -187,7 +192,8 @@ OTHER APP STORE CONNECT ANSWERS
   trial is how to reach the app (sandbox).
 - Review notes should also say: the phone stages are an estimate of awake,
   light and deep sleep, labelled as such (1.4.1); Apple Health is read
-  only, never written and never sent to analytics (5.1.3); the
+  only and never written, and analytics gets only that a night came from
+  it, never a value read from it (5.1.3); the
   microphone records through the night
   for sound events, which is what keeps the session alive (background
   audio mode).

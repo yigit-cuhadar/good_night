@@ -173,8 +173,8 @@ class _StoryState extends State<_Story> {
                         body:
                             'Linked to a random ID, not your name. Agreeing '
                             'adds the results of nights your phone measures, '
-                            'never Apple Health data or recordings. Turn them '
-                            'off in Settings.',
+                            'never values from Apple Health, or recordings. '
+                            'Turn them off in Settings.',
                       ),
                     ],
                     onTold: () => setState(() => _told = true),

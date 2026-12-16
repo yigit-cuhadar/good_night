@@ -48,6 +48,6 @@
   "accountSignOut": "Esci",
   "accountMethodEmail": "Email",
   "accountShareAnalytics": "Condividi analisi di utilizzo",
-  "accountShareAnalyticsInfoAppleHealth": "Mai dati di Apple Health né registrazioni",
-  "accountShareAnalyticsInfoHealthConnect": "Mai dati di Health Connect né registrazioni"
+  "accountShareAnalyticsInfoAppleHealth": "Mai valori di Apple Health né registrazioni",
+  "accountShareAnalyticsInfoHealthConnect": "Mai valori di Health Connect né registrazioni"
 }

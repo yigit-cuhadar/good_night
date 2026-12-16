@@ -105,6 +105,7 @@ class NightSetupCubit extends Cubit<NightSetupState> {
     this._openAlarmSettings,
     this._pickedTags,
     this._microphoneAsked,
+    this._microphoneGranted,
     this._analytics, {
     this._now = DateTime.now,
   }) : super(const NightSetupState());
@@ -118,6 +119,7 @@ class NightSetupCubit extends Cubit<NightSetupState> {
   final OpenAlarmSettings _openAlarmSettings;
   final GetPickedTags _pickedTags;
   final MicrophoneAsked _microphoneAsked;
+  final GetMicrophoneAccess _microphoneGranted;
   final Analytics _analytics;
   final DateTime Function() _now;
 
@@ -313,24 +315,7 @@ class NightSetupCubit extends Cubit<NightSetupState> {
   /// `night_start` or `night_start_fail`, and the system's answer when
   /// Start asked for the microphone for the first time.
   void _logStart(AlarmPlan alarm, Result<void> result) {
-    final refused = switch (result) {
-      Err(
-        failure: CaptureFailure(reason: CaptureFailureReason.microphoneDenied),
-      ) =>
-        true,
-      Ok() => false,
-      Err() => null,
-    };
-    if (_microphoneNew == true && refused != null) {
-      _microphoneNew = false;
-      unawaited(
-        _analytics.permissionResult(
-          PermissionKind.microphone,
-          refused ? PermissionResult.refused : PermissionResult.allowed,
-          PermissionWhere.nightSetup,
-        ),
-      );
-    }
+    unawaited(_logMicrophone(result));
     unawaited(switch (result) {
       Ok() => _analytics.nightStart(
         alarm: alarm.on,
@@ -338,6 +323,31 @@ class NightSetupCubit extends Cubit<NightSetupState> {
       ),
       Err(:final failure) => _analytics.nightStartFail(failure),
     });
+  }
+
+  /// Once: refused, or allowed when Start got past the ask, a later
+  /// failure of the alarm or the capture included. An ask that failed
+  /// without an answer leaves it to the next Start.
+  Future<void> _logMicrophone(Result<void> result) async {
+    if (_microphoneNew != true) return;
+    _microphoneNew = false;
+    final allowed = switch (result) {
+      Ok() => true,
+      Err(
+        failure: CaptureFailure(reason: CaptureFailureReason.microphoneDenied),
+      ) =>
+        false,
+      Err() => (await _microphoneGranted()).valueOrNull == true ? true : null,
+    };
+    if (allowed == null) {
+      _microphoneNew = true;
+      return;
+    }
+    await _analytics.permissionResult(
+      PermissionKind.microphone,
+      allowed ? PermissionResult.allowed : PermissionResult.refused,
+      PermissionWhere.nightSetup,
+    );
   }
 
   @override

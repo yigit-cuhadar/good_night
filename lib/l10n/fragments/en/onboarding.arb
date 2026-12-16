@@ -86,9 +86,9 @@
   "onboardingConsentWhereTitle": "Where it goes",
   "onboardingConsentWhereBody": "Each night is backed up to your account and helps train GoodNight's sleep model.",
   "onboardingConsentAnalyticsTitle": "Usage and crash reports are on",
-  "onboardingConsentAnalyticsBody": "Linked to a random ID, not your name. Agreeing adds the results of nights your phone measures, never {store} data or recordings. Turn them off in Settings.",
+  "onboardingConsentAnalyticsBody": "Linked to a random ID, not your name. Agreeing adds the results of nights your phone measures, never values from {store}, or recordings. Turn them off in Settings.",
   "@onboardingConsentAnalyticsBody": {
-    "description": "store: Apple Health or Health Connect. The results are the phone's own nights: score, time asleep, snores and the like.",
+    "description": "store: Apple Health or Health Connect. The results are the phone's own nights: score, time asleep, snores and the like. Values from the store are never sent; that a night came from it may be.",
     "placeholders": {
       "store": {
         "type": "String"

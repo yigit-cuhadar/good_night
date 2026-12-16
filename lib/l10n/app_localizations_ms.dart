@@ -179,11 +179,11 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Tiada data Apple Health atau rakaman sama sekali';
+      'Tiada nilai daripada Apple Health atau rakaman sama sekali';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Tiada data Health Connect atau rakaman sama sekali';
+      'Tiada nilai daripada Health Connect atau rakaman sama sekali';
 
   @override
   String get alarmNotificationTitle => 'Selamat pagi';
@@ -2101,7 +2101,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Dipautkan kepada ID rawak, bukan nama anda. Bersetuju turut menambah hasil malam yang diukur oleh telefon anda, tetapi tidak sekali-kali data $store atau rakaman. Anda boleh mematikannya dalam Tetapan.';
+    return 'Dipautkan kepada ID rawak, bukan nama anda. Bersetuju turut menambah hasil malam yang diukur oleh telefon anda, tetapi tidak sekali-kali nilai daripada $store atau rakaman. Anda boleh mematikannya dalam Tetapan.';
   }
 
   @override

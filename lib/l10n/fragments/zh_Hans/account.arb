@@ -48,6 +48,6 @@
   "accountSignOut": "退出登录",
   "accountMethodEmail": "邮箱",
   "accountShareAnalytics": "共享使用分析",
-  "accountShareAnalyticsInfoAppleHealth": "绝不包含来自“健康”App 的数据或录音",
-  "accountShareAnalyticsInfoHealthConnect": "绝不包含来自 Health Connect 的数据或录音"
+  "accountShareAnalyticsInfoAppleHealth": "绝不包含来自“健康”App 的数值或录音",
+  "accountShareAnalyticsInfoHealthConnect": "绝不包含来自 Health Connect 的数值或录音"
 }

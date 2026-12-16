@@ -161,11 +161,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      '絕不包含來自 Apple Health 的資料或錄音';
+      '絕不包含來自 Apple Health 的數值或錄音';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      '絕不包含來自 Health Connect 的資料或錄音';
+      '絕不包含來自 Health Connect 的數值或錄音';
 
   @override
   String get alarmNotificationTitle => '早安';
@@ -2024,7 +2024,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return '連結的是隨機 ID，而不是你的名字。同意後也會加入手機測量的夜晚結果，但絕不包含來自 $store 的資料或錄音。你可以在「設定」中關閉。';
+    return '連結的是隨機 ID，而不是你的名字。同意後也會加入手機測量的夜晚結果，但絕不包含來自 $store 的數值或錄音。你可以在「設定」中關閉。';
   }
 
   @override
@@ -4373,11 +4373,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get accountShareAnalytics => '共享使用分析';
 
   @override
-  String get accountShareAnalyticsInfoAppleHealth => '绝不包含来自“健康”App 的数据或录音';
+  String get accountShareAnalyticsInfoAppleHealth => '绝不包含来自“健康”App 的数值或录音';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      '绝不包含来自 Health Connect 的数据或录音';
+      '绝不包含来自 Health Connect 的数值或录音';
 
   @override
   String get alarmNotificationTitle => '早上好';
@@ -6237,7 +6237,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return '关联的是随机 ID，而不是你的名字。同意后也会加入手机测量的夜晚结果，但绝不包含来自 $store 的数据或录音。你可以在“设置”中关闭。';
+    return '关联的是随机 ID，而不是你的名字。同意后也会加入手机测量的夜晚结果，但绝不包含来自 $store 的数值或录音。你可以在“设置”中关闭。';
   }
 
   @override

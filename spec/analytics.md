@@ -9,14 +9,19 @@ off. Custom dimensions and metrics are registered from
 
 ## What is never sent
 
-- Of the user's sleep, only the results of a night the phone measured
-  (`night_kept`, below). Never anything read from Apple Health or Health
-  Connect or derived from it, a merged night's values included, though the
-  phone measured it too (the privacy policy promises it); recordings or what
-  a clip holds; sex, age, any onboarding answer (reasons, factors, the
-  watch); tags, mood, notes; bed or wake targets; the dates of nights; names
-  or emails. `Analytics.nightKept` is the one place a night's values are
-  read, and its test holds the rule.
+- Of the user's sleep, only where each night came from (`source` on
+  `night_kept`, `report_open` and `night_delete`: phone, health store, both,
+  or by hand; the owner's call, SPEC › Night results in analytics) and the
+  results of a night the phone measured (`night_kept`, below). Never a value
+  read from Apple Health or Health Connect or derived from it (times,
+  stages, score, heart rate), a merged night's values included, though the
+  phone measured it too (the privacy policy promises it); nor that Health
+  found a watch, so onboarding's Watch step is never logged and `index`
+  counts the flow without it. Never recordings or what a clip holds; sex,
+  age, any onboarding answer (reasons, factors, the watch); tags, mood,
+  notes; bed or wake targets; the dates of nights; names or emails.
+  `Analytics.nightKept` is the one place a night's values are read, and its
+  test holds the rule.
 - Values are codes, never free text; flags are the strings `"true"` and
   `"false"`.
 - Logging never delays or fails a night: no call is awaited before capture,
@@ -41,7 +46,7 @@ nor does a dialog or sheet without a route.
 
 | Event | Parameters | When |
 |---|---|---|
-| `onboarding_step` | `step` (the step, snake_case), `index` (its place in the whole flow) | each time a step shows: the one resumed at launch, each move, Back included |
+| `onboarding_step` | `step` (the step, snake_case), `index` (its place in the whole flow, counted without Watch) | each time a step shows: the one resumed at launch, each move, Back included |
 | `onboarding_complete` | | the paywall stage first marks onboarding done |
 | `permission_result` | `permission` (`microphone`, `notifications`, `health`, `location`), `result` (`allowed`, `refused`, `not_now`, `unknown`), `where` (`onboarding`, `night_setup`, `tonight`, `settings`) | the system asked (never asked before), or Not now was tapped; see below |
 | `sign_up`, `login` | `method` | forge_analytics' `AccountAnalytics`: a guest links an account; another account is signed in to |

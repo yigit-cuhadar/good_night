@@ -48,6 +48,6 @@
   "accountSignOut": "התנתקות",
   "accountMethodEmail": "אימייל",
   "accountShareAnalytics": "שיתוף ניתוח שימוש",
-  "accountShareAnalyticsInfoAppleHealth": "אף פעם לא נתונים מ-Apple Health או הקלטות",
-  "accountShareAnalyticsInfoHealthConnect": "אף פעם לא נתונים מ-Health Connect או הקלטות"
+  "accountShareAnalyticsInfoAppleHealth": "אף פעם לא ערכים מ-Apple Health או הקלטות",
+  "accountShareAnalyticsInfoHealthConnect": "אף פעם לא ערכים מ-Health Connect או הקלטות"
 }

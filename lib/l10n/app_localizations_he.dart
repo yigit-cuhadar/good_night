@@ -175,11 +175,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'אף פעם לא נתונים מ-Apple Health או הקלטות';
+      'אף פעם לא ערכים מ-Apple Health או הקלטות';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'אף פעם לא נתונים מ-Health Connect או הקלטות';
+      'אף פעם לא ערכים מ-Health Connect או הקלטות';
 
   @override
   String get alarmNotificationTitle => 'בוקר טוב';
@@ -2114,7 +2114,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'מקושרים למזהה אקראי ולא לשם שלך. ההסכמה מוסיפה את תוצאות הלילות שהטלפון מודד, אף פעם לא נתונים מ-$store או הקלטות. אפשר לכבות אותם בהגדרות.';
+    return 'מקושרים למזהה אקראי ולא לשם שלך. ההסכמה מוסיפה את תוצאות הלילות שהטלפון מודד, אף פעם לא ערכים מ-$store או הקלטות. אפשר לכבות אותם בהגדרות.';
   }
 
   @override

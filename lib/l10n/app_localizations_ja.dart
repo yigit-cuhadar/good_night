@@ -168,11 +168,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Apple Healthのデータや録音は一切含みません';
+      'Apple Healthの値や録音は一切含みません';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Health Connectのデータや録音は一切含みません';
+      'Health Connectの値や録音は一切含みません';
 
   @override
   String get alarmNotificationTitle => 'おはようございます';
@@ -2040,7 +2040,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return '名前ではなく、ランダムなIDにひも付けられます。同意すると、スマートフォンで計測した夜の結果も含まれますが、$storeのデータや録音は一切含みません。設定でオフにできます。';
+    return '名前ではなく、ランダムなIDにひも付けられます。同意すると、スマートフォンで計測した夜の結果も含まれますが、$storeの値や録音は一切含みません。設定でオフにできます。';
   }
 
   @override

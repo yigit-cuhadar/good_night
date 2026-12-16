@@ -48,6 +48,6 @@
   "accountSignOut": "Log keluar",
   "accountMethodEmail": "E-mel",
   "accountShareAnalytics": "Kongsi analitik penggunaan",
-  "accountShareAnalyticsInfoAppleHealth": "Tiada data Apple Health atau rakaman sama sekali",
-  "accountShareAnalyticsInfoHealthConnect": "Tiada data Health Connect atau rakaman sama sekali"
+  "accountShareAnalyticsInfoAppleHealth": "Tiada nilai daripada Apple Health atau rakaman sama sekali",
+  "accountShareAnalyticsInfoHealthConnect": "Tiada nilai daripada Health Connect atau rakaman sama sekali"
 }

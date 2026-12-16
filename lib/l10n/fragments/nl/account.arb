@@ -48,6 +48,6 @@
   "accountSignOut": "Uitloggen",
   "accountMethodEmail": "E-mail",
   "accountShareAnalytics": "Gebruiksanalyses delen",
-  "accountShareAnalyticsInfoAppleHealth": "Nooit gegevens uit Apple Health of opnames",
-  "accountShareAnalyticsInfoHealthConnect": "Nooit gegevens uit Health Connect of opnames"
+  "accountShareAnalyticsInfoAppleHealth": "Nooit waarden uit Apple Health of opnames",
+  "accountShareAnalyticsInfoHealthConnect": "Nooit waarden uit Health Connect of opnames"
 }

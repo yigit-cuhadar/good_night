@@ -125,7 +125,8 @@ void main() {
       expect(vitalsRead, 1);
     });
 
-    test('logs a night it keeps once, with nothing read from the store, '
+    test('logs a night it keeps once, with only its source, no value read from '
+        'the store, '
         'and never as the first night', () async {
       await connected();
       await import()();

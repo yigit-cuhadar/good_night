@@ -279,7 +279,10 @@ void main() {
             'step': step == OnboardingStep.sleepSoFar
                 ? 'sleep_so_far'
                 : step.name,
-            'index': step.index,
+            'index': OnboardingStep.values
+                .where((s) => s != OnboardingStep.watch)
+                .toList()
+                .indexOf(step),
           },
       ]),
     );
@@ -321,14 +324,20 @@ void main() {
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
-      'without a watch found, Watch is asked',
+      'without a watch found, Watch is asked, and never logged',
       setUp: () => saved(OnboardingStep.sleepSoFar),
       build: build,
       act: (cubit) async {
+        telemetry.events.clear();
         await cubit.load();
         await cubit.next();
       },
-      verify: (cubit) => expect(cubit.state.step, OnboardingStep.watch),
+      verify: (cubit) {
+        expect(cubit.state.step, OnboardingStep.watch);
+        expect(telemetry.of('onboarding_step'), [
+          {'step': 'sleep_so_far', 'index': 7},
+        ]);
+      },
     );
 
     blocTest<OnboardingCubit, OnboardingState>(

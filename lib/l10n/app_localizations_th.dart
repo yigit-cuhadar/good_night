@@ -174,11 +174,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'ไม่มีข้อมูลจาก Apple Health หรือไฟล์บันทึกเสียงเด็ดขาด';
+      'ไม่มีค่าจาก Apple Health หรือไฟล์บันทึกเสียงเด็ดขาด';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'ไม่มีข้อมูลจาก Health Connect หรือไฟล์บันทึกเสียงเด็ดขาด';
+      'ไม่มีค่าจาก Health Connect หรือไฟล์บันทึกเสียงเด็ดขาด';
 
   @override
   String get alarmNotificationTitle => 'อรุณสวัสดิ์';
@@ -2071,7 +2071,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'ผูกกับ ID แบบสุ่ม ไม่ใช่ชื่อของคุณ การยอมรับจะเพิ่มผลของคืนที่โทรศัพท์วัดได้ด้วย แต่ไม่มีข้อมูลจาก $store หรือไฟล์บันทึกเสียงเด็ดขาด คุณปิดได้ในการตั้งค่า';
+    return 'ผูกกับ ID แบบสุ่ม ไม่ใช่ชื่อของคุณ การยอมรับจะเพิ่มผลของคืนที่โทรศัพท์วัดได้ด้วย แต่ไม่มีค่าจาก $store หรือไฟล์บันทึกเสียงเด็ดขาด คุณปิดได้ในการตั้งค่า';
   }
 
   @override

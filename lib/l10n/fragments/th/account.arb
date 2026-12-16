@@ -48,6 +48,6 @@
   "accountSignOut": "ออกจากระบบ",
   "accountMethodEmail": "อีเมล",
   "accountShareAnalytics": "แชร์การวิเคราะห์การใช้งาน",
-  "accountShareAnalyticsInfoAppleHealth": "ไม่มีข้อมูลจาก Apple Health หรือไฟล์บันทึกเสียงเด็ดขาด",
-  "accountShareAnalyticsInfoHealthConnect": "ไม่มีข้อมูลจาก Health Connect หรือไฟล์บันทึกเสียงเด็ดขาด"
+  "accountShareAnalyticsInfoAppleHealth": "ไม่มีค่าจาก Apple Health หรือไฟล์บันทึกเสียงเด็ดขาด",
+  "accountShareAnalyticsInfoHealthConnect": "ไม่มีค่าจาก Health Connect หรือไฟล์บันทึกเสียงเด็ดขาด"
 }

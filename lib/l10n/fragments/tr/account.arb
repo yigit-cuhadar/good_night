@@ -48,6 +48,6 @@
   "accountSignOut": "Çıkış yap",
   "accountMethodEmail": "E-posta",
   "accountShareAnalytics": "Kullanım analizlerini paylaş",
-  "accountShareAnalyticsInfoAppleHealth": "Apple Health verisi ya da kayıtlar asla paylaşılmaz",
-  "accountShareAnalyticsInfoHealthConnect": "Health Connect verisi ya da kayıtlar asla paylaşılmaz"
+  "accountShareAnalyticsInfoAppleHealth": "Apple Health değerleri ya da kayıtlar asla paylaşılmaz",
+  "accountShareAnalyticsInfoHealthConnect": "Health Connect değerleri ya da kayıtlar asla paylaşılmaz"
 }

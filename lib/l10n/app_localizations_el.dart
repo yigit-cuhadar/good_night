@@ -178,11 +178,11 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Ποτέ δεδομένα από το Apple Health ή ηχογραφήσεις';
+      'Ποτέ τιμές από το Apple Health ή ηχογραφήσεις';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Ποτέ δεδομένα από το Health Connect ή ηχογραφήσεις';
+      'Ποτέ τιμές από το Health Connect ή ηχογραφήσεις';
 
   @override
   String get alarmNotificationTitle => 'Καλημέρα';
@@ -2130,7 +2130,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Συνδέονται με ένα τυχαίο ID, όχι με το όνομά σου. Συμφωνώντας, προστίθενται και τα αποτελέσματα των νυχτών που μετρά το κινητό σου, ποτέ δεδομένα από την εφαρμογή $store ή ηχογραφήσεις. Μπορείς να τα απενεργοποιήσεις στις Ρυθμίσεις.';
+    return 'Συνδέονται με ένα τυχαίο ID, όχι με το όνομά σου. Συμφωνώντας, προστίθενται και τα αποτελέσματα των νυχτών που μετρά το κινητό σου, ποτέ τιμές από την εφαρμογή $store ή ηχογραφήσεις. Μπορείς να τα απενεργοποιήσεις στις Ρυθμίσεις.';
   }
 
   @override

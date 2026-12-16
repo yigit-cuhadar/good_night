@@ -48,6 +48,6 @@
   "accountSignOut": "साइन आउट करें",
   "accountMethodEmail": "ईमेल",
   "accountShareAnalytics": "इस्तेमाल के एनालिटिक्स शेयर करें",
-  "accountShareAnalyticsInfoAppleHealth": "Apple Health का डेटा या रिकॉर्डिंग कभी नहीं",
-  "accountShareAnalyticsInfoHealthConnect": "Health Connect का डेटा या रिकॉर्डिंग कभी नहीं"
+  "accountShareAnalyticsInfoAppleHealth": "Apple Health के मान या रिकॉर्डिंग कभी नहीं",
+  "accountShareAnalyticsInfoHealthConnect": "Health Connect के मान या रिकॉर्डिंग कभी नहीं"
 }

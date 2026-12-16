@@ -126,12 +126,14 @@ enum PremiumTier { trial, premium, lapsed, none }
 /// `"true"` and `"false"`. Never fails, and drops everything while
 /// collection is off ([Telemetry]).
 ///
-/// What may be sent of the user's sleep is a summary of the nights the
-/// phone measured, and only that ([nightKept]). Never anything from Apple
-/// Health or Health Connect or derived from it (a merged night's values
-/// included), recordings or what a clip holds, sex, age, any onboarding
-/// answer (reasons, factors, the watch), tags, mood, notes, bed or wake
-/// targets, the dates of nights, names or emails.
+/// What may be sent of the user's sleep is where a night came from (its
+/// source: the phone, the health store, both, or entered by hand) and a
+/// summary of the nights the phone measured, only that ([nightKept]).
+/// Never a value from Apple Health or Health Connect or derived from it
+/// (times, stages, score, heart rate; a merged night's values included),
+/// that the health store found a watch, recordings or what a clip holds,
+/// sex, age, any onboarding answer (reasons, factors, the watch), tags,
+/// mood, notes, bed or wake targets, the dates of nights, names or emails.
 class Analytics
     implements
         OnboardingEvents,
@@ -166,10 +168,21 @@ class Analytics
 
   // Onboarding.
 
-  /// A step showed, a resume and Back included; [index] is its place in
-  /// the whole flow, whichever steps are left out.
-  Future<void> onboardingStep(OnboardingStep step) =>
-      _log('onboarding_step', {'step': _snake(step.name), 'index': step.index});
+  /// A step showed, a resume and Back included, with its place in the
+  /// whole flow, whichever steps are left out. Never Watch: it shows only
+  /// when Health found no watch, so it and its place are left out.
+  Future<void> onboardingStep(OnboardingStep step) async {
+    if (step == OnboardingStep.watch) return;
+    await _log('onboarding_step', {
+      'step': _snake(step.name),
+      'index': _loggedSteps.indexOf(step),
+    });
+  }
+
+  static final _loggedSteps = [
+    for (final step in OnboardingStep.values)
+      if (step != OnboardingStep.watch) step,
+  ];
 
   @override
   Future<void> onboardingComplete() => _log('onboarding_complete');

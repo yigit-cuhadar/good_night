@@ -178,11 +178,11 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get accountShareAnalyticsInfoAppleHealth =>
-      'Aldri data fra Apple Health eller opptak';
+      'Aldri verdier fra Apple Health eller opptak';
 
   @override
   String get accountShareAnalyticsInfoHealthConnect =>
-      'Aldri data fra Health Connect eller opptak';
+      'Aldri verdier fra Health Connect eller opptak';
 
   @override
   String get alarmNotificationTitle => 'God morgen';
@@ -2109,7 +2109,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String onboardingConsentAnalyticsBody(String store) {
-    return 'Knyttet til en tilfeldig ID, ikke navnet ditt. Når du godtar, kommer også resultatene fra nettene telefonen måler med, aldri data fra $store eller opptak. Du kan slå dem av i Innstillinger.';
+    return 'Knyttet til en tilfeldig ID, ikke navnet ditt. Når du godtar, kommer også resultatene fra nettene telefonen måler med, aldri verdier fra $store eller opptak. Du kan slå dem av i Innstillinger.';
   }
 
   @override

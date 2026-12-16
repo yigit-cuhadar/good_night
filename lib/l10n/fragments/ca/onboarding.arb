@@ -50,7 +50,7 @@
   "onboardingConsentWhereTitle": "On van",
   "onboardingConsentWhereBody": "Cada nit es desa en una còpia de seguretat al teu compte i ajuda a entrenar el model de son de GoodNight.",
   "onboardingConsentAnalyticsTitle": "Informes d'ús i d'errors activats",
-  "onboardingConsentAnalyticsBody": "Vinculats a un ID aleatori, no al teu nom. Si acceptes, també inclouen els resultats de les nits que mesura el telèfon, mai dades llegides a {store} ni gravacions. Els pots desactivar a Ajustos.",
+  "onboardingConsentAnalyticsBody": "Vinculats a un ID aleatori, no al teu nom. Si acceptes, també inclouen els resultats de les nits que mesura el telèfon, mai valors llegits a {store} ni gravacions. Els pots desactivar a Ajustos.",
   "onboardingConsentAgree": "Accepta i continua",
   "onboardingConsentPolicy": "Llegeix la política de privadesa",
   "onboardingConsentNotReady": "Encara no? Les teves respostes es queden en aquest telèfon fins que acceptis.",

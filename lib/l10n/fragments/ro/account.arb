@@ -48,6 +48,6 @@
   "accountSignOut": "Deconectează-te",
   "accountMethodEmail": "E-mail",
   "accountShareAnalytics": "Trimite date de analiză",
-  "accountShareAnalyticsInfoAppleHealth": "Niciodată date din Apple Health sau înregistrări",
-  "accountShareAnalyticsInfoHealthConnect": "Niciodată date din Health Connect sau înregistrări"
+  "accountShareAnalyticsInfoAppleHealth": "Niciodată valori din Apple Health sau înregistrări",
+  "accountShareAnalyticsInfoHealthConnect": "Niciodată valori din Health Connect sau înregistrări"
 }
