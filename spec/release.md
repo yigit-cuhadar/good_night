@@ -31,10 +31,7 @@ except:
 
 1. `sendSupportReply`: prod's `SUPPORT_GMAIL_APP_PASSWORD` is the
    placeholder until the support app password works (SPEC.md › Open).
-2. The panel's admin account: the forge's `tools/set_admin.sh` for the
-   account the owner names (made without a password; they set one with
-   Forgot password). The owner wants it after the support app password.
-3. `tools/ship_sound_model.sh prod <dev run id>` once a model is live on dev.
+2. `tools/ship_sound_model.sh prod <dev run id>` once a model is live on dev.
 
 ## Cloud Tasks grants
 
