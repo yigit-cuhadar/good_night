@@ -280,8 +280,6 @@ Everything still open, each item once; an item goes when done.
   checks are in that branch's `spec/checks.md`. It needs a phone on iOS 18.
 - **Health Connect's privacy link** (`ViewPermissionUsageActivity` in the
   Android manifest) opens the app, not the policy, which is published now.
-- **The trial reminder** says "Your free trial ends tomorrow" for a win-back's
-  free month too.
 - **Android's health source** shows as a package name, not the app's name.
 - **The other simulator, emulator and panel checks** of `spec/checks.md`.
 - **App Store discovery**: three custom product pages tied to search keywords
@@ -295,8 +293,6 @@ Everything still open, each item once; an item goes when done.
   on the page, run the Training workflow on dev, show the owner its report,
   then `tools/ship_sound_model.sh dev <run id>` (never run yet) and check that
   the next night records the new id (`spec/training-store.md`).
-- **A long sound name** (Polish "Ogrodowa harmonia", Italian's longest) runs
-  under its neighbour's orb on the Sounds ring.
 - **App Check debug tokens**: register one per debug install on dev (App Check
   › Apps › Manage debug tokens).
 
