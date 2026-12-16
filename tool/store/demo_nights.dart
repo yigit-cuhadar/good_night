@@ -353,9 +353,9 @@ DemoNight _night({
   found.sort((a, b) => a.$1.compareTo(b.$1));
   final events = <SoundEvent>[];
   final files = <String, String>{};
-  final stamp =
-      '${start.year}${_two(start.month)}${_two(start.day)}-'
-      '${_two(start.hour)}${_two(start.minute)}00';
+  // Named by the day alone, so a reseed in another time zone (each
+  // language's launch has its own) finds the clips already there.
+  final stamp = '${day.year}${_two(day.month)}${_two(day.day)}';
   for (final (i, (second, kind, length)) in found.indexed) {
     final base = switch (kind) {
       SoundKind.snoring => 'snore${1 + i % 3}',
@@ -364,7 +364,7 @@ DemoNight _night({
       SoundKind.noise => 'noise1',
     };
     final clip = clips
-        ? 'night-$stamp-s${i.toString().padLeft(4, '0')}.m4a'
+        ? 'demo-$stamp-s${i.toString().padLeft(4, '0')}.m4a'
         : null;
     if (clip != null) files[clip] = base;
     events.add(

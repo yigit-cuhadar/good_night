@@ -1,38 +1,112 @@
 #!/usr/bin/env python3
-"""Store screenshot captures of one language on the iOS simulator.
+"""Store screenshot captures on the iOS simulator, every language unattended.
 
-SIM=<udid> python3 tool/store/capture.py <lang> <locale> [shot,...]
-  e.g. SIM=6A8B... python3 tool/store/capture.py en en_US
+SIM=<udid> python3 tool/store/capture.py setup
+SIM=<udid> python3 tool/store/capture.py run [lang...] [--retake] [--no-lock]
+SIM=<udid> python3 tool/store/capture.py check [lang...]
 
-Needs the debug build of tool/store/store_main.dart
-(workflow/store-screenshots.md). Sets the simulator's language, reboots
-it with a clean status bar, installs the app fresh, seeds the demo nights
-and takes each screen the app's driver opens, as
-store/screenshots/captures/<lang>/<shot>.png. The app runs on a clock set
-to about 23:10 (its own TZ, with a matching place for the sun), so every
-language shows the same evening scenes whenever it is captured. With
-shots named, only those are taken and the simulator is not reset.
+setup: once per simulator (it needs someone at hand): boots it, sets the
+clean status bar, installs the debug build of tool/store/store_main.dart
+fresh, grants microphone and location, puts the base clips in the app and
+the night wallpaper in Photos, then takes English's lock screen, during
+which iOS asks once for notifications and Live Activities.
+run: for each language (all 33 by default) whose captures are missing or
+wrong, launches the app in that language (launch arguments, no reboot, no
+reinstall), reseeds the demo nights for the launch's clock and takes the
+app's screens; then, grouped at the end, sets each language as the
+system's for its lock screen (one reboot each). It resumes where it
+stopped: a capture that passes the check is kept. Ends with check.
+check: size, the clean status bar, no DEBUG banner, the app's language, the parts' boxes,
+the lock screen's wallpaper, language and Live Activity. Writes
+build/store/capture_report.txt and exits 1 when something is wrong.
+
+Captures go to store/screenshots/captures/<lang>/<shot>.png, each app
+screen with <shot>.json (its locale and the boxes compose.py places).
+The app runs on a clock set to about 23:10 (its own TZ, with a matching
+place for the sun), so every language shows the same evening.
+Procedure: workflow/store-screenshots.md.
 """
 import datetime
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
 
+from PIL import Image, ImageChops
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import compose  # noqa: E402
+
 BUNDLE = 'com.goodnightsleep.app'
-APP_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+APP_DIR = compose.sc.APP
 BUILD = f'{APP_DIR}/build/ios/iphonesimulator/Runner.app'
 CLIPS = f'{APP_DIR}/build/store/clips'
-SIM = os.environ.get('SIM') or sys.exit('set SIM to the simulator UDID (LOCAL.md)')
-LANG, LOCALE = sys.argv[1], sys.argv[2]
-ONLY = sys.argv[3] if len(sys.argv) > 3 else ''
-OUT = f'{APP_DIR}/store/screenshots/captures/{LANG}'
+BUTTON = f'{APP_DIR}/build/store/simbutton'
+CAPS = f'{APP_DIR}/store/screenshots/captures'
+REPORT = f'{APP_DIR}/build/store/capture_report.txt'
+WALLPAPER = f'{APP_DIR}/store/screenshots/lock_wallpaper.png'
 EVENING = 23 * 60 + 10
+
+# The app's languages: (AppleLanguages, AppleLocale).
+LOCALES = {
+    'en': ('en', 'en_US'), 'ar': ('ar', 'ar_SA'), 'ca': ('ca', 'ca_ES'), 'cs': ('cs', 'cs_CZ'),
+    'da': ('da', 'da_DK'), 'de': ('de', 'de_DE'), 'el': ('el', 'el_GR'), 'es': ('es', 'es_ES'),
+    'fi': ('fi', 'fi_FI'), 'fr': ('fr', 'fr_FR'), 'he': ('he', 'he_IL'), 'hi': ('hi', 'hi_IN'),
+    'hr': ('hr', 'hr_HR'), 'hu': ('hu', 'hu_HU'), 'id': ('id', 'id_ID'), 'it': ('it', 'it_IT'),
+    'ja': ('ja', 'ja_JP'), 'ko': ('ko', 'ko_KR'), 'ms': ('ms', 'ms_MY'), 'nb': ('nb', 'nb_NO'),
+    'nl': ('nl', 'nl_NL'), 'pl': ('pl', 'pl_PL'), 'pt': ('pt-BR', 'pt_BR'), 'ro': ('ro', 'ro_RO'),
+    'ru': ('ru', 'ru_RU'), 'sk': ('sk', 'sk_SK'), 'sv': ('sv', 'sv_SE'), 'th': ('th', 'th_TH'),
+    'tr': ('tr', 'tr_TR'), 'uk': ('uk', 'uk_UA'), 'vi': ('vi', 'vi_VN'),
+    'zh-Hans': ('zh-Hans', 'zh_CN'), 'zh-Hant': ('zh-Hant', 'zh_TW'),
+}
+# AppLocalizations.localeName each language may report.
+LOCALE_NAMES = {'zh-Hant': ('zh_TW', 'zh_Hant', 'zh'), 'zh-Hans': ('zh_Hans', 'zh_CN'), 'pt': ('pt', 'pt_BR')}
+SHOTS = ['tonight', 'report', 'report_lower', 'report_tags', 'night_sounds', 'clip', 'setup', 'sounds',
+         'sounds_rain', 'insights_week', 'insights_month', 'factors', 'journal', 'sleep']
+PARTS = {'setup': ['alarm'], 'clip': ['sheet', 'delete'], 'insights_month': ['score'], 'factors': ['factors']}
+
+SIM = os.environ.get('SIM', '')
 
 
 def sh(*args, env=None, check=True):
     return subprocess.run(args, check=check, capture_output=True, text=True, env=env).stdout.strip()
+
+
+def log(line):
+    print(f'{datetime.datetime.now():%H:%M:%S} {line}', flush=True)
+
+
+# --------------------------------------------------------------- simulator
+
+def boot():
+    sh('xcrun', 'simctl', 'boot', SIM, check=False)
+    sh('xcrun', 'simctl', 'bootstatus', SIM)
+    sh('xcrun', 'simctl', 'status_bar', SIM, 'override', '--time', '9:41', '--operatorName', '',
+       '--batteryState', 'charged', '--batteryLevel', '100', '--cellularMode', 'active',
+       '--cellularBars', '4', '--wifiBars', '3')
+
+
+def system_language(lang):
+    """The simulator's own language, for the lock screen: a reboot."""
+    apple, locale = LOCALES[lang]
+    sh('xcrun', 'simctl', 'spawn', SIM, 'defaults', 'write', '-g', 'AppleLanguages', '-array', apple)
+    sh('xcrun', 'simctl', 'spawn', SIM, 'defaults', 'write', '-g', 'AppleLocale', '-string', locale)
+    sh('xcrun', 'simctl', 'shutdown', SIM, check=False)
+    boot()
+
+
+def container():
+    return sh('xcrun', 'simctl', 'get_app_container', SIM, BUNDLE, 'data', check=False)
+
+
+def shots_dir():
+    return f'{container()}/Library/Application Support/store_shots'
+
+
+def screenshot(path):
+    sh('xcrun', 'simctl', 'io', SIM, 'screenshot', path)
 
 
 def clock():
@@ -43,82 +117,245 @@ def clock():
         minutes -= 1440
     minutes = round(minutes / 15) * 15
     sign = '-' if minutes >= 0 else '+'  # POSIX TZ counts west of UTC
-    tz = f'GNT{sign}{abs(minutes) // 60}:{abs(minutes) % 60:02d}'
-    return tz, f'40.0,{minutes / 4:.1f}'
+    return f'GNT{sign}{abs(minutes) // 60}:{abs(minutes) % 60:02d}', f'40.0,{minutes / 4:.1f}'
 
 
-def reset():
-    sh('xcrun', 'simctl', 'boot', SIM, check=False)
-    sh('xcrun', 'simctl', 'bootstatus', SIM)
-    sh('xcrun', 'simctl', 'uninstall', SIM, BUNDLE, check=False)
-    sh('xcrun', 'simctl', 'keychain', SIM, 'reset')
-    sh('xcrun', 'simctl', 'spawn', SIM, 'defaults', 'write', '-g', 'AppleLanguages', '-array', LANG)
-    sh('xcrun', 'simctl', 'spawn', SIM, 'defaults', 'write', '-g', 'AppleLocale', '-string', LOCALE)
-    sh('xcrun', 'simctl', 'shutdown', SIM)
-    sh('xcrun', 'simctl', 'boot', SIM)
-    sh('xcrun', 'simctl', 'bootstatus', SIM)
-    sh('xcrun', 'simctl', 'status_bar', SIM, 'override', '--time', '9:41', '--operatorName', '', '--batteryState',
-       'charged', '--batteryLevel', '100', '--cellularMode', 'active', '--cellularBars', '4',
-       '--wifiBars', '3')
-    sh('xcrun', 'simctl', 'install', SIM, BUILD)
-    for service in ('microphone', 'location'):
-        sh('xcrun', 'simctl', 'privacy', SIM, 'grant', service, BUNDLE)
-
-
-def container():
-    return sh('xcrun', 'simctl', 'get_app_container', SIM, BUNDLE, 'data')
-
-
-def launch(mode, tz, place, shots_dir):
-    """Leaves the run's orders for the app's driver and starts it on TZ."""
+def launch(mode, lang, shots=()):
+    """Leaves the run's orders for the app's driver and starts it in [lang]
+    on its evening clock."""
     sh('xcrun', 'simctl', 'terminate', SIM, BUNDLE, check=False)
-    os.makedirs(shots_dir, exist_ok=True)
-    with open(f'{shots_dir}/run.json', 'w') as f:
-        json.dump({'mode': mode, 'place': place, 'shots': ONLY}, f)
-    sh('xcrun', 'simctl', 'launch', SIM, BUNDLE, env=dict(os.environ, SIMCTL_CHILD_TZ=tz))
+    tz, place = clock()
+    folder = shots_dir()
+    os.makedirs(folder, exist_ok=True)
+    for f in os.listdir(folder):
+        if f.endswith('.wait'):
+            os.remove(f'{folder}/{f}')
+    with open(f'{folder}/run.json', 'w') as f:
+        json.dump({'mode': mode, 'place': place, 'shots': ','.join(shots)}, f)
+    apple, locale = LOCALES[lang]
+    sh('xcrun', 'simctl', 'launch', SIM, BUNDLE, '-AppleLanguages', f'({apple})', '-AppleLocale', locale,
+       env=dict(os.environ, SIMCTL_CHILD_TZ=tz))
+    return folder
 
 
-def follow(shots_dir, take):
-    """Answers the app's `<name>.wait` files until it says done or failed."""
-    deadline = time.time() + 600
-    while time.time() < deadline:
-        names = sorted(f for f in os.listdir(shots_dir) if f.endswith('.wait')) \
-            if os.path.isdir(shots_dir) else []
-        for f in names:
-            name = f[:-5]
-            if name in ('done', 'failed', 'seeded'):
-                os.remove(os.path.join(shots_dir, f))
+def press(button):
+    """The lock or home button: the helper, else by hand (False)."""
+    if not os.path.exists(BUTTON):
+        os.makedirs(os.path.dirname(BUTTON), exist_ok=True)
+        subprocess.run(['xcrun', 'swiftc', '-O', f'{APP_DIR}/tool/store/simbutton.swift', '-o', BUTTON],
+                       capture_output=True)
+    if os.path.exists(BUTTON):
+        return subprocess.run([BUTTON, SIM, button], capture_output=True).returncode == 0
+    return False
+
+
+def follow(folder, out, on_wait=None, quiet=150):
+    """Answers the app's `<name>.wait` files until it says done or failed:
+    each screen is taken to out/<name>.png with its boxes beside it. Gives
+    up after [quiet] seconds without a word from the app."""
+    last = time.time()
+    while time.time() - last < quiet:
+        for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+            if not f.endswith('.wait'):
+                continue
+            name, path = f[:-5], f'{folder}/{f}'
+            if name in ('done', 'failed'):
+                os.remove(path)
                 return name
-            if take:
-                path = f'{OUT}/{name}.png'
-                sh('xcrun', 'simctl', 'io', SIM, 'screenshot', path)
-                print(f'  {name}')
-            os.remove(os.path.join(shots_dir, f))
-        time.sleep(.4)
+            if on_wait and on_wait(name, path):
+                last = time.time()
+                continue
+            try:
+                info = open(path).read()
+            except OSError:
+                continue
+            screenshot(f'{out}/{name}.png')
+            with open(f'{out}/{name}.json', 'w') as j:
+                j.write(info)
+            os.remove(path)
+            last = time.time()
+            log(f'  {name}')
+        time.sleep(.2)
     return 'timeout'
 
 
-def main():
-    os.makedirs(OUT, exist_ok=True)
-    tz, place = clock()
-    print(f'{LANG}: app clock {tz}, place {place}')
-    if not ONLY:
-        reset()
-    data = container()
-    support = f'{data}/Library/Application Support'
-    shots_dir = f'{support}/store_shots'
-    if not ONLY:
-        base = f'{support}/nights/store_base'
-        os.makedirs(base, exist_ok=True)
-        if not os.path.isdir(CLIPS):
-            sh('python3', f'{APP_DIR}/tool/store/clips.py', CLIPS)
-        for f in os.listdir(CLIPS):
-            sh('cp', f'{CLIPS}/{f}', base)
-        launch('seed', tz, place, shots_dir)
-        print('seed:', follow(shots_dir, take=False))
-    launch('shots', tz, place, shots_dir)
-    print('shots:', follow(shots_dir, take=True))
+# ------------------------------------------------------------------- check
+
+def green_battery(im):
+    """The status bar's override shows a charged, green battery."""
+    strip = im.crop((0, 0, im.width, 150)).convert('RGB')
+    return sum(1 for r, g, b in strip.getdata() if g > 170 and r < 140 and b < 140) > 40
+
+
+def debug_banner(im):
+    """Flutter's DEBUG ribbon: red across the top right corner."""
+    corner = im.crop((im.width - 260, 0, im.width, 260)).convert('RGB')
+    return sum(1 for r, g, b in corner.getdata() if r > 120 and g < 70 and b < 70 and r > 2 * g) > 600
+
+
+def problems(lang, shot):
+    out = f'{CAPS}/{lang}'
+    png = f'{out}/{shot}.png'
+    if not os.path.exists(png):
+        return ['missing']
+    found = []
+    im = Image.open(png)
+    if im.size != (compose.sc.CAP_W, compose.sc.CAP_H):
+        found.append(f'size {im.size[0]}x{im.size[1]}')
+    if shot != 'lock' and not green_battery(im):  # the lock screen hides its status bar
+        found.append('status bar not overridden')
+    if debug_banner(im):
+        found.append('DEBUG banner')
+    if shot == 'lock':
+        sleep = f'{out}/sleep.png'
+        if os.path.exists(sleep) and not ImageChops.difference(im.convert('RGB'), Image.open(sleep).convert('RGB')).getbbox():
+            found.append('the app, not the lock screen')
+        if compose.wallpaper_check(out) is False:
+            found.append('not the night wallpaper')
+        en = f'{CAPS}/en/lock.png'
+        if lang != 'en' and os.path.exists(en):
+            date = (300, 250, 906, 345)
+            diff = ImageChops.difference(im.convert('RGB').crop(date), Image.open(en).convert('RGB').crop(date))
+            if max(max(b) for b in diff.getextrema()) < 40:
+                found.append('the lock screen is in English')
+        card = im.convert('RGB').crop(compose.DEFAULT_PARTS['lock']['activity']).resize((1, 1), Image.BOX).getpixel((0, 0))
+        if sum(card) > 200:
+            found.append('no Live Activity where it belongs')
+        return found
+    side = f'{out}/{shot}.json'
+    if not os.path.exists(side):
+        return found + ['no boxes beside it']
+    info = json.load(open(side))
+    names = LOCALE_NAMES.get(lang, (lang,))
+    if info.get('locale') not in names:
+        found.append(f'app in {info.get("locale")}, not {lang}')
+    for part in PARTS.get(shot, []):
+        if part not in info.get('parts', {}):
+            found.append(f'no box for {part}')
+    return found
+
+
+def check(langs):
+    lines, bad = [], 0
+    for lang in langs:
+        issues = [f'{shot}: {", ".join(p)}' for shot in SHOTS + ['lock'] if (p := problems(lang, shot))]
+        bad += bool(issues)
+        lines.append(f'{lang}: ' + ('ok' if not issues else '; '.join(issues)))
+    os.makedirs(os.path.dirname(REPORT), exist_ok=True)
+    with open(REPORT, 'w') as f:
+        f.write('\n'.join(lines) + '\n')
+    print('\n'.join(lines))
+    print(f'{bad} of {len(langs)} languages need work ({REPORT})' if bad else 'Every capture is in order.')
+    return 1 if bad else 0
+
+
+# --------------------------------------------------------------------- run
+
+def app_screens(lang, retake):
+    out = f'{CAPS}/{lang}'
+    os.makedirs(out, exist_ok=True)
+    for attempt in range(2):
+        todo = [s for s in SHOTS if retake or problems(lang, s)]
+        if not todo:
+            return True
+        log(f'{lang}: {len(todo)} screens' + (' again' if attempt else ''))
+        folder = launch('run', lang, () if len(todo) == len(SHOTS) else todo)
+        result = follow(folder, out)
+        if result != 'done':
+            log(f'{lang}: the app said {result}')
+        retake = False
+    return not [s for s in SHOTS if problems(lang, s)]
+
+
+def lock_screen(lang, retake, by_hand=False):
+    out = f'{CAPS}/{lang}'
+    if not retake and not problems(lang, 'lock'):
+        return True
+    log(f'{lang}: lock screen')
+    system_language(lang)
+    folder = launch('lock', lang)
+
+    def at_lock(name, path):
+        if name != 'lock':
+            return False
+        before = f'{out}/.before_lock.png'
+        screenshot(before)
+        if by_hand or not press('lock'):
+            log('  press LOCK on the simulator (and allow Live Activities if asked)')
+        start, shown = time.time(), None
+        while time.time() - start < 600:  # until the screen changed and settled
+            time.sleep(1.5)
+            screenshot(f'{out}/lock.png')
+            now = Image.open(f'{out}/lock.png').convert('RGB')
+            if ImageChops.difference(now, Image.open(before).convert('RGB')).getbbox():
+                if shown is not None and not ImageChops.difference(now, shown).getbbox():
+                    break
+                shown = now
+        os.remove(before)
+        press('home')
+        os.remove(path)
+        log('  lock')
+        return True
+
+    result = follow(folder, out, on_wait=at_lock, quiet=200)
+    if result != 'done':
+        log(f'{lang}: the app said {result}')
+    return not problems(lang, 'lock')
+
+
+def setup():
+    boot()
+    sh('xcrun', 'simctl', 'uninstall', SIM, BUNDLE, check=False)
+    sh('xcrun', 'simctl', 'install', SIM, BUILD)
+    for service in ('microphone', 'location'):
+        sh('xcrun', 'simctl', 'privacy', SIM, 'grant', service, BUNDLE)
+    if not os.path.isdir(CLIPS):
+        sh('python3', f'{APP_DIR}/tool/store/clips.py', CLIPS)
+    base = f'{container()}/Library/Application Support/nights/store_base'
+    os.makedirs(base, exist_ok=True)
+    for f in os.listdir(CLIPS):
+        shutil.copy(f'{CLIPS}/{f}', base)
+    if not os.path.exists(WALLPAPER):
+        compose.wallpaper()
+    sh('xcrun', 'simctl', 'addmedia', SIM, WALLPAPER)
+    log('Set the night wallpaper once: Photos › the wallpaper › Share › Use as Wallpaper, for the lock screen.')
+    log('Then English: allow notifications when the night starts, and Live Activities on the lock screen.')
+    app_screens('en', retake=True)
+    lock_screen('en', retake=True, by_hand=True)
+    return check(['en'])
+
+
+def run(langs, retake, lock):
+    boot()
+    if not container():
+        sys.exit('the app is not installed: run setup first')
+    start = time.time()
+    for lang in langs:
+        app_screens(lang, retake)
+    if lock:
+        for lang in langs:
+            lock_screen(lang, retake)
+        system_language('en')
+    log(f'{(time.time() - start) / 60:.0f} min')
+    return check(langs)
+
+
+def main(argv):
+    if not argv or argv[0] not in ('setup', 'run', 'check'):
+        sys.exit(__doc__)
+    flags = {a for a in argv[1:] if a.startswith('--')}
+    langs = [a for a in argv[1:] if not a.startswith('--')] or list(LOCALES)
+    unknown = [lang for lang in langs if lang not in LOCALES]
+    if unknown:
+        sys.exit(f'unknown languages: {", ".join(unknown)}')
+    if argv[0] == 'check':
+        return check(langs)
+    if not SIM:
+        sys.exit('set SIM to the simulator UDID (LOCAL.md)')
+    if argv[0] == 'setup':
+        return setup()
+    return run(langs, '--retake' in flags, '--no-lock' not in flags)
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main(sys.argv[1:]))
