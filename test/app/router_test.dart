@@ -155,6 +155,18 @@ void main() {
       expect(lapsedGuest(report), isNull);
     });
 
+    test('done, its entitlement back (renewed, restored) lets it home '
+        'again', () {
+      expect(
+        at(Routes.onboarding, auth: guest, stage: done, entitled: false),
+        isNull,
+      );
+      expect(
+        at(Routes.onboarding, auth: guest, stage: done, entitled: true),
+        Routes.home,
+      );
+    });
+
     test('an entitlement not known yet blocks nothing', () {
       expect(at(Routes.home, auth: guest, stage: done, entitled: null), isNull);
     });

@@ -185,9 +185,11 @@
   paywall, leaving the account's profile and targets alone. A read that fails
   (offline) goes on to the paywall.
 - A guest due at the paywall (signed out from its Account, or from Settings
-  and lapsed) cannot subscribe: the router opens the steps, which resume at
-  sign-in and keep that stage for a relaunch. The old account leads on as
-  above; a new account linked there gets the consent alone first.
+  and lapsed) cannot subscribe: the router opens the steps at sign-in, and
+  the stored stage stays, so an entitlement that comes back lets a done guest
+  home. Signed in there, the old account or a new one leads on to the
+  paywall, home when entitled; a reinstalled subscriber signs in, then
+  restores there.
 
 ## Layout
 

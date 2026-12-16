@@ -826,16 +826,16 @@ void main() {
   });
 
   group('a guest past the steps', () {
-    // Signed out at the paywall, or lapsed: a new guest.
+    // Signed out at the paywall, or lapsed: a new guest, routed here.
     const account = AuthUser(id: 'account');
     const answered = OnboardingAnswers(watch: WatchAnswer.phoneOnly);
-    void stage(
-      OnboardingStage stage, [
-      OnboardingStep at = OnboardingStep.signIn,
-    ]) => when(() => get()).thenAnswer(
+    void stage(OnboardingStage stage) => when(() => get()).thenAnswer(
       (_) async => Ok(
         Onboarding(
-          progress: OnboardingProgress(step: at, stage: stage),
+          progress: OnboardingProgress(
+            step: OnboardingStep.welcome,
+            stage: stage,
+          ),
           answers: answered,
         ),
       ),
@@ -843,49 +843,54 @@ void main() {
 
     for (final from in [OnboardingStage.paywall, OnboardingStage.done]) {
       blocTest<OnboardingCubit, OnboardingState>(
-        'at the ${from.name} stage is back at the sign-in step, kept there '
-        'for a relaunch',
-        setUp: () => stage(from, OnboardingStep.welcome),
+        'at the ${from.name} stage opens on the sign-in step and keeps the '
+        'stage',
+        setUp: () => stage(from),
         build: build,
         act: (cubit) => cubit.load(),
         expect: () => [
           const OnboardingState(step: OnboardingStep.signIn, answers: answered),
         ],
-        verify: (_) => verify(
-          () => keep(
-            const Onboarding(
-              progress: OnboardingProgress(step: OnboardingStep.signIn),
-              answers: answered,
-            ),
-          ),
-        ).called(1),
+        verify: (cubit) {
+          expect(cubit.pastSteps, isTrue);
+          verifyNever(() => keep(any()));
+          verifyNever(() => saveStep(any()));
+        },
       );
     }
 
     blocTest<OnboardingCubit, OnboardingState>(
-      'relaunched there, signing in to the old account reaches the paywall',
-      setUp: () => stage(OnboardingStage.steps),
+      'done, signing in ends without demoting the stage',
+      setUp: () => stage(OnboardingStage.done),
       build: build,
       act: (cubit) async {
         await cubit.load();
         when(() => currentUser()).thenReturn(account);
         await cubit.signedIn();
       },
+      expect: () => [
+        const OnboardingState(step: OnboardingStep.signIn, answers: answered),
+        const OnboardingState(
+          step: OnboardingStep.signIn,
+          answers: answered,
+          completing: true,
+        ),
+        const OnboardingState(step: OnboardingStep.signIn, answers: answered),
+      ],
       verify: (_) {
+        verifyNever(() => reachPaywall(any()));
         verifyNever(() => keep(any()));
-        verifyNever(() => saveProfile(any()));
-        verify(
-          () => reachPaywall((step: OnboardingStep.signIn, answers: answered)),
-        ).called(1);
+        verifyNever(() => storedProfile(any()));
       },
     );
 
     blocTest<OnboardingCubit, OnboardingState>(
-      'a new account linked there reaches the paywall once it has agreed',
+      'at the paywall stage, the old account or a new one linked there '
+      'leads on to the paywall',
       setUp: () {
         stage(OnboardingStage.paywall);
         when(
-          () => storedProfile('u1'),
+          () => storedProfile(any()),
         ).thenAnswer((_) async => const Ok((consented: false, profile: null)));
       },
       build: build,
@@ -893,11 +898,14 @@ void main() {
         await cubit.load();
         when(() => currentUser()).thenReturn(const AuthUser(id: 'u1'));
         await cubit.signedIn();
-        verifyNever(() => reachPaywall(any()));
-        expect(cubit.state.step, OnboardingStep.consent);
-        await cubit.agree();
       },
-      verify: (_) => verify(() => reachPaywall(any())).called(1),
+      verify: (cubit) {
+        expect(cubit.state.consentOnly, isFalse);
+        verifyNever(() => storedProfile(any()));
+        verify(
+          () => reachPaywall((step: OnboardingStep.signIn, answers: answered)),
+        ).called(1);
+      },
     );
   });
 

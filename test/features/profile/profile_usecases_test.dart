@@ -52,36 +52,48 @@ void main() {
       ]);
     });
 
-    test('stops when analytics consent fails', () async {
+    test('returns the analytics consent failure', () async {
       const failure = NetworkFailure('offline');
       when(() => saveAnalytics((uid: 'u1', consent: true)))
           .thenAnswer((_) async => const Err(failure));
+      when(() => repository.recordHealthConsent('u1', healthConsentVersion))
+          .thenAnswer((_) async => const Ok(null));
 
       final result = await RecordConsent(repository, saveAnalytics)('u1');
 
       expect(result.failureOrNull, failure);
-      verifyNever(() => repository.recordHealthConsent(any(), any()));
     });
 
-    test('writes the server never answers (offline, queued) count as '
-        'recorded after the wait, both within it', () async {
-      final never = Completer<Result<void>>().future;
+    test('the health consent gets the whole wait though the analytics '
+        'write never answers, and a refusal after the wait is only '
+        'logged', () async {
+      const failure = PermissionFailure('denied');
+      final late = Completer<Result<void>>();
       when(() => saveAnalytics((uid: 'u1', consent: true)))
-          .thenAnswer((_) => never);
+          .thenAnswer((_) => Completer<Result<void>>().future);
       when(() => repository.recordHealthConsent('u1', healthConsentVersion))
-          .thenAnswer((_) => never);
+          .thenAnswer((_) async {
+            await Future<void>.delayed(const Duration(milliseconds: 60));
+            return const Err(failure);
+          });
 
-      final waited = Stopwatch()..start();
       final result = await RecordConsent(
         repository,
         saveAnalytics,
         serverWait: const Duration(milliseconds: 100),
       )('u1');
+      expect(result.failureOrNull, failure);
 
-      expect(result.isOk, isTrue);
-      expect(waited.elapsed, lessThan(const Duration(seconds: 1)));
-      verify(() => repository.recordHealthConsent('u1', healthConsentVersion))
-          .called(1);
+      when(() => repository.recordHealthConsent('u1', healthConsentVersion))
+          .thenAnswer((_) => late.future);
+      final queued = await RecordConsent(
+        repository,
+        saveAnalytics,
+        serverWait: const Duration(milliseconds: 50),
+      )('u1');
+      expect(queued.isOk, isTrue);
+      late.complete(const Err(failure));
+      await pumpEventQueue();
     });
 
     test('returns the health consent failure', () async {

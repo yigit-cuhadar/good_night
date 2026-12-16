@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
@@ -62,33 +64,44 @@ class _Flow extends StatelessWidget {
         BlocProvider(lazy: false, create: (_) => sl<MusicBedCubit>()..start()),
         BlocProvider(create: (_) => sl<OnboardingCubit>()..load()),
       ],
-      child: BlocConsumer<OnboardingCubit, OnboardingState>(
+      // A guest past the steps signed in: the stage did not change, so the
+      // router is asked again from the paywall (home when entitled).
+      child: BlocListener<OnboardingCubit, OnboardingState>(
         listenWhen: (before, now) =>
-            now.failure != null && before.failure != now.failure,
-        // Signed in already: the retry needs no new sign-in.
-        listener: (context, _) => showGnSnackbar(
-          context,
-          context.l10n.onboardingFinishSignInFailed,
-          actionLabel: context.l10n.onboardingTryAgain,
-          onAction: context.read<OnboardingCubit>().signedIn,
-          error: true,
-        ),
-        builder: (context, state) {
-          final step = state.step;
-          if (step == null) return const Scaffold();
-          return PopScope(
-            // At Welcome, back leaves the app as from any first page.
-            canPop: !state.canGoBack,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop) context.read<OnboardingCubit>().back();
-            },
-            child: Scaffold(
-              body: step == OnboardingStep.welcome
-                  ? const _Welcome()
-                  : _Chapter(state: state, step: step),
-            ),
-          );
+            before.completing && !now.completing && now.failure == null,
+        listener: (context, _) {
+          if (context.read<OnboardingCubit>().pastSteps) {
+            context.go(Routes.paywall);
+          }
         },
+        child: BlocConsumer<OnboardingCubit, OnboardingState>(
+          listenWhen: (before, now) =>
+              now.failure != null && before.failure != now.failure,
+          // Signed in already: the retry needs no new sign-in.
+          listener: (context, _) => showGnSnackbar(
+            context,
+            context.l10n.onboardingFinishSignInFailed,
+            actionLabel: context.l10n.onboardingTryAgain,
+            onAction: context.read<OnboardingCubit>().signedIn,
+            error: true,
+          ),
+          builder: (context, state) {
+            final step = state.step;
+            if (step == null) return const Scaffold();
+            return PopScope(
+              // At Welcome, back leaves the app as from any first page.
+              canPop: !state.canGoBack,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) context.read<OnboardingCubit>().back();
+              },
+              child: Scaffold(
+                body: step == OnboardingStep.welcome
+                    ? const _Welcome()
+                    : _Chapter(state: state, step: step),
+              ),
+            );
+          },
+        ),
       ),
     ),
   );
