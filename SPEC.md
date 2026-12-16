@@ -43,6 +43,9 @@ wake in a light phase, check in and read the report.
   search term after "GoodNight:" ("GoodNight: Uyku Takibi") and drops that
   term from its keywords (the goal is as many downloads as possible). The
   subtitle is "Smart alarm & snore recorder" in its locale's words.
+  The en-US name keeps its 6 free characters (the owner's call).
+- App Store marketing URL: empty, with no landing page to make (the owner's
+  call, 2026-12-17).
 - Platforms: iOS and Android, both in v1 and both stores. Each feature is
   built and checked on iOS first. iOS is iPhone only: no iPad screenshots to
   make; iPads run it as an iPhone app.
@@ -166,7 +169,8 @@ wake in a light phase, check in and read the report.
 - Store offers: a win-back offer for lapsed subscribers on the paywall (iOS 18
   and later) and one month free on the cancel path in Customer Center; no
   offer for leaving the paywall: it wins back leaving users without teaching
-  new ones to wait for a discount.
+  new ones to wait for a discount. A monthly plan with a 12-month commitment:
+  not now (the owner); look again once there is sales data.
 - App Check: on both projects, monitoring only, enforced per product after
   release; Play Integrity at the first Play upload: enforcing before nearly
   every real request is verified would lock users out.
@@ -235,32 +239,27 @@ Everything still open, each item once; an item goes when done.
   2. `spec/checks.md` › On the iOS simulator: the languages, the legal links
      and the paywall.
   3. The store screenshots, below.
-  4. The listings: enter the 11 store-only locales and the changed keywords
-     (the forge's `tools/asc_listing.py`), and the subscriptions' names in the
-     new locales (the forge's `tools/asc_subscriptions.py`).
-  5. The build, from `main`, with the forge's `tools/ios_upload.sh` and
+  4. The build, from `main`, with the forge's `tools/ios_upload.sh` and
      GoodNight's own RevenueCat key (`spec/release.md`); attach it to version 1.0.0.
-  6. On App Store Connect's website, attach both first subscriptions to the
+  5. On App Store Connect's website, attach both first subscriptions to the
      version: their section shows once a build is attached, and the API cannot
      do it.
-  7. The owner signs in once on that build with the reviewer's account, to see
+  6. The owner signs in once on that build with the reviewer's account, to see
      that the password saved in App Review Information works.
-  8. Publish the accessibility declaration (a draft, Dark Interface only;
+  7. Publish the accessibility declaration (a draft, Dark Interface only;
      published, it can be edited but not withdrawn). Give the featuring
      nomination its real date and locales and submit it (a PATCH on it needs
      `"submitted": true` beside the date).
-  9. Add for Review, submit; release by hand.
-- **App Store Connect, complete** (the owner's order, under way; the store
-  screenshots are a task of their own): through the API and, for what it cannot do, the
-  website in Chrome, go through every menu of the app and enter every option
-  that can be set, with an entry of its own in every store language wherever a
-  field is per language. Costly, public or irreversible choices are asked
-  first, one question at a time. Empty on 2026-12-16 beyond the steps above:
-  the marketing and privacy choices URLs, custom product pages, in-app events,
-  an app preview video, subscription images and promoted purchases, offer
-  codes, TestFlight's test information; after approval the offers, product
-  page optimization and the cancel page's retention message. Names, subtitles
-  and keywords have room left in ja, ko and Chinese.
+  8. Add for Review, submit; release by hand.
+- **App Store Connect, what is left** (everything else is entered): the
+  three custom product pages (`store/custom_product_pages.json`, drafts with
+  their texts in 50 locales) need their screenshots, then keywords once a
+  version is live (Apple takes them only from a live version's keywords),
+  then a submission. TestFlight's What to Test goes with each build. After
+  approval: the offers below, the cancel page's retention message, product
+  page optimization. No privacy choices URL (no such page); no app preview
+  video; no in-app event until there is something timely in the app (the
+  first major update), as Apple's guidelines take no app launch.
 - **Store screenshots**: direction C, order 1, the product page header and the
   search image are drawn and picked on branch `store-shots` (its
   store-screenshots workflow file has the steps). Left: run the capture on the
@@ -273,20 +272,12 @@ Everything still open, each item once; an item goes when done.
   rough location fix on a simulator without a location, so the sky may come
   late; Tonight leaves its lower half empty; Start spins until the notification prompt is answered; the
   Journal names a night by its morning, the report by its evening.
-- **Listing words**: "estresse" in pt-PT is Brazilian; pt says "trechos" where
-  the app says "clipe"; zh-Hant mixes 打呼 and 打鼾; he addresses in the plural
-  where the app uses the infinitive.
 - **iOS 18**: the code is on branch `ios-18` (Forge v0.127.0 or later); its
   checks are in that branch's `spec/checks.md`. It needs a phone on iOS 18.
 - **Health Connect's privacy link** (`ViewPermissionUsageActivity` in the
   Android manifest) opens the app, not the policy, which is published now.
 - **Android's health source** shows as a package name, not the app's name.
 - **The other simulator, emulator and panel checks** of `spec/checks.md`.
-- **App Store discovery**: three custom product pages tied to search keywords
-  (snoring, sleep sounds and white noise, smart alarm), each needing its own
-  screenshots; no in-app events, no pre-order. The featuring nomination
-  "GoodNight launch" is a draft dated 15 January 2027: set the real date and
-  submit it once the build is in review.
 - **After the subscriptions are approved**: the offers of `spec/release.md` ›
   RevenueCat.
 - **The gold set**, once nights are recorded: add them, the owner labels them
@@ -303,8 +294,13 @@ Everything still open, each item once; an item goes when done.
   account's password), stored with `tools/secret.sh set
   GOODNIGHT_APPLE_NOTIFICATION_URL`; an agent then sets it for Production and
   Sandbox, Version 2.
-- **The Terms as the app's own EULA** on App Store Connect, as GetWorkout has
-  (recommended), or Apple's standard one, as now.
+- **The Terms as the custom EULA** (the owner's call): `legal/terms.html`
+  lacks Apple's minimum EULA terms, which GetWorkout's Terms carry under "If
+  you got the app from the Apple App Store" (only with Apple, not Apple's;
+  Usage Rules; Apple's refund as its only warranty duty; product and IP
+  claims; embargo; third-party terms; Apple as third-party beneficiary).
+  Once the text has them and is published, an agent enters it as the EULA
+  for the app's 174 territories.
 - **Nights**: at least five with the phone on the bed, each with the bed and
   wake time noted, and `spec/checks.md` › On the owner's iPhone.
 - **A legal review** by a privacy lawyer, GDPR included, of the risks the
