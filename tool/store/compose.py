@@ -2,11 +2,13 @@
 
 python3 tool/store/compose.py <lang> [screen...]
 python3 tool/store/compose.py --wallpaper
+python3 tool/store/compose.py --sheet <lang>...
 Reads store/screenshots/captures/<lang>/<capture>.png (1206x2622) with the
 boxes capture.py saved beside each (<capture>.json), and captions.json;
 writes store/screenshots/<lang>/NN_<screen>.png, RGB. --wallpaper writes
 store/screenshots/lock_wallpaper.png, the night the simulator's lock
-screen shows. Needs Google Chrome (headless). Procedure:
+screen shows. --sheet puts each set's eight side by side, small, in
+build/store/sheets/<lang>.png, to look at. Needs Google Chrome (headless). Procedure:
 workflow/store-screenshots.md.
 
 The phone is wider than the frame and slides so its screen's own part
@@ -252,8 +254,25 @@ def main(lang, only):
                 os.remove(f'{out}/{f}')
 
 
+def sheet(lang):
+    """The set's eight in a row, 330 px wide each."""
+    names = [f'{i + 1:02d}_{key}.png' for i, key in enumerate(ORDER)]
+    w, h, gap = 330, round(330 * 2868 / 1320), 8
+    out = Image.new('RGB', (len(names) * (w + gap) + gap, h + 2 * gap), 'white')
+    for i, name in enumerate(names):
+        shot = Image.open(f'{sc.APP}/store/screenshots/{lang}/{name}')
+        out.paste(shot.convert('RGB').resize((w, h), Image.LANCZOS), (gap + i * (w + gap), gap))
+    path = f'{sc.APP}/build/store/sheets/{lang}.png'
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    out.save(path)
+    print(path)
+
+
 if __name__ == '__main__':
     if sys.argv[1:] == ['--wallpaper']:
         wallpaper()
+    elif sys.argv[1:2] == ['--sheet']:
+        for lang in sys.argv[2:]:
+            sheet(lang)
     else:
         main(sys.argv[1], sys.argv[2:])

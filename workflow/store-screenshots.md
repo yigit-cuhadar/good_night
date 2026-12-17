@@ -25,8 +25,7 @@ fr-CA and pt-PT listings get their own eight, composed from their
 language's captures with their own captions where `captions.json` words
 them differently; en-GB, en-AU and en-CA take the English eight. The 11
 store-only locales (bn-BD, gu-IN, kn-IN, ml-IN, mr-IN, or-IN, pa-IN, sl-SI,
-ta-IN, te-IN, ur-PK) get text only: the App Store shows them en-US's
-screenshots.
+ta-IN, te-IN, ur-PK) get their own text and the English eight.
 
 ## Files
 
@@ -38,12 +37,13 @@ screenshots.
 | `tool/store/capture.py` | `setup` once, `run` for every language, `check` |
 | `tool/store/simbutton.swift` | The simulator's lock and home buttons for `capture.py` (Xcode's private SimulatorKit) |
 | `store/screenshots/captures/<lang>/` | Raw captures, 1206x2622 (iPhone 17), fifteen per language; each app screen with its `.json` (the app's locale, the boxes of its parts); the app's output as `*.log` |
-| `tool/store/compose.py` | Captures + captions → `store/screenshots/<lang>/NN_<screen>.png`, 1320x2868 RGB; `--wallpaper` draws `store/screenshots/lock_wallpaper.png` |
+| `tool/store/compose.py` | Captures + captions → `store/screenshots/<lang>/NN_<screen>.png`, 1320x2868 RGB; `--wallpaper` draws `store/screenshots/lock_wallpaper.png`, `--sheet` a set's eight side by side |
 | `tool/store/captions.json` | Headline and subline per language and screen; pt-PT, es-MX and fr-CA hold only what they word differently |
 | `tool/store/check_captions.py` | Two lines each, no word alone on a second line, every glyph in the font, no Chinese character of the other script |
 | `tool/store/creative.py` | `store/creative/header.png` (3840x1646), `search.png` (3840x2560), `subscription_yearly.png` and `subscription_monthly.png` (1024x1024) |
 | `tool/store/scene.py` | The garden, phone and Puff the images share |
-| `store/custom_product_pages.json` | The three custom product pages and the shots each leads with |
+| `store/custom_product_pages.json` | The three custom product pages, each with its order of the eight |
+| `tool/store/upload.sh` | The composed sets to App Store Connect: the version's locales, or a custom product page's |
 
 Captions are set in Nunito; the scripts it lacks take macOS's fonts, the
 ones the app falls back to on an iPhone (`compose.SYSTEM_FONT`). Headlines
@@ -138,8 +138,13 @@ screen has iOS's own wallpaper. So, first, in this order:
      `spec/release.md`), and `SPEC.md`'s TestFlight line follows;
    - the report of the run to the owner lists it. Something odd but not
      a bug goes under `SPEC.md` › Seen while capturing, not looked into.
-4. Compose every set and look at each one's eight on a contact sheet:
-   `for l in en ar ca cs da de el es fi fr he hi hr hu id it ja ko ms nb nl pl pt ro ru sk sv th tr uk vi zh-Hans zh-Hant pt-PT es-MX fr-CA; do python3 tool/store/compose.py $l; done`.
+4. Compose every set, then look at each one's eight side by side
+   (`compose.py --sheet` writes `build/store/sheets/<set>.png`):
+
+       sets="en ar ca cs da de el es fi fr he hi hr hu id it ja ko ms nb nl pl pt ro ru sk sv th tr uk vi zh-Hans zh-Hant es-MX fr-CA pt-PT"
+       for s in $sets; do python3 tool/store/compose.py $s; done
+       python3 tool/store/compose.py --sheet $sets
+
    A warning says when a capture had no boxes or the lock screen lacks
    the night wallpaper; neither may stay.
 5. Commit the captures and the composed sets on `store-shots`; mark its
@@ -147,34 +152,31 @@ screen has iOS's own wallpaper. So, first, in this order:
 
 ## Upload, from `main` once merged
 
-From the forge's root, for each set, to App Store Connect's editable
-version (1.0.0); the eight replace that locale's iPhone set in order:
+`tool/store/upload.sh` sends every set to each App Store locale that
+shows it, with the forge's `tools/asc_screenshots.py`, retrying a dropped
+connection; each locale's iPhone set (6.9-inch, `APP_IPHONE_67`) is
+replaced in order. en goes to en-US, en-GB, en-AU, en-CA and the 11
+store-only locales; ar, de, es, fr, nl and pt to ar-SA, de-DE, es-ES,
+fr-FR, nl-NL and pt-BR; nb to no; es-MX, fr-CA, pt-PT and the 25 others
+to their own code: 50 locales. The app id is in `LOCAL.md`. Look first,
+then upload:
 
-    tools/asc_screenshots.py <app id> APP_IPHONE_67 <locale> apps/good_night/store/screenshots/<set>/*.png
-
-The app id is in `LOCAL.md` › GoodNight. If the API refuses 1320x2868 for that display
-type, take the 6.9-inch type it names. Sets and locales:
-
-| Set | Locales |
-|---|---|
-| `en` | en-US, en-GB, en-AU, en-CA |
-| `ar`, `de`, `es`, `fr`, `nl`, `pt` | ar-SA, de-DE, es-ES, fr-FR, nl-NL, pt-BR |
-| `nb` | no |
-| `es-MX`, `fr-CA`, `pt-PT` | the same |
-| the other 24 | their own code (ca, cs, da, el, fi, he, hi, hr, hu, id, it, ja, ko, ms, pl, ro, ru, sk, sv, th, tr, uk, vi, zh-Hans, zh-Hant) |
+    APP_ID=<app id> tool/store/upload.sh --dry-run all
+    APP_ID=<app id> tool/store/upload.sh all
 
 Then:
-- The header and search image (`store/creative/`) go in as their own
-  submission (`SPEC.md` › App Store Connect, what is left). No tool
-  uploads them yet: if the App Store Connect API takes them, the upload
-  goes into the forge's `tools/` first; else the owner does it on the
-  website.
-- The three custom product pages (`store/custom_product_pages.json`)
-  take the same eight per locale, led by their own shots, then the rest
-  in order 1: Snoring 01, 03, then 02, 04-08; Sleep sounds 04, then 01-03,
-  05-08; Smart alarm 02, 07, 01, then 03-06, 08. `asc_screenshots.py`
-  uploads only to the version: a custom page needs it extended (its
-  localizations' screenshot sets) in a forge PR.
+- The header and search image (`store/creative/`) are in App Store
+  Connect's Asset Library, approved; they go in again only when changed,
+  on the website.
+- The three custom product pages take the same eight per locale in the
+  order of their `screenshots` in `store/custom_product_pages.json`:
+
+      for p in "Snoring" "Sleep sounds and white noise" "Smart alarm"; do
+        APP_ID=<app id> tool/store/upload.sh --page "$p" all
+      done
+
+  (`--dry-run` first, as above). Then each page is submitted; its
+  keywords wait for a live version.
 - Then the Sending 1.0.0 to App Review item of `SPEC.md` goes on from
   its step 2.
 

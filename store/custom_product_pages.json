@@ -1,14 +1,19 @@
 {
-  "_about": "Custom product pages on App Store Connect, drafts until their screenshots are uploaded and the pages are submitted. promotionalText per App Store locale. Keywords can only be picked from a live version's keywords: none until GoodNight's first version is out.",
+  "_about": "Custom product pages on App Store Connect, drafts until their screenshots are uploaded and the pages are submitted. screenshots is each page's order of the eight iPhone screenshots (store/screenshots/<lang>/NN_<screen>.png, by screen), the same in every locale; tool/store/upload.sh --page uploads them. promotionalText per App Store locale. Keywords can only be picked from a live version's keywords: none until GoodNight's first version is out.",
   "pages": [
     {
       "name": "Snoring",
       "id": "9b67880b-4e3c-49cb-b3eb-c292e4c715cf",
       "keywords": "after release: the snoring, sounds-at-night words of each locale",
-      "lead_screenshots": [
-        "the night report's sounds on the timeline",
-        "a clip playing",
-        "the morning replay"
+      "screenshots": [
+        "clip",
+        "report",
+        "journal",
+        "insights",
+        "factors",
+        "wake",
+        "sounds",
+        "lock"
       ],
       "promotionalText": {
         "ar-SA": "اسمع كيف بدت ليلتك: يظهر الشخير والسعال والكلام على خط زمني، مع مقاطع تستمع إليها في الصباح.",
@@ -67,10 +72,15 @@
       "name": "Sleep sounds and white noise",
       "id": "e9b80075-38db-4218-846e-b964d1c3c3e1",
       "keywords": "after release: sleep sounds, white noise, rain, waves",
-      "lead_screenshots": [
-        "a sound world's living scene",
-        "the mixer with its layers",
-        "the fade-out timer"
+      "screenshots": [
+        "sounds",
+        "wake",
+        "report",
+        "clip",
+        "insights",
+        "factors",
+        "lock",
+        "journal"
       ],
       "promotionalText": {
         "ar-SA": "نَم على صوت المطر على السطح، والأمواج الهادئة، والمدفأة، أو الضوضاء البيضاء والوردية والبنية. اصنع مزيجك الخاص، ووازن كل طبقة، واضبط مؤقتًا يخفت معه الصوت تدريجيًا.",
@@ -129,10 +139,15 @@
       "name": "Smart alarm",
       "id": "40bbdd91-4ced-4257-8ea4-cc747ebfe9d6",
       "keywords": "after release: alarm, smart wake",
-      "lead_screenshots": [
-        "setting the time and window",
-        "the alarm on the lock screen with snooze and stop",
-        "the morning report"
+      "screenshots": [
+        "wake",
+        "lock",
+        "report",
+        "insights",
+        "factors",
+        "journal",
+        "clip",
+        "sounds"
       ],
       "promotionalText": {
         "ar-SA": "حدّد وقتًا ونافذة: يرنّ المنبّه بنغمة متصاعدة في أخفّ لحظات نومك، ولا يتأخر أبدًا عن وقتك. أجّله أو أوقفه من شاشة القفل.",
