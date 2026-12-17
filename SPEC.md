@@ -242,13 +242,10 @@ Everything still open, each item once; an item goes when done.
      version and on each of the two subscriptions' own pages, so all three
      stand in one draft submission (a first subscription goes only with a new
      version, whose page has no section for it; the API cannot do it). See
-     all three there before step 5.
-  3. The owner signs in once on build 178 with the reviewer's account, to see
-     that the password saved in App Review Information works.
-  4. Give the featuring
-     nomination its real date and locales and submit it (a PATCH on it needs
-     `"submitted": true` beside the date).
-  5. Submit the draft; release by hand. Then publish the accessibility
+     all three there before step 4.
+  3. Give the featuring nomination its real date and locales and submit it (a
+     PATCH on it needs `"submitted": true` beside the date).
+  4. Submit the draft; release by hand. Then publish the accessibility
      declaration (a draft, Dark Interface only; Apple takes it only for a
      released app, and it can be edited but not withdrawn).
 - **App Store Connect, what is left** (everything else is entered): the
