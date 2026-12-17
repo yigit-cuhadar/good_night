@@ -33,6 +33,8 @@ The app's own screen over `forge_purchases`' cubits
   paywall, nothing else. Data on the device stays and is back with the
   entitlement. An alarm already set still rings, and Sleep mode stays open for
   a night under way, as do the launch check-in and the report.
+- Only an account reaches it: a guest due at it goes back to onboarding's
+  sign-in (`spec/onboarding.md` › Sign-in).
 - In onboarding the paywall is the last step and marks onboarding done as soon
   as the user is entitled: a trial, a restore or an account already
   subscribed. Once done, a lapsed user is back at the paywall, without the
@@ -60,6 +62,9 @@ The app's own screen over `forge_purchases`' cubits
   will renew ends. It is set from the entitlement whenever that changes, and
   taken away once the trial will not renew, converted or ended, and on signing
   out. One already due stays. Its copy is in `content/notifications.txt`.
+- The store's entitlement does not tell a trial from a win-back's free month
+  (both are RevenueCat's trial period), so the reminder and Settings' status
+  say "free period" and "Free until", never "trial".
 - With notifications refused or never asked, the paywall's reminder line reads
   "Check the date in Settings" instead of promising it.
 
@@ -71,5 +76,9 @@ The app's own screen over `forge_purchases`' cubits
 - Deleting the account does not cancel the subscription, so a subscriber whose
   plan renews first gets a dialog that says so: Manage subscription, or
   Continue to delete (Apple's account-deletion guidance).
+- Without the entitlement Settings is closed, so the paywall's links add
+  Account for a signed-in account (App Review 5.1.1(v)): a sheet of Settings'
+  account card and Delete account, whose page is the one Settings page that
+  opens from the paywall.
 - Terms and Privacy open the hosted pages in the browser (`LegalPage`)
   everywhere they are linked.

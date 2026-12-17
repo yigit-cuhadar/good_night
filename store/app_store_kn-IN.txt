@@ -1,0 +1,95 @@
+App Store listing, Kannada (kn-IN), for version 1.0, indexed in the India
+storefront. A store-only locale: the app is not translated into Kannada
+(it runs in English or Hindi, as the description says) and the screenshots
+are the English ones. The listing addresses the reader as "ನೀವು" and keeps
+the loanwords Kannada apps use (ಆ್ಯಪ್, ಅಲಾರ್ಮ್, ಸಬ್‌ಸ್ಕ್ರಿಪ್ಷನ್, ಟ್ರಯಲ್).
+In-app labels stay English as the app shows them (Insights, Journal,
+Smart wake, the sound worlds); only "How we measure" gets a gloss, as
+Kannada runs close to the 4000 limit. The Apple Account is
+"Apple ಖಾತೆ". The name uses ನಿದ್ರೆ, the written word for sleep; the
+subtitle says "listen to snoring" (ಗೊರಕೆ ಆಲಿಸಿ) as "recorder" does not fit
+in 30, so ರೆಕಾರ್ಡರ್ goes to the keywords. The keywords skip every word the
+India storefront already indexes from en-GB and hi, and add romanised
+Kannada (nidre, nidde: the spoken form, gorake) and the English
+words assigned to this locale (ocean, waves, forest). Digits stay Latin.
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: ನಿದ್ರೆ ಟ್ರ್ಯಾಕರ್
+
+SUBTITLE
+ಸ್ಮಾರ್ಟ್ ಅಲಾರ್ಮ್, ಗೊರಕೆ ಆಲಿಸಿ
+
+KEYWORDS
+nidre,nidde,gorake,ಸ್ಲೀಪ್,ರೆಕಾರ್ಡರ್,ಸಂಗೀತ,ಮಳೆ,ಶಬ್ದ,ಧ್ವನಿ,ಜೋಗುಳ,ವಿಶ್ರಾಂತಿ,ಕಾಡು,ocean,waves,forest
+
+PROMOTIONAL TEXT
+ಫೋನನ್ನು ಹಾಸಿಗೆಯ ಮೇಲಿಡಿ. ಬೆಳಿಗ್ಗೆ ನೀವು ಹೇಗೆ ನಿದ್ರಿಸಿದಿರಿ, ಕೋಣೆಯಲ್ಲಿ ಏನು ಕೇಳಿಸಿತು ಎಂದು ನೋಡಿ, ಮತ್ತು ನಿಧಾನವಾಗಿ ಏರುವ ಅಲಾರ್ಮ್‌ನೊಂದಿಗೆ ಅತ್ಯಂತ ಹಗುರ ನಿದ್ರೆಯಲ್ಲಿ ಎಚ್ಚರಗೊಳ್ಳಿ.
+
+SUBSCRIPTION DESCRIPTION
+ನಿದ್ರೆ ಟ್ರ್ಯಾಕಿಂಗ್, ಶಬ್ದಗಳು, ಅಲಾರ್ಮ್‌ಗಳಿಗೆ ಪೂರ್ಣ ಪ್ರವೇಶ
+
+WHAT'S NEW
+GoodNight ಆ್ಯಪ್‌ನ ಮೊದಲ ಆವೃತ್ತಿ.
+
+DESCRIPTION
+GoodNight ನಿಮ್ಮ ರಾತ್ರಿಯನ್ನು ಅಳೆಯುತ್ತದೆ ಮತ್ತು ಬೆಳಿಗ್ಗೆ ಅದನ್ನು ವಿವರಿಸುತ್ತದೆ. ಆ್ಯಪ್ ಇಂಗ್ಲಿಷ್ ಮತ್ತು ಹಿಂದಿಯಲ್ಲಿ ಲಭ್ಯವಿದೆ, ಕನ್ನಡದಲ್ಲಿ ಇಲ್ಲ.
+
+ಫೋನನ್ನು ಹಾಸಿಗೆಯ ಮೇಲಿಡಿ, ಅಥವಾ ವಾಚ್ ಧರಿಸಿ ಮಲಗಿ. ಹಗುರ ಹಂತದಲ್ಲಿ ಎಚ್ಚರಗೊಳ್ಳಿ, ಚೆಕ್ ಇನ್ ಮಾಡಿ, ಏನಾಯಿತು ಎಂದು ಓದಿ: ಯಾವಾಗ ನಿದ್ರೆ ಬಂತು, ಹೇಗೆ ನಿದ್ರಿಸಿದಿರಿ, ಕೋಣೆಯಲ್ಲಿ ಯಾವ ಶಬ್ದಗಳಿದ್ದವು. ವಾರಗಳಲ್ಲಿ ನಿಮ್ಮ ಪ್ಯಾಟರ್ನ್‌ಗಳನ್ನು ಮತ್ತು ಅವನ್ನು ಬದಲಿಸುವುದೇನು ಎಂದು ನೋಡಿ.
+
+ರಾತ್ರಿ
+- ಹಾಸಿಗೆಯ ಮೇಲೆ ಫೋನ್: ಅದರ ಚಲನೆಯ ಸೆನ್ಸರ್ ಮತ್ತು ಮೈಕ್ರೋಫೋನ್ ಎಚ್ಚರ, ಹಗುರ ಮತ್ತು ಗಾಢ ನಿದ್ರೆಯ ಅಂದಾಜು ನೀಡುತ್ತವೆ. ಅದನ್ನು ಅಂದಾಜು ಎಂದೇ ಗುರುತಿಸಲಾಗಿದೆ, ಮತ್ತು "How we measure" (ನಾವು ಹೇಗೆ ಅಳೆಯುತ್ತೇವೆ) ವಿಧಾನವನ್ನು ವಿವರಿಸುತ್ತದೆ.
+- ವಾಚ್ ಜೊತೆ: Apple Health ನಿಮ್ಮ ವಾಚ್‌ನ ನಿದ್ರೆಯ ಹಂತಗಳನ್ನು, REM ಸಹಿತ, ಹೃದಯ ಬಡಿತ ಮತ್ತು ಅದರ ವ್ಯತ್ಯಾಸ, ಉಸಿರಾಟದ ದರ, ರಕ್ತದ ಆಮ್ಲಜನಕ ಮತ್ತು ಮಣಿಕಟ್ಟಿನ ತಾಪಮಾನದೊಂದಿಗೆ ತರುತ್ತದೆ. ಎರಡೂ ಇದ್ದರೆ, ಹಂತಗಳು ವಾಚ್‌ನಿಂದ ಮತ್ತು ಶಬ್ದಗಳು ಫೋನ್‌ನಿಂದ ಬರುತ್ತವೆ.
+- ಶಬ್ದಗಳು: ಗೊರಕೆ, ಕೆಮ್ಮು ಮತ್ತು ನಿದ್ರೆಯಲ್ಲಿ ಮಾತು ರಾತ್ರಿಯ ಟೈಮ್‌ಲೈನ್‌ನಲ್ಲಿ ದಾಖಲಾಗುತ್ತವೆ, ಕೇಳಲು ಕ್ಲಿಪ್‌ಗಳೊಂದಿಗೆ. Puff ತನಗೆ ಅತಿ ಕಡಿಮೆ ಖಚಿತವಿರುವ ಕೆಲವು ಕ್ಲಿಪ್‌ಗಳ ಬಗ್ಗೆ ಕೇಳುತ್ತದೆ ಮತ್ತು ನಿಮ್ಮ ಉತ್ತರಗಳಿಂದ ಕಲಿಯುತ್ತದೆ.
+- ಲಾಕ್ ಸ್ಕ್ರೀನ್ ಮತ್ತು Dynamic Island ರಾತ್ರಿ ಹಾಗೂ ಅದರ ಅಲಾರ್ಮ್ ತೋರಿಸುತ್ತವೆ.
+
+ಬೆಳಿಗ್ಗೆ
+- Smart wake: ಒಂದು ಸಮಯ ಮತ್ತು ಒಂದು ವಿಂಡೋ ಹೊಂದಿಸಿ. ವಿಂಡೋದೊಳಗೆ ನಿಮ್ಮ ಅತ್ಯಂತ ಹಗುರ ಕ್ಷಣದಲ್ಲಿ ಅಲಾರ್ಮ್ ಏರುವ ಧ್ವನಿಯಲ್ಲಿ ಮೊಳಗುತ್ತದೆ, ನಿಮ್ಮ ಸಮಯಕ್ಕಿಂತ ತಡವಾಗಿ ಎಂದಿಗೂ ಅಲ್ಲ. ಲಾಕ್ ಸ್ಕ್ರೀನ್‌ನಿಂದಲೇ ಸ್ನೂಜ್ ಮಾಡಿ ಅಥವಾ ನಿಲ್ಲಿಸಿ.
+- ರಾತ್ರಿಯ ಚಿಕ್ಕ ರೀಪ್ಲೇ, ನಂತರ ವರದಿ: ಸ್ಕೋರ್, ಹಂತಗಳು, ನಿದ್ರಿಸಿದ ಸಮಯ, ನಿದ್ರೆ ಬರಲು ತೆಗೆದುಕೊಂಡ ಸಮಯ, ಎಚ್ಚರಗೊಂಡ ಬಾರಿಗಳು ಮತ್ತು ರಾತ್ರಿಯ ಶಬ್ದಗಳು.
+- ನಿಮಗೆ ಹೇಗನಿಸುತ್ತಿದೆ ಎಂಬ ತ್ವರಿತ ಚೆಕ್ ಇನ್.
+
+ವಾರಗಳು ಕಳೆದಂತೆ
+- ವಾರ ಮತ್ತು ತಿಂಗಳ Insights: ಸ್ಕೋರ್, ನಿಮ್ಮ ಗುರಿಗೆ ಹೋಲಿಸಿದರೆ ನಿದ್ರೆ, ನಿಯಮಿತತೆ, ನಿದ್ರೆಯ ಸಾಲ ಮತ್ತು ಹಂತಗಳ ಪಾಲು.
+- ತಡವಾದ ಕೆಫೀನ್, ಮದ್ಯ, ವ್ಯಾಯಾಮ ಅಥವಾ ಒತ್ತಡದಂತಹ ಟ್ಯಾಗ್‌ಗಳು, ಸಾಕಷ್ಟು ರಾತ್ರಿಗಳಾದ ಮೇಲೆ, ಅವು ಇದ್ದಾಗ ಮತ್ತು ಇಲ್ಲದಾಗ ನಿಮ್ಮ ರಾತ್ರಿಗಳು ಹೇಗೆ ಭಿನ್ನ ಎಂದು ತೋರಿಸುತ್ತವೆ.
+- ಲೊಕೇಶನ್ ಅನುಮತಿಸಿದರೆ, ಸೂರ್ಯೋದಯ ಮತ್ತು ಸೂರ್ಯಾಸ್ತ ನಿಮ್ಮ ಅಂದಾಜು ಸ್ಥಳದಿಂದ ಬರುತ್ತವೆ: ಬೆಳಿಗ್ಗೆ ಹಗಲಿನ ಬೆಳಕು ಪಡೆಯಲು ಸಲಹೆ ಸಿಗುತ್ತದೆ, ಮತ್ತು Insights ದಿನಗಳ ಉದ್ದವನ್ನು ನಿದ್ರೆಯ ಪಕ್ಕದಲ್ಲಿ ತೋರಿಸುತ್ತದೆ.
+- Journal ಪ್ರತಿ ರಾತ್ರಿಯನ್ನು ತಿಂಗಳುವಾರು ಇಡುತ್ತದೆ. ಒಂದು ರಾತ್ರಿಯನ್ನು ನೀವೇ ಸೇರಿಸಿ ಅಥವಾ ಬದಲಿಸಿ.
+
+ನಿದ್ರೆಗೆ ಜಾರುವಾಗ
+- ಏಳು ಸೌಂಡ್ ವರ್ಲ್ಡ್‌ಗಳು, ಪ್ರತಿಯೊಂದಕ್ಕೂ ತನ್ನದೇ ಜೀವಂತ ದೃಶ್ಯ: Night garden, Rainy cabin, Still room, Ocean shore, Forest night, Storm ಮತ್ತು Night train.
+- ವಿಶ್ರಾಂತಿ ನೀಡುವ ನಿದ್ರೆಯ ಶಬ್ದಗಳು ಮತ್ತು ಮೃದು ನಿದ್ರೆ ಸಂಗೀತ: ಛಾವಣಿಯ ಮೇಲೆ ಮಳೆ, ಅಗ್ಗಿಷ್ಟಿಕೆ, ನಿಧಾನ ಅಲೆಗಳು, ಕಾಡಿನ ತೊರೆ, ಜೀರುಂಡೆಗಳು, ಕೋಣೆಯ ಫ್ಯಾನ್, ದೂರದ ಗುಡುಗು, ವೈಟ್, ಪಿಂಕ್ ಮತ್ತು ಬ್ರೌನ್ ನಾಯ್ಸ್ ಮತ್ತು ಇನ್ನಷ್ಟು. ನಿಮ್ಮದೇ ಮಿಕ್ಸ್ ಮಾಡಿ, ಪ್ರತಿ ಲೇಯರ್‌ನ ಸಮತೋಲನ ಹೊಂದಿಸಿ ಮತ್ತು ನಿಧಾನವಾಗಿ ತಗ್ಗುವ ಟೈಮರ್ ಇಡಿ.
+- ಮಲಗುವ ಮುನ್ನ, ನೀವು ಆರಿಸುವ ಸಮಯಕ್ಕೆ ಬೆಡ್‌ಟೈಮ್ ರಿಮೈಂಡರ್.
+
+PUFF
+ಪುಟ್ಟ ಮೋಡದ ಕುರಿ ಮತ್ತು ಜೀವಂತ ರಾತ್ರಿಯ ತೋಟ ಈ ಆ್ಯಪ್‌ನ ಜೀವಾಳ. ದೃಶ್ಯವು ನಿಮ್ಮ ಸೂರ್ಯಾಸ್ತದೊಂದಿಗೆ ಮುಳುಗುತ್ತದೆ ಮತ್ತು ನಿಮ್ಮ ಸೂರ್ಯೋದಯದೊಂದಿಗೆ ಎಚ್ಚರಗೊಳ್ಳುತ್ತದೆ.
+
+ನಿಮ್ಮ ರಾತ್ರಿಗಳು
+ರಾತ್ರಿಗಳ ಬ್ಯಾಕಪ್ ನಿಮ್ಮ ಖಾತೆಯಲ್ಲಿರುತ್ತದೆ, ಹಾಗಾಗಿ ಹೊಸ ಫೋನ್‌ನಲ್ಲೂ ಅವು ಮರಳಿ ಸಿಗುತ್ತವೆ. ಅವುಗಳನ್ನು CSV ಮತ್ತು JSON ಆಗಿ ಎಕ್ಸ್‌ಪೋರ್ಟ್ ಮಾಡಿ, ಅಳಿಸಿ, ಅಥವಾ ನಿಮ್ಮ ಖಾತೆಯನ್ನೇ ಅಳಿಸಿ, ಎಲ್ಲವೂ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಿಂದ.
+
+GoodNight ವೈದ್ಯಕೀಯ ಸಾಧನವಲ್ಲ ಮತ್ತು ಯಾವುದೇ ಆರೋಗ್ಯ ಸ್ಥಿತಿಯ ರೋಗನಿರ್ಣಯ ಮಾಡುವುದಿಲ್ಲ. ನಿಮ್ಮ ನಿದ್ರೆಯ ಬಗ್ಗೆ ನಿಮಗೆ ಚಿಂತೆಯಿದ್ದರೆ, ವೈದ್ಯರೊಂದಿಗೆ ಮಾತನಾಡಿ.
+
+ಸಬ್‌ಸ್ಕ್ರಿಪ್ಷನ್
+GoodNight ಬಳಸಲು ಸಬ್‌ಸ್ಕ್ರಿಪ್ಷನ್ ಅಗತ್ಯವಿದೆ. ಮಾಸಿಕ ಅಥವಾ ವಾರ್ಷಿಕ ಪ್ಲಾನ್ ಆರಿಸಿ; ವಾರ್ಷಿಕ ಪ್ಲಾನ್ 7 ದಿನಗಳ ಉಚಿತ ಟ್ರಯಲ್‌ನೊಂದಿಗೆ ಆರಂಭವಾಗುತ್ತದೆ, ಮತ್ತು ನೋಟಿಫಿಕೇಶನ್‌ಗಳು ಆನ್ ಆಗಿದ್ದರೆ, ಟ್ರಯಲ್ ಮುಗಿಯುವ ಹಿಂದಿನ ದಿನ GoodNight ನಿಮಗೆ ನೆನಪಿಸುತ್ತದೆ. ನೀವು ಖರೀದಿಯನ್ನು ದೃಢೀಕರಿಸಿದಾಗ ಅಥವಾ, ಟ್ರಯಲ್ ಇದ್ದರೆ, ಟ್ರಯಲ್ ಮುಗಿದಾಗ ಪಾವತಿಯನ್ನು ನಿಮ್ಮ Apple ಖಾತೆಗೆ ವಿಧಿಸಲಾಗುತ್ತದೆ. ಪ್ರಸ್ತುತ ಅವಧಿ ಮುಗಿಯುವುದಕ್ಕೆ ಕನಿಷ್ಠ 24 ಗಂಟೆಗಳ ಮೊದಲು ರದ್ದುಗೊಳಿಸದಿದ್ದರೆ ಸಬ್‌ಸ್ಕ್ರಿಪ್ಷನ್ ಸ್ವಯಂ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ, ಮತ್ತು ನವೀಕರಣದ ಶುಲ್ಕವನ್ನು ಅವಧಿ ಮುಗಿಯುವ ಮುನ್ನದ 24 ಗಂಟೆಗಳೊಳಗೆ ವಿಧಿಸಲಾಗುತ್ತದೆ. ಟ್ರಯಲ್ ಮುಗಿಯುವುದಕ್ಕೆ ಕನಿಷ್ಠ 24 ಗಂಟೆಗಳ ಮೊದಲು ಅದನ್ನು ರದ್ದುಗೊಳಿಸಿದರೆ ಯಾವುದೇ ಶುಲ್ಕ ವಿಧಿಸಲಾಗುವುದಿಲ್ಲ. ನಿಮ್ಮ Apple ಖಾತೆಯ ಸಬ್‌ಸ್ಕ್ರಿಪ್ಷನ್‌ಗಳ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ಸಬ್‌ಸ್ಕ್ರಿಪ್ಷನ್ ನಿರ್ವಹಿಸಿ ಅಥವಾ ರದ್ದುಗೊಳಿಸಿ. ನೀವು ಸಬ್‌ಸ್ಕ್ರೈಬ್ ಮಾಡಿದಾಗ ಉಚಿತ ಟ್ರಯಲ್‌ನ ಬಳಸದ ಯಾವುದೇ ಭಾಗ ಕೊನೆಗೊಳ್ಳುತ್ತದೆ.
+
+ಗೌಪ್ಯತಾ ನೀತಿ: https://goodnight-prod.web.app/privacy
+ಬಳಕೆಯ ನಿಯಮಗಳು: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+GoodNight's own terms (legal/terms.html), entered as the custom EULA for
+every territory the app is available in.
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

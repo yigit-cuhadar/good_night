@@ -17,7 +17,7 @@ SUBTITLE
 منبه ذكي وتسجيل الشخير
 
 KEYWORDS
-نوم,موسيقى,استرخاء,هادئة,مريحة,مهدئة,ضوضاء,بيضاء,مطر,اصوات,أصوات,دورة,مراحل,تتبع,تحليل,أرق,نعاس,REM
+نوم,موسيقى,استرخاء,هادئة,مريحة,مهدئة,ضوضاء,بيضاء,مطر,اصوات,أصوات,دورة,مراحل,تتبع,تحليل,نعاس,REM
 
 PROMOTIONAL TEXT
 ضع هاتفك على السرير. في الصباح، اعرف كيف نمت وما الذي سمعته غرفتك، واستيقظ في أخفّ مراحل نومك على منبّه يعلو بلطف.
@@ -76,8 +76,8 @@ PRIVACY POLICY URL
 https://goodnight-prod.web.app/privacy
 
 LICENSE AGREEMENT
-Apple's standard EULA; the description links GoodNight's own terms
-(legal/terms.html).
+GoodNight's own terms (legal/terms.html), entered as the custom EULA for
+every territory the app is available in.
 
 NOTES
 - The description names features that are merged but not all checked on a

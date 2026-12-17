@@ -71,6 +71,68 @@ abstract final class SoundOrbsGeometry {
   /// A waiting orb in the ring, while its sound downloads.
   static const waitingSize = 50.0;
 
+  /// An orb's name: the room between a ring orb's neighbours at the
+  /// themes' volumes, its size and the least it shrinks to.
+  static const labelWidth = 70.0;
+  static const labelSize = 11.0;
+  static const labelMinSize = 9.5;
+
+  /// Kana and Han, which a line may break between.
+  static bool _breaksAnywhere(int unit) =>
+      unit >= 0x3040 && unit <= 0x30FF || unit >= 0x3400 && unit <= 0x9FFF;
+
+  /// The size [name] is drawn at in [style] under [scaler]: the scaled
+  /// [labelSize], or smaller where that takes more than two lines of
+  /// [labelWidth], breaks a word or stands taller than two lines at
+  /// [labelSize] (large text), down to [labelMinSize].
+  static double labelSizeOf(String name, TextStyle style, TextScaler scaler) {
+    final start = math.max(scaler.scale(labelSize), labelMinSize);
+    final key = (name, style, start);
+    if (_labelSizes[key] case final size?) return size;
+    if (_labelSizes.length >= 256) _labelSizes.clear();
+    bool fits(double size) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: name,
+          style: style.copyWith(fontSize: size),
+        ),
+        textDirection: textDirectionOf(name),
+        textAlign: TextAlign.center,
+      )..layout(maxWidth: labelWidth);
+      final lines = painter.computeLineMetrics().length;
+      var next = 0;
+      var whole = true;
+      for (var line = 1; line < lines && whole; line++) {
+        next = painter.getLineBoundary(TextPosition(offset: next)).end;
+        while (next < name.length && name[next].trim().isEmpty) {
+          next++;
+        }
+        whole =
+            _breaksAnywhere(name.codeUnitAt(next)) ||
+            painter.getWordBoundary(TextPosition(offset: next)).start >= next;
+      }
+      painter.dispose();
+      return lines <= 2 && whole && lines * size <= 2 * labelSize;
+    }
+
+    if (fits(start)) return _labelSizes[key] = start;
+    // The largest quarter point below start that fits, by bisection; the
+    // least size is taken whether it fits or not.
+    var low = 0;
+    var high = ((start - labelMinSize) / .25).ceil() - 1;
+    while (low < high) {
+      final mid = (low + high + 1) ~/ 2;
+      if (fits(labelMinSize + mid * .25)) {
+        low = mid;
+      } else {
+        high = mid - 1;
+      }
+    }
+    return _labelSizes[key] = labelMinSize + low * .25;
+  }
+
+  static final _labelSizes = <(String, TextStyle, double), double>{};
+
   /// The centre of the ring's orb [i] of [count].
   static Offset ringAt(int i, int count) {
     if (count == 1) return ringCenter;
@@ -558,11 +620,8 @@ class _Orb extends StatelessWidget {
               ),
             ),
           const SizedBox(height: GnSpace.xs),
-          Text(
+          _OrbName(
             placed.orb.label,
-            maxLines: 1,
-            softWrap: false,
-            overflow: TextOverflow.visible,
             style: orbLabelStyle(
               context,
               waiting != null
@@ -578,8 +637,37 @@ class _Orb extends StatelessWidget {
   }
 }
 
-/// An orb's label in [color], with a soft dark shadow that reads over the
-/// brightest part of any theme's scene.
+/// An orb's [name] on up to two centred lines of
+/// [SoundOrbsGeometry.labelWidth], shrunk where it needs
+/// ([SoundOrbsGeometry.labelSizeOf]), so it stays clear of the orbs beside.
+class _OrbName extends StatelessWidget {
+  const _OrbName(this.name, {required this.style});
+
+  final String name;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final drawn = DefaultTextStyle.of(context).style.merge(style);
+    return SizedBox(
+      width: SoundOrbsGeometry.labelWidth,
+      child: Text(
+        name,
+        maxLines: 2,
+        textAlign: TextAlign.center,
+        textScaler: TextScaler.noScaling,
+        style: drawn.copyWith(
+          fontSize: SoundOrbsGeometry.labelSizeOf(
+            name,
+            drawn,
+            MediaQuery.textScalerOf(context),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// An orb read aloud: its [name] and whether it is downloading or in the
 /// mix.
 String _orbLabel(
@@ -593,9 +681,11 @@ String _orbLabel(
     ? l10n.coreOrbInMix(name)
     : l10n.coreOrbNotInMix(name);
 
+/// An orb's label in [color], with a soft dark shadow that reads over the
+/// brightest part of any theme's scene.
 TextStyle orbLabelStyle(BuildContext context, Color color) =>
     GnType.label.copyWith(
-      fontSize: 11,
+      fontSize: SoundOrbsGeometry.labelSize,
       fontWeight: FontWeight.w800,
       color: color,
       shadows: [

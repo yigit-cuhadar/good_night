@@ -183,17 +183,25 @@ class PaywallText {
   };
 
   /// Paywall A's note when the picked plan has no free time and another
-  /// has: where it is.
+  /// has: where it is, a win-back offer's without the word trial.
   String? get trialElsewhere {
     if (_free != null) return null;
     final other = plans.where((p) => _freeOf(p) != null).firstOrNull;
     if (other == null) return null;
-    return l10n.subscriptionTrialElsewhere(
-      _freeTrial(_freeOf(other)!),
-      planName(other, l10n),
-      planName(selected, l10n),
-      selected.price,
-    );
+    return switch (other.winBack?.free) {
+      final free? => l10n.subscriptionWinBackElsewhere(
+        planName(other, l10n),
+        _length(free),
+        planName(selected, l10n),
+        selected.price,
+      ),
+      null => l10n.subscriptionTrialElsewhere(
+        _freeTrial(other.trial!),
+        planName(other, l10n),
+        planName(selected, l10n),
+        selected.price,
+      ),
+    };
   }
 
   /// Paywall C's shield: its two lines.

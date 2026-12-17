@@ -3140,6 +3140,24 @@
       }
     }
   },
+  "subscriptionWinBackElsewhere": "{trialPlan} comes with {length} free. {plan} starts today at {price}.",
+  "@subscriptionWinBackElsewhere": {
+    "description": "The picked plan has no free time and another has a lapsed subscriber's win-back offer. trialPlan is that plan's name (Yearly), length its free time (1 month), plan the picked plan's name (Monthly).",
+    "placeholders": {
+      "trialPlan": {
+        "type": "String"
+      },
+      "length": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "subscriptionShieldTitle": "Nothing charged",
   "subscriptionShieldLine": "before day {day}",
   "@subscriptionShieldLine": {
@@ -3232,12 +3250,12 @@
   "subscriptionRestoring": "Restoring…",
   "subscriptionTerms": "Terms",
   "subscriptionPrivacy": "Privacy",
-  "subscriptionReminderChannel": "Trial reminder",
+  "subscriptionReminderChannel": "Free period reminder",
   "@subscriptionReminderChannel": {
     "description": "The notification channel's name in the phone's settings."
   },
-  "subscriptionReminderChannelInfo": "A note the day before your free trial ends.",
-  "subscriptionReminderTitle": "Your free trial ends tomorrow",
+  "subscriptionReminderChannelInfo": "A note the day before your free period ends.",
+  "subscriptionReminderTitle": "Your free period ends tomorrow",
   "subscriptionReminderBody": "Nothing is charged if you cancel today.",
   "subscriptionRowTitle": "GoodNight {plan}",
   "@subscriptionRowTitle": {
@@ -3256,16 +3274,16 @@
       }
     }
   },
-  "subscriptionTrialUntil": "Trial until {date}",
-  "@subscriptionTrialUntil": {
+  "subscriptionFreeUntil": "Free until {date}",
+  "@subscriptionFreeUntil": {
     "placeholders": {
       "date": {
         "type": "String"
       }
     }
   },
-  "subscriptionTrialUntilThen": "Trial until {date}, then {price}",
-  "@subscriptionTrialUntilThen": {
+  "subscriptionFreeUntilThen": "Free until {date}, then {price}",
+  "@subscriptionFreeUntilThen": {
     "placeholders": {
       "date": {
         "type": "String"

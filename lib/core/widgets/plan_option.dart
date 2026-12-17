@@ -82,8 +82,11 @@ class GnPlanOption extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 1,
                     children: [
-                      Row(
+                      // A long chip (a win-back offer in Finnish) goes under the name.
+                      Wrap(
                         spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             name,

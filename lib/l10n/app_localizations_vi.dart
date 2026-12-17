@@ -3369,7 +3369,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Nhắc bạn: ngày mai hết dùng thử';
+  String get subscriptionReminderLine => 'Nhắc bạn: ngày mai hết miễn phí';
 
   @override
   String get subscriptionCheckDate => 'Xem ngày trong Cài đặt';
@@ -3456,6 +3456,16 @@ class AppLocalizationsVi extends AppLocalizations {
     String price,
   ) {
     return 'Gói $trialPlan có $trial. Gói $plan bắt đầu hôm nay với giá $price.';
+  }
+
+  @override
+  String subscriptionWinBackElsewhere(
+    String trialPlan,
+    String length,
+    String plan,
+    String price,
+  ) {
+    return 'Gói $trialPlan được miễn phí $length. Gói $plan bắt đầu hôm nay với giá $price.';
   }
 
   @override
@@ -3555,15 +3565,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get subscriptionPrivacy => 'Quyền riêng tư';
 
   @override
-  String get subscriptionReminderChannel => 'Nhắc dùng thử';
+  String get subscriptionReminderChannel => 'Nhắc thời gian miễn phí';
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Lời nhắc một ngày trước khi bản dùng thử miễn phí kết thúc.';
+      'Lời nhắc một ngày trước khi thời gian miễn phí kết thúc.';
 
   @override
   String get subscriptionReminderTitle =>
-      'Bản dùng thử miễn phí kết thúc vào ngày mai';
+      'Thời gian miễn phí của bạn kết thúc vào ngày mai';
 
   @override
   String get subscriptionReminderBody =>
@@ -3580,13 +3590,13 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String subscriptionTrialUntil(String date) {
-    return 'Dùng thử đến $date';
+  String subscriptionFreeUntil(String date) {
+    return 'Miễn phí đến ngày $date';
   }
 
   @override
-  String subscriptionTrialUntilThen(String date, String price) {
-    return 'Dùng thử đến $date, sau đó $price';
+  String subscriptionFreeUntilThen(String date, String price) {
+    return 'Miễn phí đến ngày $date, sau đó $price';
   }
 
   @override

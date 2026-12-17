@@ -20,7 +20,7 @@ SUBTITLE
 ปลุกอัจฉริยะ & อัดเสียงกรน
 
 KEYWORDS
-นอนหลับ,เพลง,ผ่อนคลาย,เพลงนอนหลับ,เพลงผ่อนคลาย,ฝน,ไวท์นอยส์,วงจรการนอน,หลับลึก,REM,ธรรมชาติ
+นอนหลับ,เพลง,ผ่อนคลาย,เพลงนอนหลับ,เพลงผ่อนคลาย,ฝน,ไวท์นอยส์,วงจรการนอน,หลับลึก,REM,ธรรมชาติ,กล่อมนอน
 
 PROMOTIONAL TEXT
 แค่วางโทรศัพท์ไว้บนเตียง ตอนเช้าดูว่าคุณหลับเป็นอย่างไรและในห้องมีเสียงอะไร แล้วตื่นในช่วงที่หลับตื้นที่สุดด้วยเสียงปลุกที่ค่อยๆ ดังขึ้น
@@ -79,8 +79,8 @@ PRIVACY POLICY URL
 https://goodnight-prod.web.app/privacy
 
 LICENSE AGREEMENT
-Apple's standard EULA; the description links GoodNight's own terms
-(legal/terms.html).
+GoodNight's own terms (legal/terms.html), entered as the custom EULA for
+every territory the app is available in.
 
 NOTES
 - The description names features that are merged but not all checked on a

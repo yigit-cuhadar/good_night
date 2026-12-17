@@ -9,17 +9,16 @@ has it.
 - **State**: every v1 feature is built and on main; none is released. What has
   not been seen working yet is in `spec/checks.md`, most of it waiting for a
   night on the owner's iPhone.
-- **TestFlight**: build 158 is with the internal group. It has nine languages,
-  opens no legal page and still runs on iPad, so version 1.0.0 needs a newer
-  build.
-- **Backend**: dev has everything; prod has the rules, the sound catalog and
-  the legal pages. The rest of prod is `spec/release.md` › Prod, still to do.
+- **TestFlight**: build 178 (1.0.0) is with the internal group and attached
+  to version 1.0.0.
+- **Backend**: prod is set up as dev, but for `sendSupportReply` and a
+  sound model (`spec/release.md` › Prod, still to do).
 - **Next**:
-  1. The build for App Review (Open › An agent can do now).
-  2. Prod's functions, secrets and training bucket (`spec/release.md`).
-  3. Tune `forge_sleep` on the owner's noted nights.
-- **Waits on the owner**: store screenshots, the review account's password and
-  Submit, nights on the iPhone, the legal review (Open › Waits on the owner).
+  1. Sending 1.0.0 to App Review (Open › An agent can do now). The owner has
+     already said to submit it once everything is filled.
+  2. Tune `forge_sleep` on the owner's noted nights.
+- **Waits on the owner**: nights on the iPhone, the legal review (Open › Waits
+  on the owner).
 - **Waits outside**: Apple's trader verification, Google Play's closed test
   (Open › Waits outside).
 
@@ -43,13 +42,21 @@ wake in a light phase, check in and read the report.
   search term after "GoodNight:" ("GoodNight: Uyku Takibi") and drops that
   term from its keywords (the goal is as many downloads as possible). The
   subtitle is "Smart alarm & snore recorder" in its locale's words.
+  The en-US name keeps its 6 free characters: no word worth them fits.
+- App Store licence: the app's own Terms (`legal/terms.html`, with Apple's
+  minimum EULA terms in section 11) as the custom EULA, for every territory.
+- App Store offer codes: none for now (the owner); when a channel needs them,
+  one-time codes for a free month of the yearly plan, new and lapsed
+  subscribers.
+- App Store marketing URL: empty, with no landing page to make (the owner's
+  call, 2026-12-17).
 - Platforms: iOS and Android, both in v1 and both stores. Each feature is
   built and checked on iOS first. iOS is iPhone only: no iPad screenshots to
   make; iPads run it as an iPhone app.
-- Minimum OS: iOS 26, chosen for AlarmKit, which the alarm no longer uses
-  (`spec/alarm.md`; lowering it is open); Android 14, where Health Connect is
-  part of the system and the foreground service rules are the ones the test
-  phone has. One code path each; widen after v1.
+- Minimum OS: iOS 26 for 1.0.0, then iOS 18 in an update once a phone on
+  iOS 18 has run it (no such simulator is left to download); Android 14,
+  where Health Connect is part of the system and the foreground service rules
+  are the ones the test phone has. One code path each; widen after v1.
 - Focus: measurement and analysis. Content for falling asleep is only the
   layered sounds; stories, breathing and an AI coach come after v1.
 - Sources: the phone's own measurement (microphone and accelerometer) and the
@@ -61,6 +68,9 @@ wake in a light phase, check in and read the report.
   1.4.1). No diagnosis: snoring is reported, apnea is never named.
 - Phone measurement needs the microphone on both platforms: recording is what
   keeps the app alive all night on iOS, and one rule is simpler than two.
+- Sex and birth year are asked in onboarding now and compared with what is
+  typical later (owner's call); the app itself gives no advice to see a
+  doctor, the store descriptions do (owner's call).
 - Nothing is written to the health store in v1: estimated stages would pollute
   it (App Review 5.1.3).
 - Local data: SQLite (drift) on the device is the source of truth; the cloud
@@ -163,7 +173,8 @@ wake in a light phase, check in and read the report.
 - Store offers: a win-back offer for lapsed subscribers on the paywall (iOS 18
   and later) and one month free on the cancel path in Customer Center; no
   offer for leaving the paywall: it wins back leaving users without teaching
-  new ones to wait for a discount.
+  new ones to wait for a discount. A monthly plan with a 12-month commitment:
+  not now (the owner); look again once there is sales data.
 - App Check: on both projects, monitoring only, enforced per product after
   release; Play Integrity at the first Play upload: enforcing before nearly
   every real request is verified would lock users out.
@@ -223,50 +234,61 @@ Everything still open, each item once; an item goes when done.
 
 ### An agent can do now
 
-- **The build for App Review**: from a `main` with all 33 languages, on
-  version 1.0.0 with both subscriptions. First `spec/checks.md` › On
-  the iOS simulator: the languages, the legal links and the paywall.
+- **Sending 1.0.0 to App Review**, in this order:
+  1. The store screenshots, below. A change to the app after build 178 needs
+     a new build from `main` (the forge's `tools/ios_upload.sh`, GoodNight's
+     own RevenueCat key, `spec/release.md`), attached in its place.
+  2. Only once the screenshots are in: on the website, Add for Review on the
+     version and on each of the two subscriptions' own pages, so all three
+     stand in one draft submission (a first subscription goes only with a new
+     version, whose page has no section for it; the API cannot do it). See
+     all three there before step 5.
+  3. The owner signs in once on build 178 with the reviewer's account, to see
+     that the password saved in App Review Information works.
+  4. Give the featuring
+     nomination its real date and locales and submit it (a PATCH on it needs
+     `"submitted": true` beside the date).
+  5. Submit the draft; release by hand. Then publish the accessibility
+     declaration (a draft, Dark Interface only; Apple takes it only for a
+     released app, and it can be edited but not withdrawn).
+- **App Store Connect, what is left** (everything else is entered): the
+  three custom product pages (`store/custom_product_pages.json`, drafts with
+  their texts in 50 locales) need their screenshots, then keywords once a
+  version is live (Apple takes them only from a live version's keywords),
+  then a submission. TestFlight's What to Test goes with each build. After
+  approval: the offers below, the cancel page's retention message, product
+  page optimization. No privacy choices URL (no such page); no app preview
+  video; no in-app event until there is something timely in the app (the
+  first major update), as Apple's guidelines take no app launch.
+- **Store screenshots**: direction C, order 1, the product page header and the
+  search image are drawn and picked on branch `store-shots` (its
+  store-screenshots workflow file has the steps). Left: run the capture on the
+  simulator, never tried as a whole, in all 33 languages, looking for app bugs
+  in every raw capture (the owner's wish); compose, look, merge, upload with the
+  forge's `tools/asc_screenshots.py`. Neither store takes a version or a listing
+  without them. Header and search image go in as their own submission.
+- **Seen while capturing, not looked into**: every launch logs "guard:
+  TimeoutException after 0:00:20", by the code most likely forge_sun's
+  rough location fix on a simulator without a location, so the sky may come
+  late; Tonight leaves its lower half empty; Start spins until the notification prompt is answered; the
+  Journal names a night by its morning, the report by its evening.
+- **iOS 18**: the code is on branch `ios-18` (Forge v0.127.0 or later); its
+  checks are in that branch's `spec/checks.md`. It needs a phone on iOS 18.
 - **Health Connect's privacy link** (`ViewPermissionUsageActivity` in the
   Android manifest) opens the app, not the policy, which is published now.
-- **The trial reminder** says "Your free trial ends tomorrow" for a win-back's
-  free month too.
 - **Android's health source** shows as a package name, not the app's name.
 - **The other simulator, emulator and panel checks** of `spec/checks.md`.
-- **Prod**: `spec/release.md` › Prod, still to do, at the owner's word.
-- **App Store discovery**: three custom product pages tied to search keywords
-  (snoring, sleep sounds and white noise, smart alarm), each needing its own
-  screenshots; no in-app events, no pre-order. The featuring nomination
-  "GoodNight launch" is a draft dated 15 January 2027: set the real date and
-  submit it once the build is in review.
 - **After the subscriptions are approved**: the offers of `spec/release.md` ›
   RevenueCat.
 - **The gold set**, once nights are recorded: add them, the owner labels them
   on the page, run the Training workflow on dev, show the owner its report,
   then `tools/ship_sound_model.sh dev <run id>` (never run yet) and check that
   the next night records the new id (`spec/training-store.md`).
-- **A long sound name** (Polish "Ogrodowa harmonia", Italian's longest) runs
-  under its neighbour's orb on the Sounds ring.
 - **App Check debug tokens**: register one per debug install on dev (App Check
   › Apps › Manage debug tokens).
 
 ### Waits on the owner
 
-- **Sex and birth year are asked and never used.** The privacy policy says
-  they compare the user's sleep with what is typical for their age and sex,
-  and onboarding that they tune the insights; nothing reads them. Drop the
-  questions, build the comparison, or change both texts, before App Review.
-- **No advice to see a doctor in the app** ("How we measure" says only "An
-  estimate, not a diagnosis"); the store descriptions have it. App Review
-  1.4.1 asks health apps to remind users: whether to add the line.
-- **Store screenshots**: App Store Connect takes no version to review without
-  an iPhone set, nor Play a listing without phone screenshots. The planned
-  ones were stopped and deleted; what replaces them is the owner's to say.
-- **App Store Connect**: set the review account's password from its reset mail
-  (the forge's `LOCAL.md`) and enter it in App Review Information; paste
-  RevenueCat's Apple Server Notification URL (RevenueCat › Apps › GoodNight
-  (App Store), Reveal) into App Information › App Store Server Notifications,
-  Production and Sandbox, Version 2; then Add for Review and submit once the
-  build is on the version.
 - **Nights**: at least five with the phone on the bed, each with the bed and
   wake time noted, and `spec/checks.md` › On the owner's iPhone.
 - **A legal review** by a privacy lawyer, GDPR included, of the risks the
@@ -293,8 +315,8 @@ Everything still open, each item once; an item goes when done.
   `store/google_play_declarations.txt`.
 - **The support Gmail's app password**: on goodnight.support@gmail.com, 2-Step
   Verification, then an app password stored with `tools/secret.sh set
-  GOODNIGHT_SUPPORT_GMAIL_APP_PASSWORD`. Google's identity check blocks that
-  page for the account and the owner has deferred it. After it: a new
+  GOODNIGHT_SUPPORT_GMAIL_APP_PASSWORD`. The one in the Keychain is of
+  another account and refused; the owner set this aside. After it: a new
   `SUPPORT_GMAIL_APP_PASSWORD` version in both projects, `sendSupportReply`
   deployed, a test reply to the owner's own address.
 - **Deleting an Apple account**, which revokes Sign in with Apple: the owner
@@ -305,8 +327,6 @@ Everything still open, each item once; an item goes when done.
   uploaded in its dashboard.
 - **An Android phone** for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi.
-- **The minimum iOS**: 26 was chosen for AlarmKit, which the alarm no longer
-  uses; whether to lower it.
 - **A scatter sound's two-row bar** in First mix covers "Your mix" and part of
   the All sounds orb until an empty tap closes it, and in the Sounds tab the
   All sounds label: whether that changes.
@@ -337,7 +357,7 @@ Everything still open, each item once; an item goes when done.
   goodnight-prod`. Admin panel: `tools/deploy_admin.sh <dev|prod>`.
 - **Functions' secrets**, per project: `APPLE_SIGN_IN_KEY`,
   `REVENUECAT_API_KEY`, `REVENUECAT_WEBHOOK_AUTHORIZATION`,
-  `SUPPORT_GMAIL_APP_PASSWORD` (dev holds a placeholder so functions deploy;
+  `SUPPORT_GMAIL_APP_PASSWORD` (both hold a placeholder so functions deploy;
   `sendSupportReply` stays out of deploys until the real one is stored).
 - **Keychain** (the forge's `tools/secret.sh`): `GOODNIGHT_REVENUECAT_IOS_KEY`
   and `GOODNIGHT_REVENUECAT_ANDROID_KEY`, passed to builds as

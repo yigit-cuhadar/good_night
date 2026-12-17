@@ -1,9 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/mascot/puff.dart';
@@ -62,33 +65,58 @@ class _Flow extends StatelessWidget {
         BlocProvider(lazy: false, create: (_) => sl<MusicBedCubit>()..start()),
         BlocProvider(create: (_) => sl<OnboardingCubit>()..load()),
       ],
-      child: BlocConsumer<OnboardingCubit, OnboardingState>(
-        listenWhen: (before, now) =>
-            now.failure != null && before.failure != now.failure,
-        // Signed in already: the retry needs no new sign-in.
-        listener: (context, _) => showGnSnackbar(
-          context,
-          context.l10n.onboardingFinishSignInFailed,
-          actionLabel: context.l10n.onboardingTryAgain,
-          onAction: context.read<OnboardingCubit>().signedIn,
-          error: true,
-        ),
-        builder: (context, state) {
-          final step = state.step;
-          if (step == null) return const Scaffold();
-          return PopScope(
-            // At Welcome, back leaves the app as from any first page.
-            canPop: !state.canGoBack,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop) context.read<OnboardingCubit>().back();
+      child: MultiBlocListener(
+        listeners: [
+          // Signed out from the consent's Account: the new guest's flow,
+          // at sign-in.
+          BlocListener<AuthCubit, AuthState>(
+            listenWhen: (before, now) =>
+                now is Authenticated &&
+                now.user.isAnonymous &&
+                (before is! Authenticated || before.user.id != now.user.id),
+            listener: (context, _) => context.read<OnboardingCubit>().load(),
+          ),
+          // A guest past the steps signed in: the stage did not change, so
+          // the router is asked again from the paywall (home when
+          // entitled).
+          BlocListener<OnboardingCubit, OnboardingState>(
+            listenWhen: (before, now) =>
+                before.completing && !now.completing && now.failure == null,
+            listener: (context, _) {
+              if (context.read<OnboardingCubit>().pastSteps) {
+                context.go(Routes.paywall);
+              }
             },
-            child: Scaffold(
-              body: step == OnboardingStep.welcome
-                  ? const _Welcome()
-                  : _Chapter(state: state, step: step),
-            ),
-          );
-        },
+          ),
+        ],
+        child: BlocConsumer<OnboardingCubit, OnboardingState>(
+          listenWhen: (before, now) =>
+              now.failure != null && before.failure != now.failure,
+          // Signed in already: the retry needs no new sign-in.
+          listener: (context, _) => showGnSnackbar(
+            context,
+            context.l10n.onboardingFinishSignInFailed,
+            actionLabel: context.l10n.onboardingTryAgain,
+            onAction: context.read<OnboardingCubit>().signedIn,
+            error: true,
+          ),
+          builder: (context, state) {
+            final step = state.step;
+            if (step == null) return const Scaffold();
+            return PopScope(
+              // At Welcome, back leaves the app as from any first page.
+              canPop: !state.canGoBack,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) context.read<OnboardingCubit>().back();
+              },
+              child: Scaffold(
+                body: step == OnboardingStep.welcome
+                    ? const _Welcome()
+                    : _Chapter(state: state, step: step),
+              ),
+            );
+          },
+        ),
       ),
     ),
   );
@@ -249,7 +277,10 @@ class _Chapter extends StatelessWidget {
                 GnIconButton(
                   icon: GnIcons.back,
                   semanticLabel: context.l10n.onboardingBack,
-                  onPressed: context.read<OnboardingCubit>().back,
+                  // Dimmed where there is no way back (the consent owed).
+                  onPressed: state.canGoBack
+                      ? context.read<OnboardingCubit>().back
+                      : null,
                   onScene: true,
                 ),
                 const SizedBox(width: 12),

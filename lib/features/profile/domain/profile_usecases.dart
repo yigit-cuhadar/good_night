@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:forge_core/forge_core.dart';
 
 import 'profile.dart';
@@ -18,16 +20,49 @@ typedef SaveAnalyticsAnswer = UseCase<void, ({String uid, bool consent})>;
 /// carry the phone's night results (SPEC Decisions › Consent). Analytics
 /// is saved through forge_account first, so `ConsentCubit` applies it and
 /// the user's document exists for the health consent.
+///
+/// Both writes start at once, analytics first so that the document it
+/// creates is there for the health consent, and the server is waited for
+/// at most [serverWait]: offline, Firestore keeps them queued on the
+/// device, across relaunches, and sends them once online, so they count
+/// as recorded. A refusal within the wait (permission denied) is a
+/// failure; one after it is only logged.
 class RecordConsent implements UseCase<void, String> {
-  const RecordConsent(this._repository, this._saveAnalyticsConsent);
+  const RecordConsent(
+    this._repository,
+    this._saveAnalyticsConsent, {
+    this.serverWait = const Duration(seconds: 5),
+  });
   final ProfileRepository _repository;
   final SaveAnalyticsAnswer _saveAnalyticsConsent;
+  final Duration serverWait;
 
   @override
   Future<Result<void>> call(String uid) async {
-    final analytics = await _saveAnalyticsConsent((uid: uid, consent: true));
-    if (!analytics.isOk) return analytics;
-    return _repository.recordHealthConsent(uid, healthConsentVersion);
+    final writes = [
+      _saveAnalyticsConsent((uid: uid, consent: true)),
+      _repository.recordHealthConsent(uid, healthConsentVersion),
+    ];
+    final settled = await Future.wait([
+      for (final write in writes)
+        // Typed afresh: a future of Ok or Err alone is a Result's too.
+        write
+            .then<Result<void>?>((result) => result)
+            .timeout(
+              serverWait,
+              onTimeout: () {
+                unawaited(write.then(_logLate));
+                return null;
+              },
+            ),
+    ]);
+    return settled.whereType<Err<void>>().firstOrNull ?? const Ok(null);
+  }
+
+  static void _logLate(Result<void> result) {
+    if (result case Err(:final failure)) {
+      Log.e('profile', 'consent refused after the wait: ${failure.message}');
+    }
   }
 }
 

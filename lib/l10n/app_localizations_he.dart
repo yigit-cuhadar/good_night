@@ -3526,6 +3526,16 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String subscriptionWinBackElsewhere(
+    String trialPlan,
+    String length,
+    String plan,
+    String price,
+  ) {
+    return 'מסלול ״$trialPlan״ כולל $length בחינם. מסלול ״$plan״ מתחיל היום ב-$price.';
+  }
+
+  @override
   String get subscriptionShieldTitle => 'אין חיוב';
 
   @override
@@ -3619,14 +3629,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String get subscriptionPrivacy => 'פרטיות';
 
   @override
-  String get subscriptionReminderChannel => 'תזכורת לתקופת הניסיון';
+  String get subscriptionReminderChannel => 'תזכורת לתקופה בחינם';
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'הודעה יום לפני שתקופת הניסיון בחינם מסתיימת.';
+      'הודעה יום לפני שהתקופה בחינם מסתיימת.';
 
   @override
-  String get subscriptionReminderTitle => 'תקופת הניסיון בחינם מסתיימת מחר';
+  String get subscriptionReminderTitle => 'התקופה בחינם מסתיימת מחר';
 
   @override
   String get subscriptionReminderBody => 'אין חיוב אם מבטלים היום.';
@@ -3642,13 +3652,13 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String subscriptionTrialUntil(String date) {
-    return 'ניסיון עד $date';
+  String subscriptionFreeUntil(String date) {
+    return 'בחינם עד $date';
   }
 
   @override
-  String subscriptionTrialUntilThen(String date, String price) {
-    return 'ניסיון עד $date, ואז $price';
+  String subscriptionFreeUntilThen(String date, String price) {
+    return 'בחינם עד $date, ואז $price';
   }
 
   @override

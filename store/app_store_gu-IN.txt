@@ -1,0 +1,97 @@
+App Store listing, Gujarati (gu-IN), for version 1.0, indexed in the India
+storefront. A store-only locale: the app is not translated into Gujarati (it
+is in English, Hindi and 31 other languages), the description says so near
+the top, and the screenshots are the English ones. The reader is "તમે";
+everyday loanwords stay (એપ, એલાર્મ, સાઉન્ડ, સબ્સ્ક્રિપ્શન), and labels the
+reader sees in the English app (Insights, Journal, smart wake, "How we
+measure", the sound worlds) are given in English with a Gujarati gloss.
+Apple Health stays in Latin letters, the Apple Account is "Apple ખાતું".
+The name says ઊંઘ, the word Gujarati speakers use for sleep; the subtitle
+says "hear your snoring" because "recorder" with the smart alarm runs past
+30. Keywords skip every word of the name, the subtitle and the India
+storefront's en-GB and hi listings; they add the synonyms નીંદર and નિંદ્રા,
+the romanised forms Gujarati users type (naskora, nindar, ungh) and the
+English words fan, thunder and nature.
+
+Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
+no spaces after them), description 4000, subscription description 55.
+
+NAME
+GoodNight: ઊંઘ ટ્રેકર
+
+SUBTITLE
+સ્માર્ટ એલાર્મ, નસકોરાં સાંભળો
+
+KEYWORDS
+naskora,nindar,ungh,નીંદર,નિંદ્રા,રેકોર્ડર,સંગીત,વરસાદ,અવાજ,હાલરડું,ગાઢ,પંખો,fan,thunder,nature
+
+PROMOTIONAL TEXT
+ફોનને પથારી પર મૂકો. સવારે જુઓ કે તમે કેવું ઊંઘ્યા અને રૂમમાં શું સંભળાયું, અને ધીમે ધીમે મોટા થતા એલાર્મ સાથે તમારી સૌથી હળવી ઊંઘમાં જાગો.
+
+SUBSCRIPTION DESCRIPTION
+ઊંઘ ટ્રેકિંગ, સાઉન્ડ અને એલાર્મનો પૂરો ઍક્સેસ
+
+WHAT'S NEW
+GoodNight નું પહેલું વર્ઝન.
+
+DESCRIPTION
+GoodNight તમારી રાતને માપે છે અને સવારે તમને તેના વિશે સમજાવે છે.
+
+એપ પોતે અંગ્રેજી અને હિન્દીમાં છે, ગુજરાતીમાં નથી.
+
+ફોનને ગાદલા પર મૂકો, અથવા સૂતી વખતે તમારી ઘડિયાળ પહેરો. હળવી ઊંઘમાં જાગો, ચેક ઇન કરો અને વાંચો કે શું થયું: તમને ક્યારે ઊંઘ આવી, તમે કેવું ઊંઘ્યા અને રૂમમાં કેવા અવાજો હતા. અઠવાડિયાઓમાં તમારી પેટર્ન જુઓ અને સમજો કે તેના પર શેની અસર થાય છે.
+
+રાત
+- પથારી પર ફોન: તેનું મોશન સેન્સર અને માઇક્રોફોન જાગવાનો, હળવી અને ગાઢ ઊંઘનો અંદાજ આપે છે. તેને અંદાજ જ લખવામાં આવે છે, અને "How we measure" (અમે કેવી રીતે માપીએ છીએ) પદ્ધતિ સમજાવે છે.
+- ઘડિયાળ સાથે: Apple Health તમારી ઘડિયાળના તબક્કા લાવે છે, REM સહિત, સાથે હૃદયના ધબકારા, હૃદયના ધબકારાની વિવિધતા, શ્વાસનો દર, બ્લડ ઓક્સિજન અને કાંડાનું તાપમાન. બંને હોય, તો તબક્કા ઘડિયાળમાંથી આવે છે અને અવાજો ફોનમાંથી.
+- અવાજો: નસકોરાં, ઉધરસ અને ઊંઘમાં બોલવું રાતની ટાઇમલાઇન પર નોંધાય છે, સાંભળવા માટે ક્લિપ સાથે. જે થોડી ક્લિપ વિશે Puff ને સૌથી ઓછી ખાતરી હોય, તેના વિશે તે પૂછે છે અને તમારા જવાબોમાંથી શીખે છે.
+- તમારી લોક સ્ક્રીન અને Dynamic Island રાત અને તેનો એલાર્મ બતાવે છે.
+
+સવાર
+- Smart wake (સ્માર્ટ વેક): એક સમય અને એક વિન્ડો સેટ કરો. એલાર્મ વિન્ડોની અંદર તમારી સૌથી હળવી પળે ધીમે ધીમે મોટા થતા અવાજ સાથે વાગે છે, તમારા સમય પછી ક્યારેય નહીં. લોક સ્ક્રીન પરથી જ સ્નૂઝ કરો અથવા બંધ કરો.
+- રાતનો એક નાનો રીપ્લે, પછી રિપોર્ટ: સ્કોર, તબક્કા, કુલ ઊંઘ, ઊંઘ આવવામાં લાગેલો સમય, કેટલી વાર જાગ્યા અને રાતના અવાજો.
+- તમને કેવું લાગે છે, તેના પર એક ઝડપી ચેક ઇન.
+
+અઠવાડિયાઓ સાથે
+- અઠવાડિયા અને મહિનાની Insights (ઇનસાઇટ્સ): સ્કોર, તમારા લક્ષ્યની સરખામણીમાં ઊંઘ, નિયમિતતા, ઊંઘનું દેવું અને તબક્કાઓનો હિસ્સો.
+- મોડી કૅફીન, દારૂ, કસરત કે તણાવ જેવા ટૅગ, પૂરતી રાતો થયા પછી, બતાવે છે કે તેમની સાથે અને તેમના વગર તમારી રાતો કેવી રીતે અલગ પડે છે.
+- લોકેશનની પરવાનગી હોય, તો સૂર્યોદય અને સૂર્યાસ્ત આશરે તમારી જગ્યા પરથી આવે છે: સવાર તમને દિવસનો પ્રકાશ લેવાનું સૂચવે છે, અને Insights તમારા દિવસોની લંબાઈને તમારી ઊંઘની બાજુમાં બતાવે છે.
+- Journal (જર્નલ) દરેક રાતને મહિના પ્રમાણે સાચવે છે. કોઈ રાત જાતે ઉમેરો કે બદલો.
+
+ઊંઘ આવતા પહેલાં
+- સાત સાઉન્ડ વર્લ્ડ, દરેકનું પોતાનું જીવંત દૃશ્ય: Night garden (રાતનો બગીચો), Rainy cabin (વરસાદી ઝૂંપડી), Still room (શાંત ઓરડો), Ocean shore (દરિયાકિનારો), Forest night (જંગલની રાત), Storm (તોફાન) અને Night train (રાતની ટ્રેન).
+- આરામદાયક ઊંઘના અવાજો અને હળવું ઊંઘ સંગીત: છત પર વરસાદ, સગડી, ધીમાં મોજાં, જંગલનું ઝરણું, તમરાં, રૂમનો પંખો, દૂરની ગાજવીજ, વ્હાઇટ, પિંક અને બ્રાઉન નોઇઝ અને ઘણું બધું. તમારું પોતાનું મિક્સ બનાવો, દરેક લેયરનું સંતુલન સેટ કરો અને ધીમે ધીમે બંધ થતું ટાઇમર મૂકો.
+- સૂવાનું રિમાઇન્ડર, સૂતા પહેલાં તમે પસંદ કરેલા સમયે.
+
+PUFF
+એક નાનું વાદળ-ઘેટું અને એક જીવંત રાતનો બગીચો આ એપનો પ્રાણ છે. દૃશ્ય તમારા સૂર્યાસ્ત સાથે ઢળે છે અને તમારા સૂર્યોદય સાથે જાગે છે.
+
+તમારી રાતો
+તમારી રાતોનું બૅકઅપ તમારા ખાતામાં રહે છે, એટલે નવા ફોન પર તે પાછી મળી જાય છે. તેમને CSV અને JSON માં એક્સપોર્ટ કરો, ડિલીટ કરો, અથવા તમારું ખાતું ડિલીટ કરો, બધું જ Settings માંથી.
+
+GoodNight કોઈ મેડિકલ ડિવાઇસ નથી અને કોઈ પણ બીમારીનું નિદાન કરતું નથી. જો તમને તમારી ઊંઘ વિશે ચિંતા હોય, તો ડૉક્ટર સાથે વાત કરો.
+
+સબ્સ્ક્રિપ્શન
+GoodNight વાપરવા માટે સબ્સ્ક્રિપ્શન જરૂરી છે. માસિક અથવા વાર્ષિક પ્લાન પસંદ કરો; વાર્ષિક પ્લાન 7 દિવસના મફત ટ્રાયલથી શરૂ થાય છે, અને નોટિફિકેશન ચાલુ હોય, તો GoodNight ટ્રાયલ પૂરો થવાના એક દિવસ પહેલાં તમને યાદ અપાવે છે. ખરીદીની પુષ્ટિ કરો ત્યારે, અથવા ટ્રાયલ સાથે, ટ્રાયલ પૂરો થાય ત્યારે, ચુકવણી તમારા Apple ખાતામાંથી લેવામાં આવે છે. સબ્સ્ક્રિપ્શન આપમેળે રિન્યૂ થાય છે, સિવાય કે ચાલુ અવધિ પૂરી થવાના ઓછામાં ઓછા 24 કલાક પહેલાં તેને રદ કરવામાં આવે, અને રિન્યૂઅલનો ચાર્જ અવધિ પૂરી થવા પહેલાંના 24 કલાકની અંદર લેવામાં આવે છે. ટ્રાયલ પૂરો થવાના ઓછામાં ઓછા 24 કલાક પહેલાં તેને રદ કરો, તો કોઈ ચાર્જ લાગતો નથી. તમારા Apple ખાતાની Subscriptions સેટિંગ્સમાં ગમે ત્યારે તમારું સબ્સ્ક્રિપ્શન મેનેજ કરો અથવા રદ કરો. સબ્સ્ક્રાઇબ કરો ત્યારે મફત ટ્રાયલનો બાકી રહેલો ભાગ પૂરો થઈ જાય છે.
+
+ગોપનીયતા નીતિ: https://goodnight-prod.web.app/privacy
+ઉપયોગની શરતો: https://goodnight-prod.web.app/terms
+
+SUPPORT URL
+https://goodnight-prod.web.app/support
+
+PRIVACY POLICY URL
+https://goodnight-prod.web.app/privacy
+
+LICENSE AGREEMENT
+GoodNight's own terms (legal/terms.html), entered as the custom EULA for
+every territory the app is available in.
+
+NOTES
+- The description names features that are merged but not all checked on a
+  device yet (SPEC Now): check every line against the build that ships.
+- The sound worlds follow content/sounds.json; name a theme here only once
+  the catalog has it.
+- The subscription paragraph follows Apple's guidance for auto-renewing
+  subscriptions (App Review 3.1.2); prices are set with the store products
+  and are not named here.

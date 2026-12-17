@@ -5428,6 +5428,17 @@ abstract class AppLocalizations {
     String price,
   );
 
+  /// The picked plan has no free time and another has a lapsed subscriber's win-back offer. trialPlan is that plan's name (Yearly), length its free time (1 month), plan the picked plan's name (Monthly).
+  ///
+  /// In en, this message translates to:
+  /// **'{trialPlan} comes with {length} free. {plan} starts today at {price}.'**
+  String subscriptionWinBackElsewhere(
+    String trialPlan,
+    String length,
+    String plan,
+    String price,
+  );
+
   /// No description provided for @subscriptionShieldTitle.
   ///
   /// In en, this message translates to:
@@ -5587,19 +5598,19 @@ abstract class AppLocalizations {
   /// The notification channel's name in the phone's settings.
   ///
   /// In en, this message translates to:
-  /// **'Trial reminder'**
+  /// **'Free period reminder'**
   String get subscriptionReminderChannel;
 
   /// No description provided for @subscriptionReminderChannelInfo.
   ///
   /// In en, this message translates to:
-  /// **'A note the day before your free trial ends.'**
+  /// **'A note the day before your free period ends.'**
   String get subscriptionReminderChannelInfo;
 
   /// No description provided for @subscriptionReminderTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your free trial ends tomorrow'**
+  /// **'Your free period ends tomorrow'**
   String get subscriptionReminderTitle;
 
   /// No description provided for @subscriptionReminderBody.
@@ -5620,17 +5631,17 @@ abstract class AppLocalizations {
   /// **'Ends {date}'**
   String subscriptionEnds(String date);
 
-  /// No description provided for @subscriptionTrialUntil.
+  /// No description provided for @subscriptionFreeUntil.
   ///
   /// In en, this message translates to:
-  /// **'Trial until {date}'**
-  String subscriptionTrialUntil(String date);
+  /// **'Free until {date}'**
+  String subscriptionFreeUntil(String date);
 
-  /// No description provided for @subscriptionTrialUntilThen.
+  /// No description provided for @subscriptionFreeUntilThen.
   ///
   /// In en, this message translates to:
-  /// **'Trial until {date}, then {price}'**
-  String subscriptionTrialUntilThen(String date, String price);
+  /// **'Free until {date}, then {price}'**
+  String subscriptionFreeUntilThen(String date, String price);
 
   /// No description provided for @subscriptionRenews.
   ///

@@ -3,9 +3,9 @@ it with that version and the Traditional Chinese screenshots of
 design/canvas/store-screenshots.html. Written for Taiwan; also read in Hong
 Kong and Macau. App terms follow the app's zh strings: smart wake is
 「智慧喚醒」, check-in is 「回顧昨晚」, the tabs are 今晚, 日誌, 洞察 and
-聲音, and Apple Health is the 「健康」 App. The subtitle uses 打呼, the
-everyday Taiwanese word for snoring; the description keeps the app's 打鼾,
-and the keywords carry it too. The keywords repeat no word of the name or
+聲音, and Apple Health is the 「健康」 App. The subtitle and description use
+the app's 打鼾; the keywords carry 打呼, the everyday Taiwanese word, for
+search. The keywords repeat no word of the name or
 subtitle: the App Store already matches those. The App Privacy answers and
 the age rating are in store/app_store_declarations.txt. The URLs go live
 with the legal pages (SPEC, Open › Waits on the owner).
@@ -14,13 +14,13 @@ Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
 no spaces after them), description 4000, subscription description 55.
 
 NAME
-GoodNight: 睡眠追蹤
+GoodNight: 睡眠追蹤與鼾聲偵測
 
 SUBTITLE
-智慧喚醒鬧鐘・打呼錄音
+智慧喚醒鬧鐘・打鼾錄音・助眠音效
 
 KEYWORDS
-音樂,放鬆,睡眠音樂,放鬆音樂,助眠,白噪音,雨聲,打鼾,睡眠週期,快速動眼,深眠,睡眠分析,睡眠紀錄,睡眠負債,就寢,夢話,自然音,舒眠,睡眠監測,入睡
+音樂,放鬆,睡眠音樂,放鬆音樂,好眠,白噪音,雨聲,打呼,睡眠週期,快速動眼,深眠,睡眠分析,睡眠紀錄,睡眠負債,就寢,夢話,自然音,舒眠,睡眠監測,入睡,搖籃曲,海浪,心率,睡眠品質,睡眠評分,作息
 
 PROMOTIONAL TEXT
 把手機放在床上就好。早上看看你睡得如何、房間裡聽到了什麼，並在你睡得最淺的時刻，被逐漸變大的鬧鐘溫柔喚醒。
@@ -79,8 +79,8 @@ PRIVACY POLICY URL
 https://goodnight-prod.web.app/privacy
 
 LICENSE AGREEMENT
-Apple's standard EULA; the description links GoodNight's own terms
-(legal/terms.html).
+GoodNight's own terms (legal/terms.html), entered as the custom EULA for
+every territory the app is available in.
 
 NOTES
 - The description names features that are merged but not all checked on a

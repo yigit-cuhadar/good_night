@@ -3188,7 +3188,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get subscriptionTitle => '開始使用 GoodNight';
 
   @override
-  String get subscriptionTitleTrial => '免費試用 GoodNight';
+  String get subscriptionTitleTrial => '免費使用 GoodNight';
 
   @override
   String get subscriptionSubscribe => '訂閱';
@@ -3363,6 +3363,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String subscriptionWinBackElsewhere(
+    String trialPlan,
+    String length,
+    String plan,
+    String price,
+  ) {
+    return '$trialPlan方案可免費使用 $length。$plan方案今天起以 $price 開始。';
+  }
+
+  @override
   String get subscriptionShieldTitle => '不會收費';
 
   @override
@@ -3453,13 +3463,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get subscriptionPrivacy => '隱私權';
 
   @override
-  String get subscriptionReminderChannel => '試用提醒';
+  String get subscriptionReminderChannel => '免費期提醒';
 
   @override
-  String get subscriptionReminderChannelInfo => '在免費試用結束前一天提醒你。';
+  String get subscriptionReminderChannelInfo => '在免費期結束前一天提醒你。';
 
   @override
-  String get subscriptionReminderTitle => '你的免費試用明天結束';
+  String get subscriptionReminderTitle => '你的免費期明天結束';
 
   @override
   String get subscriptionReminderBody => '今天取消就不會收費。';
@@ -3475,13 +3485,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String subscriptionTrialUntil(String date) {
-    return '試用至 $date';
+  String subscriptionFreeUntil(String date) {
+    return '免費至 $date';
   }
 
   @override
-  String subscriptionTrialUntilThen(String date, String price) {
-    return '試用至 $date，之後 $price';
+  String subscriptionFreeUntilThen(String date, String price) {
+    return '免費至 $date，之後 $price';
   }
 
   @override
@@ -3520,7 +3530,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '開始 $count 天免費試用',
+      other: '開始 $count 天免費使用',
     );
     return '$_temp0';
   }
@@ -3530,7 +3540,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '開始 $count 週免費試用',
+      other: '開始 $count 週免費使用',
     );
     return '$_temp0';
   }
@@ -3540,7 +3550,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '開始 $count 個月免費試用',
+      other: '開始 $count 個月免費使用',
     );
     return '$_temp0';
   }
@@ -3550,7 +3560,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '開始 $count 年免費試用',
+      other: '開始 $count 年免費使用',
     );
     return '$_temp0';
   }
@@ -7401,7 +7411,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get subscriptionTitle => '开始使用 GoodNight';
 
   @override
-  String get subscriptionTitleTrial => '免费试用 GoodNight';
+  String get subscriptionTitleTrial => '免费使用 GoodNight';
 
   @override
   String get subscriptionSubscribe => '订阅';
@@ -7576,6 +7586,16 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
+  String subscriptionWinBackElsewhere(
+    String trialPlan,
+    String length,
+    String plan,
+    String price,
+  ) {
+    return '$trialPlan方案可免费使用 $length。$plan方案从今天起以 $price 开始。';
+  }
+
+  @override
   String get subscriptionShieldTitle => '不会扣费';
 
   @override
@@ -7666,13 +7686,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get subscriptionPrivacy => '隐私';
 
   @override
-  String get subscriptionReminderChannel => '试用提醒';
+  String get subscriptionReminderChannel => '免费期提醒';
 
   @override
-  String get subscriptionReminderChannelInfo => '在免费试用结束前一天提醒你。';
+  String get subscriptionReminderChannelInfo => '在免费期结束前一天提醒你。';
 
   @override
-  String get subscriptionReminderTitle => '你的免费试用明天结束';
+  String get subscriptionReminderTitle => '你的免费期明天结束';
 
   @override
   String get subscriptionReminderBody => '今天取消就不会扣费。';
@@ -7688,13 +7708,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String subscriptionTrialUntil(String date) {
-    return '试用至 $date';
+  String subscriptionFreeUntil(String date) {
+    return '免费至 $date';
   }
 
   @override
-  String subscriptionTrialUntilThen(String date, String price) {
-    return '试用至 $date，之后 $price';
+  String subscriptionFreeUntilThen(String date, String price) {
+    return '免费至 $date，之后 $price';
   }
 
   @override
@@ -7733,7 +7753,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '开始 $count 天免费试用',
+      other: '开始 $count 天免费使用',
     );
     return '$_temp0';
   }
@@ -7743,7 +7763,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '开始 $count 周免费试用',
+      other: '开始 $count 周免费使用',
     );
     return '$_temp0';
   }
@@ -7753,7 +7773,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '开始 $count 个月免费试用',
+      other: '开始 $count 个月免费使用',
     );
     return '$_temp0';
   }
@@ -7763,7 +7783,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '开始 $count 年免费试用',
+      other: '开始 $count 年免费使用',
     );
     return '$_temp0';
   }

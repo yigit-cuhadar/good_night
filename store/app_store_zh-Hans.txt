@@ -10,7 +10,7 @@ tabs 今晚, 日志, 洞察 and 声音, Snooze 稍后提醒; Apple Health is the
 “健康”App, the Apple Account “Apple 账户”, the Lock Screen 锁定屏幕 and the
 Dynamic Island 灵动岛. The name uses 睡眠监测, the usual search term for a
 sleep tracker in Simplified Chinese. The keywords repeat no word of the
-name or subtitle (睡眠, 监测, 智能, 闹钟, 打鼾, 录音): the App Store already
+name or subtitle (睡眠, 监测, 追踪, 智能, 闹钟, 打鼾, 录音, 音效): the App Store already
 matches those; snoring is searched there as 打呼噜 and 鼾声. The App
 Privacy answers and the age rating are in store/app_store_declarations.txt.
 The URLs go live with the legal pages (SPEC, Open › Waits on the owner).
@@ -19,13 +19,13 @@ Limits: name 30, subtitle 30, promotional text 170, keywords 100 (commas,
 no spaces after them), description 4000, subscription description 55.
 
 NAME
-GoodNight: 睡眠监测
+GoodNight: 睡眠监测与追踪
 
 SUBTITLE
-智能闹钟和打鼾录音
+智能闹钟和打鼾录音·睡眠音效
 
 KEYWORDS
-助眠,白噪音,雨声,放松,音乐,轻音乐,深睡,周期,快速眼动,REM,打呼噜,鼾声,梦话,入睡,作息,就寝,唤醒,分析,记录,自然声,心率,催眠,海浪,风扇,雷声,壁炉,熬夜,规律,森林
+助眠,白噪音,雨声,放松,音乐,轻音乐,深睡,周期,快速眼动,REM,打呼噜,鼾声,梦话,入睡,作息,就寝,唤醒,分析,记录,自然声,心率,催眠,海浪,风扇,雷声,壁炉,熬夜,规律,森林,摇篮曲,手表
 
 PROMOTIONAL TEXT
 把手机放在床上就好。早上看看你睡得怎么样、房间里听到了什么，并在你睡得最浅的时刻，被渐渐变响的闹钟温柔唤醒。
@@ -84,8 +84,8 @@ PRIVACY POLICY URL
 https://goodnight-prod.web.app/privacy
 
 LICENSE AGREEMENT
-Apple's standard EULA; the description links GoodNight's own terms
-(legal/terms.html).
+GoodNight's own terms (legal/terms.html), entered as the custom EULA for
+every territory the app is available in.
 
 NOTES
 - The description names features that are merged but not all checked on a

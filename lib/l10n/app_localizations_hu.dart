@@ -3525,6 +3525,16 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String subscriptionWinBackElsewhere(
+    String trialPlan,
+    String length,
+    String plan,
+    String price,
+  ) {
+    return '$length ingyen jár ehhez a csomaghoz: $trialPlan. $plan csomag: ma indul, $price.';
+  }
+
+  @override
   String get subscriptionShieldTitle => 'Nincs terhelés';
 
   @override
@@ -3624,14 +3634,14 @@ class AppLocalizationsHu extends AppLocalizations {
   String get subscriptionPrivacy => 'Adatvédelem';
 
   @override
-  String get subscriptionReminderChannel => 'Próbaidő-emlékeztető';
+  String get subscriptionReminderChannel => 'Ingyenes időszak emlékeztető';
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Egy jelzés az ingyenes próbaidő vége előtti napon.';
+      'Egy jelzés az ingyenes időszak vége előtti napon.';
 
   @override
-  String get subscriptionReminderTitle => 'Holnap lejár az ingyenes próbaidőd';
+  String get subscriptionReminderTitle => 'Holnap lejár az ingyenes időszakod';
 
   @override
   String get subscriptionReminderBody =>
@@ -3648,13 +3658,13 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String subscriptionTrialUntil(String date) {
-    return 'Próbaidő vége: $date';
+  String subscriptionFreeUntil(String date) {
+    return 'Ingyenes eddig: $date';
   }
 
   @override
-  String subscriptionTrialUntilThen(String date, String price) {
-    return 'Próbaidő vége: $date, utána $price';
+  String subscriptionFreeUntilThen(String date, String price) {
+    return 'Ingyenes eddig: $date, utána $price';
   }
 
   @override

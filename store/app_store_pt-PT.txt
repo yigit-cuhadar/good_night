@@ -5,7 +5,7 @@ gerunds). Enter it with that version and the Portuguese (pt) screenshots of
 design/canvas/store-screenshots.html. The app shows its Brazilian strings
 in Portugal, so every label it shows stays as it shows it: Hoje à noite,
 Diário, Análises, Sons, Ajustes, "Como medimos", despertar inteligente,
-check-in, the Saúde app for Apple Health, the tags (estresse), the sound
+check-in, the Saúde app for Apple Health, the tags (estresse in the app; the listing writes the European "stress"), the sound
 worlds (Trem noturno) and the layers (ventilador, ruído marrom). The
 keywords repeat no word of the name or subtitle: the App Store already
 matches those; "dormir" and "sono" are there because the name's "Sleep" is
@@ -52,7 +52,7 @@ A MANHÃ
 
 AO LONGO DAS SEMANAS
 - Análises da semana e do mês: pontuação, sono comparado com a tua meta, regularidade, dívida de sono e a parte de cada fase.
-- Tags como cafeína tarde, álcool, exercício ou estresse mostram, quando já há noites suficientes, como as tuas noites mudam com e sem elas.
+- Tags como cafeína tarde, álcool, exercício ou stress mostram, quando já há noites suficientes, como as tuas noites mudam com e sem elas.
 - Com a localização permitida, o nascer e o pôr do sol vêm de onde estás, de forma aproximada: a manhã sugere luz do dia, e Análises põe a duração dos teus dias ao lado do teu sono.
 - O Diário guarda cada noite por mês. Adiciona ou edita uma noite à mão.
 
@@ -82,8 +82,8 @@ PRIVACY POLICY URL
 https://goodnight-prod.web.app/privacy
 
 LICENSE AGREEMENT
-Apple's standard EULA; the description links GoodNight's own terms
-(legal/terms.html).
+GoodNight's own terms (legal/terms.html), entered as the custom EULA for
+every territory the app is available in.
 
 NOTES
 - The description names features that are merged but not all checked on a

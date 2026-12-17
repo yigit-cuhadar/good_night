@@ -7,9 +7,12 @@ Adding a language and writing strings: `workflow/l10n.md`.
 - 33, every App Store language, following the phone and English when it has
   none of them. Settings › Language picks one; the pick stays on this device,
   so a new phone follows its own language until one is picked there.
-- The privacy policy, terms and admin panel stay English. The store listings
-  have 39 locales: the app's 33 and en-GB, en-AU, en-CA, es-MX (Play es-419),
-  fr-CA and pt-PT.
+- The privacy policy, terms and admin panel stay English. The App Store
+  listings have 50 locales: the app's 33, en-GB, en-AU, en-CA, es-MX (Play
+  es-419), fr-CA and pt-PT, and 11 store-only ones the app is not translated
+  into (bn-BD, gu-IN, kn-IN, ml-IN, mr-IN, or-IN, pa-IN, ta-IN, te-IN, ur-PK,
+  sl-SI): their descriptions say the app is in English (and Hindi), and they
+  use the English screenshots. Play has none of these 11.
 
 ## How the user is addressed
 

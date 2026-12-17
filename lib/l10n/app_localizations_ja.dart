@@ -3378,6 +3378,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String subscriptionWinBackElsewhere(
+    String trialPlan,
+    String length,
+    String plan,
+    String price,
+  ) {
+    return '$trialPlanプランは$length無料です。$planプランは今日から$priceで始まります。';
+  }
+
+  @override
   String get subscriptionShieldTitle => '請求なし';
 
   @override
@@ -3468,13 +3478,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get subscriptionPrivacy => 'プライバシー';
 
   @override
-  String get subscriptionReminderChannel => '無料体験のお知らせ';
+  String get subscriptionReminderChannel => '無料期間のお知らせ';
 
   @override
-  String get subscriptionReminderChannelInfo => '無料体験が終わる前日にお知らせします。';
+  String get subscriptionReminderChannelInfo => '無料期間が終わる前日にお知らせします。';
 
   @override
-  String get subscriptionReminderTitle => '無料体験は明日で終わります';
+  String get subscriptionReminderTitle => '無料期間は明日で終わります';
 
   @override
   String get subscriptionReminderBody => '今日解約すれば、請求は発生しません。';
@@ -3490,13 +3500,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String subscriptionTrialUntil(String date) {
-    return '$dateまで無料体験';
+  String subscriptionFreeUntil(String date) {
+    return '$dateまで無料';
   }
 
   @override
-  String subscriptionTrialUntilThen(String date, String price) {
-    return '$dateまで無料体験、その後$price';
+  String subscriptionFreeUntilThen(String date, String price) {
+    return '$dateまで無料、その後$price';
   }
 
   @override
@@ -3537,7 +3547,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count日間の無料体験を開始',
+      other: '$count日間無料で始める',
     );
     return '$_temp0';
   }
@@ -3547,7 +3557,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count週間の無料体験を開始',
+      other: '$count週間無料で始める',
     );
     return '$_temp0';
   }
@@ -3557,7 +3567,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countか月の無料体験を開始',
+      other: '$countか月無料で始める',
     );
     return '$_temp0';
   }
@@ -3567,7 +3577,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count年間の無料体験を開始',
+      other: '$count年間無料で始める',
     );
     return '$_temp0';
   }

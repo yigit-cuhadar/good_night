@@ -30,7 +30,8 @@ void main() {
     ({String title, String? line}) row(Entitlement e, [Plan? plan]) =>
         subscriptionRow(e, plan, currentLocalizations(), now: _now);
 
-    test('a renewing trial: its end and the price after it', () {
+    test('a renewing trial or win-back free month: its end and the price '
+        'after it, named alike as the store does not tell them apart', () {
       final e = Entitlement(
         isActive: true,
         isInTrial: true,
@@ -39,9 +40,9 @@ void main() {
       );
       expect(row(e, _yearly), (
         title: 'GoodNight Yearly',
-        line: r'Trial until 14 Dec, then $39.99/year',
+        line: r'Free until 14 Dec, then $39.99/year',
       ));
-      expect(row(e), (title: 'GoodNight', line: 'Trial until 14 Dec'));
+      expect(row(e), (title: 'GoodNight', line: 'Free until 14 Dec'));
     });
 
     test('a renewal in another year carries the year', () {

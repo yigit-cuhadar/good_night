@@ -179,6 +179,20 @@
   account the remaining questions are skipped and the paywall follows. A link
   from there made a new account, which has agreed to nothing: the questions go
   on from Welcome, consent included.
+- Any account signed in to in the flow, existing or linked, at any stage,
+  whose `healthConsent` is read as not saved owes the consent
+  (`consentOwedBy`, its uid, kept with the stage unchanged; another user
+  ignores it): the router opens only its step, entitled or not, after a launch
+  check-in or a running night; no Back. The step then has the paywall's
+  Account link (sign out, which reopens the flow for the new guest at
+  sign-in past the steps, else at Welcome; or Delete account). Agreeing clears it and leads on to the paywall, or home
+  when done and entitled, leaving the account's profile and targets alone. A
+  read that fails (offline) goes on.
+- A guest due at the paywall (signed out from its Account, or from Settings
+  and lapsed) cannot subscribe: the router opens the steps at sign-in, and
+  the stored stage stays, so an entitlement that comes back lets a done guest
+  home. Signed in there, the flow leads on as above; a reinstalled
+  subscriber signs in, then restores on the paywall.
 
 ## Layout
 

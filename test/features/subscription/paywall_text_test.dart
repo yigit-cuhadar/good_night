@@ -3,6 +3,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_purchases/forge_purchases.dart';
 import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/features/subscription/presentation/paywall_text.dart';
+import 'package:good_night/features/subscription/presentation/subscription_status_text.dart';
 
 const _yearly = Plan(
   id: 'y',
@@ -295,8 +296,97 @@ void main() {
       expect(monthly.action, 'Subscribe');
       expect(
         monthly.trialElsewhere,
-        r'The free month comes with Yearly. Monthly starts today at $7.99.',
+        r'Yearly comes with 1 month free. Monthly starts today at $7.99.',
       );
+    });
+
+    test('no language calls the free month a trial', () {
+      // Each language's noun for a trial, as its "no trial" line has it.
+      // Case matters: "Prueba", "Prova", "Teste" and "Dùng thử" open the
+      // title as the verb, like "Try".
+      const trial = {
+        'ar': 'تجرب',
+        'ca': 'prova',
+        'cs': 'zkušeb',
+        'da': 'prøve',
+        'de': 'Test',
+        'el': 'δοκιμ',
+        'en': 'trial',
+        'es': 'prueba',
+        'fi': 'kokeil',
+        'fr': 'essai',
+        'he': 'ניסיון',
+        'hi': 'ट्रायल',
+        'hr': 'probn',
+        'hu': 'próba',
+        'id': 'uji coba',
+        'it': 'prova',
+        'ja': '体験',
+        'ko': '체험',
+        'ms': 'percubaan',
+        'nb': 'prøve',
+        'nl': 'proef',
+        'pl': 'próbn',
+        'pt': 'teste',
+        'ro': 'probă',
+        'ru': 'пробн',
+        'sk': 'skúšob',
+        'sv': 'prov',
+        'th': 'ทดลอง',
+        'tr': 'deneme',
+        'uk': 'пробн',
+        'vi': 'dùng thử',
+        'zh': '試用',
+        'zh_Hans': '试用',
+      };
+      for (final locale in AppLocalizations.supportedLocales) {
+        final l10n = lookupAppLocalizations(locale);
+        final word =
+            trial[locale.scriptCode == 'Hans'
+                ? 'zh_Hans'
+                : locale.languageCode]!;
+        expect(l10n.subscriptionNoTrial, contains(word), reason: '$locale');
+        PaywallText paywall(Plan selected) => PaywallText(
+          l10n: l10n,
+          plans: const [winBack, _monthly],
+          selected: selected,
+          locale: locale.toString(),
+          today: DateTime(2026, 12, 12),
+          reminds: true,
+        );
+        final yearly = paywall(winBack);
+        final monthly = paywall(_monthly);
+        final row = subscriptionRow(
+          Entitlement(
+            isActive: true,
+            isInTrial: true,
+            willRenew: true,
+            expiresAt: DateTime(2027, 1, 12),
+          ),
+          winBack,
+          l10n,
+          now: DateTime(2026, 12, 12),
+        );
+        for (final words in [
+          yearly.title,
+          yearly.action,
+          yearly.terms.before + yearly.terms.after,
+          yearly.planChip(winBack)!,
+          yearly.planLine(winBack),
+          for (final node in yearly.timeline) '${node.title} ${node.line}',
+          yearly.timelineSentence,
+          '${yearly.shield.title} ${yearly.shield.line}',
+          yearly.shieldBelow.before + yearly.shieldBelow.after,
+          monthly.trialElsewhere!,
+          row.line!,
+          l10n.subscriptionReminderChannel,
+          l10n.subscriptionReminderChannelInfo,
+          l10n.subscriptionReminderTitle,
+          l10n.subscriptionReminderBody,
+        ]) {
+          expect(words, isNot(contains(word)), reason: '$locale: $words');
+        }
+      }
     });
   });
 
