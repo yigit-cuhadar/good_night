@@ -269,7 +269,8 @@ Everything still open, each item once; an item goes when done.
   simulator, never tried as a whole, in all 33 languages, looking for app bugs
   in every raw capture (the owner's wish); compose, look, merge, upload with the
   forge's `tools/asc_screenshots.py`. Neither store takes a version or a listing
-  without them. Header and search image go in as their own submission.
+  without them. The header and search image are set on 1.0.0
+  and go to App Review with it.
 - **Seen while capturing, not looked into**: every launch logs "guard:
   TimeoutException after 0:00:20", by the code most likely forge_sun's
   rough location fix on a simulator without a location, so the sky may come
