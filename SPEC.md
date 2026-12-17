@@ -241,13 +241,19 @@ Everything still open, each item once; an item goes when done.
   2. Only once the screenshots are in: on the website, Add for Review on the
      version and on each of the two subscriptions' own pages, so all three
      stand in one draft submission (a first subscription goes only with a new
-     version, whose page has no section for it; the API cannot do it). See
-     all three there before step 4.
-  3. Give the featuring nomination its real date and locales and submit it (a
-     PATCH on it needs `"submitted": true` beside the date).
-  4. Submit the draft; release by hand. Then publish the accessibility
-     declaration (a draft, Dark Interface only; Apple takes it only for a
-     released app, and it can be edited but not withdrawn).
+     version, whose page has no section for it; the API cannot do it). The
+     agent does it in the owner's Chrome, signed in by the owner. See all
+     three there before step 4.
+  3. The featuring nomination "GoodNight launch"
+     (`a4a236b8-ff42-476a-8b73-806a2ee55493`), a draft in 50 locales dated
+     15 January 2027: set its date to the planned
+     release with the owner, then submit it (a PATCH on it needs
+     `"submitted": true` beside the date).
+  4. Ask the owner once, right before pressing submit, although they have
+     said to submit when ready. Submit the draft; release by hand. Then
+     publish the accessibility declaration (a draft, Dark Interface only;
+     Apple takes it only for a released app, and it can be edited but not
+     withdrawn).
 - **App Store Connect, what is left** (everything else is entered): the
   three custom product pages (`store/custom_product_pages.json`, drafts with
   their texts in 50 locales) need their screenshots, then keywords once a
