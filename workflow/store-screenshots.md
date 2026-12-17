@@ -167,7 +167,7 @@ then upload:
 Then:
 - The header and search image (`store/creative/`) are uploaded (website,
   2026-12-17) to the Asset Library and set on version 1.0.0's product page
-  in English (U.S.), Prepare for Submission; they go to App Review with
+  in English (U.S.) (every other locale uses it), Prepare for Submission; they go to App Review with
   1.0.0. A changed image goes in again on the website, the same way.
 - The three custom product pages take the same eight per locale in the
   order of their `screenshots` in `store/custom_product_pages.json`:
