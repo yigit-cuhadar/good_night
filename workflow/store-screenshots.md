@@ -152,8 +152,7 @@ version (1.0.0); the eight replace that locale's iPhone set in order:
 
     tools/asc_screenshots.py <app id> APP_IPHONE_67 <locale> apps/good_night/store/screenshots/<set>/*.png
 
-The app id is App Store Connect's (`GET /v1/apps?filter[bundleId]=com.goodnightsleep.app`;
-note it in `LOCAL.md`). If the API refuses 1320x2868 for that display
+The app id is in `LOCAL.md` › GoodNight. If the API refuses 1320x2868 for that display
 type, take the 6.9-inch type it names. Sets and locales:
 
 | Set | Locales |
