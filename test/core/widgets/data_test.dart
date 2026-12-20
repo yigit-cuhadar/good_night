@@ -202,9 +202,9 @@ void main() {
       expect(find.text('23:10'), findsOneWidget);
       // 7 h 42 min from 23:10: the middle, 03:01, labelled 03:00.
       expect(find.text('03:00'), findsOneWidget);
-      expect(find.text('Awake 49 min'), findsOneWidget);
-      expect(find.text('Light 5 h 5 min'), findsOneWidget);
-      expect(find.text('Deep 1 h 48 min'), findsOneWidget);
+      expect(find.text('Awake 49\u00A0min'), findsOneWidget);
+      expect(find.text('Light 5\u00A0h 5\u00A0min'), findsOneWidget);
+      expect(find.text('Deep 1\u00A0h 48\u00A0min'), findsOneWidget);
     });
 
     testWidgets('compact form is the bars alone', (tester) async {

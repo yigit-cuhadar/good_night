@@ -99,30 +99,40 @@ class GnClipSheet extends StatelessWidget {
           if (error case final error?)
             GnFieldError(error)
           else
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(_clock(position), style: small),
-                Text(_clock(length), style: small),
-              ],
+            // Played at the left, the length at the right, in every
+            // language: the waveform fills from the left.
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(_clock(position), style: small),
+                  Text(_clock(length), style: small),
+                ],
+              ),
             ),
           const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 28,
-            children: [
-              GnIconButton(
-                icon: GnIcons.previous,
-                semanticLabel: context.l10n.coreClipPrevious,
-                onPressed: onPrevious,
-              ),
-              _PlayButton(playing: playing, onTap: onPlayPause),
-              GnIconButton(
-                icon: GnIcons.next,
-                semanticLabel: context.l10n.coreClipNext,
-                onPressed: onNext,
-              ),
-            ],
+          // Previous at the left and next at the right in every language,
+          // as their icons point and the waveform runs.
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 28,
+              children: [
+                GnIconButton(
+                  icon: GnIcons.previous,
+                  semanticLabel: context.l10n.coreClipPrevious,
+                  onPressed: onPrevious,
+                ),
+                _PlayButton(playing: playing, onTap: onPlayPause),
+                GnIconButton(
+                  icon: GnIcons.next,
+                  semanticLabel: context.l10n.coreClipNext,
+                  onPressed: onNext,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           GnButton(

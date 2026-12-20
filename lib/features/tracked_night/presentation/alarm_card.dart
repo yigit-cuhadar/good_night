@@ -127,21 +127,15 @@ class AlarmCard extends StatelessWidget {
             ],
           ),
           if (alarm.on) ...[
-            Row(
-              spacing: 6,
-              children: [
-                for (final option in [null, ...AlarmSettings.windows])
-                  Expanded(
-                    child: GnChip.tag(
-                      option == null
-                          ? l10n.trackedNightWindowOff
-                          : gnFormatDuration(option),
-                      selected: option == window,
-                      onTap: () => onWindow(option),
-                      wide: true,
-                    ),
-                  ),
+            GnChipRow(
+              labels: [
+                l10n.trackedNightWindowOff,
+                for (final option in AlarmSettings.windows)
+                  gnFormatDuration(option),
               ],
+              selected: [null, ...AlarmSettings.windows].indexOf(window),
+              onTap: (i) =>
+                  onWindow(i == 0 ? null : AlarmSettings.windows[i - 1]),
             ),
             if (tooLate)
               Text(

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../design/design.dart';
 import '../l10n/l10n.dart';
 import 'gn_tappable.dart';
+import 'text_fit.dart';
 
 /// One row of [GnFactorBars]: a factor's [name] and its [nights], its
 /// difference [value] (more is better) drawn as [label], and the
@@ -43,78 +44,93 @@ class GnFactorBars extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.gn;
     final largest = rows.fold(0.0, (m, r) => math.max(m, r.value.abs()));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, row) in rows.indexed)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: c.line)),
-            ),
-            child: GnTappable(
-              semanticLabel: '${row.name}, ${row.nights}, ${row.label}',
-              selected: row.open,
-              onTap: () => onTap(i),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 4,
-                  children: [
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 38),
-                      child: Row(
-                        spacing: 8,
-                        children: [
-                          SizedBox(
-                            width: 128,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  row.name,
-                                  style: GnType.body.copyWith(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
-                                    color: c.ink,
-                                  ),
-                                ),
-                                Text(
-                                  row.nights,
-                                  style: GnType.label.copyWith(
-                                    fontWeight: FontWeight.w400,
-                                    color: c.inkMuted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Expanded(
-                            child: SizedBox(
-                              height: 24,
-                              child: CustomPaint(
-                                painter: _BarPainter(
-                                  colors: c,
-                                  share: largest == 0 ? 0 : row.value / largest,
-                                  label: row.label,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (row.open)
-                      Text(
-                        row.sentence,
-                        style: GnType.bodySm.copyWith(color: c.ink),
-                      ),
-                  ],
-                ),
-              ),
+    final nameStyle = GnType.body.copyWith(
+      fontSize: 14,
+      fontWeight: FontWeight.w800,
+      color: c.ink,
+    );
+    final nightsStyle = GnType.label.copyWith(
+      fontWeight: FontWeight.w400,
+      color: c.inkMuted,
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Every row's name on one line, so the zero lines stand under
+        // each other: the studio's width, more for a language's longer
+        // names, at most half the row, where a name wraps.
+        final namesWidth = math.min(
+          math.max(
+            128.0,
+            math.max(
+              gnWidestText(context, rows.map((r) => r.name), nameStyle),
+              gnWidestText(context, rows.map((r) => r.nights), nightsStyle),
             ),
           ),
-      ],
+          box.maxWidth / 2,
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, row) in rows.indexed)
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: c.line)),
+                ),
+                child: GnTappable(
+                  semanticLabel: '${row.name}, ${row.nights}, ${row.label}',
+                  selected: row.open,
+                  onTap: () => onTap(i),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 4,
+                      children: [
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 38),
+                          child: Row(
+                            spacing: 8,
+                            children: [
+                              SizedBox(
+                                width: namesWidth,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(row.name, style: nameStyle),
+                                    Text(row.nights, style: nightsStyle),
+                                  ],
+                                ),
+                              ),
+                              Expanded(
+                                child: SizedBox(
+                                  height: 24,
+                                  child: CustomPaint(
+                                    painter: _BarPainter(
+                                      colors: c,
+                                      share: largest == 0
+                                          ? 0
+                                          : row.value / largest,
+                                      label: row.label,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (row.open)
+                          Text(
+                            row.sentence,
+                            style: GnType.bodySm.copyWith(color: c.ink),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

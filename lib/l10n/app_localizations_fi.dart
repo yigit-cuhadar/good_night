@@ -978,12 +978,12 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String coreOrbInMix(String name) {
-    return '$name, miksissäsi';
+    return '$name, miksauksessasi';
   }
 
   @override
   String coreOrbNotInMix(String name) {
-    return '$name, ei miksissäsi';
+    return '$name, ei miksauksessasi';
   }
 
   @override
@@ -2395,7 +2395,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get onboardingFirstMixBody =>
-      'Tee siitä omasi: vedä ääni sisään tai ulos, napauta sitä säätääksesi voimakkuutta. Kuulet sen heti, ja se tallentuu ensimmäiseksi miksiksesi.';
+      'Tee siitä omasi: vedä ääni sisään tai ulos, napauta sitä säätääksesi voimakkuutta. Kuulet sen heti, ja se tallentuu ensimmäiseksi miksaukseksesi.';
 
   @override
   String get onboardingNudgeOff => 'Iltamuistutus pois';
@@ -3257,10 +3257,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get soundsActivityStop => 'Lopeta';
 
   @override
-  String get soundscapeMixSaved => 'Miksi tallennettu.';
+  String get soundscapeMixSaved => 'Miksaus tallennettu.';
 
   @override
-  String get soundscapeMixNotSaved => 'Miksiä ei voitu tallentaa.';
+  String get soundscapeMixNotSaved => 'Miksausta ei voitu tallentaa.';
 
   @override
   String get soundscapeTryAgain => 'Yritä uudelleen';
@@ -3286,7 +3286,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get soundscapePlaySounds => 'Toista äänet';
 
   @override
-  String get soundscapeSaveMix => 'Tallenna miksi';
+  String get soundscapeSaveMix => 'Tallenna miksaus';
 
   @override
   String get soundscapeAllNight => 'Koko yön';
@@ -3299,10 +3299,10 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get soundscapeAllSoundsMessage =>
-      'Lisää ääni miksiisi napauttamalla sitä.';
+      'Lisää ääni miksaukseesi napauttamalla sitä.';
 
   @override
-  String get soundscapeMixFullLead => 'Miksisi on täynnä.';
+  String get soundscapeMixFullLead => 'Miksauksesi on täynnä.';
 
   @override
   String soundscapeMixFullMessage(int count) {
@@ -3384,16 +3384,16 @@ class AppLocalizationsFi extends AppLocalizations {
   String get soundscapePlaybackTitle => 'Äänesi soivat';
 
   @override
-  String get soundscapeSaveMixTitle => 'Tallenna miksi';
+  String get soundscapeSaveMixTitle => 'Tallenna miksaus';
 
   @override
-  String get soundscapeSaveMixMessage => 'Anna miksillesi nimi.';
+  String get soundscapeSaveMixMessage => 'Anna miksauksellesi nimi.';
 
   @override
-  String get soundscapeRenameMixTitle => 'Nimeä miksi uudelleen';
+  String get soundscapeRenameMixTitle => 'Nimeä miksaus uudelleen';
 
   @override
-  String get soundscapeRenameMixMessage => 'Anna tälle miksille uusi nimi.';
+  String get soundscapeRenameMixMessage => 'Anna tälle miksaukselle uusi nimi.';
 
   @override
   String get soundscapeMixNameLabel => 'Nimi';
@@ -3408,13 +3408,13 @@ class AppLocalizationsFi extends AppLocalizations {
   String get soundscapeMixDelete => 'Poista';
 
   @override
-  String get soundscapeMixDeleted => 'Miksi poistettu.';
+  String get soundscapeMixDeleted => 'Miksaus poistettu.';
 
   @override
   String get soundscapeUndo => 'Kumoa';
 
   @override
-  String get soundscapeMixNotDeleted => 'Miksiä ei voitu poistaa.';
+  String get soundscapeMixNotDeleted => 'Miksausta ei voitu poistaa.';
 
   @override
   String soundscapeMixesFull(int count) {
@@ -3422,9 +3422,9 @@ class AppLocalizationsFi extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Sinulla on $count tallennettua miksiä. Poista yksi tallentaaksesi uuden.',
+          'Sinulla on $count tallennettua miksausta. Poista yksi tallentaaksesi uuden.',
       one:
-          'Sinulla on $count tallennettu miksi. Poista se tallentaaksesi uuden.',
+          'Sinulla on $count tallennettu miksaus. Poista se tallentaaksesi uuden.',
     );
     return '$_temp0';
   }

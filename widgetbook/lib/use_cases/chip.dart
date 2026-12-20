@@ -166,3 +166,29 @@ Widget _sceneRow(List<Widget> chips) => SizedBox(
     ],
   ),
 );
+
+@widgetbook.UseCase(name: 'Equal chips', type: GnChipRow)
+Widget chipRow(BuildContext context) => Padding(
+  padding: const EdgeInsets.all(GnSpace.md),
+  child: SizedBox(
+    width: 334,
+    child: GnChipRow(
+      labels: const ['Off', '10 min', '20 min', '30 min', '45 min'],
+      selected: 3,
+      onTap: (_) {},
+    ),
+  ),
+);
+
+@widgetbook.UseCase(name: 'A long label', type: GnChipRow)
+Widget chipRowLong(BuildContext context) => Padding(
+  padding: const EdgeInsets.all(GnSpace.md),
+  child: SizedBox(
+    width: 334,
+    child: GnChipRow(
+      labels: const ['Désactivée', '10 min', '20 min', '30 min', '45 min'],
+      selected: 3,
+      onTap: (_) {},
+    ),
+  ),
+);

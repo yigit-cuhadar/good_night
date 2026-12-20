@@ -154,12 +154,15 @@ class _ReplaySkyState extends State<ReplaySky>
               // report may still be moving in under a new replay.
               final ringTo = glide > 0 ? _rectOf(widget.ringKey) : null;
               final chart = glide > 0 ? _rectOf(widget.chartKey) : null;
+              final barsLeft = chart == null
+                  ? 0.0
+                  : GnStageChart.barsLeft(context, chart.width);
               final bandsTo = chart == null
                   ? null
                   : Rect.fromLTWH(
-                      chart.left + GnStageChart.barsLeft,
+                      chart.left + barsLeft,
                       chart.top,
-                      chart.width - GnStageChart.barsLeft,
+                      chart.width - barsLeft,
                       GnStageChart.barsHeight,
                     );
               return Stack(

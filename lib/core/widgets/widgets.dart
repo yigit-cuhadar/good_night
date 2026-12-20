@@ -49,6 +49,7 @@ export 'stage_chart.dart';
 export 'stage_shares.dart';
 export 'switch.dart';
 export 'text_field.dart';
+export 'text_fit.dart';
 export 'time_wheel.dart';
 export 'trial_nights.dart';
 export 'trial_shield.dart';

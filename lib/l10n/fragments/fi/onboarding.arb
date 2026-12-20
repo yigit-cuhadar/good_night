@@ -117,7 +117,7 @@
   "onboardingSetAlarm": "Aseta herätys",
   "onboardingWakeSheetMessage": "Älykäs herätys voi soida aiemmin, ei koskaan myöhemmin.",
   "onboardingFirstMixTitle": "Tätä on soitettu.",
-  "onboardingFirstMixBody": "Tee siitä omasi: vedä ääni sisään tai ulos, napauta sitä säätääksesi voimakkuutta. Kuulet sen heti, ja se tallentuu ensimmäiseksi miksiksesi.",
+  "onboardingFirstMixBody": "Tee siitä omasi: vedä ääni sisään tai ulos, napauta sitä säätääksesi voimakkuutta. Kuulet sen heti, ja se tallentuu ensimmäiseksi miksaukseksesi.",
   "onboardingNudgeOff": "Iltamuistutus pois",
   "onboardingNudgeTitle": "Muistutus ennen nukkumaanmenoa",
   "onboardingNudgeNoteTitle": "Hiljainen muistutus klo {time}",

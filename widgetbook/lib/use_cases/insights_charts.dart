@@ -256,3 +256,41 @@ Widget factorBarsScore(BuildContext context) => frame(_factorBars(true));
 @widgetbook.UseCase(name: 'Time asleep, one open', type: GnFactorBars)
 Widget factorBarsTime(BuildContext context) =>
     frame(_factorBars(false, open: 0));
+
+@widgetbook.UseCase(name: 'Long names', type: GnFactorBars)
+Widget factorBarsLongNames(BuildContext context) => frame(
+  GnFactorBars(
+    rows: [
+      for (final (name, points) in const [
+        ('Pantalla en la cama', -15),
+        ('Alcohol', -15),
+        ('Cafeína por la tarde', -8),
+        ('Ejercicio', 6),
+      ])
+        GnFactorBar(
+          name: name,
+          nights: '8 noches',
+          value: points.toDouble(),
+          label: points > 0 ? '+$points' : '−${-points}',
+          sentence: '',
+        ),
+    ],
+    onTap: (_) {},
+  ),
+  width: 334,
+);
+
+@widgetbook.UseCase(name: 'A line beside the figure', type: GnFigure)
+Widget figureBeside(BuildContext context) => frame(
+  const GnFigure(figure: '6 h 49 min', line: '11 min under your 7 h goal'),
+  width: 334,
+);
+
+@widgetbook.UseCase(name: 'A line too long to stand beside', type: GnFigure)
+Widget figureUnder(BuildContext context) => frame(
+  const GnFigure(
+    figure: '6 h 49 min',
+    line: '11\u00A0min sous ton objectif de 7\u00A0h',
+  ),
+  width: 334,
+);
