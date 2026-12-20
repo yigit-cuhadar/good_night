@@ -59,6 +59,18 @@ Adding a language and writing strings: `workflow/l10n.md`.
 - Nunito has no Greek, Devanagari, Chinese, Arabic, Hebrew, Thai, Japanese or
   Korean letters: those are drawn in the system's font.
 
+## Label length
+
+- No room is sized for the English label. A column of names measures them
+  (`lib/core/widgets/text_fit.dart`: the stage chart's and the sound lane's
+  lane names on their shared axis, the factor rows' names); captions side by
+  side shrink together until their longest word fits (`gnWordFit`); a line
+  beside a figure goes under it when it does not fit (`GnFigure`); a row of
+  equal chips gives a long label a wider chip (`GnChipRow`).
+- `gnFormatDuration` joins each number to its unit with a no-break space, so
+  a test compares with `'7\u00A0h'`. Japanese and Korean write no space
+  there, and a line can still end between the two.
+
 ## iOS permission texts
 
 They are in `<code>.lproj/InfoPlist.strings`. Two exist only because Apple

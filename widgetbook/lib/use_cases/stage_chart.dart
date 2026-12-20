@@ -79,3 +79,28 @@ Widget stageChartRem(BuildContext context) => frame(
     start: const TimeOfDay(hour: 23, minute: 10),
   ),
 );
+
+/// Lane names longer than the English ones move the bars, and the sound
+/// lane's with them.
+@widgetbook.UseCase(name: 'Long lane names · Russian', type: GnStageChart)
+Widget stageChartLongNames(BuildContext context) => frame(
+  Localizations.override(
+    context: context,
+    locale: const Locale('ru'),
+    child: Column(
+      spacing: 10,
+      children: [
+        GnStageChart(
+          segments: _segments,
+          start: const TimeOfDay(hour: 23, minute: 10),
+        ),
+        const GnSoundLane(
+          marks: [GnSoundMark(GnSound.snoring, .12)],
+          start: TimeOfDay(hour: 23, minute: 10),
+          length: Duration(hours: 7, minutes: 52),
+        ),
+      ],
+    ),
+  ),
+  width: 334,
+);

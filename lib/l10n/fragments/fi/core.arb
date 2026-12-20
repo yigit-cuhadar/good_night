@@ -118,8 +118,8 @@
   "coreOrbCloseLevel": "Sulje voimakkuus",
   "coreOrbSetLevel": "Säädä voimakkuutta",
   "coreOrbDownloading": "{name}, ladataan",
-  "coreOrbInMix": "{name}, miksissäsi",
-  "coreOrbNotInMix": "{name}, ei miksissäsi",
+  "coreOrbInMix": "{name}, miksauksessasi",
+  "coreOrbNotInMix": "{name}, ei miksauksessasi",
   "coreOrbVolume": "{name}, äänenvoimakkuus",
   "coreHowOften": "Kuinka usein",
   "coreHowOftenOf": "Kuinka usein, {n}/{count}"

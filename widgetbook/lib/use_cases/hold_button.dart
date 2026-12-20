@@ -5,9 +5,10 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 /// The pill on the sleep ground; press and hold it.
 class _Hold extends StatefulWidget {
-  const _Hold({this.bright = false});
+  const _Hold({this.bright = false, this.label});
 
   final bool bright;
+  final String? label;
 
   @override
   State<_Hold> createState() => _HoldState();
@@ -34,7 +35,9 @@ class _HoldState extends State<_Hold> with SingleTickerProviderStateMixin {
         width: 342,
         child: GnHoldButton(
           progress: _progress,
-          label: widget.bright ? 'Hold to stop' : 'Hold to end night',
+          label:
+              widget.label ??
+              (widget.bright ? 'Hold to stop' : 'Hold to end night'),
           bright: widget.bright,
           // Starts again a moment after it completes.
           onComplete: () => Future.delayed(
@@ -52,3 +55,7 @@ Widget holdButton(BuildContext context) => const _Hold();
 
 @widgetbook.UseCase(name: 'Hold to stop, bright', type: GnHoldButton)
 Widget holdToStop(BuildContext context) => const _Hold(bright: true);
+
+@widgetbook.UseCase(name: 'A long label', type: GnHoldButton)
+Widget holdLongLabel(BuildContext context) =>
+    const _Hold(label: 'Tartsd lenyomva az éjszaka befejezéséhez');

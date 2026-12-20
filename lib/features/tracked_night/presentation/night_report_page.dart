@@ -323,26 +323,14 @@ class _ReportState extends State<_Report> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: 10,
                         children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  l10n.trackedNightStages,
-                                  style: GnType.title.copyWith(color: c.ink),
-                                ),
-                              ),
-                              Text(
-                                night.interrupted
-                                    ? l10n.trackedNightMeasuredSpan(
-                                        formatClock(context, night.localStart),
-                                        stopped,
-                                      )
-                                    : l10n.trackedNightInBed(inBed),
-                                style: GnType.bodySm.copyWith(
-                                  color: c.inkMuted,
-                                ),
-                              ),
-                            ],
+                          GnCardHead(
+                            title: l10n.trackedNightStages,
+                            note: night.interrupted
+                                ? l10n.trackedNightMeasuredSpan(
+                                    formatClock(context, night.localStart),
+                                    stopped,
+                                  )
+                                : l10n.trackedNightInBed(inBed),
                           ),
                           KeyedSubtree(
                             key: _chart,

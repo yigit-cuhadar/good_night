@@ -434,22 +434,30 @@ class _PeriodRow extends StatelessWidget {
           onPressed: onOlder,
         ),
         Expanded(
+          // Each on one line, scaled down where the language's is longer
+          // than the room between the arrows: the row keeps its height.
           child: Column(
             children: [
-              Text(
-                periodLabel(insights.period),
-                style: GnType.pageTitle.copyWith(color: gn.ink),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  periodLabel(insights.period),
+                  style: GnType.pageTitle.copyWith(color: gn.ink),
+                ),
               ),
-              Text(
-                previous == null
-                    ? nightsLabel(insights.nights.length)
-                    : l10n.insightsPeriodNightsAgainst(
-                        insights.nights.length,
-                        periodLabel(previous.period),
-                      ),
-                style: GnType.label.copyWith(
-                  fontWeight: FontWeight.w400,
-                  color: gn.inkMuted,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  previous == null
+                      ? nightsLabel(insights.nights.length)
+                      : l10n.insightsPeriodNightsAgainst(
+                          insights.nights.length,
+                          periodLabel(previous.period),
+                        ),
+                  style: GnType.label.copyWith(
+                    fontWeight: FontWeight.w400,
+                    color: gn.inkMuted,
+                  ),
                 ),
               ),
             ],
@@ -489,7 +497,6 @@ class _InsightsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gn = context.gn;
     return GnCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -499,43 +506,9 @@ class _InsightsCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 6,
             children: [
-              Row(
-                spacing: 10,
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: GnType.title.copyWith(color: gn.ink),
-                    ),
-                  ),
-                  Text(note, style: GnType.bodySm.copyWith(color: gn.inkMuted)),
-                ],
-              ),
-              if (figure != null)
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: figure,
-                        style: GnType.dataLg.copyWith(
-                          fontSize: 28,
-                          height: 34 / 28,
-                          color: gn.ink,
-                        ),
-                      ),
-                      if (change != null) ...[
-                        const WidgetSpan(child: SizedBox(width: GnSpace.sm)),
-                        TextSpan(
-                          text: change,
-                          style: GnType.bodySm.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: changeColor ?? gn.inkMuted,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
+              GnCardHead(title: title, note: note),
+              if (figure case final figure?)
+                GnFigure(figure: figure, line: change, lineColor: changeColor),
             ],
           ),
           ...children,

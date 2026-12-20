@@ -99,12 +99,17 @@ class GnClipSheet extends StatelessWidget {
           if (error case final error?)
             GnFieldError(error)
           else
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(_clock(position), style: small),
-                Text(_clock(length), style: small),
-              ],
+            // Played at the left, the length at the right, in every
+            // language: the waveform fills from the left.
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(_clock(position), style: small),
+                  Text(_clock(length), style: small),
+                ],
+              ),
             ),
           const SizedBox(height: 14),
           Row(

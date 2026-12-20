@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
@@ -56,6 +57,50 @@ class GnCard extends StatelessWidget {
         ],
       ),
       child: body,
+    );
+  }
+}
+
+/// A card's head: its [title] with a muted [note] at the end of its first
+/// line. A title too long for the room beside the note wraps under
+/// itself and the note stays on the first line; the note takes at most
+/// three fifths of the width.
+class GnCardHead extends StatelessWidget {
+  const GnCardHead({super.key, required this.title, required this.note});
+
+  final String title;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gn;
+    final scaler = MediaQuery.textScalerOf(context);
+    double line(TextStyle style) =>
+        scaler.scale(style.fontSize!) * style.height!;
+    return LayoutBuilder(
+      builder: (context, box) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          Expanded(
+            child: Text(title, style: GnType.title.copyWith(color: c.ink)),
+          ),
+          // Centred on the title's first line.
+          Padding(
+            padding: EdgeInsets.only(
+              top: math.max(0, (line(GnType.title) - line(GnType.bodySm)) / 2),
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: box.maxWidth * .6),
+              child: Text(
+                note,
+                textAlign: TextAlign.end,
+                style: GnType.bodySm.copyWith(color: c.inkMuted),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

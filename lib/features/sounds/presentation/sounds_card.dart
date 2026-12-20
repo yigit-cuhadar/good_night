@@ -151,20 +151,13 @@ class _Card extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.soundsCardTitle,
-                  style: GnType.title.copyWith(color: c.ink),
-                ),
-              ),
-              Text(switch (kind) {
-                SoundsCardKind.quiet => l10n.soundsCardNone,
-                SoundsCardKind.heard => l10n.soundsCardSounds(groups.length),
-                _ => '',
-              }, style: GnType.bodySm.copyWith(color: c.inkMuted)),
-            ],
+          GnCardHead(
+            title: l10n.soundsCardTitle,
+            note: switch (kind) {
+              SoundsCardKind.quiet => l10n.soundsCardNone,
+              SoundsCardKind.heard => l10n.soundsCardSounds(groups.length),
+              _ => '',
+            },
           ),
           ...switch (kind) {
             SoundsCardKind.wearable => [
@@ -240,42 +233,58 @@ class _Counts extends StatelessWidget {
       if (noises != null)
         (GnSound.noise, '$noises', l10n.soundsCardNoises(noises)),
     ];
+    const gap = 4.0;
+    final caption = GnType.bodySm.copyWith(
+      fontSize: 12,
+      height: 15 / 12,
+      color: c.inkMuted,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 4,
-        children: [
-          for (final (sound, value, label) in counts)
-            Expanded(
-              child: Semantics(
-                label: l10n.soundsCardCount(value, label),
-                excludeSemantics: true,
-                child: Column(
-                  spacing: 2,
-                  children: [
-                    GnSoundGlyph(sound, size: 30),
-                    Text(
-                      value,
-                      style: GnType.title.copyWith(
-                        fontSize: 18,
-                        height: 22 / 18,
-                        color: c.ink,
-                      ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // One size for every caption, at which the longest word of the
+          // language's names fits a column.
+          final share = gnWordFit(
+            context,
+            [for (final (_, _, label) in counts) label],
+            caption,
+            (box.maxWidth - gap * (counts.length - 1)) / counts.length,
+          );
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: gap,
+            children: [
+              for (final (sound, value, label) in counts)
+                Expanded(
+                  child: Semantics(
+                    label: l10n.soundsCardCount(value, label),
+                    excludeSemantics: true,
+                    child: Column(
+                      spacing: 2,
+                      children: [
+                        GnSoundGlyph(sound, size: 30),
+                        Text(
+                          value,
+                          textAlign: TextAlign.center,
+                          style: GnType.title.copyWith(
+                            fontSize: 18,
+                            height: 22 / 18,
+                            color: c.ink,
+                          ),
+                        ),
+                        Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: caption.copyWith(fontSize: 12 * share),
+                        ),
+                      ],
                     ),
-                    Text(
-                      label,
-                      style: GnType.bodySm.copyWith(
-                        fontSize: 12,
-                        height: 15 / 12,
-                        color: c.inkMuted,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

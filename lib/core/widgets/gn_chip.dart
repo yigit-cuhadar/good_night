@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
 import 'gn_tappable.dart';
+import 'text_fit.dart';
 
 /// A small pill. [GnChip.status] is amber-soft and not tappable, with an
 /// optional [icon] before its label (a source, a workout's heart);
@@ -99,6 +100,30 @@ class GnChip extends StatelessWidget {
   /// The tappable chips' height but [large]'s.
   static const height = 38.0;
 
+  /// A [wide] chip's padding at each side of its label.
+  static const _widePadding = 6.0;
+
+  static TextStyle _labelStyle({
+    required bool large,
+    required bool wide,
+    required bool tappable,
+  }) => GnType.label.copyWith(
+    fontSize: large
+        ? 16
+        : wide
+        ? 14
+        : tappable
+        ? 15
+        : null,
+    height: large
+        ? 20 / 16
+        : wide
+        ? 20 / 14
+        : tappable
+        ? 20 / 15
+        : null,
+  );
+
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
@@ -114,23 +139,11 @@ class GnChip extends StatelessWidget {
     final fillColor = c.accent.withValues(alpha: .4);
     final text = Text(
       label,
-      style: GnType.label.copyWith(
-        color: foreground,
-        fontSize: large
-            ? 16
-            : wide
-            ? 14
-            : tappable
-            ? 15
-            : null,
-        height: large
-            ? 20 / 16
-            : wide
-            ? 20 / 14
-            : tappable
-            ? 20 / 15
-            : null,
-      ),
+      style: _labelStyle(
+        large: large,
+        wide: wide,
+        tappable: tappable,
+      ).copyWith(color: foreground),
     );
     final chip = DecoratedBox(
       decoration: BoxDecoration(
@@ -148,7 +161,7 @@ class GnChip extends StatelessWidget {
         padding: switch ((large, wide)) {
           (true, true) => const EdgeInsets.symmetric(
             vertical: 11,
-            horizontal: 6,
+            horizontal: _widePadding,
           ),
           (true, false) => const EdgeInsets.symmetric(
             vertical: 11,
@@ -157,7 +170,7 @@ class GnChip extends StatelessWidget {
           // 38 high around the 20 px line; the border is drawn inside.
           (false, true) => const EdgeInsets.symmetric(
             vertical: 9,
-            horizontal: 6,
+            horizontal: _widePadding,
           ),
           _ when tappable => const EdgeInsets.symmetric(
             vertical: 9,
@@ -208,6 +221,68 @@ class GnChip extends StatelessWidget {
           child: chip,
         ),
       ),
+    );
+  }
+}
+
+/// One choice as a row of [GnChip.tag]s filling the width (the alarm's
+/// window): equal chips while every label fits its own, as the studio
+/// draws them. Where a language's label does not, each chip is as wide
+/// as its label needs, and when the row is still too narrow every label
+/// is scaled down alike, so none is smaller than the others. A tap calls
+/// [onTap] with the chip's index.
+class GnChipRow extends StatelessWidget {
+  const GnChipRow({
+    super.key,
+    required this.labels,
+    required this.selected,
+    required this.onTap,
+    this.large = false,
+  });
+
+  final List<String> labels;
+
+  /// The index of the chip that is on.
+  final int? selected;
+  final ValueChanged<int> onTap;
+  final bool large;
+
+  static const _gap = 6.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = GnChip._labelStyle(large: large, wide: true, tappable: true);
+    Widget chip(int i) => GnChip.tag(
+      labels[i],
+      selected: i == selected,
+      onTap: () => onTap(i),
+      wide: true,
+      large: large,
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        const sides = GnChip._widePadding * 2;
+        final count = labels.length;
+        final room = box.maxWidth - _gap * (count - 1);
+        final needs = [
+          for (final label in labels) gnTextWidth(context, label, style),
+        ];
+        final equal = needs.every((need) => need + sides <= room / count);
+        final needed = needs.fold(0.0, (sum, need) => sum + need);
+        // What is left over, or missing, is shared by the labels in
+        // proportion to their length.
+        final share = (room - sides * count) / needed;
+        return Row(
+          spacing: _gap,
+          children: [
+            for (var i = 0; i < count; i++)
+              if (equal)
+                Expanded(child: chip(i))
+              else
+                SizedBox(width: sides + needs[i] * share, child: chip(i)),
+          ],
+        );
+      },
     );
   }
 }
