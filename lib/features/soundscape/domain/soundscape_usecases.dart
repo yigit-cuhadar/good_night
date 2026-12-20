@@ -104,8 +104,9 @@ class SaveNamedMix implements UseCase<NamedMix, SaveNamedMixParams> {
   }
 }
 
-/// Writes a named mix as it changes, is renamed, or comes back by Undo;
-/// a name that is not one ([NamedMix.nameOf]) is a [ValidationFailure].
+/// Writes a named mix as it changes or is renamed, only while it exists:
+/// one deleted meanwhile (elsewhere, or by the backup) stays deleted. A
+/// name that is not one ([NamedMix.nameOf]) is a [ValidationFailure].
 class KeepNamedMix implements UseCase<void, NamedMix> {
   const KeepNamedMix(this._named);
   final NamedMixRepository _named;
@@ -114,8 +115,38 @@ class KeepNamedMix implements UseCase<void, NamedMix> {
   Future<Result<void>> call(NamedMix params) async {
     final name = NamedMix.nameOf(params.name);
     if (name == null) return const Err(ValidationFailure('Not a mix name'));
-    return _named.put(params.copyWith(name: name));
+    return _named.update(params.copyWith(name: name));
   }
+}
+
+/// Undo of a deletion: keeps the named mix again, unless that would pass
+/// [NamedMix.maxCount] ([NamedMixesFull]).
+class RestoreNamedMix implements UseCase<void, NamedMix> {
+  const RestoreNamedMix(this._named);
+  final NamedMixRepository _named;
+
+  @override
+  Future<Result<void>> call(NamedMix params) async {
+    final mixes = await _named.mixes();
+    if (mixes case Err(:final failure)) return Err(failure);
+    final others = mixes.valueOrNull!.where((m) => m.id != params.id);
+    if (others.length >= NamedMix.maxCount) return const Err(NamedMixesFull());
+    return _named.restore(params);
+  }
+}
+
+/// The named mixes as the library has them, newest first, now and on
+/// every change; as they are while the library cannot be read.
+class WatchNamedMixes {
+  const WatchNamedMixes(this._library, this._named);
+  final SoundLibraryRepository _library;
+  final NamedMixRepository _named;
+
+  Stream<List<NamedMix>> call() => _named.watch().asyncMap((mixes) async {
+    final library = (await _library.library()).valueOrNull;
+    if (library == null) return mixes;
+    return [for (final m in mixes) m.copyWith(mix: library.known(m.mix))];
+  });
 }
 
 class DeleteNamedMix implements UseCase<void, String> {

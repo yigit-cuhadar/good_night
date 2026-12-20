@@ -279,7 +279,8 @@ class SyncBackup implements UseCase<void, BackupRun> {
   /// [pull], takes each mix the cloud changed or deleted and the device did
   /// not, or that the device never had; then, with [send], sends each one
   /// the device changed or deleted. Without [pull] the cloud is not read,
-  /// so a mix missing there is not taken as deleted.
+  /// so a mix missing there is not taken as deleted; nor is one either side
+  /// holds but cannot read, which is left as it is.
   Future<Result<void>> _syncMixes(
     String uid, {
     required bool pull,
@@ -289,18 +290,23 @@ class SyncBackup implements UseCase<void, BackupRun> {
     if (local case Err(:final failure)) return Err(failure);
     final copies = await _copies.mixes();
     if (copies case Err(:final failure)) return Err(failure);
-    var remote = const <String, String>{};
+    MixValues remote = (values: const {}, unreadable: const {});
     if (pull) {
       final fetched = await _cloudMixes.fetch(uid);
       if (fetched case Err(:final failure)) return Err(failure);
       remote = fetched.valueOrNull!;
     }
-    final device = local.valueOrNull!;
+    final (values: device, unreadable: unreadHere) = local.valueOrNull!;
     final agreed = copies.valueOrNull!;
+    final unread = {...unreadHere, ...remote.unreadable};
     Failure? first;
-    for (final id in {...remote.keys, ...device.keys, ...agreed.keys}) {
+    for (final id in {
+      ...remote.values.keys,
+      ...device.keys,
+      ...agreed.keys,
+    }.difference(unread)) {
       if (_hold.holds(uid)) break;
-      final (cloud, mine, copy) = (remote[id], device[id], agreed[id]);
+      final (cloud, mine, copy) = (remote.values[id], device[id], agreed[id]);
       final Result<void> done;
       if (pull && cloud == mine) {
         done = copy == mine ? const Ok(null) : await _copies.agreeMix(id, mine);

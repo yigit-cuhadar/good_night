@@ -735,13 +735,21 @@ void main() {
       final second = (await repository.create('Second', mix)).valueOrNull!;
       expect((await repository.mixes()).valueOrNull, [second, first]);
       final renamed = first.copyWith(name: 'Renamed', mix: storm.mix);
-      await repository.put(renamed);
+      final seen = <List<NamedMix>>[];
+      final watching = repository.watch().listen(seen.add);
+      addTearDown(watching.cancel);
+      await repository.update(renamed);
       expect((await repository.mixes()).valueOrNull, [second, renamed]);
       await repository.delete(second.id);
       expect((await repository.mixes()).valueOrNull, [renamed]);
+      // An update of one gone writes nothing.
+      await repository.update(second);
+      expect((await repository.mixes()).valueOrNull, [renamed]);
       // Undo keeps it again as it was.
-      await repository.put(second);
+      await repository.restore(second);
       expect((await repository.mixes()).valueOrNull, [second, renamed]);
+      await pumpEventQueue();
+      expect(seen.last, [second, renamed]);
     });
 
     test('a row that cannot be read is left out', () async {

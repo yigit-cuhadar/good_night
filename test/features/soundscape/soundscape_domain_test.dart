@@ -283,7 +283,8 @@ void main() {
       expect(named.kept, hasLength(NamedMix.maxCount));
     });
 
-    test('KeepNamedMix writes a renamed mix trimmed, not a bad name', () async {
+    test('KeepNamedMix writes a renamed mix trimmed, not a bad name, nor '
+        'one gone', () async {
       final mix = NamedMix(
         id: 'a',
         name: ' Rain ',
@@ -291,11 +292,50 @@ void main() {
         createdAt: DateTime.utc(2026),
       );
       expect((await KeepNamedMix(named)(mix)).isOk, isTrue);
+      expect(named.kept, isEmpty);
+      named.kept.add(mix);
+      expect((await KeepNamedMix(named)(mix)).isOk, isTrue);
       expect(named.kept.single.name, 'Rain');
       expect(
         (await KeepNamedMix(named)(mix.copyWith(name: ' '))).failureOrNull,
         isA<ValidationFailure>(),
       );
+    });
+
+    test('RestoreNamedMix keeps it again, not past the cap', () async {
+      final mix = NamedMix(
+        id: 'back',
+        name: 'Back',
+        mix: storm.mix,
+        createdAt: DateTime.utc(2026),
+      );
+      expect((await RestoreNamedMix(named)(mix)).isOk, isTrue);
+      expect(named.kept, [mix]);
+      named.kept.clear();
+      for (var i = 0; i < NamedMix.maxCount; i++) {
+        await named.create('Mix $i', storm.mix);
+      }
+      expect(
+        (await RestoreNamedMix(named)(mix)).failureOrNull,
+        isA<NamedMixesFull>(),
+      );
+      expect(named.kept.where((m) => m.id == 'back'), isEmpty);
+    });
+
+    test('WatchNamedMixes gives them as the library has them', () async {
+      named.kept.add(
+        NamedMix(
+          id: 'a',
+          name: 'Hail',
+          mix: const SoundMix(
+            theme: 'storm',
+            layers: [SoundMixLayer(id: 'hail', volume: .5)],
+          ),
+          createdAt: DateTime.utc(2026),
+        ),
+      );
+      final first = await WatchNamedMixes(FakeLibrary(), named)().first;
+      expect(first.single.mix, storm.mix);
     });
 
     test('DeleteNamedMix deletes it', () async {

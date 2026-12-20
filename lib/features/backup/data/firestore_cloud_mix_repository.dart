@@ -53,13 +53,18 @@ class FirestoreCloudMixRepository implements CloudMixRepository {
     }
   }
 
+  /// A document that is not a mix is unreadable.
   @override
-  Future<Result<Map<String, String>>> fetch(String uid) => guard(
-    () async => {
-      for (final mix in await _mixes(uid).list()) mix.id: ?mix.value,
-    },
-    mapper: mapFirebaseError,
-  );
+  Future<Result<MixValues>> fetch(String uid) => guard(() async {
+    final mixes = await _mixes(uid).list();
+    return (
+      values: {for (final mix in mixes) mix.id: ?mix.value},
+      unreadable: {
+        for (final mix in mixes)
+          if (mix.value == null) mix.id,
+      },
+    );
+  }, mapper: mapFirebaseError);
 
   @override
   Future<Result<void>> put(String uid, String id, String value) => guard(

@@ -69,6 +69,8 @@ class SoundscapeModule implements FeatureModule {
       ..registerFactory(() => SaveNamedMix(sl()))
       ..registerFactory(() => KeepNamedMix(sl()))
       ..registerFactory(() => DeleteNamedMix(sl()))
+      ..registerFactory(() => RestoreNamedMix(sl()))
+      ..registerFactory(() => WatchNamedMixes(sl(), sl()))
       ..registerFactory(() => UpdateSoundLibrary(sl(), sl(), sl()))
       ..registerLazySingleton(() => SoundLibraryFollower(sl(), sl(), sl()))
       ..registerFactory(() => SetSoundTimer(sl(), sl()))
@@ -88,6 +90,8 @@ class SoundscapeModule implements FeatureModule {
       ..registerLazySingleton(() => NightSoundsHold(sl(), sl()))
       ..registerFactoryParam<SoundMixCubit, SoundPlace, void>(
         (place, _) => SoundMixCubit(
+          sl(),
+          sl(),
           sl(),
           sl(),
           sl(),

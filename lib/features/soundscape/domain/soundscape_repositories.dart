@@ -46,11 +46,20 @@ abstract interface class NamedMixRepository {
   /// Newest first; one that cannot be read is left out.
   Future<Result<List<NamedMix>>> mixes();
 
+  /// [mixes] now, then on every change, wherever it is made (another
+  /// mixer, the backup).
+  Stream<List<NamedMix>> watch();
+
   /// Keeps [mix] under [name] with a new id, made now.
   Future<Result<NamedMix>> create(String name, SoundMix mix);
 
-  /// Writes [mix] over the one with its id, or keeps it again.
-  Future<Result<void>> put(NamedMix mix);
+  /// Writes [mix] over the one with its id; nothing when there is none
+  /// (deleted meanwhile).
+  Future<Result<void>> update(NamedMix mix);
+
+  /// Keeps [mix] again as it is, over the one with its id if any (Undo,
+  /// the backup).
+  Future<Result<void>> restore(NamedMix mix);
 
   Future<Result<void>> delete(String id);
 }

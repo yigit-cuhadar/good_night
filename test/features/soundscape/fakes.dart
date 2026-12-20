@@ -141,20 +141,43 @@ class FakeSaved implements SavedSoundsRepository {
 }
 
 /// Named mixes kept in [kept], newest first; [made] counts the ids given.
+/// [changed] tells [watch] that [kept] changed, as each write here does.
 class FakeNamed implements NamedMixRepository {
   final kept = <NamedMix>[];
   Result<void>? failure;
   var made = 0;
+  final _changes = StreamController<void>.broadcast(sync: true);
 
-  /// Each put, in order.
+  /// Each update that found its mix, in order.
   final puts = <NamedMix>[];
   final deleted = <String>[];
+
+  List<NamedMix> get _newestFirst =>
+      [...kept]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+  void changed() => _changes.add(null);
 
   @override
   Future<Result<List<NamedMix>>> mixes() async => switch (failure) {
     Err(:final failure) => Err(failure),
-    _ => Ok([...kept]..sort((a, b) => b.createdAt.compareTo(a.createdAt))),
+    _ => Ok(_newestFirst),
   };
+
+  /// Listens to [changed] from the start, as drift does, so none is
+  /// missed while the first is handled.
+  @override
+  Stream<List<NamedMix>> watch() {
+    late final StreamController<List<NamedMix>> out;
+    StreamSubscription<void>? changes;
+    out = StreamController(
+      onListen: () {
+        out.add(_newestFirst);
+        changes = _changes.stream.listen((_) => out.add(_newestFirst));
+      },
+      onCancel: () => changes?.cancel(),
+    );
+    return out.stream;
+  }
 
   @override
   Future<Result<NamedMix>> create(String name, SoundMix mix) async {
@@ -167,16 +190,28 @@ class FakeNamed implements NamedMixRepository {
       createdAt: DateTime.utc(2026, 12, 20, 21, made),
     );
     kept.add(named);
+    changed();
     return Ok(named);
   }
 
   @override
-  Future<Result<void>> put(NamedMix mix) async {
+  Future<Result<void>> update(NamedMix mix) async {
     if (failure case Err(:final failure)) return Err(failure);
+    final at = kept.indexWhere((m) => m.id == mix.id);
+    if (at < 0) return const Ok(null);
     puts.add(mix);
+    kept[at] = mix;
+    changed();
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void>> restore(NamedMix mix) async {
+    if (failure case Err(:final failure)) return Err(failure);
     kept
       ..removeWhere((m) => m.id == mix.id)
       ..add(mix);
+    changed();
     return const Ok(null);
   }
 
@@ -185,6 +220,7 @@ class FakeNamed implements NamedMixRepository {
     if (failure case Err(:final failure)) return Err(failure);
     deleted.add(id);
     kept.removeWhere((m) => m.id == id);
+    changed();
     return const Ok(null);
   }
 }

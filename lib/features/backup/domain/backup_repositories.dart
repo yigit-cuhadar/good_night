@@ -25,11 +25,14 @@ abstract interface class CloudSettingsRepository {
   Future<Result<void>> put(String uid, String group, String value);
 }
 
+/// Named mixes by id, each as one JSON string, and the [unreadable] ids:
+/// there but not read, so neither kept nor taken as deleted.
+typedef MixValues = ({Map<String, String> values, Set<String> unreadable});
+
 /// A user's named mixes in the cloud backup, by id, each as the device's
 /// JSON ([SyncedMixRepository]).
 abstract interface class CloudMixRepository {
-  /// One that cannot be read is left out.
-  Future<Result<Map<String, String>>> fetch(String uid);
+  Future<Result<MixValues>> fetch(String uid);
 
   Future<Result<void>> put(String uid, String id, String value);
 
@@ -39,7 +42,7 @@ abstract interface class CloudMixRepository {
 /// The device's named mixes, by id, each as one JSON string that reads
 /// back the same while the mix is unchanged.
 abstract interface class SyncedMixRepository {
-  Future<Result<Map<String, String>>> read();
+  Future<Result<MixValues>> read();
 
   /// Writes [value] as the mix [id]; a value that is not a mix fails.
   Future<Result<void>> write(String id, String value);

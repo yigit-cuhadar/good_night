@@ -22,15 +22,21 @@ class DriftNamedMixRepository implements NamedMixRepository {
   static const _idChars =
       'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
-  @override
-  Future<Result<List<NamedMix>>> mixes() => guard(() async {
-    final rows = await (_db.select(
-      _db.namedMixes,
-    )..orderBy([(m) => OrderingTerm.desc(m.createdAt)])).get();
-    return [for (final row in rows) ?_read(row)];
-  });
+  SimpleSelectStatement<$NamedMixesTable, NamedMixRow> get _newestFirst =>
+      _db.select(_db.namedMixes)
+        ..orderBy([(m) => OrderingTerm.desc(m.createdAt)]);
 
-  static NamedMix? _read(NamedMixRow row) {
+  @override
+  Future<Result<List<NamedMix>>> mixes() => guard(
+    () async => [for (final row in await _newestFirst.get()) ?read(row)],
+  );
+
+  @override
+  Stream<List<NamedMix>> watch() =>
+      _newestFirst.watch().map((rows) => [for (final row in rows) ?read(row)]);
+
+  /// [row] as a named mix; null, logged, when it cannot be read.
+  static NamedMix? read(NamedMixRow row) {
     try {
       return NamedMix(
         id: row.id,
@@ -67,22 +73,28 @@ class DriftNamedMixRepository implements NamedMixRepository {
   });
 
   @override
-  Future<Result<void>> put(NamedMix mix) => guard(() => _write(mix));
+  Future<Result<void>> update(NamedMix mix) => guard(
+    () => (_db.update(
+      _db.namedMixes,
+    )..where((m) => m.id.equals(mix.id))).write(_row(mix)),
+  );
+
+  @override
+  Future<Result<void>> restore(NamedMix mix) => guard(() => _write(mix));
 
   @override
   Future<Result<void>> delete(String id) => guard(
     () => (_db.delete(_db.namedMixes)..where((m) => m.id.equals(id))).go(),
   );
 
-  Future<void> _write(NamedMix mix) => _db
-      .into(_db.namedMixes)
-      .insertOnConflictUpdate(
-        NamedMixesCompanion.insert(
-          id: mix.id,
-          name: mix.name,
-          theme: mix.mix.theme,
-          layers: jsonEncode(MixJson.layers(mix.mix)),
-          createdAt: mix.createdAt,
-        ),
-      );
+  Future<void> _write(NamedMix mix) =>
+      _db.into(_db.namedMixes).insertOnConflictUpdate(_row(mix));
+
+  static NamedMixesCompanion _row(NamedMix mix) => NamedMixesCompanion.insert(
+    id: mix.id,
+    name: mix.name,
+    theme: mix.mix.theme,
+    layers: jsonEncode(MixJson.layers(mix.mix)),
+    createdAt: mix.createdAt,
+  );
 }

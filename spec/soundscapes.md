@@ -99,7 +99,8 @@ A catalog update must never leave a mix that played offline without its files:
 - Save mix asks a name (trimmed, 1 to 24 characters, `NamedMix.nameOf`; one
   already used is allowed) and keeps the mix as a named mix, whose chip comes
   before the themes', newest first, and is picked. At most 20
-  (`NamedMix.maxCount`): past that Save mix says so and asks nothing.
+  (`NamedMix.maxCount`): past that Save mix says so and asks nothing. The cap
+  is Save mix's and Undo's; the backup may bring more.
 - A named mix picked saves itself as it changes (a pinch once it rests), so
   Save mix hides, keeping its place. Its theme is the one it started from,
   whose scene it shows.
@@ -108,6 +109,13 @@ A catalog update must never leave a mix that played offline without its files:
 - A long press on a named mix's chip offers Rename (the same dialog) and
   Delete, at once with Undo. The one open, deleted, falls back to its theme's
   own mix; Undo opens it again.
+- Every mixer follows the table: a named mix saved, renamed or deleted
+  elsewhere (another mixer, the backup) shows at once. The open one keeps
+  its mix as shown and takes the new name; deleted, it falls back as above.
+  An edit writes over an existing row only, so a mix deleted elsewhere is
+  never written back; only Undo and the backup insert one.
+- The backup leaves alone a mix either side holds but cannot read, rather
+  than take it as deleted.
 - Onboarding's First mix shows only the themes and has no Save.
 - The mix to open on, the chip picked (`named`, a named mix's id) and the
   timer are the `soundscape` row of `settings`, kept on every change by every

@@ -282,6 +282,8 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     this._saveNamed,
     this._keepNamed,
     this._deleteNamed,
+    this._restoreNamed,
+    this._watchNamed,
     this._analytics, {
     required this.place,
   }) : super(const SoundMixState());
@@ -302,6 +304,8 @@ class SoundMixCubit extends Cubit<SoundMixState> {
   final SaveNamedMix _saveNamed;
   final KeepNamedMix _keepNamed;
   final DeleteNamedMix _deleteNamed;
+  final RestoreNamedMix _restoreNamed;
+  final WatchNamedMixes _watchNamed;
   final Analytics _analytics;
 
   /// Where the mixer is, for `sound_play`.
@@ -310,6 +314,7 @@ class SoundMixCubit extends Cubit<SoundMixState> {
   /// Onboarding's First mix: the music bed plays the mix.
   bool get firstMix => place == SoundPlace.firstMix;
   StreamSubscription<SoundPlayback>? _playbacks;
+  StreamSubscription<List<NamedMix>>? _named;
   Timer? _saving;
 
   /// The named mix was edited since it was last written.
@@ -370,11 +375,37 @@ class SoundMixCubit extends Cubit<SoundMixState> {
             endsAt: () => now.endsAt,
           ),
         );
+        if (!firstMix) {
+          _named ??= _watchNamed().listen(_mixesChanged);
+        }
         await _readDevice();
         await _readScene();
       case Err():
         emit(state.copyWith(failed: true));
     }
+  }
+
+  /// The named mixes as changed anywhere (another mixer, the backup): the
+  /// open one keeps its mix as shown here, unsaved edits included, and
+  /// takes its name; gone, the mix falls back to its theme's.
+  void _mixesChanged(List<NamedMix> mixes) {
+    if (_gone) return;
+    final open = state.namedMix;
+    final still = mixes.where((m) => m.id == open?.id).firstOrNull;
+    if (open != null && still == null) {
+      _namedEdited = false;
+      emit(state.copyWith(mixes: mixes, named: () => null));
+      pickTheme(open.mix.theme);
+      return;
+    }
+    emit(
+      state.copyWith(
+        mixes: [
+          for (final m in mixes)
+            m.id == open?.id ? m.copyWith(mix: open!.mix) : m,
+        ],
+      ),
+    );
   }
 
   /// Picks a chip, a theme's or a named mix's
@@ -750,7 +781,14 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     switch (saved) {
       case Ok(value: final named):
         emit(
-          state.copyWith(mixes: [named, ...state.mixes], named: () => named.id),
+          state.copyWith(
+            mixes: [
+              named,
+              for (final m in state.mixes)
+                if (m.id != named.id) m,
+            ],
+            named: () => named.id,
+          ),
         );
         _keepSoon();
         unawaited(
@@ -823,21 +861,29 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     _tell(SoundMixNotice.deleted);
   }
 
-  /// Takes the named mix deleted last back, open again if it was.
+  /// Takes the named mix deleted last back, open again if it was; not
+  /// past [NamedMix.maxCount] ([SoundMixNotice.mixesFull]).
   Future<void> undoDelete() async {
     final deleted = _deleted;
     if (deleted == null) return;
     _deleted = null;
-    if (await _keepNamed(deleted.mix) case Err(:final failure)) {
-      Log.e('soundscape', 'Named mix not restored', failure);
-      _tell(SoundMixNotice.notSaved);
-      return;
+    switch (await _restoreNamed(deleted.mix)) {
+      case Ok():
+        break;
+      case Err(failure: NamedMixesFull()):
+        return _tell(SoundMixNotice.mixesFull);
+      case Err(:final failure):
+        Log.e('soundscape', 'Named mix not restored', failure);
+        return _tell(SoundMixNotice.notSaved);
     }
     if (_gone) return;
     emit(
       state.copyWith(
-        mixes: [...state.mixes, deleted.mix]
-          ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+        mixes: [
+          for (final m in state.mixes)
+            if (m.id != deleted.mix.id) m,
+          deleted.mix,
+        ]..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
       ),
     );
     if (deleted.open) pickTheme(SoundMixState.mixChip(deleted.mix.id));
@@ -862,6 +908,7 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     _closing = true;
     await _preparing?.cancel();
     await _playbacks?.cancel();
+    await _named?.cancel();
     for (final download in [
       ..._themeDownloads.values,
       ..._layerDownloads.values,

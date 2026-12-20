@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -359,10 +360,10 @@ void main() {
       });
       // Read back, the cloud's are the device's: nothing is taken.
       final before = (await settings.read()).valueOrNull;
-      final mixesBefore = (await mixes.read()).valueOrNull;
+      final mixesBefore = (await mixes.read()).valueOrNull!.values;
       expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
       expect((await settings.read()).valueOrNull, before);
-      expect((await mixes.read()).valueOrNull, mixesBefore);
+      expect((await mixes.read()).valueOrNull!.values, mixesBefore);
 
       // A new phone signs in to the account.
       final phone = AppDatabase(NativeDatabase.memory());
@@ -413,7 +414,7 @@ void main() {
         final made = (await named.create('Rain', _mix)).valueOrNull!;
         await sync((uid: 'u1', pull: false));
         expect((await cloudMix(made.id))!['name'], 'Rain');
-        await named.put(made.copyWith(name: 'Owls'));
+        await named.update(made.copyWith(name: 'Owls'));
         await sync((uid: 'u1', pull: false));
         expect((await cloudMix(made.id))!['name'], 'Owls');
         await named.delete(made.id);
@@ -435,7 +436,7 @@ void main() {
         await firestore.doc('users/u1/mixes/${mine.id}').update({
           'name': 'Renamed there',
         });
-        await named.put(mine.copyWith(name: 'Renamed here'));
+        await named.update(mine.copyWith(name: 'Renamed here'));
 
         await sync((uid: 'u1', pull: true));
         final device = (await named.mixes()).valueOrNull!;
@@ -452,6 +453,30 @@ void main() {
         await firestore.doc('users/u1/mixes/${made.id}').delete();
         await sync((uid: 'u1', pull: false));
         expect((await named.mixes()).valueOrNull, [made]);
+      });
+
+      test('one the cloud holds but cannot read is not deleted from the '
+          'device', () async {
+        final made = (await named.create('Rain', _mix)).valueOrNull!;
+        await sync((uid: 'u1', pull: true));
+        await firestore.doc('users/u1/mixes/${made.id}').set({'name': 'Rain'});
+        await sync((uid: 'u1', pull: true));
+        expect((await named.mixes()).valueOrNull, [made]);
+        expect(await cloudMix(made.id), {'name': 'Rain'});
+      });
+
+      test('one the device holds but cannot read is not deleted from the '
+          'cloud', () async {
+        final made = (await named.create('Rain', _mix)).valueOrNull!;
+        await sync((uid: 'u1', pull: true));
+        await (db.update(db.namedMixes)..where((m) => m.id.equals(made.id)))
+            .write(const NamedMixesCompanion(layers: Value('not json')));
+        await sync((uid: 'u1', pull: true));
+        expect((await cloudMix(made.id))!['name'], 'Rain');
+        expect(
+          (await (db.select(db.namedMixes)).get()).single.layers,
+          'not json',
+        );
       });
 
       test("the account's mixes join the device's on a new user", () async {

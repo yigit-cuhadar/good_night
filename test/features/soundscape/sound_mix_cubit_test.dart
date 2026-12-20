@@ -43,6 +43,8 @@ void main() {
     SaveNamedMix(named),
     KeepNamedMix(named),
     DeleteNamedMix(named),
+    RestoreNamedMix(named),
+    WatchNamedMixes(sounds, named),
     Analytics(telemetry),
     place: firstMix ? SoundPlace.firstMix : place,
   );
@@ -622,6 +624,68 @@ void main() {
       await cubit.delete('rain');
       expect(cubit.state.mixes, isEmpty);
       expect(cubit.state.mix, nightGarden.mix);
+      await cubit.close();
+    });
+
+    test('one deleted elsewhere while open falls back, and an edit writes '
+        'nothing back', () async {
+      named.kept.add(rain);
+      saved.result = Ok((mix: rain.mix, named: rain.id, timer: null));
+      final cubit = create();
+      await cubit.load();
+      await named.delete('rain');
+      await pumpEventQueue();
+      expect(cubit.state.mixes, isEmpty);
+      expect(cubit.state.named, isNull);
+      expect(cubit.state.mix, storm.mix);
+      cubit.setVolume('near_thunder', .2);
+      await cubit.close();
+      expect(named.kept, isEmpty);
+      expect(named.puts, isEmpty);
+      expect(saved.named.last, isNull);
+    });
+
+    test('a rename elsewhere shows, and survives the next edit', () async {
+      named.kept.add(rain);
+      saved.result = Ok((mix: rain.mix, named: rain.id, timer: null));
+      final cubit = create();
+      await cubit.load();
+      cubit.setVolume('owl', .9);
+      await named.update(rain.copyWith(name: 'Renamed'));
+      await pumpEventQueue();
+      expect(cubit.state.title, 'Renamed');
+      // The unsaved edit stays.
+      expect(cubit.state.mix, rain.mix.withVolume('owl', .9));
+      cubit.remove('near_thunder');
+      await pumpEventQueue();
+      expect(named.kept.single.name, 'Renamed');
+      expect(
+        named.kept.single.mix,
+        rain.mix.withVolume('owl', .9).removing('near_thunder'),
+      );
+      await cubit.close();
+    });
+
+    test('a mix saved elsewhere shows', () async {
+      final cubit = create();
+      await cubit.load();
+      await named.create('From Night setup', storm.mix);
+      await pumpEventQueue();
+      expect(cubit.state.mixes.single.name, 'From Night setup');
+      await cubit.close();
+    });
+
+    test('Undo past the cap says so and restores nothing', () async {
+      named.kept.add(rain);
+      final cubit = create();
+      await cubit.load();
+      await cubit.delete('rain');
+      for (var i = 0; i < NamedMix.maxCount; i++) {
+        await named.create('Mix $i', storm.mix);
+      }
+      await cubit.undoDelete();
+      expect(cubit.state.notice, SoundMixNotice.mixesFull);
+      expect(named.kept.where((m) => m.id == 'rain'), isEmpty);
       await cubit.close();
     });
 
