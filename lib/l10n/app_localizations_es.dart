@@ -4012,6 +4012,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tonightEstimated => 'Estimado con el teléfono';
 
   @override
+  String get tonightTargetsSaveFailed =>
+      'No se pudieron guardar tus objetivos de sueño.';
+
+  @override
+  String get tonightBedSheetTitle => 'Hora de acostarte';
+
+  @override
+  String get tonightSave => 'Guardar';
+
+  @override
   String get trackedNightWakeUpBy => 'Despertar antes de';
 
   @override

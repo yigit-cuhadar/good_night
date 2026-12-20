@@ -139,6 +139,64 @@ class GetTargetBedTime implements UseCase<int, NoParams> {
   }
 }
 
+/// Tonight's Wake pick (TT): saves [wake] (minutes after midnight) with
+/// the stored sleep goal, read from the store, not from what a screen
+/// shows; nothing is saved when it is the stored wake.
+class SaveWakeTarget implements UseCase<void, int> {
+  const SaveWakeTarget(this._targets);
+  final SleepTargetsRepository _targets;
+
+  static const outOfRange = ValidationFailure('wakeOutOfRange');
+
+  @override
+  Future<Result<void>> call(int wake) async {
+    if (wake < UserTargets.earliestWake || wake > UserTargets.latestWake) {
+      return const Err(outOfRange);
+    }
+    final UserTargets targets;
+    switch (await _targets.get()) {
+      case Ok(:final value):
+        targets = value;
+      case Err(:final failure):
+        return Err(failure);
+    }
+    if (wake == targets.wakeTime) return const Ok(null);
+    return _targets.save(
+      UserTargets(goalMinutes: targets.goalMinutes, wakeTime: wake),
+    );
+  }
+}
+
+/// Tonight's Bed pick (TT): saves the sleep goal that gives [bed] (minutes
+/// after midnight) as the target bed time with the stored wake and smart
+/// window, the wake staying ([goalForBed]).
+class SaveTargetBedTime implements UseCase<void, int> {
+  const SaveTargetBedTime(this._targets, this._settings);
+  final SleepTargetsRepository _targets;
+  final AlarmSettingsRepository _settings;
+
+  static const outOfRange = ValidationFailure('bedOutOfRange');
+
+  @override
+  Future<Result<void>> call(int bed) async {
+    if (bed < 0 || bed >= 24 * 60) return const Err(outOfRange);
+    final UserTargets targets;
+    switch (await _targets.get()) {
+      case Ok(:final value):
+        targets = value;
+      case Err(:final failure):
+        return Err(failure);
+    }
+    final window =
+        ((await _settings.get()).valueOrNull ?? const AlarmSettings()).window;
+    final goal = goalForBed(bed, wake: targets.wakeTime, window: window);
+    if (goal == targets.goalMinutes) return const Ok(null);
+    return _targets.save(
+      UserTargets(goalMinutes: goal, wakeTime: targets.wakeTime),
+    );
+  }
+}
+
 /// [targetBedTime] once both the sleep targets and Settings' smart window
 /// are known, and again whenever either changes to a new bed.
 class WatchTargetBedTime {

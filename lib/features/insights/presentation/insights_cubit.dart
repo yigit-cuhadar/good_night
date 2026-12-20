@@ -20,7 +20,9 @@ class InsightsState extends Equatable {
     this.firstDayKnown = false,
     this.firstDay,
     int? bedTime,
-  }) : bedTime = bedTime ?? defaultTargetBedTime;
+    int? shownBack,
+  }) : bedTime = bedTime ?? defaultTargetBedTime,
+       shownBack = shownBack ?? back;
 
   final InsightsSpan span;
 
@@ -32,6 +34,11 @@ class InsightsState extends Equatable {
   /// before it.
   final PeriodInsights? insights;
 
+  /// [back] of the period shown, [insights]: while another loads, the
+  /// one before it's. The period row and its arrows follow it, so they
+  /// stay as they are until the new period arrives.
+  final int shownBack;
+
   /// Whether [firstDay] has been read yet.
   final bool firstDayKnown;
 
@@ -42,7 +49,7 @@ class InsightsState extends Equatable {
   final int bedTime;
 
   /// The newest period has no newer one.
-  bool get canGoNewer => back > 0;
+  bool get canGoNewer => shownBack > 0;
 
   /// While the period before holds or follows the oldest counted night.
   bool get canGoOlder => switch ((insights, firstDay)) {
@@ -53,7 +60,8 @@ class InsightsState extends Equatable {
 
   /// The newest period with no counted night before it: the user's first,
   /// still gathering its nights. Null until [firstDay] is known.
-  bool? get isFirstPeriod => firstDayKnown ? back == 0 && !canGoOlder : null;
+  bool? get isFirstPeriod =>
+      firstDayKnown ? shownBack == 0 && !canGoOlder : null;
 
   @override
   List<Object?> get props => [
@@ -64,6 +72,7 @@ class InsightsState extends Equatable {
     firstDayKnown,
     firstDay,
     bedTime,
+    shownBack,
   ];
 }
 
@@ -132,6 +141,7 @@ class InsightsCubit extends Cubit<InsightsState> {
         firstDayKnown: state.firstDayKnown,
         firstDay: state.firstDay,
         bedTime: state.bedTime,
+        shownBack: span == state.span ? state.shownBack : back,
       ),
     );
     _follow();
@@ -169,6 +179,7 @@ class InsightsCubit extends Cubit<InsightsState> {
         firstDayKnown: true,
         firstDay: firstDay,
         bedTime: state.bedTime,
+        shownBack: state.shownBack,
       ),
     );
   }
@@ -182,6 +193,7 @@ class InsightsCubit extends Cubit<InsightsState> {
       firstDayKnown: state.firstDayKnown,
       firstDay: state.firstDay,
       bedTime: bedTime,
+      shownBack: state.shownBack,
     ),
   );
 

@@ -123,33 +123,44 @@ class _SoundsPageState extends State<SoundsPage> {
                     ],
                   ),
                 ),
-                PositionedDirectional(
-                  start: 22,
-                  end: 18,
-                  top: top + 6,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.soundscapePageLabel,
-                        style: GnType.label.copyWith(
-                          color: c.inkMuted,
-                          letterSpacing: 1,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        state.title ?? '',
-                        style: GnType.hero.copyWith(color: c.ink),
-                      ),
-                    ],
-                  ),
-                ),
+                // The chips follow the title, so large text pushes them
+                // down instead of under it.
                 Positioned(
                   left: 0,
                   right: 0,
-                  top: top + 76,
-                  child: const ThemeChips(onScene: true),
+                  top: top + 6,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: 22,
+                          end: 18,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.l10n.soundscapePageLabel,
+                              style: GnType.label.copyWith(
+                                color: c.inkMuted,
+                                letterSpacing: 1,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              state.title ?? '',
+                              style: GnType.hero.copyWith(color: c.ink),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // The 38 high chips, in their 44 high targets, end
+                      // above the orbs' highest.
+                      const SizedBox(height: 12),
+                      const ThemeChips(onScene: true),
+                    ],
+                  ),
                 ),
               ],
             ],
