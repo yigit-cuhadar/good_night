@@ -124,10 +124,9 @@ class SoundMixState extends Equatable {
   /// Save mix has no room for another named mix.
   bool get mixesFull => mixes.length >= NamedMix.maxCount;
 
-  /// The page's title: the named mix's name, else its theme's in the
-  /// app's language now.
+  /// The page's title ([mixTitle]), in the app's language now.
   String? get title =>
-      namedMix?.name ?? theme?.nameIn(currentLocalizations().languageCode);
+      mixTitle(namedMix, theme, currentLocalizations().languageCode);
 
   /// The id of the chip picked: the named mix's ([mixChip]) or the
   /// theme's.

@@ -18,12 +18,16 @@ class IosNightLockScreen implements NightLockScreen {
   const IosNightLockScreen({
     required this.time,
     required this.duration,
-    this._activity = const LiveActivity(),
+    this._activity = const LiveActivity(id),
   });
 
   final String Function(DateTime at) time;
   final String Function(Duration duration) duration;
   final LiveActivity _activity;
+
+  /// Its activity's id (`LiveActivityID.night` in
+  /// `ForgeLiveActivityAttributes.swift`).
+  static const id = 'night';
 
   /// A press reaches Dart at once while the alarm rings, as the app runs
   /// then; one older was kept from an activity whose app had ended, and

@@ -3181,6 +3181,15 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityPause => 'หยุดชั่วคราว';
+
+  @override
+  String get soundsActivityPlay => 'เล่น';
+
+  @override
+  String get soundsActivityStop => 'หยุด';
+
+  @override
   String get soundscapeMixSaved => 'บันทึกมิกซ์แล้ว';
 
   @override

@@ -3136,6 +3136,15 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityPause => '일시정지';
+
+  @override
+  String get soundsActivityPlay => '재생';
+
+  @override
+  String get soundsActivityStop => '정지';
+
+  @override
   String get soundscapeMixSaved => '믹스를 저장했어요.';
 
   @override

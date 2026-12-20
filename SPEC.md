@@ -180,9 +180,10 @@ wake in a light phase, check in and read the report.
 - App Check: on both projects, monitoring only, enforced per product after
   release; Play Integrity at the first Play upload: enforcing before nearly
   every real request is verified would lock users out.
-- Live Activity for the night on iOS: the alarm on the lock screen and the
-  Dynamic Island, and Snooze and Stop there while it rings. Android has the
-  night's notification already.
+- Live Activities on iOS: the night's, with the alarm on the lock screen and
+  the Dynamic Island and Snooze and Stop there while it rings, and the
+  sounds', with the mix's name, the time left, Pause or Play, and Stop
+  (`spec/live-activity.md`). Android has the night's notification already.
 - Sound models ship through Remote Config (`sound_model`) and Storage
   (`forge_remote_model`), not Firebase ML's downloader: free on the existing
   project and format-free, where Firebase ML takes only TFLite and iOS
@@ -236,21 +237,10 @@ Everything still open, each item once; an item goes when done.
 
 ### An agent can do now
 
-- **The owner's findings** (2026-12-20), all before the store screenshots;
-  an item goes when its PR merges:
-  - Branch `feat/named-mixes`: Save mix asks a name; every saved mix is a
-    chip before the themes, and a long press offers Rename and Delete; the
-    automatic My mix goes. With it: the glow of All sounds' left orbs is
-    cut off, and the "Your mix" caption in the ring goes.
-  - Branch `feat/sounds-live-activity`: while sounds play, a Live Activity
-    with the mix's name, the time left, Pause or Play, and Stop.
-  - Sounds get quieter when a night starts (the capture's play-and-record
-    measurement session): raise them in the app while a night records, the
-    amount tuned by ear on the owner's iPhone.
-  - Night setup's sounds sheet looks poor and cannot be dragged down: to be
-    drawn and picked.
-  - A step before the paywall that tells, animated, that the first week
-    costs nothing and can be cancelled any time: to be drawn and picked.
+- **The owner's findings** (2026-12-20), before the store screenshots: the
+  last one is Night setup's sounds sheet, which looks poor and cannot be
+  dragged down (branch `feat/night-sounds-sheet`, the pick NS2 A in
+  `design/decisions.md`); the item goes when its PR merges.
 - **Sending 1.0.0 to App Review**, in this order:
   1. The store screenshots, below. A change to the app after build 178 needs
      a new build from `main` (the forge's `tools/ios_upload.sh`, GoodNight's
@@ -348,8 +338,8 @@ Everything still open, each item once; an item goes when done.
   uploaded in its dashboard.
 - **An Android phone** for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi.
-- **A scatter sound's two-row bar** in First mix covers "Your mix" and part of
-  the All sounds orb until an empty tap closes it, and in the Sounds tab the
+- **A scatter sound's two-row bar** in First mix covers part of the All
+  sounds orb until an empty tap closes it, and in the Sounds tab the
   All sounds label: whether that changes.
 - **A native review** of the translations (`lib/l10n/fragments/<code>`) and
   the App Store listings (`store/`).

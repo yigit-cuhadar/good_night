@@ -283,6 +283,11 @@ const defaultSoundTimer = Duration(minutes: 45);
 /// while it is a theme's (edited or not).
 typedef SavedSounds = ({SoundMix? mix, String? named, Duration? timer});
 
+/// A mix's title, as the Sounds page and the sounds' lock screen show it:
+/// the name of the [named] mix it is, else its [theme]'s in [language].
+String? mixTitle(NamedMix? named, SoundTheme? theme, String language) =>
+    named?.name ?? theme?.nameIn(language);
+
 /// A mix the user saved under a [name] (NM), newest first by [createdAt].
 /// Its [mix]'s theme is the one it started from, whose scene it shows.
 class NamedMix extends Equatable {

@@ -3238,6 +3238,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityPause => 'Pause';
+
+  @override
+  String get soundsActivityPlay => 'Play';
+
+  @override
+  String get soundsActivityStop => 'Stop';
+
+  @override
   String get soundscapeMixSaved => 'Mix saved.';
 
   @override

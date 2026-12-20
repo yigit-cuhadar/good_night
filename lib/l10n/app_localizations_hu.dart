@@ -3257,6 +3257,15 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityPause => 'Szünet';
+
+  @override
+  String get soundsActivityPlay => 'Lejátszás';
+
+  @override
+  String get soundsActivityStop => 'Leállítás';
+
+  @override
   String get soundscapeMixSaved => 'Mix mentve.';
 
   @override

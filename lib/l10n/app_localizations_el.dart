@@ -3270,6 +3270,15 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityPause => 'Παύση';
+
+  @override
+  String get soundsActivityPlay => 'Αναπαραγωγή';
+
+  @override
+  String get soundsActivityStop => 'Διακοπή';
+
+  @override
   String get soundscapeMixSaved => 'Η μίξη αποθηκεύτηκε.';
 
   @override

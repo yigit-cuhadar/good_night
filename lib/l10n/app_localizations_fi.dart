@@ -3248,6 +3248,15 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityPause => 'Tauko';
+
+  @override
+  String get soundsActivityPlay => 'Toista';
+
+  @override
+  String get soundsActivityStop => 'Lopeta';
+
+  @override
   String get soundscapeMixSaved => 'Miksi tallennettu.';
 
   @override

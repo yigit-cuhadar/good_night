@@ -3291,6 +3291,15 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityPause => 'Pauza';
+
+  @override
+  String get soundsActivityPlay => 'Reproduciraj';
+
+  @override
+  String get soundsActivityStop => 'Zaustavi';
+
+  @override
   String get soundscapeMixSaved => 'Miks je spremljen.';
 
   @override

@@ -3334,6 +3334,15 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityPause => 'Wstrzymaj';
+
+  @override
+  String get soundsActivityPlay => 'Odtwórz';
+
+  @override
+  String get soundsActivityStop => 'Zatrzymaj';
+
+  @override
   String get soundscapeMixSaved => 'Miks zapisany.';
 
   @override

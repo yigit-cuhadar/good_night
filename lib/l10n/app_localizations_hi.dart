@@ -3240,6 +3240,15 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityPause => 'रोकें';
+
+  @override
+  String get soundsActivityPlay => 'चलाएं';
+
+  @override
+  String get soundsActivityStop => 'बंद करें';
+
+  @override
   String get soundscapeMixSaved => 'मिक्स सेव हो गया।';
 
   @override

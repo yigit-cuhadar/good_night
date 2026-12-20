@@ -20,6 +20,8 @@ import '../features/gate/presentation/gate_hold.dart';
 import '../features/gate/presentation/gate_pages.dart';
 import '../features/haptics/presentation/haptics.dart';
 import '../features/onboarding/presentation/onboarding_gate.dart';
+import '../features/sounds_activity/domain/sounds_activity_usecases.dart';
+import '../features/sounds_activity/sounds_activity_module.dart';
 import '../features/subscription/presentation/entitlement_gate.dart';
 import '../features/subscription/presentation/purchaser_session.dart';
 import '../features/sun/presentation/sun_cubit.dart';
@@ -27,6 +29,7 @@ import '../features/tracked_night/domain/tracked_night_usecases.dart';
 import '../features/tracked_night/tracked_night_module.dart';
 import 'announcement_taps.dart';
 import 'router.dart';
+import 'sounds_activity_taps.dart';
 
 class App extends StatefulWidget {
   const App({super.key});
@@ -70,6 +73,7 @@ class _AppState extends State<App> {
   late final _sun = sl<SunCubit>()..refresh();
   late final AppLifecycleListener _lifecycle;
   late final AnnouncementTaps _announcementTaps;
+  late final SoundsActivityTaps _soundsActivityTaps;
   final _analytics = sl<Analytics>();
 
   /// A screen view each time another named screen comes in front.
@@ -84,12 +88,18 @@ class _AppState extends State<App> {
       sl<EntitlementGate>(),
       _analytics,
     );
+    _soundsActivityTaps = SoundsActivityTaps(
+      _router,
+      sl<WatchSoundsLockScreenTaps>()(),
+      sl<EntitlementGate>(),
+    );
     _screenViews = ScreenViews(_router, _analytics.screen);
     _lifecycle = AppLifecycleListener(
       onResume: () {
         _sun.refresh();
         sl<PurchaserSession>().resume();
         sl<AnalyticsSession>().resume();
+        SoundsActivityModule.shown(sl);
       },
     );
   }
@@ -98,6 +108,7 @@ class _AppState extends State<App> {
   void dispose() {
     _screenViews.dispose();
     unawaited(_announcementTaps.cancel());
+    unawaited(_soundsActivityTaps.cancel());
     _lifecycle.dispose();
     _sun.close();
     _gateHold.dispose();
