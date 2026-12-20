@@ -2778,6 +2778,86 @@ class AppLocalizationsCs extends AppLocalizations {
       'GoodNight to za chvíli zkusí znovu sám.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prvních $count nocí máš zdarma',
+      many: 'Prvních $count nocí máš zdarma',
+      few: 'První $count noci máš zdarma',
+      one: 'První noc máš zdarma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Dnes v noci';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Noc $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Dnes v noci: vše se odemkne';
+
+  @override
+  String get onboardingTrialOpensLine => 'Dnes nic neplatíš.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Noc $night: připomeneme se';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'Zpráva dva dny před koncem.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Zkontroluj datum v Nastavení.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Po noci $night: začne tvůj plán';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Zruš kdykoli předtím a nic se neúčtuje.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Vyzkoušet za $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count nocí zdarma od dnešní noci, s připomínkou v noci $reminder.',
+      many:
+          '$count noci zdarma od dnešní noci, s připomínkou v noci $reminder.',
+      few: '$count noci zdarma od dnešní noci, s připomínkou v noci $reminder.',
+      one: '1 noc zdarma od dnešní noci, s připomínkou v noci $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nocí zdarma od dnešní noci.',
+      many: '$count noci zdarma od dnešní noci.',
+      few: '$count noci zdarma od dnešní noci.',
+      one: '1 noc zdarma od dnešní noci.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Připomínka spánku';
 
   @override
@@ -3455,7 +3535,7 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Den předem ti připomeneme konec';
+  String get subscriptionReminderLine => 'Dva dny předem ti připomeneme konec';
 
   @override
   String get subscriptionCheckDate => 'Zkontroluj datum v Nastavení';
@@ -3659,10 +3739,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Upozornění den před koncem období zdarma.';
+      'Upozornění dva dny před koncem období zdarma.';
 
   @override
-  String get subscriptionReminderTitle => 'Období zdarma zítra končí';
+  String get subscriptionReminderTitle => 'Období zdarma končí za dva dny';
 
   @override
   String get subscriptionReminderBody => 'Když dnes zrušíš, nic nezaplatíš.';

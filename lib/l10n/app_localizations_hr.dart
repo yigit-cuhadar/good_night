@@ -2792,6 +2792,82 @@ class AppLocalizationsHr extends AppLocalizations {
       'GoodNight će uskoro sam pokušati ponovno.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prvih $count noći ti je besplatno',
+      few: 'Prve $count noći su ti besplatne',
+      one: 'Prva $count noć ti je besplatna',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Večeras';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Noć $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Večeras: sve se otvara';
+
+  @override
+  String get onboardingTrialOpensLine => 'Danas ne plaćaš ništa.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Noć $night: podsjetit ćemo te';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'Poruka dva dana prije kraja.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Provjeri datum u Postavkama.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Nakon noći $night: počinje tvoja pretplata';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Otkaži bilo kad prije toga i ništa se ne naplaćuje.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Isprobaj za $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count besplatnih noći od večeras, s podsjetnikom u noći $reminder.',
+      few: '$count besplatne noći od večeras, s podsjetnikom u noći $reminder.',
+      one: '$count besplatna noć od večeras, s podsjetnikom u noći $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count besplatnih noći od večeras.',
+      few: '$count besplatne noći od večeras.',
+      one: '$count besplatna noć od večeras.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Podsjetnik za spavanje';
 
   @override
@@ -3472,7 +3548,8 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Podsjećamo te da sutra završava';
+  String get subscriptionReminderLine =>
+      'Podsjetit ćemo te dva dana prije kraja';
 
   @override
   String get subscriptionCheckDate => 'Provjeri datum u Postavkama';
@@ -3677,11 +3754,11 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Obavijest dan prije kraja besplatnog razdoblja.';
+      'Obavijest dva dana prije kraja besplatnog razdoblja.';
 
   @override
   String get subscriptionReminderTitle =>
-      'Tvoje besplatno razdoblje završava sutra';
+      'Tvoje besplatno razdoblje završava za dva dana';
 
   @override
   String get subscriptionReminderBody =>

@@ -2795,6 +2795,85 @@ class AppLocalizationsRo extends AppLocalizations {
       'GoodNight încearcă din nou singur în câteva clipe.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Primele tale $count de nopți sunt gratuite',
+      few: 'Primele tale $count nopți sunt gratuite',
+      one: 'Prima ta noapte e gratuită',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'La noapte';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Noaptea $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'La noapte: totul se deschide';
+
+  @override
+  String get onboardingTrialOpensLine => 'Azi nu plătești nimic.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Noaptea $night: îți amintim';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'Un mesaj cu două zile înainte de final.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Verifică data în Setări.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'După noaptea $night: începe planul tău';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Anulează oricând înainte și nu se încasează nimic.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Încearcă pentru $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count de nopți gratuite de la noapte, cu un memento în noaptea $reminder.',
+      few:
+          '$count nopți gratuite de la noapte, cu un memento în noaptea $reminder.',
+      one:
+          '1 noapte gratuită de la noapte, cu un memento în noaptea $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de nopți gratuite de la noapte.',
+      few: '$count nopți gratuite de la noapte.',
+      one: '1 noapte gratuită de la noapte.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Memento de culcare';
 
   @override
@@ -3476,7 +3555,8 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Îți amintim cu o zi înainte de final';
+  String get subscriptionReminderLine =>
+      'Îți amintim cu două zile înainte de final';
 
   @override
   String get subscriptionCheckDate => 'Verifică data în Setări';
@@ -3681,10 +3761,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Un mesaj cu o zi înainte să se încheie perioada gratuită.';
+      'Un mesaj cu două zile înainte să se încheie perioada gratuită.';
 
   @override
-  String get subscriptionReminderTitle => 'Perioada gratuită se încheie mâine';
+  String get subscriptionReminderTitle =>
+      'Perioada gratuită se încheie în două zile';
 
   @override
   String get subscriptionReminderBody => 'Nu plătești nimic dacă anulezi azi.';

@@ -2673,6 +2673,75 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingSoundsFailedBody => 'GoodNight가 잠시 후 스스로 다시 시도해요.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '처음 $count일 밤은 무료예요',
+      one: '첫날 밤은 무료예요',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => '오늘 밤';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return '$night일째 밤';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => '오늘 밤: 모든 기능이 열려요';
+
+  @override
+  String get onboardingTrialOpensLine => '오늘은 결제하지 않아요.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return '$night일째 밤: 알려 드려요';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => '끝나기 이틀 전에 알림을 보내요.';
+
+  @override
+  String get onboardingTrialCheckDate => '설정에서 날짜를 확인하세요.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return '$night일째 밤 이후: 플랜이 시작돼요';
+  }
+
+  @override
+  String get onboardingTrialPlanLine => '그 전에 언제든 취소하면 요금이 청구되지 않아요.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return '$price에 체험하기';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오늘 밤부터 $count일 밤 무료, $reminder일째 밤에 알려 드려요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오늘 밤부터 $count일 밤 무료.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => '취침 알림';
 
   @override
@@ -3309,7 +3378,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => '종료 하루 전에 알려 드려요';
+  String get subscriptionReminderLine => '종료 이틀 전에 알려 드려요';
 
   @override
   String get subscriptionCheckDate => '설정에서 날짜를 확인하세요';
@@ -3497,10 +3566,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get subscriptionReminderChannel => '무료 기간 알림';
 
   @override
-  String get subscriptionReminderChannelInfo => '무료 기간이 끝나기 전날 알려 드려요.';
+  String get subscriptionReminderChannelInfo => '무료 기간이 끝나기 이틀 전에 알려 드려요.';
 
   @override
-  String get subscriptionReminderTitle => '무료 기간이 내일 끝나요';
+  String get subscriptionReminderTitle => '무료 기간이 이틀 후에 끝나요';
 
   @override
   String get subscriptionReminderBody => '오늘 취소하면 결제되지 않아요.';

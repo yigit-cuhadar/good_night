@@ -202,5 +202,18 @@
   "onboardingSoundsOfflineTitle": "Âm thanh cần kết nối mạng",
   "onboardingSoundsFailedTitle": "Không tải được âm thanh",
   "onboardingSoundsOfflineBody": "GoodNight tải âm thanh ban đêm một lần. Sau đó chúng phát ngoại tuyến.",
-  "onboardingSoundsFailedBody": "GoodNight sẽ tự thử lại sau giây lát."
+  "onboardingSoundsFailedBody": "GoodNight sẽ tự thử lại sau giây lát.",
+  "onboardingTrialTitle": "{count, plural, =1{Đêm đầu tiên của bạn miễn phí} other{{count} đêm đầu tiên của bạn miễn phí}}",
+  "onboardingTrialTonight": "Đêm nay",
+  "onboardingTrialNight": "Đêm {night}",
+  "onboardingTrialOpensTitle": "Đêm nay: mọi thứ đều mở",
+  "onboardingTrialOpensLine": "Hôm nay bạn không phải trả gì.",
+  "onboardingTrialReminderTitle": "Đêm {night}: chúng tôi nhắc bạn",
+  "onboardingTrialReminderLine": "Một lời nhắc hai ngày trước khi kết thúc.",
+  "onboardingTrialCheckDate": "Xem ngày trong Cài đặt.",
+  "onboardingTrialPlanTitle": "Sau đêm {night}: gói của bạn bắt đầu",
+  "onboardingTrialPlanLine": "Hủy bất cứ lúc nào trước đó và không bị tính phí.",
+  "onboardingTrialTryFor": "Dùng thử với {price}",
+  "onboardingTrialNightsLabel": "{count, plural, other{{count} đêm miễn phí từ đêm nay, có lời nhắc vào đêm {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, other{{count} đêm miễn phí từ đêm nay.}}"
 }

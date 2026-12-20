@@ -227,8 +227,8 @@ int ageFor(int? birthYear, int year) => birthYear == null
     ? defaultAge
     : (year - birthYear).clamp(youngestAge, oldestAge);
 
-/// How far onboarding is: its steps, then the paywall after sign-in, then
-/// done. A relaunch returns to the stage it stopped in.
+/// How far onboarding is: its steps, then the paywall after sign-in (with
+/// the trial step before it), then done. A relaunch returns to the stage it stopped in.
 enum OnboardingStage { steps, paywall, done }
 
 /// Where the flow stands: the step to resume on, and the stage.
@@ -237,10 +237,15 @@ class OnboardingProgress extends Equatable {
     this.step = OnboardingStep.welcome,
     this.stage = OnboardingStage.steps,
     this.consentOwedBy,
+    this.trialStepSeen = false,
   });
 
   final OnboardingStep step;
   final OnboardingStage stage;
+
+  /// The paywall stage's trial step was passed (Continue): a relaunch
+  /// opens the paywall itself.
+  final bool trialStepSeen;
 
   /// The uid of an account signed in to in the flow that had not agreed:
   /// for it the consent is all that is left, and agreeing ends the steps.
@@ -248,7 +253,7 @@ class OnboardingProgress extends Equatable {
   final String? consentOwedBy;
 
   @override
-  List<Object?> get props => [step, stage, consentOwedBy];
+  List<Object?> get props => [step, stage, consentOwedBy, trialStepSeen];
 }
 
 /// Onboarding as kept on the device. A fresh one, at Welcome in its steps,

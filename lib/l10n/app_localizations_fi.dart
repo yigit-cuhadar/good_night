@@ -2763,6 +2763,80 @@ class AppLocalizationsFi extends AppLocalizations {
       'GoodNight yrittää hetken kuluttua itse uudelleen.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ensimmäiset $count yötäsi ovat ilmaisia',
+      one: 'Ensimmäinen yösi on ilmainen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Tänä yönä';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Yö $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Tänä yönä: kaikki aukeaa';
+
+  @override
+  String get onboardingTrialOpensLine => 'Et maksa tänään mitään.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Yö $night: muistutamme sinua';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'Viesti kaksi päivää ennen kuin se päättyy.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Tarkista päivämäärä Asetuksista.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Yön $night jälkeen: tilauksesi alkaa';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Peru milloin vain ennen sitä, niin mitään ei veloiteta.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Kokeile hintaan $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count ilmaista yötä tästä yöstä alkaen, muistutus yönä $reminder.',
+      one: '1 ilmainen yö tästä yöstä alkaen, muistutus yönä $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ilmaista yötä tästä yöstä alkaen.',
+      one: '1 ilmainen yö tästä yöstä alkaen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Nukkumaanmenomuistutus';
 
   @override
@@ -3427,7 +3501,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get subscriptionReminderLine =>
-      'Muistutamme, että se päättyy huomenna';
+      'Muistutamme kaksi päivää ennen kuin se päättyy';
 
   @override
   String get subscriptionCheckDate => 'Tarkista päivämäärä Asetuksista';
@@ -3630,10 +3704,11 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Muistutus päivää ennen ilmaisjaksosi päättymistä.';
+      'Muistutus kaksi päivää ennen ilmaisjaksosi päättymistä.';
 
   @override
-  String get subscriptionReminderTitle => 'Ilmaisjaksosi päättyy huomenna';
+  String get subscriptionReminderTitle =>
+      'Ilmaisjaksosi päättyy kahden päivän päästä';
 
   @override
   String get subscriptionReminderBody =>

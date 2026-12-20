@@ -2754,6 +2754,79 @@ class AppLocalizationsDa extends AppLocalizations {
       'GoodNight prøver selv igen om et øjeblik.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dine første $count nætter er gratis',
+      one: 'Din første nat er gratis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'I nat';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Nat $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'I nat: alt åbner';
+
+  @override
+  String get onboardingTrialOpensLine => 'Du betaler intet i dag.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Nat $night: vi minder dig om det';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'En besked to dage før den slutter.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Tjek datoen i Indstillinger.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Efter nat $night: din plan starter';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Opsig når som helst før, så bliver intet trukket.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Prøv for $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gratis nætter fra i nat, med en påmindelse nat $reminder.',
+      one: '1 gratis nat fra i nat, med en påmindelse nat $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gratis nætter fra i nat.',
+      one: '1 gratis nat fra i nat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Påmindelse om sengetid';
 
   @override
@@ -3416,7 +3489,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get subscriptionReminderLine =>
-      'Vi minder dig om, at den slutter i morgen';
+      'Vi minder dig om det to dage før den slutter';
 
   @override
   String get subscriptionCheckDate => 'Tjek datoen i Indstillinger';
@@ -3619,10 +3692,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'En besked dagen før din gratisperiode slutter.';
+      'En besked to dage før din gratisperiode slutter.';
 
   @override
-  String get subscriptionReminderTitle => 'Din gratisperiode slutter i morgen';
+  String get subscriptionReminderTitle =>
+      'Din gratisperiode slutter om to dage';
 
   @override
   String get subscriptionReminderBody =>

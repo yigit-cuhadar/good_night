@@ -52,6 +52,7 @@ class OnboardingModule implements FeatureModule {
       ..registerFactory(() => KeepOnboarding(sl()))
       ..registerFactory(() => ReachOnboardingPaywall(sl()))
       ..registerFactory(() => CompleteOnboarding(sl(), sl()))
+      ..registerFactory(() => MarkTrialStepSeen(sl()))
       ..registerFactory(() => RestoreOnboardingAnswers(sl()))
       ..registerFactory(() => RetryProfile(sl(), sl(), sl()))
       ..registerLazySingleton(
@@ -84,7 +85,7 @@ class OnboardingModule implements FeatureModule {
         ),
       )
       ..registerFactory(() => ProviderSignInCubit(sl()))
-      ..registerFactory(() => PaywallStageCubit(sl()))
+      ..registerFactory(() => PaywallStageCubit(sl(), sl(), sl(), sl()))
       ..registerFactory(() => LocationStepCubit(sl(), sl(), sl(), sl()))
       ..registerFactory(
         () => SmartWakeCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),

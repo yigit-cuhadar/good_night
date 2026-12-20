@@ -1,4 +1,5 @@
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_notifications/forge_notifications.dart';
 import 'package:forge_purchases/forge_purchases.dart';
 import 'package:intl/intl.dart';
 
@@ -18,6 +19,27 @@ String perPeriod(Plan plan, AppLocalizations l10n) => switch (plan.period) {
   PlanPeriod.yearly => l10n.subscriptionPerYear(plan.price),
   PlanPeriod.lifetime => plan.price,
 };
+
+/// Whether the trial reminder can be promised (P1 A): unless notifications
+/// are known to be refused, as most users have them on. Otherwise the words
+/// send the user to Settings for the date.
+bool trialRemindsWith(NotificationAccessState access) =>
+    access.allowed != false;
+
+/// [locale] where numbers can be formatted for it, else English.
+String _numberLocale(String locale) => Intl.verifiedLocale(
+  locale,
+  NumberFormat.localeExists,
+  onFailure: (_) => 'en',
+)!;
+
+/// A trial's price, zero in [plan]'s currency for [locale] without
+/// decimals ("$0", "0 €"), as "Try for" shows it.
+String trialZeroPrice(Plan plan, String locale) => NumberFormat.simpleCurrency(
+  locale: _numberLocale(locale),
+  name: plan.currencyCode,
+  decimalDigits: 0,
+).format(0);
 
 /// Text with one bold run: [before], [bold], [after].
 typedef BoldText = ({String before, String bold, String after});
@@ -52,17 +74,17 @@ class PaywallText {
     required String locale,
     required DateTime today,
     required this.reminds,
-  }) : _locale = Intl.verifiedLocale(
-         locale,
-         NumberFormat.localeExists,
-         onFailure: (_) => 'en',
-       )!,
+  }) : _locale = _numberLocale(locale),
        _today = today,
        _free = _freeOf(selected),
        _winBack = selected.winBack?.free != null,
        _chargeDay = switch (_freeOf(selected)) {
          null => null,
          final free => trialChargeDay(free, today),
+       },
+       _reminderDay = switch (_freeOf(selected)) {
+         null => null,
+         final free => trialReminderDay(free, today),
        };
 
   final AppLocalizations l10n;
@@ -84,6 +106,9 @@ class PaywallText {
   /// The day the selected plan's free time is charged; null without one.
   final int? _chargeDay;
 
+  /// The day the selected plan's reminder comes; null without one.
+  final int? _reminderDay;
+
   String get title =>
       _free == null ? l10n.subscriptionTitle : l10n.subscriptionTitleTrial;
 
@@ -97,7 +122,7 @@ class PaywallText {
       PeriodUnit.month => l10n.subscriptionStartFreeMonths(free.count),
       PeriodUnit.year => l10n.subscriptionStartFreeYears(free.count),
     },
-    _ => l10n.subscriptionTryFor(_money(selected, 0, digits: 0)),
+    _ => l10n.subscriptionTryFor(trialZeroPrice(selected, _locale)),
   };
 
   /// Under the button: what is billed and how it renews, the billed amount
@@ -135,8 +160,8 @@ class PaywallText {
       l10n.subscriptionNoTrial,
   ].join(' · ');
 
-  /// Paywall A's story of the selected plan: today, the reminder the day
-  /// before the charge, the charge; without a trial, today's payment and
+  /// Paywall A's story of the selected plan: today, the reminder
+  /// ([trialReminderDay]) when there is one, the charge; without a trial, today's payment and
   /// the renewal.
   List<TimelineNode> get timeline => switch (_chargeDay) {
     final day? => [
@@ -145,10 +170,10 @@ class PaywallText {
         title: l10n.subscriptionToday,
         line: _winBack ? _todayFreeFor(_free!) : l10n.subscriptionTodayFree,
       ),
-      if (day > 1)
+      if (_reminderDay case final reminder?)
         (
           kind: TimelineKind.reminder,
-          title: _dayTitle(day - 1),
+          title: _dayTitle(reminder),
           line: reminds
               ? l10n.subscriptionReminderLine
               : l10n.subscriptionCheckDate,
@@ -222,29 +247,29 @@ class PaywallText {
 
   /// Paywall C's line under the shield.
   BoldText get shieldBelow => switch (_chargeDay) {
-    final day? when _winBack => _boldIn(switch ((day > 1, reminds)) {
-      (true, true) => (price) => l10n.subscriptionShieldRemindDate(
+    final day? when _winBack => _boldIn(switch ((_reminderDay, reminds)) {
+      (final reminder?, true) => (price) => l10n.subscriptionShieldRemindDate(
         _date(day),
         price,
-        _date(day - 1),
+        _date(reminder),
       ),
-      (true, false) => (price) => l10n.subscriptionShieldCheckSettingsDate(
+      (_?, false) => (price) => l10n.subscriptionShieldCheckSettingsDate(
         _date(day),
         price,
       ),
-      (false, _) => (price) => l10n.subscriptionShieldFreeDate(
+      (null, _) => (price) => l10n.subscriptionShieldFreeDate(
         _date(day),
         price,
       ),
     }, perPeriod(selected, l10n)),
-    final day? => _boldIn(switch ((day > 1, reminds)) {
-      (true, true) => (price) => l10n.subscriptionShieldRemind(
+    final day? => _boldIn(switch ((_reminderDay, reminds)) {
+      (final reminder?, true) => (price) => l10n.subscriptionShieldRemind(
         day,
         price,
-        day - 1,
+        reminder,
       ),
-      (true, false) => (price) => l10n.subscriptionShieldCheckDate(day, price),
-      (false, _) => (price) => l10n.subscriptionShieldFree(day, price),
+      (_?, false) => (price) => l10n.subscriptionShieldCheckDate(day, price),
+      (null, _) => (price) => l10n.subscriptionShieldFree(day, price),
     }, perPeriod(selected, l10n)),
     null => _boldIn(
       _monthly(selected)
@@ -254,12 +279,10 @@ class PaywallText {
     ),
   };
 
-  String _money(Plan plan, double amount, {int? digits}) =>
-      NumberFormat.simpleCurrency(
-        locale: _locale,
-        name: plan.currencyCode,
-        decimalDigits: digits,
-      ).format(amount);
+  String _money(Plan plan, double amount) => NumberFormat.simpleCurrency(
+    locale: _locale,
+    name: plan.currencyCode,
+  ).format(amount);
 
   static bool _monthly(Plan plan) => plan.period == PlanPeriod.monthly;
 

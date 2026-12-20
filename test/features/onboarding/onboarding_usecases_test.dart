@@ -97,6 +97,37 @@ void main() {
     );
   });
 
+  test('passing the trial step keeps it, and the rest as kept', () async {
+    const kept = OnboardingProgress(
+      step: OnboardingStep.signIn,
+      stage: OnboardingStage.paywall,
+      consentOwedBy: 'account',
+    );
+    when(() => repository.get()).thenAnswer(
+      (_) async => const Ok(Onboarding(progress: kept, answers: answers)),
+    );
+    expect((await MarkTrialStepSeen(repository)()).isOk, isTrue);
+    verify(
+      () => repository.save(
+        const Onboarding(
+          progress: OnboardingProgress(
+            step: OnboardingStep.signIn,
+            stage: OnboardingStage.paywall,
+            consentOwedBy: 'account',
+            trialStepSeen: true,
+          ),
+          answers: answers,
+        ),
+      ),
+    ).called(1);
+  });
+
+  test('passing the trial step saves nothing when the read fails', () async {
+    when(() => repository.get()).thenAnswer((_) async => const Err(failure));
+    expect((await MarkTrialStepSeen(repository)()).isOk, isFalse);
+    verifyNever(() => repository.save(any()));
+  });
+
   test('completing keeps what was kept and marks it done', () async {
     when(() => repository.get()).thenAnswer(
       (_) async => const Ok(
