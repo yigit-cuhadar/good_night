@@ -188,7 +188,7 @@ const _sheetCurve = Easing.legacyDecelerate;
 /// grabber over [child], with the close button at its end. Dragged down, it
 /// takes the sheet with it; let go past half the sheet or flung down, the
 /// sheet closes, else it settles open again. The rest of the sheet keeps
-/// its own drags. For screen readers the grabber closes the sheet too.
+/// its own drags.
 class GnSheetDragBand extends StatelessWidget {
   const GnSheetDragBand({super.key, required this.child});
 
@@ -200,7 +200,6 @@ class GnSheetDragBand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sheet = context.findAncestorStateOfType<_FixedSheetState>();
-    final close = context.l10n.coreClose;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       excludeFromSemantics: true,
@@ -212,10 +211,9 @@ class GnSheetDragBand extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            button: true,
-            label: close,
-            onTap: () => Navigator.pop(context),
+          // The close button carries the grabber's meaning for screen
+          // readers.
+          ExcludeSemantics(
             child: Padding(
               padding: const EdgeInsets.only(top: 8, bottom: childTop - 13),
               // Light, as it rides on the sheet's scene.
@@ -231,7 +229,7 @@ class GnSheetDragBand extends StatelessWidget {
                 Expanded(child: child),
                 GnIconButton(
                   icon: GnIcons.close,
-                  semanticLabel: close,
+                  semanticLabel: context.l10n.coreClose,
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -261,6 +259,11 @@ class _FixedSheetState extends State<_FixedSheet> {
   /// The route while a drag moves it.
   ModalRoute<Object?>? _route;
 
+  /// The navigator whose user gesture the drag holds, kept so the gesture
+  /// ends even when the route goes mid-drag (Android's back, a redirect),
+  /// which disposes the recognizer without a callback.
+  NavigatorState? _navigator;
+
   /// How much of the sheet shows, 0 to 1.
   double _shown = 1;
 
@@ -272,6 +275,7 @@ class _FixedSheetState extends State<_FixedSheet> {
       return;
     }
     _route = route;
+    _navigator = Navigator.of(context);
     _shown = 1;
     route.handleStartBackGesture(progress: 1);
   }
@@ -291,7 +295,9 @@ class _FixedSheetState extends State<_FixedSheet> {
     if (route == null) return;
     _route = null;
     if (!route.isCurrent) return route.handleCancelBackGesture();
-    if (details.velocity.pixelsPerSecond.dy > _fling || _shown < .5) {
+    final speed = details.velocity.pixelsPerSecond.dy;
+    // A fling up keeps it open, however low it was let go.
+    if (speed > _fling || (speed > -_fling && _shown < .5)) {
       // The route slides out from where the finger left it.
       Navigator.of(context)
         ..pop()
@@ -304,6 +310,14 @@ class _FixedSheetState extends State<_FixedSheet> {
   void _cancel() {
     _route?.handleCancelBackGesture();
     _route = null;
+  }
+
+  @override
+  void dispose() {
+    if (_route != null && (_navigator?.mounted ?? false)) {
+      _navigator!.didStopUserGesture();
+    }
+    super.dispose();
   }
 
   /// The route's slide that shows [shown] of the sheet through

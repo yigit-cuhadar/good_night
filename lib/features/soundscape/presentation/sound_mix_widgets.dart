@@ -442,6 +442,9 @@ class _MixNameDialogState extends State<_MixNameDialog> {
 class MixControls extends StatelessWidget {
   const MixControls({super.key, this.onScene = false});
 
+  /// The row's height: the play button and the padding around it.
+  static const height = 12 + 64 + 12.0;
+
   /// The chips outlined in white, over the Sounds tab's scene.
   final bool onScene;
 
