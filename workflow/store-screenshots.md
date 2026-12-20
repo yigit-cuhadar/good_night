@@ -51,19 +51,32 @@ and sublines are balanced (`text-wrap: balance`).
 
 ## Not yet run
 
-`capture.py` was rewritten for the unattended run and has never run as a
-whole; nor has `simbutton.swift` pressed a button (it compiles and finds
-SimulatorKit's symbols), nor the system language's change by reboot. The
-captures in `captures/en/` come from the old driver: they have no `.json`
-(compose falls back to `DEFAULT_PARTS`, the English boxes) and their lock
-screen has iOS's own wallpaper. So, first, in this order:
+Tried once (2026-12-20): `capture.py run en --no-lock` takes English's
+fourteen screens with their `.json` in two minutes; someone must allow
+notifications when the sleep shot starts the night. Not yet run: the lock
+screens, the system language's change by reboot, any other language. The
+captures in `captures/en/` still come from the old driver: they have no
+`.json` (compose falls back to `DEFAULT_PARTS`, the English boxes) and
+their lock screen has iOS's own wallpaper.
+
+Two things stand in the lock screen's way on the iPhone 17 simulator
+(iOS 27.0):
+
+- The night wallpaper cannot be set. Photos › Share › Use as Wallpaper
+  opens an empty sheet that closes (PosterBoard ends each time, logging
+  "descriptors must have descriptorIdentifiers"); Settings has no
+  Wallpaper page and a long press on the lock screen does nothing. The
+  lock shot needs another way to its night sky.
+- `simbutton` sends its two messages and exits 0, but the screen does
+  not lock. Claude Code's simulator tool locks it (its LOCK button), so
+  the button can be pressed; the helper's message or its target is wrong.
+
+So, first, in this order:
 
 1. Build and `setup` (Once per simulator), then
-   `capture.py run en --no-lock`: watch one language's screens go through
-   and their `.json` and `run-1.log` appear.
-2. `capture.py run en`: does the helper lock the screen? Does the reboot
-   keep the status bar override and the Live Activity? If the helper
-   fails, the run asks for LOCK by hand (Simulator › Device › Lock).
+   `capture.py run en --no-lock`.
+2. Solve the two above, then `capture.py run en`: does the reboot keep
+   the status bar override and the Live Activity?
 3. `capture.py run de ar ja`; compose them and look; then all.
 
 ## Traps

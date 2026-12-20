@@ -56,7 +56,7 @@ typealias MessageForButton = @convention(c) (Int32, Int32, Int32) -> UnsafeMutab
 let messageFor = unsafeBitCast(symbol, to: MessageForButton.self)
 typealias Send = @convention(c) (
   AnyObject, Selector, UnsafeMutableRawPointer, ObjCBool, DispatchQueue,
-  @convention(block) (NSError?) -> Void
+  @escaping @convention(block) (NSError?) -> Void
 ) -> Void
 let sendSelector = NSSelectorFromString("sendWithMessage:freeWhenDone:completionQueue:completion:")
 guard client.responds(to: sendSelector) else { fail("the HID client cannot send") }
