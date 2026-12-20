@@ -8,12 +8,13 @@ import '../../../core/design/design.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
+import 'mix_stage.dart';
 import 'sound_mix_cubit.dart';
 import 'sound_mix_widgets.dart';
 
 /// Night setup's Sounds card (NS A): the mix's theme and its timer while
-/// it plays, or Off; a tap opens the mixer as a sheet. Playing all night,
-/// it says the night's sounds will not be listened for.
+/// it plays, or Off; a tap opens the mixer as a sheet (NS2 A). Playing all
+/// night, it says the night's sounds will not be listened for.
 class NightSoundsCard extends StatelessWidget {
   const NightSoundsCard({super.key});
 

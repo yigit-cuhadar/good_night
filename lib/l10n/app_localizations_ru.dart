@@ -3374,9 +3374,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get soundscapeTimerTitle => 'Выключить звуки через';
 
   @override
-  String get soundscapeMixerTitle => 'Звуки';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Все звуки';
 
   @override

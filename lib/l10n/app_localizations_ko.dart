@@ -3174,9 +3174,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get soundscapeTimerTitle => '사운드 끄기 타이머';
 
   @override
-  String get soundscapeMixerTitle => '사운드';
-
-  @override
   String get soundscapeAllSoundsTitle => '모든 사운드';
 
   @override

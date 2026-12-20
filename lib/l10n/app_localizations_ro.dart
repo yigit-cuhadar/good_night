@@ -3336,9 +3336,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get soundscapeTimerTitle => 'Oprește sunetele după';
 
   @override
-  String get soundscapeMixerTitle => 'Sunete';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Toate sunetele';
 
   @override

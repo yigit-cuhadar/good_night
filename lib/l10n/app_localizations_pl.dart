@@ -3372,9 +3372,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get soundscapeTimerTitle => 'Wyłącz dźwięki po';
 
   @override
-  String get soundscapeMixerTitle => 'Dźwięki';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Wszystkie dźwięki';
 
   @override

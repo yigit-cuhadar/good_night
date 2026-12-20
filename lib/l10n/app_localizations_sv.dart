@@ -3278,9 +3278,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get soundscapeTimerTitle => 'Stoppa ljuden efter';
 
   @override
-  String get soundscapeMixerTitle => 'Ljud';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Alla ljud';
 
   @override

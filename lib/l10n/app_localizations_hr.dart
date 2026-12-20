@@ -3329,9 +3329,6 @@ class AppLocalizationsHr extends AppLocalizations {
   String get soundscapeTimerTitle => 'Zaustavi zvukove nakon';
 
   @override
-  String get soundscapeMixerTitle => 'Zvukovi';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Svi zvukovi';
 
   @override

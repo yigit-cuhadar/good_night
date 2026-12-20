@@ -3298,9 +3298,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get soundscapeTimerTitle => 'Ferma i suoni dopo';
 
   @override
-  String get soundscapeMixerTitle => 'Suoni';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Tutti i suoni';
 
   @override

@@ -140,10 +140,7 @@ class MixNotices extends StatelessWidget {
 /// the selected sound leaving the ring or another theme clears the
 /// selection.
 class MixOrbs extends StatefulWidget {
-  const MixOrbs({super.key, this.below = 0});
-
-  /// The bottom of the box the orbs leave to the bar.
-  final double below;
+  const MixOrbs({super.key});
 
   /// Where the orbs begin in a [box] whose top [clear] they keep off (the
   /// theme chips): the canvas reaches above by its empty headroom, so the
@@ -217,7 +214,6 @@ class _MixOrbsState extends State<MixOrbs> {
                 onTap: selected == null ? null : () => _select(null),
               ),
               Positioned.fill(
-                bottom: widget.below,
                 child: SoundOrbs(
                   ring: [
                     for (final l in mix.layers) orb(l.id, l.volume),
@@ -555,35 +551,6 @@ Future<void> pickSoundTimer(BuildContext context) async {
   if (picked != null) await cubit.setTimer(picked.timer);
 }
 
-/// The Sounds tab's mixer as a sheet over [context] (Night setup, NS A),
-/// on [cubit]'s mix: the theme chips, the orbs and the controls.
-Future<void> showMixerSheet(BuildContext context, SoundMixCubit cubit) =>
-    presentGnSheet<void>(
-      context,
-      fixed: true,
-      builder: (sheetContext) => BlocProvider.value(
-        value: cubit,
-        child: MixNotices(
-          child: GnBottomSheet(
-            title: context.l10n.soundscapeMixerTitle,
-            onClose: () => Navigator.pop(sheetContext),
-            child: const Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ThemeChips(),
-                SizedBox(
-                  height: mixerSheetOrbs + _sheetBarRoom,
-                  child: MixOrbs(below: _sheetBarRoom),
-                ),
-                MixControls(),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-
 /// All sounds (AS1 A-AS4 A): the whole library by theme, the mix's theme
 /// first, as [LibraryOrb]s; a tap adds a layer or takes it out, and the
 /// sheet stays open. A full mix says so and dims the layers not in it,
@@ -676,10 +643,3 @@ class _Library extends StatelessWidget {
 
 /// The sheet's side padding, which the All sounds list reaches into.
 const _glowRoom = 20.0;
-
-/// The height of the orbs in the mixer's sheet.
-const mixerSheetOrbs = 380.0;
-
-// The sheet's orbs are small: the frequency row would cover the ring's
-// lowest orb.
-const _sheetBarRoom = SoundLevelBar.tallHeight - SoundLevelBar.height;

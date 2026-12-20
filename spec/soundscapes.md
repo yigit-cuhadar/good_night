@@ -149,9 +149,10 @@ A catalog update must never leave a mix that played offline without its files:
 ## During a night
 
 - Start neither starts nor stops the sounds; they are played from Night
-  setup's Sounds card, whose sheet neither scrolls nor closes by a swipe, so
-  the orbs take the drags. Sleep mode's control shows only once sounds played
-  while it was open.
+  setup's Sounds card, whose sheet is the Sounds tab nearly full height. Only
+  its grabber and title band drag it closed (`GnSheetDragBand`), so the orbs
+  keep their drags. Sleep mode's control shows only once sounds played while
+  it was open.
 - While they play, capture cuts no segments (`setSoundsMuted`, holder
   `#soundscape`): `NightSoundsHold` follows the player for the app's life, and
   `StartNight` sets the hold when a night starts with sounds already playing.
