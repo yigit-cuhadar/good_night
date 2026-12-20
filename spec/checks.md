@@ -146,6 +146,10 @@ while `forge_night_capture` needs 26.0: set it there after each config step.
   lock screen without opening the app; the Dynamic Island's regions; a tap
   opens Sounds, during a night Sleep mode stays; the timer's end removes it;
   one left from an ended app is removed at launch.
+- A night with a few loud sounds, discarded, the app sent to the back at once
+  and ended: the next launch shows no night of it, on Tonight or in the
+  Journal, and the night folder holds none of its files
+  (`spec/tracked-night.md`).
 
 ## On the Android emulator
 

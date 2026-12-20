@@ -63,6 +63,13 @@ void main() {
     await folder.delete(recursive: true);
   });
 
+  /// The plugin's status while a night records into [log].
+  CaptureStatus running([String log = 'night-2.jsonl']) =>
+      CaptureStatus(running: true, logPath: '${folder.path}/$log');
+
+  List<String> files() =>
+      folder.listSync().map((e) => e.uri.pathSegments.last).toList()..sort();
+
   test('asking for the microphone is remembered, granted or not', () async {
     when(() => capture.requestMicrophone()).thenAnswer((_) async => false);
     expect((await repository.microphoneAsked()).valueOrNull, isFalse);
@@ -223,12 +230,14 @@ void main() {
       ).thenAnswer((_) async => '${folder.path}/night-2.jsonl');
       when(() => capture.stop()).thenAnswer((_) async {});
       when(() => capture.recover(any())).thenAnswer((_) async => const []);
+      when(() => capture.status()).thenAnswer((_) async => running());
     });
 
     final ends =
         <String, Future<Object> Function(DeviceNightCaptureRepository)>{
           'start': (r) => r.start(),
           'stop': (r) => r.stop(),
+          'discard': (r) => r.discard(),
           'recover': (r) => r.recover(),
         };
     for (final MapEntry(key: name, value: end) in ends.entries) {
@@ -283,6 +292,7 @@ void main() {
       );
       when(() => capture.stop()).thenThrow(StateError('boom'));
       when(() => capture.recover(any())).thenThrow(StateError('boom'));
+      when(() => capture.status()).thenAnswer((_) async => running());
     });
 
     final ends =
@@ -292,6 +302,7 @@ void main() {
         >{
           'start': (r) => r.start(),
           'stop': (r) => r.stop(),
+          'discard': (r) => r.discard(),
           'recover': (r) => r.recover(),
         };
     for (final MapEntry(key: name, value: end) in ends.entries) {
@@ -444,12 +455,139 @@ void main() {
 
     test('a failed recovery lets start go on', () async {
       final recovered = repository.recover();
-      // Once the plugin's recovery is under way, after the sound model.
-      await pumpEventQueue();
+      // Once the plugin's recovery is under way, after the discarded logs
+      // and the sound model.
+      await untilCalled(() => capture.recover(any()));
       recovering.completeError(StateError('boom'));
       expect((await recovered).failureOrNull, isA<UnknownFailure>());
       expect((await repository.start()).isOk, isTrue);
       expect((await repository.session()).valueOrNull!.finishing, isFalse);
+    });
+  });
+
+  group('a discarded night', () {
+    const log = 'night-20261205-230000.jsonl';
+    const mark = '$log.discarded';
+    const sound = 'night-20261205-230000-s0001.m4a';
+    const other = 'night-20261204-230000.jsonl';
+
+    Future<void> write(Iterable<String> names) async {
+      for (final name in names) {
+        await File('${folder.path}/$name').writeAsString('x');
+      }
+    }
+
+    /// Runs [body] with the files named [name] broken ([_Broken]).
+    Future<T> broken<T>(String name, Future<T> Function() body) =>
+        IOOverrides.runZoned(
+          body,
+          createFile: (path) {
+            final file = Zone.root.run(() => File(path));
+            return path.endsWith(name) ? _Broken(file) : file;
+          },
+        );
+
+    setUp(() async {
+      await write([log, sound, other]);
+      when(() => capture.status()).thenAnswer((_) async => running(log));
+      when(() => capture.stop()).thenAnswer((_) async {});
+      when(() => capture.recover(any())).thenAnswer((_) async => const []);
+    });
+
+    test('is marked before its session stops, then deleted with its sounds '
+        'and its mark', () async {
+      List<String>? stopping;
+      when(() => capture.stop()).thenAnswer((_) async => stopping = files());
+      expect((await repository.discard()).isOk, isTrue);
+      expect(stopping, [other, sound, log, mark]);
+      expect(files(), [other]);
+    });
+
+    test('is nothing without a running session', () async {
+      when(() => capture.status()).thenAnswer(
+        (_) async =>
+            CaptureStatus(running: false, logPath: '${folder.path}/$log'),
+      );
+      expect((await repository.discard()).isOk, isTrue);
+      verifyNever(() => capture.stop());
+      expect(files(), [other, sound, log]);
+    });
+
+    test('that does not stop keeps its log, unmarked', () async {
+      when(() => capture.stop()).thenThrow(StateError('boom'));
+      expect((await repository.discard()).failureOrNull, isA<UnknownFailure>());
+      expect(files(), [other, sound, log]);
+    });
+
+    test('whose log cannot be deleted is discarded all the same, and stays '
+        'marked for the next launch', () async {
+      expect((await broken(log, repository.discard)).isOk, isTrue);
+      expect(files(), [other, log, mark]);
+    });
+
+    test('that cannot be marked is stopped and deleted all the same', () async {
+      expect((await broken(mark, repository.discard)).isOk, isTrue);
+      verify(() => capture.stop()).called(1);
+      expect(files(), [other]);
+    });
+
+    test('neither marked nor stopped keeps its log', () async {
+      when(() => capture.stop()).thenThrow(StateError('boom'));
+      expect(
+        (await broken(mark, repository.discard)).failureOrNull,
+        isA<UnknownFailure>(),
+      );
+      expect(files(), [other, sound, log]);
+    });
+
+    test('left marked is deleted by recover before the plugin ends the open '
+        'logs', () async {
+      await write([mark]);
+      when(() => capture.status())
+          .thenAnswer((_) async => const CaptureStatus(running: false));
+      List<String>? recovering;
+      when(() => capture.recover(any())).thenAnswer((_) async {
+        recovering = files();
+        return ['${folder.path}/$other'];
+      });
+      expect((await repository.recover()).valueOrNull, [
+        '${folder.path}/$other',
+      ]);
+      expect(recovering, [other]);
+    });
+
+    test('that recover cannot delete stays marked, out of the recovered '
+        'logs and of the logs, and recovery goes on', () async {
+      await write([mark]);
+      when(() => capture.status())
+          .thenAnswer((_) async => const CaptureStatus(running: false));
+      // The plugin ends it with the open ones.
+      when(() => capture.recover(any())).thenAnswer(
+        (_) async => ['${folder.path}/$log', '${folder.path}/$other'],
+      );
+      expect((await broken(log, repository.recover)).valueOrNull, [
+        '${folder.path}/$other',
+      ]);
+      expect(files(), [other, log, mark]);
+      expect((await repository.logs()).valueOrNull!.map((l) => l.name), [
+        other,
+      ]);
+    });
+
+    test('whose mark alone is left loses it at recover', () async {
+      await write([mark]);
+      await File('${folder.path}/$log').delete();
+      await File('${folder.path}/$sound').delete();
+      when(() => capture.status())
+          .thenAnswer((_) async => const CaptureStatus(running: false));
+      expect((await repository.recover()).isOk, isTrue);
+      expect(files(), [other]);
+    });
+
+    test('whose session still runs is left by recover, unmarked', () async {
+      await write([mark]);
+      expect((await repository.recover()).isOk, isTrue);
+      expect(files(), [other, sound, log]);
     });
   });
 
@@ -582,10 +720,12 @@ void main() {
       expect((await repository.readLog(path)).isOk, isFalse);
     });
 
-    test('deleting a log deletes its sound files and nothing else', () async {
+    test('deleting a log deletes its sound files and its discard mark, and '
+        'nothing else', () async {
       final path = '${folder.path}/night-20261205-230000.jsonl';
       for (final name in [
         'night-20261205-230000.jsonl',
+        'night-20261205-230000.jsonl.discarded',
         'night-20261205-230000-e001.m4a',
         'night-20261205-230000-s002.caf',
         'night-20261206-230000.jsonl',
@@ -593,9 +733,34 @@ void main() {
         await File('${folder.path}/$name').writeAsString('x');
       }
       expect((await repository.deleteLog(path)).isOk, isTrue);
-      expect(folder.listSync().map((e) => e.uri.pathSegments.last), [
-        'night-20261206-230000.jsonl',
-      ]);
+      expect(files(), ['night-20261206-230000.jsonl']);
     });
   });
+}
+
+/// A file that can be neither created nor deleted.
+class _Broken implements File {
+  _Broken(this._file);
+
+  final File _file;
+
+  @override
+  Uri get uri => _file.uri;
+
+  @override
+  Directory get parent => _file.parent;
+
+  @override
+  Future<bool> exists() => _file.exists();
+
+  @override
+  Future<File> create({bool recursive = false, bool exclusive = false}) =>
+      throw const FileSystemException('full');
+
+  @override
+  Future<FileSystemEntity> delete({bool recursive = false}) =>
+      throw const FileSystemException('busy');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
