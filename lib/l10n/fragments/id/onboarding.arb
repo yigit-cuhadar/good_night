@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "Malam ini: semuanya terbuka",
   "onboardingTrialOpensLine": "Hari ini kamu tidak membayar apa pun.",
   "onboardingTrialReminderTitle": "Malam {night}: kami ingatkan",
-  "onboardingTrialReminderLine": "Pesan sehari sebelum berakhir.",
+  "onboardingTrialReminderLine": "Pesan dua hari sebelum berakhir.",
   "onboardingTrialCheckDate": "Cek tanggalnya di Pengaturan.",
   "onboardingTrialPlanTitle": "Setelah malam {night}: paketmu dimulai",
   "onboardingTrialPlanLine": "Batalkan kapan saja sebelumnya dan tidak ada biaya.",
-  "onboardingTrialTryFor": "Coba seharga {price}"
+  "onboardingTrialTryFor": "Coba seharga {price}",
+  "onboardingTrialNightsLabel": "{count, plural, other{{count} malam gratis mulai malam ini, dengan pengingat pada malam {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, other{{count} malam gratis mulai malam ini.}}"
 }

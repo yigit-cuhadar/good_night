@@ -2489,7 +2489,7 @@
       }
     }
   },
-  "onboardingTrialReminderLine": "A note the day before it ends.",
+  "onboardingTrialReminderLine": "A note two days before it ends.",
   "onboardingTrialCheckDate": "Check the date in Settings.",
   "@onboardingTrialCheckDate": {
     "description": "The trial step's reminder row when notifications are refused: no reminder can be sent."
@@ -2510,6 +2510,27 @@
     "placeholders": {
       "price": {
         "type": "String"
+      }
+    }
+  },
+  "onboardingTrialNightsLabel": "{count, plural, =1{1 free night, starting tonight, with a reminder on night {reminder}.} other{{count} free nights, starting tonight, with a reminder on night {reminder}.}}",
+  "@onboardingTrialNightsLabel": {
+    "description": "What the trial step's row of moons says to a screen reader: count free nights from tonight, the reminder on night reminder (tonight being night 1).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "reminder": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{1 free night, starting tonight.} other{{count} free nights, starting tonight.}}",
+  "@onboardingTrialNightsLabelNoReminder": {
+    "description": "What the trial step's row of moons says to a screen reader for a trial too short for a reminder.",
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -3106,7 +3127,7 @@
       }
     }
   },
-  "subscriptionReminderLine": "We remind you it ends tomorrow",
+  "subscriptionReminderLine": "We remind you two days before it ends",
   "subscriptionCheckDate": "Check the date in Settings",
   "subscriptionChargeLine": "{price} starts, unless you cancel",
   "@subscriptionChargeLine": {
@@ -3311,8 +3332,8 @@
   "@subscriptionReminderChannel": {
     "description": "The notification channel's name in the phone's settings."
   },
-  "subscriptionReminderChannelInfo": "A note the day before your free period ends.",
-  "subscriptionReminderTitle": "Your free period ends tomorrow",
+  "subscriptionReminderChannelInfo": "A note two days before your free period ends.",
+  "subscriptionReminderTitle": "Your free period ends in two days",
   "subscriptionReminderBody": "Nothing is charged if you cancel today.",
   "subscriptionRowTitle": "GoodNight {plan}",
   "@subscriptionRowTitle": {

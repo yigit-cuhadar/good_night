@@ -2804,7 +2804,8 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get onboardingTrialReminderLine => 'Um aviso um dia antes de acabar.';
+  String get onboardingTrialReminderLine =>
+      'Um aviso dois dias antes de acabar.';
 
   @override
   String get onboardingTrialCheckDate => 'Confira a data nos Ajustes.';
@@ -2821,6 +2822,29 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String onboardingTrialTryFor(String price) {
     return 'Testar por $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count noites grátis a partir de hoje, com um aviso na noite $reminder.',
+      one: '1 noite grátis a partir de hoje, com um aviso na noite $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count noites grátis a partir de hoje.',
+      one: '1 noite grátis a partir de hoje.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3485,7 +3509,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Avisamos que termina amanhã';
+  String get subscriptionReminderLine => 'Avisamos dois dias antes de terminar';
 
   @override
   String get subscriptionCheckDate => 'Confira a data nos Ajustes';
@@ -3689,10 +3713,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Um aviso no dia antes do fim do seu período grátis.';
+      'Um aviso dois dias antes do fim do seu período grátis.';
 
   @override
-  String get subscriptionReminderTitle => 'Seu período grátis termina amanhã';
+  String get subscriptionReminderTitle =>
+      'Seu período grátis termina em dois dias';
 
   @override
   String get subscriptionReminderBody =>

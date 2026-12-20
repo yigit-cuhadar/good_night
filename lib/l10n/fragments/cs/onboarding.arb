@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "Dnes v noci: vše se odemkne",
   "onboardingTrialOpensLine": "Dnes nic neplatíš.",
   "onboardingTrialReminderTitle": "Noc {night}: připomeneme se",
-  "onboardingTrialReminderLine": "Zpráva den před koncem.",
+  "onboardingTrialReminderLine": "Zpráva dva dny před koncem.",
   "onboardingTrialCheckDate": "Zkontroluj datum v Nastavení.",
   "onboardingTrialPlanTitle": "Po noci {night}: začne tvůj plán",
   "onboardingTrialPlanLine": "Zruš kdykoli předtím a nic se neúčtuje.",
-  "onboardingTrialTryFor": "Vyzkoušet za {price}"
+  "onboardingTrialTryFor": "Vyzkoušet za {price}",
+  "onboardingTrialNightsLabel": "{count, plural, =1{1 noc zdarma od dnešní noci, s připomínkou v noci {reminder}.} few{{count} noci zdarma od dnešní noci, s připomínkou v noci {reminder}.} many{{count} noci zdarma od dnešní noci, s připomínkou v noci {reminder}.} other{{count} nocí zdarma od dnešní noci, s připomínkou v noci {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{1 noc zdarma od dnešní noci.} few{{count} noci zdarma od dnešní noci.} many{{count} noci zdarma od dnešní noci.} other{{count} nocí zdarma od dnešní noci.}}"
 }

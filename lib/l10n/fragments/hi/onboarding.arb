@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "आज रात: सब कुछ खुल जाता है",
   "onboardingTrialOpensLine": "आज आपको कुछ नहीं देना है।",
   "onboardingTrialReminderTitle": "रात {night}: हम याद दिलाएंगे",
-  "onboardingTrialReminderLine": "खत्म होने से एक दिन पहले एक सूचना।",
+  "onboardingTrialReminderLine": "खत्म होने से दो दिन पहले एक सूचना।",
   "onboardingTrialCheckDate": "सेटिंग्स में तारीख देखें।",
   "onboardingTrialPlanTitle": "रात {night} के बाद: आपका प्लान शुरू होता है",
   "onboardingTrialPlanLine": "उससे पहले कभी भी रद्द करें, कुछ भी चार्ज नहीं होगा।",
-  "onboardingTrialTryFor": "{price} में आज़माएं"
+  "onboardingTrialTryFor": "{price} में आज़माएं",
+  "onboardingTrialNightsLabel": "{count, plural, =1{आज रात से 1 मुफ़्त रात, रात {reminder} को एक याद के साथ।} other{आज रात से {count} मुफ़्त रातें, रात {reminder} को एक याद के साथ।}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{आज रात से 1 मुफ़्त रात।} other{आज रात से {count} मुफ़्त रातें।}}"
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
@@ -144,33 +146,80 @@ void main() {
     });
   });
 
-  group('trialStepNights', () {
-    final today = DateTime(2026, 12, 20);
-    int? nights(Plan? plan, {bool onboarding = true, bool seen = false}) =>
-        trialStepNights(
-          onboarding: onboarding,
-          seen: seen,
-          selected: plan,
-          today: today,
-        );
+  late Completer<Result<Onboarding>> reading;
+  late Completer<Result<void>> completing;
 
-    test("a week's trial in onboarding: seven nights", () {
-      expect(nights(_yearly(trial: const OfferPeriod(7, PeriodUnit.day))), 7);
-      expect(nights(_yearly(trial: const OfferPeriod(1, PeriodUnit.week))), 7);
+  blocTest<PaywallStageCubit, PaywallStageState>(
+    'reading the trial step while finishing lets no second finish through',
+    setUp: () {
+      reading = Completer();
+      completing = Completer();
+      when(() => get(any())).thenAnswer((_) => reading.future);
+      when(() => complete(any())).thenAnswer((_) => completing.future);
+    },
+    build: build,
+    act: (cubit) async {
+      final loading = cubit.load();
+      final finishing = cubit.finish();
+      reading.complete(const Ok(Onboarding()));
+      await loading;
+      await cubit.finish();
+      completing.complete(const Ok(null));
+      await finishing;
+    },
+    expect: () => [
+      const PaywallStageState(busy: true),
+      const PaywallStageState(busy: true, trialStepSeen: false),
+      const PaywallStageState(trialStepSeen: false),
+    ],
+    verify: (_) => verify(() => complete(any())).called(1),
+  );
+
+  group('trialStory', () {
+    final today = DateTime(2026, 12, 20);
+    TrialStory? story(
+      Plan? plan, {
+      bool onboarding = true,
+      bool seen = false,
+    }) => trialStory(
+      onboarding: onboarding,
+      seen: seen,
+      selected: plan,
+      today: today,
+    );
+
+    test("a week's trial in onboarding: seven nights, the reminder on the "
+        'sixth', () {
+      const week = (nights: 7, reminderNight: 6);
+      expect(story(_yearly(trial: const OfferPeriod(7, PeriodUnit.day))), week);
+      expect(
+        story(_yearly(trial: const OfferPeriod(1, PeriodUnit.week))),
+        week,
+      );
     });
 
-    test('a three-day trial: three nights', () {
-      expect(nights(_yearly(trial: const OfferPeriod(3, PeriodUnit.day))), 3);
+    test('a three-day trial: three nights, the reminder on the second', () {
+      expect(story(_yearly(trial: const OfferPeriod(3, PeriodUnit.day))), (
+        nights: 3,
+        reminderNight: 2,
+      ));
+    });
+
+    test('a two-day trial: no reminder', () {
+      expect(story(_yearly(trial: const OfferPeriod(2, PeriodUnit.day))), (
+        nights: 2,
+        reminderNight: null,
+      ));
     });
 
     test('no step without a trial, for a one-day trial or a win-back', () {
-      expect(nights(_yearly()), isNull);
+      expect(story(_yearly()), isNull);
       expect(
-        nights(_yearly(trial: const OfferPeriod(1, PeriodUnit.day))),
+        story(_yearly(trial: const OfferPeriod(1, PeriodUnit.day))),
         isNull,
       );
       expect(
-        nights(
+        story(
           _yearly(
             trial: const OfferPeriod(7, PeriodUnit.day),
             winBack: const WinBackOffer.free(
@@ -185,9 +234,9 @@ void main() {
 
     test('no step for a lapsed user, once passed, or before the plans', () {
       final week = _yearly(trial: const OfferPeriod(7, PeriodUnit.day));
-      expect(nights(week, onboarding: false), isNull);
-      expect(nights(week, seen: true), isNull);
-      expect(nights(null), isNull);
+      expect(story(week, onboarding: false), isNull);
+      expect(story(week, seen: true), isNull);
+      expect(story(null), isNull);
     });
   });
 }

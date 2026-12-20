@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "Aquesta nit: tot s'obre",
   "onboardingTrialOpensLine": "Avui no pagues res.",
   "onboardingTrialReminderTitle": "Nit {night}: t'ho recordem",
-  "onboardingTrialReminderLine": "Un avís el dia abans que s'acabi.",
+  "onboardingTrialReminderLine": "Un avís dos dies abans que s'acabi.",
   "onboardingTrialCheckDate": "Consulta la data a Ajustos.",
   "onboardingTrialPlanTitle": "Després de la nit {night}: comença el teu pla",
   "onboardingTrialPlanLine": "Cancel·la quan vulguis abans i no es cobra res.",
-  "onboardingTrialTryFor": "Prova per {price}"
+  "onboardingTrialTryFor": "Prova per {price}",
+  "onboardingTrialNightsLabel": "{count, plural, =1{1 nit gratis, des d'aquesta nit, amb un avís la nit {reminder}.} other{{count} nits gratis, des d'aquesta nit, amb un avís la nit {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{1 nit gratis, des d'aquesta nit.} other{{count} nits gratis, des d'aquesta nit.}}"
 }

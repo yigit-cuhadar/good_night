@@ -2817,7 +2817,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get onboardingTrialReminderLine =>
-      'Un avís el dia abans que s\'acabi.';
+      'Un avís dos dies abans que s\'acabi.';
 
   @override
   String get onboardingTrialCheckDate => 'Consulta la data a Ajustos.';
@@ -2834,6 +2834,29 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String onboardingTrialTryFor(String price) {
     return 'Prova per $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count nits gratis, des d\'aquesta nit, amb un avís la nit $reminder.',
+      one: '1 nit gratis, des d\'aquesta nit, amb un avís la nit $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nits gratis, des d\'aquesta nit.',
+      one: '1 nit gratis, des d\'aquesta nit.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3499,7 +3522,8 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'T\'avisem que s\'acaba l\'endemà';
+  String get subscriptionReminderLine =>
+      'T\'avisem dos dies abans que s\'acabi';
 
   @override
   String get subscriptionCheckDate => 'Consulta la data a Ajustos';
@@ -3702,10 +3726,11 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Un avís el dia abans que s\'acabi el període gratuït.';
+      'Un avís dos dies abans que s\'acabi el període gratuït.';
 
   @override
-  String get subscriptionReminderTitle => 'El període gratuït s\'acaba demà';
+  String get subscriptionReminderTitle =>
+      'El període gratuït s\'acaba d\'aquí a dos dies';
 
   @override
   String get subscriptionReminderBody =>

@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "Tänä yönä: kaikki aukeaa",
   "onboardingTrialOpensLine": "Et maksa tänään mitään.",
   "onboardingTrialReminderTitle": "Yö {night}: muistutamme sinua",
-  "onboardingTrialReminderLine": "Viesti päivää ennen kuin se päättyy.",
+  "onboardingTrialReminderLine": "Viesti kaksi päivää ennen kuin se päättyy.",
   "onboardingTrialCheckDate": "Tarkista päivämäärä Asetuksista.",
   "onboardingTrialPlanTitle": "Yön {night} jälkeen: tilauksesi alkaa",
   "onboardingTrialPlanLine": "Peru milloin vain ennen sitä, niin mitään ei veloiteta.",
-  "onboardingTrialTryFor": "Kokeile hintaan {price}"
+  "onboardingTrialTryFor": "Kokeile hintaan {price}",
+  "onboardingTrialNightsLabel": "{count, plural, =1{1 ilmainen yö tästä yöstä alkaen, muistutus yönä {reminder}.} other{{count} ilmaista yötä tästä yöstä alkaen, muistutus yönä {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{1 ilmainen yö tästä yöstä alkaen.} other{{count} ilmaista yötä tästä yöstä alkaen.}}"
 }

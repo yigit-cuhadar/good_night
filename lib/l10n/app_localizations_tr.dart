@@ -2786,7 +2786,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get onboardingTrialReminderLine => 'Bitmeden bir gün önce bir not.';
+  String get onboardingTrialReminderLine => 'Bitmeden iki gün önce bir not.';
 
   @override
   String get onboardingTrialCheckDate => 'Tarihi Ayarlar\'dan kontrol et.';
@@ -2803,6 +2803,27 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String onboardingTrialTryFor(String price) {
     return '$price ile dene';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Bu geceden başlayarak $count ücretsiz gece, $reminder. gece bir hatırlatmayla.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bu geceden başlayarak $count ücretsiz gece.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3468,7 +3489,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Yarın bittiğini sana hatırlatırız';
+  String get subscriptionReminderLine =>
+      'Bitmeden iki gün önce sana hatırlatırız';
 
   @override
   String get subscriptionCheckDate => 'Tarihi Ayarlar\'dan kontrol et';
@@ -3668,10 +3690,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Ücretsiz dönemin bitmeden bir gün önce küçük bir not.';
+      'Ücretsiz dönemin bitmeden iki gün önce küçük bir not.';
 
   @override
-  String get subscriptionReminderTitle => 'Ücretsiz dönemin yarın bitiyor';
+  String get subscriptionReminderTitle =>
+      'Ücretsiz dönemin iki gün sonra bitiyor';
 
   @override
   String get subscriptionReminderBody =>

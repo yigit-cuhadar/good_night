@@ -81,6 +81,10 @@ class PaywallText {
        _chargeDay = switch (_freeOf(selected)) {
          null => null,
          final free => trialChargeDay(free, today),
+       },
+       _reminderDay = switch (_freeOf(selected)) {
+         null => null,
+         final free => trialReminderDay(free, today),
        };
 
   final AppLocalizations l10n;
@@ -101,6 +105,9 @@ class PaywallText {
 
   /// The day the selected plan's free time is charged; null without one.
   final int? _chargeDay;
+
+  /// The day the selected plan's reminder comes; null without one.
+  final int? _reminderDay;
 
   String get title =>
       _free == null ? l10n.subscriptionTitle : l10n.subscriptionTitleTrial;
@@ -153,8 +160,8 @@ class PaywallText {
       l10n.subscriptionNoTrial,
   ].join(' · ');
 
-  /// Paywall A's story of the selected plan: today, the reminder the day
-  /// before the charge, the charge; without a trial, today's payment and
+  /// Paywall A's story of the selected plan: today, the reminder
+  /// ([trialReminderDay]) when there is one, the charge; without a trial, today's payment and
   /// the renewal.
   List<TimelineNode> get timeline => switch (_chargeDay) {
     final day? => [
@@ -163,10 +170,10 @@ class PaywallText {
         title: l10n.subscriptionToday,
         line: _winBack ? _todayFreeFor(_free!) : l10n.subscriptionTodayFree,
       ),
-      if (day > 1)
+      if (_reminderDay case final reminder?)
         (
           kind: TimelineKind.reminder,
-          title: _dayTitle(day - 1),
+          title: _dayTitle(reminder),
           line: reminds
               ? l10n.subscriptionReminderLine
               : l10n.subscriptionCheckDate,
@@ -240,29 +247,29 @@ class PaywallText {
 
   /// Paywall C's line under the shield.
   BoldText get shieldBelow => switch (_chargeDay) {
-    final day? when _winBack => _boldIn(switch ((day > 1, reminds)) {
-      (true, true) => (price) => l10n.subscriptionShieldRemindDate(
+    final day? when _winBack => _boldIn(switch ((_reminderDay, reminds)) {
+      (final reminder?, true) => (price) => l10n.subscriptionShieldRemindDate(
         _date(day),
         price,
-        _date(day - 1),
+        _date(reminder),
       ),
-      (true, false) => (price) => l10n.subscriptionShieldCheckSettingsDate(
+      (_?, false) => (price) => l10n.subscriptionShieldCheckSettingsDate(
         _date(day),
         price,
       ),
-      (false, _) => (price) => l10n.subscriptionShieldFreeDate(
+      (null, _) => (price) => l10n.subscriptionShieldFreeDate(
         _date(day),
         price,
       ),
     }, perPeriod(selected, l10n)),
-    final day? => _boldIn(switch ((day > 1, reminds)) {
-      (true, true) => (price) => l10n.subscriptionShieldRemind(
+    final day? => _boldIn(switch ((_reminderDay, reminds)) {
+      (final reminder?, true) => (price) => l10n.subscriptionShieldRemind(
         day,
         price,
-        day - 1,
+        reminder,
       ),
-      (true, false) => (price) => l10n.subscriptionShieldCheckDate(day, price),
-      (false, _) => (price) => l10n.subscriptionShieldFree(day, price),
+      (_?, false) => (price) => l10n.subscriptionShieldCheckDate(day, price),
+      (null, _) => (price) => l10n.subscriptionShieldFree(day, price),
     }, perPeriod(selected, l10n)),
     null => _boldIn(
       _monthly(selected)

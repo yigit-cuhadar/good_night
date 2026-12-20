@@ -2784,7 +2784,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get onboardingTrialReminderLine => 'A note the day before it ends.';
+  String get onboardingTrialReminderLine => 'A note two days before it ends.';
 
   @override
   String get onboardingTrialCheckDate => 'Check the date in Settings.';
@@ -2801,6 +2801,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String onboardingTrialTryFor(String price) {
     return 'Try for $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count free nights, starting tonight, with a reminder on night $reminder.',
+      one:
+          '1 free night, starting tonight, with a reminder on night $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count free nights, starting tonight.',
+      one: '1 free night, starting tonight.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3462,7 +3486,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'We remind you it ends tomorrow';
+  String get subscriptionReminderLine =>
+      'We remind you two days before it ends';
 
   @override
   String get subscriptionCheckDate => 'Check the date in Settings';
@@ -3662,10 +3687,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'A note the day before your free period ends.';
+      'A note two days before your free period ends.';
 
   @override
-  String get subscriptionReminderTitle => 'Your free period ends tomorrow';
+  String get subscriptionReminderTitle => 'Your free period ends in two days';
 
   @override
   String get subscriptionReminderBody =>

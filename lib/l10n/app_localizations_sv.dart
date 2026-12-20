@@ -2787,7 +2787,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get onboardingTrialReminderLine =>
-      'Ett meddelande dagen innan det tar slut.';
+      'Ett meddelande två dagar innan det tar slut.';
 
   @override
   String get onboardingTrialCheckDate => 'Kolla datumet i Inställningar.';
@@ -2804,6 +2804,29 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String onboardingTrialTryFor(String price) {
     return 'Prova för $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count gratis nätter från i natt, med en påminnelse natt $reminder.',
+      one: '1 gratis natt från i natt, med en påminnelse natt $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gratis nätter från i natt.',
+      one: '1 gratis natt från i natt.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3470,7 +3493,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get subscriptionReminderLine =>
-      'Vi påminner dig om att den slutar i morgon';
+      'Vi påminner dig två dagar innan den slutar';
 
   @override
   String get subscriptionCheckDate => 'Kolla datumet i Inställningar';
@@ -3671,10 +3694,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'En påminnelse dagen innan din gratisperiod slutar.';
+      'En påminnelse två dagar innan din gratisperiod slutar.';
 
   @override
-  String get subscriptionReminderTitle => 'Din gratisperiod slutar i morgon';
+  String get subscriptionReminderTitle =>
+      'Din gratisperiod slutar om två dagar';
 
   @override
   String get subscriptionReminderBody => 'Inget dras om du säger upp i dag.';

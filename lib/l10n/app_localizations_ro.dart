@@ -2827,7 +2827,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get onboardingTrialReminderLine =>
-      'Un mesaj cu o zi înainte de final.';
+      'Un mesaj cu două zile înainte de final.';
 
   @override
   String get onboardingTrialCheckDate => 'Verifică data în Setări.';
@@ -2844,6 +2844,33 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String onboardingTrialTryFor(String price) {
     return 'Încearcă pentru $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count de nopți gratuite de la noapte, cu un memento în noaptea $reminder.',
+      few:
+          '$count nopți gratuite de la noapte, cu un memento în noaptea $reminder.',
+      one:
+          '1 noapte gratuită de la noapte, cu un memento în noaptea $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de nopți gratuite de la noapte.',
+      few: '$count nopți gratuite de la noapte.',
+      one: '1 noapte gratuită de la noapte.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3528,7 +3555,8 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Îți amintim cu o zi înainte de final';
+  String get subscriptionReminderLine =>
+      'Îți amintim cu două zile înainte de final';
 
   @override
   String get subscriptionCheckDate => 'Verifică data în Setări';
@@ -3733,10 +3761,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Un mesaj cu o zi înainte să se încheie perioada gratuită.';
+      'Un mesaj cu două zile înainte să se încheie perioada gratuită.';
 
   @override
-  String get subscriptionReminderTitle => 'Perioada gratuită se încheie mâine';
+  String get subscriptionReminderTitle =>
+      'Perioada gratuită se încheie în două zile';
 
   @override
   String get subscriptionReminderBody => 'Nu plătești nimic dacă anulezi azi.';

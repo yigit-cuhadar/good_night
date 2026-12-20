@@ -16,19 +16,19 @@ import 'step_layout.dart';
 
 /// The trial step before the paywall
 /// (design/canvas/night_sounds_trial_picks.html › TR A): on the starry sky,
-/// a moon for each of the trial's [nights] lights in turn with a light
-/// haptic, the bell ringing at the night before the last, and the three
-/// rows rise in with their moons; then the button, "Try for" the zero
+/// a moon for each of the [story]'s nights lights in turn with a light
+/// haptic, the bell ringing at the reminder's night, and the rows rise in
+/// with their moons; then the button, "Try for" the zero
 /// [price], opens the paywall. It plays in full and has no Back.
 class TrialNightsStep extends StatefulWidget {
   const TrialNightsStep({
     super.key,
-    required this.nights,
+    required this.story,
     required this.reminds,
     required this.price,
   });
 
-  final int nights;
+  final TrialStory story;
 
   /// Whether the reminder can be promised ([trialRemindsWith]).
   final bool reminds;
@@ -42,7 +42,7 @@ class TrialNightsStep extends StatefulWidget {
 
 class _TrialNightsStepState extends State<TrialNightsStep>
     with SingleTickerProviderStateMixin {
-  late final _timing = TrialStoryTiming(widget.nights);
+  late final _timing = TrialStoryTiming(widget.story.nights);
   late final _ticks = TrialNightTicks(
     context.read<OnboardingMoments>(),
     _timing,
@@ -75,7 +75,8 @@ class _TrialNightsStepState extends State<TrialNightsStep>
     final top = MediaQuery.paddingOf(context).top;
     final text = TrialStoryText(
       l10n: context.l10n,
-      nights: widget.nights,
+      nights: widget.story.nights,
+      reminderNight: widget.story.reminderNight,
       reminds: widget.reminds,
     );
     return Stack(
@@ -99,17 +100,24 @@ class _TrialNightsStepState extends State<TrialNightsStep>
                 ),
                 const SizedBox(height: GnSpace.xl),
                 TrialNights(
-                  nights: widget.nights,
+                  nights: widget.story.nights,
                   lit: _timing.litAt(seconds),
                   first: text.first,
-                  bell: text.bell,
+                  bell: switch ((widget.story.reminderNight, text.bell)) {
+                    (final night?, final label?) => (
+                      moon: night - 1,
+                      label: label,
+                    ),
+                    _ => null,
+                  },
                   last: text.last,
+                  semanticLabel: text.nightsLabel,
                 ),
                 const SizedBox(height: GnSpace.xl),
                 for (final (i, row) in text.rows.indexed) ...[
                   if (i > 0) const SizedBox(height: 14),
                   _Rising(
-                    shown: _timing.rowShown(i, seconds),
+                    shown: _timing.rowShown(row.night, seconds),
                     child: _Row(row: row, first: i == 0),
                   ),
                 ],
@@ -188,18 +196,20 @@ class _Row extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 14,
       children: [
-        Container(
-          width: _dot,
-          height: _dot,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: first ? gn.accent : gn.accentSoft,
-          ),
-          child: Text(
-            '${row.night}',
-            style: GnType.title.copyWith(
-              color: first ? gn.onAccent : gn.onAccentSoft,
+        ExcludeSemantics(
+          child: Container(
+            width: _dot,
+            height: _dot,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: first ? gn.accent : gn.accentSoft,
+            ),
+            child: Text(
+              '${row.night}',
+              style: GnType.title.copyWith(
+                color: first ? gn.onAccent : gn.onAccentSoft,
+              ),
             ),
           ),
         ),

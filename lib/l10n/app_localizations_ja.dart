@@ -2689,7 +2689,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get onboardingTrialReminderLine => '終了の前日に通知します。';
+  String get onboardingTrialReminderLine => '終了の2日前に通知します。';
 
   @override
   String get onboardingTrialCheckDate => '日付は設定で確認できます。';
@@ -2705,6 +2705,26 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String onboardingTrialTryFor(String price) {
     return '$priceで試す';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '今夜から$count晩無料、$reminder晩目にお知らせします。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '今夜から$count晩無料。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3342,7 +3362,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => '終了の前日にお知らせします';
+  String get subscriptionReminderLine => '終了の2日前にお知らせします';
 
   @override
   String get subscriptionCheckDate => '日付は設定で確認できます';
@@ -3530,10 +3550,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get subscriptionReminderChannel => '無料期間のお知らせ';
 
   @override
-  String get subscriptionReminderChannelInfo => '無料期間が終わる前日にお知らせします。';
+  String get subscriptionReminderChannelInfo => '無料期間が終わる2日前にお知らせします。';
 
   @override
-  String get subscriptionReminderTitle => '無料期間は明日で終わります';
+  String get subscriptionReminderTitle => '無料期間はあと2日で終わります';
 
   @override
   String get subscriptionReminderBody => '今日解約すれば、請求は発生しません。';

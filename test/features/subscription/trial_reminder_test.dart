@@ -59,9 +59,14 @@ void main() {
       sync = SyncTrialReminder(reminder, now: () => _now);
     });
 
-    test('sets it a day before a renewing trial ends', () async {
+    test('sets it two days before a renewing trial ends', () async {
       await sync(_trial());
-      expect(reminder.calls, ['schedule ${DateTime(2026, 12, 13, 21)}']);
+      expect(reminder.calls, ['schedule ${DateTime(2026, 12, 12, 21)}']);
+    });
+
+    test('a trial of two days gets none: its moment is its start', () async {
+      await sync(_trial(end: _now.add(const Duration(days: 2))));
+      expect(reminder.calls, isEmpty);
     });
 
     test('takes it away once the trial will not renew, converted or '
@@ -73,7 +78,7 @@ void main() {
     });
 
     test('leaves one already due alone, so a shown one stays', () async {
-      await sync(_trial(end: DateTime(2026, 12, 8, 9)));
+      await sync(_trial(end: DateTime(2026, 12, 9, 9)));
       expect(reminder.calls, isEmpty);
     });
 
@@ -109,7 +114,7 @@ void main() {
 
     final reminder = _FakeReminder();
     await SyncTrialReminder(reminder, now: () => now)(free);
-    expect(reminder.calls, ['schedule ${DateTime(2027, 1, 29, 21)}']);
+    expect(reminder.calls, ['schedule ${DateTime(2027, 1, 28, 21)}']);
   });
 
   group('DeviceTrialReminderRepository', () {
@@ -139,7 +144,7 @@ void main() {
         () => notifications.scheduleAt(
           DeviceTrialReminderRepository.id,
           at,
-          title: 'Your free period ends tomorrow',
+          title: 'Your free period ends in two days',
           body: 'Nothing is charged if you cancel today.',
           payload: 'trial',
           channel: any(

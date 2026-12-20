@@ -63,13 +63,13 @@ void main() {
       expect(text.planLine(_monthly), r'$7.99/month · no trial');
     });
 
-    test('the timeline: today, the reminder the day before, the charge', () {
+    test('the timeline: today, the reminder two days before, the charge', () {
       expect(text.timeline, [
         (kind: TimelineKind.today, title: 'Today', line: 'Full access, free'),
         (
           kind: TimelineKind.reminder,
-          title: 'Day 6',
-          line: 'We remind you it ends tomorrow',
+          title: 'Day 5',
+          line: 'We remind you two days before it ends',
         ),
         (
           kind: TimelineKind.charge,
@@ -92,7 +92,7 @@ void main() {
       expect(text.shieldBelow, (
         before: 'Free until day\u00a07, then ',
         bold: r'$39.99/year',
-        after: ' unless you cancel. We remind you on day\u00a06.',
+        after: ' unless you cancel. We remind you on day\u00a05.',
       ));
     });
   });
@@ -101,7 +101,7 @@ void main() {
     final text = _text(_yearly, reminds: false);
     expect(text.timeline[1], (
       kind: TimelineKind.reminder,
-      title: 'Day 6',
+      title: 'Day 5',
       line: 'Check the date in Settings',
     ));
     expect(
@@ -235,8 +235,8 @@ void main() {
         ),
         (
           kind: TimelineKind.reminder,
-          title: '11 Jan',
-          line: 'We remind you it ends tomorrow',
+          title: '10 Jan',
+          line: 'We remind you two days before it ends',
         ),
         (
           kind: TimelineKind.charge,
@@ -257,7 +257,7 @@ void main() {
       expect(yearly.shieldBelow, (
         before: 'Free until 12 Jan, then ',
         bold: r'$39.99/year',
-        after: ' unless you cancel. We remind you on 11 Jan.',
+        after: ' unless you cancel. We remind you on 10 Jan.',
       ));
       expect(
         text(winBack, reminds: false).shieldBelow.after,

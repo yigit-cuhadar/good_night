@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "Dziś w nocy: wszystko się otwiera",
   "onboardingTrialOpensLine": "Dziś nic nie płacisz.",
   "onboardingTrialReminderTitle": "Noc {night}: przypomnimy ci",
-  "onboardingTrialReminderLine": "Wiadomość dzień przed końcem.",
+  "onboardingTrialReminderLine": "Wiadomość dwa dni przed końcem.",
   "onboardingTrialCheckDate": "Sprawdź datę w Ustawieniach.",
   "onboardingTrialPlanTitle": "Po nocy {night}: zaczyna się twój plan",
   "onboardingTrialPlanLine": "Anuluj w dowolnym momencie wcześniej, a nic nie zostanie pobrane.",
-  "onboardingTrialTryFor": "Wypróbuj za {price}"
+  "onboardingTrialTryFor": "Wypróbuj za {price}",
+  "onboardingTrialNightsLabel": "{count, plural, =1{1 darmowa noc od dziś, z przypomnieniem w noc {reminder}.} few{{count} darmowe noce od dziś, z przypomnieniem w noc {reminder}.} many{{count} darmowych nocy od dziś, z przypomnieniem w noc {reminder}.} other{{count} darmowej nocy od dziś, z przypomnieniem w noc {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{1 darmowa noc od dziś.} few{{count} darmowe noce od dziś.} many{{count} darmowych nocy od dziś.} other{{count} darmowej nocy od dziś.}}"
 }

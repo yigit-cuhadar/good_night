@@ -152,8 +152,11 @@ Widget trialNightsLighting(BuildContext context) => frame(
         nights: 7,
         lit: lit,
         first: 'Tonight',
-        bell: 'Night 6',
+        bell: (moon: 5, label: 'Night 6'),
         last: 'Night 7',
+        semanticLabel:
+            '7 free nights, starting tonight, with a reminder '
+            'on night 6.',
       ),
     ),
   ),
@@ -164,7 +167,7 @@ Widget trialNights(BuildContext context) {
   final nights = context.knobs.int.slider(
     label: 'Nights',
     initialValue: 7,
-    min: 2,
+    min: 3,
     max: 31,
   );
   return frame(
@@ -177,8 +180,21 @@ Widget trialNights(BuildContext context) {
         max: 31,
       ),
       first: 'Tonight',
-      bell: 'Night ${nights - 1}',
+      bell: (moon: nights - 2, label: 'Night ${nights - 1}'),
       last: 'Night $nights',
+      semanticLabel: '$nights free nights',
     ),
   );
 }
+
+@widgetbook.UseCase(name: 'Too short for a reminder', type: TrialNights)
+Widget trialNightsNoReminder(BuildContext context) => frame(
+  const TrialNights(
+    nights: 2,
+    lit: 2,
+    first: 'Tonight',
+    bell: null,
+    last: 'Night 2',
+    semanticLabel: '2 free nights, starting tonight.',
+  ),
+);

@@ -134,7 +134,7 @@
       }
     }
   },
-  "subscriptionReminderLine": "We remind you it ends tomorrow",
+  "subscriptionReminderLine": "We remind you two days before it ends",
   "subscriptionCheckDate": "Check the date in Settings",
   "subscriptionChargeLine": "{price} starts, unless you cancel",
   "@subscriptionChargeLine": {
@@ -339,8 +339,8 @@
   "@subscriptionReminderChannel": {
     "description": "The notification channel's name in the phone's settings."
   },
-  "subscriptionReminderChannelInfo": "A note the day before your free period ends.",
-  "subscriptionReminderTitle": "Your free period ends tomorrow",
+  "subscriptionReminderChannelInfo": "A note two days before your free period ends.",
+  "subscriptionReminderTitle": "Your free period ends in two days",
   "subscriptionReminderBody": "Nothing is charged if you cancel today.",
   "subscriptionRowTitle": "GoodNight {plan}",
   "@subscriptionRowTitle": {

@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "Ma éjjel: minden megnyílik",
   "onboardingTrialOpensLine": "Ma semmit nem fizetsz.",
   "onboardingTrialReminderTitle": "{night}. éjszaka: emlékeztetünk",
-  "onboardingTrialReminderLine": "Egy üzenet a vége előtti napon.",
+  "onboardingTrialReminderLine": "Egy üzenet két nappal a vége előtt.",
   "onboardingTrialCheckDate": "Nézd meg a dátumot a Beállításokban.",
   "onboardingTrialPlanTitle": "A {night}. éjszaka után: indul az előfizetésed",
   "onboardingTrialPlanLine": "Előtte bármikor lemondhatod, és semmit nem számolunk fel.",
-  "onboardingTrialTryFor": "Kipróbálás {price} áron"
+  "onboardingTrialTryFor": "Kipróbálás {price} áron",
+  "onboardingTrialNightsLabel": "{count, plural, =1{1 ingyenes éjszaka ma éjjeltől, emlékeztetővel a(z) {reminder}. éjszakán.} other{{count} ingyenes éjszaka ma éjjeltől, emlékeztetővel a(z) {reminder}. éjszakán.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{1 ingyenes éjszaka ma éjjeltől.} other{{count} ingyenes éjszaka ma éjjeltől.}}"
 }

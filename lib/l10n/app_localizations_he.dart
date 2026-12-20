@@ -2793,7 +2793,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get onboardingTrialReminderLine => 'הודעה יום לפני שזה נגמר.';
+  String get onboardingTrialReminderLine => 'הודעה יומיים לפני שזה נגמר.';
 
   @override
   String get onboardingTrialCheckDate => 'כדאי לבדוק את התאריך בהגדרות.';
@@ -2810,6 +2810,30 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String onboardingTrialTryFor(String price) {
     return 'לנסות ב-$price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count לילות בחינם החל מהלילה, עם תזכורת בלילה $reminder.',
+      two: 'שני לילות בחינם החל מהלילה, עם תזכורת בלילה $reminder.',
+      one: 'לילה אחד בחינם החל מהלילה, עם תזכורת בלילה $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count לילות בחינם החל מהלילה.',
+      two: 'שני לילות בחינם החל מהלילה.',
+      one: 'לילה אחד בחינם החל מהלילה.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3484,7 +3508,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'נזכיר לך שזה נגמר מחר';
+  String get subscriptionReminderLine => 'נזכיר לך יומיים לפני שזה נגמר';
 
   @override
   String get subscriptionCheckDate => 'כדאי לבדוק את התאריך בהגדרות';
@@ -3684,10 +3708,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'הודעה יום לפני שהתקופה בחינם מסתיימת.';
+      'הודעה יומיים לפני שהתקופה בחינם מסתיימת.';
 
   @override
-  String get subscriptionReminderTitle => 'התקופה בחינם מסתיימת מחר';
+  String get subscriptionReminderTitle => 'התקופה בחינם מסתיימת בעוד יומיים';
 
   @override
   String get subscriptionReminderBody => 'אין חיוב אם מבטלים היום.';

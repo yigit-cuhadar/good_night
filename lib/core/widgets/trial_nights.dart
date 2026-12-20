@@ -7,9 +7,10 @@ import '../design/design.dart';
 /// The trial step's nights (design/canvas/night_sounds_trial_picks.html ›
 /// TR A): a row of [nights] moons that light one by one from the start as
 /// [lit] goes from 0 to [nights], moon i lighting while [lit] goes from i
-/// to i + 1. Under them, [first] under the first moon, a bell with [bell]
-/// under the night before the last, which rings as its moon lights, and
-/// [last] under the last. The moons shrink to fit a long trial.
+/// to i + 1. Under them, [first] under the first moon, the [bell] with its
+/// label ending under its moon, which rings as that moon lights, and
+/// [last] under the last. The moons shrink to fit a long trial, the labels
+/// to fit large text. It reads as [semanticLabel] alone.
 class TrialNights extends StatelessWidget {
   const TrialNights({
     super.key,
@@ -18,13 +19,18 @@ class TrialNights extends StatelessWidget {
     required this.first,
     required this.bell,
     required this.last,
+    required this.semanticLabel,
   }) : assert(nights > 1);
 
   final int nights;
   final double lit;
   final String first;
-  final String bell;
+
+  /// The reminder's moon (from 0, between the first and the last) and its
+  /// label; null without a reminder.
+  final ({int moon, String label})? bell;
   final String last;
+  final String semanticLabel;
 
   static const _moon = 34.0;
 
@@ -38,46 +44,84 @@ class TrialNights extends StatelessWidget {
   Widget build(BuildContext context) {
     final gn = context.gn;
     final label = GnType.label.copyWith(color: gn.inkMuted);
-    final bellNight = nights - 2;
-    final bellLabel = _BellLabel(
-      label: bellNight == 0 ? first : bell,
-      ring: _litOf(bellNight),
-      style: label.copyWith(color: gn.onAccentSoft),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final size = math.min(
-              _moon,
-              constraints.maxWidth / (nights + _gap * (nights - 1)),
-            );
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (var i = 0; i < nights; i++)
-                  _Moon(size: size, lit: _litOf(i)),
-              ],
-            );
-          },
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            if (bellNight == 0) bellLabel else Text(first, style: label),
-            if (bellNight > 0)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: GnSpace.xl),
-                child: bellLabel,
+    return Semantics(
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final size = math.min(_moon, width / (nights + _gap * (nights - 1)));
+          // The centre of moon i, from the start.
+          double centre(int i) => size / 2 + i * (width - size) / (nights - 1);
+          final bell = this.bell;
+          // The last label reaches back to the bell's moon, the bell's to
+          // halfway to the first moon.
+          final lastFrom = bell == null
+              ? width / 2
+              : centre(bell.moon) + size / 2 + GnSpace.xs;
+          final bellFrom = bell == null
+              ? lastFrom
+              : (centre(0) + centre(bell.moon)) / 2;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (var i = 0; i < nights; i++)
+                    _Moon(size: size, lit: _litOf(i)),
+                ],
               ),
-            Text(last, style: label),
-          ],
-        ),
-      ],
+              Row(
+                children: [
+                  _Label(
+                    width: bellFrom,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(first, style: label),
+                  ),
+                  if (bell != null)
+                    _Label(
+                      width: lastFrom - bellFrom,
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: _BellLabel(
+                        label: bell.label,
+                        ring: _litOf(bell.moon),
+                        style: label.copyWith(color: gn.onAccentSoft),
+                      ),
+                    ),
+                  _Label(
+                    width: width - lastFrom,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Text(last, style: label),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
+}
+
+/// [child] in [width], scaled down when it does not fit.
+class _Label extends StatelessWidget {
+  const _Label({
+    required this.width,
+    required this.alignment,
+    required this.child,
+  });
+
+  final double width;
+  final AlignmentDirectional alignment;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    child: FittedBox(fit: BoxFit.scaleDown, alignment: alignment, child: child),
+  );
 }
 
 class _Moon extends StatelessWidget {

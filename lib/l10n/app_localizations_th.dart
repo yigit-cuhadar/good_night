@@ -2740,7 +2740,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get onboardingTrialReminderLine => 'แจ้งเตือนหนึ่งวันก่อนหมดเวลา';
+  String get onboardingTrialReminderLine => 'แจ้งเตือนสองวันก่อนหมดเวลา';
 
   @override
   String get onboardingTrialCheckDate => 'ดูวันที่ในการตั้งค่า';
@@ -2757,6 +2757,26 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String onboardingTrialTryFor(String price) {
     return 'ลองใช้ในราคา $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ฟรี $count คืนเริ่มคืนนี้ พร้อมการเตือนในคืนที่ $reminder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ฟรี $count คืนเริ่มคืนนี้',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3405,7 +3425,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'เราจะเตือนว่าพรุ่งนี้หมดช่วงใช้ฟรี';
+  String get subscriptionReminderLine => 'เราจะเตือนก่อนหมดช่วงใช้ฟรีสองวัน';
 
   @override
   String get subscriptionCheckDate => 'ดูวันที่ในการตั้งค่า';
@@ -3597,10 +3617,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'ข้อความหนึ่งวันก่อนช่วงใช้ฟรีสิ้นสุด';
+      'ข้อความสองวันก่อนช่วงใช้ฟรีสิ้นสุด';
 
   @override
-  String get subscriptionReminderTitle => 'ช่วงใช้ฟรีจะสิ้นสุดพรุ่งนี้';
+  String get subscriptionReminderTitle => 'ช่วงใช้ฟรีจะสิ้นสุดในอีกสองวัน';
 
   @override
   String get subscriptionReminderBody =>

@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "I natt: alt åpner seg",
   "onboardingTrialOpensLine": "Du betaler ingenting i dag.",
   "onboardingTrialReminderTitle": "Natt {night}: vi minner deg på det",
-  "onboardingTrialReminderLine": "En beskjed dagen før den slutter.",
+  "onboardingTrialReminderLine": "En beskjed to dager før den slutter.",
   "onboardingTrialCheckDate": "Sjekk datoen i Innstillinger.",
   "onboardingTrialPlanTitle": "Etter natt {night}: planen din starter",
   "onboardingTrialPlanLine": "Avslutt når som helst før, så trekkes ingenting.",
-  "onboardingTrialTryFor": "Prøv for {price}"
+  "onboardingTrialTryFor": "Prøv for {price}",
+  "onboardingTrialNightsLabel": "{count, plural, =1{1 gratis natt fra i natt, med en påminnelse natt {reminder}.} other{{count} gratis netter fra i natt, med en påminnelse natt {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{1 gratis natt fra i natt.} other{{count} gratis netter fra i natt.}}"
 }

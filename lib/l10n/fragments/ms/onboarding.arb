@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "Malam ini: semuanya dibuka",
   "onboardingTrialOpensLine": "Anda tidak membayar apa-apa hari ini.",
   "onboardingTrialReminderTitle": "Malam {night}: kami ingatkan anda",
-  "onboardingTrialReminderLine": "Notis sehari sebelum ia tamat.",
+  "onboardingTrialReminderLine": "Notis dua hari sebelum ia tamat.",
   "onboardingTrialCheckDate": "Semak tarikh dalam Tetapan.",
   "onboardingTrialPlanTitle": "Selepas malam {night}: pelan anda bermula",
   "onboardingTrialPlanLine": "Batalkan bila-bila masa sebelum itu dan tiada caj dikenakan.",
-  "onboardingTrialTryFor": "Cuba dengan {price}"
+  "onboardingTrialTryFor": "Cuba dengan {price}",
+  "onboardingTrialNightsLabel": "{count, plural, other{{count} malam percuma bermula malam ini, dengan peringatan pada malam {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, other{{count} malam percuma bermula malam ini.}}"
 }

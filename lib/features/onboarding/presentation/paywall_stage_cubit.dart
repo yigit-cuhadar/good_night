@@ -28,12 +28,17 @@ class PaywallStageState extends Equatable {
   List<Object?> get props => [busy, failure, trialStepSeen];
 }
 
-/// The nights the trial step tells of: the days of [selected]'s trial
-/// counted from [today] ([trialChargeDay]), the plan starting after the
-/// last. Null when the step does not show: outside [onboarding], once
-/// [seen], before the plans are known, for a plan without a trial or with
-/// a win-back offer in its place, and for a one-day trial.
-int? trialStepNights({
+/// What the trial step tells: the trial's [nights], counted from tonight
+/// as night 1, and the night its reminder comes ([trialReminderDay]; null
+/// for a trial too short for one).
+typedef TrialStory = ({int nights, int? reminderNight});
+
+/// The trial step's story of [selected]'s trial started [today], its
+/// nights being the days to the charge ([trialChargeDay]). Null when the
+/// step does not show: outside [onboarding], once [seen], before the plans
+/// are known, for a plan without a trial or with a win-back offer in its
+/// place, and for a one-day trial.
+TrialStory? trialStory({
   required bool onboarding,
   required bool seen,
   required Plan? selected,
@@ -44,7 +49,13 @@ int? trialStepNights({
   final trial = selected.trial;
   if (trial == null) return null;
   final nights = trialChargeDay(trial, today);
-  return nights > 1 ? nights : null;
+  if (nights <= 1) return null;
+  // Day d's night is night d + 1, tonight (day 0) being the first.
+  final reminderDay = trialReminderDay(trial, today);
+  return (
+    nights: nights,
+    reminderNight: reminderDay == null ? null : reminderDay + 1,
+  );
 }
 
 /// Onboarding's paywall stage: the trial step before the paywall, kept as
@@ -70,9 +81,7 @@ class PaywallStageCubit extends Cubit<PaywallStageState> {
       Log.e('onboarding', 'trial step not read: ${failure.message}');
     }
     if (isClosed) return;
-    emit(
-      _with(trialStepSeen: read.valueOrNull?.progress.trialStepSeen ?? false),
-    );
+    _seen(read.valueOrNull?.progress.trialStepSeen ?? false);
   }
 
   /// The trial step showed: logged once, as a step of the flow.
@@ -82,11 +91,11 @@ class PaywallStageCubit extends Cubit<PaywallStageState> {
     unawaited(_events.onboardingTrialStep());
   }
 
-  /// Continue on the trial step: the paywall shows, and a relaunch opens
-  /// it again. Not kept, the step shows again after a relaunch.
+  /// The trial step's button: the paywall shows, and a relaunch opens it
+  /// again. Not kept, the step shows again after a relaunch.
   Future<void> trialStepPassed() async {
     if (state.trialStepSeen ?? false) return;
-    emit(_with(trialStepSeen: true));
+    _seen(true);
     if (await _markSeen() case Err(:final failure)) {
       Log.e('onboarding', 'trial step not kept: ${failure.message}');
     }
@@ -94,21 +103,24 @@ class PaywallStageCubit extends Cubit<PaywallStageState> {
 
   Future<void> finish() async {
     if (state.busy) return;
-    emit(_with(busy: true));
+    emit(PaywallStageState(busy: true, trialStepSeen: state.trialStepSeen));
     final done = await _complete();
     // Done, the router has gone home and closed the page.
     if (isClosed) return;
-    emit(_with(failure: done.failureOrNull));
+    emit(
+      PaywallStageState(
+        failure: done.failureOrNull,
+        trialStepSeen: state.trialStepSeen,
+      ),
+    );
   }
 
-  /// [state]'s trial step with the rest given.
-  PaywallStageState _with({
-    bool busy = false,
-    Failure? failure,
-    bool? trialStepSeen,
-  }) => PaywallStageState(
-    busy: busy,
-    failure: failure,
-    trialStepSeen: trialStepSeen ?? state.trialStepSeen,
+  /// [seen] as the trial step's, a finish under way and its failure kept.
+  void _seen(bool seen) => emit(
+    PaywallStageState(
+      busy: state.busy,
+      failure: state.failure,
+      trialStepSeen: seen,
+    ),
   );
 }

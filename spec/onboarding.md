@@ -37,7 +37,8 @@
 - The trial step (`TrialNightsStep`) lives on the paywall's route, from the
   plans it loads: only in onboarding, when the preselected plan's trial is
   longer than a day and no win-back replaces it. Its nights are the trial's
-  days counted from today, the reminder the night before the last; with
+  days counted from today, the reminder on the paywall's reminder day (night
+  N − 1, none for two nights or fewer); with
   notifications refused that row sends to Settings, as the paywall's does
   (`trialRemindsWith`). Its button opens the plans and keeps
   `trialStepSeen` in the row, so a relaunch opens the plans. Until that flag

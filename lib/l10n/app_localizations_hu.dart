@@ -2800,7 +2800,8 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get onboardingTrialReminderLine => 'Egy üzenet a vége előtti napon.';
+  String get onboardingTrialReminderLine =>
+      'Egy üzenet két nappal a vége előtt.';
 
   @override
   String get onboardingTrialCheckDate => 'Nézd meg a dátumot a Beállításokban.';
@@ -2817,6 +2818,30 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String onboardingTrialTryFor(String price) {
     return 'Kipróbálás $price áron';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count ingyenes éjszaka ma éjjeltől, emlékeztetővel a(z) $reminder. éjszakán.',
+      one:
+          '1 ingyenes éjszaka ma éjjeltől, emlékeztetővel a(z) $reminder. éjszakán.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ingyenes éjszaka ma éjjeltől.',
+      one: '1 ingyenes éjszaka ma éjjeltől.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3485,7 +3510,8 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Emlékeztetünk, hogy holnap lejár';
+  String get subscriptionReminderLine =>
+      'Két nappal a vége előtt emlékeztetünk';
 
   @override
   String get subscriptionCheckDate => 'Nézd meg a dátumot a Beállításokban';
@@ -3688,10 +3714,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Egy jelzés az ingyenes időszak vége előtti napon.';
+      'Egy jelzés két nappal az ingyenes időszak vége előtt.';
 
   @override
-  String get subscriptionReminderTitle => 'Holnap lejár az ingyenes időszakod';
+  String get subscriptionReminderTitle =>
+      'Két nap múlva lejár az ingyenes időszakod';
 
   @override
   String get subscriptionReminderBody =>

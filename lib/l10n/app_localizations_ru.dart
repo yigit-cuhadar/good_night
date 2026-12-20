@@ -2853,7 +2853,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get onboardingTrialReminderLine => 'Сообщение за день до конца.';
+  String get onboardingTrialReminderLine => 'Сообщение за два дня до конца.';
 
   @override
   String get onboardingTrialCheckDate => 'Проверь дату в Настройках.';
@@ -2870,6 +2870,36 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String onboardingTrialTryFor(String price) {
     return 'Попробовать за $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count бесплатной ночи с сегодняшней, с напоминанием в ночь $reminder.',
+      many:
+          '$count бесплатных ночей с сегодняшней, с напоминанием в ночь $reminder.',
+      few:
+          '$count бесплатные ночи с сегодняшней, с напоминанием в ночь $reminder.',
+      one:
+          '$count бесплатная ночь с сегодняшней, с напоминанием в ночь $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count бесплатной ночи с сегодняшней.',
+      many: '$count бесплатных ночей с сегодняшней.',
+      few: '$count бесплатные ночи с сегодняшней.',
+      one: '$count бесплатная ночь с сегодняшней.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3569,7 +3599,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Напомним за день до конца';
+  String get subscriptionReminderLine => 'Напомним за два дня до конца';
 
   @override
   String get subscriptionCheckDate => 'Проверь дату в Настройках';
@@ -3778,11 +3808,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Напоминание за день до конца бесплатного периода.';
+      'Напоминание за два дня до конца бесплатного периода.';
 
   @override
   String get subscriptionReminderTitle =>
-      'Бесплатный период заканчивается завтра';
+      'Бесплатный период заканчивается через два дня';
 
   @override
   String get subscriptionReminderBody =>

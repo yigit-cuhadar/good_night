@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "Večeras: sve se otvara",
   "onboardingTrialOpensLine": "Danas ne plaćaš ništa.",
   "onboardingTrialReminderTitle": "Noć {night}: podsjetit ćemo te",
-  "onboardingTrialReminderLine": "Poruka dan prije kraja.",
+  "onboardingTrialReminderLine": "Poruka dva dana prije kraja.",
   "onboardingTrialCheckDate": "Provjeri datum u Postavkama.",
   "onboardingTrialPlanTitle": "Nakon noći {night}: počinje tvoja pretplata",
   "onboardingTrialPlanLine": "Otkaži bilo kad prije toga i ništa se ne naplaćuje.",
-  "onboardingTrialTryFor": "Isprobaj za {price}"
+  "onboardingTrialTryFor": "Isprobaj za {price}",
+  "onboardingTrialNightsLabel": "{count, plural, one{{count} besplatna noć od večeras, s podsjetnikom u noći {reminder}.} few{{count} besplatne noći od večeras, s podsjetnikom u noći {reminder}.} other{{count} besplatnih noći od večeras, s podsjetnikom u noći {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, one{{count} besplatna noć od večeras.} few{{count} besplatne noći od večeras.} other{{count} besplatnih noći od večeras.}}"
 }

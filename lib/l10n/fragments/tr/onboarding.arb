@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "Bu gece: her şey açılıyor",
   "onboardingTrialOpensLine": "Bugün hiçbir şey ödemiyorsun.",
   "onboardingTrialReminderTitle": "{night}. gece: sana hatırlatırız",
-  "onboardingTrialReminderLine": "Bitmeden bir gün önce bir not.",
+  "onboardingTrialReminderLine": "Bitmeden iki gün önce bir not.",
   "onboardingTrialCheckDate": "Tarihi Ayarlar'dan kontrol et.",
   "onboardingTrialPlanTitle": "{night}. geceden sonra: planın başlar",
   "onboardingTrialPlanLine": "Öncesinde istediğin an iptal et, hiçbir ücret alınmaz.",
-  "onboardingTrialTryFor": "{price} ile dene"
+  "onboardingTrialTryFor": "{price} ile dene",
+  "onboardingTrialNightsLabel": "{count, plural, other{Bu geceden başlayarak {count} ücretsiz gece, {reminder}. gece bir hatırlatmayla.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, other{Bu geceden başlayarak {count} ücretsiz gece.}}"
 }

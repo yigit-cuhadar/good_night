@@ -13,16 +13,18 @@ class _Moments implements OnboardingMoments {
   void play(OnboardingMoment moment) => played.add(moment);
 }
 
-TrialStoryText _text(int nights, {bool reminds = true}) => TrialStoryText(
-  l10n: currentLocalizations(),
-  nights: nights,
-  reminds: reminds,
-);
+TrialStoryText _text(int nights, {int? reminderNight, bool reminds = true}) =>
+    TrialStoryText(
+      l10n: currentLocalizations(),
+      nights: nights,
+      reminderNight: reminderNight,
+      reminds: reminds,
+    );
 
 void main() {
   group('the words', () {
     test('a week: seven nights, the reminder on the sixth', () {
-      final text = _text(7);
+      final text = _text(7, reminderNight: 6);
       expect(text.title, 'Your first 7 nights are free');
       expect(
         [text.first, text.bell, text.last],
@@ -37,7 +39,7 @@ void main() {
         (
           night: 6,
           title: 'Night 6: we remind you',
-          line: 'A note the day before it ends.',
+          line: 'A note two days before it ends.',
         ),
         (
           night: 7,
@@ -48,14 +50,25 @@ void main() {
     });
 
     test('the numbers follow the trial', () {
-      final text = _text(3);
+      final text = _text(3, reminderNight: 2);
       expect(text.title, 'Your first 3 nights are free');
       expect([text.bell, text.last], ['Night 2', 'Night 3']);
       expect(text.rows.map((r) => r.night), [1, 2, 3]);
+      expect(
+        text.nightsLabel,
+        '3 free nights, starting tonight, with a reminder on night 2.',
+      );
+    });
+
+    test('too short for a reminder: no bell, no reminder row', () {
+      final text = _text(2);
+      expect(text.bell, isNull);
+      expect(text.rows.map((r) => r.night), [1, 2]);
+      expect(text.nightsLabel, '2 free nights, starting tonight.');
     });
 
     test('notifications refused: the reminder row sends to Settings', () {
-      expect(_text(7, reminds: false).rows[1], (
+      expect(_text(7, reminderNight: 6, reminds: false).rows[1], (
         night: 6,
         title: 'Night 6',
         line: 'Check the date in Settings.',
@@ -108,13 +121,12 @@ void main() {
 
     test('each row rises in with its moon', () {
       final timing = TrialStoryTiming(7);
-      expect(timing.rowMoons, [0, 5, 6]);
-      expect(timing.rowShown(1, timing.moonAt(5)), 0);
+      expect(timing.rowShown(6, timing.moonAt(5)), 0);
       expect(
-        timing.rowShown(1, timing.moonAt(5) + TrialStoryTiming.row),
+        timing.rowShown(6, timing.moonAt(5) + TrialStoryTiming.row),
         closeTo(1, 1e-9),
       );
-      expect(timing.rowShown(2, timing.moonAt(6)), 0);
+      expect(timing.rowShown(7, timing.moonAt(6)), 0);
     });
 
     test('a long trial shares the same time', () {

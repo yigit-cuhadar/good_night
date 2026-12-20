@@ -2787,7 +2787,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboardingTrialReminderLine =>
-      'खत्म होने से एक दिन पहले एक सूचना।';
+      'खत्म होने से दो दिन पहले एक सूचना।';
 
   @override
   String get onboardingTrialCheckDate => 'सेटिंग्स में तारीख देखें।';
@@ -2804,6 +2804,28 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String onboardingTrialTryFor(String price) {
     return '$price में आज़माएं';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'आज रात से $count मुफ़्त रातें, रात $reminder को एक याद के साथ।',
+      one: 'आज रात से 1 मुफ़्त रात, रात $reminder को एक याद के साथ।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'आज रात से $count मुफ़्त रातें।',
+      one: 'आज रात से 1 मुफ़्त रात।',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3470,7 +3492,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get subscriptionReminderLine =>
-      'हम याद दिलाएंगे कि यह कल खत्म हो रहा है';
+      'खत्म होने से दो दिन पहले हम याद दिलाएंगे';
 
   @override
   String get subscriptionCheckDate => 'सेटिंग्स में तारीख देखें';
@@ -3670,10 +3692,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'आपकी मुफ़्त अवधि खत्म होने से एक दिन पहले एक याद।';
+      'आपकी मुफ़्त अवधि खत्म होने से दो दिन पहले एक याद।';
 
   @override
-  String get subscriptionReminderTitle => 'आपकी मुफ़्त अवधि कल खत्म हो रही है';
+  String get subscriptionReminderTitle =>
+      'आपकी मुफ़्त अवधि दो दिन में खत्म हो रही है';
 
   @override
   String get subscriptionReminderBody =>

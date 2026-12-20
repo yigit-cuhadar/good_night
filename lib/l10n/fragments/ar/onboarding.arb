@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "الليلة: كل شيء متاح",
   "onboardingTrialOpensLine": "لن تدفع شيئًا اليوم.",
   "onboardingTrialReminderTitle": "ليلة {night}: نذكّرك",
-  "onboardingTrialReminderLine": "رسالة قبل انتهائها بيوم.",
+  "onboardingTrialReminderLine": "رسالة قبل انتهائها بيومين.",
   "onboardingTrialCheckDate": "تحقّق من التاريخ في الإعدادات.",
   "onboardingTrialPlanTitle": "بعد ليلة {night}: تبدأ خطتك",
   "onboardingTrialPlanLine": "ألغِ في أي وقت قبلها ولن يُخصم شيء.",
-  "onboardingTrialTryFor": "جرّب مقابل {price}"
+  "onboardingTrialTryFor": "جرّب مقابل {price}",
+  "onboardingTrialNightsLabel": "{count, plural, zero{{count} ليلة مجانية تبدأ الليلة، مع تذكير في الليلة {reminder}.} one{ليلة مجانية تبدأ الليلة، مع تذكير في الليلة {reminder}.} two{ليلتان مجانيتان تبدآن الليلة، مع تذكير في الليلة {reminder}.} few{{count} ليالٍ مجانية تبدأ الليلة، مع تذكير في الليلة {reminder}.} many{{count} ليلة مجانية تبدأ الليلة، مع تذكير في الليلة {reminder}.} other{{count} ليلة مجانية تبدأ الليلة، مع تذكير في الليلة {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, zero{{count} ليلة مجانية تبدأ الليلة.} one{ليلة مجانية تبدأ الليلة.} two{ليلتان مجانيتان تبدآن الليلة.} few{{count} ليالٍ مجانية تبدأ الليلة.} many{{count} ليلة مجانية تبدأ الليلة.} other{{count} ليلة مجانية تبدأ الليلة.}}"
 }

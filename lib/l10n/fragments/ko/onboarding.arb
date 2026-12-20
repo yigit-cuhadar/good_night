@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "오늘 밤: 모든 기능이 열려요",
   "onboardingTrialOpensLine": "오늘은 결제하지 않아요.",
   "onboardingTrialReminderTitle": "{night}일째 밤: 알려 드려요",
-  "onboardingTrialReminderLine": "끝나기 하루 전에 알림을 보내요.",
+  "onboardingTrialReminderLine": "끝나기 이틀 전에 알림을 보내요.",
   "onboardingTrialCheckDate": "설정에서 날짜를 확인하세요.",
   "onboardingTrialPlanTitle": "{night}일째 밤 이후: 플랜이 시작돼요",
   "onboardingTrialPlanLine": "그 전에 언제든 취소하면 요금이 청구되지 않아요.",
-  "onboardingTrialTryFor": "{price}에 체험하기"
+  "onboardingTrialTryFor": "{price}에 체험하기",
+  "onboardingTrialNightsLabel": "{count, plural, other{오늘 밤부터 {count}일 밤 무료, {reminder}일째 밤에 알려 드려요.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, other{오늘 밤부터 {count}일 밤 무료.}}"
 }

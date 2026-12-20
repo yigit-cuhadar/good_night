@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "La noapte: totul se deschide",
   "onboardingTrialOpensLine": "Azi nu plătești nimic.",
   "onboardingTrialReminderTitle": "Noaptea {night}: îți amintim",
-  "onboardingTrialReminderLine": "Un mesaj cu o zi înainte de final.",
+  "onboardingTrialReminderLine": "Un mesaj cu două zile înainte de final.",
   "onboardingTrialCheckDate": "Verifică data în Setări.",
   "onboardingTrialPlanTitle": "După noaptea {night}: începe planul tău",
   "onboardingTrialPlanLine": "Anulează oricând înainte și nu se încasează nimic.",
-  "onboardingTrialTryFor": "Încearcă pentru {price}"
+  "onboardingTrialTryFor": "Încearcă pentru {price}",
+  "onboardingTrialNightsLabel": "{count, plural, =1{1 noapte gratuită de la noapte, cu un memento în noaptea {reminder}.} few{{count} nopți gratuite de la noapte, cu un memento în noaptea {reminder}.} other{{count} de nopți gratuite de la noapte, cu un memento în noaptea {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{1 noapte gratuită de la noapte.} few{{count} nopți gratuite de la noapte.} other{{count} de nopți gratuite de la noapte.}}"
 }

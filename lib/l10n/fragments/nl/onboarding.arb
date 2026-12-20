@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "Vannacht: alles gaat open",
   "onboardingTrialOpensLine": "Vandaag betaal je niets.",
   "onboardingTrialReminderTitle": "Nacht {night}: we herinneren je eraan",
-  "onboardingTrialReminderLine": "Een bericht de dag voordat het afloopt.",
+  "onboardingTrialReminderLine": "Een bericht twee dagen voordat het afloopt.",
   "onboardingTrialCheckDate": "Check de datum in Instellingen.",
   "onboardingTrialPlanTitle": "Na nacht {night}: je abonnement start",
   "onboardingTrialPlanLine": "Zeg op elk moment daarvoor op en er wordt niets afgeschreven.",
-  "onboardingTrialTryFor": "Probeer voor {price}"
+  "onboardingTrialTryFor": "Probeer voor {price}",
+  "onboardingTrialNightsLabel": "{count, plural, =1{1 gratis nacht vanaf vannacht, met een herinnering in nacht {reminder}.} other{{count} gratis nachten vanaf vannacht, met een herinnering in nacht {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{1 gratis nacht vanaf vannacht.} other{{count} gratis nachten vanaf vannacht.}}"
 }

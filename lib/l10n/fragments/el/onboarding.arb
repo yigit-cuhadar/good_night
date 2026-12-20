@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "Απόψε: όλα ανοίγουν",
   "onboardingTrialOpensLine": "Σήμερα δεν πληρώνεις τίποτα.",
   "onboardingTrialReminderTitle": "Νύχτα {night}: σου το θυμίζουμε",
-  "onboardingTrialReminderLine": "Ένα μήνυμα την προηγούμενη μέρα από τη λήξη.",
+  "onboardingTrialReminderLine": "Ένα μήνυμα δύο μέρες πριν από τη λήξη.",
   "onboardingTrialCheckDate": "Έλεγξε την ημερομηνία στις Ρυθμίσεις.",
   "onboardingTrialPlanTitle": "Μετά τη νύχτα {night}: ξεκινά το πρόγραμμά σου",
   "onboardingTrialPlanLine": "Ακύρωσε όποτε θες πριν από αυτό και δεν χρεώνεται τίποτα.",
-  "onboardingTrialTryFor": "Δοκίμασε με {price}"
+  "onboardingTrialTryFor": "Δοκίμασε με {price}",
+  "onboardingTrialNightsLabel": "{count, plural, =1{1 δωρεάν νύχτα από απόψε, με υπενθύμιση τη νύχτα {reminder}.} other{{count} δωρεάν νύχτες από απόψε, με υπενθύμιση τη νύχτα {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{1 δωρεάν νύχτα από απόψε.} other{{count} δωρεάν νύχτες από απόψε.}}"
 }

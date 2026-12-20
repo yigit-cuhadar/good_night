@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "Сегодня ночью: всё открыто",
   "onboardingTrialOpensLine": "Сегодня ты ничего не платишь.",
   "onboardingTrialReminderTitle": "Ночь {night}: мы напомним",
-  "onboardingTrialReminderLine": "Сообщение за день до конца.",
+  "onboardingTrialReminderLine": "Сообщение за два дня до конца.",
   "onboardingTrialCheckDate": "Проверь дату в Настройках.",
   "onboardingTrialPlanTitle": "После ночи {night}: начинается подписка",
   "onboardingTrialPlanLine": "Отмени в любой момент до этого, и ничего не спишется.",
-  "onboardingTrialTryFor": "Попробовать за {price}"
+  "onboardingTrialTryFor": "Попробовать за {price}",
+  "onboardingTrialNightsLabel": "{count, plural, one{{count} бесплатная ночь с сегодняшней, с напоминанием в ночь {reminder}.} few{{count} бесплатные ночи с сегодняшней, с напоминанием в ночь {reminder}.} many{{count} бесплатных ночей с сегодняшней, с напоминанием в ночь {reminder}.} other{{count} бесплатной ночи с сегодняшней, с напоминанием в ночь {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, one{{count} бесплатная ночь с сегодняшней.} few{{count} бесплатные ночи с сегодняшней.} many{{count} бесплатных ночей с сегодняшней.} other{{count} бесплатной ночи с сегодняшней.}}"
 }

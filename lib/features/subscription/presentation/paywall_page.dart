@@ -26,7 +26,7 @@ import 'paywall_text.dart';
 /// offers no discount. In [onboarding] it is the flow's last step: "Last
 /// step" over the title, the music bed with its button, and onboarding
 /// done once the user is entitled; before the plans, onboarding's trial
-/// step tells a trial's nights once ([trialStepNights]). After onboarding
+/// step tells a trial's nights once ([trialStory]). After onboarding
 /// it is what a user without the entitlement sees; the router leaves it
 /// once they have it.
 class PaywallPage extends StatelessWidget {
@@ -147,17 +147,17 @@ class _Paywall extends StatelessWidget {
         ? context.select((PaywallStageCubit stage) => stage.state.trialStepSeen)
         : true;
     final locale = View.of(context).platformDispatcher.locale.toString();
-    final nights = trialStepNights(
+    final story = trialStory(
       onboarding: onboarding,
       seen: seen ?? true,
       selected: selected,
       today: DateTime.now(),
     );
     final Widget page;
-    if (nights != null) {
+    if (story != null) {
       page = TrialNightsStep(
         key: const ValueKey('trial'),
-        nights: nights,
+        story: story,
         reminds: reminds,
         price: trialZeroPrice(selected!, locale),
       );

@@ -4466,7 +4466,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingTrialReminderLine.
   ///
   /// In en, this message translates to:
-  /// **'A note the day before it ends.'**
+  /// **'A note two days before it ends.'**
   String get onboardingTrialReminderLine;
 
   /// The trial step's reminder row when notifications are refused: no reminder can be sent.
@@ -4492,6 +4492,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try for {price}'**
   String onboardingTrialTryFor(String price);
+
+  /// What the trial step's row of moons says to a screen reader: count free nights from tonight, the reminder on night reminder (tonight being night 1).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 free night, starting tonight, with a reminder on night {reminder}.} other{{count} free nights, starting tonight, with a reminder on night {reminder}.}}'**
+  String onboardingTrialNightsLabel(int count, int reminder);
+
+  /// What the trial step's row of moons says to a screen reader for a trial too short for a reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 free night, starting tonight.} other{{count} free nights, starting tonight.}}'**
+  String onboardingTrialNightsLabelNoReminder(int count);
 
   /// Android's notification channel.
   ///
@@ -5408,7 +5420,7 @@ abstract class AppLocalizations {
   /// No description provided for @subscriptionReminderLine.
   ///
   /// In en, this message translates to:
-  /// **'We remind you it ends tomorrow'**
+  /// **'We remind you two days before it ends'**
   String get subscriptionReminderLine;
 
   /// No description provided for @subscriptionCheckDate.
@@ -5670,13 +5682,13 @@ abstract class AppLocalizations {
   /// No description provided for @subscriptionReminderChannelInfo.
   ///
   /// In en, this message translates to:
-  /// **'A note the day before your free period ends.'**
+  /// **'A note two days before your free period ends.'**
   String get subscriptionReminderChannelInfo;
 
   /// No description provided for @subscriptionReminderTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your free period ends tomorrow'**
+  /// **'Your free period ends in two days'**
   String get subscriptionReminderTitle;
 
   /// No description provided for @subscriptionReminderBody.

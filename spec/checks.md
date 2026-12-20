@@ -117,7 +117,7 @@ while `forge_night_capture` needs 26.0: set it there after each config step.
   user sees the gate, not the paywall.
 - The paywall: the mute carried onto it, Cancel, Pending and No network, the
   billing-issue line; the shield's win-back in English, whose purchase sets
-  the reminder a day before the month ends.
+  the reminder two days before the month ends.
 - A win-back's free month in a few languages: Settings' "Free until" row
   and the reminder's "free period" words fit, nowhere a trial.
 - The Sounds ring's names on two lines, at standard and largest text, clear

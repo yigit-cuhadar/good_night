@@ -209,9 +209,11 @@
   "onboardingTrialOpensTitle": "今晚：全部功能开放",
   "onboardingTrialOpensLine": "今天无需支付任何费用。",
   "onboardingTrialReminderTitle": "第 {night} 晚：我们会提醒你",
-  "onboardingTrialReminderLine": "结束前一天通知你。",
+  "onboardingTrialReminderLine": "结束前两天通知你。",
   "onboardingTrialCheckDate": "请在“设置”中查看日期。",
   "onboardingTrialPlanTitle": "第 {night} 晚之后：方案开始",
   "onboardingTrialPlanLine": "在那之前随时取消，就不会收费。",
-  "onboardingTrialTryFor": "以 {price} 试用"
+  "onboardingTrialTryFor": "以 {price} 试用",
+  "onboardingTrialNightsLabel": "{count, plural, other{从今晚起免费 {count} 晚，第 {reminder} 晚提醒你。}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, other{从今晚起免费 {count} 晚。}}"
 }

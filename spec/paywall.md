@@ -13,8 +13,8 @@ The app's own screen over `forge_purchases`' cubits
 - It has no close button and no discount offer. Its one offer is the win-back
   for a lapsed subscriber.
 - The words follow the selected plan's offer: the trial's days counted from
-  today (the charge on day N, the reminder on day N − 1, none for a one-day
-  trial), or no word of a trial when the store gives none, as for a user whose
+  today (the charge on day N, the reminder on day N − 2 as the trial reminder
+  below, none before day 1), or no word of a trial when the store gives none, as for a user whose
   trial is used.
 - Yearly comes first and picked, whatever the store's order.
 
@@ -63,8 +63,11 @@ The app's own screen over `forge_purchases`' cubits
 
 ## Trial reminder
 
-- A local notification a day before a trial, or a win-back's free month, that
-  will renew ends. It is set from the entitlement whenever that changes, and
+- A local notification two days before a trial, or a win-back's free month,
+  that will renew ends (the owner's choice, so that a week reminds on the
+  trial step's sixth night). `trialReminderAt` and `trialReminderDay` are its
+  one rule: the scheduler, the paywall's words and the trial step all read
+  them. A trial of two days or less gets none, and no screen promises one. It is set from the entitlement whenever that changes, and
   taken away once the trial will not renew, converted or ended, and on signing
   out. One already due stays. Its copy is in `content/notifications.txt`.
 - The store's entitlement does not tell a trial from a win-back's free month

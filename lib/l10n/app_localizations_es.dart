@@ -2812,7 +2812,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingTrialReminderLine =>
-      'Un aviso el día antes de que termine.';
+      'Un aviso dos días antes de que termine.';
 
   @override
   String get onboardingTrialCheckDate => 'Consulta la fecha en Ajustes.';
@@ -2829,6 +2829,29 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String onboardingTrialTryFor(String price) {
     return 'Probar por $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count noches gratis desde esta noche, con un aviso la noche $reminder.',
+      one: '1 noche gratis desde esta noche, con un aviso la noche $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count noches gratis desde esta noche.',
+      one: '1 noche gratis desde esta noche.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3492,7 +3515,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Te avisamos de que termina mañana';
+  String get subscriptionReminderLine =>
+      'Te avisamos dos días antes de que termine';
 
   @override
   String get subscriptionCheckDate => 'Consulta la fecha en Ajustes';
@@ -3695,10 +3719,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Un aviso el día antes de que termine tu periodo gratis.';
+      'Un aviso dos días antes de que termine tu periodo gratis.';
 
   @override
-  String get subscriptionReminderTitle => 'Tu periodo gratis termina mañana';
+  String get subscriptionReminderTitle =>
+      'Tu periodo gratis termina en dos días';
 
   @override
   String get subscriptionReminderBody =>
