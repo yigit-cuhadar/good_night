@@ -1,4 +1,5 @@
 import 'package:forge_core/forge_core.dart';
+import 'package:forge_notifications/forge_notifications.dart';
 import 'package:forge_purchases/forge_purchases.dart';
 import 'package:intl/intl.dart';
 
@@ -18,6 +19,27 @@ String perPeriod(Plan plan, AppLocalizations l10n) => switch (plan.period) {
   PlanPeriod.yearly => l10n.subscriptionPerYear(plan.price),
   PlanPeriod.lifetime => plan.price,
 };
+
+/// Whether the trial reminder can be promised (P1 A): unless notifications
+/// are known to be refused, as most users have them on. Otherwise the words
+/// send the user to Settings for the date.
+bool trialRemindsWith(NotificationAccessState access) =>
+    access.allowed != false;
+
+/// [locale] where numbers can be formatted for it, else English.
+String _numberLocale(String locale) => Intl.verifiedLocale(
+  locale,
+  NumberFormat.localeExists,
+  onFailure: (_) => 'en',
+)!;
+
+/// A trial's price, zero in [plan]'s currency for [locale] without
+/// decimals ("$0", "0 €"), as "Try for" shows it.
+String trialZeroPrice(Plan plan, String locale) => NumberFormat.simpleCurrency(
+  locale: _numberLocale(locale),
+  name: plan.currencyCode,
+  decimalDigits: 0,
+).format(0);
 
 /// Text with one bold run: [before], [bold], [after].
 typedef BoldText = ({String before, String bold, String after});
@@ -52,11 +74,7 @@ class PaywallText {
     required String locale,
     required DateTime today,
     required this.reminds,
-  }) : _locale = Intl.verifiedLocale(
-         locale,
-         NumberFormat.localeExists,
-         onFailure: (_) => 'en',
-       )!,
+  }) : _locale = _numberLocale(locale),
        _today = today,
        _free = _freeOf(selected),
        _winBack = selected.winBack?.free != null,
@@ -97,7 +115,7 @@ class PaywallText {
       PeriodUnit.month => l10n.subscriptionStartFreeMonths(free.count),
       PeriodUnit.year => l10n.subscriptionStartFreeYears(free.count),
     },
-    _ => l10n.subscriptionTryFor(_money(selected, 0, digits: 0)),
+    _ => l10n.subscriptionTryFor(trialZeroPrice(selected, _locale)),
   };
 
   /// Under the button: what is billed and how it renews, the billed amount
@@ -254,12 +272,10 @@ class PaywallText {
     ),
   };
 
-  String _money(Plan plan, double amount, {int? digits}) =>
-      NumberFormat.simpleCurrency(
-        locale: _locale,
-        name: plan.currencyCode,
-        decimalDigits: digits,
-      ).format(amount);
+  String _money(Plan plan, double amount) => NumberFormat.simpleCurrency(
+    locale: _locale,
+    name: plan.currencyCode,
+  ).format(amount);
 
   static bool _monthly(Plan plan) => plan.period == PlanPeriod.monthly;
 

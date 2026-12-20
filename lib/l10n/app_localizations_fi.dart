@@ -2763,6 +2763,57 @@ class AppLocalizationsFi extends AppLocalizations {
       'GoodNight yrittää hetken kuluttua itse uudelleen.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ensimmäiset $count yötäsi ovat ilmaisia',
+      one: 'Ensimmäinen yösi on ilmainen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Tänä yönä';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Yö $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Tänä yönä: kaikki aukeaa';
+
+  @override
+  String get onboardingTrialOpensLine => 'Et maksa tänään mitään.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Yö $night: muistutamme sinua';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'Viesti päivää ennen kuin se päättyy.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Tarkista päivämäärä Asetuksista.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Yön $night jälkeen: tilauksesi alkaa';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Peru milloin vain ennen sitä, niin mitään ei veloiteta.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Kokeile hintaan $price';
+  }
+
+  @override
   String get reminderChannelName => 'Nukkumaanmenomuistutus';
 
   @override

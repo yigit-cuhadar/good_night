@@ -2795,6 +2795,58 @@ class AppLocalizationsRo extends AppLocalizations {
       'GoodNight încearcă din nou singur în câteva clipe.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Primele tale $count de nopți sunt gratuite',
+      few: 'Primele tale $count nopți sunt gratuite',
+      one: 'Prima ta noapte e gratuită',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'La noapte';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Noaptea $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'La noapte: totul se deschide';
+
+  @override
+  String get onboardingTrialOpensLine => 'Azi nu plătești nimic.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Noaptea $night: îți amintim';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'Un mesaj cu o zi înainte de final.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Verifică data în Setări.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'După noaptea $night: începe planul tău';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Anulează oricând înainte și nu se încasează nimic.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Încearcă pentru $price';
+  }
+
+  @override
   String get reminderChannelName => 'Memento de culcare';
 
   @override

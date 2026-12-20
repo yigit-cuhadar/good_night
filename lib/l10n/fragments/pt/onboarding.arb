@@ -202,5 +202,16 @@
   "onboardingSoundsOfflineTitle": "Os sons precisam de conexão",
   "onboardingSoundsFailedTitle": "Não foi possível carregar os sons",
   "onboardingSoundsOfflineBody": "O GoodNight baixa seus sons noturnos uma vez. Depois eles tocam offline.",
-  "onboardingSoundsFailedBody": "O GoodNight tenta de novo sozinho daqui a pouco."
+  "onboardingSoundsFailedBody": "O GoodNight tenta de novo sozinho daqui a pouco.",
+  "onboardingTrialTitle": "{count, plural, =1{Sua primeira noite é grátis} other{Suas primeiras {count} noites são grátis}}",
+  "onboardingTrialTonight": "Esta noite",
+  "onboardingTrialNight": "Noite {night}",
+  "onboardingTrialOpensTitle": "Esta noite: tudo se abre",
+  "onboardingTrialOpensLine": "Você não paga nada hoje.",
+  "onboardingTrialReminderTitle": "Noite {night}: a gente te lembra",
+  "onboardingTrialReminderLine": "Um aviso um dia antes de acabar.",
+  "onboardingTrialCheckDate": "Confira a data nos Ajustes.",
+  "onboardingTrialPlanTitle": "Depois da noite {night}: seu plano começa",
+  "onboardingTrialPlanLine": "Cancele quando quiser antes disso e nada é cobrado.",
+  "onboardingTrialTryFor": "Testar por {price}"
 }

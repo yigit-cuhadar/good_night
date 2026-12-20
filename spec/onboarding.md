@@ -7,7 +7,8 @@
   to bed; the tour's night film; the listening demo; smart wake with tonight's
   alarm; the tour's morning film; the first mix; the bedtime nudge; location;
   building the plan; the plan summary; sign-in. The paywall follows on its own
-  route, last because the trial is required.
+  route, last because the trial is required, with the trial step in front of
+  its plans (below).
 - Steps are left out by what is known: Watch when Health found one, the nudge
   when notifications are allowed (read again after the alarm step), location
   when it is allowed. Where Health gives averages, Your sleep so far shows
@@ -33,6 +34,16 @@
   done), the step and the answers, and the flow resumes there. Sign-in ends
   the steps; only passing the paywall marks it done, so a relaunch between the
   two returns to the paywall, which marks it done once the user is entitled.
+- The trial step (`TrialNightsStep`) lives on the paywall's route, from the
+  plans it loads: only in onboarding, when the preselected plan's trial is
+  longer than a day and no win-back replaces it. Its nights are the trial's
+  days counted from today, the reminder the night before the last; with
+  notifications refused that row sends to Settings, as the paywall's does
+  (`trialRemindsWith`). Its button opens the plans and keeps
+  `trialStepSeen` in the row, so a relaunch opens the plans. Until that flag
+  is read the paywall shows nothing; a failed load shows the paywall's own
+  failure. Signing in again past the steps, or owing the consent there,
+  writes the stage afresh, so the step shows once more.
 - The router waits on the splash until auth and the stage are known; an
   unreadable stage counts as the steps. It opens a launch check-in first, then
   home once done, else Sleep mode for a night running at launch, else the
@@ -237,7 +248,7 @@
   night records it neither plays nor touches the audio session. Every stop
   gives the `playback` session up, so other apps' audio resumes.
 - It stops when the steps end for the paywall, which starts it again, keeping
-  the mute. A sign-in page pushed over the flow keeps it.
+  the mute; the trial step, on the paywall's route, plays it the same way. A sign-in page pushed over the flow keeps it.
 - The flow and the bed start once the main theme is on the device
   (`MainSoundsGate`): until then the opening holds on its first frame, filling
   with the bytes landed. A failure shows Try again and is retried every 30 s

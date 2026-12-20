@@ -202,5 +202,16 @@
   "onboardingSoundsOfflineTitle": "Zvuky potřebují připojení",
   "onboardingSoundsFailedTitle": "Zvuky se nepodařilo načíst",
   "onboardingSoundsOfflineBody": "GoodNight si zvuky noci stáhne jednou. Pak hrají i offline.",
-  "onboardingSoundsFailedBody": "GoodNight to za chvíli zkusí znovu sám."
+  "onboardingSoundsFailedBody": "GoodNight to za chvíli zkusí znovu sám.",
+  "onboardingTrialTitle": "{count, plural, =1{První noc máš zdarma} few{První {count} noci máš zdarma} many{Prvních {count} nocí máš zdarma} other{Prvních {count} nocí máš zdarma}}",
+  "onboardingTrialTonight": "Dnes v noci",
+  "onboardingTrialNight": "Noc {night}",
+  "onboardingTrialOpensTitle": "Dnes v noci: vše se odemkne",
+  "onboardingTrialOpensLine": "Dnes nic neplatíš.",
+  "onboardingTrialReminderTitle": "Noc {night}: připomeneme se",
+  "onboardingTrialReminderLine": "Zpráva den před koncem.",
+  "onboardingTrialCheckDate": "Zkontroluj datum v Nastavení.",
+  "onboardingTrialPlanTitle": "Po noci {night}: začne tvůj plán",
+  "onboardingTrialPlanLine": "Zruš kdykoli předtím a nic se neúčtuje.",
+  "onboardingTrialTryFor": "Vyzkoušet za {price}"
 }

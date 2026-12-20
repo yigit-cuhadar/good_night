@@ -2756,6 +2756,56 @@ class AppLocalizationsNb extends AppLocalizations {
       'GoodNight prøver igjen av seg selv om et øyeblikk.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'De første $count nettene dine er gratis',
+      one: 'Den første natten din er gratis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'I natt';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Natt $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'I natt: alt åpner seg';
+
+  @override
+  String get onboardingTrialOpensLine => 'Du betaler ingenting i dag.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Natt $night: vi minner deg på det';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'En beskjed dagen før den slutter.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Sjekk datoen i Innstillinger.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Etter natt $night: planen din starter';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Avslutt når som helst før, så trekkes ingenting.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Prøv for $price';
+  }
+
+  @override
   String get reminderChannelName => 'Påminnelse om leggetid';
 
   @override

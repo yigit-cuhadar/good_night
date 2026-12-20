@@ -202,5 +202,16 @@
   "onboardingSoundsOfflineTitle": "Za zvukove je potrebna veza",
   "onboardingSoundsFailedTitle": "Zvukovi se nisu mogli učitati",
   "onboardingSoundsOfflineBody": "GoodNight jednom preuzme svoje noćne zvukove. Nakon toga sviraju i bez veze.",
-  "onboardingSoundsFailedBody": "GoodNight će uskoro sam pokušati ponovno."
+  "onboardingSoundsFailedBody": "GoodNight će uskoro sam pokušati ponovno.",
+  "onboardingTrialTitle": "{count, plural, one{Prva {count} noć ti je besplatna} few{Prve {count} noći su ti besplatne} other{Prvih {count} noći ti je besplatno}}",
+  "onboardingTrialTonight": "Večeras",
+  "onboardingTrialNight": "Noć {night}",
+  "onboardingTrialOpensTitle": "Večeras: sve se otvara",
+  "onboardingTrialOpensLine": "Danas ne plaćaš ništa.",
+  "onboardingTrialReminderTitle": "Noć {night}: podsjetit ćemo te",
+  "onboardingTrialReminderLine": "Poruka dan prije kraja.",
+  "onboardingTrialCheckDate": "Provjeri datum u Postavkama.",
+  "onboardingTrialPlanTitle": "Nakon noći {night}: počinje tvoja pretplata",
+  "onboardingTrialPlanLine": "Otkaži bilo kad prije toga i ništa se ne naplaćuje.",
+  "onboardingTrialTryFor": "Isprobaj za {price}"
 }

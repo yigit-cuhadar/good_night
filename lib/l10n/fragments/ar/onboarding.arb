@@ -202,5 +202,16 @@
   "onboardingSoundsOfflineTitle": "الأصوات تحتاج إلى اتصال",
   "onboardingSoundsFailedTitle": "تعذّر تحميل الأصوات",
   "onboardingSoundsOfflineBody": "يجلب GoodNight أصوات الليل مرة واحدة. ثم تعمل دون اتصال.",
-  "onboardingSoundsFailedBody": "يعيد GoodNight المحاولة تلقائيًا بعد لحظات."
+  "onboardingSoundsFailedBody": "يعيد GoodNight المحاولة تلقائيًا بعد لحظات.",
+  "onboardingTrialTitle": "{count, plural, zero{لياليك الأولى مجانية} one{ليلتك الأولى مجانية} two{ليلتاك الأوليان مجانيتان} few{لياليك الـ{count} الأولى مجانية} many{لياليك الـ{count} الأولى مجانية} other{لياليك الـ{count} الأولى مجانية}}",
+  "onboardingTrialTonight": "الليلة",
+  "onboardingTrialNight": "ليلة {night}",
+  "onboardingTrialOpensTitle": "الليلة: كل شيء متاح",
+  "onboardingTrialOpensLine": "لن تدفع شيئًا اليوم.",
+  "onboardingTrialReminderTitle": "ليلة {night}: نذكّرك",
+  "onboardingTrialReminderLine": "رسالة قبل انتهائها بيوم.",
+  "onboardingTrialCheckDate": "تحقّق من التاريخ في الإعدادات.",
+  "onboardingTrialPlanTitle": "بعد ليلة {night}: تبدأ خطتك",
+  "onboardingTrialPlanLine": "ألغِ في أي وقت قبلها ولن يُخصم شيء.",
+  "onboardingTrialTryFor": "جرّب مقابل {price}"
 }

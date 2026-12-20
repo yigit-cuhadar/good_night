@@ -202,5 +202,16 @@
   "onboardingSoundsOfflineTitle": "Bunyi memerlukan sambungan",
   "onboardingSoundsFailedTitle": "Bunyi tidak dapat dimuatkan",
   "onboardingSoundsOfflineBody": "GoodNight memuat turun bunyi malamnya sekali sahaja. Kemudian ia dimainkan di luar talian.",
-  "onboardingSoundsFailedBody": "GoodNight akan mencuba lagi sendiri sebentar lagi."
+  "onboardingSoundsFailedBody": "GoodNight akan mencuba lagi sendiri sebentar lagi.",
+  "onboardingTrialTitle": "{count, plural, =1{Malam pertama anda percuma} other{{count} malam pertama anda percuma}}",
+  "onboardingTrialTonight": "Malam ini",
+  "onboardingTrialNight": "Malam {night}",
+  "onboardingTrialOpensTitle": "Malam ini: semuanya dibuka",
+  "onboardingTrialOpensLine": "Anda tidak membayar apa-apa hari ini.",
+  "onboardingTrialReminderTitle": "Malam {night}: kami ingatkan anda",
+  "onboardingTrialReminderLine": "Notis sehari sebelum ia tamat.",
+  "onboardingTrialCheckDate": "Semak tarikh dalam Tetapan.",
+  "onboardingTrialPlanTitle": "Selepas malam {night}: pelan anda bermula",
+  "onboardingTrialPlanLine": "Batalkan bila-bila masa sebelum itu dan tiada caj dikenakan.",
+  "onboardingTrialTryFor": "Cuba dengan {price}"
 }

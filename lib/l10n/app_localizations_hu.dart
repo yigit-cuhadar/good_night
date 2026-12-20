@@ -2770,6 +2770,56 @@ class AppLocalizationsHu extends AppLocalizations {
       'A GoodNight egy pillanat múlva magától újrapróbálja.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Az első $count éjszakád ingyenes',
+      one: 'Az első éjszakád ingyenes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Ma éjjel';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return '$night. éjszaka';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Ma éjjel: minden megnyílik';
+
+  @override
+  String get onboardingTrialOpensLine => 'Ma semmit nem fizetsz.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return '$night. éjszaka: emlékeztetünk';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'Egy üzenet a vége előtti napon.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Nézd meg a dátumot a Beállításokban.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'A $night. éjszaka után: indul az előfizetésed';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Előtte bármikor lemondhatod, és semmit nem számolunk fel.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Kipróbálás $price áron';
+  }
+
+  @override
   String get reminderChannelName => 'Esti emlékeztető';
 
   @override

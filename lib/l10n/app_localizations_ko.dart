@@ -2673,6 +2673,55 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingSoundsFailedBody => 'GoodNight가 잠시 후 스스로 다시 시도해요.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '처음 $count일 밤은 무료예요',
+      one: '첫날 밤은 무료예요',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => '오늘 밤';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return '$night일째 밤';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => '오늘 밤: 모든 기능이 열려요';
+
+  @override
+  String get onboardingTrialOpensLine => '오늘은 결제하지 않아요.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return '$night일째 밤: 알려 드려요';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => '끝나기 하루 전에 알림을 보내요.';
+
+  @override
+  String get onboardingTrialCheckDate => '설정에서 날짜를 확인하세요.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return '$night일째 밤 이후: 플랜이 시작돼요';
+  }
+
+  @override
+  String get onboardingTrialPlanLine => '그 전에 언제든 취소하면 요금이 청구되지 않아요.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return '$price에 체험하기';
+  }
+
+  @override
   String get reminderChannelName => '취침 알림';
 
   @override

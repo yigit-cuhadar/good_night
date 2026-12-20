@@ -2813,6 +2813,58 @@ class AppLocalizationsSk extends AppLocalizations {
       'GoodNight to o chvíľu skúsi znova sám.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prvých $count nocí máš zadarmo',
+      many: 'Prvých $count nocí máš zadarmo',
+      few: 'Prvé $count noci máš zadarmo',
+      one: 'Prvú noc máš zadarmo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Dnes v noci';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Noc $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Dnes v noci: všetko sa odomkne';
+
+  @override
+  String get onboardingTrialOpensLine => 'Dnes nič neplatíš.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Noc $night: pripomenieme sa';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'Správa deň pred koncom.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Skontroluj dátum v Nastaveniach.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Po noci $night: začne tvoj plán';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Zruš kedykoľvek predtým a nič sa nezaúčtuje.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Vyskúšať za $price';
+  }
+
+  @override
   String get reminderChannelName => 'Pripomienka spánku';
 
   @override

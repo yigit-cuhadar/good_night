@@ -2821,6 +2821,58 @@ class AppLocalizationsRu extends AppLocalizations {
       'GoodNight сам попробует ещё раз через мгновение.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Первые $count ночи бесплатно',
+      many: 'Первые $count ночей бесплатно',
+      few: 'Первые $count ночи бесплатно',
+      one: 'Первые $count ночь бесплатно',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Сегодня ночью';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Ночь $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Сегодня ночью: всё открыто';
+
+  @override
+  String get onboardingTrialOpensLine => 'Сегодня ты ничего не платишь.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Ночь $night: мы напомним';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'Сообщение за день до конца.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Проверь дату в Настройках.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'После ночи $night: начинается подписка';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Отмени в любой момент до этого, и ничего не спишется.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Попробовать за $price';
+  }
+
+  @override
   String get reminderChannelName => 'Напоминание о сне';
 
   @override

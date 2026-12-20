@@ -87,9 +87,10 @@ void main() {
       "selected plan's offer, and sets paywall_arm", () async {
     when(() => getOffering(any())).thenAnswer((_) async => const Ok(_shield));
     for (var i = 0; i < 2; i++) {
-      final cubit = build(PaywallContext.onboarding);
+      final cubit = build(PaywallContext.onboarding)..plansShown();
       await cubit.load();
       await cubit.load();
+      cubit.plansShown();
       await cubit.close();
     }
     expect(telemetry.of('paywall_view'), [
@@ -99,11 +100,26 @@ void main() {
     expect(telemetry.properties['paywall_arm'], 'shield');
   });
 
+  test('loaded plans log no view until they show, as the trial step may '
+      'come first', () async {
+    when(() => getOffering(any())).thenAnswer((_) async => const Ok(_shield));
+    final cubit = build(PaywallContext.onboarding);
+    await cubit.load();
+    expect(telemetry.of('paywall_view'), isEmpty);
+    verifyNever(() => track(any()));
+    cubit.plansShown();
+    await pumpEventQueue();
+    expect(telemetry.of('paywall_view'), hasLength(1));
+    verify(() => track(any())).called(1);
+    await cubit.close();
+  });
+
   test('no view to a user already entitled', () async {
     entitled = true;
     when(() => getOffering(any())).thenAnswer((_) async => const Ok(_shield));
     final cubit = build();
     await cubit.load();
+    cubit.plansShown();
     expect(telemetry.of('paywall_view'), isEmpty);
     verifyNever(() => track(any()));
     await cubit.close();
@@ -118,6 +134,7 @@ void main() {
     when(() => getOffering(any()))
         .thenAnswer((_) async => const Ok(Offering([_yearly])));
     await cubit.load();
+    cubit.plansShown();
     expect(telemetry.of('paywall_load_fail'), hasLength(1));
     expect(telemetry.of('paywall_view'), [
       {'context': 'ended', 'paywall': 'timeline', 'offer': 'trial'},
@@ -178,6 +195,7 @@ void main() {
             .thenAnswer((_) async => const Ok(Offering([_yearly]))),
     build: build,
     act: (cubit) async {
+      cubit.plansShown();
       await cubit.load();
       await cubit.load();
     },
@@ -196,6 +214,7 @@ void main() {
       when(() => getOffering(any()))
           .thenAnswer((_) async => const Ok(Offering([_yearly])));
       await cubit.load();
+      cubit.plansShown();
     },
     verify: (_) => verify(() => track(any())).called(1),
   );
@@ -209,7 +228,7 @@ void main() {
           .thenAnswer((_) async => const Err(NetworkFailure()));
     },
     build: build,
-    act: (cubit) => cubit.load(),
+    act: (cubit) => (cubit..plansShown()).load(),
     expect: () => [
       const PaywallState(),
       const PaywallState(

@@ -202,5 +202,16 @@
   "onboardingSoundsOfflineTitle": "A hangokhoz internet kell",
   "onboardingSoundsFailedTitle": "Nem sikerült betölteni a hangokat",
   "onboardingSoundsOfflineBody": "A GoodNight egyszer letölti az éjszakai hangjait. Utána internet nélkül is szólnak.",
-  "onboardingSoundsFailedBody": "A GoodNight egy pillanat múlva magától újrapróbálja."
+  "onboardingSoundsFailedBody": "A GoodNight egy pillanat múlva magától újrapróbálja.",
+  "onboardingTrialTitle": "{count, plural, =1{Az első éjszakád ingyenes} other{Az első {count} éjszakád ingyenes}}",
+  "onboardingTrialTonight": "Ma éjjel",
+  "onboardingTrialNight": "{night}. éjszaka",
+  "onboardingTrialOpensTitle": "Ma éjjel: minden megnyílik",
+  "onboardingTrialOpensLine": "Ma semmit nem fizetsz.",
+  "onboardingTrialReminderTitle": "{night}. éjszaka: emlékeztetünk",
+  "onboardingTrialReminderLine": "Egy üzenet a vége előtti napon.",
+  "onboardingTrialCheckDate": "Nézd meg a dátumot a Beállításokban.",
+  "onboardingTrialPlanTitle": "A {night}. éjszaka után: indul az előfizetésed",
+  "onboardingTrialPlanLine": "Előtte bármikor lemondhatod, és semmit nem számolunk fel.",
+  "onboardingTrialTryFor": "Kipróbálás {price} áron"
 }

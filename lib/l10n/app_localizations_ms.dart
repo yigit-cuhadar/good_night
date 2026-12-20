@@ -2749,6 +2749,57 @@ class AppLocalizationsMs extends AppLocalizations {
       'GoodNight akan mencuba lagi sendiri sebentar lagi.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count malam pertama anda percuma',
+      one: 'Malam pertama anda percuma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Malam ini';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Malam $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Malam ini: semuanya dibuka';
+
+  @override
+  String get onboardingTrialOpensLine =>
+      'Anda tidak membayar apa-apa hari ini.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Malam $night: kami ingatkan anda';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'Notis sehari sebelum ia tamat.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Semak tarikh dalam Tetapan.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Selepas malam $night: pelan anda bermula';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Batalkan bila-bila masa sebelum itu dan tiada caj dikenakan.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Cuba dengan $price';
+  }
+
+  @override
   String get reminderChannelName => 'Peringatan waktu tidur';
 
   @override

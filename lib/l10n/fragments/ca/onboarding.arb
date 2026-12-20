@@ -202,5 +202,16 @@
   "onboardingSoundsOfflineTitle": "Els sons necessiten connexió",
   "onboardingSoundsFailedTitle": "No s'han pogut carregar els sons",
   "onboardingSoundsOfflineBody": "GoodNight baixa els seus sons nocturns una vegada. Després sonen sense connexió.",
-  "onboardingSoundsFailedBody": "GoodNight ho tornarà a provar automàticament d'aquí a un moment."
+  "onboardingSoundsFailedBody": "GoodNight ho tornarà a provar automàticament d'aquí a un moment.",
+  "onboardingTrialTitle": "{count, plural, =1{La primera nit és gratis} other{Les primeres {count} nits són gratis}}",
+  "onboardingTrialTonight": "Aquesta nit",
+  "onboardingTrialNight": "Nit {night}",
+  "onboardingTrialOpensTitle": "Aquesta nit: tot s'obre",
+  "onboardingTrialOpensLine": "Avui no pagues res.",
+  "onboardingTrialReminderTitle": "Nit {night}: t'ho recordem",
+  "onboardingTrialReminderLine": "Un avís el dia abans que s'acabi.",
+  "onboardingTrialCheckDate": "Consulta la data a Ajustos.",
+  "onboardingTrialPlanTitle": "Després de la nit {night}: comença el teu pla",
+  "onboardingTrialPlanLine": "Cancel·la quan vulguis abans i no es cobra res.",
+  "onboardingTrialTryFor": "Prova per {price}"
 }

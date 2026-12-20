@@ -202,5 +202,16 @@
   "onboardingSoundsOfflineTitle": "הצלילים צריכים חיבור",
   "onboardingSoundsFailedTitle": "לא ניתן לטעון את הצלילים",
   "onboardingSoundsOfflineBody": "GoodNight מוריד את צלילי הלילה פעם אחת. אחר כך הם מתנגנים בלי חיבור.",
-  "onboardingSoundsFailedBody": "GoodNight ינסה שוב בעצמו בעוד רגע."
+  "onboardingSoundsFailedBody": "GoodNight ינסה שוב בעצמו בעוד רגע.",
+  "onboardingTrialTitle": "{count, plural, =1{הלילה הראשון שלך בחינם} two{שני הלילות הראשונים שלך בחינם} other{{count} הלילות הראשונים שלך בחינם}}",
+  "onboardingTrialTonight": "הלילה",
+  "onboardingTrialNight": "לילה {night}",
+  "onboardingTrialOpensTitle": "הלילה: הכול נפתח",
+  "onboardingTrialOpensLine": "היום לא משלמים כלום.",
+  "onboardingTrialReminderTitle": "לילה {night}: נזכיר לך",
+  "onboardingTrialReminderLine": "הודעה יום לפני שזה נגמר.",
+  "onboardingTrialCheckDate": "כדאי לבדוק את התאריך בהגדרות.",
+  "onboardingTrialPlanTitle": "אחרי לילה {night}: המינוי שלך מתחיל",
+  "onboardingTrialPlanLine": "אפשר לבטל בכל עת לפני כן, ושום דבר לא יחויב.",
+  "onboardingTrialTryFor": "לנסות ב-{price}"
 }

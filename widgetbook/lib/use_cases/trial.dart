@@ -141,3 +141,44 @@ Widget monthlyShield(BuildContext context) => frame(
     ),
   ),
 );
+
+@widgetbook.UseCase(name: 'A week, lighting', type: TrialNights)
+Widget trialNightsLighting(BuildContext context) => frame(
+  _Replay(
+    () => TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 7),
+      duration: const Duration(milliseconds: 2940),
+      builder: (context, lit, _) => TrialNights(
+        nights: 7,
+        lit: lit,
+        first: 'Tonight',
+        bell: 'Night 6',
+        last: 'Night 7',
+      ),
+    ),
+  ),
+);
+
+@widgetbook.UseCase(name: 'Any trial, any moment', type: TrialNights)
+Widget trialNights(BuildContext context) {
+  final nights = context.knobs.int.slider(
+    label: 'Nights',
+    initialValue: 7,
+    min: 2,
+    max: 31,
+  );
+  return frame(
+    TrialNights(
+      nights: nights,
+      lit: context.knobs.double.slider(
+        label: 'Lit',
+        initialValue: 5,
+        min: 0,
+        max: 31,
+      ),
+      first: 'Tonight',
+      bell: 'Night ${nights - 1}',
+      last: 'Night $nights',
+    ),
+  );
+}

@@ -193,6 +193,12 @@ class Analytics
   @override
   Future<void> onboardingComplete() => _log('onboarding_complete');
 
+  /// The trial step showed: after sign-in, before the paywall, so its
+  /// place is past every step's.
+  @override
+  Future<void> onboardingTrialStep() =>
+      _log('onboarding_step', {'step': 'trial', 'index': _loggedSteps.length});
+
   /// The system asked for [kind], or Not now was tapped.
   Future<void> permissionResult(
     PermissionKind kind,

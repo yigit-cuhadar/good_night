@@ -25,7 +25,8 @@ The app's own screen over `forge_purchases`' cubits
   `shield`; none or an unknown one is the timeline.
 - RevenueCat Experiments splits the users and counts trials and revenue
   without analytics consent. The first time the plans show, the paywall
-  records a custom paywall impression, so that an Experiment counts its views.
+  records a custom paywall impression, so that an Experiment counts its views;
+  behind onboarding's trial step, only once its plans show.
 
 ## Who gets in
 
@@ -35,6 +36,10 @@ The app's own screen over `forge_purchases`' cubits
   a night under way, as do the launch check-in and the report.
 - Only an account reaches it: a guest due at it goes back to onboarding's
   sign-in (`spec/onboarding.md` › Sign-in).
+- In onboarding the trial step comes first on the same route
+  (`spec/onboarding.md` › Stages and routing); its button carries the only
+  price, "Try for" the zero formatted as the paywall's (`trialZeroPrice`),
+  and buys nothing.
 - In onboarding the paywall is the last step and marks onboarding done as soon
   as the user is entitled: a trial, a restore or an account already
   subscribed. Once done, a lapsed user is back at the paywall, without the

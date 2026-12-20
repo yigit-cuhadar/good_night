@@ -113,6 +113,7 @@ void main() {
 
     test('a plan line ticked is a light tap (P2 A)', () async {
       expect(await played(const PlanRow()), HapticTap.light);
+      expect(await played(const TrialNightLights()), HapticTap.light);
     });
 
     test('the summary opens on a 700 ms swell', () async {

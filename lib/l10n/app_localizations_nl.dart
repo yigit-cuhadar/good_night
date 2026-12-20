@@ -2773,6 +2773,57 @@ class AppLocalizationsNl extends AppLocalizations {
       'GoodNight probeert het zo vanzelf opnieuw.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Je eerste $count nachten zijn gratis',
+      one: 'Je eerste nacht is gratis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Vannacht';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Nacht $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Vannacht: alles gaat open';
+
+  @override
+  String get onboardingTrialOpensLine => 'Vandaag betaal je niets.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Nacht $night: we herinneren je eraan';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'Een bericht de dag voordat het afloopt.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Check de datum in Instellingen.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Na nacht $night: je abonnement start';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Zeg op elk moment daarvoor op en er wordt niets afgeschreven.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Probeer voor $price';
+  }
+
+  @override
   String get reminderChannelName => 'Bedtijdherinnering';
 
   @override

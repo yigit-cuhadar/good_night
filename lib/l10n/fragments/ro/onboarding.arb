@@ -202,5 +202,16 @@
   "onboardingSoundsOfflineTitle": "Sunetele au nevoie de conexiune",
   "onboardingSoundsFailedTitle": "Sunetele nu s-au putut încărca",
   "onboardingSoundsOfflineBody": "GoodNight își aduce sunetele de noapte o singură dată. Apoi merg offline.",
-  "onboardingSoundsFailedBody": "GoodNight încearcă din nou singur în câteva clipe."
+  "onboardingSoundsFailedBody": "GoodNight încearcă din nou singur în câteva clipe.",
+  "onboardingTrialTitle": "{count, plural, =1{Prima ta noapte e gratuită} few{Primele tale {count} nopți sunt gratuite} other{Primele tale {count} de nopți sunt gratuite}}",
+  "onboardingTrialTonight": "La noapte",
+  "onboardingTrialNight": "Noaptea {night}",
+  "onboardingTrialOpensTitle": "La noapte: totul se deschide",
+  "onboardingTrialOpensLine": "Azi nu plătești nimic.",
+  "onboardingTrialReminderTitle": "Noaptea {night}: îți amintim",
+  "onboardingTrialReminderLine": "Un mesaj cu o zi înainte de final.",
+  "onboardingTrialCheckDate": "Verifică data în Setări.",
+  "onboardingTrialPlanTitle": "După noaptea {night}: începe planul tău",
+  "onboardingTrialPlanLine": "Anulează oricând înainte și nu se încasează nimic.",
+  "onboardingTrialTryFor": "Încearcă pentru {price}"
 }

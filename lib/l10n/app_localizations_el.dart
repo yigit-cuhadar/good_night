@@ -2779,6 +2779,58 @@ class AppLocalizationsEl extends AppLocalizations {
       'Το GoodNight θα ξαναδοκιμάσει μόνο του σε λίγο.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Οι πρώτες σου $count νύχτες είναι δωρεάν',
+      one: 'Η πρώτη σου νύχτα είναι δωρεάν',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Απόψε';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Νύχτα $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Απόψε: όλα ανοίγουν';
+
+  @override
+  String get onboardingTrialOpensLine => 'Σήμερα δεν πληρώνεις τίποτα.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Νύχτα $night: σου το θυμίζουμε';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'Ένα μήνυμα την προηγούμενη μέρα από τη λήξη.';
+
+  @override
+  String get onboardingTrialCheckDate =>
+      'Έλεγξε την ημερομηνία στις Ρυθμίσεις.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Μετά τη νύχτα $night: ξεκινά το πρόγραμμά σου';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Ακύρωσε όποτε θες πριν από αυτό και δεν χρεώνεται τίποτα.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Δοκίμασε με $price';
+  }
+
+  @override
   String get reminderChannelName => 'Υπενθύμιση ύπνου';
 
   @override

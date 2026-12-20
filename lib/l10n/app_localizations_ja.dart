@@ -2659,6 +2659,55 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingSoundsFailedBody => 'GoodNightがまもなく自動で再試行します。';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最初の$count晩は無料',
+      one: '最初の1晩は無料',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => '今夜';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return '$night晩目';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => '今夜：すべてが使えます';
+
+  @override
+  String get onboardingTrialOpensLine => '今日のお支払いはありません。';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return '$night晩目：お知らせします';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => '終了の前日に通知します。';
+
+  @override
+  String get onboardingTrialCheckDate => '日付は設定で確認できます。';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return '$night晩目のあと：プランが始まります';
+  }
+
+  @override
+  String get onboardingTrialPlanLine => 'それまでにいつでも解約すれば、料金はかかりません。';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return '$priceで試す';
+  }
+
+  @override
   String get reminderChannelName => '就寝リマインダー';
 
   @override

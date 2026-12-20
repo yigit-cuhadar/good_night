@@ -202,5 +202,16 @@
   "onboardingSoundsOfflineTitle": "Lydene kræver forbindelse",
   "onboardingSoundsFailedTitle": "Lydene kunne ikke indlæses",
   "onboardingSoundsOfflineBody": "GoodNight henter sine natlyde én gang. Derefter spiller de offline.",
-  "onboardingSoundsFailedBody": "GoodNight prøver selv igen om et øjeblik."
+  "onboardingSoundsFailedBody": "GoodNight prøver selv igen om et øjeblik.",
+  "onboardingTrialTitle": "{count, plural, =1{Din første nat er gratis} other{Dine første {count} nætter er gratis}}",
+  "onboardingTrialTonight": "I nat",
+  "onboardingTrialNight": "Nat {night}",
+  "onboardingTrialOpensTitle": "I nat: alt åbner",
+  "onboardingTrialOpensLine": "Du betaler intet i dag.",
+  "onboardingTrialReminderTitle": "Nat {night}: vi minder dig om det",
+  "onboardingTrialReminderLine": "En besked dagen før den slutter.",
+  "onboardingTrialCheckDate": "Tjek datoen i Indstillinger.",
+  "onboardingTrialPlanTitle": "Efter nat {night}: din plan starter",
+  "onboardingTrialPlanLine": "Opsig når som helst før, så bliver intet trukket.",
+  "onboardingTrialTryFor": "Prøv for {price}"
 }

@@ -202,5 +202,16 @@
   "onboardingSoundsOfflineTitle": "サウンドには接続が必要です",
   "onboardingSoundsFailedTitle": "サウンドを読み込めませんでした",
   "onboardingSoundsOfflineBody": "GoodNightは夜のサウンドを一度だけダウンロードします。その後はオフラインで再生できます。",
-  "onboardingSoundsFailedBody": "GoodNightがまもなく自動で再試行します。"
+  "onboardingSoundsFailedBody": "GoodNightがまもなく自動で再試行します。",
+  "onboardingTrialTitle": "{count, plural, =1{最初の1晩は無料} other{最初の{count}晩は無料}}",
+  "onboardingTrialTonight": "今夜",
+  "onboardingTrialNight": "{night}晩目",
+  "onboardingTrialOpensTitle": "今夜：すべてが使えます",
+  "onboardingTrialOpensLine": "今日のお支払いはありません。",
+  "onboardingTrialReminderTitle": "{night}晩目：お知らせします",
+  "onboardingTrialReminderLine": "終了の前日に通知します。",
+  "onboardingTrialCheckDate": "日付は設定で確認できます。",
+  "onboardingTrialPlanTitle": "{night}晩目のあと：プランが始まります",
+  "onboardingTrialPlanLine": "それまでにいつでも解約すれば、料金はかかりません。",
+  "onboardingTrialTryFor": "{price}で試す"
 }

@@ -2645,6 +2645,55 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingSoundsFailedBody => 'GoodNight 稍後會自動再試一次。';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '前 $count 晚免費',
+      one: '第一晚免費',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => '今晚';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return '第 $night 晚';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => '今晚：全部功能開放';
+
+  @override
+  String get onboardingTrialOpensLine => '今天不用付任何費用。';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return '第 $night 晚：我們會提醒你';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => '結束前一天通知你。';
+
+  @override
+  String get onboardingTrialCheckDate => '請在「設定」中查看日期。';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return '第 $night 晚之後：方案開始';
+  }
+
+  @override
+  String get onboardingTrialPlanLine => '在那之前隨時取消，就不會收費。';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return '以 $price 試用';
+  }
+
+  @override
   String get reminderChannelName => '就寢提醒';
 
   @override
@@ -6866,6 +6915,55 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get onboardingSoundsFailedBody => 'GoodNight 稍后会自动再试一次。';
+
+  @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '前 $count 晚免费',
+      one: '第一晚免费',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => '今晚';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return '第 $night 晚';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => '今晚：全部功能开放';
+
+  @override
+  String get onboardingTrialOpensLine => '今天无需支付任何费用。';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return '第 $night 晚：我们会提醒你';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => '结束前一天通知你。';
+
+  @override
+  String get onboardingTrialCheckDate => '请在“设置”中查看日期。';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return '第 $night 晚之后：方案开始';
+  }
+
+  @override
+  String get onboardingTrialPlanLine => '在那之前随时取消，就不会收费。';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return '以 $price 试用';
+  }
 
   @override
   String get reminderChannelName => '就寝提醒';

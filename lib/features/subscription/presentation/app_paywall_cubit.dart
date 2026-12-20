@@ -8,9 +8,11 @@ import '../domain/subscription_events.dart';
 
 /// The paywall's [TrackedPaywallCubit], logging each event with [_context]
 /// and the variant its offering names (`spec/analytics.md`). Once the
-/// plans show to a user not entitled it logs `paywall_view`, sets
-/// `paywall_arm` and tells RevenueCat, so an Experiment counts the view of
-/// its variant (`spec/paywall.md`); a first load that fails logs
+/// plans are loaded for a user not entitled and the page shows them
+/// ([plansShown]; onboarding's trial step may come first) it logs
+/// `paywall_view`, sets `paywall_arm` and tells RevenueCat, so an
+/// Experiment counts the view of its variant (`spec/paywall.md`); a first
+/// load that fails logs
 /// `paywall_load_fail` instead, once. Purchases, misses and restores are
 /// logged as they end.
 class AppPaywallCubit extends TrackedPaywallCubit {
@@ -29,10 +31,28 @@ class AppPaywallCubit extends TrackedPaywallCubit {
   final PaywallContext _context;
   bool _loadFailed = false;
 
+  /// The plans were loaded for a user not entitled; the view is logged
+  /// once they show.
+  bool _viewDue = false;
+  bool _plansShown = false;
+
   PaywallVariant get _variant => paywallVariantOf(state.metadata);
 
   @override
   void viewed(String? offeringId) {
+    _viewDue = true;
+    _logView();
+  }
+
+  /// The page shows the plans.
+  void plansShown() {
+    _plansShown = true;
+    _logView();
+  }
+
+  void _logView() {
+    if (!_viewDue || !_plansShown) return;
+    _viewDue = false;
     final variant = _variant;
     unawaited(
       _events.paywallView(

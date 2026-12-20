@@ -2756,6 +2756,56 @@ class AppLocalizationsTr extends AppLocalizations {
       'GoodNight birazdan kendiliğinden tekrar dener.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'İlk $count gecen ücretsiz',
+      one: 'İlk gecen ücretsiz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Bu gece';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return '$night. gece';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Bu gece: her şey açılıyor';
+
+  @override
+  String get onboardingTrialOpensLine => 'Bugün hiçbir şey ödemiyorsun.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return '$night. gece: sana hatırlatırız';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'Bitmeden bir gün önce bir not.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Tarihi Ayarlar\'dan kontrol et.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return '$night. geceden sonra: planın başlar';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Öncesinde istediğin an iptal et, hiçbir ücret alınmaz.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return '$price ile dene';
+  }
+
+  @override
   String get reminderChannelName => 'Yatma saati hatırlatıcısı';
 
   @override

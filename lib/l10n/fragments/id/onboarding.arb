@@ -202,5 +202,16 @@
   "onboardingSoundsOfflineTitle": "Suara butuh koneksi",
   "onboardingSoundsFailedTitle": "Suara tidak bisa dimuat",
   "onboardingSoundsOfflineBody": "GoodNight mengunduh suara malamnya sekali. Setelah itu, suara diputar offline.",
-  "onboardingSoundsFailedBody": "GoodNight akan mencoba lagi sendiri sebentar lagi."
+  "onboardingSoundsFailedBody": "GoodNight akan mencoba lagi sendiri sebentar lagi.",
+  "onboardingTrialTitle": "{count, plural, =1{Malam pertamamu gratis} other{{count} malam pertamamu gratis}}",
+  "onboardingTrialTonight": "Malam ini",
+  "onboardingTrialNight": "Malam {night}",
+  "onboardingTrialOpensTitle": "Malam ini: semuanya terbuka",
+  "onboardingTrialOpensLine": "Hari ini kamu tidak membayar apa pun.",
+  "onboardingTrialReminderTitle": "Malam {night}: kami ingatkan",
+  "onboardingTrialReminderLine": "Pesan sehari sebelum berakhir.",
+  "onboardingTrialCheckDate": "Cek tanggalnya di Pengaturan.",
+  "onboardingTrialPlanTitle": "Setelah malam {night}: paketmu dimulai",
+  "onboardingTrialPlanLine": "Batalkan kapan saja sebelumnya dan tidak ada biaya.",
+  "onboardingTrialTryFor": "Coba seharga {price}"
 }
