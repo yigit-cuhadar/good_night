@@ -2719,6 +2719,77 @@ class AppLocalizationsVi extends AppLocalizations {
       'GoodNight sẽ tự thử lại sau giây lát.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count đêm đầu tiên của bạn miễn phí',
+      one: 'Đêm đầu tiên của bạn miễn phí',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Đêm nay';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Đêm $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Đêm nay: mọi thứ đều mở';
+
+  @override
+  String get onboardingTrialOpensLine => 'Hôm nay bạn không phải trả gì.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Đêm $night: chúng tôi nhắc bạn';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'Một lời nhắc hai ngày trước khi kết thúc.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Xem ngày trong Cài đặt.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Sau đêm $night: gói của bạn bắt đầu';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Hủy bất cứ lúc nào trước đó và không bị tính phí.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Dùng thử với $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count đêm miễn phí từ đêm nay, có lời nhắc vào đêm $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count đêm miễn phí từ đêm nay.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Nhắc giờ ngủ';
 
   @override
@@ -3409,7 +3480,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Nhắc bạn: ngày mai hết miễn phí';
+  String get subscriptionReminderLine =>
+      'Nhắc bạn hai ngày trước khi hết miễn phí';
 
   @override
   String get subscriptionCheckDate => 'Xem ngày trong Cài đặt';
@@ -3609,11 +3681,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Lời nhắc một ngày trước khi thời gian miễn phí kết thúc.';
+      'Lời nhắc hai ngày trước khi thời gian miễn phí kết thúc.';
 
   @override
   String get subscriptionReminderTitle =>
-      'Thời gian miễn phí của bạn kết thúc vào ngày mai';
+      'Thời gian miễn phí của bạn kết thúc sau hai ngày';
 
   @override
   String get subscriptionReminderBody =>

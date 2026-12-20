@@ -27,6 +27,9 @@ enum OnboardingMoment {
 
   /// An ask panel sliding up (H8).
   askPanel,
+
+  /// A moon of the trial step lighting (TR A).
+  trialNight,
 }
 
 /// Plays onboarding's moments.

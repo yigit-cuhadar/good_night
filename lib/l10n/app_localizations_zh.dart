@@ -2642,6 +2642,75 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingSoundsFailedBody => 'GoodNight 稍後會自動再試一次。';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '前 $count 晚免費',
+      one: '第一晚免費',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => '今晚';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return '第 $night 晚';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => '今晚：全部功能開放';
+
+  @override
+  String get onboardingTrialOpensLine => '今天不用付任何費用。';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return '第 $night 晚：我們會提醒你';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => '結束前兩天通知你。';
+
+  @override
+  String get onboardingTrialCheckDate => '請在「設定」中查看日期。';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return '第 $night 晚之後：方案開始';
+  }
+
+  @override
+  String get onboardingTrialPlanLine => '在那之前隨時取消，就不會收費。';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return '以 $price 試用';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '從今晚起免費 $count 晚，第 $reminder 晚提醒你。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '從今晚起免費 $count 晚。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => '就寢提醒';
 
   @override
@@ -3318,7 +3387,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => '結束前一天我們會提醒你';
+  String get subscriptionReminderLine => '結束前兩天我們會提醒你';
 
   @override
   String get subscriptionCheckDate => '請在「設定」中查看日期';
@@ -3506,10 +3575,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get subscriptionReminderChannel => '免費期提醒';
 
   @override
-  String get subscriptionReminderChannelInfo => '在免費期結束前一天提醒你。';
+  String get subscriptionReminderChannelInfo => '在免費期結束前兩天提醒你。';
 
   @override
-  String get subscriptionReminderTitle => '你的免費期明天結束';
+  String get subscriptionReminderTitle => '你的免費期兩天後結束';
 
   @override
   String get subscriptionReminderBody => '今天取消就不會收費。';
@@ -6914,6 +6983,75 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onboardingSoundsFailedBody => 'GoodNight 稍后会自动再试一次。';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '前 $count 晚免费',
+      one: '第一晚免费',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => '今晚';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return '第 $night 晚';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => '今晚：全部功能开放';
+
+  @override
+  String get onboardingTrialOpensLine => '今天无需支付任何费用。';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return '第 $night 晚：我们会提醒你';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => '结束前两天通知你。';
+
+  @override
+  String get onboardingTrialCheckDate => '请在“设置”中查看日期。';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return '第 $night 晚之后：方案开始';
+  }
+
+  @override
+  String get onboardingTrialPlanLine => '在那之前随时取消，就不会收费。';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return '以 $price 试用';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '从今晚起免费 $count 晚，第 $reminder 晚提醒你。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '从今晚起免费 $count 晚。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => '就寝提醒';
 
   @override
@@ -7590,7 +7728,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get subscriptionReminderLine => '结束前一天我们会提醒你';
+  String get subscriptionReminderLine => '结束前两天我们会提醒你';
 
   @override
   String get subscriptionCheckDate => '请在“设置”中查看日期';
@@ -7778,10 +7916,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get subscriptionReminderChannel => '免费期提醒';
 
   @override
-  String get subscriptionReminderChannelInfo => '在免费期结束前一天提醒你。';
+  String get subscriptionReminderChannelInfo => '在免费期结束前两天提醒你。';
 
   @override
-  String get subscriptionReminderTitle => '你的免费期明天结束';
+  String get subscriptionReminderTitle => '你的免费期两天后结束';
 
   @override
   String get subscriptionReminderBody => '今天取消就不会扣费。';

@@ -2759,6 +2759,81 @@ class AppLocalizationsHe extends AppLocalizations {
   String get onboardingSoundsFailedBody => 'GoodNight ינסה שוב בעצמו בעוד רגע.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count הלילות הראשונים שלך בחינם',
+      two: 'שני הלילות הראשונים שלך בחינם',
+      one: 'הלילה הראשון שלך בחינם',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'הלילה';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'לילה $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'הלילה: הכול נפתח';
+
+  @override
+  String get onboardingTrialOpensLine => 'היום לא משלמים כלום.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'לילה $night: נזכיר לך';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'הודעה יומיים לפני שזה נגמר.';
+
+  @override
+  String get onboardingTrialCheckDate => 'כדאי לבדוק את התאריך בהגדרות.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'אחרי לילה $night: המינוי שלך מתחיל';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'אפשר לבטל בכל עת לפני כן, ושום דבר לא יחויב.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'לנסות ב-$price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count לילות בחינם החל מהלילה, עם תזכורת בלילה $reminder.',
+      two: 'שני לילות בחינם החל מהלילה, עם תזכורת בלילה $reminder.',
+      one: 'לילה אחד בחינם החל מהלילה, עם תזכורת בלילה $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count לילות בחינם החל מהלילה.',
+      two: 'שני לילות בחינם החל מהלילה.',
+      one: 'לילה אחד בחינם החל מהלילה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'תזכורת לשינה';
 
   @override
@@ -3475,7 +3550,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'נזכיר לך שזה נגמר מחר';
+  String get subscriptionReminderLine => 'נזכיר לך יומיים לפני שזה נגמר';
 
   @override
   String get subscriptionCheckDate => 'כדאי לבדוק את התאריך בהגדרות';
@@ -3675,10 +3750,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'הודעה יום לפני שהתקופה בחינם מסתיימת.';
+      'הודעה יומיים לפני שהתקופה בחינם מסתיימת.';
 
   @override
-  String get subscriptionReminderTitle => 'התקופה בחינם מסתיימת מחר';
+  String get subscriptionReminderTitle => 'התקופה בחינם מסתיימת בעוד יומיים';
 
   @override
   String get subscriptionReminderBody => 'אין חיוב אם מבטלים היום.';

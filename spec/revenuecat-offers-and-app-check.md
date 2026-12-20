@@ -19,8 +19,8 @@ The RevenueCat project, the store products and what is left to set up are in
   date, where a trial names day numbers. Monthly reads as without an offer.
 - The trial reminder covers the free month because the entitlement is in its
   trial period then. That rests on RevenueCat reporting the free month with
-  period type `trial`. The notification's copy still says "Your free trial
-  ends tomorrow".
+  period type `trial`. The notification's copy says "Your free period ends
+  in two days".
 - In the fake store, ending the subscription shows the offer.
 
 ## Offers elsewhere

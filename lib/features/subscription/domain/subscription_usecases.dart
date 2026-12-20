@@ -65,8 +65,25 @@ int trialChargeDay(OfferPeriod trial, DateTime start) {
   return to.difference(from).inDays;
 }
 
-/// Keeps the trial reminder matching [Entitlement]: set for a day before
-/// the end of a trial that will renew, taken away once it will not (the
+/// How long before a free period ends its reminder comes (owner,
+/// 2026-12-20): a week's trial reminds on day 5, the sixth night of
+/// onboarding's trial step, tonight being the first.
+const trialReminderLead = Duration(days: 2);
+
+/// When the reminder of a free period ending at [end] comes.
+DateTime trialReminderAt(DateTime end) => end.subtract(trialReminderLead);
+
+/// The day, counting [start] as day 0, the reminder of a [trial] started on
+/// [start] comes ([trialReminderAt]); null when that is not after the
+/// start day, a trial of two days or less, which gets no reminder, so no
+/// screen promises one.
+int? trialReminderDay(OfferPeriod trial, DateTime start) {
+  final day = trialChargeDay(trial, start) - trialReminderLead.inDays;
+  return day >= 1 ? day : null;
+}
+
+/// Keeps the trial reminder matching [Entitlement]: set
+/// [trialReminderLead] before the end of a trial that will renew, taken away once it will not (the
 /// trial converted, was cancelled or ended). Once that day has come, a
 /// reminder already shown stays.
 ///
@@ -88,7 +105,7 @@ class SyncTrialReminder implements UseCase<void, Entitlement> {
     final renewingTrial =
         entitlement.isActive && entitlement.isInTrial && entitlement.willRenew;
     if (!renewingTrial || end == null) return _reminder.cancel();
-    final at = end.subtract(const Duration(days: 1));
+    final at = trialReminderAt(end);
     if (!at.isAfter(_now())) return const Ok(null);
     return _reminder.schedule(at);
   }

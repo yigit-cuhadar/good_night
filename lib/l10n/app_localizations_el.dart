@@ -2776,6 +2776,81 @@ class AppLocalizationsEl extends AppLocalizations {
       'Το GoodNight θα ξαναδοκιμάσει μόνο του σε λίγο.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Οι πρώτες σου $count νύχτες είναι δωρεάν',
+      one: 'Η πρώτη σου νύχτα είναι δωρεάν',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Απόψε';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Νύχτα $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Απόψε: όλα ανοίγουν';
+
+  @override
+  String get onboardingTrialOpensLine => 'Σήμερα δεν πληρώνεις τίποτα.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Νύχτα $night: σου το θυμίζουμε';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'Ένα μήνυμα δύο μέρες πριν από τη λήξη.';
+
+  @override
+  String get onboardingTrialCheckDate =>
+      'Έλεγξε την ημερομηνία στις Ρυθμίσεις.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Μετά τη νύχτα $night: ξεκινά το πρόγραμμά σου';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Ακύρωσε όποτε θες πριν από αυτό και δεν χρεώνεται τίποτα.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Δοκίμασε με $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count δωρεάν νύχτες από απόψε, με υπενθύμιση τη νύχτα $reminder.',
+      one: '1 δωρεάν νύχτα από απόψε, με υπενθύμιση τη νύχτα $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count δωρεάν νύχτες από απόψε.',
+      one: '1 δωρεάν νύχτα από απόψε.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Υπενθύμιση ύπνου';
 
   @override
@@ -3490,7 +3565,7 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Σε ειδοποιούμε ότι λήγει αύριο';
+  String get subscriptionReminderLine => 'Σε ειδοποιούμε δύο μέρες πριν λήξει';
 
   @override
   String get subscriptionCheckDate => 'Έλεγξε την ημερομηνία στις Ρυθμίσεις';
@@ -3694,10 +3769,11 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Ένα σημείωμα την ημέρα πριν λήξει η δωρεάν περίοδός σου.';
+      'Ένα σημείωμα δύο μέρες πριν λήξει η δωρεάν περίοδός σου.';
 
   @override
-  String get subscriptionReminderTitle => 'Η δωρεάν περίοδός σου λήγει αύριο';
+  String get subscriptionReminderTitle =>
+      'Η δωρεάν περίοδός σου λήγει σε δύο μέρες';
 
   @override
   String get subscriptionReminderBody =>

@@ -2821,6 +2821,84 @@ class AppLocalizationsPl extends AppLocalizations {
       'GoodNight za chwilę sam spróbuje ponownie.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pierwszych $count nocy jest za darmo',
+      many: 'Pierwszych $count nocy jest za darmo',
+      few: 'Pierwsze $count noce są za darmo',
+      one: 'Pierwsza noc jest za darmo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Dziś w nocy';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Noc $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Dziś w nocy: wszystko się otwiera';
+
+  @override
+  String get onboardingTrialOpensLine => 'Dziś nic nie płacisz.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Noc $night: przypomnimy ci';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'Wiadomość dwa dni przed końcem.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Sprawdź datę w Ustawieniach.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Po nocy $night: zaczyna się twój plan';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Anuluj w dowolnym momencie wcześniej, a nic nie zostanie pobrane.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Wypróbuj za $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count darmowej nocy od dziś, z przypomnieniem w noc $reminder.',
+      many: '$count darmowych nocy od dziś, z przypomnieniem w noc $reminder.',
+      few: '$count darmowe noce od dziś, z przypomnieniem w noc $reminder.',
+      one: '1 darmowa noc od dziś, z przypomnieniem w noc $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count darmowej nocy od dziś.',
+      many: '$count darmowych nocy od dziś.',
+      few: '$count darmowe noce od dziś.',
+      one: '1 darmowa noc od dziś.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Przypomnienie o śnie';
 
   @override
@@ -3562,7 +3640,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Przypomnimy, że jutro koniec';
+  String get subscriptionReminderLine => 'Przypomnimy dwa dni przed końcem';
 
   @override
   String get subscriptionCheckDate => 'Sprawdź datę w Ustawieniach';
@@ -3771,10 +3849,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Notka dzień przed końcem darmowego okresu.';
+      'Notka dwa dni przed końcem darmowego okresu.';
 
   @override
-  String get subscriptionReminderTitle => 'Twój darmowy okres kończy się jutro';
+  String get subscriptionReminderTitle =>
+      'Twój darmowy okres kończy się za dwa dni';
 
   @override
   String get subscriptionReminderBody =>

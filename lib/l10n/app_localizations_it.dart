@@ -2772,6 +2772,80 @@ class AppLocalizationsIt extends AppLocalizations {
       'GoodNight riproverà da solo tra un momento.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Le tue prime $count notti sono gratis',
+      one: 'La tua prima notte è gratis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Stanotte';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Notte $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Stanotte: si apre tutto';
+
+  @override
+  String get onboardingTrialOpensLine => 'Oggi non paghi nulla.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Notte $night: te lo ricordiamo';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'Un avviso due giorni prima della fine.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Controlla la data in Impostazioni.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Dopo la notte $night: inizia il tuo piano';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Annulla quando vuoi prima e non ti viene addebitato nulla.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Prova a $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count notti gratis da stanotte, con un promemoria la notte $reminder.',
+      one: '1 notte gratis da stanotte, con un promemoria la notte $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notti gratis da stanotte.',
+      one: '1 notte gratis da stanotte.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Promemoria della nanna';
 
   @override
@@ -3477,7 +3551,8 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Ti ricordiamo che finisce domani';
+  String get subscriptionReminderLine =>
+      'Te lo ricordiamo due giorni prima della fine';
 
   @override
   String get subscriptionCheckDate => 'Controlla la data in Impostazioni';
@@ -3678,11 +3753,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Un avviso il giorno prima della fine del periodo gratuito.';
+      'Un avviso due giorni prima della fine del periodo gratuito.';
 
   @override
   String get subscriptionReminderTitle =>
-      'Il tuo periodo gratuito finisce domani';
+      'Il tuo periodo gratuito finisce tra due giorni';
 
   @override
   String get subscriptionReminderBody =>

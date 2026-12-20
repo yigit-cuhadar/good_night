@@ -2746,6 +2746,78 @@ class AppLocalizationsMs extends AppLocalizations {
       'GoodNight akan mencuba lagi sendiri sebentar lagi.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count malam pertama anda percuma',
+      one: 'Malam pertama anda percuma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Malam ini';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Malam $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Malam ini: semuanya dibuka';
+
+  @override
+  String get onboardingTrialOpensLine =>
+      'Anda tidak membayar apa-apa hari ini.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Malam $night: kami ingatkan anda';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'Notis dua hari sebelum ia tamat.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Semak tarikh dalam Tetapan.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Selepas malam $night: pelan anda bermula';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Batalkan bila-bila masa sebelum itu dan tiada caj dikenakan.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Cuba dengan $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count malam percuma bermula malam ini, dengan peringatan pada malam $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count malam percuma bermula malam ini.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Peringatan waktu tidur';
 
   @override
@@ -3440,7 +3512,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get subscriptionReminderLine =>
-      'Kami ingatkan anda bahawa ia tamat esok';
+      'Kami ingatkan anda dua hari sebelum ia tamat';
 
   @override
   String get subscriptionCheckDate => 'Semak tarikh dalam Tetapan';
@@ -3642,10 +3714,11 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Nota sehari sebelum tempoh percuma anda tamat.';
+      'Nota dua hari sebelum tempoh percuma anda tamat.';
 
   @override
-  String get subscriptionReminderTitle => 'Tempoh percuma anda tamat esok';
+  String get subscriptionReminderTitle =>
+      'Tempoh percuma anda tamat dalam dua hari';
 
   @override
   String get subscriptionReminderBody =>

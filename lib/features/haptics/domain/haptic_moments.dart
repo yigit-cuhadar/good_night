@@ -86,3 +86,8 @@ final class SummaryOpens extends HapticMoment {
 final class AskSlidesUp extends HapticMoment {
   const AskSlidesUp();
 }
+
+/// A moon of the trial step before the paywall lighting (TR A).
+final class TrialNightLights extends HapticMoment {
+  const TrialNightLights();
+}
