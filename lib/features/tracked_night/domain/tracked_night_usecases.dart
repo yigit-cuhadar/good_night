@@ -96,6 +96,20 @@ Future<void> _levelSounds(
   }
 }
 
+/// Stops capture with the sounds back at their mixed level first: iOS
+/// gives the audio session back as the stop begins, while the stop itself
+/// completes only after the morning pass. A night that does not stop
+/// records on, at its level.
+Future<Result<void>> _stopCapture(
+  NightCaptureRepository capture,
+  SoundscapePlayer player,
+) async {
+  await _levelSounds(player, records: false);
+  final stopped = await capture.stop();
+  if (stopped is Err) await _levelSounds(player, records: true);
+  return stopped;
+}
+
 /// The tags picked in Night setup for the night of the log at [path]; none
 /// when they were picked for another night or cannot be read.
 Future<Set<NightTag>> _tagsOf(TonightTagsRepository tags, String path) async =>
@@ -389,9 +403,8 @@ class EndNight implements UseCase<EndedNight, NoParams> {
     if (session case Err(:final failure)) return Err(failure);
     final path = session.valueOrNull!.logPath;
     if (path == null) return const Err(NotFoundFailure('No night to end'));
-    final stopped = await _capture.stop();
+    final stopped = await _stopCapture(_capture, _player);
     if (stopped case Err(:final failure)) return Err(failure);
-    await _levelSounds(_player, records: false);
     final night = await _analyse(
       path,
       capture: _capture,
@@ -438,9 +451,8 @@ class DiscardNight implements UseCase<void, NoParams> {
     final session = await _capture.session();
     if (session case Err(:final failure)) return Err(failure);
     await _alarm.cancel();
-    final stopped = await _capture.stop();
+    final stopped = await _stopCapture(_capture, _player);
     if (stopped case Err(:final failure)) return Err(failure);
-    await _levelSounds(_player, records: false);
     final path = session.valueOrNull!.logPath;
     return path == null ? const Ok(null) : _capture.deleteLog(path);
   }

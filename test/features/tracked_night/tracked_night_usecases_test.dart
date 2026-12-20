@@ -812,7 +812,18 @@ void main() {
           .thenAnswer((_) async => const Err(UnknownFailure('x')));
       expect((await endNight()()).failureOrNull, isA<UnknownFailure>());
       verifyNever(() => capture.readLog(any()));
-      expect(player.calls, isEmpty);
+      expect(player.calls, ['setNightLevel false', 'setNightLevel true']);
+    });
+
+    test('plays the sounds as mixed before capture stops', () async {
+      when(() => capture.readLog(path)).thenAnswer((_) async => Ok(nightLog()));
+      dayHolds(null);
+      when(() => capture.stop()).thenAnswer((_) async {
+        expect(player.calls, ['setNightLevel false']);
+        return const Ok(null);
+      });
+      expect((await endNight()()).isOk, isTrue);
+      expect(player.calls, ['setNightLevel false']);
     });
   });
 
