@@ -3272,6 +3272,15 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityPause => 'Pausa';
+
+  @override
+  String get soundsActivityPlay => 'Reprodueix';
+
+  @override
+  String get soundsActivityStop => 'Atura';
+
+  @override
   String get soundscapeMixSaved => 'Mescla desada.';
 
   @override

@@ -5081,6 +5081,24 @@ abstract class AppLocalizations {
   /// **'{value} {label}'**
   String soundsCardCount(String value, String label);
 
+  /// The sounds' Live Activity: the button that pauses the sounds playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get soundsActivityPause;
+
+  /// The sounds' Live Activity: the button that plays the paused sounds again.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get soundsActivityPlay;
+
+  /// The sounds' Live Activity: the button that stops the sounds and removes the activity.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get soundsActivityStop;
+
   /// No description provided for @soundscapeMixSaved.
   ///
   /// In en, this message translates to:

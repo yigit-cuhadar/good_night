@@ -3120,6 +3120,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityPause => '一時停止';
+
+  @override
+  String get soundsActivityPlay => '再生';
+
+  @override
+  String get soundsActivityStop => '停止';
+
+  @override
   String get soundscapeMixSaved => 'ミックスを保存しました。';
 
   @override

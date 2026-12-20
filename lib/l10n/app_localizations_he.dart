@@ -3252,6 +3252,15 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityPause => 'השהיה';
+
+  @override
+  String get soundsActivityPlay => 'הפעלה';
+
+  @override
+  String get soundsActivityStop => 'עצירה';
+
+  @override
   String get soundscapeMixSaved => 'המיקס נשמר.';
 
   @override

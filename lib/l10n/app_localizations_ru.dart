@@ -3336,6 +3336,15 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityPause => 'Пауза';
+
+  @override
+  String get soundsActivityPlay => 'Воспроизвести';
+
+  @override
+  String get soundsActivityStop => 'Стоп';
+
+  @override
   String get soundscapeMixSaved => 'Микс сохранён.';
 
   @override

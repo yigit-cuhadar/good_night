@@ -3239,6 +3239,15 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityPause => 'Duraklat';
+
+  @override
+  String get soundsActivityPlay => 'Oynat';
+
+  @override
+  String get soundsActivityStop => 'Durdur';
+
+  @override
   String get soundscapeMixSaved => 'Karışım kaydedildi.';
 
   @override

@@ -10,6 +10,9 @@ struct NightActivityBundle: WidgetBundle {
   }
 }
 
+/// GoodNight's Live Activities, told apart by their id (LiveActivityID):
+/// the sounds playing (SoundsLiveActivity.swift) or the night.
+///
 /// The running night on the lock screen and in the Dynamic Island, as the
 /// studio draws NightLiveActivity: dark and dim at night (the moon, "Wake
 /// up by" and "Smart from"); a snooze with its countdown in amber; the
@@ -21,16 +24,26 @@ struct NightActivityBundle: WidgetBundle {
 struct NightLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: ForgeLiveActivityAttributes.self) { context in
-      let content = context.state.night
-      NightCard(content: content, phase: content.shown(isStale: context.isStale))
-        .padding(.horizontal, 18)
-        .padding(.vertical, 16)
-        // Drawn dark in every appearance.
-        .environment(\.colorScheme, .dark)
-        .activityBackgroundTint(NightColors.groundDeep)
-        .activitySystemActionForegroundColor(NightColors.ink)
-        .widgetURL(NightActivityLink.url)
+      let sounds = context.attributes.id == LiveActivityID.sounds
+      Group {
+        if sounds {
+          SoundsCard(content: context.state.sounds)
+        } else {
+          let content = context.state.night
+          NightCard(content: content, phase: content.shown(isStale: context.isStale))
+        }
+      }
+      .padding(.horizontal, 18)
+      .padding(.vertical, 16)
+      // Drawn dark in every appearance.
+      .environment(\.colorScheme, .dark)
+      .activityBackgroundTint(NightColors.groundDeep)
+      .activitySystemActionForegroundColor(NightColors.ink)
+      .widgetURL(sounds ? SoundsActivityLink.url : NightActivityLink.url)
     } dynamicIsland: { context in
+      if context.attributes.id == LiveActivityID.sounds {
+        return SoundsIsland.island(context.state.sounds)
+      }
       let content = context.state.night
       let phase = content.shown(isStale: context.isStale)
       return DynamicIsland {

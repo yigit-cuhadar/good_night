@@ -1,0 +1,14 @@
+{
+  "soundsActivityPause": "Pause",
+  "@soundsActivityPause": {
+    "description": "The sounds' Live Activity: the button that pauses the sounds playing."
+  },
+  "soundsActivityPlay": "Play",
+  "@soundsActivityPlay": {
+    "description": "The sounds' Live Activity: the button that plays the paused sounds again."
+  },
+  "soundsActivityStop": "Stop",
+  "@soundsActivityStop": {
+    "description": "The sounds' Live Activity: the button that stops the sounds and removes the activity."
+  }
+}

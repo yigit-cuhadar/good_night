@@ -46,6 +46,7 @@ import '../features/review/review_module.dart';
 import '../features/reminder/presentation/bedtime_reminder_follower.dart';
 import '../features/reminder/reminder_module.dart';
 import '../features/sounds/sounds_module.dart';
+import '../features/sounds_activity/sounds_activity_module.dart';
 import '../features/soundscape/presentation/night_sounds_hold.dart';
 import '../features/soundscape/presentation/sound_library_follower.dart';
 import '../features/soundscape/soundscape_module.dart';
@@ -125,6 +126,8 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
     TrackedNightModule(),
     // The night's lock screen, over the tracked night.
     NightActivityModule(),
+    // The sounds' lock screen, over the player and the music bed.
+    SoundsActivityModule(),
     // Sleep, its stages and the night's vitals from Apple Health or
     // Health Connect, imported after the tracked night's recovery starts.
     HealthModule(readsSleep: true),
@@ -157,6 +160,8 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
   sl<AnnouncementsFollower>().start();
   // Sound cutting waits while the sounds play in a night.
   sl<NightSoundsHold>().start();
+  // The sounds show on the lock screen as they play; a leftover goes.
+  SoundsActivityModule.start(sl);
   // A newer sound catalog is settled on behind, once a user is signed in.
   sl<SoundLibraryFollower>().start();
   runApp(const App());
