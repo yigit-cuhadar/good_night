@@ -827,15 +827,23 @@ void main() {
     });
   });
 
-  test('DiscardNight cancels the alarm, stops and deletes the log', () async {
-    when(() => capture.deleteLog(path)).thenAnswer((_) async => const Ok(null));
-    expect((await DiscardNight(capture, alarm, player)()).isOk, isTrue);
-    verifyInOrder([
-      () => alarm.cancel(),
-      () => capture.stop(),
-      () => capture.deleteLog(path),
-    ]);
-    expect(player.calls, ['setNightLevel false']);
+  group('DiscardNight', () {
+    test('cancels the alarm, then discards the session', () async {
+      when(() => capture.discard()).thenAnswer((_) async => const Ok(null));
+      expect((await DiscardNight(capture, alarm, player)()).isOk, isTrue);
+      verifyInOrder([() => alarm.cancel(), () => capture.discard()]);
+      expect(player.calls, ['setNightLevel false']);
+    });
+
+    test('a night not discarded records on at its level', () async {
+      when(() => capture.discard())
+          .thenAnswer((_) async => const Err(UnknownFailure('x')));
+      expect(
+        (await DiscardNight(capture, alarm, player)()).failureOrNull,
+        isA<UnknownFailure>(),
+      );
+      expect(player.calls, ['setNightLevel false', 'setNightLevel true']);
+    });
   });
 
   group('SmartWake', () {

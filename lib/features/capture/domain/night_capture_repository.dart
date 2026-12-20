@@ -29,6 +29,13 @@ abstract interface class NightCaptureRepository {
 
   Future<Result<void>> start();
   Future<Result<void>> stop();
+
+  /// Stops the running session and deletes its log and sound files; without
+  /// one, nothing. The log is marked before the session stops, and
+  /// [recover] deletes a marked log, so the night is gone even when the app
+  /// ends before its files are; files that cannot be deleted are left to
+  /// [recover] too. Fails only while the session still runs, unmarked.
+  Future<Result<void>> discard();
   Future<Result<CaptureSession>> session();
 
   /// Mutes the running night's sound cutting for [holder] while the app
@@ -47,13 +54,14 @@ abstract interface class NightCaptureRepository {
   /// line alone; a log without a readable start is left out.
   Future<Result<Map<String, DateTime>>> logStarts();
 
-  /// Ends the logs a killed app left open; their paths.
+  /// Deletes the logs marked by [discard], then ends the logs a killed app
+  /// left open; the paths of those.
   Future<Result<List<String>>> recover();
 
   /// Reads the night log at [path].
   Future<Result<NightLog>> readLog(String path);
 
-  /// Deletes the night log at [path] and its sound files.
+  /// Deletes the night log at [path], its sound files and its mark.
   Future<Result<void>> deleteLog(String path);
 
   /// Opens the share sheet with the log file alone.

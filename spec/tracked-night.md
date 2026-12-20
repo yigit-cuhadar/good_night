@@ -48,6 +48,10 @@
 - At launch an ended log started in the last three days whose night is not
   stored and was not deleted is analysed and kept by the rules below, so a
   kill between stopping and saving, or a failed save, loses nothing.
+- A night being discarded is neither: its log is marked (`<log>.discarded`)
+  before capture stops, and a marked log is deleted at launch, not recovered.
+  The stop waits for the night's sounds to be classified, which iOS does only
+  in the foreground, so the app can be ended in between.
 
 ## One night per day
 

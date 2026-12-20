@@ -27,13 +27,20 @@ typedef ShareFile = Future<void> Function(String path);
 ///
 /// Sound cutting is muted while any holder holds it ([setSoundsMuted]).
 /// Holds last one session: a native session starts unmuted, so [start],
-/// [stop] and [recover] drop them once the native call succeeds, and a
-/// holder that never released does not mute the next night. A call that
-/// fails keeps them, so their release still unmutes a session left running.
+/// [stop], [discard] and [recover] drop them once the native call succeeds,
+/// and a holder that never released does not mute the next night. A call
+/// that fails keeps them, so their release still unmutes a session left
+/// running.
 ///
 /// Before [start], [stop] and [recover] it gives the plugin the sound
 /// model kept then ([SoundModelRepository.kept]), so every morning pass,
 /// the one at the 14-hour limit too, classifies with the newest one.
+///
+/// A discarded night's log is marked by an empty file beside it,
+/// `<log>.discarded`, from before its session stops until its files are
+/// gone: the stop completes only after the morning pass, which iOS runs
+/// only in the foreground, and an app ended meanwhile would leave a log
+/// that recovery keeps as a night.
 class DeviceNightCaptureRepository implements NightCaptureRepository {
   DeviceNightCaptureRepository(
     this._capture,
@@ -46,6 +53,9 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   });
 
   static const askedKey = 'microphone';
+
+  /// What a discarded log's mark adds to the log's path.
+  static const _discarded = '.discarded';
 
   final NightCapture _capture;
   final AppDatabase _db;
@@ -166,6 +176,29 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   Future<Result<void>> stop() => _guard(() async {
     await _useSoundModel();
     await _dropHolds(_capture.stop);
+  });
+
+  /// No sound model is given: the sounds it would classify are deleted.
+  @override
+  Future<Result<void>> discard() => _guard(() async {
+    final status = await _capture.status();
+    final path = status.logPath;
+    if (!status.running || path == null) return;
+    final mark = File('$path$_discarded');
+    await mark.create();
+    try {
+      await _dropHolds(_capture.stop);
+    } on Object {
+      // Not stopped: the night records on, to be kept.
+      await mark.delete();
+      rethrow;
+    }
+    try {
+      await _delete(path);
+    } on FileSystemException catch (error) {
+      // Still marked: the next launch's recovery deletes what is left.
+      Log.e('capture', 'Discarded log not deleted: $error');
+    }
   });
 
   /// A model that cannot be given leaves the plugin with the one it has;
@@ -317,6 +350,7 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
     _recovering = done.future;
     try {
       return await _guard(() async {
+        await _deleteDiscarded();
         await _useSoundModel();
         return _dropHolds(() async => _capture.recover(await _folder()));
       });
@@ -326,12 +360,37 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
     }
   }
 
+  /// Deletes the logs a discard left marked: the app ended before they
+  /// were gone, or they could not be deleted. A marked log whose session
+  /// still runs was never stopped (under Android's service the engine can
+  /// end between the mark and the stop): it loses its mark and records on.
+  Future<void> _deleteDiscarded() async {
+    final folder = Directory(await _folder());
+    if (!await folder.exists()) return;
+    final marks = await folder
+        .list()
+        .where((entry) => entry is File && entry.path.endsWith(_discarded))
+        .toList();
+    if (marks.isEmpty) return;
+    final status = await _capture.status();
+    final running = status.running ? status.logPath : null;
+    for (final mark in marks) {
+      final log = mark.path.substring(0, mark.path.length - _discarded.length);
+      running != null && logName(running) == logName(log)
+          ? await mark.delete()
+          : await _delete(log);
+    }
+  }
+
   @override
   Future<Result<NightLog>> readLog(String path) =>
       _guard(() async => NightLog.parse(await File(path).readAsString()));
 
   @override
-  Future<Result<void>> deleteLog(String path) => _guard(() async {
+  Future<Result<void>> deleteLog(String path) => _guard(() => _delete(path));
+
+  /// The mark of a discard goes last: a log half deleted stays marked.
+  Future<void> _delete(String path) async {
     final log = File(path);
     // Sound files share the log's name: `<name>-<suffix>.<ext>`.
     final stem = log.uri.pathSegments.last.replaceAll('.jsonl', '-');
@@ -341,7 +400,9 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
       }
     }
     if (await log.exists()) await log.delete();
-  });
+    final mark = File('$path$_discarded');
+    if (await mark.exists()) await mark.delete();
+  }
 
   @override
   Future<Result<void>> export(NightLogFile log) =>
