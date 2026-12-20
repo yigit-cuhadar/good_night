@@ -24,6 +24,7 @@ import 'package:good_night/features/night/domain/sleep_targets_repository.dart';
 import 'package:good_night/features/onboarding/domain/onboarding_usecases.dart';
 import 'package:good_night/features/sounds/domain/sound_repositories.dart';
 import 'package:good_night/features/subscription/subscription_module.dart';
+import 'package:good_night/features/night_activity/presentation/night_lock_screen_cubit.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
 import 'package:good_night/features/tracked_night/presentation/alarm_card.dart';
 import 'package:good_night/features/tracked_night/presentation/sleep_cubit.dart';
@@ -44,8 +45,11 @@ import 'demo_nights.dart';
 /// `place` is `latitude,longitude` for the nights' sun.
 /// `mode` `lock`: starts a night and says `lock`, for the host to take
 /// the lock screen with its Live Activity, then discards the night.
-/// Each `<name>.wait` holds the app's locale and the boxes of the
+/// Each `<name>.wait` holds the app's locale, the route the screen is
+/// on beside the one its shot wants, the app's day and the boxes of the
 /// screen's parts in capture pixels, for `compose.py`.
+/// `<support>/store_shots/alive` is written every few seconds while the
+/// driver works, so the host tells a slow step from a dead app.
 /// `<support>/store_shots/app.log` takes the driver's lines and the
 /// framework's errors, which reach neither stdout nor stderr on iOS.
 Future<void> main() async {
@@ -62,6 +66,11 @@ Future<void> main() async {
       .cast<String, String>();
   await orders.delete();
   debugPrint('store: ${env['mode']} at ${DateTime.now()}');
+  final alive = File('$shots/alive');
+  final beat = Timer.periodic(
+    const Duration(seconds: 5),
+    (_) => alive.writeAsStringSync('${DateTime.now()}'),
+  );
   try {
     await _discardNight();
     switch (env['mode']) {
@@ -69,6 +78,7 @@ Future<void> main() async {
         await _premium();
         await _startNight();
         await _settle(most: const Duration(seconds: 4));
+        await _showActivity();
         // The host waits up to ten minutes for iOS's question about Live
         // Activities to be answered.
         await _say('lock', wait: const Duration(minutes: 12));
@@ -80,7 +90,7 @@ Future<void> main() async {
           if (only == null || only.isEmpty || only.contains(shot.name)) {
             await shot.run();
             await _settle(most: shot.settle);
-            await _say(shot.name, parts: shot.parts);
+            await _say(shot.name, parts: shot.parts, wanted: shot.at());
           }
         }
         await _discardNight();
@@ -91,6 +101,8 @@ Future<void> main() async {
     final at = _router()?.routerDelegate.currentConfiguration.uri;
     debugPrint('store: failed at $at, $error, showing ${_texts()}');
     await _say('failed');
+  } finally {
+    beat.cancel();
   }
 }
 
@@ -149,16 +161,13 @@ Future<void> _seed(String? place) async {
     offset: now.timeZoneOffset,
     place: (latitude: at[0], longitude: at[1]),
   );
-  // A night an earlier launch started and discarded can come back as a
-  // kept night of a few minutes: only the demo's days stay.
+  // The app recovers a night a killed launch left recording and keeps
+  // it, without waiting, at launch: the driver's own pass waits behind
+  // it, and only the demo's days stay. Once more after the seed, should
+  // a night still land meanwhile.
   final days = {for (final demo in nights) demo.night.day};
-  final entries = (await sl<NightRepository>().entries()).valueOrNull ?? [];
-  for (final entry in entries) {
-    if (entry is LiveNight && !days.contains(entry.day)) {
-      (await sl<NightRepository>().delete(entry.day)).valueOrNull;
-      debugPrint('store: deleted the night of ${entry.day}');
-    }
-  }
+  (await sl<RecordRecoveredNights>()()).valueOrNull;
+  await _deleteStrays(days);
   final folder = await CaptureModule.folder();
   final base = '$folder/store_base';
   for (final demo in nights) {
@@ -180,7 +189,18 @@ Future<void> _seed(String? place) async {
     );
     if (events case Err(:final failure)) throw StateError(failure.message);
   }
+  await _deleteStrays(days);
   debugPrint('store: seeded ${nights.length} nights');
+}
+
+Future<void> _deleteStrays(Set<DateTime> days) async {
+  final entries = (await sl<NightRepository>().entries()).valueOrNull ?? [];
+  for (final entry in entries) {
+    if (entry is LiveNight && !days.contains(entry.day)) {
+      (await sl<NightRepository>().delete(entry.day)).valueOrNull;
+      debugPrint('store: deleted the night of ${entry.day}');
+    }
+  }
 }
 
 // --------------------------------------------------------------- shots
@@ -189,6 +209,7 @@ typedef _Parts = Map<String, Element? Function()>;
 
 typedef _Shot = ({
   String name,
+  String Function() at,
   Future<void> Function() run,
   Duration settle,
   _Parts parts,
@@ -196,33 +217,39 @@ typedef _Shot = ({
 
 String get _today => Routes.dayKey(DateTime.now());
 
-/// [settle] is the longest wait for the screen to stop changing; [parts]
-/// find the boxes `compose.py` shows of it.
+String get _report => '/report/$_today';
+
+/// [at] is the route the screen is on, which the host checks, so that
+/// onboarding or the paywall never passes for it; [settle] is the
+/// longest wait for the screen to stop changing; [parts] find the boxes
+/// `compose.py` shows of it.
 _Shot _shot(
   String name,
+  String Function() at,
   Future<void> Function() run, {
   Duration settle = const Duration(seconds: 3),
   _Parts parts = const {},
-}) => (name: name, run: run, settle: settle, parts: parts);
+}) => (name: name, at: at, run: run, settle: settle, parts: parts);
 
 /// The screens, in the order they are taken. Each starts from a route, so
 /// any of them can be taken alone.
 final _shots = <_Shot>[
-  _shot('tonight', () => _go(Routes.home)),
-  _shot('report', () => _go('/report/$_today')),
-  _shot('report_lower', () async {
-    await _go('/report/$_today');
+  _shot('tonight', () => Routes.home, () => _go(Routes.home)),
+  _shot('report', () => _report, () => _go(_report)),
+  _shot('report_lower', () => _report, () async {
+    await _go(_report);
     await _scrollTo((l) => l.soundsCardTitle);
   }),
-  _shot('report_tags', () async {
-    await _go('/report/$_today');
+  _shot('report_tags', () => _report, () async {
+    await _go(_report);
     await _scrollBy(4000);
   }),
-  _shot('night_sounds', () => _go('/report/$_today/sounds')),
+  _shot('night_sounds', () => '$_report/sounds', () => _go('$_report/sounds')),
   _shot(
     'clip',
+    () => '$_report/sounds',
     () async {
-      await _go('/report/$_today/sounds');
+      await _go('$_report/sounds');
       // The night's first snoring, over the whole list.
       await _tap(
         find: (w) =>
@@ -241,7 +268,7 @@ final _shots = <_Shot>[
   ),
   // The theme picked last is kept over a relaunch and named on Night
   // setup: the main one is picked first.
-  _shot('setup', () async {
+  _shot('setup', () => Routes.nightSetup, () async {
     await _go(Routes.soundsTheme('night_garden'));
     await _go(Routes.nightSetup);
   }, parts: {'alarm': () => _find((w) => w is AlarmCard)}),
@@ -249,23 +276,33 @@ final _shots = <_Shot>[
   // every language, the first one taken included.
   _shot(
     'sounds_rain',
+    () => Routes.sounds,
     () => _go(Routes.soundsTheme('rainy_cabin')),
     settle: const Duration(seconds: 6),
   ),
-  _shot('sounds', () => _go(Routes.soundsTheme('night_garden'))),
-  _shot('insights_week', () => _go(Routes.insights)),
-  _shot('insights_month', () async {
+  _shot(
+    'sounds',
+    () => Routes.sounds,
+    () => _go(Routes.soundsTheme('night_garden')),
+  ),
+  _shot('insights_week', () => Routes.insights, () => _go(Routes.insights)),
+  _shot('insights_month', () => Routes.insights, () async {
     await _go(Routes.insights);
     await _tapText((l) => l.insightsMonth);
   }, parts: {'score': () => _cardOf(_findText((l) => l.insightsScore))}),
-  _shot('factors', () async {
+  _shot('factors', () => Routes.insights, () async {
     await _go(Routes.insights);
     await _tapText((l) => l.insightsMonth);
     await _scrollTo((l) => l.insightsFactors);
   }, parts: {'factors': () => _cardOf(_findText((l) => l.insightsFactors))}),
-  _shot('journal', () => _go(Routes.journal)),
+  _shot('journal', () => Routes.journal, () => _go(Routes.journal)),
   // Last: starts a night, which the run discards when it ends.
-  _shot('sleep', _startNight, settle: const Duration(seconds: 6)),
+  _shot(
+    'sleep',
+    () => Routes.sleep,
+    _startNight,
+    settle: const Duration(seconds: 6),
+  ),
 ];
 
 /// Starts a night from Night setup. iOS asks for notifications here
@@ -299,6 +336,22 @@ Future<void> _startNight() async {
   }
 }
 
+/// Shows the night's Live Activity again once Sleep mode has one, as the
+/// app does when it comes to the front: the leftover of an earlier night
+/// is cleared at launch without waiting, on a slow machine after this
+/// night's was shown.
+Future<void> _showActivity() async {
+  final sleep = await _wait(
+    () => _find((w) => w is BlocListener<SleepCubit, SleepState>),
+  );
+  final lock = sleep.read<NightLockScreenCubit>();
+  await _wait(() => lock.state);
+  await Future<void>.delayed(const Duration(seconds: 2));
+  lock.shown();
+  await Future<void>.delayed(const Duration(seconds: 2));
+  debugPrint('store: Live Activity shown');
+}
+
 /// The texts on the screen, for the log of a failure.
 String _texts() {
   final texts = <String>[];
@@ -324,7 +377,9 @@ String _texts() {
 /// resume does not end and keep the night being discarded. With no Sleep
 /// mode (a night left by a launch that was killed) nothing can.
 Future<void> _discardNight() async {
-  if ((await sl<GetNightStart>()()).valueOrNull == null) return;
+  final start = await sl<GetNightStart>()();
+  if (start case Err(:final failure)) throw StateError(failure.message);
+  if (start.valueOrNull == null) return;
   final sleep = _find((w) => w is BlocListener<SleepCubit, SleepState>);
   if (sleep != null) {
     final cubit = sleep.read<SleepCubit>();
@@ -536,10 +591,12 @@ Future<void> _until(Future<bool> Function() done) => _wait<bool>(
 
 /// Writes `<support>/store_shots/<name>.wait` and waits until the host
 /// has taken the screen and deleted it (at most [wait]). The file holds
-/// the app's locale and the boxes of [parts] in capture pixels.
+/// the app's locale, the path the router is on and the one [wanted], the
+/// app's day and the boxes of [parts] in capture pixels.
 Future<void> _say(
   String name, {
   _Parts parts = const {},
+  String? wanted,
   Duration wait = const Duration(minutes: 2),
 }) async {
   final view = WidgetsBinding.instance.platformDispatcher.views.first;
@@ -558,7 +615,13 @@ Future<void> _say(
   }
   final file = File('${await _shotsDir()}/$name.wait');
   await file.writeAsString(
-    jsonEncode({'locale': _l10n()?.localeName, 'parts': boxes}),
+    jsonEncode({
+      'locale': _l10n()?.localeName,
+      'route': _router()?.routerDelegate.currentConfiguration.uri.path,
+      'wanted': wanted,
+      'day': _today,
+      'parts': boxes,
+    }),
   );
   debugPrint('store: ready $name');
   final until = DateTime.now().add(wait);

@@ -49,17 +49,12 @@ Captions are set in Nunito; the scripts it lacks take macOS's fonts, the
 ones the app falls back to on an iPhone (`compose.SYSTEM_FONT`). Headlines
 and sublines are balanced (`text-wrap: balance`).
 
-## Not yet run
+## Open
 
-Run on `main` of 2026-12-20 (named mixes, the night sounds sheet, the
-sounds Live Activity, the trial step): en, de, ar and ja have their
-fifteen and pass `check`; ko and he only their lock screens. The lock
-shot alone (`run de ar ja ko he --lock-only --retake`) passed fifteen
-of fifteen over three rounds, a third of them at a second try, in 15 to
-28 minutes a round. Not settled: the lock screen's clock in ar and ko
-(Traps). No capture is committed yet.
-
-Next: the other languages; compose them and look.
+- Languages other than en, de, ar, ja, ko and he have not had a lock
+  shot: which of them need the 24-hour clock is found as they run.
+- Captures taken before the driver wrote its route and day into the
+  `.json` pass `check` without those two tests; a `--retake` gives them.
 
 ## Traps
 
@@ -119,12 +114,40 @@ Next: the other languages; compose them and look.
   language. The shot takes the first two clean frames running; with
   none in 150 seconds it keeps no `lock.png` (the last frame is
   `lock.refused.png`) and tries again, three times in all, without a
-  reboot.
+  reboot. `lock.failed.png` is the screen when the app never got to
+  its night. Neither is committed.
 - The lock screen's clock and date follow `status_bar --time 9:41` only
   where the language's time format reads `9:41`: ar and ko (twelve
-  hours with a marker) show the real time and date. A 24-hour clock
-  (`defaults write -g AppleICUForce24HourTime -bool YES`, a reboot)
-  makes ko read 09:41 and 1월 1일; not done, the owner's call.
+  hours with a marker) show the real time and date. An overridden
+  clock never ticks, so the shot compares the clock across a minute's
+  turn; where it moved, the language is taken again on a 24-hour clock
+  (`AppleICUForce24HourTime`, one more reboot; 09:41 as German reads),
+  remembered in `build/store/clock24.json`, and the key goes when the
+  simulator returns to English. `lock.json` records the test and
+  `check` refuses a lock screen without it. On that clock the Live
+  Activity's times are 24-hour too (07:00 where the app's own screens
+  of ar and ko read 7:00 with the marker). The system's locale is set
+  with `@calendar=gregorian`: ar_SA's own calendar makes the date
+  1 Muharram of the year 12000.
+- A night's Live Activity can be missing on the lock screen (seen on
+  a loaded machine): the driver shows it again before it says `lock`,
+  as the app does when it comes to the front, and the host brings the
+  app to the front once and locks again when none came in 40 seconds.
+- Sleep mode has a dark card where the lock screen has its Live
+  Activity: a frame counts as the lock screen only with the
+  wallpaper's sky on it, and a simulator that did not lock ends the
+  try at once.
+- iOS asking about Live Activities during `run` ends the lock screens
+  after ten minutes: nobody is there to answer, and every language
+  after it would wait as long.
+- Every `simctl` call has a time limit. The driver writes `alive`
+  every five seconds; the host gives a launch up after 90 seconds
+  without it.
+- Each app capture's `.json` carries the route the screen was on, the
+  one its shot wanted and the app's day: `check` refuses onboarding or
+  the paywall under a screen's name, and a screen of another day than
+  the language's others (the app's day turns at 09:10 UTC), which the
+  next run takes again.
 - A night the driver discarded can come back at a later launch as a
   kept night of a few minutes, on top of the Journal: each run deletes
   the nights that are not the demo's.
@@ -134,9 +157,10 @@ Next: the other languages; compose them and look.
 - The clip sheet reads "1 of 6" beside "Delete 25 sounds": the six are
   the night's rows, the 25 the sounds the open row (a snoring episode)
   groups. The clip shot hides the button.
-- The checks of the lock screen (wallpaper colour, its date against
-  English, the Live Activity's dark card) and of the green battery are
-  thresholds tuned on English captures only.
+- The lock screen's wallpaper colour, its date against English and
+  the green battery are thresholds tuned on English captures; the
+  hints' test and the Live Activity's dark card hold in en, de, ar,
+  ja, ko and he.
 
 ## Once per simulator
 
@@ -164,8 +188,10 @@ Next: the other languages; compose them and look.
    to five for its lock screen, some three hours in all, estimated) and resumes
    where it stopped: a capture that passes the check is kept (`--retake`
    takes all again, `run de fr` only those). One language's failure
-   does not end the run; the last line names the languages that need
-   work, and running the same command again takes only what they lack.
+   does not end the run, which always puts the simulator back in
+   English and ends with the report; the last line names the languages
+   that need work, and running the same command again takes only what
+   they lack.
    `run ja --lock-only --retake` takes ja's lock screen alone again
    (`check ja --lock-only` checks only it).
    - The app is launched in each language with `-AppleLanguages` and
@@ -176,8 +202,10 @@ Next: the other languages; compose them and look.
      reboot.
    - It ends with `check` (`build/store/capture_report.txt`): size, the
      clean status bar, no DEBUG ribbon, the app's language, the parts'
-     boxes, the lock screen's wallpaper, language and Live Activity, and
-     the suspect lines of the app's output.
+     boxes, each screen's route and day, the lock screen's wallpaper,
+     language, Live Activity and clock, and the suspect lines of the
+     app's output (of this run: a language's old logs go when it
+     launches).
 3. The bug hunt, the owner's wish: look at every raw capture of every
    language, all fifteen, not only the eight composed, and read the
    report's log lines. Look for text clipped, overlapping or left in
@@ -249,5 +277,6 @@ working with the user):
 
 ## Afterwards
 
-Shut the simulator down (`xcrun simctl shutdown <udid>`), then delete the
-worktree's `build/` and its `DerivedData/Runner-*` entry.
+Clear the status bar (`xcrun simctl status_bar <udid> clear`; every run
+sets it again), shut the simulator down (`xcrun simctl shutdown <udid>`),
+then delete the worktree's `build/` and its `DerivedData/Runner-*` entry.

@@ -15,16 +15,21 @@ run: for each language (all 33 by default) whose captures are missing or
 wrong, launches the app in that language (launch arguments, no reboot, no
 reinstall), reseeds the demo nights for the launch's clock and takes the
 app's screens; then, grouped at the end, sets each language as the
-system's for its lock screen (one reboot each). It resumes where it
-stopped: a capture that passes the check is kept. A lock screen that
-fails or is refused is tried three times; --lock-only takes only the lock
-screens (with --retake, again). One language's failure does not end the
-run. Ends with check, whose last line names the languages that need work.
+system's for its lock screen (one reboot each, one more with a 24-hour
+clock where the language's own does not take the 9:41 of the status
+bar). It resumes where it stopped: a capture that passes the check is
+kept. A lock screen that fails or is refused is tried three times;
+--lock-only takes only the lock screens (with --retake, again). One
+language's failure does not end the run, but iOS asking about Live
+Activities ends the lock screens: nobody is there to answer. It always
+puts the simulator back in English and ends with check, whose last line
+names the languages that need work.
 The app's output goes to captures/<lang>/*.log, the driver's lines and
 the framework's errors to *.app.log.
-check: size, the clean status bar, no DEBUG banner, the app's language, the parts' boxes,
-the lock screen's wallpaper, language and Live Activity, and lists the
-suspect lines of the app's output (exceptions, overflows). Writes
+check: size, the clean status bar, no DEBUG banner, the app's language,
+the screen's route and day, the parts' boxes, the lock screen's
+wallpaper, language, Live Activity and clock, and lists the suspect
+lines of the app's output (exceptions, overflows). Writes
 build/store/capture_report.txt and exits 1 when something is wrong.
 
 Captures go to store/screenshots/captures/<lang>/<shot>.png, each app
@@ -52,9 +57,13 @@ APP_DIR = compose.sc.APP
 BUILD = f'{APP_DIR}/build/ios/iphonesimulator/Runner.app'
 CLIPS = f'{APP_DIR}/build/store/clips'
 TOOL = f'{APP_DIR}/build/store/simtool'
+CLOCKS = f'{APP_DIR}/build/store/clock24.json'
 LOCK_TRIES = 3
 HINT_BAND = (0, 2300, 1206, 2575)
 HINT_CORNERS = ((900, 130, 1100, 230), (106, 130, 306, 230))
+CLOCK = (100, 345, 1106, 800)
+SKY = (40, 900, 240, 1300)  # compose.wallpaper_check's box: the lock screen's sky, the app's dark ground
+FLAGS = {'setup': {'--no-lock'}, 'run': {'--retake', '--no-lock', '--lock-only'}, 'check': {'--lock-only'}}
 CAPS = f'{APP_DIR}/store/screenshots/captures'
 REPORT = f'{APP_DIR}/build/store/capture_report.txt'
 WALLPAPER = f'{APP_DIR}/store/screenshots/lock_wallpaper.png'
@@ -81,8 +90,13 @@ PARTS = {'setup': ['alarm'], 'clip': ['sheet', 'delete'], 'insights_month': ['sc
 SIM = os.environ.get('SIM', '')
 
 
-def sh(*args, env=None, check=True):
-    return subprocess.run(args, check=check, capture_output=True, text=True, env=env).stdout.strip()
+class Asked(Exception):
+    """iOS asks about Live Activities and nobody answered."""
+
+
+def sh(*args, env=None, check=True, timeout=30):
+    """A stuck simctl raises TimeoutExpired rather than hang the run."""
+    return subprocess.run(args, check=check, capture_output=True, text=True, env=env, timeout=timeout).stdout.strip()
 
 
 def log(line):
@@ -92,25 +106,42 @@ def log(line):
 # --------------------------------------------------------------- simulator
 
 def boot():
-    sh('xcrun', 'simctl', 'boot', SIM, check=False)
-    sh('xcrun', 'simctl', 'bootstatus', SIM)
+    sh('xcrun', 'simctl', 'boot', SIM, check=False, timeout=180)
+    sh('xcrun', 'simctl', 'bootstatus', SIM, timeout=180)
     sh('xcrun', 'simctl', 'status_bar', SIM, 'override', '--time', '9:41', '--operatorName', '',
        '--batteryState', 'charged', '--batteryLevel', '100', '--cellularMode', 'active',
        '--cellularBars', '4', '--wifiBars', '3')
 
 
-def system_language(lang):
-    """The simulator's own language, for the lock screen: a reboot, unless
-    it is the language already."""
+def system_language(lang, hours24=False):
+    """The simulator's own language, for the lock screen, with a 24-hour
+    clock when [hours24]: a reboot, unless it is all so already."""
     apple, locale = LOCALES[lang]
-    read = ('xcrun', 'simctl', 'spawn', SIM, 'defaults', 'read', '-g')
-    if (sh(*read, 'AppleLocale', check=False) == locale
-            and re.sub(r'[\s"()]', '', sh(*read, 'AppleLanguages', check=False)) == apple):
+    # The status bar's date is 1 January only on the Gregorian calendar
+    # (ar_SA's own makes it 1 Muharram of the year 12000).
+    locale += '@calendar=gregorian'
+    defaults = ('xcrun', 'simctl', 'spawn', SIM, 'defaults')
+    if (sh(*defaults, 'read', '-g', 'AppleLocale', check=False) == locale
+            and re.sub(r'[\s"()]', '', sh(*defaults, 'read', '-g', 'AppleLanguages', check=False)) == apple
+            and (sh(*defaults, 'read', '-g', 'AppleICUForce24HourTime', check=False) == '1') == hours24):
         return boot()
-    sh('xcrun', 'simctl', 'spawn', SIM, 'defaults', 'write', '-g', 'AppleLanguages', '-array', apple)
-    sh('xcrun', 'simctl', 'spawn', SIM, 'defaults', 'write', '-g', 'AppleLocale', '-string', locale)
-    sh('xcrun', 'simctl', 'shutdown', SIM, check=False)
+    sh(*defaults, 'write', '-g', 'AppleLanguages', '-array', apple)
+    sh(*defaults, 'write', '-g', 'AppleLocale', '-string', locale)
+    if hours24:
+        sh(*defaults, 'write', '-g', 'AppleICUForce24HourTime', '-bool', 'YES')
+    else:
+        sh(*defaults, 'delete', '-g', 'AppleICUForce24HourTime', check=False)
+    sh('xcrun', 'simctl', 'shutdown', SIM, check=False, timeout=180)
     boot()
+
+
+def english():
+    """Puts the simulator back in English on its own clock; a failure is
+    said, not raised, so the run still ends with its report."""
+    try:
+        system_language('en')
+    except (subprocess.SubprocessError, OSError) as error:
+        log(f'the simulator is NOT back in English: {error}')
 
 
 def container():
@@ -122,7 +153,7 @@ def shots_dir():
 
 
 def screenshot(path):
-    sh('xcrun', 'simctl', 'io', SIM, 'screenshot', path)
+    sh('xcrun', 'simctl', 'io', SIM, 'screenshot', path, timeout=60)
 
 
 def clock():
@@ -139,21 +170,21 @@ def clock():
 def launch(mode, lang, log, shots=()):
     """Leaves the run's orders for the app's driver and starts it in [lang]
     on its evening clock, its output going to [log]."""
-    sh('xcrun', 'simctl', 'terminate', SIM, BUNDLE, check=False)
+    sh('xcrun', 'simctl', 'terminate', SIM, BUNDLE, check=False, timeout=90)
     tz, place = clock()
     folder = shots_dir()
     os.makedirs(folder, exist_ok=True)
     for f in os.listdir(folder):
         if f.endswith('.wait'):
             os.remove(f'{folder}/{f}')
-    for stale in (log, f'{folder}/app.log'):
+    for stale in (log, f'{folder}/app.log', f'{folder}/alive'):
         if os.path.exists(stale):
             os.remove(stale)
     with open(f'{folder}/run.json', 'w') as f:
         json.dump({'mode': mode, 'place': place, 'shots': ','.join(shots)}, f)
     apple, locale = LOCALES[lang]
     sh('xcrun', 'simctl', 'launch', f'--stdout={log}', f'--stderr={log}', SIM, BUNDLE, '-AppleLanguages', f'({apple})', '-AppleLocale', locale,
-       env=dict(os.environ, SIMCTL_CHILD_TZ=tz))
+       env=dict(os.environ, SIMCTL_CHILD_TZ=tz), timeout=90)
     return folder
 
 
@@ -165,9 +196,13 @@ def simtool(*args):
         os.makedirs(os.path.dirname(TOOL), exist_ok=True)
         sh('xcrun', '--sdk', 'iphonesimulator', 'clang', '-arch', 'arm64', '-target', 'arm64-apple-ios17.0-simulator',
            '-fobjc-arc', f'{source}.m', '-framework', 'UIKit', '-framework', 'Foundation',
-           f'-Wl,-sectcreate,__TEXT,__entitlements,{source}.entitlements', '-o', TOOL)
+           f'-Wl,-sectcreate,__TEXT,__entitlements,{source}.entitlements', '-o', TOOL, timeout=180)
         sh('codesign', '-f', '-s', '-', TOOL)
-    done = subprocess.run(['xcrun', 'simctl', 'spawn', SIM, TOOL, *args], capture_output=True, text=True)
+    try:
+        done = subprocess.run(['xcrun', 'simctl', 'spawn', SIM, TOOL, *args], capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        log(f'simtool {args[0]}: no answer')
+        return False
     if done.returncode:
         log(f'simtool {args[0]}: {(done.stderr or done.stdout).strip()[:200]}')
     return done.returncode == 0
@@ -185,7 +220,7 @@ def night_wallpaper():
     data = container().split('/Containers/')[0]  # the device's data folder
     if not os.path.isdir(f'{data}/Library/SpringBoard'):
         sys.exit(f'no SpringBoard folder in {data}')
-    sh('xcrun', 'simctl', 'shutdown', SIM)
+    sh('xcrun', 'simctl', 'shutdown', SIM, timeout=180)
     shutil.rmtree(f'{data}/Library/Application Support/PRBPosterExtensionDataStore', ignore_errors=True)
     boot()
     time.sleep(20)  # PosterBoard makes the poster after the boot
@@ -198,12 +233,16 @@ def keep_log(folder, to):
         shutil.copy(f'{folder}/app.log', to)
 
 
-def follow(folder, out, on_wait=None, quiet=150):
+def follow(folder, out, on_wait=None, quiet=90, most=1500):
     """Answers the app's `<name>.wait` files until it says done or failed:
     each screen is taken to out/<name>.png with its boxes beside it. Gives
-    up after [quiet] seconds without a word from the app."""
-    last = time.time()
-    while time.time() - last < quiet:
+    up after [quiet] seconds without a word from the app, whose driver
+    writes `alive` every few seconds while it works, and after [most]
+    seconds of the app's own time in any case."""
+    last = start = time.time()
+    while time.time() - last < quiet and time.time() - start < most:
+        if os.path.exists(f'{folder}/alive'):
+            last = max(last, os.path.getmtime(f'{folder}/alive'))
         for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
             if not f.endswith('.wait'):
                 continue
@@ -211,9 +250,12 @@ def follow(folder, out, on_wait=None, quiet=150):
             if name in ('done', 'failed'):
                 os.remove(path)
                 return name
-            if on_wait and on_wait(name, path):
-                last = time.time()
-                continue
+            if on_wait:
+                began = time.time()
+                if on_wait(name, path):
+                    last = time.time()
+                    start += last - began  # the host's time, not the app's
+                    continue
             try:
                 info = open(path).read()
                 json.loads(info)
@@ -275,14 +317,41 @@ def lock_hints(im):
             or any(bright(corner, 150) > 200 for corner in HINT_CORNERS))
 
 
+def on_lock_screen(im):
+    """The lock screen shows the wallpaper's sky where the app's Sleep
+    mode, which also has a dark card low on the screen, is near black."""
+    return sum(im.convert('RGB').crop(SKY).resize((1, 1), Image.BOX).getpixel((0, 0))) > 50
+
+
 def lock_problems(im):
     """What keeps a frame of the lock screen from being the capture; the
     wait for the frame and check share it."""
+    if not on_lock_screen(im):
+        return ['the app, not the lock screen']
     if not live_activity(im):
         return ['no Live Activity where it belongs']
     if live_activity_asked(im):
         return ['iOS asks about Live Activities']
     return ["iOS's hints on the lock screen"] if lock_hints(im) else []
+
+
+def same_clock(a, b):
+    """Whether two crops of the lock screen's clock show the same time: a
+    minute more redraws a digit, thousands of pixels."""
+    return sum(1 for v in ImageChops.difference(a, b).convert('L').getdata() if v > 60) < 300
+
+
+def days(lang):
+    """The app's day on each of [lang]'s screens, where its capture says."""
+    found = {}
+    for shot in SHOTS:
+        try:
+            day = json.load(open(f'{CAPS}/{lang}/{shot}.json')).get('day')
+        except (OSError, ValueError):
+            continue
+        if day:
+            found[shot] = day
+    return found
 
 
 def problems(lang, shot):
@@ -291,17 +360,25 @@ def problems(lang, shot):
     if not os.path.exists(png):
         return ['missing']
     found = []
-    im = Image.open(png)
+    try:
+        im = Image.open(png)
+        im.load()
+    except OSError:
+        return ['cannot be read']
     if im.size != (compose.sc.CAP_W, compose.sc.CAP_H):
         found.append(f'size {im.size[0]}x{im.size[1]}')
     if shot != 'lock' and not green_battery(im):  # the lock screen hides its status bar
         found.append('status bar not overridden')
     if debug_banner(im):
         found.append('DEBUG banner')
+    side = f'{out}/{shot}.json'
+    if not os.path.exists(side):
+        return found + ['no clock test beside it' if shot == 'lock' else 'no boxes beside it']
+    try:
+        info = json.load(open(side))
+    except ValueError:
+        return found + ['its json cannot be read']
     if shot == 'lock':
-        sleep = f'{out}/sleep.png'
-        if os.path.exists(sleep) and not ImageChops.difference(im.convert('RGB'), Image.open(sleep).convert('RGB')).getbbox():
-            found.append('the app, not the lock screen')
         if compose.wallpaper_check(out) is False:
             found.append('not the night wallpaper')
         en = f'{CAPS}/en/lock.png'
@@ -310,17 +387,18 @@ def problems(lang, shot):
             diff = ImageChops.difference(im.convert('RGB').crop(date), Image.open(en).convert('RGB').crop(date))
             if max(max(b) for b in diff.getextrema()) < 40:
                 found.append('the lock screen is in English')
+        if info.get('clock') != 'still':
+            found.append('the real time, not 9:41')
         return found + lock_problems(im)
-    side = f'{out}/{shot}.json'
-    if not os.path.exists(side):
-        return found + ['no boxes beside it']
-    try:
-        info = json.load(open(side))
-    except ValueError:
-        return found + ['its boxes cannot be read']
     names = LOCALE_NAMES.get(lang, (lang,))
     if info.get('locale') not in names:
         found.append(f'app in {info.get("locale")}, not {lang}')
+    # Captures of a driver that did not say its route or day yet pass.
+    if info.get('wanted') and info.get('route') != info['wanted']:
+        found.append(f'shows {info.get("route")}, not {info["wanted"]}')
+    known = days(lang)
+    if shot in known and known[shot] != max(known.values()):
+        found.append(f'of {known[shot]}, others of {max(known.values())}')
     for part in PARTS.get(shot, []):
         if part not in info.get('parts', {}):
             found.append(f'no box for {part}')
@@ -332,12 +410,13 @@ SUSPECT = re.compile(r'EXCEPTION CAUGHT|Unhandled Exception|overflowed by|Anothe
                      r'Missing message|Assertion failed|\bE/flutter|\[ERROR', re.I)
 
 
-def log_lines(lang):
-    """The suspect lines of [lang]'s app output, for the report."""
+def log_lines(lang, of):
+    """The suspect lines of [lang]'s app output, for the report: of its
+    `run-` logs or its `lock` ones."""
     out = f'{CAPS}/{lang}'
     found = []
     for f in sorted(os.listdir(out)) if os.path.isdir(out) else []:
-        if f.endswith('.log'):
+        if f.startswith(of) and f.endswith('.log'):
             found += [f'{f}: {line.strip()[:160]}' for line in open(f'{out}/{f}', errors='replace')
                       if SUSPECT.search(line)]
     return found
@@ -347,7 +426,8 @@ def check(langs, shots=None):
     lines, bad = [], 0
     for lang in langs:
         issues = [f'{shot}: {", ".join(p)}' for shot in shots or SHOTS + ['lock'] if (p := problems(lang, shot))]
-        if not shots and (logged := log_lines(lang)):
+        logged = ([] if shots == ['lock'] else log_lines(lang, 'run-')) + ([] if shots == SHOTS else log_lines(lang, 'lock'))
+        if logged:
             issues.append(f'{len(logged)} suspect log lines:\n    ' + '\n    '.join(logged[:20]))
         bad += bool(issues)
         lines.append(f'{lang}: ' + ('ok' if not issues else '; '.join(issues)))
@@ -365,140 +445,243 @@ def check(langs, shots=None):
 
 # --------------------------------------------------------------------- run
 
+def forget(out, *starts):
+    """Removes a language's files of an earlier run, so that neither an
+    old capture nor an old log's lines pass for the new run's."""
+    for f in os.listdir(out):
+        if f.startswith(starts):
+            os.remove(f'{out}/{f}')
+
+
 def app_screens(lang, retake):
     out = f'{CAPS}/{lang}'
     os.makedirs(out, exist_ok=True)
+    if retake:
+        forget(out, *[f'{shot}.' for shot in SHOTS])
     for attempt in range(2):
-        if retake:  # so a run that fails leaves no old capture passing for a new one
-            for f in [f'{out}/{s}.{ext}' for s in SHOTS for ext in ('png', 'json')]:
-                if os.path.exists(f):
-                    os.remove(f)
+        # A screen of another day than the others is among them.
         todo = [s for s in SHOTS if problems(lang, s)]
         if not todo:
             return True
+        if not attempt:
+            forget(out, 'run-')
         log(f'{lang}: {len(todo)} screens' + (' again' if attempt else ''))
         folder = launch('run', lang, f'{out}/run-{attempt + 1}.log', () if len(todo) == len(SHOTS) else todo)
         result = follow(folder, out)
         keep_log(folder, f'{out}/run-{attempt + 1}.app.log')
         if result != 'done':
             log(f'{lang}: the app said {result}')
-        retake = False
     return not [s for s in SHOTS if problems(lang, s)]
 
 
+def clocks24(add=None):
+    """The languages whose lock screen takes the status bar's 9:41 only on
+    a 24-hour clock, as the lock shots found; kept for the next run."""
+    try:
+        known = set(json.load(open(CLOCKS)))
+    except (OSError, ValueError):
+        known = set()
+    if add and add not in known:
+        known.add(add)
+        os.makedirs(os.path.dirname(CLOCKS), exist_ok=True)
+        with open(CLOCKS, 'w') as f:
+            json.dump(sorted(known), f)
+    return known
+
+
 def lock_screen(lang, retake):
+    """False when the lock screen could not be taken; raises Asked when
+    iOS asked about Live Activities and nobody answered."""
     out = f'{CAPS}/{lang}'
     os.makedirs(out, exist_ok=True)
     png = f'{out}/lock.png'
     if not retake and not problems(lang, 'lock'):
         return True
-    if os.path.exists(png):
-        os.remove(png)
-    for attempt in range(LOCK_TRIES):
-        log(f'{lang}: lock screen' + (' again' if attempt else ''))
+    forget(out, 'lock.')
+    hours24, tries = lang in clocks24(), 0
+    while tries < LOCK_TRIES:
+        log(f'{lang}: lock screen' + (' again' if tries else '') + (', 24-hour clock' if hours24 else ''))
         try:
-            lock_shot(lang, out, png)
-        except (subprocess.CalledProcessError, OSError) as error:
+            verdict = lock_shot(lang, out, png, hours24)
+        except (subprocess.SubprocessError, OSError) as error:
+            verdict = None
             log(f'{lang}: {error}')
-        if not problems(lang, 'lock'):
-            for f in ('refused', 'failed'):
-                if os.path.exists(f'{out}/lock.{f}.png'):
-                    os.remove(f'{out}/lock.{f}.png')
+        if verdict == 'real clock' and not hours24:
+            # iOS shows the status bar's 9:41 on the lock screen only where
+            # the language's time format reads it; with a marker (오전 9:41)
+            # it does not, and on a 24-hour clock every language does.
+            hours24 = True
+            clocks24(add=lang)
+            continue
+        tries += 1
+        found = problems(lang, 'lock')
+        if not found:
+            forget(out, 'lock.refused', 'lock.failed')
             return True
-        log(f'{lang}: lock: {", ".join(problems(lang, "lock"))}')
+        log(f'{lang}: lock: {", ".join(found)}')
         if os.path.exists(png):  # kept for a look, never as the capture
             os.replace(png, f'{out}/lock.refused.png')
+        if verdict == 'asked':
+            raise Asked(lang)
     return False
 
 
-def lock_shot(lang, out, png):
+def lock_shot(lang, out, png, hours24):
     """One try at the lock screen: the app starts a night, the simulator
-    is locked, and the first frame that stays in order is the capture. No
-    frame is kept when none was."""
-    system_language(lang)
+    is locked, and the first frame that stays in order, its clock
+    standing still over a minute's turn, is the capture. No frame is kept
+    when none was. Says `ok`, `refused`, `not locked`, `asked` (iOS's
+    question about Live Activities stayed) or `real clock`; None when the
+    app never got to its night."""
+    system_language(lang, hours24)
     folder = launch('lock', lang, f'{out}/lock.log')
     frame = f'{out}/.lock_frame.png'
+    said = []
 
-    def at_lock(name, path):
-        if name != 'lock':
-            return False
-        if not simtool('lock'):
-            log('  press LOCK on the simulator')
-        start, good, asked, last, was = time.time(), 0, False, None, None
+    def refuse(why):
+        if os.path.exists(frame):
+            os.replace(frame, f'{out}/lock.refused.png')
+        log(f'  {why}')
+
+    def take():
+        if not simtool('lock') and not simtool('lock'):
+            refuse('the simulator did not lock')
+            return 'not locked'
+        start, good, asked, last, was, clocks, again = time.time(), 0, False, None, None, [], False
         # Until two frames running are in order and alike where iOS's
         # hints fade in and out: the Live Activity comes a moment after
         # the lock, and the hints come and go every few seconds for a
         # minute or more. Ten minutes while iOS asks about Live Activities.
         while good < 2 and time.time() - start < (600 if asked else 150):
             time.sleep(1.5)
+            at = time.time()
             screenshot(frame)
             now = Image.open(frame).convert('RGB')
             last = lock_problems(now)
+            if last == ['the app, not the lock screen']:
+                if at - start > 20:  # the lock was asked for and did not come
+                    refuse('the simulator did not lock')
+                    return 'not locked'
+                continue
+            if last == ['no Live Activity where it belongs'] and at - start > 40 and not again:
+                # The app shows its Live Activity again when it comes to
+                # the front: once, for one that never came or was cleared.
+                log('  no Live Activity: the app to the front and the lock again')
+                sh('xcrun', 'simctl', 'launch', SIM, BUNDLE, timeout=90)
+                time.sleep(4)
+                again = simtool('lock') or simtool('lock')
+                if not again:
+                    refuse('the simulator did not lock')
+                    return 'not locked'
+                continue
             if last == ['iOS asks about Live Activities'] and not asked:
                 log('  allow Live Activities on the lock screen')
                 asked = True
+            clocks.append((at, now.crop(CLOCK)))
             places = [now.crop(box).tobytes() for box in (HINT_BAND, *HINT_CORNERS)]
             good = 0 if last else good + 1 if places == was else 1
             was = places
-        if good == 2:
-            os.replace(frame, png)
-        else:
-            os.replace(frame, f'{out}/lock.refused.png')
-            log(f'  no frame in order: {", ".join(last) or "the hints never stood still"}')
-        sh('xcrun', 'simctl', 'launch', SIM, BUNDLE)  # unlocks: the app cannot end its night behind the lock
-        os.remove(path)
+        if good < 2:
+            refuse(f'no frame in order: {", ".join(last) or "the hints never stood still"}')
+            return 'asked' if last == ['iOS asks about Live Activities'] else 'refused'
+        # An overridden clock never ticks: the frame's clock is that of a
+        # frame from before the minute turned, or of one after it turns.
+        taken, clock = clocks[-1]
+        turn = taken - taken % 60
+        still = any(at < turn - 3 and same_clock(old, clock) for at, old in clocks)
+        if not still:
+            time.sleep(max(0, turn + 63 - time.time()))
+            after = f'{out}/.lock_after.png'
+            screenshot(after)
+            still = same_clock(Image.open(after).convert('RGB').crop(CLOCK), clock)
+            os.remove(after)
+        if not still:
+            refuse('the clock shows the real time')
+            return 'real clock'
+        os.replace(frame, png)
+        with open(f'{out}/lock.json', 'w') as f:
+            json.dump({'clock': 'still', 'hours24': hours24}, f)
+        return 'ok'
+
+    def at_lock(name, path):
+        if name != 'lock':
+            return False
+        try:
+            said.append(take())
+        finally:
+            sh('xcrun', 'simctl', 'launch', SIM, BUNDLE, timeout=90)  # unlocks: the app cannot end its night behind the lock
+            os.remove(path)
         log('  lock')
         return True
 
-    result = follow(folder, out, on_wait=at_lock, quiet=330)
+    result = follow(folder, out, on_wait=at_lock)
     keep_log(folder, f'{out}/lock.app.log')
     if result != 'done':
         screenshot(f'{out}/lock.failed.png')
         log(f'{lang}: the app said {result}')
+    return said[-1] if said else None
+
+
+ASKED = ('iOS asks about Live Activities and nobody answered: the lock screens stop here. '
+         'Answer it on the simulator (the procedure, Once per simulator), then run again.')
 
 
 def setup(lock):
     boot()
-    sh('xcrun', 'simctl', 'uninstall', SIM, BUNDLE, check=False)
-    sh('xcrun', 'simctl', 'install', SIM, BUILD)
+    sh('xcrun', 'simctl', 'uninstall', SIM, BUNDLE, check=False, timeout=120)
+    sh('xcrun', 'simctl', 'install', SIM, BUILD, timeout=300)
     for service in ('microphone', 'location'):
         sh('xcrun', 'simctl', 'privacy', SIM, 'grant', service, BUNDLE)
     if not os.path.isdir(CLIPS):
-        sh('python3', f'{APP_DIR}/tool/store/clips.py', CLIPS)
+        sh('python3', f'{APP_DIR}/tool/store/clips.py', CLIPS, timeout=600)
     base = f'{container()}/Library/Application Support/nights/store_base'
     os.makedirs(base, exist_ok=True)
     for f in os.listdir(CLIPS):
         shutil.copy(f'{CLIPS}/{f}', base)
     night_wallpaper()
     log('English: allow notifications when the night starts, and Live Activities on the lock screen.')
-    app_screens('en', retake=True)
-    if lock:
-        lock_screen('en', retake=True)
-        system_language('en')
-    return check(['en'])
+    return run(['en'], True, True, lock)
 
 
 def run(langs, retake, app, lock):
     boot()
     if not container():
         sys.exit('the app is not installed: run setup first')
-    start = time.time()
-    for take, on in ((app_screens, app), (lock_screen, lock)):
-        for lang in langs if on else []:
-            try:  # one language's trouble does not end the run
-                take(lang, retake)
-            except Exception as error:
-                log(f'{lang}: {type(error).__name__}: {error}')
-    if lock:
-        system_language('en')
-    log(f'{(time.time() - start) / 60:.0f} min')
-    return check(langs, None if app and lock else ['lock'] if lock else SHOTS)
+    start, stopped = time.time(), False
+    try:
+        try:
+            for lang in langs if app else []:
+                try:  # one language's trouble does not end the run
+                    app_screens(lang, retake)
+                except Exception as error:
+                    log(f'{lang}: {type(error).__name__}: {error}')
+            for lang in langs if lock else []:
+                try:
+                    lock_screen(lang, retake)
+                except Asked:
+                    log(ASKED)
+                    break
+                except Exception as error:
+                    log(f'{lang}: {type(error).__name__}: {error}')
+        except KeyboardInterrupt:
+            log('interrupted')
+            stopped = True
+        if lock:
+            english()
+        log(f'{(time.time() - start) / 60:.0f} min')
+    finally:  # whatever happened, the report
+        bad = check(langs, None if app and lock else ['lock'] if lock else SHOTS)
+    return 1 if stopped else bad
 
 
 def main(argv):
     if not argv or argv[0] not in ('setup', 'run', 'check'):
         sys.exit(__doc__)
     flags = {a for a in argv[1:] if a.startswith('--')}
+    if flags - FLAGS[argv[0]]:
+        sys.exit(f'{argv[0]} takes no {", ".join(sorted(flags - FLAGS[argv[0]]))}')
+    if {'--no-lock', '--lock-only'} <= flags:
+        sys.exit('--no-lock and --lock-only leave nothing to take')
     langs = [a for a in argv[1:] if not a.startswith('--')] or list(LOCALES)
     unknown = [lang for lang in langs if lang not in LOCALES]
     if unknown:
