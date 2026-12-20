@@ -128,16 +128,23 @@ class GnFigure extends StatelessWidget {
       fontWeight: FontWeight.w700,
       color: lineColor ?? gn.inkMuted,
     );
+    // A widget span grows with the text it stands in, here the line's.
+    final size = lineStyle.fontSize!;
+    final gap =
+        GnSpace.sm * MediaQuery.textScalerOf(context).scale(size) / size;
     final beside = TextSpan(
       children: [
         TextSpan(text: figure, style: figureStyle),
-        const WidgetSpan(child: SizedBox(width: GnSpace.sm)),
+        WidgetSpan(
+          style: lineStyle,
+          child: const SizedBox(width: GnSpace.sm),
+        ),
         TextSpan(text: line, style: lineStyle),
       ],
     );
     return LayoutBuilder(
       builder: (context, box) =>
-          gnFitsOneLine(context, beside, box.maxWidth, gaps: [GnSpace.sm])
+          gnFitsOneLine(context, beside, box.maxWidth, gaps: [gap])
           ? Text.rich(beside)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

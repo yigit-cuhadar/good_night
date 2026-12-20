@@ -72,34 +72,6 @@ Widget soundOrbsStillRoom(BuildContext context) => frame(
 );
 
 @widgetbook.UseCase(
-  name: 'Rainy cabin in German · a name over a loud orb opens the ring',
-  type: SoundOrbs,
-)
-Widget soundOrbsLongNames(BuildContext context) => frame(
-  const _Mixer(
-    ring: [
-      SoundOrb(
-        id: 'roof',
-        label: 'Regen auf dem Dach',
-        icon: GnIcons.rain,
-        volume: .9,
-      ),
-      SoundOrb(id: 'fire', label: 'Kaminfeuer', icon: GnIcons.fire, volume: 1),
-      SoundOrb(
-        id: 'drips',
-        label: 'Tropfen von der Traufe',
-        icon: GnIcons.eaveDrips,
-        volume: .25,
-      ),
-    ],
-    others: [
-      SoundOrb(id: 'thunder', label: 'Fernes Donnern', icon: GnIcons.thunder),
-    ],
-  ),
-  width: SoundOrbsGeometry.size.width,
-);
-
-@widgetbook.UseCase(
   name: 'the library · in the mix, not, one downloading',
   type: LibraryOrb,
 )

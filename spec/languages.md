@@ -67,10 +67,18 @@ Adding a language and writing strings: `workflow/l10n.md`.
   lane names on their shared axis, the factor rows' names); captions side by
   side shrink together until their longest word fits (`gnWordFit`); a line
   beside a figure goes under it when it does not fit (`GnFigure`); a row of
-  equal chips gives a long label a wider chip (`GnChipRow`).
-- `gnFormatDuration` joins each number to its unit with a no-break space, so
-  a test compares with `'7\u00A0h'`. Japanese and Korean write no space
-  there, and a line can still end between the two.
+  chips stays equal while its longest label fits at nine tenths of its size,
+  else each chip is as wide as its label (`GnChipRow`).
+- The measurements follow the phone's text size and Bold Text, as `Text`
+  does; one that leaves them out cuts the very labels it sized.
+- `GnCardHead`, `GnFigure`, `GnFactorBars`, `GnSoundLane` and the Sounds
+  card's counts read their width in a `LayoutBuilder`, which throws under a
+  parent that asks intrinsic sizes (`IntrinsicHeight`, as Night setup's and
+  the check-in's columns). `GnChipRow` stands in Night setup's alarm card,
+  so it lays its chips out itself.
+- `gnFormatDuration` and `gnFormatMinutes` join each number to its unit with
+  a no-break space, so a test compares with `'7\u00A0h'`. Japanese and
+  Korean write no space there, and a line can still end between the two.
 
 ## iOS permission texts
 

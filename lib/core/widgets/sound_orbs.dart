@@ -119,139 +119,13 @@ abstract final class SoundOrbsGeometry {
 
   static final _labelSizes = <(String, TextStyle, double), double>{};
 
-  /// The centre of the ring's orb [i] of [count], [spread] from the
-  /// ring's centre: [baseSpread] unless a name needs more
-  /// ([ringSpreadFor]).
-  static Offset ringAt(int i, int count, {double? spread}) {
+  /// The centre of the ring's orb [i] of [count].
+  static Offset ringAt(int i, int count) {
     if (count == 1) return ringCenter;
     final angle = -math.pi / 2 + 2 * math.pi * i / count;
     return ringCenter +
         Offset(math.cos(angle), math.sin(angle)) *
-            (spread ?? baseSpread(count));
-  }
-
-  /// How far from the ring's centre [count] orbs stand when no name needs
-  /// more room.
-  static double baseSpread(int count) =>
-      count > 4 ? ringSpread + 12 : ringSpread;
-
-  /// The air kept between a ring orb's name and the orbs beside it.
-  static const nameClearance = 2.0;
-
-  /// The box [name] draws in under its orb: its widest line, and its
-  /// lines' height at [labelSizeOf].
-  static Size nameSize(String name, TextStyle style, TextScaler scaler) {
-    final size = labelSizeOf(name, style, scaler);
-    final key = (name, style, size);
-    if (_nameSizes[key] case final box?) return box;
-    if (_nameSizes.length >= 256) _nameSizes.clear();
-    final painter = TextPainter(
-      text: TextSpan(
-        text: name,
-        style: style.copyWith(fontSize: size),
-      ),
-      textDirection: textDirectionOf(name),
-      textAlign: TextAlign.center,
-      maxLines: 2,
-    )..layout(maxWidth: labelWidth);
-    final box = Size(
-      painter.computeLineMetrics().fold(0, (w, l) => math.max(w, l.width)),
-      painter.height,
-    );
-    painter.dispose();
-    return _nameSizes[key] = box;
-  }
-
-  static final _nameSizes = <(String, TextStyle, double), Size>{};
-
-  /// The moments of a float loop at which names are checked against orbs.
-  static final _floatMoments = [for (var i = 0; i < 50; i++) i / 50];
-
-  /// Whether the name box [name] under an orb [size] wide at [at] comes
-  /// within [clearance] of the orb [other] at any moment of their floats
-  /// ([n] and the other's beat; null holds still).
-  static bool _nameMeets(
-    Offset at,
-    double size,
-    Size name,
-    int? n,
-    ({Offset at, double size, int? n}) other,
-    double clearance,
-  ) {
-    final box = Rect.fromLTWH(
-      at.dx - name.width / 2,
-      at.dy + size / 2 + GnSpace.xs,
-      name.width,
-      name.height,
-    );
-    final reach = other.size / 2 + clearance;
-    for (final t
-        in n == null && other.n == null ? const [0.0] : _floatMoments) {
-      final centre =
-          other.at +
-          (other.n == null ? Offset.zero : floatAt(other.n!, t)) -
-          (n == null ? Offset.zero : floatAt(n, t));
-      final dx = math.max(0, (centre.dx - box.center.dx).abs() - box.width / 2);
-      final dy = math.max(
-        0,
-        (centre.dy - box.center.dy).abs() - box.height / 2,
-      );
-      if (dx * dx + dy * dy < reach * reach) return true;
-    }
-    return false;
-  }
-
-  /// How far from the ring's centre the [ring]'s orbs stand. [baseSpread]
-  /// while no name touches another ring orb as they float: the studio's
-  /// ring, to the pixel. Where one does, the least spread above it (in
-  /// whole pixels) at which every name stays [nameClearance] off the
-  /// ring's other orbs. The orbs stay inside the dashed ring, and their
-  /// names as clear as they were of the orbs [around] it (the floating
-  /// ones and All sounds); when no spread within the ring does that, the
-  /// orbs stay where they were.
-  static double ringSpreadFor(
-    List<({double size, Size name, bool floats})> ring, {
-    List<({Offset at, double size, int? n})> around = const [],
-  }) {
-    final count = ring.length;
-    final base = baseSpread(count);
-    if (count < 2) return base;
-
-    // Whether a name meets another ring orb, and the names that meet an
-    // orb around the ring.
-    (bool, Set<(int, int)>) meetings(double spread, double clearance) {
-      var inRing = false;
-      final outside = <(int, int)>{};
-      for (var i = 0; i < count; i++) {
-        final at = ringAt(i, count, spread: spread);
-        final n = ring[i].floats ? i : null;
-        bool meets(({Offset at, double size, int? n}) other) =>
-            _nameMeets(at, ring[i].size, ring[i].name, n, other, clearance);
-        for (var j = 0; j < count && !inRing; j++) {
-          inRing =
-              j != i &&
-              meets((
-                at: ringAt(j, count, spread: spread),
-                size: ring[j].size,
-                n: ring[j].floats ? j : null,
-              ));
-        }
-        outside.addAll([
-          for (final (j, other) in around.indexed)
-            if (meets(other)) (i, j),
-        ]);
-      }
-      return (inRing, outside);
-    }
-
-    if (!meetings(base, 0).$1) return base;
-    final outside = meetings(base, nameClearance).$2;
-    final widest = ring.fold(0.0, (w, orb) => math.max(w, orb.size));
-    for (var spread = base + 1; spread + widest / 2 <= ringRadius; spread++) {
-      final (meet, further) = meetings(spread, nameClearance);
-      if (!meet && outside.containsAll(further)) return spread;
-    }
-    return base;
+            (count > 4 ? ringSpread + 12 : ringSpread);
   }
 
   static bool inRing(Offset point) =>
@@ -375,63 +249,28 @@ class _SoundOrbsState extends State<SoundOrbs>
     super.dispose();
   }
 
-  /// How far apart the ring's orbs stand, from the last build
-  /// ([SoundOrbsGeometry.ringSpreadFor]).
-  double? _spread;
-
-  static double _sizeOf(SoundOrb orb) => orb.waiting == null
-      ? SoundOrbsGeometry.orbSize(orb.volume)
-      : SoundOrbsGeometry.waitingSize;
-
-  /// The floating orbs shown, each with its slot.
-  Iterable<(SoundOrb, ({Offset at, double size}))> get _floating => [
-    for (final (i, orb)
-        in widget.floating.take(SoundOrbsGeometry.floatingOrder.length).indexed)
-      (orb, SoundOrbsGeometry.slots[SoundOrbsGeometry.floatingOrder[i]]),
-  ];
-
-  double _spreadFor(BuildContext context) {
-    final ring = widget.ring;
-    final style = DefaultTextStyle.of(context).style
-        .merge(orbLabelStyle(context, context.gn.ink));
-    final scaler = MediaQuery.textScalerOf(context);
-    return SoundOrbsGeometry.ringSpreadFor(
-      [
-        for (final orb in ring)
-          (
-            size: _sizeOf(orb),
-            name: SoundOrbsGeometry.nameSize(orb.label, style, scaler),
-            floats: orb.waiting == null,
-          ),
-      ],
-      around: [
-        for (final (i, (_, slot)) in _floating.indexed)
-          (at: slot.at, size: slot.size, n: ring.length + i),
-        (
-          at: SoundOrbsGeometry.slots[SoundOrbsGeometry.allSoundsSlot].at,
-          size: SoundOrbsGeometry.allSoundsSize,
-          n: null,
-        ),
-      ],
-    );
-  }
-
   List<_Placed> get _placed {
     final ring = widget.ring;
     return [
       for (final (i, orb) in ring.indexed)
         (
           orb: orb,
-          at: SoundOrbsGeometry.ringAt(i, ring.length, spread: _spread),
-          size: _sizeOf(orb),
+          at: SoundOrbsGeometry.ringAt(i, ring.length),
+          size: orb.waiting == null
+              ? SoundOrbsGeometry.orbSize(orb.volume)
+              : SoundOrbsGeometry.waitingSize,
           inRing: true,
           n: i,
         ),
-      for (final (i, (orb, slot)) in _floating.indexed)
+      for (final (i, orb)
+          in widget.floating
+              .take(SoundOrbsGeometry.floatingOrder.length)
+              .indexed)
         (
           orb: orb,
-          at: slot.at,
-          size: slot.size,
+          at: SoundOrbsGeometry.slots[SoundOrbsGeometry.floatingOrder[i]].at,
+          size:
+              SoundOrbsGeometry.slots[SoundOrbsGeometry.floatingOrder[i]].size,
           inRing: false,
           n: ring.length + i,
         ),
@@ -538,7 +377,6 @@ class _SoundOrbsState extends State<SoundOrbs>
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
-    _spread = _spreadFor(context);
     return Listener(
       onPointerDown: (_) {
         if (_fingers == 0) _several = false;

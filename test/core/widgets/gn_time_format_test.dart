@@ -65,6 +65,11 @@ void main() {
     );
   });
 
+  test('gnFormatMinutes keeps minutes past an hour, held to their unit', () {
+    expect(gnFormatMinutes(7), '7\u00A0min');
+    expect(gnFormatMinutes(90), '90\u00A0min');
+  });
+
   test('a duration in a sentence never ends a line between a number and '
       'its unit', () {
     final sentence =

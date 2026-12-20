@@ -523,9 +523,8 @@ class MixControls extends StatelessWidget {
 }
 
 /// "45 min", or "All night" for no timer.
-String soundTimerLabel(AppLocalizations l10n, Duration? timer) => timer == null
-    ? l10n.soundscapeAllNight
-    : l10n.formatMinutes(timer.inMinutes);
+String soundTimerLabel(AppLocalizations l10n, Duration? timer) =>
+    timer == null ? l10n.soundscapeAllNight : gnFormatMinutes(timer.inMinutes);
 
 /// The timer's sheet (TP A): the five lengths, the [SoundMixCubit]'s
 /// ticked; a tap sets it.

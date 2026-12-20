@@ -111,6 +111,53 @@ void main() {
     expect(bars.left - chart.left, 48);
   });
 
+  testWidgets('with the phone\'s bold text on, the lane names still stand '
+      'whole', (tester) async {
+    await loadNunito(tester);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(boldText: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    for (final language in ['ru', 'es', 'pl', 'uk', 'pt']) {
+      final locale = Locale(language);
+      await tester.pumpWidget(
+        gnHarness(
+          const Column(
+            children: [
+              GnStageChart(
+                segments: segments,
+                start: TimeOfDay(hour: 23, minute: 0),
+              ),
+              GnSoundLane(
+                marks: [],
+                start: TimeOfDay(hour: 23, minute: 0),
+                length: Duration(hours: 5),
+              ),
+            ],
+          ),
+          width: gnCardWidth,
+          locale: locale,
+        ),
+      );
+      final l10n = lookupAppLocalizations(locale);
+      for (final name in [
+        for (final stage in SleepStage.values) gnStageName(stage, l10n),
+        l10n.coreSounds,
+      ]) {
+        final text = find.text(name);
+        expect(
+          _paragraph(tester, text).text.style!.fontWeight,
+          FontWeight.bold,
+        );
+        expect(
+          _paragraph(tester, text).didExceedMaxLines,
+          isFalse,
+          reason: '$language $name',
+        );
+        expect(_lines(tester, text), 1, reason: '$language $name');
+      }
+    }
+  });
+
   testWidgets('a lane name longer than two fifths of the chart is cut '
       'short, not drawn over the bars', (tester) async {
     await loadNunito(tester);
@@ -175,15 +222,48 @@ void main() {
     ) async {
       await tester.pumpWidget(
         gnHarness(
-          GnCardHead(title: 'Stages', note: 'measured ' * 12),
+          GnCardHead(title: 'Stages and their lengths', note: 'measured ' * 12),
           width: gnCardWidth,
         ),
       );
       expect(tester.takeException(), isNull);
       expect(
-        tester.getSize(find.text('Stages')).width,
+        tester.getSize(find.text('Stages and their lengths')).width,
         closeTo(gnCardWidth * .4 - 10, .01),
       );
+    });
+
+    testWidgets('a note takes the room a short title leaves, past three '
+        'fifths of the width', (tester) async {
+      await loadNunito(tester);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      const note = '12:30 AM – 10:45 AM measured';
+      for (final (phone, scale) in [
+        (402.0, 1.0),
+        (390.0, 1.0),
+        (375.0, 1.0),
+        (360.0, 1.0),
+        (402.0, 1.15),
+      ]) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        final width = phone - 2 * GnSpace.gutter - 2 * 16;
+        await tester.pumpWidget(
+          gnHarness(
+            const GnCardHead(title: 'Stages', note: note),
+            width: width,
+          ),
+        );
+        final reason = 'at $phone pt, $scale×';
+        if (phone < 402) {
+          expect(
+            tester.getSize(find.text(note)).width,
+            greaterThan(width * .6),
+            reason: reason,
+          );
+        }
+        expect(_lines(tester, find.text(note)), 1, reason: reason);
+        expect(_lines(tester, find.text('Stages')), 1, reason: reason);
+      }
     });
   });
 
@@ -223,32 +303,40 @@ void main() {
       expect(_lines(tester, find.text(line)), 1);
     });
 
-    testWidgets('at no width does the line wrap beside the figure', (
-      tester,
-    ) async {
+    testWidgets('at no width or text size does the line wrap beside the '
+        'figure', (tester) async {
       await loadNunito(tester);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       const line = '11\u00A0min sous ton objectif de 7\u00A0h';
-      var beside = 0;
-      for (var width = 300.0; width <= 370; width += .5) {
-        await tester.pumpWidget(
-          gnHarness(
-            const GnFigure(figure: '6 h 49 min', line: line),
-            width: width,
-          ),
-        );
-        if (inFigure(Column).evaluate().isNotEmpty) {
-          expect(_lines(tester, find.text(line)), 1, reason: 'at $width');
-          continue;
+      for (final scale in [1.0, 1.3, 1.5, 2.0]) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        var beside = 0;
+        var under = 0;
+        // The widths around the one where the line stops fitting.
+        for (var width = 310.0 * scale; width <= 345 * scale; width += .25) {
+          await tester.pumpWidget(
+            gnHarness(
+              const GnFigure(figure: '6 h 49 min', line: line),
+              width: width,
+            ),
+          );
+          final reason = 'at $width, $scale×';
+          if (inFigure(Column).evaluate().isNotEmpty) {
+            under++;
+            expect(_lines(tester, find.text(line)), 1, reason: reason);
+            continue;
+          }
+          beside++;
+          expect(
+            tester.getSize(find.byType(GnFigure)).height,
+            lessThan(40 * scale),
+            reason: reason,
+          );
         }
-        beside++;
-        expect(
-          tester.getSize(find.byType(GnFigure)).height,
-          closeTo(34, .01),
-          reason: 'at $width',
-        );
+        // Both forms were drawn.
+        expect(beside, greaterThan(0), reason: '$scale×');
+        expect(under, greaterThan(0), reason: '$scale×');
       }
-      // Both forms were drawn.
-      expect(beside, inExclusiveRange(0, 141));
     });
 
     testWidgets('without a line it is the figure alone', (tester) async {
@@ -325,6 +413,8 @@ void main() {
   });
 
   group('GnChipRow', () {
+    const english = ['Off', '10 min', '20 min', '30 min', '45 min'];
+
     /// How much each label is drawn scaled down.
     List<double> scales(WidgetTester tester, List<String> labels) => [
       for (final label in labels)
@@ -332,48 +422,168 @@ void main() {
             tester.getSize(find.text(label)).width,
     ];
 
-    testWidgets('labels that fit make equal chips', (tester) async {
+    List<double> widths(WidgetTester tester) => [
+      for (final chip in tester.widgetList(find.byType(GnChip)))
+        tester.getSize(find.byWidget(chip)).width,
+    ];
+
+    /// The row as Night setup's card draws it on a phone [phone] wide, or
+    /// [large] as onboarding's sheet does.
+    Future<double> pump(
+      WidgetTester tester,
+      List<String> labels, {
+      double phone = 402,
+      bool large = false,
+      ValueChanged<int>? onTap,
+    }) async {
       await loadNunito(tester);
-      const labels = ['Off', '10 min', '20 min', '30 min', '45 min'];
-      final taps = <int>[];
+      final width = phone - 2 * GnSpace.gutter - (large ? 0 : 2 * 16);
       await tester.pumpWidget(
         gnHarness(
-          GnChipRow(labels: labels, selected: 3, onTap: taps.add),
-          width: gnCardWidth,
+          GnChipRow(
+            labels: labels,
+            selected: 3,
+            onTap: onTap ?? (_) {},
+            large: large,
+          ),
+          width: width,
         ),
       );
-      final widths = {
-        for (final chip in tester.widgetList(find.byType(GnChip)))
-          tester.getSize(find.byWidget(chip)).width,
-      };
-      expect(widths, {(gnCardWidth - 4 * 6) / 5});
-      expect(scales(tester, labels), everyElement(1));
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(GnChipRow)).width, width);
+      expect(
+        widths(tester).reduce((a, b) => a + b) + (labels.length - 1) * 6,
+        closeTo(width, .001),
+      );
+      return width;
+    }
+
+    testWidgets('labels that fit make equal chips', (tester) async {
+      final taps = <int>[];
+      final width = await pump(tester, english, onTap: taps.add);
+      expect(widths(tester), everyElement((width - 4 * 6) / 5));
+      expect(scales(tester, english), everyElement(1));
       await tester.tap(find.text('Off'));
       await tester.tap(find.text('45 min'));
       expect(taps, [0, 4]);
     });
 
-    testWidgets('a long label widens its chip and every label is scaled '
-        'alike', (tester) async {
-      await loadNunito(tester);
-      const labels = ['Désactivée', '10 min', '20 min', '30 min', '45 min'];
+    testWidgets('the English chips stay equal on every phone from 360 pt '
+        'and at 110 % text', (tester) async {
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final large in [false, true]) {
+        for (final (phone, scale) in [
+          (360.0, 1.0),
+          (375.0, 1.0),
+          (390.0, 1.0),
+          (402.0, 1.0),
+          (402.0, 1.1),
+        ]) {
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          final width = await pump(tester, english, phone: phone, large: large);
+          final reason = 'at $phone pt, $scale×, large $large';
+          expect(
+            widths(tester),
+            everyElement(closeTo((width - 4 * 6) / 5, .001)),
+            reason: reason,
+          );
+          expect(
+            scales(tester, english),
+            everyElement(greaterThan(.9)),
+            reason: reason,
+          );
+        }
+      }
+    });
+
+    testWidgets('on a 320 pt phone and at 130 % text every chip is still a '
+        'tap target wide', (tester) async {
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final large in [false, true]) {
+        for (final (phone, scale) in [(320.0, 1.0), (402.0, 1.3)]) {
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          await pump(tester, english, phone: phone, large: large);
+          final reason = 'at $phone pt, $scale×, large $large';
+          expect(
+            widths(tester),
+            everyElement(greaterThanOrEqualTo(GnHitArea.size)),
+            reason: reason,
+          );
+          // The labels that are scaled down are scaled alike.
+          final drawn = scales(tester, english.skip(1).toList());
+          expect(
+            drawn,
+            everyElement(closeTo(drawn.first, .02)),
+            reason: reason,
+          );
+        }
+      }
+    });
+
+    testWidgets('a long label widens its chip, the others share what is '
+        'left equally', (tester) async {
+      const labels = ['Désactivé', '10 min', '20 min', '30 min', '45 min'];
+      await pump(tester, labels);
+      final chips = widths(tester);
+      expect(chips.first, greaterThan(chips.last + 10));
+      expect(scales(tester, labels), everyElement(closeTo(1, .001)));
+      // Each chip has the same room around its label.
+      final around = {
+        for (final (i, label) in labels.indexed)
+          (chips[i] - tester.getSize(find.text(label)).width).round(),
+      };
+      expect(around, hasLength(1));
+    });
+
+    testWidgets('labels too long for the row are scaled down alike', (
+      tester,
+    ) async {
+      const french = ['Désactivée', '10 min', '20 min', '30 min', '45 min'];
+      await pump(tester, french);
+      final chips = widths(tester);
+      expect(chips.first, greaterThan(chips.last + 10));
+      final nearly = scales(tester, french);
+      expect(nearly.first, inExclusiveRange(.9, 1));
+      expect(nearly, everyElement(closeTo(nearly.first, .001)));
+
+      const long = ['Désactivée', '10 minutes', '20 minutes', '45 minutes'];
+      await pump(tester, long, phone: 320);
+      final drawn = scales(tester, long);
+      expect(drawn.first, lessThan(.9));
+      expect(drawn, everyElement(closeTo(drawn.first, .001)));
+    });
+
+    testWidgets('right to left, the first chip is at the right', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         gnHarness(
-          GnChipRow(labels: labels, selected: 3, onTap: (_) {}),
+          GnChipRow(labels: english, selected: 0, onTap: (_) {}),
+          width: gnCardWidth,
+          locale: const Locale('ar'),
+        ),
+      );
+      expect(
+        tester.getCenter(find.text('Off')).dx,
+        greaterThan(tester.getCenter(find.text('45 min')).dx),
+      );
+    });
+
+    testWidgets('stands where a parent asks its intrinsic size', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        gnHarness(
+          IntrinsicHeight(
+            child: IntrinsicWidth(
+              child: GnChipRow(labels: english, selected: 0, onTap: (_) {}),
+            ),
+          ),
           width: gnCardWidth,
         ),
       );
       expect(tester.takeException(), isNull);
-      final drawn = scales(tester, labels);
-      expect(drawn.first, lessThan(1));
-      expect(drawn.first, greaterThan(.85));
-      for (final scale in drawn) {
-        expect(scale, closeTo(drawn.first, .02));
-      }
-      expect(
-        tester.getSize(find.byType(GnChip).first).width,
-        greaterThan(tester.getSize(find.byType(GnChip).last).width),
-      );
+      expect(tester.getSize(find.byType(GnChipRow)).height, GnHitArea.size);
     });
   });
 
@@ -493,6 +703,36 @@ void main() {
     testWidgets('a word that cannot fit takes the least size', (tester) async {
       await pump(tester);
       expect(gnWordFit(context, ['Покашливания'], style, 20), .8);
+    });
+
+    testWidgets('with the phone\'s bold text on, a caption is measured '
+        'bold', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(boldText: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await pump(tester);
+      final bold = gnTextWidth(context, 'Покашливания', style);
+      expect(
+        bold,
+        gnTextWidth(
+          context,
+          'Покашливания',
+          style.copyWith(fontWeight: FontWeight.w700),
+        ),
+      );
+      tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
+      await pump(tester);
+      final regular = gnTextWidth(context, 'Покашливания', style);
+      expect(bold, greaterThan(regular));
+      // A column the regular word fits and the bold one does not.
+      final width = (regular + bold) / 2;
+      expect(gnWordFit(context, ['Покашливания'], style, width), 1);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(boldText: true);
+      await pump(tester);
+      expect(gnWordFit(context, ['Покашливания'], style, width), lessThan(1));
     });
 
     testWidgets('kana and Han may break anywhere', (tester) async {

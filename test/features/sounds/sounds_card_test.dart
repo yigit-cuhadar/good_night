@@ -83,6 +83,11 @@ void main() {
       .map((box) => box.top)
       .toSet();
 
+  testWidgets('the snoring minutes are held to their unit', (tester) async {
+    await pump(tester, const Locale('en'));
+    expect(find.text('7\u00A0min'), findsOneWidget);
+  });
+
   testWidgets('a caption whose word is wider than its column shrinks with '
       'the others instead of breaking in the word', (tester) async {
     for (final locale in const [Locale('ru'), Locale('uk')]) {

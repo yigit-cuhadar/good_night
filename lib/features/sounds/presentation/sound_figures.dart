@@ -33,7 +33,7 @@ extension SoundGroupFigures on SoundGroup {
   String line(AppLocalizations l10n) {
     final ms = length.inMilliseconds;
     final amount = kind == SoundKind.snoring
-        ? l10n.formatMinutes(math.max(1, (ms / 60000).round()))
+        ? gnFormatMinutes(math.max(1, (ms / 60000).round()))
         : l10n.soundsSeconds((ms / 1000).round().clamp(1, 9999));
     return kind == SoundKind.noise
         ? l10n.soundsGroupLineUnknown(kindName(l10n, kind), amount)

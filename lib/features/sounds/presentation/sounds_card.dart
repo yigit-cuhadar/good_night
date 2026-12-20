@@ -221,7 +221,7 @@ class _Counts extends StatelessWidget {
     final counts = [
       (
         GnSound.snoring,
-        l10n.formatMinutes(summary.snoringMinutes),
+        gnFormatMinutes(summary.snoringMinutes),
         l10n.soundsCardSnoring,
       ),
       (
@@ -276,7 +276,9 @@ class _Counts extends StatelessWidget {
                         Text(
                           label,
                           textAlign: TextAlign.center,
-                          style: caption.copyWith(fontSize: 12 * share),
+                          style: caption.copyWith(
+                            fontSize: caption.fontSize! * share,
+                          ),
                         ),
                       ],
                     ),

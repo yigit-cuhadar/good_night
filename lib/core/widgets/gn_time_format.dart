@@ -94,6 +94,12 @@ String gnFormatDuration(Duration duration) {
   return text.replaceAll(_beforeUnit, '\u00A0');
 }
 
+/// "49 min", "75 min": whole minutes that never turn into hours, joined
+/// to their unit as [gnFormatDuration] joins them.
+String gnFormatMinutes(int minutes) => currentLocalizations()
+    .formatMinutes(minutes)
+    .replaceAll(_beforeUnit, '\u00A0');
+
 /// The space between a number and the unit after it.
 final _beforeUnit = RegExp(r'(?<=\d) (?=\D)');
 

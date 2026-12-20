@@ -1,3 +1,7 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
@@ -226,11 +230,12 @@ class GnChip extends StatelessWidget {
 }
 
 /// One choice as a row of [GnChip.tag]s filling the width (the alarm's
-/// window): equal chips while every label fits its own, as the studio
-/// draws them. Where a language's label does not, each chip is as wide
-/// as its label needs, and when the row is still too narrow every label
-/// is scaled down alike, so none is smaller than the others. A tap calls
-/// [onTap] with the chip's index.
+/// window): equal chips, as the studio draws them, while the longest
+/// label fits its chip at nine tenths of its size or more. Where a
+/// language's label does not, each chip is as wide as its label needs and
+/// they share what is left over equally; when the row is too narrow for
+/// that, the labels are scaled down alike. No chip is narrower than a tap
+/// target. A tap calls [onTap] with the chip's index.
 class GnChipRow extends StatelessWidget {
   const GnChipRow({
     super.key,
@@ -247,44 +252,194 @@ class GnChipRow extends StatelessWidget {
   final ValueChanged<int> onTap;
   final bool large;
 
-  static const _gap = 6.0;
+  /// The share of its size a label in a row of equal chips may be scaled
+  /// down to before the chips stop being equal.
+  static const _equalFit = .9;
+
+  /// Each chip's width in a row [width] wide, from the widths its labels
+  /// draw at ([needs]).
+  static List<double> _widths(List<double> needs, double width) {
+    const sides = GnChip._widePadding * 2;
+    final count = needs.length;
+    final room = width - _ChipRowLayout.gap * (count - 1);
+    final each = room / count;
+    if (!width.isFinite) return [for (final need in needs) need + sides];
+    if (each <= GnHitArea.size ||
+        each - sides >= needs.reduce(math.max) * _equalFit) {
+      return List.filled(count, each);
+    }
+    // The chips too narrow to tap, which take a tap target's width.
+    final least = <int>{};
+    while (true) {
+      final free = [
+        for (var i = 0; i < count; i++)
+          if (!least.contains(i)) i,
+      ];
+      // The room for the other chips' labels, and what they leave over.
+      final space = room - GnHitArea.size * least.length - sides * free.length;
+      final needed = free.fold(0.0, (sum, i) => sum + needs[i]);
+      final left = space - needed;
+      double widthOf(int i) =>
+          sides +
+          (left >= 0
+              ? needs[i] + left / free.length
+              : needs[i] * space / needed);
+      final narrow = free.where((i) => widthOf(i) < GnHitArea.size).toList();
+      if (narrow.isEmpty) {
+        return [
+          for (var i = 0; i < count; i++)
+            least.contains(i) ? GnHitArea.size : widthOf(i),
+        ];
+      }
+      least.addAll(narrow);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final style = GnChip._labelStyle(large: large, wide: true, tappable: true);
-    Widget chip(int i) => GnChip.tag(
-      labels[i],
-      selected: i == selected,
-      onTap: () => onTap(i),
-      wide: true,
-      large: large,
-    );
-    return LayoutBuilder(
-      builder: (context, box) {
-        const sides = GnChip._widePadding * 2;
-        final count = labels.length;
-        final room = box.maxWidth - _gap * (count - 1);
-        final needs = [
-          for (final label in labels) gnTextWidth(context, label, style),
-        ];
-        final equal = needs.every((need) => need + sides <= room / count);
-        final needed = needs.fold(0.0, (sum, need) => sum + need);
-        // What is left over, or missing, is shared by the labels in
-        // proportion to their length.
-        final share = (room - sides * count) / needed;
-        return Row(
-          spacing: _gap,
-          children: [
-            for (var i = 0; i < count; i++)
-              if (equal)
-                Expanded(child: chip(i))
-              else
-                SizedBox(width: sides + needs[i] * share, child: chip(i)),
-          ],
-        );
-      },
+    return _ChipRowLayout(
+      needs: [for (final label in labels) gnTextWidth(context, label, style)],
+      textDirection: Directionality.of(context),
+      children: [
+        for (final (i, label) in labels.indexed)
+          GnChip.tag(
+            label,
+            selected: i == selected,
+            onTap: () => onTap(i),
+            wide: true,
+            large: large,
+          ),
+      ],
     );
   }
+}
+
+/// Lays [GnChipRow]'s chips out at [GnChipRow._widths]. A render object
+/// of its own, not a `LayoutBuilder`, so that the row can stand where a
+/// parent asks its intrinsic height (Night setup's column).
+class _ChipRowLayout extends MultiChildRenderObjectWidget {
+  const _ChipRowLayout({
+    required this.needs,
+    required this.textDirection,
+    required super.children,
+  });
+
+  static const gap = 6.0;
+
+  final List<double> needs;
+  final TextDirection textDirection;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderChipRow(needs, textDirection);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderChipRow renderObject) =>
+      renderObject
+        ..needs = needs
+        ..textDirection = textDirection;
+}
+
+class _ChipParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderChipRow extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _ChipParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _ChipParentData> {
+  _RenderChipRow(this._needs, this._textDirection);
+
+  List<double> _needs;
+  set needs(List<double> value) {
+    if (listEquals(value, _needs)) return;
+    _needs = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _ChipParentData) {
+      child.parentData = _ChipParentData();
+    }
+  }
+
+  double get _natural =>
+      GnChipRow._widths(_needs, double.infinity).fold(0.0, (a, b) => a + b) +
+      _ChipRowLayout.gap * (_needs.length - 1);
+
+  @override
+  double computeMinIntrinsicWidth(double height) => _natural;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => _natural;
+
+  // A chip scales its label down and never wraps it, so it is as tall
+  // at any width; asked at its own, its text would answer as if wrapped.
+  double _height(double Function(RenderBox) of) =>
+      getChildrenAsList().fold(0, (height, chip) => math.max(height, of(chip)));
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _height((chip) => chip.getMinIntrinsicHeight(double.infinity));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _height((chip) => chip.getMaxIntrinsicHeight(double.infinity));
+
+  /// Lays the chips out with [layoutChild] and gives the row's size.
+  Size _layout(BoxConstraints constraints, ChildLayouter layoutChild) {
+    final widths = GnChipRow._widths(_needs, constraints.maxWidth);
+    var height = 0.0;
+    for (final (i, child) in getChildrenAsList().indexed) {
+      final size = layoutChild(
+        child,
+        BoxConstraints(
+          minWidth: widths[i],
+          maxWidth: widths[i],
+          maxHeight: constraints.maxHeight,
+        ),
+      );
+      height = math.max(height, size.height);
+    }
+    final width =
+        widths.fold(0.0, (a, b) => a + b) +
+        _ChipRowLayout.gap * (widths.length - 1);
+    return constraints.constrain(Size(width, height));
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _layout(constraints, ChildLayoutHelper.dryLayoutChild);
+
+  @override
+  void performLayout() {
+    size = _layout(constraints, ChildLayoutHelper.layoutChild);
+    final rtl = _textDirection == TextDirection.rtl;
+    var x = rtl ? size.width : 0.0;
+    for (final child in getChildrenAsList()) {
+      if (rtl) x -= child.size.width;
+      (child.parentData! as _ChipParentData).offset = Offset(
+        x,
+        (size.height - child.size.height) / 2,
+      );
+      x += rtl ? -_ChipRowLayout.gap : child.size.width + _ChipRowLayout.gap;
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }
 
 const _white = Color(0xFFFFFFFF);

@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import 'text_fit.dart';
 
 /// The card a page puts its content in: the surface with a hairline and a
 /// soft shadow. [glass] is the form over the scene only, where the scene
@@ -62,14 +63,17 @@ class GnCard extends StatelessWidget {
 }
 
 /// A card's head: its [title] with a muted [note] at the end of its first
-/// line. A title too long for the room beside the note wraps under
-/// itself and the note stays on the first line; the note takes at most
-/// three fifths of the width.
+/// line. The note takes the room a one-line title leaves it; a longer one
+/// wraps, and a title too long for the room beside the note wraps under
+/// itself, the note staying on the first line with at most three fifths
+/// of the width.
 class GnCardHead extends StatelessWidget {
   const GnCardHead({super.key, required this.title, required this.note});
 
   final String title;
   final String note;
+
+  static const _gap = 10.0;
 
   @override
   Widget build(BuildContext context) {
@@ -77,10 +81,11 @@ class GnCardHead extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     double line(TextStyle style) =>
         scaler.scale(style.fontSize!) * style.height!;
+    final titleWidth = gnTextWidth(context, title, GnType.title).ceilToDouble();
     return LayoutBuilder(
       builder: (context, box) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 10,
+        spacing: _gap,
         children: [
           Expanded(
             child: Text(title, style: GnType.title.copyWith(color: c.ink)),
@@ -91,7 +96,12 @@ class GnCardHead extends StatelessWidget {
               top: math.max(0, (line(GnType.title) - line(GnType.bodySm)) / 2),
             ),
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: box.maxWidth * .6),
+              constraints: BoxConstraints(
+                maxWidth: math.max(
+                  box.maxWidth * .6,
+                  box.maxWidth - _gap - titleWidth,
+                ),
+              ),
               child: Text(
                 note,
                 textAlign: TextAlign.end,
