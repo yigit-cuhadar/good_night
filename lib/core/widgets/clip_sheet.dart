@@ -112,22 +112,27 @@ class GnClipSheet extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 28,
-            children: [
-              GnIconButton(
-                icon: GnIcons.previous,
-                semanticLabel: context.l10n.coreClipPrevious,
-                onPressed: onPrevious,
-              ),
-              _PlayButton(playing: playing, onTap: onPlayPause),
-              GnIconButton(
-                icon: GnIcons.next,
-                semanticLabel: context.l10n.coreClipNext,
-                onPressed: onNext,
-              ),
-            ],
+          // Previous at the left and next at the right in every language,
+          // as their icons point and the waveform runs.
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 28,
+              children: [
+                GnIconButton(
+                  icon: GnIcons.previous,
+                  semanticLabel: context.l10n.coreClipPrevious,
+                  onPressed: onPrevious,
+                ),
+                _PlayButton(playing: playing, onTap: onPlayPause),
+                GnIconButton(
+                  icon: GnIcons.next,
+                  semanticLabel: context.l10n.coreClipNext,
+                  onPressed: onNext,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           GnButton(

@@ -86,6 +86,11 @@ A catalog update must never leave a mix that played offline without its files:
   selected layer, else the one nearest the fingers (`SoundOrbs.pinchVolume`).
   Taps are told from the gesture's end, so drag and pinch still start at once.
   There is no level for the whole mix: the phone's volume sets it.
+- The ring's orbs stand where the studio draws them while no orb's name
+  touches the orb beside it as they float. Where one does (a two-line name
+  over a loud neighbour), they stand further from the centre, by the least
+  that keeps every name 2 px clear, never outside the dashed ring and
+  never onto a floating orb (`SoundOrbsGeometry.ringSpreadFor`).
 - A scatter layer also has a frequency, 1 to 5. A theme's mix and an added
   layer start at 3, the catalog's gaps; `SoundMixLayer.gapScale` scales them.
 - The tab draws the mix's theme's own scene (`ThemeScene`); a theme without a

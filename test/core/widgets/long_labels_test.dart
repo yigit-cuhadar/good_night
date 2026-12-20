@@ -400,7 +400,8 @@ void main() {
   });
 
   testWidgets('GnClipSheet: right to left, the time played stays under the '
-      'waveform\'s start', (tester) async {
+      'waveform\'s start and previous stays left of next', (tester) async {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
     await tester.pumpWidget(
       gnHarness(
         GnClipSheet(
@@ -412,7 +413,7 @@ void main() {
           length: const Duration(seconds: 12),
           playing: true,
           onPlayPause: () {},
-          onPrevious: null,
+          onPrevious: () {},
           onNext: () {},
           onDelete: () {},
           onClose: () {},
@@ -424,6 +425,18 @@ void main() {
     expect(
       tester.getRect(find.text('0:01')).left,
       lessThan(tester.getRect(find.text('0:12')).left),
+    );
+    final previous = tester.getCenter(
+      find.bySemanticsLabel(l10n.coreClipPrevious),
+    );
+    final pause = tester.getCenter(find.bySemanticsLabel(l10n.corePause));
+    final next = tester.getCenter(find.bySemanticsLabel(l10n.coreClipNext));
+    expect(previous.dx, lessThan(pause.dx));
+    expect(pause.dx, lessThan(next.dx));
+    // The sheet itself still mirrors: its close button is at the left.
+    expect(
+      tester.getCenter(find.byType(GnIconButton).first).dx,
+      lessThan(previous.dx),
     );
   });
 

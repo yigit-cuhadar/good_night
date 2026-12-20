@@ -53,8 +53,9 @@ Adding a language and writing strings: `workflow/l10n.md`.
 ## Right to left and fonts
 
 - Arabic and Hebrew mirror the layout, back arrows, chevrons and row swipes.
-  Charts, the sound lane, the sliders and times run left to right in every
-  language; a painted label takes its own text's direction.
+  Charts, the sound lane, the sliders, times and a clip's waveform with
+  its previous, play and next run left to right in every language; a
+  painted label takes its own text's direction.
 - Arabic is written with Latin digits, as the wheels and charts print them.
 - Nunito has no Greek, Devanagari, Chinese, Arabic, Hebrew, Thai, Japanese or
   Korean letters: those are drawn in the system's font.
