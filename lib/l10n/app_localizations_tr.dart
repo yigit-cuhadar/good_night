@@ -3994,6 +3994,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tonightEstimated => 'Telefondan tahmin edildi';
 
   @override
+  String get tonightTargetsSaveFailed => 'Uyku hedeflerin kaydedilemedi.';
+
+  @override
+  String get tonightBedSheetTitle => 'Yatış saati';
+
+  @override
+  String get tonightSave => 'Kaydet';
+
+  @override
   String get trackedNightWakeUpBy => 'En geç uyanma';
 
   @override

@@ -17,5 +17,8 @@
   "tonightAsleep": "sömn",
   "tonightInBed": "i sängen",
   "tonightToFallAsleep": "att somna",
-  "tonightEstimated": "Uppskattat av telefonen"
+  "tonightEstimated": "Uppskattat av telefonen",
+  "tonightTargetsSaveFailed": "Kunde inte spara dina sömnmål.",
+  "tonightBedSheetTitle": "Läggdags",
+  "tonightSave": "Spara"
 }

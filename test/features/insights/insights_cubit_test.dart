@@ -166,6 +166,7 @@ void main() {
         insights: _week,
         firstDayKnown: true,
         firstDay: _d(11, 1),
+        shownBack: 0,
       ),
       InsightsState(
         back: 1,
@@ -178,6 +179,7 @@ void main() {
         insights: _weekBefore,
         firstDayKnown: true,
         firstDay: _d(11, 1),
+        shownBack: 1,
       ),
       InsightsState(
         status: InsightsStatus.ready,
@@ -186,6 +188,40 @@ void main() {
         firstDay: _d(11, 1),
       ),
     ],
+  );
+
+  blocTest<InsightsCubit, InsightsState>(
+    'while the newer period loads, the period row keeps the shown one\'s '
+    'arrows: back to the newest from the first week still steps newer and '
+    'is not the first period',
+    build: () {
+      when(() => watchInsights(InsightsSpan.week, back: 0))
+          .thenAnswer((_) => month.stream);
+      return build();
+    },
+    seed: () => InsightsState(
+      back: 1,
+      status: InsightsStatus.ready,
+      insights: _weekBefore,
+      firstDayKnown: true,
+      firstDay: _d(11, 24),
+    ),
+    act: (cubit) => cubit.newer(),
+    expect: () => [
+      InsightsState(
+        insights: _weekBefore,
+        firstDayKnown: true,
+        firstDay: _d(11, 24),
+        shownBack: 1,
+      ),
+    ],
+    verify: (cubit) {
+      final loading = cubit.state;
+      expect(loading.status, InsightsStatus.loading);
+      expect(loading.insights, _weekBefore);
+      expect(loading.canGoNewer, isTrue);
+      expect(loading.isFirstPeriod, isFalse);
+    },
   );
 
   blocTest<InsightsCubit, InsightsState>(

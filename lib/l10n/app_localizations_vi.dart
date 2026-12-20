@@ -3943,6 +3943,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tonightEstimated => 'Ước tính từ điện thoại';
 
   @override
+  String get tonightTargetsSaveFailed => 'Không lưu được mục tiêu giấc ngủ.';
+
+  @override
+  String get tonightBedSheetTitle => 'Giờ ngủ';
+
+  @override
+  String get tonightSave => 'Lưu';
+
+  @override
   String get trackedNightWakeUpBy => 'Thức dậy trước';
 
   @override

@@ -21,7 +21,7 @@ class FirstMixStep extends StatelessWidget {
   const FirstMixStep({super.key});
 
   /// Where the orbs may begin: under the theme chips, with a gap.
-  static const _chipsClear = 36.0;
+  static const _chipsClear = 44.0;
 
   @override
   Widget build(BuildContext context) => BlocProvider(

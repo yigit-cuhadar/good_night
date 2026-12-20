@@ -3995,6 +3995,15 @@ class AppLocalizationsNb extends AppLocalizations {
   String get tonightEstimated => 'Anslått av telefonen';
 
   @override
+  String get tonightTargetsSaveFailed => 'Kunne ikke lagre søvnmålene dine.';
+
+  @override
+  String get tonightBedSheetTitle => 'Leggetid';
+
+  @override
+  String get tonightSave => 'Lagre';
+
+  @override
   String get trackedNightWakeUpBy => 'Våkne innen';
 
   @override

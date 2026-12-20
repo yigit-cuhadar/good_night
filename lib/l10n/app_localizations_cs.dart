@@ -4044,6 +4044,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get tonightEstimated => 'Odhad z telefonu';
 
   @override
+  String get tonightTargetsSaveFailed =>
+      'Tvoje cíle spánku se nepodařilo uložit.';
+
+  @override
+  String get tonightBedSheetTitle => 'Čas spánku';
+
+  @override
+  String get tonightSave => 'Uložit';
+
+  @override
   String get trackedNightWakeUpBy => 'Vstávat do';
 
   @override

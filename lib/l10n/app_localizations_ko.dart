@@ -3859,6 +3859,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tonightEstimated => '휴대폰으로 추정';
 
   @override
+  String get tonightTargetsSaveFailed => '수면 목표를 저장하지 못했어요.';
+
+  @override
+  String get tonightBedSheetTitle => '취침 시간';
+
+  @override
+  String get tonightSave => '저장';
+
+  @override
   String get trackedNightWakeUpBy => '기상 시간';
 
   @override

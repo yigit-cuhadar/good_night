@@ -17,5 +17,8 @@
   "tonightAsleep": "unta",
   "tonightInBed": "sängyssä",
   "tonightToFallAsleep": "nukahtamiseen",
-  "tonightEstimated": "Arvioitu puhelimella"
+  "tonightEstimated": "Arvioitu puhelimella",
+  "tonightTargetsSaveFailed": "Unitavoitteitasi ei voitu tallentaa.",
+  "tonightBedSheetTitle": "Nukkumaanmeno",
+  "tonightSave": "Tallenna"
 }
