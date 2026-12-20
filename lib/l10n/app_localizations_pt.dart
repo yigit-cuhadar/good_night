@@ -2779,7 +2779,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Suas primeiras $count noites são grátis',
-      one: 'Sua primeira noite é grátis',
+      one: '$count noite grátis para começar',
     );
     return '$_temp0';
   }
@@ -2831,7 +2831,8 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other:
           '$count noites grátis a partir de hoje, com um aviso na noite $reminder.',
-      one: '1 noite grátis a partir de hoje, com um aviso na noite $reminder.',
+      one:
+          '$count noite grátis a partir de hoje, com um aviso na noite $reminder.',
     );
     return '$_temp0';
   }
@@ -2842,7 +2843,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count noites grátis a partir de hoje.',
-      one: '1 noite grátis a partir de hoje.',
+      one: '$count noite grátis a partir de hoje.',
     );
     return '$_temp0';
   }

@@ -203,7 +203,7 @@
   "onboardingSoundsFailedTitle": "Les sons n'ont pas pu se charger",
   "onboardingSoundsOfflineBody": "GoodNight télécharge ses sons de nuit une seule fois. Ensuite, ils fonctionnent hors ligne.",
   "onboardingSoundsFailedBody": "GoodNight réessaie tout seul dans un instant.",
-  "onboardingTrialTitle": "{count, plural, =1{Ta première nuit est offerte} other{Tes {count} premières nuits sont offertes}}",
+  "onboardingTrialTitle": "{count, plural, one{{count} nuit offerte pour commencer} other{Tes {count} premières nuits sont offertes}}",
   "onboardingTrialTonight": "Ce soir",
   "onboardingTrialNight": "Nuit {night}",
   "onboardingTrialOpensTitle": "Ce soir : tout s'ouvre",
@@ -214,6 +214,6 @@
   "onboardingTrialPlanTitle": "Après la nuit {night} : ton abonnement commence",
   "onboardingTrialPlanLine": "Annule quand tu veux avant et rien n'est facturé.",
   "onboardingTrialTryFor": "Essayer pour {price}",
-  "onboardingTrialNightsLabel": "{count, plural, =1{1 nuit offerte dès ce soir, avec un rappel la nuit {reminder}.} other{{count} nuits offertes dès ce soir, avec un rappel la nuit {reminder}.}}",
-  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{1 nuit offerte dès ce soir.} other{{count} nuits offertes dès ce soir.}}"
+  "onboardingTrialNightsLabel": "{count, plural, one{{count} nuit offerte dès ce soir, avec un rappel la nuit {reminder}.} other{{count} nuits offertes dès ce soir, avec un rappel la nuit {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, one{{count} nuit offerte dès ce soir.} other{{count} nuits offertes dès ce soir.}}"
 }

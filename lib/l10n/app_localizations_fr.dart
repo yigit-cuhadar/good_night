@@ -2785,7 +2785,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Tes $count premières nuits sont offertes',
-      one: 'Ta première nuit est offerte',
+      one: '$count nuit offerte pour commencer',
     );
     return '$_temp0';
   }
@@ -2837,7 +2837,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           '$count nuits offertes dès ce soir, avec un rappel la nuit $reminder.',
-      one: '1 nuit offerte dès ce soir, avec un rappel la nuit $reminder.',
+      one: '$count nuit offerte dès ce soir, avec un rappel la nuit $reminder.',
     );
     return '$_temp0';
   }
@@ -2848,7 +2848,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count nuits offertes dès ce soir.',
-      one: '1 nuit offerte dès ce soir.',
+      one: '$count nuit offerte dès ce soir.',
     );
     return '$_temp0';
   }
