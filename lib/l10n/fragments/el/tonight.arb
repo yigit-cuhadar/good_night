@@ -17,5 +17,8 @@
   "tonightAsleep": "ύπνος",
   "tonightInBed": "στο κρεβάτι",
   "tonightToFallAsleep": "για να αποκοιμηθείς",
-  "tonightEstimated": "Εκτίμηση από το κινητό"
+  "tonightEstimated": "Εκτίμηση από το κινητό",
+  "tonightTargetsSaveFailed": "Δεν ήταν δυνατή η αποθήκευση των στόχων ύπνου σου.",
+  "tonightBedSheetTitle": "Ώρα ύπνου",
+  "tonightSave": "Αποθήκευση"
 }

@@ -24,6 +24,12 @@
 		9A7E1C000000000000000016 /* NightActivityIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E1C000000000000000015 /* NightActivityIntents.swift */; };
 		9A7E1C000000000000000017 /* NightActivityIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E1C000000000000000015 /* NightActivityIntents.swift */; };
 		9A7E1C000000000000000019 /* ForgeLiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E1C000000000000000018 /* ForgeLiveActivityAttributes.swift */; };
+		9A7E1C000000000000000022 /* ForgeLiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E1C000000000000000018 /* ForgeLiveActivityAttributes.swift */; };
+		9A7E1C00000000000000001D /* SoundsActivityContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E1C00000000000000001A /* SoundsActivityContent.swift */; };
+		9A7E1C00000000000000001E /* SoundsActivityContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E1C00000000000000001A /* SoundsActivityContent.swift */; };
+		9A7E1C00000000000000001F /* SoundsActivityIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E1C00000000000000001B /* SoundsActivityIntents.swift */; };
+		9A7E1C000000000000000020 /* SoundsActivityIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E1C00000000000000001B /* SoundsActivityIntents.swift */; };
+		9A7E1C000000000000000021 /* SoundsLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7E1C00000000000000001C /* SoundsLiveActivity.swift */; };
 		9A7E1C000000000000000008 /* NightActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9A7E1C000000000000000004 /* NightActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -124,6 +130,9 @@
 		9A7E1C000000000000000002 /* NightLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightLiveActivity.swift; sourceTree = "<group>"; };
 		9A7E1C000000000000000015 /* NightActivityIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightActivityIntents.swift; sourceTree = "<group>"; };
 		9A7E1C000000000000000018 /* ForgeLiveActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeLiveActivityAttributes.swift; sourceTree = "<group>"; };
+		9A7E1C00000000000000001A /* SoundsActivityContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundsActivityContent.swift; sourceTree = "<group>"; };
+		9A7E1C00000000000000001B /* SoundsActivityIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundsActivityIntents.swift; sourceTree = "<group>"; };
+		9A7E1C00000000000000001C /* SoundsLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundsLiveActivity.swift; sourceTree = "<group>"; };
 		9A7E1C000000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		9A7E1C000000000000000004 /* NightActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NightActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -213,6 +222,9 @@
 				9A7E1C000000000000000002 /* NightLiveActivity.swift */,
 				9A7E1C000000000000000015 /* NightActivityIntents.swift */,
 				9A7E1C000000000000000018 /* ForgeLiveActivityAttributes.swift */,
+				9A7E1C00000000000000001A /* SoundsActivityContent.swift */,
+				9A7E1C00000000000000001B /* SoundsActivityIntents.swift */,
+				9A7E1C00000000000000001C /* SoundsLiveActivity.swift */,
 				9A7E1C000000000000000003 /* Info.plist */,
 			);
 			path = NightActivity;
@@ -482,6 +494,9 @@
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 				9A7E1C000000000000000005 /* NightActivityContent.swift in Sources */,
 				9A7E1C000000000000000016 /* NightActivityIntents.swift in Sources */,
+				9A7E1C000000000000000022 /* ForgeLiveActivityAttributes.swift in Sources */,
+				9A7E1C00000000000000001D /* SoundsActivityContent.swift in Sources */,
+				9A7E1C00000000000000001F /* SoundsActivityIntents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -493,6 +508,9 @@
 				9A7E1C000000000000000007 /* NightLiveActivity.swift in Sources */,
 				9A7E1C000000000000000017 /* NightActivityIntents.swift in Sources */,
 				9A7E1C000000000000000019 /* ForgeLiveActivityAttributes.swift in Sources */,
+				9A7E1C00000000000000001E /* SoundsActivityContent.swift in Sources */,
+				9A7E1C000000000000000020 /* SoundsActivityIntents.swift in Sources */,
+				9A7E1C000000000000000021 /* SoundsLiveActivity.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

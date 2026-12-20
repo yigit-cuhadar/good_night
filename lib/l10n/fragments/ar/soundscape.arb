@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "مزيجي",
   "soundscapeMixSaved": "حُفظ المزيج.",
   "soundscapeMixNotSaved": "تعذّر حفظ المزيج.",
   "soundscapeTryAgain": "إعادة المحاولة",
@@ -12,7 +11,6 @@
   "soundscapeSaveMix": "حفظ المزيج",
   "soundscapeAllNight": "طوال الليل",
   "soundscapeTimerTitle": "إيقاف الأصوات بعد",
-  "soundscapeMixerTitle": "الأصوات",
   "soundscapeAllSoundsTitle": "كل الأصوات",
   "soundscapeAllSoundsMessage": "انقر على صوت لإضافته إلى مزيجك.",
   "soundscapeMixFullLead": "مزيجك ممتلئ.",
@@ -31,5 +29,18 @@
   "soundscapePageFailedMessage": "أغلق التطبيق وافتحه مجددًا.",
   "soundscapePageLabel": "الأصوات",
   "soundscapePlaybackChannel": "الأصوات",
-  "soundscapePlaybackTitle": "أصواتك قيد التشغيل"
+  "soundscapePlaybackTitle": "أصواتك قيد التشغيل",
+  "soundscapeSaveMixTitle": "حفظ المزيج",
+  "soundscapeSaveMixMessage": "امنح مزيجك اسمًا.",
+  "soundscapeRenameMixTitle": "إعادة تسمية المزيج",
+  "soundscapeRenameMixMessage": "امنح هذا المزيج اسمًا جديدًا.",
+  "soundscapeMixNameLabel": "الاسم",
+  "soundscapeMixNameSave": "حفظ",
+  "soundscapeMixRename": "إعادة تسمية",
+  "soundscapeMixDelete": "حذف",
+  "soundscapeMixDeleted": "حُذف المزيج.",
+  "soundscapeUndo": "تراجع",
+  "soundscapeMixNotDeleted": "تعذّر حذف المزيج.",
+  "soundscapeMixesFull": "{count, plural, zero{لديك {count} مزيج محفوظ. احذف واحدًا لتحفظ آخر.} one{لديك مزيج محفوظ واحد. احذفه لتحفظ آخر.} two{لديك مزيجان محفوظان. احذف واحدًا لتحفظ آخر.} few{لديك {count} مزيجات محفوظة. احذف واحدًا لتحفظ آخر.} many{لديك {count} مزيجًا محفوظًا. احذف واحدًا لتحفظ آخر.} other{لديك {count} مزيج محفوظ. احذف واحدًا لتحفظ آخر.}}",
+  "soundscapeMixOptionsHint": "إعادة التسمية أو الحذف"
 }

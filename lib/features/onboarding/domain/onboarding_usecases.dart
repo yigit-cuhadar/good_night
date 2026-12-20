@@ -80,6 +80,31 @@ class ReachOnboardingPaywall implements UseCase<void, OnboardingAt> {
   );
 }
 
+/// Keeps that the trial step before the paywall was passed, so a relaunch
+/// opens the paywall itself; the rest stays as kept.
+class MarkTrialStepSeen implements UseCase<void, NoParams> {
+  const MarkTrialStepSeen(this._repository);
+  final OnboardingRepository _repository;
+
+  @override
+  Future<Result<void>> call([NoParams params = const NoParams()]) async {
+    final read = await _repository.get();
+    if (read case Err(:final failure)) return Err(failure);
+    final kept = read.valueOrNull!;
+    return _repository.save(
+      Onboarding(
+        progress: OnboardingProgress(
+          step: kept.progress.step,
+          stage: kept.progress.stage,
+          consentOwedBy: kept.progress.consentOwedBy,
+          trialStepSeen: true,
+        ),
+        answers: kept.answers,
+      ),
+    );
+  }
+}
+
 /// Marks onboarding done once the paywall is passed, keeping its step and
 /// answers, and logs `onboarding_complete` when it was not done before.
 class CompleteOnboarding implements UseCase<void, NoParams> {

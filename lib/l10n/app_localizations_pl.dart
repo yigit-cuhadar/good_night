@@ -978,9 +978,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get coreSkip => 'Pomiń';
 
   @override
-  String get coreYourMix => 'Twój miks';
-
-  @override
   String get coreAllSounds => 'Wszystkie dźwięki';
 
   @override
@@ -2824,6 +2821,84 @@ class AppLocalizationsPl extends AppLocalizations {
       'GoodNight za chwilę sam spróbuje ponownie.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pierwszych $count nocy jest za darmo',
+      many: 'Pierwszych $count nocy jest za darmo',
+      few: 'Pierwsze $count noce są za darmo',
+      one: 'Pierwsza noc jest za darmo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Dziś w nocy';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Noc $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Dziś w nocy: wszystko się otwiera';
+
+  @override
+  String get onboardingTrialOpensLine => 'Dziś nic nie płacisz.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Noc $night: przypomnimy ci';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'Wiadomość dwa dni przed końcem.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Sprawdź datę w Ustawieniach.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Po nocy $night: zaczyna się twój plan';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Anuluj w dowolnym momencie wcześniej, a nic nie zostanie pobrane.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Wypróbuj za $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count darmowej nocy od dziś, z przypomnieniem w noc $reminder.',
+      many: '$count darmowych nocy od dziś, z przypomnieniem w noc $reminder.',
+      few: '$count darmowe noce od dziś, z przypomnieniem w noc $reminder.',
+      one: '1 darmowa noc od dziś, z przypomnieniem w noc $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count darmowej nocy od dziś.',
+      many: '$count darmowych nocy od dziś.',
+      few: '$count darmowe noce od dziś.',
+      one: '1 darmowa noc od dziś.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Przypomnienie o śnie';
 
   @override
@@ -3259,7 +3334,13 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Mój miks';
+  String get soundsActivityPause => 'Wstrzymaj';
+
+  @override
+  String get soundsActivityPlay => 'Odtwórz';
+
+  @override
+  String get soundsActivityStop => 'Zatrzymaj';
 
   @override
   String get soundscapeMixSaved => 'Miks zapisany.';
@@ -3298,9 +3379,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get soundscapeTimerTitle => 'Wyłącz dźwięki po';
-
-  @override
-  String get soundscapeMixerTitle => 'Dźwięki';
 
   @override
   String get soundscapeAllSoundsTitle => 'Wszystkie dźwięki';
@@ -3393,6 +3471,55 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Twoje dźwięki grają';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Zapisz miks';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Nadaj swojemu miksowi nazwę.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Zmień nazwę miksu';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Nadaj temu miksowi nową nazwę.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Nazwa';
+
+  @override
+  String get soundscapeMixNameSave => 'Zapisz';
+
+  @override
+  String get soundscapeMixRename => 'Zmień nazwę';
+
+  @override
+  String get soundscapeMixDelete => 'Usuń';
+
+  @override
+  String get soundscapeMixDeleted => 'Miks usunięty.';
+
+  @override
+  String get soundscapeUndo => 'Cofnij';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Nie udało się usunąć miksu.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Masz $count zapisanego miksu. Usuń jeden, by zapisać inny.',
+      many: 'Masz $count zapisanych miksów. Usuń jeden, by zapisać inny.',
+      few: 'Masz $count zapisane miksy. Usuń jeden, by zapisać inny.',
+      one: 'Masz $count zapisany miks. Usuń go, by zapisać inny.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Zmień nazwę lub usuń';
 
   @override
   String get subscriptionPlanMonthly => 'Miesięczny';
@@ -3519,7 +3646,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Przypomnimy, że jutro koniec';
+  String get subscriptionReminderLine => 'Przypomnimy dwa dni przed końcem';
 
   @override
   String get subscriptionCheckDate => 'Sprawdź datę w Ustawieniach';
@@ -3728,10 +3855,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Notka dzień przed końcem darmowego okresu.';
+      'Notka dwa dni przed końcem darmowego okresu.';
 
   @override
-  String get subscriptionReminderTitle => 'Twój darmowy okres kończy się jutro';
+  String get subscriptionReminderTitle =>
+      'Twój darmowy okres kończy się za dwa dni';
 
   @override
   String get subscriptionReminderBody =>
@@ -4068,6 +4196,16 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get tonightEstimated => 'Szacunek z telefonu';
+
+  @override
+  String get tonightTargetsSaveFailed =>
+      'Nie udało się zapisać twoich celów snu.';
+
+  @override
+  String get tonightBedSheetTitle => 'Pora snu';
+
+  @override
+  String get tonightSave => 'Zapisz';
 
   @override
   String get trackedNightWakeUpBy => 'Pobudka do';

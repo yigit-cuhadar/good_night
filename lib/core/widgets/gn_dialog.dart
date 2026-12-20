@@ -5,7 +5,8 @@ import '../l10n/l10n.dart';
 import 'gn_icon_button.dart';
 
 /// The face of a dialog: an optional [art] at the top (a screen puts Puff
-/// there), a title, a text and stacked [actions], each stretched to the
+/// there), a title, a text, an optional [field] and stacked
+/// [actions], each stretched to the
 /// dialog's width, and a close button in the corner when [onClose] is set
 /// (a question that may be left unanswered). [showGnDialog] shows it
 /// centred over the scrim.
@@ -17,11 +18,13 @@ class GnDialog extends StatelessWidget {
     required this.actions,
     this.art,
     this.onClose,
+    this.field,
   });
 
   final String title;
   final String message;
   final List<Widget> actions;
+  final Widget? field;
   final Widget? art;
   final VoidCallback? onClose;
 
@@ -63,6 +66,10 @@ class GnDialog extends StatelessWidget {
                     style: GnType.bodySm.copyWith(color: c.inkMuted),
                   ),
                   const SizedBox(height: 10),
+                  if (field case final field?) ...[
+                    SizedBox(width: double.infinity, child: field),
+                    const SizedBox(height: 14),
+                  ],
                   SizedBox(
                     width: double.infinity,
                     child: Column(

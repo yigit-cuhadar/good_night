@@ -20,11 +20,12 @@ class _MockSettings extends Mock implements AlarmSettingsRepository {}
 class _MockTargets extends Mock implements SleepTargetsRepository {}
 
 void main() {
-  setUpAll(
-    () => registerFallbackValue(
+  setUpAll(() {
+    registerFallbackValue(
       AlarmRequest(at: DateTime(2026), snooze: Duration.zero),
-    ),
-  );
+    );
+    registerFallbackValue(defaultTargets);
+  });
 
   group('targetBedTime', () {
     // Wake 07:00, goal 8 h.
@@ -47,6 +48,39 @@ void main() {
 
     test('of the defaults is 22:30, not wake less the goal (23:00)', () {
       expect(defaultTargetBedTime, 22 * 60 + 30);
+    });
+  });
+
+  group('goalForBed (TT)', () {
+    const window = Duration(minutes: 30);
+    int goal(int bed) => goalForBed(bed, wake: 7 * 60, window: window);
+
+    test('is the wake less the window and the bed, across midnight', () {
+      // 07:00 less 30 minutes from 23:00: 7 h 30.
+      expect(goal(23 * 60), 7 * 60 + 30);
+      expect(goal(30), 6 * 60);
+      expect(
+        goalForBed(23 * 60, wake: 7 * 60, window: AlarmSettings.off),
+        8 * 60,
+      );
+    });
+
+    test('gives back the bed it came from inside the goals offered', () {
+      for (final bed in [18 * 60 + 30, 21 * 60, 0, 2 * 60 + 30]) {
+        final targets = UserTargets(goalMinutes: goal(bed), wakeTime: 7 * 60);
+        expect(targetBedTime(targets, window), bed);
+      }
+    });
+
+    test('outside them is the nearer of the shortest and the longest', () {
+      // 03:00 would be 3 h 30: the shortest, 4 h (02:30).
+      expect(goal(3 * 60), UserTargets.shortestGoal);
+      // 18:00 would be 12 h 30: the longest, 12 h (18:30).
+      expect(goal(18 * 60), UserTargets.longestGoal);
+      // 08:00 would be 22 h 30, a bed after the wake: 4 h is nearer.
+      expect(goal(8 * 60), UserTargets.shortestGoal);
+      // 12:00 would be 18 h 30: 12 h is nearer.
+      expect(goal(12 * 60), UserTargets.longestGoal);
     });
   });
 
@@ -83,6 +117,78 @@ void main() {
         );
       },
     );
+
+    group('SaveWakeTarget', () {
+      setUp(
+        () =>
+            when(() => targets.save(any()))
+                .thenAnswer((_) async => const Ok(null)),
+      );
+
+      test('saves the wake with the goal the store gives', () async {
+        // The stored goal is 7 h, not the default 8 h.
+        expect((await SaveWakeTarget(targets)(7 * 60)).isOk, isTrue);
+        verify(
+          () => targets.save(
+            const UserTargets(goalMinutes: 7 * 60, wakeTime: 7 * 60),
+          ),
+        ).called(1);
+      });
+
+      test('saves nothing for the stored wake', () async {
+        await SaveWakeTarget(targets)(390);
+        verifyNever(() => targets.save(any()));
+      });
+
+      test('fails with the targets, and outside the wakes offered', () async {
+        expect(
+          (await SaveWakeTarget(targets)(3 * 60)).failureOrNull,
+          SaveWakeTarget.outOfRange,
+        );
+        when(() => targets.get()).thenAnswer((_) async => const Err(failure));
+        expect((await SaveWakeTarget(targets)(7 * 60)).failureOrNull, failure);
+        verifyNever(() => targets.save(any()));
+      });
+    });
+
+    group('SaveTargetBedTime', () {
+      setUp(() {
+        when(() => settings.get()).thenAnswer(
+          (_) async => const Ok(AlarmSettings(window: Duration(minutes: 30))),
+        );
+        when(() => targets.save(any())).thenAnswer((_) async => const Ok(null));
+      });
+
+      test('saves the goal that gives the bed, the wake staying', () async {
+        // 06:30 less 30 minutes from 22:30: 7 h 30.
+        final saved = await SaveTargetBedTime(targets, settings)(22 * 60 + 30);
+        expect(saved.isOk, isTrue);
+        verify(
+          () => targets.save(
+            const UserTargets(goalMinutes: 7 * 60 + 30, wakeTime: 390),
+          ),
+        ).called(1);
+      });
+
+      test('saves nothing for the bed it already gives', () async {
+        // 06:30 less 30 minutes and 7 h.
+        await SaveTargetBedTime(targets, settings)(23 * 60);
+        verifyNever(() => targets.save(any()));
+      });
+
+      test('fails with the targets, and on a time off the clock', () async {
+        when(() => targets.get()).thenAnswer((_) async => const Err(failure));
+        expect(
+          (await SaveTargetBedTime(targets, settings)(23 * 60)).failureOrNull,
+          failure,
+        );
+        expect(
+          (await SaveTargetBedTime(targets, settings)(24 * 60)).failureOrNull,
+          SaveTargetBedTime.outOfRange,
+        );
+        verifyNever(() => targets.save(any()));
+      });
+    });
 
     test('GetTargetBedTime fails with the targets', () async {
       when(() => targets.get()).thenAnswer((_) async => const Err(failure));

@@ -87,3 +87,20 @@ Widget questionDialog(BuildContext context) => _over(
     ],
   ),
 );
+
+@widgetbook.UseCase(name: 'With a field', type: GnDialog)
+Widget fieldDialog(BuildContext context) => _over(
+  context,
+  GnDialog(
+    title: 'Save mix',
+    message: 'Give your mix a name.',
+    field: GnTextField(
+      label: 'Name',
+      controller: TextEditingController(text: 'Rain and owls'),
+    ),
+    actions: [
+      GnButton(label: 'Save', fullWidth: true, onPressed: () {}),
+      GnButton(label: 'Cancel', kind: GnButtonKind.text, onPressed: () {}),
+    ],
+  ),
+);

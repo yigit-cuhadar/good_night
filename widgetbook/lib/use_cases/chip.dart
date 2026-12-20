@@ -147,9 +147,10 @@ Widget downloadChips(BuildContext context) => _sceneRow([
   ),
 ]);
 
-@widgetbook.UseCase(name: 'themes · My mix first', type: GnChip)
-Widget myMixChips(BuildContext context) => _sceneRow([
-  GnChip.tag('My mix', selected: true, onScene: true, onTap: () {}),
+@widgetbook.UseCase(name: 'themes · named mixes first', type: GnChip)
+Widget namedMixChips(BuildContext context) => _sceneRow([
+  GnChip.tag('Rain and owls', selected: true, onScene: true, onTap: () {}),
+  GnChip.tag('Deep sleep', selected: false, onScene: true, onTap: () {}),
   for (final theme in ['Night garden', 'Rainy cabin', 'Still room'])
     GnChip.tag(theme, selected: false, onScene: true, onTap: () {}),
 ]);

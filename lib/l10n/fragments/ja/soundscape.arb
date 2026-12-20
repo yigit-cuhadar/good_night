@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "マイミックス",
   "soundscapeMixSaved": "ミックスを保存しました。",
   "soundscapeMixNotSaved": "ミックスを保存できませんでした。",
   "soundscapeTryAgain": "もう一度試す",
@@ -12,7 +11,6 @@
   "soundscapeSaveMix": "ミックスを保存",
   "soundscapeAllNight": "一晩中",
   "soundscapeTimerTitle": "サウンドを止めるまで",
-  "soundscapeMixerTitle": "サウンド",
   "soundscapeAllSoundsTitle": "すべてのサウンド",
   "soundscapeAllSoundsMessage": "サウンドをタップしてミックスに追加します。",
   "soundscapeMixFullLead": "ミックスがいっぱいです。",
@@ -31,5 +29,18 @@
   "soundscapePageFailedMessage": "アプリを閉じて、もう一度開いてください。",
   "soundscapePageLabel": "サウンド",
   "soundscapePlaybackChannel": "サウンド",
-  "soundscapePlaybackTitle": "サウンドを再生中"
+  "soundscapePlaybackTitle": "サウンドを再生中",
+  "soundscapeSaveMixTitle": "ミックスを保存",
+  "soundscapeSaveMixMessage": "ミックスに名前を付けてください。",
+  "soundscapeRenameMixTitle": "ミックス名を変更",
+  "soundscapeRenameMixMessage": "このミックスに新しい名前を付けてください。",
+  "soundscapeMixNameLabel": "名前",
+  "soundscapeMixNameSave": "保存",
+  "soundscapeMixRename": "名前を変更",
+  "soundscapeMixDelete": "削除",
+  "soundscapeMixDeleted": "ミックスを削除しました。",
+  "soundscapeUndo": "取り消す",
+  "soundscapeMixNotDeleted": "ミックスを削除できませんでした。",
+  "soundscapeMixesFull": "{count, plural, other{保存したミックスが{count}個あります。新しく保存するには、ひとつ削除してください。}}",
+  "soundscapeMixOptionsHint": "名前を変更または削除"
 }

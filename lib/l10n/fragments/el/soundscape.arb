@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Η μίξη μου",
   "soundscapeMixSaved": "Η μίξη αποθηκεύτηκε.",
   "soundscapeMixNotSaved": "Δεν ήταν δυνατή η αποθήκευση της μίξης.",
   "soundscapeTryAgain": "Δοκίμασε ξανά",
@@ -12,7 +11,6 @@
   "soundscapeSaveMix": "Αποθήκευση μίξης",
   "soundscapeAllNight": "Όλη νύχτα",
   "soundscapeTimerTitle": "Διακοπή ήχων μετά από",
-  "soundscapeMixerTitle": "Ήχοι",
   "soundscapeAllSoundsTitle": "Όλοι οι ήχοι",
   "soundscapeAllSoundsMessage": "Πάτησε έναν ήχο για να τον προσθέσεις στη μίξη σου.",
   "soundscapeMixFullLead": "Η μίξη σου είναι γεμάτη.",
@@ -31,5 +29,18 @@
   "soundscapePageFailedMessage": "Κλείσε την εφαρμογή και άνοιξέ την ξανά.",
   "soundscapePageLabel": "ΗΧΟΙ",
   "soundscapePlaybackChannel": "Ήχοι",
-  "soundscapePlaybackTitle": "Οι ήχοι σου παίζουν"
+  "soundscapePlaybackTitle": "Οι ήχοι σου παίζουν",
+  "soundscapeSaveMixTitle": "Αποθήκευση μίξης",
+  "soundscapeSaveMixMessage": "Δώσε ένα όνομα στη μίξη σου.",
+  "soundscapeRenameMixTitle": "Μετονομασία μίξης",
+  "soundscapeRenameMixMessage": "Δώσε ένα νέο όνομα σε αυτή τη μίξη.",
+  "soundscapeMixNameLabel": "Όνομα",
+  "soundscapeMixNameSave": "Αποθήκευση",
+  "soundscapeMixRename": "Μετονομασία",
+  "soundscapeMixDelete": "Διαγραφή",
+  "soundscapeMixDeleted": "Η μίξη διαγράφηκε.",
+  "soundscapeUndo": "Αναίρεση",
+  "soundscapeMixNotDeleted": "Δεν ήταν δυνατή η διαγραφή της μίξης.",
+  "soundscapeMixesFull": "{count, plural, one{Έχεις {count} αποθηκευμένη μίξη. Διάγραψέ τη για να αποθηκεύσεις άλλη.} other{Έχεις {count} αποθηκευμένες μίξεις. Διάγραψε μία για να αποθηκεύσεις άλλη.}}",
+  "soundscapeMixOptionsHint": "Μετονομασία ή διαγραφή"
 }

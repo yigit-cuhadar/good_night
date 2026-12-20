@@ -13,7 +13,9 @@ import '../../../core/scene/panorama.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../account/presentation/account_sheet.dart';
 import '../../music_bed/presentation/music_bed_cubit.dart';
+import '../../onboarding/domain/onboarding_moments.dart';
 import '../../onboarding/presentation/paywall_stage_cubit.dart';
+import '../../onboarding/presentation/steps/trial_step.dart';
 import '../domain/paywall_variant.dart';
 import '../domain/subscription_events.dart';
 import 'app_paywall_cubit.dart';
@@ -23,8 +25,10 @@ import 'paywall_text.dart';
 /// the variant the Offering's metadata names. It cannot be closed and
 /// offers no discount. In [onboarding] it is the flow's last step: "Last
 /// step" over the title, the music bed with its button, and onboarding
-/// done once the user is entitled. After onboarding it is what a user
-/// without the entitlement sees; the router leaves it once they have it.
+/// done once the user is entitled; before the plans, onboarding's trial
+/// step tells a trial's nights once ([trialStory]). After onboarding
+/// it is what a user without the entitlement sees; the router leaves it
+/// once they have it.
 class PaywallPage extends StatelessWidget {
   const PaywallPage({super.key, required this.onboarding});
 
@@ -42,52 +46,55 @@ class PaywallPage extends StatelessWidget {
       BlocProvider(create: (_) => sl<NotificationAccessCubit>()..check()),
       if (onboarding) ...[
         BlocProvider(lazy: false, create: (_) => sl<MusicBedCubit>()..start()),
-        BlocProvider(create: (_) => sl<PaywallStageCubit>()),
+        BlocProvider(create: (_) => sl<PaywallStageCubit>()..load()),
       ],
     ],
-    child: Scaffold(
-      body: MultiBlocListener(
-        listeners: [
-          // First, before onboarding's stage finishes: a purchase left
-          // pending here and approved meanwhile is logged as bought.
-          BlocListener<EntitlementCubit, EntitlementState>(
-            listenWhen: (_, now) => now is EntitlementActive,
-            listener: (context, _) =>
-                context.read<AppPaywallCubit>().entitlementActivated(),
-          ),
-          BlocListener<AppPaywallCubit, PaywallState>(
-            listenWhen: (before, now) =>
-                now.outcome != null && before.outcome != now.outcome,
-            listener: (context, state) {
-              final message = paywallOutcomeMessage(
-                state.outcome!,
-                state.failure,
-                context.l10n,
-              );
-              if (message == null) return;
-              showGnSnackbar(
-                context,
-                message,
-                error: state.outcome == PaywallOutcome.failed,
-              );
-            },
-          ),
-          if (onboarding)
-            BlocListener<PaywallStageCubit, PaywallStageState>(
-              listenWhen: (before, now) =>
-                  now.failure != null && before.failure != now.failure,
-              listener: (context, _) => showGnSnackbar(
-                context,
-                context.l10n.subscriptionFinishFailed,
-                actionLabel: context.l10n.subscriptionTryAgain,
-                onAction: context.read<PaywallStageCubit>().finish,
-                error: true,
-              ),
+    child: RepositoryProvider<OnboardingMoments>(
+      create: (_) => sl(),
+      child: Scaffold(
+        body: MultiBlocListener(
+          listeners: [
+            // First, before onboarding's stage finishes: a purchase left
+            // pending here and approved meanwhile is logged as bought.
+            BlocListener<EntitlementCubit, EntitlementState>(
+              listenWhen: (_, now) => now is EntitlementActive,
+              listener: (context, _) =>
+                  context.read<AppPaywallCubit>().entitlementActivated(),
             ),
-        ],
-        child: onboarding
-            ? _FinishWhenEntitled(child: _Paywall(onboarding: onboarding))
-            : _Paywall(onboarding: onboarding),
+            BlocListener<AppPaywallCubit, PaywallState>(
+              listenWhen: (before, now) =>
+                  now.outcome != null && before.outcome != now.outcome,
+              listener: (context, state) {
+                final message = paywallOutcomeMessage(
+                  state.outcome!,
+                  state.failure,
+                  context.l10n,
+                );
+                if (message == null) return;
+                showGnSnackbar(
+                  context,
+                  message,
+                  error: state.outcome == PaywallOutcome.failed,
+                );
+              },
+            ),
+            if (onboarding)
+              BlocListener<PaywallStageCubit, PaywallStageState>(
+                listenWhen: (before, now) =>
+                    now.failure != null && before.failure != now.failure,
+                listener: (context, _) => showGnSnackbar(
+                  context,
+                  context.l10n.subscriptionFinishFailed,
+                  actionLabel: context.l10n.subscriptionTryAgain,
+                  onAction: context.read<PaywallStageCubit>().finish,
+                  error: true,
+                ),
+              ),
+          ],
+          child: onboarding
+              ? _FinishWhenEntitled(child: _Paywall(onboarding: onboarding))
+              : _Paywall(onboarding: onboarding),
+        ),
       ),
     ),
   );
@@ -131,17 +138,58 @@ class _Paywall extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<AppPaywallCubit>().state;
     final selected = state.selected;
-    // Until known, as most users have them on.
     final reminds = context.select(
-      (NotificationAccessCubit access) => access.state.allowed != false,
+      (NotificationAccessCubit access) => trialRemindsWith(access.state),
     );
+    // In onboarding nothing shows until it is known whether the trial
+    // step was passed.
+    final seen = onboarding
+        ? context.select((PaywallStageCubit stage) => stage.state.trialStepSeen)
+        : true;
+    final locale = View.of(context).platformDispatcher.locale.toString();
+    final story = trialStory(
+      onboarding: onboarding,
+      seen: seen ?? true,
+      selected: selected,
+      today: DateTime.now(),
+    );
+    final Widget page;
+    if (story != null) {
+      page = TrialNightsStep(
+        key: const ValueKey('trial'),
+        story: story,
+        reminds: reminds,
+        price: trialZeroPrice(selected!, locale),
+      );
+    } else {
+      page = KeyedSubtree(
+        key: const ValueKey('paywall'),
+        child: _page(
+          context,
+          state,
+          selected: seen == null ? null : selected,
+          reminds: reminds,
+          locale: locale,
+        ),
+      );
+    }
+    return AnimatedSwitcher(duration: GnMotion.blend, child: page);
+  }
+
+  Widget _page(
+    BuildContext context,
+    PaywallState state, {
+    required Plan? selected,
+    required bool reminds,
+    required String locale,
+  }) {
     final text = selected == null
         ? null
         : PaywallText(
             l10n: context.l10n,
             plans: state.plans,
             selected: selected,
-            locale: View.of(context).platformDispatcher.locale.toString(),
+            locale: locale,
             today: DateTime.now(),
             reminds: reminds,
           );
@@ -274,9 +322,40 @@ class _MusicButton extends StatelessWidget {
 
 /// The story of the variant and the plans, which scroll when the screen
 /// is too short, then the button with the billed amount under it and the
-/// links, pinned at the bottom as onboarding's buttons are.
-class _Plans extends StatelessWidget {
+/// links, pinned at the bottom as onboarding's buttons are. Showing, it
+/// tells the cubit, which logs the view.
+class _Plans extends StatefulWidget {
   const _Plans({
+    required this.state,
+    required this.text,
+    required this.variant,
+  });
+
+  final PaywallState state;
+  final PaywallText text;
+  final PaywallVariant variant;
+
+  @override
+  State<_Plans> createState() => _PlansState();
+}
+
+class _PlansState extends State<_Plans> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<AppPaywallCubit>().plansShown();
+  }
+
+  @override
+  Widget build(BuildContext context) => _PlansView(
+    state: widget.state,
+    text: widget.text,
+    variant: widget.variant,
+  );
+}
+
+class _PlansView extends StatelessWidget {
+  const _PlansView({
     required this.state,
     required this.text,
     required this.variant,

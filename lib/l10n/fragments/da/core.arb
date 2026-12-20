@@ -114,7 +114,6 @@
   "coreTourWokeUp": "Vågnede",
   "coreTimes": "{count, plural, one{1 gang} other{{count} gange}}",
   "coreSkip": "Spring over",
-  "coreYourMix": "Dit mix",
   "coreAllSounds": "Alle lyde",
   "coreOrbCloseLevel": "Luk lydstyrken",
   "coreOrbSetLevel": "Indstil lydstyrken",

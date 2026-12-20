@@ -1,15 +1,11 @@
 {
-  "soundscapeMyMix": "My mix",
-  "@soundscapeMyMix": {
-    "description": "The user's own mix of sounds."
-  },
   "soundscapeMixSaved": "Mix saved.",
   "soundscapeMixNotSaved": "Could not save the mix.",
   "soundscapeTryAgain": "Try again",
   "soundscapeNotPlayed": "Could not play the sounds.",
   "soundscapeNotDownloadedNamed": "Could not download {name}.",
   "@soundscapeNotDownloadedNamed": {
-    "description": "name: a sound's or a theme's name, or My mix.",
+    "description": "name: a sound's, a theme's or a saved mix's name.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -26,7 +22,6 @@
     "description": "The sleep timer: the sounds play until stopped."
   },
   "soundscapeTimerTitle": "Stop sounds after",
-  "soundscapeMixerTitle": "Sounds",
   "soundscapeAllSoundsTitle": "All sounds",
   "soundscapeAllSoundsMessage": "Tap a sound to add it to your mix.",
   "soundscapeMixFullLead": "Your mix is full.",
@@ -112,7 +107,7 @@
   "soundscapePageFailedMessage": "Close the app and open it again.",
   "soundscapePageLabel": "SOUNDS",
   "@soundscapePageLabel": {
-    "description": "The Sounds tab's small heading, in capitals where the language has them."
+    "description": "The small heading over the Sounds tab's title and Night setup's sounds sheet's, in capitals where the language has them."
   },
   "soundscapePlaybackChannel": "Sounds",
   "@soundscapePlaybackChannel": {
@@ -121,5 +116,38 @@
   "soundscapePlaybackTitle": "Your sounds are playing",
   "@soundscapePlaybackTitle": {
     "description": "The notification while the sounds play."
+  },
+  "soundscapeSaveMixTitle": "Save mix",
+  "soundscapeSaveMixMessage": "Give your mix a name.",
+  "soundscapeRenameMixTitle": "Rename mix",
+  "soundscapeRenameMixMessage": "Give this mix a new name.",
+  "soundscapeMixNameLabel": "Name",
+  "@soundscapeMixNameLabel": {
+    "description": "The field for a saved mix's name."
+  },
+  "soundscapeMixNameSave": "Save",
+  "@soundscapeMixNameSave": {
+    "description": "Saves the mix under the name typed."
+  },
+  "soundscapeMixRename": "Rename",
+  "soundscapeMixDelete": "Delete",
+  "soundscapeMixDeleted": "Mix deleted.",
+  "soundscapeUndo": "Undo",
+  "@soundscapeUndo": {
+    "description": "Takes the deleted mix back."
+  },
+  "soundscapeMixNotDeleted": "Could not delete the mix.",
+  "soundscapeMixesFull": "{count, plural, other{You have {count} saved mixes. Delete one to save another.}}",
+  "@soundscapeMixesFull": {
+    "description": "Save mix when the most saved mixes are kept.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soundscapeMixOptionsHint": "Rename or delete",
+  "@soundscapeMixOptionsHint": {
+    "description": "What a long press on a saved mix's chip offers, for screen readers."
   }
 }

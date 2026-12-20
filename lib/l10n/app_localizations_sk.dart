@@ -973,9 +973,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get coreSkip => 'Preskočiť';
 
   @override
-  String get coreYourMix => 'Tvoj mix';
-
-  @override
   String get coreAllSounds => 'Všetky zvuky';
 
   @override
@@ -2813,6 +2810,87 @@ class AppLocalizationsSk extends AppLocalizations {
       'GoodNight to o chvíľu skúsi znova sám.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prvých $count nocí máš zadarmo',
+      many: 'Prvých $count nocí máš zadarmo',
+      few: 'Prvé $count noci máš zadarmo',
+      one: 'Prvú noc máš zadarmo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Dnes v noci';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Noc $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Dnes v noci: všetko sa odomkne';
+
+  @override
+  String get onboardingTrialOpensLine => 'Dnes nič neplatíš.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Noc $night: pripomenieme sa';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'Správa dva dni pred koncom.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Skontroluj dátum v Nastaveniach.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Po noci $night: začne tvoj plán';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Zruš kedykoľvek predtým a nič sa nezaúčtuje.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Vyskúšať za $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count nocí zadarmo od dnešnej noci, s pripomienkou v noci $reminder.',
+      many:
+          '$count noci zadarmo od dnešnej noci, s pripomienkou v noci $reminder.',
+      few:
+          '$count noci zadarmo od dnešnej noci, s pripomienkou v noci $reminder.',
+      one: '1 noc zadarmo od dnešnej noci, s pripomienkou v noci $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nocí zadarmo od dnešnej noci.',
+      many: '$count noci zadarmo od dnešnej noci.',
+      few: '$count noci zadarmo od dnešnej noci.',
+      one: '1 noc zadarmo od dnešnej noci.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Pripomienka spánku';
 
   @override
@@ -3250,7 +3328,13 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Môj mix';
+  String get soundsActivityPause => 'Pozastaviť';
+
+  @override
+  String get soundsActivityPlay => 'Prehrať';
+
+  @override
+  String get soundsActivityStop => 'Zastaviť';
 
   @override
   String get soundscapeMixSaved => 'Mix uložený.';
@@ -3289,9 +3373,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get soundscapeTimerTitle => 'Vypnúť zvuky po';
-
-  @override
-  String get soundscapeMixerTitle => 'Zvuky';
 
   @override
   String get soundscapeAllSoundsTitle => 'Všetky zvuky';
@@ -3382,6 +3463,56 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Tvoje zvuky hrajú';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Uložiť mix';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Pomenuj svoj mix.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Premenovať mix';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Daj tomuto mixu nový názov.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Názov';
+
+  @override
+  String get soundscapeMixNameSave => 'Uložiť';
+
+  @override
+  String get soundscapeMixRename => 'Premenovať';
+
+  @override
+  String get soundscapeMixDelete => 'Zmazať';
+
+  @override
+  String get soundscapeMixDeleted => 'Mix zmazaný.';
+
+  @override
+  String get soundscapeUndo => 'Vrátiť';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Mix sa nepodarilo zmazať.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Máš $count uložených mixov. Jeden zmaž, aby si mohol uložiť ďalší.',
+      many: 'Máš $count uloženého mixu. Jeden zmaž, aby si mohol uložiť ďalší.',
+      few: 'Máš $count uložené mixy. Jeden zmaž, aby si mohol uložiť ďalší.',
+      one: 'Máš $count uložený mix. Zmaž ho, aby si mohol uložiť ďalší.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Premenovať alebo zmazať';
 
   @override
   String get subscriptionPlanMonthly => 'Mesačné';
@@ -3508,7 +3639,8 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Deň vopred ti pripomenieme koniec';
+  String get subscriptionReminderLine =>
+      'Dva dni vopred ti pripomenieme koniec';
 
   @override
   String get subscriptionCheckDate => 'Skontroluj dátum v Nastaveniach';
@@ -3716,10 +3848,10 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Upozornenie deň pred koncom obdobia zadarmo.';
+      'Upozornenie dva dni pred koncom obdobia zadarmo.';
 
   @override
-  String get subscriptionReminderTitle => 'Obdobie zadarmo sa zajtra končí';
+  String get subscriptionReminderTitle => 'Obdobie zadarmo sa skončí o dva dni';
 
   @override
   String get subscriptionReminderBody => 'Ak dnes zrušíš, nič nezaplatíš.';
@@ -4055,6 +4187,16 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get tonightEstimated => 'Odhad z telefónu';
+
+  @override
+  String get tonightTargetsSaveFailed =>
+      'Tvoje ciele spánku sa nepodarilo uložiť.';
+
+  @override
+  String get tonightBedSheetTitle => 'Čas spánku';
+
+  @override
+  String get tonightSave => 'Uložiť';
 
   @override
   String get trackedNightWakeUpBy => 'Vstať do';

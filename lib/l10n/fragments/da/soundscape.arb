@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Mit mix",
   "soundscapeMixSaved": "Mix gemt.",
   "soundscapeMixNotSaved": "Mixet kunne ikke gemmes.",
   "soundscapeTryAgain": "Prøv igen",
@@ -12,7 +11,6 @@
   "soundscapeSaveMix": "Gem mix",
   "soundscapeAllNight": "Hele natten",
   "soundscapeTimerTitle": "Stop lyde efter",
-  "soundscapeMixerTitle": "Lyde",
   "soundscapeAllSoundsTitle": "Alle lyde",
   "soundscapeAllSoundsMessage": "Tryk på en lyd for at føje den til dit mix.",
   "soundscapeMixFullLead": "Dit mix er fuldt.",
@@ -31,5 +29,18 @@
   "soundscapePageFailedMessage": "Luk appen, og åbn den igen.",
   "soundscapePageLabel": "LYDE",
   "soundscapePlaybackChannel": "Lyde",
-  "soundscapePlaybackTitle": "Dine lyde spiller"
+  "soundscapePlaybackTitle": "Dine lyde spiller",
+  "soundscapeSaveMixTitle": "Gem mix",
+  "soundscapeSaveMixMessage": "Giv dit mix et navn.",
+  "soundscapeRenameMixTitle": "Omdøb mix",
+  "soundscapeRenameMixMessage": "Giv dette mix et nyt navn.",
+  "soundscapeMixNameLabel": "Navn",
+  "soundscapeMixNameSave": "Gem",
+  "soundscapeMixRename": "Omdøb",
+  "soundscapeMixDelete": "Slet",
+  "soundscapeMixDeleted": "Mixet er slettet.",
+  "soundscapeUndo": "Fortryd",
+  "soundscapeMixNotDeleted": "Mixet kunne ikke slettes.",
+  "soundscapeMixesFull": "{count, plural, one{Du har {count} gemt mix. Slet det for at gemme et nyt.} other{Du har {count} gemte mix. Slet et for at gemme et nyt.}}",
+  "soundscapeMixOptionsHint": "Omdøb eller slet"
 }

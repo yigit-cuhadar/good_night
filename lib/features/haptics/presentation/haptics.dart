@@ -17,7 +17,8 @@ class Haptics {
     PhoneRing() ||
     SoundLands() ||
     AskSlidesUp() ||
-    PlanRow() => _player.tap(HapticTap.light),
+    PlanRow() ||
+    TrialNightLights() => _player.tap(HapticTap.light),
     HardRing() => _player.play(hardRing),
     DawnOpens() => _player.play(dawn),
     PuffWakes() => _player.play(wake),

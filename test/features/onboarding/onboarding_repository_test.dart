@@ -58,6 +58,16 @@ void main() {
     );
     await repository.save(paywall);
     expect((await repository.get()).valueOrNull, paywall);
+
+    const trialPassed = Onboarding(
+      progress: OnboardingProgress(
+        step: OnboardingStep.signIn,
+        stage: OnboardingStage.paywall,
+        trialStepSeen: true,
+      ),
+    );
+    await repository.save(trialPassed);
+    expect((await repository.get()).valueOrNull, trialPassed);
   });
 
   test('keeps the consent alone; a row from before it reads as the full '

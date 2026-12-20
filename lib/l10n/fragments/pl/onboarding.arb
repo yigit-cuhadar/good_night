@@ -202,5 +202,18 @@
   "onboardingSoundsOfflineTitle": "Dźwięki wymagają połączenia",
   "onboardingSoundsFailedTitle": "Nie udało się wczytać dźwięków",
   "onboardingSoundsOfflineBody": "GoodNight pobiera swoje dźwięki nocy raz. Potem grają offline.",
-  "onboardingSoundsFailedBody": "GoodNight za chwilę sam spróbuje ponownie."
+  "onboardingSoundsFailedBody": "GoodNight za chwilę sam spróbuje ponownie.",
+  "onboardingTrialTitle": "{count, plural, =1{Pierwsza noc jest za darmo} few{Pierwsze {count} noce są za darmo} many{Pierwszych {count} nocy jest za darmo} other{Pierwszych {count} nocy jest za darmo}}",
+  "onboardingTrialTonight": "Dziś w nocy",
+  "onboardingTrialNight": "Noc {night}",
+  "onboardingTrialOpensTitle": "Dziś w nocy: wszystko się otwiera",
+  "onboardingTrialOpensLine": "Dziś nic nie płacisz.",
+  "onboardingTrialReminderTitle": "Noc {night}: przypomnimy ci",
+  "onboardingTrialReminderLine": "Wiadomość dwa dni przed końcem.",
+  "onboardingTrialCheckDate": "Sprawdź datę w Ustawieniach.",
+  "onboardingTrialPlanTitle": "Po nocy {night}: zaczyna się twój plan",
+  "onboardingTrialPlanLine": "Anuluj w dowolnym momencie wcześniej, a nic nie zostanie pobrane.",
+  "onboardingTrialTryFor": "Wypróbuj za {price}",
+  "onboardingTrialNightsLabel": "{count, plural, =1{1 darmowa noc od dziś, z przypomnieniem w noc {reminder}.} few{{count} darmowe noce od dziś, z przypomnieniem w noc {reminder}.} many{{count} darmowych nocy od dziś, z przypomnieniem w noc {reminder}.} other{{count} darmowej nocy od dziś, z przypomnieniem w noc {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{1 darmowa noc od dziś.} few{{count} darmowe noce od dziś.} many{{count} darmowych nocy od dziś.} other{{count} darmowej nocy od dziś.}}"
 }

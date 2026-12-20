@@ -31,6 +31,10 @@ class _MockMeasurement extends Mock implements GetMeasurement {}
 
 class _MockAllowMicrophone extends Mock implements AllowMicrophone {}
 
+class _MockSaveWake extends Mock implements SaveWakeTarget {}
+
+class _MockSaveBedTime extends Mock implements SaveTargetBedTime {}
+
 const Measurement _phone = (watch: PlanWatch.none, measured: Measured.phone);
 const Measurement _watchOnly = (
   watch: PlanWatch.appleWatch,
@@ -67,6 +71,11 @@ void main() {
     expect(lastNight(at(22, 0), targets, [today, yesterday]), today);
   });
 
+  setUpAll(() {
+    registerFallbackValue(defaultTargets);
+    registerFallbackValue(0);
+  });
+
   group('TonightCubit', () {
     late _MockWatchTargets watchTargets;
     late _MockWatchBedTime watchBedTime;
@@ -76,11 +85,15 @@ void main() {
     late StreamController<List<Night>> nights;
     late _MockMeasurement measurement;
     late _MockAllowMicrophone allowMicrophone;
+    late _MockSaveWake saveWake;
+    late _MockSaveBedTime saveBedTime;
 
     setUp(() {
       measurement = _MockMeasurement();
       when(() => measurement()).thenAnswer((_) async => const Ok(_phone));
       allowMicrophone = _MockAllowMicrophone();
+      saveWake = _MockSaveWake();
+      saveBedTime = _MockSaveBedTime();
       watchTargets = _MockWatchTargets();
       targets = StreamController();
       when(() => watchTargets()).thenAnswer((_) => targets.stream);
@@ -105,6 +118,8 @@ void main() {
       watchNights,
       measurement,
       allowMicrophone,
+      saveWake,
+      saveBedTime,
       now: () => at(7, 0),
     );
 
@@ -122,9 +137,13 @@ void main() {
         targets.add(defaultTargets);
       },
       expect: () => [
-        TonightState(targets: own),
-        TonightState(targets: own, nights: [today, yesterday]),
-        TonightState(nights: [today, yesterday]),
+        TonightState(targets: own, targetsKnown: true),
+        TonightState(
+          targets: own,
+          targetsKnown: true,
+          nights: [today, yesterday],
+        ),
+        TonightState(targetsKnown: true, nights: [today, yesterday]),
       ],
     );
 
@@ -157,7 +176,95 @@ void main() {
       expect: () => [
         TonightState(nights: [today]),
       ],
+      // The card's times stay off rather than pick from the defaults.
+      verify: (cubit) => expect(cubit.state.targetsKnown, isFalse),
     );
+
+    blocTest<TonightCubit, TonightState>(
+      'the card\'s times can be picked only once the stored targets are read',
+      build: build,
+      act: (cubit) async {
+        await cubit.start();
+        expect(cubit.state.targetsKnown, isFalse);
+        targets.add(own);
+      },
+      expect: () => [TonightState(targets: own, targetsKnown: true)],
+    );
+
+    group('the wake picked on the card', () {
+      const later = UserTargets(goalMinutes: 420, wakeTime: 7 * 60 + 30);
+
+      blocTest<TonightCubit, TonightState>(
+        'is saved by the wake alone, the stored goal staying, and shows '
+        'when the store gives it back',
+        setUp: () => when(() => saveWake(7 * 60 + 30)).thenAnswer((_) async {
+          targets.add(later);
+          return const Ok(null);
+        }),
+        build: build,
+        act: (cubit) async {
+          await cubit.start();
+          targets.add(own);
+          await pumpEventQueue();
+          await cubit.setWake(7 * 60 + 30);
+          await pumpEventQueue();
+        },
+        expect: () => [
+          TonightState(targets: own, targetsKnown: true),
+          TonightState(targets: later, targetsKnown: true),
+        ],
+        verify: (_) => verify(() => saveWake(7 * 60 + 30)).called(1),
+      );
+
+      blocTest<TonightCubit, TonightState>(
+        'a failed save reports the failure, cleared by the next save',
+        setUp: () =>
+            when(() => saveWake(7 * 60 + 30))
+                .thenAnswer((_) async => const Err(UnknownFailure('x'))),
+        build: build,
+        act: (cubit) async {
+          await cubit.start();
+          await cubit.setWake(7 * 60 + 30);
+          await cubit.setWake(7 * 60 + 30);
+        },
+        expect: () => [
+          TonightState(saveFailure: const UnknownFailure('x')),
+          TonightState(),
+          TonightState(saveFailure: const UnknownFailure('x')),
+        ],
+      );
+    });
+
+    group('the bed picked on the card (TT)', () {
+      blocTest<TonightCubit, TonightState>(
+        'is saved and shows when the store gives the new bed back',
+        setUp: () => when(() => saveBedTime(23 * 60)).thenAnswer((_) async {
+          bedTimes.add(23 * 60);
+          return const Ok(null);
+        }),
+        build: build,
+        act: (cubit) async {
+          await cubit.start();
+          await cubit.setBed(23 * 60);
+          await pumpEventQueue();
+        },
+        expect: () => [TonightState(bedTime: 23 * 60)],
+        verify: (_) => verify(() => saveBedTime(23 * 60)).called(1),
+      );
+
+      blocTest<TonightCubit, TonightState>(
+        'a failed save reports as the wake\'s does',
+        setUp: () =>
+            when(() => saveBedTime(23 * 60))
+                .thenAnswer((_) async => const Err(UnknownFailure('x'))),
+        build: build,
+        act: (cubit) async {
+          await cubit.start();
+          await cubit.setBed(23 * 60);
+        },
+        expect: () => [TonightState(saveFailure: const UnknownFailure('x'))],
+      );
+    });
 
     group('measurement (WT A)', () {
       test('Start sleep shows while the phone measures, alone or with a '
@@ -272,6 +379,8 @@ void main() {
       WatchNightsSince(store),
       measurement,
       _MockAllowMicrophone(),
+      _MockSaveWake(),
+      _MockSaveBedTime(),
       now: () => at(1, 8),
     );
     addTearDown(cubit.close);
@@ -282,7 +391,7 @@ void main() {
 
     final shown = expectLater(
       cubit.stream,
-      emits(TonightState(nights: [today])),
+      emits(TonightState(targetsKnown: true, nights: [today])),
     );
     await store.save(today);
     await shown;

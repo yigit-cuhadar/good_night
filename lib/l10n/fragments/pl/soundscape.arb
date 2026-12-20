@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Mój miks",
   "soundscapeMixSaved": "Miks zapisany.",
   "soundscapeMixNotSaved": "Nie udało się zapisać miksu.",
   "soundscapeTryAgain": "Spróbuj ponownie",
@@ -12,7 +11,6 @@
   "soundscapeSaveMix": "Zapisz miks",
   "soundscapeAllNight": "Całą noc",
   "soundscapeTimerTitle": "Wyłącz dźwięki po",
-  "soundscapeMixerTitle": "Dźwięki",
   "soundscapeAllSoundsTitle": "Wszystkie dźwięki",
   "soundscapeAllSoundsMessage": "Dotknij dźwięku, by dodać go do miksu.",
   "soundscapeMixFullLead": "Twój miks jest pełny.",
@@ -31,5 +29,18 @@
   "soundscapePageFailedMessage": "Zamknij aplikację i otwórz ją ponownie.",
   "soundscapePageLabel": "DŹWIĘKI",
   "soundscapePlaybackChannel": "Dźwięki",
-  "soundscapePlaybackTitle": "Twoje dźwięki grają"
+  "soundscapePlaybackTitle": "Twoje dźwięki grają",
+  "soundscapeSaveMixTitle": "Zapisz miks",
+  "soundscapeSaveMixMessage": "Nadaj swojemu miksowi nazwę.",
+  "soundscapeRenameMixTitle": "Zmień nazwę miksu",
+  "soundscapeRenameMixMessage": "Nadaj temu miksowi nową nazwę.",
+  "soundscapeMixNameLabel": "Nazwa",
+  "soundscapeMixNameSave": "Zapisz",
+  "soundscapeMixRename": "Zmień nazwę",
+  "soundscapeMixDelete": "Usuń",
+  "soundscapeMixDeleted": "Miks usunięty.",
+  "soundscapeUndo": "Cofnij",
+  "soundscapeMixNotDeleted": "Nie udało się usunąć miksu.",
+  "soundscapeMixesFull": "{count, plural, one{Masz {count} zapisany miks. Usuń go, by zapisać inny.} few{Masz {count} zapisane miksy. Usuń jeden, by zapisać inny.} many{Masz {count} zapisanych miksów. Usuń jeden, by zapisać inny.} other{Masz {count} zapisanego miksu. Usuń jeden, by zapisać inny.}}",
+  "soundscapeMixOptionsHint": "Zmień nazwę lub usuń"
 }

@@ -193,6 +193,12 @@ class Analytics
   @override
   Future<void> onboardingComplete() => _log('onboarding_complete');
 
+  /// The trial step showed: after sign-in, before the paywall, so its
+  /// place is past every step's.
+  @override
+  Future<void> onboardingTrialStep() =>
+      _log('onboarding_step', {'step': 'trial', 'index': _loggedSteps.length});
+
   /// The system asked for [kind], or Not now was tapped.
   Future<void> permissionResult(
     PermissionKind kind,
@@ -338,8 +344,9 @@ class Analytics
 
   // Sounds, Insights and Settings.
 
-  /// Playback started; [theme] is a catalog theme's id, [custom] My mix,
-  /// [timer] the sleep timer, null all night.
+  /// Playback started; [theme] is the catalog theme's id the mix started
+  /// from, [custom] that it holds another theme's layer, [timer] the sleep
+  /// timer, null all night.
   Future<void> soundPlay({
     required String theme,
     required bool custom,
@@ -352,6 +359,7 @@ class Analytics
     'timer': timer == null ? 'all_night' : '${timer.inMinutes}',
   });
 
+  /// Save mix kept a named mix; [theme] and [custom] as for [soundPlay].
   Future<void> mixSave({required String theme, required bool custom}) =>
       _log('mix_save', {'theme': theme, 'custom': '$custom'});
 

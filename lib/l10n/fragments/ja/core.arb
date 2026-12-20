@@ -114,7 +114,6 @@
   "coreTourWokeUp": "目覚めた回数",
   "coreTimes": "{count, plural, other{{count}回}}",
   "coreSkip": "スキップ",
-  "coreYourMix": "あなたのミックス",
   "coreAllSounds": "すべてのサウンド",
   "coreOrbCloseLevel": "音量調整を閉じる",
   "coreOrbSetLevel": "音量を調整",

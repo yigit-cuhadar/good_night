@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Můj mix",
   "soundscapeMixSaved": "Mix uložen.",
   "soundscapeMixNotSaved": "Mix se nepodařilo uložit.",
   "soundscapeTryAgain": "Zkusit znovu",
@@ -12,7 +11,6 @@
   "soundscapeSaveMix": "Uložit mix",
   "soundscapeAllNight": "Celou noc",
   "soundscapeTimerTitle": "Vypnout zvuky za",
-  "soundscapeMixerTitle": "Zvuky",
   "soundscapeAllSoundsTitle": "Všechny zvuky",
   "soundscapeAllSoundsMessage": "Klepnutím přidáš zvuk do mixu.",
   "soundscapeMixFullLead": "Tvůj mix je plný.",
@@ -31,5 +29,18 @@
   "soundscapePageFailedMessage": "Zavři aplikaci a otevři ji znovu.",
   "soundscapePageLabel": "ZVUKY",
   "soundscapePlaybackChannel": "Zvuky",
-  "soundscapePlaybackTitle": "Tvoje zvuky hrají"
+  "soundscapePlaybackTitle": "Tvoje zvuky hrají",
+  "soundscapeSaveMixTitle": "Uložit mix",
+  "soundscapeSaveMixMessage": "Pojmenuj svůj mix.",
+  "soundscapeRenameMixTitle": "Přejmenovat mix",
+  "soundscapeRenameMixMessage": "Dej tomuto mixu nový název.",
+  "soundscapeMixNameLabel": "Název",
+  "soundscapeMixNameSave": "Uložit",
+  "soundscapeMixRename": "Přejmenovat",
+  "soundscapeMixDelete": "Smazat",
+  "soundscapeMixDeleted": "Mix smazán.",
+  "soundscapeUndo": "Zpět",
+  "soundscapeMixNotDeleted": "Mix se nepodařilo smazat.",
+  "soundscapeMixesFull": "{count, plural, one{Máš {count} uložený mix. Smaž ho, abys mohl uložit další.} few{Máš {count} uložené mixy. Jeden smaž, abys mohl uložit další.} many{Máš {count} uloženého mixu. Jeden smaž, abys mohl uložit další.} other{Máš {count} uložených mixů. Jeden smaž, abys mohl uložit další.}}",
+  "soundscapeMixOptionsHint": "Přejmenovat nebo smazat"
 }

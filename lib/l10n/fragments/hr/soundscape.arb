@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Moj miks",
   "soundscapeMixSaved": "Miks je spremljen.",
   "soundscapeMixNotSaved": "Spremanje miksa nije uspjelo.",
   "soundscapeTryAgain": "Pokušaj ponovno",
@@ -12,7 +11,6 @@
   "soundscapeSaveMix": "Spremi miks",
   "soundscapeAllNight": "Cijelu noć",
   "soundscapeTimerTitle": "Zaustavi zvukove nakon",
-  "soundscapeMixerTitle": "Zvukovi",
   "soundscapeAllSoundsTitle": "Svi zvukovi",
   "soundscapeAllSoundsMessage": "Dodirni zvuk da ga dodaš u svoj miks.",
   "soundscapeMixFullLead": "Tvoj miks je pun.",
@@ -31,5 +29,18 @@
   "soundscapePageFailedMessage": "Zatvori aplikaciju i ponovno je otvori.",
   "soundscapePageLabel": "ZVUKOVI",
   "soundscapePlaybackChannel": "Zvukovi",
-  "soundscapePlaybackTitle": "Tvoji zvukovi sviraju"
+  "soundscapePlaybackTitle": "Tvoji zvukovi sviraju",
+  "soundscapeSaveMixTitle": "Spremi miks",
+  "soundscapeSaveMixMessage": "Daj svom miksu ime.",
+  "soundscapeRenameMixTitle": "Preimenuj miks",
+  "soundscapeRenameMixMessage": "Daj ovom miksu novo ime.",
+  "soundscapeMixNameLabel": "Ime",
+  "soundscapeMixNameSave": "Spremi",
+  "soundscapeMixRename": "Preimenuj",
+  "soundscapeMixDelete": "Izbriši",
+  "soundscapeMixDeleted": "Miks je izbrisan.",
+  "soundscapeUndo": "Poništi",
+  "soundscapeMixNotDeleted": "Brisanje miksa nije uspjelo.",
+  "soundscapeMixesFull": "{count, plural, one{Imaš {count} spremljeni miks. Izbriši ga da spremiš drugi.} few{Imaš {count} spremljena miksa. Izbriši jedan da spremiš drugi.} other{Imaš {count} spremljenih mikseva. Izbriši jedan da spremiš drugi.}}",
+  "soundscapeMixOptionsHint": "Preimenuj ili izbriši"
 }

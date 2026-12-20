@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Môj mix",
   "soundscapeMixSaved": "Mix uložený.",
   "soundscapeMixNotSaved": "Mix sa nepodarilo uložiť.",
   "soundscapeTryAgain": "Skúsiť znova",
@@ -12,7 +11,6 @@
   "soundscapeSaveMix": "Uložiť mix",
   "soundscapeAllNight": "Celú noc",
   "soundscapeTimerTitle": "Vypnúť zvuky po",
-  "soundscapeMixerTitle": "Zvuky",
   "soundscapeAllSoundsTitle": "Všetky zvuky",
   "soundscapeAllSoundsMessage": "Ťuknutím pridáš zvuk do mixu.",
   "soundscapeMixFullLead": "Tvoj mix je plný.",
@@ -31,5 +29,18 @@
   "soundscapePageFailedMessage": "Zavri aplikáciu a otvor ju znova.",
   "soundscapePageLabel": "ZVUKY",
   "soundscapePlaybackChannel": "Zvuky",
-  "soundscapePlaybackTitle": "Tvoje zvuky hrajú"
+  "soundscapePlaybackTitle": "Tvoje zvuky hrajú",
+  "soundscapeSaveMixTitle": "Uložiť mix",
+  "soundscapeSaveMixMessage": "Pomenuj svoj mix.",
+  "soundscapeRenameMixTitle": "Premenovať mix",
+  "soundscapeRenameMixMessage": "Daj tomuto mixu nový názov.",
+  "soundscapeMixNameLabel": "Názov",
+  "soundscapeMixNameSave": "Uložiť",
+  "soundscapeMixRename": "Premenovať",
+  "soundscapeMixDelete": "Zmazať",
+  "soundscapeMixDeleted": "Mix zmazaný.",
+  "soundscapeUndo": "Vrátiť",
+  "soundscapeMixNotDeleted": "Mix sa nepodarilo zmazať.",
+  "soundscapeMixesFull": "{count, plural, one{Máš {count} uložený mix. Zmaž ho, aby si mohol uložiť ďalší.} few{Máš {count} uložené mixy. Jeden zmaž, aby si mohol uložiť ďalší.} many{Máš {count} uloženého mixu. Jeden zmaž, aby si mohol uložiť ďalší.} other{Máš {count} uložených mixov. Jeden zmaž, aby si mohol uložiť ďalší.}}",
+  "soundscapeMixOptionsHint": "Premenovať alebo zmazať"
 }

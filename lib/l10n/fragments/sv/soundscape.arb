@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Min mix",
   "soundscapeMixSaved": "Mixen sparad.",
   "soundscapeMixNotSaved": "Kunde inte spara mixen.",
   "soundscapeTryAgain": "Försök igen",
@@ -12,7 +11,6 @@
   "soundscapeSaveMix": "Spara mix",
   "soundscapeAllNight": "Hela natten",
   "soundscapeTimerTitle": "Stoppa ljuden efter",
-  "soundscapeMixerTitle": "Ljud",
   "soundscapeAllSoundsTitle": "Alla ljud",
   "soundscapeAllSoundsMessage": "Tryck på ett ljud för att lägga till det i din mix.",
   "soundscapeMixFullLead": "Din mix är full.",
@@ -31,5 +29,18 @@
   "soundscapePageFailedMessage": "Stäng appen och öppna den igen.",
   "soundscapePageLabel": "LJUD",
   "soundscapePlaybackChannel": "Ljud",
-  "soundscapePlaybackTitle": "Dina ljud spelas"
+  "soundscapePlaybackTitle": "Dina ljud spelas",
+  "soundscapeSaveMixTitle": "Spara mix",
+  "soundscapeSaveMixMessage": "Ge din mix ett namn.",
+  "soundscapeRenameMixTitle": "Byt namn på mixen",
+  "soundscapeRenameMixMessage": "Ge den här mixen ett nytt namn.",
+  "soundscapeMixNameLabel": "Namn",
+  "soundscapeMixNameSave": "Spara",
+  "soundscapeMixRename": "Byt namn",
+  "soundscapeMixDelete": "Radera",
+  "soundscapeMixDeleted": "Mixen raderad.",
+  "soundscapeUndo": "Ångra",
+  "soundscapeMixNotDeleted": "Kunde inte radera mixen.",
+  "soundscapeMixesFull": "{count, plural, one{Du har {count} sparad mix. Radera den för att spara en ny.} other{Du har {count} sparade mixar. Radera en för att spara en ny.}}",
+  "soundscapeMixOptionsHint": "Byt namn eller radera"
 }

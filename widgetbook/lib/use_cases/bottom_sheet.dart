@@ -115,3 +115,42 @@ Widget bottomSheetChoices(BuildContext context) => _over(
     ),
   ),
 );
+
+@widgetbook.UseCase(
+  name: 'Fixed sheet, dragged by its band',
+  type: GnSheetDragBand,
+)
+Widget sheetDragBand(BuildContext context) => Center(
+  child: GnButton(
+    label: 'Open the sheet',
+    onPressed: () => presentGnSheet<void>(
+      context,
+      fixed: true,
+      builder: (_) => SizedBox.expand(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.gn.groundDeep,
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(GnRadius.sheet),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              GnSheetDragBand(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 22),
+                  child: Text(
+                    'Night garden',
+                    style: GnType.hero.copyWith(color: context.gn.ink),
+                  ),
+                ),
+              ),
+              Expanded(child: Center(child: _content(context))),
+            ],
+          ),
+        ),
+      ),
+    ),
+  ),
+);

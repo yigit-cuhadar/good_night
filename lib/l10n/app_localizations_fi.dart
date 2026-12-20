@@ -963,9 +963,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get coreSkip => 'Ohita';
 
   @override
-  String get coreYourMix => 'Oma miksisi';
-
-  @override
   String get coreAllSounds => 'Kaikki äänet';
 
   @override
@@ -2763,6 +2760,80 @@ class AppLocalizationsFi extends AppLocalizations {
       'GoodNight yrittää hetken kuluttua itse uudelleen.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ensimmäiset $count yötäsi ovat ilmaisia',
+      one: 'Ensimmäinen yösi on ilmainen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Tänä yönä';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Yö $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Tänä yönä: kaikki aukeaa';
+
+  @override
+  String get onboardingTrialOpensLine => 'Et maksa tänään mitään.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Yö $night: muistutamme sinua';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'Viesti kaksi päivää ennen kuin se päättyy.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Tarkista päivämäärä Asetuksista.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Yön $night jälkeen: tilauksesi alkaa';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Peru milloin vain ennen sitä, niin mitään ei veloiteta.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Kokeile hintaan $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count ilmaista yötä tästä yöstä alkaen, muistutus yönä $reminder.',
+      one: '1 ilmainen yö tästä yöstä alkaen, muistutus yönä $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ilmaista yötä tästä yöstä alkaen.',
+      one: '1 ilmainen yö tästä yöstä alkaen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Nukkumaanmenomuistutus';
 
   @override
@@ -3177,7 +3248,13 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Oma miksi';
+  String get soundsActivityPause => 'Tauko';
+
+  @override
+  String get soundsActivityPlay => 'Toista';
+
+  @override
+  String get soundsActivityStop => 'Lopeta';
 
   @override
   String get soundscapeMixSaved => 'Miksi tallennettu.';
@@ -3216,9 +3293,6 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get soundscapeTimerTitle => 'Pysäytä äänet';
-
-  @override
-  String get soundscapeMixerTitle => 'Äänet';
 
   @override
   String get soundscapeAllSoundsTitle => 'Kaikki äänet';
@@ -3308,6 +3382,55 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Äänesi soivat';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Tallenna miksi';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Anna miksillesi nimi.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Nimeä miksi uudelleen';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Anna tälle miksille uusi nimi.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Nimi';
+
+  @override
+  String get soundscapeMixNameSave => 'Tallenna';
+
+  @override
+  String get soundscapeMixRename => 'Nimeä uudelleen';
+
+  @override
+  String get soundscapeMixDelete => 'Poista';
+
+  @override
+  String get soundscapeMixDeleted => 'Miksi poistettu.';
+
+  @override
+  String get soundscapeUndo => 'Kumoa';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Miksiä ei voitu poistaa.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Sinulla on $count tallennettua miksiä. Poista yksi tallentaaksesi uuden.',
+      one:
+          'Sinulla on $count tallennettu miksi. Poista se tallentaaksesi uuden.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Nimeä uudelleen tai poista';
 
   @override
   String get subscriptionPlanMonthly => 'Kuukausi';
@@ -3427,7 +3550,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get subscriptionReminderLine =>
-      'Muistutamme, että se päättyy huomenna';
+      'Muistutamme kaksi päivää ennen kuin se päättyy';
 
   @override
   String get subscriptionCheckDate => 'Tarkista päivämäärä Asetuksista';
@@ -3630,10 +3753,11 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Muistutus päivää ennen ilmaisjaksosi päättymistä.';
+      'Muistutus kaksi päivää ennen ilmaisjaksosi päättymistä.';
 
   @override
-  String get subscriptionReminderTitle => 'Ilmaisjaksosi päättyy huomenna';
+  String get subscriptionReminderTitle =>
+      'Ilmaisjaksosi päättyy kahden päivän päästä';
 
   @override
   String get subscriptionReminderBody =>
@@ -3953,6 +4077,15 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get tonightEstimated => 'Arvioitu puhelimella';
+
+  @override
+  String get tonightTargetsSaveFailed => 'Unitavoitteitasi ei voitu tallentaa.';
+
+  @override
+  String get tonightBedSheetTitle => 'Nukkumaanmeno';
+
+  @override
+  String get tonightSave => 'Tallenna';
 
   @override
   String get trackedNightWakeUpBy => 'Herää viimeistään';

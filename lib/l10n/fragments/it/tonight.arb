@@ -17,5 +17,8 @@
   "tonightAsleep": "di sonno",
   "tonightInBed": "a letto",
   "tonightToFallAsleep": "per addormentarti",
-  "tonightEstimated": "Stimato dal telefono"
+  "tonightEstimated": "Stimato dal telefono",
+  "tonightTargetsSaveFailed": "Impossibile salvare i tuoi obiettivi di sonno.",
+  "tonightBedSheetTitle": "Ora di letto",
+  "tonightSave": "Salva"
 }

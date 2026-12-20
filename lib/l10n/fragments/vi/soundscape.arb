@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Bản phối của tôi",
   "soundscapeMixSaved": "Đã lưu bản phối.",
   "soundscapeMixNotSaved": "Không lưu được bản phối.",
   "soundscapeTryAgain": "Thử lại",
@@ -12,7 +11,6 @@
   "soundscapeSaveMix": "Lưu bản phối",
   "soundscapeAllNight": "Cả đêm",
   "soundscapeTimerTitle": "Dừng âm thanh sau",
-  "soundscapeMixerTitle": "Âm thanh",
   "soundscapeAllSoundsTitle": "Mọi âm thanh",
   "soundscapeAllSoundsMessage": "Chạm vào một âm thanh để thêm vào bản phối.",
   "soundscapeMixFullLead": "Bản phối đã đầy.",
@@ -31,5 +29,18 @@
   "soundscapePageFailedMessage": "Đóng ứng dụng rồi mở lại.",
   "soundscapePageLabel": "ÂM THANH",
   "soundscapePlaybackChannel": "Âm thanh",
-  "soundscapePlaybackTitle": "Âm thanh của bạn đang phát"
+  "soundscapePlaybackTitle": "Âm thanh của bạn đang phát",
+  "soundscapeSaveMixTitle": "Lưu bản phối",
+  "soundscapeSaveMixMessage": "Đặt tên cho bản phối của bạn.",
+  "soundscapeRenameMixTitle": "Đổi tên bản phối",
+  "soundscapeRenameMixMessage": "Đặt tên mới cho bản phối này.",
+  "soundscapeMixNameLabel": "Tên",
+  "soundscapeMixNameSave": "Lưu",
+  "soundscapeMixRename": "Đổi tên",
+  "soundscapeMixDelete": "Xóa",
+  "soundscapeMixDeleted": "Đã xóa bản phối.",
+  "soundscapeUndo": "Hoàn tác",
+  "soundscapeMixNotDeleted": "Không xóa được bản phối.",
+  "soundscapeMixesFull": "{count, plural, other{Bạn có {count} bản phối đã lưu. Xóa một bản để lưu bản khác.}}",
+  "soundscapeMixOptionsHint": "Đổi tên hoặc xóa"
 }

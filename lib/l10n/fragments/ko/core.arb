@@ -114,7 +114,6 @@
   "coreTourWokeUp": "깬 횟수",
   "coreTimes": "{count, plural, other{{count}회}}",
   "coreSkip": "건너뛰기",
-  "coreYourMix": "내 믹스",
   "coreAllSounds": "모든 사운드",
   "coreOrbCloseLevel": "볼륨 닫기",
   "coreOrbSetLevel": "볼륨 조절",

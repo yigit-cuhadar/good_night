@@ -974,9 +974,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get coreSkip => 'Omet';
 
   @override
-  String get coreYourMix => 'La teva mescla';
-
-  @override
   String get coreAllSounds => 'Tots els sons';
 
   @override
@@ -2786,6 +2783,80 @@ class AppLocalizationsCa extends AppLocalizations {
       'GoodNight ho tornarà a provar automàticament d\'aquí a un moment.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Les primeres $count nits són gratis',
+      one: 'La primera nit és gratis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Aquesta nit';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Nit $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Aquesta nit: tot s\'obre';
+
+  @override
+  String get onboardingTrialOpensLine => 'Avui no pagues res.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Nit $night: t\'ho recordem';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'Un avís dos dies abans que s\'acabi.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Consulta la data a Ajustos.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Després de la nit $night: comença el teu pla';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Cancel·la quan vulguis abans i no es cobra res.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Prova per $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count nits gratis, des d\'aquesta nit, amb un avís la nit $reminder.',
+      one: '1 nit gratis, des d\'aquesta nit, amb un avís la nit $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nits gratis, des d\'aquesta nit.',
+      one: '1 nit gratis, des d\'aquesta nit.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Recordatori per anar a dormir';
 
   @override
@@ -3201,7 +3272,13 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'La meva mescla';
+  String get soundsActivityPause => 'Pausa';
+
+  @override
+  String get soundsActivityPlay => 'Reprodueix';
+
+  @override
+  String get soundsActivityStop => 'Atura';
 
   @override
   String get soundscapeMixSaved => 'Mescla desada.';
@@ -3240,9 +3317,6 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get soundscapeTimerTitle => 'Atura els sons després de';
-
-  @override
-  String get soundscapeMixerTitle => 'Sons';
 
   @override
   String get soundscapeAllSoundsTitle => 'Tots els sons';
@@ -3330,6 +3404,54 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Els teus sons estan sonant';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Desa la mescla';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Posa un nom a la teva mescla.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Canvia el nom de la mescla';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Posa un nom nou a aquesta mescla.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Nom';
+
+  @override
+  String get soundscapeMixNameSave => 'Desa';
+
+  @override
+  String get soundscapeMixRename => 'Canvia el nom';
+
+  @override
+  String get soundscapeMixDelete => 'Elimina';
+
+  @override
+  String get soundscapeMixDeleted => 'S\'ha eliminat la mescla.';
+
+  @override
+  String get soundscapeUndo => 'Desfés';
+
+  @override
+  String get soundscapeMixNotDeleted => 'No s\'ha pogut eliminar la mescla.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Tens $count mescles desades. Elimina\'n una per desar-ne una altra.',
+      one: 'Tens $count mescla desada. Elimina-la per desar-ne una altra.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Canvia el nom o elimina';
 
   @override
   String get subscriptionPlanMonthly => 'Mensual';
@@ -3448,7 +3570,8 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'T\'avisem que s\'acaba l\'endemà';
+  String get subscriptionReminderLine =>
+      'T\'avisem dos dies abans que s\'acabi';
 
   @override
   String get subscriptionCheckDate => 'Consulta la data a Ajustos';
@@ -3651,10 +3774,11 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Un avís el dia abans que s\'acabi el període gratuït.';
+      'Un avís dos dies abans que s\'acabi el període gratuït.';
 
   @override
-  String get subscriptionReminderTitle => 'El període gratuït s\'acaba demà';
+  String get subscriptionReminderTitle =>
+      'El període gratuït s\'acaba d\'aquí a dos dies';
 
   @override
   String get subscriptionReminderBody =>
@@ -3975,6 +4099,16 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get tonightEstimated => 'Estimat amb el telèfon';
+
+  @override
+  String get tonightTargetsSaveFailed =>
+      'No s\'han pogut desar els teus objectius de son.';
+
+  @override
+  String get tonightBedSheetTitle => 'Hora d\'anar a dormir';
+
+  @override
+  String get tonightSave => 'Desa';
 
   @override
   String get trackedNightWakeUpBy => 'Despertar abans de';

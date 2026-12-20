@@ -114,7 +114,6 @@
   "coreTourWokeUp": "Te despertaste",
   "coreTimes": "{count, plural, =1{1 vez} other{{count} veces}}",
   "coreSkip": "Saltar",
-  "coreYourMix": "Tu mezcla",
   "coreAllSounds": "Todos los sonidos",
   "coreOrbCloseLevel": "Cerrar su nivel",
   "coreOrbSetLevel": "Ajustar su nivel",

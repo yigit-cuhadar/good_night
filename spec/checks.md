@@ -21,6 +21,15 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
   morning after; a clip played during a night is not cut into it.
 - The training upload on Wi-Fi.
 - The battery an eight-hour night uses, plugged and unplugged.
+- The sounds' Live Activity beside a recording night with the alarm on: both
+  show; Pause, then Play from the lock screen after a long pause (minutes,
+  the phone locked) starts the sounds again; the night's log of the sounds
+  has the pause.
+- The sounds' Live Activity with no night recording: Pause, lock the phone,
+  wait some minutes (the app suspended, its audio session given up), Play
+  from the lock screen starts them again, then Stop.
+- Stop on a sounds' card left by a killed app removes it at once (the
+  Runner's own `SoundsActions.end()`; on the simulator Dart's clear hid it).
 - The alarm's loudness while capturing (if too quiet, `mode: .default` in
   `forge_night_capture`), and whether Bluetooth headphones take it when
   capture is not running.
@@ -73,8 +82,12 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
 - Beside a recording: sounds started before and during a night both keep it
   recording with a sane noise level and no sound events while they play;
   cutting resumes after the timer's fade; ending the night leaves them playing.
-- Night setup's mixer sheet (dragging does not close it), Sleep mode's control
-  with the time left, the report's shaded lane the next morning.
+- Night setup's mixer sheet (the grabber and title band drag it closed or
+  back open; the chips, orbs and controls never move it), Sleep mode's
+  control with the time left, the report's shaded lane the next morning.
+- By ear, sounds playing when Start is pressed sound as loud after it as
+  before, and again once the night ends; a loud mix at full volume does not
+  distort (`iosNightLevel`).
 - By ear, a scatter sound's gaps at frequency 1 and 5; by hand, tap against
   drag and the pinch; the tab's frame rate; the crossfade between scenes.
 - The library offline: a first launch (the line, "Gathering the night's
@@ -117,7 +130,7 @@ while `forge_night_capture` needs 26.0: set it there after each config step.
   user sees the gate, not the paywall.
 - The paywall: the mute carried onto it, Cancel, Pending and No network, the
   billing-issue line; the shield's win-back in English, whose purchase sets
-  the reminder a day before the month ends.
+  the reminder two days before the month ends.
 - A win-back's free month in a few languages: Settings' "Free until" row
   and the reminder's "free period" words fit, nowhere a trial.
 - The Sounds ring's names on two lines, at standard and largest text, clear
@@ -127,6 +140,12 @@ while `forge_night_capture` needs 26.0: set it there after each config step.
 - The Dashboard's events in DebugView; a registered App Check debug token's
   requests verified.
 - The update sheet's line at body size and the review dialog's muted ✕.
+- The sounds' Live Activity, played from the Sounds tab, Night setup and
+  Sleep mode, never from onboarding or the paywall: the name, the countdown
+  (none for All night); Pause (time left standing), Play and Stop from the
+  lock screen without opening the app; the Dynamic Island's regions; a tap
+  opens Sounds, during a night Sleep mode stays; the timer's end removes it;
+  one left from an ended app is removed at launch.
 
 ## On the Android emulator
 

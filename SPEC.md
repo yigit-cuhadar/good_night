@@ -178,9 +178,10 @@ wake in a light phase, check in and read the report.
 - App Check: on both projects, monitoring only, enforced per product after
   release; Play Integrity at the first Play upload: enforcing before nearly
   every real request is verified would lock users out.
-- Live Activity for the night on iOS: the alarm on the lock screen and the
-  Dynamic Island, and Snooze and Stop there while it rings. Android has the
-  night's notification already.
+- Live Activities on iOS: the night's, with the alarm on the lock screen and
+  the Dynamic Island and Snooze and Stop there while it rings, and the
+  sounds', with the mix's name, the time left, Pause or Play, and Stop
+  (`spec/live-activity.md`). Android has the night's notification already.
 - Sound models ship through Remote Config (`sound_model`) and Storage
   (`forge_remote_model`), not Firebase ML's downloader: free on the existing
   project and format-free, where Firebase ML takes only TFLite and iOS
@@ -331,8 +332,8 @@ Everything still open, each item once; an item goes when done.
   uploaded in its dashboard.
 - **An Android phone** for testing, Android 14 or newer, preferably a Samsung
   or Xiaomi.
-- **A scatter sound's two-row bar** in First mix covers "Your mix" and part of
-  the All sounds orb until an empty tap closes it, and in the Sounds tab the
+- **A scatter sound's two-row bar** in First mix covers part of the All
+  sounds orb until an empty tap closes it, and in the Sounds tab the
   All sounds label: whether that changes.
 - **A native review** of the translations (`lib/l10n/fragments/<code>`) and
   the App Store listings (`store/`).

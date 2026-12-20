@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Mein Mix",
   "soundscapeMixSaved": "Mix gesichert.",
   "soundscapeMixNotSaved": "Der Mix konnte nicht gesichert werden.",
   "soundscapeTryAgain": "Erneut versuchen",
@@ -12,7 +11,6 @@
   "soundscapeSaveMix": "Mix sichern",
   "soundscapeAllNight": "Ganze Nacht",
   "soundscapeTimerTitle": "Klänge stoppen nach",
-  "soundscapeMixerTitle": "Klänge",
   "soundscapeAllSoundsTitle": "Alle Klänge",
   "soundscapeAllSoundsMessage": "Tippe auf einen Klang, um ihn deinem Mix hinzuzufügen.",
   "soundscapeMixFullLead": "Dein Mix ist voll.",
@@ -31,5 +29,18 @@
   "soundscapePageFailedMessage": "Schließ die App und öffne sie erneut.",
   "soundscapePageLabel": "KLÄNGE",
   "soundscapePlaybackChannel": "Klänge",
-  "soundscapePlaybackTitle": "Deine Klänge laufen"
+  "soundscapePlaybackTitle": "Deine Klänge laufen",
+  "soundscapeSaveMixTitle": "Mix sichern",
+  "soundscapeSaveMixMessage": "Gib deinem Mix einen Namen.",
+  "soundscapeRenameMixTitle": "Mix umbenennen",
+  "soundscapeRenameMixMessage": "Gib diesem Mix einen neuen Namen.",
+  "soundscapeMixNameLabel": "Name",
+  "soundscapeMixNameSave": "Sichern",
+  "soundscapeMixRename": "Umbenennen",
+  "soundscapeMixDelete": "Löschen",
+  "soundscapeMixDeleted": "Mix gelöscht.",
+  "soundscapeUndo": "Widerrufen",
+  "soundscapeMixNotDeleted": "Der Mix konnte nicht gelöscht werden.",
+  "soundscapeMixesFull": "{count, plural, one{Du hast {count} gesicherten Mix. Lösch ihn, um einen weiteren zu sichern.} other{Du hast {count} gesicherte Mixe. Lösch einen, um einen weiteren zu sichern.}}",
+  "soundscapeMixOptionsHint": "Umbenennen oder löschen"
 }

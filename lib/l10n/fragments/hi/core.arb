@@ -114,7 +114,6 @@
   "coreTourWokeUp": "जागे",
   "coreTimes": "{count, plural, one{{count} बार} other{{count} बार}}",
   "coreSkip": "छोड़ें",
-  "coreYourMix": "आपका मिक्स",
   "coreAllSounds": "सभी साउंड",
   "coreOrbCloseLevel": "लेवल बंद करें",
   "coreOrbSetLevel": "लेवल सेट करें",

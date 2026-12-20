@@ -17,12 +17,18 @@ import '../../tracked_night/domain/tracked_night_usecases.dart';
 class TonightState extends Equatable {
   TonightState({
     this.targets = defaultTargets,
+    this.targetsKnown = false,
     int? bedTime,
     this.nights = const [],
     this.measurement = (watch: PlanWatch.none, measured: Measured.phone),
+    this.saveFailure,
   }) : bedTime = bedTime ?? defaultTargetBedTime;
 
   final UserTargets targets;
+
+  /// Whether [targets] are the stored ones, not the defaults shown until
+  /// they are read: only then can the card's times be picked.
+  final bool targetsKnown;
 
   /// The target bed time ([targetBedTime]), minutes after midnight.
   final int bedTime;
@@ -33,6 +39,10 @@ class TonightState extends Equatable {
   /// What measures tonight; the phone until it is read.
   final Measurement measurement;
 
+  /// The last wake or bed pick that failed to save; cleared when a save
+  /// starts.
+  final Failure? saveFailure;
+
   /// Start sleep shows only while the phone can measure: a refused
   /// microphone leaves the watch or the Journal (WT A).
   bool get phoneMeasures => switch (measurement.measured) {
@@ -42,30 +52,45 @@ class TonightState extends Equatable {
 
   TonightState copyWith({
     UserTargets? targets,
+    bool? targetsKnown,
     int? bedTime,
     List<Night>? nights,
     Measurement? measurement,
+    Failure? Function()? saveFailure,
   }) => TonightState(
     targets: targets ?? this.targets,
+    targetsKnown: targetsKnown ?? this.targetsKnown,
     bedTime: bedTime ?? this.bedTime,
     nights: nights ?? this.nights,
     measurement: measurement ?? this.measurement,
+    saveFailure: saveFailure == null ? this.saveFailure : saveFailure(),
   );
 
   @override
-  List<Object?> get props => [targets, bedTime, nights, measurement];
+  List<Object?> get props => [
+    targets,
+    targetsKnown,
+    bedTime,
+    nights,
+    measurement,
+    saveFailure,
+  ];
 }
 
 /// What Tonight needs: the sleep targets and the target bed time, both
 /// followed as they or Settings' window change, and the last two days'
 /// nights; and what measures tonight, read again by [checkMeasurement].
+/// A wake or bed picked on the card is saved and shows when the store
+/// gives it back; a bed moves the sleep goal, the wake staying (TT).
 class TonightCubit extends Cubit<TonightState> {
   TonightCubit(
     this._watchTargets,
     this._watchBedTime,
     this._watchNights,
     this._measurement,
-    this._allowMicrophone, {
+    this._allowMicrophone,
+    this._saveWake,
+    this._saveBedTime, {
     this._now = DateTime.now,
   }) : super(TonightState());
 
@@ -74,6 +99,8 @@ class TonightCubit extends Cubit<TonightState> {
   final WatchNightsSince _watchNights;
   final GetMeasurement _measurement;
   final AllowMicrophone _allowMicrophone;
+  final SaveWakeTarget _saveWake;
+  final SaveTargetBedTime _saveBedTime;
   final DateTime Function() _now;
   StreamSubscription<List<Night>>? _nights;
   StreamSubscription<int>? _bedTime;
@@ -83,7 +110,7 @@ class TonightCubit extends Cubit<TonightState> {
     final now = _now();
     // A failed read keeps the default targets.
     _targets ??= _watchTargets().listen(
-      (targets) => emit(state.copyWith(targets: targets)),
+      (targets) => emit(state.copyWith(targets: targets, targetsKnown: true)),
       onError: (Object _) {},
     );
     // A failed read keeps the default bed time.
@@ -120,6 +147,23 @@ class TonightCubit extends Cubit<TonightState> {
       Log.e('tonight', 'microphone not asked: ${failure.message}');
     }
     await checkMeasurement();
+  }
+
+  /// [wake] in minutes after local midnight; the stored goal stays.
+  Future<void> setWake(int wake) => _save(() => _saveWake(wake));
+
+  /// [bed] in minutes after local midnight; the stored wake stays.
+  Future<void> setBed(int bed) => _save(() => _saveBedTime(bed));
+
+  Future<void> _save(Future<Result<void>> Function() save) async {
+    if (state.saveFailure != null) {
+      emit(state.copyWith(saveFailure: () => null));
+    }
+    final result = await save();
+    if (isClosed) return;
+    if (result case Err(:final failure)) {
+      emit(state.copyWith(saveFailure: () => failure));
+    }
   }
 
   @override

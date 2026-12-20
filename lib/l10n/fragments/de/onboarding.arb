@@ -202,5 +202,18 @@
   "onboardingSoundsOfflineTitle": "Klänge brauchen eine Verbindung",
   "onboardingSoundsFailedTitle": "Die Klänge konnten nicht geladen werden",
   "onboardingSoundsOfflineBody": "GoodNight lädt seine Nachtklänge einmal. Danach spielen sie offline.",
-  "onboardingSoundsFailedBody": "GoodNight versucht es gleich von selbst erneut."
+  "onboardingSoundsFailedBody": "GoodNight versucht es gleich von selbst erneut.",
+  "onboardingTrialTitle": "{count, plural, =1{Deine erste Nacht ist gratis} other{Deine ersten {count} Nächte sind gratis}}",
+  "onboardingTrialTonight": "Heute Nacht",
+  "onboardingTrialNight": "Nacht {night}",
+  "onboardingTrialOpensTitle": "Heute Nacht: alles ist offen",
+  "onboardingTrialOpensLine": "Heute zahlst du nichts.",
+  "onboardingTrialReminderTitle": "Nacht {night}: wir erinnern dich",
+  "onboardingTrialReminderLine": "Eine Nachricht zwei Tage vor dem Ende.",
+  "onboardingTrialCheckDate": "Prüf das Datum in den Einstellungen.",
+  "onboardingTrialPlanTitle": "Nach Nacht {night}: dein Plan beginnt",
+  "onboardingTrialPlanLine": "Kündige vorher jederzeit, dann wird nichts berechnet.",
+  "onboardingTrialTryFor": "Für {price} testen",
+  "onboardingTrialNightsLabel": "{count, plural, =1{1 Gratisnacht ab heute Nacht, mit einer Erinnerung in Nacht {reminder}.} other{{count} Gratisnächte ab heute Nacht, mit einer Erinnerung in Nacht {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{1 Gratisnacht ab heute Nacht.} other{{count} Gratisnächte ab heute Nacht.}}"
 }

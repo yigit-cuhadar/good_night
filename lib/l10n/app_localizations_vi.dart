@@ -946,9 +946,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get coreSkip => 'Bỏ qua';
 
   @override
-  String get coreYourMix => 'Bản phối của bạn';
-
-  @override
   String get coreAllSounds => 'Mọi âm thanh';
 
   @override
@@ -2722,6 +2719,77 @@ class AppLocalizationsVi extends AppLocalizations {
       'GoodNight sẽ tự thử lại sau giây lát.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count đêm đầu tiên của bạn miễn phí',
+      one: 'Đêm đầu tiên của bạn miễn phí',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Đêm nay';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Đêm $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Đêm nay: mọi thứ đều mở';
+
+  @override
+  String get onboardingTrialOpensLine => 'Hôm nay bạn không phải trả gì.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Đêm $night: chúng tôi nhắc bạn';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'Một lời nhắc hai ngày trước khi kết thúc.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Xem ngày trong Cài đặt.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Sau đêm $night: gói của bạn bắt đầu';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Hủy bất cứ lúc nào trước đó và không bị tính phí.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Dùng thử với $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count đêm miễn phí từ đêm nay, có lời nhắc vào đêm $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count đêm miễn phí từ đêm nay.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Nhắc giờ ngủ';
 
   @override
@@ -3127,7 +3195,13 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Bản phối của tôi';
+  String get soundsActivityPause => 'Tạm dừng';
+
+  @override
+  String get soundsActivityPlay => 'Phát';
+
+  @override
+  String get soundsActivityStop => 'Dừng';
 
   @override
   String get soundscapeMixSaved => 'Đã lưu bản phối.';
@@ -3166,9 +3240,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get soundscapeTimerTitle => 'Dừng âm thanh sau';
-
-  @override
-  String get soundscapeMixerTitle => 'Âm thanh';
 
   @override
   String get soundscapeAllSoundsTitle => 'Mọi âm thanh';
@@ -3255,6 +3326,52 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Âm thanh của bạn đang phát';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Lưu bản phối';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Đặt tên cho bản phối của bạn.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Đổi tên bản phối';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Đặt tên mới cho bản phối này.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Tên';
+
+  @override
+  String get soundscapeMixNameSave => 'Lưu';
+
+  @override
+  String get soundscapeMixRename => 'Đổi tên';
+
+  @override
+  String get soundscapeMixDelete => 'Xóa';
+
+  @override
+  String get soundscapeMixDeleted => 'Đã xóa bản phối.';
+
+  @override
+  String get soundscapeUndo => 'Hoàn tác';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Không xóa được bản phối.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bạn có $count bản phối đã lưu. Xóa một bản để lưu bản khác.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Đổi tên hoặc xóa';
 
   @override
   String get subscriptionPlanMonthly => 'Hàng tháng';
@@ -3369,7 +3486,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Nhắc bạn: ngày mai hết miễn phí';
+  String get subscriptionReminderLine =>
+      'Nhắc bạn hai ngày trước khi hết miễn phí';
 
   @override
   String get subscriptionCheckDate => 'Xem ngày trong Cài đặt';
@@ -3569,11 +3687,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Lời nhắc một ngày trước khi thời gian miễn phí kết thúc.';
+      'Lời nhắc hai ngày trước khi thời gian miễn phí kết thúc.';
 
   @override
   String get subscriptionReminderTitle =>
-      'Thời gian miễn phí của bạn kết thúc vào ngày mai';
+      'Thời gian miễn phí của bạn kết thúc sau hai ngày';
 
   @override
   String get subscriptionReminderBody =>
@@ -3890,6 +4008,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tonightEstimated => 'Ước tính từ điện thoại';
+
+  @override
+  String get tonightTargetsSaveFailed => 'Không lưu được mục tiêu giấc ngủ.';
+
+  @override
+  String get tonightBedSheetTitle => 'Giờ ngủ';
+
+  @override
+  String get tonightSave => 'Lưu';
 
   @override
   String get trackedNightWakeUpBy => 'Thức dậy trước';

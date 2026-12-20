@@ -967,9 +967,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get coreSkip => 'Παράλειψη';
 
   @override
-  String get coreYourMix => 'Η μίξη σου';
-
-  @override
   String get coreAllSounds => 'Όλοι οι ήχοι';
 
   @override
@@ -2779,6 +2776,81 @@ class AppLocalizationsEl extends AppLocalizations {
       'Το GoodNight θα ξαναδοκιμάσει μόνο του σε λίγο.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Οι πρώτες σου $count νύχτες είναι δωρεάν',
+      one: 'Η πρώτη σου νύχτα είναι δωρεάν',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Απόψε';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Νύχτα $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Απόψε: όλα ανοίγουν';
+
+  @override
+  String get onboardingTrialOpensLine => 'Σήμερα δεν πληρώνεις τίποτα.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Νύχτα $night: σου το θυμίζουμε';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'Ένα μήνυμα δύο μέρες πριν από τη λήξη.';
+
+  @override
+  String get onboardingTrialCheckDate =>
+      'Έλεγξε την ημερομηνία στις Ρυθμίσεις.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Μετά τη νύχτα $night: ξεκινά το πρόγραμμά σου';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Ακύρωσε όποτε θες πριν από αυτό και δεν χρεώνεται τίποτα.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Δοκίμασε με $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count δωρεάν νύχτες από απόψε, με υπενθύμιση τη νύχτα $reminder.',
+      one: '1 δωρεάν νύχτα από απόψε, με υπενθύμιση τη νύχτα $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count δωρεάν νύχτες από απόψε.',
+      one: '1 δωρεάν νύχτα από απόψε.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Υπενθύμιση ύπνου';
 
   @override
@@ -3198,7 +3270,13 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Η μίξη μου';
+  String get soundsActivityPause => 'Παύση';
+
+  @override
+  String get soundsActivityPlay => 'Αναπαραγωγή';
+
+  @override
+  String get soundsActivityStop => 'Διακοπή';
 
   @override
   String get soundscapeMixSaved => 'Η μίξη αποθηκεύτηκε.';
@@ -3237,9 +3315,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get soundscapeTimerTitle => 'Διακοπή ήχων μετά από';
-
-  @override
-  String get soundscapeMixerTitle => 'Ήχοι';
 
   @override
   String get soundscapeAllSoundsTitle => 'Όλοι οι ήχοι';
@@ -3328,6 +3403,56 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Οι ήχοι σου παίζουν';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Αποθήκευση μίξης';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Δώσε ένα όνομα στη μίξη σου.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Μετονομασία μίξης';
+
+  @override
+  String get soundscapeRenameMixMessage =>
+      'Δώσε ένα νέο όνομα σε αυτή τη μίξη.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Όνομα';
+
+  @override
+  String get soundscapeMixNameSave => 'Αποθήκευση';
+
+  @override
+  String get soundscapeMixRename => 'Μετονομασία';
+
+  @override
+  String get soundscapeMixDelete => 'Διαγραφή';
+
+  @override
+  String get soundscapeMixDeleted => 'Η μίξη διαγράφηκε.';
+
+  @override
+  String get soundscapeUndo => 'Αναίρεση';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Δεν ήταν δυνατή η διαγραφή της μίξης.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Έχεις $count αποθηκευμένες μίξεις. Διάγραψε μία για να αποθηκεύσεις άλλη.',
+      one:
+          'Έχεις $count αποθηκευμένη μίξη. Διάγραψέ τη για να αποθηκεύσεις άλλη.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Μετονομασία ή διαγραφή';
 
   @override
   String get subscriptionPlanMonthly => 'Μηνιαία';
@@ -3446,7 +3571,7 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Σε ειδοποιούμε ότι λήγει αύριο';
+  String get subscriptionReminderLine => 'Σε ειδοποιούμε δύο μέρες πριν λήξει';
 
   @override
   String get subscriptionCheckDate => 'Έλεγξε την ημερομηνία στις Ρυθμίσεις';
@@ -3650,10 +3775,11 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Ένα σημείωμα την ημέρα πριν λήξει η δωρεάν περίοδός σου.';
+      'Ένα σημείωμα δύο μέρες πριν λήξει η δωρεάν περίοδός σου.';
 
   @override
-  String get subscriptionReminderTitle => 'Η δωρεάν περίοδός σου λήγει αύριο';
+  String get subscriptionReminderTitle =>
+      'Η δωρεάν περίοδός σου λήγει σε δύο μέρες';
 
   @override
   String get subscriptionReminderBody =>
@@ -3974,6 +4100,16 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get tonightEstimated => 'Εκτίμηση από το κινητό';
+
+  @override
+  String get tonightTargetsSaveFailed =>
+      'Δεν ήταν δυνατή η αποθήκευση των στόχων ύπνου σου.';
+
+  @override
+  String get tonightBedSheetTitle => 'Ώρα ύπνου';
+
+  @override
+  String get tonightSave => 'Αποθήκευση';
 
   @override
   String get trackedNightWakeUpBy => 'Ξύπνημα έως';

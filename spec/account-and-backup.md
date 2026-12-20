@@ -9,8 +9,8 @@
   the cloud. Once the consent is read it is not read again for that user, and
   the next change sends all the device holds.
 - `SyncBackup` runs once for each user that signs in, the launch's included,
-  and reads the cloud first. After that it runs 2 s after the device's nights
-  or synced settings change and only sends.
+  and reads the cloud first. After that it runs 2 s after the device's nights,
+  synced settings or named mixes change and only sends.
 - The later `updatedAt`, to the millisecond, wins, a tombstone included. A
   cloud tombstone later than a live night deletes the night with its sounds; a
   newer one of the device goes back once.
@@ -26,6 +26,9 @@
   Health's connection, onboarding's progress and answers, tonight's tags and
   the sun's place stay on the device.
 - A group the cloud changed is taken unless the device changed it too.
+- Named mixes sync the same way, one by one, a deletion included. Only a run
+  that reads the cloud takes one missing there as deleted; on a user new to
+  the device the account's join the device's.
 
 ## First run for a user new to the device
 

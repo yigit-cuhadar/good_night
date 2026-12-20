@@ -60,8 +60,9 @@ A catalog update must never leave a mix that played offline without its files:
   `soundCatalog`, with the one played before it). That run plays the settled
   one and deletes nothing. Meanwhile `SoundLibraryFollower`, once a user is
   signed in and again at each connection until it succeeds, downloads the main
-  theme, the saved mix and My mix as the newer catalog knows them
-  (`UpdateSoundLibrary`) and settles on it.
+  theme, the mix to open on and every named mix as the newer catalog knows
+  them (`UpdateSoundLibrary`) and settles on it; named mixes that cannot be
+  read settle nothing.
 - So new themes show one launch after their catalog is first seen. A newer
   catalog whose needed files are all on the device already is settled on and
   played by the launch that reads it.
@@ -69,7 +70,8 @@ A catalog update must never leave a mix that played offline without its files:
   newer catalog and has them under the one played before, that one plays again
   and the newer one is settled on anew.
 - Only a launch whose played catalog is the one read, with the saved mixes'
-  files there or missing under both, deletes what it no longer names.
+  (the mix to open on and the named ones) files there or missing under both,
+  deletes what it no longer names.
 - A kept catalog this version cannot read leaves the settled one playing and
   deletes nothing; a settled one that cannot be read leaves the run settling
   and deleting nothing.
@@ -92,22 +94,43 @@ A catalog update must never leave a mix that played offline without its files:
   `forge_soundscape` does not tell when a rumble plays, so the flashes keep
   the layer's pace instead (`StormFlashes`).
 
-## My mix and what is saved
+## Named mixes and what is saved
 
-- A mix holding another theme's layer is custom (`SoundLibrary.isCustom`,
-  never stored) and shows as My mix over its starting theme's scene. There is
-  one My mix; it keeps the last custom mix, so a theme chip can be tapped and
-  My mix returned to. It is saved as it changes, so its chip never shows what
-  is not stored.
-- The mix and the timer are the `soundscape` row of `settings`. A timer pick
-  is saved at once. First mix saves every change, so the music bed and the
-  Sounds tab follow it.
-- The backup stores it as the document's own fields so that `firestore.rules`
-  can check them. A request evaluates at most 1,000 rules expressions and a
-  mix with a different My mix checks 18 layers, so keep each layer's check
-  short (`rules_test` writes that case).
-- A saved mix naming a layer the catalog no longer has becomes its theme's
-  mix; one whose theme is gone, the main theme's.
+- Save mix asks a name (trimmed, 1 to 24 characters, `NamedMix.nameOf`; one
+  already used is allowed) and keeps the mix as a named mix, whose chip comes
+  before the themes', newest first, and is picked. At most 20
+  (`NamedMix.maxCount`): past that Save mix says so and asks nothing. The cap
+  is Save mix's and Undo's; the backup may bring more.
+- A named mix picked saves itself as it changes (a pinch once it rests), so
+  Save mix hides, keeping its place. Its theme is the one it started from,
+  whose scene it shows.
+- A theme's mix edited and not saved stays under that theme's chip and name;
+  picking any chip drops the edits.
+- A long press on a named mix's chip offers Rename (the same dialog) and
+  Delete, at once with Undo. The one open, deleted, falls back to its theme's
+  own mix; Undo opens it again.
+- Every mixer follows the table: a named mix saved, renamed or deleted
+  elsewhere (another mixer, the backup) shows at once. The open one takes
+  the new name, and the new mix unless an edit here is not written yet;
+  deleted, it falls back as above. Either changes what plays and the mix to
+  open on only in the mixer whose mix is the one playing.
+  An edit writes over an existing row only, so a mix deleted elsewhere is
+  never written back; only Undo and the backup insert one.
+- The backup leaves alone a mix either side holds but cannot read, rather
+  than take it as deleted.
+- Onboarding's First mix shows only the themes and has no Save.
+- The mix to open on, the chip picked (`named`, a named mix's id) and the
+  timer are the `soundscape` row of `settings`, kept on every change by every
+  mixer, so the music bed, Night setup and a launch open on what was left.
+  A timer pick is saved at once.
+- Named mixes are the `named_mixes` table, each backed up as its own document
+  (`users/{uid}/mixes/{id}`): `firestore.rules` evaluates at most 1,000
+  expressions a request and checks every layer, so a request carries one mix.
+  The `soundscape` row is backed up as the document's own fields for the same
+  check.
+- A named mix naming a layer the catalog no longer has becomes its theme's
+  mix but keeps its name; one whose theme is gone, the main theme's. The same
+  holds for the mix to open on.
 
 ## Playing and the audio session
 
@@ -126,12 +149,21 @@ A catalog update must never leave a mix that played offline without its files:
 ## During a night
 
 - Start neither starts nor stops the sounds; they are played from Night
-  setup's Sounds card, whose sheet neither scrolls nor closes by a swipe, so
-  the orbs take the drags. Sleep mode's control shows only once sounds played
-  while it was open.
+  setup's Sounds card, whose sheet is the Sounds tab nearly full height. Only
+  its grabber and title band drag it closed (`GnSheetDragBand`), so the orbs
+  keep their drags. Sleep mode's control shows only once sounds played while
+  it was open.
 - While they play, capture cuts no segments (`setSoundsMuted`, holder
   `#soundscape`): `NightSoundsHold` follows the player for the app's life, and
   `StartNight` sets the hold when a night starts with sounds already playing.
+- iOS plays them quieter once a night records (play-and-record in
+  measurement mode), so they play `iosNightLevel` times as loud from Start
+  until the night is stopped (`SoundscapePlayer.setNightLevel`), the level
+  going back before capture stops, as iOS returns the session at once and
+  the stop completes only after the morning pass. A night the 14-hour limit
+  ends keeps the level until the app ends it. Android plays them as mixed.
+  The level is the engine's, so volumes, the mix and what is saved stay as
+  mixed.
 - When they played is kept for that night's log in the settings row
   `nightSounds` (`HoldNightSoundsWhilePlaying`) and stored with the night,
   cut to its times; a merged night keeps the phone's. A night keeps at most 8

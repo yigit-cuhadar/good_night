@@ -972,9 +972,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get coreSkip => 'Sari peste';
 
   @override
-  String get coreYourMix => 'Mixul tău';
-
-  @override
   String get coreAllSounds => 'Toate sunetele';
 
   @override
@@ -2795,6 +2792,85 @@ class AppLocalizationsRo extends AppLocalizations {
       'GoodNight încearcă din nou singur în câteva clipe.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Primele tale $count de nopți sunt gratuite',
+      few: 'Primele tale $count nopți sunt gratuite',
+      one: 'Prima ta noapte e gratuită',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'La noapte';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Noaptea $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'La noapte: totul se deschide';
+
+  @override
+  String get onboardingTrialOpensLine => 'Azi nu plătești nimic.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Noaptea $night: îți amintim';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'Un mesaj cu două zile înainte de final.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Verifică data în Setări.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'După noaptea $night: începe planul tău';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Anulează oricând înainte și nu se încasează nimic.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Încearcă pentru $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count de nopți gratuite de la noapte, cu un memento în noaptea $reminder.',
+      few:
+          '$count nopți gratuite de la noapte, cu un memento în noaptea $reminder.',
+      one:
+          '1 noapte gratuită de la noapte, cu un memento în noaptea $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de nopți gratuite de la noapte.',
+      few: '$count nopți gratuite de la noapte.',
+      one: '1 noapte gratuită de la noapte.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Memento de culcare';
 
   @override
@@ -3222,7 +3298,13 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Mixul meu';
+  String get soundsActivityPause => 'Pauză';
+
+  @override
+  String get soundsActivityPlay => 'Redă';
+
+  @override
+  String get soundsActivityStop => 'Oprește';
 
   @override
   String get soundscapeMixSaved => 'Mix salvat.';
@@ -3261,9 +3343,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get soundscapeTimerTitle => 'Oprește sunetele după';
-
-  @override
-  String get soundscapeMixerTitle => 'Sunete';
 
   @override
   String get soundscapeAllSoundsTitle => 'Toate sunetele';
@@ -3354,6 +3433,54 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Sunetele tale rulează';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Salvează mixul';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Dă-i un nume mixului tău.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Redenumește mixul';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Dă-i acestui mix un nume nou.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Nume';
+
+  @override
+  String get soundscapeMixNameSave => 'Salvează';
+
+  @override
+  String get soundscapeMixRename => 'Redenumește';
+
+  @override
+  String get soundscapeMixDelete => 'Șterge';
+
+  @override
+  String get soundscapeMixDeleted => 'Mix șters.';
+
+  @override
+  String get soundscapeUndo => 'Anulează';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Nu am putut șterge mixul.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ai $count de mixuri salvate. Șterge unul ca să salvezi altul.',
+      few: 'Ai $count mixuri salvate. Șterge unul ca să salvezi altul.',
+      one: 'Ai un singur mix salvat. Șterge-l ca să salvezi altul.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Redenumește sau șterge';
 
   @override
   String get subscriptionPlanMonthly => 'Lunar';
@@ -3476,7 +3603,8 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Îți amintim cu o zi înainte de final';
+  String get subscriptionReminderLine =>
+      'Îți amintim cu două zile înainte de final';
 
   @override
   String get subscriptionCheckDate => 'Verifică data în Setări';
@@ -3681,10 +3809,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Un mesaj cu o zi înainte să se încheie perioada gratuită.';
+      'Un mesaj cu două zile înainte să se încheie perioada gratuită.';
 
   @override
-  String get subscriptionReminderTitle => 'Perioada gratuită se încheie mâine';
+  String get subscriptionReminderTitle =>
+      'Perioada gratuită se încheie în două zile';
 
   @override
   String get subscriptionReminderBody => 'Nu plătești nimic dacă anulezi azi.';
@@ -4012,6 +4141,16 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get tonightEstimated => 'Estimat de telefon';
+
+  @override
+  String get tonightTargetsSaveFailed =>
+      'Nu am putut salva obiectivele de somn.';
+
+  @override
+  String get tonightBedSheetTitle => 'Ora de culcare';
+
+  @override
+  String get tonightSave => 'Salvează';
 
   @override
   String get trackedNightWakeUpBy => 'Trezire până la';

@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Karışımım",
   "soundscapeMixSaved": "Karışım kaydedildi.",
   "soundscapeMixNotSaved": "Karışım kaydedilemedi.",
   "soundscapeTryAgain": "Tekrar dene",
@@ -12,7 +11,6 @@
   "soundscapeSaveMix": "Karışımı kaydet",
   "soundscapeAllNight": "Bütün gece",
   "soundscapeTimerTitle": "Sesleri şu süre sonra durdur",
-  "soundscapeMixerTitle": "Sesler",
   "soundscapeAllSoundsTitle": "Tüm sesler",
   "soundscapeAllSoundsMessage": "Karışımına eklemek için bir sese dokun.",
   "soundscapeMixFullLead": "Karışımın dolu.",
@@ -31,5 +29,18 @@
   "soundscapePageFailedMessage": "Uygulamayı kapatıp yeniden aç.",
   "soundscapePageLabel": "SESLER",
   "soundscapePlaybackChannel": "Sesler",
-  "soundscapePlaybackTitle": "Seslerin çalıyor"
+  "soundscapePlaybackTitle": "Seslerin çalıyor",
+  "soundscapeSaveMixTitle": "Karışımı kaydet",
+  "soundscapeSaveMixMessage": "Karışımına bir ad ver.",
+  "soundscapeRenameMixTitle": "Karışımı yeniden adlandır",
+  "soundscapeRenameMixMessage": "Bu karışıma yeni bir ad ver.",
+  "soundscapeMixNameLabel": "Ad",
+  "soundscapeMixNameSave": "Kaydet",
+  "soundscapeMixRename": "Yeniden adlandır",
+  "soundscapeMixDelete": "Sil",
+  "soundscapeMixDeleted": "Karışım silindi.",
+  "soundscapeUndo": "Geri al",
+  "soundscapeMixNotDeleted": "Karışım silinemedi.",
+  "soundscapeMixesFull": "{count, plural, other{Kayıtlı {count} karışımın var. Yenisini kaydetmek için birini sil.}}",
+  "soundscapeMixOptionsHint": "Yeniden adlandır veya sil"
 }

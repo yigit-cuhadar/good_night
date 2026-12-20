@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "La meva mescla",
   "soundscapeMixSaved": "Mescla desada.",
   "soundscapeMixNotSaved": "No s'ha pogut desar la mescla.",
   "soundscapeTryAgain": "Torna-ho a provar",
@@ -12,7 +11,6 @@
   "soundscapeSaveMix": "Desa la mescla",
   "soundscapeAllNight": "Tota la nit",
   "soundscapeTimerTitle": "Atura els sons després de",
-  "soundscapeMixerTitle": "Sons",
   "soundscapeAllSoundsTitle": "Tots els sons",
   "soundscapeAllSoundsMessage": "Toca un so per afegir-lo a la mescla.",
   "soundscapeMixFullLead": "La mescla és plena.",
@@ -31,5 +29,18 @@
   "soundscapePageFailedMessage": "Tanca l'app i torna-la a obrir.",
   "soundscapePageLabel": "SONS",
   "soundscapePlaybackChannel": "Sons",
-  "soundscapePlaybackTitle": "Els teus sons estan sonant"
+  "soundscapePlaybackTitle": "Els teus sons estan sonant",
+  "soundscapeSaveMixTitle": "Desa la mescla",
+  "soundscapeSaveMixMessage": "Posa un nom a la teva mescla.",
+  "soundscapeRenameMixTitle": "Canvia el nom de la mescla",
+  "soundscapeRenameMixMessage": "Posa un nom nou a aquesta mescla.",
+  "soundscapeMixNameLabel": "Nom",
+  "soundscapeMixNameSave": "Desa",
+  "soundscapeMixRename": "Canvia el nom",
+  "soundscapeMixDelete": "Elimina",
+  "soundscapeMixDeleted": "S'ha eliminat la mescla.",
+  "soundscapeUndo": "Desfés",
+  "soundscapeMixNotDeleted": "No s'ha pogut eliminar la mescla.",
+  "soundscapeMixesFull": "{count, plural, one{Tens {count} mescla desada. Elimina-la per desar-ne una altra.} other{Tens {count} mescles desades. Elimina'n una per desar-ne una altra.}}",
+  "soundscapeMixOptionsHint": "Canvia el nom o elimina"
 }

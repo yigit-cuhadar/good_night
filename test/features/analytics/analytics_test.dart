@@ -113,6 +113,15 @@ void main() {
     ]);
   });
 
+  test('the trial step logs as the step after sign-in', () async {
+    await analytics.onboardingStep(OnboardingStep.signIn);
+    await analytics.onboardingTrialStep();
+    expect(telemetry.of('onboarding_step'), [
+      {'step': 'sign_in', 'index': OnboardingStep.values.length - 2},
+      {'step': 'trial', 'index': OnboardingStep.values.length - 1},
+    ]);
+  });
+
   test('codes, never free text: onboarding steps in snake_case with their '
       'place, flags as strings', () async {
     await analytics.onboardingStep(OnboardingStep.sleepSoFar);

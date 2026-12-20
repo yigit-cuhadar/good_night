@@ -8,11 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
-import '../../../core/design/design.dart';
-import '../../../core/l10n/l10n.dart';
-import '../../../core/mascot/puff.dart';
-import '../../../core/scene/top_bar_fade.dart';
-import '../../../core/widgets/widgets.dart';
+import 'mix_stage.dart';
 import 'sound_mix_cubit.dart';
 import 'sound_mix_widgets.dart';
 
@@ -75,86 +71,9 @@ class _SoundsPageState extends State<SoundsPage> {
   Widget build(BuildContext context) => BlocProvider.value(
     value: _cubit,
     child: MixNotices(
-      child: BlocBuilder<SoundMixCubit, SoundMixState>(
-        builder: (context, state) {
-          final c = context.gn;
-          final top = MediaQuery.paddingOf(context).top;
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              mixScene(state),
-              const Positioned(left: 0, right: 0, top: 0, child: TopBarFade()),
-              if (state.failed)
-                Center(
-                  child: GnStatusView.empty(
-                    art: const Puff(state: PuffState.idle, size: 120),
-                    title: context.l10n.soundscapePageFailedTitle,
-                    message: context.l10n.soundscapePageFailedMessage,
-                  ),
-                )
-              else ...[
-                // The orbs end above the controls and their highest stays
-                // under the chips: on a short screen they shrink instead.
-                Positioned.fill(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(height: top + 34),
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, box) => Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Positioned(
-                                left: 0,
-                                right: 0,
-                                top: MixOrbs.topIn(
-                                  box,
-                                  SoundOrbsGeometry.headroom,
-                                ),
-                                bottom: 0,
-                                child: const MixOrbs(),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const MixControls(onScene: true),
-                    ],
-                  ),
-                ),
-                PositionedDirectional(
-                  start: 22,
-                  end: 18,
-                  top: top + 6,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.soundscapePageLabel,
-                        style: GnType.label.copyWith(
-                          color: c.inkMuted,
-                          letterSpacing: 1,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        state.title ?? '',
-                        style: GnType.hero.copyWith(color: c.ink),
-                      ),
-                    ],
-                  ),
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: top + 76,
-                  child: const ThemeChips(onScene: true),
-                ),
-              ],
-            ],
-          );
-        },
+      child: MixStage(
+        titleTop: MediaQuery.paddingOf(context).top + 6,
+        topBarFade: true,
       ),
     ),
   );
