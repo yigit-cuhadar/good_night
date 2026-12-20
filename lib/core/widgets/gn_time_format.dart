@@ -79,15 +79,29 @@ List<(double, TimeOfDay)> gnNightAxis(TimeOfDay start, Duration length) {
   ];
 }
 
-/// "49 min", "5 h 5 min", "7 h".
+/// "49 min", "5 h 5 min", "7 h". The space between a number and its unit
+/// is a no-break one, so no line ends between them; a line may still
+/// break between the hours and the minutes.
 String gnFormatDuration(Duration duration) {
   final l10n = currentLocalizations();
   final hours = duration.inHours;
   final minutes = duration.inMinutes % 60;
-  if (hours == 0) return l10n.formatMinutes(minutes);
-  if (minutes == 0) return l10n.formatHours(hours);
-  return l10n.formatHoursMinutes(hours, minutes);
+  final text = hours == 0
+      ? l10n.formatMinutes(minutes)
+      : minutes == 0
+      ? l10n.formatHours(hours)
+      : l10n.formatHoursMinutes(hours, minutes);
+  return text.replaceAll(_beforeUnit, '\u00A0');
 }
+
+/// "49 min", "75 min": whole minutes that never turn into hours, joined
+/// to their unit as [gnFormatDuration] joins them.
+String gnFormatMinutes(int minutes) => currentLocalizations()
+    .formatMinutes(minutes)
+    .replaceAll(_beforeUnit, '\u00A0');
+
+/// The space between a number and the unit after it.
+final _beforeUnit = RegExp(r'(?<=\d) (?=\D)');
 
 /// "Sat 12 Dec", from [day]'s own year, month and day fields.
 String gnFormatDay(DateTime day) =>

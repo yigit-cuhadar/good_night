@@ -70,3 +70,27 @@ Widget loadingCard(BuildContext context) => const Padding(
   padding: EdgeInsets.all(GnSpace.md),
   child: SizedBox(width: 358, child: GnCard.loading()),
 );
+
+@widgetbook.UseCase(name: 'Title and note', type: GnCardHead)
+Widget cardHead(BuildContext context) => const Padding(
+  padding: EdgeInsets.all(GnSpace.md),
+  child: SizedBox(
+    width: 334,
+    child: GnCardHead(
+      title: 'Bed, wake and the sun',
+      note: 'Daylight 9 h 19 min',
+    ),
+  ),
+);
+
+@widgetbook.UseCase(name: 'A title of two lines', type: GnCardHead)
+Widget cardHeadLong(BuildContext context) => const Padding(
+  padding: EdgeInsets.all(GnSpace.md),
+  child: SizedBox(
+    width: 334,
+    child: GnCardHead(
+      title: 'Läggdags, uppvaknande och solen',
+      note: 'Dagsljus 9 h 19 min',
+    ),
+  ),
+);

@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
 import '../l10n/l10n.dart';
 import 'gn_time_format.dart';
+import 'text_fit.dart';
 
 /// A stage of sleep, top lane to bottom lane. REM has a lane only in a
 /// chart that holds it ([gnStageLanes]).
@@ -115,9 +118,27 @@ class GnStageChart extends StatelessWidget {
   static const _laneNameWidth = 40.0;
   static const _laneNameGap = 8.0;
 
-  /// Where the bars start in the full form, and their height.
-  static const barsLeft = _laneNameWidth + _laneNameGap;
+  /// The bars' height in the full form.
   static const barsHeight = 78.0;
+
+  /// The lane names' type, the sound lane's too.
+  static TextStyle laneNameStyle(GnColors gn) =>
+      GnType.data.copyWith(fontSize: 11, color: gn.inkMuted);
+
+  /// Where the bars start in the full form of a chart [width] wide: past
+  /// the widest lane name in the app's language, the sound lane's among
+  /// them, as the two share one time axis. Never nearer than the English
+  /// names need, nor further than two fifths of the chart, where a longer
+  /// name is cut short.
+  static double barsLeft(BuildContext context, double width) {
+    final l10n = context.l10n;
+    final widest = gnWidestText(context, [
+      for (final stage in SleepStage.values) gnStageName(stage, l10n),
+      l10n.coreSounds,
+    ], laneNameStyle(context.gn));
+    return math.min(math.max(_laneNameWidth, widest), width * .4) +
+        _laneNameGap;
+  }
 
   Duration _total(SleepStage stage) => segments
       .where((s) => s.stage == stage)
@@ -131,10 +152,10 @@ class GnStageChart extends StatelessWidget {
     final lanes = gnStageLanes(segments);
     final l10n = context.l10n;
     final length = segments.fold(Duration.zero, (sum, s) => sum + s.duration);
-    final small = GnType.data.copyWith(fontSize: 11, color: gn.inkMuted);
+    final small = laneNameStyle(gn);
 
     Widget bars(double width) => CustomPaint(
-      size: Size(width, compact ? 42 : 78),
+      size: Size(width, compact ? 42 : barsHeight),
       painter: _StagePainter(
         bars: gnStageBars(segments, width),
         lanes: lanes,
@@ -162,56 +183,58 @@ class GnStageChart extends StatelessWidget {
                 // language, as the painter draws them.
                 Directionality(
                   textDirection: TextDirection.ltr,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        height: 78,
-                        child: Row(
-                          spacing: _laneNameGap,
-                          children: [
-                            SizedBox(
-                              width: _laneNameWidth,
-                              child: Column(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceAround,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  for (final stage in lanes)
-                                    Text(
-                                      gnStageName(stage, l10n),
-                                      style: small,
-                                      softWrap: false,
-                                      overflow: TextOverflow.visible,
-                                    ),
-                                ],
-                              ),
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final left = barsLeft(context, box.maxWidth);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(
+                            height: barsHeight,
+                            child: Row(
+                              spacing: _laneNameGap,
+                              children: [
+                                SizedBox(
+                                  width: left - _laneNameGap,
+                                  child: Column(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceAround,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      for (final stage in lanes)
+                                        Text(
+                                          gnStageName(stage, l10n),
+                                          style: small,
+                                          softWrap: false,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                bars(box.maxWidth - left),
+                              ],
                             ),
-                            Expanded(
-                              child: LayoutBuilder(
-                                builder: (context, box) => bars(box.maxWidth),
-                              ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(left: left, top: 4),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                for (final (_, at) in gnNightAxis(
+                                  start,
+                                  length,
+                                ))
+                                  Text(
+                                    gnFormatTime(at, use24h: use24h),
+                                    style: small,
+                                  ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          left: _laneNameWidth + _laneNameGap,
-                          top: 4,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            for (final (_, at) in gnNightAxis(start, length))
-                              Text(
-                                gnFormatTime(at, use24h: use24h),
-                                style: small,
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(height: GnSpace.sm + 2),

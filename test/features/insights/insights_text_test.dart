@@ -52,14 +52,17 @@ void main() {
   });
 
   test('the distance from the goal', () {
-    expect(goalDistance(433, 480), '47 min under your 8 h goal');
-    expect(goalDistance(552, 480), '1 h 12 min over your 8 h goal');
+    expect(goalDistance(433, 480), '47\u00A0min under your 8\u00A0h goal');
+    expect(
+      goalDistance(552, 480),
+      '1\u00A0h 12\u00A0min over your 8\u00A0h goal',
+    );
     expect(goalDistance(480, 480), 'exactly your goal');
   });
 
   test('a lower spread is steadier', () {
-    expect(spreadChange(30, 38), '8 min steadier');
-    expect(spreadChange(41, 36), '5 min less steady');
+    expect(spreadChange(30, 38), '8\u00A0min steadier');
+    expect(spreadChange(41, 36), '5\u00A0min less steady');
     expect(spreadChange(30, 30), 'As steady as before');
   });
 
@@ -92,7 +95,7 @@ void main() {
           healthSource: 'Apple Health',
         ),
         'On the 9 nights with alcohol, your score was 11 lower and you '
-        'slept 34 min less.',
+        'slept 34\u00A0min less.',
       );
       expect(
         factorSentence(
@@ -108,7 +111,7 @@ void main() {
           healthSource: 'Health Connect',
         ),
         'On the 9 nights after a nap, your score was the same and you slept '
-        '1 h 15 min more.',
+        '1\u00A0h 15\u00A0min more.',
       );
     });
 
@@ -158,11 +161,17 @@ void main() {
 
   group('daylight', () {
     test('waking against sunrise rounds to 5 minutes', () {
-      expect(wakeAgainstSunrise(-44), 'You wake about 45 min before sunrise.');
-      expect(wakeAgainstSunrise(21), 'You wake about 20 min after sunrise.');
+      expect(
+        wakeAgainstSunrise(-44),
+        'You wake about 45\u00A0min before sunrise.',
+      );
+      expect(
+        wakeAgainstSunrise(21),
+        'You wake about 20\u00A0min after sunrise.',
+      );
       expect(
         wakeAgainstSunrise(-71),
-        'You wake about 1 h 10 min before sunrise.',
+        'You wake about 1\u00A0h 10\u00A0min before sunrise.',
       );
       expect(wakeAgainstSunrise(2.4), 'You wake around sunrise.');
     });
@@ -179,11 +188,11 @@ void main() {
     test('the day length change names the oldest day', () {
       expect(
         dayLengthChange(daylight(d(2026, 11, 6), 622, 575)),
-        'Days are 47 min shorter than on 6 November.',
+        'Days are 47\u00A0min shorter than on 6 November.',
       );
       expect(
         dayLengthChange(daylight(d(2026, 11, 6), 500, 575)),
-        'Days are 1 h 15 min longer than on 6 November.',
+        'Days are 1\u00A0h 15\u00A0min longer than on 6 November.',
       );
       expect(
         dayLengthChange(daylight(d(2026, 11, 6), 575, 575)),
@@ -194,7 +203,7 @@ void main() {
     test('the day length change names a year left behind', () {
       expect(
         dayLengthChange(daylight(d(2025, 12, 20), 570, 575)),
-        'Days are 5 min longer than on 20 December 2025.',
+        'Days are 5\u00A0min longer than on 20 December 2025.',
       );
     });
 

@@ -11,6 +11,7 @@ import '../design/design.dart';
 import '../l10n/l10n.dart';
 import '../scene/sky_bodies.dart';
 import 'gn_tappable.dart';
+import 'text_fit.dart';
 
 /// One sound of [SoundOrbs]: its [volume] (above 0 to 1) sizes it while
 /// in the ring. A ring orb whose sound is still downloading is [waiting],
@@ -77,10 +78,6 @@ abstract final class SoundOrbsGeometry {
   static const labelSize = 11.0;
   static const labelMinSize = 9.5;
 
-  /// Kana and Han, which a line may break between.
-  static bool _breaksAnywhere(int unit) =>
-      unit >= 0x3040 && unit <= 0x30FF || unit >= 0x3400 && unit <= 0x9FFF;
-
   /// The size [name] is drawn at in [style] under [scaler]: the scaled
   /// [labelSize], or smaller where that takes more than two lines of
   /// [labelWidth], breaks a word or stands taller than two lines at
@@ -99,20 +96,9 @@ abstract final class SoundOrbsGeometry {
         textDirection: textDirectionOf(name),
         textAlign: TextAlign.center,
       )..layout(maxWidth: labelWidth);
-      final lines = painter.computeLineMetrics().length;
-      var next = 0;
-      var whole = true;
-      for (var line = 1; line < lines && whole; line++) {
-        next = painter.getLineBoundary(TextPosition(offset: next)).end;
-        while (next < name.length && name[next].trim().isEmpty) {
-          next++;
-        }
-        whole =
-            _breaksAnywhere(name.codeUnitAt(next)) ||
-            painter.getWordBoundary(TextPosition(offset: next)).start >= next;
-      }
+      final lines = gnWholeWordLines(painter, name);
       painter.dispose();
-      return lines <= 2 && whole && lines * size <= 2 * labelSize;
+      return lines != null && lines <= 2 && lines * size <= 2 * labelSize;
     }
 
     if (fits(start)) return _labelSizes[key] = start;

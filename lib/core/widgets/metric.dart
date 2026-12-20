@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
 import '../l10n/l10n.dart';
+import 'text_fit.dart';
 
 /// A tile with a name, a figure and an optional change against the user's own
 /// average: green when [better], red when worse, in ink when it held (null;
@@ -98,6 +99,60 @@ class GnMetric extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A card's large [figure] with a [line] beside it, on the figure's
+/// baseline ("6 h 49 min" and "11 min under your 7 h goal"), muted unless
+/// [lineColor] says otherwise. A line too long for the room beside the
+/// figure goes under it whole, where it wraps between its words.
+class GnFigure extends StatelessWidget {
+  const GnFigure({super.key, required this.figure, this.line, this.lineColor});
+
+  final String figure;
+  final String? line;
+  final Color? lineColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final gn = context.gn;
+    final figureStyle = GnType.dataLg.copyWith(
+      fontSize: 28,
+      height: 34 / 28,
+      color: gn.ink,
+    );
+    final line = this.line;
+    if (line == null) return Text(figure, style: figureStyle);
+    final lineStyle = GnType.bodySm.copyWith(
+      fontWeight: FontWeight.w700,
+      color: lineColor ?? gn.inkMuted,
+    );
+    // A widget span grows with the text it stands in, here the line's.
+    final size = lineStyle.fontSize!;
+    final gap =
+        GnSpace.sm * MediaQuery.textScalerOf(context).scale(size) / size;
+    final beside = TextSpan(
+      children: [
+        TextSpan(text: figure, style: figureStyle),
+        WidgetSpan(
+          style: lineStyle,
+          child: const SizedBox(width: GnSpace.sm),
+        ),
+        TextSpan(text: line, style: lineStyle),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, box) =>
+          gnFitsOneLine(context, beside, box.maxWidth, gaps: [gap])
+          ? Text.rich(beside)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(figure, style: figureStyle),
+                Text(line, style: lineStyle),
+              ],
+            ),
     );
   }
 }

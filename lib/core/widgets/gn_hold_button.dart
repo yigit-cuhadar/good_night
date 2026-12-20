@@ -107,12 +107,18 @@ class _GnHoldButtonState extends State<GnHoldButton> {
                   stops: [0, value, value, 1],
                 ),
               ),
-              child: Text(
-                label,
-                style: GnType.button.copyWith(
-                  color: held || widget.bright
-                      ? c.ink
-                      : c.inkMuted.withValues(alpha: .55),
+              // A label longer than the pill is scaled down to stay
+              // clear of its ends.
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: GnType.button.copyWith(
+                    color: held || widget.bright
+                        ? c.ink
+                        : c.inkMuted.withValues(alpha: .55),
+                  ),
                 ),
               ),
             );

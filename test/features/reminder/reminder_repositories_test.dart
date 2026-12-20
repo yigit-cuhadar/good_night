@@ -142,7 +142,7 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     expect(ReminderModule.text(DateTime(2026, 12, 11, 22, 30), 8 * 60), (
       title: 'Time to wind down',
-      body: 'Bed at 10:30 PM keeps your 8 h goal.',
+      body: 'Bed at 10:30 PM keeps your 8\u00A0h goal.',
     ));
   });
 }

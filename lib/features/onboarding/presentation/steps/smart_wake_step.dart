@@ -166,6 +166,7 @@ class _Panel extends StatelessWidget {
     final bed = _clock(context, state.bed!);
     final goal = gnFormatDuration(Duration(minutes: targets.goalMinutes));
     final off = state.window == AlarmSettings.off;
+    const windows = [AlarmSettings.off, ...AlarmSettings.windows];
     final from = _clock(
       context,
       (targets.wakeTime - state.window.inMinutes) % Duration.minutesPerDay,
@@ -233,31 +234,21 @@ class _Panel extends StatelessWidget {
                 ),
               ],
             ),
-            Row(
-              spacing: 6,
-              children: [
-                for (final option in [
-                  AlarmSettings.off,
-                  ...AlarmSettings.windows,
-                ])
-                  Expanded(
-                    child: GnChip.tag(
-                      option == AlarmSettings.off
-                          ? l10n.onboardingWindowOff
-                          : gnFormatDuration(option),
-                      selected: option == state.window,
-                      wide: true,
-                      large: true,
-                      onTap: () {
-                        if (option == state.window) return;
-                        context.read<OnboardingMoments>().play(
-                          OnboardingMoment.selectionTick,
-                        );
-                        cubit.setWindow(option);
-                      },
-                    ),
-                  ),
+            GnChipRow(
+              labels: [
+                l10n.onboardingWindowOff,
+                for (final option in AlarmSettings.windows)
+                  gnFormatDuration(option),
               ],
+              selected: windows.indexOf(state.window),
+              large: true,
+              onTap: (i) {
+                if (windows[i] == state.window) return;
+                context.read<OnboardingMoments>().play(
+                  OnboardingMoment.selectionTick,
+                );
+                cubit.setWindow(windows[i]);
+              },
             ),
             Text(
               off

@@ -50,15 +50,50 @@ void main() {
     expect(gnFormatMonth(2026, 12), 'Grudzień 2026');
   });
 
-  test('gnFormatDuration writes minutes, hours, or both', () {
-    expect(gnFormatDuration(const Duration(minutes: 49)), '49 min');
-    expect(gnFormatDuration(Duration.zero), '0 min');
-    expect(gnFormatDuration(const Duration(hours: 7)), '7 h');
-    expect(gnFormatDuration(const Duration(hours: 5, minutes: 5)), '5 h 5 min');
+  test('gnFormatDuration writes minutes, hours, or both, each number held '
+      'to its unit by a no-break space', () {
+    expect(gnFormatDuration(const Duration(minutes: 49)), '49\u00A0min');
+    expect(gnFormatDuration(Duration.zero), '0\u00A0min');
+    expect(gnFormatDuration(const Duration(hours: 7)), '7\u00A0h');
+    expect(
+      gnFormatDuration(const Duration(hours: 5, minutes: 5)),
+      '5\u00A0h 5\u00A0min',
+    );
     expect(
       gnFormatDuration(const Duration(minutes: 305, seconds: 59)),
-      '5 h 5 min',
+      '5\u00A0h 5\u00A0min',
     );
+  });
+
+  test('gnFormatMinutes keeps minutes past an hour, held to their unit', () {
+    expect(gnFormatMinutes(7), '7\u00A0min');
+    expect(gnFormatMinutes(90), '90\u00A0min');
+  });
+
+  test('a duration in a sentence never ends a line between a number and '
+      'its unit', () {
+    final sentence =
+        '${gnFormatDuration(const Duration(minutes: 11))} sous ton objectif '
+        'de ${gnFormatDuration(const Duration(hours: 7))}';
+    // From the width of the test font's widest unbroken run.
+    for (var width = 80.0; width < 500; width += 7) {
+      final painter = TextPainter(
+        text: TextSpan(text: sentence, style: const TextStyle(fontSize: 13)),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: width);
+      var start = 0;
+      while (start < sentence.length) {
+        final line = painter.getLineBoundary(TextPosition(offset: start));
+        expect(
+          sentence.substring(line.start, line.end).trim(),
+          isNot(anyOf('h', 'min', startsWith('h '), startsWith('min '))),
+          reason: 'at $width',
+        );
+        if (line.end <= start) break;
+        start = line.end;
+      }
+      painter.dispose();
+    }
   });
 
   group('dates, in English the British way', () {

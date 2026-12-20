@@ -50,7 +50,7 @@ class GnSoundLane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gn;
-    final small = GnType.data.copyWith(fontSize: 11, color: c.inkMuted);
+    final small = GnStageChart.laneNameStyle(c);
     final use24h = gnUse24h(context);
     return Semantics(
       label: marks.isEmpty
@@ -60,52 +60,59 @@ class GnSoundLane extends StatelessWidget {
       // Its times run left to right in every language, as the stage chart's.
       child: Directionality(
         textDirection: TextDirection.ltr,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: _height,
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: GnStageChart.barsLeft,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(context.l10n.coreSounds, style: small),
-                    ),
-                  ),
-                  Expanded(
-                    child: CustomPaint(
-                      size: const Size.fromHeight(_height),
-                      painter: _LanePainter(
-                        marks: marks,
-                        shaded: shaded,
-                        band: c.surfaceSunken,
-                        line: c.lineStrong,
-                        colors: {
-                          for (final sound in GnSound.values)
-                            sound: GnSoundGlyph.colorOf(c, sound),
-                        },
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final left = GnStageChart.barsLeft(context, box.maxWidth);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: _height,
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: left,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            context.l10n.coreSounds,
+                            style: small,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ),
-                    ),
+                      Expanded(
+                        child: CustomPaint(
+                          size: const Size.fromHeight(_height),
+                          painter: _LanePainter(
+                            marks: marks,
+                            shaded: shaded,
+                            band: c.surfaceSunken,
+                            line: c.lineStrong,
+                            colors: {
+                              for (final sound in GnSound.values)
+                                sound: GnSoundGlyph.colorOf(c, sound),
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(
-                left: GnStageChart.barsLeft,
-                top: 4,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  for (final (_, at) in gnNightAxis(start, length))
-                    Text(gnFormatTime(at, use24h: use24h), style: small),
-                ],
-              ),
-            ),
-          ],
+                ),
+                Padding(
+                  padding: EdgeInsets.only(left: left, top: 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      for (final (_, at) in gnNightAxis(start, length))
+                        Text(gnFormatTime(at, use24h: use24h), style: small),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
