@@ -11,7 +11,8 @@ struct ForgeLiveActivityAttributes: ActivityAttributes {
     var json: String
   }
 
-  var id: String
+  /// Nil in one started before ids, which is drawn as the night.
+  var id: String?
 }
 
 /// The activities' ids, Dart's (`IosNightLockScreen.id`,

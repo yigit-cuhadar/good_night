@@ -53,7 +53,7 @@ class IosSoundsLockScreen implements SoundsLockScreen {
   /// The app's only listener of forge_live_activity's taps: the night's
   /// open the app as it is.
   @override
-  Stream<void> taps() => LiveActivity.taps().where((url) => url == link);
+  Stream<void> taps() => _activity.taps().where((url) => url == link);
 
   /// [activity] as the extension draws it; dates in milliseconds since
   /// the epoch.

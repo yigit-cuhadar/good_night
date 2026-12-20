@@ -326,6 +326,16 @@ void main() {
       expect(content['leftSeconds'], 720);
     });
 
+    test('taps are the sounds\' only, not the night\'s', () async {
+      when(() => live.taps()).thenAnswer(
+        (_) => Stream.fromIterable([
+          Uri.parse('goodnight://night'),
+          Uri.parse('goodnight://sounds'),
+        ]),
+      );
+      expect(await ios.taps().length, 1);
+    });
+
     test('presses are the app\'s actions; another is dropped', () async {
       final presses = StreamController<LiveActivityPress>();
       when(() => live.presses(maxAge: IosSoundsLockScreen.pressMaxAge))
