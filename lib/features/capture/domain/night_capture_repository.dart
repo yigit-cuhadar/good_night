@@ -34,7 +34,8 @@ abstract interface class NightCaptureRepository {
   /// one, nothing. The log is marked before the session stops, and
   /// [recover] deletes a marked log, so the night is gone even when the app
   /// ends before its files are; files that cannot be deleted are left to
-  /// [recover] too. Fails only while the session still runs, unmarked.
+  /// [recover] too. A log that cannot be marked is discarded all the same.
+  /// Fails only while the session still runs, unmarked.
   Future<Result<void>> discard();
   Future<Result<CaptureSession>> session();
 
@@ -47,7 +48,8 @@ abstract interface class NightCaptureRepository {
   /// The built-in sound classifier's labels.
   Future<Result<List<String>>> soundLabels();
 
-  /// The folder's night logs, newest first.
+  /// The folder's night logs, newest first, without those marked by
+  /// [discard].
   Future<Result<List<NightLogFile>>> logs();
 
   /// When each of the folder's logs started, by path, read from its first
@@ -55,7 +57,8 @@ abstract interface class NightCaptureRepository {
   Future<Result<Map<String, DateTime>>> logStarts();
 
   /// Deletes the logs marked by [discard], then ends the logs a killed app
-  /// left open; the paths of those.
+  /// left open; the paths of those. A marked log that cannot be deleted
+  /// stays marked and is not among them.
   Future<Result<List<String>>> recover();
 
   /// Reads the night log at [path].

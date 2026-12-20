@@ -443,7 +443,7 @@ NightEndResult nightEndResult(Result<EndedNight> ended) => switch (ended) {
 /// and sounds ([NightCaptureRepository.discard]). The night is discarded
 /// from before capture stops, so an app ended while it stops does not keep
 /// it at the next launch ([RecordRecoveredNights]). A failure leaves the
-/// night recording.
+/// night recording, its alarm cancelled already.
 class DiscardNight implements UseCase<void, NoParams> {
   const DiscardNight(this._capture, this._alarm, this._player);
   final NightCaptureRepository _capture;

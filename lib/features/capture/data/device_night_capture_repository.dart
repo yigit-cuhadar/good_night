@@ -40,7 +40,8 @@ typedef ShareFile = Future<void> Function(String path);
 /// `<log>.discarded`, from before its session stops until its files are
 /// gone: the stop completes only after the morning pass, which iOS runs
 /// only in the foreground, and an app ended meanwhile would leave a log
-/// that recovery keeps as a night.
+/// that recovery keeps as a night. A marked log is in neither [logs] nor
+/// what [recover] gives.
 class DeviceNightCaptureRepository implements NightCaptureRepository {
   DeviceNightCaptureRepository(
     this._capture,
@@ -185,12 +186,18 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
     final path = status.logPath;
     if (!status.running || path == null) return;
     final mark = File('$path$_discarded');
-    await mark.create();
+    try {
+      await mark.create();
+    } on FileSystemException catch (error) {
+      // Such as a full disk. Unmarked, the discard holds all the same
+      // unless the app ends before the log is gone.
+      Log.e('capture', 'Discarded log not marked: $error');
+    }
     try {
       await _dropHolds(_capture.stop);
     } on Object {
       // Not stopped: the night records on, to be kept.
-      await mark.delete();
+      if (await mark.exists()) await mark.delete();
       rethrow;
     }
     try {
@@ -263,8 +270,14 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
     final folder = Directory(await _folder());
     if (!await folder.exists()) return const <NightLogFile>[];
     final logs = <NightLogFile>[];
-    await for (final entry in folder.list()) {
-      if (entry is! File || !entry.path.endsWith('.jsonl')) continue;
+    final entries = await folder.list().toList();
+    final marked = _marked(entries);
+    for (final entry in entries) {
+      if (entry is! File ||
+          !entry.path.endsWith('.jsonl') ||
+          marked.contains(entry.path)) {
+        continue;
+      }
       final bytes = await entry.readAsBytes();
       final lines = const LineSplitter()
           .convert(utf8.decode(bytes, allowMalformed: true))
@@ -350,9 +363,15 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
     _recovering = done.future;
     try {
       return await _guard(() async {
-        await _deleteDiscarded();
+        final left = await _deleteDiscarded();
         await _useSoundModel();
-        return _dropHolds(() async => _capture.recover(await _folder()));
+        final recovered = await _dropHolds(
+          () async => _capture.recover(await _folder()),
+        );
+        return [
+          for (final path in recovered)
+            if (!left.contains(logName(path))) path,
+        ];
       });
     } finally {
       _recovering = null;
@@ -361,26 +380,41 @@ class DeviceNightCaptureRepository implements NightCaptureRepository {
   }
 
   /// Deletes the logs a discard left marked: the app ended before they
-  /// were gone, or they could not be deleted. A marked log whose session
-  /// still runs was never stopped (under Android's service the engine can
-  /// end between the mark and the stop): it loses its mark and records on.
-  Future<void> _deleteDiscarded() async {
+  /// were gone, or they could not be deleted. The names of those it could
+  /// not delete now either, which stay marked: recovery goes on without
+  /// them, and [recover] and [logs] leave them out, so nothing keeps their
+  /// nights. A marked log whose session still runs was never stopped
+  /// (under Android's service the engine can end between the mark and the
+  /// stop): it loses its mark and records on, without its alarm, which the
+  /// discard cancelled before it marked the log.
+  Future<Set<String>> _deleteDiscarded() async {
     final folder = Directory(await _folder());
-    if (!await folder.exists()) return;
-    final marks = await folder
-        .list()
-        .where((entry) => entry is File && entry.path.endsWith(_discarded))
-        .toList();
-    if (marks.isEmpty) return;
+    if (!await folder.exists()) return const {};
+    final marked = _marked(await folder.list().toList());
+    if (marked.isEmpty) return const {};
     final status = await _capture.status();
     final running = status.running ? status.logPath : null;
-    for (final mark in marks) {
-      final log = mark.path.substring(0, mark.path.length - _discarded.length);
-      running != null && logName(running) == logName(log)
-          ? await mark.delete()
-          : await _delete(log);
+    final left = <String>{};
+    for (final log in marked) {
+      try {
+        running != null && logName(running) == logName(log)
+            ? await File('$log$_discarded').delete()
+            : await _delete(log);
+      } on FileSystemException catch (error) {
+        Log.e('capture', 'Discarded log left: $error');
+        left.add(logName(log));
+      }
     }
+    return left;
   }
+
+  /// The paths of the logs marked as discarded among the folder's
+  /// [entries].
+  static Set<String> _marked(List<FileSystemEntity> entries) => {
+    for (final entry in entries)
+      if (entry is File && entry.path.endsWith(_discarded))
+        entry.path.substring(0, entry.path.length - _discarded.length),
+  };
 
   @override
   Future<Result<NightLog>> readLog(String path) =>

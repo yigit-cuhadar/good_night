@@ -477,6 +477,16 @@ void main() {
       }
     }
 
+    /// Runs [body] with the files named [name] broken ([_Broken]).
+    Future<T> broken<T>(String name, Future<T> Function() body) =>
+        IOOverrides.runZoned(
+          body,
+          createFile: (path) {
+            final file = Zone.root.run(() => File(path));
+            return path.endsWith(name) ? _Broken(file) : file;
+          },
+        );
+
     setUp(() async {
       await write([log, sound, other]);
       when(() => capture.status()).thenAnswer((_) async => running(log));
@@ -511,15 +521,23 @@ void main() {
 
     test('whose log cannot be deleted is discarded all the same, and stays '
         'marked for the next launch', () async {
-      final discarded = await IOOverrides.runZoned(
-        repository.discard,
-        createFile: (path) {
-          final file = Zone.root.run(() => File(path));
-          return path.endsWith(log) ? _Undeletable(file) : file;
-        },
-      );
-      expect(discarded.isOk, isTrue);
+      expect((await broken(log, repository.discard)).isOk, isTrue);
       expect(files(), [other, log, mark]);
+    });
+
+    test('that cannot be marked is stopped and deleted all the same', () async {
+      expect((await broken(mark, repository.discard)).isOk, isTrue);
+      verify(() => capture.stop()).called(1);
+      expect(files(), [other]);
+    });
+
+    test('neither marked nor stopped keeps its log', () async {
+      when(() => capture.stop()).thenThrow(StateError('boom'));
+      expect(
+        (await broken(mark, repository.discard)).failureOrNull,
+        isA<UnknownFailure>(),
+      );
+      expect(files(), [other, sound, log]);
     });
 
     test('left marked is deleted by recover before the plugin ends the open '
@@ -536,6 +554,34 @@ void main() {
         '${folder.path}/$other',
       ]);
       expect(recovering, [other]);
+    });
+
+    test('that recover cannot delete stays marked, out of the recovered '
+        'logs and of the logs, and recovery goes on', () async {
+      await write([mark]);
+      when(() => capture.status())
+          .thenAnswer((_) async => const CaptureStatus(running: false));
+      // The plugin ends it with the open ones.
+      when(() => capture.recover(any())).thenAnswer(
+        (_) async => ['${folder.path}/$log', '${folder.path}/$other'],
+      );
+      expect((await broken(log, repository.recover)).valueOrNull, [
+        '${folder.path}/$other',
+      ]);
+      expect(files(), [other, log, mark]);
+      expect((await repository.logs()).valueOrNull!.map((l) => l.name), [
+        other,
+      ]);
+    });
+
+    test('whose mark alone is left loses it at recover', () async {
+      await write([mark]);
+      await File('${folder.path}/$log').delete();
+      await File('${folder.path}/$sound').delete();
+      when(() => capture.status())
+          .thenAnswer((_) async => const CaptureStatus(running: false));
+      expect((await repository.recover()).isOk, isTrue);
+      expect(files(), [other]);
     });
 
     test('whose session still runs is left by recover, unmarked', () async {
@@ -692,9 +738,9 @@ void main() {
   });
 }
 
-/// A file whose delete fails.
-class _Undeletable implements File {
-  _Undeletable(this._file);
+/// A file that can be neither created nor deleted.
+class _Broken implements File {
+  _Broken(this._file);
 
   final File _file;
 
@@ -706,6 +752,10 @@ class _Undeletable implements File {
 
   @override
   Future<bool> exists() => _file.exists();
+
+  @override
+  Future<File> create({bool recursive = false, bool exclusive = false}) =>
+      throw const FileSystemException('full');
 
   @override
   Future<FileSystemEntity> delete({bool recursive = false}) =>

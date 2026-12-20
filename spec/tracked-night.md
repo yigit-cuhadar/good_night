@@ -51,7 +51,10 @@
 - A night being discarded is neither: its log is marked (`<log>.discarded`)
   before capture stops, and a marked log is deleted at launch, not recovered.
   The stop waits for the night's sounds to be classified, which iOS does only
-  in the foreground, so the app can be ended in between.
+  in the foreground, so the app can be ended in between. A marked log that
+  cannot be deleted stays marked, out of recovery. One whose session still
+  runs (Android, the engine ended before the stop) only loses its mark: that
+  night records on without its alarm, which the discard cancelled first.
 
 ## One night per day
 
