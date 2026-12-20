@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_purchases/forge_purchases.dart';
@@ -25,6 +26,7 @@ import 'package:good_night/features/sounds/domain/sound_repositories.dart';
 import 'package:good_night/features/subscription/subscription_module.dart';
 import 'package:good_night/features/tracked_night/domain/tracked_night_usecases.dart';
 import 'package:good_night/features/tracked_night/presentation/alarm_card.dart';
+import 'package:good_night/features/tracked_night/presentation/sleep_cubit.dart';
 import 'package:good_night/features/tracked_night/presentation/sleep_page.dart';
 import 'package:good_night/firebase_options_dev.dart' as dev;
 import 'package:material_ui/material_ui.dart';
@@ -87,7 +89,7 @@ Future<void> main() async {
   } catch (error, stack) {
     Log.e('store', 'store driver failed', error, stack);
     final at = _router()?.routerDelegate.currentConfiguration.uri;
-    debugPrint('store: failed at $at, $error');
+    debugPrint('store: failed at $at, $error, showing ${_texts()}');
     await _say('failed');
   }
 }
@@ -270,28 +272,70 @@ final _shots = <_Shot>[
 /// once per install (granted at setup, `workflow/store-screenshots.md`);
 /// were it refused, the app's own Start anyway is tapped.
 Future<void> _startNight() async {
-  // Right after a reboot the router is on its splash for a while and
-  // sends the app home when it leaves it, or to the night an earlier
-  // launch discarded, which the app then takes up again.
-  await _wait(() async {
-    await _discardNight();
-    await _go(Routes.nightSetup);
-    return _find((w) => w is AlarmCard);
-  }, timeout: const Duration(minutes: 2));
-  await _scrollTo((l) => l.trackedNightStart);
-  await _tapText((l) => l.trackedNightStart);
-  await _wait(() async {
-    if (_findText((l) => l.trackedNightStartAnyway) != null) {
-      await _tapText((l) => l.trackedNightStartAnyway);
+  for (var attempt = 1; ; attempt++) {
+    try {
+      // Right after a reboot the router is on its splash for a while and
+      // sends the app home when it leaves it. A try that failed after
+      // Start left its own night running: it is discarded first.
+      await _wait(() async {
+        await _discardNight();
+        await _go(Routes.nightSetup);
+        return _find((w) => w is AlarmCard);
+      }, timeout: const Duration(seconds: 90));
+      await _scrollTo((l) => l.trackedNightStart);
+      await _tapText((l) => l.trackedNightStart);
+      debugPrint('store: start tapped');
+      await _wait(() async {
+        if (_findText((l) => l.trackedNightStartAnyway) != null) {
+          await _tapText((l) => l.trackedNightStartAnyway);
+        }
+        return _find((w) => w is SleepPage);
+      }, timeout: const Duration(seconds: 45));
+      return;
+    } on TimeoutException {
+      debugPrint('store: night start $attempt failed, showing ${_texts()}');
+      if (attempt == 3) rethrow;
     }
-    return _find((w) => w is SleepPage);
-  }, timeout: const Duration(minutes: 2));
+  }
 }
 
+/// The texts on the screen, for the log of a failure.
+String _texts() {
+  final texts = <String>[];
+  void visit(Element e) {
+    final w = e.widget;
+    final text = w is Text
+        ? w.data ?? w.textSpan?.toPlainText()
+        : w is RichText
+        ? w.text.toPlainText()
+        : null;
+    if (text != null && text.isNotEmpty && !texts.contains(text)) {
+      texts.add(text);
+    }
+    e.visitChildElements(visit);
+  }
+
+  WidgetsBinding.instance.rootElement?.visitChildElements(visit);
+  return texts.take(40).join(' | ').replaceAll('\n', ' ');
+}
+
+/// Discards the running night as the app does, through Sleep mode when
+/// it is open: its cubit leaves `asleep` first, so its check at the next
+/// resume does not end and keep the night being discarded. With no Sleep
+/// mode (a night left by a launch that was killed) nothing can.
 Future<void> _discardNight() async {
   if ((await sl<GetNightStart>()()).valueOrNull == null) return;
-  final discarded = await sl<DiscardNight>()();
-  if (discarded case Err(:final failure)) throw StateError(failure.message);
+  final sleep = _find((w) => w is BlocListener<SleepCubit, SleepState>);
+  if (sleep != null) {
+    final cubit = sleep.read<SleepCubit>();
+    await cubit.discard();
+    if (cubit.state.phase != SleepPhase.discarded) {
+      throw StateError('Sleep mode did not discard the night');
+    }
+  } else {
+    final discarded = await sl<DiscardNight>()();
+    if (discarded case Err(:final failure)) throw StateError(failure.message);
+  }
   debugPrint('store: discarded the running night');
 }
 

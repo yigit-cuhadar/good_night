@@ -52,15 +52,14 @@ and sublines are balanced (`text-wrap: balance`).
 ## Not yet run
 
 Run on `main` of 2026-12-20 (named mixes, the night sounds sheet, the
-sounds Live Activity, the trial step): `capture.py run en` takes
-English's fifteen with nobody at hand once setup's two prompts are
-answered (the fourteen app screens in two minutes, the lock screen with
-its two reboots in two more), and `check en` passes. Not yet run: any
-other language, so neither the system language's change for the lock
-screen nor its date in another language. The fifteen in `captures/en/`
-are not committed yet.
+sounds Live Activity, the trial step): en, de, ar and ja have their
+fifteen and pass `check`; ko and he only their lock screens. The lock
+shot alone (`run de ar ja ko he --lock-only --retake`) passed fifteen
+of fifteen over three rounds, a third of them at a second try, in 15 to
+28 minutes a round. Not settled: the lock screen's clock in ar and ko
+(Traps). No capture is committed yet.
 
-Next: `capture.py run de ar ja`; compose them and look; then all.
+Next: the other languages; compose them and look.
 
 ## Traps
 
@@ -76,8 +75,10 @@ Next: `capture.py run de ar ja`; compose them and look; then all.
   them.
 - iOS's notification prompt covers the sleep screen until answered once,
   and Start spins meanwhile.
-- `status_bar --time` takes only text such as `9:41` (an ISO date is
-  refused on iOS 27), so the lock screen's date reads Sat Jan 1.
+- `status_bar --time` takes `9:41`, and of ISO dates only the form
+  `2000-01-01T09:41:00.000+0300`, which moves the hour by the year's
+  offset and changes nothing on the lock screen. With `9:41` the lock
+  screen's date reads Sat Jan 1.
   `--operatorName ''` keeps "Carrier" out.
 - Dart's output reaches neither stdout nor stderr on iOS, and the app
   hands the framework's errors to Crashlytics: the driver writes its own
@@ -96,17 +97,34 @@ Next: `capture.py run de ar ja`; compose them and look; then all.
   A helper spawned in the simulator gets its entitlements from its
   `__TEXT,__entitlements` section; one signed with them is refused.
 - After a reboot the app stays on its splash for some twenty seconds
-  and then goes home, or to `/sleep`: a night the run's sleep shot
-  discarded can be running again after the reboot. The lock mode
-  discards and goes to Night setup until it is there, and discards its
-  own night after the shot, for which `capture.py` unlocks first (the
-  app does not end a night behind the lock).
+  and then goes home. The lock mode goes to Night setup until it is
+  there and starts its night, three tries, logging the texts on the
+  screen when one fails. It discards its own night after the shot, for
+  which `capture.py` unlocks first (the app does not end a night behind
+  the lock).
+- The driver discards a night through Sleep mode's cubit, as the app
+  does. Calling the use case under an open Sleep mode leaves the cubit
+  asleep: at the next resume it ends the night and keeps it (a check-in
+  page, a night of minutes in the Journal).
 - iOS asks about Live Activities on the lock screen at the first one
   (Allow) and once more a few nights later (Always Allow). The lock
   shot waits up to ten minutes for the answer and `check` fails a
-  capture with the question on it, or with iOS's own hints (Swipe up
-  to open, a Control Centre glyph), which come and go: the shot waits
-  for a moment without them.
+  capture with the question on it.
+- iOS's own hints on the lock screen (Swipe up to open with the home
+  indicator bouncing under it, a Control Centre glyph in the corner,
+  the left one in ar and he) fade in and out every few seconds, for
+  minutes at the first lock after a boot. The shot and `check` share
+  one test (`lock_problems`): nothing brighter than the wallpaper
+  between the Live Activity and the home indicator, whatever the
+  language. The shot takes the first two clean frames running; with
+  none in 150 seconds it keeps no `lock.png` (the last frame is
+  `lock.refused.png`) and tries again, three times in all, without a
+  reboot.
+- The lock screen's clock and date follow `status_bar --time 9:41` only
+  where the language's time format reads `9:41`: ar and ko (twelve
+  hours with a marker) show the real time and date. A 24-hour clock
+  (`defaults write -g AppleICUForce24HourTime -bool YES`, a reboot)
+  makes ko read 09:41 and 1월 1일; not done, the owner's call.
 - A night the driver discarded can come back at a later launch as a
   kept night of a few minutes, on top of the Journal: each run deletes
   the nights that are not the demo's.
@@ -135,16 +153,21 @@ Next: `capture.py run de ar ja`; compose them and look; then all.
    when the night starts and Live Activities on the lock screen (the
    lock shot waits for the answer; iOS asks a second time a few lock
    shots later, so take English's lock screen until it no longer does:
-   `rm store/screenshots/captures/en/lock.png`, then `run en`). A
+   `run en --lock-only --retake`). A
    reinstall or an erase asks again.
 
 ## Every run
 
 1. `python3 tool/store/check_captions.py` after any caption change.
 2. `SIM=<udid> python3 tool/store/capture.py run` takes all 33 languages
-   unattended (about 2.5 minutes each, 85 in all, estimated) and resumes
+   unattended (two minutes a language for the app's screens and three
+   to five for its lock screen, some three hours in all, estimated) and resumes
    where it stopped: a capture that passes the check is kept (`--retake`
-   takes all again, `run de fr` only those).
+   takes all again, `run de fr` only those). One language's failure
+   does not end the run; the last line names the languages that need
+   work, and running the same command again takes only what they lack.
+   `run ja --lock-only --retake` takes ja's lock screen alone again
+   (`check ja --lock-only` checks only it).
    - The app is launched in each language with `-AppleLanguages` and
      `-AppleLocale`, reseeded for that launch's clock (about 23:10 through
      its `TZ`, the sun's place to match), and walks its screens by route
