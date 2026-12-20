@@ -18,5 +18,7 @@
   "tonightInBed": "au lit",
   "tonightToFallAsleep": "pour s'endormir",
   "tonightEstimated": "Estimé par le téléphone",
-  "tonightWakeSaveFailed": "Impossible d'enregistrer tes objectifs de sommeil."
+  "tonightTargetsSaveFailed": "Impossible d'enregistrer tes objectifs de sommeil.",
+  "tonightBedSheetTitle": "Coucher",
+  "tonightSave": "Enregistrer"
 }

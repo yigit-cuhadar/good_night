@@ -18,5 +18,7 @@
   "tonightInBed": "al llit",
   "tonightToFallAsleep": "per adormir-te",
   "tonightEstimated": "Estimat amb el telèfon",
-  "tonightWakeSaveFailed": "No s'han pogut desar els teus objectius de son."
+  "tonightTargetsSaveFailed": "No s'han pogut desar els teus objectius de son.",
+  "tonightBedSheetTitle": "Hora d'anar a dormir",
+  "tonightSave": "Desa"
 }

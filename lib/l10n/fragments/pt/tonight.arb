@@ -18,5 +18,7 @@
   "tonightInBed": "na cama",
   "tonightToFallAsleep": "para pegar no sono",
   "tonightEstimated": "Estimado pelo celular",
-  "tonightWakeSaveFailed": "Não foi possível salvar suas metas de sono."
+  "tonightTargetsSaveFailed": "Não foi possível salvar suas metas de sono.",
+  "tonightBedSheetTitle": "Hora de deitar",
+  "tonightSave": "Salvar"
 }

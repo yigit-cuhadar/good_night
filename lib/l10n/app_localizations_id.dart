@@ -3918,7 +3918,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get tonightEstimated => 'Diperkirakan dari ponsel';
 
   @override
-  String get tonightWakeSaveFailed => 'Tidak bisa menyimpan target tidurmu.';
+  String get tonightTargetsSaveFailed => 'Tidak bisa menyimpan target tidurmu.';
+
+  @override
+  String get tonightBedSheetTitle => 'Waktu tidur';
+
+  @override
+  String get tonightSave => 'Simpan';
 
   @override
   String get trackedNightWakeUpBy => 'Bangun paling lambat';

@@ -3777,7 +3777,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tonightEstimated => '由手機估計';
 
   @override
-  String get tonightWakeSaveFailed => '無法儲存你的睡眠目標。';
+  String get tonightTargetsSaveFailed => '無法儲存你的睡眠目標。';
+
+  @override
+  String get tonightBedSheetTitle => '就寢時間';
+
+  @override
+  String get tonightSave => '儲存';
 
   @override
   String get trackedNightWakeUpBy => '起床時間';
@@ -8003,7 +8009,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get tonightEstimated => '由手机估算';
 
   @override
-  String get tonightWakeSaveFailed => '无法保存你的睡眠目标。';
+  String get tonightTargetsSaveFailed => '无法保存你的睡眠目标。';
+
+  @override
+  String get tonightBedSheetTitle => '就寝时间';
+
+  @override
+  String get tonightSave => '保存';
 
   @override
   String get trackedNightWakeUpBy => '起床时间';

@@ -3637,10 +3637,15 @@
     "description": "Under a duration: 12 min to fall asleep."
   },
   "tonightEstimated": "Estimated from the phone",
-  "tonightWakeSaveFailed": "Could not save your sleep targets.",
-  "@tonightWakeSaveFailed": {
-    "description": "Shown when the wake time picked on the Tonight card could not be saved."
+  "tonightTargetsSaveFailed": "Could not save your sleep targets.",
+  "@tonightTargetsSaveFailed": {
+    "description": "Shown when the wake or bed time picked on the Tonight card could not be saved."
   },
+  "tonightBedSheetTitle": "Bed time",
+  "@tonightBedSheetTitle": {
+    "description": "Title of the sheet with the time wheel opened from the Tonight card's bed time."
+  },
+  "tonightSave": "Save",
   "trackedNightWakeUpBy": "Wake up by",
   "@trackedNightWakeUpBy": {
     "description": "The alarm's label above its time, and its sheet's title."

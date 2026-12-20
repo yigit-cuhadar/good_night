@@ -4056,7 +4056,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get tonightEstimated => 'Оцінка з телефона';
 
   @override
-  String get tonightWakeSaveFailed => 'Не вдалося зберегти твої цілі сну.';
+  String get tonightTargetsSaveFailed => 'Не вдалося зберегти твої цілі сну.';
+
+  @override
+  String get tonightBedSheetTitle => 'Відбій';
+
+  @override
+  String get tonightSave => 'Зберегти';
 
   @override
   String get trackedNightWakeUpBy => 'Підйом до';

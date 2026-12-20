@@ -20,6 +20,7 @@ import '../../review/presentation/review_prompt.dart';
 import '../../sun/presentation/morning_light_line.dart';
 import '../../sun/presentation/sun_cubit.dart';
 import '../../tracked_night/presentation/night_figures.dart';
+import 'bed_target_sheet.dart';
 import 'tonight_cubit.dart';
 import 'tonight_moment.dart';
 
@@ -39,7 +40,7 @@ class TonightPage extends StatelessWidget {
     providers: [
       BlocProvider(
         create: (_) =>
-            TonightCubit(sl(), sl(), sl(), sl(), sl(), sl())..start(),
+            TonightCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl())..start(),
       ),
       BlocProvider(create: (_) => sl<ReviewPromptCubit>()),
     ],
@@ -54,7 +55,7 @@ class TonightPage extends StatelessWidget {
               now.saveFailure != null && now.saveFailure != before.saveFailure,
           listener: (context, _) => showGnSnackbar(
             context,
-            context.l10n.tonightWakeSaveFailed,
+            context.l10n.tonightTargetsSaveFailed,
             error: true,
           ),
           child: const ReviewPromptListener(
@@ -182,6 +183,14 @@ class _TonightState extends State<_Tonight> {
                         wakeTime: state.targets.wakeTime,
                         lastNight: last,
                         source: _source(state.measurement, l10n),
+                        onBedTap: () async {
+                          final cubit = context.read<TonightCubit>();
+                          final bed = await pickBedTarget(
+                            context,
+                            state.bedTime,
+                          );
+                          if (bed != null) await cubit.setBed(bed);
+                        },
                         onWakeTap: () async {
                           final cubit = context.read<TonightCubit>();
                           final wake = await pickWakeTarget(
@@ -224,13 +233,14 @@ String? _source(Measurement measurement, AppLocalizations l10n) {
 
 /// Tonight's plan: the target bed and wake times, last night's score
 /// beside the title, and [source] under a hairline when given. A tap on
-/// the wake time opens its wheel ([onWakeTap]).
+/// either time opens its wheel ([onBedTap], [onWakeTap]; TT).
 class _TonightCard extends StatelessWidget {
   const _TonightCard({
     required this.bedTime,
     required this.wakeTime,
     required this.lastNight,
     required this.source,
+    required this.onBedTap,
     required this.onWakeTap,
   });
 
@@ -239,6 +249,7 @@ class _TonightCard extends StatelessWidget {
   final int wakeTime;
   final Night? lastNight;
   final String? source;
+  final VoidCallback onBedTap;
   final VoidCallback onWakeTap;
 
   @override
@@ -268,6 +279,7 @@ class _TonightCard extends StatelessWidget {
           GnNightTimes(
             bed: clock(bedTime),
             wake: clock(wakeTime),
+            onBedTap: onBedTap,
             onWakeTap: onWakeTap,
           ),
           if (source case final source?)

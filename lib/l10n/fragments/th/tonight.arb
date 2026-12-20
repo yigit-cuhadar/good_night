@@ -18,5 +18,7 @@
   "tonightInBed": "บนเตียง",
   "tonightToFallAsleep": "ก่อนหลับ",
   "tonightEstimated": "ประมาณจากโทรศัพท์",
-  "tonightWakeSaveFailed": "บันทึกเป้าหมายการนอนไม่ได้"
+  "tonightTargetsSaveFailed": "บันทึกเป้าหมายการนอนไม่ได้",
+  "tonightBedSheetTitle": "เวลาเข้านอน",
+  "tonightSave": "บันทึก"
 }

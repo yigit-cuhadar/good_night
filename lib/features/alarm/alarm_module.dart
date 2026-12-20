@@ -69,6 +69,7 @@ class AlarmModule implements FeatureModule {
         () => GetScoringTargets(sl(), sl()),
       )
       ..registerFactory(() => GetTargetBedTime(sl(), sl()))
+      ..registerFactory(() => SaveTargetBedTime(sl(), sl()))
       ..registerFactory(() => WatchTargetBedTime(sl(), sl()))
       ..registerFactory(() => AlarmSettingsCubit(sl(), sl(), sl(), sl(), sl()));
   }

@@ -18,5 +18,7 @@
   "tonightInBed": "yatakta",
   "tonightToFallAsleep": "uykuya dalma",
   "tonightEstimated": "Telefondan tahmin edildi",
-  "tonightWakeSaveFailed": "Uyku hedeflerin kaydedilemedi."
+  "tonightTargetsSaveFailed": "Uyku hedeflerin kaydedilemedi.",
+  "tonightBedSheetTitle": "Yatış saati",
+  "tonightSave": "Kaydet"
 }

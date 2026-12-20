@@ -3964,7 +3964,14 @@ class AppLocalizationsHu extends AppLocalizations {
   String get tonightEstimated => 'A telefon becslése';
 
   @override
-  String get tonightWakeSaveFailed => 'Nem sikerült menteni az alváscéljaidat.';
+  String get tonightTargetsSaveFailed =>
+      'Nem sikerült menteni az alváscéljaidat.';
+
+  @override
+  String get tonightBedSheetTitle => 'Lefekvés';
+
+  @override
+  String get tonightSave => 'Mentés';
 
   @override
   String get trackedNightWakeUpBy => 'Ébredés eddig';

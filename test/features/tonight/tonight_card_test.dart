@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/core/database/app_database.dart';
+import 'package:good_night/features/alarm/domain/alarm_plan.dart';
 import 'package:good_night/features/alarm/domain/alarm_usecases.dart';
 import 'package:good_night/features/capture/domain/capture_usecases.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
@@ -32,6 +33,8 @@ class _MockMeasurement extends Mock implements GetMeasurement {}
 class _MockAllowMicrophone extends Mock implements AllowMicrophone {}
 
 class _MockSaveTargets extends Mock implements SaveSleepTargets {}
+
+class _MockSaveBedTime extends Mock implements SaveTargetBedTime {}
 
 const Measurement _phone = (watch: PlanWatch.none, measured: Measured.phone);
 const Measurement _watchOnly = (
@@ -69,7 +72,10 @@ void main() {
     expect(lastNight(at(22, 0), targets, [today, yesterday]), today);
   });
 
-  setUpAll(() => registerFallbackValue(defaultTargets));
+  setUpAll(() {
+    registerFallbackValue(defaultTargets);
+    registerFallbackValue(0);
+  });
 
   group('TonightCubit', () {
     late _MockWatchTargets watchTargets;
@@ -81,12 +87,14 @@ void main() {
     late _MockMeasurement measurement;
     late _MockAllowMicrophone allowMicrophone;
     late _MockSaveTargets saveTargets;
+    late _MockSaveBedTime saveBedTime;
 
     setUp(() {
       measurement = _MockMeasurement();
       when(() => measurement()).thenAnswer((_) async => const Ok(_phone));
       allowMicrophone = _MockAllowMicrophone();
       saveTargets = _MockSaveTargets();
+      saveBedTime = _MockSaveBedTime();
       watchTargets = _MockWatchTargets();
       targets = StreamController();
       when(() => watchTargets()).thenAnswer((_) => targets.stream);
@@ -112,6 +120,7 @@ void main() {
       measurement,
       allowMicrophone,
       saveTargets,
+      saveBedTime,
       now: () => at(7, 0),
     );
 
@@ -213,6 +222,48 @@ void main() {
           TonightState(),
           TonightState(saveFailure: const UnknownFailure('x')),
         ],
+      );
+    });
+
+    group('the bed picked on the card (TT)', () {
+      blocTest<TonightCubit, TonightState>(
+        'is saved and shows when the store gives the new bed back',
+        setUp: () => when(() => saveBedTime(23 * 60)).thenAnswer((_) async {
+          bedTimes.add(23 * 60);
+          return const Ok(null);
+        }),
+        build: build,
+        act: (cubit) async {
+          await cubit.start();
+          await cubit.setBed(23 * 60);
+          await pumpEventQueue();
+        },
+        expect: () => [TonightState(bedTime: 23 * 60)],
+        verify: (_) => verify(() => saveBedTime(23 * 60)).called(1),
+      );
+
+      blocTest<TonightCubit, TonightState>(
+        'the bed shown saves nothing',
+        build: build,
+        act: (cubit) async {
+          await cubit.start();
+          await cubit.setBed(defaultTargetBedTime);
+        },
+        expect: () => <TonightState>[],
+        verify: (_) => verifyNever(() => saveBedTime(any())),
+      );
+
+      blocTest<TonightCubit, TonightState>(
+        'a failed save reports as the wake\'s does',
+        setUp: () =>
+            when(() => saveBedTime(23 * 60))
+                .thenAnswer((_) async => const Err(UnknownFailure('x'))),
+        build: build,
+        act: (cubit) async {
+          await cubit.start();
+          await cubit.setBed(23 * 60);
+        },
+        expect: () => [TonightState(saveFailure: const UnknownFailure('x'))],
       );
     });
 
@@ -330,6 +381,7 @@ void main() {
       measurement,
       _MockAllowMicrophone(),
       _MockSaveTargets(),
+      _MockSaveBedTime(),
       now: () => at(1, 8),
     );
     addTearDown(cubit.close);

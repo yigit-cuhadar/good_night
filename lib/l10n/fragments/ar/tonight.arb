@@ -18,5 +18,7 @@
   "tonightInBed": "في السرير",
   "tonightToFallAsleep": "حتى الغفو",
   "tonightEstimated": "تقدير من الهاتف",
-  "tonightWakeSaveFailed": "تعذّر حفظ أهداف نومك."
+  "tonightTargetsSaveFailed": "تعذّر حفظ أهداف نومك.",
+  "tonightBedSheetTitle": "موعد النوم",
+  "tonightSave": "حفظ"
 }

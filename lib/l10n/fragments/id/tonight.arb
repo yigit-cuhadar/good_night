@@ -18,5 +18,7 @@
   "tonightInBed": "di tempat tidur",
   "tonightToFallAsleep": "untuk tertidur",
   "tonightEstimated": "Diperkirakan dari ponsel",
-  "tonightWakeSaveFailed": "Tidak bisa menyimpan target tidurmu."
+  "tonightTargetsSaveFailed": "Tidak bisa menyimpan target tidurmu.",
+  "tonightBedSheetTitle": "Waktu tidur",
+  "tonightSave": "Simpan"
 }

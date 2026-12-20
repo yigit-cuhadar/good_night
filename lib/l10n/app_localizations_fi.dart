@@ -3955,7 +3955,13 @@ class AppLocalizationsFi extends AppLocalizations {
   String get tonightEstimated => 'Arvioitu puhelimella';
 
   @override
-  String get tonightWakeSaveFailed => 'Unitavoitteitasi ei voitu tallentaa.';
+  String get tonightTargetsSaveFailed => 'Unitavoitteitasi ei voitu tallentaa.';
+
+  @override
+  String get tonightBedSheetTitle => 'Nukkumaanmeno';
+
+  @override
+  String get tonightSave => 'Tallenna';
 
   @override
   String get trackedNightWakeUpBy => 'Herää viimeistään';

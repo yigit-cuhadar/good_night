@@ -18,5 +18,7 @@
   "tonightInBed": "i sengen",
   "tonightToFallAsleep": "å sovne",
   "tonightEstimated": "Anslått av telefonen",
-  "tonightWakeSaveFailed": "Kunne ikke lagre søvnmålene dine."
+  "tonightTargetsSaveFailed": "Kunne ikke lagre søvnmålene dine.",
+  "tonightBedSheetTitle": "Leggetid",
+  "tonightSave": "Lagre"
 }

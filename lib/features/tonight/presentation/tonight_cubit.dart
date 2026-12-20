@@ -34,7 +34,8 @@ class TonightState extends Equatable {
   /// What measures tonight; the phone until it is read.
   final Measurement measurement;
 
-  /// The last wake target that failed to save; cleared when a save starts.
+  /// The last wake or bed pick that failed to save; cleared when a save
+  /// starts.
   final Failure? saveFailure;
 
   /// Start sleep shows only while the phone can measure: a refused
@@ -71,8 +72,8 @@ class TonightState extends Equatable {
 /// What Tonight needs: the sleep targets and the target bed time, both
 /// followed as they or Settings' window change, and the last two days'
 /// nights; and what measures tonight, read again by [checkMeasurement].
-/// A wake picked on the card is saved and shows when the store gives it
-/// back.
+/// A wake or bed picked on the card is saved and shows when the store
+/// gives it back; a bed moves the sleep goal, the wake staying (TT).
 class TonightCubit extends Cubit<TonightState> {
   TonightCubit(
     this._watchTargets,
@@ -80,7 +81,8 @@ class TonightCubit extends Cubit<TonightState> {
     this._watchNights,
     this._measurement,
     this._allowMicrophone,
-    this._saveTargets, {
+    this._saveTargets,
+    this._saveBedTime, {
     this._now = DateTime.now,
   }) : super(TonightState());
 
@@ -90,6 +92,7 @@ class TonightCubit extends Cubit<TonightState> {
   final GetMeasurement _measurement;
   final AllowMicrophone _allowMicrophone;
   final SaveSleepTargets _saveTargets;
+  final SaveTargetBedTime _saveBedTime;
   final DateTime Function() _now;
   StreamSubscription<List<Night>>? _nights;
   StreamSubscription<int>? _bedTime;
@@ -145,10 +148,20 @@ class TonightCubit extends Cubit<TonightState> {
       wakeTime: wake,
     );
     if (after == state.targets) return;
+    await _save(() => _saveTargets(after));
+  }
+
+  /// [bed] in minutes after local midnight.
+  Future<void> setBed(int bed) async {
+    if (bed == state.bedTime) return;
+    await _save(() => _saveBedTime(bed));
+  }
+
+  Future<void> _save(Future<Result<void>> Function() save) async {
     if (state.saveFailure != null) {
       emit(state.copyWith(saveFailure: () => null));
     }
-    final result = await _saveTargets(after);
+    final result = await save();
     if (isClosed) return;
     if (result case Err(:final failure)) {
       emit(state.copyWith(saveFailure: () => failure));

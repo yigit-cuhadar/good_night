@@ -3794,7 +3794,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tonightEstimated => 'スマートフォンからの推定';
 
   @override
-  String get tonightWakeSaveFailed => '睡眠の目標を保存できませんでした。';
+  String get tonightTargetsSaveFailed => '睡眠の目標を保存できませんでした。';
+
+  @override
+  String get tonightBedSheetTitle => '就寝時刻';
+
+  @override
+  String get tonightSave => '保存';
 
   @override
   String get trackedNightWakeUpBy => '起床時刻';

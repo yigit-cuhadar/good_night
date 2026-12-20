@@ -18,5 +18,7 @@
   "tonightInBed": "în pat",
   "tonightToFallAsleep": "până la adormire",
   "tonightEstimated": "Estimat de telefon",
-  "tonightWakeSaveFailed": "Nu am putut salva obiectivele de somn."
+  "tonightTargetsSaveFailed": "Nu am putut salva obiectivele de somn.",
+  "tonightBedSheetTitle": "Ora de culcare",
+  "tonightSave": "Salvează"
 }

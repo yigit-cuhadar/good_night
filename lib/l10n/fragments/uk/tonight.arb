@@ -18,5 +18,7 @@
   "tonightInBed": "у ліжку",
   "tonightToFallAsleep": "до засинання",
   "tonightEstimated": "Оцінка з телефона",
-  "tonightWakeSaveFailed": "Не вдалося зберегти твої цілі сну."
+  "tonightTargetsSaveFailed": "Не вдалося зберегти твої цілі сну.",
+  "tonightBedSheetTitle": "Відбій",
+  "tonightSave": "Зберегти"
 }
