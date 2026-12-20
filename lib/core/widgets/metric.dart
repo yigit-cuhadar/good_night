@@ -128,32 +128,24 @@ class GnFigure extends StatelessWidget {
       fontWeight: FontWeight.w700,
       color: lineColor ?? gn.inkMuted,
     );
+    final beside = TextSpan(
+      children: [
+        TextSpan(text: figure, style: figureStyle),
+        const WidgetSpan(child: SizedBox(width: GnSpace.sm)),
+        TextSpan(text: line, style: lineStyle),
+      ],
+    );
     return LayoutBuilder(
-      builder: (context, box) {
-        final beside =
-            gnTextWidth(context, figure, figureStyle) +
-                GnSpace.sm +
-                gnTextWidth(context, line, lineStyle) <=
-            box.maxWidth;
-        if (!beside) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(figure, style: figureStyle),
-              Text(line, style: lineStyle),
-            ],
-          );
-        }
-        return Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(text: figure, style: figureStyle),
-              const WidgetSpan(child: SizedBox(width: GnSpace.sm)),
-              TextSpan(text: line, style: lineStyle),
-            ],
-          ),
-        );
-      },
+      builder: (context, box) =>
+          gnFitsOneLine(context, beside, box.maxWidth, gaps: [GnSpace.sm])
+          ? Text.rich(beside)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(figure, style: figureStyle),
+                Text(line, style: lineStyle),
+              ],
+            ),
     );
   }
 }

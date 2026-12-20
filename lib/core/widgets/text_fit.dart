@@ -33,6 +33,38 @@ double gnWidestText(
   TextStyle style,
 ) => texts.fold(0, (w, text) => math.max(w, gnTextWidth(context, text, style)));
 
+/// Whether [span] draws on one line of [width], laid out as a `Text.rich`
+/// under [context] lays it out; [gaps] are the widths of its widget
+/// spans, in their order.
+bool gnFitsOneLine(
+  BuildContext context,
+  InlineSpan span,
+  double width, {
+  List<double> gaps = const [],
+}) {
+  final painter =
+      TextPainter(
+          text: TextSpan(
+            style: DefaultTextStyle.of(context).style,
+            children: [span],
+          ),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          locale: Localizations.maybeLocaleOf(context),
+        )
+        ..setPlaceholderDimensions([
+          for (final gap in gaps)
+            PlaceholderDimensions(
+              size: Size(gap, 0),
+              alignment: PlaceholderAlignment.bottom,
+            ),
+        ])
+        ..layout(maxWidth: width);
+  final lines = painter.computeLineMetrics().length;
+  painter.dispose();
+  return lines <= 1;
+}
+
 /// Kana and Han, which a line may break between.
 bool gnBreaksAnywhere(int unit) =>
     unit >= 0x3040 && unit <= 0x30FF || unit >= 0x3400 && unit <= 0x9FFF;

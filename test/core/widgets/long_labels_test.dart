@@ -223,6 +223,34 @@ void main() {
       expect(_lines(tester, find.text(line)), 1);
     });
 
+    testWidgets('at no width does the line wrap beside the figure', (
+      tester,
+    ) async {
+      await loadNunito(tester);
+      const line = '11\u00A0min sous ton objectif de 7\u00A0h';
+      var beside = 0;
+      for (var width = 300.0; width <= 370; width += .5) {
+        await tester.pumpWidget(
+          gnHarness(
+            const GnFigure(figure: '6 h 49 min', line: line),
+            width: width,
+          ),
+        );
+        if (inFigure(Column).evaluate().isNotEmpty) {
+          expect(_lines(tester, find.text(line)), 1, reason: 'at $width');
+          continue;
+        }
+        beside++;
+        expect(
+          tester.getSize(find.byType(GnFigure)).height,
+          closeTo(34, .01),
+          reason: 'at $width',
+        );
+      }
+      // Both forms were drawn.
+      expect(beside, inExclusiveRange(0, 141));
+    });
+
     testWidgets('without a line it is the figure alone', (tester) async {
       await tester.pumpWidget(gnHarness(const GnFigure(figure: '–')));
       expect(find.text('–'), findsOneWidget);
