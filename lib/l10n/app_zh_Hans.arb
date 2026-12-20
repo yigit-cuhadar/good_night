@@ -968,6 +968,7 @@
   "tonightInBed": "在床上",
   "tonightToFallAsleep": "入睡用时",
   "tonightEstimated": "由手机估算",
+  "tonightWakeSaveFailed": "无法保存你的睡眠目标。",
   "trackedNightWakeUpBy": "起床时间",
   "trackedNightWakeUpByTime": "{time} 前起床",
   "trackedNightAlarmOff": "关闭",

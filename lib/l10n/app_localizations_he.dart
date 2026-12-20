@@ -3964,6 +3964,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tonightEstimated => 'הערכה מהטלפון';
 
   @override
+  String get tonightWakeSaveFailed => 'לא ניתן לשמור את יעדי השינה שלך.';
+
+  @override
   String get trackedNightWakeUpBy => 'השכמה עד';
 
   @override

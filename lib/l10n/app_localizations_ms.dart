@@ -3926,6 +3926,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get tonightEstimated => 'Dianggarkan daripada telefon';
 
   @override
+  String get tonightWakeSaveFailed =>
+      'Tidak dapat menyimpan sasaran tidur anda.';
+
+  @override
   String get trackedNightWakeUpBy => 'Bangun sebelum';
 
   @override

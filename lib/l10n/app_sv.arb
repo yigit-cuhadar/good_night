@@ -968,6 +968,7 @@
   "tonightInBed": "i sängen",
   "tonightToFallAsleep": "att somna",
   "tonightEstimated": "Uppskattat av telefonen",
+  "tonightWakeSaveFailed": "Kunde inte spara dina sömnmål.",
   "trackedNightWakeUpBy": "Vakna senast",
   "trackedNightWakeUpByTime": "Vakna senast {time}",
   "trackedNightAlarmOff": "Av",

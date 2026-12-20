@@ -17,5 +17,6 @@
   "tonightAsleep": "수면",
   "tonightInBed": "침대에서",
   "tonightToFallAsleep": "잠들기까지",
-  "tonightEstimated": "휴대폰으로 추정"
+  "tonightEstimated": "휴대폰으로 추정",
+  "tonightWakeSaveFailed": "수면 목표를 저장하지 못했어요."
 }

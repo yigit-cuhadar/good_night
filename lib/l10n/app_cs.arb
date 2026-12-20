@@ -968,6 +968,7 @@
   "tonightInBed": "v posteli",
   "tonightToFallAsleep": "do usnutí",
   "tonightEstimated": "Odhad z telefonu",
+  "tonightWakeSaveFailed": "Tvoje cíle spánku se nepodařilo uložit.",
   "trackedNightWakeUpBy": "Vstávat do",
   "trackedNightWakeUpByTime": "Vstávat do {time}",
   "trackedNightAlarmOff": "Vyp.",

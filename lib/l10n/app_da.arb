@@ -968,6 +968,7 @@
   "tonightInBed": "i sengen",
   "tonightToFallAsleep": "at falde i søvn",
   "tonightEstimated": "Anslået af telefonen",
+  "tonightWakeSaveFailed": "Dine søvnmål kunne ikke gemmes.",
   "trackedNightWakeUpBy": "Vågn senest",
   "trackedNightWakeUpByTime": "Vågn senest {time}",
   "trackedNightAlarmOff": "Fra",

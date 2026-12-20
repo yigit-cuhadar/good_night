@@ -17,5 +17,6 @@
   "tonightAsleep": "geslapen",
   "tonightInBed": "in bed",
   "tonightToFallAsleep": "om in te slapen",
-  "tonightEstimated": "Geschat door de telefoon"
+  "tonightEstimated": "Geschat door de telefoon",
+  "tonightWakeSaveFailed": "Je slaapdoelen konden niet worden bewaard."
 }

@@ -3810,6 +3810,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tonightEstimated => '휴대폰으로 추정';
 
   @override
+  String get tonightWakeSaveFailed => '수면 목표를 저장하지 못했어요.';
+
+  @override
   String get trackedNightWakeUpBy => '기상 시간';
 
   @override

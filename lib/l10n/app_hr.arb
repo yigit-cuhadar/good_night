@@ -968,6 +968,7 @@
   "tonightInBed": "u krevetu",
   "tonightToFallAsleep": "do usnivanja",
   "tonightEstimated": "Procjena s telefona",
+  "tonightWakeSaveFailed": "Spremanje tvojih ciljeva spavanja nije uspjelo.",
   "trackedNightWakeUpBy": "Buđenje do",
   "trackedNightWakeUpByTime": "Buđenje do {time}",
   "trackedNightAlarmOff": "Isključen",

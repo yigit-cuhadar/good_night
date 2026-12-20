@@ -80,5 +80,9 @@
   "@tonightToFallAsleep": {
     "description": "Under a duration: 12 min to fall asleep."
   },
-  "tonightEstimated": "Estimated from the phone"
+  "tonightEstimated": "Estimated from the phone",
+  "tonightWakeSaveFailed": "Could not save your sleep targets.",
+  "@tonightWakeSaveFailed": {
+    "description": "Shown when the wake time picked on the Tonight card could not be saved."
+  }
 }

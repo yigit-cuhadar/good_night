@@ -968,6 +968,7 @@
   "tonightInBed": "yatakta",
   "tonightToFallAsleep": "uykuya dalma",
   "tonightEstimated": "Telefondan tahmin edildi",
+  "tonightWakeSaveFailed": "Uyku hedeflerin kaydedilemedi.",
   "trackedNightWakeUpBy": "En geç uyanma",
   "trackedNightWakeUpByTime": "En geç {time} uyan",
   "trackedNightAlarmOff": "Kapalı",

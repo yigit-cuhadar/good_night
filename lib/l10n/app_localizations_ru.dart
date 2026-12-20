@@ -4069,6 +4069,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tonightEstimated => 'Оценка с телефона';
 
   @override
+  String get tonightWakeSaveFailed => 'Не удалось сохранить твои цели сна.';
+
+  @override
   String get trackedNightWakeUpBy => 'Подъём к';
 
   @override

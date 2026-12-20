@@ -968,6 +968,7 @@
   "tonightInBed": "al llit",
   "tonightToFallAsleep": "per adormir-te",
   "tonightEstimated": "Estimat amb el telèfon",
+  "tonightWakeSaveFailed": "No s'han pogut desar els teus objectius de son.",
   "trackedNightWakeUpBy": "Despertar abans de",
   "trackedNightWakeUpByTime": "Despertar abans de les {time}",
   "trackedNightAlarmOff": "Desactivada",

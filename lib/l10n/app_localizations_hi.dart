@@ -3945,6 +3945,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tonightEstimated => 'फ़ोन से अनुमानित';
 
   @override
+  String get tonightWakeSaveFailed => 'आपके नींद के लक्ष्य सेव नहीं हो सके।';
+
+  @override
   String get trackedNightWakeUpBy => 'कब तक जागना है';
 
   @override

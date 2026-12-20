@@ -968,6 +968,7 @@
   "tonightInBed": "บนเตียง",
   "tonightToFallAsleep": "ก่อนหลับ",
   "tonightEstimated": "ประมาณจากโทรศัพท์",
+  "tonightWakeSaveFailed": "บันทึกเป้าหมายการนอนไม่ได้",
   "trackedNightWakeUpBy": "ตื่นก่อน",
   "trackedNightWakeUpByTime": "ตื่นก่อน {time}",
   "trackedNightAlarmOff": "ปิด",

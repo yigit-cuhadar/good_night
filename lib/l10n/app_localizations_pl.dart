@@ -4070,6 +4070,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get tonightEstimated => 'Szacunek z telefonu';
 
   @override
+  String get tonightWakeSaveFailed => 'Nie udało się zapisać twoich celów snu.';
+
+  @override
   String get trackedNightWakeUpBy => 'Pobudka do';
 
   @override

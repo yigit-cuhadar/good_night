@@ -968,6 +968,7 @@
   "tonightInBed": "बिस्तर में",
   "tonightToFallAsleep": "नींद आने में",
   "tonightEstimated": "फ़ोन से अनुमानित",
+  "tonightWakeSaveFailed": "आपके नींद के लक्ष्य सेव नहीं हो सके।",
   "trackedNightWakeUpBy": "कब तक जागना है",
   "trackedNightWakeUpByTime": "{time} तक जागें",
   "trackedNightAlarmOff": "बंद",

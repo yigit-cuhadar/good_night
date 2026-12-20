@@ -968,6 +968,7 @@
   "tonightInBed": "di katil",
   "tonightToFallAsleep": "untuk terlelap",
   "tonightEstimated": "Dianggarkan daripada telefon",
+  "tonightWakeSaveFailed": "Tidak dapat menyimpan sasaran tidur anda.",
   "trackedNightWakeUpBy": "Bangun sebelum",
   "trackedNightWakeUpByTime": "Bangun sebelum {time}",
   "trackedNightAlarmOff": "Mati",

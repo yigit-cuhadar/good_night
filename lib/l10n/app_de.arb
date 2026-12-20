@@ -968,6 +968,7 @@
   "tonightInBed": "im Bett",
   "tonightToFallAsleep": "zum Einschlafen",
   "tonightEstimated": "Vom Handy geschätzt",
+  "tonightWakeSaveFailed": "Deine Schlafziele konnten nicht gespeichert werden.",
   "trackedNightWakeUpBy": "Aufwachen bis",
   "trackedNightWakeUpByTime": "Aufwachen bis {time}",
   "trackedNightAlarmOff": "Aus",

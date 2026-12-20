@@ -305,11 +305,14 @@ class MixControls extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          GnChip.action(
-            soundTimerLabel(l10n, state.timer),
-            icon: GnIcons.timer,
-            onScene: onScene,
-            onTap: () => pickSoundTimer(context),
+          Flexible(
+            child: GnChip.action(
+              soundTimerLabel(l10n, state.timer),
+              icon: GnIcons.timer,
+              onScene: onScene,
+              fitLabel: true,
+              onTap: () => pickSoundTimer(context),
+            ),
           ),
           GnTappable(
             onTap: ready && !state.starting ? cubit.togglePlay : null,
@@ -343,11 +346,14 @@ class MixControls extends StatelessWidget {
                     ),
             ),
           ),
-          GnChip.action(
-            l10n.soundscapeSaveMix,
-            icon: GnIcons.heart,
-            onScene: onScene,
-            onTap: ready ? cubit.save : null,
+          Flexible(
+            child: GnChip.action(
+              l10n.soundscapeSaveMix,
+              icon: GnIcons.heart,
+              onScene: onScene,
+              fitLabel: true,
+              onTap: ready ? cubit.save : null,
+            ),
           ),
         ],
       ),

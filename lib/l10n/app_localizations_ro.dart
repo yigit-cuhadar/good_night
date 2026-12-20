@@ -4014,6 +4014,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get tonightEstimated => 'Estimat de telefon';
 
   @override
+  String get tonightWakeSaveFailed => 'Nu am putut salva obiectivele de somn.';
+
+  @override
   String get trackedNightWakeUpBy => 'Trezire până la';
 
   @override

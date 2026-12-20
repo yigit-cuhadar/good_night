@@ -6007,6 +6007,12 @@ abstract class AppLocalizations {
   /// **'Estimated from the phone'**
   String get tonightEstimated;
 
+  /// Shown when the wake time picked on the Tonight card could not be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your sleep targets.'**
+  String get tonightWakeSaveFailed;
+
   /// The alarm's label above its time, and its sheet's title.
   ///
   /// In en, this message translates to:

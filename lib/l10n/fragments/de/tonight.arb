@@ -17,5 +17,6 @@
   "tonightAsleep": "geschlafen",
   "tonightInBed": "im Bett",
   "tonightToFallAsleep": "zum Einschlafen",
-  "tonightEstimated": "Vom Handy geschätzt"
+  "tonightEstimated": "Vom Handy geschätzt",
+  "tonightWakeSaveFailed": "Deine Schlafziele konnten nicht gespeichert werden."
 }

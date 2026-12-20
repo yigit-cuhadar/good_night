@@ -968,6 +968,7 @@
   "tonightInBed": "у ліжку",
   "tonightToFallAsleep": "до засинання",
   "tonightEstimated": "Оцінка з телефона",
+  "tonightWakeSaveFailed": "Не вдалося зберегти твої цілі сну.",
   "trackedNightWakeUpBy": "Підйом до",
   "trackedNightWakeUpByTime": "Підйом до {time}",
   "trackedNightAlarmOff": "Вимк.",

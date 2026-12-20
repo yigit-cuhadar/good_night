@@ -968,6 +968,7 @@
   "tonightInBed": "במיטה",
   "tonightToFallAsleep": "עד ההירדמות",
   "tonightEstimated": "הערכה מהטלפון",
+  "tonightWakeSaveFailed": "לא ניתן לשמור את יעדי השינה שלך.",
   "trackedNightWakeUpBy": "השכמה עד",
   "trackedNightWakeUpByTime": "השכמה עד {time}",
   "trackedNightAlarmOff": "כבוי",

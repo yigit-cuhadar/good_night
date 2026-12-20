@@ -17,5 +17,6 @@
   "tonightAsleep": "tidur",
   "tonightInBed": "di katil",
   "tonightToFallAsleep": "untuk terlelap",
-  "tonightEstimated": "Dianggarkan daripada telefon"
+  "tonightEstimated": "Dianggarkan daripada telefon",
+  "tonightWakeSaveFailed": "Tidak dapat menyimpan sasaran tidur anda."
 }

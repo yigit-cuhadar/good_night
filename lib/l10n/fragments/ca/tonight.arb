@@ -17,5 +17,6 @@
   "tonightAsleep": "dormint",
   "tonightInBed": "al llit",
   "tonightToFallAsleep": "per adormir-te",
-  "tonightEstimated": "Estimat amb el telèfon"
+  "tonightEstimated": "Estimat amb el telèfon",
+  "tonightWakeSaveFailed": "No s'han pogut desar els teus objectius de son."
 }

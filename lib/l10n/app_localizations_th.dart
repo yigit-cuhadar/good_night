@@ -3863,6 +3863,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get tonightEstimated => 'ประมาณจากโทรศัพท์';
 
   @override
+  String get tonightWakeSaveFailed => 'บันทึกเป้าหมายการนอนไม่ได้';
+
+  @override
   String get trackedNightWakeUpBy => 'ตื่นก่อน';
 
   @override

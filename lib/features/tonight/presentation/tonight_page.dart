@@ -14,6 +14,7 @@ import '../../../core/on_resume.dart';
 import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night.dart';
+import '../../night/presentation/wake_target_sheet.dart';
 import '../../onboarding/domain/sleep_plan.dart';
 import '../../review/presentation/review_prompt.dart';
 import '../../sun/presentation/morning_light_line.dart';
@@ -37,7 +38,8 @@ class TonightPage extends StatelessWidget {
   Widget build(BuildContext context) => MultiBlocProvider(
     providers: [
       BlocProvider(
-        create: (_) => TonightCubit(sl(), sl(), sl(), sl(), sl())..start(),
+        create: (_) =>
+            TonightCubit(sl(), sl(), sl(), sl(), sl(), sl())..start(),
       ),
       BlocProvider(create: (_) => sl<ReviewPromptCubit>()),
     ],
@@ -47,7 +49,19 @@ class TonightPage extends StatelessWidget {
           context.read<TonightCubit>().checkMeasurement();
           _opened(context);
         },
-        child: const ReviewPromptListener(tab: Routes.home, child: _Tonight()),
+        child: BlocListener<TonightCubit, TonightState>(
+          listenWhen: (before, now) =>
+              now.saveFailure != null && now.saveFailure != before.saveFailure,
+          listener: (context, _) => showGnSnackbar(
+            context,
+            context.l10n.tonightWakeSaveFailed,
+            error: true,
+          ),
+          child: const ReviewPromptListener(
+            tab: Routes.home,
+            child: _Tonight(),
+          ),
+        ),
       ),
     ),
   );
@@ -168,6 +182,14 @@ class _TonightState extends State<_Tonight> {
                         wakeTime: state.targets.wakeTime,
                         lastNight: last,
                         source: _source(state.measurement, l10n),
+                        onWakeTap: () async {
+                          final cubit = context.read<TonightCubit>();
+                          final wake = await pickWakeTarget(
+                            context,
+                            state.targets.wakeTime,
+                          );
+                          if (wake != null) await cubit.setWake(wake);
+                        },
                       ),
                       if (state.phoneMeasures)
                         GnButton(
@@ -201,13 +223,15 @@ String? _source(Measurement measurement, AppLocalizations l10n) {
 }
 
 /// Tonight's plan: the target bed and wake times, last night's score
-/// beside the title, and [source] under a hairline when given.
+/// beside the title, and [source] under a hairline when given. A tap on
+/// the wake time opens its wheel ([onWakeTap]).
 class _TonightCard extends StatelessWidget {
   const _TonightCard({
     required this.bedTime,
     required this.wakeTime,
     required this.lastNight,
     required this.source,
+    required this.onWakeTap,
   });
 
   /// Minutes after midnight.
@@ -215,6 +239,7 @@ class _TonightCard extends StatelessWidget {
   final int wakeTime;
   final Night? lastNight;
   final String? source;
+  final VoidCallback onWakeTap;
 
   @override
   Widget build(BuildContext context) {
@@ -240,7 +265,11 @@ class _TonightCard extends StatelessWidget {
                 ),
             ],
           ),
-          GnNightTimes(bed: clock(bedTime), wake: clock(wakeTime)),
+          GnNightTimes(
+            bed: clock(bedTime),
+            wake: clock(wakeTime),
+            onWakeTap: onWakeTap,
+          ),
           if (source case final source?)
             DecoratedBox(
               decoration: BoxDecoration(

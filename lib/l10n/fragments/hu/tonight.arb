@@ -17,5 +17,6 @@
   "tonightAsleep": "alvás",
   "tonightInBed": "ágyban",
   "tonightToFallAsleep": "elalvás",
-  "tonightEstimated": "A telefon becslése"
+  "tonightEstimated": "A telefon becslése",
+  "tonightWakeSaveFailed": "Nem sikerült menteni az alváscéljaidat."
 }

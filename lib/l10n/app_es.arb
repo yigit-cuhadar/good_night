@@ -968,6 +968,7 @@
   "tonightInBed": "en la cama",
   "tonightToFallAsleep": "para dormirte",
   "tonightEstimated": "Estimado con el teléfono",
+  "tonightWakeSaveFailed": "No se pudieron guardar tus objetivos de sueño.",
   "trackedNightWakeUpBy": "Despertar antes de",
   "trackedNightWakeUpByTime": "Despertar antes de las {time}",
   "trackedNightAlarmOff": "Desactivada",

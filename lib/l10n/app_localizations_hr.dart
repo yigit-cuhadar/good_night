@@ -4012,6 +4012,10 @@ class AppLocalizationsHr extends AppLocalizations {
   String get tonightEstimated => 'Procjena s telefona';
 
   @override
+  String get tonightWakeSaveFailed =>
+      'Spremanje tvojih ciljeva spavanja nije uspjelo.';
+
+  @override
   String get trackedNightWakeUpBy => 'Buđenje do';
 
   @override

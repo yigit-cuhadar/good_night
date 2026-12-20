@@ -17,5 +17,6 @@
   "tonightAsleep": "spánku",
   "tonightInBed": "v posteli",
   "tonightToFallAsleep": "do zaspania",
-  "tonightEstimated": "Odhad z telefónu"
+  "tonightEstimated": "Odhad z telefónu",
+  "tonightWakeSaveFailed": "Tvoje ciele spánku sa nepodarilo uložiť."
 }

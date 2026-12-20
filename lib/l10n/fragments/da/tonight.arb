@@ -17,5 +17,6 @@
   "tonightAsleep": "i søvn",
   "tonightInBed": "i sengen",
   "tonightToFallAsleep": "at falde i søvn",
-  "tonightEstimated": "Anslået af telefonen"
+  "tonightEstimated": "Anslået af telefonen",
+  "tonightWakeSaveFailed": "Dine søvnmål kunne ikke gemmes."
 }

@@ -3965,6 +3965,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tonightEstimated => 'Estimado pelo celular';
 
   @override
+  String get tonightWakeSaveFailed =>
+      'Não foi possível salvar suas metas de sono.';
+
+  @override
   String get trackedNightWakeUpBy => 'Acordar até';
 
   @override

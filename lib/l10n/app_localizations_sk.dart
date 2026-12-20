@@ -4057,6 +4057,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get tonightEstimated => 'Odhad z telefónu';
 
   @override
+  String get tonightWakeSaveFailed =>
+      'Tvoje ciele spánku sa nepodarilo uložiť.';
+
+  @override
   String get trackedNightWakeUpBy => 'Vstať do';
 
   @override

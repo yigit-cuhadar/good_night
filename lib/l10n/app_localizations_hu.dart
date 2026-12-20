@@ -3964,6 +3964,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get tonightEstimated => 'A telefon becslése';
 
   @override
+  String get tonightWakeSaveFailed => 'Nem sikerült menteni az alváscéljaidat.';
+
+  @override
   String get trackedNightWakeUpBy => 'Ébredés eddig';
 
   @override

@@ -3977,6 +3977,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get tonightEstimated => 'Estimat amb el telèfon';
 
   @override
+  String get tonightWakeSaveFailed =>
+      'No s\'han pogut desar els teus objectius de son.';
+
+  @override
   String get trackedNightWakeUpBy => 'Despertar abans de';
 
   @override

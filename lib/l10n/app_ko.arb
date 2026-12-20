@@ -968,6 +968,7 @@
   "tonightInBed": "침대에서",
   "tonightToFallAsleep": "잠들기까지",
   "tonightEstimated": "휴대폰으로 추정",
+  "tonightWakeSaveFailed": "수면 목표를 저장하지 못했어요.",
   "trackedNightWakeUpBy": "기상 시간",
   "trackedNightWakeUpByTime": "{time}까지 기상",
   "trackedNightAlarmOff": "끔",

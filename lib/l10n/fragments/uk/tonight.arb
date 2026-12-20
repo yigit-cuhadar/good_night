@@ -17,5 +17,6 @@
   "tonightAsleep": "сну",
   "tonightInBed": "у ліжку",
   "tonightToFallAsleep": "до засинання",
-  "tonightEstimated": "Оцінка з телефона"
+  "tonightEstimated": "Оцінка з телефона",
+  "tonightWakeSaveFailed": "Не вдалося зберегти твої цілі сну."
 }

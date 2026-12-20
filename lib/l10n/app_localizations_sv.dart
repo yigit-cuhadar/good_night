@@ -3945,6 +3945,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get tonightEstimated => 'Uppskattat av telefonen';
 
   @override
+  String get tonightWakeSaveFailed => 'Kunde inte spara dina sömnmål.';
+
+  @override
   String get trackedNightWakeUpBy => 'Vakna senast';
 
   @override

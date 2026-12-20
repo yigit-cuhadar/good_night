@@ -17,5 +17,6 @@
   "tonightAsleep": "sna",
   "tonightInBed": "u krevetu",
   "tonightToFallAsleep": "do usnivanja",
-  "tonightEstimated": "Procjena s telefona"
+  "tonightEstimated": "Procjena s telefona",
+  "tonightWakeSaveFailed": "Spremanje tvojih ciljeva spavanja nije uspjelo."
 }

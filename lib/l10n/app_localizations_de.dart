@@ -3990,6 +3990,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tonightEstimated => 'Vom Handy geschätzt';
 
   @override
+  String get tonightWakeSaveFailed =>
+      'Deine Schlafziele konnten nicht gespeichert werden.';
+
+  @override
   String get trackedNightWakeUpBy => 'Aufwachen bis';
 
   @override

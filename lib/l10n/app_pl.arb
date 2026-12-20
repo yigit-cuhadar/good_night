@@ -968,6 +968,7 @@
   "tonightInBed": "w łóżku",
   "tonightToFallAsleep": "do zaśnięcia",
   "tonightEstimated": "Szacunek z telefonu",
+  "tonightWakeSaveFailed": "Nie udało się zapisać twoich celów snu.",
   "trackedNightWakeUpBy": "Pobudka do",
   "trackedNightWakeUpByTime": "Pobudka do {time}",
   "trackedNightAlarmOff": "Wył.",

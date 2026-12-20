@@ -3992,6 +3992,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get tonightEstimated => 'Odhad z telefonu';
 
   @override
+  String get tonightWakeSaveFailed => 'Tvoje cíle spánku se nepodařilo uložit.';
+
+  @override
   String get trackedNightWakeUpBy => 'Vstávat do';
 
   @override

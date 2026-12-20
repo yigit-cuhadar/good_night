@@ -17,5 +17,6 @@
   "tonightAsleep": "de somn",
   "tonightInBed": "în pat",
   "tonightToFallAsleep": "până la adormire",
-  "tonightEstimated": "Estimat de telefon"
+  "tonightEstimated": "Estimat de telefon",
+  "tonightWakeSaveFailed": "Nu am putut salva obiectivele de somn."
 }

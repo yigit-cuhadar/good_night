@@ -3945,6 +3945,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get tonightEstimated => 'Anslået af telefonen';
 
   @override
+  String get tonightWakeSaveFailed => 'Dine søvnmål kunne ikke gemmes.';
+
+  @override
   String get trackedNightWakeUpBy => 'Vågn senest';
 
   @override

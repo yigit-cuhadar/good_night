@@ -17,5 +17,6 @@
   "tonightAsleep": "שינה",
   "tonightInBed": "במיטה",
   "tonightToFallAsleep": "עד ההירדמות",
-  "tonightEstimated": "הערכה מהטלפון"
+  "tonightEstimated": "הערכה מהטלפון",
+  "tonightWakeSaveFailed": "לא ניתן לשמור את יעדי השינה שלך."
 }

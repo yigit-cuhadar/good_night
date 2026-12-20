@@ -3976,6 +3976,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get tonightEstimated => 'Εκτίμηση από το κινητό';
 
   @override
+  String get tonightWakeSaveFailed =>
+      'Δεν ήταν δυνατή η αποθήκευση των στόχων ύπνου σου.';
+
+  @override
   String get trackedNightWakeUpBy => 'Ξύπνημα έως';
 
   @override

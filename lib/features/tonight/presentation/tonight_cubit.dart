@@ -20,6 +20,7 @@ class TonightState extends Equatable {
     int? bedTime,
     this.nights = const [],
     this.measurement = (watch: PlanWatch.none, measured: Measured.phone),
+    this.saveFailure,
   }) : bedTime = bedTime ?? defaultTargetBedTime;
 
   final UserTargets targets;
@@ -33,6 +34,9 @@ class TonightState extends Equatable {
   /// What measures tonight; the phone until it is read.
   final Measurement measurement;
 
+  /// The last wake target that failed to save; cleared when a save starts.
+  final Failure? saveFailure;
+
   /// Start sleep shows only while the phone can measure: a refused
   /// microphone leaves the watch or the Journal (WT A).
   bool get phoneMeasures => switch (measurement.measured) {
@@ -45,27 +49,38 @@ class TonightState extends Equatable {
     int? bedTime,
     List<Night>? nights,
     Measurement? measurement,
+    Failure? Function()? saveFailure,
   }) => TonightState(
     targets: targets ?? this.targets,
     bedTime: bedTime ?? this.bedTime,
     nights: nights ?? this.nights,
     measurement: measurement ?? this.measurement,
+    saveFailure: saveFailure == null ? this.saveFailure : saveFailure(),
   );
 
   @override
-  List<Object?> get props => [targets, bedTime, nights, measurement];
+  List<Object?> get props => [
+    targets,
+    bedTime,
+    nights,
+    measurement,
+    saveFailure,
+  ];
 }
 
 /// What Tonight needs: the sleep targets and the target bed time, both
 /// followed as they or Settings' window change, and the last two days'
 /// nights; and what measures tonight, read again by [checkMeasurement].
+/// A wake picked on the card is saved and shows when the store gives it
+/// back.
 class TonightCubit extends Cubit<TonightState> {
   TonightCubit(
     this._watchTargets,
     this._watchBedTime,
     this._watchNights,
     this._measurement,
-    this._allowMicrophone, {
+    this._allowMicrophone,
+    this._saveTargets, {
     this._now = DateTime.now,
   }) : super(TonightState());
 
@@ -74,6 +89,7 @@ class TonightCubit extends Cubit<TonightState> {
   final WatchNightsSince _watchNights;
   final GetMeasurement _measurement;
   final AllowMicrophone _allowMicrophone;
+  final SaveSleepTargets _saveTargets;
   final DateTime Function() _now;
   StreamSubscription<List<Night>>? _nights;
   StreamSubscription<int>? _bedTime;
@@ -120,6 +136,23 @@ class TonightCubit extends Cubit<TonightState> {
       Log.e('tonight', 'microphone not asked: ${failure.message}');
     }
     await checkMeasurement();
+  }
+
+  /// [wake] in minutes after local midnight.
+  Future<void> setWake(int wake) async {
+    final after = UserTargets(
+      goalMinutes: state.targets.goalMinutes,
+      wakeTime: wake,
+    );
+    if (after == state.targets) return;
+    if (state.saveFailure != null) {
+      emit(state.copyWith(saveFailure: () => null));
+    }
+    final result = await _saveTargets(after);
+    if (isClosed) return;
+    if (result case Err(:final failure)) {
+      emit(state.copyWith(saveFailure: () => failure));
+    }
   }
 
   @override

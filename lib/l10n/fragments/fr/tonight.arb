@@ -17,5 +17,6 @@
   "tonightAsleep": "endormi",
   "tonightInBed": "au lit",
   "tonightToFallAsleep": "pour s'endormir",
-  "tonightEstimated": "Estimé par le téléphone"
+  "tonightEstimated": "Estimé par le téléphone",
+  "tonightWakeSaveFailed": "Impossible d'enregistrer tes objectifs de sommeil."
 }

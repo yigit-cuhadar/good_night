@@ -968,6 +968,7 @@
   "tonightInBed": "în pat",
   "tonightToFallAsleep": "până la adormire",
   "tonightEstimated": "Estimat de telefon",
+  "tonightWakeSaveFailed": "Nu am putut salva obiectivele de somn.",
   "trackedNightWakeUpBy": "Trezire până la",
   "trackedNightWakeUpByTime": "Trezire până la {time}",
   "trackedNightAlarmOff": "Oprită",

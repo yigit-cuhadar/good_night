@@ -968,6 +968,7 @@
   "tonightInBed": "sängyssä",
   "tonightToFallAsleep": "nukahtamiseen",
   "tonightEstimated": "Arvioitu puhelimella",
+  "tonightWakeSaveFailed": "Unitavoitteitasi ei voitu tallentaa.",
   "trackedNightWakeUpBy": "Herää viimeistään",
   "trackedNightWakeUpByTime": "Herää viimeistään klo {time}",
   "trackedNightAlarmOff": "Pois",

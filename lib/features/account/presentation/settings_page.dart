@@ -28,10 +28,10 @@ import 'account_sheet.dart';
 import 'delete_account.dart';
 import 'keep_your_nights_sheet.dart';
 
-/// Settings (GoodNight Studio › Settings): the alarm, haptics, the
-/// language, the bedtime reminder, Health, Save clips with a refused microphone's banner, the
-/// sun's times, the account (linking a guest, or signing out), the
-/// subscription, Help and feedback, the analytics consent switch and the
+/// Settings (GoodNight Studio › Settings), in the owner's order: the
+/// account (linking a guest, or signing out), the subscription, sleep, the
+/// alarm, the bedtime reminder, night sounds, Health, the sun's times,
+/// haptics, the language, Help and feedback, the analytics consent switch and the
 /// privacy policy, exporting the nights, then deleting every night or the
 /// account, which a renewing subscriber
 /// is first told does not cancel the subscription. Needs `ConsentCubit`, `AuthCubit` and `SunCubit`
@@ -72,27 +72,27 @@ class _Settings extends StatelessWidget {
                   GnSpace.lg,
                 ),
                 children: [
-                  const SleepSettingsSection(),
-                  const SizedBox(height: GnSpace.md),
-                  const AlarmSettingsSection(),
-                  const SizedBox(height: GnSpace.md),
-                  const HapticsSettingsSection(),
-                  const SizedBox(height: GnSpace.md),
-                  const LanguageSettingsSection(),
-                  const SizedBox(height: GnSpace.md),
-                  const ReminderSettingsSection(),
-                  const SizedBox(height: GnSpace.md),
-                  // Its own gap below: it shows nothing without a store.
-                  const HealthSettingsSection(),
-                  const SoundSettingsSection(),
-                  const SizedBox(height: GnSpace.md),
-                  const SunSettingsSection(),
-                  const SizedBox(height: GnSpace.md),
                   GnSectionLabel(context.l10n.accountSettingsAccount),
                   const SizedBox(height: GnSpace.sm),
                   const _AccountCard(),
                   // Its own gap above: it shows nothing without a subscription.
                   const SubscriptionSettingsSection(),
+                  const SizedBox(height: GnSpace.md),
+                  const SleepSettingsSection(),
+                  const SizedBox(height: GnSpace.md),
+                  const AlarmSettingsSection(),
+                  const SizedBox(height: GnSpace.md),
+                  const ReminderSettingsSection(),
+                  const SizedBox(height: GnSpace.md),
+                  const SoundSettingsSection(),
+                  const SizedBox(height: GnSpace.md),
+                  // Its own gap below: it shows nothing without a store.
+                  const HealthSettingsSection(),
+                  const SunSettingsSection(),
+                  const SizedBox(height: GnSpace.md),
+                  const HapticsSettingsSection(),
+                  const SizedBox(height: GnSpace.md),
+                  const LanguageSettingsSection(),
                   const SizedBox(height: GnSpace.md),
                   GnSectionLabel(context.l10n.accountSettingsHelp),
                   const SizedBox(height: GnSpace.sm),

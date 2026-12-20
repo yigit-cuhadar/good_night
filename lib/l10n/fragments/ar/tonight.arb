@@ -17,5 +17,6 @@
   "tonightAsleep": "من النوم",
   "tonightInBed": "في السرير",
   "tonightToFallAsleep": "حتى الغفو",
-  "tonightEstimated": "تقدير من الهاتف"
+  "tonightEstimated": "تقدير من الهاتف",
+  "tonightWakeSaveFailed": "تعذّر حفظ أهداف نومك."
 }

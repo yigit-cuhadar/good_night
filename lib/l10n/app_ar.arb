@@ -968,6 +968,7 @@
   "tonightInBed": "في السرير",
   "tonightToFallAsleep": "حتى الغفو",
   "tonightEstimated": "تقدير من الهاتف",
+  "tonightWakeSaveFailed": "تعذّر حفظ أهداف نومك.",
   "trackedNightWakeUpBy": "الاستيقاظ بحلول",
   "trackedNightWakeUpByTime": "الاستيقاظ بحلول {time}",
   "trackedNightAlarmOff": "متوقف",
