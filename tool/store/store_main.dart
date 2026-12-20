@@ -44,14 +44,18 @@ import 'demo_nights.dart';
 /// the lock screen with its Live Activity.
 /// Each `<name>.wait` holds the app's locale and the boxes of the
 /// screen's parts in capture pixels, for `compose.py`.
+/// `<support>/store_shots/app.log` takes the driver's lines and the
+/// framework's errors, which reach neither stdout nor stderr on iOS.
 Future<void> main() async {
   if (kReleaseMode) throw StateError('Store screenshots run in debug only');
   WidgetsApp.debugAllowBannerOverride = false;
   await bootstrap(AppEnv.dev, dev.DefaultFirebaseOptions.currentPlatform);
   // The host writes the run's orders here; Platform.environment carries
   // no launch variables on iOS (TZ reaches the C library all the same).
-  final orders = File('${await _shotsDir()}/run.json');
+  final shots = await _shotsDir();
+  final orders = File('$shots/run.json');
   if (!await orders.exists()) return;
+  _logTo(File('$shots/app.log'));
   final env = (jsonDecode(await orders.readAsString()) as Map)
       .cast<String, String>();
   await orders.delete();
@@ -78,8 +82,36 @@ Future<void> main() async {
     await _say('done');
   } catch (error, stack) {
     Log.e('store', 'store driver failed', error, stack);
+    debugPrint('store: failed, $error');
     await _say('failed');
   }
+}
+
+/// Sends `debugPrint` and the errors the app hands to Crashlytics to
+/// [file] as well, one line each.
+void _logTo(File file) {
+  void write(String line) => file.writeAsStringSync(
+    '${line.replaceAll('\n', ' | ')}\n',
+    mode: FileMode.append,
+  );
+  final print = debugPrint;
+  debugPrint = (message, {wrapWidth}) {
+    if (message != null) write(message);
+    print(message, wrapWidth: wrapWidth);
+  };
+  final onFlutterError = FlutterError.onError;
+  FlutterError.onError = (details) {
+    write(
+      'EXCEPTION CAUGHT BY ${details.library}: '
+      '${details.exceptionAsString()}',
+    );
+    onFlutterError?.call(details);
+  };
+  final onError = PlatformDispatcher.instance.onError;
+  PlatformDispatcher.instance.onError = (error, stack) {
+    write('Unhandled Exception: $error');
+    return onError?.call(error, stack) ?? false;
+  };
 }
 
 // ---------------------------------------------------------------- seed
@@ -88,10 +120,11 @@ Future<void> _seed(String? place) async {
   await _until(() async => sl<AuthCubit>().state is Authenticated);
   debugPrint('store: signed in');
   await _until(() async {
-    final bought = await sl<FakePurchasesRepository>().purchase(
-      fakePlans.first,
-    );
-    return bought is Ok;
+    final store = sl<FakePurchasesRepository>();
+    // The fake store keeps its subscription over a relaunch, and refuses
+    // to sell it twice.
+    if ((await store.refresh()).valueOrNull?.isActive ?? false) return true;
+    return await store.purchase(fakePlans.first) is Ok;
   });
   debugPrint('store: premium');
   (await sl<CompleteOnboarding>()()).valueOrNull;
@@ -183,17 +216,20 @@ final _shots = <_Shot>[
           _find((w) => w is GnButton && w.kind == GnButtonKind.danger),
     },
   ),
-  _shot(
-    'setup',
-    () => _go(Routes.nightSetup),
-    parts: {'alarm': () => _find((w) => w is AlarmCard)},
-  ),
-  _shot('sounds', () => _go(Routes.soundsTheme('night_garden'))),
+  // The theme picked last is kept over a relaunch and named on Night
+  // setup: the main one is picked first.
+  _shot('setup', () async {
+    await _go(Routes.soundsTheme('night_garden'));
+    await _go(Routes.nightSetup);
+  }, parts: {'alarm': () => _find((w) => w is AlarmCard)}),
+  // Before `sounds`, whose Rainy cabin chip then reads downloaded in
+  // every language, the first one taken included.
   _shot(
     'sounds_rain',
     () => _go(Routes.soundsTheme('rainy_cabin')),
     settle: const Duration(seconds: 6),
   ),
+  _shot('sounds', () => _go(Routes.soundsTheme('night_garden'))),
   _shot('insights_week', () => _go(Routes.insights)),
   _shot('insights_month', () async {
     await _go(Routes.insights);

@@ -51,13 +51,16 @@ and sublines are balanced (`text-wrap: balance`).
 
 ## Not yet run
 
-Tried once (2026-12-20): `capture.py run en --no-lock` takes English's
-fourteen screens with their `.json` in two minutes; someone must allow
-notifications when the sleep shot starts the night. Not yet run: the lock
-screens, the system language's change by reboot, any other language. The
-captures in `captures/en/` still come from the old driver: they have no
-`.json` (compose falls back to `DEFAULT_PARTS`, the English boxes) and
-their lock screen has iOS's own wallpaper.
+Run on `main` of 2026-12-20 (named mixes, the night sounds sheet, the
+sounds Live Activity, the trial step): `capture.py setup --no-lock`, then
+`run en --no-lock --retake` three times over the same install, each
+taking English's fourteen screens with their `.json` in under two
+minutes, all fourteen looked at and right; someone must allow
+notifications when the first sleep shot starts the night. Not yet run:
+the lock screens, the system language's change by reboot, any other
+language. The fourteen in `captures/en/` are not committed yet; its
+`lock.png` still comes from the old driver, with iOS's own wallpaper, so
+`check en` fails on it alone.
 
 Two things stand in the lock screen's way on the iPhone 17 simulator
 (iOS 27.0):
@@ -96,8 +99,18 @@ So, first, in this order:
 - `status_bar --time` takes only text such as `9:41` (an ISO date is
   refused on iOS 27), so the lock screen's date reads Sat Jan 1.
   `--operatorName ''` keeps "Carrier" out.
-- Every launch logs "guard: TimeoutException after 0:00:20" (already in
-  `SPEC.md` › Seen while capturing, not looked into): not a new bug.
+- Dart's output reaches neither stdout nor stderr on iOS, and the app
+  hands the framework's errors to Crashlytics: the driver writes its own
+  lines, exceptions and overflows to `run-N.app.log`, which `check`
+  reads beside `run-N.log`. What the app logs through `Log` (`guard`'s
+  failures) is in neither.
+- The fake store keeps its subscription and the app the theme picked
+  last over a relaunch: the driver buys only when not entitled, picks
+  Night garden before Night setup and takes Rainy cabin before Night
+  garden, so its chip reads downloaded in every language.
+- The simulator's capture shows the Dynamic Island only while iOS
+  animates it (some screens of a run, not the same ones each time);
+  `compose.py` draws its own over every screen.
 - The clip sheet reads "1 of 6" beside "Delete 25 sounds": the six are
   the night's rows, the 25 the sounds the open row (a snoring episode)
   groups. The clip shot hides the button.
@@ -114,7 +127,8 @@ So, first, in this order:
    Premium; no RevenueCat key is passed.
 2. The simulator is `iPhone 17` on iOS 27.0 (`LOCAL.md`).
 3. `SIM=<udid> python3 tool/store/capture.py setup`, with someone at
-   hand: it installs fresh and adds the night wallpaper to Photos. Set it
+   hand (`--no-lock` leaves the lock screen out): it installs fresh and
+   adds the night wallpaper to Photos. Set it
    as the lock screen's wallpaper (Photos › Share › Use as Wallpaper);
    then, during English, allow notifications when the night starts and
    Live Activities on the lock screen. A reinstall or an erase asks

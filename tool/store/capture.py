@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Store screenshot captures on the iOS simulator, every language unattended.
 
-SIM=<udid> python3 tool/store/capture.py setup
+SIM=<udid> python3 tool/store/capture.py setup [--no-lock]
 SIM=<udid> python3 tool/store/capture.py run [lang...] [--retake] [--no-lock]
 SIM=<udid> python3 tool/store/capture.py check [lang...]
 
@@ -16,7 +16,8 @@ reinstall), reseeds the demo nights for the launch's clock and takes the
 app's screens; then, grouped at the end, sets each language as the
 system's for its lock screen (one reboot each). It resumes where it
 stopped: a capture that passes the check is kept. Ends with check.
-The app's output goes to captures/<lang>/*.log.
+The app's output goes to captures/<lang>/*.log, the driver's lines and
+the framework's errors to *.app.log.
 check: size, the clean status bar, no DEBUG banner, the app's language, the parts' boxes,
 the lock screen's wallpaper, language and Live Activity, and lists the
 suspect lines of the app's output (exceptions, overflows). Writes
@@ -66,8 +67,8 @@ LOCALES = {
 }
 # AppLocalizations.localeName each language may report.
 LOCALE_NAMES = {'zh-Hant': ('zh_TW', 'zh_Hant', 'zh'), 'zh-Hans': ('zh_Hans', 'zh_CN'), 'pt': ('pt', 'pt_BR')}
-SHOTS = ['tonight', 'report', 'report_lower', 'report_tags', 'night_sounds', 'clip', 'setup', 'sounds',
-         'sounds_rain', 'insights_week', 'insights_month', 'factors', 'journal', 'sleep']
+SHOTS = ['tonight', 'report', 'report_lower', 'report_tags', 'night_sounds', 'clip', 'setup', 'sounds_rain',
+         'sounds', 'insights_week', 'insights_month', 'factors', 'journal', 'sleep']
 PARTS = {'setup': ['alarm'], 'clip': ['sheet', 'delete'], 'insights_month': ['score'], 'factors': ['factors']}
 
 SIM = os.environ.get('SIM', '')
@@ -133,6 +134,9 @@ def launch(mode, lang, log, shots=()):
     for f in os.listdir(folder):
         if f.endswith('.wait'):
             os.remove(f'{folder}/{f}')
+    for stale in (log, f'{folder}/app.log'):
+        if os.path.exists(stale):
+            os.remove(stale)
     with open(f'{folder}/run.json', 'w') as f:
         json.dump({'mode': mode, 'place': place, 'shots': ','.join(shots)}, f)
     apple, locale = LOCALES[lang]
@@ -150,6 +154,13 @@ def press(button):
     if os.path.exists(BUTTON):
         return subprocess.run([BUTTON, SIM, button], capture_output=True).returncode == 0
     return False
+
+
+def keep_log(folder, to):
+    """The driver's own log (its lines and the framework's errors) beside
+    the app's output."""
+    if os.path.exists(f'{folder}/app.log'):
+        shutil.copy(f'{folder}/app.log', to)
 
 
 def follow(folder, out, on_wait=None, quiet=150):
@@ -276,12 +287,17 @@ def app_screens(lang, retake):
     out = f'{CAPS}/{lang}'
     os.makedirs(out, exist_ok=True)
     for attempt in range(2):
-        todo = [s for s in SHOTS if retake or problems(lang, s)]
+        if retake:  # so a run that fails leaves no old capture passing for a new one
+            for f in [f'{out}/{s}.{ext}' for s in SHOTS for ext in ('png', 'json')]:
+                if os.path.exists(f):
+                    os.remove(f)
+        todo = [s for s in SHOTS if problems(lang, s)]
         if not todo:
             return True
         log(f'{lang}: {len(todo)} screens' + (' again' if attempt else ''))
         folder = launch('run', lang, f'{out}/run-{attempt + 1}.log', () if len(todo) == len(SHOTS) else todo)
         result = follow(folder, out)
+        keep_log(folder, f'{out}/run-{attempt + 1}.app.log')
         if result != 'done':
             log(f'{lang}: the app said {result}')
         retake = False
@@ -319,12 +335,13 @@ def lock_screen(lang, retake, by_hand=False):
         return True
 
     result = follow(folder, out, on_wait=at_lock, quiet=200)
+    keep_log(folder, f'{out}/lock.app.log')
     if result != 'done':
         log(f'{lang}: the app said {result}')
     return not problems(lang, 'lock')
 
 
-def setup():
+def setup(lock):
     boot()
     sh('xcrun', 'simctl', 'uninstall', SIM, BUNDLE, check=False)
     sh('xcrun', 'simctl', 'install', SIM, BUILD)
@@ -342,7 +359,8 @@ def setup():
     log('Set the night wallpaper once: Photos › the wallpaper › Share › Use as Wallpaper, for the lock screen.')
     log('Then English: allow notifications when the night starts, and Live Activities on the lock screen.')
     app_screens('en', retake=True)
-    lock_screen('en', retake=True, by_hand=True)
+    if lock:
+        lock_screen('en', retake=True, by_hand=True)
     return check(['en'])
 
 
@@ -374,7 +392,7 @@ def main(argv):
     if not SIM:
         sys.exit('set SIM to the simulator UDID (LOCAL.md)')
     if argv[0] == 'setup':
-        return setup()
+        return setup('--no-lock' not in flags)
     return run(langs, '--retake' in flags, '--no-lock' not in flags)
 
 
