@@ -967,9 +967,6 @@ class AppLocalizationsHr extends AppLocalizations {
   String get coreSkip => 'Preskoči';
 
   @override
-  String get coreYourMix => 'Tvoj miks';
-
-  @override
   String get coreAllSounds => 'Svi zvukovi';
 
   @override
@@ -3294,9 +3291,6 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Moj miks';
-
-  @override
   String get soundscapeMixSaved => 'Miks je spremljen.';
 
   @override
@@ -3426,6 +3420,54 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Tvoji zvukovi sviraju';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Spremi miks';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Daj svom miksu ime.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Preimenuj miks';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Daj ovom miksu novo ime.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Ime';
+
+  @override
+  String get soundscapeMixNameSave => 'Spremi';
+
+  @override
+  String get soundscapeMixRename => 'Preimenuj';
+
+  @override
+  String get soundscapeMixDelete => 'Izbriši';
+
+  @override
+  String get soundscapeMixDeleted => 'Miks je izbrisan.';
+
+  @override
+  String get soundscapeUndo => 'Poništi';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Brisanje miksa nije uspjelo.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Imaš $count spremljenih mikseva. Izbriši jedan da spremiš drugi.',
+      few: 'Imaš $count spremljena miksa. Izbriši jedan da spremiš drugi.',
+      one: 'Imaš $count spremljeni miks. Izbriši ga da spremiš drugi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Preimenuj ili izbriši';
 
   @override
   String get subscriptionPlanMonthly => 'Mjesečni';

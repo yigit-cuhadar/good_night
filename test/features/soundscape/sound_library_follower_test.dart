@@ -35,7 +35,7 @@ void main() {
     final network = FakeNetwork();
     SoundLibraryFollower(
       watchUser,
-      UpdateSoundLibrary(sounds, FakeSaved()),
+      UpdateSoundLibrary(sounds, FakeSaved(), FakeNamed()),
       WatchConnectionBack(network),
     ).start();
     users.add(null);

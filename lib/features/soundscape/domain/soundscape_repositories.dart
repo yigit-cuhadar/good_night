@@ -35,13 +35,33 @@ abstract interface class SavedSoundsRepository {
   /// No mix and the default timer when nothing is saved.
   Future<Result<SavedSounds>> saved();
 
-  /// Keeps [mix] to open on; [mine]: it is My mix too.
-  Future<Result<void>> saveMix(SoundMix mix, {required bool mine});
-
-  /// Keeps [mix] as My mix, leaving the mix to open on as it is.
-  Future<Result<void>> saveMyMix(SoundMix mix);
+  /// Keeps [mix] to open on; [named]: the id of the named mix it is.
+  Future<Result<void>> saveMix(SoundMix mix, {String? named});
 
   Future<Result<void>> saveTimer(Duration? timer);
+}
+
+/// The user's named mixes, on the device (the `named_mixes` table).
+abstract interface class NamedMixRepository {
+  /// Newest first; one that cannot be read is left out.
+  Future<Result<List<NamedMix>>> mixes();
+
+  /// [mixes] now, then on every change, wherever it is made (another
+  /// mixer, the backup).
+  Stream<List<NamedMix>> watch();
+
+  /// Keeps [mix] under [name] with a new id, made now.
+  Future<Result<NamedMix>> create(String name, SoundMix mix);
+
+  /// Writes [mix] over the one with its id; nothing when there is none
+  /// (deleted meanwhile).
+  Future<Result<void>> update(NamedMix mix);
+
+  /// Keeps [mix] again as it is, over the one with its id if any (Undo,
+  /// the backup).
+  Future<Result<void>> restore(NamedMix mix);
+
+  Future<Result<void>> delete(String id);
 }
 
 /// The one player of the app's sounds: the Sounds tab, onboarding's music

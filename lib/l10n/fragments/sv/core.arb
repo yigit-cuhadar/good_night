@@ -114,7 +114,6 @@
   "coreTourWokeUp": "Vaknade",
   "coreTimes": "{count, plural, one{1 gång} other{{count} gånger}}",
   "coreSkip": "Hoppa över",
-  "coreYourMix": "Din mix",
   "coreAllSounds": "Alla ljud",
   "coreOrbCloseLevel": "Stäng volymreglaget",
   "coreOrbSetLevel": "Ställ in volymen",

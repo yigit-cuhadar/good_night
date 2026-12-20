@@ -5,7 +5,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'data/drift_cloud_copy_repository.dart';
+import 'data/drift_synced_mix_repository.dart';
 import 'data/drift_synced_settings_repository.dart';
+import 'data/firestore_cloud_mix_repository.dart';
 import 'data/firestore_cloud_night_repository.dart';
 import 'data/firestore_cloud_settings_repository.dart';
 import 'data/zip_night_export_repository.dart';
@@ -15,7 +17,8 @@ import 'presentation/backup_follower.dart';
 import 'presentation/last_backup_cubit.dart';
 import 'presentation/night_data_cubit.dart';
 
-/// Registers the cloud backup of the nights and synced settings, its hold
+/// Registers the cloud backup of the nights, synced settings and named
+/// mixes, its hold
 /// for an account being deleted, the follower `bootstrap` starts, and
 /// Settings' export and deletion of every night. Needs
 /// `AuthModule`, `ProfileModule`, `NightModule`, `OnboardingModule` and
@@ -35,6 +38,12 @@ class BackupModule implements FeatureModule {
       ..registerLazySingleton<SyncedSettingsRepository>(
         () => DriftSyncedSettingsRepository(sl()),
       )
+      ..registerLazySingleton<CloudMixRepository>(
+        () => FirestoreCloudMixRepository(FirebaseFirestore.instance),
+      )
+      ..registerLazySingleton<SyncedMixRepository>(
+        () => DriftSyncedMixRepository(sl()),
+      )
       ..registerLazySingleton<CloudCopyRepository>(
         () => DriftCloudCopyRepository(sl()),
       )
@@ -42,6 +51,8 @@ class BackupModule implements FeatureModule {
       // One, so its runs never overlap.
       ..registerLazySingleton(
         () => SyncBackup(
+          sl(),
+          sl(),
           sl(),
           sl(),
           sl(),
@@ -67,7 +78,7 @@ class BackupModule implements FeatureModule {
       ..registerFactory(() => NightDataCubit(sl(), sl(), sl()))
       ..registerFactory(() => WatchLastBackup(sl()))
       ..registerFactory(() => LastBackupCubit(sl()))
-      ..registerFactory(() => WatchBackupChanges(sl(), sl()))
+      ..registerFactory(() => WatchBackupChanges(sl(), sl(), sl()))
       ..registerLazySingleton(() => BackupFollower(sl(), sl(), sl()));
   }
 }

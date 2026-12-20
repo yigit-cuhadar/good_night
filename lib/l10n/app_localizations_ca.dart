@@ -974,9 +974,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get coreSkip => 'Omet';
 
   @override
-  String get coreYourMix => 'La teva mescla';
-
-  @override
   String get coreAllSounds => 'Tots els sons';
 
   @override
@@ -3275,9 +3272,6 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'La meva mescla';
-
-  @override
   String get soundscapeMixSaved => 'Mescla desada.';
 
   @override
@@ -3404,6 +3398,54 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Els teus sons estan sonant';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Desa la mescla';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Posa un nom a la teva mescla.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Canvia el nom de la mescla';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Posa un nom nou a aquesta mescla.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Nom';
+
+  @override
+  String get soundscapeMixNameSave => 'Desa';
+
+  @override
+  String get soundscapeMixRename => 'Canvia el nom';
+
+  @override
+  String get soundscapeMixDelete => 'Elimina';
+
+  @override
+  String get soundscapeMixDeleted => 'S\'ha eliminat la mescla.';
+
+  @override
+  String get soundscapeUndo => 'Desfés';
+
+  @override
+  String get soundscapeMixNotDeleted => 'No s\'ha pogut eliminar la mescla.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Tens $count mescles desades. Elimina\'n una per desar-ne una altra.',
+      one: 'Tens $count mescla desada. Elimina-la per desar-ne una altra.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Canvia el nom o elimina';
 
   @override
   String get subscriptionPlanMonthly => 'Mensual';

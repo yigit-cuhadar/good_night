@@ -964,9 +964,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get coreSkip => 'Kihagyás';
 
   @override
-  String get coreYourMix => 'A te mixed';
-
-  @override
   String get coreAllSounds => 'Összes hang';
 
   @override
@@ -3260,9 +3257,6 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Saját mix';
-
-  @override
   String get soundscapeMixSaved => 'Mix mentve.';
 
   @override
@@ -3392,6 +3386,53 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Szólnak a hangjaid';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Mix mentése';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Adj nevet a mixednek.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Mix átnevezése';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Adj új nevet ennek a mixnek.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Név';
+
+  @override
+  String get soundscapeMixNameSave => 'Mentés';
+
+  @override
+  String get soundscapeMixRename => 'Átnevezés';
+
+  @override
+  String get soundscapeMixDelete => 'Törlés';
+
+  @override
+  String get soundscapeMixDeleted => 'Mix törölve.';
+
+  @override
+  String get soundscapeUndo => 'Visszavonás';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Nem sikerült törölni a mixet.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentett mixed van. Törölj egyet, hogy újat menthess.',
+      one: '$count mentett mixed van. Töröld, hogy újat menthess.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Átnevezés vagy törlés';
 
   @override
   String get subscriptionPlanMonthly => 'Havi';

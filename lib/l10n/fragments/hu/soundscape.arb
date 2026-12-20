@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Saját mix",
   "soundscapeMixSaved": "Mix mentve.",
   "soundscapeMixNotSaved": "Nem sikerült menteni a mixet.",
   "soundscapeTryAgain": "Újra",
@@ -31,5 +30,18 @@
   "soundscapePageFailedMessage": "Zárd be az appot, és nyisd meg újra.",
   "soundscapePageLabel": "HANGOK",
   "soundscapePlaybackChannel": "Hangok",
-  "soundscapePlaybackTitle": "Szólnak a hangjaid"
+  "soundscapePlaybackTitle": "Szólnak a hangjaid",
+  "soundscapeSaveMixTitle": "Mix mentése",
+  "soundscapeSaveMixMessage": "Adj nevet a mixednek.",
+  "soundscapeRenameMixTitle": "Mix átnevezése",
+  "soundscapeRenameMixMessage": "Adj új nevet ennek a mixnek.",
+  "soundscapeMixNameLabel": "Név",
+  "soundscapeMixNameSave": "Mentés",
+  "soundscapeMixRename": "Átnevezés",
+  "soundscapeMixDelete": "Törlés",
+  "soundscapeMixDeleted": "Mix törölve.",
+  "soundscapeUndo": "Visszavonás",
+  "soundscapeMixNotDeleted": "Nem sikerült törölni a mixet.",
+  "soundscapeMixesFull": "{count, plural, one{{count} mentett mixed van. Töröld, hogy újat menthess.} other{{count} mentett mixed van. Törölj egyet, hogy újat menthess.}}",
+  "soundscapeMixOptionsHint": "Átnevezés vagy törlés"
 }

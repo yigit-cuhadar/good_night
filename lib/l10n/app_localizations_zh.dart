@@ -919,9 +919,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coreSkip => '略過';
 
   @override
-  String get coreYourMix => '你的混音';
-
-  @override
   String get coreAllSounds => '所有聲音';
 
   @override
@@ -3108,9 +3105,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => '我的混音';
-
-  @override
   String get soundscapeMixSaved => '混音已儲存。';
 
   @override
@@ -3233,6 +3227,52 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => '你的聲音正在播放';
+
+  @override
+  String get soundscapeSaveMixTitle => '儲存混音';
+
+  @override
+  String get soundscapeSaveMixMessage => '為你的混音取個名字。';
+
+  @override
+  String get soundscapeRenameMixTitle => '重新命名混音';
+
+  @override
+  String get soundscapeRenameMixMessage => '為這個混音取個新名字。';
+
+  @override
+  String get soundscapeMixNameLabel => '名稱';
+
+  @override
+  String get soundscapeMixNameSave => '儲存';
+
+  @override
+  String get soundscapeMixRename => '重新命名';
+
+  @override
+  String get soundscapeMixDelete => '刪除';
+
+  @override
+  String get soundscapeMixDeleted => '已刪除混音。';
+
+  @override
+  String get soundscapeUndo => '復原';
+
+  @override
+  String get soundscapeMixNotDeleted => '無法刪除混音。';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你已儲存 $count 個混音。刪除一個才能再儲存。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => '重新命名或刪除';
 
   @override
   String get subscriptionPlanMonthly => '月訂閱';
@@ -5217,9 +5257,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get coreSkip => '跳过';
-
-  @override
-  String get coreYourMix => '你的混音';
 
   @override
   String get coreAllSounds => '所有声音';
@@ -7409,9 +7446,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get soundscapeMyMix => '我的混音';
-
-  @override
   String get soundscapeMixSaved => '混音已保存。';
 
   @override
@@ -7534,6 +7568,52 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get soundscapePlaybackTitle => '你的声音正在播放';
+
+  @override
+  String get soundscapeSaveMixTitle => '保存混音';
+
+  @override
+  String get soundscapeSaveMixMessage => '给你的混音取个名字。';
+
+  @override
+  String get soundscapeRenameMixTitle => '重命名混音';
+
+  @override
+  String get soundscapeRenameMixMessage => '给这个混音取个新名字。';
+
+  @override
+  String get soundscapeMixNameLabel => '名称';
+
+  @override
+  String get soundscapeMixNameSave => '保存';
+
+  @override
+  String get soundscapeMixRename => '重命名';
+
+  @override
+  String get soundscapeMixDelete => '删除';
+
+  @override
+  String get soundscapeMixDeleted => '已删除混音。';
+
+  @override
+  String get soundscapeUndo => '撤销';
+
+  @override
+  String get soundscapeMixNotDeleted => '无法删除混音。';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你已保存 $count 个混音。删除一个才能再保存。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => '重命名或删除';
 
   @override
   String get subscriptionPlanMonthly => '月度';

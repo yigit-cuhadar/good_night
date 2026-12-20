@@ -974,9 +974,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get coreSkip => 'تخطي';
 
   @override
-  String get coreYourMix => 'مزيجك';
-
-  @override
   String get coreAllSounds => 'كل الأصوات';
 
   @override
@@ -3380,9 +3377,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'مزيجي';
-
-  @override
   String get soundscapeMixSaved => 'حُفظ المزيج.';
 
   @override
@@ -3516,6 +3510,57 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'أصواتك قيد التشغيل';
+
+  @override
+  String get soundscapeSaveMixTitle => 'حفظ المزيج';
+
+  @override
+  String get soundscapeSaveMixMessage => 'امنح مزيجك اسمًا.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'إعادة تسمية المزيج';
+
+  @override
+  String get soundscapeRenameMixMessage => 'امنح هذا المزيج اسمًا جديدًا.';
+
+  @override
+  String get soundscapeMixNameLabel => 'الاسم';
+
+  @override
+  String get soundscapeMixNameSave => 'حفظ';
+
+  @override
+  String get soundscapeMixRename => 'إعادة تسمية';
+
+  @override
+  String get soundscapeMixDelete => 'حذف';
+
+  @override
+  String get soundscapeMixDeleted => 'حُذف المزيج.';
+
+  @override
+  String get soundscapeUndo => 'تراجع';
+
+  @override
+  String get soundscapeMixNotDeleted => 'تعذّر حذف المزيج.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لديك $count مزيج محفوظ. احذف واحدًا لتحفظ آخر.',
+      many: 'لديك $count مزيجًا محفوظًا. احذف واحدًا لتحفظ آخر.',
+      few: 'لديك $count مزيجات محفوظة. احذف واحدًا لتحفظ آخر.',
+      two: 'لديك مزيجان محفوظان. احذف واحدًا لتحفظ آخر.',
+      one: 'لديك مزيج محفوظ واحد. احذفه لتحفظ آخر.',
+      zero: 'لديك $count مزيج محفوظ. احذف واحدًا لتحفظ آخر.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'إعادة التسمية أو الحذف';
 
   @override
   String get subscriptionPlanMonthly => 'شهري';

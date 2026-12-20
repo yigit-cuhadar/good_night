@@ -114,7 +114,6 @@
   "coreTourWokeUp": "Wakker geworden",
   "coreTimes": "{count, plural, one{{count} keer} other{{count} keer}}",
   "coreSkip": "Overslaan",
-  "coreYourMix": "Jouw mix",
   "coreAllSounds": "Alle geluiden",
   "coreOrbCloseLevel": "Volume sluiten",
   "coreOrbSetLevel": "Volume instellen",

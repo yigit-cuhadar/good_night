@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Mixul meu",
   "soundscapeMixSaved": "Mix salvat.",
   "soundscapeMixNotSaved": "Nu am putut salva mixul.",
   "soundscapeTryAgain": "Încearcă din nou",
@@ -31,5 +30,18 @@
   "soundscapePageFailedMessage": "Închide aplicația și deschide-o din nou.",
   "soundscapePageLabel": "SUNETE",
   "soundscapePlaybackChannel": "Sunete",
-  "soundscapePlaybackTitle": "Sunetele tale rulează"
+  "soundscapePlaybackTitle": "Sunetele tale rulează",
+  "soundscapeSaveMixTitle": "Salvează mixul",
+  "soundscapeSaveMixMessage": "Dă-i un nume mixului tău.",
+  "soundscapeRenameMixTitle": "Redenumește mixul",
+  "soundscapeRenameMixMessage": "Dă-i acestui mix un nume nou.",
+  "soundscapeMixNameLabel": "Nume",
+  "soundscapeMixNameSave": "Salvează",
+  "soundscapeMixRename": "Redenumește",
+  "soundscapeMixDelete": "Șterge",
+  "soundscapeMixDeleted": "Mix șters.",
+  "soundscapeUndo": "Anulează",
+  "soundscapeMixNotDeleted": "Nu am putut șterge mixul.",
+  "soundscapeMixesFull": "{count, plural, one{Ai un singur mix salvat. Șterge-l ca să salvezi altul.} few{Ai {count} mixuri salvate. Șterge unul ca să salvezi altul.} other{Ai {count} de mixuri salvate. Șterge unul ca să salvezi altul.}}",
+  "soundscapeMixOptionsHint": "Redenumește sau șterge"
 }

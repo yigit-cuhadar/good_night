@@ -114,7 +114,6 @@
   "coreTourWokeUp": "Prebudenia",
   "coreTimes": "{count, plural, one{1×} few{{count}×} many{{count}×} other{{count}×}}",
   "coreSkip": "Preskočiť",
-  "coreYourMix": "Tvoj mix",
   "coreAllSounds": "Všetky zvuky",
   "coreOrbCloseLevel": "Zavrieť posuvník",
   "coreOrbSetLevel": "Nastaviť hlasitosť",

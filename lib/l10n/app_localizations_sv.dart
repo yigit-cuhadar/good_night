@@ -959,9 +959,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get coreSkip => 'Hoppa över';
 
   @override
-  String get coreYourMix => 'Din mix';
-
-  @override
   String get coreAllSounds => 'Alla ljud';
 
   @override
@@ -3243,9 +3240,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Min mix';
-
-  @override
   String get soundscapeMixSaved => 'Mixen sparad.';
 
   @override
@@ -3374,6 +3368,53 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Dina ljud spelas';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Spara mix';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Ge din mix ett namn.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Byt namn på mixen';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Ge den här mixen ett nytt namn.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Namn';
+
+  @override
+  String get soundscapeMixNameSave => 'Spara';
+
+  @override
+  String get soundscapeMixRename => 'Byt namn';
+
+  @override
+  String get soundscapeMixDelete => 'Radera';
+
+  @override
+  String get soundscapeMixDeleted => 'Mixen raderad.';
+
+  @override
+  String get soundscapeUndo => 'Ångra';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Kunde inte radera mixen.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Du har $count sparade mixar. Radera en för att spara en ny.',
+      one: 'Du har $count sparad mix. Radera den för att spara en ny.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Byt namn eller radera';
 
   @override
   String get subscriptionPlanMonthly => 'Månadsvis';

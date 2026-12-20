@@ -925,9 +925,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get coreSkip => '건너뛰기';
 
   @override
-  String get coreYourMix => '내 믹스';
-
-  @override
   String get coreAllSounds => '모든 사운드';
 
   @override
@@ -3139,9 +3136,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => '내 믹스';
-
-  @override
   String get soundscapeMixSaved => '믹스를 저장했어요.';
 
   @override
@@ -3264,6 +3258,52 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => '사운드가 재생 중이에요';
+
+  @override
+  String get soundscapeSaveMixTitle => '믹스 저장';
+
+  @override
+  String get soundscapeSaveMixMessage => '믹스에 이름을 붙여 주세요.';
+
+  @override
+  String get soundscapeRenameMixTitle => '믹스 이름 변경';
+
+  @override
+  String get soundscapeRenameMixMessage => '이 믹스의 새 이름을 정해 주세요.';
+
+  @override
+  String get soundscapeMixNameLabel => '이름';
+
+  @override
+  String get soundscapeMixNameSave => '저장';
+
+  @override
+  String get soundscapeMixRename => '이름 변경';
+
+  @override
+  String get soundscapeMixDelete => '삭제';
+
+  @override
+  String get soundscapeMixDeleted => '믹스를 삭제했어요.';
+
+  @override
+  String get soundscapeUndo => '실행 취소';
+
+  @override
+  String get soundscapeMixNotDeleted => '믹스를 삭제하지 못했어요.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '저장한 믹스가 $count개 있어요. 새로 저장하려면 하나를 삭제하세요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => '이름 변경 또는 삭제';
 
   @override
   String get subscriptionPlanMonthly => '월간';

@@ -959,9 +959,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get coreSkip => 'Geç';
 
   @override
-  String get coreYourMix => 'Karışımın';
-
-  @override
   String get coreAllSounds => 'Tüm sesler';
 
   @override
@@ -3242,9 +3239,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Karışımım';
-
-  @override
   String get soundscapeMixSaved => 'Karışım kaydedildi.';
 
   @override
@@ -3371,6 +3365,53 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Seslerin çalıyor';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Karışımı kaydet';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Karışımına bir ad ver.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Karışımı yeniden adlandır';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Bu karışıma yeni bir ad ver.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Ad';
+
+  @override
+  String get soundscapeMixNameSave => 'Kaydet';
+
+  @override
+  String get soundscapeMixRename => 'Yeniden adlandır';
+
+  @override
+  String get soundscapeMixDelete => 'Sil';
+
+  @override
+  String get soundscapeMixDeleted => 'Karışım silindi.';
+
+  @override
+  String get soundscapeUndo => 'Geri al';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Karışım silinemedi.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Kayıtlı $count karışımın var. Yenisini kaydetmek için birini sil.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Yeniden adlandır veya sil';
 
   @override
   String get subscriptionPlanMonthly => 'Aylık';

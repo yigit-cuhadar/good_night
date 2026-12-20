@@ -10,6 +10,9 @@ rules_version = '2';
 //                             validated below)                            update
 //   users/{uid}/settings/     owner, guests included (writes        allow create
 //     {group}                 validated below)                            update
+//   users/{uid}/mixes/{id}    owner, guests included (writes        allow create
+//                             validated below)                            update
+//                                                                         delete
 //   users/{uid}/nights/{day}/ owner, guests included (writes        allow create
 //     sounds/{id}             validated below)                            update
 //   users/{uid}/devices/{id}  owner, guests included (writes        deny  create
@@ -120,17 +123,29 @@ rules_version = '2';
 // | haptics; value a string of at most 4000, nothing else          |        |
 // | create/update: group soundscape; theme a string of 1-64 with   | allow  |
 // | layers a list of at most 9 maps of id (a string of 1-64),      |        |
-// | volume (a number 0-1) and maybe frequency (an int 1-5), myMix  |        |
-// | a map of such a theme and layers,                              |        |
-// | timerMinutes an int 0-1440 or null; any of the mix, My mix and |        |
-// | the timer, nothing else                                        |        |
+// | volume (a number 0-1) and maybe frequency (an int 1-5), named  |        |
+// | a named mix's id, timerMinutes an int 0-1440 or null; any of   |        |
+// | the mix and the timer, nothing else                            |        |
 // | another group; value missing, not a string or too long; any    | deny   |
 // | other field                                                    |        |
-// | soundscape: theme without layers or layers without theme; a    | deny   |
-// | myMix with anything else or less; a value of another type or   |        |
-// | out of its range; 10 layers or more                            |        |
+// | soundscape: theme without layers or layers without theme;      | deny   |
+// | named without them; a value of another type or out of its      |        |
+// | range; 10 layers or more                                       |        |
 // | delete                                                         | deny   |
 // | any request for another user's settings, or signed out         | deny   |
+//
+// users/{uid}/mixes/{id}, a named mix, as the signed-in user `uid`,
+// guests included (anyone else: deny):
+// | Request                                                        | Result |
+// |----------------------------------------------------------------|--------|
+// | read or list own mixes                                         | allow  |
+// | create/update: id 20 letters or digits; name a string of 1-100,| allow  |
+// | theme and layers as the soundscape's, createdAt a timestamp,   |        |
+// | nothing else                                                   |        |
+// | delete own mix                                                 | allow  |
+// | a field missing or another field; a value of another type or   | deny   |
+// | out of its range; 10 layers or more; another id                |        |
+// | any request for another user's mixes, or signed out            | deny   |
 //
 // users/{uid}/nights/{day}/sounds/{id}, a kept clip's sound event, as the
 // signed-in user `uid`, guests included (anyone else: deny):
@@ -461,24 +476,36 @@ service cloud.firestore {
         && data.value.size() <= 4000;
     }
 
-    // The saved mix, My mix and the timer, any of them.
+    // The mix to open on, with the named mix it is, and the timer, any
+    // of them.
     function isSavedSounds(data) {
-      return data.keys().hasAny(['theme', 'layers', 'myMix', 'timerMinutes'])
-        && data.keys().hasOnly(['theme', 'layers', 'myMix', 'timerMinutes'])
+      return data.keys().hasAny(['theme', 'layers', 'timerMinutes'])
+        && data.keys().hasOnly(['theme', 'layers', 'named', 'timerMinutes'])
         && ('theme' in data) == ('layers' in data)
+        && (!('named' in data) || ('theme' in data && isMixId(data.named)))
         && isName(data.get('theme', 'x'))
         && isLayers(data.get('layers', []))
-        && (!('myMix' in data) || isMix(data.myMix))
         && (data.get('timerMinutes', null) == null
           || isMinutes(data.timerMinutes));
     }
 
-    function isMix(mix) {
-      return mix is map
-        && mix.keys().hasAll(['theme', 'layers'])
-        && mix.keys().hasOnly(['theme', 'layers'])
-        && isName(mix.theme)
-        && isLayers(mix.layers);
+    // Mirrors DriftNamedMixRepository's ids.
+    function isMixId(id) {
+      return id is string && id.matches('[A-Za-z0-9]{20}');
+    }
+
+    // Mirrors FirestoreCloudMixRepository; the app keeps names to 24
+    // characters.
+    function isNamedMix(id, data) {
+      return isMixId(id)
+        && data.keys().hasAll(['name', 'theme', 'layers', 'createdAt'])
+        && data.keys().hasOnly(['name', 'theme', 'layers', 'createdAt'])
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 100
+        && isName(data.theme)
+        && isLayers(data.layers)
+        && data.createdAt is timestamp;
     }
 
     function isName(name) {
@@ -486,9 +513,8 @@ service cloud.firestore {
     }
 
     // At most SoundMix.maxLayers, each checked, as rules have no loops.
-    // A request evaluates at most 1000 expressions and a mix with a
-    // different My mix checks 18 layers, so each check is kept short and
-    // its lists are built once: rules_test has that case.
+    // A request evaluates at most 1000 expressions, so each check is kept
+    // short and its lists are built once: rules_test writes a full mix.
     function isLayers(layers) {
       let n = layers.size();
       let keys = ['id', 'volume', 'frequency'];
@@ -538,6 +564,13 @@ service cloud.firestore {
         allow read: if isOwner(uid);
         allow create, update: if isOwner(uid)
           && isSetting(group, request.resource.data);
+      }
+
+      // The named mixes, one document each, so a request checks one mix.
+      match /mixes/{mixId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && isNamedMix(mixId, request.resource.data);
       }
 
       // The cloud backup of the clips the user keeps (feature 9).

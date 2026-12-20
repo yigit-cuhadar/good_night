@@ -114,7 +114,6 @@
   "coreTourWokeUp": "Пробуждения",
   "coreTimes": "{count, plural, one{{count} раз} few{{count} раза} many{{count} раз} other{{count} раза}}",
   "coreSkip": "Пропустить",
-  "coreYourMix": "Твой микс",
   "coreAllSounds": "Все звуки",
   "coreOrbCloseLevel": "Закрыть громкость",
   "coreOrbSetLevel": "Настроить громкость",

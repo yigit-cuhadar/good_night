@@ -967,9 +967,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get coreSkip => 'Παράλειψη';
 
   @override
-  String get coreYourMix => 'Η μίξη σου';
-
-  @override
   String get coreAllSounds => 'Όλοι οι ήχοι';
 
   @override
@@ -3273,9 +3270,6 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Η μίξη μου';
-
-  @override
   String get soundscapeMixSaved => 'Η μίξη αποθηκεύτηκε.';
 
   @override
@@ -3403,6 +3397,56 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Οι ήχοι σου παίζουν';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Αποθήκευση μίξης';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Δώσε ένα όνομα στη μίξη σου.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Μετονομασία μίξης';
+
+  @override
+  String get soundscapeRenameMixMessage =>
+      'Δώσε ένα νέο όνομα σε αυτή τη μίξη.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Όνομα';
+
+  @override
+  String get soundscapeMixNameSave => 'Αποθήκευση';
+
+  @override
+  String get soundscapeMixRename => 'Μετονομασία';
+
+  @override
+  String get soundscapeMixDelete => 'Διαγραφή';
+
+  @override
+  String get soundscapeMixDeleted => 'Η μίξη διαγράφηκε.';
+
+  @override
+  String get soundscapeUndo => 'Αναίρεση';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Δεν ήταν δυνατή η διαγραφή της μίξης.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Έχεις $count αποθηκευμένες μίξεις. Διάγραψε μία για να αποθηκεύσεις άλλη.',
+      one:
+          'Έχεις $count αποθηκευμένη μίξη. Διάγραψέ τη για να αποθηκεύσεις άλλη.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Μετονομασία ή διαγραφή';
 
   @override
   String get subscriptionPlanMonthly => 'Μηνιαία';

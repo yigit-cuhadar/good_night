@@ -401,7 +401,6 @@
     }
   },
   "coreSkip": "Skip",
-  "coreYourMix": "Your mix",
   "coreAllSounds": "All sounds",
   "coreOrbCloseLevel": "Close its level",
   "@coreOrbCloseLevel": {
