@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/sleep_targets.dart';
 import 'sleep_settings_cubit.dart';
+import 'wake_target_sheet.dart';
 
 /// Settings › Sleep (D10 A): the sleep goal on a duration wheel and the
 /// wake time on a time wheel, each a row opening a sheet saved with Save,
@@ -62,7 +63,13 @@ class SleepSettingsSection extends StatelessWidget {
                   value: targets == null ? null : time(targets.wakeTime),
                   onTap: targets == null
                       ? null
-                      : () => _pickWake(context, targets, cubit.setWake),
+                      : () async {
+                          final wake = await pickWakeTarget(
+                            context,
+                            targets.wakeTime,
+                          );
+                          if (wake != null) await cubit.setWake(wake);
+                        },
                 ),
                 GnListRow(
                   icon: GnIcons.bed,
@@ -103,41 +110,5 @@ class SleepSettingsSection extends StatelessWidget {
       ),
     );
     if (goal != null) onPicked(goal);
-  }
-
-  /// The time wheel loops through the day; a time outside the wakes
-  /// offered pulls it back to the nearest end.
-  static Future<void> _pickWake(
-    BuildContext context,
-    UserTargets targets,
-    ValueChanged<int> onPicked,
-  ) async {
-    TimeOfDay offered(int minutes) {
-      final wake = minutes.clamp(
-        UserTargets.earliestWake,
-        UserTargets.latestWake,
-      );
-      return TimeOfDay(hour: wake ~/ 60, minute: wake % 60);
-    }
-
-    var picked = offered(targets.wakeTime);
-    final wake = await presentGnSheet<int>(
-      context,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, setState) => GnBottomSheet(
-          title: sheetContext.l10n.nightWakeUpBy,
-          onClose: () => Navigator.pop(sheetContext),
-          actionLabel: sheetContext.l10n.nightSave,
-          onAction: () =>
-              Navigator.pop(sheetContext, picked.hour * 60 + picked.minute),
-          child: GnTimeWheel(
-            value: picked,
-            onChanged: (time) =>
-                setState(() => picked = offered(time.hour * 60 + time.minute)),
-          ),
-        ),
-      ),
-    );
-    if (wake != null) onPicked(wake);
   }
 }

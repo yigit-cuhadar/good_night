@@ -14,6 +14,7 @@ import 'fakes.dart';
 void main() {
   late FakeLibrary sounds;
   late FakeSaved saved;
+  late FakeNamed named;
   late FakePlayer player;
   late RecordingTelemetry telemetry;
 
@@ -21,6 +22,7 @@ void main() {
     telemetry = RecordingTelemetry();
     sounds = FakeLibrary();
     saved = FakeSaved();
+    named = FakeNamed();
     player = FakePlayer();
   });
 
@@ -28,8 +30,8 @@ void main() {
     SoundPlace place = SoundPlace.sounds,
     bool firstMix = false,
   }) => SoundMixCubit(
-    GetSavedSounds(sounds, saved),
-    SaveMix(sounds, saved),
+    GetSavedSounds(sounds, saved, named),
+    KeepMix(saved),
     SetSoundTimer(player, saved),
     PlaySounds(sounds, player),
     ChangeSounds(player),
@@ -38,7 +40,11 @@ void main() {
     GetSoundsOnDevice(sounds),
     DownloadSounds(sounds),
     GetScenePicture(sounds),
-    SaveMyMix(saved),
+    SaveNamedMix(named),
+    KeepNamedMix(named),
+    DeleteNamedMix(named),
+    RestoreNamedMix(named),
+    WatchNamedMixes(sounds, named),
     Analytics(telemetry),
     place: firstMix ? SoundPlace.firstMix : place,
   );
@@ -62,7 +68,7 @@ void main() {
     });
 
     test('opens on the mix playing, else the saved one', () async {
-      saved.result = const Ok((mix: stormMix, myMix: null, timer: null));
+      saved.result = const Ok((mix: stormMix, named: null, timer: null));
       final cubit = create();
       await cubit.load();
       expect(cubit.state.mix, stormMix);
@@ -81,7 +87,7 @@ void main() {
     });
 
     test('First mix opens on the saved mix, what the bed plays', () async {
-      saved.result = const Ok((mix: stormMix, myMix: null, timer: null));
+      saved.result = const Ok((mix: stormMix, named: null, timer: null));
       player.playback = SoundPlayback(
         status: SoundPlaybackStatus.playing,
         mix: nightGarden.mix,
@@ -94,7 +100,7 @@ void main() {
 
     test('a theme from the catalog shows its downloaded picture', () async {
       sounds.scene = const Ok('/sounds/snow.png');
-      saved.result = Ok((mix: snowfall.mix, myMix: null, timer: null));
+      saved.result = Ok((mix: snowfall.mix, named: null, timer: null));
       final cubit = create();
       await cubit.load();
       expect(cubit.state.scenePicture, '/sounds/snow.png');
@@ -121,7 +127,8 @@ void main() {
       await pumpEventQueue();
       expect(cubit.state.mix, storm.mix);
       expect(player.changed, [storm.mix]);
-      expect(saved.mixes, isEmpty);
+      // Kept as the one to open on.
+      expect(saved.mixes, [storm.mix]);
       expect(sounds.downloads, isEmpty);
       await cubit.close();
     });
@@ -153,9 +160,9 @@ void main() {
       await cubit.close();
     });
 
-    test('First mix saves every change, a pinch once it rests', () {
+    test('every change is kept, a pinch once it rests', () {
       fakeAsync((async) {
-        final cubit = create(firstMix: true);
+        final cubit = create();
         cubit.load();
         async.flushMicrotasks();
         cubit.add('owl');
@@ -191,7 +198,7 @@ void main() {
       await cubit.close();
     });
 
-    test('First mix saves a pinch still settling when it closes', () async {
+    test('a pinch still settling is kept when it closes', () async {
       final cubit = create(firstMix: true);
       await cubit.load();
       cubit.setVolume('crickets', .2);
@@ -405,52 +412,21 @@ void main() {
       await cubit.close();
     });
 
-    test("another theme's layer makes My mix, first and picked", () async {
-      final cubit = create();
-      await cubit.load();
-      expect(cubit.state.myMix, isNull);
-      cubit.toggleLayer('near_thunder');
-      final mine = nightGarden.mix.adding('near_thunder');
-      expect(cubit.state.custom, isTrue);
-      expect(cubit.state.title, 'My mix');
-      expect(cubit.state.chip, SoundMixState.myMixChip);
-      expect(cubit.state.myMix, mine);
-      // The scene stays the starting theme's.
-      expect(cubit.state.mix!.theme, 'night_garden');
-      // A theme chip switches without asking; My mix stays one tap away.
-      cubit.pickTheme('storm');
-      expect(cubit.state.mix, storm.mix);
-      expect(cubit.state.myMix, mine);
-      cubit.pickTheme(SoundMixState.myMixChip);
-      expect(cubit.state.mix, mine);
-      await cubit.save();
-      expect(saved.mine.last, isTrue);
-      expect(telemetry.of('mix_save'), [
-        {'theme': 'night_garden', 'custom': 'true'},
-      ]);
-      await cubit.close();
-    });
-
-    test('My mix is stored as it changes, so its chip shows only what is '
-        'stored', () async {
+    test("another theme's layer stays under its starting theme", () async {
       final cubit = create();
       await cubit.load();
       cubit.toggleLayer('near_thunder');
-      cubit.setVolume('near_thunder', .9);
+      expect(cubit.state.title, 'Night garden');
+      expect(cubit.state.chip, 'night_garden');
+      expect(cubit.state.named, isNull);
+      expect(saved.mixes.last, nightGarden.mix.adding('near_thunder'));
+      expect(saved.named.last, isNull);
+      // Another chip drops the edits.
+      cubit
+        ..pickTheme('storm')
+        ..pickTheme('night_garden');
+      expect(cubit.state.mix, nightGarden.mix);
       await cubit.close();
-      final shown = cubit.state.myMix!;
-      expect(saved.myMixes.last, shown);
-
-      final again = create();
-      await again.load();
-      again
-        ..toggleLayer('near_thunder')
-        ..toggleLayer('heavy_rain')
-        ..pickTheme('storm');
-      await again.save();
-      expect(saved.myMixes.last, again.state.myMix);
-      expect(saved.mixes.last, storm.mix);
-      await again.close();
     });
 
     test('closing stops only its own downloads', () async {
@@ -470,14 +446,333 @@ void main() {
       expect(two.state.mix!.has('owl'), isTrue);
       await two.close();
     });
+  });
 
-    test('a saved My mix comes back on its chip', () async {
-      final mine = storm.mix.adding('owl');
-      saved.result = Ok((mix: storm.mix, myMix: mine, timer: null));
+  group('named mixes', () {
+    final rain = NamedMix(
+      id: 'rain',
+      name: 'Rain and owls',
+      mix: storm.mix.adding('owl'),
+      createdAt: DateTime.utc(2026, 12, 20, 21),
+    );
+
+    test(
+      'Save mix keeps the mix under a name, first, picked and logged',
+      () async {
+        named.kept.add(rain);
+        final cubit = create();
+        await cubit.load();
+        expect(cubit.state.mixes, [rain]);
+        cubit.toggleLayer('near_thunder');
+        await cubit.save('Thunder garden');
+        final made = named.kept.last;
+        expect(made.name, 'Thunder garden');
+        expect(made.mix, nightGarden.mix.adding('near_thunder'));
+        expect(cubit.state.mixes, [made, rain]);
+        expect(cubit.state.named, made.id);
+        expect(cubit.state.chip, SoundMixState.mixChip(made.id));
+        expect(cubit.state.title, 'Thunder garden');
+        expect(cubit.state.notice, SoundMixNotice.saved);
+        await pumpEventQueue();
+        expect(saved.named.last, made.id);
+        expect(telemetry.of('mix_save'), [
+          {'theme': 'night_garden', 'custom': 'true'},
+        ]);
+        await cubit.close();
+      },
+    );
+
+    test(
+      'Save mix with the named mixes full says so and saves nothing',
+      () async {
+        for (var i = 0; i < NamedMix.maxCount; i++) {
+          named.kept.add(
+            NamedMix(
+              id: 'm$i',
+              name: 'Mix $i',
+              mix: storm.mix,
+              createdAt: DateTime.utc(2026, 1, 1, 0, i),
+            ),
+          );
+        }
+        final cubit = create();
+        await cubit.load();
+        expect(cubit.state.mixesFull, isTrue);
+        expect(cubit.roomToSave(), isFalse);
+        expect(cubit.state.notice, SoundMixNotice.mixesFull);
+        await cubit.save('One more');
+        expect(named.kept, hasLength(NamedMix.maxCount));
+        expect(cubit.state.notices, 2);
+        await cubit.close();
+      },
+    );
+
+    test('a failed save is told and tried again', () async {
       final cubit = create();
       await cubit.load();
-      expect(cubit.state.chip, 'storm');
-      expect(cubit.state.myMix, mine);
+      named.failure = const Err(UnknownFailure('x'));
+      await cubit.save('Rain');
+      expect(cubit.state.notice, SoundMixNotice.notSaved);
+      named.failure = null;
+      await cubit.retrySave();
+      expect(named.kept.single.name, 'Rain');
+      expect(cubit.state.notice, SoundMixNotice.saved);
+      await cubit.close();
+    });
+
+    test(
+      'a named mix opens on its chip and saves itself as it changes',
+      () async {
+        named.kept.add(rain);
+        saved.result = Ok((mix: rain.mix, named: rain.id, timer: null));
+        final cubit = create();
+        await cubit.load();
+        expect(cubit.state.chip, SoundMixState.mixChip('rain'));
+        expect(cubit.state.title, 'Rain and owls');
+        cubit.remove('owl');
+        await pumpEventQueue();
+        expect(cubit.state.namedMix!.mix, storm.mix);
+        expect(named.puts.single.mix, storm.mix);
+        expect(saved.mixes.last, storm.mix);
+        expect(saved.named.last, 'rain');
+        await cubit.close();
+      },
+    );
+
+    test('a named mix picked plays, and a theme picked leaves it', () async {
+      named.kept.add(rain);
+      final cubit = create();
+      await cubit.load();
+      cubit.pickTheme(SoundMixState.mixChip('rain'));
+      await pumpEventQueue();
+      expect(cubit.state.mix, rain.mix);
+      expect(player.changed.last, rain.mix);
+      expect(saved.named.last, 'rain');
+      // Picking it writes nothing of it.
+      expect(named.puts, isEmpty);
+      cubit.pickTheme('night_garden');
+      await pumpEventQueue();
+      expect(cubit.state.named, isNull);
+      expect(saved.named.last, isNull);
+      await cubit.close();
+    });
+
+    test('a named mix not on the device downloads its layers first', () async {
+      named.kept.add(rain);
+      sounds.onDeviceFiles = const SoundFiles(
+        layers: {'garden_pad', 'crickets'},
+      );
+      final cubit = create();
+      await cubit.load();
+      final chip = SoundMixState.mixChip('rain');
+      expect(cubit.state.hasChip(chip), isFalse);
+      cubit.pickTheme(chip);
+      await pumpEventQueue();
+      expect(
+        sounds.downloads.single.files,
+        const SoundFiles(layers: {'near_thunder', 'owl'}),
+      );
+      await sounds.land();
+      await pumpEventQueue();
+      expect(cubit.state.named, 'rain');
+      await cubit.close();
+    });
+
+    test('rename changes the name, and a failure keeps the old one', () async {
+      named.kept.add(rain);
+      final cubit = create();
+      await cubit.load();
+      await cubit.rename('rain', ' Owls ');
+      expect(cubit.state.mixes.single.name, 'Owls');
+      expect(named.kept.single.name, 'Owls');
+      named.failure = const Err(UnknownFailure('x'));
+      await cubit.rename('rain', 'Storm');
+      expect(cubit.state.mixes.single.name, 'Owls');
+      expect(cubit.state.notice, SoundMixNotice.notSaved);
+      await cubit.close();
+    });
+
+    test('deleting the open one falls back to its theme, and Undo takes it '
+        'back', () async {
+      named.kept.add(rain);
+      saved.result = Ok((mix: rain.mix, named: rain.id, timer: null));
+      final cubit = create();
+      await cubit.load();
+      await cubit.delete('rain');
+      expect(named.kept, isEmpty);
+      expect(cubit.state.mixes, isEmpty);
+      expect(cubit.state.named, isNull);
+      expect(cubit.state.mix, storm.mix);
+      expect(cubit.state.notice, SoundMixNotice.deleted);
+      await cubit.undoDelete();
+      expect(named.kept, [rain]);
+      expect(cubit.state.mixes, [rain]);
+      expect(cubit.state.named, 'rain');
+      expect(cubit.state.mix, rain.mix);
+      await cubit.close();
+    });
+
+    test('deleting another keeps the mix open; a failure is told', () async {
+      named.kept.add(rain);
+      final cubit = create();
+      await cubit.load();
+      named.failure = const Err(UnknownFailure('x'));
+      await cubit.delete('rain');
+      expect(cubit.state.notice, SoundMixNotice.notDeleted);
+      expect(cubit.state.mixes, [rain]);
+      named.failure = null;
+      await cubit.delete('rain');
+      expect(cubit.state.mixes, isEmpty);
+      expect(cubit.state.mix, nightGarden.mix);
+      await cubit.close();
+    });
+
+    test('one deleted elsewhere while open falls back, and an edit writes '
+        'nothing back', () async {
+      named.kept.add(rain);
+      saved.result = Ok((mix: rain.mix, named: rain.id, timer: null));
+      final cubit = create();
+      await cubit.load();
+      await named.delete('rain');
+      await pumpEventQueue();
+      expect(cubit.state.mixes, isEmpty);
+      expect(cubit.state.named, isNull);
+      expect(cubit.state.mix, storm.mix);
+      cubit.setVolume('near_thunder', .2);
+      await cubit.close();
+      expect(named.kept, isEmpty);
+      expect(named.puts, isEmpty);
+      expect(saved.named.last, isNull);
+    });
+
+    test('a rename elsewhere shows, and survives the next edit', () async {
+      named.kept.add(rain);
+      saved.result = Ok((mix: rain.mix, named: rain.id, timer: null));
+      final cubit = create();
+      await cubit.load();
+      cubit.setVolume('owl', .9);
+      await named.update(rain.copyWith(name: 'Renamed'));
+      await pumpEventQueue();
+      expect(cubit.state.title, 'Renamed');
+      // The unsaved edit stays.
+      expect(cubit.state.mix, rain.mix.withVolume('owl', .9));
+      cubit.remove('near_thunder');
+      await pumpEventQueue();
+      expect(named.kept.single.name, 'Renamed');
+      expect(
+        named.kept.single.mix,
+        rain.mix.withVolume('owl', .9).removing('near_thunder'),
+      );
+      await cubit.close();
+    });
+
+    test('one deleted by another mixer while that one plays its own mix '
+        'changes neither the sounds nor the mix kept', () async {
+      named.kept.add(rain);
+      saved.result = Ok((mix: rain.mix, named: rain.id, timer: null));
+      final hidden = create();
+      await hidden.load();
+      final other = create(place: SoundPlace.nightSetup);
+      await other.load();
+      other.pickTheme('night_garden');
+      await other.togglePlay();
+      await pumpEventQueue();
+      expect(player.playback.mix, nightGarden.mix);
+      final (changed, kept) = (player.changed.length, saved.mixes.length);
+      await other.delete(rain.id);
+      await pumpEventQueue();
+      expect(hidden.state.named, isNull);
+      expect(hidden.state.mix, storm.mix);
+      expect(player.changed.skip(changed), isNot(contains(storm.mix)));
+      expect(saved.mixes.skip(kept), isNot(contains(storm.mix)));
+      await hidden.close();
+      await other.close();
+    });
+
+    test("another mixer's edit to the open mix is taken and kept by the "
+        'next edit here', () async {
+      named.kept.add(rain);
+      saved.result = Ok((mix: rain.mix, named: rain.id, timer: null));
+      final here = create();
+      await here.load();
+      final other = create(place: SoundPlace.nightSetup);
+      await other.load();
+      other.remove('owl');
+      await pumpEventQueue();
+      expect(here.state.mix, rain.mix.removing('owl'));
+      here.remove('near_thunder');
+      await pumpEventQueue();
+      expect(
+        named.kept.single.mix,
+        rain.mix.removing('owl').removing('near_thunder'),
+      );
+      await here.close();
+      await other.close();
+    });
+
+    test(
+      'an echo of an older write does not undo a newer unsaved edit',
+      () async {
+        named.kept.add(rain);
+        saved.result = Ok((mix: rain.mix, named: rain.id, timer: null));
+        final cubit = create();
+        await cubit.load();
+        cubit.remove('owl');
+        await pumpEventQueue();
+        cubit.setVolume('near_thunder', .2);
+        // The older write's mix arrives again.
+        named.changed();
+        await pumpEventQueue();
+        final newer = rain.mix.removing('owl').withVolume('near_thunder', .2);
+        expect(cubit.state.mix, newer);
+        await cubit.close();
+        expect(named.kept.single.mix, newer);
+      },
+    );
+
+    test('a mix saved elsewhere shows', () async {
+      final cubit = create();
+      await cubit.load();
+      await named.create('From Night setup', storm.mix);
+      await pumpEventQueue();
+      expect(cubit.state.mixes.single.name, 'From Night setup');
+      await cubit.close();
+    });
+
+    test('Undo past the cap says so and restores nothing', () async {
+      named.kept.add(rain);
+      final cubit = create();
+      await cubit.load();
+      await cubit.delete('rain');
+      for (var i = 0; i < NamedMix.maxCount; i++) {
+        await named.create('Mix $i', storm.mix);
+      }
+      await cubit.undoDelete();
+      expect(cubit.state.notice, SoundMixNotice.mixesFull);
+      expect(named.kept.where((m) => m.id == 'rain'), isEmpty);
+      await cubit.close();
+    });
+
+    test('First mix shows no named mixes', () async {
+      named.kept.add(rain);
+      saved.result = Ok((mix: storm.mix, named: rain.id, timer: null));
+      final cubit = create(firstMix: true);
+      await cubit.load();
+      expect(cubit.state.mixes, isEmpty);
+      expect(cubit.state.named, isNull);
+      await cubit.close();
+    });
+
+    test("a failed named mix's download names it", () async {
+      named.kept.add(rain);
+      sounds.onDeviceFiles = const SoundFiles();
+      final cubit = create();
+      await cubit.load();
+      cubit.pickTheme(SoundMixState.mixChip('rain'));
+      await pumpEventQueue();
+      await sounds.fail();
+      await pumpEventQueue();
+      expect(cubit.state.failedName, 'Rain and owls');
       await cubit.close();
     });
   });
@@ -661,21 +956,6 @@ void main() {
       expect(cubit.state.timer, isNull);
       expect(saved.timers, [null]);
       expect(player.timers, [null]);
-      await cubit.close();
-    });
-
-    test('Save mix saves and tells, each time', () async {
-      final cubit = create();
-      await cubit.load();
-      await cubit.save();
-      await cubit.save();
-      expect(saved.mixes, [nightGarden.mix, nightGarden.mix]);
-      expect(saved.mine, [false, false]);
-      expect(cubit.state.notice, SoundMixNotice.saved);
-      expect(cubit.state.notices, 2);
-      saved.saveResult = const Err(UnknownFailure('x'));
-      await cubit.save();
-      expect(cubit.state.notice, SoundMixNotice.notSaved);
       await cubit.close();
     });
 

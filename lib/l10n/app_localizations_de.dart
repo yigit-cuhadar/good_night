@@ -972,9 +972,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get coreSkip => 'Überspringen';
 
   @override
-  String get coreYourMix => 'Dein Mix';
-
-  @override
   String get coreAllSounds => 'Alle Klänge';
 
   @override
@@ -2790,6 +2787,81 @@ class AppLocalizationsDe extends AppLocalizations {
       'GoodNight versucht es gleich von selbst erneut.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Deine ersten $count Nächte sind gratis',
+      one: 'Deine erste Nacht ist gratis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Heute Nacht';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Nacht $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Heute Nacht: alles ist offen';
+
+  @override
+  String get onboardingTrialOpensLine => 'Heute zahlst du nichts.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Nacht $night: wir erinnern dich';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'Eine Nachricht zwei Tage vor dem Ende.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Prüf das Datum in den Einstellungen.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Nach Nacht $night: dein Plan beginnt';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Kündige vorher jederzeit, dann wird nichts berechnet.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Für $price testen';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Gratisnächte ab heute Nacht, mit einer Erinnerung in Nacht $reminder.',
+      one:
+          '1 Gratisnacht ab heute Nacht, mit einer Erinnerung in Nacht $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gratisnächte ab heute Nacht.',
+      one: '1 Gratisnacht ab heute Nacht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Schlafenszeit-Erinnerung';
 
   @override
@@ -3207,9 +3279,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get soundsActivityMyMix => 'Mein Mix';
-
-  @override
   String get soundsActivityPause => 'Pause';
 
   @override
@@ -3217,9 +3286,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get soundsActivityStop => 'Stopp';
-
-  @override
-  String get soundscapeMyMix => 'Mein Mix';
 
   @override
   String get soundscapeMixSaved => 'Mix gesichert.';
@@ -3354,6 +3420,55 @@ class AppLocalizationsDe extends AppLocalizations {
   String get soundscapePlaybackTitle => 'Deine Klänge laufen';
 
   @override
+  String get soundscapeSaveMixTitle => 'Mix sichern';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Gib deinem Mix einen Namen.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Mix umbenennen';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Gib diesem Mix einen neuen Namen.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Name';
+
+  @override
+  String get soundscapeMixNameSave => 'Sichern';
+
+  @override
+  String get soundscapeMixRename => 'Umbenennen';
+
+  @override
+  String get soundscapeMixDelete => 'Löschen';
+
+  @override
+  String get soundscapeMixDeleted => 'Mix gelöscht.';
+
+  @override
+  String get soundscapeUndo => 'Widerrufen';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Der Mix konnte nicht gelöscht werden.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Du hast $count gesicherte Mixe. Lösch einen, um einen weiteren zu sichern.',
+      one:
+          'Du hast $count gesicherten Mix. Lösch ihn, um einen weiteren zu sichern.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Umbenennen oder löschen';
+
+  @override
   String get subscriptionPlanMonthly => 'Monatlich';
 
   @override
@@ -3471,7 +3586,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get subscriptionReminderLine =>
-      'Wir erinnern dich, dass er morgen endet';
+      'Wir erinnern dich zwei Tage vor dem Ende';
 
   @override
   String get subscriptionCheckDate => 'Prüf das Datum in den Einstellungen';
@@ -3676,10 +3791,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Ein Hinweis am Tag, bevor dein Gratiszeitraum endet.';
+      'Ein Hinweis zwei Tage, bevor dein Gratiszeitraum endet.';
 
   @override
-  String get subscriptionReminderTitle => 'Dein Gratiszeitraum endet morgen';
+  String get subscriptionReminderTitle =>
+      'Dein Gratiszeitraum endet in zwei Tagen';
 
   @override
   String get subscriptionReminderBody =>
@@ -4000,6 +4116,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tonightEstimated => 'Vom Handy geschätzt';
+
+  @override
+  String get tonightTargetsSaveFailed =>
+      'Deine Schlafziele konnten nicht gespeichert werden.';
+
+  @override
+  String get tonightBedSheetTitle => 'Schlafenszeit';
+
+  @override
+  String get tonightSave => 'Sichern';
 
   @override
   String get trackedNightWakeUpBy => 'Aufwachen bis';

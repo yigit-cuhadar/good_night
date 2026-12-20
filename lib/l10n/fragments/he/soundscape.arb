@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "המיקס שלי",
   "soundscapeMixSaved": "המיקס נשמר.",
   "soundscapeMixNotSaved": "לא ניתן לשמור את המיקס.",
   "soundscapeTryAgain": "לנסות שוב",
@@ -31,5 +30,18 @@
   "soundscapePageFailedMessage": "יש לסגור את האפליקציה ולפתוח אותה שוב.",
   "soundscapePageLabel": "צלילים",
   "soundscapePlaybackChannel": "צלילים",
-  "soundscapePlaybackTitle": "הצלילים שלך מתנגנים"
+  "soundscapePlaybackTitle": "הצלילים שלך מתנגנים",
+  "soundscapeSaveMixTitle": "שמירת המיקס",
+  "soundscapeSaveMixMessage": "יש לתת שם למיקס.",
+  "soundscapeRenameMixTitle": "שינוי שם המיקס",
+  "soundscapeRenameMixMessage": "יש לתת למיקס הזה שם חדש.",
+  "soundscapeMixNameLabel": "שם",
+  "soundscapeMixNameSave": "שמירה",
+  "soundscapeMixRename": "שינוי שם",
+  "soundscapeMixDelete": "מחיקה",
+  "soundscapeMixDeleted": "המיקס נמחק.",
+  "soundscapeUndo": "ביטול",
+  "soundscapeMixNotDeleted": "לא ניתן למחוק את המיקס.",
+  "soundscapeMixesFull": "{count, plural, one{יש מיקס שמור אחד. יש למחוק אותו כדי לשמור אחר.} two{יש 2 מיקסים שמורים. יש למחוק אחד כדי לשמור אחר.} other{יש {count} מיקסים שמורים. יש למחוק אחד כדי לשמור אחר.}}",
+  "soundscapeMixOptionsHint": "שינוי שם או מחיקה"
 }

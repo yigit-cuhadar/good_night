@@ -25,6 +25,34 @@ abstract interface class CloudSettingsRepository {
   Future<Result<void>> put(String uid, String group, String value);
 }
 
+/// Named mixes by id, each as one JSON string, and the [unreadable] ids:
+/// there but not read, so neither kept nor taken as deleted.
+typedef MixValues = ({Map<String, String> values, Set<String> unreadable});
+
+/// A user's named mixes in the cloud backup, by id, each as the device's
+/// JSON ([SyncedMixRepository]).
+abstract interface class CloudMixRepository {
+  Future<Result<MixValues>> fetch(String uid);
+
+  Future<Result<void>> put(String uid, String id, String value);
+
+  Future<Result<void>> delete(String uid, String id);
+}
+
+/// The device's named mixes, by id, each as one JSON string that reads
+/// back the same while the mix is unchanged.
+abstract interface class SyncedMixRepository {
+  Future<Result<MixValues>> read();
+
+  /// Writes [value] as the mix [id]; a value that is not a mix fails.
+  Future<Result<void>> write(String id, String value);
+
+  Future<Result<void>> delete(String id);
+
+  /// Fires whenever a named mix is written or deleted.
+  Stream<void> watchChanges();
+}
+
 /// The device's settings that follow the user's account, by group; the
 /// rest (permissions asked, Health's connection, onboarding's progress,
 /// tonight's tags, the sun's place) belong to the device.
@@ -55,6 +83,12 @@ abstract interface class CloudCopyRepository {
   Future<Result<Map<String, String>>> settings();
 
   Future<Result<void>> agreeSetting(String group, String value);
+
+  /// Each named mix's value as last agreed, by id.
+  Future<Result<Map<String, String>>> mixes();
+
+  /// Notes [value] as agreed for the mix [id]; null: deleted on both.
+  Future<Result<void>> agreeMix(String id, String? value);
 
   /// Notes a run that sent all it had to, at [at].
   Future<Result<void>> backedUp(DateTime at);

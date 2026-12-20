@@ -925,9 +925,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get coreSkip => '건너뛰기';
 
   @override
-  String get coreYourMix => '내 믹스';
-
-  @override
   String get coreAllSounds => '모든 사운드';
 
   @override
@@ -2673,6 +2670,75 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingSoundsFailedBody => 'GoodNight가 잠시 후 스스로 다시 시도해요.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '처음 $count일 밤은 무료예요',
+      one: '첫날 밤은 무료예요',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => '오늘 밤';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return '$night일째 밤';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => '오늘 밤: 모든 기능이 열려요';
+
+  @override
+  String get onboardingTrialOpensLine => '오늘은 결제하지 않아요.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return '$night일째 밤: 알려 드려요';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => '끝나기 이틀 전에 알림을 보내요.';
+
+  @override
+  String get onboardingTrialCheckDate => '설정에서 날짜를 확인하세요.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return '$night일째 밤 이후: 플랜이 시작돼요';
+  }
+
+  @override
+  String get onboardingTrialPlanLine => '그 전에 언제든 취소하면 요금이 청구되지 않아요.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return '$price에 체험하기';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오늘 밤부터 $count일 밤 무료, $reminder일째 밤에 알려 드려요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오늘 밤부터 $count일 밤 무료.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => '취침 알림';
 
   @override
@@ -3070,9 +3136,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get soundsActivityMyMix => '내 믹스';
-
-  @override
   String get soundsActivityPause => '일시정지';
 
   @override
@@ -3080,9 +3143,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get soundsActivityStop => '정지';
-
-  @override
-  String get soundscapeMyMix => '내 믹스';
 
   @override
   String get soundscapeMixSaved => '믹스를 저장했어요.';
@@ -3209,6 +3269,52 @@ class AppLocalizationsKo extends AppLocalizations {
   String get soundscapePlaybackTitle => '사운드가 재생 중이에요';
 
   @override
+  String get soundscapeSaveMixTitle => '믹스 저장';
+
+  @override
+  String get soundscapeSaveMixMessage => '믹스에 이름을 붙여 주세요.';
+
+  @override
+  String get soundscapeRenameMixTitle => '믹스 이름 변경';
+
+  @override
+  String get soundscapeRenameMixMessage => '이 믹스의 새 이름을 정해 주세요.';
+
+  @override
+  String get soundscapeMixNameLabel => '이름';
+
+  @override
+  String get soundscapeMixNameSave => '저장';
+
+  @override
+  String get soundscapeMixRename => '이름 변경';
+
+  @override
+  String get soundscapeMixDelete => '삭제';
+
+  @override
+  String get soundscapeMixDeleted => '믹스를 삭제했어요.';
+
+  @override
+  String get soundscapeUndo => '실행 취소';
+
+  @override
+  String get soundscapeMixNotDeleted => '믹스를 삭제하지 못했어요.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '저장한 믹스가 $count개 있어요. 새로 저장하려면 하나를 삭제하세요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => '이름 변경 또는 삭제';
+
+  @override
   String get subscriptionPlanMonthly => '월간';
 
   @override
@@ -3321,7 +3427,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => '종료 하루 전에 알려 드려요';
+  String get subscriptionReminderLine => '종료 이틀 전에 알려 드려요';
 
   @override
   String get subscriptionCheckDate => '설정에서 날짜를 확인하세요';
@@ -3509,10 +3615,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get subscriptionReminderChannel => '무료 기간 알림';
 
   @override
-  String get subscriptionReminderChannelInfo => '무료 기간이 끝나기 전날 알려 드려요.';
+  String get subscriptionReminderChannelInfo => '무료 기간이 끝나기 이틀 전에 알려 드려요.';
 
   @override
-  String get subscriptionReminderTitle => '무료 기간이 내일 끝나요';
+  String get subscriptionReminderTitle => '무료 기간이 이틀 후에 끝나요';
 
   @override
   String get subscriptionReminderBody => '오늘 취소하면 결제되지 않아요.';
@@ -3820,6 +3926,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tonightEstimated => '휴대폰으로 추정';
+
+  @override
+  String get tonightTargetsSaveFailed => '수면 목표를 저장하지 못했어요.';
+
+  @override
+  String get tonightBedSheetTitle => '취침 시간';
+
+  @override
+  String get tonightSave => '저장';
 
   @override
   String get trackedNightWakeUpBy => '기상 시간';

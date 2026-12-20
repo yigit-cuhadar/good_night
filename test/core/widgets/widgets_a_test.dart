@@ -181,6 +181,81 @@ void main() {
       );
     });
 
+    testWidgets('tappable chips are drawn 38 high in a 44 high target', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          Column(
+            children: [
+              GnChip.tag('Coffee', selected: false, onTap: () {}),
+              GnChip.add('Add tag', onTap: () {}),
+              GnChip.action('Timer', icon: GnIcons.timer, onTap: () {}),
+              SizedBox(
+                width: 80,
+                child: GnChip.tag(
+                  '30 min',
+                  selected: true,
+                  onTap: () {},
+                  wide: true,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      for (final chip in tester.widgetList<GnChip>(find.byType(GnChip))) {
+        final drawn = find.descendant(
+          of: find.byWidget(chip),
+          matching: find.byType(DecoratedBox),
+        );
+        expect(tester.getSize(drawn.first).height, 38, reason: chip.label);
+        expect(tester.getSize(find.byWidget(chip)).height, 44);
+      }
+    });
+
+    testWidgets('an action chip fitting its label scales it down in a '
+        'narrow place and keeps its height', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          Row(
+            children: [
+              SizedBox(
+                width: 90,
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: GnChip.action(
+                        'Enregistrer le mix',
+                        icon: GnIcons.heart,
+                        fitLabel: true,
+                        onTap: () {},
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(GnChip)).width, lessThanOrEqualTo(90));
+      expect(
+        tester
+            .getSize(
+              find
+                  .descendant(
+                    of: find.byType(GnChip),
+                    matching: find.byType(DecoratedBox),
+                  )
+                  .first,
+            )
+            .height,
+        38,
+      );
+    });
+
     testWidgets('a picked tag and a status chip with an icon are not '
         'tappable', (tester) async {
       await tester.pumpWidget(

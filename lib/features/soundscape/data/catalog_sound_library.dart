@@ -48,7 +48,8 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
   CatalogSoundLibrary(
     this._assets,
     this._settled,
-    this._saved, {
+    this._saved,
+    this._named, {
     this.stall = const Duration(seconds: 20),
   });
 
@@ -57,6 +58,7 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
   final RemoteAssetRepository _assets;
   final SettledCatalog _settled;
   final SavedSoundsRepository _saved;
+  final NamedMixRepository _named;
 
   /// A download fails once no byte has landed for this long in any of the
   /// library's downloads (time queued behind others does not count), and
@@ -153,11 +155,13 @@ class CatalogSoundLibrary implements SoundLibraryRepository {
     );
   }
 
-  /// The saved mix and My mix; none when they cannot be read.
-  Future<List<SoundMix>> _savedMixes() async => switch (await _saved.saved()) {
-    Ok(:final value) => [value.mix, value.myMix].nonNulls.toList(),
-    Err() => const [],
-  };
+  /// The kept mix and the named mixes; those that cannot be read are
+  /// none.
+  Future<List<SoundMix>> _savedMixes() async => [
+    ?(await _saved.saved()).valueOrNull?.mix,
+    for (final m in (await _named.mixes()).valueOrNull ?? const <NamedMix>[])
+      m.mix,
+  ];
 
   /// Whether every layer [mixes] play under [read] is on the device.
   Future<bool> _holds(_Catalog read, List<SoundMix> mixes) async {

@@ -36,6 +36,7 @@ class SoundsActivityModule implements FeatureModule {
           sl(),
           sl(),
           sl(),
+          sl(),
         ),
       );
   }

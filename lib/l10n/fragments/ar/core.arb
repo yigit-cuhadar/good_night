@@ -114,7 +114,6 @@
   "coreTourWokeUp": "استيقظت",
   "coreTimes": "{count, plural, zero{{count} مرة} one{مرة واحدة} two{مرتين} few{{count} مرات} many{{count} مرة} other{{count} مرة}}",
   "coreSkip": "تخطي",
-  "coreYourMix": "مزيجك",
   "coreAllSounds": "كل الأصوات",
   "coreOrbCloseLevel": "إغلاق مستواه",
   "coreOrbSetLevel": "ضبط مستواه",

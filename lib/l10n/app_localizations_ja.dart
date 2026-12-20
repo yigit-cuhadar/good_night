@@ -928,9 +928,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get coreSkip => 'スキップ';
 
   @override
-  String get coreYourMix => 'あなたのミックス';
-
-  @override
   String get coreAllSounds => 'すべてのサウンド';
 
   @override
@@ -2659,6 +2656,75 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingSoundsFailedBody => 'GoodNightがまもなく自動で再試行します。';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最初の$count晩は無料',
+      one: '最初の1晩は無料',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => '今夜';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return '$night晩目';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => '今夜：すべてが使えます';
+
+  @override
+  String get onboardingTrialOpensLine => '今日のお支払いはありません。';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return '$night晩目：お知らせします';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => '終了の2日前に通知します。';
+
+  @override
+  String get onboardingTrialCheckDate => '日付は設定で確認できます。';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return '$night晩目のあと：プランが始まります';
+  }
+
+  @override
+  String get onboardingTrialPlanLine => 'それまでにいつでも解約すれば、料金はかかりません。';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return '$priceで試す';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '今夜から$count晩無料、$reminder晩目にお知らせします。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '今夜から$count晩無料。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => '就寝リマインダー';
 
   @override
@@ -3054,9 +3120,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get soundsActivityMyMix => 'マイミックス';
-
-  @override
   String get soundsActivityPause => '一時停止';
 
   @override
@@ -3064,9 +3127,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get soundsActivityStop => '停止';
-
-  @override
-  String get soundscapeMyMix => 'マイミックス';
 
   @override
   String get soundscapeMixSaved => 'ミックスを保存しました。';
@@ -3193,6 +3253,52 @@ class AppLocalizationsJa extends AppLocalizations {
   String get soundscapePlaybackTitle => 'サウンドを再生中';
 
   @override
+  String get soundscapeSaveMixTitle => 'ミックスを保存';
+
+  @override
+  String get soundscapeSaveMixMessage => 'ミックスに名前を付けてください。';
+
+  @override
+  String get soundscapeRenameMixTitle => 'ミックス名を変更';
+
+  @override
+  String get soundscapeRenameMixMessage => 'このミックスに新しい名前を付けてください。';
+
+  @override
+  String get soundscapeMixNameLabel => '名前';
+
+  @override
+  String get soundscapeMixNameSave => '保存';
+
+  @override
+  String get soundscapeMixRename => '名前を変更';
+
+  @override
+  String get soundscapeMixDelete => '削除';
+
+  @override
+  String get soundscapeMixDeleted => 'ミックスを削除しました。';
+
+  @override
+  String get soundscapeUndo => '取り消す';
+
+  @override
+  String get soundscapeMixNotDeleted => 'ミックスを削除できませんでした。';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保存したミックスが$count個あります。新しく保存するには、ひとつ削除してください。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => '名前を変更または削除';
+
+  @override
   String get subscriptionPlanMonthly => '月額';
 
   @override
@@ -3305,7 +3411,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => '終了の前日にお知らせします';
+  String get subscriptionReminderLine => '終了の2日前にお知らせします';
 
   @override
   String get subscriptionCheckDate => '日付は設定で確認できます';
@@ -3493,10 +3599,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get subscriptionReminderChannel => '無料期間のお知らせ';
 
   @override
-  String get subscriptionReminderChannelInfo => '無料期間が終わる前日にお知らせします。';
+  String get subscriptionReminderChannelInfo => '無料期間が終わる2日前にお知らせします。';
 
   @override
-  String get subscriptionReminderTitle => '無料期間は明日で終わります';
+  String get subscriptionReminderTitle => '無料期間はあと2日で終わります';
 
   @override
   String get subscriptionReminderBody => '今日解約すれば、請求は発生しません。';
@@ -3804,6 +3910,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tonightEstimated => 'スマートフォンからの推定';
+
+  @override
+  String get tonightTargetsSaveFailed => '睡眠の目標を保存できませんでした。';
+
+  @override
+  String get tonightBedSheetTitle => '就寝時刻';
+
+  @override
+  String get tonightSave => '保存';
 
   @override
   String get trackedNightWakeUpBy => '起床時刻';

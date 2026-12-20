@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,7 +11,9 @@ import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/account/data/device_account_data.dart';
 import 'package:good_night/features/backup/data/cloud_night_map.dart';
 import 'package:good_night/features/backup/data/drift_cloud_copy_repository.dart';
+import 'package:good_night/features/backup/data/drift_synced_mix_repository.dart';
 import 'package:good_night/features/backup/data/drift_synced_settings_repository.dart';
+import 'package:good_night/features/backup/data/firestore_cloud_mix_repository.dart';
 import 'package:good_night/features/backup/data/firestore_cloud_night_repository.dart';
 import 'package:good_night/features/backup/data/firestore_cloud_settings_repository.dart';
 import 'package:good_night/features/backup/domain/backup_repositories.dart';
@@ -21,6 +25,7 @@ import 'package:good_night/features/onboarding/domain/onboarding_usecases.dart';
 import 'package:good_night/features/profile/domain/profile.dart';
 import 'package:good_night/features/profile/domain/profile_usecases.dart';
 import 'package:good_night/features/sounds/domain/sound_usecases.dart';
+import 'package:good_night/features/soundscape/data/drift_named_mix_repository.dart';
 import 'package:good_night/features/soundscape/data/drift_saved_sounds_repository.dart';
 import 'package:good_night/features/soundscape/domain/soundscape.dart';
 import 'package:mocktail/mocktail.dart';
@@ -68,6 +73,8 @@ void main() {
   late _CountingCloud cloud;
   late FirestoreCloudSettingsRepository cloudSettings;
   late DriftSyncedSettingsRepository settings;
+  late DriftSyncedMixRepository mixes;
+  late FirestoreCloudMixRepository cloudMixes;
   late BackupHold hold;
   late _MockDeleteNight deleteNight;
   late _MockRestoreClips restoreClips;
@@ -89,6 +96,8 @@ void main() {
     cloud = _CountingCloud(FirestoreCloudNightRepository(firestore));
     cloudSettings = FirestoreCloudSettingsRepository(firestore);
     settings = DriftSyncedSettingsRepository(db);
+    mixes = DriftSyncedMixRepository(db);
+    cloudMixes = FirestoreCloudMixRepository(firestore);
     hold = BackupHold();
     deleteNight = _MockDeleteNight();
     restoreClips = _MockRestoreClips();
@@ -108,6 +117,8 @@ void main() {
       cloud,
       settings,
       cloudSettings,
+      mixes,
+      cloudMixes,
       DriftCloudCopyRepository(db),
       hold,
       deleteNight,
@@ -311,8 +322,8 @@ void main() {
       expect(await deviceNight(monday), manualNight(monday));
     });
 
-    test('the saved mix and My mix go to the backup and comes back on a new phone, '
-        'unchanged by the trip', () async {
+    test('the mix to open on and its named mix go to the backup and come back '
+        'on a new phone, unchanged by the trip', () async {
       const mix = SoundMix(
         theme: 'rainy_cabin',
         layers: [
@@ -321,8 +332,10 @@ void main() {
         ],
       );
       final saved = DriftSavedSoundsRepository(db);
+      final named = DriftNamedMixRepository(db, now: () => clock);
       await saved.saveTimer(null);
-      await saved.saveMix(mix, mine: true);
+      final made = (await named.create('Rain and thunder', mix)).valueOrNull!;
+      await saved.saveMix(mix, named: made.id);
       expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
       expect(
         (await firestore.doc('users/u1/settings/soundscape').get()).data(),
@@ -331,21 +344,26 @@ void main() {
             {'frequency': 3, 'id': 'rain', 'volume': 1.0},
             {'frequency': 4, 'id': 'thunder', 'volume': .35},
           ],
+          'named': made.id,
           'theme': 'rainy_cabin',
-          'myMix': {
-            'layers': [
-              {'frequency': 3, 'id': 'rain', 'volume': 1.0},
-              {'frequency': 4, 'id': 'thunder', 'volume': .35},
-            ],
-            'theme': 'rainy_cabin',
-          },
           'timerMinutes': 0,
         },
       );
-      // Read back, the cloud's mix is the device's: nothing is taken.
+      expect((await firestore.doc('users/u1/mixes/${made.id}').get()).data(), {
+        'createdAt': Timestamp.fromDate(clock),
+        'layers': [
+          {'frequency': 3, 'id': 'rain', 'volume': 1.0},
+          {'frequency': 4, 'id': 'thunder', 'volume': .35},
+        ],
+        'name': 'Rain and thunder',
+        'theme': 'rainy_cabin',
+      });
+      // Read back, the cloud's are the device's: nothing is taken.
       final before = (await settings.read()).valueOrNull;
+      final mixesBefore = (await mixes.read()).valueOrNull!.values;
       expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
       expect((await settings.read()).valueOrNull, before);
+      expect((await mixes.read()).valueOrNull!.values, mixesBefore);
 
       // A new phone signs in to the account.
       final phone = AppDatabase(NativeDatabase.memory());
@@ -355,6 +373,8 @@ void main() {
         cloud,
         DriftSyncedSettingsRepository(phone),
         cloudSettings,
+        DriftSyncedMixRepository(phone),
+        cloudMixes,
         DriftCloudCopyRepository(phone),
         hold,
         deleteNight,
@@ -367,9 +387,122 @@ void main() {
       expect((await restore((uid: 'u1', pull: true))).isOk, isTrue);
       expect((await DriftSavedSoundsRepository(phone).saved()).valueOrNull, (
         mix: mix,
-        myMix: mix,
+        named: made.id,
         timer: null,
       ));
+      expect((await DriftNamedMixRepository(phone).mixes()).valueOrNull, [
+        made,
+      ]);
+    });
+
+    group('named mixes', () {
+      late DriftNamedMixRepository named;
+
+      setUp(() {
+        var minutes = 0;
+        // Each made a minute after the one before.
+        named = DriftNamedMixRepository(
+          db,
+          now: () => clock.add(Duration(minutes: minutes++)),
+        );
+      });
+
+      Future<Map<String, Object?>?> cloudMix(String id) async =>
+          (await firestore.doc('users/u1/mixes/$id').get()).data();
+
+      test('one saved, renamed or deleted on the device is sent', () async {
+        final made = (await named.create('Rain', _mix)).valueOrNull!;
+        await sync((uid: 'u1', pull: false));
+        expect((await cloudMix(made.id))!['name'], 'Rain');
+        await named.update(made.copyWith(name: 'Owls'));
+        await sync((uid: 'u1', pull: false));
+        expect((await cloudMix(made.id))!['name'], 'Owls');
+        await named.delete(made.id);
+        await sync((uid: 'u1', pull: false));
+        expect(await cloudMix(made.id), isNull);
+        expect((await DriftCloudCopyRepository(db).mixes()).valueOrNull, {});
+      });
+
+      test('one changed or deleted in the cloud is taken unless the device '
+          'changed it too', () async {
+        final kept = (await named.create('Kept', _mix)).valueOrNull!;
+        final gone = (await named.create('Gone', _mix)).valueOrNull!;
+        final mine = (await named.create('Mine', _mix)).valueOrNull!;
+        await sync((uid: 'u1', pull: true));
+        await firestore.doc('users/u1/mixes/${kept.id}').update({
+          'name': 'Renamed there',
+        });
+        await firestore.doc('users/u1/mixes/${gone.id}').delete();
+        await firestore.doc('users/u1/mixes/${mine.id}').update({
+          'name': 'Renamed there',
+        });
+        await named.update(mine.copyWith(name: 'Renamed here'));
+
+        await sync((uid: 'u1', pull: true));
+        final device = (await named.mixes()).valueOrNull!;
+        expect(device.map((m) => m.name), ['Renamed here', 'Renamed there']);
+        expect(device.map((m) => m.id), [mine.id, kept.id]);
+        expect((await cloudMix(mine.id))!['name'], 'Renamed here');
+        expect(await cloudMix(gone.id), isNull);
+      });
+
+      test('without a pull, one missing in the cloud is not taken as '
+          'deleted', () async {
+        final made = (await named.create('Rain', _mix)).valueOrNull!;
+        await sync((uid: 'u1', pull: true));
+        await firestore.doc('users/u1/mixes/${made.id}').delete();
+        await sync((uid: 'u1', pull: false));
+        expect((await named.mixes()).valueOrNull, [made]);
+      });
+
+      test('one the cloud holds but cannot read is not deleted from the '
+          'device', () async {
+        final made = (await named.create('Rain', _mix)).valueOrNull!;
+        await sync((uid: 'u1', pull: true));
+        await firestore.doc('users/u1/mixes/${made.id}').set({'name': 'Rain'});
+        await sync((uid: 'u1', pull: true));
+        expect((await named.mixes()).valueOrNull, [made]);
+        expect(await cloudMix(made.id), {'name': 'Rain'});
+      });
+
+      test('one the device holds but cannot read is not deleted from the '
+          'cloud', () async {
+        final made = (await named.create('Rain', _mix)).valueOrNull!;
+        await sync((uid: 'u1', pull: true));
+        await (db.update(db.namedMixes)..where((m) => m.id.equals(made.id)))
+            .write(const NamedMixesCompanion(layers: Value('not json')));
+        await sync((uid: 'u1', pull: true));
+        expect((await cloudMix(made.id))!['name'], 'Rain');
+        expect(
+          (await (db.select(db.namedMixes)).get()).single.layers,
+          'not json',
+        );
+      });
+
+      test("the account's mixes join the device's on a new user", () async {
+        final here = (await named.create('Here', _mix)).valueOrNull!;
+        await firestore.doc('users/u2/mixes/AAAAAAAAAAAAAAAAAAAA').set({
+          'createdAt': Timestamp.fromDate(DateTime.utc(2026)),
+          'layers': [
+            {'frequency': 3, 'id': 'rain', 'volume': 0.5},
+          ],
+          'name': 'There',
+          'theme': 'rainy_cabin',
+        });
+        // Not a mix: left out.
+        await firestore.doc('users/u2/mixes/BBBBBBBBBBBBBBBBBBBB').set({
+          'name': 'Broken',
+        });
+        await sync((uid: 'u2', pull: true));
+        expect((await named.mixes()).valueOrNull!.map((m) => m.name), [
+          'Here',
+          'There',
+        ]);
+        expect(
+          (await firestore.doc('users/u2/mixes/${here.id}').get()).exists,
+          isTrue,
+        );
+      });
     });
 
     test('a setting changed in the cloud is taken unless the device changed '
@@ -426,6 +559,8 @@ void main() {
         _FailingCloud(),
         settings,
         cloudSettings,
+        mixes,
+        cloudMixes,
         DriftCloudCopyRepository(db),
         hold,
         deleteNight,
@@ -443,6 +578,19 @@ void main() {
         isA<NetworkFailure>(),
       );
     });
+  });
+
+  test('a change to a named mix is a change for the backup', () async {
+    final seen = <void>[];
+    final watching = WatchBackupChanges(
+      nights,
+      settings,
+      mixes,
+    )().listen(seen.add);
+    addTearDown(watching.cancel);
+    await DriftNamedMixRepository(db).create('Rain', _mix);
+    await pumpEventQueue();
+    expect(seen, isNotEmpty);
   });
 
   test('a run that sent all it had to notes when it ended; one that sent '
@@ -469,6 +617,8 @@ void main() {
       _FailingCloud(),
       settings,
       cloudSettings,
+      mixes,
+      cloudMixes,
       copies,
       hold,
       deleteNight,
@@ -623,3 +773,8 @@ const _profile = Profile(
 );
 
 String _key(DateTime day) => FirestoreCloudNightRepository.dayKey(day);
+
+const _mix = SoundMix(
+  theme: 'rainy_cabin',
+  layers: [SoundMixLayer(id: 'rain', volume: .5)],
+);

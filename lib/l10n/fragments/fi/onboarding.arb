@@ -202,5 +202,18 @@
   "onboardingSoundsOfflineTitle": "Äänet tarvitsevat yhteyden",
   "onboardingSoundsFailedTitle": "Ääniä ei voitu ladata",
   "onboardingSoundsOfflineBody": "GoodNight hakee yön äänensä kerran. Sen jälkeen ne soivat ilman yhteyttä.",
-  "onboardingSoundsFailedBody": "GoodNight yrittää hetken kuluttua itse uudelleen."
+  "onboardingSoundsFailedBody": "GoodNight yrittää hetken kuluttua itse uudelleen.",
+  "onboardingTrialTitle": "{count, plural, =1{Ensimmäinen yösi on ilmainen} other{Ensimmäiset {count} yötäsi ovat ilmaisia}}",
+  "onboardingTrialTonight": "Tänä yönä",
+  "onboardingTrialNight": "Yö {night}",
+  "onboardingTrialOpensTitle": "Tänä yönä: kaikki aukeaa",
+  "onboardingTrialOpensLine": "Et maksa tänään mitään.",
+  "onboardingTrialReminderTitle": "Yö {night}: muistutamme sinua",
+  "onboardingTrialReminderLine": "Viesti kaksi päivää ennen kuin se päättyy.",
+  "onboardingTrialCheckDate": "Tarkista päivämäärä Asetuksista.",
+  "onboardingTrialPlanTitle": "Yön {night} jälkeen: tilauksesi alkaa",
+  "onboardingTrialPlanLine": "Peru milloin vain ennen sitä, niin mitään ei veloiteta.",
+  "onboardingTrialTryFor": "Kokeile hintaan {price}",
+  "onboardingTrialNightsLabel": "{count, plural, =1{1 ilmainen yö tästä yöstä alkaen, muistutus yönä {reminder}.} other{{count} ilmaista yötä tästä yöstä alkaen, muistutus yönä {reminder}.}}",
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{1 ilmainen yö tästä yöstä alkaen.} other{{count} ilmaista yötä tästä yöstä alkaen.}}"
 }

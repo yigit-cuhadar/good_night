@@ -528,14 +528,11 @@ describe('users/{uid}/settings/{group}', () => {
     timerMinutes: 45,
   });
 
-  test('create/update: soundscape, any of the mix, My mix and the timer: allow', async () => {
+  const mixId = 'Ab3dEf6hIj9lMn2pQr5t';
+
+  test('create/update: soundscape, any of the mix, the named mix it is and the timer: allow', async () => {
     await assertSucceeds(set(db.alice, mixPath, mix()));
-    const { timerMinutes: _, ...mine } = mix();
-    await assertSucceeds(set(db.alice, mixPath, { ...mix(), myMix: mine }));
-    await assertSucceeds(set(db.alice, mixPath, { myMix: mine }));
-    await assertSucceeds(
-      set(db.alice, mixPath, { myMix: { ...mine, layers: [...Array(9).keys()].map(layer) } }),
-    );
+    await assertSucceeds(set(db.alice, mixPath, { ...mix(), named: mixId }));
     await assertSucceeds(set(db.alice, mixPath, { timerMinutes: 0 }));
     await assertSucceeds(set(db.alice, mixPath, { timerMinutes: null }));
     const { timerMinutes, ...mixOnly } = mix();
@@ -550,30 +547,27 @@ describe('users/{uid}/settings/{group}', () => {
       );
     }
     // The most a request checks, within rules' 1000 expressions.
-    const full = (prefix) =>
-      [...Array(9).keys()].map((i) => ({ id: `${prefix}_${i}`, volume: 0.35, frequency: 5 }));
     await assertSucceeds(
       set(db.alice, mixPath, {
         theme: 'night_garden',
-        layers: full('garden'),
-        myMix: { theme: 'night_garden', layers: full('mine') },
+        layers: [...Array(9).keys()].map((i) => ({ id: `garden_${i}`, volume: 0.35, frequency: 5 })),
+        named: mixId,
         timerMinutes: 45,
       }),
     );
   });
 
-  test('soundscape: half a mix, a myMix with more or less, a value of another type or out of its range (a frequency too), 10 layers: deny', async () => {
+  test('soundscape: half a mix, named without it, a value of another type or out of its range (a frequency too), 10 layers: deny', async () => {
     const { layers, ...themeOnly } = mix();
     const { theme, ...layersOnly } = mix();
     const { timerMinutes: _, ...mine } = mix();
     for (const bad of [
-      { myMix: { theme: 'storm' } },
-      { myMix: { layers: mine.layers } },
-      { myMix: { ...mine, timerMinutes: 45 } },
-      { myMix: 'rainy_cabin' },
-      { myMix: { ...mine, theme: '' } },
-      { myMix: { ...mine, layers: [...Array(10).keys()].map(layer) } },
-      { myMix: { ...mine, layers: [{ id: 'rain', volume: 2 }] } },
+      { myMix: mine },
+      { ...mix(), myMix: mine },
+      { named: mixId },
+      { timerMinutes: 45, named: mixId },
+      { ...mix(), named: 'short' },
+      { ...mix(), named: 7 },
       {},
       themeOnly,
       layersOnly,
@@ -593,7 +587,6 @@ describe('users/{uid}/settings/{group}', () => {
       { ...mix(), layers: [{ id: 'owl', volume: 1, frequency: 6 }] },
       { ...mix(), layers: [{ id: 'owl', volume: 1, frequency: 2.5 }] },
       { ...mix(), layers: [{ id: 'owl', volume: 1, frequency: '3' }] },
-      { myMix: { ...mine, layers: [{ id: 'owl', volume: 1, frequency: 9 }] } },
       { ...mix(), layers: [...Array(8).keys()].map(layer).concat(['rain']) },
       { ...mix(), layers: [...Array(10).keys()].map(layer) },
       { ...mix(), timerMinutes: 1441 },
@@ -616,6 +609,77 @@ describe('users/{uid}/settings/{group}', () => {
       await assertFails(get(client, path));
       await assertFails(list(client, settings));
       await assertFails(set(client, path, setting));
+      await assertFails(del(client, path));
+    }
+  });
+});
+
+describe('users/{uid}/mixes/{id}', () => {
+  const mixes = 'users/alice/mixes';
+  const id = 'Ab3dEf6hIj9lMn2pQr5t';
+  const path = `${mixes}/${id}`;
+  const layer = (i) => ({ id: `layer_${i}`, volume: 0.5 });
+  const named = () => ({
+    name: 'Rain and owls',
+    theme: 'rainy_cabin',
+    layers: [{ id: 'rain', volume: 1 }, { id: 'owl', volume: 0.1, frequency: 3 }],
+    createdAt: at('2026-12-20T21:00:00Z'),
+  });
+
+  test('read or list own mixes: allow', async () => {
+    await seed(env, { [path]: named() });
+    await assertSucceeds(get(db.alice, path));
+    await assertSucceeds(list(db.alice, mixes));
+  });
+
+  test('create/update: id 20 letters or digits; name a string of 1-100, theme and layers as the soundscape\'s, createdAt a timestamp, nothing else: allow', async () => {
+    await assertSucceeds(set(db.alice, path, named()));
+    await assertSucceeds(set(db.alice, path, { ...named(), name: 'R' }));
+    await assertSucceeds(set(db.alice, path, { ...named(), name: 'x'.repeat(100) }));
+    await assertSucceeds(set(db.alice, path, { ...named(), layers: [] }));
+    await assertSucceeds(
+      set(db.alice, path, {
+        ...named(),
+        layers: [...Array(9).keys()].map((i) => ({ id: `garden_${i}`, volume: 0.35, frequency: 5 })),
+      }),
+    );
+    await assertSucceeds(set(db.guest, `users/guest/mixes/${id}`, named()));
+  });
+
+  test('delete own mix: allow', async () => {
+    await seed(env, { [path]: named() });
+    await assertSucceeds(del(db.alice, path));
+  });
+
+  test('a field missing or another field; a value of another type or out of its range; 10 layers or more; another id: deny', async () => {
+    for (const bad of [
+      without(named(), 'name'),
+      without(named(), 'theme'),
+      without(named(), 'layers'),
+      without(named(), 'createdAt'),
+      { ...named(), timerMinutes: 45 },
+      { ...named(), name: '' },
+      { ...named(), name: 'x'.repeat(101) },
+      { ...named(), name: 7 },
+      { ...named(), theme: '' },
+      { ...named(), layers: [{ id: 'rain', volume: 2 }] },
+      { ...named(), layers: [{ id: 'owl', volume: 1, frequency: 9 }] },
+      { ...named(), layers: [...Array(10).keys()].map(layer) },
+      { ...named(), createdAt: '2026-12-20' },
+    ]) {
+      await assertFails(set(db.alice, path, bad));
+    }
+    for (const other of ['short', 'Ab3dEf6hIj9lMn2pQr5t_', 'Ab3dEf6hIj9lMn2pQr-t']) {
+      await assertFails(set(db.alice, `${mixes}/${other}`, named()));
+    }
+  });
+
+  test("any request for another user's mixes, or signed out: deny", async () => {
+    await seed(env, { [path]: named() });
+    for (const client of [db.bob, db.guest, db.signedOut]) {
+      await assertFails(get(client, path));
+      await assertFails(list(client, mixes));
+      await assertFails(set(client, path, named()));
       await assertFails(del(client, path));
     }
   });

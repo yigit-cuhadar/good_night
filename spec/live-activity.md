@@ -75,8 +75,11 @@ widget extension `ios/NightActivity/`.
   the background. Stop ends the activity in the Runner at once, then Dart
   stops the sounds. An app ended while paused gets no Flutter for a press:
   Play does nothing, and the next launch removes the activity.
-- The name is the Sounds page's title (`SoundMixState.title`) made again by
-  `NameSoundMix` and `IosSoundsLockScreen`: a change to one is made to both.
+- The title follows the Sounds page's rule (`mixTitle`). The mix playing is
+  a named mix only once it equals one as saved (`NameSoundMix`; the one kept
+  as picked among several alike), so a pinch not yet saved shows its theme
+  until the named mixes change. A theme's own mix that a named mix copies
+  shows that name.
 - A tap opens `goodnight://sounds`, the app's only reader of the plugin's
   taps: the Sounds tab where an announcement's Sounds link would go, so
   Sleep mode and Night setup stay.

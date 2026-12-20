@@ -114,7 +114,6 @@
   "coreTourWokeUp": "Heräsit",
   "coreTimes": "{count, plural, one{1 kerran} other{{count} kertaa}}",
   "coreSkip": "Ohita",
-  "coreYourMix": "Oma miksisi",
   "coreAllSounds": "Kaikki äänet",
   "coreOrbCloseLevel": "Sulje voimakkuus",
   "coreOrbSetLevel": "Säädä voimakkuutta",

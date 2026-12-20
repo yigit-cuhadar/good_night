@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Mon mix",
   "soundscapeMixSaved": "Mix enregistré.",
   "soundscapeMixNotSaved": "Impossible d'enregistrer le mix.",
   "soundscapeTryAgain": "Réessayer",
@@ -31,5 +30,18 @@
   "soundscapePageFailedMessage": "Ferme l'app et rouvre-la.",
   "soundscapePageLabel": "SONS",
   "soundscapePlaybackChannel": "Sons",
-  "soundscapePlaybackTitle": "Tes sons sont en lecture"
+  "soundscapePlaybackTitle": "Tes sons sont en lecture",
+  "soundscapeSaveMixTitle": "Enregistrer le mix",
+  "soundscapeSaveMixMessage": "Donne un nom à ton mix.",
+  "soundscapeRenameMixTitle": "Renommer le mix",
+  "soundscapeRenameMixMessage": "Donne un nouveau nom à ce mix.",
+  "soundscapeMixNameLabel": "Nom",
+  "soundscapeMixNameSave": "Enregistrer",
+  "soundscapeMixRename": "Renommer",
+  "soundscapeMixDelete": "Supprimer",
+  "soundscapeMixDeleted": "Mix supprimé.",
+  "soundscapeUndo": "Annuler",
+  "soundscapeMixNotDeleted": "Impossible de supprimer le mix.",
+  "soundscapeMixesFull": "{count, plural, one{Tu as {count} mix enregistré. Supprime-le pour en enregistrer un autre.} other{Tu as {count} mix enregistrés. Supprimes-en un pour en enregistrer un autre.}}",
+  "soundscapeMixOptionsHint": "Renommer ou supprimer"
 }

@@ -115,11 +115,11 @@ class FakeLibrary implements SoundLibraryRepository {
 class FakeSaved implements SavedSoundsRepository {
   Result<SavedSounds> result = const Ok((
     mix: null,
-    myMix: null,
+    named: null,
     timer: defaultSoundTimer,
   ));
   final mixes = <SoundMix>[];
-  final mine = <bool>[];
+  final named = <String?>[];
   final timers = <Duration?>[];
   Result<void> saveResult = const Ok(null);
 
@@ -127,17 +127,9 @@ class FakeSaved implements SavedSoundsRepository {
   Future<Result<SavedSounds>> saved() async => result;
 
   @override
-  Future<Result<void>> saveMix(SoundMix mix, {required bool mine}) async {
+  Future<Result<void>> saveMix(SoundMix mix, {String? named}) async {
     mixes.add(mix);
-    this.mine.add(mine);
-    return saveResult;
-  }
-
-  final myMixes = <SoundMix>[];
-
-  @override
-  Future<Result<void>> saveMyMix(SoundMix mix) async {
-    myMixes.add(mix);
+    this.named.add(named);
     return saveResult;
   }
 
@@ -145,6 +137,91 @@ class FakeSaved implements SavedSoundsRepository {
   Future<Result<void>> saveTimer(Duration? timer) async {
     timers.add(timer);
     return saveResult;
+  }
+}
+
+/// Named mixes kept in [kept], newest first; [made] counts the ids given.
+/// [changed] tells [watch] that [kept] changed, as each write here does.
+class FakeNamed implements NamedMixRepository {
+  final kept = <NamedMix>[];
+  Result<void>? failure;
+  var made = 0;
+  final _changes = StreamController<void>.broadcast(sync: true);
+
+  /// Each update that found its mix, in order.
+  final puts = <NamedMix>[];
+  final deleted = <String>[];
+
+  List<NamedMix> get _newestFirst =>
+      [...kept]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+  void changed() => _changes.add(null);
+
+  @override
+  Future<Result<List<NamedMix>>> mixes() async => switch (failure) {
+    Err(:final failure) => Err(failure),
+    _ => Ok(_newestFirst),
+  };
+
+  /// Listens to [changed] from the start, as drift does, so none is
+  /// missed while the first is handled.
+  @override
+  Stream<List<NamedMix>> watch() {
+    late final StreamController<List<NamedMix>> out;
+    StreamSubscription<void>? changes;
+    out = StreamController(
+      onListen: () {
+        out.add(_newestFirst);
+        changes = _changes.stream.listen((_) => out.add(_newestFirst));
+      },
+      onCancel: () => changes?.cancel(),
+    );
+    return out.stream;
+  }
+
+  @override
+  Future<Result<NamedMix>> create(String name, SoundMix mix) async {
+    if (failure case Err(:final failure)) return Err(failure);
+    made++;
+    final named = NamedMix(
+      id: 'mix$made'.padRight(20, '0'),
+      name: name,
+      mix: mix,
+      createdAt: DateTime.utc(2026, 12, 20, 21, made),
+    );
+    kept.add(named);
+    changed();
+    return Ok(named);
+  }
+
+  @override
+  Future<Result<void>> update(NamedMix mix) async {
+    if (failure case Err(:final failure)) return Err(failure);
+    final at = kept.indexWhere((m) => m.id == mix.id);
+    if (at < 0) return const Ok(null);
+    puts.add(mix);
+    kept[at] = mix;
+    changed();
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void>> restore(NamedMix mix) async {
+    if (failure case Err(:final failure)) return Err(failure);
+    kept
+      ..removeWhere((m) => m.id == mix.id)
+      ..add(mix);
+    changed();
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void>> delete(String id) async {
+    if (failure case Err(:final failure)) return Err(failure);
+    deleted.add(id);
+    kept.removeWhere((m) => m.id == id);
+    changed();
+    return const Ok(null);
   }
 }
 
@@ -198,6 +275,10 @@ class FakePlayer implements SoundscapePlayer {
     timers.add(timer);
     return _call('setTimer');
   }
+
+  @override
+  Future<Result<void>> setNightLevel(bool records) =>
+      _call('setNightLevel $records');
 
   @override
   Future<Result<void>> stop() async {

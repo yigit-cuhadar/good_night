@@ -12,8 +12,19 @@ import '../domain/soundscape_usecases.dart';
 /// one it offers.
 const thunderLayers = {'near_thunder', 'far_thunder'};
 
-/// Something to tell once, in a snackbar.
-enum SoundMixNotice { saved, notSaved, notPlayed, notDownloaded, full }
+/// Something to tell once, in a snackbar: [full] a layer that sprang back
+/// out of a full mix, [mixesFull] Save mix with [NamedMix.maxCount] named
+/// mixes, [deleted] a named mix deleted (with Undo).
+enum SoundMixNotice {
+  saved,
+  notSaved,
+  notPlayed,
+  notDownloaded,
+  full,
+  mixesFull,
+  deleted,
+  notDeleted,
+}
 
 /// What a download was for: a theme picked, a layer dragged in, or the
 /// mix played ([SoundMixCubit.retryDownload] does it again).
@@ -38,11 +49,16 @@ class SoundMixState extends Equatable {
     this.starting = false,
     this.scenePicture,
     this.failedDownload,
-    this.myMix,
+    this.named,
+    this.mixes = const [],
   });
 
-  /// The My mix chip's id among the themes' (AS5 A).
-  static const myMixChip = '#my_mix';
+  /// A named mix's chip id among the themes' ids, which never start so.
+  static String mixChip(String id) => '#$id';
+
+  /// The named mix's id of the chip [id]; null for a theme's.
+  static String? mixOf(String id) =>
+      id.startsWith('#') ? id.substring(1) : null;
 
   /// Null until loaded.
   final SoundLibrary? library;
@@ -89,26 +105,35 @@ class SoundMixState extends Equatable {
   /// What the last [SoundMixNotice.notDownloaded] was about.
   final SoundDownload? failedDownload;
 
-  /// The one My mix: the last custom mix, kept while a theme's own mix is
-  /// open, so it stays one tap away on its chip; null until there is one.
-  final SoundMix? myMix;
+  /// The id of the named mix the mix is (NM), which saves itself as it
+  /// changes; null while it is its theme's, edited or not.
+  final String? named;
 
-  /// The mix holds a layer from another theme: it is My mix, and its
-  /// theme the one it started from, whose scene stays.
-  bool get custom => switch ((library, mix)) {
-    (final library?, final mix?) => library.isCustom(mix),
-    _ => false,
+  /// The named mixes, newest first; none in First mix.
+  final List<NamedMix> mixes;
+
+  /// The named mix the mix is.
+  NamedMix? get namedMix => mixes.where((m) => m.id == named).firstOrNull;
+
+  /// The named mix of the chip [id], if it is one's.
+  NamedMix? mixOfChip(String id) => switch (mixOf(id)) {
+    final named? => mixes.where((m) => m.id == named).firstOrNull,
+    null => null,
   };
 
-  /// The page's title: "My mix", or the theme's name, in the app's
-  /// language now.
-  String? get title {
-    final l10n = currentLocalizations();
-    return custom ? l10n.soundscapeMyMix : theme?.nameIn(l10n.languageCode);
-  }
+  /// Save mix has no room for another named mix.
+  bool get mixesFull => mixes.length >= NamedMix.maxCount;
 
-  /// The id of the chip picked: [myMixChip] or the theme's.
-  String? get chip => custom ? myMixChip : mix?.theme;
+  /// The page's title ([mixTitle]), in the app's language now.
+  String? get title =>
+      mixTitle(namedMix, theme, currentLocalizations().languageCode);
+
+  /// The id of the chip picked: the named mix's ([mixChip]) or the
+  /// theme's.
+  String? get chip => switch (named) {
+    final named? => mixChip(named),
+    null => mix?.theme,
+  };
 
   /// The mix holds as many layers as it can, those waiting included.
   bool get full =>
@@ -121,13 +146,13 @@ class SoundMixState extends Equatable {
     ...?library?.themes.where((t) => t.id != mix?.theme),
   ];
 
-  /// What the chip [id] needs on the device: My mix's layers and its
+  /// What the chip [id] needs on the device: a named mix's layers and its
   /// theme's scene, or a theme's ([SoundLibrary.themeFiles]).
-  SoundFiles chipFiles(String id) => switch ((library, myMix)) {
-    (final library?, final myMix?) when id == myMixChip => SoundFiles.of(
-      myMix,
-    ).and(SoundFiles(scenes: library.themeFiles(myMix.theme).scenes)),
-    (final library?, _) => library.themeFiles(id),
+  SoundFiles chipFiles(String id) => switch ((library, mixOfChip(id))) {
+    (final library?, final named?) => SoundFiles.of(
+      named.mix,
+    ).and(SoundFiles(scenes: library.themeFiles(named.mix.theme).scenes)),
+    (final library?, null) when mixOf(id) == null => library.themeFiles(id),
     _ => const SoundFiles(),
   };
 
@@ -162,7 +187,8 @@ class SoundMixState extends Equatable {
     return switch (failedDownload) {
       (kind: SoundDownloadKind.layer, :final id) =>
         library?.layer(id)?.nameIn(l10n.languageCode),
-      (kind: SoundDownloadKind.theme, id: myMixChip) => l10n.soundscapeMyMix,
+      (kind: SoundDownloadKind.theme, :final id) when mixOf(id) != null =>
+        mixOfChip(id)?.name,
       (kind: _, :final id) => library?.theme(id)?.nameIn(l10n.languageCode),
       null => null,
     };
@@ -183,7 +209,8 @@ class SoundMixState extends Equatable {
     bool? starting,
     String? Function()? scenePicture,
     SoundDownload? failedDownload,
-    SoundMix? myMix,
+    String? Function()? named,
+    List<NamedMix>? mixes,
   }) => SoundMixState(
     library: library ?? this.library,
     mix: mix ?? this.mix,
@@ -200,7 +227,8 @@ class SoundMixState extends Equatable {
     starting: starting ?? this.starting,
     scenePicture: scenePicture == null ? this.scenePicture : scenePicture(),
     failedDownload: failedDownload ?? this.failedDownload,
-    myMix: myMix ?? this.myMix,
+    named: named == null ? this.named : named(),
+    mixes: mixes ?? this.mixes,
   );
 
   @override
@@ -220,26 +248,28 @@ class SoundMixState extends Equatable {
     starting,
     scenePicture,
     failedDownload,
-    myMix,
+    named,
+    mixes,
   ];
 }
 
-/// The mixer of the Sounds tab and of onboarding's First mix: themes,
-/// layers added, removed and balanced, heard at once while playing. The
-/// Sounds tab plays, stops, sets the timer and saves the mix by its
-/// button; in onboarding ([firstMix]) the music bed plays it and every
-/// change is saved as the first mix.
+/// The mixer of the Sounds tab, Night setup, Sleep mode and onboarding's
+/// First mix: themes and named mixes, layers added, removed and balanced,
+/// heard at once while playing. The mix is kept as the one to open on at
+/// every change, with the named mix it is; a named mix saves itself as it
+/// changes. Save mix keeps a theme's mix under a name (NM). In onboarding
+/// ([firstMix]) the music bed plays it and there are no named mixes.
 ///
-/// It opens on the mix playing, or else on the saved mix (the main theme
-/// before one is saved). What is not on the device is downloaded as it is
-/// asked for: a theme picked (the current one plays on, and the newest
+/// It opens on the mix playing, or else on the kept mix (the main theme
+/// before one is kept). What is not on the device is downloaded as it is
+/// asked for: a chip picked (the current one plays on, and the newest
 /// pick switches once it lands), a layer dragged in (it waits in the ring
 /// and joins as it lands), the mix played. A download whose page closes
 /// stops unless another waits for it.
 class SoundMixCubit extends Cubit<SoundMixState> {
   SoundMixCubit(
     this._saved,
-    this._save,
+    this._keepMix,
     this._setTimer,
     this._play,
     this._change,
@@ -248,16 +278,20 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     this._onDevice,
     this._download,
     this._scenePicture,
-    this._saveMine,
+    this._saveNamed,
+    this._keepNamed,
+    this._deleteNamed,
+    this._restoreNamed,
+    this._watchNamed,
     this._analytics, {
     required this.place,
   }) : super(const SoundMixState());
 
-  /// A volume is saved once pinching has rested this long (in [firstMix]).
+  /// A volume is kept once pinching has rested this long.
   static const saveAfter = Duration(milliseconds: 400);
 
   final GetSavedSounds _saved;
-  final SaveMix _save;
+  final KeepMix _keepMix;
   final SetSoundTimer _setTimer;
   final PlaySounds _play;
   final ChangeSounds _change;
@@ -266,7 +300,11 @@ class SoundMixCubit extends Cubit<SoundMixState> {
   final GetSoundsOnDevice _onDevice;
   final DownloadSounds _download;
   final GetScenePicture _scenePicture;
-  final SaveMyMix _saveMine;
+  final SaveNamedMix _saveNamed;
+  final KeepNamedMix _keepNamed;
+  final DeleteNamedMix _deleteNamed;
+  final RestoreNamedMix _restoreNamed;
+  final WatchNamedMixes _watchNamed;
   final Analytics _analytics;
 
   /// Where the mixer is, for `sound_play`.
@@ -275,9 +313,23 @@ class SoundMixCubit extends Cubit<SoundMixState> {
   /// Onboarding's First mix: the music bed plays the mix.
   bool get firstMix => place == SoundPlace.firstMix;
   StreamSubscription<SoundPlayback>? _playbacks;
+  StreamSubscription<List<NamedMix>>? _named;
   Timer? _saving;
 
-  /// The downloads this cubit started, by theme and by layer.
+  /// The named mix was edited since it was last written.
+  var _namedEdited = false;
+
+  /// Writes of the named mix not landed yet.
+  var _namedWrites = 0;
+
+  /// What the last failed save was, for Try again.
+  Future<void> Function()? _retry;
+
+  /// The named mix deleted last, and whether it was the one open, for
+  /// Undo.
+  ({NamedMix mix, bool open})? _deleted;
+
+  /// The downloads this cubit started, by chip and by layer.
   final _themeDownloads = <String, StreamSubscription<double>>{};
   final _layerDownloads = <String, StreamSubscription<double>>{};
 
@@ -302,19 +354,36 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     final sounds = await _saved();
     if (_gone) return;
     switch (sounds) {
-      case Ok(value: (:final library, :final mix, :final myMix, :final timer)):
+      case Ok(
+        value: (
+          :final library,
+          :final mix,
+          :final named,
+          :final mixes,
+          :final timer,
+        ),
+      ):
         final now = _watch.now;
-        final open = !firstMix && now.playing ? now.mix ?? mix : mix;
+        final playing = firstMix || !now.playing ? null : now.mix;
+        final other = playing != null && playing != mix;
         emit(
           state.copyWith(
             library: library,
-            mix: open,
-            myMix: library.isCustom(open) ? open : myMix,
+            mix: other ? playing : mix,
+            named: () => firstMix || other ? null : named,
+            mixes: firstMix ? const [] : mixes,
             timer: () => timer,
             status: now.status,
             endsAt: () => now.endsAt,
           ),
         );
+        if (!firstMix) {
+          _named ??= _watchNamed().listen(
+            _mixesChanged,
+            onError: (Object error) =>
+                Log.e('soundscape', 'Named mixes not watched', error),
+          );
+        }
         await _readDevice();
         await _readScene();
       case Err():
@@ -322,10 +391,51 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     }
   }
 
-  /// Picks a chip, a theme's or My mix ([SoundMixState.myMixChip]): its
-  /// mix at once when it is on the device, else once it is downloaded,
-  /// unless another chip is picked first. A theme's own mix replaces My
-  /// mix in the ring without asking; My mix stays on its chip (AS5 A).
+  /// The named mixes as changed anywhere (another mixer, the backup). The
+  /// open one takes its new name, and its new mix unless an edit here is
+  /// not written yet; gone, the mix falls back to its theme's. Either
+  /// changes what plays and what is kept only while this mix is the one
+  /// playing: another mixer may be playing its own.
+  void _mixesChanged(List<NamedMix> mixes) {
+    if (_gone) return;
+    final open = state.namedMix;
+    if (open == null) return emit(state.copyWith(mixes: mixes));
+    final playing = _watch.now.mix == state.mix;
+    final still = mixes.where((m) => m.id == open.id).firstOrNull;
+    if (still == null) {
+      _namedEdited = false;
+      emit(state.copyWith(mixes: mixes, named: () => null));
+      if (playing) return pickTheme(open.mix.theme);
+      _saving?.cancel();
+      _saving = null;
+      final theme = state.library?.theme(open.mix.theme)?.mix;
+      if (theme != null) {
+        emit(state.copyWith(mix: theme, waiting: const {}));
+        unawaited(_readScene());
+      }
+      return;
+    }
+    final unsaved =
+        _namedEdited || (_saving?.isActive ?? false) || _namedWrites > 0;
+    final mix = unsaved ? open.mix : still.mix;
+    emit(
+      state.copyWith(
+        mixes: [
+          for (final m in mixes) m.id == open.id ? m.copyWith(mix: mix) : m,
+        ],
+      ),
+    );
+    if (playing) {
+      _show(mix);
+    } else if (mix != state.mix) {
+      emit(state.copyWith(mix: mix));
+    }
+  }
+
+  /// Picks a chip, a theme's or a named mix's
+  /// ([SoundMixState.mixChip]): its mix at once when it is on the device,
+  /// else once it is downloaded, unless another chip is picked first.
+  /// Edits not saved under a name are dropped.
   void pickTheme(String id) {
     if (_chipMix(id) == null) return;
     if (state.onDevice != null && state.hasChip(id)) {
@@ -337,16 +447,20 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     if (!_themeDownloads.containsKey(id)) _downloadTheme(id);
   }
 
-  SoundMix? _chipMix(String id) => id == SoundMixState.myMixChip
-      ? state.myMix
-      : state.library?.theme(id)?.mix;
+  SoundMix? _chipMix(String id) => SoundMixState.mixOf(id) == null
+      ? state.library?.theme(id)?.mix
+      : state.mixOfChip(id)?.mix;
 
   void _switchTo(String chip) {
     final mix = _chipMix(chip);
     if (mix == null) return;
+    unawaited(_flushNamed());
     // Layers still landing belong to the mix left.
-    emit(state.copyWith(waiting: const {}));
-    _changed(mix);
+    emit(
+      state.copyWith(waiting: const {}, named: () => SoundMixState.mixOf(chip)),
+    );
+    _show(mix);
+    _keepSoon();
     unawaited(_readScene());
   }
 
@@ -356,7 +470,7 @@ class SoundMixCubit extends Cubit<SoundMixState> {
       (share) => _progress(themes: {id: share}),
       onError: (Object error) {
         _themeDownloads.remove(id);
-        Log.e('soundscape', 'Theme $id not downloaded', error);
+        Log.e('soundscape', 'Chip $id not downloaded', error);
         if (_gone) return;
         emit(
           state.copyWith(
@@ -449,8 +563,8 @@ class SoundMixCubit extends Cubit<SoundMixState> {
   void setFrequency(String id, int frequency) =>
       _edit((mix) => mix.withFrequency(id, frequency));
 
-  /// The progress of downloads still followed: a theme's chip, a layer
-  /// still waiting.
+  /// The progress of downloads still followed: a chip's, a layer still
+  /// waiting.
   void _progress({
     Map<String, double> themes = const {},
     Map<String, double> layers = const {},
@@ -493,24 +607,45 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     emit(state.copyWith(scenePicture: () => picture.valueOrNull));
   }
 
+  /// Changes the mix shown, and the named mix it is with it; kept at
+  /// once, or once a pinch has rested ([settled] false).
   void _edit(SoundMix Function(SoundMix) edit, {bool settled = true}) {
-    if (state.mix case final mix?) _changed(edit(mix), settled: settled);
+    final mix = state.mix;
+    if (mix == null) return;
+    final edited = edit(mix);
+    if (edited == mix) return;
+    if (state.namedMix case final named?) {
+      _namedEdited = true;
+      emit(
+        state.copyWith(
+          mixes: [
+            for (final m in state.mixes)
+              m.id == named.id ? m.copyWith(mix: edited) : m,
+          ],
+        ),
+      );
+    }
+    _show(edited);
+    if (settled) {
+      _keepSoon();
+    } else {
+      _saving?.cancel();
+      _saving = Timer(saveAfter, () => unawaited(_keep()));
+    }
   }
 
-  void _changed(SoundMix mix, {bool settled = true}) {
+  /// Shows [mix] and plays it when the sounds play.
+  void _show(SoundMix mix) {
     if (mix == state.mix) return;
-    final custom = state.library?.isCustom(mix) ?? false;
-    emit(state.copyWith(mix: mix, myMix: custom ? mix : null));
+    emit(state.copyWith(mix: mix));
     if (!_playingNow) unawaited(_apply(mix));
     // Play pressed meanwhile plays the mix shown.
     if (state.starting) _prepare();
-    if (!firstMix && !custom) return;
+  }
+
+  void _keepSoon() {
     _saving?.cancel();
-    if (settled) {
-      unawaited(_keep());
-    } else {
-      _saving = Timer(saveAfter, () => unawaited(_keep()));
-    }
+    unawaited(_keep());
   }
 
   Future<void> _apply(SoundMix mix) async {
@@ -520,21 +655,31 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     }
   }
 
-  /// Saves the mix as the first mix (in [firstMix]), else My mix as it
-  /// changes; a failure is logged, as the mix plays on and is saved again
-  /// at its next change or by Save mix.
+  /// Keeps the mix to open on with the named mix it is, and that named
+  /// mix when edited; a failure is logged, as the mix plays on and is kept
+  /// again at its next change.
   Future<void> _keep() async {
     _saving = null;
-    if (firstMix) {
-      if (state.mix case final mix?) {
-        if (await _save(mix) case Err(:final failure)) {
-          Log.e('soundscape', 'First mix not saved', failure);
-        }
-      }
-    } else if (state.myMix case final mine?) {
-      if (await _saveMine(mine) case Err(:final failure)) {
-        Log.e('soundscape', 'My mix not saved', failure);
-      }
+    final mix = state.mix;
+    if (mix == null) return;
+    if (await _keepMix((mix: mix, named: state.named)) case Err(
+      :final failure,
+    )) {
+      Log.e('soundscape', 'Mix not kept', failure);
+    }
+    await _flushNamed();
+  }
+
+  /// Writes the named mix open if it was edited since it was last written.
+  Future<void> _flushNamed() async {
+    final named = state.namedMix;
+    if (!_namedEdited || named == null) return;
+    _namedEdited = false;
+    _namedWrites++;
+    final kept = await _keepNamed(named);
+    _namedWrites--;
+    if (kept case Err(:final failure)) {
+      Log.e('soundscape', 'Named mix not kept', failure);
     }
   }
 
@@ -630,7 +775,7 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     }
   }
 
-  /// Tries the failed download again: picks the theme, drags the layer in
+  /// Tries the failed download again: picks the chip, drags the layer in
   /// or plays the mix again.
   Future<void> retryDownload() async => switch (state.failedDownload) {
     (kind: SoundDownloadKind.theme, :final id) => pickTheme(id),
@@ -646,19 +791,129 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     }
   }
 
-  Future<void> save() async {
+  /// Whether Save mix has room for another named mix; tells
+  /// [SoundMixNotice.mixesFull] when it has not.
+  bool roomToSave() {
+    if (state.mixesFull) _tell(SoundMixNotice.mixesFull);
+    return !state.mixesFull;
+  }
+
+  /// Save mix (NM): keeps the mix under [name] as a new named mix, newest
+  /// first, and opens it.
+  Future<void> save(String name) async {
     final mix = state.mix;
-    if (mix == null) return;
-    final saved = await _save(mix);
-    if (saved is Ok) {
-      unawaited(
-        _analytics.mixSave(
-          theme: mix.theme,
-          custom: state.library?.isCustom(mix) ?? false,
-        ),
-      );
+    if (mix == null || !roomToSave()) return;
+    final saved = await _saveNamed((name: name, mix: mix));
+    if (_gone) return;
+    switch (saved) {
+      case Ok(value: final named):
+        emit(
+          state.copyWith(
+            mixes: [
+              named,
+              for (final m in state.mixes)
+                if (m.id != named.id) m,
+            ],
+            named: () => named.id,
+          ),
+        );
+        _keepSoon();
+        unawaited(
+          _analytics.mixSave(
+            theme: mix.theme,
+            custom: state.library?.isCustom(mix) ?? false,
+          ),
+        );
+        _tell(SoundMixNotice.saved);
+      case Err(failure: NamedMixesFull()):
+        _tell(SoundMixNotice.mixesFull);
+      case Err(:final failure):
+        Log.e('soundscape', 'Named mix not saved', failure);
+        _retry = () => save(name);
+        _tell(SoundMixNotice.notSaved);
     }
-    _tell(saved is Ok ? SoundMixNotice.saved : SoundMixNotice.notSaved);
+  }
+
+  /// Renames the named mix [id]; a failure keeps the old name.
+  Future<void> rename(String id, String name) async {
+    final before = state.mixes.where((m) => m.id == id).firstOrNull;
+    final trimmed = NamedMix.nameOf(name);
+    if (before == null || trimmed == null) return;
+    final renamed = before.copyWith(name: trimmed);
+    _replace(renamed);
+    final kept = await _keepNamed(renamed);
+    if (_gone || kept is Ok) return;
+    Log.e('soundscape', 'Named mix not renamed', kept.failureOrNull);
+    if (state.mixes.contains(renamed)) _replace(before);
+    _retry = () => rename(id, name);
+    _tell(SoundMixNotice.notSaved);
+  }
+
+  void _replace(NamedMix mix) => emit(
+    state.copyWith(
+      mixes: [for (final m in state.mixes) m.id == mix.id ? mix : m],
+    ),
+  );
+
+  /// Tries the save or rename that failed again.
+  Future<void> retrySave() async {
+    await _retry?.call();
+  }
+
+  /// Deletes the named mix [id] at once ([SoundMixNotice.deleted] offers
+  /// Undo); the one open falls back to its theme's own mix.
+  Future<void> delete(String id) async {
+    final mix = state.mixes.where((m) => m.id == id).firstOrNull;
+    if (mix == null) return;
+    final open = state.named == id;
+    if (open) await _flushNamed();
+    final deleted = await _deleteNamed(id);
+    if (_gone) return;
+    if (deleted case Err(:final failure)) {
+      Log.e('soundscape', 'Named mix not deleted', failure);
+      _tell(SoundMixNotice.notDeleted);
+      return;
+    }
+    _deleted = (mix: mix, open: open);
+    emit(
+      state.copyWith(
+        mixes: [
+          for (final m in state.mixes)
+            if (m.id != id) m,
+        ],
+        named: open ? () => null : null,
+      ),
+    );
+    if (open) pickTheme(mix.mix.theme);
+    _tell(SoundMixNotice.deleted);
+  }
+
+  /// Takes the named mix deleted last back, open again if it was; not
+  /// past [NamedMix.maxCount] ([SoundMixNotice.mixesFull]).
+  Future<void> undoDelete() async {
+    final deleted = _deleted;
+    if (deleted == null) return;
+    _deleted = null;
+    switch (await _restoreNamed(deleted.mix)) {
+      case Ok():
+        break;
+      case Err(failure: NamedMixesFull()):
+        return _tell(SoundMixNotice.mixesFull);
+      case Err(:final failure):
+        Log.e('soundscape', 'Named mix not restored', failure);
+        return _tell(SoundMixNotice.notSaved);
+    }
+    if (_gone) return;
+    emit(
+      state.copyWith(
+        mixes: [
+          for (final m in state.mixes)
+            if (m.id != deleted.mix.id) m,
+          deleted.mix,
+        ]..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+      ),
+    );
+    if (deleted.open) pickTheme(SoundMixState.mixChip(deleted.mix.id));
   }
 
   void _tell(SoundMixNotice notice) {
@@ -680,6 +935,7 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     _closing = true;
     await _preparing?.cancel();
     await _playbacks?.cancel();
+    await _named?.cancel();
     for (final download in [
       ..._themeDownloads.values,
       ..._layerDownloads.values,

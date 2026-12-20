@@ -919,9 +919,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coreSkip => '略過';
 
   @override
-  String get coreYourMix => '你的混音';
-
-  @override
   String get coreAllSounds => '所有聲音';
 
   @override
@@ -2645,6 +2642,75 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingSoundsFailedBody => 'GoodNight 稍後會自動再試一次。';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '前 $count 晚免費',
+      one: '第一晚免費',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => '今晚';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return '第 $night 晚';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => '今晚：全部功能開放';
+
+  @override
+  String get onboardingTrialOpensLine => '今天不用付任何費用。';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return '第 $night 晚：我們會提醒你';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => '結束前兩天通知你。';
+
+  @override
+  String get onboardingTrialCheckDate => '請在「設定」中查看日期。';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return '第 $night 晚之後：方案開始';
+  }
+
+  @override
+  String get onboardingTrialPlanLine => '在那之前隨時取消，就不會收費。';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return '以 $price 試用';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '從今晚起免費 $count 晚，第 $reminder 晚提醒你。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '從今晚起免費 $count 晚。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => '就寢提醒';
 
   @override
@@ -3039,9 +3105,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get soundsActivityMyMix => '我的混音';
-
-  @override
   String get soundsActivityPause => '暫停';
 
   @override
@@ -3049,9 +3112,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get soundsActivityStop => '停止';
-
-  @override
-  String get soundscapeMyMix => '我的混音';
 
   @override
   String get soundscapeMixSaved => '混音已儲存。';
@@ -3178,6 +3238,52 @@ class AppLocalizationsZh extends AppLocalizations {
   String get soundscapePlaybackTitle => '你的聲音正在播放';
 
   @override
+  String get soundscapeSaveMixTitle => '儲存混音';
+
+  @override
+  String get soundscapeSaveMixMessage => '為你的混音取個名字。';
+
+  @override
+  String get soundscapeRenameMixTitle => '重新命名混音';
+
+  @override
+  String get soundscapeRenameMixMessage => '為這個混音取個新名字。';
+
+  @override
+  String get soundscapeMixNameLabel => '名稱';
+
+  @override
+  String get soundscapeMixNameSave => '儲存';
+
+  @override
+  String get soundscapeMixRename => '重新命名';
+
+  @override
+  String get soundscapeMixDelete => '刪除';
+
+  @override
+  String get soundscapeMixDeleted => '已刪除混音。';
+
+  @override
+  String get soundscapeUndo => '復原';
+
+  @override
+  String get soundscapeMixNotDeleted => '無法刪除混音。';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你已儲存 $count 個混音。刪除一個才能再儲存。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => '重新命名或刪除';
+
+  @override
   String get subscriptionPlanMonthly => '月訂閱';
 
   @override
@@ -3290,7 +3396,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => '結束前一天我們會提醒你';
+  String get subscriptionReminderLine => '結束前兩天我們會提醒你';
 
   @override
   String get subscriptionCheckDate => '請在「設定」中查看日期';
@@ -3478,10 +3584,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get subscriptionReminderChannel => '免費期提醒';
 
   @override
-  String get subscriptionReminderChannelInfo => '在免費期結束前一天提醒你。';
+  String get subscriptionReminderChannelInfo => '在免費期結束前兩天提醒你。';
 
   @override
-  String get subscriptionReminderTitle => '你的免費期明天結束';
+  String get subscriptionReminderTitle => '你的免費期兩天後結束';
 
   @override
   String get subscriptionReminderBody => '今天取消就不會收費。';
@@ -3787,6 +3893,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tonightEstimated => '由手機估計';
+
+  @override
+  String get tonightTargetsSaveFailed => '無法儲存你的睡眠目標。';
+
+  @override
+  String get tonightBedSheetTitle => '就寢時間';
+
+  @override
+  String get tonightSave => '儲存';
 
   @override
   String get trackedNightWakeUpBy => '起床時間';
@@ -5151,9 +5266,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get coreSkip => '跳过';
-
-  @override
-  String get coreYourMix => '你的混音';
 
   @override
   String get coreAllSounds => '所有声音';
@@ -6880,6 +6992,75 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onboardingSoundsFailedBody => 'GoodNight 稍后会自动再试一次。';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '前 $count 晚免费',
+      one: '第一晚免费',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => '今晚';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return '第 $night 晚';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => '今晚：全部功能开放';
+
+  @override
+  String get onboardingTrialOpensLine => '今天无需支付任何费用。';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return '第 $night 晚：我们会提醒你';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => '结束前两天通知你。';
+
+  @override
+  String get onboardingTrialCheckDate => '请在“设置”中查看日期。';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return '第 $night 晚之后：方案开始';
+  }
+
+  @override
+  String get onboardingTrialPlanLine => '在那之前随时取消，就不会收费。';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return '以 $price 试用';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '从今晚起免费 $count 晚，第 $reminder 晚提醒你。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '从今晚起免费 $count 晚。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => '就寝提醒';
 
   @override
@@ -7274,9 +7455,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get soundsActivityMyMix => '我的混音';
-
-  @override
   String get soundsActivityPause => '暂停';
 
   @override
@@ -7284,9 +7462,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get soundsActivityStop => '停止';
-
-  @override
-  String get soundscapeMyMix => '我的混音';
 
   @override
   String get soundscapeMixSaved => '混音已保存。';
@@ -7413,6 +7588,52 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get soundscapePlaybackTitle => '你的声音正在播放';
 
   @override
+  String get soundscapeSaveMixTitle => '保存混音';
+
+  @override
+  String get soundscapeSaveMixMessage => '给你的混音取个名字。';
+
+  @override
+  String get soundscapeRenameMixTitle => '重命名混音';
+
+  @override
+  String get soundscapeRenameMixMessage => '给这个混音取个新名字。';
+
+  @override
+  String get soundscapeMixNameLabel => '名称';
+
+  @override
+  String get soundscapeMixNameSave => '保存';
+
+  @override
+  String get soundscapeMixRename => '重命名';
+
+  @override
+  String get soundscapeMixDelete => '删除';
+
+  @override
+  String get soundscapeMixDeleted => '已删除混音。';
+
+  @override
+  String get soundscapeUndo => '撤销';
+
+  @override
+  String get soundscapeMixNotDeleted => '无法删除混音。';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你已保存 $count 个混音。删除一个才能再保存。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => '重命名或删除';
+
+  @override
   String get subscriptionPlanMonthly => '月度';
 
   @override
@@ -7525,7 +7746,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get subscriptionReminderLine => '结束前一天我们会提醒你';
+  String get subscriptionReminderLine => '结束前两天我们会提醒你';
 
   @override
   String get subscriptionCheckDate => '请在“设置”中查看日期';
@@ -7713,10 +7934,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get subscriptionReminderChannel => '免费期提醒';
 
   @override
-  String get subscriptionReminderChannelInfo => '在免费期结束前一天提醒你。';
+  String get subscriptionReminderChannelInfo => '在免费期结束前两天提醒你。';
 
   @override
-  String get subscriptionReminderTitle => '你的免费期明天结束';
+  String get subscriptionReminderTitle => '你的免费期两天后结束';
 
   @override
   String get subscriptionReminderBody => '今天取消就不会扣费。';
@@ -8022,6 +8243,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get tonightEstimated => '由手机估算';
+
+  @override
+  String get tonightTargetsSaveFailed => '无法保存你的睡眠目标。';
+
+  @override
+  String get tonightBedSheetTitle => '就寝时间';
+
+  @override
+  String get tonightSave => '保存';
 
   @override
   String get trackedNightWakeUpBy => '起床时间';

@@ -2,16 +2,16 @@ import 'package:forge_core/forge_core.dart';
 
 import '../../soundscape/domain/soundscape.dart';
 
-/// A mix's name as the Sounds page titles it: My mix when [custom], else
-/// its [theme]'s name; nothing when the library cannot tell.
+/// What a mix is titled by ([mixTitle]): the [named] mix it is, else its
+/// [theme]; neither when the library cannot tell.
 class SoundMixName extends Equatable {
-  const SoundMixName({this.theme, this.custom = false});
+  const SoundMixName({this.named, this.theme});
 
+  final NamedMix? named;
   final SoundTheme? theme;
-  final bool custom;
 
   @override
-  List<Object?> get props => [theme, custom];
+  List<Object?> get props => [named, theme];
 }
 
 enum SoundsActivityPhase { playing, paused }

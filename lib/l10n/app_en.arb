@@ -660,7 +660,6 @@
     }
   },
   "coreSkip": "Skip",
-  "coreYourMix": "Your mix",
   "coreAllSounds": "All sounds",
   "coreOrbCloseLevel": "Close its level",
   "@coreOrbCloseLevel": {
@@ -2456,6 +2455,84 @@
   "onboardingSoundsFailedTitle": "The sounds could not load",
   "onboardingSoundsOfflineBody": "GoodNight brings in its night sounds once. Then they play offline.",
   "onboardingSoundsFailedBody": "GoodNight tries again by itself in a moment.",
+  "onboardingTrialTitle": "{count, plural, =1{Your first night is free} other{Your first {count} nights are free}}",
+  "@onboardingTrialTitle": {
+    "description": "The trial step's headline before the paywall: the trial's nights, counted from tonight, are free.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTrialTonight": "Tonight",
+  "@onboardingTrialTonight": {
+    "description": "Under the first moon of the trial step: tonight is the trial's first night."
+  },
+  "onboardingTrialNight": "Night {night}",
+  "@onboardingTrialNight": {
+    "description": "Under a moon of the trial step: the trial's night counted from tonight as night 1.",
+    "placeholders": {
+      "night": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTrialOpensTitle": "Tonight: everything opens",
+  "onboardingTrialOpensLine": "You pay nothing today.",
+  "onboardingTrialReminderTitle": "Night {night}: we remind you",
+  "@onboardingTrialReminderTitle": {
+    "description": "The trial step's row for the night before the trial ends, when a reminder is sent.",
+    "placeholders": {
+      "night": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTrialReminderLine": "A note two days before it ends.",
+  "onboardingTrialCheckDate": "Check the date in Settings.",
+  "@onboardingTrialCheckDate": {
+    "description": "The trial step's reminder row when notifications are refused: no reminder can be sent."
+  },
+  "onboardingTrialPlanTitle": "After night {night}: your plan starts",
+  "@onboardingTrialPlanTitle": {
+    "description": "The trial step's row for the end of the trial: the paid plan starts after its last night.",
+    "placeholders": {
+      "night": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTrialPlanLine": "Cancel any time before and nothing is charged.",
+  "onboardingTrialTryFor": "Try for {price}",
+  "@onboardingTrialTryFor": {
+    "description": "The trial step's button, which opens the paywall; price is zero in the plan's currency, as on the paywall's button: Try for $0.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingTrialNightsLabel": "{count, plural, =1{1 free night, starting tonight, with a reminder on night {reminder}.} other{{count} free nights, starting tonight, with a reminder on night {reminder}.}}",
+  "@onboardingTrialNightsLabel": {
+    "description": "What the trial step's row of moons says to a screen reader: count free nights from tonight, the reminder on night reminder (tonight being night 1).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "reminder": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{1 free night, starting tonight.} other{{count} free nights, starting tonight.}}",
+  "@onboardingTrialNightsLabelNoReminder": {
+    "description": "What the trial step's row of moons says to a screen reader for a trial too short for a reminder.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "reminderChannelName": "Bedtime reminder",
   "@reminderChannelName": {
     "description": "Android's notification channel."
@@ -2791,10 +2868,6 @@
       }
     }
   },
-  "soundsActivityMyMix": "My mix",
-  "@soundsActivityMyMix": {
-    "description": "The sounds' Live Activity: the name of a mix holding sounds of more than one theme, as the Sounds page titles it."
-  },
   "soundsActivityPause": "Pause",
   "@soundsActivityPause": {
     "description": "The sounds' Live Activity: the button that pauses the sounds playing."
@@ -2807,17 +2880,13 @@
   "@soundsActivityStop": {
     "description": "The sounds' Live Activity: the button that stops the sounds and removes the activity."
   },
-  "soundscapeMyMix": "My mix",
-  "@soundscapeMyMix": {
-    "description": "The user's own mix of sounds."
-  },
   "soundscapeMixSaved": "Mix saved.",
   "soundscapeMixNotSaved": "Could not save the mix.",
   "soundscapeTryAgain": "Try again",
   "soundscapeNotPlayed": "Could not play the sounds.",
   "soundscapeNotDownloadedNamed": "Could not download {name}.",
   "@soundscapeNotDownloadedNamed": {
-    "description": "name: a sound's or a theme's name, or My mix.",
+    "description": "name: a sound's, a theme's or a saved mix's name.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -2929,6 +2998,39 @@
   "soundscapePlaybackTitle": "Your sounds are playing",
   "@soundscapePlaybackTitle": {
     "description": "The notification while the sounds play."
+  },
+  "soundscapeSaveMixTitle": "Save mix",
+  "soundscapeSaveMixMessage": "Give your mix a name.",
+  "soundscapeRenameMixTitle": "Rename mix",
+  "soundscapeRenameMixMessage": "Give this mix a new name.",
+  "soundscapeMixNameLabel": "Name",
+  "@soundscapeMixNameLabel": {
+    "description": "The field for a saved mix's name."
+  },
+  "soundscapeMixNameSave": "Save",
+  "@soundscapeMixNameSave": {
+    "description": "Saves the mix under the name typed."
+  },
+  "soundscapeMixRename": "Rename",
+  "soundscapeMixDelete": "Delete",
+  "soundscapeMixDeleted": "Mix deleted.",
+  "soundscapeUndo": "Undo",
+  "@soundscapeUndo": {
+    "description": "Takes the deleted mix back."
+  },
+  "soundscapeMixNotDeleted": "Could not delete the mix.",
+  "soundscapeMixesFull": "{count, plural, other{You have {count} saved mixes. Delete one to save another.}}",
+  "@soundscapeMixesFull": {
+    "description": "Save mix when the most saved mixes are kept.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soundscapeMixOptionsHint": "Rename or delete",
+  "@soundscapeMixOptionsHint": {
+    "description": "What a long press on a saved mix's chip offers, for screen readers."
   },
   "subscriptionPlanMonthly": "Monthly",
   "subscriptionPlanYearly": "Yearly",
@@ -3065,7 +3167,7 @@
       }
     }
   },
-  "subscriptionReminderLine": "We remind you it ends tomorrow",
+  "subscriptionReminderLine": "We remind you two days before it ends",
   "subscriptionCheckDate": "Check the date in Settings",
   "subscriptionChargeLine": "{price} starts, unless you cancel",
   "@subscriptionChargeLine": {
@@ -3270,8 +3372,8 @@
   "@subscriptionReminderChannel": {
     "description": "The notification channel's name in the phone's settings."
   },
-  "subscriptionReminderChannelInfo": "A note the day before your free period ends.",
-  "subscriptionReminderTitle": "Your free period ends tomorrow",
+  "subscriptionReminderChannelInfo": "A note two days before your free period ends.",
+  "subscriptionReminderTitle": "Your free period ends in two days",
   "subscriptionReminderBody": "Nothing is charged if you cancel today.",
   "subscriptionRowTitle": "GoodNight {plan}",
   "@subscriptionRowTitle": {
@@ -3653,6 +3755,15 @@
     "description": "Under a duration: 12 min to fall asleep."
   },
   "tonightEstimated": "Estimated from the phone",
+  "tonightTargetsSaveFailed": "Could not save your sleep targets.",
+  "@tonightTargetsSaveFailed": {
+    "description": "Shown when the wake or bed time picked on the Tonight card could not be saved."
+  },
+  "tonightBedSheetTitle": "Bed time",
+  "@tonightBedSheetTitle": {
+    "description": "Title of the sheet with the time wheel opened from the Tonight card's bed time."
+  },
+  "tonightSave": "Save",
   "trackedNightWakeUpBy": "Wake up by",
   "@trackedNightWakeUpBy": {
     "description": "The alarm's label above its time, and its sheet's title."

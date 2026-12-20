@@ -723,5 +723,83 @@
   "onboardingSoundsOfflineTitle": "Sounds need a connection",
   "onboardingSoundsFailedTitle": "The sounds could not load",
   "onboardingSoundsOfflineBody": "GoodNight brings in its night sounds once. Then they play offline.",
-  "onboardingSoundsFailedBody": "GoodNight tries again by itself in a moment."
+  "onboardingSoundsFailedBody": "GoodNight tries again by itself in a moment.",
+  "onboardingTrialTitle": "{count, plural, =1{Your first night is free} other{Your first {count} nights are free}}",
+  "@onboardingTrialTitle": {
+    "description": "The trial step's headline before the paywall: the trial's nights, counted from tonight, are free.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTrialTonight": "Tonight",
+  "@onboardingTrialTonight": {
+    "description": "Under the first moon of the trial step: tonight is the trial's first night."
+  },
+  "onboardingTrialNight": "Night {night}",
+  "@onboardingTrialNight": {
+    "description": "Under a moon of the trial step: the trial's night counted from tonight as night 1.",
+    "placeholders": {
+      "night": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTrialOpensTitle": "Tonight: everything opens",
+  "onboardingTrialOpensLine": "You pay nothing today.",
+  "onboardingTrialReminderTitle": "Night {night}: we remind you",
+  "@onboardingTrialReminderTitle": {
+    "description": "The trial step's row for the night before the trial ends, when a reminder is sent.",
+    "placeholders": {
+      "night": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTrialReminderLine": "A note two days before it ends.",
+  "onboardingTrialCheckDate": "Check the date in Settings.",
+  "@onboardingTrialCheckDate": {
+    "description": "The trial step's reminder row when notifications are refused: no reminder can be sent."
+  },
+  "onboardingTrialPlanTitle": "After night {night}: your plan starts",
+  "@onboardingTrialPlanTitle": {
+    "description": "The trial step's row for the end of the trial: the paid plan starts after its last night.",
+    "placeholders": {
+      "night": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTrialPlanLine": "Cancel any time before and nothing is charged.",
+  "onboardingTrialTryFor": "Try for {price}",
+  "@onboardingTrialTryFor": {
+    "description": "The trial step's button, which opens the paywall; price is zero in the plan's currency, as on the paywall's button: Try for $0.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingTrialNightsLabel": "{count, plural, =1{1 free night, starting tonight, with a reminder on night {reminder}.} other{{count} free nights, starting tonight, with a reminder on night {reminder}.}}",
+  "@onboardingTrialNightsLabel": {
+    "description": "What the trial step's row of moons says to a screen reader: count free nights from tonight, the reminder on night reminder (tonight being night 1).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "reminder": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTrialNightsLabelNoReminder": "{count, plural, =1{1 free night, starting tonight.} other{{count} free nights, starting tonight.}}",
+  "@onboardingTrialNightsLabelNoReminder": {
+    "description": "What the trial step's row of moons says to a screen reader for a trial too short for a reminder.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

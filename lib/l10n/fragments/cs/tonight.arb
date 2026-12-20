@@ -17,5 +17,8 @@
   "tonightAsleep": "spánku",
   "tonightInBed": "v posteli",
   "tonightToFallAsleep": "do usnutí",
-  "tonightEstimated": "Odhad z telefonu"
+  "tonightEstimated": "Odhad z telefonu",
+  "tonightTargetsSaveFailed": "Tvoje cíle spánku se nepodařilo uložit.",
+  "tonightBedSheetTitle": "Čas spánku",
+  "tonightSave": "Uložit"
 }

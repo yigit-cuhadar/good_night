@@ -114,7 +114,6 @@
   "coreTourWokeUp": "Uyanma",
   "coreTimes": "{count, plural, =1{1 kez} other{{count} kez}}",
   "coreSkip": "Geç",
-  "coreYourMix": "Karışımın",
   "coreAllSounds": "Tüm sesler",
   "coreOrbCloseLevel": "Ses düzeyini gizle",
   "coreOrbSetLevel": "Ses düzeyini ayarla",

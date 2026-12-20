@@ -107,7 +107,7 @@ void main() {
       expect(testLibrary.known(mix), mix);
     });
 
-    test('a mix with a layer of another theme is custom (My mix)', () {
+    test('a mix with a layer of another theme is custom', () {
       expect(testLibrary.isCustom(storm.mix), isFalse);
       expect(testLibrary.isCustom(storm.mix.adding('heavy_rain')), isFalse);
       expect(testLibrary.isCustom(storm.mix.adding('owl')), isTrue);
@@ -145,64 +145,203 @@ void main() {
   group('GetSavedSounds', () {
     late FakeLibrary sounds;
     late FakeSaved saved;
+    late FakeNamed named;
 
     setUp(() {
       sounds = FakeLibrary();
       saved = FakeSaved();
+      named = FakeNamed();
     });
 
+    Future<SoundsToPlay> get() async =>
+        (await GetSavedSounds(sounds, saved, named)()).valueOrNull!;
+
+    NamedMix mixOf(String id, SoundMix mix, int minute) => NamedMix(
+      id: id,
+      name: 'Mix $id',
+      mix: mix,
+      createdAt: DateTime.utc(2026, 12, 20, 21, minute),
+    );
+
     test('the main theme and 45 minutes before anything is saved', () async {
-      final result = (await GetSavedSounds(sounds, saved)()).valueOrNull!;
+      final result = await get();
       expect(result.mix, nightGarden.mix);
-      expect(result.myMix, isNull);
+      expect(result.named, isNull);
+      expect(result.mixes, isEmpty);
       expect(result.timer, defaultSoundTimer);
       expect(result.library, testLibrary);
     });
 
-    test('the saved mix, My mix and timer', () async {
+    test('the kept mix and timer, and the named mixes newest first', () async {
       const mix = SoundMix(
         theme: 'storm',
         layers: [SoundMixLayer(id: 'heavy_rain', volume: .3)],
       );
-      final mine = storm.mix.adding('owl');
-      saved.result = Ok((mix: mix, myMix: mine, timer: null));
-      final result = (await GetSavedSounds(sounds, saved)()).valueOrNull!;
+      final older = mixOf('a', storm.mix.adding('owl'), 1);
+      final newer = mixOf('b', nightGarden.mix, 2);
+      named.kept.addAll([older, newer]);
+      saved.result = const Ok((mix: mix, named: null, timer: null));
+      final result = await get();
       expect(result.mix, mix);
-      expect(result.myMix, mine);
+      expect(result.named, isNull);
+      expect(result.mixes, [newer, older]);
       expect(result.timer, isNull);
     });
 
-    test('a My mix the library no longer makes custom is dropped', () async {
-      const gone = SoundMix(
-        theme: 'storm',
-        layers: [
-          SoundMixLayer(id: 'near_thunder', volume: .6),
-          SoundMixLayer(id: 'snow', volume: .5),
-        ],
-      );
-      saved.result = const Ok((mix: null, myMix: gone, timer: null));
-      final result = (await GetSavedSounds(sounds, saved)()).valueOrNull!;
-      expect(result.myMix, isNull);
+    test('opens on the named mix kept as the one open', () async {
+      final mine = mixOf('a', storm.mix.adding('owl'), 1);
+      named.kept.add(mine);
+      saved.result = Ok((mix: storm.mix, named: 'a', timer: null));
+      final result = await get();
+      expect(result.mix, mine.mix);
+      expect(result.named, 'a');
     });
 
-    test('an unreadable save is the defaults', () async {
+    test('a named mix gone opens the kept mix, no named one', () async {
+      saved.result = Ok((mix: storm.mix, named: 'gone', timer: null));
+      final result = await get();
+      expect(result.mix, storm.mix);
+      expect(result.named, isNull);
+    });
+
+    test('a named mix keeps its name as the library falls it back', () async {
+      named.kept.addAll([
+        mixOf(
+          'a',
+          const SoundMix(
+            theme: 'storm',
+            layers: [SoundMixLayer(id: 'hail', volume: .5)],
+          ),
+          1,
+        ),
+        mixOf('b', const SoundMix(theme: 'gone', layers: []), 2),
+      ]);
+      final result = await get();
+      expect(result.mixes.map((m) => (m.name, m.mix)), [
+        ('Mix b', nightGarden.mix),
+        ('Mix a', storm.mix),
+      ]);
+    });
+
+    test('unreadable saves are the defaults', () async {
       saved.result = const Err(UnknownFailure('x'));
-      final result = (await GetSavedSounds(sounds, saved)()).valueOrNull!;
+      named.failure = const Err(UnknownFailure('x'));
+      final result = await get();
       expect(result.mix, nightGarden.mix);
+      expect(result.mixes, isEmpty);
     });
 
     test('fails without the library', () async {
       sounds.result = const Err(UnknownFailure('x'));
-      expect((await GetSavedSounds(sounds, saved)()).isOk, isFalse);
+      expect((await GetSavedSounds(sounds, saved, named)()).isOk, isFalse);
     });
   });
 
-  test('SaveMix keeps a custom mix as My mix too', () async {
+  test('KeepMix keeps the mix and the named mix it is', () async {
     final saved = FakeSaved();
-    final save = SaveMix(FakeLibrary(), saved);
-    await save(storm.mix);
-    await save(storm.mix.adding('owl'));
-    expect(saved.mine, [false, true]);
+    await KeepMix(saved)((mix: storm.mix, named: 'a'));
+    expect(saved.mixes, [storm.mix]);
+    expect(saved.named, ['a']);
+  });
+
+  group('named mixes', () {
+    late FakeNamed named;
+
+    setUp(() => named = FakeNamed());
+
+    test('Save mix keeps the mix under its name trimmed', () async {
+      final saved = await SaveNamedMix(named)((
+        name: '  Rain and owls ',
+        mix: storm.mix,
+      ));
+      expect(saved.valueOrNull!.name, 'Rain and owls');
+      expect(named.kept.single.mix, storm.mix);
+    });
+
+    test('a name empty or too long is no name; one used is', () async {
+      final save = SaveNamedMix(named);
+      for (final bad in ['', '   ', 'x' * 25]) {
+        expect(
+          (await save((name: bad, mix: storm.mix))).failureOrNull,
+          isA<ValidationFailure>(),
+        );
+      }
+      expect((await save((name: 'x' * 24, mix: storm.mix))).isOk, isTrue);
+      expect((await save((name: 'x' * 24, mix: storm.mix))).isOk, isTrue);
+      expect(named.kept, hasLength(2));
+    });
+
+    test('Save mix fails once the named mixes are full', () async {
+      final save = SaveNamedMix(named);
+      for (var i = 0; i < NamedMix.maxCount; i++) {
+        expect((await save((name: 'Mix $i', mix: storm.mix))).isOk, isTrue);
+      }
+      expect(
+        (await save((name: 'One more', mix: storm.mix))).failureOrNull,
+        isA<NamedMixesFull>(),
+      );
+      expect(named.kept, hasLength(NamedMix.maxCount));
+    });
+
+    test('KeepNamedMix writes a renamed mix trimmed, not a bad name, nor '
+        'one gone', () async {
+      final mix = NamedMix(
+        id: 'a',
+        name: ' Rain ',
+        mix: storm.mix,
+        createdAt: DateTime.utc(2026),
+      );
+      expect((await KeepNamedMix(named)(mix)).isOk, isTrue);
+      expect(named.kept, isEmpty);
+      named.kept.add(mix);
+      expect((await KeepNamedMix(named)(mix)).isOk, isTrue);
+      expect(named.kept.single.name, 'Rain');
+      expect(
+        (await KeepNamedMix(named)(mix.copyWith(name: ' '))).failureOrNull,
+        isA<ValidationFailure>(),
+      );
+    });
+
+    test('RestoreNamedMix keeps it again, not past the cap', () async {
+      final mix = NamedMix(
+        id: 'back',
+        name: 'Back',
+        mix: storm.mix,
+        createdAt: DateTime.utc(2026),
+      );
+      expect((await RestoreNamedMix(named)(mix)).isOk, isTrue);
+      expect(named.kept, [mix]);
+      named.kept.clear();
+      for (var i = 0; i < NamedMix.maxCount; i++) {
+        await named.create('Mix $i', storm.mix);
+      }
+      expect(
+        (await RestoreNamedMix(named)(mix)).failureOrNull,
+        isA<NamedMixesFull>(),
+      );
+      expect(named.kept.where((m) => m.id == 'back'), isEmpty);
+    });
+
+    test('WatchNamedMixes gives them as the library has them', () async {
+      named.kept.add(
+        NamedMix(
+          id: 'a',
+          name: 'Hail',
+          mix: const SoundMix(
+            theme: 'storm',
+            layers: [SoundMixLayer(id: 'hail', volume: .5)],
+          ),
+          createdAt: DateTime.utc(2026),
+        ),
+      );
+      final first = await WatchNamedMixes(FakeLibrary(), named)().first;
+      expect(first.single.mix, storm.mix);
+    });
+
+    test('DeleteNamedMix deletes it', () async {
+      await DeleteNamedMix(named)('a');
+      expect(named.deleted, ['a']);
+    });
   });
 
   group('PlaySounds', () {
@@ -253,12 +392,15 @@ void main() {
   group('UpdateSoundLibrary', () {
     test('nothing to do without a newer catalog', () async {
       final sounds = FakeLibrary();
-      expect((await UpdateSoundLibrary(sounds, FakeSaved())()).isOk, isTrue);
+      expect(
+        (await UpdateSoundLibrary(sounds, FakeSaved(), FakeNamed())()).isOk,
+        isTrue,
+      );
       expect(sounds.settled, isEmpty);
     });
 
-    test('settles on the main theme, the saved mix and My mix as the newer '
-        'library knows them', () async {
+    test('settles on the main theme, the kept mix and every named mix as '
+        'the newer library knows them', () async {
       final sounds = FakeLibrary()..next = const Ok(testLibrary);
       final saved = FakeSaved()
         ..result = const Ok((
@@ -266,21 +408,52 @@ void main() {
             theme: 'snowfall',
             layers: [SoundMixLayer(id: 'soft_snow', volume: .7)],
           ),
-          // Gone from the newer library: its theme's mix instead.
-          myMix: SoundMix(
-            theme: 'storm',
-            layers: [SoundMixLayer(id: 'hail', volume: .5)],
-          ),
+          named: null,
           timer: null,
         ));
-      await UpdateSoundLibrary(sounds, saved)();
+      final named = FakeNamed()
+        ..kept.addAll([
+          NamedMix(
+            id: 'a',
+            name: 'Hail',
+            // Gone from the newer library: its theme's mix instead.
+            mix: const SoundMix(
+              theme: 'storm',
+              layers: [SoundMixLayer(id: 'hail', volume: .5)],
+            ),
+            createdAt: DateTime.utc(2026),
+          ),
+          NamedMix(
+            id: 'b',
+            name: 'Owls',
+            mix: nightGarden.mix.adding('owl'),
+            createdAt: DateTime.utc(2026, 2),
+          ),
+        ]);
+      await UpdateSoundLibrary(sounds, saved, named)();
       expect(
         sounds.settled.single,
         const SoundFiles(
-          layers: {'garden_pad', 'crickets', 'soft_snow', 'near_thunder'},
+          layers: {
+            'garden_pad',
+            'crickets',
+            'owl',
+            'soft_snow',
+            'near_thunder',
+          },
           scenes: {'snowfall'},
         ),
       );
+    });
+
+    test('named mixes that cannot be read settle nothing', () async {
+      final sounds = FakeLibrary()..next = const Ok(testLibrary);
+      final named = FakeNamed()..failure = const Err(UnknownFailure('x'));
+      expect(
+        (await UpdateSoundLibrary(sounds, FakeSaved(), named)()).isOk,
+        isFalse,
+      );
+      expect(sounds.settled, isEmpty);
     });
   });
 

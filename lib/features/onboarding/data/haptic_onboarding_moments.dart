@@ -23,6 +23,7 @@ class HapticOnboardingMoments implements OnboardingMoments {
     OnboardingMoment.planRow => const PlanRow(),
     OnboardingMoment.summaryOpens => const SummaryOpens(),
     OnboardingMoment.askPanel => const AskSlidesUp(),
+    OnboardingMoment.trialNight => const TrialNightLights(),
   };
 
   @override

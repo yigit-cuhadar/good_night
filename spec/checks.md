@@ -79,6 +79,9 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
   cutting resumes after the timer's fade; ending the night leaves them playing.
 - Night setup's mixer sheet (dragging does not close it), Sleep mode's control
   with the time left, the report's shaded lane the next morning.
+- By ear, sounds playing when Start is pressed sound as loud after it as
+  before, and again once the night ends; a loud mix at full volume does not
+  distort (`iosNightLevel`).
 - By ear, a scatter sound's gaps at frequency 1 and 5; by hand, tap against
   drag and the pinch; the tab's frame rate; the crossfade between scenes.
 - The library offline: a first launch (the line, "Gathering the night's
@@ -121,7 +124,7 @@ while `forge_night_capture` needs 26.0: set it there after each config step.
   user sees the gate, not the paywall.
 - The paywall: the mute carried onto it, Cancel, Pending and No network, the
   billing-issue line; the shield's win-back in English, whose purchase sets
-  the reminder a day before the month ends.
+  the reminder two days before the month ends.
 - A win-back's free month in a few languages: Settings' "Free until" row
   and the reminder's "free period" words fit, nowhere a trial.
 - The Sounds ring's names on two lines, at standard and largest text, clear

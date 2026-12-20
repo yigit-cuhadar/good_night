@@ -30,6 +30,8 @@ SQLite (`lib/core/database/app_database.dart`) is the source of truth.
   when queued, whether its segments wait or went up, when its manifest first
   went up and the hash of the last one. Kept once done, so a day is never
   queued twice. Device only.
+- `named_mixes`: the user's named mixes: id (20 letters or digits), name,
+  theme, layers with volume and frequency, made at.
 - `cloud_copies`: what the device and the backup last agreed on, for one user,
   and when its last full backup ended. Device only.
 - `settings`: one row per group, its value JSON.
@@ -41,7 +43,7 @@ SQLite (`lib/core/database/app_database.dart`) is the source of truth.
 | `sounds` (synced) | Save clips |
 | `reminder` (synced) | the bedtime reminder's switch and lead time |
 | `haptics` (synced) | the Haptics switch |
-| `soundscape` (synced) | the saved mix: `theme`, `layers` with volume and frequency, `timerMinutes` (0 for all night), and `myMix`, the last My mix |
+| `soundscape` (synced) | the mix to open on: `theme`, `layers` with volume and frequency, `named` (the named mix it is, if any), `timerMinutes` (0 for all night) |
 | `health` | whether Health is connected, and its last read |
 | `sun`, `location` | the place the sun is taken from; a refused location request |
 | `microphone` | refusals since it was last granted |
@@ -57,7 +59,7 @@ epochs, the clips, and what waits for the training store (`training/<day>/`).
 ## Firestore, per user
 
 The owner reads and writes their own documents; `firestore.rules` checks the
-fields and sizes. No client deletes any of them.
+fields and sizes. No client deletes any of them but a named mix.
 
 - `users/{uid}`: `settings.analyticsConsent`; `healthConsent` (version and
   server time), which is never removed once stored; `profile`, only beside the
@@ -70,6 +72,8 @@ fields and sizes. No client deletes any of them.
   `deleted`, and its `model` and `label` when set.
 - `users/{uid}/settings/{group}`: a synced group, its JSON in `value`;
   `soundscape` in fields of its own.
+- `users/{uid}/mixes/{id}`: a `named_mixes` row: `name`, `theme`, `layers`,
+  `createdAt`. The owner deletes it with the mix.
 - `users/{uid}/feedback/{id}`: `forge_support`'s message. The owner only
   creates; an admin reads all and changes only the status. Its
   `replies/{requestId}` are written by `sendSupportReply` and read by admins.

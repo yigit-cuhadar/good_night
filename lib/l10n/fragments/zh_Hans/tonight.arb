@@ -17,5 +17,8 @@
   "tonightAsleep": "睡眠",
   "tonightInBed": "在床上",
   "tonightToFallAsleep": "入睡用时",
-  "tonightEstimated": "由手机估算"
+  "tonightEstimated": "由手机估算",
+  "tonightTargetsSaveFailed": "无法保存你的睡眠目标。",
+  "tonightBedSheetTitle": "就寝时间",
+  "tonightSave": "保存"
 }

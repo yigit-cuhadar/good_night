@@ -957,9 +957,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get coreSkip => 'Langkau';
 
   @override
-  String get coreYourMix => 'Campuran anda';
-
-  @override
   String get coreAllSounds => 'Semua bunyi';
 
   @override
@@ -2749,6 +2746,78 @@ class AppLocalizationsMs extends AppLocalizations {
       'GoodNight akan mencuba lagi sendiri sebentar lagi.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count malam pertama anda percuma',
+      one: 'Malam pertama anda percuma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Malam ini';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Malam $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Malam ini: semuanya dibuka';
+
+  @override
+  String get onboardingTrialOpensLine =>
+      'Anda tidak membayar apa-apa hari ini.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Malam $night: kami ingatkan anda';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'Notis dua hari sebelum ia tamat.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Semak tarikh dalam Tetapan.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Selepas malam $night: pelan anda bermula';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Batalkan bila-bila masa sebelum itu dan tiada caj dikenakan.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Cuba dengan $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count malam percuma bermula malam ini, dengan peringatan pada malam $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count malam percuma bermula malam ini.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Peringatan waktu tidur';
 
   @override
@@ -3155,9 +3224,6 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get soundsActivityMyMix => 'Campuran saya';
-
-  @override
   String get soundsActivityPause => 'Jeda';
 
   @override
@@ -3165,9 +3231,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get soundsActivityStop => 'Henti';
-
-  @override
-  String get soundscapeMyMix => 'Campuran saya';
 
   @override
   String get soundscapeMixSaved => 'Campuran disimpan.';
@@ -3297,6 +3360,54 @@ class AppLocalizationsMs extends AppLocalizations {
   String get soundscapePlaybackTitle => 'Bunyi anda sedang dimainkan';
 
   @override
+  String get soundscapeSaveMixTitle => 'Simpan campuran';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Beri nama campuran anda.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Namakan semula campuran';
+
+  @override
+  String get soundscapeRenameMixMessage =>
+      'Beri nama baharu kepada campuran ini.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Nama';
+
+  @override
+  String get soundscapeMixNameSave => 'Simpan';
+
+  @override
+  String get soundscapeMixRename => 'Namakan semula';
+
+  @override
+  String get soundscapeMixDelete => 'Padam';
+
+  @override
+  String get soundscapeMixDeleted => 'Campuran dipadam.';
+
+  @override
+  String get soundscapeUndo => 'Buat asal';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Tidak dapat memadam campuran.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Anda ada $count campuran yang disimpan. Padam satu untuk menyimpan yang lain.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Namakan semula atau padam';
+
+  @override
   String get subscriptionPlanMonthly => 'Bulanan';
 
   @override
@@ -3410,7 +3521,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get subscriptionReminderLine =>
-      'Kami ingatkan anda bahawa ia tamat esok';
+      'Kami ingatkan anda dua hari sebelum ia tamat';
 
   @override
   String get subscriptionCheckDate => 'Semak tarikh dalam Tetapan';
@@ -3612,10 +3723,11 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Nota sehari sebelum tempoh percuma anda tamat.';
+      'Nota dua hari sebelum tempoh percuma anda tamat.';
 
   @override
-  String get subscriptionReminderTitle => 'Tempoh percuma anda tamat esok';
+  String get subscriptionReminderTitle =>
+      'Tempoh percuma anda tamat dalam dua hari';
 
   @override
   String get subscriptionReminderBody =>
@@ -3936,6 +4048,16 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get tonightEstimated => 'Dianggarkan daripada telefon';
+
+  @override
+  String get tonightTargetsSaveFailed =>
+      'Tidak dapat menyimpan sasaran tidur anda.';
+
+  @override
+  String get tonightBedSheetTitle => 'Waktu tidur';
+
+  @override
+  String get tonightSave => 'Simpan';
 
   @override
   String get trackedNightWakeUpBy => 'Bangun sebelum';

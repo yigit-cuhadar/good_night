@@ -961,9 +961,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get coreSkip => 'Přeskočit';
 
   @override
-  String get coreYourMix => 'Tvůj mix';
-
-  @override
   String get coreAllSounds => 'Všechny zvuky';
 
   @override
@@ -2778,6 +2775,86 @@ class AppLocalizationsCs extends AppLocalizations {
       'GoodNight to za chvíli zkusí znovu sám.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prvních $count nocí máš zdarma',
+      many: 'Prvních $count nocí máš zdarma',
+      few: 'První $count noci máš zdarma',
+      one: 'První noc máš zdarma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Dnes v noci';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Noc $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Dnes v noci: vše se odemkne';
+
+  @override
+  String get onboardingTrialOpensLine => 'Dnes nic neplatíš.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Noc $night: připomeneme se';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'Zpráva dva dny před koncem.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Zkontroluj datum v Nastavení.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Po noci $night: začne tvůj plán';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Zruš kdykoli předtím a nic se neúčtuje.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Vyzkoušet za $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count nocí zdarma od dnešní noci, s připomínkou v noci $reminder.',
+      many:
+          '$count noci zdarma od dnešní noci, s připomínkou v noci $reminder.',
+      few: '$count noci zdarma od dnešní noci, s připomínkou v noci $reminder.',
+      one: '1 noc zdarma od dnešní noci, s připomínkou v noci $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nocí zdarma od dnešní noci.',
+      many: '$count noci zdarma od dnešní noci.',
+      few: '$count noci zdarma od dnešní noci.',
+      one: '1 noc zdarma od dnešní noci.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Připomínka spánku';
 
   @override
@@ -3203,9 +3280,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get soundsActivityMyMix => 'Můj mix';
-
-  @override
   String get soundsActivityPause => 'Pozastavit';
 
   @override
@@ -3213,9 +3287,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get soundsActivityStop => 'Zastavit';
-
-  @override
-  String get soundscapeMyMix => 'Můj mix';
 
   @override
   String get soundscapeMixSaved => 'Mix uložen.';
@@ -3347,6 +3418,55 @@ class AppLocalizationsCs extends AppLocalizations {
   String get soundscapePlaybackTitle => 'Tvoje zvuky hrají';
 
   @override
+  String get soundscapeSaveMixTitle => 'Uložit mix';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Pojmenuj svůj mix.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Přejmenovat mix';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Dej tomuto mixu nový název.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Název';
+
+  @override
+  String get soundscapeMixNameSave => 'Uložit';
+
+  @override
+  String get soundscapeMixRename => 'Přejmenovat';
+
+  @override
+  String get soundscapeMixDelete => 'Smazat';
+
+  @override
+  String get soundscapeMixDeleted => 'Mix smazán.';
+
+  @override
+  String get soundscapeUndo => 'Zpět';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Mix se nepodařilo smazat.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Máš $count uložených mixů. Jeden smaž, abys mohl uložit další.',
+      many: 'Máš $count uloženého mixu. Jeden smaž, abys mohl uložit další.',
+      few: 'Máš $count uložené mixy. Jeden smaž, abys mohl uložit další.',
+      one: 'Máš $count uložený mix. Smaž ho, abys mohl uložit další.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Přejmenovat nebo smazat';
+
+  @override
   String get subscriptionPlanMonthly => 'Měsíční';
 
   @override
@@ -3467,7 +3587,7 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Den předem ti připomeneme konec';
+  String get subscriptionReminderLine => 'Dva dny předem ti připomeneme konec';
 
   @override
   String get subscriptionCheckDate => 'Zkontroluj datum v Nastavení';
@@ -3671,10 +3791,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Upozornění den před koncem období zdarma.';
+      'Upozornění dva dny před koncem období zdarma.';
 
   @override
-  String get subscriptionReminderTitle => 'Období zdarma zítra končí';
+  String get subscriptionReminderTitle => 'Období zdarma končí za dva dny';
 
   @override
   String get subscriptionReminderBody => 'Když dnes zrušíš, nic nezaplatíš.';
@@ -4002,6 +4122,16 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get tonightEstimated => 'Odhad z telefonu';
+
+  @override
+  String get tonightTargetsSaveFailed =>
+      'Tvoje cíle spánku se nepodařilo uložit.';
+
+  @override
+  String get tonightBedSheetTitle => 'Čas spánku';
+
+  @override
+  String get tonightSave => 'Uložit';
 
   @override
   String get trackedNightWakeUpBy => 'Vstávat do';

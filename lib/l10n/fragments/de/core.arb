@@ -114,7 +114,6 @@
   "coreTourWokeUp": "Aufgewacht",
   "coreTimes": "{count, plural, =1{1-mal} other{{count}-mal}}",
   "coreSkip": "Überspringen",
-  "coreYourMix": "Dein Mix",
   "coreAllSounds": "Alle Klänge",
   "coreOrbCloseLevel": "Lautstärke schließen",
   "coreOrbSetLevel": "Lautstärke einstellen",

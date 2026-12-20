@@ -1,8 +1,4 @@
 {
-  "soundsActivityMyMix": "My mix",
-  "@soundsActivityMyMix": {
-    "description": "The sounds' Live Activity: the name of a mix holding sounds of more than one theme, as the Sounds page titles it."
-  },
   "soundsActivityPause": "Pause",
   "@soundsActivityPause": {
     "description": "The sounds' Live Activity: the button that pauses the sounds playing."

@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Мій мікс",
   "soundscapeMixSaved": "Мікс збережено.",
   "soundscapeMixNotSaved": "Не вдалося зберегти мікс.",
   "soundscapeTryAgain": "Спробувати ще",
@@ -31,5 +30,18 @@
   "soundscapePageFailedMessage": "Закрий застосунок і відкрий його знову.",
   "soundscapePageLabel": "ЗВУКИ",
   "soundscapePlaybackChannel": "Звуки",
-  "soundscapePlaybackTitle": "Грають твої звуки"
+  "soundscapePlaybackTitle": "Грають твої звуки",
+  "soundscapeSaveMixTitle": "Зберегти мікс",
+  "soundscapeSaveMixMessage": "Дай своєму міксу назву.",
+  "soundscapeRenameMixTitle": "Перейменувати мікс",
+  "soundscapeRenameMixMessage": "Дай цьому міксу нову назву.",
+  "soundscapeMixNameLabel": "Назва",
+  "soundscapeMixNameSave": "Зберегти",
+  "soundscapeMixRename": "Перейменувати",
+  "soundscapeMixDelete": "Видалити",
+  "soundscapeMixDeleted": "Мікс видалено.",
+  "soundscapeUndo": "Скасувати",
+  "soundscapeMixNotDeleted": "Не вдалося видалити мікс.",
+  "soundscapeMixesFull": "{count, plural, one{У тебе {count} збережений мікс. Видали його, щоб зберегти інший.} few{У тебе {count} збережені мікси. Видали один, щоб зберегти інший.} many{У тебе {count} збережених міксів. Видали один, щоб зберегти інший.} other{У тебе {count} збереженого міксу. Видали один, щоб зберегти інший.}}",
+  "soundscapeMixOptionsHint": "Перейменувати або видалити"
 }

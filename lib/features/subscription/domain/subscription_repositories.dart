@@ -1,7 +1,7 @@
 import 'package:forge_core/forge_core.dart';
 
-/// The trial reminder (P1 A): one local notification the day before a
-/// free trial ends.
+/// The trial reminder (P1 A): one local notification
+/// two days before a free trial ends (`trialReminderLead`).
 abstract interface class TrialReminderRepository {
   /// Sets the reminder for [at], replacing one already set.
   Future<Result<void>> schedule(DateTime at);

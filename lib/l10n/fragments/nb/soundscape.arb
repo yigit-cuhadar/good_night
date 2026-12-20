@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Min miks",
   "soundscapeMixSaved": "Miksen er lagret.",
   "soundscapeMixNotSaved": "Kunne ikke lagre miksen.",
   "soundscapeTryAgain": "Prøv igjen",
@@ -31,5 +30,18 @@
   "soundscapePageFailedMessage": "Lukk appen og åpne den igjen.",
   "soundscapePageLabel": "LYDER",
   "soundscapePlaybackChannel": "Lyder",
-  "soundscapePlaybackTitle": "Lydene dine spilles"
+  "soundscapePlaybackTitle": "Lydene dine spilles",
+  "soundscapeSaveMixTitle": "Lagre miks",
+  "soundscapeSaveMixMessage": "Gi miksen din et navn.",
+  "soundscapeRenameMixTitle": "Gi miksen nytt navn",
+  "soundscapeRenameMixMessage": "Gi denne miksen et nytt navn.",
+  "soundscapeMixNameLabel": "Navn",
+  "soundscapeMixNameSave": "Lagre",
+  "soundscapeMixRename": "Gi nytt navn",
+  "soundscapeMixDelete": "Slett",
+  "soundscapeMixDeleted": "Miksen er slettet.",
+  "soundscapeUndo": "Angre",
+  "soundscapeMixNotDeleted": "Kunne ikke slette miksen.",
+  "soundscapeMixesFull": "{count, plural, one{Du har {count} lagret miks. Slett den for å lagre en ny.} other{Du har {count} lagrede mikser. Slett én for å lagre en ny.}}",
+  "soundscapeMixOptionsHint": "Gi nytt navn eller slett"
 }

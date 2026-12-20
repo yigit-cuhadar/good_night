@@ -446,22 +446,6 @@ class _SoundOrbsState extends State<SoundOrbs>
           ),
           child: CustomPaint(painter: _RingPainter(c.accent)),
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          top:
-              SoundOrbsGeometry.ringCenter.dy +
-              SoundOrbsGeometry.ringRadius +
-              6,
-          child: Text(
-            context.l10n.coreYourMix,
-            textAlign: TextAlign.center,
-            style: GnType.bodySm.copyWith(
-              color: c.inkMuted,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
         _allSounds(),
         for (final placed in _placed) _orb(placed),
       ],

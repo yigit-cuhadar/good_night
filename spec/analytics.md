@@ -50,13 +50,13 @@ nor does a dialog or sheet without a route.
 
 | Event | Parameters | When |
 |---|---|---|
-| `onboarding_step` | `step` (the step, snake_case; Watch is `sleep_so_far`), `index` (its place in the whole flow, counted without Watch) | each resume at launch, and each move, Back included, to a step other than the one last logged |
+| `onboarding_step` | `step` (the step, snake_case; Watch is `sleep_so_far`; `trial` for the trial step before the paywall), `index` (its place in the whole flow, counted without Watch) | each resume at launch, and each move, Back included, to a step other than the one last logged; the trial step once each time it shows |
 | `onboarding_complete` | | the paywall stage first marks onboarding done |
 | `permission_result` | `permission` (`microphone`, `notifications`, `health`, `location`), `result` (`allowed`, `refused`, `not_now`, `unknown`), `where` (`onboarding`, `night_setup`, `tonight`, `settings`) | the system asked (never asked before), or Not now was tapped; see below |
 | `sign_up`, `login` | `method` | forge_analytics' `AccountAnalytics`: a guest links an account; another account is signed in to |
 | `sign_out` | | Settings' Sign out, before signing out |
 | `account_delete` | | forge_account, once the account is deleted |
-| `paywall_view` | `context` (`onboarding`, `ended`), `paywall` (`timeline`, `shield`), `offer` of the plan selected (`trial`, `win_back`, `none`) | once per paywall, once the plans show to a user not entitled; with RevenueCat's paywall impression |
+| `paywall_view` | `context` (`onboarding`, `ended`), `paywall` (`timeline`, `shield`), `offer` of the plan selected (`trial`, `win_back`, `none`) | once per paywall, once the plans show to a user not entitled (after the trial step when it shows); with RevenueCat's paywall impression |
 | `paywall_load_fail` | `context` | once per paywall whose plans could not be loaded |
 | `paywall_purchase` | `paywall`, `plan` (`yearly`, `monthly`), `context`, `offer` | a purchase made the user entitled, or a pending one was approved while the paywall was open |
 | `paywall_purchase_fail` | `reason` (forge_purchases' `PurchaseMiss.code`), `paywall`, `plan`, `context`, `offer` | a purchase ended without the entitlement, a cancel and a pending one included |
@@ -70,8 +70,8 @@ nor does a dialog or sheet without a route.
 | `report_open` | `source`, `first` | the report shows a night; `first` when it replays (its first showing, or a night not kept) |
 | `check_in` | `answered` | the morning check-in is kept: answered, or skipped |
 | `night_delete` | `source`, `where` (`journal`, `report`) | a night is deleted |
-| `sound_play` | `theme` (the catalog theme's id), `custom` (My mix), `where` (`sounds`, `night_setup`, `sleep_mode`), `timer` (minutes, or `all_night`) | the mixer's play starts the sounds |
-| `mix_save` | `theme`, `custom` | the mixer's Save mix |
+| `sound_play` | `theme` (the catalog theme's id the mix started from), `custom` (it holds another theme's layer), `where` (`sounds`, `night_setup`, `sleep_mode`), `timer` (minutes, or `all_night`) | the mixer's play starts the sounds |
+| `mix_save` | `theme`, `custom` | the mixer's Save mix keeps a named mix |
 | `insights_span` | `span` (`week`, `month`) | another span is picked |
 | `sound_label` | | a report's sound question is answered |
 | `setting_change` | `setting`, `option` | a pick in Settings is saved: `alarm_window` (minutes, `off`), `snooze` (minutes), `snooze_limit` (a count, `unlimited`), `reminder` (`on`, `off`), `reminder_lead` (minutes), `haptics` (`on`, `off`), `language` (the code, `automatic`) |

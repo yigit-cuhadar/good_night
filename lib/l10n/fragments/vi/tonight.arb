@@ -17,5 +17,8 @@
   "tonightAsleep": "ngủ",
   "tonightInBed": "trên giường",
   "tonightToFallAsleep": "để vào giấc",
-  "tonightEstimated": "Ước tính từ điện thoại"
+  "tonightEstimated": "Ước tính từ điện thoại",
+  "tonightTargetsSaveFailed": "Không lưu được mục tiêu giấc ngủ.",
+  "tonightBedSheetTitle": "Giờ ngủ",
+  "tonightSave": "Lưu"
 }

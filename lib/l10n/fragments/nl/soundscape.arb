@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Mijn mix",
   "soundscapeMixSaved": "Mix bewaard.",
   "soundscapeMixNotSaved": "De mix kon niet worden bewaard.",
   "soundscapeTryAgain": "Opnieuw",
@@ -31,5 +30,18 @@
   "soundscapePageFailedMessage": "Sluit de app en open hem opnieuw.",
   "soundscapePageLabel": "GELUIDEN",
   "soundscapePlaybackChannel": "Geluiden",
-  "soundscapePlaybackTitle": "Je geluiden spelen"
+  "soundscapePlaybackTitle": "Je geluiden spelen",
+  "soundscapeSaveMixTitle": "Mix bewaren",
+  "soundscapeSaveMixMessage": "Geef je mix een naam.",
+  "soundscapeRenameMixTitle": "Mix hernoemen",
+  "soundscapeRenameMixMessage": "Geef deze mix een nieuwe naam.",
+  "soundscapeMixNameLabel": "Naam",
+  "soundscapeMixNameSave": "Bewaren",
+  "soundscapeMixRename": "Hernoemen",
+  "soundscapeMixDelete": "Verwijderen",
+  "soundscapeMixDeleted": "Mix verwijderd.",
+  "soundscapeUndo": "Ongedaan maken",
+  "soundscapeMixNotDeleted": "De mix kon niet worden verwijderd.",
+  "soundscapeMixesFull": "{count, plural, one{Je hebt {count} bewaarde mix. Verwijder hem om een andere te bewaren.} other{Je hebt {count} bewaarde mixen. Verwijder er een om een andere te bewaren.}}",
+  "soundscapeMixOptionsHint": "Hernoemen of verwijderen"
 }

@@ -2,6 +2,7 @@ import 'package:forge_core/forge_core.dart';
 import 'package:forge_live_activity/forge_live_activity.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../soundscape/domain/soundscape.dart';
 import '../domain/sounds_lock_screen.dart';
 
 /// [SoundsLockScreen] on iOS: the Live Activity named [id] through
@@ -62,9 +63,7 @@ class IosSoundsLockScreen implements SoundsLockScreen {
     final name = activity.name;
     return {
       'phase': activity.phase.name,
-      'title': name.custom
-          ? l10n.soundsActivityMyMix
-          : name.theme?.nameIn(l10n.languageCode) ?? '',
+      'title': mixTitle(name.named, name.theme, l10n.languageCode) ?? '',
       'endsAt': activity.endsAt?.millisecondsSinceEpoch,
       'leftSeconds': activity.left?.inSeconds,
       'pause': l10n.soundsActivityPause,

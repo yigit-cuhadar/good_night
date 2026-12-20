@@ -967,9 +967,6 @@ class AppLocalizationsHr extends AppLocalizations {
   String get coreSkip => 'Preskoči';
 
   @override
-  String get coreYourMix => 'Tvoj miks';
-
-  @override
   String get coreAllSounds => 'Svi zvukovi';
 
   @override
@@ -2792,6 +2789,82 @@ class AppLocalizationsHr extends AppLocalizations {
       'GoodNight će uskoro sam pokušati ponovno.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prvih $count noći ti je besplatno',
+      few: 'Prve $count noći su ti besplatne',
+      one: 'Prva $count noć ti je besplatna',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Večeras';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Noć $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Večeras: sve se otvara';
+
+  @override
+  String get onboardingTrialOpensLine => 'Danas ne plaćaš ništa.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Noć $night: podsjetit ćemo te';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'Poruka dva dana prije kraja.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Provjeri datum u Postavkama.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'Nakon noći $night: počinje tvoja pretplata';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Otkaži bilo kad prije toga i ništa se ne naplaćuje.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Isprobaj za $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count besplatnih noći od večeras, s podsjetnikom u noći $reminder.',
+      few: '$count besplatne noći od večeras, s podsjetnikom u noći $reminder.',
+      one: '$count besplatna noć od večeras, s podsjetnikom u noći $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count besplatnih noći od večeras.',
+      few: '$count besplatne noći od večeras.',
+      one: '$count besplatna noć od večeras.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Podsjetnik za spavanje';
 
   @override
@@ -3218,9 +3291,6 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get soundsActivityMyMix => 'Moj miks';
-
-  @override
   String get soundsActivityPause => 'Pauza';
 
   @override
@@ -3228,9 +3298,6 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get soundsActivityStop => 'Zaustavi';
-
-  @override
-  String get soundscapeMyMix => 'Moj miks';
 
   @override
   String get soundscapeMixSaved => 'Miks je spremljen.';
@@ -3364,6 +3431,54 @@ class AppLocalizationsHr extends AppLocalizations {
   String get soundscapePlaybackTitle => 'Tvoji zvukovi sviraju';
 
   @override
+  String get soundscapeSaveMixTitle => 'Spremi miks';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Daj svom miksu ime.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Preimenuj miks';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Daj ovom miksu novo ime.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Ime';
+
+  @override
+  String get soundscapeMixNameSave => 'Spremi';
+
+  @override
+  String get soundscapeMixRename => 'Preimenuj';
+
+  @override
+  String get soundscapeMixDelete => 'Izbriši';
+
+  @override
+  String get soundscapeMixDeleted => 'Miks je izbrisan.';
+
+  @override
+  String get soundscapeUndo => 'Poništi';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Brisanje miksa nije uspjelo.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Imaš $count spremljenih mikseva. Izbriši jedan da spremiš drugi.',
+      few: 'Imaš $count spremljena miksa. Izbriši jedan da spremiš drugi.',
+      one: 'Imaš $count spremljeni miks. Izbriši ga da spremiš drugi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Preimenuj ili izbriši';
+
+  @override
   String get subscriptionPlanMonthly => 'Mjesečni';
 
   @override
@@ -3484,7 +3599,8 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Podsjećamo te da sutra završava';
+  String get subscriptionReminderLine =>
+      'Podsjetit ćemo te dva dana prije kraja';
 
   @override
   String get subscriptionCheckDate => 'Provjeri datum u Postavkama';
@@ -3689,11 +3805,11 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Obavijest dan prije kraja besplatnog razdoblja.';
+      'Obavijest dva dana prije kraja besplatnog razdoblja.';
 
   @override
   String get subscriptionReminderTitle =>
-      'Tvoje besplatno razdoblje završava sutra';
+      'Tvoje besplatno razdoblje završava za dva dana';
 
   @override
   String get subscriptionReminderBody =>
@@ -4022,6 +4138,16 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get tonightEstimated => 'Procjena s telefona';
+
+  @override
+  String get tonightTargetsSaveFailed =>
+      'Spremanje tvojih ciljeva spavanja nije uspjelo.';
+
+  @override
+  String get tonightBedSheetTitle => 'Lijeganje';
+
+  @override
+  String get tonightSave => 'Spremi';
 
   @override
   String get trackedNightWakeUpBy => 'Buđenje do';

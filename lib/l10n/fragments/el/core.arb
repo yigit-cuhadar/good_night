@@ -114,7 +114,6 @@
   "coreTourWokeUp": "Ξύπνησες",
   "coreTimes": "{count, plural, one{1 φορά} other{{count} φορές}}",
   "coreSkip": "Παράλειψη",
-  "coreYourMix": "Η μίξη σου",
   "coreAllSounds": "Όλοι οι ήχοι",
   "coreOrbCloseLevel": "Κλείσιμο έντασης",
   "coreOrbSetLevel": "Ρύθμιση έντασης",

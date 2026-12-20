@@ -30,6 +30,7 @@ class SoundsLockScreenCubit extends Cubit<SoundsActivity?> {
     this._play,
     this._stop,
     this._name,
+    WatchNamedMixes named,
     this._bed,
     this._show,
     this._clear,
@@ -38,6 +39,13 @@ class SoundsLockScreenCubit extends Cubit<SoundsActivity?> {
   }) : super(null) {
     _following = _watch().listen(_follow);
     _presses = presses().listen((press) => unawaited(_onPress(press)));
+    // A named mix saved, renamed or deleted may title the mix playing.
+    _namedMixes = named().listen((_) {
+      _named = null;
+      if (_watch.now.status == SoundPlaybackStatus.playing) {
+        _follow(_watch.now);
+      }
+    });
     _follow(_watch.now);
   }
 
@@ -51,6 +59,7 @@ class SoundsLockScreenCubit extends Cubit<SoundsActivity?> {
   final DateTime Function() _now;
   late final StreamSubscription<SoundPlayback> _following;
   late final StreamSubscription<SoundsActivityPress> _presses;
+  late final StreamSubscription<List<NamedMix>> _namedMixes;
 
   /// Playbacks are followed one after another, as naming a mix waits.
   Future<void> _followed = Future.value();
@@ -66,7 +75,7 @@ class SoundsLockScreenCubit extends Cubit<SoundsActivity?> {
   ({SoundMix mix, SoundsActivity shown})? _paused;
 
   /// The last mix named, so a change of the timer alone does not read the
-  /// library again.
+  /// saved sounds again; forgotten when the named mixes change.
   ({SoundMix mix, SoundMixName name})? _named;
 
   /// The app came to the front: shown again, so one swiped away or ended
@@ -175,6 +184,7 @@ class SoundsLockScreenCubit extends Cubit<SoundsActivity?> {
   Future<void> close() async {
     await _following.cancel();
     await _presses.cancel();
+    await _namedMixes.cancel();
     return super.close();
   }
 }

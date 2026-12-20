@@ -47,6 +47,13 @@ const _custom = SoundMix(
   layers: [SoundMixLayer(id: 'near_thunder', volume: .5)],
 );
 const _garden = SoundMixName(theme: nightGarden);
+final _evening = NamedMix(
+  id: 'evening',
+  name: 'Evening',
+  mix: _custom,
+  createdAt: DateTime.utc(2026, 12, 20, 21),
+);
+final _eveningName = SoundMixName(named: _evening, theme: nightGarden);
 
 SoundPlayback _playing(SoundMix mix, {DateTime? endsAt}) => SoundPlayback(
   status: SoundPlaybackStatus.playing,
@@ -57,12 +64,16 @@ SoundPlayback _playing(SoundMix mix, {DateTime? endsAt}) => SoundPlayback(
 void main() {
   late FakePlayer player;
   late FakeLibrary library;
+  late FakeSaved saved;
+  late FakeNamed named;
   late MusicBedPlaying bed;
   late _FakeLockScreen lockScreen;
 
   setUp(() {
     player = FakePlayer();
     library = FakeLibrary();
+    saved = FakeSaved();
+    named = FakeNamed()..kept.add(_evening);
     bed = MusicBedPlaying();
     lockScreen = _FakeLockScreen();
   });
@@ -71,7 +82,8 @@ void main() {
     WatchSounds(player),
     PlaySounds(library, player),
     StopSounds(player),
-    NameSoundMix(library),
+    NameSoundMix(GetSavedSounds(library, saved, named)),
+    WatchNamedMixes(library, named),
     IsMusicBedPlaying(bed),
     ShowSoundsOnLockScreen(lockScreen),
     ClearSoundsLockScreen(lockScreen),
@@ -111,13 +123,18 @@ void main() {
 
       player.playback = _playing(_custom);
       await pumpEventQueue();
-      expect(
-        cubit.state,
-        const SoundsActivity.playing(
-          name: SoundMixName(theme: nightGarden, custom: true),
-        ),
-      );
+      expect(cubit.state, SoundsActivity.playing(name: _eveningName));
       expect(lockScreen.calls, hasLength(3));
+      await cubit.close();
+    });
+
+    test('a named mix renamed while it plays retitles them', () async {
+      final cubit = create();
+      player.playback = _playing(_custom);
+      await pumpEventQueue();
+      await named.update(_evening.copyWith(name: 'Late'));
+      await pumpEventQueue();
+      expect(cubit.state?.name.named?.name, 'Late');
       await cubit.close();
     });
 
@@ -173,9 +190,9 @@ void main() {
       await pumpEventQueue();
 
       await press(SoundsActivityAction.pause);
-      const paused = SoundsActivity.paused(
-        name: SoundMixName(theme: nightGarden, custom: true),
-        left: Duration(minutes: 20),
+      final paused = SoundsActivity.paused(
+        name: _eveningName,
+        left: const Duration(minutes: 20),
       );
       expect(player.calls, ['stop']);
       expect(cubit.state, paused);
@@ -267,16 +284,37 @@ void main() {
     });
   });
 
-  test('NameSoundMix names a custom mix My mix, else by its theme', () async {
-    final name = NameSoundMix(library);
-    expect(
-      (await name(storm.mix)).valueOrNull,
-      const SoundMixName(theme: storm),
-    );
-    expect(
-      (await name(_custom)).valueOrNull,
-      const SoundMixName(theme: nightGarden, custom: true),
-    );
+  group('NameSoundMix', () {
+    NameSoundMix name() => NameSoundMix(GetSavedSounds(library, saved, named));
+
+    test('a saved named mix by its name, else its theme', () async {
+      expect(
+        (await name()(storm.mix)).valueOrNull,
+        const SoundMixName(theme: storm),
+      );
+      expect((await name()(_custom)).valueOrNull, _eveningName);
+    });
+
+    test('an edit not saved reads as its theme', () async {
+      final edited = _custom.withVolume('near_thunder', .9);
+      expect(
+        (await name()(edited)).valueOrNull,
+        const SoundMixName(theme: nightGarden),
+      );
+    });
+
+    test('among named mixes alike, the one kept as picked', () async {
+      final twin = NamedMix(
+        id: 'twin',
+        name: 'Twin',
+        mix: _custom,
+        createdAt: DateTime.utc(2026, 12, 20, 22),
+      );
+      named.kept.add(twin);
+      expect((await name()(_custom)).valueOrNull?.named, twin);
+      saved.result = const Ok((mix: _custom, named: 'evening', timer: null));
+      expect((await name()(_custom)).valueOrNull?.named, _evening);
+    });
   });
 
   group('IosSoundsLockScreen', () {
@@ -313,15 +351,15 @@ void main() {
       );
     });
 
-    test('paused: My mix and the time left', () async {
+    test('paused: the named mix\'s name and the time left', () async {
       final content = await shown(
-        const SoundsActivity.paused(
-          name: SoundMixName(theme: nightGarden, custom: true),
-          left: Duration(minutes: 12),
+        SoundsActivity.paused(
+          name: _eveningName,
+          left: const Duration(minutes: 12),
         ),
       );
       expect(content['phase'], 'paused');
-      expect(content['title'], 'My mix');
+      expect(content['title'], 'Evening');
       expect(content['endsAt'], isNull);
       expect(content['leftSeconds'], 720);
     });

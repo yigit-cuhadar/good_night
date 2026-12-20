@@ -964,9 +964,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get coreSkip => 'Kihagyás';
 
   @override
-  String get coreYourMix => 'A te mixed';
-
-  @override
   String get coreAllSounds => 'Összes hang';
 
   @override
@@ -2770,6 +2767,81 @@ class AppLocalizationsHu extends AppLocalizations {
       'A GoodNight egy pillanat múlva magától újrapróbálja.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Az első $count éjszakád ingyenes',
+      one: 'Az első éjszakád ingyenes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Ma éjjel';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return '$night. éjszaka';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Ma éjjel: minden megnyílik';
+
+  @override
+  String get onboardingTrialOpensLine => 'Ma semmit nem fizetsz.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return '$night. éjszaka: emlékeztetünk';
+  }
+
+  @override
+  String get onboardingTrialReminderLine =>
+      'Egy üzenet két nappal a vége előtt.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Nézd meg a dátumot a Beállításokban.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'A $night. éjszaka után: indul az előfizetésed';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Előtte bármikor lemondhatod, és semmit nem számolunk fel.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Kipróbálás $price áron';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count ingyenes éjszaka ma éjjeltől, emlékeztetővel a(z) $reminder. éjszakán.',
+      one:
+          '1 ingyenes éjszaka ma éjjeltől, emlékeztetővel a(z) $reminder. éjszakán.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ingyenes éjszaka ma éjjeltől.',
+      one: '1 ingyenes éjszaka ma éjjeltől.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Esti emlékeztető';
 
   @override
@@ -3185,9 +3257,6 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get soundsActivityMyMix => 'Saját mix';
-
-  @override
   String get soundsActivityPause => 'Szünet';
 
   @override
@@ -3195,9 +3264,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get soundsActivityStop => 'Leállítás';
-
-  @override
-  String get soundscapeMyMix => 'Saját mix';
 
   @override
   String get soundscapeMixSaved => 'Mix mentve.';
@@ -3331,6 +3397,53 @@ class AppLocalizationsHu extends AppLocalizations {
   String get soundscapePlaybackTitle => 'Szólnak a hangjaid';
 
   @override
+  String get soundscapeSaveMixTitle => 'Mix mentése';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Adj nevet a mixednek.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Mix átnevezése';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Adj új nevet ennek a mixnek.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Név';
+
+  @override
+  String get soundscapeMixNameSave => 'Mentés';
+
+  @override
+  String get soundscapeMixRename => 'Átnevezés';
+
+  @override
+  String get soundscapeMixDelete => 'Törlés';
+
+  @override
+  String get soundscapeMixDeleted => 'Mix törölve.';
+
+  @override
+  String get soundscapeUndo => 'Visszavonás';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Nem sikerült törölni a mixet.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentett mixed van. Törölj egyet, hogy újat menthess.',
+      one: '$count mentett mixed van. Töröld, hogy újat menthess.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Átnevezés vagy törlés';
+
+  @override
   String get subscriptionPlanMonthly => 'Havi';
 
   @override
@@ -3447,7 +3560,8 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Emlékeztetünk, hogy holnap lejár';
+  String get subscriptionReminderLine =>
+      'Két nappal a vége előtt emlékeztetünk';
 
   @override
   String get subscriptionCheckDate => 'Nézd meg a dátumot a Beállításokban';
@@ -3650,10 +3764,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Egy jelzés az ingyenes időszak vége előtti napon.';
+      'Egy jelzés két nappal az ingyenes időszak vége előtt.';
 
   @override
-  String get subscriptionReminderTitle => 'Holnap lejár az ingyenes időszakod';
+  String get subscriptionReminderTitle =>
+      'Két nap múlva lejár az ingyenes időszakod';
 
   @override
   String get subscriptionReminderBody =>
@@ -3974,6 +4089,16 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get tonightEstimated => 'A telefon becslése';
+
+  @override
+  String get tonightTargetsSaveFailed =>
+      'Nem sikerült menteni az alváscéljaidat.';
+
+  @override
+  String get tonightBedSheetTitle => 'Lefekvés';
+
+  @override
+  String get tonightSave => 'Mentés';
 
   @override
   String get trackedNightWakeUpBy => 'Ébredés eddig';

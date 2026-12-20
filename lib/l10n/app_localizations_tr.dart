@@ -959,9 +959,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get coreSkip => 'Geç';
 
   @override
-  String get coreYourMix => 'Karışımın';
-
-  @override
   String get coreAllSounds => 'Tüm sesler';
 
   @override
@@ -2756,6 +2753,77 @@ class AppLocalizationsTr extends AppLocalizations {
       'GoodNight birazdan kendiliğinden tekrar dener.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'İlk $count gecen ücretsiz',
+      one: 'İlk gecen ücretsiz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Bu gece';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return '$night. gece';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Bu gece: her şey açılıyor';
+
+  @override
+  String get onboardingTrialOpensLine => 'Bugün hiçbir şey ödemiyorsun.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return '$night. gece: sana hatırlatırız';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'Bitmeden iki gün önce bir not.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Tarihi Ayarlar\'dan kontrol et.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return '$night. geceden sonra: planın başlar';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Öncesinde istediğin an iptal et, hiçbir ücret alınmaz.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return '$price ile dene';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Bu geceden başlayarak $count ücretsiz gece, $reminder. gece bir hatırlatmayla.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bu geceden başlayarak $count ücretsiz gece.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Yatma saati hatırlatıcısı';
 
   @override
@@ -3171,9 +3239,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get soundsActivityMyMix => 'Karışımım';
-
-  @override
   String get soundsActivityPause => 'Duraklat';
 
   @override
@@ -3181,9 +3246,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get soundsActivityStop => 'Durdur';
-
-  @override
-  String get soundscapeMyMix => 'Karışımım';
 
   @override
   String get soundscapeMixSaved => 'Karışım kaydedildi.';
@@ -3314,6 +3376,53 @@ class AppLocalizationsTr extends AppLocalizations {
   String get soundscapePlaybackTitle => 'Seslerin çalıyor';
 
   @override
+  String get soundscapeSaveMixTitle => 'Karışımı kaydet';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Karışımına bir ad ver.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Karışımı yeniden adlandır';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Bu karışıma yeni bir ad ver.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Ad';
+
+  @override
+  String get soundscapeMixNameSave => 'Kaydet';
+
+  @override
+  String get soundscapeMixRename => 'Yeniden adlandır';
+
+  @override
+  String get soundscapeMixDelete => 'Sil';
+
+  @override
+  String get soundscapeMixDeleted => 'Karışım silindi.';
+
+  @override
+  String get soundscapeUndo => 'Geri al';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Karışım silinemedi.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Kayıtlı $count karışımın var. Yenisini kaydetmek için birini sil.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Yeniden adlandır veya sil';
+
+  @override
   String get subscriptionPlanMonthly => 'Aylık';
 
   @override
@@ -3430,7 +3539,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'Yarın bittiğini sana hatırlatırız';
+  String get subscriptionReminderLine =>
+      'Bitmeden iki gün önce sana hatırlatırız';
 
   @override
   String get subscriptionCheckDate => 'Tarihi Ayarlar\'dan kontrol et';
@@ -3630,10 +3740,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'Ücretsiz dönemin bitmeden bir gün önce küçük bir not.';
+      'Ücretsiz dönemin bitmeden iki gün önce küçük bir not.';
 
   @override
-  String get subscriptionReminderTitle => 'Ücretsiz dönemin yarın bitiyor';
+  String get subscriptionReminderTitle =>
+      'Ücretsiz dönemin iki gün sonra bitiyor';
 
   @override
   String get subscriptionReminderBody =>
@@ -3954,6 +4065,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tonightEstimated => 'Telefondan tahmin edildi';
+
+  @override
+  String get tonightTargetsSaveFailed => 'Uyku hedeflerin kaydedilemedi.';
+
+  @override
+  String get tonightBedSheetTitle => 'Yatış saati';
+
+  @override
+  String get tonightSave => 'Kaydet';
 
   @override
   String get trackedNightWakeUpBy => 'En geç uyanma';

@@ -957,9 +957,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coreSkip => 'Skip';
 
   @override
-  String get coreYourMix => 'Your mix';
-
-  @override
   String get coreAllSounds => 'All sounds';
 
   @override
@@ -2754,6 +2751,80 @@ class AppLocalizationsEn extends AppLocalizations {
       'GoodNight tries again by itself in a moment.';
 
   @override
+  String onboardingTrialTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Your first $count nights are free',
+      one: 'Your first night is free',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTrialTonight => 'Tonight';
+
+  @override
+  String onboardingTrialNight(int night) {
+    return 'Night $night';
+  }
+
+  @override
+  String get onboardingTrialOpensTitle => 'Tonight: everything opens';
+
+  @override
+  String get onboardingTrialOpensLine => 'You pay nothing today.';
+
+  @override
+  String onboardingTrialReminderTitle(int night) {
+    return 'Night $night: we remind you';
+  }
+
+  @override
+  String get onboardingTrialReminderLine => 'A note two days before it ends.';
+
+  @override
+  String get onboardingTrialCheckDate => 'Check the date in Settings.';
+
+  @override
+  String onboardingTrialPlanTitle(int night) {
+    return 'After night $night: your plan starts';
+  }
+
+  @override
+  String get onboardingTrialPlanLine =>
+      'Cancel any time before and nothing is charged.';
+
+  @override
+  String onboardingTrialTryFor(String price) {
+    return 'Try for $price';
+  }
+
+  @override
+  String onboardingTrialNightsLabel(int count, int reminder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count free nights, starting tonight, with a reminder on night $reminder.',
+      one:
+          '1 free night, starting tonight, with a reminder on night $reminder.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingTrialNightsLabelNoReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count free nights, starting tonight.',
+      one: '1 free night, starting tonight.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reminderChannelName => 'Bedtime reminder';
 
   @override
@@ -3167,9 +3238,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get soundsActivityMyMix => 'My mix';
-
-  @override
   String get soundsActivityPause => 'Pause';
 
   @override
@@ -3177,9 +3245,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get soundsActivityStop => 'Stop';
-
-  @override
-  String get soundscapeMyMix => 'My mix';
 
   @override
   String get soundscapeMixSaved => 'Mix saved.';
@@ -3308,6 +3373,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get soundscapePlaybackTitle => 'Your sounds are playing';
 
   @override
+  String get soundscapeSaveMixTitle => 'Save mix';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Give your mix a name.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Rename mix';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Give this mix a new name.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Name';
+
+  @override
+  String get soundscapeMixNameSave => 'Save';
+
+  @override
+  String get soundscapeMixRename => 'Rename';
+
+  @override
+  String get soundscapeMixDelete => 'Delete';
+
+  @override
+  String get soundscapeMixDeleted => 'Mix deleted.';
+
+  @override
+  String get soundscapeUndo => 'Undo';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Could not delete the mix.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You have $count saved mixes. Delete one to save another.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Rename or delete';
+
+  @override
   String get subscriptionPlanMonthly => 'Monthly';
 
   @override
@@ -3424,7 +3535,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get subscriptionReminderLine => 'We remind you it ends tomorrow';
+  String get subscriptionReminderLine =>
+      'We remind you two days before it ends';
 
   @override
   String get subscriptionCheckDate => 'Check the date in Settings';
@@ -3624,10 +3736,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionReminderChannelInfo =>
-      'A note the day before your free period ends.';
+      'A note two days before your free period ends.';
 
   @override
-  String get subscriptionReminderTitle => 'Your free period ends tomorrow';
+  String get subscriptionReminderTitle => 'Your free period ends in two days';
 
   @override
   String get subscriptionReminderBody =>
@@ -3948,6 +4060,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tonightEstimated => 'Estimated from the phone';
+
+  @override
+  String get tonightTargetsSaveFailed => 'Could not save your sleep targets.';
+
+  @override
+  String get tonightBedSheetTitle => 'Bed time';
+
+  @override
+  String get tonightSave => 'Save';
 
   @override
   String get trackedNightWakeUpBy => 'Wake up by';
