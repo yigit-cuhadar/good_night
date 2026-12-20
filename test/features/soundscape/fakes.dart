@@ -200,6 +200,10 @@ class FakePlayer implements SoundscapePlayer {
   }
 
   @override
+  Future<Result<void>> setNightLevel(bool records) =>
+      _call('setNightLevel $records');
+
+  @override
   Future<Result<void>> stop() async {
     final result = await _call('stop');
     if (result is Ok) playback = const SoundPlayback();

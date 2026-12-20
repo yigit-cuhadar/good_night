@@ -132,6 +132,11 @@ A catalog update must never leave a mix that played offline without its files:
 - While they play, capture cuts no segments (`setSoundsMuted`, holder
   `#soundscape`): `NightSoundsHold` follows the player for the app's life, and
   `StartNight` sets the hold when a night starts with sounds already playing.
+- iOS plays them quieter once a night records (play-and-record in
+  measurement mode), so they play `iosNightLevel` times as loud from Start
+  until the night stops (`SoundscapePlayer.setNightLevel`); Android plays
+  them as mixed. The level is the engine's, so volumes, the mix and what is
+  saved stay as mixed.
 - When they played is kept for that night's log in the settings row
   `nightSounds` (`HoldNightSoundsWhilePlaying`) and stored with the night,
   cut to its times; a merged night keeps the phone's. A night keeps at most 8
