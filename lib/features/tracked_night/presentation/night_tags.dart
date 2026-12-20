@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/design.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/gn_tappable.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../night/domain/night_tag.dart';
 import '../../night/presentation/night_tag_text.dart';
@@ -25,6 +26,9 @@ class TagChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Wrap(
     spacing: GnSpace.sm,
+    // Rows of chips as far apart as chips in a row: their tap targets
+    // already part them by the 44 less the chip's 38.
+    runSpacing: GnSpace.sm - (GnHitArea.size - GnChip.height),
     children: [
       for (final tag in order)
         GnChip.tag(

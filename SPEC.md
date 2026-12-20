@@ -14,9 +14,11 @@ has it.
 - **Backend**: prod is set up as dev, but for `sendSupportReply` and a
   sound model (`spec/release.md` › Prod, still to do).
 - **Next**:
-  1. Sending 1.0.0 to App Review (Open › An agent can do now). The owner has
+  1. The owner's findings (Open › An agent can do now), before the store
+     screenshots.
+  2. Sending 1.0.0 to App Review (Open › An agent can do now). The owner has
      already said to submit it once everything is filled.
-  2. Tune `forge_sleep` on the owner's noted nights.
+  3. Tune `forge_sleep` on the owner's noted nights.
 - **Waits on the owner**: nights on the iPhone, the legal review (Open › Waits
   on the owner).
 - **Waits outside**: Apple's trader verification, Google Play's closed test
@@ -234,6 +236,21 @@ Everything still open, each item once; an item goes when done.
 
 ### An agent can do now
 
+- **The owner's findings** (2026-12-20), all before the store screenshots;
+  an item goes when its PR merges:
+  - Branch `feat/named-mixes`: Save mix asks a name; every saved mix is a
+    chip before the themes, and a long press offers Rename and Delete; the
+    automatic My mix goes. With it: the glow of All sounds' left orbs is
+    cut off, and the "Your mix" caption in the ring goes.
+  - Branch `feat/sounds-live-activity`: while sounds play, a Live Activity
+    with the mix's name, the time left, Pause or Play, and Stop.
+  - Sounds get quieter when a night starts (the capture's play-and-record
+    measurement session): raise them in the app while a night records, the
+    amount tuned by ear on the owner's iPhone.
+  - Night setup's sounds sheet looks poor and cannot be dragged down: to be
+    drawn and picked.
+  - A step before the paywall that tells, animated, that the first week
+    costs nothing and can be cancelled any time: to be drawn and picked.
 - **Sending 1.0.0 to App Review**, in this order:
   1. The store screenshots, below. A change to the app after build 178 needs
      a new build from `main` (the forge's `tools/ios_upload.sh`, GoodNight's

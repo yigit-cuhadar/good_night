@@ -56,6 +56,9 @@
   goal (`targetBedTime`), with Settings' default window. Tonight, Puff, the
   moon, the bedtime reminder, a new manual night's bed and the score's
   regularity all use this bed.
+- Tonight's Bed picks a bed on a time wheel (TT): the goal becomes wake −
+  window − bed, the wake staying (`SaveTargetBedTime`). A goal outside 4 to
+  12 hours saves the nearer end, and the card shows the bed that gives.
 - Windows are 10, 20, 30 (default) or 45 minutes, or Off, kept as a zero
   window (`AlarmSettings.off`): the alarm then rings at the wake time and the
   target bed is wake − goal.

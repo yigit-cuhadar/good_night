@@ -4135,6 +4135,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tonightEstimated => 'تقدير من الهاتف';
 
   @override
+  String get tonightTargetsSaveFailed => 'تعذّر حفظ أهداف نومك.';
+
+  @override
+  String get tonightBedSheetTitle => 'موعد النوم';
+
+  @override
+  String get tonightSave => 'حفظ';
+
+  @override
   String get trackedNightWakeUpBy => 'الاستيقاظ بحلول';
 
   @override

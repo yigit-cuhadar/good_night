@@ -17,5 +17,8 @@
   "tonightAsleep": "snu",
   "tonightInBed": "w łóżku",
   "tonightToFallAsleep": "do zaśnięcia",
-  "tonightEstimated": "Szacunek z telefonu"
+  "tonightEstimated": "Szacunek z telefonu",
+  "tonightTargetsSaveFailed": "Nie udało się zapisać twoich celów snu.",
+  "tonightBedSheetTitle": "Pora snu",
+  "tonightSave": "Zapisz"
 }

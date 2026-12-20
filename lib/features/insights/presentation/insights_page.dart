@@ -102,7 +102,7 @@ class _Body extends StatelessWidget {
               context,
               insights,
               summary,
-              state.back,
+              state.shownBack,
               span,
               state.bedTime,
             ),
