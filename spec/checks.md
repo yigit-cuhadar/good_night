@@ -75,6 +75,9 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
   cutting resumes after the timer's fade; ending the night leaves them playing.
 - Night setup's mixer sheet (dragging does not close it), Sleep mode's control
   with the time left, the report's shaded lane the next morning.
+- By ear, sounds playing when Start is pressed sound as loud after it as
+  before, and again once the night ends; a loud mix at full volume does not
+  distort (`iosNightLevel`).
 - By ear, a scatter sound's gaps at frequency 1 and 5; by hand, tap against
   drag and the pinch; the tab's frame rate; the crossfade between scenes.
 - The library offline: a first launch (the line, "Gathering the night's
