@@ -1,7 +1,6 @@
 import 'package:forge_core/forge_core.dart';
 
 import '../../soundscape/domain/soundscape.dart';
-import '../../soundscape/domain/soundscape_usecases.dart';
 import 'sounds_lock_screen.dart';
 
 class ShowSoundsOnLockScreen implements UseCase<void, SoundsActivity> {
@@ -37,26 +36,20 @@ class WatchSoundsLockScreenTaps {
   Stream<void> call() => _lockScreen.taps();
 }
 
-/// What titles [SoundMix] as the Sounds page does ([mixTitle]): the named
-/// mix it is, else its theme. A mix playing is a named mix when it is one's
-/// mix as saved: the one kept as picked among several alike, else the
-/// newest. An edit not saved yet (a pinch still moving) reads as its theme.
-class NameSoundMix implements UseCase<SoundMixName, SoundMix> {
-  const NameSoundMix(this._saved);
-  final GetSavedSounds _saved;
-
-  @override
-  Future<Result<SoundMixName>> call(SoundMix params) async {
-    final saved = await _saved();
-    if (saved case Err(:final failure)) return Err(failure);
-    final (:library, :named, :mixes, mix: _, timer: _) = saved.valueOrNull!;
-    final alike = mixes.where((m) => m.mix == params);
-    return Ok(
-      SoundMixName(
-        named:
-            alike.where((m) => m.id == named).firstOrNull ?? alike.firstOrNull,
-        theme: library.theme(params.theme),
-      ),
-    );
-  }
+/// What titles [mix] as the Sounds page does ([mixTitle]): the named mix
+/// it is, else its theme in [library]. A mix is a named mix when it is one
+/// of [mixes] as saved: the [picked] one among several alike (the one kept
+/// as picked), else the newest. An edit not saved yet (a pinch still
+/// moving) reads as its theme.
+SoundMixName nameSoundMix(
+  SoundMix mix, {
+  required SoundLibrary? library,
+  required List<NamedMix> mixes,
+  String? picked,
+}) {
+  final alike = mixes.where((m) => m.mix == mix);
+  return SoundMixName(
+    named: alike.where((m) => m.id == picked).firstOrNull ?? alike.firstOrNull,
+    theme: library?.theme(mix.theme),
+  );
 }

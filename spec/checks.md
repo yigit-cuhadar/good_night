@@ -25,6 +25,11 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
   show; Pause, then Play from the lock screen after a long pause (minutes,
   the phone locked) starts the sounds again; the night's log of the sounds
   has the pause.
+- The sounds' Live Activity with no night recording: Pause, lock the phone,
+  wait some minutes (the app suspended, its audio session given up), Play
+  from the lock screen starts them again, then Stop.
+- Stop on a sounds' card left by a killed app removes it at once (the
+  Runner's own `SoundsActions.end()`; on the simulator Dart's clear hid it).
 - The alarm's loudness while capturing (if too quiet, `mode: .default` in
   `forge_night_capture`), and whether Bluetooth headphones take it when
   capture is not running.

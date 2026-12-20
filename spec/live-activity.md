@@ -63,23 +63,26 @@ widget extension `ios/NightActivity/`.
 
 ## Sounds
 
-- `SoundsLockScreenCubit` follows the one player for the app's run, wherever
-  sounds were played but the music bed (onboarding's and the paywall's, told
-  by `MusicBedPlaying`). Kept through the timer's fade, gone once stopped.
-  No stale date: the app runs while sounds play.
+- `SoundsLockScreenCubit` follows the one player for the app's run, on iOS
+  only, wherever sounds were played but the music bed (onboarding's and the
+  paywall's, told by `MusicBedPlaying`). Kept through the timer's fade, gone
+  once stopped. No stale date: the app runs while sounds play. Presses are
+  applied one after another, so Stop after Play stops what Play started.
 - The player has no pause: Pause stops the sounds and keeps the activity,
-  paused, with the time the timer had left; Play plays that mix again for it.
-  Meanwhile the Sounds page shows them stopped, and Play or Stop there takes
-  over.
+  paused, with the time the timer had left; Play plays the mix the app
+  keeps now (the Sounds page's, changed meanwhile or not) for that time.
+  Meanwhile the Sounds page shows them stopped. A paused card stays until
+  Stop on it, until sounds play again (on it or in the app, which it then
+  shows), or until iOS ends it.
 - The buttons are `AudioPlaybackIntent`s too, so Play may start audio from
   the background. Stop ends the activity in the Runner at once, then Dart
   stops the sounds. An app ended while paused gets no Flutter for a press:
   Play does nothing, and the next launch removes the activity.
 - The title follows the Sounds page's rule (`mixTitle`). The mix playing is
-  a named mix only once it equals one as saved (`NameSoundMix`; the one kept
-  as picked among several alike), so a pinch not yet saved shows its theme
-  until the named mixes change. A theme's own mix that a named mix copies
-  shows that name.
+  a named mix only once it equals one as saved (`nameSoundMix`, in memory
+  from the named mixes' stream; the one kept as picked, read then, among
+  several alike), so a pinch not yet saved shows its theme until the named
+  mixes change. A theme's own mix that a named mix copies shows that name.
 - A tap opens `goodnight://sounds`, the app's only reader of the plugin's
   taps: the Sounds tab where an announcement's Sounds link would go, so
   Sleep mode and Night setup stay.

@@ -21,7 +21,7 @@ import '../features/gate/presentation/gate_pages.dart';
 import '../features/haptics/presentation/haptics.dart';
 import '../features/onboarding/presentation/onboarding_gate.dart';
 import '../features/sounds_activity/domain/sounds_activity_usecases.dart';
-import '../features/sounds_activity/presentation/sounds_lock_screen_cubit.dart';
+import '../features/sounds_activity/sounds_activity_module.dart';
 import '../features/subscription/presentation/entitlement_gate.dart';
 import '../features/subscription/presentation/purchaser_session.dart';
 import '../features/sun/presentation/sun_cubit.dart';
@@ -99,7 +99,7 @@ class _AppState extends State<App> {
         _sun.refresh();
         sl<PurchaserSession>().resume();
         sl<AnalyticsSession>().resume();
-        sl<SoundsLockScreenCubit>().shown();
+        SoundsActivityModule.shown(sl);
       },
     );
   }

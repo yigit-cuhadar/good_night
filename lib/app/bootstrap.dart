@@ -46,7 +46,6 @@ import '../features/review/review_module.dart';
 import '../features/reminder/presentation/bedtime_reminder_follower.dart';
 import '../features/reminder/reminder_module.dart';
 import '../features/sounds/sounds_module.dart';
-import '../features/sounds_activity/presentation/sounds_lock_screen_cubit.dart';
 import '../features/sounds_activity/sounds_activity_module.dart';
 import '../features/soundscape/presentation/night_sounds_hold.dart';
 import '../features/soundscape/presentation/sound_library_follower.dart';
@@ -162,7 +161,7 @@ Future<void> bootstrap(AppEnv env, FirebaseOptions options) async {
   // Sound cutting waits while the sounds play in a night.
   sl<NightSoundsHold>().start();
   // The sounds show on the lock screen as they play; a leftover goes.
-  sl<SoundsLockScreenCubit>();
+  SoundsActivityModule.start(sl);
   // A newer sound catalog is settled on behind, once a user is signed in.
   sl<SoundLibraryFollower>().start();
   runApp(const App());

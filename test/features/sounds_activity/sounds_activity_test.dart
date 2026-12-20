@@ -82,7 +82,7 @@ void main() {
     WatchSounds(player),
     PlaySounds(library, player),
     StopSounds(player),
-    NameSoundMix(GetSavedSounds(library, saved, named)),
+    GetSavedSounds(library, saved, named),
     WatchNamedMixes(library, named),
     IsMusicBedPlaying(bed),
     ShowSoundsOnLockScreen(lockScreen),
@@ -125,6 +125,80 @@ void main() {
       await pumpEventQueue();
       expect(cubit.state, SoundsActivity.playing(name: _eveningName));
       expect(lockScreen.calls, hasLength(3));
+      await cubit.close();
+    });
+
+    test('a mix alike two named mixes is titled by the one kept as '
+        'picked', () async {
+      named.kept.add(
+        NamedMix(
+          id: 'twin',
+          name: 'Twin',
+          mix: _custom,
+          createdAt: DateTime.utc(2026, 12, 20, 22),
+        ),
+      );
+      saved.result = const Ok((mix: _custom, named: 'evening', timer: null));
+      final cubit = create();
+      player.playback = _playing(_custom);
+      await pumpEventQueue();
+      expect(cubit.state?.name.named, _evening);
+      await cubit.close();
+    });
+
+    test('Stop pressed while Play still starts stops the sounds', () async {
+      final cubit = create();
+      player.playback = _playing(nightGarden.mix);
+      await pumpEventQueue();
+      await press(SoundsActivityAction.pause);
+      player.hold = Completer();
+      lockScreen.pressed
+        ..add(SoundsActivityPress(SoundsActivityAction.play))
+        ..add(SoundsActivityPress(SoundsActivityAction.stop));
+      await pumpEventQueue();
+      player.hold!.complete();
+      await pumpEventQueue();
+      expect(player.calls, ['stop', 'play', 'stop']);
+      expect(player.playback.playing, isFalse);
+      expect(cubit.state, isNull);
+      expect(lockScreen.calls.last, isNull);
+      await cubit.close();
+    });
+
+    test('Play pressed twice plays once', () async {
+      final cubit = create();
+      player.playback = _playing(nightGarden.mix);
+      await pumpEventQueue();
+      await press(SoundsActivityAction.pause);
+      lockScreen.pressed.add(SoundsActivityPress(SoundsActivityAction.play));
+      await press(SoundsActivityAction.play);
+      expect(player.played, hasLength(1));
+      await cubit.close();
+    });
+
+    test('Play plays the mix the app keeps now, changed while paused, for '
+        'the time left', () async {
+      final cubit = create();
+      player.playback = _playing(
+        nightGarden.mix,
+        endsAt: _now.add(const Duration(minutes: 10)),
+      );
+      await pumpEventQueue();
+      await press(SoundsActivityAction.pause);
+      saved.result = Ok((
+        mix: storm.mix,
+        named: null,
+        timer: defaultSoundTimer,
+      ));
+      await press(SoundsActivityAction.play);
+      expect(player.played.single, (
+        mix: storm.mix,
+        timer: const Duration(minutes: 10),
+      ));
+      expect(
+        cubit.state,
+        const SoundsActivity.playing(name: SoundMixName(theme: storm)),
+      );
       await cubit.close();
     });
 
@@ -182,6 +256,7 @@ void main() {
 
     test('Pause stops them and keeps them shown, paused, with the time '
         'left; Play plays them again for it', () async {
+      saved.result = const Ok((mix: _custom, named: 'evening', timer: null));
       final cubit = create();
       player.playback = _playing(
         _custom,
@@ -284,36 +359,36 @@ void main() {
     });
   });
 
-  group('NameSoundMix', () {
-    NameSoundMix name() => NameSoundMix(GetSavedSounds(library, saved, named));
+  group('nameSoundMix', () {
+    SoundMixName name(SoundMix mix, {String? picked}) => nameSoundMix(
+      mix,
+      library: testLibrary,
+      mixes: named.kept,
+      picked: picked,
+    );
 
-    test('a saved named mix by its name, else its theme', () async {
-      expect(
-        (await name()(storm.mix)).valueOrNull,
-        const SoundMixName(theme: storm),
-      );
-      expect((await name()(_custom)).valueOrNull, _eveningName);
+    test('a saved named mix by its name, else its theme', () {
+      expect(name(storm.mix), const SoundMixName(theme: storm));
+      expect(name(_custom), _eveningName);
     });
 
-    test('an edit not saved reads as its theme', () async {
-      final edited = _custom.withVolume('near_thunder', .9);
+    test('an edit not saved reads as its theme', () {
       expect(
-        (await name()(edited)).valueOrNull,
+        name(_custom.withVolume('near_thunder', .9)),
         const SoundMixName(theme: nightGarden),
       );
     });
 
-    test('among named mixes alike, the one kept as picked', () async {
+    test('among named mixes alike, the one picked, else the first', () {
       final twin = NamedMix(
         id: 'twin',
         name: 'Twin',
         mix: _custom,
         createdAt: DateTime.utc(2026, 12, 20, 22),
       );
-      named.kept.add(twin);
-      expect((await name()(_custom)).valueOrNull?.named, twin);
-      saved.result = const Ok((mix: _custom, named: 'evening', timer: null));
-      expect((await name()(_custom)).valueOrNull?.named, _evening);
+      named.kept.insert(0, twin);
+      expect(name(_custom).named, twin);
+      expect(name(_custom, picked: 'evening').named, _evening);
     });
   });
 

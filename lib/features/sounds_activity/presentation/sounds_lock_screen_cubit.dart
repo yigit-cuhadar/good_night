@@ -19,17 +19,22 @@ import '../domain/sounds_lock_screen.dart';
 /// [shown].
 ///
 /// Its buttons go through the player's own calls, so the Sounds page, the
-/// timer and the night's log of the sounds follow: Pause stops the sounds
-/// but keeps them shown, paused, with the time their timer had left; Play
-/// plays that mix again for that time; Stop stops them and removes them.
-/// A press that no longer fits (Play with nothing paused) shows again what
-/// is true.
+/// timer and the night's log of the sounds follow, one press after
+/// another: Pause stops the sounds but keeps them shown, paused, with the
+/// time their timer had left; Play plays the mix the app keeps now (the
+/// Sounds page's, changed or not meanwhile) for that time; Stop stops them
+/// and removes them. A press that no longer fits (Play with nothing
+/// paused) shows again what is true.
+///
+/// Mixes are named in memory ([nameSoundMix]), from the named mixes as
+/// they change and the library read once; only a mix alike several named
+/// mixes reads which one is kept as picked.
 class SoundsLockScreenCubit extends Cubit<SoundsActivity?> {
   SoundsLockScreenCubit(
     this._watch,
     this._play,
     this._stop,
-    this._name,
+    this._saved,
     WatchNamedMixes named,
     this._bed,
     this._show,
@@ -38,21 +43,27 @@ class SoundsLockScreenCubit extends Cubit<SoundsActivity?> {
     this._now = DateTime.now,
   }) : super(null) {
     _following = _watch().listen(_follow);
-    _presses = presses().listen((press) => unawaited(_onPress(press)));
+    _presses = presses().listen(
+      (press) => _pressed = _pressed.then((_) => _onPress(press)),
+    );
     // A named mix saved, renamed or deleted may title the mix playing.
-    _namedMixes = named().listen((_) {
-      _named = null;
-      if (_watch.now.status == SoundPlaybackStatus.playing) {
-        _follow(_watch.now);
-      }
-    });
+    _namedMixes = named().listen(
+      (mixes) {
+        _mixes = mixes;
+        if (_watch.now.status == SoundPlaybackStatus.playing) {
+          _follow(_watch.now);
+        }
+      },
+      onError: (Object error) =>
+          Log.e('sounds activity', 'Named mixes not watched', error),
+    );
     _follow(_watch.now);
   }
 
   final WatchSounds _watch;
   final PlaySounds _play;
   final StopSounds _stop;
-  final NameSoundMix _name;
+  final GetSavedSounds _saved;
   final IsMusicBedPlaying _bed;
   final ShowSoundsOnLockScreen _show;
   final ClearSoundsLockScreen _clear;
@@ -71,12 +82,18 @@ class SoundsLockScreenCubit extends Cubit<SoundsActivity?> {
   Future<void> _calls = Future.value();
   bool _failing = false;
 
-  /// Paused from the lock screen: the mix Play plays again and what shows.
+  /// Presses are applied one after another.
+  Future<void> _pressed = Future.value();
+
+  /// Paused from the lock screen: the mix playing then, played again if
+  /// the app keeps none, and what shows.
   ({SoundMix mix, SoundsActivity shown})? _paused;
 
-  /// The last mix named, so a change of the timer alone does not read the
-  /// saved sounds again; forgotten when the named mixes change.
-  ({SoundMix mix, SoundMixName name})? _named;
+  /// The named mixes as they change, newest first.
+  var _mixes = const <NamedMix>[];
+
+  /// Read once it can be.
+  SoundLibrary? _library;
 
   /// The app came to the front: shown again, so one swiped away or ended
   /// by the system after its 8 hours comes back (only possible in front).
@@ -107,20 +124,22 @@ class SoundsLockScreenCubit extends Cubit<SoundsActivity?> {
   }
 
   Future<SoundMixName> _nameOf(SoundMix mix) async {
-    if (_named case (mix: final named, :final name) when named == mix) {
-      return name;
+    String? picked;
+    final alike = _mixes.where((m) => m.mix == mix).length > 1;
+    if (_library == null || alike) {
+      switch (await _saved()) {
+        case Ok(:final value):
+          _library = value.library;
+          picked = value.named;
+        case Err(:final failure):
+          Log.e('sounds activity', 'Mix not named', failure);
+      }
     }
-    switch (await _name(mix)) {
-      case Ok(value: final name):
-        _named = (mix: mix, name: name);
-        return name;
-      case Err(:final failure):
-        Log.e('sounds activity', 'Mix not named', failure);
-        return const SoundMixName();
-    }
+    return nameSoundMix(mix, library: _library, mixes: _mixes, picked: picked);
   }
 
   void _sync(SoundsActivity? activity, {bool again = false}) {
+    if (isClosed) return;
     if (_known && activity == state && !again) return;
     _known = true;
     emit(activity);
@@ -161,10 +180,20 @@ class SoundsLockScreenCubit extends Cubit<SoundsActivity?> {
           _follow(_watch.now);
         }
       case SoundsActivityAction.play when paused != null:
-        final played = await _play((mix: paused.mix, timer: paused.shown.left));
-        if (played case Err(:final failure)) {
-          Log.e('sounds activity', 'Not played', failure);
-          _sync(paused.shown, again: true);
+        final kept = await _saved();
+        if (kept case Err(:final failure)) {
+          Log.e('sounds activity', 'Kept mix not read', failure);
+        }
+        final played = await _play((
+          mix: kept.valueOrNull?.mix ?? paused.mix,
+          timer: paused.shown.left,
+        ));
+        switch (played) {
+          case Ok():
+            _paused = null;
+          case Err(:final failure):
+            Log.e('sounds activity', 'Not played', failure);
+            _sync(paused.shown, again: true);
         }
       case SoundsActivityAction.stop:
         _paused = null;
