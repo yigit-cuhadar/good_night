@@ -975,8 +975,20 @@ void main() {
       player = EngineSoundscapePlayer(
         engine,
         CatalogSoundLibrary(assets, _FakeSettled(), FakeSaved(), FakeNamed()),
+        nightLevel: 2,
       );
     });
+
+    test(
+      'plays louder while a night records, as mixed once it does not',
+      () async {
+        when(() => engine.setLevel(any()))
+            .thenAnswer((_) async => const Ok(null));
+        await player.setNightLevel(true);
+        await player.setNightLevel(false);
+        verifyInOrder([() => engine.setLevel(2), () => engine.setLevel(1)]);
+      },
+    );
 
     test('plays the mix with its timer, and tells its theme', () async {
       expect((await player.play(storm, null)).isOk, isTrue);

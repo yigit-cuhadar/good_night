@@ -1,4 +1,4 @@
-import '../analytics/domain/analytics.dart';
+import 'dart:io';
 
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:forge_core/forge_core.dart';
@@ -7,6 +7,7 @@ import 'package:forge_remote_assets/forge_remote_assets.dart';
 import 'package:forge_soundscape/forge_soundscape.dart';
 import 'package:get_it/get_it.dart';
 
+import '../analytics/domain/analytics.dart';
 import 'data/catalog_sound_library.dart';
 import 'data/drift_named_mix_repository.dart';
 import 'data/drift_night_plays_repository.dart';
@@ -62,6 +63,7 @@ class SoundscapeModule implements FeatureModule {
             session: SoundscapeAudioSession(platformPlaybackAudio(), sl()),
           ),
           sl(),
+          nightLevel: Platform.isIOS ? iosNightLevel : 1,
         ),
       )
       ..registerFactory(() => GetSavedSounds(sl(), sl(), sl()))
