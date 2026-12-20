@@ -35,7 +35,7 @@ ta-IN, te-IN, ur-PK) get their own text and the English eight.
 | `tool/store/demo_nights.dart` | The demo: 33 nights over five weeks to last night, scores climbing from the 50s to the 90s, phone stages (no REM), four watch nights with REM and vitals, snoring, coughs and talking with clips on the last ten, the tags the factors compare, moods; a 7 h goal |
 | `tool/store/clips.py` | The seven base clips the seed copies per sound (synthesized; `say` for the talking) |
 | `tool/store/capture.py` | `setup` once, `run` for every language, `check` |
-| `tool/store/simbutton.swift` | The simulator's lock and home buttons for `capture.py` (Xcode's private SimulatorKit) |
+| `tool/store/simtool.m` | Run inside the simulator by `capture.py`: locks the screen and writes the lock screen's wallpaper (private SpringBoard calls; their entitlements are in `simtool.entitlements`) |
 | `store/screenshots/captures/<lang>/` | Raw captures, 1206x2622 (iPhone 17), fifteen per language; each app screen with its `.json` (the app's locale, the boxes of its parts); the app's output as `*.log` |
 | `tool/store/compose.py` | Captures + captions → `store/screenshots/<lang>/NN_<screen>.png`, 1320x2868 RGB; `--wallpaper` draws `store/screenshots/lock_wallpaper.png`, `--sheet` a set's eight side by side |
 | `tool/store/captions.json` | Headline and subline per language and screen; pt-PT, es-MX and fr-CA hold only what they word differently |
@@ -52,35 +52,15 @@ and sublines are balanced (`text-wrap: balance`).
 ## Not yet run
 
 Run on `main` of 2026-12-20 (named mixes, the night sounds sheet, the
-sounds Live Activity, the trial step): `capture.py setup --no-lock`, then
-`run en --no-lock --retake` three times over the same install, each
-taking English's fourteen screens with their `.json` in under two
-minutes, all fourteen looked at and right; someone must allow
-notifications when the first sleep shot starts the night. Not yet run:
-the lock screens, the system language's change by reboot, any other
-language. The fourteen in `captures/en/` are not committed yet; its
-`lock.png` still comes from the old driver, with iOS's own wallpaper, so
-`check en` fails on it alone.
+sounds Live Activity, the trial step): `capture.py run en` takes
+English's fifteen with nobody at hand once setup's two prompts are
+answered (the fourteen app screens in two minutes, the lock screen with
+its two reboots in two more), and `check en` passes. Not yet run: any
+other language, so neither the system language's change for the lock
+screen nor its date in another language. The fifteen in `captures/en/`
+are not committed yet.
 
-Two things stand in the lock screen's way on the iPhone 17 simulator
-(iOS 27.0):
-
-- The night wallpaper cannot be set. Photos › Share › Use as Wallpaper
-  opens an empty sheet that closes (PosterBoard ends each time, logging
-  "descriptors must have descriptorIdentifiers"); Settings has no
-  Wallpaper page and a long press on the lock screen does nothing. The
-  lock shot needs another way to its night sky.
-- `simbutton` sends its two messages and exits 0, but the screen does
-  not lock. Claude Code's simulator tool locks it (its LOCK button), so
-  the button can be pressed; the helper's message or its target is wrong.
-
-So, first, in this order:
-
-1. Build and `setup` (Once per simulator), then
-   `capture.py run en --no-lock`.
-2. Solve the two above, then `capture.py run en`: does the reboot keep
-   the status bar override and the Live Activity?
-3. `capture.py run de ar ja`; compose them and look; then all.
+Next: `capture.py run de ar ja`; compose them and look; then all.
 
 ## Traps
 
@@ -108,6 +88,28 @@ So, first, in this order:
   last over a relaunch: the driver buys only when not entitled, picks
   Night garden before Night setup and takes Rainy cabin before Night
   garden, so its chip reads downloaded in every language.
+- Photos' Use as Wallpaper opens an empty sheet on this simulator and
+  Settings has no Wallpaper page. `simtool wallpaper` writes the image
+  as the legacy wallpaper, and iOS makes a poster of it when it boots
+  without its poster store (`PRBPosterExtensionDataStore`), which setup
+  deletes. `simctl` has no lock button: `simtool lock` asks SpringBoard.
+  A helper spawned in the simulator gets its entitlements from its
+  `__TEXT,__entitlements` section; one signed with them is refused.
+- After a reboot the app stays on its splash for some twenty seconds
+  and then goes home, or to `/sleep`: a night the run's sleep shot
+  discarded can be running again after the reboot. The lock mode
+  discards and goes to Night setup until it is there, and discards its
+  own night after the shot, for which `capture.py` unlocks first (the
+  app does not end a night behind the lock).
+- iOS asks about Live Activities on the lock screen at the first one
+  (Allow) and once more a few nights later (Always Allow). The lock
+  shot waits up to ten minutes for the answer and `check` fails a
+  capture with the question on it, or with iOS's own hints (Swipe up
+  to open, a Control Centre glyph), which come and go: the shot waits
+  for a moment without them.
+- A night the driver discarded can come back at a later launch as a
+  kept night of a few minutes, on top of the Journal: each run deletes
+  the nights that are not the demo's.
 - The simulator's capture shows the Dynamic Island only while iOS
   animates it (some screens of a run, not the same ones each time);
   `compose.py` draws its own over every screen.
@@ -128,11 +130,13 @@ So, first, in this order:
 2. The simulator is `iPhone 17` on iOS 27.0 (`LOCAL.md`).
 3. `SIM=<udid> python3 tool/store/capture.py setup`, with someone at
    hand (`--no-lock` leaves the lock screen out): it installs fresh and
-   adds the night wallpaper to Photos. Set it
-   as the lock screen's wallpaper (Photos › Share › Use as Wallpaper);
-   then, during English, allow notifications when the night starts and
-   Live Activities on the lock screen. A reinstall or an erase asks
-   again.
+   puts the night wallpaper on the lock screen, replacing the
+   simulator's own wallpapers. Then, during English, allow notifications
+   when the night starts and Live Activities on the lock screen (the
+   lock shot waits for the answer; iOS asks a second time a few lock
+   shots later, so take English's lock screen until it no longer does:
+   `rm store/screenshots/captures/en/lock.png`, then `run en`). A
+   reinstall or an erase asks again.
 
 ## Every run
 

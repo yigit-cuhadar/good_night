@@ -41,7 +41,7 @@ import 'demo_nights.dart';
 /// are walked, each one's name said and the host's taking awaited.
 /// `place` is `latitude,longitude` for the nights' sun.
 /// `mode` `lock`: starts a night and says `lock`, for the host to take
-/// the lock screen with its Live Activity.
+/// the lock screen with its Live Activity, then discards the night.
 /// Each `<name>.wait` holds the app's locale and the boxes of the
 /// screen's parts in capture pixels, for `compose.py`.
 /// `<support>/store_shots/app.log` takes the driver's lines and the
@@ -64,9 +64,13 @@ Future<void> main() async {
     await _discardNight();
     switch (env['mode']) {
       case 'lock':
+        await _premium();
         await _startNight();
         await _settle(most: const Duration(seconds: 4));
-        await _say('lock');
+        // The host waits up to ten minutes for iOS's question about Live
+        // Activities to be answered.
+        await _say('lock', wait: const Duration(minutes: 12));
+        await _discardNight();
       default:
         await _seed(env['place']);
         final only = env['shots']?.split(',').where((s) => s.isNotEmpty);
@@ -74,7 +78,7 @@ Future<void> main() async {
           if (only == null || only.isEmpty || only.contains(shot.name)) {
             await shot.run();
             await _settle(most: shot.settle);
-            await _say(shot.name, shot.parts);
+            await _say(shot.name, parts: shot.parts);
           }
         }
         await _discardNight();
@@ -82,7 +86,8 @@ Future<void> main() async {
     await _say('done');
   } catch (error, stack) {
     Log.e('store', 'store driver failed', error, stack);
-    debugPrint('store: failed, $error');
+    final at = _router()?.routerDelegate.currentConfiguration.uri;
+    debugPrint('store: failed at $at, $error');
     await _say('failed');
   }
 }
@@ -116,7 +121,9 @@ void _logTo(File file) {
 
 // ---------------------------------------------------------------- seed
 
-Future<void> _seed(String? place) async {
+/// Waits for the guest, gives it Premium and marks onboarding done: until
+/// then the router keeps the app on its splash or sends it to onboarding.
+Future<void> _premium() async {
   await _until(() async => sl<AuthCubit>().state is Authenticated);
   debugPrint('store: signed in');
   await _until(() async {
@@ -128,6 +135,10 @@ Future<void> _seed(String? place) async {
   });
   debugPrint('store: premium');
   (await sl<CompleteOnboarding>()()).valueOrNull;
+}
+
+Future<void> _seed(String? place) async {
+  await _premium();
   (await sl<SleepTargetsRepository>().save(demoTargets)).valueOrNull;
   final at = (place ?? '40.7,-74.0').split(',').map(double.parse).toList();
   final now = DateTime.now();
@@ -136,6 +147,16 @@ Future<void> _seed(String? place) async {
     offset: now.timeZoneOffset,
     place: (latitude: at[0], longitude: at[1]),
   );
+  // A night an earlier launch started and discarded can come back as a
+  // kept night of a few minutes: only the demo's days stay.
+  final days = {for (final demo in nights) demo.night.day};
+  final entries = (await sl<NightRepository>().entries()).valueOrNull ?? [];
+  for (final entry in entries) {
+    if (entry is LiveNight && !days.contains(entry.day)) {
+      (await sl<NightRepository>().delete(entry.day)).valueOrNull;
+      debugPrint('store: deleted the night of ${entry.day}');
+    }
+  }
   final folder = await CaptureModule.folder();
   final base = '$folder/store_base';
   for (final demo in nights) {
@@ -249,7 +270,14 @@ final _shots = <_Shot>[
 /// once per install (granted at setup, `workflow/store-screenshots.md`);
 /// were it refused, the app's own Start anyway is tapped.
 Future<void> _startNight() async {
-  await _go(Routes.nightSetup);
+  // Right after a reboot the router is on its splash for a while and
+  // sends the app home when it leaves it, or to the night an earlier
+  // launch discarded, which the app then takes up again.
+  await _wait(() async {
+    await _discardNight();
+    await _go(Routes.nightSetup);
+    return _find((w) => w is AlarmCard);
+  }, timeout: const Duration(minutes: 2));
   await _scrollTo((l) => l.trackedNightStart);
   await _tapText((l) => l.trackedNightStart);
   await _wait(() async {
@@ -463,9 +491,13 @@ Future<void> _until(Future<bool> Function() done) => _wait<bool>(
 // ----------------------------------------------------------- handshake
 
 /// Writes `<support>/store_shots/<name>.wait` and waits until the host
-/// has taken the screen and deleted it (at most two minutes). The file
-/// holds the app's locale and the boxes of [parts] in capture pixels.
-Future<void> _say(String name, [_Parts parts = const {}]) async {
+/// has taken the screen and deleted it (at most [wait]). The file holds
+/// the app's locale and the boxes of [parts] in capture pixels.
+Future<void> _say(
+  String name, {
+  _Parts parts = const {},
+  Duration wait = const Duration(minutes: 2),
+}) async {
   final view = WidgetsBinding.instance.platformDispatcher.views.first;
   final ratio = view.devicePixelRatio;
   final boxes = <String, List<int>>{};
@@ -485,7 +517,7 @@ Future<void> _say(String name, [_Parts parts = const {}]) async {
     jsonEncode({'locale': _l10n()?.localeName, 'parts': boxes}),
   );
   debugPrint('store: ready $name');
-  final until = DateTime.now().add(const Duration(minutes: 2));
+  final until = DateTime.now().add(wait);
   while (await file.exists() && DateTime.now().isBefore(until)) {
     await Future<void>.delayed(const Duration(milliseconds: 300));
   }

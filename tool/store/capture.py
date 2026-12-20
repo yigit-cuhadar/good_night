@@ -8,8 +8,9 @@ SIM=<udid> python3 tool/store/capture.py check [lang...]
 setup: once per simulator (it needs someone at hand): boots it, sets the
 clean status bar, installs the debug build of tool/store/store_main.dart
 fresh, grants microphone and location, puts the base clips in the app and
-the night wallpaper in Photos, then takes English's lock screen, during
-which iOS asks once for notifications and Live Activities.
+the night wallpaper on the lock screen (one reboot), then takes English,
+during which iOS asks once for notifications (--no-lock leaves the lock
+screen out).
 run: for each language (all 33 by default) whose captures are missing or
 wrong, launches the app in that language (launch arguments, no reboot, no
 reinstall), reseeds the demo nights for the launch's clock and takes the
@@ -47,7 +48,7 @@ BUNDLE = 'com.goodnightsleep.app'
 APP_DIR = compose.sc.APP
 BUILD = f'{APP_DIR}/build/ios/iphonesimulator/Runner.app'
 CLIPS = f'{APP_DIR}/build/store/clips'
-BUTTON = f'{APP_DIR}/build/store/simbutton'
+TOOL = f'{APP_DIR}/build/store/simtool'
 CAPS = f'{APP_DIR}/store/screenshots/captures'
 REPORT = f'{APP_DIR}/build/store/capture_report.txt'
 WALLPAPER = f'{APP_DIR}/store/screenshots/lock_wallpaper.png'
@@ -145,15 +146,38 @@ def launch(mode, lang, log, shots=()):
     return folder
 
 
-def press(button):
-    """The lock or home button: the helper, else by hand (False)."""
-    if not os.path.exists(BUTTON):
-        os.makedirs(os.path.dirname(BUTTON), exist_ok=True)
-        subprocess.run(['xcrun', 'swiftc', '-O', f'{APP_DIR}/tool/store/simbutton.swift', '-o', BUTTON],
-                       capture_output=True)
-    if os.path.exists(BUTTON):
-        return subprocess.run([BUTTON, SIM, button], capture_output=True).returncode == 0
-    return False
+def simtool(*args):
+    """Runs tool/store/simtool.m inside the simulator (built on first use):
+    `lock`, or `wallpaper <png>`. False when it failed."""
+    source = f'{APP_DIR}/tool/store/simtool'
+    if not os.path.exists(TOOL) or os.path.getmtime(TOOL) < os.path.getmtime(f'{source}.m'):
+        os.makedirs(os.path.dirname(TOOL), exist_ok=True)
+        sh('xcrun', '--sdk', 'iphonesimulator', 'clang', '-arch', 'arm64', '-target', 'arm64-apple-ios17.0-simulator',
+           '-fobjc-arc', f'{source}.m', '-framework', 'UIKit', '-framework', 'Foundation',
+           f'-Wl,-sectcreate,__TEXT,__entitlements,{source}.entitlements', '-o', TOOL)
+        sh('codesign', '-f', '-s', '-', TOOL)
+    done = subprocess.run(['xcrun', 'simctl', 'spawn', SIM, TOOL, *args], capture_output=True, text=True)
+    if done.returncode:
+        log(f'simtool {args[0]}: {(done.stderr or done.stdout).strip()[:200]}')
+    return done.returncode == 0
+
+
+def night_wallpaper():
+    """Puts the night wallpaper on the lock screen: Photos' Use as Wallpaper
+    is empty on this simulator, so it is written as a legacy wallpaper, of
+    which iOS makes a poster when it boots without a poster store."""
+    if not os.path.exists(WALLPAPER):
+        compose.wallpaper()
+    if not simtool('wallpaper', WALLPAPER):
+        sys.exit('the night wallpaper could not be set')
+    time.sleep(2)
+    data = container().split('/Containers/')[0]  # the device's data folder
+    if not os.path.isdir(f'{data}/Library/SpringBoard'):
+        sys.exit(f'no SpringBoard folder in {data}')
+    sh('xcrun', 'simctl', 'shutdown', SIM)
+    shutil.rmtree(f'{data}/Library/Application Support/PRBPosterExtensionDataStore', ignore_errors=True)
+    boot()
+    time.sleep(20)  # PosterBoard makes the poster after the boot
 
 
 def keep_log(folder, to):
@@ -181,7 +205,8 @@ def follow(folder, out, on_wait=None, quiet=150):
                 continue
             try:
                 info = open(path).read()
-            except OSError:
+                json.loads(info)
+            except (OSError, ValueError):  # the app is still writing it
                 continue
             screenshot(f'{out}/{name}.png')
             with open(f'{out}/{name}.json', 'w') as j:
@@ -205,6 +230,29 @@ def debug_banner(im):
     """Flutter's DEBUG ribbon: red across the top right corner."""
     corner = im.crop((im.width - 260, 0, im.width, 260)).convert('RGB')
     return sum(1 for r, g, b in corner.getdata() if r > 120 and g < 70 and b < 70 and r > 2 * g) > 600
+
+
+def live_activity(im):
+    """The night's Live Activity is a dark card low on the lock screen."""
+    card = im.convert('RGB').crop(compose.DEFAULT_PARTS['lock']['activity']).resize((1, 1), Image.BOX).getpixel((0, 0))
+    return sum(card) <= 200
+
+
+def live_activity_asked(im):
+    """iOS asks whether to allow Live Activities (at the first one, and once
+    more later): the card then reaches up, black over the wallpaper, which
+    is dimmed under a Live Activity but stays purple."""
+    left, top, right, _ = compose.DEFAULT_PARTS['lock']['activity']
+    above = im.convert('RGB').crop((left + 25, top - 164, right - 25, top - 34)).resize((1, 1), Image.BOX).getpixel((0, 0))
+    return sum(above) < 70
+
+
+def lock_hints(im):
+    """iOS's own hints on the lock screen, which come and go: Swipe up to
+    open at the bottom, a Control Centre glyph under the status bar."""
+    def white(box):
+        return sum(1 for r, g, b in im.convert('RGB').crop(box).getdata() if min(r, g, b) > 150)
+    return white((250, 2400, 956, 2520)) > 1500 or white((900, 130, 1100, 230)) > 500
 
 
 def problems(lang, shot):
@@ -232,14 +280,20 @@ def problems(lang, shot):
             diff = ImageChops.difference(im.convert('RGB').crop(date), Image.open(en).convert('RGB').crop(date))
             if max(max(b) for b in diff.getextrema()) < 40:
                 found.append('the lock screen is in English')
-        card = im.convert('RGB').crop(compose.DEFAULT_PARTS['lock']['activity']).resize((1, 1), Image.BOX).getpixel((0, 0))
-        if sum(card) > 200:
+        if not live_activity(im):
             found.append('no Live Activity where it belongs')
+        elif live_activity_asked(im):
+            found.append('iOS asks about Live Activities')
+        if lock_hints(im):
+            found.append("iOS's hints on the lock screen")
         return found
     side = f'{out}/{shot}.json'
     if not os.path.exists(side):
         return found + ['no boxes beside it']
-    info = json.load(open(side))
+    try:
+        info = json.load(open(side))
+    except ValueError:
+        return found + ['its boxes cannot be read']
     names = LOCALE_NAMES.get(lang, (lang,))
     if info.get('locale') not in names:
         found.append(f'app in {info.get("locale")}, not {lang}')
@@ -304,11 +358,13 @@ def app_screens(lang, retake):
     return not [s for s in SHOTS if problems(lang, s)]
 
 
-def lock_screen(lang, retake, by_hand=False):
+def lock_screen(lang, retake):
     out = f'{CAPS}/{lang}'
     if not retake and not problems(lang, 'lock'):
         return True
     log(f'{lang}: lock screen')
+    if os.path.exists(f'{out}/lock.png'):
+        os.remove(f'{out}/lock.png')
     system_language(lang)
     folder = launch('lock', lang, f'{out}/lock.log')
 
@@ -317,19 +373,27 @@ def lock_screen(lang, retake, by_hand=False):
             return False
         before = f'{out}/.before_lock.png'
         screenshot(before)
-        if by_hand or not press('lock'):
-            log('  press LOCK on the simulator (and allow Live Activities if asked)')
-        start, shown = time.time(), None
-        while time.time() - start < 600:  # until the screen changed and settled
+        if not simtool('lock'):
+            log('  press LOCK on the simulator')
+        start, shown, asked = time.time(), None, False
+        # Until the lock screen stands still with the Live Activity on it,
+        # which comes a moment after the lock: a minute without one, ten
+        # while iOS asks about Live Activities.
+        while time.time() - start < (600 if asked else 60):
             time.sleep(1.5)
             screenshot(f'{out}/lock.png')
             now = Image.open(f'{out}/lock.png').convert('RGB')
-            if ImageChops.difference(now, Image.open(before).convert('RGB')).getbbox():
-                if shown is not None and not ImageChops.difference(now, shown).getbbox():
+            if live_activity(now) and live_activity_asked(now):
+                if not asked:
+                    log('  allow Live Activities on the lock screen')
+                asked = True
+            elif ImageChops.difference(now, Image.open(before).convert('RGB')).getbbox():
+                still = shown is not None and not ImageChops.difference(now, shown).getbbox()
+                if still and live_activity(now) and not lock_hints(now):
                     break
                 shown = now
         os.remove(before)
-        press('home')
+        sh('xcrun', 'simctl', 'launch', SIM, BUNDLE)  # unlocks: the app cannot end its night behind the lock
         os.remove(path)
         log('  lock')
         return True
@@ -353,14 +417,12 @@ def setup(lock):
     os.makedirs(base, exist_ok=True)
     for f in os.listdir(CLIPS):
         shutil.copy(f'{CLIPS}/{f}', base)
-    if not os.path.exists(WALLPAPER):
-        compose.wallpaper()
-    sh('xcrun', 'simctl', 'addmedia', SIM, WALLPAPER)
-    log('Set the night wallpaper once: Photos › the wallpaper › Share › Use as Wallpaper, for the lock screen.')
-    log('Then English: allow notifications when the night starts, and Live Activities on the lock screen.')
+    night_wallpaper()
+    log('English: allow notifications when the night starts, and Live Activities on the lock screen.')
     app_screens('en', retake=True)
     if lock:
-        lock_screen('en', retake=True, by_hand=True)
+        lock_screen('en', retake=True)
+        system_language('en')
     return check(['en'])
 
 
