@@ -183,22 +183,28 @@ class _TonightState extends State<_Tonight> {
                         wakeTime: state.targets.wakeTime,
                         lastNight: last,
                         source: _source(state.measurement, l10n),
-                        onBedTap: () async {
-                          final cubit = context.read<TonightCubit>();
-                          final bed = await pickBedTarget(
-                            context,
-                            state.bedTime,
-                          );
-                          if (bed != null) await cubit.setBed(bed);
-                        },
-                        onWakeTap: () async {
-                          final cubit = context.read<TonightCubit>();
-                          final wake = await pickWakeTarget(
-                            context,
-                            state.targets.wakeTime,
-                          );
-                          if (wake != null) await cubit.setWake(wake);
-                        },
+                        // The stored targets first, so a pick never
+                        // starts from the defaults.
+                        onBedTap: !state.targetsKnown
+                            ? null
+                            : () async {
+                                final cubit = context.read<TonightCubit>();
+                                final bed = await pickBedTarget(
+                                  context,
+                                  state.bedTime,
+                                );
+                                if (bed != null) await cubit.setBed(bed);
+                              },
+                        onWakeTap: !state.targetsKnown
+                            ? null
+                            : () async {
+                                final cubit = context.read<TonightCubit>();
+                                final wake = await pickWakeTarget(
+                                  context,
+                                  state.targets.wakeTime,
+                                );
+                                if (wake != null) await cubit.setWake(wake);
+                              },
                       ),
                       if (state.phoneMeasures)
                         GnButton(
@@ -249,8 +255,10 @@ class _TonightCard extends StatelessWidget {
   final int wakeTime;
   final Night? lastNight;
   final String? source;
-  final VoidCallback onBedTap;
-  final VoidCallback onWakeTap;
+
+  /// Null until the stored targets are read.
+  final VoidCallback? onBedTap;
+  final VoidCallback? onWakeTap;
 
   @override
   Widget build(BuildContext context) {

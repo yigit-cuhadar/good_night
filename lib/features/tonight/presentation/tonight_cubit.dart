@@ -17,6 +17,7 @@ import '../../tracked_night/domain/tracked_night_usecases.dart';
 class TonightState extends Equatable {
   TonightState({
     this.targets = defaultTargets,
+    this.targetsKnown = false,
     int? bedTime,
     this.nights = const [],
     this.measurement = (watch: PlanWatch.none, measured: Measured.phone),
@@ -24,6 +25,10 @@ class TonightState extends Equatable {
   }) : bedTime = bedTime ?? defaultTargetBedTime;
 
   final UserTargets targets;
+
+  /// Whether [targets] are the stored ones, not the defaults shown until
+  /// they are read: only then can the card's times be picked.
+  final bool targetsKnown;
 
   /// The target bed time ([targetBedTime]), minutes after midnight.
   final int bedTime;
@@ -47,12 +52,14 @@ class TonightState extends Equatable {
 
   TonightState copyWith({
     UserTargets? targets,
+    bool? targetsKnown,
     int? bedTime,
     List<Night>? nights,
     Measurement? measurement,
     Failure? Function()? saveFailure,
   }) => TonightState(
     targets: targets ?? this.targets,
+    targetsKnown: targetsKnown ?? this.targetsKnown,
     bedTime: bedTime ?? this.bedTime,
     nights: nights ?? this.nights,
     measurement: measurement ?? this.measurement,
@@ -62,6 +69,7 @@ class TonightState extends Equatable {
   @override
   List<Object?> get props => [
     targets,
+    targetsKnown,
     bedTime,
     nights,
     measurement,
@@ -81,7 +89,7 @@ class TonightCubit extends Cubit<TonightState> {
     this._watchNights,
     this._measurement,
     this._allowMicrophone,
-    this._saveTargets,
+    this._saveWake,
     this._saveBedTime, {
     this._now = DateTime.now,
   }) : super(TonightState());
@@ -91,7 +99,7 @@ class TonightCubit extends Cubit<TonightState> {
   final WatchNightsSince _watchNights;
   final GetMeasurement _measurement;
   final AllowMicrophone _allowMicrophone;
-  final SaveSleepTargets _saveTargets;
+  final SaveWakeTarget _saveWake;
   final SaveTargetBedTime _saveBedTime;
   final DateTime Function() _now;
   StreamSubscription<List<Night>>? _nights;
@@ -102,7 +110,7 @@ class TonightCubit extends Cubit<TonightState> {
     final now = _now();
     // A failed read keeps the default targets.
     _targets ??= _watchTargets().listen(
-      (targets) => emit(state.copyWith(targets: targets)),
+      (targets) => emit(state.copyWith(targets: targets, targetsKnown: true)),
       onError: (Object _) {},
     );
     // A failed read keeps the default bed time.
@@ -141,21 +149,11 @@ class TonightCubit extends Cubit<TonightState> {
     await checkMeasurement();
   }
 
-  /// [wake] in minutes after local midnight.
-  Future<void> setWake(int wake) async {
-    final after = UserTargets(
-      goalMinutes: state.targets.goalMinutes,
-      wakeTime: wake,
-    );
-    if (after == state.targets) return;
-    await _save(() => _saveTargets(after));
-  }
+  /// [wake] in minutes after local midnight; the stored goal stays.
+  Future<void> setWake(int wake) => _save(() => _saveWake(wake));
 
-  /// [bed] in minutes after local midnight.
-  Future<void> setBed(int bed) async {
-    if (bed == state.bedTime) return;
-    await _save(() => _saveBedTime(bed));
-  }
+  /// [bed] in minutes after local midnight; the stored wake stays.
+  Future<void> setBed(int bed) => _save(() => _saveBedTime(bed));
 
   Future<void> _save(Future<Result<void>> Function() save) async {
     if (state.saveFailure != null) {

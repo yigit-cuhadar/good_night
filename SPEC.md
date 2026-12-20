@@ -238,12 +238,6 @@ Everything still open, each item once; an item goes when done.
 
 - **The owner's findings** (2026-12-20), all before the store screenshots;
   an item goes when its PR merges:
-  - Branch `fix/ui-findings`: Settings in the order Account, Subscription,
-    Sleep, Alarm, Notifications, Night sounds, Apple Health, Sun and sky,
-    Haptics, Language, Help, Data and privacy; Tonight's bed and wake times
-    open their wheel on a tap; chips too small to tap grow wherever they
-    are (Sounds, Night setup); Insights' period row must not vanish and let
-    the cards jump while another week loads.
   - Branch `feat/named-mixes`: Save mix asks a name; every saved mix is a
     chip before the themes, and a long press offers Rename and Delete; the
     automatic My mix goes. With it: the glow of All sounds' left orbs is

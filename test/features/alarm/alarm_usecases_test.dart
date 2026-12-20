@@ -20,11 +20,12 @@ class _MockSettings extends Mock implements AlarmSettingsRepository {}
 class _MockTargets extends Mock implements SleepTargetsRepository {}
 
 void main() {
-  setUpAll(
-    () => registerFallbackValue(
+  setUpAll(() {
+    registerFallbackValue(
       AlarmRequest(at: DateTime(2026), snooze: Duration.zero),
-    ),
-  );
+    );
+    registerFallbackValue(defaultTargets);
+  });
 
   group('targetBedTime', () {
     // Wake 07:00, goal 8 h.
@@ -117,9 +118,40 @@ void main() {
       },
     );
 
-    group('SaveTargetBedTime', () {
-      setUpAll(() => registerFallbackValue(defaultTargets));
+    group('SaveWakeTarget', () {
+      setUp(
+        () =>
+            when(() => targets.save(any()))
+                .thenAnswer((_) async => const Ok(null)),
+      );
 
+      test('saves the wake with the goal the store gives', () async {
+        // The stored goal is 7 h, not the default 8 h.
+        expect((await SaveWakeTarget(targets)(7 * 60)).isOk, isTrue);
+        verify(
+          () => targets.save(
+            const UserTargets(goalMinutes: 7 * 60, wakeTime: 7 * 60),
+          ),
+        ).called(1);
+      });
+
+      test('saves nothing for the stored wake', () async {
+        await SaveWakeTarget(targets)(390);
+        verifyNever(() => targets.save(any()));
+      });
+
+      test('fails with the targets, and outside the wakes offered', () async {
+        expect(
+          (await SaveWakeTarget(targets)(3 * 60)).failureOrNull,
+          SaveWakeTarget.outOfRange,
+        );
+        when(() => targets.get()).thenAnswer((_) async => const Err(failure));
+        expect((await SaveWakeTarget(targets)(7 * 60)).failureOrNull, failure);
+        verifyNever(() => targets.save(any()));
+      });
+    });
+
+    group('SaveTargetBedTime', () {
       setUp(() {
         when(() => settings.get()).thenAnswer(
           (_) async => const Ok(AlarmSettings(window: Duration(minutes: 30))),
