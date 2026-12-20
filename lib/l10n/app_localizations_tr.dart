@@ -3286,9 +3286,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get soundscapeTimerTitle => 'Sesleri şu süre sonra durdur';
 
   @override
-  String get soundscapeMixerTitle => 'Sesler';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Tüm sesler';
 
   @override

@@ -3308,9 +3308,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get soundscapeTimerTitle => 'Parar os sons depois de';
 
   @override
-  String get soundscapeMixerTitle => 'Sons';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Todos os sons';
 
   @override

@@ -3375,9 +3375,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get soundscapeTimerTitle => 'Vypnúť zvuky po';
 
   @override
-  String get soundscapeMixerTitle => 'Zvuky';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Všetky zvuky';
 
   @override

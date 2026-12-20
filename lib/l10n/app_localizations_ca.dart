@@ -3319,9 +3319,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get soundscapeTimerTitle => 'Atura els sons després de';
 
   @override
-  String get soundscapeMixerTitle => 'Sons';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Tots els sons';
 
   @override

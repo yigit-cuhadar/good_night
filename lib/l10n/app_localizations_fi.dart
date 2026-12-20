@@ -3295,9 +3295,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get soundscapeTimerTitle => 'Pysäytä äänet';
 
   @override
-  String get soundscapeMixerTitle => 'Äänet';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Kaikki äänet';
 
   @override

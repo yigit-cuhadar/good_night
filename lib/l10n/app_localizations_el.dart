@@ -3317,9 +3317,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get soundscapeTimerTitle => 'Διακοπή ήχων μετά από';
 
   @override
-  String get soundscapeMixerTitle => 'Ήχοι';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Όλοι οι ήχοι';
 
   @override

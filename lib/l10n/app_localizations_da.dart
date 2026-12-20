@@ -3284,9 +3284,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get soundscapeTimerTitle => 'Stop lyde efter';
 
   @override
-  String get soundscapeMixerTitle => 'Lyde';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Alle lyde';
 
   @override

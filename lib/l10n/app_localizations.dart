@@ -5171,12 +5171,6 @@ abstract class AppLocalizations {
   /// **'Stop sounds after'**
   String get soundscapeTimerTitle;
 
-  /// No description provided for @soundscapeMixerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sounds'**
-  String get soundscapeMixerTitle;
-
   /// No description provided for @soundscapeAllSoundsTitle.
   ///
   /// In en, this message translates to:
@@ -5273,7 +5267,7 @@ abstract class AppLocalizations {
   /// **'Close the app and open it again.'**
   String get soundscapePageFailedMessage;
 
-  /// The Sounds tab's small heading, in capitals where the language has them.
+  /// The small heading over the Sounds tab's title and Night setup's sounds sheet's, in capitals where the language has them.
   ///
   /// In en, this message translates to:
   /// **'SOUNDS'**

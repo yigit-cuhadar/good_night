@@ -3327,9 +3327,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get soundscapeTimerTitle => 'Vypnout zvuky za';
 
   @override
-  String get soundscapeMixerTitle => 'Zvuky';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Všechny zvuky';
 
   @override

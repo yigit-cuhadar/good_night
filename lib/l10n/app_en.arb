@@ -2903,7 +2903,6 @@
     "description": "The sleep timer: the sounds play until stopped."
   },
   "soundscapeTimerTitle": "Stop sounds after",
-  "soundscapeMixerTitle": "Sounds",
   "soundscapeAllSoundsTitle": "All sounds",
   "soundscapeAllSoundsMessage": "Tap a sound to add it to your mix.",
   "soundscapeMixFullLead": "Your mix is full.",
@@ -2989,7 +2988,7 @@
   "soundscapePageFailedMessage": "Close the app and open it again.",
   "soundscapePageLabel": "SOUNDS",
   "@soundscapePageLabel": {
-    "description": "The Sounds tab's small heading, in capitals where the language has them."
+    "description": "The small heading over the Sounds tab's title and Night setup's sounds sheet's, in capitals where the language has them."
   },
   "soundscapePlaybackChannel": "Sounds",
   "@soundscapePlaybackChannel": {

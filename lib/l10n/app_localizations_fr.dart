@@ -3314,9 +3314,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get soundscapeTimerTitle => 'Arrêter les sons après';
 
   @override
-  String get soundscapeMixerTitle => 'Sons';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Tous les sons';
 
   @override

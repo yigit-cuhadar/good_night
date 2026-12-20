@@ -3304,9 +3304,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get soundscapeTimerTitle => 'Hangok leállítása';
 
   @override
-  String get soundscapeMixerTitle => 'Hangok';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Összes hang';
 
   @override

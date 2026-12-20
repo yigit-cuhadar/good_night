@@ -3242,9 +3242,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get soundscapeTimerTitle => 'Dừng âm thanh sau';
 
   @override
-  String get soundscapeMixerTitle => 'Âm thanh';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Mọi âm thanh';
 
   @override

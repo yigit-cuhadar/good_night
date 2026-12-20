@@ -82,8 +82,9 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
 - Beside a recording: sounds started before and during a night both keep it
   recording with a sane noise level and no sound events while they play;
   cutting resumes after the timer's fade; ending the night leaves them playing.
-- Night setup's mixer sheet (dragging does not close it), Sleep mode's control
-  with the time left, the report's shaded lane the next morning.
+- Night setup's mixer sheet (the grabber and title band drag it closed or
+  back open; the chips, orbs and controls never move it), Sleep mode's
+  control with the time left, the report's shaded lane the next morning.
 - By ear, sounds playing when Start is pressed sound as loud after it as
   before, and again once the night ends; a loud mix at full volume does not
   distort (`iosNightLevel`).

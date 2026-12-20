@@ -3152,9 +3152,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get soundscapeTimerTitle => '多久後停止';
 
   @override
-  String get soundscapeMixerTitle => '聲音';
-
-  @override
   String get soundscapeAllSoundsTitle => '所有聲音';
 
   @override
@@ -7500,9 +7497,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get soundscapeTimerTitle => '多久后停止';
-
-  @override
-  String get soundscapeMixerTitle => '声音';
 
   @override
   String get soundscapeAllSoundsTitle => '所有声音';

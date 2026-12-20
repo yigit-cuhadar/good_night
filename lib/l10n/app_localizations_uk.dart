@@ -3368,9 +3368,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get soundscapeTimerTitle => 'Вимкнути звуки через';
 
   @override
-  String get soundscapeMixerTitle => 'Звуки';
-
-  @override
   String get soundscapeAllSoundsTitle => 'Усі звуки';
 
   @override
