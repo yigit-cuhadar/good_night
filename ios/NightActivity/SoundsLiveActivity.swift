@@ -67,15 +67,12 @@ struct SoundsTimeLeft: View {
       }
     case .paused:
       if let left = content.leftSeconds {
-        let now = Date()
-        Text(
-          timerInterval: now...now.addingTimeInterval(TimeInterval(left)),
-          pauseTime: now, countsDown: true, showsHours: false
-        )
-        .multilineTextAlignment(.trailing)
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
-        .foregroundStyle(NightColors.inkMuted)
+        // Not a timer text paused at its start, which counts down anyway.
+        Text(Duration.seconds(left), format: .time(pattern: .minuteSecond))
+          .multilineTextAlignment(.trailing)
+          .lineLimit(1)
+          .minimumScaleFactor(0.5)
+          .foregroundStyle(NightColors.inkMuted)
       }
     }
   }
