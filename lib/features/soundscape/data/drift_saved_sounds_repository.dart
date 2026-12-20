@@ -5,17 +5,20 @@ import 'package:forge_core/forge_core.dart';
 import '../../../core/database/app_database.dart';
 import '../domain/soundscape.dart';
 import '../domain/soundscape_repositories.dart';
+import 'mix_json.dart';
 
-/// The saved mix and the timer, one row of the `settings` table under
-/// [key]: `{"theme", "layers": [{"frequency", "id", "volume"}], "myMix":
-/// {"theme", "layers"}, "timerMinutes"}`, the timer 0 for all night;
-/// `myMix` is My mix, written as it changes and with the mix when that is
-/// custom. A row without a mix, My mix or a timer has none saved; a layer
-/// without a frequency has the default.
+/// The mix to open on and the timer, one row of the `settings` table under
+/// [key]: `{"layers": [{"frequency", "id", "volume"}], "named", "theme",
+/// "timerMinutes"}`, `named` the id of the named mix it is (left out
+/// while it is a theme's), the timer 0 for all night. A row without a
+/// mix or a timer has none saved; any other key is dropped at the next
+/// write.
 class DriftSavedSoundsRepository implements SavedSoundsRepository {
   const DriftSavedSoundsRepository(this._db);
 
   static const key = 'soundscape';
+
+  static const _keys = {'layers', 'named', 'theme', 'timerMinutes'};
 
   final AppDatabase _db;
 
@@ -23,13 +26,15 @@ class DriftSavedSoundsRepository implements SavedSoundsRepository {
   Future<Result<SavedSounds>> saved() => guard(() async {
     final json = await _row();
     final minutes = json['timerMinutes'] as int?;
+    final layers = json['layers'] as List<dynamic>?;
     return (
-      mix: _mix(json),
-      myMix: switch (json['myMix']) {
-        null => null,
-        final Map<String, dynamic> mine => _mix(mine),
-        final other => throw FormatException('Not a mix', other),
-      },
+      mix: layers == null
+          ? null
+          : SoundMix(
+              theme: json['theme'] as String,
+              layers: MixJson.layersOf(layers),
+            ),
+      named: json['named'] as String?,
       timer: switch (minutes) {
         null => defaultSoundTimer,
         0 => null,
@@ -38,42 +43,17 @@ class DriftSavedSoundsRepository implements SavedSoundsRepository {
     );
   });
 
-  static SoundMix? _mix(Map<String, dynamic> json) =>
-      switch (json['layers'] as List?) {
-        null => null,
-        final layers => SoundMix(
-          theme: json['theme'] as String,
-          layers: [
-            for (final l in layers.cast<Map<String, dynamic>>())
-              SoundMixLayer(
-                id: l['id'] as String,
-                volume: (l['volume'] as num).toDouble(),
-                frequency: l['frequency'] as int? ?? SoundMix.defaultFrequency,
-              ),
-          ],
-        ),
-      };
-
-  /// Its keys in order, as the backup's copy comes back from the cloud.
-  static Map<String, Object> _json(SoundMix mix) => {
-    'layers': [
-      for (final l in mix.layers)
-        {'frequency': l.frequency, 'id': l.id, 'volume': l.volume},
-    ],
-    'theme': mix.theme,
-  };
+  @override
+  Future<Result<void>> saveMix(SoundMix mix, {String? named}) => _update(
+    {'layers': MixJson.layers(mix), 'theme': mix.theme, 'named': ?named},
+    replacing: const {'layers', 'named', 'theme'},
+  );
 
   @override
-  Future<Result<void>> saveMix(SoundMix mix, {required bool mine}) =>
-      _update({..._json(mix), if (mine) 'myMix': _json(mix)});
-
-  @override
-  Future<Result<void>> saveMyMix(SoundMix mix) =>
-      _update({'myMix': _json(mix)});
-
-  @override
-  Future<Result<void>> saveTimer(Duration? timer) =>
-      _update({'timerMinutes': timer?.inMinutes ?? 0});
+  Future<Result<void>> saveTimer(Duration? timer) => _update(
+    {'timerMinutes': timer?.inMinutes ?? 0},
+    replacing: const {'timerMinutes'},
+  );
 
   Future<Map<String, dynamic>> _row() async {
     final row = await (_db.select(
@@ -84,11 +64,18 @@ class DriftSavedSoundsRepository implements SavedSoundsRepository {
         : jsonDecode(row.value) as Map<String, dynamic>;
   }
 
-  /// Writes [fields] over the row's, in one transaction, its keys in
-  /// order as the cloud backup gives the mix back.
-  Future<Result<void>> _update(Map<String, Object> fields) => guard(
+  /// Writes [fields] over the row's [replacing] keys, in one transaction,
+  /// its keys in order as the cloud backup gives the mix back.
+  Future<Result<void>> _update(
+    Map<String, Object> fields, {
+    required Set<String> replacing,
+  }) => guard(
     () => _db.transaction(() async {
-      final row = {...await _row(), ...fields};
+      final row = {
+        for (final MapEntry(:key, :value) in (await _row()).entries)
+          if (_keys.contains(key) && !replacing.contains(key)) key: value,
+        ...fields,
+      };
       final json = {for (final k in row.keys.toList()..sort()) k: row[k]};
       await _db
           .into(_db.settings)

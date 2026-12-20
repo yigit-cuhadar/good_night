@@ -111,8 +111,8 @@ class SoundLibrary extends Equatable {
   /// The [main] theme, or the first theme if the catalog has no such theme.
   SoundTheme get defaultTheme => theme(main) ?? themes.first;
 
-  /// Whether [mix] holds a layer that is not its theme's own: then it is
-  /// My mix (AS5 A), its theme the one it started from.
+  /// Whether [mix] holds a layer that is not its theme's own, its theme
+  /// the one it started from; told to analytics only.
   bool isCustom(SoundMix mix) => switch (theme(mix.theme)) {
     null => false,
     final theme => mix.layers.any((l) => !theme.owns(l.id)),
@@ -279,9 +279,48 @@ const soundTimers = <Duration?>[
 const defaultSoundTimer = Duration(minutes: 45);
 
 /// The mix and the timer kept on the device: [mix], the one to open on, is
-/// null until a mix is saved; [myMix] is the one My mix (AS5 A), kept
-/// while a theme's own mix is open, null until a custom mix is saved.
-typedef SavedSounds = ({SoundMix? mix, SoundMix? myMix, Duration? timer});
+/// null until one is kept; [named] is the id of the [NamedMix] it is, null
+/// while it is a theme's (edited or not).
+typedef SavedSounds = ({SoundMix? mix, String? named, Duration? timer});
+
+/// A mix the user saved under a [name] (NM), newest first by [createdAt].
+/// Its [mix]'s theme is the one it started from, whose scene it shows.
+class NamedMix extends Equatable {
+  const NamedMix({
+    required this.id,
+    required this.name,
+    required this.mix,
+    required this.createdAt,
+  });
+
+  /// The most characters a name holds.
+  static const maxName = 24;
+
+  /// The most named mixes kept.
+  static const maxCount = 20;
+
+  final String id;
+  final String name;
+  final SoundMix mix;
+  final DateTime createdAt;
+
+  /// [text] trimmed, or null when it is empty or longer than [maxName]
+  /// characters (Unicode code points).
+  static String? nameOf(String text) {
+    final name = text.trim();
+    return name.isEmpty || name.runes.length > maxName ? null : name;
+  }
+
+  NamedMix copyWith({String? name, SoundMix? mix}) => NamedMix(
+    id: id,
+    name: name ?? this.name,
+    mix: mix ?? this.mix,
+    createdAt: createdAt,
+  );
+
+  @override
+  List<Object?> get props => [id, name, mix, createdAt];
+}
 
 enum SoundPlaybackStatus {
   stopped,

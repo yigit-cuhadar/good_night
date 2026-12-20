@@ -928,9 +928,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get coreSkip => 'スキップ';
 
   @override
-  String get coreYourMix => 'あなたのミックス';
-
-  @override
   String get coreAllSounds => 'すべてのサウンド';
 
   @override
@@ -3054,9 +3051,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'マイミックス';
-
-  @override
   String get soundscapeMixSaved => 'ミックスを保存しました。';
 
   @override
@@ -3179,6 +3173,52 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'サウンドを再生中';
+
+  @override
+  String get soundscapeSaveMixTitle => 'ミックスを保存';
+
+  @override
+  String get soundscapeSaveMixMessage => 'ミックスに名前を付けてください。';
+
+  @override
+  String get soundscapeRenameMixTitle => 'ミックス名を変更';
+
+  @override
+  String get soundscapeRenameMixMessage => 'このミックスに新しい名前を付けてください。';
+
+  @override
+  String get soundscapeMixNameLabel => '名前';
+
+  @override
+  String get soundscapeMixNameSave => '保存';
+
+  @override
+  String get soundscapeMixRename => '名前を変更';
+
+  @override
+  String get soundscapeMixDelete => '削除';
+
+  @override
+  String get soundscapeMixDeleted => 'ミックスを削除しました。';
+
+  @override
+  String get soundscapeUndo => '取り消す';
+
+  @override
+  String get soundscapeMixNotDeleted => 'ミックスを削除できませんでした。';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保存したミックスが$count個あります。新しく保存するには、ひとつ削除してください。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => '名前を変更または削除';
 
   @override
   String get subscriptionPlanMonthly => '月額';

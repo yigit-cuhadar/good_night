@@ -60,8 +60,9 @@ A catalog update must never leave a mix that played offline without its files:
   `soundCatalog`, with the one played before it). That run plays the settled
   one and deletes nothing. Meanwhile `SoundLibraryFollower`, once a user is
   signed in and again at each connection until it succeeds, downloads the main
-  theme, the saved mix and My mix as the newer catalog knows them
-  (`UpdateSoundLibrary`) and settles on it.
+  theme, the mix to open on and every named mix as the newer catalog knows
+  them (`UpdateSoundLibrary`) and settles on it; named mixes that cannot be
+  read settle nothing.
 - So new themes show one launch after their catalog is first seen. A newer
   catalog whose needed files are all on the device already is settled on and
   played by the launch that reads it.
@@ -69,7 +70,8 @@ A catalog update must never leave a mix that played offline without its files:
   newer catalog and has them under the one played before, that one plays again
   and the newer one is settled on anew.
 - Only a launch whose played catalog is the one read, with the saved mixes'
-  files there or missing under both, deletes what it no longer names.
+  (the mix to open on and the named ones) files there or missing under both,
+  deletes what it no longer names.
 - A kept catalog this version cannot read leaves the settled one playing and
   deletes nothing; a settled one that cannot be read leaves the run settling
   and deleting nothing.
@@ -92,22 +94,33 @@ A catalog update must never leave a mix that played offline without its files:
   `forge_soundscape` does not tell when a rumble plays, so the flashes keep
   the layer's pace instead (`StormFlashes`).
 
-## My mix and what is saved
+## Named mixes and what is saved
 
-- A mix holding another theme's layer is custom (`SoundLibrary.isCustom`,
-  never stored) and shows as My mix over its starting theme's scene. There is
-  one My mix; it keeps the last custom mix, so a theme chip can be tapped and
-  My mix returned to. It is saved as it changes, so its chip never shows what
-  is not stored.
-- The mix and the timer are the `soundscape` row of `settings`. A timer pick
-  is saved at once. First mix saves every change, so the music bed and the
-  Sounds tab follow it.
-- The backup stores it as the document's own fields so that `firestore.rules`
-  can check them. A request evaluates at most 1,000 rules expressions and a
-  mix with a different My mix checks 18 layers, so keep each layer's check
-  short (`rules_test` writes that case).
-- A saved mix naming a layer the catalog no longer has becomes its theme's
-  mix; one whose theme is gone, the main theme's.
+- Save mix asks a name (trimmed, 1 to 24 characters, `NamedMix.nameOf`; one
+  already used is allowed) and keeps the mix as a named mix, whose chip comes
+  before the themes', newest first, and is picked. At most 20
+  (`NamedMix.maxCount`): past that Save mix says so and asks nothing.
+- A named mix picked saves itself as it changes (a pinch once it rests), so
+  Save mix hides, keeping its place. Its theme is the one it started from,
+  whose scene it shows.
+- A theme's mix edited and not saved stays under that theme's chip and name;
+  picking any chip drops the edits.
+- A long press on a named mix's chip offers Rename (the same dialog) and
+  Delete, at once with Undo. The one open, deleted, falls back to its theme's
+  own mix; Undo opens it again.
+- Onboarding's First mix shows only the themes and has no Save.
+- The mix to open on, the chip picked (`named`, a named mix's id) and the
+  timer are the `soundscape` row of `settings`, kept on every change by every
+  mixer, so the music bed, Night setup and a launch open on what was left.
+  A timer pick is saved at once.
+- Named mixes are the `named_mixes` table, each backed up as its own document
+  (`users/{uid}/mixes/{id}`): `firestore.rules` evaluates at most 1,000
+  expressions a request and checks every layer, so a request carries one mix.
+  The `soundscape` row is backed up as the document's own fields for the same
+  check.
+- A named mix naming a layer the catalog no longer has becomes its theme's
+  mix but keeps its name; one whose theme is gone, the main theme's. The same
+  holds for the mix to open on.
 
 ## Playing and the audio session
 

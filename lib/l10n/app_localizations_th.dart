@@ -941,9 +941,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get coreSkip => 'ข้าม';
 
   @override
-  String get coreYourMix => 'มิกซ์ของคุณ';
-
-  @override
   String get coreAllSounds => 'เสียงทั้งหมด';
 
   @override
@@ -3114,9 +3111,6 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'มิกซ์ของฉัน';
-
-  @override
   String get soundscapeMixSaved => 'บันทึกมิกซ์แล้ว';
 
   @override
@@ -3241,6 +3235,53 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'เสียงของคุณกำลังเล่น';
+
+  @override
+  String get soundscapeSaveMixTitle => 'บันทึกมิกซ์';
+
+  @override
+  String get soundscapeSaveMixMessage => 'ตั้งชื่อให้มิกซ์ของคุณ';
+
+  @override
+  String get soundscapeRenameMixTitle => 'เปลี่ยนชื่อมิกซ์';
+
+  @override
+  String get soundscapeRenameMixMessage => 'ตั้งชื่อใหม่ให้มิกซ์นี้';
+
+  @override
+  String get soundscapeMixNameLabel => 'ชื่อ';
+
+  @override
+  String get soundscapeMixNameSave => 'บันทึก';
+
+  @override
+  String get soundscapeMixRename => 'เปลี่ยนชื่อ';
+
+  @override
+  String get soundscapeMixDelete => 'ลบ';
+
+  @override
+  String get soundscapeMixDeleted => 'ลบมิกซ์แล้ว';
+
+  @override
+  String get soundscapeUndo => 'เลิกทำ';
+
+  @override
+  String get soundscapeMixNotDeleted => 'ลบมิกซ์ไม่ได้';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'คุณมีมิกซ์ที่บันทึกไว้ $count รายการ ลบหนึ่งรายการเพื่อบันทึกมิกซ์ใหม่',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'เปลี่ยนชื่อหรือลบ';
 
   @override
   String get subscriptionPlanMonthly => 'รายเดือน';

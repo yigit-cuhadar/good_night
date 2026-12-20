@@ -10,6 +10,7 @@ import '../../features/night/data/night_vitals_table.dart';
 import '../../features/night/data/nights_table.dart';
 import '../../features/night/domain/night.dart';
 import '../../features/sounds/data/sound_events_table.dart';
+import '../../features/soundscape/data/named_mixes_table.dart';
 import '../../features/sounds/domain/sound_event.dart';
 import '../../features/training/data/training_uploads_table.dart';
 import '../../features/training/domain/training_entities.dart';
@@ -27,6 +28,7 @@ part 'app_database.g.dart';
     SoundEvents,
     CloudCopies,
     TrainingUploads,
+    NamedMixes,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -59,8 +61,16 @@ class AppDatabase extends _$AppDatabase {
   }
 
   /// 14 is the first released schema: the steps before it are gone, as no
-  /// installed build is older. A later version adds its step in an
-  /// `onUpgrade`, and its schema to `drift_schemas/`.
+  /// installed build is older. A later version adds its step in
+  /// [migration], and its schema to `drift_schemas/`.
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      // 15: the named mixes.
+      if (from < 15) await m.createTable(namedMixes);
+    },
+  );
 }

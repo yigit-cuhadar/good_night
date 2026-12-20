@@ -963,9 +963,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get coreSkip => 'Ohita';
 
   @override
-  String get coreYourMix => 'Oma miksisi';
-
-  @override
   String get coreAllSounds => 'Kaikki äänet';
 
   @override
@@ -3177,9 +3174,6 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Oma miksi';
-
-  @override
   String get soundscapeMixSaved => 'Miksi tallennettu.';
 
   @override
@@ -3308,6 +3302,55 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Äänesi soivat';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Tallenna miksi';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Anna miksillesi nimi.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Nimeä miksi uudelleen';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Anna tälle miksille uusi nimi.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Nimi';
+
+  @override
+  String get soundscapeMixNameSave => 'Tallenna';
+
+  @override
+  String get soundscapeMixRename => 'Nimeä uudelleen';
+
+  @override
+  String get soundscapeMixDelete => 'Poista';
+
+  @override
+  String get soundscapeMixDeleted => 'Miksi poistettu.';
+
+  @override
+  String get soundscapeUndo => 'Kumoa';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Miksiä ei voitu poistaa.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Sinulla on $count tallennettua miksiä. Poista yksi tallentaaksesi uuden.',
+      one:
+          'Sinulla on $count tallennettu miksi. Poista se tallentaaksesi uuden.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Nimeä uudelleen tai poista';
 
   @override
   String get subscriptionPlanMonthly => 'Kuukausi';

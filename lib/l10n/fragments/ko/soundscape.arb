@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "내 믹스",
   "soundscapeMixSaved": "믹스를 저장했어요.",
   "soundscapeMixNotSaved": "믹스를 저장하지 못했어요.",
   "soundscapeTryAgain": "다시 시도",
@@ -31,5 +30,18 @@
   "soundscapePageFailedMessage": "앱을 닫고 다시 여세요.",
   "soundscapePageLabel": "사운드",
   "soundscapePlaybackChannel": "사운드",
-  "soundscapePlaybackTitle": "사운드가 재생 중이에요"
+  "soundscapePlaybackTitle": "사운드가 재생 중이에요",
+  "soundscapeSaveMixTitle": "믹스 저장",
+  "soundscapeSaveMixMessage": "믹스에 이름을 붙여 주세요.",
+  "soundscapeRenameMixTitle": "믹스 이름 변경",
+  "soundscapeRenameMixMessage": "이 믹스의 새 이름을 정해 주세요.",
+  "soundscapeMixNameLabel": "이름",
+  "soundscapeMixNameSave": "저장",
+  "soundscapeMixRename": "이름 변경",
+  "soundscapeMixDelete": "삭제",
+  "soundscapeMixDeleted": "믹스를 삭제했어요.",
+  "soundscapeUndo": "실행 취소",
+  "soundscapeMixNotDeleted": "믹스를 삭제하지 못했어요.",
+  "soundscapeMixesFull": "{count, plural, other{저장한 믹스가 {count}개 있어요. 새로 저장하려면 하나를 삭제하세요.}}",
+  "soundscapeMixOptionsHint": "이름 변경 또는 삭제"
 }

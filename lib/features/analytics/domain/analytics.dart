@@ -338,8 +338,9 @@ class Analytics
 
   // Sounds, Insights and Settings.
 
-  /// Playback started; [theme] is a catalog theme's id, [custom] My mix,
-  /// [timer] the sleep timer, null all night.
+  /// Playback started; [theme] is the catalog theme's id the mix started
+  /// from, [custom] that it holds another theme's layer, [timer] the sleep
+  /// timer, null all night.
   Future<void> soundPlay({
     required String theme,
     required bool custom,
@@ -352,6 +353,7 @@ class Analytics
     'timer': timer == null ? 'all_night' : '${timer.inMinutes}',
   });
 
+  /// Save mix kept a named mix; [theme] and [custom] as for [soundPlay].
   Future<void> mixSave({required String theme, required bool custom}) =>
       _log('mix_save', {'theme': theme, 'custom': '$custom'});
 

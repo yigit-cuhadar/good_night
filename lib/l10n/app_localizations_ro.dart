@@ -972,9 +972,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get coreSkip => 'Sari peste';
 
   @override
-  String get coreYourMix => 'Mixul tău';
-
-  @override
   String get coreAllSounds => 'Toate sunetele';
 
   @override
@@ -3222,9 +3219,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Mixul meu';
-
-  @override
   String get soundscapeMixSaved => 'Mix salvat.';
 
   @override
@@ -3354,6 +3348,54 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Sunetele tale rulează';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Salvează mixul';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Dă-i un nume mixului tău.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Redenumește mixul';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Dă-i acestui mix un nume nou.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Nume';
+
+  @override
+  String get soundscapeMixNameSave => 'Salvează';
+
+  @override
+  String get soundscapeMixRename => 'Redenumește';
+
+  @override
+  String get soundscapeMixDelete => 'Șterge';
+
+  @override
+  String get soundscapeMixDeleted => 'Mix șters.';
+
+  @override
+  String get soundscapeUndo => 'Anulează';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Nu am putut șterge mixul.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ai $count de mixuri salvate. Șterge unul ca să salvezi altul.',
+      few: 'Ai $count mixuri salvate. Șterge unul ca să salvezi altul.',
+      one: 'Ai un singur mix salvat. Șterge-l ca să salvezi altul.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Redenumește sau șterge';
 
   @override
   String get subscriptionPlanMonthly => 'Lunar';

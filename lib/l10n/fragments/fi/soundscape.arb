@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Oma miksi",
   "soundscapeMixSaved": "Miksi tallennettu.",
   "soundscapeMixNotSaved": "Miksiä ei voitu tallentaa.",
   "soundscapeTryAgain": "Yritä uudelleen",
@@ -31,5 +30,18 @@
   "soundscapePageFailedMessage": "Sulje sovellus ja avaa se uudelleen.",
   "soundscapePageLabel": "ÄÄNET",
   "soundscapePlaybackChannel": "Äänet",
-  "soundscapePlaybackTitle": "Äänesi soivat"
+  "soundscapePlaybackTitle": "Äänesi soivat",
+  "soundscapeSaveMixTitle": "Tallenna miksi",
+  "soundscapeSaveMixMessage": "Anna miksillesi nimi.",
+  "soundscapeRenameMixTitle": "Nimeä miksi uudelleen",
+  "soundscapeRenameMixMessage": "Anna tälle miksille uusi nimi.",
+  "soundscapeMixNameLabel": "Nimi",
+  "soundscapeMixNameSave": "Tallenna",
+  "soundscapeMixRename": "Nimeä uudelleen",
+  "soundscapeMixDelete": "Poista",
+  "soundscapeMixDeleted": "Miksi poistettu.",
+  "soundscapeUndo": "Kumoa",
+  "soundscapeMixNotDeleted": "Miksiä ei voitu poistaa.",
+  "soundscapeMixesFull": "{count, plural, one{Sinulla on {count} tallennettu miksi. Poista se tallentaaksesi uuden.} other{Sinulla on {count} tallennettua miksiä. Poista yksi tallentaaksesi uuden.}}",
+  "soundscapeMixOptionsHint": "Nimeä uudelleen tai poista"
 }

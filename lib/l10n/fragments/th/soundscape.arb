@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "มิกซ์ของฉัน",
   "soundscapeMixSaved": "บันทึกมิกซ์แล้ว",
   "soundscapeMixNotSaved": "บันทึกมิกซ์ไม่ได้",
   "soundscapeTryAgain": "ลองอีกครั้ง",
@@ -31,5 +30,18 @@
   "soundscapePageFailedMessage": "ปิดแอปแล้วเปิดใหม่",
   "soundscapePageLabel": "เสียง",
   "soundscapePlaybackChannel": "เสียง",
-  "soundscapePlaybackTitle": "เสียงของคุณกำลังเล่น"
+  "soundscapePlaybackTitle": "เสียงของคุณกำลังเล่น",
+  "soundscapeSaveMixTitle": "บันทึกมิกซ์",
+  "soundscapeSaveMixMessage": "ตั้งชื่อให้มิกซ์ของคุณ",
+  "soundscapeRenameMixTitle": "เปลี่ยนชื่อมิกซ์",
+  "soundscapeRenameMixMessage": "ตั้งชื่อใหม่ให้มิกซ์นี้",
+  "soundscapeMixNameLabel": "ชื่อ",
+  "soundscapeMixNameSave": "บันทึก",
+  "soundscapeMixRename": "เปลี่ยนชื่อ",
+  "soundscapeMixDelete": "ลบ",
+  "soundscapeMixDeleted": "ลบมิกซ์แล้ว",
+  "soundscapeUndo": "เลิกทำ",
+  "soundscapeMixNotDeleted": "ลบมิกซ์ไม่ได้",
+  "soundscapeMixesFull": "{count, plural, other{คุณมีมิกซ์ที่บันทึกไว้ {count} รายการ ลบหนึ่งรายการเพื่อบันทึกมิกซ์ใหม่}}",
+  "soundscapeMixOptionsHint": "เปลี่ยนชื่อหรือลบ"
 }

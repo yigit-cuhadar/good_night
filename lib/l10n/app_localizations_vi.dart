@@ -946,9 +946,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get coreSkip => 'Bỏ qua';
 
   @override
-  String get coreYourMix => 'Bản phối của bạn';
-
-  @override
   String get coreAllSounds => 'Mọi âm thanh';
 
   @override
@@ -3127,9 +3124,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Bản phối của tôi';
-
-  @override
   String get soundscapeMixSaved => 'Đã lưu bản phối.';
 
   @override
@@ -3255,6 +3249,52 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Âm thanh của bạn đang phát';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Lưu bản phối';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Đặt tên cho bản phối của bạn.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Đổi tên bản phối';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Đặt tên mới cho bản phối này.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Tên';
+
+  @override
+  String get soundscapeMixNameSave => 'Lưu';
+
+  @override
+  String get soundscapeMixRename => 'Đổi tên';
+
+  @override
+  String get soundscapeMixDelete => 'Xóa';
+
+  @override
+  String get soundscapeMixDeleted => 'Đã xóa bản phối.';
+
+  @override
+  String get soundscapeUndo => 'Hoàn tác';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Không xóa được bản phối.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bạn có $count bản phối đã lưu. Xóa một bản để lưu bản khác.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Đổi tên hoặc xóa';
 
   @override
   String get subscriptionPlanMonthly => 'Hàng tháng';

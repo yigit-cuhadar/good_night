@@ -1756,12 +1756,6 @@ abstract class AppLocalizations {
   /// **'Skip'**
   String get coreSkip;
 
-  /// No description provided for @coreYourMix.
-  ///
-  /// In en, this message translates to:
-  /// **'Your mix'**
-  String get coreYourMix;
-
   /// No description provided for @coreAllSounds.
   ///
   /// In en, this message translates to:
@@ -5009,12 +5003,6 @@ abstract class AppLocalizations {
   /// **'{value} {label}'**
   String soundsCardCount(String value, String label);
 
-  /// The user's own mix of sounds.
-  ///
-  /// In en, this message translates to:
-  /// **'My mix'**
-  String get soundscapeMyMix;
-
   /// No description provided for @soundscapeMixSaved.
   ///
   /// In en, this message translates to:
@@ -5039,7 +5027,7 @@ abstract class AppLocalizations {
   /// **'Could not play the sounds.'**
   String get soundscapeNotPlayed;
 
-  /// name: a sound's or a theme's name, or My mix.
+  /// name: a sound's, a theme's or a saved mix's name.
   ///
   /// In en, this message translates to:
   /// **'Could not download {name}.'**
@@ -5206,6 +5194,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your sounds are playing'**
   String get soundscapePlaybackTitle;
+
+  /// No description provided for @soundscapeSaveMixTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save mix'**
+  String get soundscapeSaveMixTitle;
+
+  /// No description provided for @soundscapeSaveMixMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Give your mix a name.'**
+  String get soundscapeSaveMixMessage;
+
+  /// No description provided for @soundscapeRenameMixTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename mix'**
+  String get soundscapeRenameMixTitle;
+
+  /// No description provided for @soundscapeRenameMixMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Give this mix a new name.'**
+  String get soundscapeRenameMixMessage;
+
+  /// The field for a saved mix's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get soundscapeMixNameLabel;
+
+  /// Saves the mix under the name typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get soundscapeMixNameSave;
+
+  /// No description provided for @soundscapeMixRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get soundscapeMixRename;
+
+  /// No description provided for @soundscapeMixDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get soundscapeMixDelete;
+
+  /// No description provided for @soundscapeMixDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Mix deleted.'**
+  String get soundscapeMixDeleted;
+
+  /// Takes the deleted mix back.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get soundscapeUndo;
+
+  /// No description provided for @soundscapeMixNotDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the mix.'**
+  String get soundscapeMixNotDeleted;
+
+  /// Save mix when the most saved mixes are kept.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{You have {count} saved mixes. Delete one to save another.}}'**
+  String soundscapeMixesFull(int count);
+
+  /// What a long press on a saved mix's chip offers, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename or delete'**
+  String get soundscapeMixOptionsHint;
 
   /// No description provided for @subscriptionPlanMonthly.
   ///

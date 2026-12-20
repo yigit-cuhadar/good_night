@@ -10,7 +10,9 @@ import 'package:forge_soundscape/forge_soundscape.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/capture/domain/capture_entities.dart';
 import 'package:good_night/features/capture/domain/night_capture_repository.dart';
+import 'package:good_night/features/soundscape/data/drift_named_mix_repository.dart';
 import 'package:good_night/features/soundscape/data/drift_night_plays_repository.dart';
+import 'package:good_night/features/soundscape/data/mix_json.dart';
 import 'package:good_night/features/soundscape/data/drift_saved_sounds_repository.dart';
 import 'package:good_night/features/soundscape/data/drift_settled_catalog.dart';
 import 'package:good_night/features/soundscape/data/engine_soundscape_player.dart';
@@ -193,13 +195,15 @@ void main() {
     late _FakeAssets assets;
     late _FakeSettled settled;
     late FakeSaved mixes;
+    late FakeNamed named;
     late CatalogSoundLibrary library;
 
     setUp(() {
       assets = _FakeAssets();
       settled = _FakeSettled();
       mixes = FakeSaved();
-      library = CatalogSoundLibrary(assets, settled, mixes);
+      named = FakeNamed();
+      library = CatalogSoundLibrary(assets, settled, mixes, named);
     });
 
     test('reads the layers, themes, inactive layers and main theme', () async {
@@ -360,6 +364,7 @@ void main() {
           assets,
           settled,
           mixes,
+          named,
           stall: const Duration(seconds: 20),
         );
         Object? failed;
@@ -423,6 +428,7 @@ void main() {
           _SlowCatalog(),
           settled,
           mixes,
+          named,
           stall: const Duration(seconds: 20),
         );
         Result<SoundLibrary>? read;
@@ -551,7 +557,7 @@ void main() {
           ]),
         );
         // The next run plays the newer one, and prunes to it.
-        final next = CatalogSoundLibrary(assets, settled, mixes);
+        final next = CatalogSoundLibrary(assets, settled, mixes, named);
         expect((await next.update()).valueOrNull, isNull);
         await next.library();
         await pumpEventQueue();
@@ -576,11 +582,11 @@ void main() {
             theme: 'snowfall',
             layers: [SoundMixLayer(id: 'roof_rain', volume: .5)],
           ),
-          myMix: null,
+          named: null,
           timer: null,
         ));
         // The saved mix's scene is not here yet: the newer one waits.
-        final waiting = CatalogSoundLibrary(assets, settled, mixes);
+        final waiting = CatalogSoundLibrary(assets, settled, mixes, named);
         expect((await waiting.update()).valueOrNull, isNotNull);
         expect(
           (await waiting.library()).valueOrNull!.defaultTheme.nameIn('de'),
@@ -598,7 +604,7 @@ void main() {
 
       // The run settles on the newer catalog, then a mix is saved (or the
       // backup's pull brings one) with a layer whose file changed in it.
-      for (final saved in ['saved mix', 'My mix']) {
+      for (final saved in ['kept mix', 'named mix']) {
         test('a $saved saved after the settle plays offline at the next '
             'launch from the files it has, and they are not pruned', () async {
           await library.settle(const SoundFiles(layers: {'roof_rain'}));
@@ -618,15 +624,25 @@ void main() {
             layers: [SoundMixLayer(id: 'owl', volume: .5)],
           );
           mixes.result = Ok((
-            mix: saved == 'saved mix' ? mix : null,
-            myMix: saved == 'My mix' ? mix : null,
+            mix: saved == 'kept mix' ? mix : null,
+            named: null,
             timer: null,
           ));
+          if (saved == 'named mix') {
+            named.kept.add(
+              NamedMix(
+                id: 'owls',
+                name: 'Owls',
+                mix: mix,
+                createdAt: DateTime.utc(2026),
+              ),
+            );
+          }
           assets
             ..pruned.clear()
             ..offline = true;
 
-          final next = CatalogSoundLibrary(assets, settled, mixes);
+          final next = CatalogSoundLibrary(assets, settled, mixes, named);
           final layers = await next.layers(mix);
           expect((layers.single.layer as ScatterLayer).shots, [
             '/support/sounds/owl/owl_1.ogg',
@@ -686,6 +702,82 @@ void main() {
     ]);
   });
 
+  group('DriftNamedMixRepository', () {
+    late AppDatabase db;
+    late DateTime now;
+    late DriftNamedMixRepository repository;
+
+    setUp(() {
+      db = AppDatabase(NativeDatabase.memory());
+      now = DateTime.utc(2026, 12, 20, 21, 0, 0, 123, 456);
+      repository = DriftNamedMixRepository(db, now: () => now);
+    });
+
+    tearDown(() => db.close());
+
+    final mix = storm.mix.adding('owl').withFrequency('owl', 5);
+
+    test('creates one with a new id of 20 letters or digits, to the '
+        'millisecond', () async {
+      final made = (await repository.create('Rain', mix)).valueOrNull!;
+      expect(made.id, matches(RegExp(r'^[A-Za-z0-9]{20}$')));
+      expect(made.name, 'Rain');
+      expect(made.mix, mix);
+      expect(made.createdAt, DateTime.utc(2026, 12, 20, 21, 0, 0, 123));
+      expect((await repository.mixes()).valueOrNull, [made]);
+      final other = (await repository.create('Rain', mix)).valueOrNull!;
+      expect(other.id, isNot(made.id));
+    });
+
+    test('lists newest first, puts over and deletes', () async {
+      final first = (await repository.create('First', mix)).valueOrNull!;
+      now = now.add(const Duration(minutes: 1));
+      final second = (await repository.create('Second', mix)).valueOrNull!;
+      expect((await repository.mixes()).valueOrNull, [second, first]);
+      final renamed = first.copyWith(name: 'Renamed', mix: storm.mix);
+      await repository.put(renamed);
+      expect((await repository.mixes()).valueOrNull, [second, renamed]);
+      await repository.delete(second.id);
+      expect((await repository.mixes()).valueOrNull, [renamed]);
+      // Undo keeps it again as it was.
+      await repository.put(second);
+      expect((await repository.mixes()).valueOrNull, [second, renamed]);
+    });
+
+    test('a row that cannot be read is left out', () async {
+      final kept = (await repository.create('Kept', mix)).valueOrNull!;
+      await db
+          .into(db.namedMixes)
+          .insert(
+            NamedMixesCompanion.insert(
+              id: 'bad',
+              name: 'Bad',
+              theme: 'storm',
+              layers: 'x',
+              createdAt: now,
+            ),
+          );
+      expect((await repository.mixes()).valueOrNull, [kept]);
+    });
+  });
+
+  test('MixJson writes a named mix as it reads it back', () {
+    final mix = NamedMix(
+      id: 'a',
+      name: 'Rain',
+      mix: storm.mix.adding('owl'),
+      createdAt: DateTime.utc(2026, 12, 20, 21, 0, 0, 123),
+    );
+    final json = MixJson.named(mix);
+    expect(
+      json,
+      '{"createdAt":"2026-12-20T21:00:00.123Z","layers":[{"frequency":3,'
+      '"id":"near_thunder","volume":0.6},{"frequency":3,"id":"owl",'
+      '"volume":0.5}],"name":"Rain","theme":"storm"}',
+    );
+    expect(MixJson.namedOf('a', json), mix);
+  });
+
   group('DriftSavedSoundsRepository', () {
     late AppDatabase db;
     late DriftSavedSoundsRepository repository;
@@ -704,57 +796,66 @@ void main() {
         SoundMixLayer(id: 'gale_wind', volume: .25),
       ],
     );
-    const mine = SoundMix(
-      theme: 'storm',
-      layers: [
-        SoundMixLayer(id: 'near_thunder', volume: .6),
-        SoundMixLayer(id: 'owl', volume: .5),
-      ],
-    );
+
+    Future<String> row() async =>
+        (await (db.select(db.settings)
+                  ..where((s) => s.key.equals(DriftSavedSoundsRepository.key)))
+                .getSingle())
+            .value;
 
     test('nothing saved: no mix and 45 minutes', () async {
       expect((await repository.saved()).valueOrNull, (
         mix: null,
-        myMix: null,
+        named: null,
         timer: defaultSoundTimer,
       ));
     });
 
     test('keeps the mix and the timer apart', () async {
-      await repository.saveMix(mix, mine: false);
+      await repository.saveMix(mix);
       await repository.saveTimer(null);
       expect((await repository.saved()).valueOrNull, (
         mix: mix,
-        myMix: null,
+        named: null,
         timer: null,
       ));
       await repository.saveTimer(const Duration(minutes: 15));
       expect((await repository.saved()).valueOrNull, (
         mix: mix,
-        myMix: null,
+        named: null,
         timer: const Duration(minutes: 15),
       ));
     });
 
-    test('keeps My mix while a theme is saved over it', () async {
-      await repository.saveMix(mine, mine: true);
-      await repository.saveMix(mix, mine: false);
-      expect((await repository.saved()).valueOrNull, (
-        mix: mix,
-        myMix: mine,
-        timer: defaultSoundTimer,
-      ));
+    test("keeps the named mix it is, until a theme's mix is kept", () async {
+      await repository.saveMix(mix, named: 'rain');
+      expect((await repository.saved()).valueOrNull!.named, 'rain');
+      await repository.saveMix(mix);
+      expect((await repository.saved()).valueOrNull!.named, isNull);
+      expect(await row(), isNot(contains('named')));
     });
 
-    test('My mix saved as it changes leaves the mix to open on', () async {
-      await repository.saveMix(mix, mine: false);
-      await repository.saveMyMix(mine);
-      expect((await repository.saved()).valueOrNull, (
-        mix: mix,
-        myMix: mine,
-        timer: defaultSoundTimer,
-      ));
-    });
+    test(
+      'its keys in order, and an old key dropped at the next write',
+      () async {
+        await db
+            .into(db.settings)
+            .insert(
+              SettingsCompanion.insert(
+                key: DriftSavedSoundsRepository.key,
+                value:
+                    '{"myMix":{"layers":[],"theme":"storm"},"timerMinutes":30}',
+              ),
+            );
+        await repository.saveMix(mix, named: 'rain');
+        expect(
+          await row(),
+          '{"layers":[{"frequency":1,"id":"near_thunder","volume":0.6},'
+          '{"frequency":3,"id":"gale_wind","volume":0.25}],"named":"rain",'
+          '"theme":"storm","timerMinutes":30}',
+        );
+      },
+    );
 
     test('DriftSettledCatalog keeps the settled and previous texts on the '
         'device', () async {
@@ -865,7 +966,7 @@ void main() {
       ]);
       player = EngineSoundscapePlayer(
         engine,
-        CatalogSoundLibrary(assets, _FakeSettled(), FakeSaved()),
+        CatalogSoundLibrary(assets, _FakeSettled(), FakeSaved(), FakeNamed()),
       );
     });
 

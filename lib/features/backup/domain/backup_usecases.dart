@@ -23,11 +23,12 @@ class BackupHold {
 /// One backup run for [uid]; [pull] reads the cloud first.
 typedef BackupRun = ({String uid, bool pull});
 
-/// Keeps the device's nights and synced settings and the user's cloud
-/// backup in step. Each night goes both ways, the later write winning
-/// ([NightEntry.updatedAt]), a tombstone included; a restored night
-/// brings its kept clips. A setting changed on the device is sent; one
-/// changed in the cloud is taken unless the device changed it too.
+/// Keeps the device's nights, synced settings and named mixes and the
+/// user's cloud backup in step. Each night goes both ways, the later write
+/// winning ([NightEntry.updatedAt]), a tombstone included; a restored night
+/// brings its kept clips. A setting or a named mix changed on the device
+/// (a mix deleted included) is sent; one changed in the cloud is taken
+/// unless the device changed it too.
 ///
 /// The first run for a user who is not the one the device last backed
 /// up (a new install, a sign-in to another account, a new guest after
@@ -47,6 +48,8 @@ class SyncBackup implements UseCase<void, BackupRun> {
     this._cloudNights,
     this._settings,
     this._cloudSettings,
+    this._mixes,
+    this._cloudMixes,
     this._copies,
     this._hold,
     this._deleteNight,
@@ -61,6 +64,8 @@ class SyncBackup implements UseCase<void, BackupRun> {
   final CloudNightRepository _cloudNights;
   final SyncedSettingsRepository _settings;
   final CloudSettingsRepository _cloudSettings;
+  final SyncedMixRepository _mixes;
+  final CloudMixRepository _cloudMixes;
   final CloudCopyRepository _copies;
   final BackupHold _hold;
   final DeleteNightAndSounds _deleteNight;
@@ -134,6 +139,7 @@ class SyncBackup implements UseCase<void, BackupRun> {
       if (pull) await _pullNights(uid, due),
       if (send) await _pushNights(uid, due),
       await _syncSettings(uid, pull: pull, send: send),
+      await _syncMixes(uid, pull: pull, send: send),
     ];
     final failed = results.where((r) => !r.isOk).firstOrNull;
     if (failed != null) return failed;
@@ -268,6 +274,53 @@ class SyncBackup implements UseCase<void, BackupRun> {
     }
     return first == null ? const Ok(null) : Err(first);
   }
+
+  /// As [_syncSettings], for the named mixes, a missing one deleted: with
+  /// [pull], takes each mix the cloud changed or deleted and the device did
+  /// not, or that the device never had; then, with [send], sends each one
+  /// the device changed or deleted. Without [pull] the cloud is not read,
+  /// so a mix missing there is not taken as deleted.
+  Future<Result<void>> _syncMixes(
+    String uid, {
+    required bool pull,
+    required bool send,
+  }) async {
+    final local = await _mixes.read();
+    if (local case Err(:final failure)) return Err(failure);
+    final copies = await _copies.mixes();
+    if (copies case Err(:final failure)) return Err(failure);
+    var remote = const <String, String>{};
+    if (pull) {
+      final fetched = await _cloudMixes.fetch(uid);
+      if (fetched case Err(:final failure)) return Err(failure);
+      remote = fetched.valueOrNull!;
+    }
+    final device = local.valueOrNull!;
+    final agreed = copies.valueOrNull!;
+    Failure? first;
+    for (final id in {...remote.keys, ...device.keys, ...agreed.keys}) {
+      if (_hold.holds(uid)) break;
+      final (cloud, mine, copy) = (remote[id], device[id], agreed[id]);
+      final Result<void> done;
+      if (pull && cloud == mine) {
+        done = copy == mine ? const Ok(null) : await _copies.agreeMix(id, mine);
+      } else if (pull && (mine == copy || (copy == null && cloud != null))) {
+        final written = cloud == null
+            ? await _mixes.delete(id)
+            : await _mixes.write(id, cloud);
+        done = written.isOk ? await _copies.agreeMix(id, cloud) : written;
+      } else if (send && mine != copy) {
+        final sent = mine == null
+            ? await _cloudMixes.delete(uid, id)
+            : await _cloudMixes.put(uid, id, mine);
+        done = sent.isOk ? await _copies.agreeMix(id, mine) : sent;
+      } else {
+        done = const Ok(null);
+      }
+      if (done case Err(:final failure)) first ??= failure;
+    }
+    return first == null ? const Ok(null) : Err(first);
+  }
 }
 
 /// Deletes every night on the device, with its sounds and clips
@@ -324,11 +377,13 @@ class WatchLastBackup {
   Stream<DateTime?> call() => _copies.watchBackedUp();
 }
 
-/// Fires whenever a night or a synced setting is written on the device.
+/// Fires whenever a night, a synced setting or a named mix is written on
+/// the device.
 class WatchBackupChanges {
-  const WatchBackupChanges(this._nights, this._settings);
+  const WatchBackupChanges(this._nights, this._settings, this._mixes);
   final NightRepository _nights;
   final SyncedSettingsRepository _settings;
+  final SyncedMixRepository _mixes;
 
   Stream<void> call() {
     late final StreamController<void> controller;
@@ -338,6 +393,7 @@ class WatchBackupChanges {
         for (final changes in [
           _nights.watchChanges(),
           _settings.watchChanges(),
+          _mixes.watchChanges(),
         ])
           changes.listen(controller.add, onError: controller.addError),
       ]),

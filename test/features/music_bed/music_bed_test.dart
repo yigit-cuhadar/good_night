@@ -24,7 +24,7 @@ void main() {
   PlayMusicBed play() {
     final sounds = FakeLibrary();
     return PlayMusicBed(
-      GetSavedSounds(sounds, saved),
+      GetSavedSounds(sounds, saved, FakeNamed()),
       PlaySounds(sounds, bed),
       capture,
     );
@@ -54,7 +54,7 @@ void main() {
       );
       saved.result = const Ok((
         mix: mix,
-        myMix: null,
+        named: null,
         timer: Duration(minutes: 15),
       ));
       await play()();

@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Mix-ku",
   "soundscapeMixSaved": "Mix disimpan.",
   "soundscapeMixNotSaved": "Tidak bisa menyimpan mix.",
   "soundscapeTryAgain": "Coba lagi",
@@ -31,5 +30,18 @@
   "soundscapePageFailedMessage": "Tutup aplikasi lalu buka lagi.",
   "soundscapePageLabel": "SUARA",
   "soundscapePlaybackChannel": "Suara",
-  "soundscapePlaybackTitle": "Suaramu sedang diputar"
+  "soundscapePlaybackTitle": "Suaramu sedang diputar",
+  "soundscapeSaveMixTitle": "Simpan mix",
+  "soundscapeSaveMixMessage": "Beri nama mix-mu.",
+  "soundscapeRenameMixTitle": "Ganti nama mix",
+  "soundscapeRenameMixMessage": "Beri nama baru untuk mix ini.",
+  "soundscapeMixNameLabel": "Nama",
+  "soundscapeMixNameSave": "Simpan",
+  "soundscapeMixRename": "Ganti nama",
+  "soundscapeMixDelete": "Hapus",
+  "soundscapeMixDeleted": "Mix dihapus.",
+  "soundscapeUndo": "Urungkan",
+  "soundscapeMixNotDeleted": "Tidak bisa menghapus mix.",
+  "soundscapeMixesFull": "{count, plural, other{Kamu punya {count} mix tersimpan. Hapus satu untuk menyimpan yang lain.}}",
+  "soundscapeMixOptionsHint": "Ganti nama atau hapus"
 }

@@ -115,11 +115,11 @@ class FakeLibrary implements SoundLibraryRepository {
 class FakeSaved implements SavedSoundsRepository {
   Result<SavedSounds> result = const Ok((
     mix: null,
-    myMix: null,
+    named: null,
     timer: defaultSoundTimer,
   ));
   final mixes = <SoundMix>[];
-  final mine = <bool>[];
+  final named = <String?>[];
   final timers = <Duration?>[];
   Result<void> saveResult = const Ok(null);
 
@@ -127,17 +127,9 @@ class FakeSaved implements SavedSoundsRepository {
   Future<Result<SavedSounds>> saved() async => result;
 
   @override
-  Future<Result<void>> saveMix(SoundMix mix, {required bool mine}) async {
+  Future<Result<void>> saveMix(SoundMix mix, {String? named}) async {
     mixes.add(mix);
-    this.mine.add(mine);
-    return saveResult;
-  }
-
-  final myMixes = <SoundMix>[];
-
-  @override
-  Future<Result<void>> saveMyMix(SoundMix mix) async {
-    myMixes.add(mix);
+    this.named.add(named);
     return saveResult;
   }
 
@@ -145,6 +137,55 @@ class FakeSaved implements SavedSoundsRepository {
   Future<Result<void>> saveTimer(Duration? timer) async {
     timers.add(timer);
     return saveResult;
+  }
+}
+
+/// Named mixes kept in [kept], newest first; [made] counts the ids given.
+class FakeNamed implements NamedMixRepository {
+  final kept = <NamedMix>[];
+  Result<void>? failure;
+  var made = 0;
+
+  /// Each put, in order.
+  final puts = <NamedMix>[];
+  final deleted = <String>[];
+
+  @override
+  Future<Result<List<NamedMix>>> mixes() async => switch (failure) {
+    Err(:final failure) => Err(failure),
+    _ => Ok([...kept]..sort((a, b) => b.createdAt.compareTo(a.createdAt))),
+  };
+
+  @override
+  Future<Result<NamedMix>> create(String name, SoundMix mix) async {
+    if (failure case Err(:final failure)) return Err(failure);
+    made++;
+    final named = NamedMix(
+      id: 'mix$made'.padRight(20, '0'),
+      name: name,
+      mix: mix,
+      createdAt: DateTime.utc(2026, 12, 20, 21, made),
+    );
+    kept.add(named);
+    return Ok(named);
+  }
+
+  @override
+  Future<Result<void>> put(NamedMix mix) async {
+    if (failure case Err(:final failure)) return Err(failure);
+    puts.add(mix);
+    kept
+      ..removeWhere((m) => m.id == mix.id)
+      ..add(mix);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void>> delete(String id) async {
+    if (failure case Err(:final failure)) return Err(failure);
+    deleted.add(id);
+    kept.removeWhere((m) => m.id == id);
+    return const Ok(null);
   }
 }
 

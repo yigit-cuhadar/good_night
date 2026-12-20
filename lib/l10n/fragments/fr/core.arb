@@ -114,7 +114,6 @@
   "coreTourWokeUp": "Réveils",
   "coreTimes": "{count, plural, one{{count} fois} other{{count} fois}}",
   "coreSkip": "Passer",
-  "coreYourMix": "Ton mix",
   "coreAllSounds": "Tous les sons",
   "coreOrbCloseLevel": "Fermer son volume",
   "coreOrbSetLevel": "Régler son volume",

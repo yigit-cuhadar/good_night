@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "我的混音",
   "soundscapeMixSaved": "混音已儲存。",
   "soundscapeMixNotSaved": "無法儲存混音。",
   "soundscapeTryAgain": "再試一次",
@@ -31,5 +30,18 @@
   "soundscapePageFailedMessage": "請關閉 App 後重新開啟。",
   "soundscapePageLabel": "聲音",
   "soundscapePlaybackChannel": "聲音",
-  "soundscapePlaybackTitle": "你的聲音正在播放"
+  "soundscapePlaybackTitle": "你的聲音正在播放",
+  "soundscapeSaveMixTitle": "儲存混音",
+  "soundscapeSaveMixMessage": "為你的混音取個名字。",
+  "soundscapeRenameMixTitle": "重新命名混音",
+  "soundscapeRenameMixMessage": "為這個混音取個新名字。",
+  "soundscapeMixNameLabel": "名稱",
+  "soundscapeMixNameSave": "儲存",
+  "soundscapeMixRename": "重新命名",
+  "soundscapeMixDelete": "刪除",
+  "soundscapeMixDeleted": "已刪除混音。",
+  "soundscapeUndo": "復原",
+  "soundscapeMixNotDeleted": "無法刪除混音。",
+  "soundscapeMixesFull": "{count, plural, other{你已儲存 {count} 個混音。刪除一個才能再儲存。}}",
+  "soundscapeMixOptionsHint": "重新命名或刪除"
 }

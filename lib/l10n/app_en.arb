@@ -660,7 +660,6 @@
     }
   },
   "coreSkip": "Skip",
-  "coreYourMix": "Your mix",
   "coreAllSounds": "All sounds",
   "coreOrbCloseLevel": "Close its level",
   "@coreOrbCloseLevel": {
@@ -2791,17 +2790,13 @@
       }
     }
   },
-  "soundscapeMyMix": "My mix",
-  "@soundscapeMyMix": {
-    "description": "The user's own mix of sounds."
-  },
   "soundscapeMixSaved": "Mix saved.",
   "soundscapeMixNotSaved": "Could not save the mix.",
   "soundscapeTryAgain": "Try again",
   "soundscapeNotPlayed": "Could not play the sounds.",
   "soundscapeNotDownloadedNamed": "Could not download {name}.",
   "@soundscapeNotDownloadedNamed": {
-    "description": "name: a sound's or a theme's name, or My mix.",
+    "description": "name: a sound's, a theme's or a saved mix's name.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -2913,6 +2908,39 @@
   "soundscapePlaybackTitle": "Your sounds are playing",
   "@soundscapePlaybackTitle": {
     "description": "The notification while the sounds play."
+  },
+  "soundscapeSaveMixTitle": "Save mix",
+  "soundscapeSaveMixMessage": "Give your mix a name.",
+  "soundscapeRenameMixTitle": "Rename mix",
+  "soundscapeRenameMixMessage": "Give this mix a new name.",
+  "soundscapeMixNameLabel": "Name",
+  "@soundscapeMixNameLabel": {
+    "description": "The field for a saved mix's name."
+  },
+  "soundscapeMixNameSave": "Save",
+  "@soundscapeMixNameSave": {
+    "description": "Saves the mix under the name typed."
+  },
+  "soundscapeMixRename": "Rename",
+  "soundscapeMixDelete": "Delete",
+  "soundscapeMixDeleted": "Mix deleted.",
+  "soundscapeUndo": "Undo",
+  "@soundscapeUndo": {
+    "description": "Takes the deleted mix back."
+  },
+  "soundscapeMixNotDeleted": "Could not delete the mix.",
+  "soundscapeMixesFull": "{count, plural, other{You have {count} saved mixes. Delete one to save another.}}",
+  "@soundscapeMixesFull": {
+    "description": "Save mix when the most saved mixes are kept.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soundscapeMixOptionsHint": "Rename or delete",
+  "@soundscapeMixOptionsHint": {
+    "description": "What a long press on a saved mix's chip offers, for screen readers."
   },
   "subscriptionPlanMonthly": "Monthly",
   "subscriptionPlanYearly": "Yearly",

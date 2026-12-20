@@ -4655,6 +4655,356 @@ class TrainingUploadsCompanion extends UpdateCompanion<TrainingUploadRow> {
   }
 }
 
+class $NamedMixesTable extends NamedMixes
+    with TableInfo<$NamedMixesTable, NamedMixRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NamedMixesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _themeMeta = const VerificationMeta('theme');
+  @override
+  late final GeneratedColumn<String> theme = GeneratedColumn<String>(
+    'theme',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _layersMeta = const VerificationMeta('layers');
+  @override
+  late final GeneratedColumn<String> layers = GeneratedColumn<String>(
+    'layers',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, theme, layers, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'named_mixes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NamedMixRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('theme')) {
+      context.handle(
+        _themeMeta,
+        theme.isAcceptableOrUnknown(data['theme']!, _themeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_themeMeta);
+    }
+    if (data.containsKey('layers')) {
+      context.handle(
+        _layersMeta,
+        layers.isAcceptableOrUnknown(data['layers']!, _layersMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_layersMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  NamedMixRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NamedMixRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      theme: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}theme'],
+      )!,
+      layers: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}layers'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $NamedMixesTable createAlias(String alias) {
+    return $NamedMixesTable(attachedDatabase, alias);
+  }
+}
+
+class NamedMixRow extends DataClass implements Insertable<NamedMixRow> {
+  final String id;
+  final String name;
+  final String theme;
+  final String layers;
+  final DateTime createdAt;
+  const NamedMixRow({
+    required this.id,
+    required this.name,
+    required this.theme,
+    required this.layers,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['theme'] = Variable<String>(theme);
+    map['layers'] = Variable<String>(layers);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  NamedMixesCompanion toCompanion(bool nullToAbsent) {
+    return NamedMixesCompanion(
+      id: Value(id),
+      name: Value(name),
+      theme: Value(theme),
+      layers: Value(layers),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory NamedMixRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NamedMixRow(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      theme: serializer.fromJson<String>(json['theme']),
+      layers: serializer.fromJson<String>(json['layers']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'theme': serializer.toJson<String>(theme),
+      'layers': serializer.toJson<String>(layers),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  NamedMixRow copyWith({
+    String? id,
+    String? name,
+    String? theme,
+    String? layers,
+    DateTime? createdAt,
+  }) => NamedMixRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    theme: theme ?? this.theme,
+    layers: layers ?? this.layers,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  NamedMixRow copyWithCompanion(NamedMixesCompanion data) {
+    return NamedMixRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      theme: data.theme.present ? data.theme.value : this.theme,
+      layers: data.layers.present ? data.layers.value : this.layers,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NamedMixRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('theme: $theme, ')
+          ..write('layers: $layers, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, theme, layers, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NamedMixRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.theme == this.theme &&
+          other.layers == this.layers &&
+          other.createdAt == this.createdAt);
+}
+
+class NamedMixesCompanion extends UpdateCompanion<NamedMixRow> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> theme;
+  final Value<String> layers;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const NamedMixesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.theme = const Value.absent(),
+    this.layers = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  NamedMixesCompanion.insert({
+    required String id,
+    required String name,
+    required String theme,
+    required String layers,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       theme = Value(theme),
+       layers = Value(layers),
+       createdAt = Value(createdAt);
+  static Insertable<NamedMixRow> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? theme,
+    Expression<String>? layers,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (theme != null) 'theme': theme,
+      if (layers != null) 'layers': layers,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  NamedMixesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? theme,
+    Value<String>? layers,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return NamedMixesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      theme: theme ?? this.theme,
+      layers: layers ?? this.layers,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (theme.present) {
+      map['theme'] = Variable<String>(theme.value);
+    }
+    if (layers.present) {
+      map['layers'] = Variable<String>(layers.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NamedMixesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('theme: $theme, ')
+          ..write('layers: $layers, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4666,6 +5016,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TrainingUploadsTable trainingUploads = $TrainingUploadsTable(
     this,
   );
+  late final $NamedMixesTable namedMixes = $NamedMixesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4677,6 +5028,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     soundEvents,
     cloudCopies,
     trainingUploads,
+    namedMixes,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -6864,6 +7216,213 @@ typedef $$TrainingUploadsTableProcessedTableManager =
       TrainingUploadRow,
       PrefetchHooks Function()
     >;
+typedef $$NamedMixesTableCreateCompanionBuilder = NamedMixesCompanion Function({
+  required String id,
+  required String name,
+  required String theme,
+  required String layers,
+  required DateTime createdAt,
+  Value<int> rowid,
+});
+typedef $$NamedMixesTableUpdateCompanionBuilder = NamedMixesCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> theme,
+  Value<String> layers,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+class $$NamedMixesTableFilterComposer
+    extends Composer<_$AppDatabase, $NamedMixesTable> {
+  $$NamedMixesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get theme => $composableBuilder(
+    column: $table.theme,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get layers => $composableBuilder(
+    column: $table.layers,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$NamedMixesTableOrderingComposer
+    extends Composer<_$AppDatabase, $NamedMixesTable> {
+  $$NamedMixesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get theme => $composableBuilder(
+    column: $table.theme,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get layers => $composableBuilder(
+    column: $table.layers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$NamedMixesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NamedMixesTable> {
+  $$NamedMixesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get theme =>
+      $composableBuilder(column: $table.theme, builder: (column) => column);
+
+  GeneratedColumn<String> get layers =>
+      $composableBuilder(column: $table.layers, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$NamedMixesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $NamedMixesTable,
+          NamedMixRow,
+          $$NamedMixesTableFilterComposer,
+          $$NamedMixesTableOrderingComposer,
+          $$NamedMixesTableAnnotationComposer,
+          $$NamedMixesTableCreateCompanionBuilder,
+          $$NamedMixesTableUpdateCompanionBuilder,
+          (
+            NamedMixRow,
+            BaseReferences<_$AppDatabase, $NamedMixesTable, NamedMixRow>,
+          ),
+          NamedMixRow,
+          PrefetchHooks Function()
+        > {
+  $$NamedMixesTableTableManager(_$AppDatabase db, $NamedMixesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NamedMixesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$NamedMixesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$NamedMixesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> theme = const Value.absent(),
+                Value<String> layers = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NamedMixesCompanion(
+                id: id,
+                name: name,
+                theme: theme,
+                layers: layers,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String theme,
+                required String layers,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => NamedMixesCompanion.insert(
+                id: id,
+                name: name,
+                theme: theme,
+                layers: layers,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$NamedMixesTable, NamedMixRow>(table),
+                  BaseReferences<_$AppDatabase, $NamedMixesTable, NamedMixRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$NamedMixesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $NamedMixesTable,
+      NamedMixRow,
+      $$NamedMixesTableFilterComposer,
+      $$NamedMixesTableOrderingComposer,
+      $$NamedMixesTableAnnotationComposer,
+      $$NamedMixesTableCreateCompanionBuilder,
+      $$NamedMixesTableUpdateCompanionBuilder,
+      (
+        NamedMixRow,
+        BaseReferences<_$AppDatabase, $NamedMixesTable, NamedMixRow>,
+      ),
+      NamedMixRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6880,4 +7439,6 @@ class $AppDatabaseManager {
       $$CloudCopiesTableTableManager(_db, _db.cloudCopies);
   $$TrainingUploadsTableTableManager get trainingUploads =>
       $$TrainingUploadsTableTableManager(_db, _db.trainingUploads);
+  $$NamedMixesTableTableManager get namedMixes =>
+      $$NamedMixesTableTableManager(_db, _db.namedMixes);
 }

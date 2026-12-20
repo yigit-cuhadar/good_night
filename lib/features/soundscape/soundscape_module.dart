@@ -8,6 +8,7 @@ import 'package:forge_soundscape/forge_soundscape.dart';
 import 'package:get_it/get_it.dart';
 
 import 'data/catalog_sound_library.dart';
+import 'data/drift_named_mix_repository.dart';
 import 'data/drift_night_plays_repository.dart';
 import 'data/drift_saved_sounds_repository.dart';
 import 'data/drift_settled_catalog.dart';
@@ -23,8 +24,8 @@ import 'presentation/sound_mix_cubit.dart';
 /// network is read lazily): one player for the Sounds tab, onboarding's
 /// music bed and the night, the library downloaded from Cloud Storage's
 /// `sounds/` into Application Support's `sounds/` (left out of backups:
-/// iOS by the repository, Android by `data_extraction_rules.xml`), and the
-/// mix saved in the `settings` table.
+/// iOS by the repository, Android by `data_extraction_rules.xml`), the
+/// mix to open on in the `settings` table and the named mixes in theirs.
 class SoundscapeModule implements FeatureModule {
   const SoundscapeModule();
 
@@ -43,6 +44,7 @@ class SoundscapeModule implements FeatureModule {
           ),
           DriftSettledCatalog(sl()),
           sl(),
+          sl(),
         ),
       )
       ..registerLazySingleton<SoundLibraryRepository>(
@@ -50,6 +52,9 @@ class SoundscapeModule implements FeatureModule {
       )
       ..registerLazySingleton<SavedSoundsRepository>(
         () => DriftSavedSoundsRepository(sl()),
+      )
+      ..registerLazySingleton<NamedMixRepository>(
+        () => DriftNamedMixRepository(sl()),
       )
       ..registerLazySingleton<SoundscapePlayer>(
         () => EngineSoundscapePlayer(
@@ -59,10 +64,12 @@ class SoundscapeModule implements FeatureModule {
           sl(),
         ),
       )
-      ..registerFactory(() => GetSavedSounds(sl(), sl()))
-      ..registerFactory(() => SaveMix(sl(), sl()))
-      ..registerFactory(() => SaveMyMix(sl()))
-      ..registerFactory(() => UpdateSoundLibrary(sl(), sl()))
+      ..registerFactory(() => GetSavedSounds(sl(), sl(), sl()))
+      ..registerFactory(() => KeepMix(sl()))
+      ..registerFactory(() => SaveNamedMix(sl()))
+      ..registerFactory(() => KeepNamedMix(sl()))
+      ..registerFactory(() => DeleteNamedMix(sl()))
+      ..registerFactory(() => UpdateSoundLibrary(sl(), sl(), sl()))
       ..registerLazySingleton(() => SoundLibraryFollower(sl(), sl(), sl()))
       ..registerFactory(() => SetSoundTimer(sl(), sl()))
       ..registerFactory(() => PlaySounds(sl(), sl()))
@@ -81,6 +88,8 @@ class SoundscapeModule implements FeatureModule {
       ..registerLazySingleton(() => NightSoundsHold(sl(), sl()))
       ..registerFactoryParam<SoundMixCubit, SoundPlace, void>(
         (place, _) => SoundMixCubit(
+          sl(),
+          sl(),
           sl(),
           sl(),
           sl(),

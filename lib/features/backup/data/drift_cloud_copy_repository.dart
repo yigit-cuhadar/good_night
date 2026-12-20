@@ -8,7 +8,8 @@ import 'cloud_night_map.dart';
 import 'firestore_cloud_night_repository.dart';
 
 /// The copies in the `cloud_copies` table: a night's as its
-/// [CloudNightMap.fingerprint], a setting's as its value, the owner's
+/// [CloudNightMap.fingerprint], a setting's and a named mix's as its
+/// value, the owner's
 /// uid and when the last run sent all it had to (ISO 8601, UTC).
 class DriftCloudCopyRepository implements CloudCopyRepository {
   const DriftCloudCopyRepository(this._db);
@@ -18,6 +19,7 @@ class DriftCloudCopyRepository implements CloudCopyRepository {
   static const _owner = 'owner';
   static const _night = 'night';
   static const _setting = 'setting';
+  static const _mix = 'mix';
   static const _backedUp = 'backedUp';
 
   @override
@@ -44,16 +46,30 @@ class DriftCloudCopyRepository implements CloudCopyRepository {
   );
 
   @override
-  Future<Result<Map<String, String>>> settings() => guard(() async {
-    final rows = await (_db.select(
-      _db.cloudCopies,
-    )..where((c) => c.kind.equals(_setting))).get();
-    return {for (final row in rows) row.key: row.copy};
-  });
+  Future<Result<Map<String, String>>> settings() => guard(() => _all(_setting));
 
   @override
   Future<Result<void>> agreeSetting(String group, String value) =>
       guard(() => _write(_setting, group, value));
+
+  @override
+  Future<Result<Map<String, String>>> mixes() => guard(() => _all(_mix));
+
+  @override
+  Future<Result<void>> agreeMix(String id, String? value) => guard(
+    () => value == null
+        ? (_db.delete(
+            _db.cloudCopies,
+          )..where((c) => c.kind.equals(_mix) & c.key.equals(id))).go()
+        : _write(_mix, id, value),
+  );
+
+  Future<Map<String, String>> _all(String kind) async {
+    final rows = await (_db.select(
+      _db.cloudCopies,
+    )..where((c) => c.kind.equals(kind))).get();
+    return {for (final row in rows) row.key: row.copy};
+  }
 
   @override
   Future<Result<void>> backedUp(DateTime at) =>

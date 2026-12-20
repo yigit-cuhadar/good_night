@@ -961,9 +961,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get coreSkip => 'Přeskočit';
 
   @override
-  String get coreYourMix => 'Tvůj mix';
-
-  @override
   String get coreAllSounds => 'Všechny zvuky';
 
   @override
@@ -3203,9 +3200,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Můj mix';
-
-  @override
   String get soundscapeMixSaved => 'Mix uložen.';
 
   @override
@@ -3333,6 +3327,55 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Tvoje zvuky hrají';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Uložit mix';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Pojmenuj svůj mix.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Přejmenovat mix';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Dej tomuto mixu nový název.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Název';
+
+  @override
+  String get soundscapeMixNameSave => 'Uložit';
+
+  @override
+  String get soundscapeMixRename => 'Přejmenovat';
+
+  @override
+  String get soundscapeMixDelete => 'Smazat';
+
+  @override
+  String get soundscapeMixDeleted => 'Mix smazán.';
+
+  @override
+  String get soundscapeUndo => 'Zpět';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Mix se nepodařilo smazat.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Máš $count uložených mixů. Jeden smaž, abys mohl uložit další.',
+      many: 'Máš $count uloženého mixu. Jeden smaž, abys mohl uložit další.',
+      few: 'Máš $count uložené mixy. Jeden smaž, abys mohl uložit další.',
+      one: 'Máš $count uložený mix. Smaž ho, abys mohl uložit další.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Přejmenovat nebo smazat';
 
   @override
   String get subscriptionPlanMonthly => 'Měsíční';

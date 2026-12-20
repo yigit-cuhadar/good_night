@@ -1,5 +1,4 @@
 {
-  "soundscapeMyMix": "Campuran saya",
   "soundscapeMixSaved": "Campuran disimpan.",
   "soundscapeMixNotSaved": "Tidak dapat menyimpan campuran.",
   "soundscapeTryAgain": "Cuba lagi",
@@ -31,5 +30,18 @@
   "soundscapePageFailedMessage": "Tutup apl dan bukanya semula.",
   "soundscapePageLabel": "BUNYI",
   "soundscapePlaybackChannel": "Bunyi",
-  "soundscapePlaybackTitle": "Bunyi anda sedang dimainkan"
+  "soundscapePlaybackTitle": "Bunyi anda sedang dimainkan",
+  "soundscapeSaveMixTitle": "Simpan campuran",
+  "soundscapeSaveMixMessage": "Beri nama campuran anda.",
+  "soundscapeRenameMixTitle": "Namakan semula campuran",
+  "soundscapeRenameMixMessage": "Beri nama baharu kepada campuran ini.",
+  "soundscapeMixNameLabel": "Nama",
+  "soundscapeMixNameSave": "Simpan",
+  "soundscapeMixRename": "Namakan semula",
+  "soundscapeMixDelete": "Padam",
+  "soundscapeMixDeleted": "Campuran dipadam.",
+  "soundscapeUndo": "Buat asal",
+  "soundscapeMixNotDeleted": "Tidak dapat memadam campuran.",
+  "soundscapeMixesFull": "{count, plural, other{Anda ada {count} campuran yang disimpan. Padam satu untuk menyimpan yang lain.}}",
+  "soundscapeMixOptionsHint": "Namakan semula atau padam"
 }

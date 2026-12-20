@@ -114,7 +114,6 @@
   "coreTourWokeUp": "התעוררת",
   "coreTimes": "{count, plural, one{פעם אחת} two{פעמיים} other{{count} פעמים}}",
   "coreSkip": "דילוג",
-  "coreYourMix": "המיקס שלך",
   "coreAllSounds": "כל הצלילים",
   "coreOrbCloseLevel": "סגירת העוצמה",
   "coreOrbSetLevel": "כוונון העוצמה",

@@ -973,9 +973,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get coreSkip => 'Пропустити';
 
   @override
-  String get coreYourMix => 'Твій мікс';
-
-  @override
   String get coreAllSounds => 'Усі звуки';
 
   @override
@@ -3243,9 +3240,6 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Мій мікс';
-
-  @override
   String get soundscapeMixSaved => 'Мікс збережено.';
 
   @override
@@ -3377,6 +3371,56 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Грають твої звуки';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Зберегти мікс';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Дай своєму міксу назву.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Перейменувати мікс';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Дай цьому міксу нову назву.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Назва';
+
+  @override
+  String get soundscapeMixNameSave => 'Зберегти';
+
+  @override
+  String get soundscapeMixRename => 'Перейменувати';
+
+  @override
+  String get soundscapeMixDelete => 'Видалити';
+
+  @override
+  String get soundscapeMixDeleted => 'Мікс видалено.';
+
+  @override
+  String get soundscapeUndo => 'Скасувати';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Не вдалося видалити мікс.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'У тебе $count збереженого міксу. Видали один, щоб зберегти інший.',
+      many: 'У тебе $count збережених міксів. Видали один, щоб зберегти інший.',
+      few: 'У тебе $count збережені мікси. Видали один, щоб зберегти інший.',
+      one: 'У тебе $count збережений мікс. Видали його, щоб зберегти інший.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Перейменувати або видалити';
 
   @override
   String get subscriptionPlanMonthly => 'Місячний';

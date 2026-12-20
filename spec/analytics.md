@@ -70,8 +70,8 @@ nor does a dialog or sheet without a route.
 | `report_open` | `source`, `first` | the report shows a night; `first` when it replays (its first showing, or a night not kept) |
 | `check_in` | `answered` | the morning check-in is kept: answered, or skipped |
 | `night_delete` | `source`, `where` (`journal`, `report`) | a night is deleted |
-| `sound_play` | `theme` (the catalog theme's id), `custom` (My mix), `where` (`sounds`, `night_setup`, `sleep_mode`), `timer` (minutes, or `all_night`) | the mixer's play starts the sounds |
-| `mix_save` | `theme`, `custom` | the mixer's Save mix |
+| `sound_play` | `theme` (the catalog theme's id the mix started from), `custom` (it holds another theme's layer), `where` (`sounds`, `night_setup`, `sleep_mode`), `timer` (minutes, or `all_night`) | the mixer's play starts the sounds |
+| `mix_save` | `theme`, `custom` | the mixer's Save mix keeps a named mix |
 | `insights_span` | `span` (`week`, `month`) | another span is picked |
 | `sound_label` | | a report's sound question is answered |
 | `setting_change` | `setting`, `option` | a pick in Settings is saved: `alarm_window` (minutes, `off`), `snooze` (minutes), `snooze_limit` (a count, `unlimited`), `reminder` (`on`, `off`), `reminder_lead` (minutes), `haptics` (`on`, `off`), `language` (the code, `automatic`) |

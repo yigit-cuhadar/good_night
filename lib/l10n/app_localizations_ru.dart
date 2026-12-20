@@ -976,9 +976,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get coreSkip => 'Пропустить';
 
   @override
-  String get coreYourMix => 'Твой микс';
-
-  @override
   String get coreAllSounds => 'Все звуки';
 
   @override
@@ -3257,9 +3254,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Мой микс';
-
-  @override
   String get soundscapeMixSaved => 'Микс сохранён.';
 
   @override
@@ -3391,6 +3385,58 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Играют твои звуки';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Сохранить микс';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Дай своему миксу название.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Переименовать микс';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Дай этому миксу новое название.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Название';
+
+  @override
+  String get soundscapeMixNameSave => 'Сохранить';
+
+  @override
+  String get soundscapeMixRename => 'Переименовать';
+
+  @override
+  String get soundscapeMixDelete => 'Удалить';
+
+  @override
+  String get soundscapeMixDeleted => 'Микс удалён.';
+
+  @override
+  String get soundscapeUndo => 'Отменить';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Не удалось удалить микс.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'У тебя $count сохранённого микса. Удали один, чтобы сохранить другой.',
+      many:
+          'У тебя $count сохранённых миксов. Удали один, чтобы сохранить другой.',
+      few:
+          'У тебя $count сохранённых микса. Удали один, чтобы сохранить другой.',
+      one: 'У тебя $count сохранённый микс. Удали его, чтобы сохранить другой.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Переименовать или удалить';
 
   @override
   String get subscriptionPlanMonthly => 'Месячный';

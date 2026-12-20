@@ -973,9 +973,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get coreSkip => 'Preskočiť';
 
   @override
-  String get coreYourMix => 'Tvoj mix';
-
-  @override
   String get coreAllSounds => 'Všetky zvuky';
 
   @override
@@ -3250,9 +3247,6 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get soundscapeMyMix => 'Môj mix';
-
-  @override
   String get soundscapeMixSaved => 'Mix uložený.';
 
   @override
@@ -3382,6 +3376,56 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get soundscapePlaybackTitle => 'Tvoje zvuky hrajú';
+
+  @override
+  String get soundscapeSaveMixTitle => 'Uložiť mix';
+
+  @override
+  String get soundscapeSaveMixMessage => 'Pomenuj svoj mix.';
+
+  @override
+  String get soundscapeRenameMixTitle => 'Premenovať mix';
+
+  @override
+  String get soundscapeRenameMixMessage => 'Daj tomuto mixu nový názov.';
+
+  @override
+  String get soundscapeMixNameLabel => 'Názov';
+
+  @override
+  String get soundscapeMixNameSave => 'Uložiť';
+
+  @override
+  String get soundscapeMixRename => 'Premenovať';
+
+  @override
+  String get soundscapeMixDelete => 'Zmazať';
+
+  @override
+  String get soundscapeMixDeleted => 'Mix zmazaný.';
+
+  @override
+  String get soundscapeUndo => 'Vrátiť';
+
+  @override
+  String get soundscapeMixNotDeleted => 'Mix sa nepodarilo zmazať.';
+
+  @override
+  String soundscapeMixesFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Máš $count uložených mixov. Jeden zmaž, aby si mohol uložiť ďalší.',
+      many: 'Máš $count uloženého mixu. Jeden zmaž, aby si mohol uložiť ďalší.',
+      few: 'Máš $count uložené mixy. Jeden zmaž, aby si mohol uložiť ďalší.',
+      one: 'Máš $count uložený mix. Zmaž ho, aby si mohol uložiť ďalší.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soundscapeMixOptionsHint => 'Premenovať alebo zmazať';
 
   @override
   String get subscriptionPlanMonthly => 'Mesačné';

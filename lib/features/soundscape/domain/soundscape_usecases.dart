@@ -8,21 +8,25 @@ import '../../training/domain/training_repositories.dart';
 import 'soundscape.dart';
 import 'soundscape_repositories.dart';
 
-/// The mix to show or play and the timer: the saved mix as the library
-/// has it ([SoundLibrary.known]), or the main theme's before one is saved
-/// or when the saved one cannot be read; and My mix, while the library
-/// still makes it one.
+/// The mix to show or play and the timer: the named mix kept as the one
+/// to open on, else the kept mix, each as the library has it
+/// ([SoundLibrary.known]), or the main theme's before one is kept or when
+/// the kept one cannot be read; [named] is that named mix's id. [mixes]
+/// are the named mixes, newest first, as the library has them (a name
+/// stays when its mix falls back).
 typedef SoundsToPlay = ({
   SoundLibrary library,
   SoundMix mix,
-  SoundMix? myMix,
+  String? named,
+  List<NamedMix> mixes,
   Duration? timer,
 });
 
 class GetSavedSounds implements UseCase<SoundsToPlay, NoParams> {
-  const GetSavedSounds(this._library, this._saved);
+  const GetSavedSounds(this._library, this._saved, this._named);
   final SoundLibraryRepository _library;
   final SavedSoundsRepository _saved;
+  final NamedMixRepository _named;
 
   @override
   Future<Result<SoundsToPlay>> call([
@@ -35,50 +39,102 @@ class GetSavedSounds implements UseCase<SoundsToPlay, NoParams> {
     if (saved case Err(:final failure)) {
       Log.e('soundscape', 'Saved sounds not read', failure);
     }
-    final (:mix, :myMix, :timer) =
-        saved.valueOrNull ?? (mix: null, myMix: null, timer: defaultSoundTimer);
-    final mine = myMix == null ? null : sounds.known(myMix);
+    final named = await _named.mixes();
+    if (named case Err(:final failure)) {
+      Log.e('soundscape', 'Named mixes not read', failure);
+    }
+    final mixes = [
+      for (final m in named.valueOrNull ?? const <NamedMix>[])
+        m.copyWith(mix: sounds.known(m.mix)),
+    ];
+    final kept =
+        saved.valueOrNull ?? (mix: null, named: null, timer: defaultSoundTimer);
+    final open = mixes.where((m) => m.id == kept.named).firstOrNull;
     return Ok((
       library: sounds,
-      mix: mix == null ? sounds.defaultTheme.mix : sounds.known(mix),
-      myMix: mine != null && sounds.isCustom(mine) ? mine : null,
-      timer: timer,
+      mix:
+          open?.mix ??
+          (kept.mix == null
+              ? sounds.defaultTheme.mix
+              : sounds.known(kept.mix!)),
+      named: open?.id,
+      mixes: mixes,
+      timer: kept.timer,
     ));
   }
 }
 
-/// Keeps the mix to open on next time, as My mix too when it is custom
-/// (AS5 A).
-class SaveMix implements UseCase<void, SoundMix> {
-  const SaveMix(this._library, this._saved);
-  final SoundLibraryRepository _library;
+typedef KeepMixParams = ({SoundMix mix, String? named});
+
+/// Keeps the mix to open on next time, and which named mix it is, if any;
+/// the mixer keeps it on every change.
+class KeepMix implements UseCase<void, KeepMixParams> {
+  const KeepMix(this._saved);
   final SavedSoundsRepository _saved;
 
   @override
-  Future<Result<void>> call(SoundMix params) async {
-    final library = await _library.library();
-    if (library case Err(:final failure)) return Err(failure);
-    return _saved.saveMix(params, mine: library.valueOrNull!.isCustom(params));
+  Future<Result<void>> call(KeepMixParams params) =>
+      _saved.saveMix(params.mix, named: params.named);
+}
+
+/// The named mixes are [NamedMix.maxCount] already.
+final class NamedMixesFull extends Failure {
+  const NamedMixesFull() : super('Named mixes full');
+}
+
+typedef SaveNamedMixParams = ({String name, SoundMix mix});
+
+/// Save mix (NM): keeps the mix under a name ([NamedMix.nameOf], else a
+/// [ValidationFailure]); [NamedMixesFull] once there are
+/// [NamedMix.maxCount].
+class SaveNamedMix implements UseCase<NamedMix, SaveNamedMixParams> {
+  const SaveNamedMix(this._named);
+  final NamedMixRepository _named;
+
+  @override
+  Future<Result<NamedMix>> call(SaveNamedMixParams params) async {
+    final name = NamedMix.nameOf(params.name);
+    if (name == null) return const Err(ValidationFailure('Not a mix name'));
+    final mixes = await _named.mixes();
+    if (mixes case Err(:final failure)) return Err(failure);
+    if (mixes.valueOrNull!.length >= NamedMix.maxCount) {
+      return const Err(NamedMixesFull());
+    }
+    return _named.create(name, params.mix);
   }
 }
 
-/// Keeps My mix as it changes (AS5 A), so its chip shows only what is
-/// stored; the mix to open on stays as Save mix left it.
-class SaveMyMix implements UseCase<void, SoundMix> {
-  const SaveMyMix(this._saved);
-  final SavedSoundsRepository _saved;
+/// Writes a named mix as it changes, is renamed, or comes back by Undo;
+/// a name that is not one ([NamedMix.nameOf]) is a [ValidationFailure].
+class KeepNamedMix implements UseCase<void, NamedMix> {
+  const KeepNamedMix(this._named);
+  final NamedMixRepository _named;
 
   @override
-  Future<Result<void>> call(SoundMix params) => _saved.saveMyMix(params);
+  Future<Result<void>> call(NamedMix params) async {
+    final name = NamedMix.nameOf(params.name);
+    if (name == null) return const Err(ValidationFailure('Not a mix name'));
+    return _named.put(params.copyWith(name: name));
+  }
+}
+
+class DeleteNamedMix implements UseCase<void, String> {
+  const DeleteNamedMix(this._named);
+  final NamedMixRepository _named;
+
+  @override
+  Future<Result<void>> call(String params) => _named.delete(params);
 }
 
 /// Settles on a newer catalog once what plays offline now plays under it
-/// too: the main theme, the saved mix and My mix, each as the newer
-/// library knows it, are downloaded first. Ok with nothing to do.
+/// too: the main theme, the kept mix and every named mix, each as the
+/// newer library knows it, are downloaded first. Ok with nothing to do;
+/// named mixes that cannot be read settle nothing.
 class UpdateSoundLibrary implements UseCase<void, NoParams> {
-  const UpdateSoundLibrary(this._library, this._saved);
+  const UpdateSoundLibrary(this._library, this._saved, this._named);
   final SoundLibraryRepository _library;
   final SavedSoundsRepository _saved;
+  final NamedMixRepository _named;
 
   @override
   Future<Result<void>> call([NoParams params = const NoParams()]) async {
@@ -87,8 +143,14 @@ class UpdateSoundLibrary implements UseCase<void, NoParams> {
     final next = update.valueOrNull;
     if (next == null) return const Ok(null);
     final saved = (await _saved.saved()).valueOrNull;
+    // Settling without them could leave one without its files.
+    final named = await _named.mixes();
+    if (named case Err(:final failure)) return Err(failure);
     return _library.settle(
-      next.offlineFiles([saved?.mix, saved?.myMix].nonNulls),
+      next.offlineFiles([
+        ?saved?.mix,
+        for (final m in named.valueOrNull!) m.mix,
+      ]),
     );
   }
 }
