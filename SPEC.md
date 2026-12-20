@@ -14,11 +14,9 @@ has it.
 - **Backend**: prod is set up as dev, but for `sendSupportReply` and a
   sound model (`spec/release.md` › Prod, still to do).
 - **Next**:
-  1. The owner's findings (Open › An agent can do now), before the store
-     screenshots.
-  2. Sending 1.0.0 to App Review (Open › An agent can do now). The owner has
+  1. Sending 1.0.0 to App Review (Open › An agent can do now). The owner has
      already said to submit it once everything is filled.
-  3. Tune `forge_sleep` on the owner's noted nights.
+  2. Tune `forge_sleep` on the owner's noted nights.
 - **Waits on the owner**: nights on the iPhone, the legal review (Open › Waits
   on the owner).
 - **Waits outside**: Apple's trader verification, Google Play's closed test
@@ -237,10 +235,6 @@ Everything still open, each item once; an item goes when done.
 
 ### An agent can do now
 
-- **The owner's findings** (2026-12-20), before the store screenshots: the
-  last one is Night setup's sounds sheet, which looks poor and cannot be
-  dragged down (branch `feat/night-sounds-sheet`, the pick NS2 A in
-  `design/decisions.md`); the item goes when its PR merges.
 - **Sending 1.0.0 to App Review**, in this order:
   1. The store screenshots, below. A change to the app after build 178 needs
      a new build from `main` (the forge's `tools/ios_upload.sh`, GoodNight's
