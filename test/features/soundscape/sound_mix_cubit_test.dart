@@ -666,6 +666,70 @@ void main() {
       await cubit.close();
     });
 
+    test('one deleted by another mixer while that one plays its own mix '
+        'changes neither the sounds nor the mix kept', () async {
+      named.kept.add(rain);
+      saved.result = Ok((mix: rain.mix, named: rain.id, timer: null));
+      final hidden = create();
+      await hidden.load();
+      final other = create(place: SoundPlace.nightSetup);
+      await other.load();
+      other.pickTheme('night_garden');
+      await other.togglePlay();
+      await pumpEventQueue();
+      expect(player.playback.mix, nightGarden.mix);
+      final (changed, kept) = (player.changed.length, saved.mixes.length);
+      await other.delete(rain.id);
+      await pumpEventQueue();
+      expect(hidden.state.named, isNull);
+      expect(hidden.state.mix, storm.mix);
+      expect(player.changed.skip(changed), isNot(contains(storm.mix)));
+      expect(saved.mixes.skip(kept), isNot(contains(storm.mix)));
+      await hidden.close();
+      await other.close();
+    });
+
+    test("another mixer's edit to the open mix is taken and kept by the "
+        'next edit here', () async {
+      named.kept.add(rain);
+      saved.result = Ok((mix: rain.mix, named: rain.id, timer: null));
+      final here = create();
+      await here.load();
+      final other = create(place: SoundPlace.nightSetup);
+      await other.load();
+      other.remove('owl');
+      await pumpEventQueue();
+      expect(here.state.mix, rain.mix.removing('owl'));
+      here.remove('near_thunder');
+      await pumpEventQueue();
+      expect(
+        named.kept.single.mix,
+        rain.mix.removing('owl').removing('near_thunder'),
+      );
+      await here.close();
+      await other.close();
+    });
+
+    test(
+      'an echo of an older write does not undo a newer unsaved edit',
+      () async {
+        named.kept.add(rain);
+        saved.result = Ok((mix: rain.mix, named: rain.id, timer: null));
+        final cubit = create();
+        await cubit.load();
+        cubit.remove('owl');
+        await pumpEventQueue();
+        cubit.setVolume('near_thunder', .2);
+        // The older write's mix arrives again.
+        named.changed();
+        await pumpEventQueue();
+        final newer = rain.mix.removing('owl').withVolume('near_thunder', .2);
+        expect(cubit.state.mix, newer);
+        await cubit.close();
+        expect(named.kept.single.mix, newer);
+      },
+    );
+
     test('a mix saved elsewhere shows', () async {
       final cubit = create();
       await cubit.load();

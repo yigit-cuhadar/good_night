@@ -320,6 +320,9 @@ class SoundMixCubit extends Cubit<SoundMixState> {
   /// The named mix was edited since it was last written.
   var _namedEdited = false;
 
+  /// Writes of the named mix not landed yet.
+  var _namedWrites = 0;
+
   /// What the last failed save was, for Try again.
   Future<void> Function()? _retry;
 
@@ -376,7 +379,11 @@ class SoundMixCubit extends Cubit<SoundMixState> {
           ),
         );
         if (!firstMix) {
-          _named ??= _watchNamed().listen(_mixesChanged);
+          _named ??= _watchNamed().listen(
+            _mixesChanged,
+            onError: (Object error) =>
+                Log.e('soundscape', 'Named mixes not watched', error),
+          );
         }
         await _readDevice();
         await _readScene();
@@ -385,27 +392,45 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     }
   }
 
-  /// The named mixes as changed anywhere (another mixer, the backup): the
-  /// open one keeps its mix as shown here, unsaved edits included, and
-  /// takes its name; gone, the mix falls back to its theme's.
+  /// The named mixes as changed anywhere (another mixer, the backup). The
+  /// open one takes its new name, and its new mix unless an edit here is
+  /// not written yet; gone, the mix falls back to its theme's. Either
+  /// changes what plays and what is kept only while this mix is the one
+  /// playing: another mixer may be playing its own.
   void _mixesChanged(List<NamedMix> mixes) {
     if (_gone) return;
     final open = state.namedMix;
-    final still = mixes.where((m) => m.id == open?.id).firstOrNull;
-    if (open != null && still == null) {
+    if (open == null) return emit(state.copyWith(mixes: mixes));
+    final playing = _watch.now.mix == state.mix;
+    final still = mixes.where((m) => m.id == open.id).firstOrNull;
+    if (still == null) {
       _namedEdited = false;
       emit(state.copyWith(mixes: mixes, named: () => null));
-      pickTheme(open.mix.theme);
+      if (playing) return pickTheme(open.mix.theme);
+      _saving?.cancel();
+      _saving = null;
+      final theme = state.library?.theme(open.mix.theme)?.mix;
+      if (theme != null) {
+        emit(state.copyWith(mix: theme, waiting: const {}));
+        unawaited(_readScene());
+      }
       return;
     }
+    final unsaved =
+        _namedEdited || (_saving?.isActive ?? false) || _namedWrites > 0;
+    final mix = unsaved ? open.mix : still.mix;
     emit(
       state.copyWith(
         mixes: [
-          for (final m in mixes)
-            m.id == open?.id ? m.copyWith(mix: open!.mix) : m,
+          for (final m in mixes) m.id == open.id ? m.copyWith(mix: mix) : m,
         ],
       ),
     );
+    if (playing) {
+      _show(mix);
+    } else if (mix != state.mix) {
+      emit(state.copyWith(mix: mix));
+    }
   }
 
   /// Picks a chip, a theme's or a named mix's
@@ -651,7 +676,10 @@ class SoundMixCubit extends Cubit<SoundMixState> {
     final named = state.namedMix;
     if (!_namedEdited || named == null) return;
     _namedEdited = false;
-    if (await _keepNamed(named) case Err(:final failure)) {
+    _namedWrites++;
+    final kept = await _keepNamed(named);
+    _namedWrites--;
+    if (kept case Err(:final failure)) {
       Log.e('soundscape', 'Named mix not kept', failure);
     }
   }

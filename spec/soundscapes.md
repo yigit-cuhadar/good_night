@@ -110,8 +110,10 @@ A catalog update must never leave a mix that played offline without its files:
   Delete, at once with Undo. The one open, deleted, falls back to its theme's
   own mix; Undo opens it again.
 - Every mixer follows the table: a named mix saved, renamed or deleted
-  elsewhere (another mixer, the backup) shows at once. The open one keeps
-  its mix as shown and takes the new name; deleted, it falls back as above.
+  elsewhere (another mixer, the backup) shows at once. The open one takes
+  the new name, and the new mix unless an edit here is not written yet;
+  deleted, it falls back as above. Either changes what plays and the mix to
+  open on only in the mixer whose mix is the one playing.
   An edit writes over an existing row only, so a mix deleted elsewhere is
   never written back; only Undo and the backup insert one.
 - The backup leaves alone a mix either side holds but cannot read, rather
