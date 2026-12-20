@@ -3195,6 +3195,18 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityMyMix => 'Mi mezcla';
+
+  @override
+  String get soundsActivityPause => 'Pausar';
+
+  @override
+  String get soundsActivityPlay => 'Reproducir';
+
+  @override
+  String get soundsActivityStop => 'Detener';
+
+  @override
   String get soundscapeMyMix => 'Mi mezcla';
 
   @override

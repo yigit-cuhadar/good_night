@@ -3148,6 +3148,18 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityMyMix => 'Mix-ku';
+
+  @override
+  String get soundsActivityPause => 'Jeda';
+
+  @override
+  String get soundsActivityPlay => 'Putar';
+
+  @override
+  String get soundsActivityStop => 'Hentikan';
+
+  @override
   String get soundscapeMyMix => 'Mix-ku';
 
   @override

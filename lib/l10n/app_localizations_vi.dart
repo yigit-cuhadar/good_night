@@ -3127,6 +3127,18 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityMyMix => 'Bản phối của tôi';
+
+  @override
+  String get soundsActivityPause => 'Tạm dừng';
+
+  @override
+  String get soundsActivityPlay => 'Phát';
+
+  @override
+  String get soundsActivityStop => 'Dừng';
+
+  @override
   String get soundscapeMyMix => 'Bản phối của tôi';
 
   @override

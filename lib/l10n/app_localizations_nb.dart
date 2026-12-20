@@ -3168,6 +3168,18 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityMyMix => 'Min miks';
+
+  @override
+  String get soundsActivityPause => 'Pause';
+
+  @override
+  String get soundsActivityPlay => 'Spill av';
+
+  @override
+  String get soundsActivityStop => 'Stopp';
+
+  @override
   String get soundscapeMyMix => 'Min miks';
 
   @override

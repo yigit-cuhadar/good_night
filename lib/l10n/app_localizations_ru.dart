@@ -3257,6 +3257,18 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityMyMix => 'Мой микс';
+
+  @override
+  String get soundsActivityPause => 'Пауза';
+
+  @override
+  String get soundsActivityPlay => 'Воспроизвести';
+
+  @override
+  String get soundsActivityStop => 'Стоп';
+
+  @override
   String get soundscapeMyMix => 'Мой микс';
 
   @override

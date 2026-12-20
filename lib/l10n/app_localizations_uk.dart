@@ -3243,6 +3243,18 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityMyMix => 'Мій мікс';
+
+  @override
+  String get soundsActivityPause => 'Пауза';
+
+  @override
+  String get soundsActivityPlay => 'Відтворити';
+
+  @override
+  String get soundsActivityStop => 'Стоп';
+
+  @override
   String get soundscapeMyMix => 'Мій мікс';
 
   @override

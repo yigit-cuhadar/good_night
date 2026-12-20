@@ -3169,6 +3169,18 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityMyMix => 'Min mix';
+
+  @override
+  String get soundsActivityPause => 'Pausa';
+
+  @override
+  String get soundsActivityPlay => 'Spela';
+
+  @override
+  String get soundsActivityStop => 'Stopp';
+
+  @override
   String get soundscapeMyMix => 'Min mix';
 
   @override

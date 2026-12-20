@@ -3203,6 +3203,18 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityMyMix => 'Můj mix';
+
+  @override
+  String get soundsActivityPause => 'Pozastavit';
+
+  @override
+  String get soundsActivityPlay => 'Přehrát';
+
+  @override
+  String get soundsActivityStop => 'Zastavit';
+
+  @override
   String get soundscapeMyMix => 'Můj mix';
 
   @override

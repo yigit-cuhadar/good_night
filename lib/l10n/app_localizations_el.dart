@@ -3198,6 +3198,18 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityMyMix => 'Η μίξη μου';
+
+  @override
+  String get soundsActivityPause => 'Παύση';
+
+  @override
+  String get soundsActivityPlay => 'Αναπαραγωγή';
+
+  @override
+  String get soundsActivityStop => 'Διακοπή';
+
+  @override
   String get soundscapeMyMix => 'Η μίξη μου';
 
   @override

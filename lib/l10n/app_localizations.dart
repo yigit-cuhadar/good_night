@@ -5009,6 +5009,30 @@ abstract class AppLocalizations {
   /// **'{value} {label}'**
   String soundsCardCount(String value, String label);
 
+  /// The sounds' Live Activity: the name of a mix holding sounds of more than one theme, as the Sounds page titles it.
+  ///
+  /// In en, this message translates to:
+  /// **'My mix'**
+  String get soundsActivityMyMix;
+
+  /// The sounds' Live Activity: the button that pauses the sounds playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get soundsActivityPause;
+
+  /// The sounds' Live Activity: the button that plays the paused sounds again.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get soundsActivityPlay;
+
+  /// The sounds' Live Activity: the button that stops the sounds and removes the activity.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get soundsActivityStop;
+
   /// The user's own mix of sounds.
   ///
   /// In en, this message translates to:

@@ -97,7 +97,7 @@ extension NightActivityContent {
 }
 
 /// Opens the app, on Sleep mode during a night: the activity's widgetURL,
-/// taken by forge_live_activity (ForgeLiveActivityPlugin.tapURL, set in
+/// taken by forge_live_activity (ForgeLiveActivityPlugin.tapURLs, set in
 /// AppDelegate.swift); its scheme is in the Runner's CFBundleURLTypes.
 enum NightActivityLink {
   static let url = URL(string: "goodnight://night")!

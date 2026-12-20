@@ -1,0 +1,180 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:forge_core/forge_core.dart';
+
+import '../../music_bed/domain/music_bed_usecases.dart';
+import '../../soundscape/domain/soundscape.dart';
+import '../../soundscape/domain/soundscape_usecases.dart';
+import '../domain/sounds_activity_usecases.dart';
+import '../domain/sounds_lock_screen.dart';
+
+/// Keeps the sounds on the lock screen ([SoundsLockScreen]) for the app's
+/// run, following the one player wherever it was played from but the music
+/// bed: shown as they start playing, updated as their mix or timer
+/// changes, kept through the timer's fade and removed once they stop. The
+/// state is what it was last asked to show (null: nothing). The first sync
+/// removes one left from an earlier run, as nothing plays at launch. A
+/// failed call is logged once and the same content not tried again until
+/// [shown].
+///
+/// Its buttons go through the player's own calls, so the Sounds page, the
+/// timer and the night's log of the sounds follow: Pause stops the sounds
+/// but keeps them shown, paused, with the time their timer had left; Play
+/// plays that mix again for that time; Stop stops them and removes them.
+/// A press that no longer fits (Play with nothing paused) shows again what
+/// is true.
+class SoundsLockScreenCubit extends Cubit<SoundsActivity?> {
+  SoundsLockScreenCubit(
+    this._watch,
+    this._play,
+    this._stop,
+    this._name,
+    this._bed,
+    this._show,
+    this._clear,
+    WatchSoundsLockScreenPresses presses, {
+    this._now = DateTime.now,
+  }) : super(null) {
+    _following = _watch().listen(_follow);
+    _presses = presses().listen((press) => unawaited(_onPress(press)));
+    _follow(_watch.now);
+  }
+
+  final WatchSounds _watch;
+  final PlaySounds _play;
+  final StopSounds _stop;
+  final NameSoundMix _name;
+  final IsMusicBedPlaying _bed;
+  final ShowSoundsOnLockScreen _show;
+  final ClearSoundsLockScreen _clear;
+  final DateTime Function() _now;
+  late final StreamSubscription<SoundPlayback> _following;
+  late final StreamSubscription<SoundsActivityPress> _presses;
+
+  /// Playbacks are followed one after another, as naming a mix waits.
+  Future<void> _followed = Future.value();
+
+  /// Whether the state was asked of the lock screen yet.
+  bool _known = false;
+
+  /// Calls run one after another, so the last one wins.
+  Future<void> _calls = Future.value();
+  bool _failing = false;
+
+  /// Paused from the lock screen: the mix Play plays again and what shows.
+  ({SoundMix mix, SoundsActivity shown})? _paused;
+
+  /// The last mix named, so a change of the timer alone does not read the
+  /// library again.
+  ({SoundMix mix, SoundMixName name})? _named;
+
+  /// The app came to the front: shown again, so one swiped away or ended
+  /// by the system after its 8 hours comes back (only possible in front).
+  void shown() {
+    final shown = state;
+    if (_known && shown != null) _sync(shown, again: true);
+  }
+
+  void _follow(SoundPlayback playback) =>
+      _followed = _followed.then((_) => _apply(playback));
+
+  Future<void> _apply(SoundPlayback playback) async {
+    if (isClosed) return;
+    switch (playback.status) {
+      case SoundPlaybackStatus.playing:
+        final mix = playback.mix;
+        _paused = null;
+        if (mix == null || _bed()) return _sync(null);
+        final name = await _nameOf(mix);
+        if (isClosed) return;
+        _sync(SoundsActivity.playing(name: name, endsAt: playback.endsAt));
+      // Shown as it was until the fade ends.
+      case SoundPlaybackStatus.fadingOut when _known:
+        return;
+      case SoundPlaybackStatus.fadingOut || SoundPlaybackStatus.stopped:
+        _sync(_paused?.shown);
+    }
+  }
+
+  Future<SoundMixName> _nameOf(SoundMix mix) async {
+    if (_named case (mix: final named, :final name) when named == mix) {
+      return name;
+    }
+    switch (await _name(mix)) {
+      case Ok(value: final name):
+        _named = (mix: mix, name: name);
+        return name;
+      case Err(:final failure):
+        Log.e('sounds activity', 'Mix not named', failure);
+        return const SoundMixName();
+    }
+  }
+
+  void _sync(SoundsActivity? activity, {bool again = false}) {
+    if (_known && activity == state && !again) return;
+    _known = true;
+    emit(activity);
+    _calls = _calls.then((_) async {
+      final result = await (activity == null ? _clear() : _show(activity));
+      switch (result) {
+        case Ok():
+          _failing = false;
+        case Err(:final failure):
+          if (!_failing) {
+            Log.e('sounds activity', 'Not shown: ${failure.message}');
+          }
+          _failing = true;
+      }
+    });
+  }
+
+  Future<void> _onPress(SoundsActivityPress press) async {
+    final playback = _watch.now;
+    final shown = state;
+    final mix = playback.mix;
+    final paused = _paused;
+    switch (press.action) {
+      case SoundsActivityAction.pause
+          when playback.status == SoundPlaybackStatus.playing &&
+              mix != null &&
+              shown?.phase == SoundsActivityPhase.playing:
+        final left = playback.endsAt?.difference(_now());
+        final pausedShown = SoundsActivity.paused(
+          name: shown!.name,
+          left: left != null && left.isNegative ? Duration.zero : left,
+        );
+        _paused = (mix: mix, shown: pausedShown);
+        _sync(pausedShown);
+        if (await _stop() case Err(:final failure)) {
+          Log.e('sounds activity', 'Not paused', failure);
+          _paused = null;
+          _follow(_watch.now);
+        }
+      case SoundsActivityAction.play when paused != null:
+        final played = await _play((mix: paused.mix, timer: paused.shown.left));
+        if (played case Err(:final failure)) {
+          Log.e('sounds activity', 'Not played', failure);
+          _sync(paused.shown, again: true);
+        }
+      case SoundsActivityAction.stop:
+        _paused = null;
+        _sync(null);
+        if (playback.playing) {
+          if (await _stop() case Err(:final failure)) {
+            Log.e('sounds activity', 'Not stopped', failure);
+          }
+        }
+      case SoundsActivityAction.pause || SoundsActivityAction.play:
+        _sync(shown, again: true);
+    }
+    press.handled();
+  }
+
+  @override
+  Future<void> close() async {
+    await _following.cancel();
+    await _presses.cancel();
+    return super.close();
+  }
+}

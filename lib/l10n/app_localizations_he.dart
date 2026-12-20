@@ -3180,6 +3180,18 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityMyMix => 'המיקס שלי';
+
+  @override
+  String get soundsActivityPause => 'השהיה';
+
+  @override
+  String get soundsActivityPlay => 'הפעלה';
+
+  @override
+  String get soundsActivityStop => 'עצירה';
+
+  @override
   String get soundscapeMyMix => 'המיקס שלי';
 
   @override

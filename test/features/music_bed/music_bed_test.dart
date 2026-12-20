@@ -20,6 +20,7 @@ void main() {
   late FakePlayer bed;
   late FakeSaved saved;
   late _MockCapture capture;
+  late MusicBedPlaying playing;
 
   PlayMusicBed play() {
     final sounds = FakeLibrary();
@@ -27,6 +28,7 @@ void main() {
       GetSavedSounds(sounds, saved),
       PlaySounds(sounds, bed),
       capture,
+      playing,
     );
   }
 
@@ -38,6 +40,7 @@ void main() {
     bed = FakePlayer();
     saved = FakeSaved();
     capture = _MockCapture();
+    playing = MusicBedPlaying();
     night(running: false);
   });
 
@@ -45,6 +48,13 @@ void main() {
     test('plays the main theme with no timer before a mix is saved', () async {
       expect(await play()(), isA<Ok<void>>());
       expect(bed.played, [(mix: nightGarden.mix, timer: null)]);
+      expect(playing.playing, isTrue);
+    });
+
+    test('is not playing when the bed did not play', () async {
+      bed.result = const Err(UnknownFailure('x'));
+      await play()();
+      expect(playing.playing, isFalse);
     });
 
     test('plays the saved mix, the first mix', () async {
@@ -76,15 +86,18 @@ void main() {
   });
 
   test('StopMusicBed stops', () async {
-    await StopMusicBed(bed)();
+    playing.playing = true;
+    await StopMusicBed(bed, playing)();
     expect(bed.calls, ['stop']);
+    expect(playing.playing, isFalse);
   });
 
   group('MusicBedCubit', () {
     late MusicBedCubit cubit;
     late MusicBedMute mute;
 
-    MusicBedCubit create() => MusicBedCubit(play(), StopMusicBed(bed), mute);
+    MusicBedCubit create() =>
+        MusicBedCubit(play(), StopMusicBed(bed, playing), mute);
 
     setUp(() {
       mute = MusicBedMute();

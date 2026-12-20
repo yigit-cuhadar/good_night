@@ -14,8 +14,10 @@ class MusicBedModule implements FeatureModule {
   @override
   void register(GetIt sl) {
     sl
-      ..registerFactory(() => PlayMusicBed(sl(), sl(), sl()))
-      ..registerFactory(() => StopMusicBed(sl()))
+      ..registerLazySingleton(MusicBedPlaying.new)
+      ..registerFactory(() => IsMusicBedPlaying(sl()))
+      ..registerFactory(() => PlayMusicBed(sl(), sl(), sl(), sl()))
+      ..registerFactory(() => StopMusicBed(sl(), sl()))
       ..registerLazySingleton(MusicBedMute.new)
       ..registerFactory(() => MusicBedCubit(sl(), sl(), sl()));
   }

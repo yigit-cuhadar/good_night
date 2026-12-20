@@ -3250,6 +3250,18 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityMyMix => 'Môj mix';
+
+  @override
+  String get soundsActivityPause => 'Pozastaviť';
+
+  @override
+  String get soundsActivityPlay => 'Prehrať';
+
+  @override
+  String get soundsActivityStop => 'Zastaviť';
+
+  @override
   String get soundscapeMyMix => 'Môj mix';
 
   @override

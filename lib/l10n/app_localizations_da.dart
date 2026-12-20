@@ -3167,6 +3167,18 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityMyMix => 'Mit mix';
+
+  @override
+  String get soundsActivityPause => 'Pause';
+
+  @override
+  String get soundsActivityPlay => 'Afspil';
+
+  @override
+  String get soundsActivityStop => 'Stop';
+
+  @override
   String get soundscapeMyMix => 'Mit mix';
 
   @override

@@ -3297,6 +3297,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityMyMix => 'مزيجي';
+
+  @override
+  String get soundsActivityPause => 'إيقاف مؤقت';
+
+  @override
+  String get soundsActivityPlay => 'تشغيل';
+
+  @override
+  String get soundsActivityStop => 'إيقاف';
+
+  @override
   String get soundscapeMyMix => 'مزيجي';
 
   @override

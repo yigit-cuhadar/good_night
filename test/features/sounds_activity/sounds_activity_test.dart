@@ -1,0 +1,345 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_core/forge_core.dart';
+import 'package:forge_live_activity/forge_live_activity.dart';
+import 'package:good_night/features/music_bed/domain/music_bed_usecases.dart';
+import 'package:good_night/features/sounds_activity/data/ios_sounds_lock_screen.dart';
+import 'package:good_night/features/sounds_activity/domain/sounds_activity_usecases.dart';
+import 'package:good_night/features/sounds_activity/domain/sounds_lock_screen.dart';
+import 'package:good_night/features/sounds_activity/presentation/sounds_lock_screen_cubit.dart';
+import 'package:good_night/features/soundscape/domain/soundscape.dart';
+import 'package:good_night/features/soundscape/domain/soundscape_usecases.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../soundscape/fakes.dart';
+
+class _MockLiveActivity extends Mock implements LiveActivity {}
+
+/// Records what is shown: an activity, or null for a clear.
+class _FakeLockScreen implements SoundsLockScreen {
+  final calls = <SoundsActivity?>[];
+  Result<void> result = const Ok(null);
+  final pressed = StreamController<SoundsActivityPress>();
+
+  @override
+  Future<Result<void>> show(SoundsActivity activity) async {
+    calls.add(activity);
+    return result;
+  }
+
+  @override
+  Future<Result<void>> clear() async {
+    calls.add(null);
+    return result;
+  }
+
+  @override
+  Stream<SoundsActivityPress> presses() => pressed.stream;
+
+  @override
+  Stream<void> taps() => const Stream.empty();
+}
+
+final _now = DateTime(2026, 12, 20, 23);
+const _custom = SoundMix(
+  theme: 'night_garden',
+  layers: [SoundMixLayer(id: 'near_thunder', volume: .5)],
+);
+const _garden = SoundMixName(theme: nightGarden);
+
+SoundPlayback _playing(SoundMix mix, {DateTime? endsAt}) => SoundPlayback(
+  status: SoundPlaybackStatus.playing,
+  mix: mix,
+  endsAt: endsAt,
+);
+
+void main() {
+  late FakePlayer player;
+  late FakeLibrary library;
+  late MusicBedPlaying bed;
+  late _FakeLockScreen lockScreen;
+
+  setUp(() {
+    player = FakePlayer();
+    library = FakeLibrary();
+    bed = MusicBedPlaying();
+    lockScreen = _FakeLockScreen();
+  });
+
+  SoundsLockScreenCubit create() => SoundsLockScreenCubit(
+    WatchSounds(player),
+    PlaySounds(library, player),
+    StopSounds(player),
+    NameSoundMix(library),
+    IsMusicBedPlaying(bed),
+    ShowSoundsOnLockScreen(lockScreen),
+    ClearSoundsLockScreen(lockScreen),
+    WatchSoundsLockScreenPresses(lockScreen),
+    now: () => _now,
+  );
+
+  /// Presses [action] and waits until it is handled.
+  Future<void> press(SoundsActivityAction action) async {
+    final handled = Completer<void>();
+    lockScreen.pressed.add(
+      SoundsActivityPress(action, onHandled: handled.complete),
+    );
+    await handled.future;
+    await pumpEventQueue();
+  }
+
+  group('SoundsLockScreenCubit', () {
+    test('at launch, with nothing playing, removes a leftover', () async {
+      final cubit = create();
+      await pumpEventQueue();
+      expect(cubit.state, isNull);
+      expect(lockScreen.calls, [null]);
+      await cubit.close();
+    });
+
+    test('shows sounds as they play, with their name and timer, and '
+        'follows a change', () async {
+      final cubit = create();
+      final endsAt = _now.add(const Duration(minutes: 45));
+      player.playback = _playing(nightGarden.mix, endsAt: endsAt);
+      await pumpEventQueue();
+      expect(
+        cubit.state,
+        SoundsActivity.playing(name: _garden, endsAt: endsAt),
+      );
+
+      player.playback = _playing(_custom);
+      await pumpEventQueue();
+      expect(
+        cubit.state,
+        const SoundsActivity.playing(
+          name: SoundMixName(theme: nightGarden, custom: true),
+        ),
+      );
+      expect(lockScreen.calls, hasLength(3));
+      await cubit.close();
+    });
+
+    test('keeps them through the fade and removes them once stopped', () async {
+      final cubit = create();
+      player.playback = _playing(nightGarden.mix);
+      await pumpEventQueue();
+      player.playback = SoundPlayback(
+        status: SoundPlaybackStatus.fadingOut,
+        mix: nightGarden.mix,
+      );
+      await pumpEventQueue();
+      expect(cubit.state, isNotNull);
+
+      player.playback = SoundPlayback(mix: nightGarden.mix);
+      await pumpEventQueue();
+      expect(cubit.state, isNull);
+      expect(lockScreen.calls.last, isNull);
+      await cubit.close();
+    });
+
+    test('never shows the music bed', () async {
+      final cubit = create();
+      bed.playing = true;
+      player.playback = _playing(nightGarden.mix);
+      await pumpEventQueue();
+      expect(cubit.state, isNull);
+      expect(lockScreen.calls.whereType<SoundsActivity>(), isEmpty);
+      await cubit.close();
+    });
+
+    test('shows them again when the app comes to the front', () async {
+      final cubit = create();
+      player.playback = _playing(nightGarden.mix);
+      await pumpEventQueue();
+      cubit.shown();
+      await pumpEventQueue();
+      expect(lockScreen.calls, [
+        null,
+        const SoundsActivity.playing(name: _garden),
+        const SoundsActivity.playing(name: _garden),
+      ]);
+      await cubit.close();
+    });
+
+    test('Pause stops them and keeps them shown, paused, with the time '
+        'left; Play plays them again for it', () async {
+      final cubit = create();
+      player.playback = _playing(
+        _custom,
+        endsAt: _now.add(const Duration(minutes: 20)),
+      );
+      await pumpEventQueue();
+
+      await press(SoundsActivityAction.pause);
+      const paused = SoundsActivity.paused(
+        name: SoundMixName(theme: nightGarden, custom: true),
+        left: Duration(minutes: 20),
+      );
+      expect(player.calls, ['stop']);
+      expect(cubit.state, paused);
+      expect(lockScreen.calls.last, paused);
+
+      await press(SoundsActivityAction.play);
+      expect(player.played.single, (
+        mix: _custom,
+        timer: const Duration(minutes: 20),
+      ));
+      expect(cubit.state?.phase, SoundsActivityPhase.playing);
+      await cubit.close();
+    });
+
+    test('Pause of sounds playing all night keeps them so', () async {
+      final cubit = create();
+      player.playback = _playing(nightGarden.mix);
+      await pumpEventQueue();
+      await press(SoundsActivityAction.pause);
+      expect(cubit.state, const SoundsActivity.paused(name: _garden));
+      await press(SoundsActivityAction.play);
+      expect(player.played.single.timer, isNull);
+      await cubit.close();
+    });
+
+    test('Play that fails shows them paused again', () async {
+      final cubit = create();
+      player.playback = _playing(nightGarden.mix);
+      await pumpEventQueue();
+      await press(SoundsActivityAction.pause);
+      player.result = const Err(UnknownFailure('x'));
+      lockScreen.calls.clear();
+      await press(SoundsActivityAction.play);
+      expect(cubit.state, const SoundsActivity.paused(name: _garden));
+      expect(lockScreen.calls, [const SoundsActivity.paused(name: _garden)]);
+      await cubit.close();
+    });
+
+    test('Stop removes them at once and stops them', () async {
+      final cubit = create();
+      player.playback = _playing(nightGarden.mix);
+      await pumpEventQueue();
+      await press(SoundsActivityAction.stop);
+      expect(cubit.state, isNull);
+      expect(lockScreen.calls.last, isNull);
+      expect(player.calls, ['stop']);
+      await cubit.close();
+    });
+
+    test('Stop while paused removes them without playing', () async {
+      final cubit = create();
+      player.playback = _playing(nightGarden.mix);
+      await pumpEventQueue();
+      await press(SoundsActivityAction.pause);
+      await press(SoundsActivityAction.stop);
+      expect(cubit.state, isNull);
+      expect(player.calls, ['stop']);
+      expect(player.played, isEmpty);
+      await cubit.close();
+    });
+
+    test('a press that no longer fits shows again what is true', () async {
+      final cubit = create();
+      await pumpEventQueue();
+      lockScreen.calls.clear();
+      await press(SoundsActivityAction.play);
+      await press(SoundsActivityAction.pause);
+      expect(lockScreen.calls, [null, null]);
+      expect(player.calls, isEmpty);
+      await cubit.close();
+    });
+
+    test('sounds played in the app after a Pause are shown playing', () async {
+      final cubit = create();
+      player.playback = _playing(nightGarden.mix);
+      await pumpEventQueue();
+      await press(SoundsActivityAction.pause);
+      player.playback = _playing(storm.mix);
+      await pumpEventQueue();
+      expect(
+        cubit.state,
+        const SoundsActivity.playing(name: SoundMixName(theme: storm)),
+      );
+      // Stopped in the app now, they go.
+      player.playback = const SoundPlayback();
+      await pumpEventQueue();
+      expect(cubit.state, isNull);
+      await cubit.close();
+    });
+  });
+
+  test('NameSoundMix names a custom mix My mix, else by its theme', () async {
+    final name = NameSoundMix(library);
+    expect(
+      (await name(storm.mix)).valueOrNull,
+      const SoundMixName(theme: storm),
+    );
+    expect(
+      (await name(_custom)).valueOrNull,
+      const SoundMixName(theme: nightGarden, custom: true),
+    );
+  });
+
+  group('IosSoundsLockScreen', () {
+    late _MockLiveActivity live;
+    late IosSoundsLockScreen ios;
+
+    setUp(() {
+      registerFallbackValue(<String, Object?>{});
+      live = _MockLiveActivity();
+      ios = IosSoundsLockScreen(activity: live);
+      when(() => live.show(any(), staleAt: any(named: 'staleAt')))
+          .thenAnswer((_) async => const Ok(null));
+    });
+
+    Future<Map<String, Object?>> shown(SoundsActivity activity) async {
+      await ios.show(activity);
+      return verify(() => live.show(captureAny())).captured.single
+          as Map<String, Object?>;
+    }
+
+    test('playing: the mix\'s name, when it ends and the buttons', () async {
+      final endsAt = _now.add(const Duration(minutes: 45));
+      expect(
+        await shown(SoundsActivity.playing(name: _garden, endsAt: endsAt)),
+        {
+          'phase': 'playing',
+          'title': 'Night garden',
+          'endsAt': endsAt.millisecondsSinceEpoch,
+          'leftSeconds': null,
+          'pause': 'Pause',
+          'play': 'Play',
+          'stop': 'Stop',
+        },
+      );
+    });
+
+    test('paused: My mix and the time left', () async {
+      final content = await shown(
+        const SoundsActivity.paused(
+          name: SoundMixName(theme: nightGarden, custom: true),
+          left: Duration(minutes: 12),
+        ),
+      );
+      expect(content['phase'], 'paused');
+      expect(content['title'], 'My mix');
+      expect(content['endsAt'], isNull);
+      expect(content['leftSeconds'], 720);
+    });
+
+    test('presses are the app\'s actions; another is dropped', () async {
+      final presses = StreamController<LiveActivityPress>();
+      when(() => live.presses(maxAge: IosSoundsLockScreen.pressMaxAge))
+          .thenAnswer((_) => presses.stream);
+      final seen = <SoundsActivityAction>[];
+      final subscription = ios.presses().listen((p) => seen.add(p.action));
+      var dropped = false;
+      presses
+        ..add(LiveActivityPress('play'))
+        ..add(LiveActivityPress('rewind', onHandled: () => dropped = true));
+      await pumpEventQueue();
+      expect(seen, [SoundsActivityAction.play]);
+      expect(dropped, isTrue);
+      await subscription.cancel();
+    });
+  });
+}

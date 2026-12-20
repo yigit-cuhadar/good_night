@@ -21,6 +21,10 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
   morning after; a clip played during a night is not cut into it.
 - The training upload on Wi-Fi.
 - The battery an eight-hour night uses, plugged and unplugged.
+- The sounds' Live Activity beside a recording night with the alarm on: both
+  show; Pause, then Play from the lock screen after a long pause (minutes,
+  the phone locked) starts the sounds again; the night's log of the sounds
+  has the pause.
 - The alarm's loudness while capturing (if too quiet, `mode: .default` in
   `forge_night_capture`), and whether Bluetooth headphones take it when
   capture is not running.
@@ -127,6 +131,12 @@ while `forge_night_capture` needs 26.0: set it there after each config step.
 - The Dashboard's events in DebugView; a registered App Check debug token's
   requests verified.
 - The update sheet's line at body size and the review dialog's muted ✕.
+- The sounds' Live Activity, played from the Sounds tab, Night setup and
+  Sleep mode, never from onboarding or the paywall: the name, the countdown
+  (none for All night); Pause (time left standing), Play and Stop from the
+  lock screen without opening the app; the Dynamic Island's regions; a tap
+  opens Sounds, during a night Sleep mode stays; the timer's end removes it;
+  one left from an ended app is removed at launch.
 
 ## On the Android emulator
 

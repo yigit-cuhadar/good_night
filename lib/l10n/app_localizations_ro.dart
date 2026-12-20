@@ -3222,6 +3222,18 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityMyMix => 'Mixul meu';
+
+  @override
+  String get soundsActivityPause => 'Pauză';
+
+  @override
+  String get soundsActivityPlay => 'Redă';
+
+  @override
+  String get soundsActivityStop => 'Oprește';
+
+  @override
   String get soundscapeMyMix => 'Mixul meu';
 
   @override

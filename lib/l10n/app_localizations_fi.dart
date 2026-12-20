@@ -3177,6 +3177,18 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityMyMix => 'Oma miksi';
+
+  @override
+  String get soundsActivityPause => 'Tauko';
+
+  @override
+  String get soundsActivityPlay => 'Toista';
+
+  @override
+  String get soundsActivityStop => 'Lopeta';
+
+  @override
   String get soundscapeMyMix => 'Oma miksi';
 
   @override

@@ -2791,6 +2791,22 @@
       }
     }
   },
+  "soundsActivityMyMix": "My mix",
+  "@soundsActivityMyMix": {
+    "description": "The sounds' Live Activity: the name of a mix holding sounds of more than one theme, as the Sounds page titles it."
+  },
+  "soundsActivityPause": "Pause",
+  "@soundsActivityPause": {
+    "description": "The sounds' Live Activity: the button that pauses the sounds playing."
+  },
+  "soundsActivityPlay": "Play",
+  "@soundsActivityPlay": {
+    "description": "The sounds' Live Activity: the button that plays the paused sounds again."
+  },
+  "soundsActivityStop": "Stop",
+  "@soundsActivityStop": {
+    "description": "The sounds' Live Activity: the button that stops the sounds and removes the activity."
+  },
   "soundscapeMyMix": "My mix",
   "@soundscapeMyMix": {
     "description": "The user's own mix of sounds."

@@ -3039,6 +3039,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get soundsActivityMyMix => '我的混音';
+
+  @override
+  String get soundsActivityPause => '暫停';
+
+  @override
+  String get soundsActivityPlay => '播放';
+
+  @override
+  String get soundsActivityStop => '停止';
+
+  @override
   String get soundscapeMyMix => '我的混音';
 
   @override
@@ -7260,6 +7272,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String soundsCardCount(String value, String label) {
     return '$label $value';
   }
+
+  @override
+  String get soundsActivityMyMix => '我的混音';
+
+  @override
+  String get soundsActivityPause => '暂停';
+
+  @override
+  String get soundsActivityPlay => '播放';
+
+  @override
+  String get soundsActivityStop => '停止';
 
   @override
   String get soundscapeMyMix => '我的混音';
