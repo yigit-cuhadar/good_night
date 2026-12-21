@@ -9,7 +9,7 @@ import 'package:good_night/features/night/domain/night_tag.dart';
 import 'package:good_night/features/night/domain/sleep_targets.dart';
 import 'package:good_night/features/sounds/domain/sound_event.dart';
 
-/// The demo user's targets: seven and a half hours, up at 07:00.
+/// The demo user's targets: seven hours, up at 07:00.
 const demoTargets = UserTargets(goalMinutes: 7 * 60, wakeTime: 7 * 60);
 
 /// One demo night with its sounds and, for a watch night, its vitals.
@@ -23,7 +23,9 @@ typedef DemoNight = ({
 
 /// The store screenshots' demo: [count] nights ending on the morning of
 /// [today] (a local date), on a clock [offset] ahead of UTC, at [place].
-/// The same nights every time: scores that vary and climb over the weeks,
+/// The same nights on every day it runs, each made from its place counted
+/// back from the newest and never from its date or weekday, so only the
+/// dates move: scores that vary and climb over the weeks,
 /// phone stages (awake, light, deep), a watch night now and then with REM
 /// and vitals, snoring, coughs and talking with clips on the latest
 /// [withClips] nights, tags the factors can compare and a mood each
@@ -50,10 +52,11 @@ List<DemoNight> demoNights({
     final progress = 1 - back / (count - 1); // 0 the oldest, 1 last night
     final last = back == 0;
     final watch = !last && const {3, 11, 19, 26}.contains(back);
-    final tags = _tags(back, day.weekday, rng);
+    final tags = _tags(back);
     nights.add(
       _night(
         day: day,
+        back: back,
         offset: offset,
         place: place,
         targets: targets,
@@ -71,8 +74,11 @@ List<DemoNight> demoNights({
 
 /// Tags the factors card can compare: each of these on at least five
 /// nights and off on five, with an effect the nights below give them.
-Set<NightTag> _tags(int back, int weekday, math.Random rng) {
+Set<NightTag> _tags(int back) {
   if (back == 0) return {NightTag.exercise};
+  // A week's rhythm that ends on a Sunday whatever the newest night's
+  // own weekday is.
+  final weekday = 7 - back % 7;
   return {
     if (weekday == DateTime.monday ||
         weekday == DateTime.wednesday ||
@@ -88,6 +94,7 @@ Set<NightTag> _tags(int back, int weekday, math.Random rng) {
 
 DemoNight _night({
   required DateTime day,
+  required int back,
   required Duration offset,
   required ({double latitude, double longitude}) place,
   required SleepTargets targets,
@@ -218,8 +225,12 @@ DemoNight _night({
     targets: targets,
   );
 
+  // The sun of one winter's nights, moved to this night's date: the
+  // daylight the app shows does not follow the season of the run.
+  final winter = DateTime.utc(2026, 12, 20 - back);
+  final moved = day.difference(winter);
   final sun = SunDay.on(
-    day,
+    winter,
     latitude: place.latitude,
     longitude: place.longitude,
     utcOffset: offset,
@@ -281,10 +292,10 @@ DemoNight _night({
     ),
     mood: mood,
     reportSeen: true,
-    sunrise: sun.sunrise,
-    sunset: sun.sunset,
-    civilDawn: sun.civilDawn,
-    civilDusk: sun.civilDusk,
+    sunrise: sun.sunrise?.add(moved),
+    sunset: sun.sunset?.add(moved),
+    civilDawn: sun.civilDawn?.add(moved),
+    civilDusk: sun.civilDusk?.add(moved),
     tags: tags,
     updatedAt: end.add(const Duration(minutes: 5)),
   );

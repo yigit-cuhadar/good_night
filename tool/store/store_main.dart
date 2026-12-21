@@ -627,7 +627,9 @@ Future<T> _wait<T extends Object>(
 }) async {
   final until = DateTime.now().add(timeout);
   while (true) {
-    final value = await read();
+    // A read that never answers (a discard stuck behind the network
+    // held a launch for 23 minutes) ends the wait like any other.
+    final value = await Future<T?>.sync(read).timeout(timeout);
     if (value != null) return value;
     if (DateTime.now().isAfter(until)) {
       throw TimeoutException('store driver: nothing found');

@@ -95,6 +95,16 @@ folder where it always was; no tool needs a file of it from `main`
 - The demo's times are instants seeded in the launch's `TZ`; each launch
   reseeds, and the clips are named by the night's day so a reseed finds
   them.
+- The demo is the same on every day: each night is made from its
+  place counted back from the newest (tags, scores, sounds, clips, the
+  winter's daylight), never from its date or weekday, so a retake on
+  another day changes only the dates and a language retaken alone
+  still matches the others. The Journal's month average follows the
+  calendar month all the same (6 h 27 min on the 20th, 6 h 26 min on
+  the 21st).
+- The app asks for a rating over Tonight the third day it is opened on
+  one install (once per version): a `tonight` under that prompt passes
+  `check`. Look at it, and retake the language when it is there.
 - iOS's notification prompt covers the sleep screen until answered once,
   and Start spins meanwhile.
 - `status_bar --time` takes `9:41`, and of ISO dates only the form
