@@ -1218,7 +1218,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String insightsPeriodSameMonth(int firstDay, String last) {
-    return '$firstDay – $last';
+    return '$firstDay. – $last';
   }
 
   @override
