@@ -43,7 +43,7 @@ ta-IN, te-IN, ur-PK) get their own text and the English eight.
 | `tool/store/creative.py` | `store/creative/header.png` (3840x1646), `search.png` (3840x2560), `subscription_yearly.png` and `subscription_monthly.png` (1024x1024) |
 | `tool/store/scene.py` | The garden, phone and Puff the images share |
 | `store/custom_product_pages.json` | The three custom product pages, each with its order of the eight |
-| `tool/store/assets.sh` | `save` commits `store/screenshots/` to branch `store-assets`, `fetch` writes that branch's pictures into the folder |
+| `tool/store/assets.sh` | `save` commits `store/screenshots/` to branch `store-assets`, `fetch` writes that branch's pictures into the folder; each refuses what would lose pictures |
 | `tool/store/upload.sh` | The composed sets to App Store Connect: the version's locales, or a custom product page's |
 
 Captions are set in Nunito; the scripts it lacks take macOS's fonts, the
@@ -61,27 +61,38 @@ are commits of `store-assets`, a branch with no parent in `main` that
 holds only that folder and never merges. The tools read and write the
 folder where it always was; no tool needs a file of it from `main`
 (`capture.py setup` draws `lock_wallpaper.png` when it is missing).
+`save` and `fetch` first take origin's `store-assets` by its full name,
+so a single-branch clone works too.
 
 - After a capture or a compose, from the checkout that has them:
 
       tool/store/assets.sh save "<what changed>"
       git push origin store-assets
 
-  `save` commits the folder as it is (a file deleted there is deleted
-  in the commit) through an index of its own, so the branch checked
-  out, its index and its files are not touched, and the pictures stay
-  on disk once (git's own copy of them in `.git` aside). The app's
-  `*.log` files stay out: they name the dev project and its App Check
-  debug token. So do `lock.refused.png`, `lock.failed.png` and
-  `.lock_*.png`.
-- Into a checkout without them (before an upload, a compose or a
-  `check`):
+  `save` commits the folder as it is through an index of its own, so
+  the branch checked out, its index and its files are not touched, and
+  the pictures stay on disk once (git's own copy of them in `.git`
+  aside). The app's `*.log` files stay out: they name the dev project
+  and its App Check debug token. So do `lock.refused.png`,
+  `lock.failed.png` and `.lock_*.png`.
+  - It builds on origin's commit when that is ahead of the one here,
+    and refuses when each has a commit the other lacks.
+  - It refuses a folder with no picture, and one that lacks a file of
+    the branch (it names them): a checkout that holds only part of the
+    pictures would delete the rest from the branch. `fetch` first.
+    `save --prune "<what changed>"` is for a picture that is meant to
+    go (a screen or a language dropped): read the list it would delete
+    before giving it.
+- Into a checkout without them (before an upload, a compose, a
+  `check` or `creative.py`, which reads `captures/en/report.png`):
 
       tool/store/assets.sh fetch
 
-  which is `git fetch origin store-assets` and `git restore
-  --source=origin/store-assets --worktree -- store/screenshots`. It
-  writes over files of the same name and deletes none.
+  It writes origin's pictures over the folder's and deletes none. It
+  refuses, naming the files, when a picture differs from origin's and
+  is not the one last saved or fetched here: a retake not saved yet.
+  Save and push it, or give `fetch --force` when origin's is the one to
+  keep.
 
 ## Traps
 
@@ -95,16 +106,20 @@ folder where it always was; no tool needs a file of it from `main`
 - The demo's times are instants seeded in the launch's `TZ`; each launch
   reseeds, and the clips are named by the night's day so a reseed finds
   them.
-- The demo is the same on every day: each night is made from its
+- The demo's nights are the same on every day: each is made from its
   place counted back from the newest (tags, scores, sounds, clips, the
   winter's daylight), never from its date or weekday, so a retake on
   another day changes only the dates and a language retaken alone
-  still matches the others. The Journal's month average follows the
-  calendar month all the same (6 h 27 min on the 20th, 6 h 26 min on
-  the 21st).
+  still matches the others. The Journal is the exception: it groups the
+  nights by calendar month, so its month average moves with the day
+  (6 h 27 min on the 20th, 6 h 26 min on the 21st) and in a month's
+  first days the frame opens on a short new month with the month
+  before's header near the top. Take every language's `journal` within
+  the same days, not in the first days of a month.
 - The app asks for a rating over Tonight the third day it is opened on
-  one install (once per version): a `tonight` under that prompt passes
-  `check`. Look at it, and retake the language when it is there.
+  one install (once per version), in a dialog that leaves the route as
+  it is. The driver fails a shot under that dialog; the launch after it
+  no longer shows it and takes the screens that are missing.
 - iOS's notification prompt covers the sleep screen until answered once,
   and Start spins meanwhile.
 - `status_bar --time` takes `9:41`, and of ISO dates only the form
@@ -179,7 +194,7 @@ folder where it always was; no tool needs a file of it from `main`
   language reads 11:05 PM in its own format; `check` refuses another
   minute (`clock` in `sleep.json`) and the next run takes that screen
   alone, on a clock started at 23:04. The driver fails the shot when
-  under five seconds of the minute are left, the capture coming a
+  five seconds of the minute or fewer are left, the capture coming a
   moment after the minute is written down.
 - The cards above Insights' Factors differ in height with the
   language: the driver puts the Factors card as high as the list
@@ -260,7 +275,9 @@ folder where it always was; no tool needs a file of it from `main`
      boxes, each screen's route and day, the lock screen's wallpaper,
      language and Live Activity, and the suspect lines of the
      app's output (of this run: a language's old logs go when it
-     launches).
+     launches). Without `lock_wallpaper.png` or `en/lock.png` the
+     wallpaper or the language of the lock screens cannot be tested:
+     `check` says so and fails.
 3. The bug hunt, the owner's wish: look at every raw capture of every
    language, all fifteen, not only the eight composed, and read the
    report's log lines. Look for text clipped, overlapping or left in
@@ -295,7 +312,6 @@ folder where it always was; no tool needs a file of it from `main`
 In the checkout of `main`, `tool/store/assets.sh fetch` first when
 `store/screenshots/` is not there (the worktree that composed the sets
 has them: uploading from it, merged with `main`, needs no fetch).
-
 
 `tool/store/upload.sh` sends every set to each App Store locale that
 shows it, with the forge's `tools/asc_screenshots.py`, retrying a dropped

@@ -120,9 +120,14 @@ def system_language(lang):
     apple, locale = LOCALES[lang]
     boot()  # defaults are read and written on a booted simulator
     defaults = ('xcrun', 'simctl', 'spawn', SIM, 'defaults')
-    if (sh(*defaults, 'read', '-g', 'AppleLocale', check=False) == locale
+    # A driver that switched the clock to 24 hours and was killed left its
+    # switch behind: with it every language's times read 24-hour.
+    forced = sh(*defaults, 'read', '-g', 'AppleICUForce24HourTime', check=False)
+    if (not forced and sh(*defaults, 'read', '-g', 'AppleLocale', check=False) == locale
             and re.sub(r'[\s"()]', '', sh(*defaults, 'read', '-g', 'AppleLanguages', check=False)) == apple):
         return
+    if forced:
+        sh(*defaults, 'delete', '-g', 'AppleICUForce24HourTime', check=False)
     sh(*defaults, 'write', '-g', 'AppleLanguages', '-array', apple)
     sh(*defaults, 'write', '-g', 'AppleLocale', '-string', locale)
     sh('xcrun', 'simctl', 'shutdown', SIM, check=False, timeout=180)
@@ -365,6 +370,8 @@ def problems(lang, shot):
     if debug_banner(im):
         found.append('DEBUG banner')
     if shot == 'lock':
+        # Both tests are left out when their other picture is missing,
+        # which check says (untested).
         if compose.wallpaper_check(out) is False:
             found.append('not the night wallpaper')
         try:
@@ -427,16 +434,23 @@ def check(langs, shots=None):
             issues.append(f'{len(logged)} suspect log lines:\n    ' + '\n    '.join(logged[:20]))
         bad += bool(issues)
         lines.append(f'{lang}: ' + ('ok' if not issues else '; '.join(issues)))
+    untested = []
+    if shots != SHOTS:
+        if not os.path.exists(f'{os.path.dirname(CAPS)}/lock_wallpaper.png'):
+            untested.append('No lock_wallpaper.png: no lock screen was tested for the night wallpaper.')
+        if not os.path.exists(f'{CAPS}/en/lock.png'):
+            untested.append('No en/lock.png: no lock screen was tested for being in English.')
+    lines += untested
     os.makedirs(os.path.dirname(REPORT), exist_ok=True)
     with open(REPORT, 'w') as f:
         f.write('\n'.join(lines) + '\n')
     print('\n'.join(lines))
     if bad:
         print(f'{bad} of {len(langs)} languages need work ({REPORT}):')
-        print(' '.join(line.split(':')[0] for line in lines if not line.endswith(': ok')))
-    else:
+        print(' '.join(line.split(':')[0] for line in lines[:len(langs)] if not line.endswith(': ok')))
+    elif not untested:
         print('Every capture is in order.')
-    return 1 if bad else 0
+    return 1 if bad or untested else 0
 
 
 # --------------------------------------------------------------------- run
