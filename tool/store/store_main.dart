@@ -46,7 +46,7 @@ import 'demo_nights.dart';
 /// `mode` `lock`: starts a night and says `lock`, for the host to take
 /// the lock screen with its Live Activity, then discards the night.
 /// Each `<name>.wait` holds the app's locale, the route the screen is
-/// on beside the one its shot wants, the app's day and the boxes of the
+/// on beside the one its shot wants, the app's day and time and the boxes of the
 /// screen's parts in capture pixels, for `compose.py`.
 /// `<support>/store_shots/alive` is written every few seconds while the
 /// driver works, so the host tells a slow step from a dead app.
@@ -293,17 +293,66 @@ final _shots = <_Shot>[
   _shot('factors', () => Routes.insights, () async {
     await _go(Routes.insights);
     await _tapText((l) => l.insightsMonth);
-    await _scrollTo((l) => l.insightsFactors);
+    await _frameFactors();
   }, parts: {'factors': () => _cardOf(_findText((l) => l.insightsFactors))}),
   _shot('journal', () => Routes.journal, () => _go(Routes.journal)),
   // Last: starts a night, which the run discards when it ends.
-  _shot(
-    'sleep',
-    () => Routes.sleep,
-    _startNight,
-    settle: const Duration(seconds: 6),
-  ),
+  _shot('sleep', () => Routes.sleep, () async {
+    // Sleep mode shows the time: the same minute in every language. The
+    // host starts the launch's clock early enough to wait for it here.
+    final now = DateTime.now();
+    final at = DateTime(now.year, now.month, now.day, 23, 5);
+    if (now.isBefore(at)) await Future<void>.delayed(at.difference(now));
+    await _startNight();
+  }, settle: const Duration(seconds: 6)),
 ];
+
+/// Scrolls Insights so that the Factors card is whole, as high as the
+/// list goes, and the list's top edge cuts no text above it: the cards
+/// above differ in height with the language. A text is shown whole or
+/// not at all; a card's own edge may be cut. Where the list ends before
+/// such a place, the card goes as high as the list does.
+Future<void> _frameFactors() async {
+  for (var i = 0; i < 20 && _factorsCard() == null; i++) {
+    await _scrollBy(500);
+  }
+  final card = await _wait(_factorsCard);
+  final scrollable = Scrollable.of(card);
+  final position = scrollable.position;
+  final list = scrollable.context as Element;
+  final view = list.renderObject! as RenderBox;
+  final top = view.localToGlobal(Offset.zero).dy;
+  // Where a box begins in the list, whatever the scroll.
+  double at(RenderBox box) =>
+      box.localToGlobal(Offset.zero).dy - top + position.pixels;
+  final box = card.renderObject! as RenderBox;
+  final texts = <(double, double)>[];
+  void visit(Element e) {
+    if (e == card) return;
+    final text = e.renderObject;
+    if (e.widget is RichText && text is RenderBox && text.hasSize) {
+      texts.add((at(text), at(text) + text.size.height));
+    }
+    e.visitChildElements(visit);
+  }
+
+  list.visitChildElements(visit);
+  final highest = (at(box) - 12).clamp(0.0, position.maxScrollExtent);
+  final lowest = (at(box) + box.size.height + 12 - view.size.height).clamp(
+    0.0,
+    highest,
+  );
+  bool clean(double to) =>
+      texts.every((t) => t.$2 <= to + 2 || t.$1 >= to + 10);
+  var to = highest;
+  while (to > lowest && !clean(to)) {
+    to -= 1;
+  }
+  position.jumpTo(clean(to) ? to : highest);
+  await _settle(least: const Duration(milliseconds: 300));
+}
+
+Element? _factorsCard() => _cardOf(_findTextAnywhere((l) => l.insightsFactors));
 
 /// Starts a night from Night setup. iOS asks for notifications here
 /// once per install (granted at setup, `workflow/store-screenshots.md`);
@@ -620,6 +669,7 @@ Future<void> _say(
       'route': _router()?.routerDelegate.currentConfiguration.uri.path,
       'wanted': wanted,
       'day': _today,
+      'clock': DateTime.now().toIso8601String().substring(11, 16),
       'parts': boxes,
     }),
   );

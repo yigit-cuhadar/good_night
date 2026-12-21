@@ -34,8 +34,9 @@ build/store/capture_report.txt and exits 1 when something is wrong.
 
 Captures go to store/screenshots/captures/<lang>/<shot>.png, each app
 screen with <shot>.json (its locale and the boxes compose.py places).
-The app runs on a clock set to about 23:10 (its own TZ, with a matching
-place for the sun), so every language shows the same evening.
+The app runs on a clock set to 23:03 (its own TZ, with a matching place
+for the sun), so every language shows the same evening, and Sleep mode
+the same 23:05.
 Procedure: workflow/store-screenshots.md.
 """
 import datetime
@@ -67,7 +68,7 @@ FLAGS = {'setup': {'--no-lock'}, 'run': {'--retake', '--no-lock', '--lock-only'}
 CAPS = f'{APP_DIR}/store/screenshots/captures'
 REPORT = f'{APP_DIR}/build/store/capture_report.txt'
 WALLPAPER = f'{APP_DIR}/store/screenshots/lock_wallpaper.png'
-EVENING = 23 * 60 + 10
+SLEEP_CLOCK = '23:05'  # what Sleep mode's clock reads in every language: the driver waits for it
 
 # The app's languages: (AppleLanguages, AppleLocale).
 LOCALES = {
@@ -156,22 +157,25 @@ def screenshot(path):
     sh('xcrun', 'simctl', 'io', SIM, 'screenshot', path, timeout=60)
 
 
-def clock():
-    """The TZ and place that put the app's clock at about 23:10 now."""
+def clock(evening):
+    """The TZ and place that put the app's clock at [evening] (minutes of
+    the day) now."""
     now = datetime.datetime.now(datetime.timezone.utc)
-    minutes = (EVENING - (now.hour * 60 + now.minute)) % 1440
+    minutes = (evening - (now.hour * 60 + now.minute)) % 1440
     if minutes > 14 * 60:
         minutes -= 1440
-    minutes = round(minutes / 15) * 15
     sign = '-' if minutes >= 0 else '+'  # POSIX TZ counts west of UTC
     return f'GNT{sign}{abs(minutes) // 60}:{abs(minutes) % 60:02d}', f'40.0,{minutes / 4:.1f}'
 
 
 def launch(mode, lang, log, shots=()):
     """Leaves the run's orders for the app's driver and starts it in [lang]
-    on its evening clock, its output going to [log]."""
+    on its evening clock, about 23:03, its output going to [log]."""
     sh('xcrun', 'simctl', 'terminate', SIM, BUNDLE, check=False, timeout=90)
-    tz, place = clock()
+    # 23:03 leaves the thirteen screens before it their two minutes until
+    # Sleep mode's 23:05 (and its minute more); a launch for that screen
+    # alone starts at 23:04.
+    tz, place = clock(23 * 60 + (4 if list(shots) == ['sleep'] else 3))
     folder = shots_dir()
     os.makedirs(folder, exist_ok=True)
     for f in os.listdir(folder):
@@ -396,6 +400,8 @@ def problems(lang, shot):
     # Captures of a driver that did not say its route or day yet pass.
     if info.get('wanted') and info.get('route') != info['wanted']:
         found.append(f'shows {info.get("route")}, not {info["wanted"]}')
+    if shot == 'sleep' and info.get('clock', SLEEP_CLOCK) != SLEEP_CLOCK:
+        found.append(f'its clock reads {info["clock"]}, not {SLEEP_CLOCK}')
     known = days(lang)
     if shot in known and known[shot] != max(known.values()):
         found.append(f'of {known[shot]}, others of {max(known.values())}')

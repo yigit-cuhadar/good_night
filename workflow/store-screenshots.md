@@ -51,10 +51,10 @@ and sublines are balanced (`text-wrap: balance`).
 
 ## Open
 
-- Languages other than en, de, ar, ja, ko and he have not had a lock
-  shot: which of them need the 24-hour clock is found as they run.
-- Captures taken before the driver wrote its route and day into the
-  `.json` pass `check` without those two tests; a `--retake` gives them.
+- Which languages take the 24-hour clock is found by the minute test
+  (ar, el, hi, ko, ms, ru and zh-Hant on this simulator). ru's own
+  clock is 24-hour: why the test moved there is not looked into; its
+  lock screen reads 09:41 either way.
 
 ## Traps
 
@@ -143,6 +143,17 @@ and sublines are balanced (`text-wrap: balance`).
 - Every `simctl` call has a time limit. The driver writes `alive`
   every five seconds; the host gives a launch up after 90 seconds
   without it.
+- Sleep mode shows the time: the launch's clock starts at 23:03 and
+  the driver waits for 23:05 before it starts the night, so every
+  language reads 11:05 PM in its own format; `check` refuses another
+  minute (`clock` in `sleep.json`) and the next run takes that screen
+  alone, on a clock started at 23:04.
+- The cards above Insights' Factors differ in height with the
+  language: the driver puts the Factors card as high as the list
+  goes, then lower until the list's top edge cuts no text while the
+  card stays whole. In de, el and ms the list ends before such a place
+  and a line of the sleep-debt card stays cut at the top; `compose.py`
+  slides that part under the caption.
 - Each app capture's `.json` carries the route the screen was on, the
   one its shot wanted and the app's day: `check` refuses onboarding or
   the paywall under a screen's name, and a screen of another day than
@@ -159,8 +170,7 @@ and sublines are balanced (`text-wrap: balance`).
   groups. The clip shot hides the button.
 - The lock screen's wallpaper colour, its date against English and
   the green battery are thresholds tuned on English captures; the
-  hints' test and the Live Activity's dark card hold in en, de, ar,
-  ja, ko and he.
+  hints' test and the Live Activity's dark card hold in all 33.
 
 ## Once per simulator
 
@@ -195,7 +205,7 @@ and sublines are balanced (`text-wrap: balance`).
    `run ja --lock-only --retake` takes ja's lock screen alone again
    (`check ja --lock-only` checks only it).
    - The app is launched in each language with `-AppleLanguages` and
-     `-AppleLocale`, reseeded for that launch's clock (about 23:10 through
+     `-AppleLocale`, reseeded for that launch's clock (23:03 through
      its `TZ`, the sun's place to match), and walks its screens by route
      and by its own taps on the app's strings, never by coordinates.
    - The lock screens come last: each needs the system's language, one
