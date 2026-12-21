@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_live_activity/forge_live_activity.dart';
+import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/features/music_bed/domain/music_bed_usecases.dart';
 import 'package:good_night/features/sounds_activity/data/ios_sounds_lock_screen.dart';
 import 'package:good_night/features/sounds_activity/domain/sounds_activity_usecases.dart';
@@ -422,8 +423,16 @@ void main() {
           'pause': 'Pause',
           'play': 'Play',
           'stop': 'Stop',
+          'rtl': false,
         },
       );
+    });
+
+    test('Hebrew is laid out right to left', () async {
+      pickedLanguage.value = 'he';
+      addTearDown(() => pickedLanguage.value = null);
+      final content = await shown(const SoundsActivity.playing(name: _garden));
+      expect(content['rtl'], isTrue);
     });
 
     test('paused: the named mix\'s name and the time left', () async {
