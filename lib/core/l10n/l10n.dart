@@ -58,6 +58,10 @@ extension AppLanguageCodeOf on AppLocalizations {
       ),
     );
   }
+
+  /// Whether these strings' language is written right to left, as a view
+  /// outside Flutter (the Live Activity) lays them out.
+  bool get rightToLeft => Bidi.isRtlLanguage(localeName);
 }
 
 /// The locale `MaterialApp` is given for [code]: the supported locale it

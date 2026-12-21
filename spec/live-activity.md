@@ -29,6 +29,9 @@ widget extension `ios/NightActivity/`.
 - Every word comes from the app in its language, inside the JSON; the
   extension holds none. A key renamed in `ios_night_lock_screen.dart` is
   renamed in `NightActivityContent.swift` too.
+- It is laid out in the direction of that language (`rtl` in the JSON), not
+  the phone's: the extension declares no localizations, so iOS runs it left
+  to right, and the app may run in a language picked in Settings.
 - It draws in SF Rounded, not Nunito: the app's Nunito files share one
   PostScript name.
 

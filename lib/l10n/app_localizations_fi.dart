@@ -1228,7 +1228,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String insightsPeriod(String first, String last) {
-    return '$first – $last';
+    return '$first–$last';
   }
 
   @override
@@ -1238,7 +1238,7 @@ class AppLocalizationsFi extends AppLocalizations {
     String last,
     int lastYear,
   ) {
-    return '$first $firstYear – $last $lastYear';
+    return '$first$firstYear–$last$lastYear';
   }
 
   @override

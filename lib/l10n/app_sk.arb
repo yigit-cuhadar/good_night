@@ -340,7 +340,7 @@
   "insightsPreviousMonth": "Predchádzajúci mesiac",
   "insightsNextWeek": "Ďalší týždeň",
   "insightsNextMonth": "Ďalší mesiac",
-  "insightsPeriodSameMonth": "{firstDay} – {last}",
+  "insightsPeriodSameMonth": "{firstDay}. – {last}",
   "insightsPeriod": "{first} – {last}",
   "insightsPeriodAcrossYears": "{first} {firstYear} – {last} {lastYear}",
   "insightsNights": "{count, plural, one{1 noc} few{{count} noci} many{{count} noci} other{{count} nocí}}",

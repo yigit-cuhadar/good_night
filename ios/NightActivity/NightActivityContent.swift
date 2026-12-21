@@ -40,10 +40,12 @@ struct NightActivityContent: Codable, Hashable {
   var snoozed: String
   /// Ringing: the snooze Snooze gives.
   var snoozeSeconds: Int?
+  /// The texts' language is written right to left.
+  var rtl: Bool
 
   static let empty = NightActivityContent(
     phase: .night, title: "", line: nil, time: "", ringsAgainAt: nil, snooze: nil, stop: nil,
-    morning: Morning(title: "", line: ""), snoozed: "", snoozeSeconds: nil)
+    morning: Morning(title: "", line: ""), snoozed: "", snoozeSeconds: nil, rtl: false)
 }
 
 extension NightActivityContent {

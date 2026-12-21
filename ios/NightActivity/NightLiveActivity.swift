@@ -27,10 +27,12 @@ struct NightLiveActivity: Widget {
       let sounds = context.attributes.id == LiveActivityID.sounds
       Group {
         if sounds {
-          SoundsCard(content: context.state.sounds)
+          let content = context.state.sounds
+          SoundsCard(content: content).inTextDirection(rtl: content.rtl)
         } else {
           let content = context.state.night
           NightCard(content: content, phase: content.shown(isStale: context.isStale))
+            .inTextDirection(rtl: content.rtl)
         }
       }
       .padding(.horizontal, 18)
@@ -50,6 +52,7 @@ struct NightLiveActivity: Widget {
         // The lock screen's card on the island's black, below the camera.
         DynamicIslandExpandedRegion(.bottom) {
           NightCard(content: content, phase: phase)
+            .inTextDirection(rtl: content.rtl)
             .padding(.horizontal, 8)
             .environment(\.colorScheme, .dark)
         }
@@ -62,6 +65,15 @@ struct NightLiveActivity: Widget {
       }
       .widgetURL(NightActivityLink.url)
     }
+  }
+}
+
+extension View {
+  /// Laid out in the direction of the app's texts, which may not be the
+  /// phone's language: the extension declares no localizations of its own,
+  /// so its views would otherwise always run left to right.
+  func inTextDirection(rtl: Bool) -> some View {
+    environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
   }
 }
 

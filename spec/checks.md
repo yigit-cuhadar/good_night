@@ -146,6 +146,11 @@ while `forge_night_capture` needs 26.0: set it there after each config step.
   lock screen without opening the app; the Dynamic Island's regions; a tap
   opens Sounds, during a night Sleep mode stays; the timer's end removes it;
   one left from an ended app is removed at launch.
+- The night's and the sounds' Live Activities mirrored in Arabic and Hebrew,
+  on the lock screen and in the expanded Dynamic Island (mark on the right,
+  text right-aligned), with the phone in that language and with it picked in
+  Settings › Language on an English phone; an English pick on an Arabic
+  phone runs left to right.
 - A night with a few loud sounds, discarded, the app sent to the back at once
   and ended: the next launch shows no night of it, on Tonight or in the
   Journal, and the night folder holds none of its files

@@ -118,4 +118,32 @@ void main() {
     expect(gnWeekdayLetter(DateTime.utc(2026, 12, 13)), 'S');
     expect(gnFormatWeekday(DateTime.utc(2026, 12, 13)), 'Sunday');
   });
+
+  test("a short date's order and its day alone come from the language's "
+      'own pattern', () {
+    addTearDown(() => pickedLanguage.value = null);
+    final day = DateTime.utc(2026, 12, 20);
+    const days = {
+      'en': (false, '20'),
+      'de': (false, '20.'),
+      'fi': (false, '20.'),
+      'cs': (false, '20.'),
+      'he': (false, '20'),
+      'pt': (false, '20'),
+      'hu': (true, '20.'),
+      'ja': (true, '20日'),
+      'ko': (true, '20일'),
+      'zh-Hans': (true, '20日'),
+      'zh-Hant': (true, '20日'),
+    };
+    for (final MapEntry(key: code, value: (monthFirst, alone))
+        in days.entries) {
+      pickedLanguage.value = code;
+      expect(
+        (gnMonthFirst(), gnFormatDayOfMonth(day)),
+        (monthFirst, alone),
+        reason: code,
+      );
+    }
+  });
 }

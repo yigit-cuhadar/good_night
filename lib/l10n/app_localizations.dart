@@ -2200,13 +2200,13 @@ abstract class AppLocalizations {
   /// **'Next month'**
   String get insightsNextMonth;
 
-  /// A period within one month: 1 – 7 Dec. firstDay is the first day's number, last the last day as a short date.
+  /// A period within one month: 1 – 7 Dec. firstDay is the first day's number, last the last day as a short date. Used only where a short date writes the day before the month; elsewhere insightsPeriod is.
   ///
   /// In en, this message translates to:
   /// **'{firstDay} – {last}'**
   String insightsPeriodSameMonth(int firstDay, String last);
 
-  /// A period across months: 8 Nov – 7 Dec, each a short date.
+  /// A period across months: 8 Nov – 7 Dec, each a short date. Where a short date writes the month before the day, also a period within one month, last then the day alone: dec. 14. – 20.
   ///
   /// In en, this message translates to:
   /// **'{first} – {last}'**

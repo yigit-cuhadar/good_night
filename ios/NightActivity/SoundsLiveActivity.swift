@@ -85,6 +85,7 @@ enum SoundsIsland {
     DynamicIsland {
       DynamicIslandExpandedRegion(.bottom) {
         SoundsCard(content: content)
+          .inTextDirection(rtl: content.rtl)
           .padding(.horizontal, 8)
           .environment(\.colorScheme, .dark)
       }

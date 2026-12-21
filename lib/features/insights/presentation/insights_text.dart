@@ -7,7 +7,9 @@ import '../domain/period_summary.dart';
 // Text made here is in the app's language now (`currentLocalizations`), as
 // the formatters' is.
 
-/// "1 – 7 Dec", "8 Nov – 7 Dec", "29 Dec 2026 – 4 Jan 2027".
+/// "1 – 7 Dec", "8 Nov – 7 Dec", "29 Dec 2026 – 4 Jan 2027". Within one
+/// month the month is written once, beside the day it stands next to in
+/// the language's dates: "14 – 20 Dec", but "12月14日～20日".
 String periodLabel(InsightsPeriod period) {
   final l10n = currentLocalizations();
   final InsightsPeriod(:first, :last) = period;
@@ -20,7 +22,12 @@ String periodLabel(InsightsPeriod period) {
     );
   }
   if (first.month == last.month) {
-    return l10n.insightsPeriodSameMonth(first.day, gnFormatShortDate(last));
+    return gnMonthFirst()
+        ? l10n.insightsPeriod(
+            gnFormatShortDate(first),
+            gnFormatDayOfMonth(last),
+          )
+        : l10n.insightsPeriodSameMonth(first.day, gnFormatShortDate(last));
   }
   return l10n.insightsPeriod(gnFormatShortDate(first), gnFormatShortDate(last));
 }
