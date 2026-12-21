@@ -41,13 +41,17 @@ def stars(rng, n, w, y1, s, x0=0, keep_out=None):
     return ''.join(out)
 
 
+def hill_top(w, x, base, amp, waves, phase):
+    """A hill's top at x, of a hill [w] wide."""
+    return (base - amp * math.sin(x / w * math.pi * waves + phase)
+            - amp * .35 * math.sin(x / w * math.pi * waves * 2.7 + phase * 2))
+
+
 def hill(w, h, base, amp, waves, phase, color):
     pts, steps = [], 96
     for i in range(steps + 1):
         x = w * i / steps
-        y = (base - amp * math.sin(x / w * math.pi * waves + phase)
-             - amp * .35 * math.sin(x / w * math.pi * waves * 2.7 + phase * 2))
-        pts.append(f'{x:.1f},{y:.1f}')
+        pts.append(f'{x:.1f},{hill_top(w, x, base, amp, waves, phase):.1f}')
     return f'<path d="M0,{h} L{" L".join(pts)} L{w},{h} Z" fill="{color}"/>'
 
 

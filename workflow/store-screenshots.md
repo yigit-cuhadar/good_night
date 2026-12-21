@@ -47,7 +47,9 @@ ta-IN, te-IN, ur-PK) get their own text and the English eight.
 
 Captions are set in Nunito; the scripts it lacks take macOS's fonts, the
 ones the app falls back to on an iPhone (`compose.SYSTEM_FONT`). Headlines
-and sublines are balanced (`text-wrap: balance`).
+and sublines are balanced (`text-wrap: balance`); Chinese breaks only
+between words and Thai only at its spaces, a clause kept on one line
+when it fits there.
 
 ## Open
 
@@ -153,7 +155,15 @@ and sublines are balanced (`text-wrap: balance`).
   goes, then lower until the list's top edge cuts no text while the
   card stays whole. In de, el and ms the list ends before such a place
   and a line of the sleep-debt card stays cut at the top; `compose.py`
-  slides that part under the caption.
+  slides that part under the caption and the top hills reach down over
+  that line.
+- A caption of three lines moves its scene down by the extra line.
+  `compose.py` then moves the phone a little, or brings in the bottom
+  hills, so that the frame's edge and the hills cut no line of the
+  screen, the tab bar shows whole or not at all, and no line passes
+  behind Puff on the bottom hills where a place allows it. Lines are
+  found as ink, so a faint one (grey on a card) counts only where it
+  stands out; the frame's edge keeps 3 px from each.
 - Each app capture's `.json` carries the route the screen was on, the
   one its shot wanted and the app's day: `check` refuses onboarding or
   the paywall under a screen's name, and a screen of another day than
@@ -238,7 +248,8 @@ and sublines are balanced (`text-wrap: balance`).
        python3 tool/store/compose.py --sheet $sets
 
    A warning says when a capture had no boxes or the lock screen lacks
-   the night wallpaper; neither may stay.
+   the night wallpaper (neither may stay), when no place keeps every
+   line of a screen whole, and when a line passes behind Puff.
 5. Commit the captures and the composed sets on `store-shots`; mark its
    PR ready, with its description true, so it merges.
 
