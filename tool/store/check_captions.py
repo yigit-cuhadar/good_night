@@ -1,10 +1,10 @@
 """Checks every language's store captions against the screenshots' layout.
 
 python3 tool/store/check_captions.py [lang...]
-Sets each caption as compose.py does (same fonts, width and wrapping) in
-headless Chrome and fails when a language lacks a caption of a screen in
-compose.ORDER, a headline or a subline takes more than two lines or leaves
-one word alone on its second, Nunito and the language's macOS font have no
+Sets each caption as compose.py does (same fonts, width and wrapping, its
+Chinese and Thai breaks too) in headless Chrome and fails when a language
+lacks a caption of a screen in compose.ORDER, a headline or a subline takes
+more than two lines or leaves one word alone on its second, Nunito and the language's macOS font have no
 glyph for a character, or a Chinese or Japanese caption holds a character
 of the other script (simplified in zh-Hant or ja, traditional in zh-Hans).
 Exits 1 on a failure.
@@ -42,7 +42,7 @@ def page(lang, caption):
     script = '''<script>document.fonts.ready.then(()=>{const r=[];
 const lines=e=>Math.round(e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight));
 // Words on the last line, when the text is set in words (not CJK or Thai).
-const last=e=>{const t=e.firstChild,s=t.data,rg=document.createRange(),tops=[];let at=0;
+const last=e=>{const t=e.firstChild;if(!(t instanceof Text)||e.childNodes.length>1)return 9;const s=t.data,rg=document.createRange(),tops=[];let at=0;
 for(const w of s.split(' ')){const i=s.indexOf(w,at);at=i+w.length;if(!w)continue;rg.setStart(t,i);rg.setEnd(t,at);
 tops.push(Math.round(rg.getClientRects()[0].top))}
 return tops.length<3?9:tops.filter(y=>y===Math.max(...tops)).length};
@@ -50,7 +50,7 @@ document.querySelectorAll('[data-key]').forEach(b=>{const h=b.querySelector('h3'
 r.push([b.dataset.key,lines(h),lines(p),lines(h)>1?last(h):9,lines(p)>1?last(p):9].join(' '))});
 document.getElementById('r').textContent='RESULT['+r.join(';')+']'})</script>'''
     return (f'<!DOCTYPE html><html lang="{compose.HTML_LANG.get(lang, lang)}"><meta charset="utf-8">'
-            f'<style>{compose.css(lang)}</style><body style="background:#1B1340">{blocks}<pre id="r"></pre>{script}</body></html>')
+            f'<style>{compose.css(lang)}</style><body style="background:#1B1340">{blocks}<pre id="r"></pre>{compose.PHRASES}{script}</body></html>')
 
 
 def fonts_of(lang):
