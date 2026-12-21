@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/features/insights/domain/factors.dart';
 import 'package:good_night/features/insights/domain/period_summary.dart';
 import 'package:good_night/features/insights/presentation/insights_text.dart';
@@ -20,6 +21,104 @@ void main() {
       periodLabel(InsightsPeriod(d(2026, 12, 29), d(2027, 1, 4))),
       '29 Dec 2026 – 4 Jan 2027',
     );
+  });
+
+  // Each language's same-month week, a run across months and one across
+  // years. A language whose dates put the month first (hu, ja, ko, zh) names
+  // it on the first day; ar and he are right to left.
+  const periods = {
+    'ar': (
+      '14 – 20 ديسمبر',
+      '28 نوفمبر – 3 ديسمبر',
+      '28 ديسمبر 2026 – 3 يناير 2027',
+    ),
+    'ca': (
+      '14 – 20 de des.',
+      '28 de nov. – 3 de des.',
+      '28 de des. 2026 – 3 de gen. 2027',
+    ),
+    'cs': ('14 – 20. 12.', '28. 11. – 3. 12.', '28. 12. 2026 – 3. 1. 2027'),
+    'da': (
+      '14 – 20. dec.',
+      '28. nov. – 3. dec.',
+      '28. dec. 2026 – 3. jan. 2027',
+    ),
+    'de': (
+      '14. – 20. Dez.',
+      '28. Nov. – 3. Dez.',
+      '28. Dez. 2026 – 3. Jan. 2027',
+    ),
+    'el': ('14 – 20 Δεκ', '28 Νοε – 3 Δεκ', '28 Δεκ 2026 – 3 Ιαν 2027'),
+    'en': ('14 – 20 Dec', '28 Nov – 3 Dec', '28 Dec 2026 – 3 Jan 2027'),
+    'es': ('14 – 20 dic', '28 nov – 3 dic', '28 dic 2026 – 3 ene 2027'),
+    'fi': ('14.–20.12.', '28.11. – 3.12.', '28.12. 2026 – 3.1. 2027'),
+    'fr': ('14 – 20 déc.', '28 nov. – 3 déc.', '28 déc. 2026 – 3 janv. 2027'),
+    'he': (
+      '14 – 20 בדצמ׳',
+      '28 בנוב׳ – 3 בדצמ׳',
+      '28 בדצמ׳ 2026 – 3 בינו׳ 2027',
+    ),
+    'hi': ('14 – 20 दिस॰', '28 नव॰ – 3 दिस॰', '28 दिस॰ 2026 – 3 जन॰ 2027'),
+    'hr': ('14. – 20. pro', '28. stu – 3. pro', '28. pro 2026. – 3. sij 2027.'),
+    'hu': (
+      'dec. 14. – 20.',
+      'nov. 28. – dec. 3.',
+      '2026. dec. 28. – 2027. jan. 3.',
+    ),
+    'id': ('14 – 20 Des', '28 Nov – 3 Des', '28 Des 2026 – 3 Jan 2027'),
+    'it': ('14 – 20 dic', '28 nov – 3 dic', '28 dic 2026 – 3 gen 2027'),
+    'ja': ('12月14日～20日', '11月28日～12月3日', '2026年12月28日～2027年1月3日'),
+    'ko': ('12월 14일 – 20일', '11월 28일 – 12월 3일', '2026년 12월 28일 – 2027년 1월 3일'),
+    'ms': ('14 – 20 Dis', '28 Nov – 3 Dis', '28 Dis 2026 – 3 Jan 2027'),
+    'nb': (
+      '14. – 20. des.',
+      '28. nov. – 3. des.',
+      '28. des. 2026 – 3. jan. 2027',
+    ),
+    'nl': ('14 – 20 dec', '28 nov – 3 dec', '28 dec 2026 – 3 jan 2027'),
+    'pl': ('14 – 20 gru', '28 lis – 3 gru', '28 gru 2026 – 3 sty 2027'),
+    'pt': (
+      '14 – 20 de dez.',
+      '28 de nov. – 3 de dez.',
+      '28 de dez. de 2026 – 3 de jan. de 2027',
+    ),
+    'ro': ('14 – 20 dec.', '28 nov. – 3 dec.', '28 dec. 2026 – 3 ian. 2027'),
+    'ru': ('14 – 20 дек.', '28 нояб. – 3 дек.', '28 дек. 2026 – 3 янв. 2027'),
+    'sk': ('14 – 20. 12.', '28. 11. – 3. 12.', '28. 12. 2026 – 3. 1. 2027'),
+    'sv': ('14 – 20 dec.', '28 nov. – 3 dec.', '28 dec. 2026 – 3 jan. 2027'),
+    'th': ('14 – 20 ธ.ค.', '28 พ.ย. – 3 ธ.ค.', '28 ธ.ค. 2026 – 3 ม.ค. 2027'),
+    'tr': ('14 – 20 Ara', '28 Kas – 3 Ara', '28 Ara 2026 – 3 Oca 2027'),
+    'uk': (
+      '14 – 20 груд.',
+      '28 лист. – 3 груд.',
+      '28 груд. 2026 – 3 січ. 2027',
+    ),
+    'vi': (
+      '14 – 20 thg 12',
+      '28 thg 11 – 3 thg 12',
+      '28 thg 12 2026 – 3 thg 1 2027',
+    ),
+    'zh-Hans': ('12月14日 – 20日', '11月28日 – 12月3日', '2026年12月28日 – 2027年1月3日'),
+    'zh-Hant': ('12月14日 – 20日', '11月28日 – 12月3日', '2026年12月28日 – 2027年1月3日'),
+  };
+
+  test('every language writes a period in its own date order', () {
+    addTearDown(() => pickedLanguage.value = null);
+    expect(periods.keys, hasLength(appLocales.length));
+    for (final MapEntry(key: code, value: (week, months, years))
+        in periods.entries) {
+      pickedLanguage.value = code;
+      expect(currentLocalizations().languageCode, code);
+      expect(
+        [
+          periodLabel(InsightsPeriod(d(2026, 12, 14), d(2026, 12, 20))),
+          periodLabel(InsightsPeriod(d(2026, 11, 28), d(2026, 12, 3))),
+          periodLabel(InsightsPeriod(d(2026, 12, 28), d(2027, 1, 3))),
+        ],
+        [week, months, years],
+        reason: code,
+      );
+    }
   });
 
   test('nights still to go', () {

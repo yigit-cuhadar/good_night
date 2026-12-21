@@ -126,6 +126,22 @@ String gnFormatDate(DateTime day) =>
 String gnFormatShortDate(DateTime day) =>
     DateFormat.MMMd(_dateLocale()).format(_fields(day));
 
+/// Whether the language's short date writes the month before the day
+/// ("dec. 8.", "12月8日"), from its own pattern.
+bool gnMonthFirst() {
+  final pattern = _shortDatePattern().replaceAll(RegExp("'[^']*'"), '');
+  return pattern.indexOf(RegExp('[ML]')) < pattern.indexOf('d');
+}
+
+/// "8", "8.", "8日": [day]'s day of the month alone, as the language's
+/// short date writes it, with the mark joined to the number.
+String gnFormatDayOfMonth(DateTime day) => DateFormat(
+  RegExp(r"d+[^\sA-Za-z']*").firstMatch(_shortDatePattern())![0],
+  _dateLocale(),
+).format(_fields(day));
+
+String _shortDatePattern() => DateFormat.MMMd(_dateLocale()).pattern!;
+
 /// "8 Nov 2027", from [day]'s own year, month and day fields.
 String gnFormatShortDateWithYear(DateTime day) =>
     DateFormat.yMMMd(_dateLocale()).format(_fields(day));
