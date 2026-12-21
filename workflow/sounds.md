@@ -173,6 +173,14 @@ Batches are release groups, not months: several can fit one month.
    year), then the catalog last with the next version after both the
    local and the live one, and records the version, the catalog's
    SHA-256 and the date in `content/sounds_published.json` (commit it).
+   The dry run lists every difference from the live catalog.
+   - With no local release (a lost cache), a change to names, `l10n`,
+     volumes, `inactive` or gaps in `content/sounds.json` is published
+     the same way, with no pick: the live catalog's files with the
+     catalog's metadata, and only `sounds/catalog.json` uploaded. It is
+     refused, naming each, when a layer or theme is in one and not the
+     other, a live layer's files are missing from Storage, a kind or a
+     scene changed, or `--remove` is given: those need takes and a pick.
    It uses the Firebase CLI's login (the forge's `tools/google_token.sh`),
    never gcloud.
 7. **Check** on the iPhone against dev: each new theme at the bed's
@@ -201,8 +209,9 @@ From batch 1 (its prompts are in `content/sounds.json`):
 `~/Library/Caches/good_night_sounds/`: `raw/`, `finished/`,
 `metrics.json`, `picks.json`, `ledger.json`, `published.json` and
 `release/`. Losing it loses the raw takes and the month's ledger, not
-the library: Storage keeps every published file, and publish carries
-the live catalog's layers.
+the library: Storage keeps every published file, publish carries the
+live catalog's layers into a new release, and without a release
+publishes a metadata change on the live catalog (Publish to dev).
 
 ## Tests
 
@@ -210,5 +219,6 @@ the live catalog's layers.
 on noise and on tones, encoding under the peak, shot trimming and
 matching, finish keeping unchanged files, generate against a mocked API
 (fallbacks, a layer's model, retries, the ledger, the budget, redo),
-pick (kept subsets, names, auto), publish against a fake Storage,
+pick (kept subsets, names, auto), publish against a fake Storage
+(with and without a release),
 scenes and the audition server. CI does not run them; run them after changing the tool.

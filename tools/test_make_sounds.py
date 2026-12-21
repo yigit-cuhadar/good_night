@@ -746,6 +746,75 @@ class PublishTest(Release):
             self.publish('goodnight-prod', prod)
 
 
+class SeededPublishTest(Release):
+    """No local release: the live catalog is published again with content/sounds.json's names."""
+
+    publish, records, live_with = PublishTest.publish, PublishTest.records, PublishTest.live_with
+
+    def setUp(self):
+        super().setUp()
+        self.dev = self.live_with(*[layer['id'] for layer in self.catalog['layers']])
+        self.chimes = next(layer for layer in self.catalog['layers'] if layer['id'] == 'wind_chimes')
+        live_chimes = next(layer for layer in self.dev.live['layers'] if layer['id'] == 'wind_chimes')
+        live_chimes['l10n'] = {**live_chimes['l10n'], 'ja': 'old'}
+
+    def dry_run(self, storage):
+        out = io.StringIO()
+        built = ms.cmd_publish(self.catalog, 'goodnight-dev', True, storage, cache=self.cache, root=self.root,
+                               out=out)
+        lines = out.getvalue().splitlines()
+        start = lines.index('differences from the live catalog (version 4):')
+        return built, [line.strip() for line in lines[start + 1:] if line.startswith('  ')]
+
+    def again(self):
+        self.tearDown()
+        self.setUp()
+
+    def refused(self, storage):
+        with self.assertRaises(SystemExit) as stop:
+            self.publish('goodnight-dev', storage)
+        self.assertEqual(storage.uploads, [])
+        return str(stop.exception.code)
+
+    def test_a_name_change_publishes_only_the_catalog_with_that_difference(self):
+        files = {layer['id']: layer['files'] for layer in self.dev.live['layers']}
+        built, lines = self.dry_run(self.dev)
+        self.assertEqual(lines, ['version: 4 -> 5',
+                                 f"layers.wind_chimes.l10n.ja: \"old\" -> \"{self.chimes['l10n']['ja']}\""])
+        self.assertEqual(self.dev.uploads, [])
+        built = self.publish('goodnight-dev', self.dev)
+        self.assertEqual(self.dev.uploads, [ms.CATALOG_OBJECT], 'no sound is uploaded')
+        self.assertEqual({layer['id']: layer['files'] for layer in built['layers']}, files)
+        self.assertEqual(self.records()['goodnight-dev']['version'], 5)
+        self.assertFalse(os.path.exists(self.path()), 'no release is made')
+
+    def test_a_layer_or_sound_in_one_and_not_the_other_is_refused(self):
+        self.dev.live['layers'] = [layer for layer in self.dev.live['layers'] if layer['id'] != 'owl']
+        self.assertIn('owl is in content/sounds.json, not live', self.refused(self.dev))
+        self.again()
+        self.catalog['layers'] = [layer for layer in self.catalog['layers'] if layer['id'] != 'owl']
+        self.catalog['themes'][4]['inactive'].remove('owl')
+        self.assertIn('owl is live, not in content/sounds.json', self.refused(self.dev))
+        self.again()
+        del self.dev.objects['sounds/owl/owl_1.abcdef.ogg']
+        self.assertIn('owl is live, but its files are not all in Storage', self.refused(self.dev))
+        self.again()
+        self.chimes['kind'] = 'loop'
+        self.assertIn('wind_chimes is scatter live, loop in content/sounds.json', self.refused(self.dev))
+        with self.assertRaises(SystemExit):
+            self.publish('goodnight-dev', self.dev, remove=['owl'])
+        with self.assertRaises(SystemExit):
+            self.publish('goodnight-dev', FakeStorage())
+
+    def test_prod_takes_only_what_dev_was_given(self):
+        prod = FakeStorage(live=json.loads(json.dumps(self.dev.live)), objects=self.dev.objects)
+        with self.assertRaises(SystemExit):
+            self.publish('goodnight-prod', prod)
+        self.publish('goodnight-dev', self.dev)
+        self.assertEqual(self.publish('goodnight-prod', prod)['version'], 5)
+        self.assertEqual(prod.uploads, [ms.CATALOG_OBJECT])
+
+
 class AuditionTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
