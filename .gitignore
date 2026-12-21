@@ -52,7 +52,6 @@ pubspec_overrides.yaml
 firebase-debug.log
 .firebase/
 
-# Store captures: frames capture.py refused, kept for a look
-/store/screenshots/captures/*/lock.refused.png
-/store/screenshots/captures/*/lock.failed.png
-/store/screenshots/captures/*/.lock_*.png
+# Store captures and composed sets: on the branch store-assets
+# (tool/store/assets.sh)
+/store/screenshots/

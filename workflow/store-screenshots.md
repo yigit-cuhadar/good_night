@@ -36,13 +36,14 @@ ta-IN, te-IN, ur-PK) get their own text and the English eight.
 | `tool/store/clips.py` | The seven base clips the seed copies per sound (synthesized; `say` for the talking) |
 | `tool/store/capture.py` | `setup` once, `run` for every language, `check` |
 | `tool/store/simtool.m` | Run inside the simulator by `capture.py`: locks the screen and writes the lock screen's wallpaper (private SpringBoard calls; their entitlements are in `simtool.entitlements`) |
-| `store/screenshots/captures/<lang>/` | Raw captures, 1206x2622 (iPhone 17), fifteen per language; each app screen with its `.json` (the app's locale, the boxes of its parts); the app's output as `*.log` |
+| `store/screenshots/captures/<lang>/` | Raw captures, 1206x2622 (iPhone 17), fifteen per language; each app screen with its `.json` (the app's locale, route, day and clock, the boxes of its parts); the app's output as `*.log`. Ignored here: on branch `store-assets` |
 | `tool/store/compose.py` | Captures + captions → `store/screenshots/<lang>/NN_<screen>.png`, 1320x2868 RGB; `--wallpaper` draws `store/screenshots/lock_wallpaper.png`, `--sheet` a set's eight side by side |
 | `tool/store/captions.json` | Headline and subline per language and screen; pt-PT, es-MX and fr-CA hold only what they word differently |
 | `tool/store/check_captions.py` | Two lines each, no word alone on a second line, every glyph in the font, no Chinese character of the other script |
 | `tool/store/creative.py` | `store/creative/header.png` (3840x1646), `search.png` (3840x2560), `subscription_yearly.png` and `subscription_monthly.png` (1024x1024) |
 | `tool/store/scene.py` | The garden, phone and Puff the images share |
 | `store/custom_product_pages.json` | The three custom product pages, each with its order of the eight |
+| `tool/store/assets.sh` | `save` commits `store/screenshots/` to branch `store-assets`, `fetch` writes that branch's pictures into the folder |
 | `tool/store/upload.sh` | The composed sets to App Store Connect: the version's locales, or a custom product page's |
 
 Captions are set in Nunito; the scripts it lacks take macOS's fonts, the
@@ -51,12 +52,36 @@ and sublines are balanced (`text-wrap: balance`); Chinese breaks only
 between words and Thai only at its spaces, a clause kept on one line
 when it fits there.
 
-## Open
+## Where the pictures live
 
-- Which languages take the 24-hour clock is found by the minute test
-  (ar, el, hi, ko, ms, ru and zh-Hant on this simulator). ru's own
-  clock is 24-hour: why the test moved there is not looked into; its
-  lock screen reads 09:41 either way.
+`store/screenshots/` (the captures, the composed sets and
+`lock_wallpaper.png`, some 450 MB) is ignored on `main` and on every
+branch made from it: nothing in it is ever staged there. The pictures
+are commits of `store-assets`, a branch with no parent in `main` that
+holds only that folder and never merges. The tools read and write the
+folder where it always was; no tool needs a file of it from `main`
+(`capture.py setup` draws `lock_wallpaper.png` when it is missing).
+
+- After a capture or a compose, from the checkout that has them:
+
+      tool/store/assets.sh save "<what changed>"
+      git push origin store-assets
+
+  `save` commits the folder as it is (a file deleted there is deleted
+  in the commit) through an index of its own, so the branch checked
+  out, its index and its files are not touched, and the pictures stay
+  on disk once (git's own copy of them in `.git` aside). The app's
+  `*.log` files stay out: they name the dev project and its App Check
+  debug token. So do `lock.refused.png`, `lock.failed.png` and
+  `.lock_*.png`.
+- Into a checkout without them (before an upload, a compose or a
+  `check`):
+
+      tool/store/assets.sh fetch
+
+  which is `git fetch origin store-assets` and `git restore
+  --source=origin/store-assets --worktree -- store/screenshots`. It
+  writes over files of the same name and deletes none.
 
 ## Traps
 
@@ -117,20 +142,14 @@ when it fits there.
   none in 150 seconds it keeps no `lock.png` (the last frame is
   `lock.refused.png`) and tries again, three times in all, without a
   reboot. `lock.failed.png` is the screen when the app never got to
-  its night. Neither is committed.
-- The lock screen's clock and date follow `status_bar --time 9:41` only
-  where the language's time format reads `9:41`: ar and ko (twelve
-  hours with a marker) show the real time and date. An overridden
-  clock never ticks, so the shot compares the clock across a minute's
-  turn; where it moved, the language is taken again on a 24-hour clock
-  (`AppleICUForce24HourTime`, one more reboot; 09:41 as German reads),
-  remembered in `build/store/clock24.json`, and the key goes when the
-  simulator returns to English. `lock.json` records the test and
-  `check` refuses a lock screen without it. On that clock the Live
-  Activity's times are 24-hour too (07:00 where the app's own screens
-  of ar and ko read 7:00 with the marker). The system's locale is set
-  with `@calendar=gregorian`: ar_SA's own calendar makes the date
-  1 Muharram of the year 12000.
+  its night. Neither is saved.
+- A raw lock capture's clock and date can be the real ones: iOS shows
+  `status_bar --time 9:41` there only where the language's time format
+  reads `9:41` (not ar, ko and others with a marker), and ar_SA's own
+  calendar dates it. No store frame shows them: `compose.py` puts the
+  clock and date under the caption and the hills, as the picked
+  drawing does, and nothing tests them. The Live Activity's times
+  follow the language's own clock, as the wake frame's do.
 - A night's Live Activity can be missing on the lock screen (seen on
   a loaded machine): the driver shows it again before it says `lock`,
   as the app does when it comes to the front, and the host brings the
@@ -149,7 +168,9 @@ when it fits there.
   the driver waits for 23:05 before it starts the night, so every
   language reads 11:05 PM in its own format; `check` refuses another
   minute (`clock` in `sleep.json`) and the next run takes that screen
-  alone, on a clock started at 23:04.
+  alone, on a clock started at 23:04. The driver fails the shot when
+  under five seconds of the minute are left, the capture coming a
+  moment after the minute is written down.
 - The cards above Insights' Factors differ in height with the
   language: the driver puts the Factors card as high as the list
   goes, then lower until the list's top edge cuts no text while the
@@ -167,8 +188,9 @@ when it fits there.
 - Each app capture's `.json` carries the route the screen was on, the
   one its shot wanted and the app's day: `check` refuses onboarding or
   the paywall under a screen's name, and a screen of another day than
-  the language's others (the app's day turns at 09:10 UTC), which the
-  next run takes again.
+  the language's others (the app's day turns at 09:03 UTC, 09:04 for
+  a launch of Sleep mode alone), which the next run takes again. A
+  capture whose `.json` lacks any of them fails.
 - A night the driver discarded can come back at a later launch as a
   kept night of a few minutes, on top of the Journal: each run deletes
   the nights that are not the demo's.
@@ -204,12 +226,15 @@ when it fits there.
 
 1. `python3 tool/store/check_captions.py` after any caption change.
 2. `SIM=<udid> python3 tool/store/capture.py run` takes all 33 languages
-   unattended (two minutes a language for the app's screens and three
-   to five for its lock screen, some three hours in all, estimated) and resumes
+   unattended (two minutes a language for the app's screens, 66
+   minutes for the 33, measured; some three minutes for a lock screen,
+   near three hours in all, not measured since the lock shot lost its
+   wait for the minute) and resumes
    where it stopped: a capture that passes the check is kept (`--retake`
    takes all again, `run de fr` only those). One language's failure
-   does not end the run, which always puts the simulator back in
-   English and ends with the report; the last line names the languages
+   does not end the run, which puts the simulator in English when it
+   starts and again after the lock screens (exit 1 when that failed)
+   and ends with the report; the last line names the languages
    that need work, and running the same command again takes only what
    they lack.
    `run ja --lock-only --retake` takes ja's lock screen alone again
@@ -223,7 +248,7 @@ when it fits there.
    - It ends with `check` (`build/store/capture_report.txt`): size, the
      clean status bar, no DEBUG ribbon, the app's language, the parts'
      boxes, each screen's route and day, the lock screen's wallpaper,
-     language, Live Activity and clock, and the suspect lines of the
+     language and Live Activity, and the suspect lines of the
      app's output (of this run: a language's old logs go when it
      launches).
 3. The bug hunt, the owner's wish: look at every raw capture of every
@@ -250,10 +275,17 @@ when it fits there.
    A warning says when a capture had no boxes or the lock screen lacks
    the night wallpaper (neither may stay), when no place keeps every
    line of a screen whole, and when a line passes behind Puff.
-5. Commit the captures and the composed sets on `store-shots`; mark its
-   PR ready, with its description true, so it merges.
+5. Save the captures and the composed sets to `store-assets` and push
+   it (Where the pictures live). Mark the PR of `store-shots` ready,
+   with its description true, so the tools and this procedure merge;
+   no picture is in it.
 
 ## Upload, from `main` once merged
+
+In the checkout of `main`, `tool/store/assets.sh fetch` first when
+`store/screenshots/` is not there (the worktree that composed the sets
+has them: uploading from it, merged with `main`, needs no fetch).
+
 
 `tool/store/upload.sh` sends every set to each App Store locale that
 shows it, with the forge's `tools/asc_screenshots.py`, retrying a dropped

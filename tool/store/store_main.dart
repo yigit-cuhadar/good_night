@@ -90,6 +90,11 @@ Future<void> main() async {
           if (only == null || only.isEmpty || only.contains(shot.name)) {
             await shot.run();
             await _settle(most: shot.settle);
+            // The host takes the screen a moment after the minute is
+            // written down: Sleep mode's clock must not turn between.
+            if (shot.name == 'sleep' && DateTime.now().second > 54) {
+              throw StateError('sleep: its minute is about to turn');
+            }
             await _say(shot.name, parts: shot.parts, wanted: shot.at());
           }
         }
