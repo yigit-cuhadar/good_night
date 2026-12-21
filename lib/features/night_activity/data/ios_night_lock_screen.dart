@@ -102,6 +102,9 @@ class IosNightLockScreen implements NightLockScreen {
       // What the Runner shows at once after Snooze, until the app updates it.
       'snoozed': l10n.nightActivitySnoozed,
       'snoozeSeconds': ringing ? snooze?.inSeconds : null,
+      // The extension lays the card out in the strings' direction, not the
+      // phone's: the app may run in a language of its own.
+      'rtl': l10n.rightToLeft,
     };
   }
 }

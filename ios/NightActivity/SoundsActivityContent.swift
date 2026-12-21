@@ -23,9 +23,11 @@ struct SoundsActivityContent: Codable, Hashable {
   var pause: String
   var play: String
   var stop: String
+  /// The texts' language is written right to left.
+  var rtl: Bool
 
   static let empty = SoundsActivityContent(
-    phase: .paused, title: "", endsAt: nil, leftSeconds: nil, pause: "", play: "", stop: "")
+    phase: .paused, title: "", endsAt: nil, leftSeconds: nil, pause: "", play: "", stop: "", rtl: false)
 }
 
 extension SoundsActivityContent {

@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_live_activity/forge_live_activity.dart';
+import 'package:good_night/core/l10n/l10n.dart';
 import 'package:good_night/features/alarm/domain/alarm_entities.dart';
 import 'package:good_night/features/night_activity/data/ios_night_lock_screen.dart';
 import 'package:good_night/features/night_activity/domain/night_activity_usecases.dart';
@@ -169,8 +170,20 @@ void main() {
         'morning': morning,
         'snoozed': 'Snoozed',
         'snoozeSeconds': null,
+        'rtl': false,
       });
       expect(staleAt, _wake);
+    });
+
+    test('in the language the app runs in, Arabic laid out right to left '
+        'whatever the phone\'s', () async {
+      pickedLanguage.value = 'ar';
+      addTearDown(() => pickedLanguage.value = null);
+      final (content, _) = await shown(
+        NightActivity(phase: NightActivityPhase.night, wakeBy: _wake),
+      );
+      expect(content['title'], 'الاستيقاظ بحلول 07:00');
+      expect(content['rtl'], isTrue);
     });
 
     test('the night without a window has one line', () async {

@@ -69,6 +69,7 @@ class IosSoundsLockScreen implements SoundsLockScreen {
       'pause': l10n.soundsActivityPause,
       'play': l10n.soundsActivityPlay,
       'stop': l10n.soundsActivityStop,
+      'rtl': l10n.rightToLeft,
     };
   }
 }
