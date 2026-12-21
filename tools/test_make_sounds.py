@@ -755,32 +755,27 @@ class SeededPublishTest(Release):
         super().setUp()
         self.dev = self.live_with(*[layer['id'] for layer in self.catalog['layers']])
         self.chimes = next(layer for layer in self.catalog['layers'] if layer['id'] == 'wind_chimes')
-        live_chimes = next(layer for layer in self.dev.live['layers'] if layer['id'] == 'wind_chimes')
-        live_chimes['l10n'] = {**live_chimes['l10n'], 'ja': 'old'}
+        self.live_chimes = next(layer for layer in self.dev.live['layers'] if layer['id'] == 'wind_chimes')
+        self.live_chimes['l10n'] = {**self.live_chimes['l10n'], 'ja': 'old'}
 
     def dry_run(self, storage):
         out = io.StringIO()
-        built = ms.cmd_publish(self.catalog, 'goodnight-dev', True, storage, cache=self.cache, root=self.root,
-                               out=out)
+        ms.cmd_publish(self.catalog, 'goodnight-dev', True, storage, cache=self.cache, root=self.root, out=out)
         lines = out.getvalue().splitlines()
         start = lines.index('differences from the live catalog (version 4):')
-        return built, [line.strip() for line in lines[start + 1:] if line.startswith('  ')]
+        return [line.strip() for line in lines[start + 1:] if line.startswith('  ')]
 
-    def again(self):
-        self.tearDown()
-        self.setUp()
-
-    def refused(self, storage):
+    def refused(self, storage, message, remove=()):
         with self.assertRaises(SystemExit) as stop:
-            self.publish('goodnight-dev', storage)
+            self.publish('goodnight-dev', storage, remove=remove)
+        self.assertIn(message, str(stop.exception.code))
         self.assertEqual(storage.uploads, [])
-        return str(stop.exception.code)
+        self.assertEqual(self.records(), {})
 
     def test_a_name_change_publishes_only_the_catalog_with_that_difference(self):
         files = {layer['id']: layer['files'] for layer in self.dev.live['layers']}
-        built, lines = self.dry_run(self.dev)
-        self.assertEqual(lines, ['version: 4 -> 5',
-                                 f"layers.wind_chimes.l10n.ja: \"old\" -> \"{self.chimes['l10n']['ja']}\""])
+        self.assertEqual(self.dry_run(self.dev), [
+            'version: 4 -> 5', f"layers.wind_chimes.l10n.ja: \"old\" -> \"{self.chimes['l10n']['ja']}\""])
         self.assertEqual(self.dev.uploads, [])
         built = self.publish('goodnight-dev', self.dev)
         self.assertEqual(self.dev.uploads, [ms.CATALOG_OBJECT], 'no sound is uploaded')
@@ -788,31 +783,95 @@ class SeededPublishTest(Release):
         self.assertEqual(self.records()['goodnight-dev']['version'], 5)
         self.assertFalse(os.path.exists(self.path()), 'no release is made')
 
-    def test_a_layer_or_sound_in_one_and_not_the_other_is_refused(self):
-        self.dev.live['layers'] = [layer for layer in self.dev.live['layers'] if layer['id'] != 'owl']
-        self.assertIn('owl is in content/sounds.json, not live', self.refused(self.dev))
-        self.again()
+    def test_a_reordered_ring_alone_is_a_change_and_shown(self):
+        self.live_chimes['l10n'] = self.chimes['l10n']
+        garden = self.catalog['themes'][0]
+        ring = list(garden['layers'])
+        garden['layers'] = dict(reversed(garden['layers'].items()))
+        self.assertEqual(self.dry_run(self.dev), [
+            'version: 4 -> 5', f'themes.night_garden.layers order: {ring} -> {ring[::-1]}'])
+        self.assertIsNotNone(self.publish('goodnight-dev', self.dev))
+        self.assertEqual(list(self.dev.live['themes'][0]['layers']), ring[::-1])
+
+    def test_a_layer_only_live_is_refused(self):
         self.catalog['layers'] = [layer for layer in self.catalog['layers'] if layer['id'] != 'owl']
         self.catalog['themes'][4]['inactive'].remove('owl')
-        self.assertIn('owl is live, not in content/sounds.json', self.refused(self.dev))
-        self.again()
+        self.refused(self.dev, 'owl is live, not in content/sounds.json')
+
+    def test_a_layer_only_in_content_is_refused(self):
+        self.dev.live['layers'] = [layer for layer in self.dev.live['layers'] if layer['id'] != 'owl']
+        self.refused(self.dev, 'owl is in content/sounds.json, not live')
+
+    def test_a_theme_on_one_side_only_is_refused(self):
+        self.dev.live['themes'].append({'id': 'old_theme', 'name': 'Old', 'layers': {}, 'inactive': []})
+        self.refused(self.dev, 'old_theme is live, not in content/sounds.json')
+        self.dev.live['themes'] = [t for t in self.dev.live['themes'] if t['id'] not in ('old_theme', 'storm')]
+        self.refused(self.dev, 'storm is in content/sounds.json, not live')
+
+    def test_a_live_layer_without_its_files_is_refused(self):
         del self.dev.objects['sounds/owl/owl_1.abcdef.ogg']
-        self.assertIn('owl is live, but its files are not all in Storage', self.refused(self.dev))
-        self.again()
+        self.refused(self.dev, 'owl is live, but its files are not all in Storage')
+
+    def test_a_changed_kind_is_refused(self):
         self.chimes['kind'] = 'loop'
-        self.assertIn('wind_chimes is scatter live, loop in content/sounds.json', self.refused(self.dev))
-        with self.assertRaises(SystemExit):
-            self.publish('goodnight-dev', self.dev, remove=['owl'])
-        with self.assertRaises(SystemExit):
-            self.publish('goodnight-dev', FakeStorage())
+        self.refused(self.dev, 'wind_chimes is scatter live, loop in content/sounds.json')
+
+    def test_a_scene_other_than_the_live_one_is_refused(self):
+        os.makedirs(os.path.join(self.root, 'content', 'scenes'))
+        with open(os.path.join(self.root, 'content', 'scenes', 'storm.png'), 'wb') as f:
+            f.write(b'p' * 100)
+        storm = next(t for t in self.catalog['themes'] if t['id'] == 'storm')
+        storm['scene'] = 'content/scenes/storm.png'
+        self.refused(self.dev, 'storm: its scene is not the live one')
+        scene, _ = ms.scene_entry(storm, self.root)
+        live_storm = next(t for t in self.dev.live['themes'] if t['id'] == 'storm')
+        live_storm['scene'] = {**scene, 'path': 'sounds/scenes/storm.aaaaaa.png', 'sha256': 'aa'}
+        self.dev.objects[live_storm['scene']['path']] = b''
+        self.refused(self.dev, 'storm: its scene is not the live one')
+        live_storm['scene'] = scene
+        self.dev.objects[scene['path']] = b''
+        self.assertEqual(self.dry_run(self.dev)[0], 'version: 4 -> 5')
+
+    def test_remove_is_refused(self):
+        self.refused(self.dev, '--remove needs a release', remove=['owl'])
+
+    def test_no_live_catalog_is_refused(self):
+        self.refused(FakeStorage(), 'No release and no live catalog')
+
+    def test_an_unreadable_storage_uploads_nothing(self):
+        class Down(FakeStorage):
+            def catalog(self):
+                raise http_error(403, {})
+        down = Down(objects=self.dev.objects)
+        with self.assertRaises(urllib.error.HTTPError):
+            self.publish('goodnight-dev', down)
+        self.assertEqual(down.uploads, [])
 
     def test_prod_takes_only_what_dev_was_given(self):
         prod = FakeStorage(live=json.loads(json.dumps(self.dev.live)), objects=self.dev.objects)
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(SystemExit) as stop:
             self.publish('goodnight-prod', prod)
+        self.assertIn('publish it there first', str(stop.exception.code))
         self.publish('goodnight-dev', self.dev)
         self.assertEqual(self.publish('goodnight-prod', prod)['version'], 5)
         self.assertEqual(prod.uploads, [ms.CATALOG_OBJECT])
+
+
+class DifferencesTest(unittest.TestCase):
+    def test_added_and_removed_values_and_order_where_the_app_reads_it(self):
+        old = {'version': 1, 'main': 't',
+               'layers': [{'id': 'a', 'name': 'A', 'l10n': {'ja': 'x'}}, {'id': 'b', 'name': 'B'}],
+               'themes': [{'id': 't', 'layers': {'a': 1, 'b': 0.5}, 'inactive': []}]}
+        new = {'version': 1, 'main': 't',
+               'layers': [{'name': 'B', 'id': 'b'}, {'id': 'a', 'name': 'A'}, {'id': 'c', 'name': 'C'}],
+               'themes': [{'id': 't', 'layers': {'b': 0.5, 'a': 1}, 'inactive': []}]}
+        self.assertEqual(ms.differences(old, new), [
+            "layers order: ['a', 'b'] -> ['b', 'a']",
+            'layers.a.l10n: {"ja": "x"} -> absent',
+            'layers.c: absent -> {"id": "c", "name": "C"}',
+            "themes.t.layers order: ['a', 'b'] -> ['b', 'a']",
+        ])
+        self.assertNotEqual(ms.content_sha(old), ms.content_sha({**old, 'themes': new['themes']}))
 
 
 class AuditionTest(unittest.TestCase):

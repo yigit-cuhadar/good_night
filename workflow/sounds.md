@@ -173,11 +173,17 @@ Batches are release groups, not months: several can fit one month.
    year), then the catalog last with the next version after both the
    local and the live one, and records the version, the catalog's
    SHA-256 and the date in `content/sounds_published.json` (commit it).
-   The dry run lists every difference from the live catalog.
-   - With no local release (a lost cache), a change to names, `l10n`,
-     volumes, `inactive` or gaps in `content/sounds.json` is published
-     the same way, with no pick: the live catalog's files with the
-     catalog's metadata, and only `sounds/catalog.json` uploaded. It is
+   The dry run lists every difference from the live catalog, the order
+   of layers, themes and a ring included.
+   - With no local release (a lost cache), a change in
+     `content/sounds.json` that needs no new take is published the same
+     way, with no pick: names, `l10n`, volumes, gaps, `main`, a layer
+     moved between a ring and `inactive`, a new order of layers, themes
+     or a ring. The live catalog's files go out with the catalog's
+     metadata, and only `sounds/catalog.json` is uploaded. Its dry run
+     first prints a `carried from the live catalog: <id>` line per
+     layer; only the lines under `differences from the live catalog`
+     are the change. It is
      refused, naming each, when a layer or theme is in one and not the
      other, a live layer's files are missing from Storage, a kind or a
      scene changed, or `--remove` is given: those need takes and a pick.

@@ -735,10 +735,10 @@ def read_json(path, default):
         return json.load(f)
 
 
-def write_json(path, data):
+def write_json(path, data, sort_keys=True):
     tmp = path + '.tmp'
     with open(tmp, 'w') as f:
-        json.dump(data, f, indent=1, sort_keys=True)
+        json.dump(data, f, indent=1, sort_keys=sort_keys)
         f.write('\n')
     os.replace(tmp, path)
 
@@ -956,8 +956,9 @@ def release_entries(built):
 
 
 def content_sha(built):
-    """The catalog's content without its version, as a SHA-256."""
+    """The catalog's content without its version, as a SHA-256; a theme's ring in its order."""
     content = {k: v for k, v in built.items() if k != 'version'}
+    content['themes'] = [{**t, 'layers': list(t['layers'].items())} for t in built.get('themes', [])]
     return hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
 
 
@@ -1031,7 +1032,8 @@ def cmd_pick(catalog, picks, metrics, cache=CACHE, root=ROOT, out=sys.stdout):
     changed = content_sha(built) != content_sha(previous) if previous['layers'] else True
     built['version'] = previous['version'] + 1 if changed else previous['version']
     os.makedirs(os.path.dirname(catalog_path), exist_ok=True)
-    write_json(catalog_path, built)
+    # Unsorted: a ring is in the order the app plays it.
+    write_json(catalog_path, built, sort_keys=False)
     listed = {f['path'] for f in release_entries(built)}
     for folder, _, names in os.walk(os.path.join(release, 'sounds')):
         for name in names:
@@ -1115,16 +1117,24 @@ def seed_mismatch(catalog, live, built, root):
 
 
 def differences(old, new, path=''):
-    """Every value two catalogs differ in, a line each; layers and themes are matched by id."""
+    """Every value two catalogs differ in, a line each; layers and themes are matched by id.
+
+    Order counts where the app reads it: the lists of layers and themes and
+    a theme's ring.
+    """
+    def order(old_ids, new_ids):
+        shared = [[i for i in a if i in b] for a, b in ((old_ids, new_ids), (new_ids, old_ids))]
+        return [f'{path} order: {shared[0]} -> {shared[1]}'] if shared[0] != shared[1] else []
+
     if isinstance(old, list) and isinstance(new, list) and all(
             isinstance(e, dict) and 'id' in e for e in old + new):
-        order = [[e['id'] for e in side if e['id'] in {n['id'] for n in other}]
-                 for side, other in ((old, new), (new, old))]
-        lines = [f'{path} order: {order[0]} -> {order[1]}'] if order[0] != order[1] else []
+        lines = order([e['id'] for e in old], [e['id'] for e in new])
         return lines + differences({e['id']: e for e in old}, {e['id']: e for e in new}, path)
     if isinstance(old, dict) and isinstance(new, dict):
-        return [line for k in dict.fromkeys([*old, *new])
-                for line in differences(old.get(k), new.get(k), f'{path}.{k}' if path else k)]
+        ring = path.startswith('themes.') and path.endswith('.layers') and path.count('.') == 2
+        return (order(list(old), list(new)) if ring else []) + [
+            line for k in dict.fromkeys([*old, *new])
+            for line in differences(old.get(k), new.get(k), f'{path}.{k}' if path else k)]
     if old == new:
         return []
     show = lambda v: 'absent' if v is None else json.dumps(v, ensure_ascii=False)
