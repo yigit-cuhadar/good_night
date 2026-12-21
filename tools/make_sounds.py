@@ -17,7 +17,9 @@ pick puts the alarm tones into the app's assets/alarm/ (bundled: an alarm
 never waits on a download) and the layers into the release; publish
 uploads the release to Storage's sounds/ after reading the live catalog,
 and records what it published in content/sounds_published.json; prod
-takes only the catalog last published to dev.
+takes only the catalog last published to dev. Without a release (a lost
+cache) publish republishes the live catalog with content/sounds.json's
+names and settings, uploading no sound.
 
 A group is a layer id (roof_rain, far_thunder, ...) or an alarm tone as
 alarm_<id> (alarm_dawn_chime). plan and generate refuse a batch above the
@@ -733,10 +735,10 @@ def read_json(path, default):
         return json.load(f)
 
 
-def write_json(path, data):
+def write_json(path, data, sort_keys=True):
     tmp = path + '.tmp'
     with open(tmp, 'w') as f:
-        json.dump(data, f, indent=1, sort_keys=True)
+        json.dump(data, f, indent=1, sort_keys=sort_keys)
         f.write('\n')
     os.replace(tmp, path)
 
@@ -954,8 +956,9 @@ def release_entries(built):
 
 
 def content_sha(built):
-    """The catalog's content without its version, as a SHA-256."""
+    """The catalog's content without its version, as a SHA-256; a theme's ring in its order."""
     content = {k: v for k, v in built.items() if k != 'version'}
+    content['themes'] = [{**t, 'layers': list(t['layers'].items())} for t in built.get('themes', [])]
     return hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
 
 
@@ -1029,7 +1032,8 @@ def cmd_pick(catalog, picks, metrics, cache=CACHE, root=ROOT, out=sys.stdout):
     changed = content_sha(built) != content_sha(previous) if previous['layers'] else True
     built['version'] = previous['version'] + 1 if changed else previous['version']
     os.makedirs(os.path.dirname(catalog_path), exist_ok=True)
-    write_json(catalog_path, built)
+    # Unsorted: a ring is in the order the app plays it.
+    write_json(catalog_path, built, sort_keys=False)
     listed = {f['path'] for f in release_entries(built)}
     for folder, _, names in os.walk(os.path.join(release, 'sounds')):
         for name in names:
@@ -1090,24 +1094,83 @@ class Storage:
                    '?uploadType=multipart', body, {'Content-Type': f'multipart/related; boundary={boundary}'})
 
 
+def seed_mismatch(catalog, live, built, root):
+    """What content/sounds.json changed that a catalog seeded from the live one cannot carry without takes."""
+    problems = []
+    released = [layer for layer in catalog['layers'] if not layer.get('trial')]
+    for kind, wanted in (('layers', released), ('themes', catalog['themes'])):
+        want, have = [e['id'] for e in wanted], {e['id'] for e in live[kind]}
+        out = {e['id'] for e in built[kind]}
+        problems += [f'{i} is in content/sounds.json, not live' for i in want if i not in have]
+        problems += [f'{i} is live, not in content/sounds.json' for i in sorted(have - set(want))]
+        problems += [f'{i} is live, but its files are not all in Storage'
+                     for i in want if i in have and i not in out]
+    live_kinds = {layer['id']: layer['kind'] for layer in live['layers']}
+    problems += [f"{layer['id']} is {live_kinds[layer['id']]} live, {layer['kind']} in content/sounds.json"
+                 for layer in built['layers'] if live_kinds[layer['id']] != layer['kind']]
+    scenes = scenes_of(built)
+    for theme in catalog['themes']:
+        want = scene_entry(theme, root)[0]['sha256'] if 'scene' in theme else None
+        if want != scenes.get(theme['id'], {}).get('sha256'):
+            problems.append(f"{theme['id']}: its scene is not the live one")
+    return problems
+
+
+def differences(old, new, path=''):
+    """Every value two catalogs differ in, a line each; layers and themes are matched by id.
+
+    Order counts where the app reads it: the lists of layers and themes and
+    a theme's ring.
+    """
+    def order(old_ids, new_ids):
+        shared = [[i for i in a if i in b] for a, b in ((old_ids, new_ids), (new_ids, old_ids))]
+        return [f'{path} order: {shared[0]} -> {shared[1]}'] if shared[0] != shared[1] else []
+
+    if isinstance(old, list) and isinstance(new, list) and all(
+            isinstance(e, dict) and 'id' in e for e in old + new):
+        lines = order([e['id'] for e in old], [e['id'] for e in new])
+        return lines + differences({e['id']: e for e in old}, {e['id']: e for e in new}, path)
+    if isinstance(old, dict) and isinstance(new, dict):
+        ring = path.startswith('themes.') and path.endswith('.layers') and path.count('.') == 2
+        return (order(list(old), list(new)) if ring else []) + [
+            line for k in dict.fromkeys([*old, *new])
+            for line in differences(old.get(k), new.get(k), f'{path}.{k}' if path else k)]
+    if old == new:
+        return []
+    show = lambda v: 'absent' if v is None else json.dumps(v, ensure_ascii=False)
+    return [f'{path}: {show(old)} -> {show(new)}']
+
+
 def cmd_publish(catalog, project, dry_run, storage, remove=(), cache=CACHE, root=ROOT, out=sys.stdout):
     """Publishes the release to the project: new files first, the catalog last.
 
     The live catalog is read first: its layers missing from the local
     release are carried when their files are in Storage; a layer or theme
     it has and the new one lacks is refused unless `remove` names the layer.
+    With no local release (a lost cache) the live catalog is the release:
+    its files with what content/sounds.json says of them, refused unless
+    the two have the same layers, themes, kinds and scenes. A dry run
+    prints every difference from the live catalog.
     Prod takes only what dev was last given.
     """
     release = os.path.join(cache, 'release')
     local = read_json(os.path.join(release, 'sounds', 'catalog.json'), None)
-    if local is None:
-        sys.exit('No release: run pick first.')
+    seeded = local is None
+    if seeded:
+        if remove:
+            sys.exit('--remove needs a release: without one only names and settings change.')
+        local = {'version': 0, 'layers': [], 'themes': []}
     local_files = release_entries(local)
     for entry in local_files:
         path = os.path.join(release, entry['path'])
         if not os.path.exists(path) or file_entry(path, release) != entry:
             sys.exit(f"{entry['path']} does not match the release: run pick again.")
     live = storage.catalog()
+    if seeded and live is None:
+        sys.exit('No release and no live catalog: run pick first.')
+    if seeded:
+        print(f'No local release: the catalog live in {project} with the names and settings of '
+              'content/sounds.json; only the catalog is uploaded.', file=out)
     files = {layer['id']: layer['files'] for layer in local['layers']}
     known = {layer['id'] for layer in catalog['layers']}
     for layer in (live or {}).get('layers', []):
@@ -1119,6 +1182,10 @@ def cmd_publish(catalog, project, dry_run, storage, remove=(), cache=CACHE, root
     scenes = {t: e for t, e in scenes.items() if storage.exists(e['path'])}
     scenes.update(scenes_of(local))
     built = assemble(catalog, files, scenes)
+    if seeded:
+        problems = seed_mismatch(catalog, live, built, root)
+        if problems:
+            sys.exit('Not published without a release, as it needs new takes: ' + '; '.join(problems) + '.')
     if catalog['main'] not in {t['id'] for t in built['themes']}:
         sys.exit(f"The main theme {catalog['main']} is not complete: not published.")
     if live:
@@ -1141,6 +1208,10 @@ def cmd_publish(catalog, project, dry_run, storage, remove=(), cache=CACHE, root
     built['version'] = max(local['version'], (live or {}).get('version', 0)) + 1
     uploads = [f for f in release_entries(built) if f in local_files]
     if dry_run:
+        if live:
+            print(f'differences from the live catalog (version {live["version"]}):', file=out)
+            for line in differences(live, built):
+                print(f'  {line}', file=out)
         for entry in uploads:
             print(f"would upload {entry['path']} ({entry['bytes']} bytes) unless there", file=out)
         print(f"would upload {CATALOG_OBJECT} last, version {built['version']}: "
@@ -1157,6 +1228,7 @@ def cmd_publish(catalog, project, dry_run, storage, remove=(), cache=CACHE, root
     records[project] = {'version': built['version'], 'sha256': sha,
                         'date': datetime.date.today().isoformat()}
     write_json(records_path, records)
+    os.makedirs(cache, exist_ok=True)
     write_json(os.path.join(cache, 'published.json'), records)
     print(f"Published version {built['version']} to gs://{project}.firebasestorage.app/sounds/; "
           f"recorded in content/sounds_published.json.", file=out)
