@@ -1238,7 +1238,7 @@ class AppLocalizationsFi extends AppLocalizations {
     String last,
     int lastYear,
   ) {
-    return '$first $firstYear – $last $lastYear';
+    return '$first$firstYear – $last$lastYear';
   }
 
   @override

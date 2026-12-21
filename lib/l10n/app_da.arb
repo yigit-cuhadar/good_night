@@ -340,7 +340,7 @@
   "insightsPreviousMonth": "Forrige måned",
   "insightsNextWeek": "Næste uge",
   "insightsNextMonth": "Næste måned",
-  "insightsPeriodSameMonth": "{firstDay} – {last}",
+  "insightsPeriodSameMonth": "{firstDay}. – {last}",
   "insightsPeriod": "{first} – {last}",
   "insightsPeriodAcrossYears": "{first} {firstYear} – {last} {lastYear}",
   "insightsNights": "{count, plural, one{1 nat} other{{count} nætter}}",

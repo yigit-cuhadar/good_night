@@ -9,7 +9,7 @@
   "insightsPreviousMonth": "Předchozí měsíc",
   "insightsNextWeek": "Další týden",
   "insightsNextMonth": "Další měsíc",
-  "insightsPeriodSameMonth": "{firstDay} – {last}",
+  "insightsPeriodSameMonth": "{firstDay}. – {last}",
   "insightsPeriod": "{first} – {last}",
   "insightsPeriodAcrossYears": "{first} {firstYear} – {last} {lastYear}",
   "insightsNights": "{count, plural, =1{1 noc} few{{count} noci} other{{count} nocí}}",
