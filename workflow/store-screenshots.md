@@ -39,7 +39,7 @@ ta-IN, te-IN, ur-PK) get their own text and the English eight.
 | `store/screenshots/captures/<lang>/` | Raw captures, 1206x2622 (iPhone 17), fifteen per language; each app screen with its `.json` (the app's locale, route, day and clock, the boxes of its parts); the app's output as `*.log`. Ignored here: on branch `store-assets` |
 | `tool/store/compose.py` | Captures + captions → `store/screenshots/<lang>/NN_<screen>.png`, 1320x2868 RGB; `--wallpaper` draws `store/screenshots/lock_wallpaper.png`, `--sheet` a set's eight side by side |
 | `tool/store/captions.json` | Headline and subline per language and screen; pt-PT, es-MX and fr-CA hold only what they word differently |
-| `tool/store/check_captions.py` | Two lines each, no word alone on a second line, every glyph in the font, no Chinese character of the other script |
+| `tool/store/check_captions.py` | Two lines each; no short word alone on the last line (under 40 % of the widest line above); every glyph in the font; no Chinese character of the other script; Chinese and Thai set with the composer's breaks |
 | `tool/store/creative.py` | `store/creative/header.png` (3840x1646), `search.png` (3840x2560), `subscription_yearly.png` and `subscription_monthly.png` (1024x1024) |
 | `tool/store/scene.py` | The garden, phone and Puff the images share |
 | `store/custom_product_pages.json` | The three custom product pages, each with its order of the eight |

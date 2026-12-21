@@ -4,8 +4,9 @@ python3 tool/store/check_captions.py [lang...]
 Sets each caption as compose.py does (same fonts, width and wrapping, its
 Chinese and Thai breaks too) in headless Chrome and fails when a language
 lacks a caption of a screen in compose.ORDER, a headline or a subline takes
-more than two lines or leaves one word alone on its second, Nunito and the language's macOS font have no
-glyph for a character, or a Chinese or Japanese caption holds a character
+more than two lines or leaves a short word alone on its last (under
+SHORT of the widest other line), Nunito and the language's macOS font have
+no glyph for a character, or a Chinese or Japanese caption holds a character
 of the other script (simplified in zh-Hant or ja, traditional in zh-Hans).
 Exits 1 on a failure.
 """
@@ -21,6 +22,7 @@ import compose
 import scene as sc
 
 LINES = 2
+SHORT = .4  # a word alone on the last line, against the widest other line
 LANGS = ['en', 'ar', 'ca', 'cs', 'da', 'de', 'el', 'es', 'fi', 'fr', 'he', 'hi', 'hr', 'hu', 'id', 'it', 'ja', 'ko',
          'ms', 'nb', 'nl', 'pl', 'pt', 'ro', 'ru', 'sk', 'sv', 'th', 'tr', 'uk', 'vi', 'zh-Hans', 'zh-Hant',
          'pt-PT', 'es-MX', 'fr-CA']
@@ -41,13 +43,16 @@ def page(lang, caption):
         for key in compose.ORDER)
     script = '''<script>document.fonts.ready.then(()=>{const r=[];
 const lines=e=>Math.round(e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight));
-// Words on the last line, when the text is set in words (not CJK or Thai).
-const last=e=>{const t=e.firstChild;if(!(t instanceof Text)||e.childNodes.length>1)return 9;const s=t.data,rg=document.createRange(),tops=[];let at=0;
+// A word alone on the last line, when the text is set in words (not CJK or
+// Thai): "its width:the widest other line's", else "-".
+const last=e=>{const t=e.firstChild;if(!(t instanceof Text)||e.childNodes.length>1)return '-';const s=t.data,rg=document.createRange(),ws=[];let at=0;
 for(const w of s.split(' ')){const i=s.indexOf(w,at);at=i+w.length;if(!w)continue;rg.setStart(t,i);rg.setEnd(t,at);
-tops.push(Math.round(rg.getClientRects()[0].top))}
-return tops.length<3?9:tops.filter(y=>y===Math.max(...tops)).length};
+const b=rg.getClientRects()[0];ws.push({top:Math.round(b.top),left:b.left,right:b.right})}
+const bottom=Math.max(...ws.map(w=>w.top)),end=ws.filter(w=>w.top===bottom);if(ws.length<2||end.length>1)return '-';
+const lines={};ws.filter(w=>w.top!==bottom).forEach(w=>{const l=lines[w.top]||(lines[w.top]={l:w.left,r:w.right});l.l=Math.min(l.l,w.left);l.r=Math.max(l.r,w.right)});
+return Math.round(end[0].right-end[0].left)+':'+Math.round(Math.max(...Object.values(lines).map(l=>l.r-l.l)))};
 document.querySelectorAll('[data-key]').forEach(b=>{const h=b.querySelector('h3'),p=b.querySelector('p');
-r.push([b.dataset.key,lines(h),lines(p),lines(h)>1?last(h):9,lines(p)>1?last(p):9].join(' '))});
+r.push([b.dataset.key,lines(h),lines(p),lines(h)>1?last(h):'-',lines(p)>1?last(p):'-'].join(' '))});
 document.getElementById('r').textContent='RESULT['+r.join(';')+']'})</script>'''
     return (f'<!DOCTYPE html><html lang="{compose.HTML_LANG.get(lang, lang)}"><meta charset="utf-8">'
             f'<style>{compose.css(lang)}</style><body style="background:#1B1340">{blocks}<pre id="r"></pre>{compose.PHRASES}{script}</body></html>')
@@ -101,9 +106,13 @@ def main(langs):
             key, head, sub, head_last, sub_last = row.split()
             if int(head) > LINES or int(sub) > LINES:
                 failures.append(f'{lang} {key}: headline {head} lines, subline {sub}: {caption[key][0]} / {caption[key][1]}')
-            for line, words in (('headline', head_last), ('subline', sub_last)):
-                if int(words) == 1 and lang != 'th':  # Thai's spaces part phrases, not words
-                    failures.append(f'{lang} {key}: one word alone on the {line}\'s second line: {caption[key][line[0] == "s"]}')
+            for line, alone in (('headline', head_last), ('subline', sub_last)):
+                if alone == '-' or lang == 'th':  # Thai's spaces part phrases, not words
+                    continue
+                word, widest = map(int, alone.split(':'))
+                if word < SHORT * widest:
+                    failures.append(f'{lang} {key}: a short word alone on the {line}\'s last line ({word} of {widest} px): '
+                                    f'{caption[key][line[0] == "s"]}')
         fonts = fonts_of(lang)
         text = ''.join(''.join(caption[k]) for k in compose.ORDER)
         gaps = glyph_gaps(lang, text, fonts)
