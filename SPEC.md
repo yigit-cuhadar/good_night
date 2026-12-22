@@ -279,8 +279,7 @@ Everything still open, each item once; an item goes when done.
 - **Seen while capturing, not looked into**: every launch logs "guard:
   TimeoutException after 0:00:20", by the code most likely forge_sun's
   rough location fix on a simulator without a location, so the sky may come
-  late; Tonight leaves its lower half empty; Start spins until the notification prompt is answered; the
-  Journal names a night by its morning, the report by its evening.
+  late; Start spins until the notification prompt is answered.
 - **iOS 18**: the code is on branch `ios-18` (Forge v0.127.0 or later); its
   checks are in that branch's `spec/checks.md`. It needs a phone on iOS 18.
 - **Health Connect's privacy link** (`ViewPermissionUsageActivity` in the
@@ -295,6 +294,31 @@ Everything still open, each item once; an item goes when done.
   the next night records the new id (`spec/training-store.md`).
 - **App Check debug tokens**: register one per debug install on dev (App Check
   › Apps › Manage debug tokens).
+
+### After 1.0.0
+
+Picked by the owner, none of it built; the looks and what each replaces are in
+`design/decisions.md` › Not built yet.
+
+- **1.0.1, a backup alarm**: AlarmKit (iOS 26), a minute or two after the set
+  time, cancelled when the app rings. Tried on the owner's iPhone first; it
+  changes `spec/alarm.md` › How it rings.
+- **Night**: Start fixed at the bottom of Night setup; more alarm tones;
+  "Until I'm asleep" in the sounds' timer, once sleep onset is tuned on real
+  nights.
+- **Report**: "Why 84?", one label question at a time, the share card.
+- **Insights**: Factors first, the Snoring card, Regularity merged into Bed and
+  wake.
+- **Tags** for the "What affects your sleep" answers without one (`tagOf`).
+- **"Your first nights"**, opened by the trial reminder.
+- **One name per night**, the evening it began; today the Journal shows its
+  wake day, and the report names a start after midnight by the new day.
+- **The night log leaves the phone once uploaded**: once the training store has
+  accepted a manifest with that log in it (a refused one is noted as uploaded
+  too, and one can go without a log). Only the log in `nights/` goes then, not
+  through `deleteLog`, which takes the night's clips; the copy in
+  `training/<day>/` stays until the night closes, as every rebuild sends the
+  log again.
 
 ### Waits on the owner
 
