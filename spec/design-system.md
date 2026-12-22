@@ -14,6 +14,10 @@ The components are in `lib/core/` and catalogued in `widgetbook/`; picks are in
   icon on `night_ground`.
 - Puff is one widget driven by a named state (`PuffState`). Screens pass the
   state; none draws the mascot itself.
+- A keyboard moves only the page, sheet or dialog whose field it is for
+  (`OwnKeyboard`). Pages get this from the theme's page transitions, the rest
+  from `presentGnSheet` and `presentGnDialog`, so a route raised another way
+  has to bring its own.
 - Every scene under a top bar, and every onboarding step, has `TopBarFade`, so
   that Back, Settings and the music button read over the sun or moon.
 

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_haptics/forge_haptics.dart';
@@ -19,6 +21,32 @@ Future<void> loadNunito(WidgetTester tester) => tester.runAsync(() {
   }
   return loader.load();
 });
+
+/// The smallest phone the app runs on, and its keyboard's height with the
+/// suggestions.
+const gnSmallPhone = Size(375, 667);
+const gnKeyboard = 260.0;
+
+/// The test on [gnSmallPhone], with a home indicator to lose under the
+/// keyboard.
+void useSmallPhone(WidgetTester tester) {
+  tester.view
+    ..devicePixelRatio = 1
+    ..physicalSize = gnSmallPhone
+    ..viewPadding = const FakeViewPadding(top: 20, bottom: 34)
+    ..padding = const FakeViewPadding(top: 20, bottom: 34);
+  addTearDown(tester.view.reset);
+}
+
+/// Moves the keyboard to [height], as the engine tells it: over the home
+/// indicator's padding.
+Future<void> setKeyboard(WidgetTester tester, double height) async {
+  tester.view
+    ..viewInsets = FakeViewPadding(bottom: height)
+    ..padding = FakeViewPadding(top: 20, bottom: math.max(0, 34 - height));
+  await tester.pump();
+  await tester.pump();
+}
 
 /// [child] under the Night Garden theme and the app's strings (in
 /// [locale]'s language, English by default), 24-hour clock unless [use24h] is

@@ -14,11 +14,11 @@ has it.
 - **Backend**: prod is set up as dev, but for `sendSupportReply` and a
   sound model (`spec/release.md` › Prod, still to do).
 - **Next**:
-  1. Sending 1.0.0 to App Review (Open › An agent can do now), once six
+  1. Sending 1.0.0 to App Review (Open › An agent can do now), once four
      checks of build 201 pass on the owner's iPhone. They have already said to
      submit it once everything is filled.
   2. Tune `forge_sleep` on the owner's noted nights.
-- **Waits on the owner**: build 201's six checks and nights on the iPhone, the
+- **Waits on the owner**: build 201's four checks and nights on the iPhone, the
   legal review (Open › Waits on the owner).
 - **Waits outside**: Apple's trader verification, Google Play's closed test
   (Open › Waits outside).
@@ -238,13 +238,12 @@ Everything still open, each item once; an item goes when done.
 ### An agent can do now
 
 - **Sending 1.0.0 to App Review**, in this order:
-  1. Six checks of build 201 on the owner's iPhone (detail in `spec/checks.md`
+  1. Four checks of build 201 on the owner's iPhone (detail in `spec/checks.md`
      › On the owner's iPhone): the sounds' Live Activity with no night
      recording; sounds playing at Start neither quieter nor distorted; the
-     alarm with the phone locked and silenced; Continue with Google returning
-     to the app; named mixes; one whole night (report, clips, battery). The
-     other checks there do not hold the submission back. A change to the app
-     after these six needs a new build from `main`
+     alarm with the phone locked and silenced; one whole night (report, clips,
+     battery). The other checks there do not hold the submission back. A
+     change to the app after these four needs a new build from `main`
      (the forge's `tools/ios_upload.sh`, GoodNight's own RevenueCat key,
      `spec/release.md`), attached in its place.
   2. Only after them: on the website, Add for Review on the

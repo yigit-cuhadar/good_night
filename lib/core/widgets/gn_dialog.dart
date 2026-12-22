@@ -8,8 +8,9 @@ import 'gn_icon_button.dart';
 /// there), a title, a text, an optional [field] and stacked
 /// [actions], each stretched to the
 /// dialog's width, and a close button in the corner when [onClose] is set
-/// (a question that may be left unanswered). [showGnDialog] shows it
-/// centred over the scrim.
+/// (a question that may be left unanswered). Without the height for it all,
+/// what is above the actions scrolls. [showGnDialog] shows it centred over
+/// the scrim.
 class GnDialog extends StatelessWidget {
   const GnDialog({
     super.key,
@@ -46,30 +47,42 @@ class GnDialog extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (art != null) ...[art!, const SizedBox(height: 10)],
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: GnType.title.copyWith(
-                        fontSize: 20,
-                        height: 26 / 20,
-                        color: c.ink,
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (art != null) ...[
+                            art!,
+                            const SizedBox(height: 10),
+                          ],
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              title,
+                              textAlign: TextAlign.center,
+                              style: GnType.title.copyWith(
+                                fontSize: 20,
+                                height: 26 / 20,
+                                color: c.ink,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            message,
+                            textAlign: TextAlign.center,
+                            style: GnType.bodySm.copyWith(color: c.inkMuted),
+                          ),
+                          const SizedBox(height: 10),
+                          if (field case final field?) ...[
+                            SizedBox(width: double.infinity, child: field),
+                            const SizedBox(height: 14),
+                          ],
+                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: GnType.bodySm.copyWith(color: c.inkMuted),
-                  ),
-                  const SizedBox(height: 10),
-                  if (field case final field?) ...[
-                    SizedBox(width: double.infinity, child: field),
-                    const SizedBox(height: 14),
-                  ],
                   SizedBox(
                     width: double.infinity,
                     child: Column(
@@ -125,7 +138,8 @@ Future<T?> showGnDialog<T>(
 
 /// Shows the [GnDialog] that [builder] makes over the scrim, for a dialog
 /// that keeps its own state and closes itself with
-/// `Navigator.pop(context, value)`; a tap outside resolves to null.
+/// `Navigator.pop(context, value)`; a tap outside resolves to null. Its own
+/// keyboard ([OwnKeyboard]) leaves it centred in the room above.
 Future<T?> presentGnDialog<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -133,12 +147,27 @@ Future<T?> presentGnDialog<T>(
   context: context,
   barrierColor: context.gn.scrim,
   animationStyle: const AnimationStyle(duration: GnMotion.quick),
-  builder: (dialogContext) => Center(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: GnSpace.lg),
-      child: Material(
-        type: MaterialType.transparency,
-        child: builder(dialogContext),
+  // Its own, inside: a keyboard over it does not take the bottom's away.
+  useSafeArea: false,
+  builder: (_) => OwnKeyboard(
+    child: SafeArea(
+      child: Builder(
+        builder: (dialogContext) => Padding(
+          padding:
+              const EdgeInsets.symmetric(
+                horizontal: GnSpace.lg,
+                vertical: GnSpace.sm,
+              ) +
+              EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(dialogContext).bottom,
+              ),
+          child: Center(
+            child: Material(
+              type: MaterialType.transparency,
+              child: builder(dialogContext),
+            ),
+          ),
+        ),
       ),
     ),
   ),

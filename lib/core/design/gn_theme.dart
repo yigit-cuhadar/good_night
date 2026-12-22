@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'gn_colors.dart';
 import 'gn_tokens.dart';
+import 'own_keyboard.dart';
 
 /// The app's one theme: Night Garden, always dark (SPEC › Design). The
 /// app's widgets read [GnColors] and [GnType]; the Material parts are set so
@@ -29,6 +30,7 @@ ThemeData gnTheme() {
     ),
     textTheme: TextTheme(bodyMedium: GnType.body.copyWith(color: c.ink)),
     iconTheme: IconThemeData(color: c.ink, size: 22),
+    pageTransitionsTheme: const GnPageTransitionsTheme(),
     // A sheet the app does not raise itself (the app gate's) draws only
     // its GnBottomSheet over the scrim.
     bottomSheetTheme: BottomSheetThemeData(
