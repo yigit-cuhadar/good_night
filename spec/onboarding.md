@@ -54,6 +54,8 @@
   next guest exists, and the store meanwhile answers for nobody, which is no
   lapse, so the router holds the page (`isUserChanging`) and then goes to the
   new guest's (Sign-in, below), or to Could not start when none was created.
+  A session Firebase ends during a night moves nothing until Sleep mode is
+  left, as that page runs the smart wake and the alarm.
 - In the steps a new user stays where they are, so a sign-in to another
   account does not restart the flow. With the user already in an account, the sign-in
   buttons end the steps at once, which is also how a failed end is retried.
@@ -207,12 +209,14 @@
 - Past the steps home and the paywall are open to that account, so the router
   holds it at sign-in from before the sign-in until the flow has ended
   (`consentUnread`), and it is kept as owing the consent until the answer is
-  read, so a relaunch in between asks for it.
+  read. A launch reads it first, for 3 s at most, and asks unless it was
+  given.
 - A guest past the steps (signed out from Settings or the paywall's Account,
   or lapsed) cannot subscribe: the router opens the steps at sign-in, after a
   sign-out without waiting for the store, and the stored stage stays, so an
-  entitlement that comes back lets a done guest home. Signed in there, the flow leads on as above; a reinstalled
-  subscriber signs in, then restores on the paywall.
+  entitlement that comes back lets a done guest home. Signed in there, the
+  flow leads on as above; a reinstalled subscriber signs in, then restores on
+  the paywall.
 
 ## Layout
 

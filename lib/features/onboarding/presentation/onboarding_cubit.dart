@@ -216,6 +216,13 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final owedBy = saved.progress.consentOwedBy;
     // Owed by another user (a stale mark), it is ignored.
     final consentOnly = _guest == null && owedBy != null && owedBy == user?.id;
+    if (consentOnly && await _agreed(owedBy)) {
+      if (isClosed || _currentUser()?.id != owedBy) return;
+      // The mark cleared, the router leads on; not cleared, the step asks.
+      final ended = await _end(saved.progress.step, saved.answers);
+      if (ended.isOk || isClosed) return;
+    }
+    if (isClosed) return;
     // A guest past the steps goes back to sign in; one signed out of the
     // account owing it before then starts over, its answers being the
     // account's.
@@ -358,7 +365,6 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         stage: _stage,
         consentOwedBy: user.id,
       ),
-      state.answers,
     );
   }
 
@@ -393,7 +399,6 @@ class OnboardingCubit extends Cubit<OnboardingState> {
           stage: _stage,
           consentOwedBy: user.id,
         ),
-        state.answers,
       );
     }
     if (isClosed) return;
@@ -412,14 +417,16 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     }
   }
 
-  Future<void> _keep(
-    OnboardingProgress progress,
-    OnboardingAnswers answers,
-  ) async {
-    final kept = await _keepOnboarding(
-      Onboarding(progress: progress, answers: answers),
-    );
-    if (kept case Err(:final failure)) {
+  /// Whether the account owing the consent has given it after all: killed
+  /// before the answer was read, or on another device. Unreadable, it still
+  /// owes it; offline the read can take long, and nothing shows meanwhile.
+  Future<bool> _agreed(String uid) =>
+      _storedProfile(uid)
+          .then((read) => read.valueOrNull?.consented ?? false)
+          .timeout(const Duration(seconds: 3), onTimeout: () => false);
+
+  Future<void> _keep(OnboardingProgress progress) async {
+    if (await _keepOnboarding(progress) case Err(:final failure)) {
       Log.e('onboarding', 'progress not kept: ${failure.message}');
     }
   }
@@ -447,23 +454,18 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   Future<void> _finish() async {
     if (state.completing) return;
     emit(state.copyWith(completing: true, failure: () => null));
-    // A done onboarding stays done, never demoted; either write clears
-    // the consent owed.
-    final ended = _stage == OnboardingStage.done
-        ? await _keepOnboarding(
-            Onboarding(
-              progress: OnboardingProgress(
-                step: state.step!,
-                stage: OnboardingStage.done,
-              ),
-              answers: state.answers,
-            ),
-          )
-        : await _reachPaywall((step: state.step!, answers: state.answers));
+    final ended = await _end(state.step!, state.answers);
     // Not kept, the flow stays, to try again.
     if (ended.isOk) _consentUnread.value = false;
     emit(state.copyWith(completing: false, failure: () => ended.failureOrNull));
   }
+
+  /// A done onboarding stays done, never demoted; either write clears the
+  /// consent owed.
+  Future<Result<void>> _end(OnboardingStep step, OnboardingAnswers answers) =>
+      pastSteps
+      ? _keepOnboarding(OnboardingProgress(step: step, stage: _stage))
+      : _reachPaywall((step: step, answers: answers));
 
   /// Saves the targets the usual bed and wake give, the wheels' start
   /// when not picked; not saved, the defaults stay and the flow goes on.
