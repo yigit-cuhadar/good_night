@@ -7,6 +7,7 @@ import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:good_night/core/widgets/widgets.dart';
 import 'package:good_night/features/account/presentation/account_sheet.dart';
+import 'package:good_night/features/account/presentation/sign_out_cubit.dart';
 import 'package:good_night/features/analytics/domain/analytics.dart';
 import 'package:good_night/features/backup/presentation/last_backup_cubit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +18,12 @@ import '../analytics/recording_telemetry.dart';
 
 class _MockAuth extends MockCubit<AuthState> implements AuthCubit {}
 
+class _MockSignOut extends Mock implements SignOut {}
+
+class _MockCurrentUser extends Mock implements GetCurrentUser {}
+
+class _MockWatchUser extends Mock implements WatchAuthUser {}
+
 class _MockLastBackup extends MockCubit<LastBackupState>
     implements LastBackupCubit {}
 
@@ -24,6 +31,8 @@ void main() {
   const account = AuthUser(id: 'account', email: 'a@b.co');
   late _MockAuth auth;
   late RecordingTelemetry telemetry;
+  late _MockSignOut signOut;
+  late StreamController<AuthUser?> users;
   late Completer<Result<void>> signedOut;
 
   setUp(() {
@@ -31,7 +40,16 @@ void main() {
     telemetry = RecordingTelemetry();
     when(() => auth.state).thenReturn(const Authenticated(account));
     when(() => auth.user).thenReturn(account);
-    when(auth.signOut).thenAnswer((_) => signedOut.future);
+    signOut = _MockSignOut();
+    when(() => signOut()).thenAnswer((_) => signedOut.future);
+    final currentUser = _MockCurrentUser();
+    when(() => currentUser()).thenReturn(account);
+    users = StreamController.broadcast();
+    final watchUser = _MockWatchUser();
+    when(() => watchUser()).thenAnswer((_) => users.stream);
+    sl.registerLazySingleton(
+      () => SignOutCubit(signOut, currentUser, watchUser, Analytics(telemetry)),
+    );
     sl.registerFactory<LastBackupCubit>(() {
       final backup = _MockLastBackup();
       when(() => backup.state)
@@ -50,20 +68,19 @@ void main() {
     ),
   );
 
+  Future<void> open(WidgetTester tester) => tester.pumpWidget(
+    gnHarness(
+      BlocProvider<AuthCubit>.value(
+        value: auth,
+        child: const SignedInAccountCard(),
+      ),
+    ),
+  );
+
   Future<void> tapTwice(WidgetTester tester) async {
     // Made here: in setUp it would complete outside the test's zone.
     signedOut = Completer();
-    await tester.pumpWidget(
-      gnHarness(
-        RepositoryProvider(
-          create: (_) => Analytics(telemetry),
-          child: BlocProvider<AuthCubit>.value(
-            value: auth,
-            child: const SignedInAccountCard(),
-          ),
-        ),
-      ),
-    );
+    await open(tester);
     await tester.tap(row);
     await tester.pump();
     await tester.tap(row);
@@ -83,9 +100,42 @@ void main() {
 
     expect(tester.widget<GnListRow>(row).enabled, isFalse);
     expect(tester.getSemantics(button), announced(enabled: false));
-    verify(auth.signOut).called(1);
+    verify(() => signOut()).called(1);
     expect(telemetry.of('sign_out'), hasLength(1));
     semantics.dispose();
+  });
+
+  testWidgets('it is disabled while nobody is signed in, however they left', (
+    tester,
+  ) async {
+    signedOut = Completer();
+    await open(tester);
+    users.add(null);
+    await tester.pumpAndSettle();
+    expect(tester.widget<GnListRow>(row).enabled, isFalse);
+    // An email change signs the same account back in.
+    users.add(account);
+    await tester.pumpAndSettle();
+    expect(tester.widget<GnListRow>(row).enabled, isTrue);
+  });
+
+  testWidgets('leaving Settings and coming back finds it disabled until the '
+      'next guest is there', (tester) async {
+    await tapTwice(tester);
+    signedOut.complete(const Ok(null));
+    await tester.pumpWidget(const SizedBox());
+    await open(tester);
+    expect(tester.widget<GnListRow>(row).enabled, isFalse);
+
+    // Nobody, or the account told again, is not the next guest.
+    users
+      ..add(account)
+      ..add(null);
+    await tester.pumpAndSettle();
+    expect(tester.widget<GnListRow>(row).enabled, isFalse);
+    users.add(const AuthUser(id: 'guest', isAnonymous: true));
+    await tester.pumpAndSettle();
+    expect(tester.widget<GnListRow>(row).enabled, isTrue);
   });
 
   testWidgets('failed, the account stays and it can be tried again', (
@@ -98,7 +148,7 @@ void main() {
 
     expect(tester.getSemantics(button), announced(enabled: true));
     await tester.tap(row);
-    verify(auth.signOut).called(2);
+    verify(() => signOut()).called(2);
     semantics.dispose();
   });
 }

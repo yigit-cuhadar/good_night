@@ -11,11 +11,11 @@ import '../../../app/router.dart';
 import '../../../core/design/design.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/widgets.dart';
-import '../../analytics/domain/analytics.dart';
 import '../../backup/presentation/last_backup_cubit.dart';
 import '../../subscription/presentation/subscription_settings_cubit.dart';
 import '../../subscription/presentation/subscription_settings_section.dart';
 import 'delete_account.dart';
+import 'sign_out_cubit.dart';
 
 /// The small Account link of the paywall and of the consent an account
 /// owes, which keep it out of Settings: opens [showAccountSheet].
@@ -89,7 +89,7 @@ class _AccountSheet extends StatelessWidget {
 
 /// Settings' card of a signed-in account: its email, how it signed in and
 /// when the last backup ran, and Sign out, which starts a new guest.
-/// Nothing for a guest. Needs `AuthCubit` and `Analytics` above it.
+/// Nothing for a guest. Needs `AuthCubit` above it.
 class SignedInAccountCard extends StatelessWidget {
   const SignedInAccountCard({super.key});
 
@@ -120,7 +120,16 @@ class SignedInAccountCard extends StatelessWidget {
             ),
           ),
         ),
-        const _SignOutRow(),
+        // The page stays until the new guest is there (the router's
+        // `isUserChanging`), the row disabled meanwhile.
+        BlocBuilder<SignOutCubit, bool>(
+          bloc: sl(),
+          builder: (context, signingOut) => GnListRow(
+            title: context.l10n.accountSignOut,
+            enabled: !signingOut,
+            onTap: sl<SignOutCubit>().signOut,
+          ),
+        ),
       ],
     );
   }
@@ -130,33 +139,4 @@ class SignedInAccountCard extends StatelessWidget {
     (SignInMethod.google, GnIcons.google),
     (SignInMethod.email, GnIcons.mail),
   ];
-}
-
-/// Signs out once: the page stays until the new guest is created (the
-/// router's `isUserChanging`), the row disabled meanwhile, as a second
-/// sign-out could end that guest's session. Failed, it can be tried again.
-class _SignOutRow extends StatefulWidget {
-  const _SignOutRow();
-
-  @override
-  State<_SignOutRow> createState() => _SignOutRowState();
-}
-
-class _SignOutRowState extends State<_SignOutRow> {
-  bool _signingOut = false;
-
-  Future<void> _signOut() async {
-    setState(() => _signingOut = true);
-    // Logged before, under the account signing out.
-    unawaited(context.read<Analytics>().signOut());
-    final result = await context.read<AuthCubit>().signOut();
-    if (mounted && !result.isOk) setState(() => _signingOut = false);
-  }
-
-  @override
-  Widget build(BuildContext context) => GnListRow(
-    title: context.l10n.accountSignOut,
-    enabled: !_signingOut,
-    onTap: _signOut,
-  );
 }
