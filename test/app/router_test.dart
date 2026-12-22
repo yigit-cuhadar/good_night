@@ -26,6 +26,7 @@ void main() {
     bool changing = false,
     bool gateClosed = false,
     String? consentOwedBy,
+    bool consentUnread = false,
   }) => gateRedirect(
     location,
     auth: auth,
@@ -38,6 +39,7 @@ void main() {
     userChanging: changing,
     gateClosed: gateClosed,
     consentOwedBy: consentOwedBy,
+    consentUnread: consentUnread,
   );
 
   group('before the gate knows', () {
@@ -199,6 +201,29 @@ void main() {
       }
       // Not owed: in the steps it stays closed.
       expect(at(Routes.accountDelete), Routes.onboarding);
+    });
+
+    test('not read yet, an account that signed in there stays, and is '
+        'called there from nowhere else', () {
+      for (final stage in [paywall, done]) {
+        for (final entitled in [true, false, null]) {
+          expect(
+            at(
+              Routes.onboarding,
+              stage: stage,
+              entitled: entitled,
+              consentUnread: true,
+            ),
+            isNull,
+          );
+        }
+      }
+      expect(at(Routes.settings, stage: done, consentUnread: true), isNull);
+      // A guest whose entitlement came back still goes home.
+      expect(
+        at(Routes.onboarding, auth: guest, stage: done, consentUnread: true),
+        Routes.home,
+      );
     });
 
     test('owed by another uid, it is ignored', () {

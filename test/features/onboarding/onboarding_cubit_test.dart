@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
@@ -61,6 +62,7 @@ void main() {
   late _MockSaveProfile saveProfile;
   late _MockConnectHealth connectHealth;
   late _MockHealthAverages healthAverages;
+  late ValueNotifier<bool> consentUnread;
   const failure = UnknownFailure('disk');
   const user = AuthUser(id: 'u1', isAnonymous: true);
 
@@ -100,6 +102,7 @@ void main() {
     saveProfile = _MockSaveProfile();
     connectHealth = _MockConnectHealth();
     healthAverages = _MockHealthAverages();
+    consentUnread = ValueNotifier(false);
     when(() => get()).thenAnswer((_) async => const Ok(Onboarding()));
     when(() => saveStep(any())).thenAnswer((_) async => const Ok(null));
     when(() => keep(any())).thenAnswer((_) async => const Ok(null));
@@ -133,6 +136,7 @@ void main() {
     connectHealth,
     healthAverages,
     Analytics(telemetry),
+    consentUnread,
     now: () => DateTime(2026, 12, 7),
   );
 
@@ -960,7 +964,7 @@ void main() {
         expect(first.state.step, OnboardingStep.consent);
         expect(first.state.consentOnly, isTrue);
         final owed =
-            verify(() => keep(captureAny())).captured.single as Onboarding;
+            verify(() => keep(captureAny())).captured.last as Onboarding;
         expect(
           owed.progress,
           OnboardingProgress(
@@ -1004,6 +1008,59 @@ void main() {
         await second.close();
       });
     }
+
+    test('holds the router until the flow has ended; not kept, until it is '
+        'tried again', () async {
+      saved(OnboardingStage.done);
+      final cubit = build();
+      await cubit.load();
+      expect(consentUnread.value, isTrue);
+      when(() => currentUser()).thenReturn(account);
+      when(() => keep(any())).thenAnswer((_) async => const Err(failure));
+      await cubit.signedIn();
+      expect(consentUnread.value, isTrue);
+      when(() => keep(any())).thenAnswer((_) async => const Ok(null));
+      await cubit.signedIn();
+      expect(consentUnread.value, isFalse);
+      await cubit.close();
+    });
+
+    test('an account whose email waits to be verified is kept as owing the '
+        'consent, once, for a relaunch', () async {
+      saved(OnboardingStage.done);
+      final cubit = build();
+      await cubit.load();
+      await cubit.accountArrived();
+      verifyNever(() => keep(any()));
+
+      when(() => currentUser()).thenReturn(linked);
+      await cubit.accountArrived();
+      await cubit.accountArrived();
+      verify(
+        () => keep(
+          const Onboarding(
+            progress: OnboardingProgress(
+              step: OnboardingStep.signIn,
+              stage: OnboardingStage.done,
+              consentOwedBy: 'u1',
+            ),
+            answers: answered,
+          ),
+        ),
+      ).called(1);
+      await cubit.close();
+    });
+
+    test('in the steps nothing holds: a relaunch is back at sign-in', () async {
+      saved(OnboardingStage.steps, step: OnboardingStep.signIn);
+      final cubit = build();
+      await cubit.load();
+      when(() => currentUser()).thenReturn(account);
+      await cubit.accountArrived();
+      expect(consentUnread.value, isFalse);
+      verifyNever(() => keep(any()));
+      await cubit.close();
+    });
 
     blocTest<OnboardingCubit, OnboardingState>(
       'done, an existing account with the consent goes straight on, the '

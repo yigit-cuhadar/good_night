@@ -204,6 +204,10 @@
   sign-in past the steps, else at Welcome; or Delete account). Agreeing clears it and leads on to the paywall, or home
   when done and entitled, leaving the account's profile and targets alone. A
   read that fails (offline) goes on.
+- Past the steps home and the paywall are open to that account, so the router
+  holds it at sign-in from before the sign-in until the flow has ended
+  (`consentUnread`), and it is kept as owing the consent until the answer is
+  read, so a relaunch in between asks for it.
 - A guest past the steps (signed out from Settings or the paywall's Account,
   or lapsed) cannot subscribe: the router opens the steps at sign-in, after a
   sign-out without waiting for the store, and the stored stage stays, so an

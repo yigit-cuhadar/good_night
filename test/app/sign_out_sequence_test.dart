@@ -5,17 +5,31 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_messaging/forge_messaging.dart';
+import 'package:forge_notifications/forge_notifications.dart';
 import 'package:forge_purchases/forge_purchases.dart';
+import 'package:forge_sun/sun.dart';
 import 'package:go_router/go_router.dart';
 import 'package:good_night/app/announcement_taps.dart';
 import 'package:good_night/app/router.dart';
+import 'package:good_night/features/analytics/domain/analytics.dart';
+import 'package:good_night/features/health/domain/health_usecases.dart';
+import 'package:good_night/features/night/domain/night_usecases.dart';
 import 'package:good_night/features/onboarding/domain/onboarding.dart';
+import 'package:good_night/features/onboarding/domain/onboarding_repository.dart';
+import 'package:good_night/features/onboarding/domain/onboarding_usecases.dart';
+import 'package:good_night/features/onboarding/presentation/onboarding_cubit.dart';
+import 'package:good_night/features/onboarding/presentation/onboarding_gate.dart';
+import 'package:good_night/features/profile/domain/profile_repository.dart';
+import 'package:good_night/features/profile/domain/profile_usecases.dart';
 import 'package:good_night/features/subscription/domain/subscription_repositories.dart';
 import 'package:good_night/features/subscription/domain/subscription_usecases.dart';
 import 'package:good_night/features/subscription/presentation/entitlement_gate.dart';
 import 'package:good_night/features/subscription/presentation/purchaser_session.dart';
 import 'package:good_night/features/subscription/presentation/trial_reminder_follower.dart';
+import 'package:good_night/features/sun/domain/sun_usecases.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../features/analytics/recording_telemetry.dart';
 
 const _account = AuthUser(id: 'account', email: 'a@b.co', emailVerified: true);
 const _guest = AuthUser(id: 'guest', isAnonymous: true);
@@ -96,6 +110,51 @@ class _Reminder implements TrialReminderRepository {
   }
 }
 
+/// Onboarding's row, its changes told as the database does: later.
+class _Kept implements OnboardingRepository {
+  _Kept(OnboardingStage stage, String? consentOwedBy)
+    : now = Onboarding(
+        progress: OnboardingProgress(
+          stage: stage,
+          consentOwedBy: consentOwedBy,
+        ),
+      );
+
+  Onboarding now;
+  final _changes = StreamController<Onboarding>.broadcast();
+
+  @override
+  Future<Result<Onboarding>> get() async => Ok(now);
+
+  @override
+  Future<Result<void>> save(Onboarding onboarding) async {
+    _changes.add(now = onboarding);
+    return const Ok(null);
+  }
+
+  @override
+  Stream<Onboarding> watch() async* {
+    yield now;
+    yield* _changes.stream;
+  }
+}
+
+class _NotificationAccess extends Mock implements GetNotificationAccess {}
+
+class _LocationAccess extends Mock implements GetLocationAccess {}
+
+class _StoredProfile extends Mock implements GetStoredProfile {}
+
+class _RecordConsent extends Mock implements RecordConsent {}
+
+class _SaveTargets extends Mock implements SaveSleepTargets {}
+
+class _SaveProfile extends Mock implements SaveProfile {}
+
+class _ConnectHealth extends Mock implements ConnectHealth {}
+
+class _HealthAverages extends Mock implements GetHealthAverages {}
+
 /// The router's delegate without its pages, which need the whole app.
 class _NoPages extends RouterDelegate<RouteMatchList> with ChangeNotifier {
   _NoPages(this._delegate) {
@@ -121,13 +180,18 @@ class _NoPages extends RouterDelegate<RouteMatchList> with ChangeNotifier {
 /// The app's router over the real session, entitlement and reminder, with
 /// every page in front since the last [moves] read.
 class _App {
-  _App(this.tester, {OnboardingStage stage = OnboardingStage.done})
-    : stage = ValueNotifier(stage);
+  _App(
+    this.tester, {
+    AuthUser user = _account,
+    OnboardingStage stage = OnboardingStage.done,
+    String? consentOwedBy,
+  }) : auth = _Auth(user),
+       kept = _Kept(stage, consentOwedBy);
 
   final WidgetTester tester;
-  final ValueNotifier<OnboardingStage?> stage;
-  final consentOwedBy = ValueNotifier<String?>(null);
-  final auth = _Auth(_account);
+  final _Auth auth;
+  final _Kept kept;
+  late final gate = OnboardingGate(WatchOnboarding(kept));
   final store = _Store();
   final reminder = _Reminder();
   final forgetPushToken = _ForgetPushToken();
@@ -182,8 +246,9 @@ class _App {
       currentUser: GetCurrentUser(auth),
       checkIn: Future.value(),
       nightRunning: Future.value(false),
-      onboarding: stage,
-      consentOwedBy: consentOwedBy,
+      onboarding: gate,
+      consentOwedBy: gate.consentOwedBy,
+      consentUnread: gate.consentUnread,
       entitled: EntitlementGate(entitlements),
       accountDeleted: ValueNotifier(false),
       deleting: ValueNotifier(false),
@@ -209,7 +274,56 @@ class _App {
       ),
     );
     await tester.pumpAndSettle();
-    await answer('account', entitlement);
+    await answer(auth.currentUser!.id, entitlement);
+  }
+
+  /// Onboarding's flow, as its page runs it; the account's consent is read
+  /// when [consented] answers.
+  Future<OnboardingCubit> openFlow(
+    Completer<Result<StoredProfile>> consented,
+  ) async {
+    final notifications = _NotificationAccess();
+    when(() => notifications(any())).thenAnswer((_) async => const Ok(true));
+    final location = _LocationAccess();
+    when(() => location(any()))
+        .thenAnswer((_) async => const Ok(LocationAccess.allowed));
+    final profile = _StoredProfile();
+    when(() => profile(any())).thenAnswer((_) => consented.future);
+    final record = _RecordConsent();
+    when(() => record(any())).thenAnswer((_) async => const Ok(null));
+    final flow = OnboardingCubit(
+      GetOnboarding(kept),
+      SaveOnboardingStep(kept),
+      KeepOnboarding(kept),
+      ReachOnboardingPaywall(kept),
+      notifications,
+      location,
+      GetCurrentUser(auth),
+      record,
+      profile,
+      _SaveTargets(),
+      _SaveProfile(),
+      _ConnectHealth(),
+      _HealthAverages(),
+      Analytics(RecordingTelemetry()),
+      gate.consentUnread,
+    );
+    var completing = false;
+    flow.stream.listen((state) {
+      final ended = completing && !state.completing && state.failure == null;
+      completing = state.completing;
+      if (ended && flow.pastSteps) router.go(Routes.paywall);
+    });
+    await flow.load();
+    await tester.pumpAndSettle();
+    expect(flow.state.step, OnboardingStep.signIn);
+    return flow;
+  }
+
+  /// The guest signs in to an account that exists already.
+  Future<void> signInToExisting() async {
+    auth.change(_account);
+    await tester.pumpAndSettle();
   }
 
   Future<void> answer(String user, Entitlement entitlement) async {
@@ -236,6 +350,8 @@ class _App {
 }
 
 void main() {
+  setUpAll(() => registerFallbackValue(const NoParams()));
+
   testWidgets('a subscriber signs out: Settings stays until the guest is '
       'there, then onboarding, and nothing between or after', (tester) async {
     final app = _App(tester);
@@ -306,7 +422,7 @@ void main() {
   testWidgets('signed out from the consent owed, onboarding stays', (
     tester,
   ) async {
-    final app = _App(tester)..consentOwedBy.value = _account.id;
+    final app = _App(tester, consentOwedBy: _account.id);
     await app.start(_App.subscribed);
     expect(app.front, Routes.onboarding);
     app.moves();
@@ -335,7 +451,7 @@ void main() {
   testWidgets("signed out from onboarding's email page, it stays", (
     tester,
   ) async {
-    final app = _App(tester)..consentOwedBy.value = _account.id;
+    final app = _App(tester, consentOwedBy: _account.id);
     await app.start(_App.none);
     await app.open(Routes.onboardingLink);
 
@@ -376,5 +492,66 @@ void main() {
     app.store.updates.add(_App.none);
     await tester.pumpAndSettle();
     expect(app.moves(), [Routes.paywall]);
+  });
+
+  group('a guest past the steps signs in to an existing account', () {
+    for (final stage in [OnboardingStage.paywall, OnboardingStage.done]) {
+      for (final entitlement in [_App.subscribed, _App.none]) {
+        final who =
+            '${entitlement.isActive ? 'subscribed' : 'lapsed'}, at the '
+            '${stage.name} stage';
+        final next = stage == OnboardingStage.done && entitlement.isActive
+            ? Routes.home
+            : Routes.paywall;
+
+        testWidgets('$who: the flow stays until its consent is read, and '
+            'not agreed, stays for it', (tester) async {
+          final app = _App(tester, user: _guest, stage: stage);
+          await app.start(_App.none);
+          final consented = Completer<Result<StoredProfile>>();
+          final flow = await app.openFlow(consented);
+          app.moves();
+
+          await app.signInToExisting();
+          unawaited(flow.signedIn());
+          await app.answer('account', entitlement);
+          expect(app.moves(), isEmpty);
+          // Killed now, a relaunch asks for it.
+          expect(app.kept.now.progress.consentOwedBy, _account.id);
+
+          consented.complete(const Ok((consented: false, profile: null)));
+          await tester.pumpAndSettle();
+          expect(app.moves(), isEmpty);
+          expect(flow.state.consentOnly, isTrue);
+
+          await flow.agree();
+          await tester.pumpAndSettle();
+          expect(app.moves(), [next]);
+        });
+
+        testWidgets('$who: agreed before, or unreadable, it goes on', (
+          tester,
+        ) async {
+          for (final read in <Result<StoredProfile>>[
+            const Ok((consented: true, profile: null)),
+            const Err(NetworkFailure()),
+          ]) {
+            final app = _App(tester, user: _guest, stage: stage);
+            await app.start(_App.none);
+            final consented = Completer<Result<StoredProfile>>();
+            final flow = await app.openFlow(consented);
+            app.moves();
+
+            await app.signInToExisting();
+            unawaited(flow.signedIn());
+            await app.answer('account', entitlement);
+            consented.complete(read);
+            await tester.pumpAndSettle();
+            expect(app.moves(), [next]);
+            expect(app.kept.now.progress.consentOwedBy, isNull);
+          }
+        });
+      }
+    }
   });
 }

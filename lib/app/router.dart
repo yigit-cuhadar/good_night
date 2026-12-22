@@ -123,7 +123,8 @@ bool isUserChanging(AuthState auth, AuthUser? current) =>
 /// they are in. A guest due at the paywall (signed out there, or lapsed)
 /// is at onboarding's steps instead, which resume at sign-in, and so is an
 /// account owing the consent ([consentOwedBy] is its uid), entitled or
-/// not, with Delete account open from the step's Account. An
+/// not, with Delete account open from the step's Account; one that signed in
+/// there stays while its consent is not read yet ([consentUnread]). An
 /// entitlement not known yet (null) blocks nothing and takes no guest from
 /// the steps, where signing out led ([userChangedLocation]), and
 /// neither does one while the app gate is [gateClosed] (an update required
@@ -140,6 +141,7 @@ String? gateRedirect(
   bool userChanging = false,
   bool gateClosed = false,
   String? consentOwedBy,
+  bool consentUnread = false,
 }) {
   if (deleting) return null;
   final atGate = location == Routes.startFailed || location == Routes.splash;
@@ -149,7 +151,10 @@ String? gateRedirect(
       onboarding == OnboardingStage.done && entitled == false && !gateClosed;
   final guest = auth is Authenticated && auth.user.isAnonymous;
   final owing =
-      !guest && auth is Authenticated && auth.user.id == consentOwedBy;
+      !guest &&
+      auth is Authenticated &&
+      (auth.user.id == consentOwedBy ||
+          consentUnread && location.startsWith(Routes.onboarding));
   final stage = switch (lapsed ? OnboardingStage.paywall : onboarding) {
     // An account owing the consent has only its step, whatever the stage
     // and the entitlement.
@@ -243,6 +248,7 @@ GoRouter buildRouter(
   required Future<bool> nightRunning,
   required ValueListenable<OnboardingStage?> onboarding,
   required ValueListenable<String?> consentOwedBy,
+  required ValueListenable<bool> consentUnread,
   required ValueListenable<bool?> entitled,
   required ValueListenable<bool?> accountDeleted,
   required ValueListenable<bool> deleting,
@@ -271,6 +277,7 @@ GoRouter buildRouter(
       ),
       onboarding,
       consentOwedBy,
+      consentUnread,
       entitled,
       accountDeleted,
       deleting,
@@ -290,6 +297,7 @@ GoRouter buildRouter(
         userChanging: isUserChanging(auth.state, currentUser()),
         gateClosed: gateClosed.value,
         consentOwedBy: consentOwedBy.value,
+        consentUnread: consentUnread.value,
       );
       final leaving =
           auth.state is Authenticated &&

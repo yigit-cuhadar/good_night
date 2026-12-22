@@ -50,6 +50,7 @@ class _AppState extends State<App> {
     nightRunning: sl<GetNightStart>()().then((r) => r.valueOrNull != null),
     onboarding: sl<OnboardingGate>(),
     consentOwedBy: sl<OnboardingGate>().consentOwedBy,
+    consentUnread: sl<OnboardingGate>().consentUnread,
     entitled: sl<EntitlementGate>(),
     accountDeleted: sl<AccountDeletedGate>(),
     deleting: sl<DeletionUnderway>(),
