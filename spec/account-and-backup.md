@@ -26,9 +26,12 @@
   wearable's, a manual one; of two alike the later, but the account's when a
   wearable's measurement is the same. The one that goes leaves its tags and
   check-in.
-- Of two tracked nights of other sleep (a nap, a mistaken Start) the one with
-  more minutes asleep stays, whole. A deleted nap takes no other night of its
-  day with it.
+- Of two nights of other sleep (a nap, a mistaken Start) the one with more
+  minutes asleep stays there, whole, as on one phone (`spec/tracked-night.md` ›
+  One night per day). A deleted nap takes no other night of its day with it.
+- A phone that still holds a night another one replaced takes the new one and
+  drops what it holds of the old (`DropReplacedNight`). Should its night have
+  been written later, by a check-in there, that one wins as on any agreed day.
 - A cloud night the app cannot read, as a later version may write, is never
   written over: the phone's of that day stays on the phone.
 - A check-in note goes up to its first 2,000 UTF-16 units, as the rules count;
@@ -37,7 +40,8 @@
   go. A cloud night older than the device's is sent again.
 - Two phones measuring the same day under one account share the sounds' ids in
   the backup (by day, from `e000` up): the later night wins and the clips may
-  mix. Not handled in v1.
+  mix. Not handled in v1, but removing a clip leaves another night's under the
+  same id alone.
 
 ## Settings in the backup
 
@@ -74,7 +78,9 @@ A sign-in to another account, a new install, or a new guest after signing out:
   played sounds shows a lane of only their shaded bands and their line, or the
   played-all-night line.
 - Its kept clips download with their events only when the day holds no sound
-  events; a failed download is not retried.
+  events, those of a replaced night waiting for their backup's removal
+  included; a failed download is not retried. Clips from before its session
+  began are a replaced night's and stay out.
 - A cloud night later than the device's live one replaces the summary only:
   the device's events and flags stay.
 

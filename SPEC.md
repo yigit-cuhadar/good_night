@@ -322,6 +322,9 @@ Picked by the owner, none of it built; the looks and what each replaces are in
   wake.
 - **Tags** for the "What affects your sleep" answers without one (`tagOf`).
 - **"Your first nights"**, opened by the trial reminder.
+- **Clips in the backup**: those of a night deleted offline stay on the server
+  until the account goes when a guest session follows; a nap and a night of
+  one day on two phones share their ids from `e000`.
 - **One name per night**, the evening it began; today the Journal shows its
   wake day, and the report names a start after midnight by the new day.
 - **The night log leaves the phone once uploaded**: once the training store has

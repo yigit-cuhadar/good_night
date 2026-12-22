@@ -115,6 +115,7 @@
   "trackedNightDiscard": "מחיקה",
   "trackedNightKeepIt": "להשאיר",
   "trackedNightDiscardFailed": "לא ניתן למחוק את הלילה.",
+  "trackedNightNotKept": "לא נשמר: כבר יש לך לילה ארוך יותר ב-{day}",
   "trackedNightNoAlarm": "ללא שעון מעורר",
   "trackedNightSmartFrom": "חכם מ-{time}",
   "trackedNightRingsAgainAt": "יצלצל שוב ב-{time}",

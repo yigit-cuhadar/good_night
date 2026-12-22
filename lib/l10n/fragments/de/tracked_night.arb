@@ -115,6 +115,7 @@
   "trackedNightDiscard": "Verwerfen",
   "trackedNightKeepIt": "Behalten",
   "trackedNightDiscardFailed": "Die Nacht konnte nicht verworfen werden.",
+  "trackedNightNotKept": "Nicht behalten: Am {day} gibt es schon eine längere Nacht",
   "trackedNightNoAlarm": "Kein Wecker",
   "trackedNightSmartFrom": "Smart ab {time}",
   "trackedNightRingsAgainAt": "Klingelt wieder um {time}",

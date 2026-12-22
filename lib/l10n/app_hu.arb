@@ -1118,6 +1118,7 @@
   "trackedNightDiscard": "Elvetés",
   "trackedNightKeepIt": "Megtartom",
   "trackedNightDiscardFailed": "Nem sikerült elvetni az éjszakát.",
+  "trackedNightNotKept": "Nem tartottuk meg, már van hosszabb éjszakád ezen a napon: {day}",
   "trackedNightNoAlarm": "Nincs ébresztő",
   "trackedNightSmartFrom": "Okos: {time} órától",
   "trackedNightRingsAgainAt": "Újra szól: {time}",

@@ -30,6 +30,7 @@ import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:good_night/features/soundscape/data/drift_named_mix_repository.dart';
 import 'package:good_night/features/soundscape/data/drift_saved_sounds_repository.dart';
 import 'package:good_night/features/soundscape/domain/soundscape.dart';
+import 'package:good_night/features/tracked_night/domain/replaced_night.dart';
 import 'package:good_night/features/training/domain/training_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -39,6 +40,8 @@ import 'backup_fixtures.dart';
 class _MockDeleteNight extends Mock implements DeleteNightAndSounds {}
 
 class _MockRestoreClips extends Mock implements RestoreNightClips {}
+
+class _MockDropReplaced extends Mock implements DropReplacedNight {}
 
 class _MockForgetClips extends Mock implements ForgetClipBackups {}
 
@@ -143,6 +146,7 @@ void main() {
   late _CountingMixes cloudMixes;
   late BackupHold hold;
   late _MockDeleteNight deleteNight;
+  late _MockDropReplaced dropReplaced;
   late _MockRestoreClips restoreClips;
   late _MockForgetClips forgetClips;
   late _MockStoredProfile storedProfile;
@@ -155,6 +159,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(DateTime(2026));
     registerFallbackValue(_profile);
+    registerFallbackValue(manualNight(monday));
   });
 
   setUp(() {
@@ -168,6 +173,8 @@ void main() {
     cloudMixes = _CountingMixes(firestore);
     hold = BackupHold();
     deleteNight = _MockDeleteNight();
+    dropReplaced = _MockDropReplaced();
+    when(() => dropReplaced(any())).thenAnswer((_) async {});
     restoreClips = _MockRestoreClips();
     forgetClips = _MockForgetClips();
     storedProfile = _MockStoredProfile();
@@ -194,6 +201,7 @@ void main() {
       DriftCloudCopyRepository(db),
       hold,
       deleteNight,
+      dropReplaced,
       restoreClips,
       forgetClips,
       storedProfile,
@@ -307,14 +315,14 @@ void main() {
         fullNight(monday).onDevice(null).withReportSeen(),
       );
       expect(restored.soundsPlayed, fullNight(monday).soundsPlayed);
-      verify(() => restoreClips(monday)).called(1);
+      verify(() => restoreClips(_nightOf(monday))).called(1);
       // The account's Wednesday is later: taken, the device's check-in and
       // flags kept.
       final taken = await deviceNight(wednesday);
       expect(taken.updatedAt, DateTime.utc(2026, 12, 9, 0, 0, 0, 1));
       expect(taken.mood, 1);
       expect((taken.reportSeen, taken.restored), (true, false));
-      verifyNever(() => restoreClips(wednesday));
+      verifyNever(() => restoreClips(_nightOf(wednesday)));
       // The device's Tuesday is later: sent, as is the check-in.
       expect(cloud.sent, [tuesday, wednesday]);
       expect((await cloudNight('a1', wednesday))?['mood'], 1);
@@ -464,6 +472,7 @@ void main() {
         DriftCloudCopyRepository(phone),
         hold,
         deleteNight,
+        dropReplaced,
         restoreClips,
         forgetClips,
         storedProfile,
@@ -636,7 +645,7 @@ void main() {
 
         expect((await sync((uid: 'a1', pull: true))).isOk, isTrue);
         expect(await deviceNight(monday), fullNight(monday).onDevice(null));
-        verify(() => restoreClips(monday)).called(1);
+        verify(() => restoreClips(_nightOf(monday))).called(1);
         expect(cloud.sent, [tuesday]);
         expect((await cloudNight('a1', monday))?['mood'], 4);
       });
@@ -755,7 +764,7 @@ void main() {
         }
 
         // Held while Monday's clips come, released as the settings are read.
-        when(() => restoreClips(monday)).thenAnswer((_) async {
+        when(() => restoreClips(_nightOf(monday))).thenAnswer((_) async {
           hold.hold('a1');
           return const Ok(null);
         });
@@ -794,8 +803,11 @@ void main() {
         expect(await deviceNight(monday), fullNight(monday).onDevice(null));
         expect(await deviceNight(tuesday), fullNight(tuesday).onDevice(null));
         expect((await deviceNight(wednesday)).source, NightSource.health);
-        verify(() => restoreClips(monday)).called(1);
-        verify(() => restoreClips(tuesday)).called(1);
+        verify(() => restoreClips(_nightOf(monday))).called(1);
+        verify(() => restoreClips(_nightOf(tuesday))).called(1);
+        // What the phone holds of the nap goes; the other two were deleted.
+        verify(() => dropReplaced(_nap(monday, later))).called(1);
+        verifyNever(() => dropReplaced(any()));
       });
 
       test('is not due for a user backed up before it was noted', () async {
@@ -836,7 +848,7 @@ void main() {
         expect(cloudSettings.reads, [true]);
         expect(cloud.sent, [tuesday]);
         expect(await deviceNight(monday), fullNight(monday).onDevice(null));
-        verify(() => restoreClips(monday)).called(1);
+        verify(() => restoreClips(_nightOf(monday))).called(1);
 
         // Agreed on now: a change goes without a read.
         await nights.upsert(
@@ -872,7 +884,7 @@ void main() {
         expect(cloud.reads, [false]);
         expect(cloud.sent, isEmpty);
 
-        when(() => restoreClips(monday)).thenAnswer((_) async {
+        when(() => restoreClips(_nightOf(monday))).thenAnswer((_) async {
           await putCloud('u1', LiveNight(fullNight(tuesday)));
           await nights.save(importedNight(tuesday, updatedAt: later));
           return const Ok(null);
@@ -888,6 +900,63 @@ void main() {
           expect(await deviceNight(day), fullNight(day).onDevice(null));
           expect((await cloudNight('u1', day))?['mood'], 4);
         }
+      });
+    });
+
+    group('a night another phone of the account replaced', () {
+      final kept = DateTime.utc(2026, 12, 7, 14);
+      final night = LiveNight(
+        fullNight(monday).withTags(
+          fullNight(monday).tags,
+          updatedAt: DateTime.utc(2026, 12, 8),
+        ),
+      );
+
+      test('goes from this one too, with what it holds of it, and nothing is '
+          'sent or marked deleted', () async {
+        final nap = _nap(monday, kept);
+        await nights.save(nap);
+        await sync((uid: 'u1', pull: true));
+        cloud.sent.clear();
+        await putCloud('u1', night);
+
+        expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
+        expect(await deviceNight(monday), night.night.onDevice(null));
+        verify(() => dropReplaced(nap)).called(1);
+        verify(() => restoreClips(_nightOf(monday))).called(1);
+        verifyNever(() => deleteNight(any()));
+
+        expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
+        expect(cloud.sent, isEmpty);
+        expect((await cloudNight('u1', monday))?['deleted'], isFalse);
+        verifyNever(() => dropReplaced(any()));
+      });
+
+      test('one it was given by the backup leaves its clips for the new '
+          "night's", () async {
+        await putCloud('u1', LiveNight(_nap(monday, kept)));
+        await sync((uid: 'u1', pull: true));
+        verify(() => restoreClips(_nightOf(monday))).called(1);
+        await putCloud('u1', night);
+
+        expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
+        final taken = await deviceNight(monday);
+        expect(taken, night.night.onDevice(null));
+        verifyInOrder([
+          () => dropReplaced(_nightOf(monday)),
+          () => restoreClips(taken),
+        ]);
+      });
+
+      test('the same sleep written again drops nothing', () async {
+        await putCloud('u1', LiveNight(fullNight(monday)));
+        await sync((uid: 'u1', pull: true));
+        clearInteractions(restoreClips);
+        await putCloud('u1', night);
+        expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
+        expect((await deviceNight(monday)).updatedAt, night.night.updatedAt);
+        verifyNever(() => dropReplaced(any()));
+        verifyNever(() => restoreClips(any()));
       });
     });
 
@@ -943,7 +1012,7 @@ void main() {
 
         expect((await sync((uid: 'a1', pull: true))).isOk, isTrue);
         expect(await deviceNight(monday), fullNight(monday).onDevice(null));
-        verify(() => restoreClips(monday)).called(1);
+        verify(() => restoreClips(_nightOf(monday))).called(1);
         expect((await cloudNight('a1', monday))?['deleted'], isFalse);
         // The guest's own night is none of the account's either way.
         await sync((uid: 'a1', pull: false));
@@ -1053,6 +1122,7 @@ void main() {
         DriftCloudCopyRepository(db),
         hold,
         deleteNight,
+        dropReplaced,
         restoreClips,
         forgetClips,
         storedProfile,
@@ -1111,6 +1181,7 @@ void main() {
       copies,
       hold,
       deleteNight,
+      dropReplaced,
       restoreClips,
       forgetClips,
       storedProfile,
@@ -1283,6 +1354,10 @@ void main() {
     expect((await accountData(folders: folders).clear('u1')).isOk, isTrue);
   });
 }
+
+/// Any night of [day], for a mocked call.
+Night _nightOf(DateTime day) =>
+    any(that: isA<Night>().having((night) => night.day, 'day', day));
 
 /// An afternoon tracked on [day], kept at [at].
 Night _nap(DateTime day, DateTime at) => Night(

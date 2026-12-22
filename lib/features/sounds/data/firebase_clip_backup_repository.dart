@@ -74,7 +74,7 @@ class FirebaseClipBackupRepository implements ClipBackupRepository {
   /// A folder for downloads on their way to the device's clips.
   final Future<String> Function() _temporary;
 
-  /// Every write but a clip's upload.
+  /// Every write but a clip's upload, and a removal's read.
   final _write = CancellableWrite();
 
   @override
@@ -96,31 +96,39 @@ class FirebaseClipBackupRepository implements ClipBackupRepository {
   @override
   Future<Result<void>> remove(SoundEvent event) => guard(() async {
     final uid = _signedIn();
+    final doc = _firestore.doc(eventPath(uid, event));
+    DocumentSnapshot<Map<String, dynamic>>? held;
+    await _write.run(doc.get().then((snapshot) => held = snapshot));
+    // Another phone's night may have the day, and the id, by now.
+    if (held?.data()?['at'] case final Timestamp at
+        when at != Timestamp.fromDate(event.at)) {
+      return;
+    }
     await _write.run(_files.delete(clipPath(uid, event)));
-    await _write.run(
-      _firestore.doc(eventPath(uid, event)).set(toMap(event, deleted: true)),
-    );
+    await _write.run(doc.set(toMap(event, deleted: true)));
   }, mapper: mapFirebaseError);
 
   @override
-  Future<Result<List<RestoredClip>>> restore(DateTime day) => guard(() async {
-    final uid = _signedIn();
-    final key = _day(day);
-    final sounds = await _firestore
-        .collection('users/$uid/nights/$key/sounds')
-        .where('deleted', isEqualTo: false)
-        .get();
-    final folder = await _temporary();
-    final restored = <RestoredClip>[];
-    for (final doc in sounds.docs) {
-      final event = fromMap(day, doc.id, doc.data());
-      if (event == null) continue;
-      final file = '$folder/restore-$key-${doc.id}.m4a';
-      await _files.download(clipPath(uid, event), file);
-      restored.add((event: event, file: file));
-    }
-    return restored;
-  }, mapper: mapFirebaseError);
+  Future<Result<List<RestoredClip>>> restore(DateTime day, {DateTime? from}) =>
+      guard(() async {
+        final uid = _signedIn();
+        final key = _day(day);
+        final sounds = await _firestore
+            .collection('users/$uid/nights/$key/sounds')
+            .where('deleted', isEqualTo: false)
+            .get();
+        final folder = await _temporary();
+        final restored = <RestoredClip>[];
+        for (final doc in sounds.docs) {
+          final event = fromMap(day, doc.id, doc.data());
+          if (event == null) continue;
+          if (from != null && event.at.isBefore(from)) continue;
+          final file = '$folder/restore-$key-${doc.id}.m4a';
+          await _files.download(clipPath(uid, event), file);
+          restored.add((event: event, file: file));
+        }
+        return restored;
+      }, mapper: mapFirebaseError);
 
   String _signedIn() =>
       _uid() ?? (throw const AuthFailure('Nobody is signed in'));

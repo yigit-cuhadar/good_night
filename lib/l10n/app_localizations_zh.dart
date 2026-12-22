@@ -4350,6 +4350,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackedNightDiscardFailed => '無法捨棄這一晚。';
 
   @override
+  String trackedNightNotKept(String day) {
+    return '未保留：$day 已經有更長的一晚了';
+  }
+
+  @override
   String get trackedNightNoAlarm => '無鬧鐘';
 
   @override
@@ -8730,6 +8735,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get trackedNightDiscardFailed => '无法舍弃这一晚。';
+
+  @override
+  String trackedNightNotKept(String day) {
+    return '未保留：$day 已经有更长的一晚了';
+  }
 
   @override
   String get trackedNightNoAlarm => '无闹钟';

@@ -34,8 +34,9 @@ estimate. Who may read it and how it is set up per project:
   `<application support>/training/<day>/` with a copy of its log as it is
   kept, before its sounds are, which may delete files (`NightTrainingHold`). A
   night then not kept takes the hold back.
-- The store takes one set of segments per day: a second phone night of a day
-  whose segments wait or went up sends none.
+- The store takes one set of segments per day. A night that replaces another
+  of its day drops what waits of it and packs its own; when the other's
+  segments went up already, only its log and manifest go.
 - Until the upload, the folder holds a second copy of the clips the user keeps,
   some 25 MB a night.
 

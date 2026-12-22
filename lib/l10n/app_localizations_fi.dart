@@ -4566,6 +4566,11 @@ class AppLocalizationsFi extends AppLocalizations {
   String get trackedNightDiscardFailed => 'Yötä ei voitu hylätä.';
 
   @override
+  String trackedNightNotKept(String day) {
+    return 'Ei säilytetty: sinulla on jo pidempi yö päivälle $day';
+  }
+
+  @override
   String get trackedNightNoAlarm => 'Ei herätystä';
 
   @override

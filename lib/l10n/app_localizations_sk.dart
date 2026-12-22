@@ -4680,6 +4680,11 @@ class AppLocalizationsSk extends AppLocalizations {
   String get trackedNightDiscardFailed => 'Noc sa nepodarilo zahodiť.';
 
   @override
+  String trackedNightNotKept(String day) {
+    return 'Neuložené: na deň $day už máš dlhšiu noc';
+  }
+
+  @override
   String get trackedNightNoAlarm => 'Bez budíka';
 
   @override

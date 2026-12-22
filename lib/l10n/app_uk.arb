@@ -1118,6 +1118,7 @@
   "trackedNightDiscard": "Відкинути",
   "trackedNightKeepIt": "Залишити",
   "trackedNightDiscardFailed": "Не вдалося відкинути ніч.",
+  "trackedNightNotKept": "Не збережено: у тебе вже є довша ніч {day}",
   "trackedNightNoAlarm": "Без будильника",
   "trackedNightSmartFrom": "Розумне вікно з {time}",
   "trackedNightRingsAgainAt": "Знову о {time}",

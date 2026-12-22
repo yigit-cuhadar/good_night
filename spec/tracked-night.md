@@ -58,13 +58,25 @@
 
 ## One night per day
 
-- A tracked night replaces a manual night of its day, and merges into a Health
-  night of the same sleep (`spec/health-import.md`).
-- If the day already has a tracked or merged night, or a Health night of other
-  sleep, the new one still goes through check-in and report but is not kept,
-  and its log goes with its clips. A log that stays is deleted by the next
-  launch's recovery.
-- Recovery never keeps a log that ended before its day's tracked, merged or
+- Over a night of the same sleep (`sameSleep`), a tracked night replaces a
+  manual one, keeping its tags, and merges into a Health one
+  (`spec/health-import.md`). A tracked one stays, and so does a merged one,
+  unless its phone session was over before and is shorter: a mistaken Start
+  the watch's night covers.
+- Of two nights of other sleep (a nap, a mistaken Start) the one with more
+  minutes asleep stays, whole, however each was measured, and the first when
+  they are as long (`longerNight`, which the Health import and the backup
+  follow too). Only an edited night never goes for a Health one.
+- What the phone holds of a replaced night goes as a deleted night's does: its
+  log, clips, sounds and their backup, and what waits for the training store
+  (`DropReplacedNight`). Its check-in and tags are not the new night's. It
+  leaves no tombstone, which would hold the new night out.
+- A new night not kept still goes through check-in and report, and leaving
+  that report says that the day has a longer one. One ended from the alarm's
+  notification or recovered at launch has no such report, so nothing is said.
+  Its log goes with its clips; one that stays is deleted by the next launch's
+  recovery.
+- Recovery follows the same rules, and never keeps a log that ended before its day's tracked, merged or
   Health night was deleted: it is that night's, or one not kept beside it. A
   night that ended after the deletion is recovered as usual, and so is one
   that ended before the deleted night began, as it came first and its save

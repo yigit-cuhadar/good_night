@@ -9,14 +9,14 @@ import '../../night/domain/night_repository.dart';
 ///
 /// But when the two never [agreed] on the day, the later one is no newer
 /// version of the other: a new phone's health import writes nights the
-/// account holds already, now. Then the entry of more [_worth] stays, with
+/// account holds already, now. Then of two nights of other sleep the
+/// [longerNight] stays, whole, as on one phone, and the cloud's when they
+/// are as long. Of the same sleep the entry of more [_worth] stays, with
 /// what the user said of the other ([Night.withSaidOf]); of two worth the
 /// same the later, but the cloud's of a wearable's one measurement, which
-/// was scored with the targets of its time, and the longer asleep of two
-/// the phone measured of other sleep: one is a nap or a mistaken Start. A
-/// tombstone that would have kept a health import away ([importOver]) stays
-/// over it. The next import merges into the night that stays, as it does on
-/// one phone.
+/// was scored with the targets of its time. A tombstone that would have
+/// kept a health import away ([importOver]) stays over it. The next import
+/// merges into the night that stays, as it does on one phone.
 ///
 /// What the cloud does not hold as it stays is written after both, so
 /// another phone of the account takes it instead of sending its own again.
@@ -34,14 +34,12 @@ NightEntry? nightThatStays({
   final same = sameSleep(_times(device), _times(cloud));
   final mine = _worth(device, sameSleep: same);
   final theirs = _worth(cloud, sameSleep: same);
-  final measured = mine == _measuredHere && theirs == _measuredHere;
-  if (measured && same) return later;
+  if (same && mine == _measuredHere && theirs == _measuredHere) return later;
   final after = later.updatedAt.add(const Duration(milliseconds: 1));
   switch ((device, cloud)) {
     case (LiveNight(night: final here), LiveNight(night: final there))
-        when measured:
-      // Whole: what was said of the nap says nothing of the night.
-      if (there.minutesAsleep >= here.minutesAsleep) return cloud;
+        when !same:
+      if (identical(longerNight(there, here), there)) return cloud;
     case (LiveNight(night: final here), LiveNight(night: final there)):
       final cloudStays = mine == theirs
           ? identical(later, cloud) ||

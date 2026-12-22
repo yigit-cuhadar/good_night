@@ -199,9 +199,14 @@ class EditManualNight extends _ManualNightUseCase
 }
 
 /// A write that stored [night]: the source its day's night had before
-/// ([before], null without one), and for a tracked night what its report
+/// ([before], [sourceBefore]), and for a tracked night what its report
 /// counts of its sounds ([heard]).
 typedef KeptNight = ({NightSource? before, Night night, NightHeard? heard});
+
+/// The source [night] is written over: [existing]'s when it is the same
+/// sleep; null without one, or when [night] takes the day of another.
+NightSource? sourceBefore(Night night, Night? existing) =>
+    existing != null && existing.overlapsMostly(night) ? existing.source : null;
 
 /// Logs `night_kept` when a write stores a night with a source its day did
 /// not hold: a new night, a manual night replaced, a night merged. A night

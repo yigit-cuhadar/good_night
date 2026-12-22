@@ -40,6 +40,16 @@ bool sameSleep((DateTime, DateTime) a, (DateTime, DateTime) b) {
   return overlap > Duration.zero && overlap * 2 >= shorter;
 }
 
+/// Which of a day's two nights of other sleep ([Night.overlapsMostly])
+/// stays, whole: the one with more minutes asleep, however each was
+/// measured, and [held], the one the day holds, when they are as long. The
+/// health store's never takes the place of one the user edited.
+Night longerNight(Night held, Night other) {
+  if (held.edited && other.source == NightSource.health) return held;
+  if (other.edited && held.source == NightSource.health) return other;
+  return other.minutesAsleep > held.minutesAsleep ? other : held;
+}
+
 /// A stretch of one [NightStage], in UTC.
 class NightSegment extends Equatable {
   const NightSegment(this.start, this.end, this.stage);
@@ -239,6 +249,10 @@ class Night extends Equatable {
   final List<SoundsPlayed> soundsPlayed;
   final DateTime updatedAt;
 
+  /// When the phone's session that heard this night began, as its log
+  /// has it; null for a night the phone did not hear.
+  DateTime? get session => source == NightSource.phone ? start : phoneStart;
+
   /// Whether the night shows its score: not when the app was killed during
   /// it (its wake time is unknown) nor when a phone night was too short.
   bool get scored => !interrupted && !short;
@@ -402,7 +416,7 @@ class Night extends Equatable {
     reportSeen: kept.reportSeen || reportSeen,
     restored: kept.restored,
     sourceName: sourceName,
-    phoneStart: kept.source == NightSource.phone ? kept.start : kept.phoneStart,
+    phoneStart: kept.session,
     sunrise: kept.sunrise ?? sunrise,
     sunset: kept.sunset ?? sunset,
     civilDawn: kept.sunrise == null ? civilDawn : kept.civilDawn,

@@ -4452,6 +4452,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get trackedNightDiscardFailed => 'ทิ้งคืนนี้ไม่ได้';
 
   @override
+  String trackedNightNotKept(String day) {
+    return 'ไม่ได้เก็บไว้ เพราะคุณมีคืนของวันที่ $day ที่นานกว่าอยู่แล้ว';
+  }
+
+  @override
   String get trackedNightNoAlarm => 'ไม่มีนาฬิกาปลุก';
 
   @override

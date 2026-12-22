@@ -573,11 +573,14 @@ void main() {
 
   group('RestoreNightClips', () {
     final clips = [(event: sound('e000', clip: null), file: '/tmp/e000')];
+    final night = phoneNight();
 
     setUp(() {
+      expect(night.day, soundDay);
       when(() => events.holdsDay(any()))
           .thenAnswer((_) async => const Ok(false));
-      when(() => backup.restore(any())).thenAnswer((_) async => Ok(clips));
+      when(() => backup.restore(any(), from: any(named: 'from')))
+          .thenAnswer((_) async => Ok(clips));
       when(() => events.keepRestored(any(), any()))
           .thenAnswer((_) async => const Ok(true));
     });
@@ -586,21 +589,23 @@ void main() {
         RestoreNightClips(events, backup, NightSoundsLock());
 
     test('keeps the downloaded clips on a day without events', () async {
-      expect((await restore()(soundDay)).isOk, isTrue);
+      expect((await restore()(night)).isOk, isTrue);
       verify(() => events.keepRestored(soundDay, clips)).called(1);
+      // Clips from before it began are of a night it replaced.
+      verify(() => backup.restore(soundDay, from: night.start)).called(1);
     });
 
     test('downloads nothing for a day that holds events', () async {
       when(() => events.holdsDay(any()))
           .thenAnswer((_) async => const Ok(true));
-      expect((await restore()(soundDay)).isOk, isTrue);
-      verifyNever(() => backup.restore(any()));
+      expect((await restore()(night)).isOk, isTrue);
+      verifyNever(() => backup.restore(any(), from: any(named: 'from')));
     });
 
     test('fails when the download does', () async {
-      when(() => backup.restore(any()))
+      when(() => backup.restore(any(), from: any(named: 'from')))
           .thenAnswer((_) async => const Err(failure));
-      expect((await restore()(soundDay)).failureOrNull, failure);
+      expect((await restore()(night)).failureOrNull, failure);
       verifyNever(() => events.keepRestored(any(), any()));
     });
   });

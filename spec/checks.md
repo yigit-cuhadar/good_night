@@ -154,6 +154,10 @@ while `forge_night_capture` needs 26.0: set it there after each config step.
   and ended: the next launch shows no night of it, on Tonight or in the
   Journal, and the night folder holds none of its files
   (`spec/tracked-night.md`).
+- Three nights ended on one day, each kept with Keep it: some seconds, then
+  three minutes, then some seconds. The Journal shows the second one after it,
+  and only leaving the third's report says "Not kept"
+  (`spec/tracked-night.md` › One night per day).
 
 ## On the Android emulator
 

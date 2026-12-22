@@ -154,16 +154,21 @@ void main() {
       expect(importOver(watch, sunny, null, now), kept);
     });
 
-    test('a nap that does not overlap the night is not merged', () {
-      final nap = night(NightSource.phone, 13, 14);
-      expect(keepOver(nap, watch, null, now), isNull);
-      expect(importOver(watch, nap, null, now), isNull);
-    });
-
-    test('a short mistaken Start at 07:00 is not merged', () {
-      final mistake = night(NightSource.phone, 7, 7 + 1 / 6);
-      expect(keepOver(mistake, watch, null, now), isNull);
-      expect(importOver(watch, mistake, null, now), isNull);
+    test('a nap or a mistaken Start of other sleep leaves the watch night, '
+        'which takes its day', () {
+      final said = watch.withCheckIn(mood: 4, note: null, updatedAt: now);
+      for (final short in [
+        night(NightSource.phone, 13, 14),
+        night(NightSource.phone, 7, 7 + 1 / 6),
+      ]) {
+        expect(keepOver(short, watch, null, now), isNull);
+        expect(keepOver(short, said, null, now), isNull);
+        // Whole: nothing the user said of the nap, nor what it heard.
+        final nap = short
+            .withTags({NightTag.nap}, updatedAt: now)
+            .withCheckIn(mood: 1, note: 'Groggy', updatedAt: now);
+        expect(importOver(watch, nap, null, now), same(watch));
+      }
     });
 
     test('a merged night keeps when the sounds played', () {
@@ -271,9 +276,131 @@ void main() {
       expect(importOver(watch, manual, null, now)!.tags, {NightTag.stress});
     });
 
-    test('a tracked night replaces a manual one, never a tracked one', () {
-      expect(keepOver(tracked, manualNight(day), null, now), tracked);
+    test('a tracked night replaces a manual one of the same sleep, never a '
+        'tracked one', () {
+      final short = night(NightSource.manual, 0, 9);
+      expect(keepOver(tracked, short, null, now), tracked);
       expect(keepOver(tracked, tracked, null, now), isNull);
+    });
+  });
+
+  group('of two nights of other sleep on one day', () {
+    final real = night(NightSource.phone, -0.5, 7);
+    final mistake = night(NightSource.phone, -1, -1 + 9 / 3600);
+    final nap = night(NightSource.phone, 13, 14);
+
+    /// [of] with a tag and a check-in of its own.
+    Night said(Night of) => of
+        .withTags({NightTag.nap}, updatedAt: now)
+        .withCheckIn(mood: 1, note: 'Groggy', updatedAt: now);
+
+    test('the longer asleep stays, whole, whatever the first was', () {
+      for (final source in NightSource.values) {
+        for (final held in [
+          night(source, 13, 14),
+          said(night(source, 13, 14)),
+        ]) {
+          expect(
+            keepOver(real, held, null, now),
+            same(real),
+            reason: '$source',
+          );
+        }
+        final long = said(night(source, -1, 6));
+        expect(keepOver(nap, long, null, now), isNull, reason: '$source');
+      }
+      expect(keepOver(real, mistake, null, now), same(real));
+      expect(keepOver(mistake, real, null, now), isNull);
+    });
+
+    test('of as long ones the first stays', () {
+      for (final source in NightSource.values) {
+        final held = night(source, 13, 14);
+        expect(
+          keepOver(night(NightSource.phone, 16, 17), held, null, now),
+          isNull,
+        );
+        expect(
+          importOver(night(NightSource.health, 16, 17), held, null, now),
+          isNull,
+        );
+      }
+    });
+
+    test('a watch night takes the day of a shorter one, whole, and leaves '
+        'a longer one', () {
+      final brief = night(NightSource.health, 16, 16.5);
+      for (final source in NightSource.values) {
+        final held = said(night(source, 13, 14));
+        final before =
+            source == NightSource.health || source == NightSource.merged
+            ? null
+            : watch;
+        if (before != null) {
+          expect(
+            importOver(watch, held, null, now),
+            same(watch),
+            reason: '$source',
+          );
+        }
+        expect(importOver(brief, held, null, now), isNull, reason: '$source');
+      }
+    });
+
+    test("the health store's never takes the place of an edited "
+        'one', () {
+      final nap = night(NightSource.manual, 13, 14);
+      final edited = Night(
+        day: day,
+        start: nap.start,
+        startOffset: nap.startOffset,
+        end: nap.end,
+        endOffset: nap.endOffset,
+        source: NightSource.manual,
+        minutesAsleep: nap.minutesAsleep,
+        score: nap.score,
+        scoreVersion: nap.scoreVersion,
+        edited: true,
+        updatedAt: nap.updatedAt,
+      );
+      expect(longerNight(edited, watch), same(edited));
+      expect(longerNight(watch, edited), same(edited));
+      expect(longerNight(nap, watch), same(watch));
+      // One the phone measured does.
+      expect(keepOver(real, edited, null, now), same(real));
+    });
+
+    test("a watch's night merged with a mistaken Start in it takes the "
+        "phone's longer session after it, not a shorter one", () {
+      final merged = watch.keeping(
+        night(NightSource.phone, -.5, -.4),
+        updatedAt: now,
+      );
+      expect(merged.source, NightSource.merged);
+      final session = night(NightSource.phone, 0, 7);
+      final kept = keepOver(session, merged, null, now)!;
+      expect((kept.source, kept.end), (NightSource.merged, watch.end));
+      expect(kept.phoneStart, session.start);
+
+      // The first may have lasted until this one began.
+      expect(
+        keepOver(night(NightSource.phone, 4, 7), merged, null, now),
+        isNull,
+      );
+      // Its own session, read again, changes nothing, nor one before it.
+      expect(keepOver(session, kept, null, now), isNull);
+      expect(
+        keepOver(night(NightSource.phone, -.5, 7), kept, null, now),
+        isNull,
+      );
+    });
+
+    test('a recovered night follows the same rule', () {
+      expect(recoverOver(real, mistake, null, now), same(real));
+      expect(recoverOver(nap, real, null, now), isNull);
+      expect(recoverOver(real, real, null, now), isNull);
+      final manual = night(NightSource.manual, 13, 14);
+      expect(recoverOver(real, manual, null, now), same(real));
     });
   });
 

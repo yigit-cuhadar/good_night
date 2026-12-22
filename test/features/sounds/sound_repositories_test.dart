@@ -35,6 +35,10 @@ class _MockFirestore extends Mock implements FirebaseFirestore {}
 class _MockDocument extends Mock
     implements DocumentReference<Map<String, dynamic>> {}
 
+// ignore: subtype_of_sealed_class
+class _MockSnapshot extends Mock
+    implements DocumentSnapshot<Map<String, dynamic>> {}
+
 class _MockStorage extends Mock implements FirebaseStorage {}
 
 class _MockReference extends Mock implements Reference {}
@@ -821,6 +825,28 @@ void main() {
       expect(doc.data()?['deleted'], isTrue);
     });
 
+    test("removing leaves another night's clip that took the id "
+        'alone', () async {
+      // The day's night of another phone, whose clips are numbered from
+      // e000 too.
+      final theirs = sound('e000');
+      await backup().upload(theirs, '/clips/a.m4a');
+      final replaced = SoundEvent(
+        day: soundDay,
+        id: 'e000',
+        at: theirs.at.subtract(const Duration(hours: 2)),
+        length: const Duration(seconds: 3),
+        kind: SoundKind.snoring,
+        peak: -30,
+      );
+      expect((await backup().remove(replaced)).isOk, isTrue);
+      expect(files.deletes, isEmpty);
+      final doc = await firestore
+          .doc('users/u1/nights/2026-12-06/sounds/e000')
+          .get();
+      expect(doc.data()?['deleted'], isFalse);
+    });
+
     test('a write that never ends, as offline, fails once '
         'cancelled', () async {
       final offline = _MockFirestore();
@@ -828,6 +854,9 @@ void main() {
       when(() => offline.doc(any())).thenReturn(document);
       when(() => document.set(any()))
           .thenAnswer((_) => Completer<void>().future);
+      final snapshot = _MockSnapshot();
+      when(snapshot.data).thenReturn(null);
+      when(() => document.get()).thenAnswer((_) async => snapshot);
       final clips = FirebaseClipBackupRepository(
         offline,
         files,
@@ -858,6 +887,16 @@ void main() {
       files.deleting!.complete();
       await pumpEventQueue();
       verifyNever(() => document.set(any()));
+
+      // Nor cut while the event is still being read, the file deleted.
+      when(() => document.get())
+          .thenAnswer((_) => Completer<_MockSnapshot>().future);
+      files.deletes.clear();
+      final reading = clips.remove(sound('e000'));
+      await pumpEventQueue();
+      clips.cancel();
+      expect((await reading.timeout(const Duration(seconds: 5))).isOk, isFalse);
+      expect(files.deletes, isEmpty);
     });
 
     test('StorageClipFiles uploads a clip until cancelled', () async {
@@ -894,6 +933,17 @@ void main() {
       expect(
         File(restored.single.file).readAsStringSync(),
         'users/u1/clips/2026-12-06/e001',
+      );
+
+      // Of a night that began after them, none.
+      final later = kept.at.add(const Duration(minutes: 1));
+      expect(
+        (await backup().restore(soundDay, from: later)).valueOrNull,
+        isEmpty,
+      );
+      expect(
+        (await backup().restore(soundDay, from: kept.at)).valueOrNull,
+        hasLength(1),
       );
     });
   });

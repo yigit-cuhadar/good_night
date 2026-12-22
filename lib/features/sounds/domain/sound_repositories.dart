@@ -109,12 +109,13 @@ abstract interface class ClipBackupRepository {
   /// never end by itself.
   void cancel();
 
-  /// Deletes the clip of [event] and marks the event deleted.
+  /// Deletes the clip of [event] and marks the event deleted; nothing when
+  /// the copy holds another night's sound under its id.
   Future<Result<void>> remove(SoundEvent event);
 
-  /// Downloads the kept clips of the night of [day], each with its event,
-  /// to temporary files.
-  Future<Result<List<RestoredClip>>> restore(DateTime day);
+  /// Downloads the kept clips of the night of [day] heard since [from],
+  /// each with its event, to temporary files.
+  Future<Result<List<RestoredClip>>> restore(DateTime day, {DateTime? from});
 }
 
 /// Plays one clip at a time.

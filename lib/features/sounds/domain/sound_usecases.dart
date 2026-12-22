@@ -5,6 +5,7 @@ import 'package:forge_sleep/forge_sleep.dart' show NightLog;
 
 import '../../analytics/domain/analytics.dart';
 import '../../capture/domain/capture_usecases.dart';
+import '../../night/domain/night.dart';
 import '../../night/domain/night_usecases.dart';
 import 'night_sounds_lock.dart';
 import 'sound_event.dart';
@@ -238,23 +239,25 @@ class SettleDeletedNightSounds implements UseCase<void, NoParams> {
 /// Brings back the kept clips of a night restored from the backup, with
 /// their events, unless the day holds sound events already (the night was
 /// heard on this device, or a deleted night's wait for their backup's
-/// removal). It waits for a night being kept ([NightSoundsLock]).
-class RestoreNightClips implements UseCase<void, DateTime> {
+/// removal). Not those from before its session began: they are of a night it
+/// replaced, whose phone has not removed them yet. It waits for a night
+/// being kept ([NightSoundsLock]).
+class RestoreNightClips implements UseCase<void, Night> {
   const RestoreNightClips(this._events, this._backup, this._lock);
   final SoundEventRepository _events;
   final ClipBackupRepository _backup;
   final NightSoundsLock _lock;
 
   @override
-  Future<Result<void>> call(DateTime params) async {
-    final held = await _events.holdsDay(params);
+  Future<Result<void>> call(Night params) async {
+    final held = await _events.holdsDay(params.day);
     if (held case Err(:final failure)) return Err(failure);
     if (held.valueOrNull!) return const Ok(null);
-    final clips = await _backup.restore(params);
+    final clips = await _backup.restore(params.day, from: params.session);
     if (clips case Err(:final failure)) return Err(failure);
     if (clips.valueOrNull!.isEmpty) return const Ok(null);
     final kept = await _lock.hold(
-      () => _events.keepRestored(params, clips.valueOrNull!),
+      () => _events.keepRestored(params.day, clips.valueOrNull!),
     );
     return kept.map((_) {});
   }

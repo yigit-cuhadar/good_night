@@ -4583,6 +4583,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'De nacht kon niet worden weggegooid.';
 
   @override
+  String trackedNightNotKept(String day) {
+    return 'Niet bewaard: je hebt al een langere nacht op $day';
+  }
+
+  @override
   String get trackedNightNoAlarm => 'Geen wekker';
 
   @override

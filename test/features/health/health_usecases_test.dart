@@ -17,6 +17,7 @@ import 'package:good_night/features/night/data/drift_first_night_repository.dart
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_usecases.dart';
+import 'package:good_night/features/tracked_night/domain/replaced_night.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../analytics/recording_telemetry.dart';
@@ -24,6 +25,8 @@ import '../night/night_fixtures.dart';
 import '../sun/sun_fakes.dart';
 import '../tracked_night/night_logs.dart';
 import 'health_fixtures.dart';
+
+class _MockDropReplaced extends Mock implements DropReplacedNight {}
 
 void main() {
   final day = DateTime.utc(2026, 12, 6);
@@ -37,6 +40,7 @@ void main() {
   late int vitalsRead;
   late MockSunOfDay sun;
   late RecordingTelemetry telemetry;
+  late _MockDropReplaced dropReplaced;
 
   GetHealthStatus status() => GetHealthStatus(
     GetHealthAvailability(store),
@@ -55,6 +59,7 @@ void main() {
       DriftAlarmSettingsRepository(db),
     ),
     sun,
+    dropReplaced,
     RecordNightKept(Analytics(telemetry), DriftFirstNightRepository(db)),
     now: () => now,
   );
@@ -69,6 +74,8 @@ void main() {
     vitalsRead = 0;
     sun = noSun();
     telemetry = RecordingTelemetry();
+    dropReplaced = _MockDropReplaced();
+    when(() => dropReplaced(any())).thenAnswer((_) async {});
     store = FakeHealthSteps(
       readsSleep: true,
       sleepPermissionStatus: HealthPermission.undetermined,
@@ -81,7 +88,10 @@ void main() {
     );
   });
 
-  setUpAll(() => registerFallbackValue(NightSource.health));
+  setUpAll(() {
+    registerFallbackValue(NightSource.health);
+    registerFallbackValue(manualNight(day));
+  });
 
   tearDown(() => db.close());
 
@@ -297,25 +307,119 @@ void main() {
       },
     );
 
-    test('leaves a phone night of other sleep on the day alone', () async {
-      await connected();
+    /// A phone night of [day] from [from] to [to].
+    Night tracked(DateTime from, DateTime to) {
       final manual = manualNight(day);
-      final nap = Night(
+      return Night(
         day: day,
-        start: DateTime(2026, 12, 6, 13).toUtc(),
+        start: from.toUtc(),
         startOffset: manual.startOffset,
-        end: DateTime(2026, 12, 6, 14).toUtc(),
+        end: to.toUtc(),
         endOffset: manual.endOffset,
         source: NightSource.phone,
-        minutesAsleep: 60,
+        minutesAsleep: to.difference(from).inMinutes,
         score: manual.score,
         scoreVersion: manual.scoreVersion,
-        updatedAt: manual.updatedAt,
+        sounds: const SoundSummary(
+          snoringMinutes: 3,
+          coughs: 0,
+          talking: 0,
+          meanNoise: -60,
+        ),
+        updatedAt: to.toUtc(),
       );
+    }
+
+    test('takes the day of a shorter phone night of other sleep, whole, and '
+        'drops what the phone holds of it', () async {
+      await connected();
+      final nap = tracked(
+        DateTime(2026, 12, 6, 13),
+        DateTime(2026, 12, 6, 14),
+      ).withCheckIn(mood: 2, note: 'Nap', updatedAt: now.toUtc());
       await nights.save(nap);
+      expect((await import()()).valueOrNull, 1);
+      final night = (await nights.get(day)).valueOrNull!;
+      expect(night.source, NightSource.health);
+      expect((night.mood, night.note, night.phoneStart), (null, null, null));
+      expect((await nights.vitals(day)).valueOrNull, vitals);
+      verify(() => dropReplaced(nap)).called(1);
+      // A new night, not the nap merged.
+      expect(telemetry.of('night_kept'), [
+        {'source': 'health'},
+      ]);
+    });
+
+    test('leaves a longer phone night of other sleep on the day '
+        'alone', () async {
+      await connected();
+      final night = tracked(
+        DateTime(2026, 12, 6, 8),
+        DateTime(2026, 12, 6, 17, 59),
+      );
+      await nights.save(night);
       expect((await import()()).valueOrNull, 0);
-      expect((await nights.get(day)).valueOrNull, nap);
+      expect((await nights.get(day)).valueOrNull, night);
       expect(vitalsRead, 0);
+      verifyNever(() => dropReplaced(any()));
+    });
+
+    test('merging a phone night of the same sleep drops nothing', () async {
+      await connected();
+      await nights.save(phoneNight());
+      await import()();
+      expect((await nights.get(day)).valueOrNull!.source, NightSource.merged);
+      verifyNever(() => dropReplaced(any()));
+    });
+
+    group("over a merged night, the store's longer night of other "
+        'sleep', () {
+      /// The phone's night from [from] to [to], checked in, merged with
+      /// [given] by an import.
+      Future<Night> merged(
+        DateTime from,
+        DateTime to,
+        List<SleepSample> given,
+      ) async {
+        await connected();
+        await nights.save(
+          tracked(
+            from,
+            to,
+          ).withCheckIn(mood: 3, note: null, updatedAt: to.toUtc()),
+        );
+        store.sleepList = given;
+        await import()();
+        final night = (await nights.get(day)).valueOrNull!;
+        expect(night.source, NightSource.merged);
+        return night;
+      }
+
+      test('keeps what the phone heard and the check-in when the first was a '
+          'piece of the night', () async {
+        final piece = await merged(at(23), at(31), [
+          sample(SleepStage.light, at(23), at(24)),
+        ]);
+        store.sleepList = [sample(SleepStage.light, at(27), at(31))];
+        expect((await import()()).valueOrNull, 1);
+        final night = (await nights.get(day)).valueOrNull!;
+        expect(night.overlapsMostly(piece), isFalse);
+        expect((night.source, night.mood), (NightSource.merged, 3));
+        expect(night.phoneStart, at(23).toUtc());
+        verifyNever(() => dropReplaced(any()));
+      });
+
+      test('takes the day whole from a nap after it', () async {
+        final nap = await merged(at(37), at(38), [
+          sample(SleepStage.light, at(37), at(38)),
+        ]);
+        store.sleepList = watchNight();
+        expect((await import()()).valueOrNull, 1);
+        final night = (await nights.get(day)).valueOrNull!;
+        expect((night.source, night.mood), (NightSource.health, null));
+        expect(night.phoneStart, isNull);
+        verify(() => dropReplaced(nap)).called(1);
+      });
     });
 
     test(

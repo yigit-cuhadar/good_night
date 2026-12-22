@@ -115,6 +115,7 @@
   "trackedNightDiscard": "Supprimer",
   "trackedNightKeepIt": "La garder",
   "trackedNightDiscardFailed": "Impossible de supprimer la nuit.",
+  "trackedNightNotKept": "Non gardée : le {day} a déjà une nuit plus longue",
   "trackedNightNoAlarm": "Pas d'alarme",
   "trackedNightSmartFrom": "Intelligent dès {time}",
   "trackedNightRingsAgainAt": "Sonne à nouveau à {time}",

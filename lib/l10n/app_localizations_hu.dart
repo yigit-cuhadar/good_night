@@ -4574,6 +4574,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trackedNightDiscardFailed => 'Nem sikerült elvetni az éjszakát.';
 
   @override
+  String trackedNightNotKept(String day) {
+    return 'Nem tartottuk meg, már van hosszabb éjszakád ezen a napon: $day';
+  }
+
+  @override
   String get trackedNightNoAlarm => 'Nincs ébresztő';
 
   @override

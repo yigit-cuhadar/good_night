@@ -215,6 +215,20 @@ void main() {
       expect(stays(tracked, asLong), same(asLong));
     });
 
+    test('however each was measured: as on one phone, only the minutes '
+        'asleep count', () {
+      final short = checkedIn(tagged(nap(late)));
+      for (final source in [NightSource.health, NightSource.manual]) {
+        final long = night(source, early);
+        expect(stays(short, long), same(long), reason: '$source');
+        expect(stays(long, short), written(long), reason: '$source');
+      }
+      final tracked = nap(early, minutesAsleep: 800);
+      final watch = night(NightSource.health, late);
+      expect(stays(watch, tracked), same(tracked));
+      expect(stays(tracked, watch), written(tracked));
+    });
+
     test("a deleted nap takes no other night of its day with it, a watch's "
         'or a manual one included', () {
       for (final source in [NightSource.phone, NightSource.merged]) {

@@ -1118,6 +1118,7 @@
   "trackedNightDiscard": "Odbaci",
   "trackedNightKeepIt": "Zadrži",
   "trackedNightDiscardFailed": "Odbacivanje noći nije uspjelo.",
+  "trackedNightNotKept": "Nije zadržano: za {day} već imaš dužu noć",
   "trackedNightNoAlarm": "Bez alarma",
   "trackedNightSmartFrom": "Pametno od {time}",
   "trackedNightRingsAgainAt": "Ponovno zvoni u {time}",

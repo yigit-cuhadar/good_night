@@ -6,8 +6,8 @@ import 'package:forge_sleep/forge_sleep.dart';
 import '../../night/domain/night.dart';
 
 /// A tracked night as it ended, merged into its day's wearable night when
-/// there was one. Not [saved] when its day already held a tracked or
-/// merged night: it is still checked in and reported.
+/// there was one. Not [saved] when the night its day held already stays:
+/// it is still checked in and reported, and leaving the report says so.
 class EndedNight extends Equatable {
   const EndedNight(this.night, {required this.saved});
 

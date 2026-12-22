@@ -4482,6 +4482,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get trackedNightDiscardFailed => 'Không thể bỏ đêm này.';
 
   @override
+  String trackedNightNotKept(String day) {
+    return 'Không giữ lại: bạn đã có một đêm dài hơn vào $day';
+  }
+
+  @override
   String get trackedNightNoAlarm => 'Không báo thức';
 
   @override

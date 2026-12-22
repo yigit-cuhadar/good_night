@@ -425,6 +425,15 @@
   "trackedNightDiscard": "Discard",
   "trackedNightKeepIt": "Keep it",
   "trackedNightDiscardFailed": "Could not discard the night.",
+  "trackedNightNotKept": "Not kept: {day} already has a longer night",
+  "@trackedNightNotKept": {
+    "description": "Told when the report of a night closes that was not kept: its day (Mon 21 Dec) holds a longer one. Kept as in Keep it.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "trackedNightNoAlarm": "No alarm",
   "trackedNightSmartFrom": "Smart from {time}",
   "@trackedNightSmartFrom": {

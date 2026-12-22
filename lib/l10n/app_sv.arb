@@ -1118,6 +1118,7 @@
   "trackedNightDiscard": "Släng",
   "trackedNightKeepIt": "Behåll den",
   "trackedNightDiscardFailed": "Kunde inte slänga natten.",
+  "trackedNightNotKept": "Behölls inte: du har redan en längre natt den {day}",
   "trackedNightNoAlarm": "Inget alarm",
   "trackedNightSmartFrom": "Smart från {time}",
   "trackedNightRingsAgainAt": "Ringer igen kl. {time}",

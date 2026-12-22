@@ -4604,6 +4604,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Nacht konnte nicht verworfen werden.';
 
   @override
+  String trackedNightNotKept(String day) {
+    return 'Nicht behalten: Am $day gibt es schon eine längere Nacht';
+  }
+
+  @override
   String get trackedNightNoAlarm => 'Kein Wecker';
 
   @override

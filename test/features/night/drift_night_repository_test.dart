@@ -213,6 +213,41 @@ void main() {
     expect((await repository.vitals(day)).valueOrNull, isNull);
   });
 
+  test("a night of other sleep takes its day without the day's "
+      'vitals', () async {
+    final day = DateTime.utc(2026, 12, 4);
+    final held = manualNight(day);
+    const vitals = SleepVitals(lowestHeartRate: 52);
+    Future<void> hold() =>
+        repository.upsert(day, (_, _) => held, vitals: vitals);
+
+    await hold();
+    await repository.upsert(
+      day,
+      (night, _) => night!.withCheckIn(
+        mood: 3,
+        note: null,
+        updatedAt: DateTime.utc(2026, 12, 4, 8),
+      ),
+    );
+    expect((await repository.vitals(day)).valueOrNull, vitals);
+
+    final nap = Night(
+      day: day,
+      start: held.end.add(const Duration(hours: 1)),
+      startOffset: held.startOffset,
+      end: held.end.add(const Duration(hours: 2)),
+      endOffset: held.endOffset,
+      source: NightSource.phone,
+      minutesAsleep: 60,
+      score: held.score,
+      scoreVersion: held.scoreVersion,
+      updatedAt: held.updatedAt,
+    );
+    await repository.upsert(day, (_, _) => nap);
+    expect((await repository.vitals(day)).valueOrNull, isNull);
+  });
+
   test('upsert changes what the day holds, or writes nothing', () async {
     final day = DateTime.utc(2026, 12, 4);
     Night? seen;

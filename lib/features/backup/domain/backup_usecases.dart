@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:forge_auth/forge_auth.dart' show GetCurrentUser;
 import 'package:forge_core/forge_core.dart';
 
+import '../../night/domain/night.dart';
 import '../../night/domain/night_repository.dart';
 import '../../onboarding/domain/onboarding_usecases.dart';
 import '../../profile/domain/profile_usecases.dart';
 import '../../sounds/domain/sound_usecases.dart';
+import '../../tracked_night/domain/replaced_night.dart';
 import 'backup_repositories.dart';
 import 'night_that_stays.dart';
 
@@ -41,7 +43,8 @@ typedef BackupRun = ({String uid, bool pull});
 /// Keeps the device's nights, synced settings and named mixes and the
 /// user's cloud backup in step. Each night goes both ways, by
 /// [nightThatStays], a tombstone included; a restored night brings its kept
-/// clips. A setting or a named mix changed on the device
+/// clips, and a night of other sleep it takes the day of goes from the
+/// device ([DropReplacedNight]). A setting or a named mix changed on the device
 /// (a mix deleted included) is sent; one changed in the cloud is taken
 /// unless the device changed it too.
 ///
@@ -80,6 +83,7 @@ class SyncBackup implements UseCase<void, BackupRun> {
     this._copies,
     this._hold,
     this._deleteNight,
+    this._dropReplaced,
     this._restoreClips,
     this._forgetClips,
     this._storedProfile,
@@ -96,6 +100,7 @@ class SyncBackup implements UseCase<void, BackupRun> {
   final CloudCopyRepository _copies;
   final BackupHold _hold;
   final DeleteNightAndSounds _deleteNight;
+  final DropReplacedNight _dropReplaced;
   final RestoreNightClips _restoreClips;
   final ForgetClipBackups _forgetClips;
   final GetStoredProfile _storedProfile;
@@ -309,6 +314,7 @@ class SyncBackup implements UseCase<void, BackupRun> {
         };
       case LiveNight(:final night):
         var restored = false;
+        Night? replaced;
         final written = await _nights.upsert(night.day, (existing, deletion) {
           // Asked again: it may have been written since it was read.
           final current = switch ((existing, deletion)) {
@@ -321,18 +327,22 @@ class SyncBackup implements UseCase<void, BackupRun> {
               : nightThatStays(device: current, cloud: cloud, agreed: agreed);
           if (stays is! LiveNight || identical(stays, current)) return null;
           final taken = stays.night.onDevice(existing);
-          restored = taken.restored && !(existing?.restored ?? false);
+          final other = existing != null && !existing.overlapsMostly(taken);
+          replaced = other ? existing : null;
+          restored =
+              taken.restored && (other || !(existing?.restored ?? false));
           return taken;
         });
         if (written case Err(:final failure)) return Err(failure);
         final kept = written.valueOrNull;
         if (kept == null) return const Ok(null);
+        if (replaced case final night?) await _dropReplaced(night);
         // The cloud's, so a night it does not hold like this is sent.
         if (await _copies.agree(cloud) case Err(:final failure)) {
           return Err(failure);
         }
         if (!restored || kept.sounds == null) return const Ok(null);
-        return _restoreClips(kept.day);
+        return _restoreClips(kept);
     }
   }
 

@@ -53,12 +53,16 @@ Each decision is made again inside the write's transaction
 import and the end of a night never undo each other (`importOver`):
 
 - An edited night is never touched: the owner's edit wins.
-- A manual night is replaced.
+- A manual night of the same sleep is replaced, keeping its tags.
 - A phone night of the same sleep is merged: the wearable's times, stages and
-  score, the phone's sounds, alarm and check-in. One of other sleep (a nap, a
-  mistaken Start) is left alone.
+  score, the phone's sounds, alarm and check-in.
+- Of two of other sleep the one with more minutes asleep stays, whole
+  (`spec/tracked-night.md` › One night per day).
 - A wearable night the store still gives unchanged is left as it is; a changed
-  one is read again, keeping its check-in.
+  one is read again, keeping its check-in and what the phone heard. So is a
+  longer one of other sleep the store gives in its place, when the first may
+  have been a piece of the same night, read before the watch had sent the
+  rest (`_mayBeOf`).
 - A phone night ending on a day that holds a Health night merges the same way
   (`keepOver`). A merged night keeps its phone session's start, so recovery at
   launch leaves that log alone and deletes any other log of the day.
