@@ -23,22 +23,32 @@ interface to `forge_sleep`.
   (`setSoundsMuted`: the soundscape, a clip, the alarm) the session is in the
   default mode, and goes back 3 s after the last one. A holder of the mute
   must therefore be playing from the speaker.
+- The session allows no Bluetooth output: at Start, sounds playing on AirPods
+  or other Bluetooth headphones move to the phone's speaker, where they play
+  at their full level.
 - The recording comes before the loudness, as an app whose recording stops is
   suspended and its alarm with it. With the phone locked the mode changes only
   in a direction the recording ran on through before, on the same audio route
   and with no interruption since. Start, and opening the app with nothing
   playing, try both: to the default mode and back, about 3 seconds in all, so
-  sounds playing at Start are quiet for about one of them. Locked within the
-  first second or two of that, or after an interruption, or on a route on
-  which it failed twice, the phone keeps the mode it has: an alarm, or sounds
-  played from the lock screen, are then quiet until the app is opened, and
-  after sounds that ended the night records and cuts on in the default mode,
-  with a noise floor of its own. A night without sounds is in measurement mode
-  whenever it is locked. A change iOS refuses is tried again within 30
-  seconds, then every minute.
+  sounds playing at Start are silent or quiet for about two of them. Locked
+  within the first second or two of that, or after an interruption, or on a
+  route on which it failed twice, the phone keeps the mode it has: an alarm,
+  or sounds played from the lock screen, are then quiet until the app is
+  opened, and after sounds that ended the night records and cuts on in the
+  default mode, with a noise floor of its own. A night without sounds is in
+  measurement mode whenever it is locked. A change iOS refuses is tried again
+  within 30 seconds, then every minute.
 - A recording that iOS stops is built again at once, five times in a row at
   most, then every 30 seconds. One that runs without a sound arriving is left
-  alone, as iOS may refuse a new one behind the lock.
+  alone, as iOS may refuse a new one behind the lock, unless a change of mode
+  did it; when such a change brings nothing but zeros it is built again only
+  in front.
+- The way to the default mode sets the mode alone, 0.3 seconds of silence for
+  a waiting sound where the whole category takes 0.9. It drops
+  `defaultToSpeaker`, which the way back sets again with the category, so in
+  measurement mode the option is there: an alarm activates the session before
+  its mute changes the mode.
 - When iOS refuses to start the microphone again behind the lock, silence plays
   until it is back or the app is opened, so the app lives, tries every 30
   seconds and rings its alarm. Only then, and not in an interruption: App
