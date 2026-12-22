@@ -56,12 +56,12 @@ typedef BackupRun = ({String uid, bool pull});
 /// the device's cache, and stays due until one has taken everything
 /// ([CloudCopyRepository.firstPullDue]); a run whose pull failed sends
 /// nothing, as it could send over what it did not read. Without
-/// [BackupRun.pull], a later run only sends what changed, unless the device
-/// holds a day the backup never agreed on: another phone may have sent its
-/// night since, so the server's nights are read first, and a night kept
-/// after that waits for the next run. Nothing is sent for a held user
-/// ([BackupHold]), nor before the user agreed to the health data consent,
-/// nor over a night the app cannot read ([CloudNights]).
+/// [BackupRun.pull], a later run only sends what changed. Another phone may
+/// have sent its own night since, so a night goes only once the server's of
+/// its day was read in the run and compared, whatever was agreed on before;
+/// one kept after that waits for the next run. Nothing is sent for a held
+/// user ([BackupHold]), nor before the user agreed to the health data
+/// consent, nor over a night the app cannot read ([CloudNights]).
 /// A run that sent all it had to notes when it ended ([WatchLastBackup]).
 ///
 /// A deletion counts for the user who was signed in when it was made: for
@@ -114,7 +114,7 @@ class SyncBackup implements UseCase<void, BackupRun> {
 
   /// The days the owner's backup holds a night the app cannot read, as
   /// last fetched.
-  var _unreadable = const <DateTime>{};
+  final _unreadable = <DateTime>{};
 
   /// The user of the round under way, and what completes once a call asks
   /// for another one.
@@ -196,14 +196,19 @@ class SyncBackup implements UseCase<void, BackupRun> {
       }
     }
     final consented = _consented.contains(uid);
-    final unseen = consented ? await _unseen() : const Ok(false);
-    if (unseen case Err(:final failure)) return Err(failure);
-    final fromServer = first || unseen.valueOrNull!;
+    final unsent = consented ? await _unsent() : const Ok<Set<DateTime>>({});
+    if (unsent case Err(:final failure)) return Err(failure);
     final compared = <DateTime>{};
     final due = <DateTime>{};
     final pulled = _firstFailure([
-      if (run.pull || fromServer)
-        await _pullNights(uid, compared, due, fromServer: fromServer),
+      await _compareNights(
+        uid,
+        unsent.valueOrNull!,
+        compared,
+        due,
+        first: first,
+        pull: run.pull || first,
+      ),
       if (run.pull || first) ...[
         await _syncSettings(uid, pull: true, fromServer: first),
         await _syncMixes(uid, pull: true, fromServer: first),
@@ -245,44 +250,88 @@ class SyncBackup implements UseCase<void, BackupRun> {
     ));
   }
 
-  /// Whether the device holds a day to send that the backup never agreed
-  /// on.
-  Future<Result<bool>> _unseen() async {
+  /// The days whose night or deletion here the backup does not hold as it
+  /// is, as last agreed on.
+  Future<Result<Set<DateTime>>> _unsent() async {
     final local = await _onDevice();
     if (local case Err(:final failure)) return Err(failure);
-    final agreed = await _copies.nights();
-    return agreed.map(
-      (days) => local.valueOrNull!.entries.any(
-        (e) => !days.contains(e.day) && !_unreadable.contains(e.day),
-      ),
-    );
+    final days = <DateTime>{};
+    for (final entry in local.valueOrNull!.entries) {
+      if (_unreadable.contains(entry.day)) continue;
+      final agreed = await _copies.agreed(entry);
+      if (agreed case Err(:final failure)) return Err(failure);
+      if (!agreed.valueOrNull!) days.add(entry.day);
+    }
+    return Ok(days);
   }
 
-  /// Settles each day the cloud holds by [nightThatStays]; notes in
-  /// [compared] the days the device held then, unless the cache may have
-  /// answered, and in [due] its nights that stay as they are.
+  /// Settles every night of the cloud with [pull], else those of the
+  /// [unsent] days, by [_pullNights], so that the server's of each day to
+  /// send was read.
+  Future<Result<void>> _compareNights(
+    String uid,
+    Set<DateTime> unsent,
+    Set<DateTime> compared,
+    Set<DateTime> due, {
+    required bool first,
+    required bool pull,
+  }) async {
+    if (!pull) {
+      return unsent.isEmpty
+          ? const Ok(null)
+          : _pullNights(uid, compared, due, days: unsent);
+    }
+    final fromServer = first || unsent.isNotEmpty;
+    final pulled = await _pullNights(
+      uid,
+      compared,
+      due,
+      fromServer: fromServer,
+    );
+    if (fromServer || due.isEmpty || !pulled.isOk) return pulled;
+    return _pullNights(uid, compared, due, days: {...due});
+  }
+
+  /// Settles each day the cloud holds, or of [days] the server does, by
+  /// [nightThatStays]; notes in [compared] the days the device held then,
+  /// unless the cache may have answered, and in [due] its nights that stay
+  /// as they are.
   Future<Result<void>> _pullNights(
     String uid,
     Set<DateTime> compared,
     Set<DateTime> due, {
-    required bool fromServer,
+    bool fromServer = true,
+    Set<DateTime>? days,
   }) async {
-    final fetched = await _cloudNights.fetch(uid, fromServer: fromServer);
+    final fetched = days == null
+        ? await _cloudNights.fetch(uid, fromServer: fromServer)
+        : await _cloudNights.fetchDays(uid, days);
     if (fetched case Err(:final failure)) return Err(failure);
     final remote = fetched.valueOrNull!;
-    _unreadable = remote.unreadable;
+    if (days == null) _unreadable.clear();
+    _unreadable.addAll(remote.unreadable);
     final agreed = await _copies.nights();
     if (agreed case Err(:final failure)) return Err(failure);
     final local = await _onDevice();
     if (local case Err(:final failure)) return Err(failure);
     final (:entries, :others) = local.valueOrNull!;
     final byDay = {for (final e in entries) e.day: e};
-    if (fromServer) compared.addAll(byDay.keys);
+    if (fromServer) compared.addAll(days ?? byDay.keys);
+    due.clear();
     Failure? first;
     for (final cloud in remote.nights) {
       if (_stopped(uid)) return _cutShort;
       final device = byDay[cloud.day];
-      final known = agreed.valueOrNull!.contains(cloud.day);
+      var known = agreed.valueOrNull!.contains(cloud.day);
+      if (known && device != null) {
+        final unchanged = await _copies.agreed(cloud);
+        if (unchanged case Err(:final failure)) return Err(failure);
+        // What changed here, if anything, is sent, whatever its clock says.
+        if (unchanged.valueOrNull!) continue;
+        final both = await _copies.bothChanged(device, cloud);
+        if (both case Err(:final failure)) return Err(failure);
+        known = !both.valueOrNull!;
+      }
       final stays = device == null
           ? cloud
           : nightThatStays(device: device, cloud: cloud, agreed: known);
@@ -324,7 +373,12 @@ class SyncBackup implements UseCase<void, BackupRun> {
           };
           final stays = current == null || others.contains(current)
               ? cloud
-              : nightThatStays(device: current, cloud: cloud, agreed: agreed);
+              : nightThatStays(
+                  device: current,
+                  cloud: cloud,
+                  // Read then, only the cloud's had changed.
+                  agreed: agreed && current == device,
+                );
           if (stays is! LiveNight || identical(stays, current)) return null;
           final taken = stays.night.onDevice(existing);
           final other = existing != null && !existing.overlapsMostly(taken);
@@ -346,8 +400,8 @@ class SyncBackup implements UseCase<void, BackupRun> {
     }
   }
 
-  /// Sends every night the cloud did not agree on, and those in [due]; of
-  /// the days never agreed on, only those [compared] with the cloud's.
+  /// Sends every night the cloud did not agree on, and those in [due], of
+  /// the days [compared] with the cloud's.
   Future<Result<void>> _pushNights(
     String uid,
     Set<DateTime> compared,
@@ -355,9 +409,7 @@ class SyncBackup implements UseCase<void, BackupRun> {
   ) async {
     final local = await _onDevice();
     if (local case Err(:final failure)) return Err(failure);
-    final days = await _copies.nights();
-    if (days case Err(:final failure)) return Err(failure);
-    final known = compared.union(days.valueOrNull!).difference(_unreadable);
+    final known = compared.difference(_unreadable);
     Failure? first;
     for (final entry in local.valueOrNull!.entries) {
       if (_stopped(uid)) return _cutShort;

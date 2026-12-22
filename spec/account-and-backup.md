@@ -13,25 +13,29 @@
   synced settings or named mixes change and only sends. A run whose reading
   failed sends nothing, as it could send over what it did not read, and is
   tried again at the next return to the app.
-- A day the phone holds and the backup never agreed on is not sent before the
-  server's nights were read: another phone may have sent its own since the
-  launch. Offline it waits, never compared with Firestore's cache.
-- The later `updatedAt`, to the millisecond, wins, a tombstone included. A
-  cloud tombstone later than a live night deletes the night with its sounds; a
-  newer one of the device goes back once.
-- On a day the device and the backup never agreed on, later says nothing: a
-  new phone's Health import writes now what the account holds. There what
-  would be lost for good stays (`nightThatStays`): a night the phone measured
-  or the user edited, then a wearable's with a check-in or tags, a plain
-  wearable's, a manual one; of two alike the later, but the account's when a
-  wearable's measurement is the same. The one that goes leaves its tags and
-  check-in.
+- A night or deletion is sent only once the server's night of its day was read
+  in the same run: another phone may have sent its own since. A run after a
+  change reads only the days it is about to send. Offline they wait, never
+  compared with Firestore's cache.
+- A day only one side changed since they last agreed on it takes the change:
+  the device's, whatever its clock says; the cloud's when its `updatedAt` is
+  later, to the millisecond, else the device's goes back. A tombstone counts as
+  a change: a cloud one deletes the night with its sounds, and the device's own
+  then goes back once.
+- On a day the two never agreed on, or both changed since, later says nothing:
+  a new phone's Health import writes now what the account holds, and a
+  check-in on a mistaken Start may come after the night that replaced it
+  elsewhere. There what would be lost for good stays (`nightThatStays`): a
+  night the phone measured or the user edited, then a wearable's with a
+  check-in or tags, a plain wearable's, a manual one; of two alike the later,
+  but the account's when a wearable's measurement is the same. The one that
+  goes leaves its tags and check-in.
 - Of two nights of other sleep (a nap, a mistaken Start) the one with more
   minutes asleep stays there, whole, as on one phone (`spec/tracked-night.md` ›
   One night per day). A deleted nap takes no other night of its day with it.
 - A phone that still holds a night another one replaced takes the new one and
-  drops what it holds of the old (`DropReplacedNight`). Should its night have
-  been written later, by a check-in there, that one wins as on any agreed day.
+  drops what it holds of the old (`DropReplacedNight`). Should its own have
+  changed too, by a check-in there, the same rule decides.
 - A cloud night the app cannot read, as a later version may write, is never
   written over: the phone's of that day stays on the phone.
 - A check-in note goes up to its first 2,000 UTF-16 units, as the rules count;

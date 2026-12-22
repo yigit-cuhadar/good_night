@@ -66,8 +66,11 @@ class _CountingCloud implements CloudNightRepository {
   final stuck = <String>{};
   bool offline = false;
 
-  /// Of each read, whether it asked the server.
+  /// Of each read of every night, whether it asked the server.
   final reads = <bool>[];
+
+  /// The days of each read of some, which always asks the server.
+  final days = <Set<DateTime>>[];
 
   /// What happens once a read was answered, before the run goes on.
   Future<void> Function()? afterRead;
@@ -80,6 +83,15 @@ class _CountingCloud implements CloudNightRepository {
     reads.add(fromServer);
     if (offline) return const Err(NetworkFailure());
     final read = await _cloud.fetch(uid, fromServer: fromServer);
+    await afterRead?.call();
+    return read;
+  }
+
+  @override
+  Future<Result<CloudNights>> fetchDays(String uid, Set<DateTime> days) async {
+    this.days.add({...days});
+    if (offline) return const Err(NetworkFailure());
+    final read = await _cloud.fetchDays(uid, days);
     await afterRead?.call();
     return read;
   }
@@ -372,11 +384,12 @@ void main() {
       expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
       verify(() => deleteNight(monday)).called(1);
       expect((await nights.get(monday)).failureOrNull, isA<NotFoundFailure>());
-      // Monday's own tombstone goes back; Tuesday's stays agreed.
-      expect(cloud.sent, [monday]);
+      // Tuesday's stays agreed. Monday's is this phone's own now: the next
+      // run compares the two.
+      expect(cloud.sent, isEmpty);
 
-      cloud.sent.clear();
-      await putCloud('u1', deleted);
+      expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
+      expect(cloud.days.last, {monday});
       expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
       verifyNever(() => deleteNight(any()));
       expect(cloud.sent, isEmpty);
@@ -410,10 +423,33 @@ void main() {
         LiveNight(manualNight(monday, updatedAt: DateTime.utc(2020))),
       );
       cloud.sent.clear();
+      cloud.reads.clear();
 
       await sync((uid: 'u1', pull: true));
       expect(cloud.sent, [monday]);
       expect(await deviceNight(monday), manualNight(monday));
+      // Not by what the cache may have held.
+      expect(cloud.reads, [false]);
+      expect(cloud.days, [
+        {monday},
+      ]);
+
+      // The server's, which the cache did not have, is newer.
+      final newer = LiveNight(
+        manualNight(monday, updatedAt: DateTime.utc(2026, 12, 20)),
+      );
+      await putCloud(
+        'u1',
+        LiveNight(manualNight(monday, updatedAt: DateTime.utc(2020))),
+      );
+      cloud.afterRead = () {
+        cloud.afterRead = null;
+        return putCloud('u1', newer);
+      };
+      cloud.sent.clear();
+      await sync((uid: 'u1', pull: true));
+      expect(cloud.sent, isEmpty);
+      expect((await deviceNight(monday)).updatedAt, newer.updatedAt);
     });
 
     test('the mix to open on and its named mix go to the backup and come back '
@@ -836,7 +872,8 @@ void main() {
         cloud.reads.clear();
       });
 
-      test("is compared with the server's night before it is sent", () async {
+      test("is compared with the server's night before it is sent, as is "
+          'every change after', () async {
         // Another phone tracked it since the last launch; this one, only
         // resumed, reads Health.
         await putCloud('u1', LiveNight(fullNight(monday)));
@@ -844,20 +881,27 @@ void main() {
         await nights.save(importedNight(tuesday, updatedAt: later));
 
         expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
-        expect(cloud.reads, [true]);
+        expect(cloud.days, [
+          {monday, tuesday},
+        ]);
         expect(cloudSettings.reads, [true]);
         expect(cloud.sent, [tuesday]);
         expect(await deviceNight(monday), fullNight(monday).onDevice(null));
         verify(() => restoreClips(_nightOf(monday))).called(1);
 
-        // Agreed on now: a change goes without a read.
         await nights.upsert(
           monday,
           (night, _) => night!.withTags({NightTag.exercise}, updatedAt: later),
         );
         expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
-        expect(cloud.reads, [true]);
+        expect(cloud.days.skip(1), [
+          {monday},
+        ]);
         expect((await cloudNight('u1', monday))?['tags'], ['exercise']);
+        // Nothing to send, nothing to read.
+        expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
+        expect(cloud.days, hasLength(2));
+        expect(cloud.reads, isEmpty);
       });
 
       test('waits for the server, at a launch too', () async {
@@ -865,7 +909,10 @@ void main() {
         cloud.offline = true;
         expect((await sync((uid: 'u1', pull: false))).isOk, isFalse);
         expect((await sync((uid: 'u1', pull: true))).isOk, isFalse);
-        expect(cloud.reads, [true, true]);
+        expect(cloud.days, [
+          {monday},
+        ]);
+        expect(cloud.reads, [true]);
         expect(cloud.sent, isEmpty);
         cloud.offline = false;
         expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
@@ -890,7 +937,9 @@ void main() {
           return const Ok(null);
         });
         expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
-        expect(cloud.reads, [false, true]);
+        expect(cloud.days, [
+          {monday},
+        ]);
         expect(cloud.sent, isEmpty);
         expect((await deviceNight(tuesday)).sounds, isNull);
 
@@ -960,6 +1009,122 @@ void main() {
       });
     });
 
+    group('a day changed on both since it was agreed on', () {
+      final slept = LiveNight(
+        fullNight(monday, updatedAt: DateTime.utc(2026, 12, 7, 18)),
+      );
+      final stray = _nap(monday, DateTime.utc(2026, 12, 7, 14));
+      final later = DateTime.utc(2026, 12, 7, 20);
+
+      setUp(() async {
+        await nights.save(stray);
+        await sync((uid: 'u1', pull: true));
+        cloud.sent.clear();
+      });
+
+      test('keeps the night tracked here though another phone deleted the '
+          'mistaken Start it replaced', () async {
+        await nights.save(slept.night);
+        await putCloud(
+          'u1',
+          DeletedNight(monday, (
+            source: stray.source,
+            at: later,
+            start: stray.start,
+            end: stray.end,
+          )),
+        );
+        expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
+        verifyNever(() => deleteNight(any()));
+        expect((await deviceNight(monday)).sounds, slept.night.sounds);
+        expect(cloud.sent, [monday]);
+        expect((await cloudNight('u1', monday))?['deleted'], isFalse);
+      });
+
+      test("keeps another phone's night over a check-in here on the mistaken "
+          'Start it replaced', () async {
+        await putCloud('u1', slept);
+        await nights.save(
+          stray.withCheckIn(mood: 1, note: null, updatedAt: later),
+        );
+        expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
+        expect(cloud.sent, isEmpty);
+        expect(await deviceNight(monday), slept.night.onDevice(null));
+        expect((await cloudNight('u1', monday))?['mood'], 4);
+      });
+
+      test('keeps the check-in of another phone when this one read more of '
+          'the night', () async {
+        final first = importedNight(tuesday);
+        await nights.save(first);
+        await sync((uid: 'u1', pull: false));
+        cloud.sent.clear();
+        await putCloud(
+          'u1',
+          LiveNight(
+            first.withCheckIn(
+              mood: 2,
+              note: null,
+              updatedAt: DateTime.utc(2026, 12, 8, 9),
+            ),
+          ),
+        );
+        await nights.save(
+          importedNight(tuesday, updatedAt: DateTime.utc(2026, 12, 8, 10)),
+        );
+        expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
+        expect((await deviceNight(tuesday)).mood, 2);
+        expect((await cloudNight('u1', tuesday))?['mood'], 2);
+      });
+
+      test('though it changed here only as the run took another '
+          'night', () async {
+        final nap = _nap(tuesday, DateTime.utc(2026, 12, 8, 14));
+        await nights.save(nap);
+        await sync((uid: 'u1', pull: false));
+        cloud.sent.clear();
+        await putCloud('u1', slept);
+        final sent = fullNight(
+          tuesday,
+          updatedAt: DateTime.utc(2026, 12, 8, 18),
+        );
+        await putCloud('u1', LiveNight(sent));
+        when(() => restoreClips(_nightOf(monday))).thenAnswer((_) async {
+          await nights.save(
+            nap.withCheckIn(
+              mood: 1,
+              note: null,
+              updatedAt: DateTime.utc(2026, 12, 8, 20),
+            ),
+          );
+          return const Ok(null);
+        });
+        expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
+        verify(() => restoreClips(_nightOf(monday))).called(1);
+        expect(await deviceNight(tuesday), sent.onDevice(null));
+        expect(cloud.sent, isEmpty);
+      });
+    });
+
+    test('a change here goes to a backup that still holds the night as '
+        'agreed on, whatever the clocks say', () async {
+      // Written by a phone whose clock is ahead.
+      final ahead = manualNight(monday, updatedAt: DateTime.utc(2026, 12, 9));
+      await putCloud('u1', LiveNight(ahead));
+      await sync((uid: 'u1', pull: true));
+      await nights.save(
+        ahead.withCheckIn(
+          mood: 2,
+          note: null,
+          updatedAt: DateTime.utc(2026, 12, 8),
+        ),
+      );
+      expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
+      expect(cloud.sent, [monday]);
+      expect((await deviceNight(monday)).mood, 2);
+      expect((await cloudNight('u1', monday))?['mood'], 2);
+    });
+
     test('a night of the cloud the app cannot read is never written '
         'over', () async {
       await nights.save(manualNight(tuesday));
@@ -975,15 +1140,17 @@ void main() {
       cloud.sent.clear();
 
       expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
-      cloud.reads.clear();
+      cloud.days.clear();
       await nights.delete(tuesday);
       await nights.save(manualNight(wednesday));
       expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
       await nights.delete(monday);
       expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
       expect(cloud.sent, [wednesday]);
-      // Wednesday's read alone: the two are not asked for each time.
-      expect(cloud.reads, [true]);
+      // The two are not asked for each time.
+      expect(cloud.days, [
+        {wednesday},
+      ]);
       for (final day in [monday, tuesday]) {
         expect((await cloudNight('u1', day))?['source'], 'ring');
       }
@@ -1380,6 +1547,10 @@ class _FailingCloud implements CloudNightRepository {
     String uid, {
     required bool fromServer,
   }) async => const Err(NetworkFailure());
+
+  @override
+  Future<Result<CloudNights>> fetchDays(String uid, Set<DateTime> days) async =>
+      const Err(NetworkFailure());
 
   @override
   Future<Result<void>> put(String uid, NightEntry entry) async =>

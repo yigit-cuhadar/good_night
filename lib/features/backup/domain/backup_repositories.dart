@@ -18,6 +18,9 @@ abstract interface class CloudNightRepository {
   /// it.
   Future<Result<CloudNights>> fetch(String uid, {required bool fromServer});
 
+  /// As [fetch] from the server, of [days] only.
+  Future<Result<CloudNights>> fetchDays(String uid, Set<DateTime> days);
+
   /// Writes [entry] over whatever [uid]'s backup holds on its day.
   Future<Result<void>> put(String uid, NightEntry entry);
 }
@@ -104,6 +107,10 @@ abstract interface class CloudCopyRepository {
   Future<Result<bool>> agreed(NightEntry entry);
 
   Future<Result<void>> agree(NightEntry entry);
+
+  /// Whether both [device] and [cloud] changed since their day was last
+  /// agreed on, so neither is a newer version of the other.
+  Future<Result<bool>> bothChanged(NightEntry device, NightEntry cloud);
 
   /// Each synced setting's value as last agreed.
   Future<Result<Map<String, String>>> settings();

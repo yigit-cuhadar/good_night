@@ -28,6 +28,9 @@ class DriftCloudCopyRepository implements CloudCopyRepository {
   static const _backedUp = 'backedUp';
   static const _deletedBy = 'deletedBy';
 
+  /// The copy of a day agreed on, on nothing either side holds now.
+  static const _nothingOfNow = '';
+
   @override
   Future<Result<String?>> owner() =>
       guard(() async => (await _row(_owner, '').getSingleOrNull())?.copy);
@@ -54,8 +57,9 @@ class DriftCloudCopyRepository implements CloudCopyRepository {
           ),
         };
         await _write(_deletedBy, day, jsonEncode(deleted.toJson()));
-        // Agreed on the day, on nothing of now.
-        if (deleted.by == uid && deleted.agreed) await _write(_night, day, '');
+        if (deleted.by == uid && deleted.agreed) {
+          await _write(_night, day, _nothingOfNow);
+        }
       }
     }),
   );
@@ -110,6 +114,16 @@ class DriftCloudCopyRepository implements CloudCopyRepository {
   Future<Result<void>> agree(NightEntry entry) => guard(
     () => _write(_night, _day(entry), CloudNightMap.fingerprint(entry)),
   );
+
+  @override
+  Future<Result<bool>> bothChanged(NightEntry device, NightEntry cloud) =>
+      guard(() async {
+        final copy = (await _row(_night, _day(device)).getSingleOrNull())?.copy;
+        return copy != null &&
+            copy != _nothingOfNow &&
+            copy != CloudNightMap.fingerprint(device) &&
+            copy != CloudNightMap.fingerprint(cloud);
+      });
 
   @override
   Future<Result<Map<String, String>>> settings() => guard(() => _all(_setting));

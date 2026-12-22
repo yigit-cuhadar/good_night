@@ -16,6 +16,7 @@ import 'package:good_night/features/backup/data/firestore_cloud_settings_reposit
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_repository.dart';
+import 'package:good_night/features/night/domain/night_tag.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../night/night_fixtures.dart';
@@ -30,6 +31,14 @@ class _MockCollection extends Mock
 
 class _MockSnapshot extends Mock
     implements QuerySnapshot<Map<String, dynamic>> {}
+
+// ignore: subtype_of_sealed_class
+class _MockDocument extends Mock
+    implements DocumentReference<Map<String, dynamic>> {}
+
+// ignore: subtype_of_sealed_class
+class _MockDocumentSnapshot extends Mock
+    implements DocumentSnapshot<Map<String, dynamic>> {}
 
 void main() {
   setUpAll(() => registerFallbackValue(const GetOptions()));
@@ -175,6 +184,14 @@ void main() {
       final other = (await cloud.fetch('u2', fromServer: true)).valueOrNull!;
       expect(other.nights, isEmpty);
       expect(other.unreadable, isEmpty);
+
+      final some = await cloud.fetchDays('u1', {
+        night.day,
+        DateTime.utc(2026, 12, 8),
+        DateTime.utc(2026, 12, 9),
+      });
+      expect(some.valueOrNull?.nights, [LiveNight(night)]);
+      expect(some.valueOrNull?.unreadable, {DateTime.utc(2026, 12, 8)});
     });
   });
 
@@ -201,6 +218,15 @@ void main() {
         expect((asked.single as GetOptions).source, source);
       }
     }
+    final document = _MockDocument();
+    final read = _MockDocumentSnapshot();
+    when(() => collection.doc('2026-12-06')).thenReturn(document);
+    when(() => document.get(any())).thenAnswer((_) async => read);
+    when(read.data).thenReturn(null);
+    final nights = FirestoreCloudNightRepository(firestore);
+    expect((await nights.fetchDays('u1', {day})).valueOrNull?.nights, isEmpty);
+    final asked = verify(() => document.get(captureAny())).captured;
+    expect((asked.single as GetOptions).source, Source.server);
   });
 
   test('FirestoreCloudSettingsRepository keeps each group\'s value', () async {
@@ -273,6 +299,17 @@ void main() {
         night.night.withCheckIn(mood: 2, note: null, updatedAt: day),
       );
       expect((await copies.agreed(changed)).valueOrNull, isFalse);
+      final elsewhere = LiveNight(
+        night.night.withTags({NightTag.nap}, updatedAt: day),
+      );
+      for (final (device, cloud, both) in [
+        (changed, elsewhere, true),
+        (changed, night, false),
+        (night, elsewhere, false),
+      ]) {
+        final found = await copies.bothChanged(device, cloud);
+        expect(found.valueOrNull, both);
+      }
       expect((await copies.settings()).valueOrNull, {'alarm': '{}'});
 
       await copies.adopt('u2');
@@ -336,6 +373,12 @@ void main() {
         expect((await copies.nights()).valueOrNull, {day});
         final entries = (await nights.entries()).valueOrNull!;
         expect((await copies.agreed(entries.first)).valueOrNull, isFalse);
+        // Nor did the backup's night change since, as far as is known.
+        final both = await copies.bothChanged(
+          entries.first,
+          LiveNight(manualNight(day)),
+        );
+        expect(both.valueOrNull, isFalse);
       });
 
       test("nobody's before the first user", () async {
