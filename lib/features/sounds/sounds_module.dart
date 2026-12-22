@@ -46,7 +46,7 @@ class SoundsModule implements FeatureModule {
               ..setMaxUploadRetryTime(_retryTime)
               ..setMaxOperationRetryTime(_retryTime),
           ),
-          uid: sl<GetBackupUser>().call,
+          uid: () => sl<GetBackupUser>()(),
           temporary: () async => (await getTemporaryDirectory()).path,
         ),
       )
