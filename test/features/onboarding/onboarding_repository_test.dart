@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/onboarding/data/drift_onboarding_repository.dart';
 import 'package:good_night/features/onboarding/domain/onboarding.dart';
+import 'package:good_night/features/onboarding/domain/onboarding_usecases.dart';
 import 'package:good_night/features/profile/domain/profile.dart';
 
 void main() {
@@ -117,9 +118,54 @@ void main() {
     );
   });
 
-  test('unreadable fails to read', () async {
+  test('unreadable fails to read and to update', () async {
     await write('{');
     expect((await repository.get()).isOk, isFalse);
+    expect((await repository.update((kept) => kept)).isOk, isFalse);
+  });
+
+  test("a backup restoring the account's answers as the flow ends undoes "
+      'nothing of it, nor is undone', () async {
+    const profile = Profile(
+      sleepGoalMinutes: 480,
+      bedMinute: 23 * 60,
+      wakeMinute: 7 * 60,
+      reasons: {SleepReason.snoring},
+      factors: {},
+      wearable: false,
+    );
+    for (final (stage, restoreFirst) in [
+      for (final stage in [OnboardingStage.paywall, OnboardingStage.done])
+        for (final restoreFirst in [true, false]) (stage, restoreFirst),
+    ]) {
+      await repository.save(
+        Onboarding(
+          progress: OnboardingProgress(
+            step: OnboardingStep.signIn,
+            // Ending the steps reaches the paywall; done stays done.
+            stage: stage == OnboardingStage.done
+                ? stage
+                : OnboardingStage.steps,
+            consentOwedBy: 'account',
+          ),
+        ),
+      );
+      final ended = OnboardingProgress(
+        step: OnboardingStep.signIn,
+        stage: stage,
+      );
+      Future<void> restore() => RestoreOnboardingAnswers(repository)(profile);
+      Future<void> end() => stage == OnboardingStage.done
+          ? KeepOnboarding(repository)(ended)
+          : ReachOnboardingPaywall(repository)((
+              step: OnboardingStep.signIn,
+              answers: const OnboardingAnswers(),
+            ));
+      await Future.wait(restoreFirst ? [restore(), end()] : [end(), restore()]);
+      final kept = (await repository.get()).valueOrNull!;
+      expect(kept.progress, ended);
+      expect(kept.answers.reasons, {SleepReason.snoring});
+    }
   });
 
   test(

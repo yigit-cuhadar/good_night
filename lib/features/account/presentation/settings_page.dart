@@ -76,7 +76,9 @@ class _Settings extends StatelessWidget {
                   const SizedBox(height: GnSpace.sm),
                   const _AccountCard(),
                   // Its own gap above: it shows nothing without a subscription.
-                  const SubscriptionSettingsSection(),
+                  SubscriptionSettingsSection(
+                    signedIn: () => sl<GetCurrentUser>()() != null,
+                  ),
                   const SizedBox(height: GnSpace.md),
                   const SleepSettingsSection(),
                   const SizedBox(height: GnSpace.md),

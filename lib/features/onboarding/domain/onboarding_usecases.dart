@@ -51,33 +51,40 @@ class SaveOnboardingStep implements UseCase<void, OnboardingAt> {
   );
 }
 
-/// Keeps where the flow stands as given: the consent alone for an
-/// existing account that had not agreed, or a guest past the steps sent
-/// back to the sign-in step.
-class KeepOnboarding implements UseCase<void, Onboarding> {
+/// Keeps where the flow stands: an account that owes the consent, or the
+/// end of the flow past the steps. The answers stay as kept, as a backup
+/// run may be restoring the account's ([RestoreOnboardingAnswers]).
+class KeepOnboarding implements UseCase<void, OnboardingProgress> {
   const KeepOnboarding(this._repository);
   final OnboardingRepository _repository;
 
   @override
-  Future<Result<void>> call(Onboarding params) => _repository.save(params);
+  Future<Result<void>> call(OnboardingProgress params) => _repository.update(
+    (kept) => Onboarding(progress: params, answers: kept.answers),
+  );
 }
 
 /// Ends the steps after sign-in: the paywall comes next, also after a
-/// relaunch.
+/// relaunch. The answers stay as kept, as in [KeepOnboarding]; the given
+/// ones are kept only over a row that cannot be read.
 class ReachOnboardingPaywall implements UseCase<void, OnboardingAt> {
   const ReachOnboardingPaywall(this._repository);
   final OnboardingRepository _repository;
 
   @override
-  Future<Result<void>> call(OnboardingAt params) => _repository.save(
-    Onboarding(
-      progress: OnboardingProgress(
-        step: params.step,
-        stage: OnboardingStage.paywall,
-      ),
-      answers: params.answers,
-    ),
-  );
+  Future<Result<void>> call(OnboardingAt params) async {
+    final progress = OnboardingProgress(
+      step: params.step,
+      stage: OnboardingStage.paywall,
+    );
+    final kept = await _repository.update(
+      (kept) => Onboarding(progress: progress, answers: kept.answers),
+    );
+    if (kept.isOk) return kept;
+    return _repository.save(
+      Onboarding(progress: progress, answers: params.answers),
+    );
+  }
 }
 
 /// Keeps that the trial step before the paywall was passed, so a relaunch
@@ -87,22 +94,18 @@ class MarkTrialStepSeen implements UseCase<void, NoParams> {
   final OnboardingRepository _repository;
 
   @override
-  Future<Result<void>> call([NoParams params = const NoParams()]) async {
-    final read = await _repository.get();
-    if (read case Err(:final failure)) return Err(failure);
-    final kept = read.valueOrNull!;
-    return _repository.save(
-      Onboarding(
-        progress: OnboardingProgress(
-          step: kept.progress.step,
-          stage: kept.progress.stage,
-          consentOwedBy: kept.progress.consentOwedBy,
-          trialStepSeen: true,
+  Future<Result<void>> call([NoParams params = const NoParams()]) =>
+      _repository.update(
+        (kept) => Onboarding(
+          progress: OnboardingProgress(
+            step: kept.progress.step,
+            stage: kept.progress.stage,
+            consentOwedBy: kept.progress.consentOwedBy,
+            trialStepSeen: true,
+          ),
+          answers: kept.answers,
         ),
-        answers: kept.answers,
-      ),
-    );
-  }
+      );
 }
 
 /// Marks onboarding done once the paywall is passed, keeping its step and
@@ -114,19 +117,18 @@ class CompleteOnboarding implements UseCase<void, NoParams> {
 
   @override
   Future<Result<void>> call([NoParams params = const NoParams()]) async {
-    final read = await _repository.get();
-    if (read case Err(:final failure)) return Err(failure);
-    final kept = read.valueOrNull!;
-    final saved = await _repository.save(
-      Onboarding(
+    var wasDone = false;
+    final saved = await _repository.update((kept) {
+      wasDone = kept.progress.stage == OnboardingStage.done;
+      return Onboarding(
         progress: OnboardingProgress(
           step: kept.progress.step,
           stage: OnboardingStage.done,
         ),
         answers: kept.answers,
-      ),
-    );
-    if (saved is Ok && kept.progress.stage != OnboardingStage.done) {
+      );
+    });
+    if (saved is Ok && !wasDone) {
       await _events.onboardingComplete();
     }
     return saved;
@@ -140,17 +142,12 @@ class RestoreOnboardingAnswers implements UseCase<void, Profile> {
   final OnboardingRepository _repository;
 
   @override
-  Future<Result<void>> call(Profile params) async {
-    final read = await _repository.get();
-    if (read case Err(:final failure)) return Err(failure);
-    final kept = read.valueOrNull!;
-    return _repository.save(
-      Onboarding(
-        progress: kept.progress,
-        answers: kept.answers.restoring(params),
-      ),
-    );
-  }
+  Future<Result<void>> call(Profile params) => _repository.update(
+    (kept) => Onboarding(
+      progress: kept.progress,
+      answers: kept.answers.restoring(params),
+    ),
+  );
 }
 
 /// Writes the profile again when a write for the signed-in [uid] is due

@@ -95,9 +95,17 @@ List<SocialProvider> get socialProviders => [
   SocialProvider.google,
 ];
 
+/// Whether [auth] still shows a user who is not Firebase's [current] one:
+/// signed out, until the next guest is created (forge_auth's `AuthCubit`
+/// says nothing of a sign-out before that), or just replaced.
+bool isUserChanging(AuthState auth, AuthUser? current) =>
+    auth is Authenticated && auth.user.id != current?.id;
+
 /// Where the router sends [location], or null to stay: nowhere while an
 /// account is being [deleting] (forge_account's `DeletionUnderway`), so its
-/// page stays while the phone is cleared and if only the sign-in is left.
+/// page stays while the phone is cleared and if only the sign-in is left,
+/// nor while the [userChanging] ([isUserChanging]): the entitlement is then
+/// nobody's, not a lapse of the user shown.
 /// Else, in order: the
 /// splash while auth or the [onboarding] stage is unknown, wherever the
 /// app opens; Could not start without a user; then, on the way out of
@@ -115,8 +123,10 @@ List<SocialProvider> get socialProviders => [
 /// they are in. A guest due at the paywall (signed out there, or lapsed)
 /// is at onboarding's steps instead, which resume at sign-in, and so is an
 /// account owing the consent ([consentOwedBy] is its uid), entitled or
-/// not, with Delete account open from the step's Account. An
-/// entitlement not known yet (null) blocks nothing, and
+/// not, with Delete account open from the step's Account; one that signed in
+/// there stays while its consent is not read yet ([consentUnread]). An
+/// entitlement not known yet (null) blocks nothing and takes no guest from
+/// the steps, where signing out led ([userChangedLocation]), and
 /// neither does one while the app gate is [gateClosed] (an update required
 /// or maintenance), whose page is over the app.
 String? gateRedirect(
@@ -128,16 +138,23 @@ String? gateRedirect(
   bool nightRunning = false,
   bool? accountDeleted = false,
   bool deleting = false,
+  bool userChanging = false,
   bool gateClosed = false,
   String? consentOwedBy,
+  bool consentUnread = false,
 }) {
   if (deleting) return null;
   final atGate = location == Routes.startFailed || location == Routes.splash;
+  // Account deleted comes at once, and nobody is held at the gate.
+  if (userChanging && !atGate && accountDeleted == false) return null;
   final lapsed =
       onboarding == OnboardingStage.done && entitled == false && !gateClosed;
   final guest = auth is Authenticated && auth.user.isAnonymous;
   final owing =
-      !guest && auth is Authenticated && auth.user.id == consentOwedBy;
+      !guest &&
+      auth is Authenticated &&
+      (auth.user.id == consentOwedBy ||
+          consentUnread && location.startsWith(Routes.onboarding));
   final stage = switch (lapsed ? OnboardingStage.paywall : onboarding) {
     // An account owing the consent has only its step, whatever the stage
     // and the entitlement.
@@ -149,6 +166,8 @@ String? gateRedirect(
   };
   final target = switch (auth) {
     AuthUnknown() => Routes.splash,
+    // A night runs on without a user: its page keeps its alarm.
+    Unauthenticated() when location == Routes.sleep => null,
     Unauthenticated() => Routes.startFailed,
     Authenticated() when stage == null || accountDeleted == null =>
       Routes.splash,
@@ -163,7 +182,8 @@ String? gateRedirect(
           : _stageHome(stage!),
     Authenticated() when stage == OnboardingStage.done =>
       location == Routes.paywall ||
-              location.startsWith(Routes.onboarding) ||
+              location.startsWith(Routes.onboarding) &&
+                  !(guest && entitled == null) ||
               location == Routes.accountDeleted
           ? Routes.home
           : null,
@@ -199,22 +219,26 @@ bool _opensBeforeDone(
     location.startsWith('/check-in/') ||
     location.startsWith('/report/');
 
-/// Where a new user goes (signing out or deleting starts a new guest;
-/// signing in to an existing account replaces the guest): home once
-/// onboarding is done; the paywall at its stage, which [gateRedirect]
-/// turns into the steps' sign-in for a guest; in the steps, the flow
-/// stays, and its sign-in moves on to the paywall (Studio › D8 A).
+/// Where a new user goes. A new [guest] (signing out starts one) past the
+/// steps goes to onboarding, which opens at sign-in
+/// (`OnboardingCubit.load`). An account that replaced the guest goes home
+/// once onboarding is done, or to the paywall at its stage. In the steps,
+/// the flow stays, and its sign-in moves on to the paywall (Studio › D8 A).
 /// A change made on onboarding's own pages (its sign-in) moves nothing:
-/// the flow goes on from there.
+/// the flow goes on from there. Nor does one during a night (a session
+/// Firebase ended), whose Sleep mode runs its smart wake and its alarm;
+/// leaving it passes [gateRedirect].
 String? userChangedLocation({
   required OnboardingStage? onboarding,
   required String location,
-}) => location.startsWith(Routes.onboarding)
+  required bool guest,
+}) => location.startsWith(Routes.onboarding) || location == Routes.sleep
     ? null
     : switch (onboarding) {
+        OnboardingStage.steps || null => null,
+        _ when guest => Routes.onboarding,
         OnboardingStage.done => Routes.home,
         OnboardingStage.paywall => Routes.paywall,
-        _ => null,
       };
 
 /// All routes live here. The app always has a user, a guest at first;
@@ -223,10 +247,12 @@ String? userChangedLocation({
 /// one ([gateRedirect]).
 GoRouter buildRouter(
   AuthCubit auth, {
+  required GetCurrentUser currentUser,
   required Future<DateTime?> checkIn,
   required Future<bool> nightRunning,
   required ValueListenable<OnboardingStage?> onboarding,
   required ValueListenable<String?> consentOwedBy,
+  required ValueListenable<bool> consentUnread,
   required ValueListenable<bool?> entitled,
   required ValueListenable<bool?> accountDeleted,
   required ValueListenable<bool> deleting,
@@ -244,7 +270,27 @@ GoRouter buildRouter(
   // Whether a night ran at launch: its Sleep mode stays open before
   // onboarding is done.
   var running = false;
-  final router = GoRouter(
+  late final GoRouter router;
+  // Not in the redirect: it sees only the base location, never the pushed
+  // pages. Going there passes the redirect again. Listens before the
+  // router's own refresh, which would leave the splash for home first
+  // (Could not start, then Try again).
+  var shownUid = auth.user?.id;
+  auth.stream.listen((_) {
+    final user = auth.user;
+    if (user == null) return;
+    final uid = user.id;
+    if (shownUid != null && uid != shownUid) {
+      final to = userChangedLocation(
+        onboarding: onboarding.value,
+        location: router.routerDelegate.currentConfiguration.uri.path,
+        guest: user.isAnonymous,
+      );
+      if (to != null) router.go(to);
+    }
+    shownUid = uid;
+  });
+  router = GoRouter(
     initialLocation: Routes.splash,
     // Refresh only when the redirect can change. A refresh re-parses the
     // current location; if it lands while a page pops itself on the same
@@ -255,6 +301,7 @@ GoRouter buildRouter(
       ),
       onboarding,
       consentOwedBy,
+      consentUnread,
       entitled,
       accountDeleted,
       deleting,
@@ -271,8 +318,10 @@ GoRouter buildRouter(
         nightRunning: running,
         accountDeleted: accountDeleted.value,
         deleting: deleting.value,
+        userChanging: isUserChanging(auth.state, currentUser()),
         gateClosed: gateClosed.value,
         consentOwedBy: consentOwedBy.value,
+        consentUnread: consentUnread.value,
       );
       final leaving =
           auth.state is Authenticated &&
@@ -521,21 +570,6 @@ GoRouter buildRouter(
       ),
     ],
   );
-  // Not in the redirect: it sees only the base location, never the pushed
-  // pages. Going home passes the redirect again.
-  var shownUid = auth.user?.id;
-  auth.stream.listen((_) {
-    final uid = auth.user?.id;
-    if (uid == null) return;
-    if (shownUid != null && uid != shownUid) {
-      final to = userChangedLocation(
-        onboarding: onboarding.value,
-        location: router.routerDelegate.currentConfiguration.uri.path,
-      );
-      if (to != null) router.go(to);
-    }
-    shownUid = uid;
-  });
   return router;
 }
 

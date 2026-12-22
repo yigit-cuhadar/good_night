@@ -23,8 +23,10 @@ void main() {
     bool running = false,
     bool? deleted = false,
     bool deleting = false,
+    bool changing = false,
     bool gateClosed = false,
     String? consentOwedBy,
+    bool consentUnread = false,
   }) => gateRedirect(
     location,
     auth: auth,
@@ -34,8 +36,10 @@ void main() {
     nightRunning: running,
     accountDeleted: deleted,
     deleting: deleting,
+    userChanging: changing,
     gateClosed: gateClosed,
     consentOwedBy: consentOwedBy,
+    consentUnread: consentUnread,
   );
 
   group('before the gate knows', () {
@@ -93,11 +97,19 @@ void main() {
 
     test('a user change stays in it', () {
       expect(
-        userChangedLocation(onboarding: steps, location: Routes.paywall),
+        userChangedLocation(
+          onboarding: steps,
+          location: Routes.paywall,
+          guest: false,
+        ),
         isNull,
       );
       expect(
-        userChangedLocation(onboarding: null, location: Routes.paywall),
+        userChangedLocation(
+          onboarding: null,
+          location: Routes.paywall,
+          guest: false,
+        ),
         isNull,
       );
       const other = Authenticated(AuthUser(id: 'account'));
@@ -114,7 +126,11 @@ void main() {
       expect(at(Routes.paywall, stage: paywall), isNull);
       expect(at(Routes.home, stage: paywall), Routes.paywall);
       expect(
-        userChangedLocation(onboarding: paywall, location: Routes.paywall),
+        userChangedLocation(
+          onboarding: paywall,
+          location: Routes.paywall,
+          guest: false,
+        ),
         Routes.paywall,
       );
     });
@@ -187,6 +203,29 @@ void main() {
       expect(at(Routes.accountDelete), Routes.onboarding);
     });
 
+    test('not read yet, an account that signed in there stays, and is '
+        'called there from nowhere else', () {
+      for (final stage in [paywall, done]) {
+        for (final entitled in [true, false, null]) {
+          expect(
+            at(
+              Routes.onboarding,
+              stage: stage,
+              entitled: entitled,
+              consentUnread: true,
+            ),
+            isNull,
+          );
+        }
+      }
+      expect(at(Routes.settings, stage: done, consentUnread: true), isNull);
+      // A guest whose entitlement came back still goes home.
+      expect(
+        at(Routes.onboarding, auth: guest, stage: done, consentUnread: true),
+        Routes.home,
+      );
+    });
+
     test('owed by another uid, it is ignored', () {
       expect(at(Routes.home, stage: done, consentOwedBy: 'other'), isNull);
       expect(
@@ -208,17 +247,55 @@ void main() {
     });
   });
 
+  test('a night keeps its Sleep mode when Firebase ends the session, with a '
+      'new guest or without', () {
+    for (final stage in [steps, paywall, done]) {
+      for (final isGuest in [true, false]) {
+        expect(
+          userChangedLocation(
+            onboarding: stage,
+            location: Routes.sleep,
+            guest: isGuest,
+          ),
+          isNull,
+        );
+      }
+      expect(
+        at(Routes.sleep, auth: const Unauthenticated(), stage: stage),
+        isNull,
+      );
+    }
+    for (final entitled in [true, false, null]) {
+      expect(
+        at(Routes.sleep, auth: guest, stage: done, entitled: entitled),
+        isNull,
+      );
+    }
+  });
+
   test("a user change on onboarding's pages moves nothing", () {
     expect(
-      userChangedLocation(onboarding: done, location: Routes.onboardingLink),
+      userChangedLocation(
+        onboarding: done,
+        location: Routes.onboardingLink,
+        guest: false,
+      ),
       isNull,
     );
     expect(
-      userChangedLocation(onboarding: paywall, location: Routes.onboarding),
+      userChangedLocation(
+        onboarding: paywall,
+        location: Routes.onboarding,
+        guest: false,
+      ),
       isNull,
     );
     expect(
-      userChangedLocation(onboarding: done, location: Routes.auth),
+      userChangedLocation(
+        onboarding: done,
+        location: Routes.auth,
+        guest: false,
+      ),
       Routes.home,
     );
   });
@@ -269,12 +346,76 @@ void main() {
       );
     });
 
-    test('an entitlement not known yet blocks nothing', () {
+    test('an entitlement not known yet blocks nothing, and takes them '
+        'nowhere from sign-in', () {
       expect(at(Routes.home, auth: guest, stage: done, entitled: null), isNull);
+      expect(
+        at(Routes.onboarding, auth: guest, stage: done, entitled: null),
+        isNull,
+      );
+      expect(
+        at(Routes.paywall, auth: guest, stage: done, entitled: null),
+        Routes.home,
+      );
+    });
+
+    test('a new one goes there at once, but in the steps stays', () {
+      for (final stage in [paywall, done]) {
+        for (final from in [Routes.home, Routes.paywall]) {
+          expect(
+            userChangedLocation(onboarding: stage, location: from, guest: true),
+            Routes.onboarding,
+          );
+        }
+      }
+      expect(
+        userChangedLocation(
+          onboarding: steps,
+          location: Routes.home,
+          guest: true,
+        ),
+        isNull,
+      );
     });
 
     test('signed in again, the paywall follows', () {
       expect(at(Routes.onboarding, stage: paywall), Routes.paywall);
+    });
+  });
+
+  group('while the user changes', () {
+    test('no page moves, whatever the entitlement says meanwhile', () {
+      for (final entitled in [true, false, null]) {
+        for (final location in [
+          Routes.home,
+          Routes.settings,
+          Routes.paywall,
+          Routes.onboarding,
+        ]) {
+          expect(
+            at(location, stage: done, entitled: entitled, changing: true),
+            isNull,
+          );
+        }
+      }
+    });
+
+    test('Account deleted still comes at once, and the gate holds nobody', () {
+      expect(
+        at(Routes.accountDelete, deleted: true, changing: true),
+        Routes.accountDeleted,
+      );
+      expect(at(Routes.splash, stage: done, changing: true), Routes.home);
+    });
+
+    test('it is a user shown who is no longer the signed-in one', () {
+      const same = AuthUser(id: 'account');
+      const other = AuthUser(id: 'guest', isAnonymous: true);
+      expect(isUserChanging(user, same), isFalse);
+      expect(isUserChanging(user, null), isTrue);
+      expect(isUserChanging(user, other), isTrue);
+      expect(isUserChanging(const AuthUnknown(), null), isFalse);
+      expect(isUserChanging(const Unauthenticated(), null), isFalse);
     });
   });
 
@@ -287,7 +428,11 @@ void main() {
       expect(at(Routes.settings, stage: done), isNull);
       expect(at(Routes.sleep, stage: done), isNull);
       expect(
-        userChangedLocation(onboarding: done, location: Routes.paywall),
+        userChangedLocation(
+          onboarding: done,
+          location: Routes.paywall,
+          guest: false,
+        ),
         Routes.home,
       );
     });

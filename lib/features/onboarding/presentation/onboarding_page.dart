@@ -76,6 +76,13 @@ class _Flow extends StatelessWidget {
                 (before is! Authenticated || before.user.id != now.user.id),
             listener: (context, _) => context.read<OnboardingCubit>().load(),
           ),
+          // An account at sign-in, before its email is verified too.
+          BlocListener<AuthCubit, AuthState>(
+            listenWhen: (_, now) =>
+                now is Authenticated && !now.user.isAnonymous,
+            listener: (context, _) =>
+                context.read<OnboardingCubit>().accountArrived(),
+          ),
           // A guest past the steps signed in: the stage did not change, so
           // the router is asked again from the paywall (home when
           // entitled).

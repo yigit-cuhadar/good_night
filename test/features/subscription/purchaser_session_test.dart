@@ -98,6 +98,60 @@ void main() {
     });
   });
 
+  test("identified once the store is on the signed-in user, not on nobody's "
+      'or an earlier answer', () async {
+    final switches = <Completer<Result<void>>>[];
+    Future<Result<void>> next() {
+      switches.add(Completer());
+      return switches.last.future;
+    }
+
+    when(() => entitlement.identify(any())).thenAnswer((_) => next());
+    when(entitlement.reset).thenAnswer((_) => next());
+    start();
+    users.add(other);
+    await pumpEventQueue();
+    expect(session.identified.value, isFalse);
+    switches[0].complete(const Ok(null));
+    await pumpEventQueue();
+    expect(session.identified.value, isTrue);
+
+    // The same user twice, the first time's answer the last to come: it is
+    // from before nobody was there.
+    users
+      ..add(null)
+      ..add(other)
+      ..add(null)
+      ..add(other);
+    await pumpEventQueue();
+    switches[2].complete(const Ok(null));
+    await pumpEventQueue();
+    expect(session.identified.value, isFalse);
+    switches[4].complete(const Ok(null));
+    await pumpEventQueue();
+    expect(session.identified.value, isTrue);
+    switches.removeRange(1, switches.length);
+
+    users
+      ..add(null)
+      ..add(other);
+    await pumpEventQueue();
+    expect(session.identified.value, isFalse);
+    switches[1].complete(const Ok(null));
+    await pumpEventQueue();
+    expect(session.identified.value, isFalse);
+    switches[2].complete(const Ok(null));
+    await pumpEventQueue();
+    expect(session.identified.value, isTrue);
+
+    users.add(null);
+    await pumpEventQueue();
+    switches[3].complete(const Ok(null));
+    await pumpEventQueue();
+    expect(session.identified.value, isFalse);
+    await session.cancel();
+  });
+
   test('resume retries a failed switch at once', () {
     fakeAsync((async) {
       var calls = 0;

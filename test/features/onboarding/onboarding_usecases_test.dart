@@ -22,16 +22,30 @@ void main() {
   const answers = OnboardingAnswers(reasons: {SleepReason.snoring});
   const failure = UnknownFailure('disk');
 
-  setUpAll(() => registerFallbackValue(const Onboarding()));
+  setUpAll(() {
+    registerFallbackValue(const Onboarding());
+    registerFallbackValue((Onboarding kept) => kept);
+  });
 
   setUp(() {
     repository = _MockRepository();
     events = _MockEvents();
     when(() => repository.save(any())).thenAnswer((_) async => const Ok(null));
+    // The one step told apart, for the tests below to set and check.
+    when(() => repository.update(any())).thenAnswer((call) async {
+      final change =
+          call.positionalArguments.single as Onboarding Function(Onboarding);
+      return switch (await repository.get()) {
+        Ok(:final value) => repository.save(change(value)),
+        Err(:final failure) => Err(failure),
+      };
+    });
     when(() => events.onboardingComplete()).thenAnswer((_) async {});
   });
 
-  test('reaching the paywall keeps the step and answers', () async {
+  test('reaching the paywall keeps the step, and the given answers over a row '
+      'that cannot be read', () async {
+    when(() => repository.get()).thenAnswer((_) async => const Err(failure));
     final result = await ReachOnboardingPaywall(repository)((
       step: OnboardingStep.welcome,
       answers: answers,
@@ -43,6 +57,21 @@ void main() {
           progress: OnboardingProgress(stage: OnboardingStage.paywall),
           answers: answers,
         ),
+      ),
+    ).called(1);
+  });
+
+  test('keeping where the flow stands leaves the answers as kept', () async {
+    const progress = OnboardingProgress(
+      step: OnboardingStep.signIn,
+      stage: OnboardingStage.done,
+    );
+    when(() => repository.get())
+        .thenAnswer((_) async => const Ok(Onboarding(answers: answers)));
+    expect((await KeepOnboarding(repository)(progress)).isOk, isTrue);
+    verify(
+      () => repository.save(
+        const Onboarding(progress: progress, answers: answers),
       ),
     ).called(1);
   });

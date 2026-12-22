@@ -45,7 +45,8 @@ The app's own screen over `forge_purchases`' cubits
   subscribed. Once done, a lapsed user is back at the paywall, without the
   step line or the music.
 - An entitlement the store has not answered for blocks nothing, so a lapsed
-  user may see Tonight for a moment at launch.
+  user may see Tonight for a moment, at launch or after signing in again once
+  onboarding is done.
 - The entitlement follows the Firebase uid, and a guest keeps the uid when
   linking. A reinstall is a new guest and Restore moves the subscription: iOS
   keeps Firebase's session in the Keychain across an uninstall, so the first

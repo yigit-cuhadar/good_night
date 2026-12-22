@@ -45,10 +45,12 @@ class _AppState extends State<App> {
   late final _gateClosed = GateClosed(_gate);
   late final _router = buildRouter(
     sl<AuthCubit>(),
+    currentUser: sl(),
     checkIn: sl<LaunchCheckIn>().day,
     nightRunning: sl<GetNightStart>()().then((r) => r.valueOrNull != null),
     onboarding: sl<OnboardingGate>(),
     consentOwedBy: sl<OnboardingGate>().consentOwedBy,
+    consentUnread: sl<OnboardingGate>().consentUnread,
     entitled: sl<EntitlementGate>(),
     accountDeleted: sl<AccountDeletedGate>(),
     deleting: sl<DeletionUnderway>(),

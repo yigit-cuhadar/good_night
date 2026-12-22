@@ -9,6 +9,7 @@ import 'data/device_account_data.dart';
 import 'data/drift_account_deleted_repository.dart';
 import 'domain/account_deleted.dart';
 import 'presentation/account_deleted_gate.dart';
+import 'presentation/sign_out_cubit.dart';
 
 /// Registers `forge_account` over `settings.analyticsConsent` of
 /// `users/{uid}` and the callable `deleteAccount`. Needs `AuthModule`,
@@ -54,6 +55,10 @@ class AppAccountModule implements FeatureModule {
       ..registerLazySingleton(
         () => AccountDeletedGate(sl()),
         dispose: (gate) => gate.dispose(),
+      )
+      ..registerLazySingleton(
+        () => SignOutCubit(sl(), sl(), sl(), sl()),
+        dispose: (cubit) => cubit.close(),
       );
   }
 }

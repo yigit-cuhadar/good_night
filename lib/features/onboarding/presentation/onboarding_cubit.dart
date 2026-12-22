@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
@@ -139,7 +140,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     this._saveProfile,
     this._connectHealth,
     this._healthAverages,
-    this._analytics, {
+    this._analytics,
+    this._consentUnread, {
     this._now = DateTime.now,
   }) : super(const OnboardingState());
 
@@ -157,10 +159,18 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   final ConnectHealth _connectHealth;
   final GetHealthAverages _healthAverages;
   final Analytics _analytics;
+
+  /// The router's hold on an account at sign-in past the steps
+  /// (`OnboardingGate.consentUnread`): from [load] until the flow ends.
+  final ValueNotifier<bool> _consentUnread;
   final DateTime Function() _now;
 
   /// The guest the flow began with; a sign-in that keeps its uid linked it.
   String? _guest;
+
+  /// The account kept as owing the consent until it is read
+  /// ([accountArrived]).
+  String? _arrived;
 
   /// The stage read by [load].
   OnboardingStage _stage = OnboardingStage.steps;
@@ -190,6 +200,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final user = _currentUser();
     // Loaded again after a sign-out, for the new guest.
     _guest = user != null && user.isAnonymous ? user.id : null;
+    _arrived = null;
     final loaded = state.copyWith(
       answers: saved.answers,
       notificationsAllowed: await _allowed(),
@@ -198,12 +209,21 @@ class OnboardingCubit extends Cubit<OnboardingState> {
           (await _locationAccess()).valueOrNull == LocationAccess.allowed,
     );
     _stage = saved.progress.stage;
+    _consentUnread.value = _guest != null && pastSteps;
     // Past the steps only an account owing the consent, or a guest (the
     // router) is here: the stage is kept, so an entitlement that comes
     // back lets it in again.
     final owedBy = saved.progress.consentOwedBy;
     // Owed by another user (a stale mark), it is ignored.
     final consentOnly = _guest == null && owedBy != null && owedBy == user?.id;
+    final agreed = consentOnly && await _agreed(owedBy);
+    // Another user came meanwhile: their own load is the one that counts.
+    if (isClosed || _currentUser()?.id != user?.id) return;
+    if (agreed) {
+      // The mark cleared, the router leads on; not cleared, the step asks.
+      final ended = await _end(saved.progress.step, saved.answers);
+      if (ended.isOk || isClosed) return;
+    }
     // A guest past the steps goes back to sign in; one signed out of the
     // account owing it before then starts over, its answers being the
     // account's.
@@ -327,6 +347,28 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     );
   }
 
+  /// An account took the guest's place at the sign-in step, its email
+  /// perhaps not verified yet. Past the steps it is kept as owing the
+  /// consent until [signedIn] has read it, so that a relaunch in between
+  /// does not go home without it; in the steps a relaunch is back here.
+  Future<void> accountArrived() async {
+    final user = _currentUser();
+    if (!_consentUnread.value ||
+        user == null ||
+        user.isAnonymous ||
+        user.id == _arrived) {
+      return;
+    }
+    _arrived = user.id;
+    await _keep(
+      OnboardingProgress(
+        step: state.step!,
+        stage: _stage,
+        consentOwedBy: user.id,
+      ),
+    );
+  }
+
   /// Signed in ("I already have an account" or the sign-in step), or
   /// already in an account; also the retry after a failure. Signed in to
   /// an existing account, the questions left are skipped and the paywall
@@ -337,6 +379,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// consent is read as not given gets the consent step alone first (SPEC
   /// Decisions › Consent), kept for a relaunch.
   Future<void> signedIn() async {
+    await accountArrived();
     final user = _currentUser();
     final inAccount = user != null && !user.isAnonymous;
     final linked = inAccount && user.id == _guest;
@@ -357,7 +400,6 @@ class OnboardingCubit extends Cubit<OnboardingState> {
           stage: _stage,
           consentOwedBy: user.id,
         ),
-        state.answers,
       );
     }
     if (isClosed) return;
@@ -376,14 +418,16 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     }
   }
 
-  Future<void> _keep(
-    OnboardingProgress progress,
-    OnboardingAnswers answers,
-  ) async {
-    final kept = await _keepOnboarding(
-      Onboarding(progress: progress, answers: answers),
-    );
-    if (kept case Err(:final failure)) {
+  /// Whether the account owing the consent has given it after all: killed
+  /// before the answer was read, or on another device. Unreadable, it still
+  /// owes it; offline the read can take long, and nothing shows meanwhile.
+  Future<bool> _agreed(String uid) =>
+      _storedProfile(uid)
+          .then((read) => read.valueOrNull?.consented ?? false)
+          .timeout(const Duration(seconds: 3), onTimeout: () => false);
+
+  Future<void> _keep(OnboardingProgress progress) async {
+    if (await _keepOnboarding(progress) case Err(:final failure)) {
       Log.e('onboarding', 'progress not kept: ${failure.message}');
     }
   }
@@ -411,21 +455,18 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   Future<void> _finish() async {
     if (state.completing) return;
     emit(state.copyWith(completing: true, failure: () => null));
-    // A done onboarding stays done, never demoted; either write clears
-    // the consent owed.
-    final ended = _stage == OnboardingStage.done
-        ? await _keepOnboarding(
-            Onboarding(
-              progress: OnboardingProgress(
-                step: state.step!,
-                stage: OnboardingStage.done,
-              ),
-              answers: state.answers,
-            ),
-          )
-        : await _reachPaywall((step: state.step!, answers: state.answers));
+    final ended = await _end(state.step!, state.answers);
+    // Not kept, the flow stays, to try again.
+    if (ended.isOk) _consentUnread.value = false;
     emit(state.copyWith(completing: false, failure: () => ended.failureOrNull));
   }
+
+  /// A done onboarding stays done, never demoted; either write clears the
+  /// consent owed.
+  Future<Result<void>> _end(OnboardingStep step, OnboardingAnswers answers) =>
+      pastSteps
+      ? _keepOnboarding(OnboardingProgress(step: step, stage: _stage))
+      : _reachPaywall((step: step, answers: answers));
 
   /// Saves the targets the usual bed and wake give, the wheels' start
   /// when not picked; not saved, the defaults stay and the flow goes on.

@@ -82,6 +82,7 @@ class OnboardingModule implements FeatureModule {
           sl(),
           sl(),
           sl(),
+          sl<OnboardingGate>().consentUnread,
         ),
       )
       ..registerFactory(() => ProviderSignInCubit(sl()))

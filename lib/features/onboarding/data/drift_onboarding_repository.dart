@@ -79,13 +79,22 @@ class DriftOnboardingRepository implements OnboardingRepository {
       guard(() async => _decode(await _row.getSingleOrNull()));
 
   @override
-  Future<Result<void>> save(Onboarding onboarding) => guard(
-    () => _db
-        .into(_db.settings)
-        .insertOnConflictUpdate(
-          SettingsCompanion.insert(key: key, value: _encode(onboarding)),
+  Future<Result<void>> save(Onboarding onboarding) =>
+      guard(() => _put(onboarding));
+
+  @override
+  Future<Result<void>> update(Onboarding Function(Onboarding kept) change) =>
+      guard(
+        () => _db.transaction(
+          () async => _put(change(_decode(await _row.getSingleOrNull()))),
         ),
-  );
+      );
+
+  Future<void> _put(Onboarding onboarding) => _db
+      .into(_db.settings)
+      .insertOnConflictUpdate(
+        SettingsCompanion.insert(key: key, value: _encode(onboarding)),
+      );
 
   @override
   Stream<Onboarding> watch() => _row.watchSingleOrNull().map((row) {

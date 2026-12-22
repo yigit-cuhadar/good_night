@@ -10,6 +10,10 @@ abstract interface class OnboardingRepository {
   /// Replaces what is kept.
   Future<Result<void>> save(Onboarding onboarding);
 
+  /// Replaces what is kept by [change] of it in one step, so that nothing
+  /// kept meanwhile by another is undone. Unreadable, it fails.
+  Future<Result<void>> update(Onboarding Function(Onboarding kept) change);
+
   /// What is kept now, then on every change; unreadable is a fresh one.
   Stream<Onboarding> watch();
 }
