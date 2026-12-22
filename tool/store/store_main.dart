@@ -360,35 +360,30 @@ Future<void> _frameFactors() async {
 
 Element? _factorsCard() => _cardOf(_findTextAnywhere((l) => l.insightsFactors));
 
-var _nightStart = 0;
-
 /// Starts a night from Night setup. iOS asks for notifications here
 /// once per install (granted at setup, `workflow/store-screenshots.md`);
 /// were it refused, the app's own Start anyway is tapped.
 Future<void> _startNight() async {
   for (var attempt = 1; ; attempt++) {
-    // A read the wait gave up on goes on running: Dart cannot cancel it.
-    // One of an earlier try does nothing more once it sees that it is no
-    // longer the latest; a discard or a tap it was already inside still
-    // ends when it ends.
-    final mine = ++_nightStart;
-    bool stale() => mine != _nightStart;
     try {
       // Right after a reboot the router is on its splash for a while and
       // sends the app home when it leaves it. A try that failed after
-      // Start left its own night running: it is discarded first.
-      await _wait(() async {
-        if (stale()) return null;
+      // Start left its own night running: it is discarded first. No
+      // `_wait` here: it would give up on a discard that goes on running
+      // and could discard the next try's night.
+      final until = DateTime.now().add(const Duration(seconds: 90));
+      while (true) {
         await _discardNight();
-        if (stale()) return null;
         await _go(Routes.nightSetup);
-        return _find((w) => w is AlarmCard);
-      }, timeout: const Duration(seconds: 90));
+        if (_find((w) => w is AlarmCard) != null) break;
+        if (DateTime.now().isAfter(until)) {
+          throw TimeoutException('store driver: no Night setup');
+        }
+      }
       await _scrollTo((l) => l.trackedNightStart);
       await _tapText((l) => l.trackedNightStart);
       debugPrint('store: start tapped');
       await _wait(() async {
-        if (stale()) return null;
         if (_findText((l) => l.trackedNightStartAnyway) != null) {
           await _tapText((l) => l.trackedNightStartAnyway);
         }
@@ -442,7 +437,15 @@ String _texts() {
 /// it is open: its cubit leaves `asleep` first, so its check at the next
 /// resume does not end and keep the night being discarded. With no Sleep
 /// mode (a night left by a launch that was killed) nothing can.
-Future<void> _discardNight() async {
+/// Dart cannot cancel a discard that hangs, and one that answers late
+/// could take a later night with it: the launch ends, not as a timeout
+/// `_startNight` would try again after, and the host starts another.
+Future<void> _discardNight() => _discard().timeout(
+  const Duration(seconds: 60),
+  onTimeout: () => throw StateError('the discard does not answer'),
+);
+
+Future<void> _discard() async {
   final start = await sl<GetNightStart>()();
   if (start case Err(:final failure)) throw StateError(failure.message);
   if (start.valueOrNull == null) return;
@@ -639,8 +642,7 @@ Future<T> _wait<T extends Object>(
 }) async {
   final until = DateTime.now().add(timeout);
   while (true) {
-    // A read that never answers (a discard stuck behind the network
-    // held a launch for 23 minutes) ends the wait when its time is up.
+    // A read that never answers ends the wait when its time is up.
     final left = until.difference(DateTime.now());
     final value = await Future<T?>.sync(read)
         .timeout(left.isNegative ? Duration.zero : left);

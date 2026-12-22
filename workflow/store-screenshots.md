@@ -36,14 +36,13 @@ ta-IN, te-IN, ur-PK) get their own text and the English eight.
 | `tool/store/clips.py` | The seven base clips the seed copies per sound (synthesized; `say` for the talking) |
 | `tool/store/capture.py` | `setup` once, `run` for every language, `check` |
 | `tool/store/simtool.m` | Run inside the simulator by `capture.py`: locks the screen and writes the lock screen's wallpaper (private SpringBoard calls; their entitlements are in `simtool.entitlements`) |
-| `store/screenshots/captures/<lang>/` | Raw captures, 1206x2622 (iPhone 17), fifteen per language; each app screen with its `.json` (the app's locale, route, day and clock, the boxes of its parts); the app's output as `*.log`. Ignored here: on branch `store-assets` |
+| `store/screenshots/captures/<lang>/` | Raw captures, 1206x2622 (iPhone 17), fifteen per language; each app screen with its `.json` (the app's locale, route, day and clock, the boxes of its parts); the app's output as `*.log`. On branch `store-assets`, but the logs |
 | `tool/store/compose.py` | Captures + captions → `store/screenshots/<lang>/NN_<screen>.png`, 1320x2868 RGB; `--wallpaper` draws `store/screenshots/lock_wallpaper.png`, `--sheet` a set's eight side by side |
 | `tool/store/captions.json` | Headline and subline per language and screen; pt-PT, es-MX and fr-CA hold only what they word differently |
 | `tool/store/check_captions.py` | Two lines each; no short word alone on the last line (under 40 % of the widest line above); every glyph in the font; no Chinese character of the other script; Chinese and Thai set with the composer's breaks |
 | `tool/store/creative.py` | `store/creative/header.png` (3840x1646), `search.png` (3840x2560), `subscription_yearly.png` and `subscription_monthly.png` (1024x1024) |
 | `tool/store/scene.py` | The garden, phone and Puff the images share |
 | `store/custom_product_pages.json` | The three custom product pages, each with its order of the eight |
-| `tool/store/assets.sh` | `save` commits `store/screenshots/` to branch `store-assets`, `fetch` writes that branch's pictures into the folder; each refuses what would lose pictures |
 | `tool/store/upload.sh` | The composed sets to App Store Connect: the version's locales, or a custom product page's |
 
 Captions are set in Nunito; the scripts it lacks take macOS's fonts, the
@@ -55,44 +54,38 @@ when it fits there.
 ## Where the pictures live
 
 `store/screenshots/` (the captures, the composed sets and
-`lock_wallpaper.png`, some 450 MB) is ignored on `main` and on every
-branch made from it: nothing in it is ever staged there. The pictures
-are commits of `store-assets`, a branch with no parent in `main` that
-holds only that folder and never merges. The tools read and write the
-folder where it always was; no tool needs a file of it from `main`
-(`capture.py setup` draws `lock_wallpaper.png` when it is missing).
-`save` and `fetch` first take origin's `store-assets` by its full name,
-so a single-branch clone works too.
+`lock_wallpaper.png`, some 390 MB) is a git worktree of branch
+`store-assets`, inside a checkout that ignores it. The branch holds only
+the folder's content, at its root, and never merges.
 
-- After a capture or a compose, from the checkout that has them:
+- Into a checkout without them, before anything writes there (a capture
+  or a compose would make a plain folder in its place):
 
-      tool/store/assets.sh save "<what changed>"
-      git push origin store-assets
+      git fetch origin store-assets
+      git worktree add store/screenshots store-assets
+      git -C store/screenshots pull --ff-only
 
-  `save` commits the folder as it is through an index of its own, so
-  the branch checked out, its index and its files are not touched, and
-  the pictures stay on disk once (git's own copy of them in `.git`
-  aside). The app's `*.log` files stay out: they name the dev project
-  and its App Check debug token. So do `lock.refused.png`,
-  `lock.failed.png` and `.lock_*.png`.
-  - It builds on origin's commit when that is ahead of the one here,
-    and refuses when each has a commit the other lacks.
-  - It refuses a folder with no picture, and one that lacks a file of
-    the branch (it names them): a checkout that holds only part of the
-    pictures would delete the rest from the branch. `fetch` first.
-    `save --prune "<what changed>"` is for a picture that is meant to
-    go (a screen or a language dropped): read the list it would delete
-    before giving it.
-- Into a checkout without them (before an upload, a compose, a
-  `check` or `creative.py`, which reads `captures/en/report.png`):
+- To bring them up to date later, the `pull` alone. It refuses to
+  overwrite a picture changed here and not committed.
+- After a capture or a compose, look at what changed, then save it:
 
-      tool/store/assets.sh fetch
+      git -C store/screenshots status --short
+      git -C store/screenshots add -A
+      git -C store/screenshots commit -m "<what changed>"
+      git -C store/screenshots push
 
-  It writes origin's pictures over the folder's and deletes none. It
-  refuses, naming the files, when a picture differs from origin's and
-  is not the one last saved or fetched here: a retake not saved yet.
-  Save and push it, or give `fetch --force` when origin's is the one to
-  keep.
+  A push behind origin is refused: `git -C store/screenshots pull
+  --rebase`, which stops at a picture both changed, then push again.
+- The branch's own `.gitignore` keeps out the app's `*.log`, which print
+  its App Check debug token (the repo is public), and the lock frames
+  `capture.py` refused.
+- One checkout has the folder at a time, so no two copies drift apart.
+  To take it over, find it with `git worktree list` and remove it there
+  first: `git worktree remove <that checkout>/store/screenshots`, which
+  refuses while a picture there is not committed (the logs go with it).
+- Do the same before removing a checkout that has the folder. Git does
+  not look inside it then: `git worktree remove` of the checkout deletes
+  its uncommitted pictures without a word.
 
 ## Traps
 
@@ -146,7 +139,9 @@ so a single-branch clone works too.
 - After a reboot the app stays on its splash for some twenty seconds
   and then goes home. The lock mode goes to Night setup until it is
   there and starts its night, three tries, logging the texts on the
-  screen when one fails. It discards its own night after the shot, for
+  screen when one fails. A discard that does not answer in a minute ends
+  the launch instead, since it could still discard the next try's night;
+  `capture.py` launches the app again. It discards its own night after the shot, for
   which `capture.py` unlocks first (the app does not end a night behind
   the lock).
 - The driver discards a night through Sleep mode's cubit, as the app
@@ -302,16 +297,18 @@ so a single-branch clone works too.
    A warning says when a capture had no boxes or the lock screen lacks
    the night wallpaper (neither may stay), when no place keeps every
    line of a screen whole, and when a line passes behind Puff.
-5. Save the captures and the composed sets to `store-assets` and push
+5. Commit the captures and the composed sets to `store-assets` and push
    it (Where the pictures live). Mark the PR of `store-shots` ready,
    with its description true, so the tools and this procedure merge;
    no picture is in it.
 
 ## Upload, from `main` once merged
 
-In the checkout of `main`, `tool/store/assets.sh fetch` first when
-`store/screenshots/` is not there (the worktree that composed the sets
-has them: uploading from it, merged with `main`, needs no fetch).
+In the checkout of `main`, first bring the pictures up to date, always:
+`git -C store/screenshots pull --ff-only`, or take the folder over from
+the checkout that composed them (Where the pictures live). Then
+`git -C store/screenshots status -sb` must show no change and nothing
+ahead or behind.
 
 `tool/store/upload.sh` sends every set to each App Store locale that
 shows it, with the forge's `tools/asc_screenshots.py`, retrying a dropped
