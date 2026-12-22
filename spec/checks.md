@@ -83,11 +83,13 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
 - Night setup's mixer sheet (the grabber and title band drag it closed or
   back open; the chips, orbs and controls never move it), Sleep mode's
   control with the time left, the report's shaded lane the next morning.
-- By ear, sounds playing when Start is pressed, and sounds started during a
-  night, are as loud as without one, and again once it ends. The phone's log
-  of `forge_night_capture` says "The microphone ran on through the change"
-  after every `Audio session changed`, also when the timer ends with the phone
-  locked, and the night log has no `gap` line.
+- By ear, sounds playing when Start is pressed (after their first second), and
+  sounds started during a night, are as loud as without one, and again once it
+  ends. In the night log "The microphone ran on through the change" follows
+  every "Audio session set to", also when the timer ends with the phone locked,
+  and there is no "The audio engine stopped" and no `gap` line.
+- On a locked phone the alarm rings, is snoozed from the lock screen and rings
+  again, after a night without sounds and after one whose timer ended locked.
 - By ear, a scatter sound's gaps at frequency 1 and 5; by hand, tap against
   drag and the pinch; the tab's frame rate; the crossfade between scenes.
 - The library offline: a first launch (the line, "Gathering the night's

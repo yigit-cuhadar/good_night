@@ -42,8 +42,11 @@
   unmutes. The alarm holds the mute as its own holder, apart from a clip's
   (`spec/sound-events.md`).
 - On iOS the same mute takes the session out of measurement mode, which plays
-  quiet (`spec/night-capture.md` › The session). The tone starts before that
-  and never waits for it.
+  quiet, unless that could stop the recording behind the lock
+  (`spec/night-capture.md` › The session). The tone starts before that and
+  never waits for it.
+- On iOS a tone that stops is started again within 10 seconds at the volume it
+  had reached; on Android from the start of its rise.
 
 ## Smart wake and the target bed
 

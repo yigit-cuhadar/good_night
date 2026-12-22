@@ -21,6 +21,7 @@ class _FakeEngine implements ClipEngine {
   final stopped = <Object>[];
   final freed = <Object>[];
   final live = <Object>{};
+  final held = <Object>{};
 
   @override
   Future<Waveform> waveform(String file) async => Waveform(
@@ -59,13 +60,14 @@ class _FakeEngine implements ClipEngine {
   bool playing(Object voice) => live.contains(voice);
 
   @override
-  bool paused(Object voice) => false;
+  bool paused(Object voice) => held.contains(voice);
 
   @override
   Duration position(Object voice) => Duration.zero;
 
   @override
-  void pause(Object voice, bool paused) {}
+  void pause(Object voice, bool paused) =>
+      paused ? held.add(voice) : held.remove(voice);
 
   @override
   Future<void> stop(Object voice) async {
@@ -162,6 +164,43 @@ void main() {
       verifyNever(() => capture.setSoundsMuted(player, false));
       await player.stop();
       verify(() => capture.setSoundsMuted(player, false)).called(1);
+    });
+
+    test('unmutes while the clip is paused', () async {
+      final played = player.play('a');
+      await pumpEventQueue();
+      engine.loads['a']!.complete('a');
+      await played;
+      await player.pause();
+      await player.resume();
+      expect(engine.held, isEmpty);
+      await player.pause();
+      await player.stop();
+      verifyInOrder([
+        () => capture.setSoundsMuted(player, true),
+        () => capture.setSoundsMuted(player, false),
+        () => capture.setSoundsMuted(player, true),
+        () => capture.setSoundsMuted(player, false),
+      ]);
+      verifyNever(() => capture.setSoundsMuted(any(), any()));
+    });
+
+    test('mutes before a paused clip sounds again', () async {
+      final played = player.play('a');
+      await pumpEventQueue();
+      engine.loads['a']!.complete('a');
+      await played;
+      await player.pause();
+      final muted = Completer<Result<void>>();
+      when(() => capture.setSoundsMuted(any(), true))
+          .thenAnswer((_) => muted.future);
+      final resumed = player.resume();
+      await pumpEventQueue();
+      expect(engine.held, ['a']);
+      await player.pause();
+      muted.complete(const Ok(null));
+      await resumed;
+      expect(engine.held, ['a'], reason: 'paused again meanwhile');
     });
 
     test('unmutes when it is disposed while the clip plays', () async {

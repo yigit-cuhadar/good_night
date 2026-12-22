@@ -22,13 +22,22 @@ interface to `forge_sleep`.
   default mode, and goes back 3 s after the last one. A holder of the mute
   must therefore be playing from the speaker.
 - The recording comes before the loudness, as an app whose recording stops is
-  suspended and its alarm with it. A refused default mode leaves the night in
-  measurement mode. With the phone locked the mode changes only if the
-  recording ran on through the last change (every Start makes one): else a
-  locked phone keeps the mode it has, so an alarm rings quietly, and after
-  sounds that ended nothing is cut until the app is opened.
+  suspended and its alarm with it. With the phone locked the mode changes only
+  in a direction the recording ran on through before, on the same audio route
+  and with no interruption since. Start, and opening the app with nothing
+  playing, try both directions, so sounds playing at Start are quiet for about
+  a second. Otherwise a locked phone keeps the mode it has: an alarm then
+  rings quietly, and after sounds that ended the night records and cuts on in
+  the default mode, with a noise floor of its own.
+- When iOS refuses to start the microphone again behind the lock, silence plays
+  until it is back or the app is opened, so the app lives, tries every 30
+  seconds and rings its alarm. Only then, and not in an interruption: App
+  Review refuses apps that play silence to stay alive (2.5.4).
 - Epochs with the app's own sounds are marked `playing`: their levels stay out
   of the noise floor and the night's mean noise.
+- What happened to the audio is in the night log's `note` lines: every mode
+  tried, whether the recording ran on through it, what it missed, routes,
+  interruptions and the silence.
 - When a night ends, the audio session is put back as the night found it.
 
 ## Sounds of the night

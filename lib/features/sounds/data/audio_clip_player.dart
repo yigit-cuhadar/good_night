@@ -42,8 +42,8 @@ abstract interface class ClipEngine {
 ///
 /// While a night records, a clip plays through its session as it stands
 /// and mutes its sound cutting ([NightCaptureRepository.setSoundsMuted])
-/// until the clip ends, stops or fails, so it is not kept as a night
-/// sound; otherwise it sets a playback session. Each [play] or [stop]
+/// until the clip pauses, ends, stops or fails, so it is not kept as a
+/// night sound; otherwise it sets a playback session. Each [play] or [stop]
 /// makes an earlier [play] still loading give up.
 class AudioClipPlayer implements ClipPlayerRepository {
   AudioClipPlayer(this._engine, this._capture);
@@ -60,6 +60,9 @@ class AudioClipPlayer implements ClipPlayerRepository {
   /// The latest [play] or [stop]; a [play] whose number is no longer it
   /// has been overtaken.
   var _call = 0;
+
+  /// The clip plays in a night's session.
+  var _inNight = false;
 
   /// This player holds the night's sounds muted.
   var _muting = false;
@@ -157,8 +160,8 @@ class AudioClipPlayer implements ClipPlayerRepository {
       if (!current()) return;
       if (night) {
         // Held from here, so whatever ends this play releases it.
-        _muting = true;
-        await _capture.setSoundsMuted(this, true);
+        _inNight = true;
+        await _mute();
       } else {
         await _engine.playbackSession();
       }
@@ -201,12 +204,18 @@ class AudioClipPlayer implements ClipPlayerRepository {
     if (voice == null || !_engine.playing(voice)) return;
     _engine.pause(voice, true);
     _emit(playing: false);
+    await _unmute();
   });
 
   @override
   Future<Result<void>> resume() => guard(() async {
     final voice = _voice;
     if (voice == null || !_engine.playing(voice)) return;
+    if (_inNight) {
+      await _mute();
+      // Paused again, stopped or overtaken meanwhile.
+      if (!_muting || voice != _voice) return;
+    }
     _engine.pause(voice, false);
     _emit(playing: true);
   });
@@ -218,6 +227,17 @@ class AudioClipPlayer implements ClipPlayerRepository {
     _emit(playing: false);
   });
 
+  Future<void> _mute() async {
+    _muting = true;
+    await _capture.setSoundsMuted(this, true);
+  }
+
+  Future<void> _unmute() async {
+    if (!_muting) return;
+    _muting = false;
+    await _capture.setSoundsMuted(this, false);
+  }
+
   /// Stops the clip, if any, frees it and releases the night's sounds.
   Future<void> _end() async {
     _ticker?.cancel();
@@ -225,6 +245,7 @@ class AudioClipPlayer implements ClipPlayerRepository {
     final (voice, source, muting) = (_voice, _source, _muting);
     _voice = null;
     _source = null;
+    _inNight = false;
     _muting = false;
     if (voice != null) await _engine.stop(voice);
     if (source != null) await _engine.free(source);
