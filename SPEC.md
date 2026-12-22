@@ -236,9 +236,10 @@ Everything still open, each item once; an item goes when done.
 ### An agent can do now
 
 - **Sending 1.0.0 to App Review**, in this order:
-  1. The store screenshots, below. A change to the app after build 178 needs
-     a new build from `main` (the forge's `tools/ios_upload.sh`, GoodNight's
-     own RevenueCat key, `spec/release.md`), attached in its place.
+  1. The store screenshots' upload, below. A change to the app after build
+     178 needs a new build from `main` (the forge's `tools/ios_upload.sh`,
+     GoodNight's own RevenueCat key, `spec/release.md`), attached in its
+     place.
   2. Only once the screenshots are in: on the website, Add for Review on the
      version and on each of the two subscriptions' own pages, so all three
      stand in one draft submission (a first subscription goes only with a new
@@ -256,7 +257,9 @@ Everything still open, each item once; an item goes when done.
      Apple takes it only for a released app, and it can be edited but not
      withdrawn).
 - **App Store Connect, what is left** (everything else is entered): the
-  three custom product pages (`store/custom_product_pages.json`, drafts with
+  Finnish description, reworded in `store/app_store_fi.txt` since it was
+  entered (the forge's `tools/asc_listing.py`); the three custom product
+  pages (`store/custom_product_pages.json`, drafts with
   their texts in 50 locales) need their screenshots, then keywords once a
   version is live (Apple takes them only from a live version's keywords),
   then a submission. TestFlight's What to Test goes with each build. After
@@ -264,13 +267,11 @@ Everything still open, each item once; an item goes when done.
   page optimization. No privacy choices URL (no such page); no app preview
   video; no in-app event until there is something timely in the app (the
   first major update), as Apple's guidelines take no app launch.
-- **Store screenshots**: direction C, order 1, the product page header and the
-  search image are drawn and picked on branch `store-shots` (its
-  store-screenshots workflow file has the steps). Left: run the capture on the
-  simulator, never tried as a whole, in all 33 languages, looking for app bugs
-  in every raw capture (the owner's wish); compose, look, merge, upload with the
-  forge's `tools/asc_screenshots.py`. Neither store takes a version or a listing
-  without them. The header and search image are set on 1.0.0
+- **Store screenshots**: the captures in all 33 languages and the 36 composed
+  sets are done, approved by the owner, and on branch `store-assets`. Left: the
+  upload to version 1.0.0, with the owner's go-ahead, by the Upload section of
+  `workflow/store-screenshots.md`. Neither store takes a version or a listing
+  without screenshots. The header and search image are set on 1.0.0
   and go to App Review with it.
 - **Seen while capturing, not looked into**: every launch logs "guard:
   TimeoutException after 0:00:20", by the code most likely forge_sun's

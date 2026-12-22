@@ -51,3 +51,7 @@ app.*.map.json
 pubspec_overrides.yaml
 firebase-debug.log
 .firebase/
+
+# Store captures and composed sets: a worktree of the branch store-assets
+# (workflow/store-screenshots.md)
+/store/screenshots
