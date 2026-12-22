@@ -4375,7 +4375,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return '残しませんでした：$dayにはもっと長い夜がすでにあります';
+    return '残しませんでした：$dayの夜はすでにあります';
   }
 
   @override

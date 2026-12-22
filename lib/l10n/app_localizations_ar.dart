@@ -4767,7 +4767,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'لم تُحفظ: لديك ليلة أطول بالفعل في $day';
+    return 'لم تُحفظ: لديك ليلة بالفعل في $day';
   }
 
   @override

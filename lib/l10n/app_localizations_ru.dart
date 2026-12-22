@@ -4699,7 +4699,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'Не сохранено: на $day у тебя уже есть более длинная ночь';
+    return 'Не сохранено: на $day у тебя уже есть ночь';
   }
 
   @override

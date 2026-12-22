@@ -4546,7 +4546,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'Kaydedilmedi: $day için zaten daha uzun bir gecen var';
+    return 'Kaydedilmedi: $day için zaten bir gecen var';
   }
 
   @override

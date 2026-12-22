@@ -115,7 +115,7 @@
   "trackedNightDiscard": "Forkast",
   "trackedNightKeepIt": "Behold den",
   "trackedNightDiscardFailed": "Kunne ikke forkaste natten.",
-  "trackedNightNotKept": "Ikke beholdt: du har allerede en lengre natt den {day}",
+  "trackedNightNotKept": "Ikke beholdt: du har allerede en natt den {day}",
   "trackedNightNoAlarm": "Ingen alarm",
   "trackedNightSmartFrom": "Smart fra {time}",
   "trackedNightRingsAgainAt": "Ringer igjen kl. {time}",

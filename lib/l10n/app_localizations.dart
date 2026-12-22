@@ -6907,10 +6907,10 @@ abstract class AppLocalizations {
   /// **'Could not discard the night.'**
   String get trackedNightDiscardFailed;
 
-  /// Told when the report of a night closes that was not kept: its day (Mon 21 Dec) holds a longer one. Kept as in Keep it.
+  /// Told when the report of a night closes that was not kept: its day (Mon 21 Dec) holds another one, which stays. Kept as in Keep it.
   ///
   /// In en, this message translates to:
-  /// **'Not kept: {day} already has a longer night'**
+  /// **'Not kept: {day} already has a night'**
   String trackedNightNotKept(String day);
 
   /// No description provided for @trackedNightNoAlarm.

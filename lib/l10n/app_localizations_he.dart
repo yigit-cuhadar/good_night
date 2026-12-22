@@ -4573,7 +4573,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'לא נשמר: כבר יש לך לילה ארוך יותר ב-$day';
+    return 'לא נשמר: כבר יש לך לילה ב-$day';
   }
 
   @override

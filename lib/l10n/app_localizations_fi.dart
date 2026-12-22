@@ -4567,7 +4567,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'Ei säilytetty: sinulla on jo pidempi yö päivälle $day';
+    return 'Ei säilytetty: sinulla on jo yö päivälle $day';
   }
 
   @override

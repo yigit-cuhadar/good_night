@@ -4392,7 +4392,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return '저장하지 않았어요: $day에 이미 더 긴 밤 기록이 있어요';
+    return '저장하지 않았어요: $day에 이미 밤 기록이 있어요';
   }
 
   @override

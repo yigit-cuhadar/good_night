@@ -4638,7 +4638,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'Nu am păstrat-o: ai deja o noapte mai lungă pe $day';
+    return 'Nu am păstrat-o: ai deja o noapte pe $day';
   }
 
   @override

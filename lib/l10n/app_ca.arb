@@ -1118,7 +1118,7 @@
   "trackedNightDiscard": "Descarta",
   "trackedNightKeepIt": "Conserva-la",
   "trackedNightDiscardFailed": "No s'ha pogut descartar la nit.",
-  "trackedNightNotKept": "No s'ha conservat, ja tens una nit més llarga aquest dia: {day}",
+  "trackedNightNotKept": "No s'ha conservat, ja tens una nit aquest dia: {day}",
   "trackedNightNoAlarm": "Sense alarma",
   "trackedNightSmartFrom": "Intel·ligent des de les {time}",
   "trackedNightRingsAgainAt": "Torna a sonar a les {time}",

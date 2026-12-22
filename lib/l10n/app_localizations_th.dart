@@ -4453,7 +4453,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'ไม่ได้เก็บไว้ เพราะคุณมีคืนของวันที่ $day ที่นานกว่าอยู่แล้ว';
+    return 'ไม่ได้เก็บไว้ เพราะคุณมีคืนของวันที่ $day อยู่แล้ว';
   }
 
   @override

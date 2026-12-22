@@ -4693,7 +4693,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'Nie zachowano: masz już dłuższą noc w dniu $day';
+    return 'Nie zachowano: masz już noc w dniu $day';
   }
 
   @override

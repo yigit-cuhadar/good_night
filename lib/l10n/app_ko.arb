@@ -1118,7 +1118,7 @@
   "trackedNightDiscard": "버리기",
   "trackedNightKeepIt": "그대로 두기",
   "trackedNightDiscardFailed": "밤 기록을 버리지 못했어요.",
-  "trackedNightNotKept": "저장하지 않았어요: {day}에 이미 더 긴 밤 기록이 있어요",
+  "trackedNightNotKept": "저장하지 않았어요: {day}에 이미 밤 기록이 있어요",
   "trackedNightNoAlarm": "알람 없음",
   "trackedNightSmartFrom": "{time}부터 스마트 알람",
   "trackedNightRingsAgainAt": "{time}에 다시 울려요",

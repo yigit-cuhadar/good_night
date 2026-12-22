@@ -1118,7 +1118,7 @@
   "trackedNightDiscard": "हटा दें",
   "trackedNightKeepIt": "रहने दें",
   "trackedNightDiscardFailed": "रात हटाई नहीं जा सकी।",
-  "trackedNightNotKept": "नहीं रखी गई: {day} को आपकी इससे लंबी रात पहले से है",
+  "trackedNightNotKept": "नहीं रखी गई: {day} को आपकी एक रात पहले से है",
   "trackedNightNoAlarm": "कोई अलार्म नहीं",
   "trackedNightSmartFrom": "{time} से स्मार्ट",
   "trackedNightRingsAgainAt": "{time} पर फिर बजेगा",

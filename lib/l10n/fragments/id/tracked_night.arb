@@ -115,7 +115,7 @@
   "trackedNightDiscard": "Buang",
   "trackedNightKeepIt": "Simpan",
   "trackedNightDiscardFailed": "Tidak bisa membuang malam.",
-  "trackedNightNotKept": "Tidak disimpan: kamu sudah punya malam yang lebih panjang pada {day}",
+  "trackedNightNotKept": "Tidak disimpan: kamu sudah punya malam pada {day}",
   "trackedNightNoAlarm": "Tanpa alarm",
   "trackedNightSmartFrom": "Pintar mulai {time}",
   "trackedNightRingsAgainAt": "Berbunyi lagi pukul {time}",

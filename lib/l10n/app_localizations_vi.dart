@@ -4483,7 +4483,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'Không giữ lại: bạn đã có một đêm dài hơn vào $day';
+    return 'Không giữ lại: bạn đã có một đêm vào $day';
   }
 
   @override

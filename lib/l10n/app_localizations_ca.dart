@@ -4591,7 +4591,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'No s\'ha conservat, ja tens una nit més llarga aquest dia: $day';
+    return 'No s\'ha conservat, ja tens una nit aquest dia: $day';
   }
 
   @override

@@ -115,7 +115,7 @@
   "trackedNightDiscard": "舍弃",
   "trackedNightKeepIt": "保留",
   "trackedNightDiscardFailed": "无法舍弃这一晚。",
-  "trackedNightNotKept": "未保留：{day} 已经有更长的一晚了",
+  "trackedNightNotKept": "未保留：{day} 已经有一晚了",
   "trackedNightNoAlarm": "无闹钟",
   "trackedNightSmartFrom": "{time} 起智能唤醒",
   "trackedNightRingsAgainAt": "{time} 再次响起",

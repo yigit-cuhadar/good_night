@@ -4593,7 +4593,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'Δεν κρατήθηκε: υπάρχει ήδη μεγαλύτερη νύχτα για $day';
+    return 'Δεν κρατήθηκε: υπάρχει ήδη νύχτα για $day';
   }
 
   @override

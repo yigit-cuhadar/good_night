@@ -4627,7 +4627,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'Nije zadržano: za $day već imaš dužu noć';
+    return 'Nije zadržano: za $day već imaš noć';
   }
 
   @override

@@ -79,7 +79,7 @@ void main() {
     expect(find.byType(GnSnackbar), findsNothing);
     await leave(tester);
     expect(
-      find.text('Not kept: Sun 6 Dec already has a longer night'),
+      find.text('Not kept: Sun 6 Dec already has a night'),
       findsOneWidget,
     );
     await tester.pump(const Duration(seconds: 5));

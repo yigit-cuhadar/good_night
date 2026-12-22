@@ -1118,7 +1118,7 @@
   "trackedNightDiscard": "Отбросить",
   "trackedNightKeepIt": "Оставить",
   "trackedNightDiscardFailed": "Не удалось отбросить ночь.",
-  "trackedNightNotKept": "Не сохранено: на {day} у тебя уже есть более длинная ночь",
+  "trackedNightNotKept": "Не сохранено: на {day} у тебя уже есть ночь",
   "trackedNightNoAlarm": "Без будильника",
   "trackedNightSmartFrom": "Умное окно с {time}",
   "trackedNightRingsAgainAt": "Снова в {time}",

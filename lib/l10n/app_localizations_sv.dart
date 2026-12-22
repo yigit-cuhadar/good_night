@@ -4551,7 +4551,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'Behölls inte: du har redan en längre natt den $day';
+    return 'Behölls inte: du har redan en natt den $day';
   }
 
   @override

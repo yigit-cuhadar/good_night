@@ -4351,7 +4351,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return '未保留：$day 已經有更長的一晚了';
+    return '未保留：$day 已經有一晚了';
   }
 
   @override
@@ -8738,7 +8738,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String trackedNightNotKept(String day) {
-    return '未保留：$day 已经有更长的一晚了';
+    return '未保留：$day 已经有一晚了';
   }
 
   @override

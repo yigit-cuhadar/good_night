@@ -4575,7 +4575,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'Nem tartottuk meg, már van hosszabb éjszakád ezen a napon: $day';
+    return 'Nem tartottuk meg, már van éjszakád ezen a napon: $day';
   }
 
   @override

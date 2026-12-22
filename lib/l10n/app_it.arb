@@ -1118,7 +1118,7 @@
   "trackedNightDiscard": "Scarta",
   "trackedNightKeepIt": "Tienila",
   "trackedNightDiscardFailed": "Impossibile scartare la notte.",
-  "trackedNightNotKept": "Non tenuta: hai già una notte più lunga il {day}",
+  "trackedNightNotKept": "Non tenuta: hai già una notte il {day}",
   "trackedNightNoAlarm": "Nessuna sveglia",
   "trackedNightSmartFrom": "Smart dalle {time}",
   "trackedNightRingsAgainAt": "Suona di nuovo alle {time}",

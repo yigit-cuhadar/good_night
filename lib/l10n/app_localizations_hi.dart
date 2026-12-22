@@ -4551,7 +4551,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'नहीं रखी गई: $day को आपकी इससे लंबी रात पहले से है';
+    return 'नहीं रखी गई: $day को आपकी एक रात पहले से है';
   }
 
   @override

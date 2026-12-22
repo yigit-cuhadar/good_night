@@ -4681,7 +4681,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'Не збережено: у тебе вже є довша ніч $day';
+    return 'Не збережено: у тебе вже є ніч $day';
   }
 
   @override

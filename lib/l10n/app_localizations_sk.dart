@@ -4681,7 +4681,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String trackedNightNotKept(String day) {
-    return 'Neuložené: na deň $day už máš dlhšiu noc';
+    return 'Neuložené: na deň $day už noc máš';
   }
 
   @override
