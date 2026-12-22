@@ -85,7 +85,7 @@ class SubscriptionModule implements FeatureModule {
         dispose: (session) => session.cancel(),
       )
       ..registerLazySingleton(
-        () => EntitlementGate(sl()),
+        () => EntitlementGate(sl(), sl<PurchaserSession>().identified),
         dispose: (gate) => gate.dispose(),
       )
       ..registerLazySingleton<TrialReminderRepository>(

@@ -249,7 +249,7 @@ class _App {
       onboarding: gate,
       consentOwedBy: gate.consentOwedBy,
       consentUnread: gate.consentUnread,
-      entitled: EntitlementGate(entitlements),
+      entitled: EntitlementGate(entitlements, session.identified),
       accountDeleted: ValueNotifier(false),
       deleting: ValueNotifier(false),
       gateClosed: ValueNotifier(false),
@@ -553,5 +553,21 @@ void main() {
         });
       }
     }
+  });
+
+  testWidgets('an email change signs the same account back in, before the '
+      'store has answered for nobody: nothing moves', (tester) async {
+    final app = _App(tester);
+    await app.start(_App.subscribed);
+    await app.open(Routes.settings);
+
+    app.auth.change(null);
+    await tester.pumpAndSettle();
+    app.auth.change(_account);
+    await tester.pumpAndSettle();
+    await app.answer('nobody', _App.none);
+    expect(app.moves(), isEmpty);
+    await app.answer('account', _App.subscribed);
+    expect(app.moves(), isEmpty);
   });
 }

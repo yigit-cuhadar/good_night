@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:forge_auth/forge_auth.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_purchases/forge_purchases.dart';
@@ -23,6 +24,12 @@ class PurchaserSession {
         .listen(_userChanged);
   }
 
+  /// Whether the store's user is the signed-in one. The cubit does not say
+  /// whose its state is: signed out it answers for nobody, perhaps only
+  /// once the next user is here.
+  ValueListenable<bool> get identified => _identified;
+  final _identified = ValueNotifier(false);
+
   final Duration retryDelay;
   final Duration maxRetryDelay;
   final EntitlementCubit _entitlement;
@@ -37,6 +44,7 @@ class PurchaserSession {
 
   void _userChanged(String? uid) {
     _uid = uid;
+    _identified.value = false;
     _retry?.cancel();
     _retry = null;
     _nextDelay = retryDelay;
@@ -50,7 +58,11 @@ class PurchaserSession {
         ? await _entitlement.reset()
         : await _entitlement.identify(uid);
     // A later user change has started its own switch.
-    if (_cancelled || uid != _uid || result.isOk) return;
+    if (_cancelled || uid != _uid) return;
+    if (result.isOk) {
+      _identified.value = uid != null;
+      return;
+    }
     final failure = result.failureOrNull!;
     final message = 'Switching the store user failed; retrying in $_nextDelay';
     // Being offline is expected; anything else is reported once per user.

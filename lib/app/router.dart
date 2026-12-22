@@ -266,7 +266,27 @@ GoRouter buildRouter(
   // Whether a night ran at launch: its Sleep mode stays open before
   // onboarding is done.
   var running = false;
-  final router = GoRouter(
+  late final GoRouter router;
+  // Not in the redirect: it sees only the base location, never the pushed
+  // pages. Going there passes the redirect again. Listens before the
+  // router's own refresh, which would leave the splash for home first
+  // (Could not start, then Try again).
+  var shownUid = auth.user?.id;
+  auth.stream.listen((_) {
+    final user = auth.user;
+    if (user == null) return;
+    final uid = user.id;
+    if (shownUid != null && uid != shownUid) {
+      final to = userChangedLocation(
+        onboarding: onboarding.value,
+        location: router.routerDelegate.currentConfiguration.uri.path,
+        guest: user.isAnonymous,
+      );
+      if (to != null) router.go(to);
+    }
+    shownUid = uid;
+  });
+  router = GoRouter(
     initialLocation: Routes.splash,
     // Refresh only when the redirect can change. A refresh re-parses the
     // current location; if it lands while a page pops itself on the same
@@ -546,33 +566,6 @@ GoRouter buildRouter(
       ),
     ],
   );
-  // Not in the redirect: it sees only the base location, never the pushed
-  // pages. Going there passes the redirect again.
-  var shownUid = auth.user?.id;
-  // Whether nobody was shown before this user (Could not start, then Try
-  // again). The redirect has then just left the splash, but until the next
-  // frame a refresh starts from the splash again; going there ends that.
-  var fromGate = false;
-  auth.stream.listen((_) {
-    final user = auth.user;
-    if (user == null) {
-      fromGate = true;
-      return;
-    }
-    final uid = user.id;
-    if (shownUid != null && uid != shownUid) {
-      final to = userChangedLocation(
-        onboarding: onboarding.value,
-        location: fromGate
-            ? Routes.splash
-            : router.routerDelegate.currentConfiguration.uri.path,
-        guest: user.isAnonymous,
-      );
-      if (to != null) router.go(to);
-    }
-    shownUid = uid;
-    fromGate = false;
-  });
   return router;
 }
 
