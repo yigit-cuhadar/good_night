@@ -54,4 +54,4 @@ firebase-debug.log
 
 # Store captures and composed sets: on the branch store-assets
 # (tool/store/assets.sh)
-/store/screenshots/
+/store/screenshots
