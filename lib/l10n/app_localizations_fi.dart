@@ -4105,6 +4105,11 @@ class AppLocalizationsFi extends AppLocalizations {
   String get tonightBedSheetTitle => 'Nukkumaanmeno';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Nukkumaanmenon on oltava klo $earliest–$latest.';
+  }
+
+  @override
   String get tonightSave => 'Tallenna';
 
   @override

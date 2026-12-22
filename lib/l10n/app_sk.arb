@@ -1000,6 +1000,7 @@
   "tonightEstimated": "Odhad z telefónu",
   "tonightTargetsSaveFailed": "Tvoje ciele spánku sa nepodarilo uložiť.",
   "tonightBedSheetTitle": "Čas spánku",
+  "tonightBedOutOfRange": "Čas spánku musí byť medzi {earliest} a {latest}.",
   "tonightSave": "Uložiť",
   "trackedNightWakeUpBy": "Vstať do",
   "trackedNightWakeUpByTime": "Vstať do {time}",

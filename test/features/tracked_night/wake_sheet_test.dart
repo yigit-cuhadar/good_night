@@ -40,15 +40,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> turn(WidgetTester tester, int column, int rows) async {
-    // The sheet competes for the drag, so its slop is lost to the wheel.
-    await tester.drag(
-      find.byType(GnWheelColumn).at(column),
-      Offset(0, -40.0 * rows - kDragSlopDefault * rows.sign),
-    );
-    await tester.pumpAndSettle();
-  }
-
   TimeOfDay shown(WidgetTester tester) =>
       tester.widget<GnTimeWheel>(find.byType(GnTimeWheel)).value;
   String? line(WidgetTester tester) {
@@ -68,7 +59,7 @@ void main() {
     final height = tester.getSize(find.byType(GnBottomSheet)).height;
     expect(line(tester), isNull);
 
-    await turn(tester, 0, 1);
+    await turnWheel(tester, 0, 1);
     expect(shown(tester), const TimeOfDay(hour: 11, minute: 45));
     expect(
       line(tester),
@@ -79,7 +70,7 @@ void main() {
     expect(tester.getSize(find.byType(GnBottomSheet)).height, height);
 
     // Exactly 14 hours.
-    await turn(tester, 1, -3);
+    await turnWheel(tester, 1, -3);
     expect(shown(tester), const TimeOfDay(hour: 11, minute: 30));
     expect(line(tester), isNull);
     expect(tester.getSize(find.byType(GnBottomSheet)).height, height);
@@ -90,12 +81,12 @@ void main() {
 
   testWidgets('the 12-hour clock names and judges AM and PM', (tester) async {
     await open(tester, use24h: false);
-    await turn(tester, 2, 1);
+    await turnWheel(tester, 2, 1);
     expect(shown(tester), const TimeOfDay(hour: 19, minute: 0));
     expect(line(tester), endsWith('The latest time now is 11:30 AM.'));
-    await turn(tester, 0, 1);
+    await turnWheel(tester, 0, 1);
     expect(shown(tester), const TimeOfDay(hour: 20, minute: 0));
-    await turn(tester, 2, -1);
+    await turnWheel(tester, 2, -1);
     expect(shown(tester), const TimeOfDay(hour: 8, minute: 0));
     expect(line(tester), isNull);
   });

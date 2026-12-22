@@ -4229,6 +4229,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tonightBedSheetTitle => 'Отбой';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Отбой должен быть между $earliest и $latest.';
+  }
+
+  @override
   String get tonightSave => 'Сохранить';
 
   @override

@@ -1000,6 +1000,7 @@
   "tonightEstimated": "Estimé par le téléphone",
   "tonightTargetsSaveFailed": "Impossible d'enregistrer tes objectifs de sommeil.",
   "tonightBedSheetTitle": "Coucher",
+  "tonightBedOutOfRange": "Le coucher doit être entre {earliest} et {latest}.",
   "tonightSave": "Enregistrer",
   "trackedNightWakeUpBy": "Réveil au plus tard",
   "trackedNightWakeUpByTime": "Réveil au plus tard à {time}",

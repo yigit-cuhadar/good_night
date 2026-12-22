@@ -20,5 +20,6 @@
   "tonightEstimated": "Vom Handy geschätzt",
   "tonightTargetsSaveFailed": "Deine Schlafziele konnten nicht gespeichert werden.",
   "tonightBedSheetTitle": "Schlafenszeit",
+  "tonightBedOutOfRange": "Die Schlafenszeit muss zwischen {earliest} und {latest} liegen.",
   "tonightSave": "Sichern"
 }

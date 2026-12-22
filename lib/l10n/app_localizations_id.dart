@@ -4064,6 +4064,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get tonightBedSheetTitle => 'Waktu tidur';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Waktu tidur harus antara $earliest dan $latest.';
+  }
+
+  @override
   String get tonightSave => 'Simpan';
 
   @override

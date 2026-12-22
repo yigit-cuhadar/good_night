@@ -4006,6 +4006,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get tonightBedSheetTitle => 'เวลาเข้านอน';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'เวลาเข้านอนต้องอยู่ระหว่าง $earliest ถึง $latest';
+  }
+
+  @override
   String get tonightSave => 'บันทึก';
 
   @override

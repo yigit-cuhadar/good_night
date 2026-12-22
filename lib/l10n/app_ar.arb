@@ -1000,6 +1000,7 @@
   "tonightEstimated": "تقدير من الهاتف",
   "tonightTargetsSaveFailed": "تعذّر حفظ أهداف نومك.",
   "tonightBedSheetTitle": "موعد النوم",
+  "tonightBedOutOfRange": "يجب أن يكون موعد النوم بين {earliest} و{latest}.",
   "tonightSave": "حفظ",
   "trackedNightWakeUpBy": "الاستيقاظ بحلول",
   "trackedNightWakeUpByTime": "الاستيقاظ بحلول {time}",

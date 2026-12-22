@@ -1000,6 +1000,7 @@
   "tonightEstimated": "Estimat amb el telèfon",
   "tonightTargetsSaveFailed": "No s'han pogut desar els teus objectius de son.",
   "tonightBedSheetTitle": "Hora d'anar a dormir",
+  "tonightBedOutOfRange": "L'hora d'anar a dormir ha de ser entre les {earliest} i les {latest}.",
   "tonightSave": "Desa",
   "trackedNightWakeUpBy": "Despertar abans de",
   "trackedNightWakeUpByTime": "Despertar abans de les {time}",

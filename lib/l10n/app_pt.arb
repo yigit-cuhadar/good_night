@@ -1000,6 +1000,7 @@
   "tonightEstimated": "Estimado pelo celular",
   "tonightTargetsSaveFailed": "Não foi possível salvar suas metas de sono.",
   "tonightBedSheetTitle": "Hora de deitar",
+  "tonightBedOutOfRange": "A hora de deitar deve ficar entre {earliest} e {latest}.",
   "tonightSave": "Salvar",
   "trackedNightWakeUpBy": "Acordar até",
   "trackedNightWakeUpByTime": "Acordar até as {time}",

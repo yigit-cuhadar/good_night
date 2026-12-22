@@ -20,5 +20,6 @@
   "tonightEstimated": "Оценка с телефона",
   "tonightTargetsSaveFailed": "Не удалось сохранить твои цели сна.",
   "tonightBedSheetTitle": "Отбой",
+  "tonightBedOutOfRange": "Отбой должен быть между {earliest} и {latest}.",
   "tonightSave": "Сохранить"
 }

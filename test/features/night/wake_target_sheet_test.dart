@@ -24,16 +24,7 @@ void main() {
     await tester.pumpAndSettle();
     final height = tester.getSize(find.byType(GnBottomSheet)).height;
 
-    Future<void> turn(int column, int rows) async {
-      // The sheet competes for the drag, so its slop is lost to the wheel.
-      await tester.drag(
-        find.byType(GnWheelColumn).at(column),
-        Offset(0, -40.0 * rows - kDragSlopDefault * rows.sign),
-      );
-      await tester.pumpAndSettle();
-    }
-
-    await turn(0, 1);
+    await turnWheel(tester, 0, 1);
     expect(
       tester.widget<GnTimeWheel>(find.byType(GnTimeWheel)).value,
       const TimeOfDay(hour: 12, minute: 30),
@@ -47,7 +38,7 @@ void main() {
     expect(find.byType(GnBottomSheet), findsOneWidget);
 
     // Noon is the latest offered.
-    await turn(1, -6);
+    await turnWheel(tester, 1, -6);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(saved, 12 * 60);

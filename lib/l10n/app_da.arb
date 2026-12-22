@@ -1000,6 +1000,7 @@
   "tonightEstimated": "Anslået af telefonen",
   "tonightTargetsSaveFailed": "Dine søvnmål kunne ikke gemmes.",
   "tonightBedSheetTitle": "Sengetid",
+  "tonightBedOutOfRange": "Sengetiden skal være mellem {earliest} og {latest}.",
   "tonightSave": "Gem",
   "trackedNightWakeUpBy": "Vågn senest",
   "trackedNightWakeUpByTime": "Vågn senest {time}",

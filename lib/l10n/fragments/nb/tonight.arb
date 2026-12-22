@@ -20,5 +20,6 @@
   "tonightEstimated": "Anslått av telefonen",
   "tonightTargetsSaveFailed": "Kunne ikke lagre søvnmålene dine.",
   "tonightBedSheetTitle": "Leggetid",
+  "tonightBedOutOfRange": "Leggetiden må være mellom {earliest} og {latest}.",
   "tonightSave": "Lagre"
 }

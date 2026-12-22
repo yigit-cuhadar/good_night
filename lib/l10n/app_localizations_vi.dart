@@ -4036,6 +4036,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tonightBedSheetTitle => 'Giờ ngủ';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Giờ ngủ phải từ $earliest đến $latest.';
+  }
+
+  @override
   String get tonightSave => 'Lưu';
 
   @override

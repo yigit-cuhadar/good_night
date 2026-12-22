@@ -1000,6 +1000,7 @@
   "tonightEstimated": "由手机估算",
   "tonightTargetsSaveFailed": "无法保存你的睡眠目标。",
   "tonightBedSheetTitle": "就寝时间",
+  "tonightBedOutOfRange": "就寝时间必须在 {earliest} 到 {latest} 之间。",
   "tonightSave": "保存",
   "trackedNightWakeUpBy": "起床时间",
   "trackedNightWakeUpByTime": "{time} 前起床",

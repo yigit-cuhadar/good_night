@@ -4093,6 +4093,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get tonightBedSheetTitle => 'Läggdags';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Läggdags måste vara mellan $earliest och $latest.';
+  }
+
+  @override
   String get tonightSave => 'Spara';
 
   @override

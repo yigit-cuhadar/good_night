@@ -1000,6 +1000,7 @@
   "tonightEstimated": "Εκτίμηση από το κινητό",
   "tonightTargetsSaveFailed": "Δεν ήταν δυνατή η αποθήκευση των στόχων ύπνου σου.",
   "tonightBedSheetTitle": "Ώρα ύπνου",
+  "tonightBedOutOfRange": "Η ώρα ύπνου πρέπει να είναι μεταξύ {earliest} και {latest}.",
   "tonightSave": "Αποθήκευση",
   "trackedNightWakeUpBy": "Ξύπνημα έως",
   "trackedNightWakeUpByTime": "Ξύπνημα έως τις {time}",

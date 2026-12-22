@@ -1000,6 +1000,7 @@
   "tonightEstimated": "Diperkirakan dari ponsel",
   "tonightTargetsSaveFailed": "Tidak bisa menyimpan target tidurmu.",
   "tonightBedSheetTitle": "Waktu tidur",
+  "tonightBedOutOfRange": "Waktu tidur harus antara {earliest} dan {latest}.",
   "tonightSave": "Simpan",
   "trackedNightWakeUpBy": "Bangun paling lambat",
   "trackedNightWakeUpByTime": "Bangun paling lambat {time}",

@@ -4225,6 +4225,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get tonightBedSheetTitle => 'Pora snu';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Pora snu musi być między $earliest a $latest.';
+  }
+
+  @override
   String get tonightSave => 'Zapisz';
 
   @override

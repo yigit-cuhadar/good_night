@@ -3918,6 +3918,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tonightBedSheetTitle => '就寢時間';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return '就寢時間必須在 $earliest 到 $latest 之間。';
+  }
+
+  @override
   String get tonightSave => '儲存';
 
   @override
@@ -8293,6 +8298,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get tonightBedSheetTitle => '就寝时间';
+
+  @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return '就寝时间必须在 $earliest 到 $latest 之间。';
+  }
 
   @override
   String get tonightSave => '保存';

@@ -1000,6 +1000,7 @@
   "tonightEstimated": "Оцінка з телефона",
   "tonightTargetsSaveFailed": "Не вдалося зберегти твої цілі сну.",
   "tonightBedSheetTitle": "Відбій",
+  "tonightBedOutOfRange": "Відбій має бути між {earliest} і {latest}.",
   "tonightSave": "Зберегти",
   "trackedNightWakeUpBy": "Підйом до",
   "trackedNightWakeUpByTime": "Підйом до {time}",

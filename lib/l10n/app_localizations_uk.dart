@@ -4213,6 +4213,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get tonightBedSheetTitle => 'Відбій';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Відбій має бути між $earliest і $latest.';
+  }
+
+  @override
   String get tonightSave => 'Зберегти';
 
   @override

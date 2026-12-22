@@ -4295,6 +4295,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tonightBedSheetTitle => 'موعد النوم';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'يجب أن يكون موعد النوم بين $earliest و$latest.';
+  }
+
+  @override
   String get tonightSave => 'حفظ';
 
   @override

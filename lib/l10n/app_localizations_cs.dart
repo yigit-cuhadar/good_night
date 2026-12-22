@@ -4148,6 +4148,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get tonightBedSheetTitle => 'Čas spánku';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Čas spánku musí být mezi $earliest a $latest.';
+  }
+
+  @override
   String get tonightSave => 'Uložit';
 
   @override

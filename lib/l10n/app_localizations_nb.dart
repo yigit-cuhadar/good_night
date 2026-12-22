@@ -4093,6 +4093,11 @@ class AppLocalizationsNb extends AppLocalizations {
   String get tonightBedSheetTitle => 'Leggetid';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Leggetiden må være mellom $earliest og $latest.';
+  }
+
+  @override
   String get tonightSave => 'Lagre';
 
   @override

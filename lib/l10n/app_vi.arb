@@ -1000,6 +1000,7 @@
   "tonightEstimated": "Ước tính từ điện thoại",
   "tonightTargetsSaveFailed": "Không lưu được mục tiêu giấc ngủ.",
   "tonightBedSheetTitle": "Giờ ngủ",
+  "tonightBedOutOfRange": "Giờ ngủ phải từ {earliest} đến {latest}.",
   "tonightSave": "Lưu",
   "trackedNightWakeUpBy": "Thức dậy trước",
   "trackedNightWakeUpByTime": "Thức dậy trước {time}",

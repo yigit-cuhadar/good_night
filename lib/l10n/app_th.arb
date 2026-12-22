@@ -1000,6 +1000,7 @@
   "tonightEstimated": "ประมาณจากโทรศัพท์",
   "tonightTargetsSaveFailed": "บันทึกเป้าหมายการนอนไม่ได้",
   "tonightBedSheetTitle": "เวลาเข้านอน",
+  "tonightBedOutOfRange": "เวลาเข้านอนต้องอยู่ระหว่าง {earliest} ถึง {latest}",
   "tonightSave": "บันทึก",
   "trackedNightWakeUpBy": "ตื่นก่อน",
   "trackedNightWakeUpByTime": "ตื่นก่อน {time}",

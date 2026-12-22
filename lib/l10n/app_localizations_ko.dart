@@ -3951,6 +3951,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tonightBedSheetTitle => '취침 시간';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return '취침 시간은 $earliest에서 $latest 사이여야 해요.';
+  }
+
+  @override
   String get tonightSave => '저장';
 
   @override

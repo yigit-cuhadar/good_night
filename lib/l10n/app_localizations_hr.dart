@@ -4164,6 +4164,11 @@ class AppLocalizationsHr extends AppLocalizations {
   String get tonightBedSheetTitle => 'Lijeganje';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Lijeganje mora biti između $earliest i $latest.';
+  }
+
+  @override
   String get tonightSave => 'Spremi';
 
   @override

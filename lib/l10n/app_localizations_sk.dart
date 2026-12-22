@@ -4216,6 +4216,11 @@ class AppLocalizationsSk extends AppLocalizations {
   String get tonightBedSheetTitle => 'Čas spánku';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Čas spánku musí byť medzi $earliest a $latest.';
+  }
+
+  @override
   String get tonightSave => 'Uložiť';
 
   @override

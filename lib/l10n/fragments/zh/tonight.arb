@@ -20,5 +20,6 @@
   "tonightEstimated": "由手機估計",
   "tonightTargetsSaveFailed": "無法儲存你的睡眠目標。",
   "tonightBedSheetTitle": "就寢時間",
+  "tonightBedOutOfRange": "就寢時間必須在 {earliest} 到 {latest} 之間。",
   "tonightSave": "儲存"
 }

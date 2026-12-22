@@ -33,6 +33,13 @@ class TonightState extends Equatable {
   /// The target bed time ([targetBedTime]), minutes after midnight.
   final int bedTime;
 
+  /// The smart window [bedTime] is counted with.
+  Duration get window => Duration(
+    minutes:
+        (targets.wakeTime - targets.goalMinutes - bedTime) %
+        Duration.minutesPerDay,
+  );
+
   /// Yesterday's and today's nights, newest first.
   final List<Night> nights;
 

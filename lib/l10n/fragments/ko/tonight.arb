@@ -20,5 +20,6 @@
   "tonightEstimated": "휴대폰으로 추정",
   "tonightTargetsSaveFailed": "수면 목표를 저장하지 못했어요.",
   "tonightBedSheetTitle": "취침 시간",
+  "tonightBedOutOfRange": "취침 시간은 {earliest}에서 {latest} 사이여야 해요.",
   "tonightSave": "저장"
 }

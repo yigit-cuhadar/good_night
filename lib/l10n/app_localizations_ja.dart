@@ -3935,6 +3935,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tonightBedSheetTitle => '就寝時刻';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return '就寝時刻は$earliestから$latestのあいだで選べます。';
+  }
+
+  @override
   String get tonightSave => '保存';
 
   @override

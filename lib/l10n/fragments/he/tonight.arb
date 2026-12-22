@@ -20,5 +20,6 @@
   "tonightEstimated": "הערכה מהטלפון",
   "tonightTargetsSaveFailed": "לא ניתן לשמור את יעדי השינה שלך.",
   "tonightBedSheetTitle": "שעת שינה",
+  "tonightBedOutOfRange": "שעת השינה צריכה להיות בין {earliest} ל-{latest}.",
   "tonightSave": "שמירה"
 }

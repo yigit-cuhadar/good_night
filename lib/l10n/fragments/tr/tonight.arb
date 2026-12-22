@@ -20,5 +20,6 @@
   "tonightEstimated": "Telefondan tahmin edildi",
   "tonightTargetsSaveFailed": "Uyku hedeflerin kaydedilemedi.",
   "tonightBedSheetTitle": "Yatış saati",
+  "tonightBedOutOfRange": "Yatış saati {earliest} ile {latest} arasında olmalı.",
   "tonightSave": "Kaydet"
 }

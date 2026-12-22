@@ -20,5 +20,6 @@
   "tonightEstimated": "Stimato dal telefono",
   "tonightTargetsSaveFailed": "Impossibile salvare i tuoi obiettivi di sonno.",
   "tonightBedSheetTitle": "Ora di letto",
+  "tonightBedOutOfRange": "L'ora di letto deve essere tra le {earliest} e le {latest}.",
   "tonightSave": "Salva"
 }

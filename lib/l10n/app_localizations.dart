@@ -6199,6 +6199,12 @@ abstract class AppLocalizations {
   /// **'Bed time'**
   String get tonightBedSheetTitle;
 
+  /// Under the wheel while its bed gives a sleep goal that is not offered: the earliest and the latest bed for the wake time.
+  ///
+  /// In en, this message translates to:
+  /// **'The bed time must be between {earliest} and {latest}.'**
+  String tonightBedOutOfRange(String earliest, String latest);
+
   /// No description provided for @tonightSave.
   ///
   /// In en, this message translates to:

@@ -4094,6 +4094,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tonightBedSheetTitle => 'सोने का समय';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'सोने का समय $earliest और $latest के बीच होना चाहिए।';
+  }
+
+  @override
   String get tonightSave => 'सेव करें';
 
   @override

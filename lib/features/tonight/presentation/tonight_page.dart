@@ -192,6 +192,8 @@ class _TonightState extends State<_Tonight> {
                                 final bed = await pickBedTarget(
                                   context,
                                   state.bedTime,
+                                  wake: state.targets.wakeTime,
+                                  window: state.window,
                                 );
                                 if (bed != null) await cubit.setBed(bed);
                               },

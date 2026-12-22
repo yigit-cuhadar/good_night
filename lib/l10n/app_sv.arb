@@ -1000,6 +1000,7 @@
   "tonightEstimated": "Uppskattat av telefonen",
   "tonightTargetsSaveFailed": "Kunde inte spara dina sömnmål.",
   "tonightBedSheetTitle": "Läggdags",
+  "tonightBedOutOfRange": "Läggdags måste vara mellan {earliest} och {latest}.",
   "tonightSave": "Spara",
   "trackedNightWakeUpBy": "Vakna senast",
   "trackedNightWakeUpByTime": "Vakna senast {time}",

@@ -20,5 +20,6 @@
   "tonightEstimated": "Estimado con el teléfono",
   "tonightTargetsSaveFailed": "No se pudieron guardar tus objetivos de sueño.",
   "tonightBedSheetTitle": "Hora de acostarte",
+  "tonightBedOutOfRange": "La hora de acostarte debe estar entre las {earliest} y las {latest}.",
   "tonightSave": "Guardar"
 }

@@ -1000,6 +1000,7 @@
   "tonightEstimated": "Geschat door de telefoon",
   "tonightTargetsSaveFailed": "Je slaapdoelen konden niet worden bewaard.",
   "tonightBedSheetTitle": "Bedtijd",
+  "tonightBedOutOfRange": "De bedtijd moet tussen {earliest} en {latest} liggen.",
   "tonightSave": "Bewaar",
   "trackedNightWakeUpBy": "Wakker uiterlijk",
   "trackedNightWakeUpByTime": "Wakker uiterlijk {time}",

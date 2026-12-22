@@ -4090,6 +4090,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tonightBedSheetTitle => 'Yatış saati';
 
   @override
+  String tonightBedOutOfRange(String earliest, String latest) {
+    return 'Yatış saati $earliest ile $latest arasında olmalı.';
+  }
+
+  @override
   String get tonightSave => 'Kaydet';
 
   @override
