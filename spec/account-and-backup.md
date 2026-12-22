@@ -10,10 +10,29 @@
   the next change sends all the device holds.
 - `SyncBackup` runs once for each user that signs in, the launch's included,
   and reads the cloud first. After that it runs 2 s after the device's nights,
-  synced settings or named mixes change and only sends.
+  synced settings or named mixes change and only sends. A run whose reading
+  failed sends nothing, as it could send over what it did not read, and is
+  tried again at the next return to the app.
+- A day the phone holds and the backup never agreed on is not sent before the
+  server's nights were read: another phone may have sent its own since the
+  launch. Offline it waits, never compared with Firestore's cache.
 - The later `updatedAt`, to the millisecond, wins, a tombstone included. A
   cloud tombstone later than a live night deletes the night with its sounds; a
   newer one of the device goes back once.
+- On a day the device and the backup never agreed on, later says nothing: a
+  new phone's Health import writes now what the account holds. There what
+  would be lost for good stays (`nightThatStays`): a night the phone measured
+  or the user edited, then a wearable's with a check-in or tags, a plain
+  wearable's, a manual one; of two alike the later, but the account's when a
+  wearable's measurement is the same. The one that goes leaves its tags and
+  check-in.
+- Of two tracked nights of other sleep (a nap, a mistaken Start) the one with
+  more minutes asleep stays, whole. A deleted nap takes no other night of its
+  day with it.
+- A cloud night the app cannot read, as a later version may write, is never
+  written over: the phone's of that day stays on the phone.
+- A check-in note goes up to its first 2,000 UTF-16 units, as the rules count;
+  the field takes no more.
 - `cloud_copies` keeps per user what was last sent or taken, so only changes
   go. A cloud night older than the device's is sent again.
 - Two phones measuring the same day under one account share the sounds' ids in
@@ -34,9 +53,12 @@
 
 A sign-in to another account, a new install, or a new guest after signing out:
 
+- It reads from the server, never Firestore's offline cache, and stays due
+  until everything was read once; until then nothing is sent. After a failure
+  the next change or launch tries again.
 - The account's settings replace the device's, as the "Use your existing
   account?" dialog says.
-- Every night the cloud does not hold later is sent, and the kept clips are
+- Every night that stays over the cloud's is sent, and the kept clips are
   sent again. The previous user's clip backup is forgotten and left to guest
   cleanup.
 - The account's profile (`users/{uid}.profile`) gives onboarding's answers,
@@ -82,11 +104,17 @@ A sign-in to another account, a new install, or a new guest after signing out:
 
 ## Deleting nights and the account
 
+- A deletion counts for the user signed in when it was made. One made as a
+  guest does not touch an account's nights: they come back to the phone, with
+  their clips, at the next sign-in. One made while signed in, even offline,
+  reaches the account at the next sign-in, whoever was signed in between
+  (`deletedBy` in `cloud_copies`).
 - Delete all nights goes through `DeleteNightAndSounds`: tombstones reach the
   backup, the clips' backup is deleted, the account and settings stay.
-- Deleting an account holds the backup (`BackupHold`) and waits for a run
-  under way, so nothing reaches the server after the function deleted it. The
-  clips' backup sends nothing for a held user either.
+- Deleting an account holds the backup, the clips and the training store
+  (`BackupHold`), cuts their uploads short and waits for the runs under way,
+  so nothing reaches the server after the function deleted it. It waits 10 s
+  at most: offline a write never ends, and the deletion then fails as offline.
 - An account with Apple confirms, then signs in with Apple again, as its
   sign-in is revoked first. One whose sign-in is too old signs in again in a
   sheet.

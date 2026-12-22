@@ -99,10 +99,15 @@ abstract interface class SoundSettingsRepository {
 
 /// The user's cloud copy of their kept clips, each with its event.
 abstract interface class ClipBackupRepository {
-  bool get signedIn;
+  /// Whose copy this device writes now; null for nobody's.
+  String? get user;
 
   /// Uploads [file] as the clip of [event] and writes the event.
   Future<Result<void>> upload(SoundEvent event, String file);
+
+  /// Ends the [upload] or [remove] under way, which fails: offline it may
+  /// never end by itself.
+  void cancel();
 
   /// Deletes the clip of [event] and marks the event deleted.
   Future<Result<void>> remove(SoundEvent event);

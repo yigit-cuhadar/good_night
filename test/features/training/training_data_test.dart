@@ -5,6 +5,7 @@ import 'package:archive/archive_io.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_device/forge_device.dart';
@@ -19,11 +20,16 @@ import 'package:good_night/features/training/data/firebase_training_store_reposi
 import 'package:good_night/features/training/domain/training_entities.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../core/storage/fake_upload_task.dart';
 import '../sounds/sound_fixtures.dart';
 
 class _MockBackup extends Mock implements BackupExclusion {}
 
 class _MockEvents extends Mock implements SoundEventRepository {}
+
+class _MockStorage extends Mock implements FirebaseStorage {}
+
+class _MockReference extends Mock implements Reference {}
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -215,6 +221,58 @@ void main() {
       );
     },
   );
+
+  group('FirebaseTrainingStoreRepository', () {
+    late _MockStorage storage;
+    late FakeUploadTask task;
+    String? uid;
+
+    setUpAll(() {
+      registerFallbackValue(File(''));
+      registerFallbackValue(SettableMetadata());
+    });
+
+    setUp(() {
+      storage = _MockStorage();
+      task = FakeUploadTask();
+      uid = 'u1';
+      final reference = _MockReference();
+      when(() => storage.ref(any())).thenReturn(reference);
+      when(() => reference.putFile(any(), any())).thenAnswer((_) => task);
+    });
+
+    FirebaseTrainingStoreRepository store() =>
+        FirebaseTrainingStoreRepository(storage, uid: () => uid);
+
+    test('with nobody to send for, an upload fails and sends '
+        'nothing', () async {
+      uid = null;
+      expect(store().signedIn, isFalse);
+      expect(
+        (await store().uploadManifest(day, '/m.gz')).failureOrNull,
+        isA<AuthFailure>(),
+      );
+      expect(
+        (await store().uploadSegments(day, '/s.zip')).failureOrNull,
+        isA<AuthFailure>(),
+      );
+      verifyNever(() => storage.ref(any()));
+    });
+
+    test('an upload ends with its task, or failed once cancelled', () async {
+      final repository = store();
+      final sent = repository.uploadManifest(day, '/m.gz');
+      task.finish();
+      expect((await sent).isOk, isTrue);
+      verify(() => storage.ref('training/u1/2026-12-06/night.json.gz'));
+
+      task = FakeUploadTask();
+      final cut = repository.uploadSegments(day, '/s.zip');
+      repository.cancelUpload();
+      expect((await cut).isOk, isFalse);
+      expect(task.cancelled, isTrue);
+    });
+  });
 
   test('passes on each sound with its model and the user\'s label', () async {
     final events = _MockEvents();

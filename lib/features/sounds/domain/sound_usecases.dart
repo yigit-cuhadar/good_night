@@ -115,15 +115,16 @@ class DeleteNightAndSounds implements UseCase<void, DateTime> {
 
 /// Brings the cloud backup in step with the device's clips: uploads each
 /// kept clip not backed up yet, removes each deleted clip once its Undo is
-/// over, and each deleted night's. With nobody signed in they wait. One run at a time; a call during a run
-/// makes it go round once more. Fails with the first failure, after trying
-/// every clip.
+/// over, and each deleted night's. With nobody signed in they wait. One run
+/// at a time, for one user; a call during a run makes it go round once more.
+/// Fails with the first failure, after trying every clip.
 class BackUpClips implements UseCase<void, NoParams> {
   BackUpClips(this._events, this._backup);
   final SoundEventRepository _events;
   final ClipBackupRepository _backup;
   Future<Result<void>>? _running;
   bool _again = false;
+  bool _stopping = false;
 
   @override
   Future<Result<void>> call([NoParams params = const NoParams()]) {
@@ -131,35 +132,58 @@ class BackUpClips implements UseCase<void, NoParams> {
       _again = true;
       return running;
     }
-    return _running = _rounds().whenComplete(() => _running = null);
+    return _running = _rounds().whenComplete(() {
+      _running = null;
+      _stopping = false;
+    });
   }
 
+  /// Ends the run under way, its write cut short, for an account whose
+  /// backup is held or that is not the device's any more; what was not sent
+  /// stays due.
+  Future<void> stop() async {
+    final running = _running;
+    if (running == null) return;
+    _stopping = true;
+    _backup.cancel();
+    await running;
+  }
+
+  /// Whether the run for [user] is to end. What is due is due to that
+  /// user's backup alone: a clip deleted there may be another account's.
+  bool _ended(String user) => _stopping || _backup.user != user;
+
+  static const _cutShort = Err<void>(AuthFailure('The backup was stopped'));
+
   Future<Result<void>> _rounds() async {
+    final user = _backup.user;
+    if (user == null) return const Ok(null);
     Result<void> result;
     do {
       _again = false;
-      result = await _round();
-    } while (_again);
+      result = await _round(user);
+    } while (_again && !_ended(user));
     return result;
   }
 
-  Future<Result<void>> _round() async {
-    if (!_backup.signedIn) return const Ok(null);
+  Future<Result<void>> _round(String user) async {
     final due = await _events.backupsDue();
     if (due case Err(:final failure)) return Err(failure);
     Failure? first;
     for (final event in due.valueOrNull!) {
+      if (_ended(user)) return _cutShort;
       final done = event.clipDeleted
           ? await _remove(event)
-          : await _upload(event);
+          : await _upload(event, user);
       if (done case Err(:final failure)) first ??= failure;
     }
     return first == null ? const Ok(null) : Err(first);
   }
 
-  Future<Result<void>> _upload(SoundEvent event) async {
+  Future<Result<void>> _upload(SoundEvent event, String user) async {
     final file = await _events.clipFile(event);
     if (file case Err(:final failure)) return Err(failure);
+    if (_ended(user)) return _cutShort;
     final uploaded = await _backup.upload(event, file.valueOrNull!);
     if (uploaded case Err(:final failure)) return Err(failure);
     return _events.setBackedUp(event, true);
@@ -236,8 +260,9 @@ class RestoreNightClips implements UseCase<void, DateTime> {
   }
 }
 
-/// Forgets the backup of the user before: the kept clips go to the new
-/// user's backup.
+/// Forgets the backup of the user before, once a run under way for it has
+/// ended ([BackUpClips.stop]): the kept clips go to the new user's backup,
+/// and nothing deleted before is removed there.
 class ForgetClipBackups implements UseCase<void, NoParams> {
   const ForgetClipBackups(this._events, this._backUp);
   final SoundEventRepository _events;
@@ -245,6 +270,7 @@ class ForgetClipBackups implements UseCase<void, NoParams> {
 
   @override
   Future<Result<void>> call([NoParams params = const NoParams()]) async {
+    await _backUp.stop();
     final forgotten = await _events.forgetBackups();
     if (forgotten.isOk) unawaited(_backUp());
     return forgotten;

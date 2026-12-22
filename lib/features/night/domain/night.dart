@@ -288,6 +288,32 @@ class Night extends Equatable {
     tags: tags,
   );
 
+  /// The longest note the backup takes, in UTF-16 units ([String.length]),
+  /// as `firestore.rules` counts.
+  static const maxNote = 2000;
+
+  /// [note] cut to [maxNote], never through a surrogate pair.
+  static String cutNote(String note) {
+    if (note.length <= maxNote) return note;
+    final splits = note.codeUnitAt(maxNote - 1) & 0xFC00 == 0xD800;
+    return note.substring(0, splits ? maxNote - 1 : maxNote);
+  }
+
+  /// This night with what the user said of its day's [other] night: its
+  /// tags, and its check-in when this one has none. This very night when
+  /// that adds nothing.
+  Night withSaidOf(Night other, {required DateTime updatedAt}) {
+    final checkIn = mood == null && other.mood != null;
+    if (!checkIn && tags.containsAll(other.tags)) return this;
+    return _copy(
+      mood: checkIn ? other.mood : mood,
+      note: checkIn ? other.note : note,
+      reportSeen: reportSeen,
+      tags: {...tags, ...other.tags},
+      updatedAt: updatedAt,
+    );
+  }
+
   /// This night with when the app's sounds played, cut to it. Past
   /// [maxSoundsPlayed] spans, the two with the shortest gap between them
   /// join, as `firestore.rules` allows no more.
@@ -330,14 +356,21 @@ class Night extends Equatable {
 
   /// This night, as the cloud backup gave it, with what only the device
   /// knows of its day's night [local]: the report's flag and whether it
-  /// was restored. Without one it is a restored night.
-  Night onDevice(Night? local) => _copy(
-    mood: mood,
-    note: note,
-    reportSeen: local?.reportSeen ?? false,
-    restored: local?.restored ?? true,
-    updatedAt: updatedAt,
-  );
+  /// was restored. Without one of the same sleep, or with sounds it did not
+  /// hear, it is a restored night.
+  Night onDevice(Night? local) {
+    final same = local != null && overlapsMostly(local) ? local : null;
+    return _copy(
+      mood: mood,
+      note: note,
+      reportSeen: same?.reportSeen ?? false,
+      restored:
+          same == null ||
+          same.restored ||
+          sounds != null && same.sounds == null,
+      updatedAt: updatedAt,
+    );
+  }
 
   /// This wearable night (source health) with what [kept], the night its
   /// day held, adds to a measurement: the alarm, sounds, check-in and

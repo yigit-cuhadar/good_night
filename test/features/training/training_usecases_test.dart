@@ -411,5 +411,23 @@ void main() {
       await Future.wait([first, second, third]);
       verify(() => store.uploadSegments(any(), any())).called(1);
     });
+
+    test('stop cuts the upload short and ends with the run; the segments '
+        'wait', () async {
+      await phoneNightHeld();
+      final sent = Completer<Result<void>>();
+      when(() => store.uploadSegments(any(), any()))
+          .thenAnswer((_) => sent.future);
+      when(() => store.cancelUpload()).thenAnswer(
+        (_) => sent.complete(const Err(UnknownFailure('cancelled'))),
+      );
+      final uploader = upload();
+      final run = uploader();
+      await untilCalled(() => store.uploadSegments(any(), any()));
+      await uploader.stop().timeout(const Duration(seconds: 5));
+      await run;
+      expect((await queue.get(day)).valueOrNull!.audio, TrainingAudio.pending);
+      expect(files.segmentFiles, isNotEmpty);
+    });
   });
 }

@@ -44,7 +44,8 @@ estimate. Who may read it and how it is set up per project:
 - `UploadTrainingNights` runs at launch once someone is signed in and at every
   return to the foreground, one run at a time, and only once onboarding is
   past the consent. It first queues every night of the last 30 days not queued
-  yet.
+  yet. Nothing goes for an account being deleted
+  (`spec/account-and-backup.md`).
 - Wi-Fi only; over cellular once a night has waited 3 days.
 - Each run builds a night's manifest again and uploads it when it changed, for
   7 days after it was created, so labels and a wearable's night merged in

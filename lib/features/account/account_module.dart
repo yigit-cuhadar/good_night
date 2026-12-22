@@ -13,7 +13,8 @@ import 'presentation/sign_out_cubit.dart';
 
 /// Registers `forge_account` over `settings.analyticsConsent` of
 /// `users/{uid}` and the callable `deleteAccount`. Needs `AuthModule`,
-/// `BackupModule`, the database and `AnalyticsModule` (its events).
+/// `BackupModule`, `SoundsModule`, `TrainingModule`, the database and
+/// `AnalyticsModule` (its events).
 class AppAccountModule implements FeatureModule {
   const AppAccountModule();
 
@@ -42,7 +43,7 @@ class AppAccountModule implements FeatureModule {
     ).register(sl);
     sl
       ..registerLazySingleton<LocalAccountData>(
-        () => DeviceAccountData(sl(), sl(), sl(), [
+        () => DeviceAccountData(sl(), sl(), sl(), sl(), sl(), [
           CaptureModule.folder,
           TrainingModule.folder,
         ]),

@@ -33,7 +33,9 @@ SQLite (`lib/core/database/app_database.dart`) is the source of truth.
 - `named_mixes`: the user's named mixes: id (20 letters or digits), name,
   theme, layers with volume and frequency, made at.
 - `cloud_copies`: what the device and the backup last agreed on, for one user,
-  and when its last full backup ended. Device only.
+  whether its first reading of the backup is still due, when its last full
+  backup ended, and who made each deletion held when the user changed. Device
+  only.
 - `settings`: one row per group, its value JSON.
 
 | `settings` key | Holds |

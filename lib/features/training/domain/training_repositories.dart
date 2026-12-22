@@ -81,6 +81,9 @@ abstract interface class TrainingStoreRepository {
   /// [PermissionFailure] when the store refuses it, as it does once the
   /// manifest is closed ([TrainingUpload.manifestOpen]).
   Future<Result<void>> uploadManifest(DateTime day, String file);
+
+  /// Ends the upload under way, which fails.
+  void cancelUpload();
 }
 
 abstract interface class NetworkRepository {

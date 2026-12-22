@@ -4,16 +4,18 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:forge_core/forge_core.dart';
 import 'package:forge_firebase/forge_firebase.dart';
 
+import '../../../core/storage/cancellable_write.dart';
 import '../domain/training_entities.dart';
 import '../domain/training_repositories.dart';
 
 /// [TrainingStoreRepository] in the project's training bucket
 /// (`<project>-training`, [bucket]), as `storage.training.rules` accepts.
 class FirebaseTrainingStoreRepository implements TrainingStoreRepository {
-  const FirebaseTrainingStoreRepository(this._storage, {required this._uid});
+  FirebaseTrainingStoreRepository(this._storage, {required this._uid});
 
   final FirebaseStorage _storage;
   final String? Function() _uid;
+  final _upload = CancellableWrite();
 
   /// The training bucket of the Firebase project [projectId].
   static String bucket(String projectId) => 'gs://$projectId-training';
@@ -23,16 +25,26 @@ class FirebaseTrainingStoreRepository implements TrainingStoreRepository {
 
   @override
   Future<Result<void>> uploadSegments(DateTime day, String file) =>
-      _put(path(_signedIn(), day, segments), file, 'application/zip');
+      _put(day, segments, file, 'application/zip');
 
   @override
   Future<Result<void>> uploadManifest(DateTime day, String file) =>
-      _put(path(_signedIn(), day, manifest), file, 'application/gzip');
+      _put(day, manifest, file, 'application/gzip');
 
-  Future<Result<void>> _put(String path, String file, String type) => guard(
-    () => _storage
-        .ref(path)
-        .putFile(File(file), SettableMetadata(contentType: type)),
+  @override
+  void cancelUpload() => _upload.cancel();
+
+  Future<Result<void>> _put(
+    DateTime day,
+    String name,
+    String file,
+    String type,
+  ) => guard(
+    () => _upload.run(
+      _storage
+          .ref(path(_signedIn(), day, name))
+          .putFile(File(file), SettableMetadata(contentType: type)),
+    ),
     mapper: _mapError,
   );
 

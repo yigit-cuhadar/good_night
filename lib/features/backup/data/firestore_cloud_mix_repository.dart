@@ -6,6 +6,7 @@ import 'package:forge_firebase/forge_firebase.dart';
 
 import '../../soundscape/data/mix_json.dart';
 import '../domain/backup_repositories.dart';
+import 'list_documents.dart';
 
 /// Each named mix at `users/{uid}/mixes/{id}`: `name`, `theme`, `layers`
 /// and `createdAt` (a timestamp), so `firestore.rules` can check them; its
@@ -16,12 +17,19 @@ class FirestoreCloudMixRepository implements CloudMixRepository {
 
   final FirebaseFirestore _firestore;
 
+  static String _path(String uid) => 'users/$uid/mixes';
+
   /// A document that is not a mix has no value.
+  static ({String id, String? value}) _fromMap(
+    String id,
+    Map<String, dynamic> data,
+  ) => (id: id, value: _value(id, data));
+
   FirestoreCollection<({String id, String? value})> _mixes(String uid) =>
       FirestoreCollection(
         firestore: _firestore,
-        path: 'users/$uid/mixes',
-        fromMap: (id, data) => (id: id, value: _value(id, data)),
+        path: _path(uid),
+        fromMap: _fromMap,
         toMap: (mix) {
           final named = MixJson.namedOf(mix.id, mix.value!);
           return {
@@ -55,16 +63,22 @@ class FirestoreCloudMixRepository implements CloudMixRepository {
 
   /// A document that is not a mix is unreadable.
   @override
-  Future<Result<MixValues>> fetch(String uid) => guard(() async {
-    final mixes = await _mixes(uid).list();
-    return (
-      values: {for (final mix in mixes) mix.id: ?mix.value},
-      unreadable: {
-        for (final mix in mixes)
-          if (mix.value == null) mix.id,
-      },
-    );
-  }, mapper: mapFirebaseError);
+  Future<Result<MixValues>> fetch(String uid, {required bool fromServer}) =>
+      guard(() async {
+        final mixes = await listDocuments(
+          _firestore,
+          _path(uid),
+          _fromMap,
+          fromServer: fromServer,
+        );
+        return (
+          values: {for (final mix in mixes) mix.id: ?mix.value},
+          unreadable: {
+            for (final mix in mixes)
+              if (mix.value == null) mix.id,
+          },
+        );
+      }, mapper: mapFirebaseError);
 
   @override
   Future<Result<void>> put(String uid, String id, String value) => guard(

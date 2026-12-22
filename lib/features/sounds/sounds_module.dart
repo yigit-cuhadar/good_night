@@ -21,7 +21,7 @@ import 'presentation/sound_settings_cubit.dart';
 /// Registers the night's sounds: their events in the database (after
 /// `NightModule`), clips in capture's folder, the clip backup and the clip
 /// player, which sends nothing for a held account (`BackupModule`'s
-/// [BackupHold]). Once there is a user, settles the clips a past
+/// [GetBackupUser]). Once there is a user, settles the clips a past
 /// launch left ([SettleClips]).
 class SoundsModule implements FeatureModule {
   const SoundsModule();
@@ -46,11 +46,7 @@ class SoundsModule implements FeatureModule {
               ..setMaxUploadRetryTime(_retryTime)
               ..setMaxOperationRetryTime(_retryTime),
           ),
-          // Nothing goes to an account being deleted.
-          uid: () => switch (sl<GetCurrentUser>()()?.id) {
-            final uid? when !sl<BackupHold>().holds(uid) => uid,
-            _ => null,
-          },
+          uid: sl<GetBackupUser>().call,
           temporary: () async => (await getTemporaryDirectory()).path,
         ),
       )

@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forge_auth/forge_auth.dart' show AuthUser, GetCurrentUser;
 import 'package:forge_core/forge_core.dart';
 import 'package:good_night/core/database/app_database.dart';
 import 'package:good_night/features/account/data/device_account_data.dart';
@@ -21,6 +22,7 @@ import 'package:good_night/features/backup/domain/backup_usecases.dart';
 import 'package:good_night/features/night/data/drift_night_repository.dart';
 import 'package:good_night/features/night/domain/night.dart';
 import 'package:good_night/features/night/domain/night_repository.dart';
+import 'package:good_night/features/night/domain/night_tag.dart';
 import 'package:good_night/features/onboarding/domain/onboarding_usecases.dart';
 import 'package:good_night/features/profile/domain/profile.dart';
 import 'package:good_night/features/profile/domain/profile_usecases.dart';
@@ -28,6 +30,7 @@ import 'package:good_night/features/sounds/domain/sound_usecases.dart';
 import 'package:good_night/features/soundscape/data/drift_named_mix_repository.dart';
 import 'package:good_night/features/soundscape/data/drift_saved_sounds_repository.dart';
 import 'package:good_night/features/soundscape/domain/soundscape.dart';
+import 'package:good_night/features/training/domain/training_usecases.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../night/night_fixtures.dart';
@@ -43,22 +46,85 @@ class _MockStoredProfile extends Mock implements GetStoredProfile {}
 
 class _MockRestoreAnswers extends Mock implements RestoreOnboardingAnswers {}
 
-/// The Firestore nights, counting what is sent and able to hold a send.
+class _MockClips extends Mock implements BackUpClips {}
+
+class _MockTraining extends Mock implements UploadTrainingNights {}
+
+class _MockCurrentUser extends Mock implements GetCurrentUser {}
+
+/// The Firestore nights, counting what is sent and able to hold a send, to
+/// never end one of a user in [stuck] and to fail its reads.
 class _CountingCloud implements CloudNightRepository {
   _CountingCloud(this._cloud);
 
   final CloudNightRepository _cloud;
   final sent = <DateTime>[];
   Completer<void>? gate;
+  final stuck = <String>{};
+  bool offline = false;
+
+  /// Of each read, whether it asked the server.
+  final reads = <bool>[];
+
+  /// What happens once a read was answered, before the run goes on.
+  Future<void> Function()? afterRead;
 
   @override
-  Future<Result<List<NightEntry>>> fetch(String uid) => _cloud.fetch(uid);
+  Future<Result<CloudNights>> fetch(
+    String uid, {
+    required bool fromServer,
+  }) async {
+    reads.add(fromServer);
+    if (offline) return const Err(NetworkFailure());
+    final read = await _cloud.fetch(uid, fromServer: fromServer);
+    await afterRead?.call();
+    return read;
+  }
 
   @override
   Future<Result<void>> put(String uid, NightEntry entry) async {
+    if (stuck.contains(uid)) await Completer<void>().future;
     await gate?.future;
     sent.add(entry.day);
     return _cloud.put(uid, entry);
+  }
+}
+
+/// The Firestore settings and mixes, counting their reads as
+/// [_CountingCloud] does.
+class _CountingSettings extends FirestoreCloudSettingsRepository {
+  _CountingSettings(super.firestore);
+
+  final reads = <bool>[];
+  void Function()? afterRead;
+
+  @override
+  Future<Result<Map<String, String>>> fetch(
+    String uid, {
+    required bool fromServer,
+  }) async {
+    reads.add(fromServer);
+    final read = await super.fetch(uid, fromServer: fromServer);
+    afterRead?.call();
+    return read;
+  }
+}
+
+class _CountingMixes extends FirestoreCloudMixRepository {
+  _CountingMixes(super.firestore);
+
+  final reads = <bool>[];
+  void Function()? afterRead;
+
+  @override
+  Future<Result<MixValues>> fetch(
+    String uid, {
+    required bool fromServer,
+  }) async {
+    reads.add(fromServer);
+    final read = await super.fetch(uid, fromServer: fromServer);
+    afterRead?.call();
+    return read;
   }
 }
 
@@ -71,16 +137,18 @@ void main() {
   late FakeFirebaseFirestore firestore;
   late DriftNightRepository nights;
   late _CountingCloud cloud;
-  late FirestoreCloudSettingsRepository cloudSettings;
+  late _CountingSettings cloudSettings;
   late DriftSyncedSettingsRepository settings;
   late DriftSyncedMixRepository mixes;
-  late FirestoreCloudMixRepository cloudMixes;
+  late _CountingMixes cloudMixes;
   late BackupHold hold;
   late _MockDeleteNight deleteNight;
   late _MockRestoreClips restoreClips;
   late _MockForgetClips forgetClips;
   late _MockStoredProfile storedProfile;
   late _MockRestoreAnswers restoreAnswers;
+  late _MockClips clips;
+  late _MockTraining training;
   late SyncBackup sync;
   final clock = DateTime.utc(2026, 12, 9, 7);
 
@@ -94,10 +162,10 @@ void main() {
     firestore = FakeFirebaseFirestore();
     nights = DriftNightRepository(db);
     cloud = _CountingCloud(FirestoreCloudNightRepository(firestore));
-    cloudSettings = FirestoreCloudSettingsRepository(firestore);
+    cloudSettings = _CountingSettings(firestore);
     settings = DriftSyncedSettingsRepository(db);
     mixes = DriftSyncedMixRepository(db);
-    cloudMixes = FirestoreCloudMixRepository(firestore);
+    cloudMixes = _CountingMixes(firestore);
     hold = BackupHold();
     deleteNight = _MockDeleteNight();
     restoreClips = _MockRestoreClips();
@@ -112,6 +180,10 @@ void main() {
     });
     when(() => restoreClips(any())).thenAnswer((_) async => const Ok(null));
     when(() => forgetClips()).thenAnswer((_) async => const Ok(null));
+    clips = _MockClips();
+    training = _MockTraining();
+    when(() => clips.stop()).thenAnswer((_) async {});
+    when(() => training.stop()).thenAnswer((_) async {});
     sync = SyncBackup(
       nights,
       cloud,
@@ -142,23 +214,33 @@ void main() {
   Future<Night> deviceNight(DateTime day) async =>
       (await nights.get(day)).valueOrNull!;
 
+  DeviceAccountData accountData({
+    List<Future<String> Function()> folders = const [],
+    Duration limit = const Duration(milliseconds: 100),
+  }) =>
+      DeviceAccountData(hold, sync, clips, training, db, folders, limit: limit);
+
   group('SyncBackup', () {
-    test('the first run sends every night, tombstones included, and the '
-        'settings, and forgets the clips\' backup of the user before; then '
-        'only changes go', () async {
+    test('the first run sends every night and the settings, and forgets the '
+        'clips\' backup of the user before; then only changes go, a deletion '
+        'included', () async {
       await nights.save(manualNight(monday));
       await nights.save(manualNight(tuesday));
-      await nights.delete(tuesday);
       await settings.write('alarm', '{"snooze":10}');
 
       expect((await sync((uid: 'g1', pull: false))).isOk, isTrue);
       verify(() => forgetClips()).called(1);
       expect(cloud.sent, [monday, tuesday]);
       expect((await cloudNight('g1', monday))?['deleted'], isFalse);
-      expect((await cloudNight('g1', tuesday))?['deleted'], isTrue);
       expect((await firestore.doc('users/g1/settings/alarm').get()).data(), {
         'value': '{"snooze":10}',
       });
+
+      cloud.sent.clear();
+      await nights.delete(tuesday);
+      expect((await sync((uid: 'g1', pull: false))).isOk, isTrue);
+      expect(cloud.sent, [tuesday]);
+      expect((await cloudNight('g1', tuesday))?['deleted'], isTrue);
 
       cloud.sent.clear();
       expect((await sync((uid: 'g1', pull: true))).isOk, isTrue);
@@ -226,13 +308,16 @@ void main() {
       );
       expect(restored.soundsPlayed, fullNight(monday).soundsPlayed);
       verify(() => restoreClips(monday)).called(1);
-      // The account's Wednesday is later: taken, the device's flags kept.
+      // The account's Wednesday is later: taken, the device's check-in and
+      // flags kept.
       final taken = await deviceNight(wednesday);
-      expect(taken.mood, isNull);
+      expect(taken.updatedAt, DateTime.utc(2026, 12, 9, 0, 0, 0, 1));
+      expect(taken.mood, 1);
       expect((taken.reportSeen, taken.restored), (true, false));
       verifyNever(() => restoreClips(wednesday));
-      // The device's Tuesday is later: sent.
-      expect(cloud.sent, [tuesday]);
+      // The device's Tuesday is later: sent, as is the check-in.
+      expect(cloud.sent, [tuesday, wednesday]);
+      expect((await cloudNight('a1', wednesday))?['mood'], 1);
       expect(
         (await cloudNight('a1', tuesday))?['updatedAt'],
         CloudNightMap.toMap(
@@ -255,8 +340,9 @@ void main() {
         'tombstones on both sides send nothing', () async {
       await nights.save(manualNight(monday));
       await nights.save(manualNight(tuesday));
-      await nights.delete(tuesday);
       await sync((uid: 'u1', pull: true));
+      await nights.delete(tuesday);
+      await sync((uid: 'u1', pull: false));
       final deleted = DeletedNight(monday, (
         source: NightSource.manual,
         at: DateTime.utc(2030),
@@ -528,6 +614,409 @@ void main() {
       });
     });
 
+    group('the first pull for a user', () {
+      late DriftNamedMixRepository named;
+
+      setUp(() async {
+        named = DriftNamedMixRepository(db, now: () => clock);
+        await putCloud('a1', LiveNight(fullNight(monday)));
+        await firestore.doc('users/a1/settings/alarm').set({
+          'value': '{"snooze":15}',
+        });
+      });
+
+      test("keeps the account's nights over a new phone's health import, "
+          'with their clips', () async {
+        // Connected as a guest, before signing in.
+        final now = DateTime.utc(2026, 12, 20);
+        await nights.save(importedNight(monday, updatedAt: now));
+        await nights.save(importedNight(tuesday, updatedAt: now));
+        await sync((uid: 'g1', pull: true));
+        cloud.sent.clear();
+
+        expect((await sync((uid: 'a1', pull: true))).isOk, isTrue);
+        expect(await deviceNight(monday), fullNight(monday).onDevice(null));
+        verify(() => restoreClips(monday)).called(1);
+        expect(cloud.sent, [tuesday]);
+        expect((await cloudNight('a1', monday))?['mood'], 4);
+      });
+
+      test("sends this phone's tracked night over a later import or its "
+          'deletion, written after them', () async {
+        // Another phone of the account only read its health store.
+        final later = DateTime.utc(2026, 12, 20);
+        await putCloud(
+          'a1',
+          LiveNight(importedNight(monday, updatedAt: later)),
+        );
+        await putCloud(
+          'a1',
+          DeletedNight(tuesday, (
+            source: NightSource.health,
+            at: later,
+            start: importedNight(tuesday).start,
+            end: importedNight(tuesday).end,
+          )),
+        );
+        await nights.save(fullNight(monday));
+        await nights.save(fullNight(tuesday));
+        await sync((uid: 'a1', pull: true));
+
+        verifyNever(() => deleteNight(any()));
+        verifyNever(() => restoreClips(any()));
+        expect(cloud.sent, [monday, tuesday]);
+        for (final day in [monday, tuesday]) {
+          final night = await deviceNight(day);
+          expect(
+            (night.sounds, night.restored),
+            (fullNight(day).sounds, false),
+          );
+          expect(night.updatedAt.isAfter(later), isTrue);
+          expect((await cloudNight('a1', day))?['mood'], 4);
+        }
+      });
+
+      test('sends what the user said of an import it replaced', () async {
+        await nights.save(
+          importedNight(monday).withTags({
+            NightTag.exercise,
+          }, updatedAt: DateTime.utc(2026, 12, 20)),
+        );
+        await sync((uid: 'a1', pull: true));
+        expect((await deviceNight(monday)).sounds, fullNight(monday).sounds);
+        expect(cloud.sent, [monday]);
+        expect(
+          (await cloudNight('a1', monday))?['tags'],
+          unorderedEquals(['caffeineLate', 'stress', 'exercise']),
+        );
+      });
+
+      test('stays due after a failure, and nothing is sent before', () async {
+        await settings.write('alarm', '{"snooze":5}');
+        await nights.save(
+          fullNight(monday).withCheckIn(
+            mood: 1,
+            note: null,
+            updatedAt: DateTime.utc(2026, 12, 1),
+          ),
+        );
+        Future<void> nothingSent() async {
+          expect(cloud.sent, isEmpty);
+          expect(
+            (await firestore.doc('users/a1/settings/alarm').get()).data(),
+            {'value': '{"snooze":15}'},
+          );
+        }
+
+        when(() => storedProfile('a1'))
+            .thenAnswer((_) async => const Err(NetworkFailure()));
+        expect((await sync((uid: 'a1', pull: true))).isOk, isFalse);
+        await nothingSent();
+        verifyNever(() => restoreAnswers(any()));
+
+        // A change, which asks for no pull, with the profile back.
+        when(() => storedProfile('a1')).thenAnswer(
+          (_) async => const Ok((consented: true, profile: _profile)),
+        );
+        cloud.offline = true;
+        expect((await sync((uid: 'a1', pull: false))).isOk, isFalse);
+        await nothingSent();
+
+        cloud.offline = false;
+        expect((await sync((uid: 'a1', pull: false))).isOk, isTrue);
+        verify(() => restoreAnswers(_profile)).called(2);
+        expect((await deviceNight(monday)).mood, 4);
+        expect((await settings.read()).valueOrNull!['alarm'], '{"snooze":15}');
+        expect(cloud.sent, isEmpty);
+      });
+
+      test('asks the server; the ones after take the cache too', () async {
+        await sync((uid: 'a1', pull: true));
+        await sync((uid: 'a1', pull: false));
+        await sync((uid: 'a1', pull: true));
+        expect(cloud.reads, [true, false]);
+        expect(cloudSettings.reads, [true, false]);
+        expect(cloudMixes.reads, [true, false]);
+      });
+
+      test('stays due when a deletion of the account that then failed cut it '
+          'short, whatever it was taking', () async {
+        await putCloud('a1', LiveNight(fullNight(tuesday)));
+        await nights.save(
+          importedNight(tuesday, updatedAt: DateTime.utc(2026, 12, 20)),
+        );
+        await named.create('Rain', _mix);
+        final copies = DriftCloudCopyRepository(db);
+        Future<void> cutShort() async {
+          expect((await sync((uid: 'a1', pull: true))).isOk, isFalse);
+          hold.release('a1');
+          expect((await copies.firstPullDue()).valueOrNull, isTrue);
+          expect(cloud.sent, isEmpty);
+        }
+
+        // Held while Monday's clips come, released as the settings are read.
+        when(() => restoreClips(monday)).thenAnswer((_) async {
+          hold.hold('a1');
+          return const Ok(null);
+        });
+        cloudSettings.afterRead = () => hold.release('a1');
+        await cutShort();
+        expect((await deviceNight(tuesday)).sounds, isNull);
+        cloudSettings.afterRead = () => hold.hold('a1');
+        cloudMixes.afterRead = () => hold.release('a1');
+        await cutShort();
+        cloudSettings.afterRead = null;
+        cloudMixes.afterRead = () => hold.hold('a1');
+        await cutShort();
+
+        cloudMixes.afterRead = null;
+        expect((await sync((uid: 'a1', pull: false))).isOk, isTrue);
+        expect((await copies.firstPullDue()).valueOrNull, isFalse);
+        expect(await deviceNight(tuesday), fullNight(tuesday).onDevice(null));
+      });
+
+      test("keeps the account's tracked night over a nap on this phone, or "
+          'its deletion, with its clips', () async {
+        final later = DateTime.utc(2026, 12, 20);
+        await putCloud('a1', LiveNight(fullNight(tuesday)));
+        await putCloud('a1', LiveNight(importedNight(wednesday)));
+        await sync((uid: 'g1', pull: true));
+        for (final day in [monday, tuesday, wednesday]) {
+          await nights.save(_nap(day, later));
+        }
+        await nights.delete(tuesday);
+        await nights.delete(wednesday);
+        await sync((uid: 'g1', pull: false));
+        cloud.sent.clear();
+
+        expect((await sync((uid: 'a1', pull: true))).isOk, isTrue);
+        expect(cloud.sent, isEmpty);
+        expect(await deviceNight(monday), fullNight(monday).onDevice(null));
+        expect(await deviceNight(tuesday), fullNight(tuesday).onDevice(null));
+        expect((await deviceNight(wednesday)).source, NightSource.health);
+        verify(() => restoreClips(monday)).called(1);
+        verify(() => restoreClips(tuesday)).called(1);
+      });
+
+      test('is not due for a user backed up before it was noted', () async {
+        // As the version before left it: an owner, and no row for the pull.
+        await db
+            .into(db.cloudCopies)
+            .insert(
+              CloudCopiesCompanion.insert(kind: 'owner', key: '', copy: 'a1'),
+            );
+        when(() => storedProfile('a1')).thenAnswer(
+          (_) async => const Ok((consented: true, profile: _profile)),
+        );
+        await nights.save(manualNight(tuesday));
+        expect((await sync((uid: 'a1', pull: false))).isOk, isTrue);
+        expect(cloudSettings.reads, isEmpty);
+        expect(cloud.sent, [tuesday]);
+        verifyNever(() => restoreAnswers(any()));
+      });
+    });
+
+    group('a day the backup never agreed on', () {
+      final later = DateTime.utc(2026, 12, 20);
+
+      setUp(() async {
+        await sync((uid: 'u1', pull: true));
+        cloud.reads.clear();
+      });
+
+      test("is compared with the server's night before it is sent", () async {
+        // Another phone tracked it since the last launch; this one, only
+        // resumed, reads Health.
+        await putCloud('u1', LiveNight(fullNight(monday)));
+        await nights.save(importedNight(monday, updatedAt: later));
+        await nights.save(importedNight(tuesday, updatedAt: later));
+
+        expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
+        expect(cloud.reads, [true]);
+        expect(cloudSettings.reads, [true]);
+        expect(cloud.sent, [tuesday]);
+        expect(await deviceNight(monday), fullNight(monday).onDevice(null));
+        verify(() => restoreClips(monday)).called(1);
+
+        // Agreed on now: a change goes without a read.
+        await nights.upsert(
+          monday,
+          (night, _) => night!.withTags({NightTag.exercise}, updatedAt: later),
+        );
+        expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
+        expect(cloud.reads, [true]);
+        expect((await cloudNight('u1', monday))?['tags'], ['exercise']);
+      });
+
+      test('waits for the server, at a launch too', () async {
+        await nights.save(importedNight(monday, updatedAt: later));
+        cloud.offline = true;
+        expect((await sync((uid: 'u1', pull: false))).isOk, isFalse);
+        expect((await sync((uid: 'u1', pull: true))).isOk, isFalse);
+        expect(cloud.reads, [true, true]);
+        expect(cloud.sent, isEmpty);
+        cloud.offline = false;
+        expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
+        expect(cloud.sent, [monday]);
+      });
+
+      test('waits for the next run when its night was kept after this one '
+          'read, or as the cache may have answered', () async {
+        // The import writes while the launch's run is under way.
+        cloud.afterRead = () async {
+          cloud.afterRead = null;
+          await putCloud('u1', LiveNight(fullNight(monday)));
+          await nights.save(importedNight(monday, updatedAt: later));
+        };
+        expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
+        expect(cloud.reads, [false]);
+        expect(cloud.sent, isEmpty);
+
+        when(() => restoreClips(monday)).thenAnswer((_) async {
+          await putCloud('u1', LiveNight(fullNight(tuesday)));
+          await nights.save(importedNight(tuesday, updatedAt: later));
+          return const Ok(null);
+        });
+        expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
+        expect(cloud.reads, [false, true]);
+        expect(cloud.sent, isEmpty);
+        expect((await deviceNight(tuesday)).sounds, isNull);
+
+        expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
+        expect(cloud.sent, isEmpty);
+        for (final day in [monday, tuesday]) {
+          expect(await deviceNight(day), fullNight(day).onDevice(null));
+          expect((await cloudNight('u1', day))?['mood'], 4);
+        }
+      });
+    });
+
+    test('a night of the cloud the app cannot read is never written '
+        'over', () async {
+      await nights.save(manualNight(tuesday));
+      await sync((uid: 'u1', pull: true));
+      // Written by a later version of the app.
+      await putCloud('u1', LiveNight(fullNight(monday)));
+      for (final day in [monday, tuesday]) {
+        await firestore.doc('users/u1/nights/${_key(day)}').update({
+          'source': 'ring',
+        });
+      }
+      await nights.save(importedNight(monday));
+      cloud.sent.clear();
+
+      expect((await sync((uid: 'u1', pull: true))).isOk, isTrue);
+      cloud.reads.clear();
+      await nights.delete(tuesday);
+      await nights.save(manualNight(wednesday));
+      expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
+      await nights.delete(monday);
+      expect((await sync((uid: 'u1', pull: false))).isOk, isTrue);
+      expect(cloud.sent, [wednesday]);
+      // Wednesday's read alone: the two are not asked for each time.
+      expect(cloud.reads, [true]);
+      for (final day in [monday, tuesday]) {
+        expect((await cloudNight('u1', day))?['source'], 'ring');
+      }
+    });
+
+    group('a deletion', () {
+      /// The account's Monday, then signed out: the night stays on the phone.
+      Future<void> signedOut(Night night, {bool deletedBefore = false}) async {
+        await nights.save(night);
+        await sync((uid: 'a1', pull: true));
+        // Offline: its run never came.
+        if (deletedBefore) await nights.delete(monday);
+        await sync((uid: 'g1', pull: true));
+      }
+
+      test("made as a guest does not touch the account's night, which comes "
+          'back at the next sign-in', () async {
+        await signedOut(fullNight(monday));
+        await nights.save(manualNight(tuesday));
+        await nights.delete(monday);
+        await nights.delete(tuesday);
+        await sync((uid: 'g1', pull: false));
+        expect((await cloudNight('g1', monday))?['deleted'], isTrue);
+        cloud.sent.clear();
+        cloud.reads.clear();
+
+        expect((await sync((uid: 'a1', pull: true))).isOk, isTrue);
+        expect(await deviceNight(monday), fullNight(monday).onDevice(null));
+        verify(() => restoreClips(monday)).called(1);
+        expect((await cloudNight('a1', monday))?['deleted'], isFalse);
+        // The guest's own night is none of the account's either way.
+        await sync((uid: 'a1', pull: false));
+        expect(cloud.sent, isEmpty);
+        expect(cloud.reads, [true]);
+        expect(await cloudNight('a1', tuesday), isNull);
+      });
+
+      test('made while signed in but offline reaches the account after a '
+          'guest, not the guest', () async {
+        // Worth more than its deletion, were the day not agreed on.
+        final night = importedNight(monday).withCheckIn(
+          mood: 2,
+          note: null,
+          updatedAt: DateTime.utc(2026, 12, 7, 9),
+        );
+        await signedOut(night, deletedBefore: true);
+        expect(await cloudNight('g1', monday), isNull);
+        expect((await cloudNight('a1', monday))?['deleted'], isFalse);
+
+        expect((await sync((uid: 'a1', pull: true))).isOk, isTrue);
+        expect((await cloudNight('a1', monday))?['deleted'], isTrue);
+        expect(
+          (await nights.get(monday)).failureOrNull,
+          isA<NotFoundFailure>(),
+        );
+      });
+
+      test('of a night that came back is the account\'s own', () async {
+        await signedOut(fullNight(monday));
+        await nights.delete(monday);
+        await sync((uid: 'a1', pull: true));
+        await nights.delete(monday);
+        await sync((uid: 'a1', pull: false));
+        expect((await cloudNight('a1', monday))?['deleted'], isTrue);
+      });
+    });
+
+    test('a run cut short fails, and notes no backup', () async {
+      await nights.save(manualNight(monday));
+      await nights.save(manualNight(tuesday));
+      cloud.gate = Completer();
+      final run = sync((uid: 'u1', pull: true));
+      await pumpEventQueue();
+      hold.hold('u1');
+      cloud.gate!.complete();
+      expect((await run).isOk, isFalse);
+      expect(cloud.sent, [monday]);
+      expect(await DriftCloudCopyRepository(db).watchBackedUp().first, isNull);
+    });
+
+    test('a pull that fails sends nothing in its run', () async {
+      await sync((uid: 'u1', pull: true));
+      await nights.save(manualNight(monday));
+      cloud.offline = true;
+      expect((await sync((uid: 'u1', pull: true))).isOk, isFalse);
+      expect(cloud.sent, isEmpty);
+    });
+
+    test('a write that never ends does not hold the next user', () async {
+      await nights.save(manualNight(monday));
+      await putCloud('a1', LiveNight(fullNight(tuesday)));
+      cloud.stuck.add('g1');
+      unawaited(sync((uid: 'g1', pull: true)));
+      await pumpEventQueue();
+
+      final run = sync((uid: 'a1', pull: true));
+      expect((await run.timeout(const Duration(seconds: 5))).isOk, isTrue);
+      expect((await deviceNight(tuesday)).mood, 4);
+      expect(cloud.sent, [monday]);
+      expect(await cloudNight('g1', monday), isNull);
+    });
+
     test('nothing is sent for a held user', () async {
       await nights.save(manualNight(monday));
       hold.hold('u1');
@@ -703,7 +1192,7 @@ void main() {
     cloud.gate = Completer<void>();
     final running = sync((uid: 'u1', pull: false));
     await pumpEventQueue();
-    final data = DeviceAccountData(hold, sync, db, const []);
+    final data = accountData(limit: const Duration(seconds: 10));
     var held = false;
     final holding = data.holdWrites('u1').then((_) => held = true);
     await pumpEventQueue();
@@ -714,6 +1203,51 @@ void main() {
     expect(held, isTrue);
     await data.releaseWrites('u1');
     expect(hold.holds('u1'), isFalse);
+  });
+
+  test('DeviceAccountData stops the uploads under way, and waits no longer '
+      'than its limit for a write that never ends', () async {
+    await nights.save(manualNight(monday));
+    cloud.stuck.add('u1');
+    unawaited(sync((uid: 'u1', pull: false)));
+    await pumpEventQueue();
+
+    await accountData().holdWrites('u1').timeout(const Duration(seconds: 5));
+    expect(hold.holds('u1'), isTrue);
+    verify(() => clips.stop()).called(1);
+    verify(() => training.stop()).called(1);
+    expect((await accountData().clear('u1')).isOk, isTrue);
+  });
+
+  test('DeviceAccountData clears the phone only once a run that outlived the '
+      'hold has ended, so it writes nothing after', () async {
+    await nights.save(manualNight(monday));
+    cloud.gate = Completer<void>();
+    final run = sync((uid: 'u1', pull: false));
+    await pumpEventQueue();
+    await accountData().holdWrites('u1');
+
+    final clearing = accountData(limit: const Duration(seconds: 10))
+        .clear('u1');
+    await pumpEventQueue();
+    cloud.gate!.complete();
+    expect((await clearing).isOk, isTrue);
+    await run;
+    expect(await db.select(db.cloudCopies).get(), isEmpty);
+  });
+
+  test('GetBackupUser gives the signed-in user unless held', () {
+    final currentUser = _MockCurrentUser();
+    final backupUser = GetBackupUser(currentUser, hold);
+    expect(backupUser(), isNull);
+    when(() => currentUser()).thenReturn(const AuthUser(id: 'u1'));
+    expect(backupUser(), 'u1');
+    hold.hold('u1');
+    expect(backupUser(), isNull);
+    hold
+      ..release('u1')
+      ..hold('u2');
+    expect(backupUser(), 'u1');
   });
 
   test('DeviceAccountData clears the phone, what waited for the training '
@@ -732,7 +1266,7 @@ void main() {
           .into(db.settings)
           .insert(SettingsCompanion.insert(key: key, value: '{}'));
     }
-    final data = DeviceAccountData(hold, sync, db, folders);
+    final data = accountData(folders: folders);
 
     await data.holdWrites('u1');
     expect((await data.clear('u1')).isOk, isTrue);
@@ -746,17 +1280,31 @@ void main() {
     expect(folder.existsSync(), isFalse);
     expect(training.existsSync(), isFalse);
     expect(hold.holds('u1'), isTrue);
-    expect(
-      (await DeviceAccountData(hold, sync, db, folders).clear('u1')).isOk,
-      isTrue,
-    );
+    expect((await accountData(folders: folders).clear('u1')).isOk, isTrue);
   });
 }
 
+/// An afternoon tracked on [day], kept at [at].
+Night _nap(DateTime day, DateTime at) => Night(
+  day: day,
+  start: day.add(const Duration(hours: 13)),
+  startOffset: Duration.zero,
+  end: day.add(const Duration(hours: 13, minutes: 40)),
+  endOffset: Duration.zero,
+  source: NightSource.phone,
+  minutesAsleep: 35,
+  score: manualNight(day).score,
+  scoreVersion: 1,
+  sounds: const SoundSummary(snoringMinutes: 0, coughs: 0, talking: 0),
+  updatedAt: at,
+);
+
 class _FailingCloud implements CloudNightRepository {
   @override
-  Future<Result<List<NightEntry>>> fetch(String uid) async =>
-      const Err(NetworkFailure());
+  Future<Result<CloudNights>> fetch(
+    String uid, {
+    required bool fromServer,
+  }) async => const Err(NetworkFailure());
 
   @override
   Future<Result<void>> put(String uid, NightEntry entry) async =>

@@ -118,6 +118,13 @@ class UploadTrainingNights implements UseCase<int, NoParams> {
     return _running = _run().whenComplete(() => _running = null);
   }
 
+  /// Ends the run under way, its upload cut short, for an account whose
+  /// uploads are held; what was not sent waits.
+  Future<void> stop() async {
+    _store.cancelUpload();
+    await _running;
+  }
+
   Future<Result<int>> _run() async {
     if (!_store.signedIn) return const Ok(0);
     final onboarding = await _onboarding.get();

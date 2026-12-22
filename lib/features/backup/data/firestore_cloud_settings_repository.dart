@@ -6,6 +6,7 @@ import 'package:forge_firebase/forge_firebase.dart';
 
 import '../../soundscape/data/drift_saved_sounds_repository.dart';
 import '../domain/backup_repositories.dart';
+import 'list_documents.dart';
 
 /// Each synced setting at `users/{uid}/settings/{group}`, its value the
 /// device's JSON in `value`; the saved mix's JSON is the document itself,
@@ -19,19 +20,26 @@ class FirestoreCloudSettingsRepository implements CloudSettingsRepository {
   /// The groups whose JSON object is the document.
   static const _asFields = {DriftSavedSoundsRepository.key};
 
+  static String _path(String uid) => 'users/$uid/settings';
+
   /// A value that is not a string, or a mix that is not one, is none.
+  static ({String group, String? value}) _fromMap(
+    String group,
+    Map<String, dynamic> data,
+  ) => (
+    group: group,
+    value: switch (data['value']) {
+      final String value => value,
+      _ when _asFields.contains(group) => jsonEncode(_sorted(data)),
+      _ => null,
+    },
+  );
+
   FirestoreCollection<({String group, String? value})> _settings(String uid) =>
       FirestoreCollection(
         firestore: _firestore,
-        path: 'users/$uid/settings',
-        fromMap: (group, data) => (
-          group: group,
-          value: switch (data['value']) {
-            final String value => value,
-            _ when _asFields.contains(group) => jsonEncode(_sorted(data)),
-            _ => null,
-          },
-        ),
+        path: _path(uid),
+        fromMap: _fromMap,
         toMap: (setting) => _asFields.contains(setting.group)
             ? jsonDecode(setting.value!) as Map<String, dynamic>
             : {'value': setting.value},
@@ -52,13 +60,18 @@ class FirestoreCloudSettingsRepository implements CloudSettingsRepository {
   };
 
   @override
-  Future<Result<Map<String, String>>> fetch(String uid) => guard(
-    () async => {
-      for (final setting in await _settings(uid).list())
-        setting.group: ?setting.value,
-    },
-    mapper: mapFirebaseError,
-  );
+  Future<Result<Map<String, String>>> fetch(
+    String uid, {
+    required bool fromServer,
+  }) => guard(() async {
+    final settings = await listDocuments(
+      _firestore,
+      _path(uid),
+      _fromMap,
+      fromServer: fromServer,
+    );
+    return {for (final setting in settings) setting.group: ?setting.value};
+  }, mapper: mapFirebaseError);
 
   @override
   Future<Result<void>> put(String uid, String group, String value) => guard(
