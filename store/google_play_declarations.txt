@@ -69,9 +69,10 @@ Audio
   include speech.
 
 App activity
-- App interactions: Analytics; optional: on from the first launch,
-  Settings › Share usage analytics turns it off (SPEC Decisions ›
-  Analytics). Screens opened, onboarding steps, answers to permission
+- App interactions: Analytics (training included); required: the night log
+  in the training store marks when the app played a sound. The rest is
+  optional: on from the first launch, Settings › Share usage analytics
+  turns it off (SPEC Decisions › Analytics). Screens opened, onboarding steps, answers to permission
   requests, sign-up and sign-in method, the paywall (layout, offer, plan,
   purchase, cancel, failure, restore, a page that did not load), nights
   started (alarm and smart wake set or not) or not started (the kind of
@@ -87,9 +88,8 @@ App info and performance
 - Crash logs: Analytics; optional (same switch).
 - Diagnostics: App functionality, Analytics; required. Device model, OS
   and app version with crash reports and feedback (optional), and the
-  night log in the training store: device model, battery, charging,
-  interruptions and when the app played a sound. The notes on the audio
-  are iOS only; if Android writes them, App interactions is required too.
+  night log in the training store: device model, battery, charging and
+  interruptions. The notes on the audio are iOS only.
 
 Device or other IDs
 - Device or other IDs: App functionality (App Check, Remote Config),

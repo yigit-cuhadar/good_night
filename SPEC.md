@@ -238,9 +238,10 @@ Everything still open, each item once; an item goes when done.
 ### An agent can do now
 
 - **The night log's technical notes in what is published**, each with the
-  owner's yes and before 1.0.0 is submitted: deploy `legal/` (Operations; the
-  policy's date is the day it changed) and add to App Privacy the purpose
-  marked NOT ENTERED in `store/app_store_declarations.txt`.
+  owner's yes and before 1.0.0 is submitted. The consent text ships in the
+  same build as #208, which writes the notes. Only with that build: deploy
+  `legal/` (Operations), the policy's date set to that day, and add to App
+  Privacy the purpose marked NOT ENTERED in `store/app_store_declarations.txt`.
 - **Sending 1.0.0 to App Review**, in this order:
   1. A new build from `main` (the forge's `tools/ios_upload.sh`, GoodNight's
      own RevenueCat key, `spec/release.md`), attached to the version in build
@@ -289,6 +290,9 @@ Everything still open, each item once; an item goes when done.
 - **Health Connect's privacy link** (`ViewPermissionUsageActivity` in the
   Android manifest) opens the app, not the policy, which is published now.
 - **Android's health source** shows as a package name, not the app's name.
+- **Android's consent**, before its first public release: its own
+  `onboardingConsentWhereBody`, naming only sounds played and interruptions,
+  as no notes are written there.
 - **The other simulator, emulator and panel checks** of `spec/checks.md`.
 - **After the subscriptions are approved**: the offers of `spec/release.md` ›
   RevenueCat.
