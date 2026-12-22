@@ -116,6 +116,22 @@ void main() {
     await pumpEventQueue();
     expect(session.identified.value, isTrue);
 
+    // The same user twice, the first time's answer the last to come: it is
+    // from before nobody was there.
+    users
+      ..add(null)
+      ..add(other)
+      ..add(null)
+      ..add(other);
+    await pumpEventQueue();
+    switches[2].complete(const Ok(null));
+    await pumpEventQueue();
+    expect(session.identified.value, isFalse);
+    switches[4].complete(const Ok(null));
+    await pumpEventQueue();
+    expect(session.identified.value, isTrue);
+    switches.removeRange(1, switches.length);
+
     users
       ..add(null)
       ..add(other);

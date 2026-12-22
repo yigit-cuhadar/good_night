@@ -37,6 +37,10 @@ class PurchaserSession {
   Timer? _retry;
   Duration _nextDelay;
   String? _uid;
+
+  /// Counts the user changes: the same user can be back while their earlier
+  /// switch is still under way.
+  int _change = 0;
   bool _cancelled = false;
 
   /// Whether an unexpected failure of this user's switch was reported.
@@ -44,6 +48,7 @@ class PurchaserSession {
 
   void _userChanged(String? uid) {
     _uid = uid;
+    _change++;
     _identified.value = false;
     _retry?.cancel();
     _retry = null;
@@ -53,12 +58,12 @@ class PurchaserSession {
   }
 
   Future<void> _switch() async {
-    final uid = _uid;
+    final (uid, change) = (_uid, _change);
     final result = uid == null
         ? await _entitlement.reset()
         : await _entitlement.identify(uid);
     // A later user change has started its own switch.
-    if (_cancelled || uid != _uid) return;
+    if (_cancelled || change != _change) return;
     if (result.isOk) {
       _identified.value = uid != null;
       return;
