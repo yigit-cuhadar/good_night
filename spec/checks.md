@@ -98,8 +98,9 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
 - The alarm ringing over playing sounds, at its time, by smart wake and again
   after a snooze: they fade out in about 5 seconds, the tone alone goes on at
   its level, their Live Activity goes and the night's stays. They stay silent
-  through the snooze; played from the lock screen meanwhile, they stop at the
-  next ring. On both platforms.
+  through the snooze. On both platforms. On iOS also sounds paused on the lock
+  screen before the ring and played there in the snooze: they stop at the next
+  ring.
 - By ear, a scatter sound's gaps at frequency 1 and 5; by hand, tap against
   drag and the pinch; the tab's frame rate; the crossfade between scenes.
 - The library offline: a first launch (the line, "Gathering the night's
