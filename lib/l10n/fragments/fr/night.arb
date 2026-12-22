@@ -12,6 +12,8 @@
   "nightSettingsSection": "Sommeil",
   "nightSleepGoal": "Objectif de sommeil",
   "nightWakeUpBy": "Réveil au plus tard",
+  "nightWakeOutOfRange": "Le réveil doit être entre {earliest} et {latest}.",
+  "nightGoalTooLong": "L'objectif de sommeil est de {longest} au plus.",
   "nightBed": "Coucher",
   "nightBedSubtitle": "D'après ton objectif et ta fenêtre intelligente",
   "nightSave": "Enregistrer"

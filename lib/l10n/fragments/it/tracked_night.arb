@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Le notifiche sono disattivate: Posticipa e Stop solo nell'app.",
   "trackedNightNoAlarmTonight": "Nessuna sveglia stanotte. Termina tu la notte al mattino.",
   "trackedNightWakeSheetMessage": "La sveglia smart può suonare prima, mai dopo.",
+  "trackedNightWakeTooLate": "{hours, plural, =1{Può suonare al massimo 1 ora dopo l'inizio. Ora al più tardi alle {latest}.} other{Può suonare al massimo {hours} ore dopo l'inizio. Ora al più tardi alle {latest}.}}",
   "trackedNightSave": "Salva",
   "trackedNightCheckInOpenFailedTitle": "Impossibile aprire la notte",
   "trackedNightCheckInOpenFailedMessage": "Torna indietro e riprova.",

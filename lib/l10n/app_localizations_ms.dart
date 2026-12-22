@@ -1879,6 +1879,16 @@ class AppLocalizationsMs extends AppLocalizations {
   String get nightWakeUpBy => 'Bangun sebelum';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'Waktu bangun mesti antara $earliest dan $latest.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'Matlamat tidur paling lama $longest.';
+  }
+
+  @override
   String get nightBed => 'Waktu tidur';
 
   @override
@@ -2376,6 +2386,16 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'Bangun pintar mungkin berbunyi lebih awal, tidak pernah lebih lewat.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'Waktu bangun mesti antara $earliest dan $latest.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'Waktu tidur mesti antara $earliest dan $latest.';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'Inilah yang sedang dimainkan.';
@@ -4099,6 +4119,17 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'Bangun pintar mungkin berbunyi lebih awal, tidak pernah lebih lewat.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Boleh berbunyi paling lewat $hours jam selepas anda mula. Sekarang paling lewat pada $latest.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'Simpan';

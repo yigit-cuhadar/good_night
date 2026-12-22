@@ -1911,6 +1911,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nightWakeUpBy => 'Despertar antes de';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'La hora de despertar debe estar entre las $earliest y las $latest.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'El objetivo de sueño puede ser de $longest como máximo.';
+  }
+
+  @override
   String get nightBed => 'Acostarse';
 
   @override
@@ -2406,6 +2416,16 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'El despertar inteligente puede sonar antes, nunca después.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'La hora de despertar debe estar entre las $earliest y las $latest.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'La hora de acostarte debe estar entre las $earliest y las $latest.';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'Esto es lo que estaba sonando.';
@@ -4147,6 +4167,19 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'El despertar inteligente puede sonar antes, nunca después.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Puede sonar como máximo $hours horas después de empezar. Ahora, a las $latest como muy tarde.',
+      one:
+          'Puede sonar como máximo 1 hora después de empezar. Ahora, a las $latest como muy tarde.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'Guardar';

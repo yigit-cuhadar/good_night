@@ -19,7 +19,8 @@ void main() {
       onTurnOnNotifications: () {},
       onOn: (_) {},
       onWake: (_) {},
-      settleWake: (wake, _) => wake,
+      rings: (_) => true,
+      latestWake: (_) => 0,
       onWindow: (_) {},
     );
     await loadNunito(tester);

@@ -1895,6 +1895,16 @@ class AppLocalizationsFi extends AppLocalizations {
   String get nightWakeUpBy => 'Herää viimeistään';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'Heräämisajan on oltava klo $earliest–$latest.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'Unitavoite voi olla enintään $longest.';
+  }
+
+  @override
   String get nightBed => 'Nukkumaan';
 
   @override
@@ -2389,6 +2399,16 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'Älykäs herätys voi soida aiemmin, ei koskaan myöhemmin.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'Heräämisajan on oltava klo $earliest–$latest.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'Nukkumaanmenon on oltava klo $earliest–$latest.';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'Tätä on soitettu.';
@@ -4131,6 +4151,19 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'Älykäs herätys voi soida aiemmin, ei koskaan myöhemmin.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Voi soida enintään $hours tuntia aloituksesta. Nyt viimeistään klo $latest.',
+      one:
+          'Voi soida enintään 1 tunti aloituksesta. Nyt viimeistään klo $latest.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'Tallenna';

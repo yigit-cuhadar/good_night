@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Ніколи пізніше {wake}.",
   "onboardingSetAlarm": "Поставити будильник",
   "onboardingWakeSheetMessage": "Розумне пробудження може задзвонити раніше, але не пізніше.",
+  "onboardingWakeOutOfRange": "Підйом має бути між {earliest} і {latest}.",
+  "onboardingBedOutOfRange": "Відбій має бути між {earliest} і {latest}.",
   "onboardingFirstMixTitle": "Ось що зараз грало.",
   "onboardingFirstMixBody": "Зроби його своїм: перетягни звук усередину чи назовні, торкнись, щоб налаштувати гучність. Ти чуєш зміни одразу, і це збережеться як твій перший мікс.",
   "onboardingNudgeOff": "Нагадування вимкнено",

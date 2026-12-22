@@ -1854,6 +1854,16 @@ class AppLocalizationsTh extends AppLocalizations {
   String get nightWakeUpBy => 'ตื่นก่อน';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'เวลาตื่นต้องอยู่ระหว่าง $earliest ถึง $latest';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'เป้าหมายการนอนต้องไม่เกิน $longest';
+  }
+
+  @override
   String get nightBed => 'เข้านอน';
 
   @override
@@ -2341,6 +2351,16 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'ปลุกอัจฉริยะอาจปลุกเร็วขึ้น แต่ไม่ช้ากว่าเดิม';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'เวลาตื่นต้องอยู่ระหว่าง $earliest ถึง $latest';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'เวลาเข้านอนต้องอยู่ระหว่าง $earliest ถึง $latest';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'นี่คือเสียงที่เล่นอยู่';
@@ -4031,6 +4051,17 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'ปลุกอัจฉริยะอาจปลุกเร็วขึ้น แต่ไม่ช้ากว่าเดิม';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'ปลุกได้ไม่เกิน $hours ชั่วโมงหลังเริ่ม ตอนนี้ช้าที่สุดคือ $latest',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'บันทึก';

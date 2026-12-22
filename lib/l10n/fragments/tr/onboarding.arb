@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Asla {wake} saatinden sonra değil.",
   "onboardingSetAlarm": "Alarmı kur",
   "onboardingWakeSheetMessage": "Akıllı uyandırma daha erken çalabilir, asla daha geç değil.",
+  "onboardingWakeOutOfRange": "Uyanma saati {earliest} ile {latest} arasında olmalı.",
+  "onboardingBedOutOfRange": "Yatış saati {earliest} ile {latest} arasında olmalı.",
   "onboardingFirstMixTitle": "Şimdiye kadar çalan buydu.",
   "onboardingFirstMixBody": "Kendine göre ayarla: bir sesi içeri ya da dışarı sürükle, ses düzeyini ayarlamak için ona dokun. Hemen duyarsın ve ilk karışımın olarak kaydedilir.",
   "onboardingNudgeOff": "Yatma hatırlatması kapalı",

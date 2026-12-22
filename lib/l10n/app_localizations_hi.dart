@@ -1890,6 +1890,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get nightWakeUpBy => 'कब तक जागना है';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'जागने का समय $earliest और $latest के बीच होना चाहिए।';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'नींद का लक्ष्य ज़्यादा से ज़्यादा $longest हो सकता है।';
+  }
+
+  @override
   String get nightBed => 'सोने का समय';
 
   @override
@@ -2383,6 +2393,16 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'स्मार्ट वेक पहले बज सकता है, बाद में कभी नहीं।';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'जागने का समय $earliest और $latest के बीच होना चाहिए।';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'सोने का समय $earliest और $latest के बीच होना चाहिए।';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'अभी तक यही चल रहा था।';
@@ -4120,6 +4140,19 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'स्मार्ट वेक पहले बज सकता है, बाद में कभी नहीं।';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'शुरू करने के ज़्यादा से ज़्यादा $hours घंटे बाद बज सकता है। अभी सबसे देर का समय $latest है।',
+      one:
+          'शुरू करने के ज़्यादा से ज़्यादा $hours घंटे बाद बज सकता है। अभी सबसे देर का समय $latest है।',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'सेव करें';

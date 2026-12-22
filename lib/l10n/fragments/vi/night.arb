@@ -12,6 +12,8 @@
   "nightSettingsSection": "Giấc ngủ",
   "nightSleepGoal": "Mục tiêu giấc ngủ",
   "nightWakeUpBy": "Thức dậy trước",
+  "nightWakeOutOfRange": "Giờ dậy phải từ {earliest} đến {latest}.",
+  "nightGoalTooLong": "Mục tiêu giấc ngủ tối đa là {longest}.",
   "nightBed": "Đi ngủ",
   "nightBedSubtitle": "Từ mục tiêu và khung giờ thông minh",
   "nightSave": "Lưu"

@@ -12,6 +12,8 @@
   "nightSettingsSection": "Ύπνος",
   "nightSleepGoal": "Στόχος ύπνου",
   "nightWakeUpBy": "Ξύπνημα έως",
+  "nightWakeOutOfRange": "Η ώρα ξυπνήματος πρέπει να είναι μεταξύ {earliest} και {latest}.",
+  "nightGoalTooLong": "Μέχρι {longest} μπορεί να είναι ο στόχος ύπνου.",
   "nightBed": "Ώρα ύπνου",
   "nightBedSubtitle": "Από τον στόχο σου και το έξυπνο παράθυρο",
   "nightSave": "Αποθήκευση"

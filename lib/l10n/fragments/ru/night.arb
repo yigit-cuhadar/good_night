@@ -12,6 +12,8 @@
   "nightSettingsSection": "Сон",
   "nightSleepGoal": "Цель сна",
   "nightWakeUpBy": "Подъём к",
+  "nightWakeOutOfRange": "Подъём должен быть между {earliest} и {latest}.",
+  "nightGoalTooLong": "Цель сна — не больше {longest}.",
   "nightBed": "Отбой",
   "nightBedSubtitle": "По твоей цели и умному окну",
   "nightSave": "Сохранить"

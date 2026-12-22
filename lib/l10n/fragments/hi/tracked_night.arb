@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "सूचनाएं बंद हैं: स्नूज़ और बंद करें सिर्फ़ ऐप में।",
   "trackedNightNoAlarmTonight": "आज रात कोई अलार्म नहीं। सुबह खुद रात खत्म करें।",
   "trackedNightWakeSheetMessage": "स्मार्ट वेक पहले बज सकता है, बाद में कभी नहीं।",
+  "trackedNightWakeTooLate": "{hours, plural, one{शुरू करने के ज़्यादा से ज़्यादा {hours} घंटे बाद बज सकता है। अभी सबसे देर का समय {latest} है।} other{शुरू करने के ज़्यादा से ज़्यादा {hours} घंटे बाद बज सकता है। अभी सबसे देर का समय {latest} है।}}",
   "trackedNightSave": "सेव करें",
   "trackedNightCheckInOpenFailedTitle": "रात नहीं खुल सकी",
   "trackedNightCheckInOpenFailedMessage": "वापस जाएं और फिर से कोशिश करें।",

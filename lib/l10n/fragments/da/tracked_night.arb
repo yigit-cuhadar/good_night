@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Notifikationer er slået fra: Snooze og Stop kun i appen.",
   "trackedNightNoAlarmTonight": "Ingen alarm i nat. Afslut selv natten om morgenen.",
   "trackedNightWakeSheetMessage": "Smart vækning kan ringe tidligere, aldrig senere.",
+  "trackedNightWakeTooLate": "{hours, plural, one{Kan højst ringe 1 time efter, du starter. Lige nu senest {latest}.} other{Kan højst ringe {hours} timer efter, du starter. Lige nu senest {latest}.}}",
   "trackedNightSave": "Gem",
   "trackedNightCheckInOpenFailedTitle": "Natten kunne ikke åbnes",
   "trackedNightCheckInOpenFailedMessage": "Gå tilbage, og prøv igen.",

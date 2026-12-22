@@ -1813,6 +1813,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nightWakeUpBy => '起床時間';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return '起床時間必須在 $earliest 到 $latest 之間。';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return '睡眠目標最長為 $longest。';
+  }
+
+  @override
   String get nightBed => '就寢';
 
   @override
@@ -2285,6 +2295,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingWakeSheetMessage => '智慧喚醒可能提早響起，但絕不會延後。';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return '起床時間必須在 $earliest 到 $latest 之間。';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return '就寢時間必須在 $earliest 到 $latest 之間。';
+  }
 
   @override
   String get onboardingFirstMixTitle => '這就是剛才播放的聲音。';
@@ -3940,6 +3960,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trackedNightWakeSheetMessage => '智慧喚醒可能提早響起，但絕不會延後。';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '最多只能在開始後 $hours 小時內響起。現在最晚可設為 $latest。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => '儲存';
@@ -6160,6 +6190,16 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get nightWakeUpBy => '起床时间';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return '起床时间必须在 $earliest 到 $latest 之间。';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return '睡眠目标最长为 $longest。';
+  }
+
+  @override
   String get nightBed => '就寝';
 
   @override
@@ -6632,6 +6672,16 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get onboardingWakeSheetMessage => '智能唤醒可能会提早响起，但绝不会推迟。';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return '起床时间必须在 $earliest 到 $latest 之间。';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return '就寝时间必须在 $earliest 到 $latest 之间。';
+  }
 
   @override
   String get onboardingFirstMixTitle => '这就是刚才播放的声音。';
@@ -8287,6 +8337,16 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get trackedNightWakeSheetMessage => '智能唤醒可能会提早响起，但绝不会推迟。';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '最多只能在开始后 $hours 小时内响起。现在最晚可设为 $latest。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => '保存';

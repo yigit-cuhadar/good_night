@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Thông báo đang tắt: Báo lại và Dừng chỉ có trong ứng dụng.",
   "trackedNightNoAlarmTonight": "Đêm nay không có báo thức. Sáng mai bạn tự kết thúc đêm.",
   "trackedNightWakeSheetMessage": "Đánh thức thông minh có thể reo sớm hơn, không bao giờ muộn hơn.",
+  "trackedNightWakeTooLate": "{hours, plural, other{Chỉ có thể reo tối đa {hours} giờ sau khi bắt đầu. Bây giờ muộn nhất là {latest}.}}",
   "trackedNightSave": "Lưu",
   "trackedNightCheckInOpenFailedTitle": "Không thể mở đêm",
   "trackedNightCheckInOpenFailedMessage": "Quay lại và thử lại.",

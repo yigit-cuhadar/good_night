@@ -12,6 +12,8 @@
   "nightSettingsSection": "การนอน",
   "nightSleepGoal": "เป้าหมายการนอน",
   "nightWakeUpBy": "ตื่นก่อน",
+  "nightWakeOutOfRange": "เวลาตื่นต้องอยู่ระหว่าง {earliest} ถึง {latest}",
+  "nightGoalTooLong": "เป้าหมายการนอนต้องไม่เกิน {longest}",
   "nightBed": "เข้านอน",
   "nightBedSubtitle": "จากเป้าหมายและช่วงปลุกอัจฉริยะ",
   "nightSave": "บันทึก"

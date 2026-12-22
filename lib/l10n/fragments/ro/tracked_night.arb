@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Notificările sunt oprite: Amână și Oprește doar în aplicație.",
   "trackedNightNoAlarmTonight": "Fără alarmă în noaptea asta. Închei tu noaptea dimineață.",
   "trackedNightWakeSheetMessage": "Trezirea inteligentă poate suna mai devreme, niciodată mai târziu.",
+  "trackedNightWakeTooLate": "{hours, plural, one{Poate suna cel mult la o oră după început. Acum, cel târziu la {latest}.} few{Poate suna cel mult la {hours} ore după început. Acum, cel târziu la {latest}.} other{Poate suna cel mult la {hours} de ore după început. Acum, cel târziu la {latest}.}}",
   "trackedNightSave": "Salvează",
   "trackedNightCheckInOpenFailedTitle": "Nu am putut deschide noaptea",
   "trackedNightCheckInOpenFailedMessage": "Întoarce-te și încearcă din nou.",

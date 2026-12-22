@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "絕不晚於 {wake}。",
   "onboardingSetAlarm": "設定鬧鐘",
   "onboardingWakeSheetMessage": "智慧喚醒可能提早響起，但絕不會延後。",
+  "onboardingWakeOutOfRange": "起床時間必須在 {earliest} 到 {latest} 之間。",
+  "onboardingBedOutOfRange": "就寢時間必須在 {earliest} 到 {latest} 之間。",
   "onboardingFirstMixTitle": "這就是剛才播放的聲音。",
   "onboardingFirstMixBody": "打造你的專屬混音：把聲音拖進或拖出，點一下調整音量。你會立刻聽到，並儲存為你的第一個混音。",
   "onboardingNudgeOff": "睡前提醒已關閉",

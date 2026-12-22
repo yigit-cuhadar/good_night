@@ -91,14 +91,15 @@
   refused or failing, Your sleep so far shows the wheels. Resumed there, the
   averages are read again.
 - Bed and wake are circular means (Insights' `clockRange`), rounded to the
-  wheels' five minutes. A mean outside the wheels shows at the nearer end, and
+  wheels' five minutes. A mean outside the times offered shows at the nearer end, and
   its sheet still says what Health gave.
 - A night with stages means a watch or band was found, which answers the Watch
   question; connecting again without one asks it again.
 - The sleep goal is not asked: it is the time between the usual bed and wake,
   held to 4 to 12 hours. "In bed on average" is that same gap, so it follows
   an edit. Continue saves the targets.
-- The bed wheel offers 20:00 to 03:00, the wake wheel 04:00 to 12:00. In
+- The bed can be 20:00 to 03:00 and the wake 04:00 to 12:00; the wheels turn
+  past them, and Save or Continue is then off (`spec/alarm.md`). In
   Settings the goal offers 4 to 12 hours and the bed is read-only;
   `SaveSleepTargets` refuses anything outside. All that shows or counts with
   the targets follows them at once; a night's score reads them when the night

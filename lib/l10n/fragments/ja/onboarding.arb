@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "{wake}より遅く鳴ることはありません。",
   "onboardingSetAlarm": "アラームを設定",
   "onboardingWakeSheetMessage": "スマート起床は早めに鳴ることはあっても、遅れることはありません。",
+  "onboardingWakeOutOfRange": "起床時刻は{earliest}から{latest}のあいだで選べます。",
+  "onboardingBedOutOfRange": "就寝時刻は{earliest}から{latest}のあいだで選べます。",
   "onboardingFirstMixTitle": "流れていたのはこの音です。",
   "onboardingFirstMixBody": "自分好みにしましょう。サウンドをドラッグして出し入れし、タップして音量を調整します。すぐに聞こえて、最初のミックスとして保存されます。",
   "onboardingNudgeOff": "就寝前のお知らせはオフ",

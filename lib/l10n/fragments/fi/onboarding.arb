@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Ei koskaan klo {wake} jälkeen.",
   "onboardingSetAlarm": "Aseta herätys",
   "onboardingWakeSheetMessage": "Älykäs herätys voi soida aiemmin, ei koskaan myöhemmin.",
+  "onboardingWakeOutOfRange": "Heräämisajan on oltava klo {earliest}–{latest}.",
+  "onboardingBedOutOfRange": "Nukkumaanmenon on oltava klo {earliest}–{latest}.",
   "onboardingFirstMixTitle": "Tätä on soitettu.",
   "onboardingFirstMixBody": "Tee siitä omasi: vedä ääni sisään tai ulos, napauta sitä säätääksesi voimakkuutta. Kuulet sen heti, ja se tallentuu ensimmäiseksi miksaukseksesi.",
   "onboardingNudgeOff": "Iltamuistutus pois",

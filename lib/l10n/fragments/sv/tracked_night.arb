@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Notiser är av: Snooza och Stopp bara i appen.",
   "trackedNightNoAlarmTonight": "Inget alarm i natt. Avsluta natten själv på morgonen.",
   "trackedNightWakeSheetMessage": "Smart väckning kan ringa tidigare, aldrig senare.",
+  "trackedNightWakeTooLate": "{hours, plural, one{Kan ringa högst 1 timme efter att du startat. Just nu senast {latest}.} other{Kan ringa högst {hours} timmar efter att du startat. Just nu senast {latest}.}}",
   "trackedNightSave": "Spara",
   "trackedNightCheckInOpenFailedTitle": "Kunde inte öppna natten",
   "trackedNightCheckInOpenFailedMessage": "Gå tillbaka och försök igen.",

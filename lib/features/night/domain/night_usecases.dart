@@ -275,13 +275,10 @@ class SaveSleepTargets implements UseCase<void, UserTargets> {
 
   @override
   Future<Result<void>> call(UserTargets params) async {
-    final goalOffered =
-        params.goalMinutes >= UserTargets.shortestGoal &&
-        params.goalMinutes <= UserTargets.longestGoal;
-    final wakeOffered =
-        params.wakeTime >= UserTargets.earliestWake &&
-        params.wakeTime <= UserTargets.latestWake;
-    if (!goalOffered || !wakeOffered) return const Err(outOfRange);
+    if (!UserTargets.offersGoal(params.goalMinutes) ||
+        !UserTargets.offersWake(params.wakeTime)) {
+      return const Err(outOfRange);
+    }
     return _targets.save(params);
   }
 }

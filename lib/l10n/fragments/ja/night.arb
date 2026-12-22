@@ -12,6 +12,8 @@
   "nightSettingsSection": "睡眠",
   "nightSleepGoal": "睡眠時間の目標",
   "nightWakeUpBy": "起床時刻",
+  "nightWakeOutOfRange": "起床時刻は{earliest}から{latest}のあいだで選べます。",
+  "nightGoalTooLong": "睡眠時間の目標は最長{longest}です。",
   "nightBed": "就寝",
   "nightBedSubtitle": "目標とスマート起床から算出",
   "nightSave": "保存"

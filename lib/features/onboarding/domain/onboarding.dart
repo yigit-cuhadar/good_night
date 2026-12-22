@@ -171,7 +171,7 @@ class OnboardingAnswers extends Equatable {
   ];
 }
 
-/// The bed times the onboarding wheel offers (D2b A), minutes after
+/// The bed times onboarding offers (D2b A), minutes after
 /// midnight: [earliestBed] in the evening to [latestBed] after midnight.
 const earliestBed = 20 * 60;
 const latestBed = 3 * 60;
@@ -182,10 +182,12 @@ int get defaultWake => defaultTargets.wakeTime;
 int get defaultBed =>
     (defaultTargets.wakeTime - defaultTargets.goalMinutes) % (24 * 60);
 
-/// [minute] when the bed wheel offers it, or else the nearer end, counted
+bool offersBed(int minute) => minute >= earliestBed || minute <= latestBed;
+
+/// [minute] when it is a bed time offered, or else the nearer end, counted
 /// round the clock.
 int offeredBed(int minute) {
-  if (minute >= earliestBed || minute <= latestBed) return minute;
+  if (offersBed(minute)) return minute;
   int apart(int a, int b) {
     final d = (a - b).abs();
     return d < 12 * 60 ? d : 24 * 60 - d;
@@ -196,7 +198,7 @@ int offeredBed(int minute) {
       : earliestBed;
 }
 
-/// [minute] when the wake wheel offers it, or else the nearer end.
+/// [minute] when it is a wake time offered, or else the nearer end.
 int offeredWake(int minute) =>
     minute.clamp(UserTargets.earliestWake, UserTargets.latestWake);
 

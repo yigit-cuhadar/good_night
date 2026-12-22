@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Notifications désactivées : Répéter et Arrêter seulement dans l'app.",
   "trackedNightNoAlarmTonight": "Pas d'alarme ce soir. Termine toi-même la nuit au matin.",
   "trackedNightWakeSheetMessage": "Le réveil intelligent peut sonner plus tôt, jamais plus tard.",
+  "trackedNightWakeTooLate": "{hours, plural, one{Peut sonner au plus {hours} heure après le début. Maintenant, au plus tard à {latest}.} other{Peut sonner au plus {hours} heures après le début. Maintenant, au plus tard à {latest}.}}",
   "trackedNightSave": "Enregistrer",
   "trackedNightCheckInOpenFailedTitle": "Impossible d'ouvrir la nuit",
   "trackedNightCheckInOpenFailedMessage": "Reviens en arrière et réessaie.",

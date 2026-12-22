@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Notificações desativadas: Soneca e Parar só no app.",
   "trackedNightNoAlarmTonight": "Sem alarme hoje à noite. Encerre a noite você mesmo de manhã.",
   "trackedNightWakeSheetMessage": "O despertar inteligente pode tocar antes, nunca depois.",
+  "trackedNightWakeTooLate": "{hours, plural, one{Pode tocar no máximo {hours} hora depois de você começar. Agora, às {latest} no máximo.} other{Pode tocar no máximo {hours} horas depois de você começar. Agora, às {latest} no máximo.}}",
   "trackedNightSave": "Salvar",
   "trackedNightCheckInOpenFailedTitle": "Não foi possível abrir a noite",
   "trackedNightCheckInOpenFailedMessage": "Volte e tente de novo.",

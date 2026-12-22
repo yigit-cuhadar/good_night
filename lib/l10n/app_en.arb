@@ -1660,6 +1660,27 @@
     "description": "How long the sleeper aims to sleep."
   },
   "nightWakeUpBy": "Wake up by",
+  "nightWakeOutOfRange": "The wake time must be between {earliest} and {latest}.",
+  "@nightWakeOutOfRange": {
+    "description": "Under the wheel while its time is not offered: two clock times.",
+    "placeholders": {
+      "earliest": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "nightGoalTooLong": "The sleep goal can be at most {longest}.",
+  "@nightGoalTooLong": {
+    "description": "Under the wheel while its goal is too long. longest: a duration, 12 h.",
+    "placeholders": {
+      "longest": {
+        "type": "String"
+      }
+    }
+  },
   "nightBed": "Bed",
   "@nightBed": {
     "description": "The target bed time."
@@ -2078,6 +2099,30 @@
   },
   "onboardingSetAlarm": "Set alarm",
   "onboardingWakeSheetMessage": "Smart wake may ring earlier, never later.",
+  "onboardingWakeOutOfRange": "The wake time must be between {earliest} and {latest}.",
+  "@onboardingWakeOutOfRange": {
+    "description": "Under the wheel while its time is not offered: two clock times.",
+    "placeholders": {
+      "earliest": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingBedOutOfRange": "The bed time must be between {earliest} and {latest}.",
+  "@onboardingBedOutOfRange": {
+    "description": "Under the wheel while its time is not offered: two clock times.",
+    "placeholders": {
+      "earliest": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
   "onboardingFirstMixTitle": "This is what's been playing.",
   "onboardingFirstMixBody": "Make it yours: drag a sound in or out, tap it to set its volume. You hear it at once, and it's saved as your first mix.",
   "onboardingNudgeOff": "Bedtime nudge off",
@@ -3812,6 +3857,18 @@
   "trackedNightAlarmNotificationsOff": "Notifications are off: Snooze and Stop only in the app.",
   "trackedNightNoAlarmTonight": "No alarm tonight. End the night yourself in the morning.",
   "trackedNightWakeSheetMessage": "Smart wake may ring earlier, never later.",
+  "trackedNightWakeTooLate": "{hours, plural, =1{Can ring at most 1 hour after you start. The latest time now is {latest}.} other{Can ring at most {hours} hours after you start. The latest time now is {latest}.}}",
+  "@trackedNightWakeTooLate": {
+    "description": "Under the wheel while the alarm's time cannot ring: it is too long after the night starts. latest: a clock time, the latest that rings in a night started now.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
   "trackedNightSave": "Save",
   "trackedNightCheckInOpenFailedTitle": "Could not open the night",
   "trackedNightCheckInOpenFailedMessage": "Go back and try again.",

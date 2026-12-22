@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "אף פעם לא אחרי {wake}.",
   "onboardingSetAlarm": "כיוון השעון",
   "onboardingWakeSheetMessage": "השכמה חכמה עשויה לצלצל מוקדם יותר, אף פעם לא מאוחר יותר.",
+  "onboardingWakeOutOfRange": "שעת ההשכמה צריכה להיות בין {earliest} ל-{latest}.",
+  "onboardingBedOutOfRange": "שעת השינה צריכה להיות בין {earliest} ל-{latest}.",
   "onboardingFirstMixTitle": "זה מה שהתנגן עד עכשיו.",
   "onboardingFirstMixBody": "אפשר להתאים אותו: לגרור צליל פנימה או החוצה, להקיש עליו כדי לכוונן את העוצמה. שומעים מיד, והוא נשמר כמיקס הראשון שלך.",
   "onboardingNudgeOff": "תזכורת השינה כבויה",

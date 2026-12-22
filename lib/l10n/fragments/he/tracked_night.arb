@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "ההתראות כבויות: נודניק ועצירה רק באפליקציה.",
   "trackedNightNoAlarmTonight": "אין שעון מעורר הלילה. יש לסיים את הלילה בעצמך בבוקר.",
   "trackedNightWakeSheetMessage": "השכמה חכמה עשויה לצלצל מוקדם יותר, אף פעם לא מאוחר יותר.",
+  "trackedNightWakeTooLate": "{hours, plural, one{יכול לצלצל לכל היותר שעה אחרי ההתחלה. כרגע, לכל המאוחר ב-{latest}.} two{יכול לצלצל לכל היותר שעתיים אחרי ההתחלה. כרגע, לכל המאוחר ב-{latest}.} other{יכול לצלצל לכל היותר {hours} שעות אחרי ההתחלה. כרגע, לכל המאוחר ב-{latest}.}}",
   "trackedNightSave": "שמירה",
   "trackedNightCheckInOpenFailedTitle": "לא ניתן לפתוח את הלילה",
   "trackedNightCheckInOpenFailedMessage": "יש לחזור ולנסות שוב.",

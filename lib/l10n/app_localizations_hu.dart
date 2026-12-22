@@ -1902,6 +1902,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get nightWakeUpBy => 'Ébredés eddig';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'Az ébredésnek $earliest és $latest között kell lennie.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'Az alváscél legfeljebb $longest lehet.';
+  }
+
+  @override
   String get nightBed => 'Lefekvés';
 
   @override
@@ -2397,6 +2407,16 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'Az okos ébresztés szólhat korábban, később soha.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'Az ébredésnek $earliest és $latest között kell lennie.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'A lefekvésnek $earliest és $latest között kell lennie.';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'Ez szólt eddig.';
@@ -4141,6 +4161,19 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'Az okos ébresztés szólhat korábban, később soha.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Legfeljebb $hours órával az indítás után szólhat. Most legkésőbb $latest.',
+      one:
+          'Legfeljebb $hours órával az indítás után szólhat. Most legkésőbb $latest.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'Mentés';

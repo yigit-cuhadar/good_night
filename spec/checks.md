@@ -12,7 +12,8 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
 - The Live Activity: Snooze and Stop pressed on it while it rings and on the
   notification; Stop alone at the snooze limit; past 8 hours from Start it is
   gone and returns only when the app opens; under Sleep Focus.
-- Night setup's 14-hour line, the wheel settling back and Start off past it.
+- Night setup's 14-hour line, in the sheet too with Save off, and Start off
+  past it.
 - Notifications refused: the alarm card's line and Start's sheet, both gone
   after allowing them in iOS Settings and coming back.
 - The night scene, Sleep mode and the ring at a real night hour: the risen sun

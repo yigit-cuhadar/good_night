@@ -12,6 +12,8 @@
   "nightSettingsSection": "Sueño",
   "nightSleepGoal": "Objetivo de sueño",
   "nightWakeUpBy": "Despertar antes de",
+  "nightWakeOutOfRange": "La hora de despertar debe estar entre las {earliest} y las {latest}.",
+  "nightGoalTooLong": "El objetivo de sueño puede ser de {longest} como máximo.",
   "nightBed": "Acostarse",
   "nightBedSubtitle": "Según tu objetivo y tu ventana inteligente",
   "nightSave": "Guardar"

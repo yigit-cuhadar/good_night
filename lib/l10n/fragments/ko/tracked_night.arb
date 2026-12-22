@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "알림이 꺼져 있어요: 다시 알림과 중단은 앱 안에서만 할 수 있어요.",
   "trackedNightNoAlarmTonight": "오늘 밤은 알람이 없어요. 아침에 직접 밤을 끝내세요.",
   "trackedNightWakeSheetMessage": "스마트 알람은 더 일찍 울릴 수는 있지만, 더 늦게 울리지는 않아요.",
+  "trackedNightWakeTooLate": "{hours, plural, other{시작 후 최대 {hours}시간 안에만 울릴 수 있어요. 지금 가장 늦은 시간: {latest}.}}",
   "trackedNightSave": "저장",
   "trackedNightCheckInOpenFailedTitle": "밤 기록을 열지 못했어요",
   "trackedNightCheckInOpenFailedMessage": "뒤로 돌아가서 다시 시도하세요.",

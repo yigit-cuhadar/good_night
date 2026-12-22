@@ -12,6 +12,8 @@
   "nightSettingsSection": "Сон",
   "nightSleepGoal": "Мета сну",
   "nightWakeUpBy": "Підйом до",
+  "nightWakeOutOfRange": "Підйом має бути між {earliest} і {latest}.",
+  "nightGoalTooLong": "Мета сну — не більше {longest}.",
   "nightBed": "Відбій",
   "nightBedSubtitle": "За твоєю метою та розумним вікном",
   "nightSave": "Зберегти"

@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Mitteilungen sind aus: Schlummern und Stopp nur in der App.",
   "trackedNightNoAlarmTonight": "Heute Nacht kein Wecker. Beende die Nacht morgens selbst.",
   "trackedNightWakeSheetMessage": "Smartes Wecken kann früher klingeln, nie später.",
+  "trackedNightWakeTooLate": "{hours, plural, =1{Kann höchstens 1 Stunde nach deinem Start klingeln. Im Moment spätestens um {latest}.} other{Kann höchstens {hours} Stunden nach deinem Start klingeln. Im Moment spätestens um {latest}.}}",
   "trackedNightSave": "Sichern",
   "trackedNightCheckInOpenFailedTitle": "Die Nacht konnte nicht geöffnet werden",
   "trackedNightCheckInOpenFailedMessage": "Geh zurück und versuch es erneut.",

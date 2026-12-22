@@ -12,6 +12,8 @@
   "nightSettingsSection": "Sonno",
   "nightSleepGoal": "Obiettivo di sonno",
   "nightWakeUpBy": "Sveglia entro",
+  "nightWakeOutOfRange": "L'ora della sveglia deve essere tra le {earliest} e le {latest}.",
+  "nightGoalTooLong": "L'obiettivo di sonno può essere al massimo di {longest}.",
   "nightBed": "A letto",
   "nightBedSubtitle": "Dal tuo obiettivo e dalla finestra smart",
   "nightSave": "Salva"

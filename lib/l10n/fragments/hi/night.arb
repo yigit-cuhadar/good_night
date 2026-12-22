@@ -12,6 +12,8 @@
   "nightSettingsSection": "नींद",
   "nightSleepGoal": "नींद का लक्ष्य",
   "nightWakeUpBy": "कब तक जागना है",
+  "nightWakeOutOfRange": "जागने का समय {earliest} और {latest} के बीच होना चाहिए।",
+  "nightGoalTooLong": "नींद का लक्ष्य ज़्यादा से ज़्यादा {longest} हो सकता है।",
   "nightBed": "सोने का समय",
   "nightBedSubtitle": "आपके लक्ष्य और स्मार्ट विंडो से",
   "nightSave": "सेव करें"

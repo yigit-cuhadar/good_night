@@ -12,6 +12,8 @@
   "nightSettingsSection": "Sono",
   "nightSleepGoal": "Meta de sono",
   "nightWakeUpBy": "Acordar até",
+  "nightWakeOutOfRange": "A hora de acordar deve ficar entre {earliest} e {latest}.",
+  "nightGoalTooLong": "A meta de sono pode ser de no máximo {longest}.",
   "nightBed": "Deitar",
   "nightBedSubtitle": "Pela sua meta e janela inteligente",
   "nightSave": "Salvar"

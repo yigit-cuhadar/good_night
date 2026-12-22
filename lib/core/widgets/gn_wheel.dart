@@ -130,8 +130,9 @@ double gnWheelOpacity(double distance) {
 /// One scrolling column of [count] rows: the chosen row is large and ink, the
 /// others fade by distance, and each row picked ticks ([SelectionTick]; needs
 /// a [HapticsScope] above). [selected] is the truth: when it changes and the
-/// user is not scrolling, the column moves to it, so a parent that clamps a
-/// value pulls the wheel back.
+/// user is not scrolling, the column moves to it. So a parent takes every row
+/// picked and judges the whole value beside the wheel (`GnLimitLine`):
+/// clamped, the wheel would turn back before the other columns are set.
 class GnWheelColumn extends StatefulWidget {
   const GnWheelColumn({
     super.key,

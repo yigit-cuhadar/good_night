@@ -1904,6 +1904,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get nightWakeUpBy => 'Wakker uiterlijk';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'De wektijd moet tussen $earliest en $latest liggen.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'Het slaapdoel kan hooguit $longest zijn.';
+  }
+
+  @override
   String get nightBed => 'Bed';
 
   @override
@@ -2398,6 +2408,16 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'Slim wekken kan eerder afgaan, nooit later.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'De wektijd moet tussen $earliest en $latest liggen.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'De bedtijd moet tussen $earliest en $latest liggen.';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'Dit speelde er net.';
@@ -4148,6 +4168,19 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'Slim wekken kan eerder afgaan, nooit later.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Kan hooguit $hours uur na de start afgaan. Nu uiterlijk om $latest.',
+      one:
+          'Kan hooguit $hours uur na de start afgaan. Nu uiterlijk om $latest.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'Bewaar';

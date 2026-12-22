@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "الإشعارات متوقفة: الغفوة والإيقاف داخل التطبيق فقط.",
   "trackedNightNoAlarmTonight": "لا منبّه الليلة. أنهِ الليلة بنفسك في الصباح.",
   "trackedNightWakeSheetMessage": "الاستيقاظ الذكي قد يرنّ أبكر، ولا يتأخر أبدًا.",
+  "trackedNightWakeTooLate": "{hours, plural, zero{يمكنه الرنين بعد {hours} ساعة على الأكثر من بدء الليلة. آخر وقت الآن هو {latest}.} one{يمكنه الرنين بعد ساعة واحدة على الأكثر من بدء الليلة. آخر وقت الآن هو {latest}.} two{يمكنه الرنين بعد ساعتين على الأكثر من بدء الليلة. آخر وقت الآن هو {latest}.} few{يمكنه الرنين بعد {hours} ساعات على الأكثر من بدء الليلة. آخر وقت الآن هو {latest}.} many{يمكنه الرنين بعد {hours} ساعة على الأكثر من بدء الليلة. آخر وقت الآن هو {latest}.} other{يمكنه الرنين بعد {hours} ساعة على الأكثر من بدء الليلة. آخر وقت الآن هو {latest}.}}",
   "trackedNightSave": "حفظ",
   "trackedNightCheckInOpenFailedTitle": "تعذّر فتح الليلة",
   "trackedNightCheckInOpenFailedMessage": "ارجع وحاول مرة أخرى.",

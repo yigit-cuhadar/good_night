@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Nunca depois das {wake}.",
   "onboardingSetAlarm": "Definir alarme",
   "onboardingWakeSheetMessage": "O despertar inteligente pode tocar antes, nunca depois.",
+  "onboardingWakeOutOfRange": "A hora de acordar deve ficar entre {earliest} e {latest}.",
+  "onboardingBedOutOfRange": "A hora de deitar deve ficar entre {earliest} e {latest}.",
   "onboardingFirstMixTitle": "Isto é o que estava tocando.",
   "onboardingFirstMixBody": "Deixe do seu jeito: arraste um som para dentro ou para fora, toque nele para ajustar o volume. Você ouve na hora, e ele fica salvo como seu primeiro mix.",
   "onboardingNudgeOff": "Lembrete de dormir desativado",

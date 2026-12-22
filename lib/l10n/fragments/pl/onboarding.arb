@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Nigdy po {wake}.",
   "onboardingSetAlarm": "Ustaw budzik",
   "onboardingWakeSheetMessage": "Inteligentne budzenie może zadzwonić wcześniej, nigdy później.",
+  "onboardingWakeOutOfRange": "Pobudka musi być między {earliest} a {latest}.",
+  "onboardingBedOutOfRange": "Pora snu musi być między {earliest} a {latest}.",
   "onboardingFirstMixTitle": "To właśnie grało w tle.",
   "onboardingFirstMixBody": "Ustaw po swojemu: przeciągnij dźwięk do środka lub na zewnątrz, dotknij go, by ustawić głośność. Słyszysz to od razu, a zapisze się jako twój pierwszy miks.",
   "onboardingNudgeOff": "Przypomnienie wyłączone",

@@ -70,10 +70,13 @@
 - Each night starts at the wake target, switched on, with Settings' window.
   The time, window and switch changed in Night setup hold for that night only.
 - An alarm more than 14 hours after Start cannot be set, as capture ends
-  itself then and nothing would ring (`longestNight`). The wheel settles back
-  to the latest time that rings. A wake target already past it shows a line
+  itself then and nothing would ring (`longestNight`): its sheet names the
+  latest time that rings. A wake target already past it shows a line
   and keeps Start off until the time is moved, the alarm is turned off or the
   clock brings it within reach; it is never shortened silently.
+- No wheel in the app turns back by itself: hour and minute are set one after
+  the other, so only the whole time is judged. While it cannot be used, a line
+  under the wheel says why and Save is off (`GnLimitLine`).
 - With the alarm on, Start first asks for notifications if never asked, before
   the microphone. Refused, then or before, a sheet offers Turn on (the app's
   page in Settings; the night does not start) and Start anyway, which sets the

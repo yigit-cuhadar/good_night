@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "{wake} 이후에는 절대 울리지 않아요.",
   "onboardingSetAlarm": "알람 설정",
   "onboardingWakeSheetMessage": "스마트 알람은 더 일찍 울릴 수는 있지만, 더 늦게 울리지는 않아요.",
+  "onboardingWakeOutOfRange": "기상 시간은 {earliest}에서 {latest} 사이여야 해요.",
+  "onboardingBedOutOfRange": "취침 시간은 {earliest}에서 {latest} 사이여야 해요.",
   "onboardingFirstMixTitle": "지금까지 재생되던 사운드예요.",
   "onboardingFirstMixBody": "나만의 믹스로 만들어 보세요. 사운드를 끌어 넣거나 빼고, 탭해서 볼륨을 맞추세요. 바로 들리고, 첫 번째 믹스로 저장돼요.",
   "onboardingNudgeOff": "취침 알림 꺼짐",

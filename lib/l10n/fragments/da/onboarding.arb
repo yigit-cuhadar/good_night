@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Aldrig efter {wake}.",
   "onboardingSetAlarm": "Indstil alarm",
   "onboardingWakeSheetMessage": "Smart vækning kan ringe tidligere, aldrig senere.",
+  "onboardingWakeOutOfRange": "Vågnetiden skal være mellem {earliest} og {latest}.",
+  "onboardingBedOutOfRange": "Sengetiden skal være mellem {earliest} og {latest}.",
   "onboardingFirstMixTitle": "Det er det, der har spillet.",
   "onboardingFirstMixBody": "Gør det til dit: træk en lyd ind eller ud, tryk på den for at indstille lydstyrken. Du hører det med det samme, og det gemmes som dit første mix.",
   "onboardingNudgeOff": "Påmindelse ved sengetid fra",

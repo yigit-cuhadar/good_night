@@ -12,6 +12,8 @@
   "nightSettingsSection": "Alvás",
   "nightSleepGoal": "Alváscél",
   "nightWakeUpBy": "Ébredés eddig",
+  "nightWakeOutOfRange": "Az ébredésnek {earliest} és {latest} között kell lennie.",
+  "nightGoalTooLong": "Az alváscél legfeljebb {longest} lehet.",
   "nightBed": "Lefekvés",
   "nightBedSubtitle": "A célodból és az okos időablakból",
   "nightSave": "Mentés"

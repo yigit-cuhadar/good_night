@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Nie nach {wake}.",
   "onboardingSetAlarm": "Wecker stellen",
   "onboardingWakeSheetMessage": "Smartes Wecken kann früher klingeln, nie später.",
+  "onboardingWakeOutOfRange": "Die Aufwachzeit muss zwischen {earliest} und {latest} liegen.",
+  "onboardingBedOutOfRange": "Die Schlafenszeit muss zwischen {earliest} und {latest} liegen.",
   "onboardingFirstMixTitle": "Das hat gerade gespielt.",
   "onboardingFirstMixBody": "Mach ihn zu deinem: Zieh einen Klang hinein oder heraus, tippe darauf, um die Lautstärke einzustellen. Du hörst es sofort, und es wird als dein erster Mix gesichert.",
   "onboardingNudgeOff": "Schlafenszeit-Hinweis aus",

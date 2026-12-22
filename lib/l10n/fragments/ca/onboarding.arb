@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Mai després de les {wake}.",
   "onboardingSetAlarm": "Posa l'alarma",
   "onboardingWakeSheetMessage": "El despertador intel·ligent pot sonar abans, mai després.",
+  "onboardingWakeOutOfRange": "L'hora de despertar ha de ser entre les {earliest} i les {latest}.",
+  "onboardingBedOutOfRange": "L'hora d'anar a dormir ha de ser entre les {earliest} i les {latest}.",
   "onboardingFirstMixTitle": "Això és el que estava sonant.",
   "onboardingFirstMixBody": "Fes-la teva: arrossega un so per afegir-lo o treure'l i toca'l per ajustar-ne el volum. L'escoltes a l'instant i es desa com la teva primera mescla.",
   "onboardingNudgeOff": "Avís per dormir desactivat",

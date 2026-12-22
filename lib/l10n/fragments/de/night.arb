@@ -12,6 +12,8 @@
   "nightSettingsSection": "Schlaf",
   "nightSleepGoal": "Schlafziel",
   "nightWakeUpBy": "Aufwachen bis",
+  "nightWakeOutOfRange": "Die Aufwachzeit muss zwischen {earliest} und {latest} liegen.",
+  "nightGoalTooLong": "Das Schlafziel darf höchstens {longest} betragen.",
   "nightBed": "Bett",
   "nightBedSubtitle": "Aus deinem Ziel und smarten Zeitfenster",
   "nightSave": "Sichern"

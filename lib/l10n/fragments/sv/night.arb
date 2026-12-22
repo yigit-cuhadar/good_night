@@ -12,6 +12,8 @@
   "nightSettingsSection": "Sömn",
   "nightSleepGoal": "Sömnmål",
   "nightWakeUpBy": "Vakna senast",
+  "nightWakeOutOfRange": "Uppvaknandet måste vara mellan {earliest} och {latest}.",
+  "nightGoalTooLong": "Sömnmålet kan vara högst {longest}.",
   "nightBed": "Läggdags",
   "nightBedSubtitle": "Från ditt mål och smarta fönster",
   "nightSave": "Spara"

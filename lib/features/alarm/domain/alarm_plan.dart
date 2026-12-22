@@ -60,13 +60,11 @@ final defaultTargetBedTime = targetBedTime(
 bool ringsInNight(DateTime at, DateTime start) =>
     !at.isAfter(start.add(longestNight));
 
-/// [wake] in minutes after local midnight, or when it would ring after the
-/// night started at [start] ends itself, the latest wake on a [step]-minute
-/// clock that still rings.
-int wakeInReach(int wake, DateTime start, int step) {
-  if (ringsInNight(AlarmPlan(wake: wake).at(start), start)) return wake;
-  final latest = start.add(longestNight);
-  final minutes = latest.hour * 60 + latest.minute;
+/// The latest wake on a [step]-minute clock that still rings in a night
+/// started at [start], in minutes after local midnight.
+int latestWakeInNight(DateTime start, int step) {
+  final end = start.add(longestNight);
+  final minutes = end.hour * 60 + end.minute;
   return minutes - minutes % step;
 }
 

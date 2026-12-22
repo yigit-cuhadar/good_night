@@ -121,40 +121,28 @@ void main() {
       expect(chosen, const Duration(hours: 8, minutes: 10));
     });
 
-    testWidgets('stays within its bounds', (tester) async {
-      final reported = <Duration>[];
+    testWidgets('stops at its last hour, whose minutes turn freely', (
+      tester,
+    ) async {
+      var value = const Duration(hours: 11);
       await tester.pumpWidget(
         gnHarness(
-          GnDurationWheel(
-            value: const Duration(hours: 12),
-            min: const Duration(hours: 4),
-            max: const Duration(hours: 12),
-            onChanged: reported.add,
+          StatefulBuilder(
+            builder: (context, setState) => GnDurationWheel(
+              value: value,
+              min: const Duration(hours: 4),
+              max: const Duration(hours: 12),
+              onChanged: (d) => setState(() => value = d),
+            ),
           ),
         ),
       );
-      // The hours wheel does not loop past 12, and minutes past it clamp.
-      await _scrollRows(tester, 0, 1);
-      await _scrollRows(tester, 1, 1);
-      expect(
-        reported.every(
-          (d) =>
-              d >= const Duration(hours: 4) && d <= const Duration(hours: 12),
-        ),
-        isTrue,
-      );
-      expect(
-        GnDurationWheel.clamp(Duration.zero, const Duration(hours: 9), 700),
-        const Duration(hours: 9),
-      );
-      expect(
-        GnDurationWheel.clamp(
-          const Duration(hours: 4),
-          const Duration(hours: 9),
-          30,
-        ),
-        const Duration(hours: 4),
-      );
+      await _scrollRows(tester, 0, 3);
+      expect(value, const Duration(hours: 12));
+      await _scrollRows(tester, 1, 6);
+      expect(value, const Duration(hours: 12, minutes: 30));
+      await _scrollRows(tester, 0, -1);
+      expect(value, const Duration(hours: 11, minutes: 30));
     });
   });
 
@@ -221,6 +209,23 @@ void main() {
       expect(age, 32);
       expect(page.offset, 0);
     });
+  });
+
+  testWidgets('the limit line is read out only while shown, and keeps its '
+      'room', (tester) async {
+    final semantics = tester.ensureSemantics();
+    Widget line({required bool shown}) =>
+        gnHarness(GnLimitLine('At most 12 h.', shown: shown));
+    await tester.pumpWidget(line(shown: false));
+    final room = tester.getSize(find.byType(GnLimitLine));
+    expect(find.bySemanticsLabel('At most 12 h.'), findsNothing);
+    await tester.pumpWidget(line(shown: true));
+    expect(tester.getSize(find.byType(GnLimitLine)), room);
+    expect(
+      tester.getSemantics(find.text('At most 12 h.')),
+      isSemantics(label: 'At most 12 h.', isLiveRegion: true),
+    );
+    semantics.dispose();
   });
 
   testWidgets('a drag between time columns turns the nearer one', (

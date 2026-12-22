@@ -9,6 +9,7 @@
   "trackedNightAlarmNotificationsOff": "Varsler er av: Slumre og Stopp bare i appen.",
   "trackedNightNoAlarmTonight": "Ingen alarm i natt. Avslutt natten selv om morgenen.",
   "trackedNightWakeSheetMessage": "Smart vekking kan ringe tidligere, aldri senere.",
+  "trackedNightWakeTooLate": "{hours, plural, one{Kan ringe maks 1 time etter at du starter. Akkurat nå senest {latest}.} other{Kan ringe maks {hours} timer etter at du starter. Akkurat nå senest {latest}.}}",
   "trackedNightSave": "Lagre",
   "trackedNightCheckInOpenFailedTitle": "Kunne ikke åpne natten",
   "trackedNightCheckInOpenFailedMessage": "Gå tilbake og prøv igjen.",

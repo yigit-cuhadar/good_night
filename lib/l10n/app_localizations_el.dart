@@ -1907,6 +1907,16 @@ class AppLocalizationsEl extends AppLocalizations {
   String get nightWakeUpBy => 'Ξύπνημα έως';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'Η ώρα ξυπνήματος πρέπει να είναι μεταξύ $earliest και $latest.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'Μέχρι $longest μπορεί να είναι ο στόχος ύπνου.';
+  }
+
+  @override
   String get nightBed => 'Ώρα ύπνου';
 
   @override
@@ -2405,6 +2415,16 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'Το έξυπνο ξύπνημα μπορεί να χτυπήσει νωρίτερα, ποτέ αργότερα.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'Η ώρα ξυπνήματος πρέπει να είναι μεταξύ $earliest και $latest.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'Η ώρα ύπνου πρέπει να είναι μεταξύ $earliest και $latest.';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'Αυτό έπαιζε μέχρι τώρα.';
@@ -4155,6 +4175,19 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'Το έξυπνο ξύπνημα μπορεί να χτυπήσει νωρίτερα, ποτέ αργότερα.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Μπορεί να χτυπήσει το πολύ $hours ώρες αφού ξεκινήσεις. Τώρα, το αργότερο στις $latest.',
+      one:
+          'Μπορεί να χτυπήσει το πολύ 1 ώρα αφού ξεκινήσεις. Τώρα, το αργότερο στις $latest.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'Αποθήκευση';

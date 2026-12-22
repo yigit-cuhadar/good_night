@@ -297,19 +297,30 @@ void main() {
     });
   });
 
-  group('wakeInReach', () {
-    test('keeps a wake that rings', () {
-      expect(wakeInReach(7 * 60, DateTime(2026, 12, 6, 21, 30), 5), 7 * 60);
-    });
-
-    test("settles a later one on the step before the 14 hours' end", () {
-      final start = DateTime(2026, 12, 6, 21, 33, 40);
-      expect(wakeInReach(12 * 60, start, 5), 11 * 60 + 30);
+  group('latestWakeInNight', () {
+    test('is the end itself on a step, else the step before it', () {
+      expect(latestWakeInNight(DateTime(2026, 12, 6, 21, 30), 5), 11 * 60 + 30);
       expect(
-        ringsInNight(const AlarmPlan(wake: 11 * 60 + 30).at(start), start),
-        isTrue,
+        latestWakeInNight(DateTime(2026, 12, 6, 21, 33, 40), 5),
+        11 * 60 + 30,
       );
     });
+
+    // Starts before and after 10:00, so that the 14 hours end on the same day
+    // and on the next.
+    for (final start in [
+      DateTime(2026, 12, 6, 9, 12),
+      DateTime(2026, 12, 6, 21, 33, 40),
+      DateTime(2026, 12, 7, 1, 58),
+    ]) {
+      test('from $start it rings, and the step after it does not', () {
+        bool rings(int wake) =>
+            ringsInNight(AlarmPlan(wake: wake).at(start), start);
+        final latest = latestWakeInNight(start, 5);
+        expect(rings(latest), isTrue);
+        expect(rings((latest + 5) % (24 * 60)), isFalse);
+      });
+    }
   });
 
   group('SetNightAlarm', () {

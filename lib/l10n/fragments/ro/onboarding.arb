@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Niciodată după {wake}.",
   "onboardingSetAlarm": "Setează alarma",
   "onboardingWakeSheetMessage": "Trezirea inteligentă poate suna mai devreme, niciodată mai târziu.",
+  "onboardingWakeOutOfRange": "Ora de trezire trebuie să fie între {earliest} și {latest}.",
+  "onboardingBedOutOfRange": "Ora de culcare trebuie să fie între {earliest} și {latest}.",
   "onboardingFirstMixTitle": "Asta s-a auzit până acum.",
   "onboardingFirstMixBody": "Fă-l al tău: trage un sunet înăuntru sau afară, atinge-l ca să-i setezi volumul. Îl auzi imediat și se salvează ca primul tău mix.",
   "onboardingNudgeOff": "Memento de culcare oprit",

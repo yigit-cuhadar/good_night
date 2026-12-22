@@ -1929,6 +1929,16 @@ class AppLocalizationsSk extends AppLocalizations {
   String get nightWakeUpBy => 'Vstať do';
 
   @override
+  String nightWakeOutOfRange(String earliest, String latest) {
+    return 'Vstávanie musí byť medzi $earliest a $latest.';
+  }
+
+  @override
+  String nightGoalTooLong(String longest) {
+    return 'Cieľ spánku môže byť najviac $longest.';
+  }
+
+  @override
   String get nightBed => 'Čas spánku';
 
   @override
@@ -2432,6 +2442,16 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get onboardingWakeSheetMessage =>
       'Chytré budenie môže zazvoniť skôr, nikdy neskôr.';
+
+  @override
+  String onboardingWakeOutOfRange(String earliest, String latest) {
+    return 'Vstávanie musí byť medzi $earliest a $latest.';
+  }
+
+  @override
+  String onboardingBedOutOfRange(String earliest, String latest) {
+    return 'Čas spánku musí byť medzi $earliest a $latest.';
+  }
 
   @override
   String get onboardingFirstMixTitle => 'Toto tu celý čas hralo.';
@@ -4244,6 +4264,23 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get trackedNightWakeSheetMessage =>
       'Chytré budenie môže zazvoniť skôr, nikdy neskôr.';
+
+  @override
+  String trackedNightWakeTooLate(int hours, String latest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'Môže zvoniť najneskôr $hours hodín po štarte. Teraz najneskôr o $latest.',
+      many:
+          'Môže zvoniť najneskôr $hours hodiny po štarte. Teraz najneskôr o $latest.',
+      few:
+          'Môže zvoniť najneskôr $hours hodiny po štarte. Teraz najneskôr o $latest.',
+      one:
+          'Môže zvoniť najneskôr 1 hodinu po štarte. Teraz najneskôr o $latest.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trackedNightSave => 'Uložiť';

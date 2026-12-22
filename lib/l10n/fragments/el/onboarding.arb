@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "Ποτέ μετά τις {wake}.",
   "onboardingSetAlarm": "Ορισμός ξυπνητηριού",
   "onboardingWakeSheetMessage": "Το έξυπνο ξύπνημα μπορεί να χτυπήσει νωρίτερα, ποτέ αργότερα.",
+  "onboardingWakeOutOfRange": "Η ώρα ξυπνήματος πρέπει να είναι μεταξύ {earliest} και {latest}.",
+  "onboardingBedOutOfRange": "Η ώρα ύπνου πρέπει να είναι μεταξύ {earliest} και {latest}.",
   "onboardingFirstMixTitle": "Αυτό έπαιζε μέχρι τώρα.",
   "onboardingFirstMixBody": "Κάν' το δικό σου: σύρε έναν ήχο μέσα ή έξω, πάτησέ τον για να ρυθμίσεις την ένταση. Το ακούς αμέσως και αποθηκεύεται ως η πρώτη σου μίξη.",
   "onboardingNudgeOff": "Υπενθύμιση ύπνου ανενεργή",

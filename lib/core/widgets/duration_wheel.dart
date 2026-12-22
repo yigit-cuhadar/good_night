@@ -4,8 +4,10 @@ import '../l10n/l10n.dart';
 import 'gn_wheel.dart';
 
 /// The time wheel's look for a length: hours and minutes (steps of five) with
-/// their units after each column, held within [min] and [max]. The hours
-/// wheel stops at its ends instead of looping, since the bounds are real.
+/// their units after each column. The hours wheel stops at those of [min] and
+/// [max] instead of looping, since the bounds are real; the minutes turn
+/// freely, so the value can pass a bound within its hour and the caller
+/// judges it (`GnLimitLine`).
 class GnDurationWheel extends StatelessWidget {
   const GnDurationWheel({
     super.key,
@@ -23,22 +25,15 @@ class GnDurationWheel extends StatelessWidget {
   static const _minuteStep = 5;
   static const _perHour = 60 ~/ _minuteStep;
 
-  /// [minutes] held within [min] and [max].
-  static Duration clamp(Duration min, Duration max, int minutes) =>
-      Duration(minutes: minutes.clamp(min.inMinutes, max.inMinutes));
-
   @override
   Widget build(BuildContext context) {
     final firstHour = min.inHours;
-    final steps = (clamp(min, max, value.inMinutes).inMinutes / _minuteStep)
-        .round();
+    final steps = (value.inMinutes / _minuteStep).round();
     final hour = steps ~/ _perHour;
     final minuteIndex = steps % _perHour;
 
-    void change(int hours, int minuteIdx) {
-      final next = clamp(min, max, hours * 60 + minuteIdx * _minuteStep);
-      if (next != value) onChanged(next);
-    }
+    void change(int hours, int minuteIdx) =>
+        onChanged(Duration(hours: hours, minutes: minuteIdx * _minuteStep));
 
     return GnWheelFrame(
       children: [

@@ -116,6 +116,8 @@
   "onboardingNeverAfter": "{wake} के बाद कभी नहीं।",
   "onboardingSetAlarm": "अलार्म सेट करें",
   "onboardingWakeSheetMessage": "स्मार्ट वेक पहले बज सकता है, बाद में कभी नहीं।",
+  "onboardingWakeOutOfRange": "जागने का समय {earliest} और {latest} के बीच होना चाहिए।",
+  "onboardingBedOutOfRange": "सोने का समय {earliest} और {latest} के बीच होना चाहिए।",
   "onboardingFirstMixTitle": "अभी तक यही चल रहा था।",
   "onboardingFirstMixBody": "इसे अपना बनाएं: कोई साउंड अंदर या बाहर खींचें, वॉल्यूम सेट करने के लिए उस पर टैप करें। आप इसे तुरंत सुनेंगे, और यह आपके पहले मिक्स के रूप में सेव हो जाएगा।",
   "onboardingNudgeOff": "सोने का रिमाइंडर बंद",
