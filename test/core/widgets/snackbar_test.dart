@@ -237,9 +237,34 @@ void main() {
       await show(tester, message: 'Mix saved.', action: null);
       expect(find.text('Mix deleted.'), findsNothing);
       expect(find.text('Mix saved.'), findsOneWidget);
+      await tester.pump(entrance);
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
       expect(card, findsNothing);
+    });
+
+    testWidgets('one with an action keeps its four seconds from the next', (
+      tester,
+    ) async {
+      await open(tester, const Scaffold());
+      await show(tester);
+      await tester.pump(const Duration(seconds: 1));
+      expect(remaining(tester), 1);
+      showGnSnackbar(
+        tester.element(find.byType(Scaffold)),
+        'Mix saved.',
+        kind: GnSnackbarKind.success,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(remaining(tester), closeTo(.5, .01));
+      await tester.pump(const Duration(milliseconds: 1990));
+      expect(find.text('Mix deleted.'), findsOneWidget);
+      expect(remaining(tester), closeTo(0, .01));
+      await tester.pump(const Duration(milliseconds: 10));
+      await tester.pump();
+      expect(find.text('Mix deleted.'), findsNothing);
+      expect(find.text('Mix saved.'), findsOneWidget);
     });
 
     testWidgets('one without an action keeps its time, the next waits', (
@@ -405,6 +430,44 @@ void main() {
         expect(tester.getRect(card).bottom, lessThan(before));
       });
     }
+
+    testWidgets('still once it has followed them, whatever the rounding', (
+      tester,
+    ) async {
+      final height = ValueNotifier(52.0);
+      await open(
+        tester,
+        Scaffold(
+          // A bottom whose last bit is odd, which the sums round away from.
+          bottomNavigationBar: const SizedBox(height: 50.1),
+          body: ValueListenableBuilder(
+            valueListenable: height,
+            builder: (_, height, _) => Column(
+              children: [
+                const Spacer(),
+                controls(height: height),
+                const SizedBox(height: 33.3),
+              ],
+            ),
+          ),
+        ),
+      );
+      // Without a ring, which draws at every frame.
+      await show(tester, action: null);
+      for (var i = 1; i <= 60; i++) {
+        height.value = 52 + i * 1.37;
+        var frames = 0;
+        do {
+          await tester.pump(const Duration(milliseconds: 16));
+          frames++;
+        } while (tester.binding.hasScheduledFrame && frames < 60);
+        expect(frames, lessThan(16), reason: '${height.value}');
+        if (i % 10 == 0) {
+          await tester.pumpAndSettle(const Duration(seconds: 5));
+          await show(tester, action: null);
+        }
+      }
+    });
 
     testWidgets('clear of the taps beside and under it', (tester) async {
       final taps = <String>[];

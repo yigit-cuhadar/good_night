@@ -263,7 +263,8 @@ class SnackbarRingPainter extends CustomPainter {
 /// and runs [onAction], once at most; it leaves with [context], whose page
 /// the action needs, but for a removal's: that Undo has to work from the
 /// next page too. While a screen reader is on, one with an action stays
-/// until it is used, dismissed or followed by another.
+/// until it is used, dismissed or, past its four seconds, followed by
+/// another.
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showGnSnackbar(
   BuildContext context,
   String message, {
@@ -280,8 +281,8 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showGnSnackbar(
         ? null
         : context,
   );
-  if (queue.firstOrNull case final current? when current.held) current.hide();
   queue.add(shown);
+  if (queue.length > 1) queue.first.followed();
   final controller = messenger.showSnackBar(
     _FloatingSnackBar(
       shown: shown,
@@ -307,7 +308,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showGnSnackbar(
 }
 
 /// One snackbar from its call to its end, the same for each page showing it.
-class _Shown {
+class _Shown extends ChangeNotifier {
   _Shown(this.messenger, {required this.hasAction, required this.raisedBy});
 
   /// Each messenger's, the one on screen first.
@@ -334,6 +335,9 @@ class _Shown {
               ?.data
               .accessibleNavigation ??
           false);
+
+  /// Another waits behind it now, so it stays no longer than its time.
+  void followed() => notifyListeners();
 
   static Duration get _now => SchedulerBinding.instance.currentFrameTimeStamp;
 
@@ -412,6 +416,7 @@ class _FloatingSnackBarState extends State<SnackBar>
   void initState() {
     super.initState();
     _bar.animation!.addStatusListener(_onMoved);
+    _shown.addListener(_onFollowed);
     if (_shown.raisedBy != null) {
       WidgetsBinding.instance.addPostFrameCallback(_leaveWithPage);
     }
@@ -437,6 +442,7 @@ class _FloatingSnackBarState extends State<SnackBar>
   @override
   void dispose() {
     _bar.animation!.removeStatusListener(_onMoved);
+    _shown.removeListener(_onFollowed);
     _move.dispose();
     _remaining.dispose();
     super.dispose();
@@ -445,6 +451,10 @@ class _FloatingSnackBarState extends State<SnackBar>
   void _onMoved(AnimationStatus status) {
     if (status.isCompleted) _run();
   }
+
+  void _onFollowed() => SchedulerBinding.instance.scheduleFrameCallback((_) {
+    if (mounted) _run();
+  });
 
   /// Runs the ring with the messenger's timer, which starts once the card
   /// has come in and no route lies over the messenger's own.
@@ -461,7 +471,8 @@ class _FloatingSnackBarState extends State<SnackBar>
     if (gone < 1) {
       _remaining.reverse(from: 1 - gone);
     } else {
-      // The screen reader that held it is off.
+      // Held past its time until now: the screen reader is off, or another
+      // waits.
       _remaining.value = 0;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _shown.hide();

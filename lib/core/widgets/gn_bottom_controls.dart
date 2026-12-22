@@ -97,7 +97,8 @@ class _AboveBottomControlsState extends State<AboveBottomControls> {
       0.0,
       math.min(bottom - GnBottomControls._topIn(_scaffold), room),
     );
-    if (lift == _lift) return;
+    // Rounding alone would start the slide again at every frame.
+    if (_lift case final last? when (lift - last).abs() < .5) return;
     setState(() {
       _duration = _lift == null ? Duration.zero : GnMotion.quick;
       _lift = lift;

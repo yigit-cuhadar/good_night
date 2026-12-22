@@ -29,7 +29,7 @@ The components are in `lib/core/` and catalogued in `widgetbook/`; picks are in
 - A snackbar with an action leaves with the widget that raised it, but for a
   removal's: its Undo works from the next page, so it may not need the page's
   open cubit. While a screen reader is on, one with an action stays until
-  used, dismissed or followed by another.
+  used, dismissed or, past its four seconds, followed by another.
 
 ## Sky and Puff
 
