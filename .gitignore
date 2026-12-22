@@ -1,0 +1,7 @@
+# This repo is public. The app's logs print its App Check debug token, and
+# the lock frames capture.py refused are not pictures of the store.
+*.log
+lock.refused.png
+lock.failed.png
+.lock_*.png
+.DS_Store
