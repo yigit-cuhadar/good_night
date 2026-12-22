@@ -5,14 +5,15 @@ import 'training_entities.dart';
 
 /// The version of [trainingManifest]'s layout; raise it when the layout
 /// changes, so training reads each manifest right.
-const trainingManifestVersion = 1;
+const trainingManifestVersion = 2;
 
 /// What the training store gets of a night (`spec/training-store.md`): its times, stages and source, the health store's
 /// vitals, its sounds with their models and labels, and its night log
-/// (epochs, segments, events) as written. Nothing else of the night goes:
-/// no score, check-in, note, tags or alarm. [night] is null for a night
-/// deleted before its first manifest: its log alone goes. Times are UTC
-/// ISO 8601.
+/// (epochs, segments, notes on the audio, events) as written. Nothing else
+/// of the night goes: no score, check-in, user's note, tags or alarm
+/// settings, nor the source's name, which can hold the user's ("Anna's Apple
+/// Watch"). [night] is null for a night deleted before its first manifest:
+/// its log alone goes. Times are UTC ISO 8601.
 Map<String, Object?> trainingManifest({
   required DateTime day,
   required Night? night,
@@ -26,7 +27,6 @@ Map<String, Object?> trainingManifest({
       ? null
       : {
           'source': night.source.name,
-          'sourceName': night.sourceName,
           'start': _time(night.start),
           'startOffsetMinutes': night.startOffset.inMinutes,
           'end': _time(night.end),

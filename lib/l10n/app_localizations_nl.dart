@@ -2126,7 +2126,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Elke nacht wordt in je account bewaard en helpt het slaapmodel van GoodNight te trainen.';
+      'Elke nacht wordt in je account bewaard en helpt het slaapmodel van GoodNight te trainen. Voor de training gaan ook technische notities mee, zoals wanneer de app open was of een geluid afspeelde, onderbrekingen zoals telefoontjes en het volume van je telefoon.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

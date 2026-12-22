@@ -2108,7 +2108,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Each night is backed up to your account and helps train GoodNight\'s sleep model.';
+      'Each night is backed up to your account and helps train GoodNight\'s sleep model. Training also gets technical notes, such as when the app was open or played a sound, interruptions like calls, and your phone\'s volume.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

@@ -553,7 +553,7 @@
   "onboardingConsentProcessTitle": "Što obrađujemo",
   "onboardingConsentProcessBody": "Kako se krećeš i kako tvoja soba zvuči noću, tvoje odgovore i, ako dopustiš, podatke iz aplikacije {store}.",
   "onboardingConsentWhereTitle": "Kamo idu",
-  "onboardingConsentWhereBody": "Svaka noć sprema se kao sigurnosna kopija na tvoj račun i pomaže u treniranju GoodNightova modela spavanja.",
+  "onboardingConsentWhereBody": "Svaka noć sprema se kao sigurnosna kopija na tvoj račun i pomaže u treniranju GoodNightova modela spavanja. Za treniranje se šalju i tehničke bilješke, primjerice kad je aplikacija bila otvorena ili je reproducirala zvuk, prekidi poput poziva i glasnoća tvog telefona.",
   "onboardingConsentAnalyticsTitle": "Izvješća o korištenju i rušenju su uključena",
   "onboardingConsentAnalyticsBody": "Povezana su s nasumičnim ID-om, a ne s tvojim imenom. Pristankom se dodaju i rezultati noći koje mjeri tvoj telefon i podrijetlo svake noći, nikad vrijednosti iz aplikacije {store} ni snimke. Možeš ih isključiti u Postavkama.",
   "onboardingConsentAgree": "Prihvati i nastavi",

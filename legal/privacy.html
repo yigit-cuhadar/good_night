@@ -45,7 +45,7 @@
 <main>
 <header>
   <h1>Privacy Policy</h1>
-  <p class="meta">GoodNight · Effective 16 December 2026</p>
+  <p class="meta">GoodNight · Effective 22 December 2026</p>
 </header>
 
 <p>This policy explains what the GoodNight app ("the app", "we") collects, why, who processes it for us, how long it is kept and what you can do about it. It covers the iOS and Android apps.</p>
@@ -80,7 +80,7 @@
 <ul>
   <li>GoodNight measures your sleep with your phone's movement sensor and microphone, and, if you allow it, reads your sleep from Apple Health or Health Connect. This is data about your health, and we process it only with your explicit consent.</li>
   <li>Every night's summary, and every sound clip you keep, is backed up to your account on our servers, so a new phone gets them back. There is no switch for this; deleting your account removes it.</li>
-  <li>Every night also goes to our training store, which we use to make the app's sound and sleep models better: its loud sound recordings, its movement and sound levels, its sounds and your answers about them, and, for a watch night, its stages and vitals. This happens even for clips or nights you later delete, and is kept until you delete your account.</li>
+  <li>Every night also goes to our training store, which we use to make the app's sound and sleep models better: its loud sound recordings, its movement and sound levels, its sounds and your answers about them, on iPhone, technical notes such as when the app was open or played a sound, and, for a watch night, its stages and vitals. This happens even for clips or nights you later delete, and is kept until you delete your account.</li>
   <li>Usage analytics and crash reports are on from the first launch, linked to a random user ID, never to your name or email. Once you agree to the processing of your health data, analytics also receives where each night came from (the phone, Apple Health or Health Connect, both, or entered by hand) and the results of each night the phone measures, such as its score and time asleep; never a value read from Apple Health or Health Connect, and never recordings. You can turn them off in <strong>Settings › Data and privacy</strong>.</li>
   <li>Your location, if you allow it, stays on your phone. Only each day's sunrise, sunset and twilight times are kept with your nights.</li>
   <li>We do not sell your data, show ads or track you across other apps.</li>
@@ -182,12 +182,13 @@
 <p>GoodNight learns from every night so that its sound recognition and sleep estimate get better. After each night, when you are on Wi-Fi (or on mobile data once a night has waited three days), the app sends to a separate storage area of ours (the "training store"), under your user ID:</p>
 <ul>
   <li>the night's sound recordings, as recorded, including those of quiet noise and those you deleted from the report, and including nights with Save clips off; once sent, they are deleted from your phone (the clips you keep stay);</li>
-  <li>the night's log: its 30-second movement and loudness readings and its sounds;</li>
+  <li>the night's log: its 30-second movement and loudness readings, its sounds, when the recording was interrupted (for example by a call; on iPhone the movement readings go on meanwhile), when the app played a sound of its own, and your phone's model, battery level and whether it was charging;</li>
+  <li>on iPhone, technical notes in that log about the phone's audio, each with its time: when you opened or left the app, interruptions (not who called), when the app's own sounds started and ended, how the microphone was set and when it stopped, the kind of input and output in use (such as the speaker or Bluetooth headphones, not their name), the phone's volume, and iOS's error messages;</li>
   <li>for each sound, its time, kind, length, loudness, how sure the model was, which model labelled it, and your answer if you told the app what it was;</li>
-  <li>the night's times, stages and source and, for a night from Apple Health or Health Connect, its stages, heart rate, heart rate variability, breathing rate and blood oxygen.</li>
+  <li>the night's times with their time zone, stages and source, whether you edited it and whether its measurement was interrupted or weak, and, for a night from Apple Health or Health Connect, its stages, heart rate, heart rate variability, breathing rate and blood oxygen.</li>
 </ul>
-<p>The training store does not take your score, check-in, note, tags or alarm. Nights you add by hand and watch-only nights send their summary without recordings. Deleting a night, a clip or all your nights in the app does not remove them from the training store; deleting your account does (section 12).</p>
-<p><strong>How we use it.</strong> We train new versions of the app's sound model on these recordings and labels, and check the sleep estimate against watch nights. Training runs on computers rented from GitHub (section 10), which copy the data for the run and discard it afterwards; the results we keep contain no recordings and no user IDs. A new model is checked against a fixed set of the developer's own nights and is sent to the app only if it does better. A trained model contains no recordings, but what it learned from your recordings stays in models already trained even after you delete your account.</p>
+<p>The training store does not take your score, your check-in, the note you write, your tags or your alarm's settings, though when the alarm rang can be worked out from when the app played a sound. The technical notes hold nothing you typed. Nights you add by hand and watch-only nights send their summary without recordings. Deleting a night, a clip or all your nights in the app does not remove them from the training store; deleting your account does (section 12).</p>
+<p><strong>How we use it.</strong> We train new versions of the app's sound model on these recordings and labels, and check the sleep estimate against watch nights. The technical notes tell us which parts of a night's recording can be relied on. Training runs on computers rented from GitHub (section 10), which copy the data for the run and discard it afterwards; the results we keep contain no recordings and no user IDs. A new model is checked against a fixed set of the developer's own nights and is sent to the app only if it does better. A trained model contains no recordings, but what it learned from your recordings stays in models already trained even after you delete your account.</p>
 
 <h2 id="health">7. Apple Health and Health Connect</h2>
 <p>If you connect it, the app reads from Apple Health (iOS) or Health Connect (Android):</p>

@@ -2040,7 +2040,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      '毎晩の記録はアカウントにバックアップされ、GoodNightの睡眠モデルの学習に役立てられます。';
+      '毎晩の記録はアカウントにバックアップされ、GoodNightの睡眠モデルの学習に役立てられます。学習には技術的なメモも使われます。アプリが開いていた時間や音を鳴らした時間、通話などによる中断、スマートフォンの音量などです。';
 
   @override
   String get onboardingConsentAnalyticsTitle => '利用状況とクラッシュレポートはオンです';

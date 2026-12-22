@@ -553,7 +553,7 @@
   "onboardingConsentProcessTitle": "Què processem",
   "onboardingConsentProcessBody": "Com et mous i com sona la teva habitació a la nit, les teves respostes i, si ho permets, {store}.",
   "onboardingConsentWhereTitle": "On van",
-  "onboardingConsentWhereBody": "Cada nit es desa en una còpia de seguretat al teu compte i ajuda a entrenar el model de son de GoodNight.",
+  "onboardingConsentWhereBody": "Cada nit es desa en una còpia de seguretat al teu compte i ajuda a entrenar el model de son de GoodNight. L'entrenament també rep notes tècniques, com ara quan l'app estava oberta o reproduïa un so, interrupcions com les trucades i el volum del teu telèfon.",
   "onboardingConsentAnalyticsTitle": "Informes d'ús i d'errors activats",
   "onboardingConsentAnalyticsBody": "Vinculats a un ID aleatori, no al teu nom. Si acceptes, també inclouen els resultats de les nits que mesura el telèfon i d'on ve cada nit, mai valors llegits a {store} ni gravacions. Els pots desactivar a Ajustos.",
   "onboardingConsentAgree": "Accepta i continua",

@@ -2141,7 +2141,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Fiecare noapte e salvată în contul tău și ajută la antrenarea modelului de somn GoodNight.';
+      'Fiecare noapte e salvată în contul tău și ajută la antrenarea modelului de somn GoodNight. La antrenare ajung și note tehnice, de exemplu când aplicația a fost deschisă sau a redat un sunet, întreruperi precum apelurile și volumul telefonului tău.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

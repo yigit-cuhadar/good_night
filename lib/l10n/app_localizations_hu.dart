@@ -2123,7 +2123,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Minden éjszaka mentésre kerül a fiókodba, és segít tanítani a GoodNight alvásmodelljét.';
+      'Minden éjszaka mentésre kerül a fiókodba, és segít tanítani a GoodNight alvásmodelljét. A tanításhoz technikai jegyzetek is mennek, például hogy mikor volt nyitva az app vagy mikor játszott le hangot, a megszakítások, mint a hívások, és a telefonod hangereje.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

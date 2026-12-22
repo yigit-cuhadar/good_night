@@ -553,7 +553,7 @@
   "onboardingConsentProcessTitle": "Hva vi behandler",
   "onboardingConsentProcessBody": "Hvordan du beveger deg og hvordan rommet ditt høres ut om natten, svarene dine og, hvis du tillater det, {store}.",
   "onboardingConsentWhereTitle": "Hvor det havner",
-  "onboardingConsentWhereBody": "Hver natt sikkerhetskopieres til kontoen din og hjelper med å trene GoodNights søvnmodell.",
+  "onboardingConsentWhereBody": "Hver natt sikkerhetskopieres til kontoen din og hjelper med å trene GoodNights søvnmodell. Treningen får også tekniske notater, for eksempel når appen var åpen eller spilte av en lyd, avbrudd som anrop og volumet på telefonen din.",
   "onboardingConsentAnalyticsTitle": "Bruks- og krasjrapporter er på",
   "onboardingConsentAnalyticsBody": "Knyttet til en tilfeldig ID, ikke navnet ditt. Når du godtar, kommer også resultatene fra nettene telefonen måler og hver natts kilde med, aldri verdier fra {store} eller opptak. Du kan slå dem av i Innstillinger.",
   "onboardingConsentAgree": "Godta og fortsett",

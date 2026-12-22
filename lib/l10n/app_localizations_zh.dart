@@ -2024,7 +2024,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      '每一晚都會備份到你的帳號，並協助訓練 GoodNight 的睡眠模型。';
+      '每一晚都會備份到你的帳號，並協助訓練 GoodNight 的睡眠模型。訓練也會用到技術紀錄，例如 App 何時開著或播放聲音、來電等中斷，以及手機音量。';
 
   @override
   String get onboardingConsentAnalyticsTitle => '使用情形與當機報告已開啟';
@@ -6406,7 +6406,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get onboardingConsentWhereBody =>
-      '每一晚都会备份到你的账户，并帮助训练 GoodNight 的睡眠模型。';
+      '每一晚都会备份到你的账户，并帮助训练 GoodNight 的睡眠模型。训练还会用到技术记录，例如 App 何时开着或播放声音、来电等中断，以及手机音量。';
 
   @override
   String get onboardingConsentAnalyticsTitle => '使用情况和崩溃报告已开启';

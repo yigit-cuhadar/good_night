@@ -2113,7 +2113,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'כל לילה מגובה בחשבון שלך ועוזר לאמן את מודל השינה של GoodNight.';
+      'כל לילה מגובה בחשבון שלך ועוזר לאמן את מודל השינה של GoodNight. לאימון נשלחות גם הערות טכניות, כמו מתי האפליקציה הייתה פתוחה או השמיעה צליל, הפרעות כמו שיחות ועוצמת הקול של הטלפון שלך.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

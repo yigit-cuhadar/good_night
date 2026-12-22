@@ -2111,7 +2111,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Varje natt säkerhetskopieras till ditt konto och hjälper till att träna GoodNights sömnmodell.';
+      'Varje natt säkerhetskopieras till ditt konto och hjälper till att träna GoodNights sömnmodell. Träningen får även tekniska anteckningar, till exempel när appen var öppen eller spelade upp ett ljud, avbrott som samtal och telefonens volym.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

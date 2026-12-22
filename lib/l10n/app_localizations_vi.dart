@@ -2079,7 +2079,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Mỗi đêm được sao lưu vào tài khoản của bạn và giúp huấn luyện mô hình giấc ngủ của GoodNight.';
+      'Mỗi đêm được sao lưu vào tài khoản của bạn và giúp huấn luyện mô hình giấc ngủ của GoodNight. Việc huấn luyện cũng nhận các ghi chú kỹ thuật, như khi nào ứng dụng đang mở hoặc phát âm thanh, các gián đoạn như cuộc gọi và âm lượng điện thoại của bạn.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

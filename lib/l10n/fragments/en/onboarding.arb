@@ -84,7 +84,7 @@
     }
   },
   "onboardingConsentWhereTitle": "Where it goes",
-  "onboardingConsentWhereBody": "Each night is backed up to your account and helps train GoodNight's sleep model.",
+  "onboardingConsentWhereBody": "Each night is backed up to your account and helps train GoodNight's sleep model. Training also gets technical notes, such as when the app was open or played a sound, interruptions like calls, and your phone's volume.",
   "onboardingConsentAnalyticsTitle": "Usage and crash reports are on",
   "onboardingConsentAnalyticsBody": "Linked to a random ID, not your name. Agreeing adds the results of nights your phone measures and where each night came from, never values from {store}, or recordings. Turn them off in Settings.",
   "@onboardingConsentAnalyticsBody": {

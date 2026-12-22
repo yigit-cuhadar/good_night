@@ -2133,7 +2133,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Cada noche se guarda en una copia de seguridad en tu cuenta y ayuda a entrenar el modelo de sueño de GoodNight.';
+      'Cada noche se guarda en una copia de seguridad en tu cuenta y ayuda a entrenar el modelo de sueño de GoodNight. El entrenamiento también recibe notas técnicas, como cuándo estuvo abierta la app o reprodujo un sonido, interrupciones como las llamadas y el volumen de tu teléfono.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

@@ -48,7 +48,7 @@
   "onboardingConsentProcessTitle": "처리하는 정보",
   "onboardingConsentProcessBody": "밤사이 움직임과 방의 소리, 답변, 그리고 허용한 경우 {store} 데이터.",
   "onboardingConsentWhereTitle": "데이터가 가는 곳",
-  "onboardingConsentWhereBody": "매일 밤 기록은 계정에 백업되고 GoodNight 수면 모델의 학습에 쓰여요.",
+  "onboardingConsentWhereBody": "매일 밤 기록은 계정에 백업되고 GoodNight 수면 모델의 학습에 쓰여요. 학습에는 기술 메모도 함께 쓰여요. 앱이 열려 있거나 소리를 재생한 때, 통화 같은 중단, 휴대폰 볼륨 등이에요.",
   "onboardingConsentAnalyticsTitle": "사용 및 충돌 보고서가 켜져 있어요",
   "onboardingConsentAnalyticsBody": "이름이 아닌 무작위 ID와 연결돼요. 동의하면 휴대폰이 측정한 밤의 결과와 각 밤의 출처도 포함되지만, {store}의 값이나 녹음은 절대 포함되지 않아요. 설정에서 끌 수 있어요.",
   "onboardingConsentAgree": "동의하고 계속",

@@ -2111,7 +2111,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'हर रात का बैकअप आपके खाते में होता है और यह GoodNight के नींद मॉडल को ट्रेन करने में मदद करती है।';
+      'हर रात का बैकअप आपके खाते में होता है और यह GoodNight के नींद मॉडल को ट्रेन करने में मदद करती है। ट्रेनिंग में तकनीकी नोट्स भी जाते हैं, जैसे ऐप कब खुला था या उसने कब आवाज़ चलाई, कॉल जैसी रुकावटें और आपके फ़ोन का वॉल्यूम।';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

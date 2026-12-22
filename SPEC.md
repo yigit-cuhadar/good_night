@@ -114,9 +114,9 @@ wake in a light phase, check in and read the report.
   name or email: App Review 5.1.3 and Health Connect's limited use forbid
   sending Health data on (`spec/analytics.md`). No copy says a
   night or its sound stays on the phone and none advertises what is sent
-  (owner's call); the consent names the training store, the night results
-  and each night's source, since consent must be informed, and the privacy
-  policy says the rest.
+  (owner's call); the consent names the training store with the night log's
+  technical notes, the night results and each night's source, since consent
+  must be informed, and the privacy policy says the rest.
 - Sound kinds are found after the night, on the phone: overnight the
   microphone only cuts loud segments by level, and once it is off they are
   classified. iOS's built-in classifier fails with SoundAnalysis error 2 while
@@ -237,6 +237,11 @@ Everything still open, each item once; an item goes when done.
 
 ### An agent can do now
 
+- **The night log's technical notes in what is published**, each with the
+  owner's yes and before 1.0.0 is submitted. The consent text ships in the
+  same build as #208, which writes the notes. Only with that build: deploy
+  `legal/` (Operations), the policy's date set to that day, and add to App
+  Privacy the purpose marked NOT ENTERED in `store/app_store_declarations.txt`.
 - **Sending 1.0.0 to App Review**, in this order:
   1. A new build from `main` (the forge's `tools/ios_upload.sh`, GoodNight's
      own RevenueCat key, `spec/release.md`), attached to the version in build
@@ -285,6 +290,9 @@ Everything still open, each item once; an item goes when done.
 - **Health Connect's privacy link** (`ViewPermissionUsageActivity` in the
   Android manifest) opens the app, not the policy, which is published now.
 - **Android's health source** shows as a package name, not the app's name.
+- **Android's consent**, before its first public release: its own
+  `onboardingConsentWhereBody`, naming only sounds played and interruptions,
+  as no notes are written there.
 - **The other simulator, emulator and panel checks** of `spec/checks.md`.
 - **After the subscriptions are approved**: the offers of `spec/release.md` ›
   RevenueCat.
@@ -300,6 +308,9 @@ Everything still open, each item once; an item goes when done.
 Picked by the owner, none of it built; the looks and what each replaces are in
 `design/decisions.md` › Not built yet.
 
+- **Before the consent text first changes after the release**: compare the
+  stored `healthConsent.version` and show whoever agreed to an older one the
+  consent-only step; today any stored consent counts.
 - **1.0.1, a backup alarm**: AlarmKit (iOS 26), a minute or two after the set
   time, cancelled when the app rings. Tried on the owner's iPhone first; it
   changes `spec/alarm.md` › How it rings.

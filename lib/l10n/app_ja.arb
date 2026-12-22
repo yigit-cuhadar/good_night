@@ -553,7 +553,7 @@
   "onboardingConsentProcessTitle": "処理するデータ",
   "onboardingConsentProcessBody": "夜間の体の動きと部屋の音、あなたの回答、そして許可した場合は{store}のデータ。",
   "onboardingConsentWhereTitle": "データの行き先",
-  "onboardingConsentWhereBody": "毎晩の記録はアカウントにバックアップされ、GoodNightの睡眠モデルの学習に役立てられます。",
+  "onboardingConsentWhereBody": "毎晩の記録はアカウントにバックアップされ、GoodNightの睡眠モデルの学習に役立てられます。学習には技術的なメモも使われます。アプリが開いていた時間や音を鳴らした時間、通話などによる中断、スマートフォンの音量などです。",
   "onboardingConsentAnalyticsTitle": "利用状況とクラッシュレポートはオンです",
   "onboardingConsentAnalyticsBody": "名前ではなく、ランダムなIDにひも付けられます。同意すると、スマートフォンで計測した夜の結果と各夜の記録元も含まれますが、{store}の値や録音は一切含みません。設定でオフにできます。",
   "onboardingConsentAgree": "同意して続ける",

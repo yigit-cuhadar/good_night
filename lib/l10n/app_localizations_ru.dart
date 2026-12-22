@@ -2159,7 +2159,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Каждая ночь сохраняется в твоём аккаунте и помогает обучать модель сна GoodNight.';
+      'Каждая ночь сохраняется в твоём аккаунте и помогает обучать модель сна GoodNight. Для обучения передаются и технические заметки: например, когда приложение было открыто или воспроизводило звук, прерывания вроде звонков и громкость телефона.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

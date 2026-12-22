@@ -48,7 +48,7 @@
   "onboardingConsentProcessTitle": "Ce prelucrăm",
   "onboardingConsentProcessBody": "Cum te miști și cum sună camera ta noaptea, răspunsurile tale și, dacă permiți, {store}.",
   "onboardingConsentWhereTitle": "Unde ajung",
-  "onboardingConsentWhereBody": "Fiecare noapte e salvată în contul tău și ajută la antrenarea modelului de somn GoodNight.",
+  "onboardingConsentWhereBody": "Fiecare noapte e salvată în contul tău și ajută la antrenarea modelului de somn GoodNight. La antrenare ajung și note tehnice, de exemplu când aplicația a fost deschisă sau a redat un sunet, întreruperi precum apelurile și volumul telefonului tău.",
   "onboardingConsentAnalyticsTitle": "Analizele de utilizare și rapoartele de erori sunt active",
   "onboardingConsentAnalyticsBody": "Legate de un ID aleatoriu, nu de numele tău. Acordul adaugă și rezultatele nopților măsurate de telefonul tău și sursa fiecărei nopți, niciodată valori din {store} sau înregistrări. Le poți opri din Setări.",
   "onboardingConsentAgree": "Accept și continui",

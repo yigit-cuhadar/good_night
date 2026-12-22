@@ -2070,7 +2070,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'ทุกคืนจะสำรองไว้ในบัญชีของคุณ และช่วยฝึกโมเดลการนอนของ GoodNight';
+      'ทุกคืนจะสำรองไว้ในบัญชีของคุณ และช่วยฝึกโมเดลการนอนของ GoodNight การฝึกยังได้รับบันทึกทางเทคนิคด้วย เช่น เวลาที่แอปเปิดอยู่หรือเล่นเสียง การขัดจังหวะอย่างสายโทรเข้า และระดับเสียงของโทรศัพท์';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

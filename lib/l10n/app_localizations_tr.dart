@@ -2111,7 +2111,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Her gece hesabına yedeklenir ve GoodNight\'ın uyku modelini eğitmeye yardımcı olur.';
+      'Her gece hesabına yedeklenir ve GoodNight\'ın uyku modelini eğitmeye yardımcı olur. Eğitime teknik notlar da gider: uygulamanın ne zaman açık olduğu ya da ses çaldığı, aramalar gibi kesintiler ve telefonunun ses düzeyi gibi.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>

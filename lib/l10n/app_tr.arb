@@ -553,7 +553,7 @@
   "onboardingConsentProcessTitle": "Neyi işliyoruz",
   "onboardingConsentProcessBody": "Gece nasıl hareket ettiğin ve odanın sesi, cevapların ve izin verirsen {store}.",
   "onboardingConsentWhereTitle": "Nereye gidiyor",
-  "onboardingConsentWhereBody": "Her gece hesabına yedeklenir ve GoodNight'ın uyku modelini eğitmeye yardımcı olur.",
+  "onboardingConsentWhereBody": "Her gece hesabına yedeklenir ve GoodNight'ın uyku modelini eğitmeye yardımcı olur. Eğitime teknik notlar da gider: uygulamanın ne zaman açık olduğu ya da ses çaldığı, aramalar gibi kesintiler ve telefonunun ses düzeyi gibi.",
   "onboardingConsentAnalyticsTitle": "Kullanım ve çökme raporları açık",
   "onboardingConsentAnalyticsBody": "Adına değil, rastgele bir kimliğe bağlıdır. Kabul edersen telefonunun ölçtüğü gecelerin sonuçları ve her gecenin kaynağı da eklenir; {store} değerleri ya da kayıtlar asla eklenmez. Ayarlar'dan kapatabilirsin.",
   "onboardingConsentAgree": "Kabul et ve devam et",

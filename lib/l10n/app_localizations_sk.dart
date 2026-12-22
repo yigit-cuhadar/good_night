@@ -2152,7 +2152,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get onboardingConsentWhereBody =>
-      'Každá noc sa zálohuje do tvojho účtu a pomáha trénovať spánkový model GoodNight.';
+      'Každá noc sa zálohuje do tvojho účtu a pomáha trénovať spánkový model GoodNight. Na trénovanie idú aj technické poznámky, napríklad kedy bola aplikácia otvorená alebo prehrala zvuk, prerušenia ako hovory a hlasitosť tvojho telefónu.';
 
   @override
   String get onboardingConsentAnalyticsTitle =>
