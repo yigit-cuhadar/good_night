@@ -65,21 +65,26 @@ class KeepOnboarding implements UseCase<void, OnboardingProgress> {
 }
 
 /// Ends the steps after sign-in: the paywall comes next, also after a
-/// relaunch.
+/// relaunch. The answers stay as kept, as in [KeepOnboarding]; the given
+/// ones are kept only over a row that cannot be read.
 class ReachOnboardingPaywall implements UseCase<void, OnboardingAt> {
   const ReachOnboardingPaywall(this._repository);
   final OnboardingRepository _repository;
 
   @override
-  Future<Result<void>> call(OnboardingAt params) => _repository.save(
-    Onboarding(
-      progress: OnboardingProgress(
-        step: params.step,
-        stage: OnboardingStage.paywall,
-      ),
-      answers: params.answers,
-    ),
-  );
+  Future<Result<void>> call(OnboardingAt params) async {
+    final progress = OnboardingProgress(
+      step: params.step,
+      stage: OnboardingStage.paywall,
+    );
+    final kept = await _repository.update(
+      (kept) => Onboarding(progress: progress, answers: kept.answers),
+    );
+    if (kept.isOk) return kept;
+    return _repository.save(
+      Onboarding(progress: progress, answers: params.answers),
+    );
+  }
 }
 
 /// Keeps that the trial step before the paywall was passed, so a relaunch

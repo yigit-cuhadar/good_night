@@ -127,12 +127,12 @@ void main() {
     await open(tester);
     expect(tester.widget<GnListRow>(row).enabled, isFalse);
 
-    // Nobody, or the account told again, is not the next guest.
-    users
-      ..add(account)
-      ..add(null);
-    await tester.pumpAndSettle();
-    expect(tester.widget<GnListRow>(row).enabled, isFalse);
+    // The account told again, or nobody, is not the next guest.
+    for (final user in [account, null]) {
+      users.add(user);
+      await tester.pumpAndSettle();
+      expect(tester.widget<GnListRow>(row).enabled, isFalse);
+    }
     users.add(const AuthUser(id: 'guest', isAnonymous: true));
     await tester.pumpAndSettle();
     expect(tester.widget<GnListRow>(row).enabled, isTrue);

@@ -41,8 +41,8 @@ A sign-in to another account, a new install, or a new guest after signing out:
   cleanup.
 - The account's profile (`users/{uid}.profile`) gives onboarding's answers,
   keeping the progress, so an account signed in from Welcome has its answers
-  with its targets. Onboarding saves its own answers right after its sign-in,
-  before this run.
+  with its targets. The end of onboarding leaves the answers as stored, so it
+  may come before this run or after it.
 
 ## Restored nights
 

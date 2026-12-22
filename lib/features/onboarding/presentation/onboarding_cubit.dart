@@ -216,13 +216,14 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final owedBy = saved.progress.consentOwedBy;
     // Owed by another user (a stale mark), it is ignored.
     final consentOnly = _guest == null && owedBy != null && owedBy == user?.id;
-    if (consentOnly && await _agreed(owedBy)) {
-      if (isClosed || _currentUser()?.id != owedBy) return;
+    final agreed = consentOnly && await _agreed(owedBy);
+    // Another user came meanwhile: their own load is the one that counts.
+    if (isClosed || _currentUser()?.id != user?.id) return;
+    if (agreed) {
       // The mark cleared, the router leads on; not cleared, the step asks.
       final ended = await _end(saved.progress.step, saved.answers);
       if (ended.isOk || isClosed) return;
     }
-    if (isClosed) return;
     // A guest past the steps goes back to sign in; one signed out of the
     // account owing it before then starts over, its answers being the
     // account's.

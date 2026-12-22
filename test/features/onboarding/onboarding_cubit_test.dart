@@ -896,6 +896,35 @@ void main() {
       );
     }
 
+    for (final (late, name) in <(Result<StoredProfile>?, String)>[
+      (const Ok((consented: true, profile: null)), 'given'),
+      (const Ok((consented: false, profile: null)), 'not given'),
+      (const Err(failure), 'unreadable'),
+      (null, 'too late'),
+    ]) {
+      testWidgets('signed out while it is read, the new guest stays at '
+          'sign-in, whatever comes of it: $name', (tester) async {
+        owedBy('account');
+        when(() => currentUser()).thenReturn(account);
+        final read = Completer<Result<StoredProfile>>();
+        when(() => storedProfile('account')).thenAnswer((_) => read.future);
+        final cubit = build();
+        unawaited(cubit.load());
+        await tester.pump();
+        when(() => currentUser()).thenReturn(user);
+        unawaited(cubit.load());
+        await tester.pump();
+        expect(cubit.state.step, OnboardingStep.signIn);
+
+        if (late != null) read.complete(late);
+        await tester.pump(const Duration(seconds: 3));
+        expect(cubit.state.step, OnboardingStep.signIn);
+        expect(cubit.state.consentOnly, isFalse);
+        verifyNever(() => keep(any()));
+        unawaited(cubit.close());
+      });
+    }
+
     testWidgets('a relaunch waits 3 s for it at most', (tester) async {
       owedBy('account');
       when(() => currentUser()).thenReturn(account);

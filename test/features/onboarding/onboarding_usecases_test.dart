@@ -43,7 +43,9 @@ void main() {
     when(() => events.onboardingComplete()).thenAnswer((_) async {});
   });
 
-  test('reaching the paywall keeps the step and answers', () async {
+  test('reaching the paywall keeps the step, and the given answers over a row '
+      'that cannot be read', () async {
+    when(() => repository.get()).thenAnswer((_) async => const Err(failure));
     final result = await ReachOnboardingPaywall(repository)((
       step: OnboardingStep.welcome,
       answers: answers,

@@ -134,22 +134,33 @@ void main() {
       factors: {},
       wearable: false,
     );
-    const ended = OnboardingProgress(
-      step: OnboardingStep.signIn,
-      stage: OnboardingStage.done,
-    );
-    for (final restoreFirst in [true, false]) {
+    for (final (stage, restoreFirst) in [
+      for (final stage in [OnboardingStage.paywall, OnboardingStage.done])
+        for (final restoreFirst in [true, false]) (stage, restoreFirst),
+    ]) {
       await repository.save(
-        const Onboarding(
+        Onboarding(
           progress: OnboardingProgress(
             step: OnboardingStep.signIn,
-            stage: OnboardingStage.done,
+            // Ending the steps reaches the paywall; done stays done.
+            stage: stage == OnboardingStage.done
+                ? stage
+                : OnboardingStage.steps,
             consentOwedBy: 'account',
           ),
         ),
       );
+      final ended = OnboardingProgress(
+        step: OnboardingStep.signIn,
+        stage: stage,
+      );
       Future<void> restore() => RestoreOnboardingAnswers(repository)(profile);
-      Future<void> end() => KeepOnboarding(repository)(ended);
+      Future<void> end() => stage == OnboardingStage.done
+          ? KeepOnboarding(repository)(ended)
+          : ReachOnboardingPaywall(repository)((
+              step: OnboardingStep.signIn,
+              answers: const OnboardingAnswers(),
+            ));
       await Future.wait(restoreFirst ? [restore(), end()] : [end(), restore()]);
       final kept = (await repository.get()).valueOrNull!;
       expect(kept.progress, ended);
