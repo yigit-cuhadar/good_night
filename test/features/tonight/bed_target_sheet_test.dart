@@ -78,4 +78,20 @@ void main() {
     await save(tester);
     expect(saved, 18 * 60 + 30);
   });
+
+  testWidgets('12:30 AM is reached from 11:30 PM by the hour, then AM', (
+    tester,
+  ) async {
+    await open(tester, 23 * 60 + 30, use24h: false);
+    await turnWheel(tester, 0, 1);
+    expect(line(tester).shown, isTrue);
+    await turnWheel(tester, 2, -1);
+    expect(
+      tester.widget<GnTimeWheel>(find.byType(GnTimeWheel)).value,
+      const TimeOfDay(hour: 0, minute: 30),
+    );
+    expect(line(tester).shown, isFalse);
+    await save(tester);
+    expect(saved, 30);
+  });
 }

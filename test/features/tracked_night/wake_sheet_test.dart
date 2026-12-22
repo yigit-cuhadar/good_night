@@ -114,4 +114,17 @@ void main() {
     expect(line(tester), isNotNull);
     expect(saves(tester), isFalse);
   });
+
+  testWidgets('12:30 AM turned to PM rings at 12:30 the next day', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 6, 23);
+    await open(tester, wake: 30, use24h: false);
+    await turnWheel(tester, 2, 1);
+    expect(line(tester), isNull);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(saved, 12 * 60 + 30);
+    expect(AlarmPlan(wake: saved!).at(now), DateTime(2026, 12, 7, 12, 30));
+  });
 }

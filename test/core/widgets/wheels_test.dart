@@ -102,6 +102,42 @@ void main() {
     });
   });
 
+  for (final (from, to) in [
+    (
+      const TimeOfDay(hour: 0, minute: 30),
+      const TimeOfDay(hour: 12, minute: 30),
+    ),
+    (
+      const TimeOfDay(hour: 12, minute: 30),
+      const TimeOfDay(hour: 0, minute: 30),
+    ),
+  ]) {
+    testWidgets('AM/PM turned at 12 o\'clock, from ${from.hour}:30, keeps 12', (
+      tester,
+    ) async {
+      var value = from;
+      await tester.pumpWidget(
+        gnHarness(
+          use24h: false,
+          StatefulBuilder(
+            builder: (context, setState) => GnTimeWheel(
+              value: value,
+              onChanged: (t) => setState(() => value = t),
+            ),
+          ),
+        ),
+      );
+      await _scrollRows(tester, 2, from.hour == 0 ? 1 : -1);
+      // TimeOfDay takes an hour of 24, so the hour is checked by itself.
+      expect((value.hour, value.minute), (to.hour, to.minute));
+      final columns = tester
+          .widgetList<GnWheelColumn>(find.byType(GnWheelColumn))
+          .toList();
+      expect(columns[0].labelOf(columns[0].selected), '12');
+      expect(columns[2].selected, to.hour == 0 ? 0 : 1);
+    });
+  }
+
   group('GnDurationWheel', () {
     testWidgets('shows units and reports a change', (tester) async {
       Duration? chosen;

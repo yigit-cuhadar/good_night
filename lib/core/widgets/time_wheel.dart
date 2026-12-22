@@ -32,7 +32,8 @@ class GnTimeWheel extends StatelessWidget {
           labelOf: (i) => use24h
               ? i.toString().padLeft(2, '0')
               : (i == 0 ? 12 : i).toString(),
-          selected: use24h ? value.hour : value.hourOfPeriod,
+          // Not hourOfPeriod, which is 12 at midnight and noon.
+          selected: use24h ? value.hour : value.hour % 12,
           onSelected: (i) => change(
             (now) => _onStep(
               now,
@@ -59,9 +60,8 @@ class GnTimeWheel extends StatelessWidget {
               loop: false,
               labelOf: (i) => gnDayPeriod(pm: i == 1),
               selected: value.period == DayPeriod.pm ? 1 : 0,
-              onSelected: (i) => change(
-                (now) => _onStep(now, hour: now.hourOfPeriod + i * 12),
-              ),
+              onSelected: (i) =>
+                  change((now) => _onStep(now, hour: now.hour % 12 + i * 12)),
             ),
         ];
       },
