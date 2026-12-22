@@ -120,14 +120,7 @@ class SignedInAccountCard extends StatelessWidget {
             ),
           ),
         ),
-        GnListRow(
-          title: context.l10n.accountSignOut,
-          onTap: () {
-            // Logged before, under the account signing out.
-            unawaited(context.read<Analytics>().signOut());
-            unawaited(context.read<AuthCubit>().signOut());
-          },
-        ),
+        const _SignOutRow(),
       ],
     );
   }
@@ -137,4 +130,30 @@ class SignedInAccountCard extends StatelessWidget {
     (SignInMethod.google, GnIcons.google),
     (SignInMethod.email, GnIcons.mail),
   ];
+}
+
+/// Signs out once: the page stays until the new guest is created (the
+/// router's `isUserChanging`), and a second sign-out then could end that
+/// guest's session.
+class _SignOutRow extends StatefulWidget {
+  const _SignOutRow();
+
+  @override
+  State<_SignOutRow> createState() => _SignOutRowState();
+}
+
+class _SignOutRowState extends State<_SignOutRow> {
+  bool _signingOut = false;
+
+  Future<void> _signOut() async {
+    if (_signingOut) return;
+    _signingOut = true;
+    // Logged before, under the account signing out.
+    unawaited(context.read<Analytics>().signOut());
+    _signingOut = (await context.read<AuthCubit>().signOut()).isOk;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      GnListRow(title: context.l10n.accountSignOut, onTap: _signOut);
 }

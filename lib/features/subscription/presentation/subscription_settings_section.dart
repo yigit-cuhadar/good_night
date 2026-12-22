@@ -11,14 +11,23 @@ import 'subscription_status_text.dart';
 /// Settings › Subscription (GoodNight Studio › Settings, P2 A): the plan
 /// and its status, a line while the store cannot charge, and Manage
 /// subscription opening the store's page. Nothing while the user has no
-/// entitlement the store knows of. Needs `EntitlementCubit` and
-/// [SubscriptionSettingsCubit] above it.
+/// entitlement the store knows of. Once signed out ([signedIn]) it stays as
+/// it was until the router leaves Settings, so the page does not move.
+/// Needs `EntitlementCubit` and [SubscriptionSettingsCubit] above it.
 class SubscriptionSettingsSection extends StatelessWidget {
-  const SubscriptionSettingsSection({super.key});
+  const SubscriptionSettingsSection({super.key, required this.signedIn});
+
+  final ValueGetter<bool> signedIn;
 
   @override
-  Widget build(BuildContext context) {
-    final entitlement = switch (context.watch<EntitlementCubit>().state) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<EntitlementCubit, EntitlementState>(
+        buildWhen: (_, _) => signedIn(),
+        builder: _section,
+      );
+
+  static Widget _section(BuildContext context, EntitlementState state) {
+    final entitlement = switch (state) {
       EntitlementActive(:final entitlement) => entitlement,
       _ => null,
     };
