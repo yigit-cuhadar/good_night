@@ -1155,11 +1155,19 @@ void main() {
         await cubit.close();
       });
 
-      test('not playing, nothing is asked of them', () async {
+      test('still loading as it rings, they are stopped too', () async {
+        final loaded = player.hold = Completer();
+        unawaited(player.play(const SoundMix(theme: 'rain', layers: []), null));
+        expect(player.playback.playing, isFalse);
         final cubit = build();
         await cubit.start();
         await phase(AlarmPhase.alerting);
-        expect(player.calls, isEmpty);
+        expect(player.calls, ['play', 'stop']);
+        expect(player.fades, [const Duration(seconds: 5)]);
+
+        loaded.complete();
+        await pumpEventQueue();
+        expect(player.playback.playing, isFalse);
         await cubit.close();
       });
     });

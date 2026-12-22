@@ -157,10 +157,9 @@ A catalog update must never leave a mix that played offline without its files:
   `#soundscape`): `NightSoundsHold` follows the player for the app's life, and
   `StartNight` sets the hold when a night starts with sounds already playing.
 - The alarm stops them as it starts to ring (`StopSoundsForAlarm`); a timer's
-  fade already running ends them itself. They do not come back after a
-  snooze, and nothing offers them in one: their card is gone, and Sleep mode
-  hides its control while the alarm rings or is snoozed. Played all the same,
-  from a card paused before the ring, they stop at the next one.
+  fade already running ends them itself. A snooze stays silent (the owner's
+  choice): their card is gone and Sleep mode hides its control while the
+  alarm rings or is snoozed.
 - The hold also keeps them at their mixed level on iOS (`spec/night-capture.md`
   › The session).
 - When they played is kept for that night's log in the settings row
