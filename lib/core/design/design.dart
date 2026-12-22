@@ -7,3 +7,4 @@ export 'gn_icon.dart';
 export 'gn_icons.dart';
 export 'gn_theme.dart';
 export 'gn_tokens.dart';
+export 'own_keyboard.dart';

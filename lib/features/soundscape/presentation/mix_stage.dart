@@ -152,7 +152,7 @@ Future<void> showMixerSheet(BuildContext context, SoundMixCubit cubit) =>
             child: ScaffoldMessenger(
               child: Scaffold(
                 backgroundColor: Colors.transparent,
-                // The sheet itself rides above the keyboard.
+                // `presentGnSheet` makes a keyboard's room.
                 resizeToAvoidBottomInset: false,
                 body: MediaQuery(
                   data: media,

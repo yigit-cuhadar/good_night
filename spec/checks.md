@@ -62,8 +62,6 @@ it passes; a failure becomes an item under `SPEC.md` › Open.
   profile in place); an ID with an account asks "Use your existing account?"
   and its profile stays; an ID with no account from Welcome's "I already have
   an account" goes on with the questions and the consent.
-- Google sign-in still returns to the app with the Live Activity extension in
-  the build.
 
 **Reminders, sun, insights**
 - A bedtime reminder a few minutes ahead arrives locked, the alarm's Snooze

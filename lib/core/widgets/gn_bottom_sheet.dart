@@ -153,6 +153,7 @@ Future<bool> showGnSheet(
 /// `Navigator.pop(context, value)`; a swipe or tap outside resolves to null.
 /// A [fixed] sheet, whose content takes drags itself (the mixer), neither
 /// scrolls nor closes by a swipe but on its [GnSheetDragBand].
+/// It rides above its own keyboard ([OwnKeyboard]).
 Future<T?> presentGnSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -170,13 +171,17 @@ Future<T?> presentGnSheet<T>(
     curve: _sheetCurve,
     reverseCurve: _sheetCurve,
   ),
-  builder: (sheetContext) => Padding(
-    padding: EdgeInsets.only(
-      bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+  builder: (_) => OwnKeyboard(
+    child: Builder(
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+        ),
+        child: fixed
+            ? _FixedSheet(child: builder(sheetContext))
+            : SingleChildScrollView(child: builder(sheetContext)),
+      ),
     ),
-    child: fixed
-        ? _FixedSheet(child: builder(sheetContext))
-        : SingleChildScrollView(child: builder(sheetContext)),
   ),
 );
 
